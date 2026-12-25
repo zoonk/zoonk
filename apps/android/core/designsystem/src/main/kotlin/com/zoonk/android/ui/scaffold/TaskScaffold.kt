@@ -229,9 +229,7 @@ fun TaskScaffold(
                     ) { TaskTopBar(title, actions, onClose = leave.takeIf { showCloseButton }, closeHint, focus.bar, reserveActions) }
                 },
                 bottomBar = {
-                    // A verdict drawn in the page ([BottomBarBand]) still gets a bar when the task has no buttons left.
-                    val bandOnly = LocalBarBandSlot.current?.band != null
-                    (bottomBar ?: retry ?: NO_BUTTONS.takeIf { bandOnly })?.let {
+                    (bottomBar ?: retry)?.let {
                         TaskBottomBar(
                             it,
                             note.takeIf { bottomBar != null },
@@ -254,9 +252,7 @@ fun TaskScaffold(
 
     // The screen's modifier (focus, keys) and its frame stay in one place when an aside comes or goes, as it does across a fold.
     TextStartsOnLayoutStart {
-        BottomBarBandSlot {
-            TaskFrame(Modifier.pageFocus(focus).then(modifier), aside, lonePage, frame)
-        }
+        TaskFrame(Modifier.pageFocus(focus).then(modifier), aside, lonePage, frame)
     }
 
     if (exitConfirmation != null && isConfirmingExit) {
@@ -329,8 +325,6 @@ private fun TaskAsideRail(aside: TaskAside) {
         }
     }
 }
-
-private val NO_BUTTONS: @Composable () -> Unit = {}
 
 @Composable
 private fun TaskBottomBar(

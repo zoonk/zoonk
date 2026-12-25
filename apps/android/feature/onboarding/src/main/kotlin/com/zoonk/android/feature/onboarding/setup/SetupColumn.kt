@@ -50,8 +50,6 @@ import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
-import com.zoonk.android.ui.scaffold.BottomBarBandSlot
-import com.zoonk.android.ui.scaffold.LocalBarBandSlot
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.SpreadScreen
@@ -110,15 +108,6 @@ internal fun SetupColumn(
 
 @Composable
 private fun SetupColumnBody(
-    fold: PageFold?,
-    aside: (@Composable () -> Unit)?,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    BottomBarBandSlot { SetupColumnFrame(fold, aside, content) }
-}
-
-@Composable
-private fun SetupColumnFrame(
     fold: PageFold?,
     aside: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
@@ -185,7 +174,7 @@ private fun SetupColumnFrame(
                     SpreadScreen(spreads = beside, hasPassage = beside, fillsPage = beside) { SetupActionBar(bar, noteRoom, failure) }
                 }
 
-                failure != null || LocalBarBandSlot.current?.hasBand == true -> {
+                failure != null -> {
                     BottomBar(
                         columnWidth = SETUP_COLUMN_WIDTH,
                         note = failure,
