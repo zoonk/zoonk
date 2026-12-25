@@ -12,13 +12,13 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { createHook, getWorkflowMetadata, sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { mockHookConflict, workflowWriteMock } from "../../../mocks/workflow";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { ensureWritingPrompts, writingPromptWorkflow } from "./writing-prompt-workflow";
 

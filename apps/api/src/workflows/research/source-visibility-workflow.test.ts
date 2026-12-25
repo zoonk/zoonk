@@ -7,9 +7,9 @@ import { classifyUploadVisibility } from "@zoonk/ai/tasks/research/upload-visibi
 import { db, foundRow } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { sourceVisibilityWorkflow } from "./source-visibility-workflow";
 
 const NOTICE_TITLE = "Edital nº 1 – TCDF/ANACE, de 8 de julho de 2026";

@@ -29,6 +29,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import * as logger from "@zoonk/utils/logger";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getWorkflowMetadata, sleep } from "workflow";
@@ -36,7 +37,7 @@ import { getRun, start } from "workflow/api";
 import { mockHookConflict, workflowWriteMock } from "../../../mocks/workflow";
 import { mockLastRunEvent } from "../../../mocks/workflow-runtime";
 import { courseContentNotificationWorkflow } from "../_shared/course-content-notification-workflow";
-import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { courseDetailsWorkflow, courseIconWorkflow } from "./course-details-workflow";
 import { courseOutlineWorkflow } from "./course-outline-workflow";

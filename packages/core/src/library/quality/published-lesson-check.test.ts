@@ -11,6 +11,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { holdPlanLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { settlePublishedDraft } from "../../_test-utils/settle-published-draft";
@@ -27,7 +28,7 @@ import { readLessonRepairBase } from "../lessons/_utils/lesson-repair-base";
 import { readLessonMap, readSavedLessonMap } from "../lessons/lesson-map";
 import { PAGE_BREAK } from "../sources/source-contract";
 import { PDF_CONTENT_TYPE, PPTX_CONTENT_TYPE } from "../sources/source-limits";
-import { mockDraft, mockFix, provenance, withScreen } from "./_test-utils/lesson-writer-mocks";
+import { mockDraft, mockFix, withScreen } from "./_test-utils/lesson-writer-mocks";
 import {
   explanation,
   temperatureSpec,
@@ -57,7 +58,7 @@ async function redraftPublishedLesson(input: Parameters<typeof writePublished>[0
 type ReviewIssue = Awaited<ReturnType<typeof checkLessonQuality>>["data"]["issues"][number];
 
 function mockReview(issues: ReviewIssue[] = []) {
-  const reviewer = provenance("anthropic/claude-sonnet-5.5");
+  const reviewer = taskResult(null, { model: "anthropic/claude-sonnet-5.5" }).provenance;
 
   vi.mocked(checkLessonQuality).mockResolvedValueOnce({
     data: { issues },
@@ -390,7 +391,7 @@ describe(checkPublishedLesson, () => {
 
     vi.mocked(citeMaterial).mockResolvedValueOnce({
       data: { citations: [{ ref: "S1:2", screen: 5 }] },
-      provenance: provenance("openai/gpt-6-luna"),
+      provenance: taskResult(null, { model: "openai/gpt-6-luna" }).provenance,
       systemPrompt: "",
       usage: {} as never,
       userPrompt: "",
@@ -623,7 +624,7 @@ describe("published repair input changes", () => {
 
       return {
         data: writtenRight(),
-        provenance: provenance(),
+        provenance: taskResult(null).provenance,
         systemPrompt: "",
         usage: {} as never,
         userPrompt: "",
@@ -704,7 +705,7 @@ describe(citePublishedLesson, () => {
           { ref: "S1:9", screen: 3 },
         ],
       },
-      provenance: provenance("openai/gpt-6-luna"),
+      provenance: taskResult(null, { model: "openai/gpt-6-luna" }).provenance,
       systemPrompt: "",
       usage: {} as never,
       userPrompt: "",

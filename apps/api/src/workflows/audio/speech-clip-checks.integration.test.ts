@@ -6,10 +6,10 @@ import { uploadAudio } from "@zoonk/core/audio/upload-audio";
 import { findOwedMediaCheck } from "@zoonk/core/library/media/media-checks";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { speechClipChecksWorkflow } from "./speech-clip-checks-workflow";
 import type * as MediaChecks from "@zoonk/core/library/media/media-checks";
@@ -61,7 +61,7 @@ function voiceWithEachModel() {
       audio: new TextEncoder().encode(model),
       durationMs: 900,
       format: "mp3",
-      provenance: taskResult(null, model).provenance,
+      provenance: taskResult(null, { model }).provenance,
     },
     status: "voiced",
   }));

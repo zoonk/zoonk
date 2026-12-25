@@ -14,10 +14,10 @@ import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { skillGraphTestWorkflow } from "../_test-utils/skill-graph-workflow";
 
 vi.mock("@zoonk/ai/tasks/curriculum/skill-graph-calls", async (importOriginal) => ({

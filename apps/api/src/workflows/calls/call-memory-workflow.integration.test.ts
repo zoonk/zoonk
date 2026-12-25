@@ -5,10 +5,10 @@ import { db, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { callMemoryWorkflow, getCallMemoryToken } from "./call-memory-workflow";
 
 vi.mock("@zoonk/ai/tasks/memory/memory-extraction", () => ({ extractMemoryFacts: vi.fn() }));

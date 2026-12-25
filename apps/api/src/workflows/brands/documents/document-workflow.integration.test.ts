@@ -3,10 +3,10 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { type BrandDocumentAudience } from "@zoonk/db/enums";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { startDocumentReading } from "./start-document-reading";
 
 vi.mock("undici", async (importOriginal) => ({

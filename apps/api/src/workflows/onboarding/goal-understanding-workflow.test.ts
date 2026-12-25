@@ -10,11 +10,11 @@ import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understan
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 
@@ -35,7 +35,10 @@ function mockModels({
   understanding = LEARN,
   unsafe = false,
 }: { unsafe?: boolean; understanding?: GoalUnderstanding } = {}) {
-  vi.mocked(understandGoal).mockResolvedValue(taskResult(understanding, "openai/gpt-6-luna"));
+  vi.mocked(understandGoal).mockResolvedValue(
+    taskResult(understanding, { model: "openai/gpt-6-luna" }),
+  );
+
   vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe } as never);
 }
 

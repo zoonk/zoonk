@@ -46,6 +46,7 @@ import {
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, learnerSourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { NoObjectGeneratedError } from "ai";
 import { Response as PageResponse, fetch } from "undici";
@@ -59,22 +60,7 @@ import { freshnessWorkflow } from "./freshness-workflow";
 import { readNoticeAgainWorkflow } from "./read-notice-again-workflow";
 import { reconcileExamNotice } from "./reconcile-exam-notice";
 
-const TASK = {
-  provenance: {
-    costUsd: 0,
-    generatedAt: "2026-09-26T12:00:00.000Z",
-    latencyMs: 1,
-    model: "google/gemini-3.8-flash",
-    promptVersion: "v1",
-    provider: "google",
-    requestedModel: "google/gemini-3.8-flash",
-    runId: "r1",
-    usage: {},
-  },
-  systemPrompt: "",
-  usage: {} as never,
-  userPrompt: "",
-};
+const TASK = taskResult(null, { model: "google/gemini-3.8-flash" });
 
 const PROVENANCE = {
   generatedAt: "2026-09-26T12:00:00.000Z",

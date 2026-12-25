@@ -54,6 +54,7 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import * as logger from "@zoonk/utils/logger";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -66,7 +67,7 @@ import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/o
 import { workflowWriteMock } from "../../../mocks/workflow";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
 import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
-import { recordedOutput, replayStreamedOutline, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed, solveLikeTheKeys } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
 import { serveStoredFiles } from "../_test-utils/stored-files";
@@ -370,7 +371,7 @@ function missingAntibodies({ name, reference }: { name: string; reference: strin
       ],
       placements: [],
     },
-    "google/gemini-3.8-flash",
+    { model: "google/gemini-3.8-flash" },
   );
 }
 
@@ -469,7 +470,7 @@ function listMissingSecond() {
           },
         ],
       },
-      "anthropic/claude-haiku-5.5",
+      { model: "anthropic/claude-haiku-5.5" },
     ),
   );
 }
@@ -486,7 +487,7 @@ describe(goalContentWorkflow, () => {
     getStartMock().mockImplementation(runPlacementInline);
 
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
-      taskResult(recordedSpecificity, "openai/gpt-6-luna"),
+      taskResult(recordedSpecificity, { model: "openai/gpt-6-luna" }),
     );
 
     const { data: frame, ...frameResult } = taskResult({ courses: [], phases: [], sections: [] });
@@ -514,7 +515,10 @@ describe(goalContentWorkflow, () => {
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 
     vi.mocked(checkCoverage).mockResolvedValue(
-      taskResult({ examWeights: [], missing: [], placements: [] }, "google/gemini-3.8-flash"),
+      taskResult(
+        { examWeights: [], missing: [], placements: [] },
+        { model: "google/gemini-3.8-flash" },
+      ),
     );
   });
 
@@ -1649,7 +1653,7 @@ describe(goalContentWorkflow, () => {
         audio: new Uint8Array([1, 2, 3]),
         durationMs: 900,
         format: "mp3",
-        provenance: taskResult(null, "google/gemini-3.8-flash-tts").provenance,
+        provenance: taskResult(null, { model: "google/gemini-3.8-flash-tts" }).provenance,
       },
       status: "voiced",
     });
@@ -1684,7 +1688,7 @@ describe(goalContentWorkflow, () => {
           summary: ["Leia uma letra por vez."],
           title: "Primeiras letras russas",
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -1811,7 +1815,7 @@ describe(goalContentWorkflow, () => {
     vi.mocked(classifyGoalSpecificity).mockResolvedValue(
       taskResult(
         { generalGoal: null, personalDetails: ["My thesis"], privateCourse: true },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -2180,7 +2184,7 @@ describe(goalContentWorkflow, () => {
             { area: "Immunology", key: reweighted?.key ?? "", topics: ["Immune recognition"] },
           ],
         },
-        "google/gemini-3.8-flash",
+        { model: "google/gemini-3.8-flash" },
       ),
     );
 
@@ -2346,20 +2350,15 @@ describe(goalContentWorkflow, () => {
           missing: [],
           placements: [{ area: "Immunology", key: vaccines?.key ?? "", topics: ["Vaccines"] }],
         },
-        "google/gemini-3.8-flash",
+        { model: "google/gemini-3.8-flash" },
       ),
     );
 
-    vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) => ({
-      data: topics.map(() => ({
-        description: "How the complement system clears pathogens.",
-        name,
-      })),
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    }));
+    vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) =>
+      taskResult(
+        topics.map(() => ({ description: "How the complement system clears pathogens.", name })),
+      ),
+    );
 
     researchEndsWhenAsked(async () => {
       await db
@@ -3474,7 +3473,7 @@ describe(goalContentWorkflow, () => {
             },
           ],
         },
-        "google/gemini-3.8-flash",
+        { model: "google/gemini-3.8-flash" },
       ),
     );
 

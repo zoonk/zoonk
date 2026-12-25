@@ -12,6 +12,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
@@ -20,7 +21,6 @@ import { workflowWriteMock } from "../../../mocks/workflow";
 import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { explainQuestionWorkflow } from "./explain-question-workflow";
@@ -90,10 +90,9 @@ describe(explainQuestionWorkflow, () => {
     await learnerSourceFixture({ goalId: goal.id, sourceId: source.id, userId: user.id });
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(
-        explanation(`Travel time ${crypto.randomUUID().slice(0, 8)}`),
-        "openai/gpt-6-luna",
-      ),
+      taskResult(explanation(`Travel time ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     const result = await explainQuestionWorkflow({ goalId: goal.id });
@@ -130,7 +129,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     const result = await explainQuestionWorkflow({ goalId: goal.id });
@@ -201,10 +200,9 @@ describe(explainQuestionWorkflow, () => {
     vi.mocked(generateQuickExplanation).mockImplementation(async () => {
       writing.resolve(null);
 
-      return taskResult(
-        explanation(`Cats ${crypto.randomUUID().slice(0, 8)}`),
-        "openai/gpt-6-luna",
-      );
+      return taskResult(explanation(`Cats ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      });
     });
 
     vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) => {
@@ -240,7 +238,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) => {
@@ -296,7 +294,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     const written = await explainQuestionWorkflow({ goalId: first.goal.id });
@@ -353,7 +351,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     const written = await explainQuestionWorkflow({ goalId: guest.goal.id });
@@ -389,7 +387,9 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValueOnce(
-      taskResult(explanation(`Trees ${crypto.randomUUID().slice(0, 8)}`), "openai/gpt-6-luna"),
+      taskResult(explanation(`Trees ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     const written = await explainQuestionWorkflow({ goalId: first.goal.id });
@@ -411,7 +411,9 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(false);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(`Investing ${crypto.randomUUID().slice(0, 8)}`), "openai/gpt-6-luna"),
+      taskResult(explanation(`Investing ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     const result = await explainQuestionWorkflow({ goalId: goal.id });
@@ -469,7 +471,7 @@ describe(explainQuestionWorkflow, () => {
             image: { alt: "Light splitting into colors through a glass prism", prompt: "A prism" },
           })),
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -508,7 +510,7 @@ describe(explainQuestionWorkflow, () => {
             image: { alt: "A red maple leaf with five pointed lobes", prompt: "A maple leaf" },
           })),
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -549,7 +551,7 @@ describe(explainQuestionWorkflow, () => {
             image: { alt: "A share price chart falling", prompt: "A falling chart" },
           })),
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -567,7 +569,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult({ ...broken, description: "" }, "openai/gpt-6-luna"),
+      taskResult({ ...broken, description: "" }, { model: "openai/gpt-6-luna" }),
     );
 
     await expect(explainQuestionWorkflow({ goalId: goal.id, platform: "android" })).rejects.toThrow(
@@ -632,7 +634,9 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(`Money ${crypto.randomUUID().slice(0, 8)}`), "openai/gpt-6-luna"),
+      taskResult(explanation(`Money ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     await expect(explainQuestionWorkflow({ goalId: goal.id })).resolves.toMatchObject({

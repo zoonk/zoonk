@@ -3,8 +3,8 @@ import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
 import { uploadImage } from "@zoonk/core/images/upload-image";
+import { taskResult } from "@zoonk/testing/task-result";
 import { vi } from "vitest";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { TEST_IMAGE, imageProvenance, passedCheck, sceneFor } from "./image-results";
 
 /** Every picture is drawn, passes its check and is stored. Stubs `fetch`, so unstub it after. */

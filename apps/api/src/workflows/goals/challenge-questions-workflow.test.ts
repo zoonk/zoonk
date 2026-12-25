@@ -3,10 +3,10 @@ import { db, eq, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { streamedSteps } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { challengeQuestionsWorkflow } from "./challenge-questions-workflow";
 
 function writtenItem(sides: [number, number]) {

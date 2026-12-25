@@ -7,9 +7,9 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { callContentWorkflow } from "./call-content-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/conversation-scenario", () => ({

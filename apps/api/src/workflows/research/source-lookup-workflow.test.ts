@@ -11,9 +11,9 @@ import { type SourceToLookUp } from "@zoonk/core/library/sources/source-lookup-i
 import { readSourceLookup, recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { guidelineToLookUp, sharedLessonGuideline } from "../_test-utils/shared-guideline";
 import { sourceLookupWorkflow } from "./source-lookup-workflow";
 

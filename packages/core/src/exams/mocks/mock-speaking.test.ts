@@ -5,10 +5,10 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
-import { taskResult } from "../../_test-utils/task-result";
 import { writeTestCall } from "../../language/conversations/_test-utils/write-test-call";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";

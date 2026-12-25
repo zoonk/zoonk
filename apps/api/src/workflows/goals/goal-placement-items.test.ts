@@ -26,6 +26,7 @@ import { listeningGoalFixture } from "@zoonk/testing/fixtures/listening";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
@@ -34,7 +35,6 @@ import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_te
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
 import { TEST_IMAGE, imageProvenance, sceneFor } from "../images/_test-utils/image-results";

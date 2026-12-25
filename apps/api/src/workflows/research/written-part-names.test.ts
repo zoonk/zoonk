@@ -14,6 +14,7 @@ import { db, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { EGE_ROW } from "../../../../../packages/core/src/library/exams/words/_test-utils/ege-exam";
 import {
@@ -22,7 +23,6 @@ import {
   SHARED_PAPER,
   WRITTEN_PART,
 } from "../../../../../packages/core/src/library/exams/words/_test-utils/shared-paper";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
 import { publishWithExamWords } from "./publish-exam-words";
 import { ensureExamWords } from "./steps/exam-words-steps";

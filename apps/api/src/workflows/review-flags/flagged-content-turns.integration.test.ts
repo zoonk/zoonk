@@ -8,10 +8,10 @@ import {
   sourceFixture,
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { flaggedContentWorkflow } from "./flagged-content-workflow";
 
 vi.mock("@zoonk/ai/tasks/items/statute-drills", async (importOriginal) => ({

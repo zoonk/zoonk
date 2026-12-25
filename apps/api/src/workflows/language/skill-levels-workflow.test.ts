@@ -3,8 +3,8 @@ import { tagSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { db } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { skillLevelsWorkflow } from "./skill-levels-workflow";
 
 const MAX_ATTEMPTS = 8;

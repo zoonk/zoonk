@@ -5,11 +5,11 @@ import { findExamDays } from "@zoonk/ai/tasks/research/find-exam-days";
 import { extractBlueprintDraft } from "@zoonk/core/library/exams/extract-blueprint";
 import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { assert, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../../../../packages/core/src/_test-utils/blob-uploads";
 import { blueprintExtraction } from "../../../../../packages/core/src/library/exams/_test-utils/blueprint-extraction";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import {
   findExamDaysStep,
   recordExamDaysStep,

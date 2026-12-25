@@ -12,6 +12,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -27,7 +28,6 @@ import { createGoalPath } from "../plans/create-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
 import { askBuddy } from "./_test-utils/ask-buddy";
 import { buddyTarget } from "./_test-utils/buddy-target";
-import { modelRun } from "./_test-utils/model-run";
 import { planRequest } from "./_test-utils/plan-request";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { completeLessonQuestionAnswer } from "./answer-lifecycle";
@@ -47,14 +47,13 @@ const ANSWER_RUN = {
 };
 
 function mockWords(data: Awaited<ReturnType<typeof interpretPlanEdit>>["data"]) {
-  vi.mocked(interpretPlanEdit).mockResolvedValue({ data, ...modelRun(NOW) });
+  vi.mocked(interpretPlanEdit).mockResolvedValue(taskResult(data));
 }
 
 function mockSkillNames(name: (topic: { description: string; name: string }) => TopicSkillName) {
-  vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) => ({
-    data: topics.map((topic) => name(topic)),
-    ...modelRun(NOW),
-  }));
+  vi.mocked(nameTopicSkills).mockImplementation(async ({ topics }) =>
+    taskResult(topics.map((topic) => name(topic))),
+  );
 }
 
 async function setup() {

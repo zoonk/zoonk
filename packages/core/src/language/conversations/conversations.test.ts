@@ -11,6 +11,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -23,7 +24,6 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
-import { taskResult } from "../../_test-utils/task-result";
 import { getUsageCounts, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
 import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";

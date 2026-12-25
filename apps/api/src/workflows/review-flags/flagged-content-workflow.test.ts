@@ -12,6 +12,7 @@ import {
   sourceFixture,
   unnoticedSourceChangeFixture,
 } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { start } from "workflow/api";
@@ -21,7 +22,6 @@ import {
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockHookConflict } from "../../../mocks/workflow";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { flaggedContentWorkflow } from "./flagged-content-workflow";
 

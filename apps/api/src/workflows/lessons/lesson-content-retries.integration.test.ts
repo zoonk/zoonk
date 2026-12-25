@@ -8,12 +8,13 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
 import { heldBackDraft } from "../_test-utils/held-back-draft";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 

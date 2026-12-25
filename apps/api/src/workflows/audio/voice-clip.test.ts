@@ -4,8 +4,8 @@ import { checkClipReading } from "@zoonk/ai/tasks/audio/check-clip-reading";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { checkWordPronunciation } from "@zoonk/ai/tasks/language/check-word-pronunciation";
 import { writeWordIpa } from "@zoonk/ai/tasks/language/word-ipa";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { voiceClip } from "./voice-clip";
 
@@ -47,7 +47,7 @@ function voiced(model: string) {
       audio: new Uint8Array([1, 2, 3]),
       durationMs: 900,
       format: "mp3" as const,
-      provenance: taskResult(null, model).provenance,
+      provenance: taskResult(null, { model }).provenance,
     },
     status: "voiced" as const,
   };
@@ -59,13 +59,7 @@ function rejected(model: string) {
 
 function endings(...heard: ("none" | "sound" | "speech")[]) {
   for (const added of heard) {
-    vi.mocked(checkClipEnding).mockResolvedValueOnce({
-      data: { added, heard: "vivo in" },
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(checkClipEnding).mockResolvedValueOnce(taskResult({ added, heard: "vivo in" }));
   }
 }
 

@@ -4,6 +4,7 @@ import { generateSpeakingMockScenario } from "@zoonk/ai/tasks/language/speaking-
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -14,7 +15,6 @@ import {
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
-import { taskResult } from "../../_test-utils/task-result";
 import { startWrittenCall, writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { completeLanguageConversation } from "./complete-language-conversation";

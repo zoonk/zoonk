@@ -11,15 +11,11 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
-import {
-  mockDraft,
-  mockFix,
-  provenance,
-  withScreen,
-} from "../quality/_test-utils/lesson-writer-mocks";
+import { mockDraft, mockFix, withScreen } from "../quality/_test-utils/lesson-writer-mocks";
 import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
 import {
   explanation,
@@ -58,7 +54,7 @@ function listSteps(lessonId: string) {
 function review(issues: { screen: number; problem: string; fix: string }[] = []) {
   return {
     data: { issues },
-    provenance: provenance("reviewer"),
+    provenance: taskResult(null, { model: "reviewer" }).provenance,
     systemPrompt: "",
     usage: {} as never,
     userPrompt: "",
@@ -719,7 +715,7 @@ describe(writeLessonContent, () => {
 
       return {
         data: draft,
-        provenance: provenance(),
+        provenance: taskResult(null).provenance,
         systemPrompt: "",
         usage: {} as never,
         userPrompt: "",

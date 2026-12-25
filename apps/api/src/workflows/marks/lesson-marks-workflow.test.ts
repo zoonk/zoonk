@@ -6,6 +6,7 @@ import { uploadImage } from "@zoonk/core/images/upload-image";
 import { readSavedLessonMap } from "@zoonk/core/library/lessons/lesson-map";
 import { db, foundRow } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getWorkflowMetadata } from "workflow";
 import { drawnIcon, iconNeed, randomWord } from "./_test-utils/icon-results";
@@ -23,7 +24,7 @@ function uniqueName() {
 
 function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
   vi.mocked(tagLesson).mockImplementation(async ({ screens }) => ({
-    data: {
+    ...taskResult({
       ideas: [
         { about: "What the electron does", icon: iconNeed(cloud) },
         { about: "How to read the cloud", icon: iconNeed(nucleus) },
@@ -34,12 +35,8 @@ function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
         ideaIndex: 0,
         underline: null,
       })),
-    },
+    }),
     output: {} as never,
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
   }));
 }
 

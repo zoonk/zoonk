@@ -21,9 +21,9 @@ import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { db, foundRow } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { readNoticeAgainWorkflow } from "../freshness/read-notice-again-workflow";
 import { ensureExamWords } from "./steps/exam-words-steps";
 

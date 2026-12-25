@@ -2,8 +2,8 @@ import { generatePlacementItems } from "@zoonk/ai/tasks/items/placement-items";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { vi } from "vitest";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 
 /** Writes each asked skill's tap questions as steps to put in order, which no guess gets right. */
 function writeTapQuestions() {

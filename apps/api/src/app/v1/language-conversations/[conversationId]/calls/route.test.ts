@@ -16,6 +16,7 @@ import {
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { db, foundRow } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
+import { taskResult } from "@zoonk/testing/task-result";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -237,22 +238,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
 
-    vi.mocked(checkCallGoodbye).mockResolvedValueOnce({
-      data: { goodbye: false },
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "test",
-        promptVersion: "test",
-        provider: "openai",
-        requestedModel: "test",
-        runId: "test",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+    vi.mocked(checkCallGoodbye).mockResolvedValueOnce(taskResult({ goodbye: false }));
 
     const response = await checkObjectives(
       request(`/v1/language-conversations/${conversationId}/objective-checks`, {

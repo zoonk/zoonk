@@ -13,12 +13,12 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getHookByToken, getRun } from "workflow/api";
 import { getWorld } from "workflow/runtime";
 import { startOnce } from "../_shared/run-token";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { followUpsWorkflow, getFollowUpsToken } from "./follow-ups-workflow";
 
 vi.mock("@zoonk/ai/tasks/mistakes/mistake-cause", () => ({ classifyMistakeCause: vi.fn() }));

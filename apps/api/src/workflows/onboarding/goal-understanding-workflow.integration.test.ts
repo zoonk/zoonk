@@ -16,10 +16,10 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { startUploadReading } from "../research/read-upload-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
 

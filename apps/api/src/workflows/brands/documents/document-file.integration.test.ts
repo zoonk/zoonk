@@ -4,10 +4,10 @@ import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material
 import { listDocumentsOwingChecks } from "@zoonk/core/brands/documents/changed-pages";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun, start } from "workflow/api";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { brandDocumentCheckWorkflow } from "./document-workflow";
 import { startDocumentReading } from "./start-document-reading";
 

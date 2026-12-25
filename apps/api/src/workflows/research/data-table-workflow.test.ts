@@ -4,9 +4,9 @@ import { readDataTable } from "@zoonk/ai/tasks/data-tables/read-data-table";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { readDataTableLookup } from "@zoonk/core/library/data-tables/data-table-lookups";
 import { db, matching, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as DocumentResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { dataTableWorkflow } from "./data-table-workflow";
 
 vi.mock("@zoonk/ai/tasks/data-tables/find-data-table", { spy: true });

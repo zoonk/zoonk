@@ -10,6 +10,7 @@ import {
 import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun, start } from "workflow/api";
@@ -22,7 +23,6 @@ import {
   recordedDraft,
   wrongReview,
 } from "../_test-utils/fixed-lesson";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { getLessonClipsToken, lessonClipsWorkflow } from "../lessons/lesson-clips-workflow";
@@ -106,7 +106,7 @@ async function publishedLesson() {
 describe(lessonCheckWorkflow, () => {
   beforeEach(() => {
     vi.mocked(writeLessonDraft).mockImplementation(async (params) =>
-      taskResult(recordedDraft, params.model ?? "openai/gpt-6-sol"),
+      taskResult(recordedDraft, { model: params.model ?? "openai/gpt-6-sol" }),
     );
   });
 

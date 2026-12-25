@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
-import { toRun } from "../problems/_test-utils/company-requests";
 import { getBrandOpening } from "./get-openings";
 import { closeMissingOpenings } from "./jobs-page";
 import { holdPostingReading, listOwedPostings, readOwedPosting } from "./owed-postings";
@@ -38,7 +38,7 @@ function serve(body: string, contentType = "text/html") {
 
 function answer(reading: ReadJobPosting) {
   vi.mocked(readJobPosting).mockResolvedValue(
-    toRun(reading) as unknown as Awaited<ReturnType<typeof readJobPosting>>,
+    taskResult(reading) as unknown as Awaited<ReturnType<typeof readJobPosting>>,
   );
 }
 
@@ -146,7 +146,7 @@ describe("Postings a model still has to read", () => {
         publishBrandChanges({ input: { fixes: [{ changes: [change] }] }, organizationId }),
       ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
 
-      return toRun({ ...JOB, asks: { en: ["Repair gears"] } }) as unknown as Awaited<
+      return taskResult({ ...JOB, asks: { en: ["Repair gears"] } }) as unknown as Awaited<
         ReturnType<typeof readJobPosting>
       >;
     });
@@ -234,7 +234,7 @@ describe("Postings a model still has to read", () => {
       serve("<body>New words.</body>");
       await readPosting({ organizationId, url });
 
-      return toRun(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
+      return taskResult(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
     });
 
     await expect(readOwed(organizationId)).resolves.toStrictEqual([{ status: "changed" }]);
@@ -275,7 +275,7 @@ describe("Postings a model still has to read", () => {
     vi.mocked(readJobPosting).mockImplementationOnce(async () => {
       await closeMissingOpenings({ listed, organizationId });
 
-      return toRun(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
+      return taskResult(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
     });
 
     const read = () => readOwedPosting({ organizationId, sourceId });

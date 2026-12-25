@@ -15,6 +15,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
@@ -22,25 +23,6 @@ import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-util
 
 const SOL = "openai/gpt-6-sol";
 const OPUS = "anthropic/claude-opus-5.6";
-
-function taskResult<T>(data: T, model: string) {
-  return {
-    data,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model,
-      promptVersion: "test-prompt",
-      provider: "test",
-      requestedModel: model,
-      runId: randomUUID(),
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  };
-}
 
 const FILLER = "It's worth noting that zero is a mark.";
 
@@ -56,13 +38,15 @@ function mockDraft({ heldBack, model }: { heldBack: boolean; model: string }) {
       }
     : written;
 
-  vi.mocked(writeLessonDraft).mockResolvedValueOnce(taskResult(lesson, model));
+  vi.mocked(writeLessonDraft).mockResolvedValueOnce(taskResult(lesson, { model }));
 
   if (heldBack) {
-    vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues: [] }, OPUS));
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(
+      taskResult({ issues: [] }, { model: OPUS }),
+    );
 
     vi.mocked(fixLessonDraft).mockResolvedValueOnce(
-      taskResult({ changedScreens: [], lesson }, SOL),
+      taskResult({ changedScreens: [], lesson }, { model: SOL }),
     );
   }
 }
@@ -210,7 +194,10 @@ describe("held-back lessons", () => {
     });
 
     mockDraft({ heldBack: false, model: SOL });
-    vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues: [] }, OPUS));
+
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(
+      taskResult({ issues: [] }, { model: OPUS }),
+    );
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { status: "published" },

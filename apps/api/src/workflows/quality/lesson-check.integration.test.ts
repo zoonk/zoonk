@@ -3,6 +3,7 @@ import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { db } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import {
@@ -12,7 +13,6 @@ import {
   recordedDraft,
   wrongReview,
 } from "../_test-utils/fixed-lesson";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { lessonCheckWorkflow } from "./lesson-check-workflow";
 
 vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", async (importOriginal) => ({

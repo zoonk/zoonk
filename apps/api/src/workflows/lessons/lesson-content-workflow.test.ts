@@ -23,6 +23,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createHook, sleep } from "workflow";
@@ -36,7 +37,7 @@ import {
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
@@ -89,7 +90,7 @@ describe(lessonContentWorkflow, () => {
     vi.mocked(writeLessonDraft).mockResolvedValue(taskResult(recordedDraft));
 
     vi.mocked(checkLessonQuality).mockResolvedValue(
-      taskResult({ issues: [] }, "anthropic/claude-opus-5.6"),
+      taskResult({ issues: [] }, { model: "anthropic/claude-opus-5.6" }),
     );
   });
 

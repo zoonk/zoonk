@@ -16,13 +16,14 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
-import { recordedOutput, taskResult } from "../_test-utils/recorded-outputs";
+import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
 import { sourceLookupWorkflow } from "../research/source-lookup-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
@@ -107,7 +108,7 @@ describe(readLessonLaws, () => {
     vi.mocked(writeLessonDraft).mockResolvedValue(taskResult(recordedDraft));
 
     vi.mocked(checkLessonQuality).mockResolvedValue(
-      taskResult({ issues: [] }, "anthropic/claude-opus-5.5"),
+      taskResult({ issues: [] }, { model: "anthropic/claude-opus-5.5" }),
     );
   });
 

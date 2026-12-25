@@ -18,6 +18,7 @@ import {
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
 import { prepareCourseGoalPlan } from "../../goals/prepare-course-goal-plan";
@@ -44,7 +45,6 @@ import {
   mockNeed,
   mockVisitor,
   readRequestInSteps,
-  toRun,
 } from "./_test-utils/company-requests";
 import { ensureAnswerCourse } from "./answer-course";
 import { placeFirstStop, saveFirstStop, writeFirstStop } from "./first-stop";
@@ -170,7 +170,7 @@ const EXPLANATION = {
 
 function mockFirstStop() {
   vi.mocked(generateQuickExplanation).mockResolvedValue({
-    ...toRun(EXPLANATION),
+    ...taskResult(EXPLANATION),
     chart: {
       categoryLabel: "Hour",
       chart: "bar",
@@ -187,7 +187,7 @@ function mockFirstStop() {
   } as unknown as Awaited<ReturnType<typeof generateQuickExplanation>>);
 
   vi.mocked(writeFirstStopPractice).mockResolvedValue(
-    toRun({ questions: [EXPLANATION.check], title: "Spot the crowd" }) as unknown as Awaited<
+    taskResult({ questions: [EXPLANATION.check], title: "Spot the crowd" }) as unknown as Awaited<
       ReturnType<typeof writeFirstStopPractice>
     >,
   );

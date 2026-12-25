@@ -11,10 +11,10 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { conversationReviewWorkflow } from "./conversation-review-workflow";
 
 vi.mock("@zoonk/ai/tasks/language/gemini-live/gemini-live-session", () => ({

@@ -4,13 +4,13 @@ import { db } from "@zoonk/db";
 import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixtures/data-tables";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it } from "vitest";
 import {
   generatedMultipleChoice,
   keyChecked,
 } from "../../../../../../packages/core/src/library/items/_test-utils/generated-items";
 import { regionLiteracyChart } from "../../../../../../packages/core/src/library/quality/_test-utils/data-tables";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 import { storePlacementBatchStep } from "./placement-items-steps";
 
 describe(storePlacementBatchStep, () => {

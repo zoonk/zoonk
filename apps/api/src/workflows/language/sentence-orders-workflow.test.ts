@@ -4,11 +4,11 @@ import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/languag
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../../../../packages/core/src/_test-utils/blob-uploads";
 import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { STORED, serveStoredFiles } from "../_test-utils/stored-files";
 import { sentenceOrdersWorkflow } from "./sentence-orders-workflow";
 

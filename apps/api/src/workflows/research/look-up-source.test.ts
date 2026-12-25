@@ -12,9 +12,9 @@ import {
   toSourceLookupKey,
 } from "@zoonk/core/library/sources/source-lookup-identity";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { guidelineToLookUp, sharedLessonGuideline } from "../_test-utils/shared-guideline";
 import { getStartMock } from "../_test-utils/start-mock";
 import { lookUpSource } from "./look-up-source";

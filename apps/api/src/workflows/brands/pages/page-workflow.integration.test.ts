@@ -12,11 +12,11 @@ import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { BRAND_PAGES_SECRET_HEADER } from "@zoonk/utils/shared-secret";
 import { Response as PageResponse, fetch as fetchPage } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
-import { taskResult } from "../../_test-utils/recorded-outputs";
 
 vi.mock("undici", async (original) => ({ ...(await original<object>()), fetch: vi.fn() }));
 

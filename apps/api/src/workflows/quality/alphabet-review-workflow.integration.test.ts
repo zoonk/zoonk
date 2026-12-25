@@ -3,11 +3,11 @@ import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model"
 import { fixAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { startOnce } from "../_shared/run-token";
 import { publishCyrillic } from "../_test-utils/published-alphabet-lesson";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
@@ -46,7 +46,7 @@ function voiced(): Awaited<ReturnType<typeof voiceClipWithModel>> {
       audio: new Uint8Array([1, 2, 3]),
       durationMs: 900,
       format: "mp3",
-      provenance: taskResult(null, "google/gemini-3.8-flash-tts").provenance,
+      provenance: taskResult(null, { model: "google/gemini-3.8-flash-tts" }).provenance,
     },
     status: "voiced",
   };

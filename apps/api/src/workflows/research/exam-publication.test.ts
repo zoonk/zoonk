@@ -14,12 +14,12 @@ import {
   sourceFixture,
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import {
   EGE_ROW,
   EGE_WORDS,
 } from "../../../../../packages/core/src/library/exams/words/_test-utils/ege-exam";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { publishWithExamWords } from "./publish-exam-words";
 import { recordExamDaysStep } from "./steps/exam-days-step";
 import { ensureExamWords } from "./steps/exam-words-steps";

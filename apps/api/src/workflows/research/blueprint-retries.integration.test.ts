@@ -14,11 +14,11 @@ import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics"
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
 import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { hydrateResourceIO, observabilityRevivers } from "workflow/observability";
 import { getWorld } from "workflow/runtime";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { readNoticeAgainWorkflow } from "../freshness/read-notice-again-workflow";
 
 vi.mock("@zoonk/ai/tasks/research/extract-exam-blueprint", async (importOriginal) => ({

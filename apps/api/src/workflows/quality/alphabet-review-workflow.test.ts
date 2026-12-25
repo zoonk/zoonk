@@ -9,10 +9,10 @@ import {
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CYRILLIC, publishCyrillic } from "../_test-utils/published-alphabet-lesson";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { serveStoredFiles } from "../_test-utils/stored-files";
 import { writeAlphabetLesson as runAlphabetWrite } from "../language/alphabet-lesson";
 import * as initialSteps from "../language/steps/alphabet-lesson-steps";
@@ -46,7 +46,7 @@ function fixX(changes: Partial<AlphabetLessonContent["letters"][number]>) {
           letter.symbol === "х" ? { ...letter, ...changes } : letter,
         ),
       },
-      "openai/gpt-6-luna-fix",
+      { model: "openai/gpt-6-luna-fix" },
     ),
   );
 }
@@ -318,7 +318,7 @@ describe(alphabetReviewWorkflow, () => {
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) => {
       await db.update(tables.steps).set({ content: corrected }).where(eq(tables.steps.id, card.id));
-      return taskResult(lesson, "openai/gpt-6-luna");
+      return taskResult(lesson, { model: "openai/gpt-6-luna" });
     });
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("replaced");
@@ -378,7 +378,7 @@ describe(alphabetReviewWorkflow, () => {
       .mockResolvedValue(review([]));
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) =>
-      taskResult(lesson, "openai/gpt-6-luna"),
+      taskResult(lesson, { model: "openai/gpt-6-luna" }),
     );
 
     await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");

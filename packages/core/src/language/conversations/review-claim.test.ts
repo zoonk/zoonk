@@ -3,6 +3,7 @@ import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { db, foundRow, sql } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
+import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   cleanupTestCalls,
@@ -11,7 +12,6 @@ import {
 } from "../../_test-utils/connect-test-call";
 import { mockSession } from "../../_test-utils/mock-session";
 import { reviewRunsInline } from "../../_test-utils/review-runs";
-import { taskResult } from "../../_test-utils/task-result";
 import { EXAM_TASK_PARTS, liveCallFixture } from "./_test-utils/live-call-fixture";
 import { claimConversationReview } from "./claim-conversation-review";
 import { completeLanguageConversation } from "./complete-language-conversation";

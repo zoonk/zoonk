@@ -3,6 +3,7 @@ import { getTestOut } from "@zoonk/core/learner/test-out/get-test-out";
 import { startTestOut } from "@zoonk/core/learner/test-out/start-test-out";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
@@ -10,7 +11,6 @@ import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test
 import { takeTestOut } from "../../../../../packages/core/src/learner/_test-utils/test-out";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { streamedSteps } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
 import { testOutQuestionsWorkflow } from "./test-out-questions-workflow";
 
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
