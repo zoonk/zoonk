@@ -2,8 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type SchoolAnswer } from "../access/school-answer";
-import { type FoundItem, findInLibrary, foundItemSchema } from "../library/find-in-library";
-import { defineSchoolTask } from "../phone/define-school-task";
+import { type FoundItem, findInLibrary } from "../library/find-in-library";
 import { getMySchools } from "../schools/my-schools";
 import { MAX_TYPED } from "./find-people";
 import { matchWord, toWords } from "./words";
@@ -12,9 +11,7 @@ const MOST_ITEMS = 4;
 const LONGEST_PART = 3;
 const SHORTEST_CODE = 3;
 
-const topicsSchema = z.object({ items: z.array(foundItemSchema) });
-
-export type FoundTopics = z.output<typeof topicsSchema>;
+export type FoundTopics = { items: FoundItem[] };
 
 export const findTopicsInput = z.strictObject({
   schoolId: uuidSchema(),
@@ -72,10 +69,3 @@ export async function findTopics({
     status: answer.status,
   };
 }
-
-export const findSchoolTopics = defineSchoolTask({
-  input: findTopicsInput,
-  name: "findTopics",
-  output: topicsSchema,
-  run: findTopics,
-});

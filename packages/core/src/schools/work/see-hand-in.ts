@@ -61,6 +61,7 @@ export const seeHandIn = defineSchoolRead({
   audiences: ["student"],
   complete: async (seen) => seen && nameCourse(seen),
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeHandIn",
   output: handInSchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {

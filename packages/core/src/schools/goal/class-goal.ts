@@ -137,6 +137,7 @@ export const seeClassGoal = defineSchoolRead({
   area: "learning",
   audiences: ["staff", "student"],
   input: z.strictObject({ classId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeClassGoal",
   output: classGoalSchema.nullable(),
   run: ({ db, now, school: { timeZone } }, { classId }) =>

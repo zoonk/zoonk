@@ -55,7 +55,6 @@ export const setYearDates = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "setYearDates",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, target }, { ends, starts, terms }) => {
     const { id, rules } = await holdUnclosedYear(db, target.id);
@@ -95,7 +94,6 @@ export const splitYear = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ into: z.string(), yearId: uuidSchema() }),
   name: "splitYear",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { into, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
@@ -163,7 +161,6 @@ export const setDayLength = defineSchoolChange({
     yearId: uuidSchema(),
   }),
   name: "setDayLength",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { for: reach, minutes, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);
@@ -229,7 +226,6 @@ export const setSchoolCycle = defineSchoolChange({
   area: "classes",
   input: z.strictObject({ cycle: cycleSchema, yearId: uuidSchema() }),
   name: "setSchoolCycle",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { cycle, yearId }) => {
     const { id, rules } = await holdUnclosedYear(db, yearId);

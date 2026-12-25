@@ -114,7 +114,6 @@ export const seeDiaryToPrint = defineSchoolRead({
   area: "marks",
   input: z.strictObject({ classId: uuidSchema() }),
   name: "seeDiaryToPrint",
-  notOnPhone: "step",
   output: z.object({ mayPrint: z.boolean(), schoolId: z.string() }),
   run: async ({ actor, db, may, now, school }, { classId }) => {
     const isTheirs = await readDiarySubjects({ actor, classId, db, may, now, school });

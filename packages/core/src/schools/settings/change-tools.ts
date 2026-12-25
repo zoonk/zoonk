@@ -18,7 +18,6 @@ export const seeSchoolTools = defineSchoolRead({
   area: "settings",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolTools",
-  notOnPhone: "setup",
   output: toolsSchema,
   run: async ({ school: { kind, plan, settings } }) => {
     const has = (area: SchoolArea) =>
@@ -45,7 +44,6 @@ export const switchSchoolTool = defineSchoolChange({
   area: "settings",
   input: z.strictObject({ on: z.boolean(), schoolId: uuidSchema(), tool: toolSchema }),
   name: "switchSchoolTool",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, school }, { on, tool }) => {
     const { before } = await changeSettings(db, {

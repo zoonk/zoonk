@@ -18,7 +18,6 @@ export const joinPeople = defineSchoolChange({
   area: "people",
   input: z.strictObject({ otherId: uuidSchema(), personId: uuidSchema() }),
   name: "joinPeople",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, now, reach, school }, { otherId, personId }) => {
     // The other record is asked for the same way as this one: by what this person may reach.
@@ -110,7 +109,6 @@ export const splitPeople = defineSchoolChange({
   area: "people",
   input: z.strictObject({ otherId: uuidSchema(), personId: uuidSchema() }),
   name: "splitPeople",
-  notOnPhone: "setup",
   output: z.object({}),
   run: async ({ db, reach }, { otherId, personId }) => {
     if (!(await reach.schoolPerson.findFirst({ where: { id: otherId } }))) {

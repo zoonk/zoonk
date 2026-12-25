@@ -84,6 +84,7 @@ export const seeClassWork = defineSchoolRead({
     return { ...seen, subjects, work };
   },
   input: z.strictObject({ classId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeClassWork",
   output: classWorkSchema,
   run: async ({ actor, db, may, now, school }, { classId }) => {

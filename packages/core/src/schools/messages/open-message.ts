@@ -16,6 +16,7 @@ export const openMessage = defineSchoolChange({
   area: "messages",
   audiences: ["family", "staff"],
   input: onDelivery,
+  isOnPhone: true,
   isPassing: true,
   name: "openMessage",
   output: z.object({}),
@@ -40,6 +41,7 @@ export const stopMessages = defineSchoolChange({
     /** Which try the page's own link went out with. Null for whoever is signed in: the last one. */
     way: z.int().min(0).nullable().default(null),
   }),
+  isOnPhone: true,
   name: "stopMessages",
   output: z.object({ stopped: z.boolean() }),
   run: async ({ actor, db, now }, { deliveryId, stops, way }) => {

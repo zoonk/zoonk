@@ -49,6 +49,7 @@ export const seeFamily = defineSchoolRead({
   area: "people",
   audiences: ["family"],
   input: aboutChild,
+  isOnPhone: true,
   name: "seeFamily",
   output: z.object({
     adults: z.array(
@@ -150,6 +151,7 @@ export const askForAdult = defineSchoolChange({
       z.strictObject({ forget: uuidSchema() }),
     ]),
   }),
+  isOnPhone: true,
   name: "askForAdult",
   output: z.object({}),
   run: async ({ actor, db }, { ask, personId }) => {
@@ -333,6 +335,7 @@ export const chooseLanguage = defineSchoolChange({
   area: "people",
   audiences: ["family"],
   input: aboutChild.extend({ language: z.enum(FAMILY_LANGUAGES) }),
+  isOnPhone: true,
   name: "chooseLanguage",
   output: z.object({}),
   run: async ({ actor, db }, { language }) => {

@@ -34,6 +34,7 @@ export const startLesson = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject(inAssignment),
+  isOnPhone: true,
   isOwnWork: true,
   load: loadToPlay,
   name: "startLesson",
@@ -80,6 +81,7 @@ export const openNextLesson = defineSchoolChange({
     courseId: uuidSchema(),
     lessonId: uuidSchema(),
   }),
+  isOnPhone: true,
   isOwnWork: true,
   load: async ({ courseId, lessonId }) => {
     const [lessons, version] = await Promise.all([
@@ -148,7 +150,6 @@ export const answerGivenLesson = defineSchoolChange({
     return { receivedAt, screen: await loadScreen(stepId) };
   },
   name: "answerGivenLesson",
-  notOnPhone: "step",
   output: z.object({
     outcome: z.union([checked, z.object({ status: z.enum(["invalid", "notFound", "runEnded"]) })]),
   }),
@@ -182,6 +183,7 @@ export const keepLessonPlace = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ ...inWork, place: lessonPlaceSchema }),
+  isOnPhone: true,
   isOwnWork: true,
   load: ({ lessonId, version }) => loadGivenRows({ lessonId, version }),
   name: "keepLessonPlace",
@@ -198,6 +200,7 @@ export const keepLessonClock = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: lessonClockInputSchema,
+  isOnPhone: true,
   isOwnWork: true,
   name: "keepLessonClock",
   output: movedSchema,
@@ -213,6 +216,7 @@ export const finishLesson = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   input: z.strictObject({ ...inWork, skippedWritingStepIds: z.array(uuidSchema()).optional() }),
+  isOnPhone: true,
   isOwnWork: true,
   load: async ({ lessonId, version, workId }) => {
     const start = await askSchoolNow(seeLessonStart, { workId });

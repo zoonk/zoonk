@@ -91,7 +91,6 @@ export const addOwnContact = defineSchoolChange({
     proof: z.string().nullable(),
   }),
   name: "addOwnContact",
-  notOnPhone: "step",
   output: z.object({ contactId: z.string() }),
   run: async ({ actor, db, now, school }, { address, personId, proof }) => {
     const found = readAddress(address, school.place);
@@ -142,6 +141,7 @@ export const removeOwnContact = defineSchoolChange({
   area: "people",
   audiences: ["family"],
   input: aboutChild.extend({ contactId: uuidSchema() }),
+  isOnPhone: true,
   name: "removeOwnContact",
   output: z.object({}),
   run: async ({ actor, db }, { contactId }) => {

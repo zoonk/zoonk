@@ -27,6 +27,7 @@ export const takeCertificate = defineSchoolChange({
   area: "learning",
   audiences: ["student"],
   input: z.strictObject({ classSubjectId: uuidSchema(), courseId: uuidSchema() }),
+  isOnPhone: true,
   isOwnWork: true,
   load: ({ courseId }) => loadCatalogCourse(courseId),
   name: "takeCertificate",
@@ -124,6 +125,7 @@ export const seeCertificates = defineSchoolRead({
   area: "learning",
   audiences: ["family", "staff", "student"],
   input: z.strictObject({ personId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeCertificates",
   output: z.object({
     certificates: z.array(certificateSchema),

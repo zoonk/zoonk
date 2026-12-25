@@ -63,6 +63,7 @@ export const announceAbsence = defineSchoolChange({
     startsOn: z.iso.date(),
     words: z.string().trim().max(MAX_WORDS),
   }),
+  isOnPhone: true,
   name: "announceAbsence",
   output: z.object({}),
   run: async (
@@ -151,6 +152,7 @@ export const takeBackAbsence = defineSchoolChange({
   area: "attendance",
   audiences: ["family"],
   input: z.strictObject({ endsOn: z.iso.date(), personId: uuidSchema(), startsOn: z.iso.date() }),
+  isOnPhone: true,
   name: "takeBackAbsence",
   output: z.object({}),
   run: async ({ db, now, school }, { endsOn, personId: askedId, startsOn }) => {

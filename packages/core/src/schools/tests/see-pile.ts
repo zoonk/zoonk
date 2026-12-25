@@ -39,6 +39,7 @@ export const seePile = defineSchoolRead({
   area: "work",
   forChangers: true,
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "seePile",
   output: pileSchema.nullable(),
   run: async ({ actor, db, now, school, target }, { assignmentId }) => {
@@ -96,6 +97,7 @@ export const listTestsByNumber = defineSchoolList({
   area: "work",
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ number: z.int().min(0), schoolId: uuidSchema() }),
+  isOnPhone: true,
   name: "listTestsByNumber",
   output: z.object({
     found: z

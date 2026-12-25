@@ -119,6 +119,7 @@ export const listToday = defineSchoolList({
     /** The next day's classes too, for a phone that may have no signal then. Each says its day. */
     bringsTomorrow: z.boolean().default(false),
   }),
+  isOnPhone: true,
   name: "listToday",
   output: todaySchema,
   run: async ({ now, personIds, reach, schools }, { bringsTomorrow }) => {

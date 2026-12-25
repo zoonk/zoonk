@@ -91,6 +91,7 @@ async function readGradeNames(db: SchoolsDb, yearIds: readonly string[]) {
 export const seePerson = defineSchoolRead({
   area: "people",
   input: z.strictObject({ personId: uuidSchema() }),
+  isOnPhone: true,
   name: "seePerson",
   output: personSchema.extend({ student: studentSchema }),
   run: async ({ db, may, now, school }, { personId }) => {

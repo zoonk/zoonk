@@ -139,6 +139,7 @@ export const takeAttendance = defineSchoolChange({
   area: "attendance",
   fromQueue: true,
   input: takeAttendanceInput,
+  isOnPhone: true,
   name: "takeAttendance",
   output: savedSchema,
   run: async (

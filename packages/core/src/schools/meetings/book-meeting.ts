@@ -50,6 +50,7 @@ export const seeMeetingTimes = defineSchoolRead({
   area: "messages",
   audiences: ["family"],
   input: onDelivery,
+  isOnPhone: true,
   name: "seeMeetingTimes",
   output: z.object({
     child: z.string(),
@@ -177,6 +178,7 @@ export const bookMeeting = defineSchoolChange({
   area: "messages",
   audiences: ["family"],
   input: onDelivery.extend({ slotId: uuidSchema().nullable() }),
+  isOnPhone: true,
   name: "bookMeeting",
   output: z.object({ startsAt: z.iso.datetime().nullable() }),
   run: async ({ actor, db, now, school }, { deliveryId, slotId }) => {
@@ -208,6 +210,7 @@ export const listMeetingsTogether = defineSchoolList({
   audiences: ["family"],
   from: () => "everySchool",
   input: z.strictObject({}),
+  isOnPhone: true,
   name: "listMeetingsTogether",
   output: z.array(suggestedSchema),
   run: async ({ now, personIds, reach, schools }) => {
@@ -291,6 +294,7 @@ export const bookTogether = defineSchoolChange({
       .max(MOST_TOGETHER),
     slotId: uuidSchema(),
   }),
+  isOnPhone: true,
   name: "bookTogether",
   output: z.object({ booked: z.int() }),
   run: async ({ actor, db, now, school }, { deliveryId, others, slotId }) => {

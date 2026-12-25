@@ -117,8 +117,8 @@ describe("the door the phone apps use", () => {
     });
   });
 
-  it("has nothing of what an office does at a desk, or of what only the server says", async () => {
-    const left = SCHOOL_CAPABILITIES.filter(({ notOnPhone }) => notOnPhone !== null);
+  it("has nothing the phone apps don’t call, such as what only the server says", async () => {
+    const left = SCHOOL_CAPABILITIES.filter(({ isOnPhone }) => !isOnPhone);
 
     const answers = await world.as("principal", () =>
       Promise.all(
@@ -231,19 +231,6 @@ describe("the door the phone apps use", () => {
     await expect(send("takeAttendance", {})).resolves.toMatchObject({ status: 400 });
     await expect(send("takeAttendance", {}, "not-a-key")).resolves.toMatchObject({ status: 400 });
     await expect(send("closeEverything", {})).resolves.toMatchObject({ status: NOT_THERE });
-  });
-
-  it("asks for the second step before what's private, and answers after it", async () => {
-    const { personId } = world.home;
-    await world.signIn("principal");
-    const asked = await send("seeCustody", { personId });
-
-    expect(asked).toMatchObject({ body: { error: { code: "SECOND_STEP_NEEDED" } }, status: 428 });
-
-    // `as` is past it.
-    await expect(
-      world.as("principal", () => send("seeCustody", { personId })),
-    ).resolves.toMatchObject({ status: 200 });
   });
 
   it("says a plan is over, and still opens what's there", async () => {

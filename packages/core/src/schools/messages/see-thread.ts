@@ -114,6 +114,7 @@ export const seeThread = defineSchoolRead({
   area: "messages",
   audiences: ["family", "staff"],
   input: z.strictObject({ deliveryId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeThread",
   output: z.object({
     /** False for what the school's own rules said, which nobody writes back on, and once a family's child left. */
@@ -241,6 +242,7 @@ const reachedSchema = z.object({
 export const seeSentMessage = defineSchoolRead({
   area: "messages",
   input: z.strictObject({ deliveryId: uuidSchema() }),
+  isOnPhone: true,
   name: "seeSentMessage",
   output: z.object({
     at: z.iso.datetime(),

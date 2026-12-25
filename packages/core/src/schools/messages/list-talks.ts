@@ -195,6 +195,7 @@ export const listTalks = defineSchoolList({
   audiences: ["family", "staff"],
   from: () => "everySchool",
   input: z.strictObject({}),
+  isOnPhone: true,
   name: "listTalks",
   output: z.array(talkSchema),
   run: async ({ now, personIds, reach, schools }) => {

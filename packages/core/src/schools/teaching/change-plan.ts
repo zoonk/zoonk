@@ -40,7 +40,6 @@ export const changeClassPlan = defineSchoolChange({
   area: "teaching",
   input: onPlan.extend({ ...seen, content: ownClassSchema, said: saidSchema }),
   name: "changeClassPlan",
-  notOnPhone: "step",
   output: z.object({ revision: z.int() }),
   run: async ({ db }, { content, revision, said, sessionId }) => {
     const session = await lockPlan(db, sessionId);

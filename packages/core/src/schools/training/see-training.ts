@@ -15,7 +15,7 @@ import { getTrainingSeed, readOpenTraining } from "./training-try";
 const DAYS_COUNTED = 365;
 
 /** `code` opens it on zoonk.com, for whoever it belongs to and for anyone who checks it. */
-export const trainingCertificateSchema = z
+const trainingCertificateSchema = z
   .object({
     code: z.string(),
     completedOn: z.iso.date(),
@@ -223,7 +223,6 @@ export const seeTrainingStart = defineSchoolRead({
   forChangers: true,
   input: z.strictObject({ runId: uuidSchema(), schoolId: uuidSchema() }),
   name: "seeTrainingStart",
-  notOnPhone: "step",
   output: z.date().nullable(),
   run: async ({ actor, db }, { runId }) => {
     const row = await db.trainingLesson.findUnique({

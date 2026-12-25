@@ -16,7 +16,6 @@ export const countStudentsBy = defineSchoolRead({
     schoolId: uuidSchema(),
   }),
   name: "countStudentsBy",
-  notOnPhone: "step",
   output: z.object({ parts: z.array(z.object({ key: z.string(), students: z.int() })) }),
   run: async ({ db, now, school }, { by, classId, classIds, gradeKeys }) => {
     const inClasses = new Set(classId ? [classId] : classIds);
