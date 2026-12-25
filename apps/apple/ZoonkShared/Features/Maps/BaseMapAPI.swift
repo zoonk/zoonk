@@ -5,10 +5,10 @@ import Synchronization
 
 /// The base maps' drawings, each kept on the device beside the tag that says whether it changed.
 struct BaseMapAPI: Sendable {
-  /// Each app asks with its own client.
+  /// Each app asks with its own client. It sends the tag as it came: the generated client would
+  /// percent-encode one given to it, and the server would never know it again.
   typealias Ask =
-    @Sendable (Operations.GetBaseMap.Input) async throws
-    -> Operations.GetBaseMap.Output
+    @Sendable (_ id: String, _ etag: String?) async throws -> Operations.GetBaseMap.Output
 
   private let ask: Ask
   private let directory: URL
@@ -30,9 +30,7 @@ struct BaseMapAPI: Sendable {
     let saved = savedMap(id)
 
     do {
-      switch try await ask(
-        .init(path: .init(baseMapId: id), headers: .init(ifNoneMatch: saved?.etag)))
-      {
+      switch try await ask(id, saved?.etag) {
       case .ok(let response):
         let geometry = try response.body.json
         save(SavedBaseMap(etag: response.headers.eTag, geometry: geometry), id: id)

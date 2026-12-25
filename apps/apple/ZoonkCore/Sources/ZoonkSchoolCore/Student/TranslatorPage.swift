@@ -61,7 +61,8 @@ public enum TranslatorPage {
         window.VLibrasWidget.open();
         while (!window.vlibras) await wait(50);
 
-        for (let tries = 0; tries < 60 && window.vlibras.status !== "playing"; tries += 1) await wait(50);
+        const patience = window.vlibras.isPlayingWelcome ? 1200 : 60;
+        for (let tries = 0; tries < patience && window.vlibras.status !== "playing"; tries += 1) await wait(50);
 
         isReady = true;
         tell("signing");
