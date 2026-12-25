@@ -1,5 +1,6 @@
 import "server-only";
 import { DbNull } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -17,7 +18,7 @@ import {
   UNDO_DAYS,
 } from "../joining/_utils/list-contract";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
-import { getCompanyDay, toIsoDay } from "../required/_utils/today";
+import { getCompanyDay } from "../required/_utils/today";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
 import { giveMissing } from "../work/give-missing";

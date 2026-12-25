@@ -1,4 +1,5 @@
 import { type Certificate, type Course, type User } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import {
   CERTIFIED_LEVELS,
   type CertificateFacts,
@@ -7,8 +8,6 @@ import {
   courseCertificateDetailsSchema,
   languageLevelCertificateDetailsSchema,
 } from "../certificate-contract";
-
-const LOGICAL_DATE_LENGTH = 10;
 
 export const CERTIFICATE_FACTS_INCLUDE = {
   course: { select: { isPublished: true, visibility: true } },
@@ -53,7 +52,7 @@ export function toCertificateFacts(row: CertificateRow): CertificateFacts {
     ...NO_DETAILS,
     ...getKindDetails(row),
     code: row.code,
-    completedOn: row.completedOn.toISOString().slice(0, LOGICAL_DATE_LENGTH),
+    completedOn: toIsoDay(row.completedOn),
     courseId: isPublicCourse ? row.courseId : null,
     courseLevel: row.courseLevel,
     kind: row.kind,

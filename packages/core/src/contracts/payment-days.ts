@@ -1,12 +1,5 @@
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractTerms } from "./contract-terms";
-
-function addMonths(day: string, months: number): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  const monthEnd = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months + 1, 0));
-  monthEnd.setUTCDate(Math.min(monthEnd.getUTCDate(), date.getUTCDate()));
-  return monthEnd.toISOString().slice(0, "YYYY-MM-DD".length);
-}
 
 const MONTHS_A_YEAR = 12;
 
@@ -18,12 +11,14 @@ function countMonth(day: string): number {
 function listDueDays({ endsOn, startsOn }: ContractTerms, everyMonths: number | null): string[] {
   const months = countMonth(endsOn) - countMonth(startsOn) + 1;
 
+  const start = new Date(startsOn);
+
   const starts = Array.from({ length: months }, (_, index) => index).filter(
-    (month) => month % (everyMonths ?? months) === 0 && addMonths(startsOn, month) <= endsOn,
+    (month) => month % (everyMonths ?? months) === 0 && toIsoDay(addMonths(start, month)) <= endsOn,
   );
 
   return starts.map((month) => {
-    const due = addIsoDays({ day: addMonths(startsOn, month + 1), days: -1 });
+    const due = toIsoDay(addDays(addMonths(start, month + 1), -1));
     return due < endsOn ? due : endsOn;
   });
 }

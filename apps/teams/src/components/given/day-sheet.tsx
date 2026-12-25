@@ -3,7 +3,7 @@
 import { FactSheet } from "@/components/company/fact-sheet";
 import { GiveWhen } from "@/components/give/give-when";
 import { type When, getFridays } from "@/components/give/giving";
-import { toIsoDay } from "@/lib/days";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 

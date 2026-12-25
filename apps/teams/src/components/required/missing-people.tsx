@@ -7,7 +7,6 @@ import { useAway } from "@/components/people/away-sheet";
 import { AwayUntil } from "@/components/results/person";
 import { useChange } from "@/components/use-change";
 import { excusePersonAction } from "@/lib/actions/required-actions";
-import { toIsoDay } from "@/lib/days";
 import {
   ListGroup,
   ListRow,
@@ -22,6 +21,7 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { UndoIcon, UserMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";

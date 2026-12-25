@@ -1,7 +1,8 @@
+import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { z } from "zod";
-import { addDays, isWorkingDay } from "../work/_utils/days";
+import { isWorkingDay } from "../work/_utils/days";
 
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
 const MINUTES_PER_HOUR = 60;

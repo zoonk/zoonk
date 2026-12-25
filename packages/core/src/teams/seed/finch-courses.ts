@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { readChanges, submitChanges } from "../../brands/changes/_utils/submit-changes";
 import { type CompanyAuthor } from "../../companies/get-company-editor";
@@ -249,7 +250,7 @@ async function askFromTheirAi(finch: CompanyWriter): Promise<void> {
     input: {
       batchId,
       give: {
-        by: { day: finch.day(-16).toISOString().slice(0, "2027-01-15".length), kind: "day" },
+        by: { day: toIsoDay(finch.day(-16)), kind: "day" },
         everyMonths: null,
         to: { groupIds: warehouse ? [warehouse.id] : [], kind: "teams" },
         what: { kind: "newCourse" },

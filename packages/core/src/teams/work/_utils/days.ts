@@ -1,13 +1,4 @@
-import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
-
-/** Days are UTC midnights, the way the database's date columns read. */
-export function addDays(day: Date, days: number): Date {
-  return new Date(day.getTime() + days * MS_PER_DAY);
-}
-
-export function daysBetween(from: Date, to: Date): number {
-  return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
-}
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 
 export function toWeekday(day: Date): number {
   return day.getUTCDay() || DAYS_PER_WEEK;
@@ -15,19 +6,4 @@ export function toWeekday(day: Date): number {
 
 export function isWorkingDay(day: Date, days: readonly number[]): boolean {
   return days.includes(toWeekday(day));
-}
-
-export function addMonths(day: Date, months: number): Date {
-  const month = day.getUTCMonth() + months;
-  const moved = new Date(Date.UTC(day.getUTCFullYear(), month, day.getUTCDate()));
-  const lastOfMonth = new Date(Date.UTC(day.getUTCFullYear(), month + 1, 0));
-  return moved > lastOfMonth ? lastOfMonth : moved;
-}
-
-export function earliest(...days: readonly Date[]): Date {
-  return new Date(Math.min(...days.map((day) => day.getTime())));
-}
-
-export function latest(...days: readonly Date[]): Date {
-  return new Date(Math.max(...days.map((day) => day.getTime())));
 }

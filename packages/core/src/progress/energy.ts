@@ -1,4 +1,4 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 export const DAILY_DECAY = 1;
@@ -44,7 +44,7 @@ export function projectCurrentEnergy({
     return { currentEnergy: MIN_ENERGY, effectiveDate };
   }
 
-  const dayDifference = Math.round((effectiveDate.getTime() - cursor.date.getTime()) / MS_PER_DAY);
+  const dayDifference = daysBetween(cursor.date, effectiveDate);
 
   const inactiveDayCount = Math.max(0, dayDifference - 1);
   const currentEnergy = clampEnergy(cursor.energyAtEnd - inactiveDayCount * DAILY_DECAY);

@@ -6,7 +6,7 @@ import { getDayAfter } from "@zoonk/core/contracts/contract-needs";
 import { type ContractFacts } from "@zoonk/core/contracts/contract-terms";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
-import { daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
+import { daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 
 /** This close to its end, a new plan is the next one and not a change to this one. */
 const RENEWAL_DAYS = 90;
@@ -44,10 +44,6 @@ export function toFacts(contract: ShownContract): ContractFacts {
     notes,
     orderNumber,
   };
-}
-
-function toIsoDay(day: Date): string {
-  return day.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
 function getStart(running: ShownContract | null, today: string): string {

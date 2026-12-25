@@ -3,10 +3,11 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { findPlus } from "../../plus/find-plus";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
-import { addDays, fromIsoDate, toIsoDate } from "../path/plan-date";
+import { fromIsoDate, toIsoDate } from "../path/plan-date";
 import { isReviewOff, readPracticeAmount } from "../path/study-choices";
 import { type PlanOperation } from "../plan-contract";
 import { type PlanContext } from "./plan-context";

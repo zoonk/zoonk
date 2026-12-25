@@ -1,8 +1,8 @@
 import { prisma } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { addDays } from "../work/_utils/days";
 import { seedTeams } from "./seed-teams";
 
 const NOW = new Date();

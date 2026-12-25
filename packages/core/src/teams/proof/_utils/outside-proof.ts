@@ -1,5 +1,6 @@
 import "server-only";
 import { type TeamsProof, type TransactionClient } from "@zoonk/db";
+import { addDays, addMonths } from "@zoonk/utils/calendar-day";
 import { createCertificateCode } from "../../../certificates/_utils/certificate-code";
 import { pickClause } from "../../../requirements/applies-to";
 import { findLawCard } from "../../../requirements/requirements";
@@ -7,7 +8,6 @@ import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
 import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
-import { addDays, addMonths } from "../../work/_utils/days";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";

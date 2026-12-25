@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { type TeamsRow } from "@zoonk/db/teams-models";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../teams/access/system-db";
 import { FEWEST_PEOPLE, type PersonScores, findHardest } from "../teams/work/same-without-anyone";
 import { type HardTopic, hardTopicsSchema } from "./hard-topics";
@@ -95,7 +95,7 @@ async function writeForGroup({
         groupId,
         kind: "hardPractice",
         topics: hardTopicsSchema.parse(topics),
-        week: new Date(now.toISOString().slice(0, "2026-12-28".length)),
+        week: toUTCMidnight(now),
       },
     ],
     skipDuplicates: true,

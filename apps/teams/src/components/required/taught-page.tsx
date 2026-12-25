@@ -1,8 +1,8 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { toIsoDay } from "@/lib/days";
 import { getGroups } from "@/lib/reads";
 import { getRequirement } from "@/lib/required-reads";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { RecordTaught } from "./record-taught";

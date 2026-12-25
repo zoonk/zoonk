@@ -1,3 +1,4 @@
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DAILY_DECAY, type EnergyCursor, MIN_ENERGY, projectCurrentEnergy } from "../energy";
 
@@ -9,18 +10,13 @@ export type EnergyTimelineProjection = {
 type EnergyTimelineSummary = { dayCount: number; energySum: number };
 type EnergyTimelineSegment = { cursor: EnergyCursor; endDate: Date };
 
-/** Dates are UTC-midnight local-day labels, so timestamp distance counts calendar days exactly. */
-function getDateDifference({ endDate, startDate }: { endDate: Date; startDate: Date }): number {
-  return Math.round((endDate.getTime() - startDate.getTime()) / MS_PER_DAY);
-}
-
 function sortEnergyCursors(cursors: EnergyCursor[]): EnergyCursor[] {
   return cursors.toSorted((first, second) => first.date.getTime() - second.date.getTime());
 }
 
 /** The next stored cursor is authoritative; gap projection must not include its date. */
 function getMissingDayCount({ cursor, endDate }: { cursor: EnergyCursor; endDate: Date }): number {
-  return Math.max(0, getDateDifference({ endDate, startDate: cursor.date }) - 1);
+  return Math.max(0, daysBetween(cursor.date, endDate) - 1);
 }
 
 function getEnergyAfterDays({
@@ -100,15 +96,9 @@ function buildVisibleMissingDays({
 }): EnergyCursor[] {
   const boundedEndDate = endDate < visibleEndDate ? endDate : visibleEndDate;
 
-  const firstDayOffset = Math.max(
-    1,
-    getDateDifference({ endDate: visibleStartDate, startDate: cursor.date }),
-  );
+  const firstDayOffset = Math.max(1, daysBetween(cursor.date, visibleStartDate));
 
-  const missingDayCount = Math.max(
-    0,
-    getDateDifference({ endDate: boundedEndDate, startDate: cursor.date }) - firstDayOffset,
-  );
+  const missingDayCount = Math.max(0, daysBetween(cursor.date, boundedEndDate) - firstDayOffset);
 
   return Array.from({ length: missingDayCount }, (_, dayIndex) => {
     const dayOffset = firstDayOffset + dayIndex;

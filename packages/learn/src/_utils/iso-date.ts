@@ -8,7 +8,7 @@ import {
   getIsoDateOptions,
   isoDateToUtc,
 } from "@zoonk/utils/date-format";
-import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
+import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { useFormatter } from "next-intl";
 import { useLearnerClock } from "./learner-clock";
 import { getMomentDateOptions, getMomentDays } from "./moment-date";
@@ -16,18 +16,12 @@ import { getMomentDateOptions, getMomentDays } from "./moment-date";
 function getTodayInZone({ now, timeZone }: { now: Date; timeZone: string | null }): string {
   const zone = timeZone && isValidTimeZone(timeZone) ? timeZone : "UTC";
 
-  return getDateInTimeZone({ date: now, timeZone: zone })
-    .toISOString()
-    .slice(0, "YYYY-MM-DD".length);
+  return getIsoDay({ now, timeZone: zone });
 }
 
 /** Core counts a goal's or draft's days in its zone, UTC without one, so date pickers do too. */
 export function useTodayInZone(timeZone: string | null): string {
   return getTodayInZone({ now: useLearnerClock().now, timeZone });
-}
-
-export function daysBetween(from: string, to: string): number {
-  return Math.round((isoDateToUtc(to).getTime() - isoDateToUtc(from).getTime()) / MS_PER_DAY);
 }
 
 type DateOptions = Omit<DateFormat, "role">;

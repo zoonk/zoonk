@@ -1,5 +1,6 @@
 import { readNewsletterSubscribersForExport } from "@/data/newsletter/list-newsletter-subscribers";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { parseNewsletterFilters } from "../_utils/newsletter-list-params";
 
 const HEADER = ["email", "locale", "source", "subscribed_at"];
@@ -51,7 +52,7 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const filters = parseNewsletterFilters(Object.fromEntries(searchParams));
-  const day = new Date().toISOString().slice(0, "YYYY-MM-DD".length);
+  const day = toIsoDay(new Date());
 
   return new Response(csvStream(readNewsletterSubscribersForExport(filters)), {
     headers: {

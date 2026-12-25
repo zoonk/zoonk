@@ -1,10 +1,10 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { isLastOwner } from "../people/_utils/is-last-owner";
 import { readToday } from "../people/_utils/read-today";
-import { toIsoDay } from "../required/_utils/today";
 
 /**
  * They go on until then, with a page of what goes with them. The company's morning ends their stay once it

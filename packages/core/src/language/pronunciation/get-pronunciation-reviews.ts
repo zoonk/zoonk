@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -91,7 +92,7 @@ async function findNextPronunciationDay({
 
   const count = ahead.filter((review) => review.dueAt && review.dueAt < end).length;
 
-  return { count, day: localDate.toISOString().slice(0, 10) };
+  return { count, day: toIsoDay(localDate) };
 }
 
 export async function getPronunciationReviews(

@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
@@ -5,7 +6,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockTraining } from "../trainings/lock-training";
 import { findCompanyAsk, isTickGood } from "./_utils/duties";
-import { getCompanyDay, toIsoDay } from "./_utils/today";
+import { getCompanyDay } from "./_utils/today";
 import { readCompanyPart } from "./company-part";
 
 /** What's kept here, such as the policy people sign, nobody ticks. */
