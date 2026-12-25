@@ -97,9 +97,9 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
 
 describe("a completed call's review", () => {
   beforeEach(async () => {
-    vi.mocked(writeConversationFeedback)
-      .mockClear()
-      .mockResolvedValue(taskResult({ ...CALL_REVIEW, understood: 1 }));
+    vi.mocked(writeConversationFeedback).mockResolvedValue(
+      taskResult({ ...CALL_REVIEW, understood: 1 }),
+    );
   });
 
   afterEach(cleanupTestCalls);

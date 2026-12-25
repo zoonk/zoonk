@@ -3,6 +3,7 @@ import { del } from "@vercel/blob";
 import { checkClipEnding } from "@zoonk/ai/tasks/audio/check-clip-ending";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile } from "../_test-utils/blob-uploads";
 import { generatedProvenance } from "../_test-utils/generated-provenance";
@@ -13,13 +14,7 @@ const clipAudio = new Uint8Array([7, 8, 9]);
 const analytics = { distinctId: "learner", traceId: "check-run" };
 
 function heard(added: "none" | "sound" | "speech") {
-  vi.mocked(checkClipEnding).mockResolvedValue({
-    data: { added, heard: "vivo in casa" },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(checkClipEnding).mockResolvedValue(taskResult({ added, heard: "vivo in casa" }));
 }
 
 function storedClip() {

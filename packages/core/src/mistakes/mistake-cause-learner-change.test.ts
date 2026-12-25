@@ -2,18 +2,13 @@ import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { db, foundRow } from "@zoonk/db";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { MISTAKE_CAUSE } from "../../../testing/src/fixtures/mistake-causes";
 import { resolveMistakeCause } from "./resolve-mistake-cause";
 
 function classifiedAs(cause: "gap" | "trap") {
-  vi.mocked(classifyMistakeCause).mockResolvedValueOnce({
-    data: { cause },
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(classifyMistakeCause).mockResolvedValueOnce(taskResult({ cause }));
 }
 
 describe(resolveMistakeCause, () => {

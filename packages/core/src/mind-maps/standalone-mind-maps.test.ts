@@ -10,8 +10,9 @@ import { PHOTOSYNTHESIS_MAP } from "@zoonk/testing/fixtures/mind-maps";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { getPrivateImageFolder } from "@zoonk/utils/user-blobs";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../_test-utils/merged-upload";
 import { signInLearner } from "../_test-utils/sign-in-learner";
@@ -46,16 +47,7 @@ import {
 /** Words only the learner typed: none may reach anything shared. */
 const SENTINEL = "Zxqvlemon";
 
-const provenance = {
-  generatedAt: "2026-12-10T12:00:00.000Z",
-  latencyMs: 1000,
-  model: "anthropic/claude-haiku-5.5",
-  promptVersion: "test",
-  provider: "anthropic",
-  requestedModel: "anthropic/claude-haiku-5.5",
-  runId: "test-run",
-  usage: {},
-};
+const { provenance } = taskResult(null, { model: "anthropic/claude-haiku-5.5" });
 
 function topicReading(title: string): MindMapRequestReading {
   return {
@@ -68,13 +60,9 @@ function topicReading(title: string): MindMapRequestReading {
 }
 
 function readAs(reading: MindMapRequestReading) {
-  vi.mocked(readMindMapRequest).mockResolvedValue({
-    data: reading,
-    provenance,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(readMindMapRequest).mockResolvedValue(
+    taskResult(reading, { model: "anthropic/claude-haiku-5.5" }),
+  );
 }
 
 function analytics(runId = randomUUID()): MindMapAnalytics {
@@ -176,13 +164,9 @@ describe("standalone mind maps", () => {
 
     vi.mocked(decideLibraryIdentity).mockResolvedValue({ match: null, verdicts: [] });
 
-    vi.mocked(generateMindMapStructure).mockResolvedValue({
-      data: PHOTOSYNTHESIS_MAP,
-      provenance,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(generateMindMapStructure).mockResolvedValue(
+      taskResult(PHOTOSYNTHESIS_MAP, { model: "anthropic/claude-haiku-5.5" }),
+    );
 
     vi.mocked(generateMindMapImage).mockResolvedValue({
       data: { image, mediaType: "image/webp" },
@@ -198,11 +182,6 @@ describe("standalone mind maps", () => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
     storeBlobUploads();
     serveStoredFile({ data: image, mediaType: "image/webp" });
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
   it("makes one request for a submit sent twice at once, and refuses its key with other words", async () => {

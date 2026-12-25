@@ -2,6 +2,7 @@ import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { applyFix, proposeFix, question, signInProposer } from "./_test-utils/content-fix-steps";
@@ -72,12 +73,11 @@ function proposeRewrite({ check, lesson, reading }: Awaited<ReturnType<typeof ma
 
 function markedAs(quotes: { example: string | null; underline: string | null }) {
   vi.mocked(tagLesson).mockImplementationOnce(async ({ screens }) => ({
-    data: { ideas: [], screens: screens.map(() => ({ ...quotes, icon: null, ideaIndex: null })) },
+    ...taskResult({
+      ideas: [],
+      screens: screens.map(() => ({ ...quotes, icon: null, ideaIndex: null })),
+    }),
     output: {} as never,
-    provenance: {} as never,
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
   }));
 }
 

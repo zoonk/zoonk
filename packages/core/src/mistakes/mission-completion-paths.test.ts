@@ -12,6 +12,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -168,37 +169,20 @@ const VISIT = [
 
 describe("missions completed outside a study block", () => {
   beforeEach(async () => {
-    vi.mocked(writeConversationFeedback).mockResolvedValue({
-      data: {
+    vi.mocked(writeConversationFeedback).mockResolvedValue(
+      taskResult({
         communication: "You arranged a visit.",
         corrections: [],
         pronunciation: [],
         strength: null,
         understood: 2,
-      },
-      provenance: {
-        generatedAt: new Date().toISOString(),
-        latencyMs: 1,
-        model: "openai/gpt-6-luna",
-        promptVersion: "v-test",
-        provider: "openai",
-        requestedModel: "openai/gpt-6-luna",
-        runId: "run-test",
-        usage: {},
-      },
-      systemPrompt: "",
-      usage: undefined as never,
-      userPrompt: "",
-    });
+      }),
+    );
 
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
-    vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
-  afterEach(async () => {
-    await cleanupTestCalls();
-    vi.useRealTimers();
-  });
+  afterEach(cleanupTestCalls);
 
   it("completes a pronunciation mission with only the points its answers earned", async () => {
     const { goal, user } = await signedInLearner();

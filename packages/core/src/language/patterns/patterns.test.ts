@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
@@ -76,22 +77,7 @@ function mockPatternFound(
     | typeof PATTERN_OUTPUT
     | (Omit<typeof PATTERN_OUTPUT, "kind"> & { kind: "typos" }) = PATTERN_OUTPUT,
 ) {
-  vi.mocked(findMistakePattern).mockResolvedValue({
-    data,
-    provenance: {
-      generatedAt: new Date().toISOString(),
-      latencyMs: 1,
-      model: "m",
-      promptVersion: "v",
-      provider: "p",
-      requestedModel: "m",
-      runId: "r",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: undefined as never,
-    userPrompt: "",
-  });
+  vi.mocked(findMistakePattern).mockResolvedValue(taskResult(data));
 }
 
 describe(writeLanguageStepEvidence, () => {

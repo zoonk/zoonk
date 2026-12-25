@@ -1,15 +1,13 @@
 import { db, eq, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
-import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { importBrandTickets } from "./tickets";
 
 const group = vi.hoisted(() => vi.fn());
 vi.mock("@zoonk/ai/tasks/brands/group-brand-tickets", () => ({ groupBrandTickets: group }));
-
-const provenance = generatedProvenance({ generatedAt: new Date() });
 
 describe("Ticket imports", () => {
   it("counts a double submission once before payment and preserves the starter it matches", async () => {
@@ -18,15 +16,14 @@ describe("Ticket imports", () => {
     const organizationId = organization.id;
     const csv = "subject,body\nlate invoice,private\noverdue,secret\nexport,other";
 
-    group.mockResolvedValue({
-      data: {
+    group.mockResolvedValue(
+      taskResult({
         groups: [
           { existing: 0, tickets: [0, 1], title: problem.title },
           { existing: null, tickets: [2], title: "Export my invoices" },
         ],
-      },
-      provenance,
-    });
+      }),
+    );
 
     const results = await Promise.all([
       importBrandTickets({ csv, organizationId }),
@@ -66,15 +63,14 @@ describe("Ticket imports", () => {
       .set({ ticketCount: 40 })
       .where(eq(tables.brandProblems.id, problem.id));
 
-    group.mockRejectedValueOnce(new Error("Model unavailable")).mockResolvedValue({
-      data: {
+    group.mockRejectedValueOnce(new Error("Model unavailable")).mockResolvedValue(
+      taskResult({
         groups: [
           { existing: null, tickets: [0], title: "Find Maria's late invoice" },
           { existing: null, tickets: [1], title: "Export my invoices" },
         ],
-      },
-      provenance,
-    });
+      }),
+    );
 
     await expect(send()).rejects.toThrow("Model unavailable");
     await expect(send()).resolves.toStrictEqual({ status: "limited" });
@@ -113,10 +109,9 @@ describe("Ticket imports", () => {
 
     group
       .mockReset()
-      .mockResolvedValue({
-        data: { groups: [{ existing: 0, tickets: [0, 1], title: problem.title }] },
-        provenance,
-      });
+      .mockResolvedValue(
+        taskResult({ groups: [{ existing: 0, tickets: [0, 1], title: problem.title }] }),
+      );
 
     const ask = (questions: string) => importBrandTickets({ organizationId, questions });
 
@@ -139,11 +134,10 @@ describe("Ticket imports", () => {
     const send = () => importBrandTickets({ csv: "subject\nWhere is my order", organizationId });
 
     group
-      .mockResolvedValueOnce({ data: { groups: [] }, provenance })
-      .mockResolvedValueOnce({
-        data: { groups: [{ existing: null, tickets: [0], title: "Follow my order" }] },
-        provenance,
-      });
+      .mockResolvedValueOnce(taskResult({ groups: [] }))
+      .mockResolvedValueOnce(
+        taskResult({ groups: [{ existing: null, tickets: [0], title: "Follow my order" }] }),
+      );
 
     // A file with nothing to use changes nothing, and one that has something replaces the last file.
     await send();
