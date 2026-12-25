@@ -2,7 +2,8 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { z } from "zod";
 import { pressBilling } from "../../brands/billing/ask-billing";
-import { findLivePlan } from "../../companies/money/find-live-plan";
+import { findRunAhead } from "../../companies/money/contract-runs";
+import { findLivePlan, readContractRuns } from "../../companies/money/find-live-plan";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
@@ -67,6 +68,13 @@ export async function closeCompany(company: string): Promise<TeamsAnswer<object>
   }
 
   const { organizationId } = authorizePayer.output.parse(answer.data);
+  const contracts = await readContractRuns(prisma, { organizationId, planName: TEAMS_PLAN.name });
+
+  // Before the card, so nobody loses it to a company that stays open. One that starts later would open a bill.
+  if (findRunAhead(contracts, new Date())) {
+    return { reason: "contract", status: "refused" };
+  }
+
   await pressBilling({ ask: "endTeamsCard", organizationId });
   return changeTeams(markClosed, { company, input: {} });
 }

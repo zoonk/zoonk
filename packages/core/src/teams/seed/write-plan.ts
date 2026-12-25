@@ -1,5 +1,6 @@
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { prisma } from "@zoonk/db";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { openPeriod } from "../../brands/billing/_utils/period";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
@@ -15,6 +16,7 @@ async function writeOldRate(): Promise<void> {
   });
 }
 
+/** The 1st of a month, as a day. */
 function monthOf(now: Date, months = 0): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + months, 1));
 }
@@ -65,13 +67,17 @@ export async function writePlan({
   organizationId,
   pays,
   people,
+  timeZone,
 }: {
   country: string;
   now: Date;
   organizationId: string;
   pays: "card" | "contract";
   people: number;
+  timeZone: string;
 }): Promise<void> {
+  const startOf = (localDate: Date) => getStartOfLocalDay({ localDate, timeZone });
+
   const { id } = await prisma.subscription.findFirstOrThrow({
     select: { id: true },
     where: { plan: TEAMS_PLAN.name, referenceId: organizationId },
@@ -81,8 +87,8 @@ export async function writePlan({
 
   await prisma.subscription.update({
     data: {
-      periodEnd: pays === "card" ? monthOf(now, 1) : monthOf(now, 11),
-      periodStart: monthOf(now),
+      periodEnd: startOf(pays === "card" ? monthOf(now, 1) : monthOf(now, 11)),
+      periodStart: startOf(monthOf(now)),
     },
     where: { id },
   });
