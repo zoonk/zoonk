@@ -1,7 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
-import { getPersonDay } from "../required/_utils/today";
+import { getCompanyDay } from "../required/_utils/today";
 import { findOurTrainings } from "../required/our-trainings";
 import { earliest } from "./_utils/days";
 import { lockPeople, lockWork } from "./_utils/lock-people";
@@ -107,7 +107,7 @@ export async function startWork(
       data: {
         language,
         plannedMinutes,
-        startedOn: work.startedOn ?? getPersonDay({ company, now, person: work.person }),
+        startedOn: work.startedOn ?? getCompanyDay(company, now),
         trainingVersion: await findVersionToTake(tx, work),
       },
       where: { id: workId },

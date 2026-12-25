@@ -8,17 +8,17 @@ type Placed = {
   person: Pick<TeamsPerson, "timeZone">;
 };
 
-/** Where the company is, which is the day its counts are of. */
+/** Where the company is, which is the day of its counts and of every record. */
 export function getCompanyDay({ timeZone }: Pick<TeamsCompany, "timeZone">, now: Date): Date {
   return getDateInTimeZone({ date: now, timeZone });
 }
 
-/** Where the person works, which is the day a certificate prints. */
+/** Where somebody is, by their own browser: for what we write to them, never for a record. */
 export function getPersonDay({ company, now, person }: Placed): Date {
   return getDateInTimeZone({ date: now, timeZone: person.timeZone ?? company.timeZone });
 }
 
-/** The last day a paper of theirs can be from: it may be tomorrow already where they work. */
+/** The last day a paper they send can be from. It may be tomorrow already where they are. */
 export function getLastDayReached({ company, now, person }: Placed): Date {
   return latest(getCompanyDay(company, now), getPersonDay({ company, now, person }));
 }

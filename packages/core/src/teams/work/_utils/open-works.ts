@@ -3,7 +3,7 @@ import { type prisma } from "@zoonk/db";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
 import { findPlaces } from "../../path/_utils/find-who";
-import { getPersonDay } from "../../required/_utils/today";
+import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 import { latest } from "./days";
@@ -74,7 +74,7 @@ export async function addTheirs(
         personId === work.personId && trainingId === work.trainingId && workId !== work.id,
     ),
     parts: parts.filter(({ workId }) => workId === work.id),
-    today: getPersonDay({ company, now, person: work.person }),
+    today: getCompanyDay(company, now),
     work: { ...work, assignment: { ...work.assignment, checkerId: checkerOf(work) } },
   }));
 }
@@ -82,16 +82,15 @@ export async function addTheirs(
 export type OpenWork = Awaited<ReturnType<typeof readOpenWorks>>[number];
 
 /**
- * Where the person works: a lesson, a practice, a policy they signed, the day somebody taught it. A sheet
- * signed by hand only says it happened, so the day its photo came in is never one. Null while nothing of it
- * happened.
+ * A lesson, a practice, a policy they signed, the day somebody taught it. A sheet signed by hand only says it
+ * happened, so the day its photo came in is never one. Null while nothing of it happened.
  */
 export function findLastDay({
   company,
   parts,
   work,
 }: Pick<OpenWork, "company" | "parts" | "work">): Date | null {
-  const toDay = (now: Date) => getPersonDay({ company, now, person: work.person });
+  const toDay = (moment: Date) => getCompanyDay(company, moment);
   const signed = signatureSchema.safeParse(work.signature).data?.policy;
 
   const days = [
