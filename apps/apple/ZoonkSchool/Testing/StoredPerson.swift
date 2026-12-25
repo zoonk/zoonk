@@ -19,6 +19,8 @@
       /// Given only once this other operation was asked, such as a message read again after its
       /// answer.
       var after: String?
+      /// How long it takes to come, for a slow line.
+      var seconds: Double?
       /// 0 is no signal.
       var status = 200
       var body: JSONValue?
@@ -27,7 +29,7 @@
       var type: String?
 
       private enum Keys: CodingKey {
-        case operation, sent, token, after, status, body, base64, type
+        case operation, sent, token, after, seconds, status, body, base64, type
       }
 
       init(from decoder: any Decoder) throws {
@@ -36,6 +38,7 @@
         sent = try values.decodeIfPresent(JSONValue.self, forKey: .sent)
         token = try values.decodeIfPresent(String.self, forKey: .token)
         after = try values.decodeIfPresent(String.self, forKey: .after)
+        seconds = try values.decodeIfPresent(Double.self, forKey: .seconds)
         status = try values.decodeIfPresent(Int.self, forKey: .status) ?? 200
         body = try values.decodeIfPresent(JSONValue.self, forKey: .body)
         base64 = try values.decodeIfPresent(Data.self, forKey: .base64)
@@ -155,6 +158,7 @@
         return (HTTPResponse(status: .notFound), nil)
       }
 
+      if let seconds = answer.seconds { try await Task.sleep(for: .seconds(seconds)) }
       guard answer.status > 0 else { throw URLError(.notConnectedToInternet) }
 
       return (
