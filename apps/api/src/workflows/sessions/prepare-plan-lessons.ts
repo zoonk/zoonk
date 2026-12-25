@@ -38,18 +38,14 @@ async function startGuestLesson({
     return;
   }
 
-  const lesson = await requestGuestLessonStep({
-    lessonId,
-    platform: analytics.platform ?? null,
-    userId: input.userId,
-  });
+  const lesson = await requestGuestLessonStep({ lessonId, userId: input.userId });
 
   if (lesson) {
     const plan = planManifest ? { planGoalId: input.goalId, planManifest } : {};
 
     await startOnce(
       lessonContentWorkflow,
-      [{ ...lesson, ...plan, analytics, wait: "learner" }],
+      [{ ...plan, analytics, forExam: lesson.forExam, lessonId, wait: "learner" }],
       getLessonContentHookToken(lessonId),
     );
   }
@@ -177,7 +173,6 @@ export async function outlineAndReselect({
   }
 
   const outlines = await listPlanOutlines({ goalId: input.goalId, skillIds });
-  const needed = new Set(skillIds);
   const waiting: string[] = [];
 
   await startAll(
@@ -190,16 +185,7 @@ export async function outlineAndReselect({
       });
 
       started.push(outline.courseId);
-
-      if (
-        outline.bands.some(
-          (band) =>
-            band.skills.some((skill) => needed.has(skill.id)) ||
-            band.extend?.some(({ skill }) => needed.has(skill.id)),
-        )
-      ) {
-        waiting.push(runId);
-      }
+      waiting.push(runId);
     }),
   );
 
