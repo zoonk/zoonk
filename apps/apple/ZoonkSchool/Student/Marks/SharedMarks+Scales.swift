@@ -2,7 +2,7 @@ import Foundation
 import ZoonkSchoolsAPI
 
 typealias SharedSubject = SchoolSchemas.SharedSubject
-typealias SharedPart = SharedSubject.PartsPayloadPayload
+typealias SharedPart = SchoolSchemas.SharedPart
 typealias SharedTest = SchoolSchemas.SharedTest
 
 extension MarkScale {
