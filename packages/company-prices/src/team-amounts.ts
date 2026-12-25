@@ -35,7 +35,7 @@ const UNIT = 100;
 
 /**
  * Each line is a count times the price the page says, so anybody can check it by hand. One person
- * alone pays nothing.
+ * alone has no monthly price, and is only trying it.
  */
 export function estimateTeamMonth({
   currency,
