@@ -205,7 +205,8 @@ internal fun ExamResultSection(
     val maxError = maxScore.isNotBlank() && (parsedMax == null || parsedMax <= 0 || parsedMax > MAX_SCORE)
     // An untouched score goes out as it was saved, on whatever scale: a save replaces the whole result.
     val kept = latest?.takeIf { score == savedAnswerText(scored?.score, locale) && maxScore == savedAnswerText(scored?.maxScore, locale) }
-    val canSave = (score.isNotBlank() || kept?.score != null || passed != null) && scoreError == null && !maxError
+    val unchanged = kept != null && passed == kept.passed
+    val canSave = !unchanged && (score.isNotBlank() || kept?.score != null || passed != null) && scoreError == null && !maxError
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

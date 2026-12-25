@@ -541,7 +541,12 @@ private struct ExamResultSection: View {
       !$0.isEmpty && Self.number($0) == nil
     }
 
-    return !unreadable
+    let changed =
+      score.wrappedValue != Self.text(scored?.score)
+      || maxScore.wrappedValue != Self.text(scored?.maxScore)
+      || passed.wrappedValue != ExamResultForm.Passed(exam.result?.passed)
+
+    return changed && !unreadable
       && (parsedScore != nil || kept?.score != nil || passed.wrappedValue != .unknown)
   }
 

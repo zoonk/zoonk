@@ -132,7 +132,9 @@ export function ExamResultSection() {
     score: parsedScore,
   };
 
-  const canSave = scored.score !== null || passed !== "unknown";
+  const changed = score !== saved.score || maxScore !== saved.maxScore || passed !== saved.passed;
+
+  const canSave = changed && (scored.score !== null || passed !== "unknown");
 
   async function submit() {
     setStatus("pending");
