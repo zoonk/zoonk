@@ -3,14 +3,12 @@ package com.zoonk.schools.student.talk
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +57,7 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.study.ReadPage
 import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.well
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
@@ -145,12 +144,12 @@ private fun Helper(
     Column(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(24.dp))
+            .well(24.dp)
             .padding(horizontal = 24.dp, vertical = 40.dp),
         Arrangement.spacedBy(20.dp),
         Alignment.CenterHorizontally,
     ) {
-        Face(helper.initials, size = 96.dp)
+        Face(helper.initials, size = 96.dp, color = MaterialTheme.colorScheme.surface)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(helper.name, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall)
             helper.place?.let {

@@ -45,6 +45,7 @@ import com.zoonk.schools.api.models.SeeHandInOutputReplyPointsInner
 import com.zoonk.schools.api.models.SeeOwnReplyOutput
 import com.zoonk.schools.api.models.TextToReadFirst
 import com.zoonk.schools.ui.DayRows
+import com.zoonk.schools.ui.well
 import com.zoonk.android.R as ZoonkR
 
 /** What a teacher wrote back, first on the page it's about. */
@@ -54,7 +55,7 @@ internal fun TeacherWords(words: String) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(16.dp))
+            .well(16.dp)
             .padding(16.dp)
             .semantics(mergeDescendants = true) { contentDescription = label },
         Arrangement.spacedBy(12.dp),
@@ -102,10 +103,8 @@ internal fun TextsFirst(
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerLow,
-                            RoundedCornerShape(16.dp),
-                        ).padding(16.dp),
+                        .well(16.dp)
+                        .padding(16.dp),
                     Arrangement.spacedBy(8.dp),
                 ) {
                     Text(text.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
