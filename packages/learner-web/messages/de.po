@@ -990,6 +990,12 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Einstellungen"
 
+#: src/components/account/user-dropdown-menu.tsx
+#: src/settings/settings-links.tsx
+msgctxt "YdeDw6"
+msgid "Get the app"
+msgstr "App herunterladen"
+
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx
 #: src/settings/settings-links.tsx

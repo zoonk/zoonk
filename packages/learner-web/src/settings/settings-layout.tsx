@@ -9,11 +9,13 @@ import { SettingsAside } from "./settings-aside";
 import { SettingsAsideSkeleton, SettingsAsideSlot } from "./settings-aside-slot";
 import { SettingsNavbar, SettingsNavbarSkeleton } from "./settings-navbar";
 
-/** `helpAside` goes beside Help, where the app has that page. */
+/** `accountAside` goes under the account, and `helpAside` beside Help, where the app has them. */
 export async function SettingsLayout({
+  accountAside,
   children,
   helpAside,
 }: {
+  accountAside?: React.ReactNode;
   children: React.ReactNode;
   helpAside?: React.ReactNode;
 }) {
@@ -28,7 +30,7 @@ export async function SettingsLayout({
             extras={helpAside ? [{ content: helpAside, href: getMenu("support").url }] : []}
           >
             <Suspense fallback={<SettingsAsideSkeleton on={getMenu("profile").url} />}>
-              <SettingsAside />
+              <SettingsAside>{accountAside}</SettingsAside>
             </Suspense>
           </SettingsAsideSlot>
         }

@@ -101,6 +101,7 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
           <Link href="/courses">{t("Courses")}</Link>
           <Link href="/brands">{t("Brands")}</Link>
           <Link href="/pricing">{t("Pricing")}</Link>
+          <Link href="/download">{t("Get the app")}</Link>
           <a href={BLOG_URL}>{t("Blog")}</a>
           <Link href="/support">
             {t({ description: "[support] The help area for contacting Zoonk.", message: "Help" })}
