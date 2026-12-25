@@ -61,4 +61,21 @@ test.describe("Login Page", () => {
 
     await cleanupVerifications(email);
   });
+
+  test("a social login that can't reach us says so and can be pressed again", async ({ page }) => {
+    const socialUrl = "**/sign-in/social";
+    const google = page.getByRole("button", { name: "Continue with Google" });
+
+    await page.route(socialUrl, (route) => route.abort("internetdisconnected"));
+    await page.goto("/auth/login");
+    await google.click();
+
+    const notifications = page.getByRole("region", { name: "Notifications" });
+
+    await expect(notifications.getByText(/We couldn’t log you in/u)).toBeVisible();
+
+    const retry = page.waitForRequest(socialUrl);
+    await google.click();
+    await retry;
+  });
 });
