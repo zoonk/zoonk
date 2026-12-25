@@ -6,7 +6,7 @@ import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import { withOrigin } from "@zoonk/learner-web/lib/lessons/lesson-origin";
-import { getLessonWritingHref } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
+import { handOverLessonWriting } from "@zoonk/learner-web/lib/lessons/lesson-writing-handoff";
 import { askToWriteLesson } from "@zoonk/learner-web/lib/lessons/lesson-writing-request";
 import { answerHere, openingAsGuest } from "@zoonk/learner-web/lib/session/tap-answer";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -49,7 +49,7 @@ function useLessonStart({ lessonId, origin }: { lessonId: string; origin: string
       }
 
       startTransition(() =>
-        router.push(withOrigin(getLessonWritingHref({ answer, lessonId }), origin)),
+        router.push(withOrigin(handOverLessonWriting({ answer, lessonId }), origin)),
       );
     } finally {
       opening.current = false;

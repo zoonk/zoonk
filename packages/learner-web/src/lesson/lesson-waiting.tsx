@@ -125,11 +125,11 @@ function WritingWait({
     generationId: readiness.generationId,
     kind: "lesson",
     onInterrupted: readiness.check,
-    onReady: readiness.runEnded,
+    onReady: readiness.check,
     restart: writing.restart,
   });
 
-  useReportStopped({ onStopped: readiness.runEnded, run: followed });
+  useReportStopped({ onStopped: readiness.check, run: followed });
 
   const run: GenerationRun =
     readiness.lesson === "failed"
@@ -213,20 +213,21 @@ export function LessonWaiting({
   goalId,
   alternative,
   exitHref,
-  initialRequest,
   lesson,
   saved,
+  setAside,
 }: {
   goalId: string | null;
   alternative: ReadyAlternative | null;
   exitHref: string;
-  initialRequest: LessonRequest;
   lesson: LessonOutline;
   saved: SavedLesson;
+  setAside: boolean;
 }) {
   const router = useRouter();
-  const writing = useLessonWriting({ initialRequest, lessonId: lesson.id });
-  const { request } = writing;
+  const writing = useLessonWriting(lesson.id);
+  // A set-aside lesson is never written again, whatever a tap was told before.
+  const request: LessonRequest = setAside ? { status: "setAside" } : writing.request;
   const [starting, setStarting] = useState(false);
   const { upgradeHref } = useLearnerSite();
   const signUpHref = useSignUpHref();
@@ -237,7 +238,7 @@ export function LessonWaiting({
     actions: { readLesson: readLessonReadiness, refresh: () => router.refresh() },
     // A failed ask is the request's own answer: there's no run for readiness to confirm.
     enabled: waited !== null && request.status !== "failed",
-    generationId: writing.generationId,
+    generationId: request.status === "writing" ? request.generationId : null,
     lesson: waited ?? "ready",
     lessonId: lesson.id,
   });
@@ -250,18 +251,15 @@ export function LessonWaiting({
     void writing.start();
   };
 
-  const unclaimed = waited === "writing" && readiness.lesson === "ready" && !readiness.written;
-  const awaited = waited !== null && !unclaimed;
-
   const showsStart =
-    (request.status === "idle" && !awaited && !written) ||
+    (request.status === "idle" && waited === null && !written) ||
     (starting && request.status === "requesting");
 
   const footer = showsStart && (
     <StartLessonBar busy={request.status === "requesting"} onStart={start} />
   );
 
-  if (request.status === "requesting" || awaited) {
+  if (request.status === "requesting" || waited !== null) {
     return (
       <WritingWait
         alternative={alternative}

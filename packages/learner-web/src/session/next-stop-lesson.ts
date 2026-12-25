@@ -4,6 +4,7 @@ import { type LessonNotWritten } from "@zoonk/learn/_components/lesson-not-writt
 import { type NextStopLesson } from "@zoonk/learn/session/next-stop-screen";
 import { type LessonStatus } from "@zoonk/learn/session/session-types";
 import { type LessonRequest } from "../lib/lessons/use-lesson-writing";
+import { SESSION_RUN_PARAM, SESSION_WRITING_PARAM } from "../lib/session/session-stop-param";
 
 /** What the address asked for and the next lesson as it's saved; null for a stop that isn't a lesson. */
 type AskedLesson = {
@@ -11,6 +12,19 @@ type AskedLesson = {
   request: LessonRequest;
   saved: { setAside: boolean; status: LessonStatus } | null;
 };
+
+/** How the start of the stop the address names was answered. */
+export function readAskedLesson(
+  search: Record<string, string | string[] | undefined>,
+): LessonRequest {
+  const generationId = search[SESSION_RUN_PARAM];
+
+  if (typeof generationId === "string" && generationId.length > 0) {
+    return { generationId, status: "writing" };
+  }
+
+  return search[SESSION_WRITING_PARAM] === "setAside" ? { status: "setAside" } : { status: "idle" };
+}
 
 /** A run the learner just started is waited for even while the saved lesson still says the last try failed. */
 export function getNextStopLesson({ limit, request, saved }: AskedLesson): NextStopLesson {

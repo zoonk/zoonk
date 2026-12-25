@@ -23,7 +23,6 @@ import { getLearnerBuddy } from "../lib/learn/learner-buddy";
 import { getQuestionTutorViewer } from "../lib/learn/tutor-viewer";
 import { getStudyTimeZone } from "../lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
-import { readLessonWritingRequest } from "../lib/lessons/lesson-writing-href";
 import {
   NO_READY_LESSONS,
   readFirstLessonReadyLessons,
@@ -38,7 +37,12 @@ import {
   readSessionStopParam,
   readStopWaitParam,
 } from "../lib/session/session-stop-param";
-import { getAskedRunId, getNextStopLesson, getNotWritten } from "./next-stop-lesson";
+import {
+  getAskedRunId,
+  getNextStopLesson,
+  getNotWritten,
+  readAskedLesson,
+} from "./next-stop-lesson";
 import { SessionBlockClient, SessionNextClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { SessionSkeleton } from "./session-skeleton";
@@ -98,7 +102,7 @@ async function loadLessonFacts({
 
   const asked = {
     limit: shown ? readLessonLimitParam(search[LESSON_LIMIT_PARAM]) : null,
-    request: shown ? readLessonWritingRequest(search) : ({ status: "idle" } as const),
+    request: shown ? readAskedLesson(search) : ({ status: "idle" } as const),
     saved: state,
   };
 

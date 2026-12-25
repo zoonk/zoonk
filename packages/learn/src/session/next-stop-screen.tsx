@@ -25,7 +25,7 @@ import { useKindName } from "./use-kind-name";
 import { useNextStop } from "./use-next-stop";
 import { useSessionAction } from "./use-session-action";
 
-/** `notStarted`: the learner asked for the lesson and the run they started hasn't taken it yet. */
+/** `notStarted`: the learner asked for the lesson and readiness hasn't answered since. */
 export type NextStopLesson = "failed" | "notStarted" | "ready" | "writing";
 
 /** The next stop as its screen draws it. */
@@ -112,7 +112,7 @@ function getFollowed({
         kind: "lesson" as const,
         onInterrupted: readiness.check,
         onReady: refresh,
-        onRunStopped: readiness.runEnded,
+        onRunStopped: readiness.check,
       };
 }
 

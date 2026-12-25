@@ -1,12 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { useOnReturn } from "../_utils/use-on-return";
 import { usePoll } from "../_utils/use-poll";
 import { type LessonReadiness } from "./session-types";
 import { type ShownLesson, getShownLesson } from "./shown-lesson";
 
 const READINESS_CHECK_MS = 5000;
 
+/** `stale` once the learner left and came back: it still shows, and is asked again. */
+type Answer = { key: string; read: LessonReadiness; stale: boolean };
+
+/**
+ * Asks how an awaited lesson stands until an answer ends the wait. Nothing changes that answer but a
+ * tap, here or on another device, so it's asked again only when the learner comes back to the page.
+ */
 export function useLessonReadiness({
   actions,
   enabled,
@@ -24,15 +32,16 @@ export function useLessonReadiness({
   // A refresh can change the saved status while the same run's live answer still stands.
   const attempt = generationId === null ? lesson : `run:${generationId}`;
   const key = `${lessonId ?? ""}:${attempt}`;
-  const [answer, setAnswer] = useState<{ key: string; read: LessonReadiness } | null>(null);
-  const [ended, setEnded] = useState<string | null>(null);
-  const read = answer?.key === key ? answer.read : null;
-  const runEnded = ended === key;
-  const shown = getShownLesson({ generationId, lesson, read, runEnded });
+  const [last, setLast] = useState<Answer | null>(null);
+  const answer = last?.key === key ? last : null;
+  const read = answer?.read ?? null;
+  const shown = getShownLesson({ generationId, lesson, read });
+  const settled = answer !== null && !answer.stale && shown.lesson !== "writing";
   const readLesson = actions.readLesson;
 
   const poll = usePoll({
-    active: enabled && lessonId !== null && readLesson !== undefined && shown.lesson !== "ready",
+    active:
+      enabled && lesson !== "ready" && !settled && lessonId !== null && readLesson !== undefined,
     intervalMs: READINESS_CHECK_MS,
     key,
     onPoll: async (signal) => {
@@ -46,8 +55,8 @@ export function useLessonReadiness({
         return;
       }
 
-      const after = getShownLesson({ generationId, lesson, read: next, runEnded });
-      setAnswer({ key, read: next });
+      const after = getShownLesson({ generationId, lesson, read: next });
+      setLast({ key, read: next, stale: false });
 
       // A new run to follow changes nothing the day shows, and a written lesson moves on through the
       // caller's ready hold, so a learner using the wait isn't pulled out of it.
@@ -55,16 +64,18 @@ export function useLessonReadiness({
         actions.refresh();
       }
     },
+    // The server ends a run that stops reporting, and a slow one is still writing.
     timeoutMs: Number.POSITIVE_INFINITY,
+  });
+
+  useOnReturn(() => {
+    setLast((current) => current && { ...current, stale: true });
+    poll.restart();
   });
 
   return {
     ...shown,
     check: poll.restart,
-    runEnded: () => {
-      setEnded(key);
-      poll.restart();
-    },
     setAside: read?.setAside ?? false,
     written: read?.status === "ready",
   };
