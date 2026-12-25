@@ -131,7 +131,7 @@ internal fun TeacherDay(
 
     if (day.current.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0) {
         Text(
-            stringResource(R.string.school_today_no_classes),
+            stringResource(if (today.hasClasses) R.string.school_today_no_classes else R.string.school_today_nothing_waiting),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
         )

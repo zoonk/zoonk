@@ -67,6 +67,7 @@ internal fun SayAwaySheet(
             model.problem?.let {
                 when (it.reason) {
                     "alreadyAsked" -> stringResource(R.string.school_family_away_asked)
+                    "alreadyKnown" -> stringResource(R.string.school_family_away_already_known)
                     "noClasses" -> stringResource(R.string.school_family_away_no_classes)
                     else -> stringResource(R.string.school_not_saved)
                 }
