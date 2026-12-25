@@ -5,10 +5,9 @@ struct MistakesScreen: View {
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
   @State private var lesson = NotebookLesson()
-  /// Each list's next page, whose failure belongs to the list that asked.
-  @State private var more: [MistakeListStatus: VisitRequest<APIError>] = [
-    .open: VisitRequest(), .fixed: VisitRequest(), .unavailable: VisitRequest(),
-  ]
+  /// The next page of the page's own list, and of the fixed ones beside it.
+  @State private var more = VisitRequest<APIError>()
+  @State private var moreFixed = VisitRequest<APIError>()
   @State private var status = MistakeListStatus.open
 
   private var goalId: String? { summary.summary.value?.activeGoalID }
@@ -21,7 +20,7 @@ struct MistakesScreen: View {
     PaneBeside(paneEdge: .trailing, primaryShare: 0.55) {
       ZoonkList {
         listTitle(fixed: true, counts: fixed.value?.counts)
-        sections(fixed, status: .fixed)
+        MistakeListSections(resource: fixed, more: moreFixed, goalId: goalId, status: .fixed)
       }
       .loads(fixed)
       .reportsMoreBelow()
@@ -49,9 +48,10 @@ struct MistakesScreen: View {
             selection: selection, includesFixed: !isBeside, includesUnavailable: hasUnavailable)
         }
 
-        sections(shown, status: selection)
+        MistakeListSections(resource: shown, more: more, goalId: goalId, status: selection)
       }
       .loads(selection == .open ? [open] : [open, shown])
+      .onChange(of: selection) { more.leave() }
     }
     .bottomBar {
       if let availability = open.value?.availability, availability.resume || availability.ready > 0
@@ -82,16 +82,8 @@ struct MistakesScreen: View {
     .environment(lesson)
     .onVisitEnd {
       lesson.leave()
-      more.values.forEach { $0.leave() }
-    }
-  }
-
-  @ViewBuilder
-  private func sections(
-    _ resource: Resource<Components.Schemas.MistakeList>, status: MistakeListStatus
-  ) -> some View {
-    if let more = more[status] {
-      MistakeListSections(resource: resource, more: more, goalId: goalId, status: status)
+      more.leave()
+      moreFixed.leave()
     }
   }
 
