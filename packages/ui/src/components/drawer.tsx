@@ -123,8 +123,10 @@ function watchDrawerEdges(box: HTMLDivElement | null) {
 
   const update = () => {
     const remaining = box.scrollHeight - box.clientHeight - Math.max(0, box.scrollTop);
+    // With only the padding out of sight, the last row is whole, and fading it would hide it.
+    const padding = Number(getComputedStyle(box).paddingBottom.replace("px", ""));
     box.toggleAttribute("data-scrolled", box.scrollTop > 0.5);
-    box.toggleAttribute("data-more-below", remaining > 0.5);
+    box.toggleAttribute("data-more-below", remaining > padding + 0.5);
   };
 
   box.addEventListener("scroll", update, { passive: true });
