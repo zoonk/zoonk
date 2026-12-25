@@ -424,49 +424,6 @@ function hasFormat({
   );
 }
 
-const MOCK_FACT_KINDS = [
-  "adaptive",
-  "breakAfter",
-  "session",
-  "sharedClock",
-  "writtenTask",
-  "writtenTasks",
-  "writtenTest",
-  "finalShare",
-  "listeningParts",
-  "markingRow",
-  "scale",
-  "scoredPart",
-  "scoring",
-  "section",
-  "timeLimit",
-  "tools",
-  "totalMinimum",
-  "wrongPenalty",
-] as const;
-
-type MockFact = Extract<ExpectedFact, { kind: (typeof MOCK_FACT_KINDS)[number] }>;
-
-function isMockFact(fact: ExpectedFact): fact is MockFact {
-  return MOCK_FACT_KINDS.some((kind) => kind === fact.kind);
-}
-
-const SCORING_FACT_KINDS = [
-  "finalShare",
-  "markingRow",
-  "scale",
-  "scoredPart",
-  "scoring",
-  "totalMinimum",
-  "wrongPenalty",
-] as const;
-
-type ScoringFact = Extract<MockFact, { kind: (typeof SCORING_FACT_KINDS)[number] }>;
-
-function isScoringFact(fact: MockFact): fact is ScoringFact {
-  return SCORING_FACT_KINDS.some((kind) => kind === fact.kind);
-}
-
 const PENALTY_TOLERANCE = 0.01;
 
 type Scoring = NonNullable<Reading["mock"]>["scoring"];
@@ -557,56 +514,6 @@ function hasFinalShare({
   );
 }
 
-function isPointsFactFound({
-  fact,
-  scoring,
-}: {
-  fact: Extract<MockFact, { kind: "finalShare" | "markingRow" | "scoredPart" | "totalMinimum" }>;
-  scoring: Scoring | null;
-}): boolean {
-  switch (fact.kind) {
-    case "finalShare":
-      return hasFinalShare({ fact, scoring });
-    case "markingRow":
-      return hasMarkingRow({ fact, scoring });
-    case "scoredPart":
-      return hasScoredPart({ fact, scoring });
-    case "totalMinimum":
-      return isSameMinimum(scoring?.totalMinimum, fact.minimum);
-    default:
-      return false;
-  }
-}
-
-function isScoringFactFound({
-  fact,
-  scoring,
-}: {
-  fact: ScoringFact;
-  scoring: NonNullable<Reading["mock"]>["scoring"] | null;
-}): boolean {
-  switch (fact.kind) {
-    case "scoring":
-      return scoring?.method === fact.method;
-    case "wrongPenalty":
-      return scoring?.wrongPenalty === fact.value;
-    case "scale":
-      return (
-        scoring?.scale?.min === fact.min &&
-        scoring.scale.max === fact.max &&
-        (fact.scores === undefined ||
-          isDeepStrictEqual(scoring.scale.table?.scores ?? null, fact.scores))
-      );
-    case "finalShare":
-    case "markingRow":
-    case "scoredPart":
-    case "totalMinimum":
-      return isPointsFactFound({ fact, scoring });
-    default:
-      return false;
-  }
-}
-
 function sameValue<T>(wanted: T | undefined, found: T | null | undefined): boolean {
   return wanted === undefined || (found ?? null) === wanted;
 }
@@ -690,75 +597,6 @@ function hasSharedClock(reading: Reading): boolean {
   );
 }
 
-const CONDITION_FACT_KINDS = ["adaptive", "timeLimit", "tools"] as const;
-
-type ConditionFact = Extract<MockFact, { kind: (typeof CONDITION_FACT_KINDS)[number] }>;
-
-function isConditionFact(fact: MockFact): fact is ConditionFact {
-  return CONDITION_FACT_KINDS.some((kind) => kind === fact.kind);
-}
-
-/** The exam's conditions as a whole: its clock, what it allows and whether it adapts. */
-function isConditionFound({ fact, reading }: { fact: ConditionFact; reading: Reading }): boolean {
-  const sections = reading.mock?.sections ?? [];
-
-  switch (fact.kind) {
-    case "adaptive":
-      return reading.mock?.adaptive === fact.value;
-    case "tools":
-      return sections.some((section) =>
-        normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
-      );
-    case "timeLimit":
-      return (
-        reading.mock?.timeLimitMinutes === fact.minutes ||
-        sections.some((section) => section.minutes === fact.minutes)
-      );
-    default:
-      return false;
-  }
-}
-
-function isMockFactFound({ fact, reading }: { fact: MockFact; reading: Reading }): boolean {
-  if (isScoringFact(fact)) {
-    return isScoringFactFound({ fact, scoring: reading.mock?.scoring ?? null });
-  }
-
-  if (isConditionFact(fact)) {
-    return isConditionFound({ fact, reading });
-  }
-
-  const sections = reading.mock?.sections ?? [];
-
-  switch (fact.kind) {
-    case "section":
-      return hasSection({ fact, reading });
-    case "listeningParts":
-      return hasListeningParts({ fact, reading });
-    case "breakAfter":
-      return sections.some((section) => section.breakAfterMinutes === fact.minutes);
-    case "session":
-      return sections.some((section) =>
-        normalizeString(section.session ?? "").includes(normalizeString(fact.mentions)),
-      );
-    case "sharedClock":
-      return hasSharedClock(reading);
-    case "writtenTask":
-      return hasWrittenTask({ fact, reading });
-    case "writtenTasks":
-      return hasWrittenTasks({ fact, sections });
-    case "writtenTest":
-      return sections.some(
-        (section) =>
-          section.kind === "written" &&
-          normalizeString(section.name).includes(normalizeString(fact.name)) &&
-          (section.tasks ?? []).length >= fact.tasks,
-      );
-    default:
-      return false;
-  }
-}
-
 /** Math, a worked example or a "term: explanation" line is a line of notes, not an idea's name. */
 const COPIED_LINE = /[$\\=]|^ex(?:emplo)?\b|:\s*\S/iu;
 
@@ -779,68 +617,111 @@ function hasQuestionCount({
     : getQuestionTotals(reading).includes(fact.value);
 }
 
-function isFactFound({ fact, reading }: { fact: ExpectedFact; reading: Reading }): boolean {
-  if (isMockFact(fact)) {
-    return isMockFactFound({ fact, reading });
-  }
+const listSections = (reading: Reading) => reading.mock?.sections ?? [];
+const getScoring = (reading: Reading) => reading.mock?.scoring ?? null;
 
-  switch (fact.kind) {
-    case "date":
-      return reading.dates.some(
-        (date) => date.date === fact.date && (!fact.dateKind || date.kind === fact.dateKind),
-      );
-    case "questionCount":
-      return hasQuestionCount({ fact, reading });
-    case "subject":
-      return reading.subjects.some(
-        (subject) =>
-          (fact.exact
-            ? normalizeString(subject.name) === normalizeString(fact.name)
-            : normalizeString(subject.name).includes(normalizeString(fact.name))) &&
-          (fact.questions === undefined || subject.questions === fact.questions) &&
-          isSatBy({ onlyFor: fact.onlyFor, subject }) &&
-          (!fact.compulsory || !subject.choiceGroup),
-      );
-    case "noSubject":
-      return !reading.subjects.some(
-        (subject) => normalizeString(subject.name) === normalizeString(fact.name),
-      );
-    case "topic":
-      return findTopicSubjects({ fact, reading })
-        .flatMap((subject) => subject.topics)
-        .some((topic) => normalizeString(topic) === normalizeString(fact.topic));
-    case "shortTopics":
-      return reading.subjects.every(
-        (subject) =>
-          !subject.topics.some(
-            (topic) => isCopiedLine(topic) || isTitleOf({ name: subject.name, topic }),
-          ),
-      );
-    case "group":
-      return normalizeString(findSubject({ name: fact.subject, reading })?.group ?? "").includes(
-        normalizeString(fact.group),
-      );
-    case "subjectGroups":
-      return hasSubjectGroups({ fact, reading });
-    case "choice":
-      return hasChoice({ fact, reading });
-    case "noChoice":
-      return reading.subjects.every((subject) => !subject.choiceGroup);
-    case "groupedSubjects":
-      return hasGroupedSubjects({ fact, reading });
-    case "domains":
-      return hasDomains({ fact, reading });
-    case "format":
-      return hasFormat({ fact, reading });
-    case "noFormat":
-      return reading.formats.every((format) => format.kind !== fact.format);
-    case "testedLanguage":
-      return reading.testedLanguage === fact.language;
-    case "oneDatePerCandidate":
-      return reading.oneDatePerCandidate === fact.value;
-    default:
-      return false;
-  }
+type FactChecks = {
+  [Kind in ExpectedFact["kind"]]: (
+    fact: Extract<ExpectedFact, { kind: Kind }>,
+    reading: Reading,
+  ) => boolean;
+};
+
+const FACT_CHECKS: FactChecks = {
+  adaptive: (fact, reading) => reading.mock?.adaptive === fact.value,
+  breakAfter: (fact, reading) =>
+    listSections(reading).some((section) => section.breakAfterMinutes === fact.minutes),
+  choice: (fact, reading) => hasChoice({ fact, reading }),
+  date: (fact, reading) =>
+    reading.dates.some(
+      (date) => date.date === fact.date && (!fact.dateKind || date.kind === fact.dateKind),
+    ),
+  domains: (fact, reading) => hasDomains({ fact, reading }),
+  finalShare: (fact, reading) => hasFinalShare({ fact, scoring: getScoring(reading) }),
+  format: (fact, reading) => hasFormat({ fact, reading }),
+  group: (fact, reading) =>
+    normalizeString(findSubject({ name: fact.subject, reading })?.group ?? "").includes(
+      normalizeString(fact.group),
+    ),
+  groupedSubjects: (fact, reading) => hasGroupedSubjects({ fact, reading }),
+  listeningParts: (fact, reading) => hasListeningParts({ fact, reading }),
+  markingRow: (fact, reading) => hasMarkingRow({ fact, scoring: getScoring(reading) }),
+  noChoice: (_, reading) => reading.subjects.every((subject) => !subject.choiceGroup),
+  noFormat: (fact, reading) => reading.formats.every((format) => format.kind !== fact.format),
+  noSubject: (fact, reading) =>
+    !reading.subjects.some(
+      (subject) => normalizeString(subject.name) === normalizeString(fact.name),
+    ),
+  oneDatePerCandidate: (fact, reading) => reading.oneDatePerCandidate === fact.value,
+  questionCount: (fact, reading) => hasQuestionCount({ fact, reading }),
+  scale: (fact, reading) => {
+    const scale = reading.mock?.scoring.scale;
+
+    return (
+      scale?.min === fact.min &&
+      scale.max === fact.max &&
+      (fact.scores === undefined || isDeepStrictEqual(scale.table?.scores ?? null, fact.scores))
+    );
+  },
+  scoredPart: (fact, reading) => hasScoredPart({ fact, scoring: getScoring(reading) }),
+  scoring: (fact, reading) => reading.mock?.scoring.method === fact.method,
+  section: (fact, reading) => hasSection({ fact, reading }),
+  session: (fact, reading) =>
+    listSections(reading).some((section) =>
+      normalizeString(section.session ?? "").includes(normalizeString(fact.mentions)),
+    ),
+  sharedClock: (_, reading) => hasSharedClock(reading),
+  shortTopics: (_, reading) =>
+    reading.subjects.every(
+      (subject) =>
+        !subject.topics.some(
+          (topic) => isCopiedLine(topic) || isTitleOf({ name: subject.name, topic }),
+        ),
+    ),
+  subject: (fact, reading) =>
+    reading.subjects.some(
+      (subject) =>
+        (fact.exact
+          ? normalizeString(subject.name) === normalizeString(fact.name)
+          : normalizeString(subject.name).includes(normalizeString(fact.name))) &&
+        (fact.questions === undefined || subject.questions === fact.questions) &&
+        isSatBy({ onlyFor: fact.onlyFor, subject }) &&
+        (!fact.compulsory || !subject.choiceGroup),
+    ),
+  subjectGroups: (fact, reading) => hasSubjectGroups({ fact, reading }),
+  testedLanguage: (fact, reading) => reading.testedLanguage === fact.language,
+  timeLimit: (fact, reading) =>
+    reading.mock?.timeLimitMinutes === fact.minutes ||
+    listSections(reading).some((section) => section.minutes === fact.minutes),
+  tools: (fact, reading) =>
+    listSections(reading).some((section) =>
+      normalizeString(section.tools ?? "").includes(normalizeString(fact.mentions)),
+    ),
+  topic: (fact, reading) =>
+    findTopicSubjects({ fact, reading })
+      .flatMap((subject) => subject.topics)
+      .some((topic) => normalizeString(topic) === normalizeString(fact.topic)),
+  totalMinimum: (fact, reading) => isSameMinimum(reading.mock?.scoring.totalMinimum, fact.minimum),
+  writtenTask: (fact, reading) => hasWrittenTask({ fact, reading }),
+  writtenTasks: (fact, reading) => hasWrittenTasks({ fact, sections: listSections(reading) }),
+  writtenTest: (fact, reading) =>
+    listSections(reading).some(
+      (section) =>
+        section.kind === "written" &&
+        normalizeString(section.name).includes(normalizeString(fact.name)) &&
+        (section.tasks ?? []).length >= fact.tasks,
+    ),
+  wrongPenalty: (fact, reading) => reading.mock?.scoring.wrongPenalty === fact.value,
+};
+
+function isFactFound<Kind extends ExpectedFact["kind"]>({
+  fact,
+  reading,
+}: {
+  fact: Extract<ExpectedFact, { kind: Kind }>;
+  reading: Reading;
+}): boolean {
+  return FACT_CHECKS[fact.kind](fact, reading);
 }
 
 function fromExtraction(output: ExtractionEvalOutput): Reading {
@@ -887,10 +768,6 @@ function parseOutput(output: string): ExtractionEvalOutput | null {
   } catch {
     return null;
   }
-}
-
-function describeFact(fact: ExpectedFact): string {
-  return JSON.stringify(fact);
 }
 
 function checkReading({
@@ -984,7 +861,7 @@ const scoreExtraction: TaskScorer<ExtractionExpected> = ({ output, testCase }) =
     parsed.reading && `problems left ${omissions.length}`,
     omissions.length > 0 && `Unresolved reading: ${omissions.join(", ")}`,
     warnings.length > 0 && `Unconfirmed: ${warnings.join(", ")}`,
-    dropped.length > 0 ? `missing: ${dropped.map((fact) => describeFact(fact)).join("; ")}` : "",
+    dropped.length > 0 ? `missing: ${dropped.map((fact) => JSON.stringify(fact)).join("; ")}` : "",
     usableWrong
       ? `research would ${isUsable ? "store" : "not store"} it as the exam's blueprint`
       : "",
