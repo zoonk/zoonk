@@ -26,6 +26,7 @@ function GivenLesson({
   lesson,
   round,
   run,
+  saved,
   situationId,
   version,
 }: GivenLessonProps) {
@@ -41,8 +42,9 @@ function GivenLesson({
         at: { company, givenId, learnerId, lessonId: lesson.id, round, version },
         lastStepId,
         onEnd: setFinished,
+        saved,
       }),
-    [company, givenId, lastStepId, learnerId, lesson.id, round, version],
+    [company, givenId, lastStepId, learnerId, lesson.id, round, saved, version],
   );
 
   const tutor = useLessonHelp({ company, givenId, isOn: isHelpOn, lessonId: lesson.id, version });
@@ -74,6 +76,7 @@ function GivenLesson({
         outline
         place={run?.place}
         resume={run?.answers}
+        saved={saved}
         slots={slots}
         tutor={tutor}
         viewer={{ learnerId: `${learnerId}:${givenId}:${round}` }}

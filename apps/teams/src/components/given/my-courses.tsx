@@ -1,6 +1,6 @@
 "use client";
 
-import { getGivenPath } from "@/lib/learn-paths";
+import { getGivenPath, getLessonPath } from "@/lib/learn-paths";
 import { type MyCourse, type seeMyCourses } from "@zoonk/core/teams/today/see-my-courses";
 import {
   ListGroup,
@@ -13,8 +13,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { SearchIcon } from "lucide-react";
+import { BookmarkIcon, SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
@@ -37,6 +38,7 @@ function CourseRow({
   today: Date;
 }) {
   const t = useExtracted();
+  const toLength = useFormatDuration();
   const count = t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons });
 
   return (
@@ -63,8 +65,8 @@ function CourseRow({
           <ListRowDescription>
             {t({
               description: "What a course takes.",
-              message: "{count, plural, one {# lesson} other {# lessons}}, {minutes} min",
-              values: { count: lessons, minutes: String(minutes) },
+              message: "{count, plural, one {# lesson} other {# lessons}}, {length}",
+              values: { count: lessons, length: toLength(minutes) },
             })}
           </ListRowDescription>
         )}
@@ -96,7 +98,34 @@ function CourseRows({
   ) : null;
 }
 
-export function MyCourses({ company, given, open, today }: Props) {
+/** Only they see it, and only while the course is theirs. */
+function SavedLessons({ company, saved }: Pick<Props, "company" | "saved">) {
+  const t = useExtracted();
+
+  return saved.length > 0 ? (
+    <PageSection>
+      <PageSectionTitle>{t("Saved lessons")}</PageSectionTitle>
+      <ListGroup>
+        {saved.map(({ courseTitle, givenId, lessonId, title }) => (
+          <ListRowLink
+            href={getLessonPath({ company, givenId, lessonId })}
+            key={`${givenId}:${lessonId}`}
+          >
+            <ListRowIcon>
+              <BookmarkIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{title}</ListRowTitle>
+              <ListRowDescription>{courseTitle}</ListRowDescription>
+            </ListRowContent>
+          </ListRowLink>
+        ))}
+      </ListGroup>
+    </PageSection>
+  ) : null;
+}
+
+export function MyCourses({ company, given, open, saved, today }: Props) {
   const t = useExtracted();
   const [typed, setTyped] = useState("");
   const words = typed.trim().toLowerCase();
@@ -143,6 +172,7 @@ export function MyCourses({ company, given, open, today }: Props) {
         })}
         today={today}
       />
+      {!words && <SavedLessons company={company} saved={saved} />}
       {words && found.given.length + found.open.length === 0 && (
         <p className="text-muted-foreground text-sm">
           {t({
