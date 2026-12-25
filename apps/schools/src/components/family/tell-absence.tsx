@@ -49,6 +49,62 @@ function MarkedHere({ here, name, today }: { here: HereToday; name: string; toda
   );
 }
 
+/** From when until when, or the one day a child comes later. */
+function Days({
+  days: { endsOn, startsOn },
+  isOne,
+  onChange,
+  today,
+}: {
+  days: { endsOn: string; startsOn: string };
+  isOne: boolean;
+  onChange: (days: { endsOn: string; startsOn: string }) => void;
+  today: string;
+}) {
+  const t = useExtracted();
+  const [from, to] = [useId(), useId()];
+  const last = addIsoDays({ day: startsOn, days: MOST_DAYS });
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <Field>
+        <FieldLabel htmlFor={from}>
+          {isOne
+            ? t({ description: "The day a child comes in late to school.", message: "Day" })
+            : t({ description: "The day a child's absence starts.", message: "Starts" })}
+        </FieldLabel>
+        <Input
+          id={from}
+          min={today}
+          onChange={(event) => {
+            const next = event.target.value;
+            onChange({ endsOn: endsOn < next ? next : endsOn, startsOn: next });
+          }}
+          required
+          type="date"
+          value={startsOn}
+        />
+      </Field>
+      {!isOne && (
+        <Field>
+          <FieldLabel htmlFor={to}>
+            {t({ description: "The day a child's absence ends.", message: "Ends" })}
+          </FieldLabel>
+          <Input
+            id={to}
+            max={startsOn && last}
+            min={startsOn}
+            onChange={(event) => onChange({ endsOn: event.target.value, startsOn })}
+            required
+            type="date"
+            value={endsOn}
+          />
+        </Field>
+      )}
+    </div>
+  );
+}
+
 /** "She won't come tomorrow", said before anybody has to ask: by a family, or by whoever answered its call. */
 export function TellAbsence({
   here = null,
@@ -67,7 +123,7 @@ export function TellAbsence({
   today: string;
 }) {
   const t = useExtracted();
-  const [from, to, words] = [useId(), useId(), useId()];
+  const words = useId();
   const [isOpen, setIsOpen] = useState(startsOpen);
   const [reason, setReason] = useState<"later" | "other" | "sick">("sick");
   const [startsOn, setStartsOn] = useState(today);
@@ -91,7 +147,6 @@ export function TellAbsence({
 
   const isLater = reason === "later";
   const hereToday = startsOn === today ? here : null;
-  const last = addIsoDays({ day: startsOn, days: MOST_DAYS });
 
   return (
     <>
@@ -165,43 +220,15 @@ export function TellAbsence({
               {t({ description: "Why a child won't be at school.", message: "Something else" })}
             </Toggle>
           </Choices>
-          <div className="grid grid-cols-2 gap-3">
-            <Field>
-              <FieldLabel htmlFor={from}>
-                {isLater
-                  ? t({ description: "The day a child comes in late to school.", message: "Day" })
-                  : t({ description: "The day a child's absence starts.", message: "Starts" })}
-              </FieldLabel>
-              <Input
-                id={from}
-                min={today}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  setStartsOn(next);
-                  setEndsOn(endsOn < next ? next : endsOn);
-                }}
-                required
-                type="date"
-                value={startsOn}
-              />
-            </Field>
-            {!isLater && (
-              <Field>
-                <FieldLabel htmlFor={to}>
-                  {t({ description: "The day a child's absence ends.", message: "Ends" })}
-                </FieldLabel>
-                <Input
-                  id={to}
-                  max={startsOn && last}
-                  min={startsOn}
-                  onChange={(event) => setEndsOn(event.target.value)}
-                  required
-                  type="date"
-                  value={endsOn}
-                />
-              </Field>
-            )}
-          </div>
+          <Days
+            days={{ endsOn, startsOn }}
+            isOne={isLater}
+            onChange={(next) => {
+              setStartsOn(next.startsOn);
+              setEndsOn(next.endsOn);
+            }}
+            today={today}
+          />
           {hereToday && <MarkedHere here={hereToday} name={name} today={today} />}
           <Field>
             <FieldLabel htmlFor={words}>{t("Say more")}</FieldLabel>

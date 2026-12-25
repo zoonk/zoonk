@@ -37,6 +37,7 @@ export async function readTheirSubjects({
   const roles = held.filter(
     ({ role }) => getRoleAccess({ role, roles: school.settings.roles })[area] !== undefined,
   );
+
   const hasAll = roles.some(({ reach }) => reach !== "classSubject");
   const ids = new Set(roles.map(({ classSubjectId }) => classSubjectId));
   return (classSubjectId) => hasAll || ids.has(classSubjectId);

@@ -1532,6 +1532,7 @@ describe("an absence nobody explained", () => {
       expect(mail.sent).toStrictEqual([]);
 
       wait(2 * MINUTE);
+
       await expect(work()).resolves.toMatchObject({ alarmed: [], died: [] });
 
       expect(titles()).toStrictEqual(["Ava isn’t at school today."]);

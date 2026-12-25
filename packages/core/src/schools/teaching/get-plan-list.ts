@@ -27,7 +27,7 @@ type PlanTrack = Pick<
   | "subjectName"
 >;
 
-export type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
+type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
 
 /** One line of the class diary. */
 export type DiaryLine = {

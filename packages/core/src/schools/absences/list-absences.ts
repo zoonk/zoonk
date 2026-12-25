@@ -1,14 +1,5 @@
 import "server-only";
-import {
-  type Absence,
-  type Filter,
-  type MessageDelivery,
-  asc,
-  desc,
-  jsonAt,
-  matching,
-  tables,
-} from "@zoonk/db";
+import { type Absence, type MessageDelivery, asc, desc, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -24,6 +15,7 @@ import { findPlace } from "../places/find-place";
 import { type StoryStep, readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
 import { NEXT_PERSON_MS } from "./plan-alarm";
+import { listWaiting } from "./waiting-absences";
 import { WITH_MESSAGES } from "./who-heard";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
@@ -164,28 +156,6 @@ function listCopies(
   return questions.length === 0
     ? null
     : [...new Map(copies.map((copy) => [copy.personId, copy])).values()];
-}
-
-const hasStep = (step: StoryStep["step"]) =>
-  ({ RAW: (row) => jsonAt(row.story).contains([{ step }]) }) satisfies Filter<"absences">;
-
-/**
- * What waits for somebody at school: today's absences nobody explained, whoever was to come later and a class
- * counted as away, and from any day an alarm, what a family said that a person has to read, what reached us too
- * late to ask about, and whoever never came though somebody said they would.
- */
-function listWaiting(today: Date) {
-  return {
-    // One whose story was deleted is about a child nobody here looks for anymore.
-    NOT: { RAW: (row) => jsonAt(row.story).eq([]) },
-    OR: [
-      { state: { in: ["alarm", "toRead"] } },
-      { day: { eq: today }, state: "asked" },
-      { day: { lt: today }, messages: false, state: "asked" },
-      { ...hasStep("outdated"), day: { lt: today }, state: "asked" },
-      { ...hasStep("away"), reason: "later", state: { in: ["announced", "explained"] } },
-    ],
-  } satisfies Filter<"absences">;
 }
 
 function listHeard({

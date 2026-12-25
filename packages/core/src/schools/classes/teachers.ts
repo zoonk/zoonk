@@ -44,7 +44,7 @@ type Given = { actor: SchoolActor; db: SchoolsDb; school: SchoolFacts };
 function mayMark({ actor, school }: Pick<Given, "actor" | "school">): boolean {
   return (
     actor.isLasting &&
-    getRoleAccess({ roles: school.settings.roles, role: actor.role }).marks === "change"
+    getRoleAccess({ role: actor.role, roles: school.settings.roles }).marks === "change"
   );
 }
 

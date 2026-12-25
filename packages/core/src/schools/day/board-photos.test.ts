@@ -17,6 +17,7 @@ import { openBoardPhoto, storeBoardPhoto } from "./store-board-photo";
 /** Wednesday, September 9, after class. */
 const NOW = new Date("2026-09-09T22:00:00Z");
 const PLACE = { day: "2026-09-09", slot: 1 };
+
 const NOBODY = {
   counselor: false,
   helper: false,
