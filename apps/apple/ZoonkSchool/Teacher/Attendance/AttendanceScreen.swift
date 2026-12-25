@@ -155,7 +155,7 @@ private struct RollView: View {
     .sheet(isPresented: $isPickingDay) {
       PickDaySheet(
         title: Text("Another day", tableName: "Teacher"), day: roll.day,
-        days: roll.yearStarts...roll.today
+        days: roll.daysSoFar
       ) { day in
         if day != roll.day { model.open(day: day) }
       }
