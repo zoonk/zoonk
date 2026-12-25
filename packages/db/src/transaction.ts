@@ -27,6 +27,44 @@ export class TransactionTimeoutError extends Error {
 }
 
 const TIMED_OUT = "25P04";
+const ENDS = new Set(["commit", "rollback"]);
+
+type Run = (query: { text: string }, params?: unknown[]) => Promise<unknown>;
+
+/**
+ * A transaction's connection runs its queries in turn, and none once the transaction has ended: when one of
+ * several side by side fails, what the others still send would be saved outside it. `end` closes it.
+ */
+function takeTurns(session: object): { end: () => void } {
+  const client: unknown = Reflect.get(session, "client");
+
+  if (typeof client !== "object" || client === null || !("query" in client)) {
+    throw new TypeError("A transaction has no client to take turns on");
+  }
+
+  let isOpen = true;
+  let last: Promise<unknown> = Promise.resolve();
+
+  const query: Run = (statement, ...params) => {
+    if (!isOpen && !ENDS.has(statement.text)) {
+      return Promise.reject(new Error("The transaction this query belongs to has ended"));
+    }
+
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The driver's own query, as Drizzle calls it.
+    const run = (): Promise<unknown> => (client as { query: Run }).query(statement, ...params);
+    const result = last.then(run, run);
+    last = result;
+    return result;
+  };
+
+  Reflect.set(session, "client", { query });
+
+  return {
+    end: () => {
+      isOpen = false;
+    },
+  };
+}
 
 /**
  * PostgreSQL says so to a statement that was running. One that was idle finds its connection gone,
@@ -54,10 +92,16 @@ export function withTimeLimit(database: NodePgDatabase<Relations>): Database {
       return await begin(
         async (tx) => {
           startedAt = performance.now();
-          const result = await run(tx);
-          // A commit whose answer is lost may have been made, so only PostgreSQL can say it timed out.
-          startedAt = Number.POSITIVE_INFINITY;
-          return result;
+          const turns = takeTurns(tx._.session);
+
+          try {
+            const result = await run(tx);
+            // A commit whose answer is lost may have been made, so only PostgreSQL can say it timed out.
+            startedAt = Number.POSITIVE_INFINITY;
+            return result;
+          } finally {
+            turns.end();
+          }
         },
         {
           isolationLevel:
