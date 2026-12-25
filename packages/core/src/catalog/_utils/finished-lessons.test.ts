@@ -28,22 +28,19 @@ describe("bounded catalog completion ledger", () => {
 
     const { id: _id, place: _place, ...event } = seed;
 
-    await db
-      .insert(tables.learningEvents)
-      .values([
-        ...unrelated.lessons
-          .flat()
-          .map((lesson) => ({ ...event, contentIds: { lessonId: lesson.id } })),
-        ...Array.from({ length: 1000 }, () => ({
-          ...event,
-          contentIds: { lessonId: randomUUID() },
-        })),
-        { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
-        { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
-        { ...event, contentIds: { lessonId: unfinished!.id }, endedAt: null },
-        { ...event, contentIds: { lessonId: unfinished!.id }, kind: "questions" },
-        { ...event, contentIds: { lessonId: unfinished!.id }, userId: other.id },
-      ]);
+    await db.insert(tables.learningEvents).values([
+      ...unrelated.lessons
+        .flat()
+        .map((lesson) => ({ ...event, contentIds: { lessonId: lesson.id } })),
+      ...Array.from({ length: 1000 }, () => ({ ...event, contentIds: { lessonId: randomUUID() } })),
+      { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
+      { ...event, contentIds: { lessonId: replay!.id }, kind: "review" },
+      { ...event, contentIds: { lessonId: unfinished!.id }, endedAt: null },
+      { ...event, contentIds: { lessonId: unfinished!.id }, kind: "questions" },
+      // One review question on what the lesson teaches.
+      { ...event, contentIds: { lessonId: unfinished!.id }, kind: "review", lessonKind: "capsule" },
+      { ...event, contentIds: { lessonId: unfinished!.id }, userId: other.id },
+    ]);
 
     mockSession(learner.id);
 

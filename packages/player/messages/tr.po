@@ -1646,11 +1646,6 @@ msgid "{map} with {count} places to explore: {places}."
 msgstr "{map}. Keşfedilecek {count} yer: {places}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "cvHifG"
-msgid "This map can’t be shown. Continue to the next screen."
-msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
-
-#: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
 msgstr "Bu sayfa yüklenemedi"
@@ -4311,9 +4306,9 @@ msgid "Asking questions needs a subscription"
 msgstr "Soru sormak için abonelik gerekiyor"
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "0-TBnr"
-msgid "This lesson is no longer available."
-msgstr "Bu ders artık mevcut değil."
+msgctxt "mDOQMY"
+msgid "This conversation is no longer available."
+msgstr "Bu yazışma artık kullanılamıyor."
 
 #: src/questions/lesson-question-errors.tsx
 msgctxt "nYCYdK"

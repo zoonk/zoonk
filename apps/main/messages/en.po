@@ -371,17 +371,27 @@ msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
 msgstr "Glasses for your buddy and a medal each time you beat the Trickster."
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
 msgctxt "mindMapMaker.tWUh3C"
 msgid "learn about “{title}”"
 msgstr "learn about “{title}”"
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "understand {title}"
+#: src/components/brands/company-box.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "I want to"
+
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Build my plan"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 msgctxt "RIuQL5"
@@ -646,6 +656,12 @@ msgstr "Delete my account"
 msgctxt "RpdJZF"
 msgid "For your security, log in again, then delete your account."
 msgstr "For your security, log in again, then delete your account."
+
+#. In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores.
+#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "oap2P3"
+msgid "Paying through the App Store or Google Play? Cancel there too."
+msgstr "Paying through the App Store or Google Play? Cancel there too."
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
@@ -1543,9 +1559,9 @@ msgid "We couldn’t send a code. Try again."
 msgstr "We couldn’t send a code. Try again."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "Wait a minute, then ask for a new code."
+msgctxt "approve.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Wait a minute, then try again."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -2478,20 +2494,6 @@ msgstr "Make something? <em>Teach people to use it.</em>"
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
 msgstr "Add a file or link"
-
-#: src/components/brands/company-box.tsx
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "I want to"
-
-#: src/components/brands/company-box.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Build my plan"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -4533,6 +4535,7 @@ msgstr "Which angle throws a ball the farthest? Move the slider and find out."
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "A slider changes the discount and shows the bike’s new price."
@@ -6255,11 +6258,6 @@ msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "A worked example that finds a percent change in three steps."
 
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "A practice question on percent change, with three answers to choose from."
-
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.iUuqkG"
@@ -6687,6 +6685,11 @@ msgstr "Send again"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "Cancel"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "Wait a minute, then try again."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"

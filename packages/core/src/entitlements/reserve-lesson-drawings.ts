@@ -2,7 +2,7 @@ import "server-only";
 import { type Filter, type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { claimUsageInTransaction } from "./_utils/claim-usage-in-transaction";
 import { type EntitlementViewer, forSubject } from "./_utils/entitlement-viewer";
-import { claimGuestSpend, findGuestHome } from "./_utils/guest-spend-budget";
+import { claimGuestSpend, findGuestSiteId } from "./_utils/guest-spend-budget";
 import { countUsage } from "./_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros, getUsageRule } from "./limits";
 
@@ -67,7 +67,7 @@ export async function reserveLessonDrawings({
     !(await claimGuestSpend({
       costMicros,
       now,
-      organizationId: viewer.organizationId ?? (await findGuestHome(tx, userId)),
+      organizationId: await findGuestSiteId({ transaction: tx, viewer }),
       transaction: tx,
     }))
   ) {

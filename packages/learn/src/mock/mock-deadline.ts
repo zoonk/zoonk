@@ -1,19 +1,24 @@
-import { type MockDraft } from "@zoonk/core/exams/mocks/mock-view-contract";
+import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { getCurrentSectionMoves } from "./section-moves";
 
-export function isSavedQuestionExpired({
-  drafts,
-  itemId,
-  seconds,
-}: {
-  drafts: readonly Pick<MockDraft, "durationMs" | "itemId">[];
-  itemId?: string;
-  seconds: number | null;
-}): boolean {
-  if (!itemId || seconds === null) {
+/** Whether the last question's own limit, which a review lifts, ran out before the mock was closed. */
+export function hasExpiredFinalQuestion(view: MockView): boolean {
+  const { current } = view;
+  const last = current?.questions.at(-1);
+
+  if (!current || !last) {
     return false;
   }
 
-  const durationMs = drafts.find((draft) => draft.itemId === itemId)?.durationMs ?? 0;
-  return durationMs >= seconds * MS_PER_SECOND;
+  const { itemSeconds } = getCurrentSectionMoves({
+    answered: false,
+    changed: [],
+    position: current.resume,
+    reached: current.resume,
+    view,
+  });
+
+  const spentMs = current.drafts.find((draft) => draft.itemId === last.itemId)?.durationMs ?? 0;
+  return itemSeconds !== null && spentMs >= itemSeconds * MS_PER_SECOND;
 }

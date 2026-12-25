@@ -26,6 +26,7 @@ import { COURSE_LIST_CACHE_TAG, getCourseCacheTag, getCourseRouteCacheTag } from
 import { createGoalPath } from "../../plans/create-goal-plan";
 import {
   getCandidateIds,
+  holdUntilBothSearch,
   mockDecision,
   mockSearchTerms,
   mockSearchTermsFor,
@@ -115,6 +116,8 @@ describe(saveGoalSkills, () => {
       prerequisites: [],
       topics: [],
     }));
+
+    holdUntilBothSearch();
 
     const [first, second] = await Promise.all([
       saveGoalSkills({ provenance, scope, skills }),

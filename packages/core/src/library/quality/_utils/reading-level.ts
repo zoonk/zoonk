@@ -1,7 +1,3 @@
-import {
-  PRACTICE_PROMPT_CHARACTERS,
-  countScreenCharacters,
-} from "@zoonk/ai/tasks/_utils/screen-length";
 import { replaceMath } from "@zoonk/utils/math-spans";
 import { getFirstSentence } from "@zoonk/utils/string";
 
@@ -74,10 +70,7 @@ export function findLongSentences({
 export function practicePromptProblem(text: string, language: string): string | null {
   const prompt = text.trim();
 
-  return !prompt ||
-    /[\r\n]/u.test(prompt) ||
-    countScreenCharacters(prompt) > PRACTICE_PROMPT_CHARACTERS ||
-    getFirstSentence(prompt, language) !== prompt
-    ? `practice: Write the prompt as one sentence starting with a verb, at most ${PRACTICE_PROMPT_CHARACTERS} characters. Move case details into visible tool fields for replay.`
+  return !prompt || /[\r\n]/u.test(prompt) || getFirstSentence(prompt, language) !== prompt
+    ? "practice: Write the prompt as one short sentence starting with a verb. Move case details into visible tool fields for replay."
     : null;
 }

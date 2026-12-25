@@ -22,11 +22,21 @@ export async function getAllowance(goalId?: string): Promise<Allowance | null> {
 
   cacheTag(getUserSubscriptionCacheTag(viewer.userId));
 
+  const { payerId, sponsorId, tier, userId } = viewer;
+  const isOnTheirPage = sponsorId !== undefined && sponsorId !== payerId;
+
   const [now, totals] = await Promise.all([
     getRequestInstant(),
-    readUsageTotals(viewer.userId, viewer.sponsorId),
+    readUsageTotals(userId, sponsorId),
   ]);
 
-  const allowance = toAllowance({ now, tier: viewer.tier, totals });
+  const allowance = toAllowance({
+    now,
+    // The site isn't told that someone bought Plus on Zoonk.
+    ...(isOnTheirPage && { unpaid: { tier: "free", totals } }),
+    tier,
+    totals,
+  });
+
   return viewer.organizationId ? toShownAllowance(allowance) : allowance;
 }

@@ -45,17 +45,15 @@ function getPendingChoice(
   return groups.length > 0 ? { all, groups: [...new Set(groups)], task } : null;
 }
 
-/** When every task's grading is used up for today, the first day one returns. */
+/** When grading is used up for today on every task that waits for no exam choice, the first day one returns. */
 function getReturnsOn(actions: readonly WriteAction[]): string | null {
-  const days = actions.map(({ availability }) =>
-    availability.status === "tomorrow" ? availability.returnsOn : null,
+  const ready = actions.filter(({ availability }) => availability.status !== "needsChoice");
+
+  const days = ready.flatMap(({ availability }) =>
+    availability.status === "tomorrow" ? [availability.returnsOn] : [],
   );
 
-  if (days.length === 0 || days.some((day) => day === null)) {
-    return null;
-  }
-
-  return days.filter((day) => day !== null).toSorted()[0] ?? null;
+  return days.length === ready.length ? (days.toSorted()[0] ?? null) : null;
 }
 
 /**
@@ -124,7 +122,7 @@ export function WriteBottomBar({
 
   if (returnsOn) {
     return (
-      <BottomBar>
+      <BottomBar note={choiceNote}>
         <BottomBarActions ask={ask}>
           <p className="text-muted-foreground flex min-h-11 items-center justify-center gap-2 text-sm lg:justify-end">
             <ClockIcon aria-hidden="true" className="size-4" />

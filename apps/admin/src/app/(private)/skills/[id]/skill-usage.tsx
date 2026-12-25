@@ -7,7 +7,7 @@ import { MAX_SKILL_USAGE_ROWS, getSkillUsage } from "@/data/skills/get-skill-usa
 import { toWords } from "@/lib/format";
 import { ITEM_FORMAT_LABELS, getItemLabel } from "@/lib/item-label";
 import { languageName } from "@/lib/language-filter";
-import { libraryLessonStatusLabels } from "@/lib/library-lesson-filters";
+import { lessonStateMark } from "@/lib/lesson-state";
 import { TableCell } from "@zoonk/ui/components/table";
 
 type SkillUsageRows = Awaited<ReturnType<typeof getSkillUsage>>;
@@ -74,9 +74,7 @@ function SkillLessonsTable({ lessons }: { lessons: SkillUsageRows["lessons"] }) 
           </TableCell>
           <TableCell>{toWords(lesson.level)}</TableCell>
           <TableCell>
-            <StateMark state={lesson.contentStatus}>
-              {libraryLessonStatusLabels[lesson.contentStatus]}
-            </StateMark>
+            <StateMark {...lessonStateMark(lesson)} />
           </TableCell>
         </AdminTableRow>
       ))}

@@ -2687,6 +2687,7 @@ msgstr "{time} · Poziom {level}"
 #: src/challenge/challenge-footer.tsx
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
+#: src/onboarding/setup-intro.tsx
 #: src/onboarding/steps/placement-screens.tsx
 #: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
@@ -7057,12 +7058,6 @@ msgstr "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "Mapa myśli"
-
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
 msgctxt "VzzYJk"
 msgid "Create"
 msgstr "Utwórz"
@@ -7088,9 +7083,9 @@ msgid "Shown as text"
 msgstr "W formie tekstu"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "ah8nSu"
-msgid "This takes a few minutes. You can leave; it’ll be here."
-msgstr "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "Mapa myśli"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "gAZmi-"
@@ -7098,14 +7093,19 @@ msgid "Writing the lessons, then the mind map…"
 msgstr "Przygotowujemy lekcje, a potem mapę myśli…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "c8RRHT"
-msgid "About half a minute. You can leave; it’ll be here."
-msgstr "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
+msgctxt "ah8nSu"
+msgid "This takes a few minutes. You can leave; it’ll be here."
+msgstr "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "DSQIYK"
 msgid "Drawing the mind map…"
 msgstr "Rysujemy mapę myśli…"
+
+#: src/mind-maps/mind-map-copy.ts
+msgctxt "c8RRHT"
+msgid "About half a minute. You can leave; it’ll be here."
+msgstr "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "vT6voC"
@@ -11965,6 +11965,12 @@ msgctxt "lv_2Yj"
 msgid "{value} choose {base}"
 msgstr "{value} po {base}"
 
+#. Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "fPCL2L"
+msgid "composed with"
+msgstr "złożone z"
+
 #. Screen reader words for logical disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "Ntjkqd"
@@ -11977,11 +11983,23 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "podłoga z"
 
+#. Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "AMoKX0"
+msgid "from {lower} to {upper}"
+msgstr "od {lower} do {upper}"
+
 #. Screen reader words for a remainder operation in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "ePZxNT"
 msgid "modulo"
 msgstr "modulo"
+
+#. Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: "∑ over i".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "JfZl7J"
+msgid "over {lower}"
+msgstr "po {lower}"
 
 #. Screen reader words for a brace above a group in a formula.
 #: src/rich-text/use-spoken-text.ts
@@ -12012,6 +12030,12 @@ msgstr "{value} podkreślone"
 msgctxt "8YYiY6"
 msgid "unknown symbol"
 msgstr "nieznany symbol"
+
+#. Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: "∑ up to n".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "4bIvhE"
+msgid "up to {upper}"
+msgstr "do {upper}"
 
 #. Screen reader words for exclusive disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts

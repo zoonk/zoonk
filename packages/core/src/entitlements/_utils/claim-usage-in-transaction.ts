@@ -15,7 +15,7 @@ import { findClaimHold, findClaimPayer, toOwnTier } from "./claim-payer";
 import { type EntitlementViewer, forSubject } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
-import { claimGuestSpend, findGuestHome } from "./guest-spend-budget";
+import { claimGuestSpend, findGuestSiteId } from "./guest-spend-budget";
 import { countUsage } from "./usage-counts";
 
 type UsageClaim = { decision: UsageDecision; recorded: boolean; recordId?: string };
@@ -144,21 +144,6 @@ function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number
     revision > 1 &&
     revision !== existing.tutorRevision
   );
-}
-
-/** Guests on a company's site, or whose goal started there, spend that company's day. */
-async function findGuestSiteId({
-  transaction,
-  viewer,
-}: {
-  transaction: TransactionClient;
-  viewer: EntitlementViewer;
-}): Promise<string | null> {
-  if (!viewer.isGuest) {
-    return null;
-  }
-
-  return viewer.organizationId ?? findGuestHome(transaction, viewer.userId);
 }
 
 /** Takes a guest's cost from the day guests share; an account's has its own allowance. */

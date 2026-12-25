@@ -3,9 +3,11 @@ import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/d
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { owedClipsData } from "../../library/lessons/screen-clips";
+import { type FixScope } from "../_utils/fix-scope";
 import { type Json, type Resolution, refuse, toJson } from "../_utils/resolved-change";
 import { bankedCheckRef, screenSelect, syncStepCheckQuestion } from "./check-question";
 import { defineFixHandler, fieldChangeSchema, idSchema } from "./fix-handler";
+import { readableByItsLearners } from "./lesson-screens/references";
 import { prepareOptions } from "./option-collections";
 import { deleteWrittenFromScreens, writtenFromScreen } from "./screens";
 
@@ -31,7 +33,11 @@ type Proposed = {
   restorePictures?: Stored["pictures"];
 };
 
-async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resolution<Stored>> {
+async function resolve(
+  db: TransactionClient,
+  proposed: Proposed,
+  scope: FixScope,
+): Promise<Resolution<Stored>> {
   const step = await db.query.steps.findFirst({
     columns: { ...screenSelect.columns, content: true },
     where: { id: proposed.id },
@@ -68,16 +74,20 @@ async function resolve(db: TransactionClient, proposed: Proposed): Promise<Resol
 
   const available = await db.$count(
     tables.mediaAssets,
-    matching.mediaAssets({ id: { in: [...new Set(restoredAssets)] }, visibility: "public" }),
+    matching.mediaAssets({
+      ...readableByItsLearners({ scope, teamOnly: step.lesson.visibility === "private" }),
+      id: { in: [...new Set(restoredAssets)] },
+    }),
   );
 
   if (available !== new Set(restoredAssets).size) {
-    return refuse("An option picture's asset no longer exists or is not public.");
+    return refuse("An option's picture no longer exists or this lesson can't show it.");
   }
 
   const [pictures, written] = await Promise.all([
     db.query.stepOptionPictures.findMany({
       columns: { mediaAssetId: true, optionId: true },
+      orderBy: { optionId: "asc" },
       where: { optionId: { in: [...result.removedIds] }, stepId },
     }),
     writtenFromScreen(db, stepId),
@@ -158,16 +168,20 @@ export const stepSetOptions = defineFixHandler({
     }),
   },
   resolve,
-  revert: (db, stored) => {
+  revert: (db, stored, _context, scope) => {
     const content = stored.fields[0]?.before ?? null;
     const groups = isJsonObject(content) ? collectContentIds(content) : [];
 
-    return resolve(db, {
-      allowedIds: groups,
-      id: stored.id,
-      restorePictures: stored.pictures,
-      setOptions: { content },
-    });
+    return resolve(
+      db,
+      {
+        allowedIds: groups,
+        id: stored.id,
+        restorePictures: stored.pictures,
+        setOptions: { content },
+      },
+      scope,
+    );
   },
   stored: storedSchema,
   table: "library_steps",

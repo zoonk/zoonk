@@ -9013,7 +9013,7 @@ msgctxt "6pmZhD"
 msgid "Made on {day}"
 msgstr "Made on {day}"
 
-#. The days a file of training records covers.
+#. [days] The days a file of training records covers.
 #: src/components/required/proof-document.tsx
 msgctxt "-XbU74"
 msgid "from {from} to {to}"

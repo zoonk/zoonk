@@ -12,16 +12,12 @@ export async function readCallAvailability(goalId?: string) {
   "use cache: private";
   const viewer = await readEntitlementViewer(goalId);
 
-  if (!viewer || viewer.tier === "guest") {
+  if (!viewer || viewer.isGuest) {
     return { call: { ...toPracticeCallLengths({ left: null, tier: "guest" }), paused: false } };
   }
 
-  const { tier } = viewer;
-
-  const [now, totals] = await Promise.all([
-    getRequestInstant(),
-    readUsageTotals(viewer.userId, viewer.sponsorId),
-  ]);
+  const { ownTier: tier, payerId, userId } = viewer;
+  const [now, totals] = await Promise.all([getRequestInstant(), readUsageTotals(userId, payerId)]);
 
   const kind = "conversation";
   const counts = getUsageCounts(totals, kind);

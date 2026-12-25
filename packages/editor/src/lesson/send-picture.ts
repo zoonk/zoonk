@@ -10,6 +10,10 @@ export async function sendPicture({
   file: File;
   lessonId: string;
 }): Promise<Awaited<ReturnType<LessonEditorActions["addPicture"]>> | null> {
-  const pathname = await sendToStorage({ file, openPlace: createUpload });
+  const answer = await createUpload(file.name);
+
+  const pathname =
+    answer.status === "ready" ? await sendToStorage({ file, place: answer.upload }) : null;
+
   return pathname ? addPicture({ lessonId, pathname }) : null;
 }

@@ -1487,9 +1487,8 @@ msgstr "New order saved"
 #: src/components/dashboard/courses/use-course-material.ts
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/jobs/jobs-page-settings.tsx
-#: src/components/dashboard/sources/document-actions.tsx
 #: src/components/dashboard/sources/document-problem.tsx
-#: src/components/dashboard/sources/use-add-document.ts
+#: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/describe-page.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
@@ -2583,27 +2582,32 @@ msgctxt "YhCic_"
 msgid "Your email there"
 msgstr "Your email there"
 
-#: src/components/dashboard/sources/use-add-document.ts
-msgctxt "bkiDXi"
-msgid "We can’t open that address. Check it and try again."
-msgstr "We can’t open that address. Check it and try again."
-
-#. When a company that is still setting up its academy adds more files or websites than we read before it goes live.
-#: src/components/dashboard/sources/use-add-document.ts
-msgctxt "GFazdK"
-msgid "That’s plenty for a good start. You can add more once your academy is live."
-msgstr "That’s plenty for a good start. You can add more once your academy is live."
-
-#: src/components/dashboard/sources/use-add-document.ts
-#: src/components/dashboard/subscribe-invite.tsx
-msgctxt "wh-Ju0"
-msgid "Subscribe to teach from your own files and folders too."
-msgstr "Subscribe to teach from your own files and folders too."
-
 #: src/components/dashboard/sources/use-daily-limit-words.ts
 msgctxt "4w1Oif"
 msgid "That’s all the websites we can read today. Try again tomorrow."
 msgstr "That’s all the websites we can read today. Try again tomorrow."
+
+#: src/components/dashboard/sources/use-refusal-words.ts
+msgctxt "bkiDXi"
+msgid "We can’t open that address. Check it and try again."
+msgstr "We can’t open that address. Check it and try again."
+
+#: src/components/dashboard/sources/use-refusal-words.ts
+msgctxt "20YxK_"
+msgid "That’s all the files we can take today. Try again tomorrow."
+msgstr "That’s all the files we can take today. Try again tomorrow."
+
+#. When a company that is still setting up its academy adds more files or websites than we read before it goes live.
+#: src/components/dashboard/sources/use-refusal-words.ts
+msgctxt "GFazdK"
+msgid "That’s plenty for a good start. You can add more once your academy is live."
+msgstr "That’s plenty for a good start. You can add more once your academy is live."
+
+#: src/components/dashboard/sources/use-refusal-words.ts
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "wh-Ju0"
+msgid "Subscribe to teach from your own files and folders too."
+msgstr "Subscribe to teach from your own files and folders too."
 
 #. On a company's other website that offers nothing its page doesn't have already.
 #: src/components/dashboard/sources/website-products.tsx

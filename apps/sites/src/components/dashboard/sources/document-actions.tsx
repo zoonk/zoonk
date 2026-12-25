@@ -17,14 +17,13 @@ import { useState, useTransition } from "react";
 import { ConfirmDialog } from "../confirm-dialog";
 import { usePublish } from "../use-publish";
 import { sendDocument } from "./send-document";
-import { useDailyLimitWords } from "./use-daily-limit-words";
+import { useRefusalWords } from "./use-refusal-words";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
 function UpdateDocument({ document }: { document: DocumentSummary }) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
-  const failed = t("That didn’t go through. Try again.");
-  const limited = useDailyLimitWords();
+  const refusalWords = useRefusalWords();
   const takeReadable = useReadableFiles();
 
   function readAgain() {
@@ -32,7 +31,7 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
       const { data } = await safeAsync(() => readDocumentAgainAction(document.id));
 
       if (data?.status !== "started") {
-        showErrorToast(data?.status === "limited" ? limited : failed);
+        showErrorToast(refusalWords({ kind: "address", status: data?.status ?? "failed" }));
       }
     });
   }
@@ -54,7 +53,7 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
       );
 
       if (data?.status !== "added") {
-        showErrorToast(failed);
+        showErrorToast(refusalWords({ kind: "file", status: data?.status ?? "failed" }));
       }
     });
   }

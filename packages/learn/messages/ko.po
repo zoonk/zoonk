@@ -2687,6 +2687,7 @@ msgstr "{time} · 레벨 {level}"
 #: src/challenge/challenge-footer.tsx
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
+#: src/onboarding/setup-intro.tsx
 #: src/onboarding/steps/placement-screens.tsx
 #: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
@@ -7057,12 +7058,6 @@ msgstr "그림에 잘못된 부분이 있어 마인드맵을 글로 보여 드�
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "마인드맵"
-
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
 msgctxt "VzzYJk"
 msgid "Create"
 msgstr "만들기"
@@ -7088,9 +7083,9 @@ msgid "Shown as text"
 msgstr "텍스트로 표시됨"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "ah8nSu"
-msgid "This takes a few minutes. You can leave; it’ll be here."
-msgstr "몇 분 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "마인드맵"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "gAZmi-"
@@ -7098,14 +7093,19 @@ msgid "Writing the lessons, then the mind map…"
 msgstr "레슨, 마인드맵 순서로 만들고 있어요…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "c8RRHT"
-msgid "About half a minute. You can leave; it’ll be here."
-msgstr "30초 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
+msgctxt "ah8nSu"
+msgid "This takes a few minutes. You can leave; it’ll be here."
+msgstr "몇 분 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "DSQIYK"
 msgid "Drawing the mind map…"
 msgstr "마인드맵을 그리고 있어요…"
+
+#: src/mind-maps/mind-map-copy.ts
+msgctxt "c8RRHT"
+msgid "About half a minute. You can leave; it’ll be here."
+msgstr "30초 정도 걸려요. 화면을 나가도 나중에 여기서 확인할 수 있어요."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "vT6voC"
@@ -11965,6 +11965,12 @@ msgctxt "lv_2Yj"
 msgid "{value} choose {base}"
 msgstr "{value}개 중에서 {base}개 선택"
 
+#. Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "fPCL2L"
+msgid "composed with"
+msgstr "합성"
+
 #. Screen reader words for logical disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "Ntjkqd"
@@ -11977,11 +11983,23 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "내림 괄호"
 
+#. Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "AMoKX0"
+msgid "from {lower} to {upper}"
+msgstr "{lower}부터 {upper}까지"
+
 #. Screen reader words for a remainder operation in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "ePZxNT"
 msgid "modulo"
 msgstr "나머지 연산"
+
+#. Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: "∑ over i".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "JfZl7J"
+msgid "over {lower}"
+msgstr "{lower}에 대해"
 
 #. Screen reader words for a brace above a group in a formula.
 #: src/rich-text/use-spoken-text.ts
@@ -12012,6 +12030,12 @@ msgstr "밑줄 친 {value}"
 msgctxt "8YYiY6"
 msgid "unknown symbol"
 msgstr "알 수 없는 기호"
+
+#. Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: "∑ up to n".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "4bIvhE"
+msgid "up to {upper}"
+msgstr "{upper}까지"
 
 #. Screen reader words for exclusive disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts

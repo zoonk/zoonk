@@ -2,7 +2,7 @@ import "server-only";
 import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getAllowance } from "../../entitlements/get-allowance";
+import { readOwnExamPrep } from "../../entitlements/_utils/own-exam-prep";
 import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
@@ -192,12 +192,12 @@ export async function getExamView({
 
   const scale = getExamScale({ blueprint, goal });
 
-  const [inputs, allowance] = await Promise.all([
+  const [inputs, examPrep] = await Promise.all([
     readPreparationInputs(userId, goalId),
-    getAllowance(goalId),
+    readOwnExamPrep(goalId),
   ]);
 
-  const { includesMockExams } = getExamPrepAccess({ examPrep: allowance?.examPrep ?? null, goal });
+  const { includesMockExams } = getExamPrepAccess({ examPrep, goal });
 
   const [
     map,

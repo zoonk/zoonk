@@ -20,12 +20,9 @@ const MAX_FILE_NAME = 200;
 
 /** The company comes from the page's own address, never from the browser. */
 export async function createDocumentUploadAction(fileName: Unchecked<string>) {
-  if (typeof fileName !== "string") {
-    return null;
-  }
-
-  const result = await createDocumentUpload({ fileName: fileName.slice(0, MAX_FILE_NAME) });
-  return result.status === "ready" ? result.upload : null;
+  return typeof fileName === "string"
+    ? createDocumentUpload({ fileName: fileName.slice(0, MAX_FILE_NAME) })
+    : { status: "invalid" as const };
 }
 
 function refreshWhenAdded<Answer extends { status: string }>(answer: Answer): Answer {

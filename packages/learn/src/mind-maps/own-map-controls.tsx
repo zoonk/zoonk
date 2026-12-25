@@ -24,6 +24,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { EllipsisIcon, Share2Icon, TextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { toWholeUrl } from "../_utils/whole-url";
 import { MindMapDownloadLink } from "./mind-map-viewer";
 import { type OwnMindMapActions, type OwnMindMapLinks } from "./own-mind-map-actions";
 
@@ -47,11 +48,11 @@ export function useShare({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
 
-  const shareUrl = map.shareCode ? links.sharedUrl(map.shareCode) : null;
+  const sharedPage = map.shareCode ? links.sharedPage(map.shareCode) : null;
 
   const start = async () => {
     if (map.slug) {
-      const copied = await copy(links.publicUrl(map.slug)).then(
+      const copied = await copy(toWholeUrl(links.publicPage(map.slug))).then(
         () => true,
         () => false,
       );
@@ -97,7 +98,7 @@ export function useShare({
     showSuccessToast(t("The link no longer opens this map."));
   };
 
-  return { open, pending, setOpen, shareUrl, start, stop };
+  return { open, pending, setOpen, sharedPage, start, stop };
 }
 
 export function DeleteDialog({

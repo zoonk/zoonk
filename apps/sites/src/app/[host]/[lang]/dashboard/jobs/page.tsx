@@ -26,21 +26,13 @@ async function Jobs({ searchParams }: Pick<Props, "searchParams">) {
   const { domain, jobs, jobsPage, page, pages, paysJobPrep, role, subscribed } = answer;
   const isEmpty = jobs.length === 0 && page === 1;
 
-  if (!subscribed) {
-    return (
-      <>
-        <SubscribeInvite isMain isOwner={role === "owner"} reason="jobs" />
-        <JobRows jobs={jobs} />
-      </>
-    );
-  }
-
-  if (isEmpty && !jobsPage) {
+  if (subscribed && isEmpty && !jobsPage) {
     return <NoJobs domain={domain} role={role} />;
   }
 
   return (
     <>
+      {!subscribed && <SubscribeInvite isMain isOwner={role === "owner"} reason="jobs" />}
       {!isEmpty && <JobRows jobs={jobs} />}
       <ListPages
         label={t("Jobs")}
@@ -48,7 +40,7 @@ async function Jobs({ searchParams }: Pick<Props, "searchParams">) {
         pages={pages}
         toHref={(number) => `/dashboard/jobs?page=${number}`}
       />
-      {role !== "member" && (
+      {subscribed && role !== "member" && (
         <JobsOptions
           domain={domain}
           isOwner={role === "owner"}
@@ -56,7 +48,7 @@ async function Jobs({ searchParams }: Pick<Props, "searchParams">) {
           paysJobPrep={paysJobPrep}
         />
       )}
-      {(jobsPage?.state === "reading" || jobsPage?.state === "arriving") && (
+      {subscribed && (jobsPage?.state === "reading" || jobsPage?.state === "arriving") && (
         <RefreshUntilReady again={t("Check again")} />
       )}
     </>

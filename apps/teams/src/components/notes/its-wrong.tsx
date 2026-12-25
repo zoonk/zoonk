@@ -58,10 +58,7 @@ export function ItsWrongSheet({
     startTransition(async () => {
       const { data: sent } = await safeAsync(async () => {
         const pathname = photo
-          ? await sendToStorage({
-              file: photo,
-              openPlace: (fileName) => openPhotoAction(company, fileName),
-            })
+          ? await sendToStorage({ file: photo, place: await openPhotoAction(company, photo.name) })
           : undefined;
 
         return pathname === null

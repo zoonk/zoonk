@@ -8,9 +8,9 @@ import {
 } from "../../../entitlements/_utils/entitlement-viewer";
 import { evaluateUsage } from "../../../entitlements/_utils/evaluate-usage";
 import { type ClaimSubject } from "../../../entitlements/_utils/find-sponsor";
+import { readOwnExamPrep } from "../../../entitlements/_utils/own-exam-prep";
 import { countUsage } from "../../../entitlements/_utils/usage-counts";
 import { type AllowanceLimit } from "../../../entitlements/contract";
-import { getAllowance } from "../../../entitlements/get-allowance";
 import { getEstimatedCostMicros } from "../../../entitlements/limits";
 import { areLiveCallsAvailable } from "../../../live-calls/_utils/live-call-providers";
 import { getSpeakingLevel } from "../../conversations/_utils/conversation-goal";
@@ -112,8 +112,8 @@ export async function findExamSpeakingSetup({
 }
 
 export async function hasSpeakingAccess(goalId: string): Promise<boolean> {
-  const allowance = await getAllowance(goalId);
-  return allowance?.examPrep.includesMockExams ?? false;
+  const examPrep = await readOwnExamPrep(goalId);
+  return examPrep?.includesMockExams ?? false;
 }
 
 export async function findCallStartLimit({

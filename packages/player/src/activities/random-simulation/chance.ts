@@ -44,6 +44,10 @@ export function isHit(model: RandomModel, outcome: number): boolean {
   return comparison === "atMost" ? outcome <= value : outcome === value;
 }
 
+export function isSingleTry(model: RandomModel): boolean {
+  return model.kind === "sharedBirthday" || (model.kind === "binomial" && model.trials === 1);
+}
+
 export function runSimulation({
   model,
   runs,

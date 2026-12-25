@@ -20,7 +20,6 @@ import { useLimitLabels } from "./limit-row-words";
 import { GateWords, SignUpMainAction, SubscribeMainAction } from "./subscribe-gate";
 
 export { LimitLogInLink, LimitMainLink, useHasWayOn, needsAccount } from "./limit-notice-body";
-export { slowDownEnd, timedSlowDown } from "./slow-down-words";
 
 /**
  * A refusal as it arrives in answer to a request this screen just made, stamped with that moment so

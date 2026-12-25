@@ -19,7 +19,7 @@ import { computeActivityValue } from "../_utils/compute-activity-value";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { useReducedMotion } from "../_utils/use-reduced-motion";
 import { useRevealCount } from "../_utils/use-reveal-count";
-import { isHit, runSimulation } from "./chance";
+import { isHit, isSingleTry, runSimulation } from "./chance";
 import { OutcomeHistogram, RunningShareChart } from "./chance-charts";
 import { type RandomSimulationMode } from "./random-simulation-mode";
 
@@ -131,6 +131,7 @@ export function ChanceSimulation({ answer, content, expected, labelId, phase }: 
             <OutcomeHistogram
               allOutcomes={outcomes}
               isHit={(outcome) => isHit(fields.model, outcome)}
+              isYesNo={isSingleTry(fields.model)}
               shownOutcomes={shown}
             />
           )}

@@ -34,7 +34,7 @@ import { readPlanPlacementTest } from "../_utils/plan-placement-test";
 import { readPlanUnitCalls } from "../_utils/plan-unit-call-view";
 import { buildAreas, buildSteeringView, loadChapterTitles } from "../_utils/plan-view";
 import { countLessonProgress } from "../_utils/work-progress";
-import { getWrittenPracticeView, loadWrittenPracticeView } from "../_utils/written-practice-view";
+import { loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
 import { toIsoDate } from "../path/plan-date";
@@ -279,7 +279,6 @@ export async function buildPathView({
       settings,
       today: context.today,
     }),
-    writtenPractice:
-      noticeFacts.writtenPractice ?? getWrittenPracticeView({ goal, graph, settings }),
+    writtenPractice: noticeFacts.writtenPractice,
   };
 }
