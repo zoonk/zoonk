@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,5 +93,42 @@ describe("a new student's first test", () => {
     const { work } = await school.asStudent(BO, () => ready(askSchool(listMyWork, {})));
 
     expect(work.map(({ id }) => id)).toStrictEqual([classTest]);
+
+    // The history outlives what a family asks the school to forget.
+    const said = await school.within((db) => db.query.schoolHistories.findMany());
+
+    expect(JSON.stringify(said)).toContain(enrollmentId);
+    expect(JSON.stringify(said)).not.toContain("What Ana already knows");
+  });
+
+  it("isn't made for or given to somebody who left", async () => {
+    const school = await makeTestSchool();
+    const classSubjectId = school.subjectId("6A", "math");
+    const enrollmentId = school.enrollmentId(BO);
+    await school.give([], true);
+
+    const draft = () =>
+      changeSchool(draftFirstTest, {
+        classSubjectId,
+        enrollmentId,
+        title: "What Bo already knows",
+      });
+
+    const { assignmentId } = await ready(draft());
+
+    await school.within((db) =>
+      db
+        .update(tables.enrollments)
+        .set({ endsOn: parseIsoDay("2026-09-14"), whyEnded: "left" })
+        .where(eq(tables.enrollments.id, enrollmentId))
+        .returning()
+        .then(foundRow),
+    );
+
+    await expect(changeSchool(giveTest, { assignmentId, when: null })).resolves.toMatchObject({
+      reason: "nobody",
+    });
+
+    await expect(draft()).resolves.toMatchObject({ reason: "notInClass" });
   });
 });

@@ -219,6 +219,18 @@ async function writeFamily(world: SchoolWorld, word: string) {
 
     await database.insert(tables.masteries).values({ personId, skillId });
 
+    // The first test somebody took alone when they joined, called after them.
+    await database
+      .insert(tables.assignments)
+      .values({
+        classId,
+        classSubjectId,
+        enrollmentIds: [enrollmentId],
+        kind: "test",
+        rules: { isFirst: true },
+        title: word,
+      });
+
     await database
       .insert(tables.meetingSlots)
       .values({

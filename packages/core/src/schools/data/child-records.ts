@@ -1,5 +1,5 @@
 import "server-only";
-import { matching, tables } from "@zoonk/db";
+import { matching, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { openContent } from "../imports/import-content";
 import { forgetHeldStudents } from "../late/held-changes";
@@ -90,7 +90,21 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
         .set({ story: [] })
         .where(matching.absences({ personId: { in: ids } })),
   },
-  assignments: "nobodys",
+  // A newcomer's own first test has their name in its title, and goes back to being called what the class's is.
+  assignments: {
+    forget: (db, { ids }) =>
+      db.execute<object>(sql`
+        UPDATE assignments own SET title = (
+          SELECT given.title FROM assignments given
+          WHERE given.class_subject_id = own.class_subject_id AND given.kind = 'test'
+            AND given.rules ->> 'isFirst' = 'true' AND given.enrollment_ids = '{}'
+          ORDER BY given.created_at DESC LIMIT 1
+        )
+        WHERE own.kind = 'test' AND own.rules ->> 'isFirst' = 'true' AND own.enrollment_ids <> '{}'
+          AND own.enrollment_ids <@ ARRAY(
+            SELECT id FROM enrollments WHERE person_id = ANY(${sql.param([...ids])}::uuid[])
+          )`),
+  },
   attendance_marks: "stays",
   attendance_rolls: "stays",
   class_sessions: "nobodys",

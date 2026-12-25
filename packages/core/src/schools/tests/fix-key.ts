@@ -13,7 +13,7 @@ import { TRUE_FALSE } from "../work/question-choices";
 import { toJson } from "../work/to-json";
 import { holdTest } from "./hold-test";
 import { reportWrongKey } from "./report-wrong-key";
-import { type TestRules } from "./test-rules";
+import { type TestRules, sayWhichTest } from "./test-rules";
 
 /** The question with the key it should have had, or none when nobody knows it. */
 export function toRightKey(question: GivenQuestion, right: number | null): GivenQuestion {
@@ -76,7 +76,8 @@ export async function fixTestQuestion({
   isFound: boolean;
   itemId: string | null;
   right: string;
-  title: string | null;
+  /** As the history says it. */
+  test: ReturnType<typeof sayWhichTest>;
 } | null> {
   const { content, row, rules } = await holdTest(db, assignmentId);
   const question = content.questions.find(({ id }) => id === questionId);
@@ -113,7 +114,7 @@ export async function fixTestQuestion({
     isFound: found.length < rules.found.length,
     itemId: question.itemId,
     right: sayRight(question, right),
-    title: row.title,
+    test: sayWhichTest(row),
   };
 }
 
@@ -156,7 +157,7 @@ export const fixKey = defineSchoolChange({
     const settled = await closed.settle({ mayChangeClosed: may("see", "results"), why });
 
     return {
-      after: { questionId, right: fixed.right, title: fixed.title, ...settled },
+      after: { questionId, right: fixed.right, ...fixed.test, ...settled },
       before: why ? {} : null,
       // One we found ourselves is already right in the bank.
       output: { itemId: fixed.isFound ? null : fixed.itemId },

@@ -6,6 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { endTry } from "./end-try";
 import { holdTest } from "./hold-test";
 import { isTryOver } from "./test-clock";
+import { sayWhichTest } from "./test-rules";
 
 /**
  * Ends a test for the class: whoever is in the middle of it hands in what they said so far, a sheet with a
@@ -20,7 +21,7 @@ export const endTest = defineSchoolChange({
   run: async ({ db, now }, { assignmentId }) => {
     const {
       isGiven,
-      row: { dueAt, opensAt, title },
+      row: { dueAt, enrollmentIds, opensAt, rules, title },
       rules: { way },
     } = await holdTest(db, assignmentId);
 
@@ -48,7 +49,11 @@ export const endTest = defineSchoolChange({
       );
     }
 
-    return { after: { ended: going.length, title }, before: null, output: { ended: going.length } };
+    return {
+      after: { ended: going.length, ...sayWhichTest({ enrollmentIds, rules, title }) },
+      before: null,
+      output: { ended: going.length },
+    };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
