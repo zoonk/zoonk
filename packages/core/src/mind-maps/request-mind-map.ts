@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
+import { sha256 } from "@zoonk/utils/sha256";
 import {
   type EntitlementViewer,
   getEntitlementViewer,
@@ -44,9 +44,7 @@ function hashInput({
   sourceIds,
   words,
 }: Pick<MindMapRequestInput, "language"> & { sourceIds: string[]; words: string | null }) {
-  return createHash("sha256")
-    .update(JSON.stringify({ language, sourceIds: sourceIds.toSorted(), words }))
-    .digest("hex");
+  return sha256(JSON.stringify({ language, sourceIds: sourceIds.toSorted(), words }));
 }
 
 async function answerWith(id: string): Promise<SubmitResult> {

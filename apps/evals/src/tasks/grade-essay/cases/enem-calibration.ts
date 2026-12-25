@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { sha256 } from "@zoonk/utils/sha256";
 import { ENEM_RESEARCH_DATASET } from "./enem-answers";
 import rows from "./enem-calibration-rows.json";
 import { ENEM_PUBLISHED_CASES } from "./enem-published";
@@ -56,7 +56,7 @@ export async function loadEnemCalibrationCases(): Promise<WritingCase[]> {
         return response.text();
       });
 
-  if (createHash("sha256").update(csv).digest("hex") !== CSV_HASH) {
+  if (sha256(csv) !== CSV_HASH) {
     throw new Error("The writing dataset does not match its pinned revision.");
   }
 

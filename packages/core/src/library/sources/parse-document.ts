@@ -1,8 +1,8 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logWarning } from "@zoonk/utils/logger";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type OfficeContentNode, type OfficeParserAST, type SupportedFileType } from "officeparser";
 import {
   type ArchiveMember,
@@ -59,14 +59,10 @@ export type ParsedDocument = {
   visualPages?: number[];
 };
 
-function hashContent(content: Uint8Array | string): string {
-  return createHash("sha256").update(content).digest("hex");
-}
-
 type DocumentContent = Pick<ParsedDocument, "text" | "visualPages"> & { bytes: Uint8Array };
 
 export function hashDocument({ bytes, text, visualPages }: DocumentContent): string {
-  return hashContent(!visualPages && text?.trim() ? text : bytes);
+  return sha256(!visualPages && text?.trim() ? text : bytes);
 }
 
 /** A law is read whole, so its text keeps more than an upload's. */
@@ -364,5 +360,5 @@ export async function hashPreviousReading({
     reading: toReading({ topic: version === 0 ? undefined : topic, version }),
   });
 
-  return hashContent(parsed.text || document.bytes);
+  return sha256(parsed.text || document.bytes);
 }

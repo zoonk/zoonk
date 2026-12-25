@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
+import { sha256 } from "@zoonk/utils/sha256";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
 import { isTaggedLesson, toMarksNeedScreen, toMarksTarget } from "../../_utils/screen-marks";
@@ -106,9 +106,7 @@ function prepareIdeaIcons(list: ScreenList): PendingLink[] {
 
     const key = `idea:${String(position)}`;
 
-    const digest = createHash("sha256")
-      .update(JSON.stringify([idea.label, idea.text]))
-      .digest("hex");
+    const digest = sha256(JSON.stringify([idea.label, idea.text]));
 
     const name = `idea ${digest.replaceAll(/[0-9]/gu, (digit) => "ghijklmnop"[Number(digit)] ?? "")}`;
     const description = `${idea.label}: ${idea.text}`;

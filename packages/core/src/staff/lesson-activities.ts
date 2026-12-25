@@ -1,11 +1,11 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { STAFF_PROPOSE_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { logInfo } from "@zoonk/utils/logger";
+import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LessonActivitiesJob, TIP_JOB_PREFIX, readJob } from "./_utils/lesson-activity-job";
@@ -44,9 +44,7 @@ export type StartedLessonActivities =
   | { status: "limited"; message: string };
 
 function lessonsKey(lessonIds: readonly string[]): string {
-  return createHash("sha256")
-    .update([...lessonIds].toSorted().join(","))
-    .digest("hex");
+  return sha256([...lessonIds].toSorted().join(","));
 }
 
 /** What a day's limit refuses, with when the lessons asked for fit again. */

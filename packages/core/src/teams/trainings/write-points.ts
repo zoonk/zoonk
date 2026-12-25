@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type TeamsPoint, type TransactionClient, prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb } from "../access/company-db";
@@ -13,7 +14,6 @@ import { listGoing, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
 import { isGiven, lockTraining } from "./lock-training";
 import { findClosestLesson } from "./points/closest-lesson";
-import { hashText } from "./points/point-pages";
 import { SHOWN, findPoints, pointIdsSchema } from "./settle-points";
 
 const MAX_WORDS = 400;
@@ -239,7 +239,7 @@ export const changeInWords = defineTeamsChange({
         data: {
           key: `${SAID}${randomUUID()}`,
           lessonId,
-          textHash: hashText(words),
+          textHash: sha256(words),
           trainingId,
           words,
         },

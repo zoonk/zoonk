@@ -1,9 +1,9 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
@@ -196,7 +196,7 @@ export async function swapProducts({
     const identityKey = sourceKey(organizationId);
 
     const text = {
-      contentHash: createHash("sha256").update(site.pages).digest("hex"),
+      contentHash: sha256(site.pages),
       extractedText: site.pages,
       fetchedAt: new Date(),
     };

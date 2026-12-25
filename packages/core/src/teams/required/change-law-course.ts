@@ -1,4 +1,5 @@
 import { type TransactionClient } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isTaughtHere } from "../../requirements/course-hours";
@@ -10,7 +11,6 @@ import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { type CopiedCourse, copyCourse } from "../trainings/copy-course";
 import { lockTraining } from "../trainings/lock-training";
-import { hashText } from "../trainings/points/point-pages";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
 import { listAsks } from "./_utils/list-asks";
@@ -67,7 +67,7 @@ async function savePoints(
               key: toLawPointKey(id),
               lessonId,
               state: "taught" as const,
-              textHash: hashText(said),
+              textHash: sha256(said),
               trainingId,
               words: said,
             },
