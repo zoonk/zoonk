@@ -9,6 +9,14 @@ type ForeignKey = { column_name: string; referenced_table: string; table_name: s
 
 const OWNED_TABLES = OWNED_ROWS.map(({ table }) => table);
 
+/** Written for one screen, so it goes with a removed one, as when the app deletes a replaced screen. */
+const SCREEN_CONTENT = [
+  "library_step_sources",
+  "step_example_lines",
+  "tutor_figures",
+  "tutor_shared_answers",
+];
+
 async function readForeignKeys(destination: Client): Promise<ForeignKey[]> {
   const result = await destination.query<ForeignKey>(
     `SELECT constraints.conrelid::regclass::text AS table_name,
@@ -20,8 +28,9 @@ async function readForeignKeys(destination: Client): Promise<ForeignKey[]> {
       WHERE constraints.contype = 'f'
         AND cardinality(constraints.conkey) = 1
         AND constraints.confrelid::regclass::text = ANY($1::text[])
+        AND constraints.conrelid::regclass::text <> ALL($2::text[])
       ORDER BY 1, 2`,
-    [OWNED_TABLES],
+    [OWNED_TABLES, SCREEN_CONTENT],
   );
 
   return result.rows;
@@ -63,16 +72,19 @@ async function findReplacements(destination: Client): Promise<void> {
 
   await runInOrder(
     OWNED_ROWS.map(
-      ({ key, table }) =>
+      ({ keys, table }) =>
         () =>
           destination.query(
             `INSERT INTO sync_replacements
              SELECT DISTINCT ON (missing.id) '${table}', missing.id, current.id
                FROM sync_owned missing
-               JOIN (SELECT id, ${key} AS key${table === "library_steps" ? ", version" : ", 1 AS version"}
-                       FROM ${table}) current ON current.key = missing.key
-              WHERE missing.table_name = '${table}' AND current.id <> missing.id
-              ORDER BY missing.id, current.version DESC`,
+              CROSS JOIN unnest(missing.keys) WITH ORDINALITY AS wanted(key, rank)
+               JOIN (SELECT id, unnest(${keys}) AS key, ${table === "library_steps" ? "version" : "1 AS version"}
+                       FROM ${table}
+                      WHERE id NOT IN (SELECT id FROM sync_owned WHERE table_name = '${table}')) current
+                 ON current.key = wanted.key
+              WHERE missing.table_name = '${table}'
+              ORDER BY missing.id, wanted.rank, current.version DESC`,
           ),
     ),
   );

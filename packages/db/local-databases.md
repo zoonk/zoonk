@@ -40,7 +40,7 @@ CONTENT_SOURCE_DATABASE_URL='postgresql://...' pnpm --filter @zoonk/db db:sync-c
 
 The content sync accepts only local development databases: `zoonk` or `zoonk_wt_<id>_dev`. It makes the AI organization's and the companies' public catalog match the source's: its courses, every public Library chapter, lesson, step, variant, skill, item, item set, image and recording. It also adds or updates the organization's words, sentences and pronunciations. It never imports source users or progress.
 
-Rows are updated in place, courses by slug and the rest by id, so whatever points at one keeps its link. Only rows the source doesn't have are removed, at the end. What points at one of those moves to the source's row with the same identity (a chapter, lesson or skill's key, a screen's place in its lesson, an image's reuse key), and the whole sync rolls back, naming the links, when there is none.
+Rows are updated in place, courses by slug and the rest by id, so whatever points at one keeps its link. Only rows the source doesn't have are removed, at the end. What points at one of those moves to the source's row with the same identity (a chapter, lesson or skill's key, a screen's earlier version or else its place in the lesson, an image's reuse key), and the whole sync rolls back, naming the links, when there is none. The example lines, tutor answers and drawings made for a removed screen go with it, as when the app deletes a replaced screen.
 
 It never touches private content or learners' own courses: a company's team course, a question written for a private exam, a private source or a team even when its skill is public, and what a private lesson or chapter links to.
 

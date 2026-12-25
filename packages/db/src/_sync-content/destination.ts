@@ -13,7 +13,8 @@ function selectOwned(table: ContentTable): string {
   return `SELECT id FROM sync_owned WHERE table_name = '${table}'`;
 }
 
-const IDENTITY = "jsonb_build_array(language, identity_key)";
+const IDENTITY = "ARRAY[jsonb_build_array(language, identity_key)]";
+const ONLY_ID = "ARRAY[]::jsonb[]";
 
 /** Everything that shows a picture or plays a recording, and the row it stays or goes with. */
 const MEDIA_USES = [
@@ -30,42 +31,44 @@ const STAYING_MEDIA = MEDIA_USES.map(
 ).join(" UNION ALL ");
 
 /**
- * The local rows the sync may change, each after the ones its condition reads. `key` finds the
- * source's copy of a row that has another id there.
+ * The local rows the sync may change, each after the ones its condition reads. `keys`, best
+ * first, find the source's copy of a row that has another id there.
  */
 export const OWNED_ROWS = [
   {
-    key: "NULL::jsonb",
+    keys: ONLY_ID,
     table: "courses",
     where: `organization_id IN (${CATALOG_ORGANIZATIONS})
             AND user_id IS NULL AND visibility = 'public' AND ${NOT_SEEDED}`,
   },
-  { key: IDENTITY, table: "library_chapters", where: CATALOG_ROWS },
-  { key: IDENTITY, table: "library_lessons", where: CATALOG_ROWS },
-  { key: IDENTITY, table: "skills", where: CATALOG_ROWS },
+  { keys: IDENTITY, table: "library_chapters", where: CATALOG_ROWS },
+  { keys: IDENTITY, table: "library_lessons", where: CATALOG_ROWS },
+  { keys: IDENTITY, table: "skills", where: CATALOG_ROWS },
   {
-    key: `(SELECT jsonb_build_array(lesson.language, lesson.identity_key, library_steps.position)
-             FROM library_lessons lesson WHERE lesson.id = library_steps.lesson_id)`,
+    keys: `ARRAY[
+             jsonb_build_array(COALESCE(origin_id, id)),
+             (SELECT jsonb_build_array(lesson.language, lesson.identity_key, library_steps.position)
+                FROM library_lessons lesson WHERE lesson.id = library_steps.lesson_id)]`,
     table: "library_steps",
     where: `lesson_id IN (${selectOwned("library_lessons")})`,
   },
   {
-    key: "NULL::jsonb",
+    keys: ONLY_ID,
     table: "items",
     where: `skill_id IN (${selectOwned("skills")}) AND ${getPublicItems({ media: PUBLIC_ROWS })}`,
   },
   {
-    key: "NULL::jsonb",
+    keys: ONLY_ID,
     table: "item_sets",
     where: `id NOT IN (SELECT set_id FROM items
                         WHERE set_id IS NOT NULL AND id NOT IN (${selectOwned("items")}))`,
   },
   {
-    key: "jsonb_build_array(reuse_key)",
+    keys: "ARRAY[jsonb_build_array(reuse_key)]",
     table: "media_assets",
     where: `${CATALOG_ROWS} AND id NOT IN (${STAYING_MEDIA})`,
   },
-] as const satisfies readonly { key: string; table: ContentTable; where: string }[];
+] as const satisfies readonly { keys: string; table: ContentTable; where: string }[];
 
 /**
  * Run it before anything else changes: learners' own courses, private or seeded content, the rows
@@ -76,17 +79,17 @@ export async function claimOwnedRows(destination: Client): Promise<void> {
     `CREATE TEMP TABLE sync_owned (
        table_name text NOT NULL,
        id uuid NOT NULL,
-       key jsonb,
+       keys jsonb[] NOT NULL,
        PRIMARY KEY (table_name, id)
      ) ON COMMIT DROP`,
   );
 
   await runInOrder(
     OWNED_ROWS.map(
-      ({ key, table, where }) =>
+      ({ keys, table, where }) =>
         () =>
           destination.query(
-            `INSERT INTO sync_owned SELECT '${table}', id, ${key} FROM ${table} WHERE ${where}`,
+            `INSERT INTO sync_owned SELECT '${table}', id, ${keys} FROM ${table} WHERE ${where}`,
           ),
     ),
   );
