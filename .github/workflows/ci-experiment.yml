@@ -237,49 +237,37 @@ jobs:
       - run: |
           node apps/apple/scripts/reuse-build.mts
           touch "$RUNNER_TEMP/apple-build-restored"
-      - name: Where the build's time goes
+      - name: Build the app and its tests
+        env:
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+        run: make -C apps/apple build-mac-tests
+      - name: Time the tests three ways
         run: |
-          sed -i '' 's/xcodebuild -quiet/xcodebuild/' apps/apple/Makefile
-          build() {
-            start=$(date +%s)
-            make -C apps/apple build-mac-tests XCODEBUILD_ARGUMENTS="-clonedSourcePackagesDirPath $RUNNER_TEMP/apple-source-packages -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates -showBuildTimingSummary COMPILER_INDEX_STORE_ENABLE=NO GCC_GENERATE_DEBUGGING_SYMBOLS=NO" 2>&1 |
-              perl -MPOSIX -ne 'BEGIN{$|=1} print strftime("%H:%M:%S ", localtime), $_' > "$RUNNER_TEMP/$1.txt" || true
-            echo "== $1: $(( $(date +%s) - start ))s, $(wc -l < "$RUNNER_TEMP/$1.txt") lines"
-            echo "-- silences of 3 seconds or more"
-            perl -ne 'next unless /^(\d\d):(\d\d):(\d\d) (.*)/; $t=$1*3600+$2*60+$3; $l=$4; next if $l=~/^\s*$/; $f//=$t; if (defined $p && $t-$p>=3) { printf "%4d +%3ds  %s  ->  %s\n", $p-$f, $t-$p, substr($o,0,90), substr($l,0,110) } $p=$t; $o=$l;' "$RUNNER_TEMP/$1.txt" | head -60
-            sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/$1.txt" | cut -c10-150 | head -45
+          ls apps/apple/DerivedData/Make/Build/Products
+          run() {
+            start=$(date +%s); name=$1; shift
+            "$@" > "$RUNNER_TEMP/$name.txt" 2>&1 || echo "failed"
+            echo "== $name: $(( $(date +%s) - start ))s"; tail -5 "$RUNNER_TEMP/$name.txt" | cut -c1-250
+            xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/$name.xcresult" > "$RUNNER_TEMP/$name.json"
+            python3 - "$RUNNER_TEMP/$name.json" <<'PY'
+          import json,sys,collections
+          rows=[]; suites=collections.Counter()
+          def walk(n,suite=""):
+              if n.get("nodeType")=="Test Suite": suite=n["name"]
+              if n.get("nodeType")=="Test Case":
+                  d=n.get("durationInSeconds") or 0; rows.append((d,suite,n["name"],n.get("result"))); suites[suite]+=d
+              for c in n.get("children",[]): walk(c,suite)
+          for n in json.load(open(sys.argv[1]))["testNodes"]: walk(n)
+          rows.sort(key=lambda r:-r[0]); print("tests",len(rows),"sum %.1fs"%sum(r[0] for r in rows), collections.Counter(r[3] for r in rows))
+          for lo,hi in ((1,999),(.5,1),(.2,.5),(.1,.2),(.05,.1),(0,.05)): x=[r[0] for r in rows if lo<=r[0]<hi]; print(f"  {lo}-{hi}s: {len(x)} tests, {sum(x):.1f}s")
+          for r in rows[:45]: print("  %.2f %s / %s"%r[:3])
+          print("suites"); [print("  %.1f %s"%(v,k)) for k,v in suites.most_common(25)]
+          PY
           }
-          build "on top of main's build"
-          sh apps/apple/scripts/report-compiled.sh "$RUNNER_TEMP/apple-build-restored"
-          build "with nothing to do"
-          echo "// A comment in one file" >> apps/apple/Zoonk/App/AnalyticsEvent.swift
-          build "one file changed"
-          sed -i '' 's/xcodebuild -skip/xcodebuild -quiet -skip/' apps/apple/Makefile
-      - parallel:
-          - name: Run unit tests
-            env:
-              XCODEBUILD_ARGUMENTS: >-
-                -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
-                -onlyUsePackageVersionsFromResolvedFile
-                -skipPackageUpdates
-                -resultBundlePath ${{ runner.temp }}/apple-unit-tests.xcresult
-            run: |
-              start=$(date +%s)
-              make -C apps/apple test-mac MAC_TEST_ACTION=test-without-building | tail -5
-              echo "tests beside the save: $(( $(date +%s) - start ))s"
-          - uses: ./.github/actions/last-build
-            with:
-              save: "true"
-              retention-days: 1
-              path: apps/apple/DerivedData/Make
-              exclude: Logs Index.noindex Build/ProfileData
-              name: lab-apple-mac
-              fingerprint: lab
-      - name: What the saved build holds
-        run: |
-          ls -l "$RUNNER_TEMP/last-build"
-          zstd -dc --long=31 "$RUNNER_TEMP/last-build/build.tar.zst" | tar -tf - | grep -v '/$' | sort > /tmp/saved.txt
-          (cd apps/apple/DerivedData/Make && find . \( -path ./Logs -o -path ./Index.noindex -o -path ./Build/ProfileData \) -prune -o ! -type d -print | sort) > /tmp/there.txt
-          wc -l /tmp/saved.txt /tmp/there.txt; diff /tmp/saved.txt /tmp/there.txt | head -20
-          cut -d/ -f1-3 /tmp/saved.txt | sort | uniq -c | sort -rn | head -20
-          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | head -40
+          run compiled make -C apps/apple run-mac-tests XCODEBUILD_ARGUMENTS="-resultBundlePath $RUNNER_TEMP/compiled.xcresult"
+          grep -hE "elapsed" "$RUNNER_TEMP/compiled.txt" | cut -c1-200 | tail -3 || true
