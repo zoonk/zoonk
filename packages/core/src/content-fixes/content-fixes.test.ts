@@ -547,8 +547,6 @@ describe(approveContentFixes, () => {
       cacheNotified: false,
       fix: { status: "applied" },
     });
-
-    vi.unstubAllEnvs();
   });
 
   it("takes a picture off one screen and keeps the drawing for its other screens", async () => {

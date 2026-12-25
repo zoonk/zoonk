@@ -66,7 +66,6 @@ const FREE_LIMIT_REFUSAL = {
 describe("onboarding counts active goals in the write that creates one", () => {
   beforeEach(() => {
     freezeClock();
-    vi.mocked(buildPath).mockClear();
   });
 
   it("allows only one of two simultaneous Free starts for the last slot and charges only that one", async () => {

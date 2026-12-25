@@ -1,7 +1,7 @@
 import { db, foundRow, jsonAt } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { examEdition } from "./_test-utils/exam-edition";
@@ -56,10 +56,6 @@ describe("the date an exam plan counts down to", () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("is the first exam day of the notice for the year the learner named", async () => {

@@ -53,7 +53,6 @@ describe(deleteCurrentUser, () => {
   let currentUserId: string;
 
   beforeEach(async () => {
-    vi.clearAllMocks();
     const currentUser = await userFixture();
     currentUserId = currentUser.id;
     mocks.deleteUser.mockResolvedValue({ success: true });

@@ -1,6 +1,6 @@
 import { db } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
@@ -16,10 +16,6 @@ describe(requestChallengeQuestions, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("is only the learner's own challenge", async () => {

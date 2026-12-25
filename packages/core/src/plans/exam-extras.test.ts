@@ -1,6 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -12,8 +12,6 @@ import { addDays } from "./path/plan-date";
 import { parsePlanSettings } from "./path/plan-state";
 
 describe("exam strategy", () => {
-  afterEach(() => vi.useRealTimers());
-
   it("forgets the learner's chosen strategy on undo and keeps it when the exam date changes", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(EXAM_FIXTURE_DATE);

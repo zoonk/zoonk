@@ -1,7 +1,7 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { copyLinkedPlan } from "../plans/copy-linked-plan";
@@ -65,10 +65,6 @@ async function guestCreatesExample({
 }
 
 describe("goals from a Firebase Test Lab robot", () => {
-  beforeEach(() => {
-    vi.mocked(headers).mockResolvedValue(new Headers());
-  });
-
   it("copies the plan a non-learner already laid out for the same words, so nothing is researched or graphed again", async () => {
     const example = exampleWords();
     const { plan } = await laidOutGoal({ analyticsDisabled: true, ...example });

@@ -169,17 +169,10 @@ function pendingCreation() {
 }
 
 describe("live calls", () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     freezeClock(new Date("2031-01-02T12:00:00Z"));
-    vi.mocked(isGeminiLiveAvailable).mockReturnValue(true);
     // One provider here; `live-call-fallback.test.ts` has both.
     vi.mocked(isGptLiveAvailable).mockReturnValue(false);
-    vi.mocked(closeGeminiLiveSession).mockReset().mockResolvedValue("ended");
-    vi.mocked(connectGeminiLiveSession).mockReset().mockResolvedValue("test-answer");
-
-    vi.mocked(createGeminiLiveSession)
-      .mockReset()
-      .mockImplementation(async () => `session-${crypto.randomUUID()}`);
   });
 
   it.each([

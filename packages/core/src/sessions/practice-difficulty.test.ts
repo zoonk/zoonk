@@ -1,7 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { type DifficultyBias } from "../plans/path/plan-state";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
@@ -60,10 +60,6 @@ describe("practice steered by Too easy and Too hard", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("asks the easiest questions first after Too hard", async () => {

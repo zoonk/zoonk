@@ -1,7 +1,7 @@
 import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
@@ -36,10 +36,6 @@ describe("a booked exam's date", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("never takes the notice's day, which only an official exam's candidates all sit", async () => {

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { getSession } from "../users/get-session";
@@ -11,11 +11,6 @@ import { updatePathGoal } from "./update-path-goal";
 const POOL_SIZE = 10;
 
 describe(updatePathGoal, () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
   it("resumes each plan when other learners' resumes fill the connection pool", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2020-09-28T12:00:00Z"));

@@ -1,7 +1,7 @@
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
 import { getUserProgress } from "../../progress/get-user-progress";
 import { readUserProgress } from "./user-progress";
@@ -9,10 +9,6 @@ import { readUserProgress } from "./user-progress";
 const INSTANT = new Date("2026-07-12T12:00:00Z");
 
 describe("persisted user progress request fact", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("returns the complete stored row only for the derived actor", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 

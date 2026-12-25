@@ -92,8 +92,6 @@ async function sweepExpired() {
 describe(shareDisputedTake, () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
-    vi.mocked(put).mockReset();
-    vi.mocked(del).mockReset();
     storeBlobUploads();
   });
 

@@ -7,7 +7,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts, getUsageResets } from "../entitlements/_utils/usage-periods";
@@ -558,10 +558,6 @@ describe("a guest making all chapter maps", () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     await useIsolatedBudgetDay();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("takes each map from the day all guests share", async () => {

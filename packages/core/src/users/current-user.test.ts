@@ -28,9 +28,7 @@ async function signIn(user: User & { password: string }) {
 
 describe("current user", () => {
   beforeEach(() => {
-    vi.restoreAllMocks();
     vi.spyOn(auth.api, "updateUser");
-    vi.mocked(headers).mockResolvedValue(new Headers());
   });
 
   describe(getCurrentUser, () => {

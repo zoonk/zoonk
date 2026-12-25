@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -24,8 +24,6 @@ describe("rolling lesson admission", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("counts claims a second inside the window, excludes its boundary and older claims, and admits only the twentieth start", async () => {
     const user = await signInLearner();

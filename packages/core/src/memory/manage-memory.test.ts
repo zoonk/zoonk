@@ -9,7 +9,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../_test-utils/follow-ups";
 import {
   LEARNER_LOCK,
@@ -33,10 +33,6 @@ const TOTAL_PAIRS = 20;
 const CONCURRENT_PAIRS = 4;
 
 describe(getCurrentUserMemory, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("needs a session", async () => {
     await expect(getCurrentUserMemory()).resolves.toBeNull();
   });

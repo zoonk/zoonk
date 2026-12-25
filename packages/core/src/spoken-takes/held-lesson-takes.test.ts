@@ -6,7 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
 import { revalidateTag } from "next/cache";
-import { assert, beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession, mockSessionFailure } from "../_test-utils/mock-session";
@@ -76,10 +76,6 @@ async function learnerRows(userId: string) {
 }
 
 describe("held lesson takes", () => {
-  beforeEach(() => {
-    vi.mocked(trackServerEvent).mockClear();
-  });
-
   it("holds a wrong take instead of counting it, and counts a right one at once", async () => {
     const { learner, steps } = await learnerInLesson(2);
     const [first, second] = steps;

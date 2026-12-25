@@ -1,7 +1,7 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { answerBlockInOrder } from "./_test-utils/answer-block";
@@ -34,10 +34,6 @@ describe("study session blocks", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("settles a block once and says what's missing before it can finish", async () => {

@@ -9,7 +9,7 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { onTestFinished, vi } from "vitest";
+import { vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
@@ -213,10 +213,6 @@ export async function shortPlanExamGoalFixture({
 }: { daysLeft?: number; lessons?: number; goal?: Partial<Omit<GoalAttrs, "userId">> } = {}) {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
   vi.setSystemTime(SHORT_PLAN_START);
-
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
 
   const subjects = SHORT_PLAN_SUBJECTS.map((name) => ({ name, questions: 5 }));
 

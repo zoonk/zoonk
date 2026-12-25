@@ -3,15 +3,10 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { beforeEach, describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
 import { listCatalogChapterLessons } from "./chapter-lessons";
 
 describe(listCatalogChapterLessons, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("lists the chapter's visible lessons in order with their content state", async () => {
     const { chapters, course, lessons } = await catalogCourseFixture({ lessonCounts: [2] });
 

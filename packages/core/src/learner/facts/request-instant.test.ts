@@ -5,7 +5,7 @@ import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getAnytimeMockAccess } from "../../exams/mocks/_utils/anytime-mock-access";
@@ -56,11 +56,6 @@ async function runningMockFixture() {
 }
 
 describe("GET request instant", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
   it.each([
     { access: "open", kind: "exam", tier: "plus" },
     { access: "plusRequired", kind: "exam", tier: "free" },

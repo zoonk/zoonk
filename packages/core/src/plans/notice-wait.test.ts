@@ -2,7 +2,7 @@ import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { examEdition } from "./_test-utils/exam-edition";
@@ -55,10 +55,6 @@ describe("an exam plan waiting for its notice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setNow(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("reads the notice from the plan's first read while the wait runs, then follows the usual structure until it lands", async () => {

@@ -6,7 +6,7 @@ import {
   Status,
   Type,
 } from "@apple/app-store-server-library";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createVerifiedAppleSubscription } from "./apple-store-payload";
 
 const NOW = new Date("2026-08-19T12:00:00.000Z");
@@ -49,10 +49,6 @@ describe(createVerifiedAppleSubscription, () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps billing-grace access active through Apple's grace period expiration", () => {

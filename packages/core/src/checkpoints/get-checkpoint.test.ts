@@ -1,7 +1,7 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getTrapHunterBadge } from "../milestones/milestone-rules";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
@@ -42,10 +42,6 @@ describe(getCheckpoint, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("says upfront what the boss asks and what winning is worth, without the answers", async () => {

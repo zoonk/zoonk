@@ -3,7 +3,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { actorOf, getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
 import { getMemberSession } from "../../users/get-session";
@@ -154,11 +154,6 @@ describe("a company's invoices", () => {
     setAiPrice();
     fake = createFakeStripe();
     stripe.client = fake.client;
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
   });
 
   it("adds a month's usage to the renewal once, however often and in whatever order we hear", async () => {

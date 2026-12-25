@@ -1,6 +1,6 @@
 import { type Goal, db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import {
   BIOLOGY,
@@ -64,10 +64,6 @@ describe("plans of an exam whose candidates take two of its modules", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("study no module and ask which ones until the learner picks them", async () => {

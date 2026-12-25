@@ -1,14 +1,9 @@
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
-import { beforeEach, describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
 import { getCatalogLesson } from "./lesson";
 
 describe(getCatalogLesson, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("reads a lesson its course's outline holds", async () => {
     const { course, lessons } = await catalogCourseFixture({ lessonCounts: [1] });
     const lesson = lessons[0]![0]!;

@@ -1,5 +1,5 @@
 import { db, foundRow, matching, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { reportExamResult } from "../exams/results/report-exam-result";
 import { TOPICS, enemBiologyGoal, isoDay, setClock } from "./_test-utils/enem-biology";
@@ -54,10 +54,6 @@ describe("bases a learner chooses how to study", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("previews a quick lesson without writing anything, and saving the choice plans the base's quick lesson", async () => {
@@ -195,10 +191,6 @@ describe("after an exam", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("proposes the next sitting's date once the learner says how it went", async () => {

@@ -2,7 +2,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import {
   findActiveSubscription,
@@ -14,11 +14,6 @@ import * as requestClock from "./request-instant";
 import { readActiveSubscription } from "./subscription";
 
 describe("display subscription request fact", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
   it("returns the complete row only for its derived actor and keeps visitors without a query", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 

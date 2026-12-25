@@ -3,7 +3,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
@@ -25,10 +25,6 @@ describe("guest usage", () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     await useIsolatedBudgetDay();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("gives a guest five lessons, at most one of them newly generated", async () => {

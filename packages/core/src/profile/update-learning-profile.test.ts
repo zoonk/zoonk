@@ -4,7 +4,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getLearningProfileCacheTag } from "../cache/tags";
@@ -45,10 +45,6 @@ async function plannedLearner(isAnonymous = false) {
 }
 
 describe(updateLearningProfile, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("needs a session", async () => {
     await expect(updateLearningProfile({ soundsEnabled: false })).resolves.toStrictEqual({
       status: "unauthorized",

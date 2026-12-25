@@ -6,7 +6,7 @@ import {
   privateCourseFixture,
 } from "@zoonk/testing/fixtures/library-courses";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
@@ -44,10 +44,6 @@ async function askCreated(input: Parameters<typeof ask>[0]) {
 }
 
 describe("the tutor beyond lessons", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("asks about a chapter with its lessons and the ones the learner finished", async () => {
     const [user, { chapters, lessons }] = await Promise.all([
       userFixture(),
@@ -143,10 +139,6 @@ describe("the tutor beyond lessons", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(SESSION_NOW);
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
     });
 
     it("explains today's plan and its course from why each item is there, only to its owner", async () => {

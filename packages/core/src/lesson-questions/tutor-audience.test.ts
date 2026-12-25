@@ -127,7 +127,6 @@ async function answer({ questionId, revision }: { questionId: string; revision: 
 describe("who the tutor writes for on a screen", () => {
   beforeEach(() => {
     vi.mocked(findMemoryForTask).mockResolvedValue([]);
-    mockSession(null);
   });
 
   it("shares a practitioner course's answer among its learners, written for practitioners", async () => {

@@ -7,7 +7,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { startChallenge } from "../checkpoints/start-challenge";
 import { discountMath, discountQuestion } from "../library/items/_test-utils/math-problems";
@@ -114,10 +114,6 @@ describe("math problems in sessions", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("reviews with the numbers shown, keeps them with the answer and draws new ones next time", async () => {

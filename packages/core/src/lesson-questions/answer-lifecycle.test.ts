@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Filter, asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { beforeEach, describe, expect, it } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { askLesson, claimAnswer } from "./_test-utils/ask-question";
@@ -36,10 +35,6 @@ async function createFollowUpQuestion({
 }
 
 describe("lesson question answer lifecycle", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("isolates generation and follow-up history by step", async () => {
     const { lesson, question, steps } = await createLessonQuestionFixture({
       steps: ["explanation", "workedExample"],

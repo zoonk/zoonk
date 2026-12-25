@@ -7,7 +7,7 @@ import {
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { examStructure } from "../library/exams/_test-utils/exam-formats";
 import { thirdsMath, thirdsQuestion } from "../library/items/_test-utils/math-problems";
@@ -179,11 +179,6 @@ describe("exam answer formats in practice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-    vi.mocked(gradeTypedAnswer).mockReset();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("asks a typed number the way its exam's answer box takes it", async () => {

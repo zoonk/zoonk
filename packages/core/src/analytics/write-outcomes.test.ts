@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { analytics } from "../_test-utils/test-boundaries";
@@ -6,10 +6,6 @@ import { updateMemorySettings } from "../memory/update-memory-settings";
 import { awardMilestones } from "../milestones/award-milestones";
 
 describe("write outcome analytics", () => {
-  beforeEach(() => {
-    analytics.trackServerEvent.mockClear();
-  });
-
   it("sends Memory Turned Off once for the transition", async () => {
     const user = await signInLearner();
     const flush = runDeferredWork();

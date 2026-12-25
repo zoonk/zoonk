@@ -1,9 +1,8 @@
 import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { GUESS_HOOK } from "../../../testing/src/fixtures/guess-hook";
-import { mockSession } from "../_test-utils/mock-session";
 import { getChapterTryLesson, getCourseTryLesson } from "./try-lesson";
 
 const textHook = { text: "Atoms are mostly empty.", variant: "text" };
@@ -22,10 +21,6 @@ function firstStep(lessonId: string, step: { content: object; kind: "check" | "h
 }
 
 describe(getCourseTryLesson, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("picks the first lesson that opens with a guess, without its answer", async () => {
     const { course, lessons } = await catalogCourseFixture({ lessonCounts: [2, 1] });
     const [[checked, told] = [], [guessed] = []] = lessons;
@@ -75,10 +70,6 @@ describe(getCourseTryLesson, () => {
 });
 
 describe(getChapterTryLesson, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("picks among the chapter's own lessons, in any course that places it", async () => {
     const [{ chapters, lessons }, other] = await Promise.all([
       catalogCourseFixture({ lessonCounts: [1, 2] }),

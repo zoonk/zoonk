@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -65,8 +65,6 @@ describe("admission against the database", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it("refuses the 21st start when the 20th was stamped by a server whose clock is a second ahead", async () => {
     const user = await signInLearner();

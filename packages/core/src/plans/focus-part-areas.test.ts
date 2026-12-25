@@ -1,6 +1,6 @@
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
@@ -79,10 +79,6 @@ describe("a focus on the subject the learner's foreign language is part of", () 
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("focuses the language with Linguagens, and plans the change with it", async () => {

@@ -9,7 +9,7 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
@@ -101,10 +101,6 @@ describe("a plan's headline and its topics tell one truth", () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("says a subject's basics are past once harder lessons skip them", async () => {

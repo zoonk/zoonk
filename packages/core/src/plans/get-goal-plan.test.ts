@@ -1,6 +1,6 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag } from "next/cache";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { signInLearner } from "../_test-utils/sign-in-learner";
@@ -34,10 +34,6 @@ describe("the plan read", () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("reads the exact plan the API and the screens show, with the whole teaching path", async () => {

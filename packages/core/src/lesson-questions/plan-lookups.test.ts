@@ -1,7 +1,7 @@
 import { db, foundRow } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createSetUpGoalPlan } from "../plans/_test-utils/set-up-plan";
@@ -42,11 +42,6 @@ describe("the plan the buddy looks up", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    mockSession(null);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("lists every stage's challenge still ahead, linked whatever goal is open, and no other learner's", async () => {

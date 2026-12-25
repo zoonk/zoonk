@@ -14,7 +14,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { normalizeString } from "@zoonk/utils/string";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepRequestReads } from "../_test-utils/keep-request-reads";
 import { mockSession } from "../_test-utils/mock-session";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
@@ -149,11 +149,6 @@ describe("app tools the buddy offers", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
   });
 
   it("does not newly offer a chapter test failed today", async () => {
@@ -393,10 +388,6 @@ describe("every feature the buddy can suggest", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("starts a new goal with the learner's words and the catalog's course while the free plan has room", async () => {

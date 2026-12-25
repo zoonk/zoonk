@@ -1,7 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
-import { mockAccountSession, mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { describe, expect, it } from "vitest";
+import { mockAccountSession, mockGuestSession } from "../_test-utils/mock-session";
 import { getNewsletter } from "./get-newsletter";
 import { setNewsletter } from "./set-newsletter";
 import { subscribeEmailToNewsletter } from "./subscribe-email-to-newsletter";
@@ -11,10 +11,6 @@ async function findRow(email: string) {
 }
 
 describe("newsletter", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("keeps the first typed signup for an address, so a repeat can't change its language", async () => {
     const email = `reader-${crypto.randomUUID()}@example.com`;
 

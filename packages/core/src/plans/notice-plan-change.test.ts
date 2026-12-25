@@ -3,7 +3,7 @@ import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { examSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
@@ -170,10 +170,6 @@ describe(proposeNoticeChange, () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("proposes the notice's exam day to a plan counting down to another, and moves it only on Apply", async () => {

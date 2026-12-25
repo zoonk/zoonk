@@ -18,7 +18,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
 import {
   companyLearner,
@@ -63,11 +63,6 @@ describe(getLearnerSummary, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllEnvs();
   });
 
   it("opens the guest's lesson and mistakes after sign-up without a goal", async () => {
@@ -444,10 +439,6 @@ describe("the summary's ready mistakes", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("lists the notebook when it has a mistake ready, without writing", async () => {

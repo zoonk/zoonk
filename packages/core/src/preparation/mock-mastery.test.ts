@@ -2,7 +2,7 @@ import { db, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { pickItemInMock } from "../_test-utils/shown-choice";
 import {
@@ -23,10 +23,6 @@ describe("mock answers in preparation's mastery evidence", () => {
     vi.setSystemTime(SESSION_NOW);
 
     mockProgressDay(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("counts actual answers from a handed-in mock, while its blanks still count against the exam score", async () => {

@@ -3,7 +3,7 @@ import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, assert, describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
@@ -37,10 +37,6 @@ async function learnerInLesson({ count = 1, guest = false } = {}) {
 }
 
 describe("held take lifecycle", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("a cached lesson grade no longer offers a counted take for dispute", async () => {
     const { grade, second, take } = await learnerInLesson({ count: 2 });
     assert(second);

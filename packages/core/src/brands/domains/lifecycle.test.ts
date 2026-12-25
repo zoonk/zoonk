@@ -4,7 +4,7 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { pressAsOwner } from "../../_test-utils/brand-member";
 import { customHostname } from "../pages/address";
 import { findLiveSite } from "../sites/get-site";
@@ -72,11 +72,6 @@ function fakeVercel(hostname: string) {
 }
 
 describe("Custom domains", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
-  });
-
   it("requires a subscription, fresh exact TXT and working DNS before routing and detaches only the project host", async () => {
     const { organization, owner } = await brandSiteFixture();
     const organizationId = organization.id;

@@ -4,7 +4,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { SignJWT, exportJWK, exportPKCS8, generateKeyPair } from "jose";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { hasActiveSubscription } from "../auth/subscription";
@@ -320,12 +320,6 @@ describe("Google Play subscriptions", () => {
     google.reads = [];
     vi.stubEnv("GOOGLE_PLAY_SERVICE_ACCOUNT_KEY", SERVICE_ACCOUNT_KEY);
     vi.stubGlobal("fetch", vi.fn(googleFetch));
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
   describe(syncCurrentUserGooglePlaySubscription, () => {
@@ -1064,10 +1058,6 @@ describe("Google Play subscriptions", () => {
   });
 
   describe(checkGooglePlayRenewal, () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
     it("keeps Plus past a paid period nobody notified about while Google retries the payment", async () => {
       const user = await userFixture();
       const purchaseToken = makePurchaseToken();

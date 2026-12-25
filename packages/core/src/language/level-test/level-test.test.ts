@@ -850,33 +850,26 @@ describe("a post-start level test", () => {
 
     vi.useFakeTimers({ toFake: ["Date"] });
 
-    try {
-      vi.setSystemTime(Date.now() + MS_PER_DAY);
-      const retake = await start();
-      const asked: string[] = [];
+    vi.setSystemTime(Date.now() + MS_PER_DAY);
+    const retake = await start();
+    const asked: string[] = [];
 
-      await completeTapTest({
-        ...retake,
-        confirm: ({ id }) => {
-          asked.push(id);
-          return [2, 0];
-        },
-      });
+    await completeTapTest({
+      ...retake,
+      confirm: ({ id }) => {
+        asked.push(id);
+        return [2, 0];
+      },
+    });
 
-      expect(asked).toHaveLength(4);
-      expect(asked).not.toContain(missed[0]);
-      expect(asked).toContain("confirmation-refill-test-refill-0");
+    expect(asked).toHaveLength(4);
+    expect(asked).not.toContain(missed[0]);
+    expect(asked).toContain("confirmation-refill-test-refill-0");
 
-      await expect(finishLanguageLevelTest(goal.id, retake.attemptId)).resolves.toMatchObject({
-        result: {
-          lessonsSkipped: expect.any(Number),
-          levelsSkipped: expect.arrayContaining(["B2"]),
-        },
-        status: "ready",
-      });
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(finishLanguageLevelTest(goal.id, retake.attemptId)).resolves.toMatchObject({
+      result: { lessonsSkipped: expect.any(Number), levelsSkipped: expect.arrayContaining(["B2"]) },
+      status: "ready",
+    });
   });
 
   it("skips only fully tagged lessons and keeps both shown session blocks and Undo", async () => {

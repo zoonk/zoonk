@@ -97,7 +97,7 @@ describe("speaking mocks", () => {
 
     vi.mocked(generateSpeakingMockScenario).mockResolvedValue(taskResult(TOEFL_SCENARIO));
 
-    vi.mocked(checkCallGoodbye).mockReset().mockRejectedValue(new Error("model down"));
+    vi.mocked(checkCallGoodbye).mockRejectedValue(new Error("model down"));
   });
 
   afterEach(cleanupTestCalls);

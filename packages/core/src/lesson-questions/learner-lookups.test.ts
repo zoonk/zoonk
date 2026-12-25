@@ -8,7 +8,7 @@ import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getUsageRule } from "../entitlements/limits";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
@@ -60,10 +60,6 @@ async function plannedLearner({ open = true }: { open?: boolean } = {}) {
 }
 
 describe("the learner's data the buddy looks up", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("lists the learner's own goals, the open one linked to its Plan, bounded", async () => {
     const [{ goal, user }, other] = await Promise.all([learnerWithGoal(), userFixture()]);
 

@@ -9,7 +9,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { findOrCreateProductCourse } from "../../library/products/product-course";
@@ -152,10 +152,6 @@ async function listCourses({
 }
 
 describe("writing a company's academy", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it("reads what the company shared for its customers, and never its team's documents", async () => {
     const { organizationId, owe, product } = await company();
 

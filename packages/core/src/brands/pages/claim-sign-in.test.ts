@@ -114,7 +114,6 @@ function wrong(code: string) {
 
 describe("Claiming a page with no account", () => {
   beforeEach(() => {
-    vi.mocked(sendEmail).mockReset();
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
   });
 

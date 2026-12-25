@@ -51,7 +51,6 @@ async function signInStaff() {
 describe("disputed takes in Admin", () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_private");
-    vi.mocked(logInfo).mockClear();
   });
 
   it("is only for staff", async () => {

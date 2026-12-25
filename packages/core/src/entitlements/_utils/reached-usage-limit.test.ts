@@ -38,7 +38,6 @@ describe(findReachedUsageLimit, () => {
     } finally {
       request.resolve(null);
       boundary.mockRestore();
-      vi.useRealTimers();
     }
   });
 });

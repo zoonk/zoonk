@@ -1,12 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, foundRow, tables } from "@zoonk/db";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { purgeExpiredAuthRecords } from "./purge-expired-auth-records";
 
 describe(purgeExpiredAuthRecords, () => {
-  afterEach(() => vi.useRealTimers());
-
   it("deletes expired sessions and preserves sessions expiring at or after now", async () => {
     const now = new Date("2020-08-31T12:00:00Z");
     vi.useFakeTimers({ toFake: ["Date"] });

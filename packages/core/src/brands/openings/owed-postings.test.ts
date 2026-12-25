@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
 import { servePage } from "../../_test-utils/served-pages";
@@ -70,11 +70,6 @@ function listOpenings(organizationId: string) {
 
 describe("Postings a model still has to read", () => {
   beforeEach(() => setAiPrice());
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.clearAllMocks();
-  });
 
   it("makes a job of a page that never said it's one, once for the same words", async () => {
     const { organizationId, url } = await hiringCompany();

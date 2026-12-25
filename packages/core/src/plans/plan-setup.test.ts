@@ -5,7 +5,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
@@ -134,10 +134,6 @@ describe(runPlanSetupTask, () => {
     vi.setSystemTime(NOW);
 
     mockProgressDay(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("leaves a new plan's whole setup owed for the goal's run, with no model call", async () => {

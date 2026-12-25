@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   brandMemberFixture,
   signBrandAction,
@@ -61,8 +61,6 @@ function readSite(organizationId: string) {
 
 describe("what a company's own AI prepares for its person to sign", () => {
   beforeEach(() => vi.mocked(startPages).mockResolvedValue());
-
-  afterEach(() => vi.clearAllMocks());
 
   it("does exactly what was asked, only after its own person's passkey", async () => {
     const { organizationId, owner } = await companyWorld();

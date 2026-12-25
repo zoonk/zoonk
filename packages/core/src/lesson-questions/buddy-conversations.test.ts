@@ -3,7 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { askQuestion } from "./_test-utils/ask-question";
@@ -38,10 +38,6 @@ function completeTurn(id: string, answer: string) {
 }
 
 describe("Buddy conversations", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("uses only the claimed question's own conversation when building model history", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ userId: user.id });

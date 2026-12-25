@@ -11,15 +11,11 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { listCatalogCourseChapters } from "./course-chapters";
 
 describe(listCatalogCourseChapters, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("lists chapters in reading order across level bands with their placement", async () => {
     const { course } = await catalogCourseFixture({ lessonCounts: [] });
 

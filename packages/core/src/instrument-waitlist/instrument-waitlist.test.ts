@@ -1,7 +1,7 @@
 import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getInstrumentWaitlistCacheTag } from "../cache/tags";
@@ -10,10 +10,6 @@ import { leaveInstrumentWaitlist } from "./leave-instrument-waitlist";
 import { listInstrumentWaitlist } from "./list-instrument-waitlist";
 
 describe("instrument waitlist", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   describe(joinInstrumentWaitlist, () => {
     it("needs a signed-in account, not a guest", async () => {
       await expect(

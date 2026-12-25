@@ -9,7 +9,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getCurrentUserMemory } from "./get-current-user-memory";
@@ -110,10 +110,6 @@ describe(updateMemoryFromActivity, () => {
   beforeEach(() => {
     mockGate("keep");
     vi.mocked(reconcileMemoryFact).mockResolvedValue(null);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("adds a new fact from a chat with its source, confidence and provenance", async () => {

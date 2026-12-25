@@ -27,8 +27,6 @@ function readOverview(shared: boolean) {
 
 describe("shared daily progress on the statistics overview", () => {
   beforeEach(() => {
-    mockSession(null);
-
     mockProgressDay(TODAY);
   });
 

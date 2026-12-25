@@ -4,7 +4,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
@@ -233,10 +233,6 @@ describe.each([
     setClock(0);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("counts a known topic as covered only once practice confirms it", async () => {
     const { frequent, goal, itemsOf } = await setup(shape);
 
@@ -264,10 +260,6 @@ describe("a free learner's known topic on an older exam goal", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     setClock(0);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps confirming it in practice after seven days", async () => {

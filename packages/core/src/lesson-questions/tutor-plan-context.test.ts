@@ -5,7 +5,7 @@ import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -49,10 +49,6 @@ function readPlanSnapshot(value: unknown) {
 }
 
 describe("the plan the buddy reads", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("keeps stage progress and the next block when reading a saved question", async () => {
     const { goal, user } = await goalWithPlan(8);
     const { snapshot } = await askAboutPlan({ goalId: goal.id, userId: user.id });

@@ -5,7 +5,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
 import { boundaries } from "../_test-utils/test-boundaries";
 import { claimGuestSpend, readGuestSpentMicros } from "./_utils/guest-spend-budget";
@@ -63,10 +63,6 @@ describe("what guests spend on company pages", () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     await useIsolatedBudgetDay();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("stops at one day for all pages nobody pays for, claimed or not, however many there are", async () => {
