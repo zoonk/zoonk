@@ -16,7 +16,7 @@ import { readQueryParam } from "@/lib/query-param";
 import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -38,12 +38,23 @@ const TABS = [
   { label: "History", value: "history" as const },
 ];
 
-function findRunning({ contracts, currentId }: TeamsCustomerDetail) {
+function findRunning({ contracts, currentId, today }: TeamsCustomerDetail) {
   const current = contracts.find(({ id }) => id === currentId);
 
-  return current?.endsOn && ["active", "trial", "upcoming"].includes(current.stage)
-    ? { endsOn: toIsoDay(current.endsOn), id: current.id }
-    : null;
+  if (!current?.endsOn || !["active", "trial", "upcoming"].includes(current.stage)) {
+    return null;
+  }
+
+  const [next] = contracts
+    .filter(({ id, stage }) => id !== current.id && stage === "upcoming")
+    .flatMap(({ startsOn }) => startsOn ?? [])
+    .toSorted((a, b) => Number(a) - Number(b));
+
+  const endsOn = toIsoDay(current.endsOn);
+  const lastDay = next ? toIsoDay(addDays(next, -1)) : null;
+
+  // One that went on past its last day has only today or later, until the next one starts.
+  return { id: current.id, latestEnd: endsOn >= today ? endsOn : lastDay };
 }
 
 function findRequest({ contracts }: TeamsCustomerDetail) {
