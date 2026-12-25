@@ -113,8 +113,13 @@ function screen(label: string | null, shows = ""): GuideBlock {
   return { kind: "screen", label, lines: shows.split("\n") };
 }
 
+/** A finished program is the learner's to change anywhere, not only where its last piece went. */
+function everyLine(code: string): number[] {
+  return code.split("\n").map((_, index) => index + 1);
+}
+
 export const codeRunnerGuide: GuideBuilder<"codeRunner"> = ({ content, order, words }) => {
-  const { example, fileName = null, free, language, steps } = content.fields;
+  const { example, fileName = null, free, language, solution, steps } = content.fields;
 
   if (!steps) {
     return { turns: [] };
@@ -139,7 +144,12 @@ export const codeRunnerGuide: GuideBuilder<"codeRunner"> = ({ content, order, wo
         gapTurn(step, index, { draw, order, sofar: steps[index - 1]?.shows ?? example?.shows }),
       ),
       {
-        ...freeTool(free ?? words.free),
+        ...freeTool(free ?? words.free, [
+          tool({
+            explores: true,
+            fields: { ...content.fields, editableLines: everyLine(solution) },
+          }),
+        ]),
         tell: "explanation" in content.check ? content.check.explanation : null,
       },
     ],
