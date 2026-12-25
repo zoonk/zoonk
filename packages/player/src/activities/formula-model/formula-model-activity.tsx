@@ -2,11 +2,10 @@
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { niceTicks } from "@zoonk/utils/plot-scale";
 import { useFormatter } from "next-intl";
-import { use } from "react";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityOutputReadouts } from "../_components/activity-output-readouts";
-import { AskedPlacesContext } from "../_utils/asked-places";
+import { useAskedPlaces } from "../_utils/asked-places";
 import { computeActivityValue } from "../_utils/compute-activity-value";
 import { type ModelValues, practiceTarget } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
@@ -204,11 +203,7 @@ function FormulaModelBoard({
   const outputAt = (output: Output, at: ModelValues) =>
     computeActivityValue(content, { inputs: at, output: output.id });
 
-  const answerFormat = modelOutputFormat({
-    askedPlaces: use(AskedPlacesContext),
-    charted,
-    content,
-  });
+  const answerFormat = modelOutputFormat({ charted, content, places: useAskedPlaces(content) });
 
   const formatOutput = (output: Output, value: number | null) =>
     value === null
