@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandBillNoticeKind, prisma } from "@zoonk/db";
+import { type BrandBillNoticeKind, type TransactionClient } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
@@ -22,21 +22,18 @@ export type TeamsBillFacts = {
   what: (typeof NOTICES)[number];
 };
 
+type Asked = { now: Date; organizationId: string; what: string };
+
 /** Null when it isn't true anymore: a card that was paid, a limit that was raised or taken away. */
-export async function readTeamsBillFacts({
-  now,
-  organizationId,
-  what: asked,
-}: {
-  now: Date;
-  organizationId: string;
-  what: string;
-}): Promise<TeamsBillFacts | null> {
+export async function readTeamsBillFacts(
+  db: TransactionClient,
+  { now, organizationId, what: asked }: Asked,
+): Promise<TeamsBillFacts | null> {
   const what = NOTICES.find((notice) => notice === asked);
 
   const [terms, period] = await Promise.all([
-    readBillTerms(prisma, organizationId),
-    prisma.brandPeriod.findFirst({
+    readBillTerms(db, organizationId),
+    db.brandPeriod.findFirst({
       include: { subscription: { select: { status: true } } },
       orderBy: { startsAt: "desc" },
       where: { closedAt: null, organizationId, startsAt: { lte: now } },
@@ -69,16 +66,11 @@ export type TeamsCeilingFacts = Omit<ShownCeiling, "state"> & {
   state: NonNullable<ShownCeiling["state"]>;
 };
 
-export async function readTeamsCeilingFacts({
-  now,
-  organizationId,
-  what,
-}: {
-  now: Date;
-  organizationId: string;
-  what: string;
-}): Promise<TeamsCeilingFacts | null> {
-  const shown = await readShownCeiling(prisma, { now, organizationId });
+export async function readTeamsCeilingFacts(
+  db: TransactionClient,
+  { now, organizationId, what }: Asked,
+): Promise<TeamsCeilingFacts | null> {
+  const shown = await readShownCeiling(db, { now, organizationId });
   const state = shown?.state;
   const isStillSo = what === { near: "ceilingNear", reached: "ceilingReached" }[state ?? "near"];
   return shown && state && isStillSo ? { ...shown, state } : null;

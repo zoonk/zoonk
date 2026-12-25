@@ -3,6 +3,7 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { type ContractProduct, type TransactionClient, prisma } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
+import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
@@ -24,8 +25,8 @@ export type GiveContractResult =
   | StaffWriteHold
   | { message: string; status: "invalid" }
   /**
-   * Plans already on those days that `stops` didn't name. One paid by card is stopped in Stripe, and one
-   * somebody else signed for more places than this is theirs to change.
+   * Plans already on those days that `stops` didn't name. One paid by card is stopped in Stripe, unless the
+   * product stops it by itself, and one somebody else signed for more places than this is theirs to change.
    */
   | { plans: HeldPlan[]; status: "coversOthers" | "hasPlan" | "paidByCard" }
   | { contractId: string; status: "given" }
@@ -35,16 +36,18 @@ type Signer = PlanFamily & { timeZone: string };
 
 function checkPlans({
   asked,
+  endsCards,
   family,
   plans,
   stops,
 }: {
   asked: Pick<HeldPlan, "coveredIds" | "referenceId">;
+  endsCards: boolean;
   family: PlanFamily;
   plans: HeldPlan[];
   stops: readonly string[];
 }) {
-  if (plans.some(({ provider }) => provider !== "zoonk")) {
+  if (!endsCards && plans.some(({ provider }) => provider !== "zoonk")) {
     return { plans, status: "paidByCard" as const };
   }
 
@@ -155,20 +158,35 @@ async function saveContract({
   return id;
 }
 
+/** A card's plan that's over has nothing to stop. `findProblem` knows which days it was already paid for. */
+function isStillOn({ endsAt, provider }: HeldPlan): boolean {
+  return provider === "zoonk" || endsAt === null || endsAt > new Date();
+}
+
+type FindProblem = (tx: TransactionClient, terms: ContractTerms) => Promise<string | null>;
+
 /**
  * The plan is open from its first day whether it's paid or not.
+ *
+ * `endsCards` is for a product that ends a card's plan by itself on the contract's first day, so our team agrees
+ * on one day and presses once. `findProblem` says why this product can't start one then, asked before the passkey
+ * and again in the write.
  *
  * `findSigner` reads everyone whose plan days could meet these: a company alone, or a network with its
  * schools. It answers null for an organization that product doesn't know.
  */
 export async function giveContract({
   approval,
+  endsCards = false,
+  findProblem,
   findSigner,
   organizationId,
   product,
   sent,
 }: {
   approval?: PasskeyAssertion;
+  endsCards?: boolean;
+  findProblem?: FindProblem;
   findSigner: (organizationId: string) => Promise<Signer | null>;
   organizationId: string;
   product: ContractProduct;
@@ -188,7 +206,7 @@ export async function giveContract({
 
   const input = parsed.data;
   const { coveredIds, requestId, stops, terms } = input;
-  const plans: readonly string[] = CONTRACT_PLANS[product];
+  const names: readonly string[] = CONTRACT_PLANS[product];
   const signer = await findSigner(organizationId);
 
   if (!signer) {
@@ -196,7 +214,7 @@ export async function giveContract({
   }
 
   if (
-    !plans.includes(terms.plan) ||
+    !names.includes(terms.plan) ||
     coveredIds.some((id) => organizationId !== signer.headId || !signer.memberIds.includes(id))
   ) {
     return { message: "That plan or one of the places it covers isn't theirs.", status: "invalid" };
@@ -220,12 +238,18 @@ export async function giveContract({
   // Asked before the passkey too, so nobody signs what's about to be refused.
   const held = await readHeldPlans({ organizationIds: signer.memberIds, product });
 
-  const early = checkPlans({
-    asked,
-    family: signer,
-    plans: findPlansOnDays({ asked, family: signer, plans: held }),
-    stops,
-  });
+  const check = async (tx: TransactionClient, onDays: HeldPlan[]) => {
+    const message = await findProblem?.(tx, terms);
+
+    if (message) {
+      return { message, status: "invalid" as const };
+    }
+
+    const plans = endsCards ? onDays.filter((plan) => isStillOn(plan)) : onDays;
+    return checkPlans({ asked, endsCards, family: signer, plans, stops });
+  };
+
+  const early = await check(prisma, findPlansOnDays({ asked, family: signer, plans: held }));
 
   if (early) {
     return early;
@@ -245,8 +269,10 @@ export async function giveContract({
   }
 
   return prisma.$transaction(async (tx) => {
+    // First, as whoever saves a card's plan does, so no month closes while its days are being given away.
+    await lockBill(tx, organizationId);
     const onDays = await claimPlanDays({ asked, family: signer, product, tx });
-    const refused = checkPlans({ asked, family: signer, plans: onDays, stops });
+    const refused = await check(tx, onDays);
 
     if (refused) {
       return refused;
@@ -254,7 +280,7 @@ export async function giveContract({
 
     const lastDay = addIsoDays({ day: terms.startsOn, days: -1 });
 
-    for (const { id } of onDays) {
+    for (const { id } of onDays.filter(({ provider }) => provider === "zoonk")) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
       await shortenContract({
         lastDay,

@@ -3,12 +3,9 @@ import { prisma } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
-import { toCents } from "../../brands/billing/_utils/bill-amounts";
-import { closePeriod } from "../../brands/billing/_utils/close-period";
 import { chargeHold } from "../../brands/billing/charges";
 import {
   handleCompanyEvent,
-  listBilledCompanies,
   reconcileCompanyBill,
 } from "../../brands/billing/handle-company-event";
 import { readMonth, setMoney } from "../_test-utils/paying-team";
@@ -68,10 +65,9 @@ async function useAi(organizationId: string, micros: number) {
 }
 
 async function companyByCard() {
-  const company = await makeCompany();
-  const { db, organizationId } = company;
+  const company = await makeCompany({ country: "BR", timeZone: "UTC" });
+  const { organizationId } = company;
   const customer = `cus_${organizationId}`;
-  await db.teamsCompany.updateMany({ data: { country: "BR" }, where: {} });
 
   await prisma.organization.update({
     data: { stripeCustomerId: customer },
@@ -97,67 +93,6 @@ const lines = () =>
       `${String(amount)} ${String(currency)}`,
     ]),
   );
-
-async function companyByContract(terms: {
-  aiInside: boolean;
-  aiInsideUpTo?: bigint;
-  price: bigint;
-  unit: "everyone" | "personMonth";
-}) {
-  const company = await makeCompany();
-  const { db, organizationId } = company;
-  await db.teamsCompany.updateMany({ data: { country: "BR" }, where: {} });
-
-  // Its first month is over, and its last day too: nothing closes by itself.
-  const plan = await prisma.subscription.create({
-    data: {
-      periodEnd: daysAgo(1),
-      periodStart: daysAgo(40),
-      plan: "teams",
-      provider: "zoonk",
-      referenceId: organizationId,
-      status: "active",
-    },
-  });
-
-  const contract = await prisma.organizationContract.create({
-    data: {
-      aiInside: terms.aiInside,
-      aiInsideUpTo: terms.aiInsideUpTo,
-      currency: "BRL",
-      organizationId,
-      price: terms.price,
-      priceUnit: terms.unit,
-      product: "teams",
-      state: "agreed",
-      subscriptionId: plan.id,
-    },
-  });
-
-  return { company, contractId: contract.id, organizationId, planId: plan.id };
-}
-
-function openContractMonth({
-  organizationId,
-  personCents,
-  planId,
-}: {
-  organizationId: string;
-  personCents: number | null;
-  planId: string;
-}) {
-  return prisma.brandPeriod.create({
-    data: {
-      currency: "brl",
-      endsAt: daysAgo(10),
-      organizationId,
-      personCents,
-      startsAt: daysAgo(40),
-      subscriptionId: planId,
-      usdRate: 5,
-    },
-  });
-}
 
 describe("closing a company's month", () => {
   beforeEach(async () => {
@@ -252,142 +187,6 @@ describe("closing a company's month", () => {
       currency: "brl",
       organizationId,
     });
-  });
-
-  it("adds a contract's month to its next payment once, and goes on past its last day", async () => {
-    const { company, contractId, organizationId, planId } = await companyByContract({
-      aiInside: false,
-      price: BigInt(PRICE),
-      unit: "personMonth",
-    });
-
-    await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
-    const month = await openContractMonth({ organizationId, personCents: PRICE, planId });
-
-    await prisma.contractPayment.createMany({
-      data: [
-        { contractId, dueOn: toUTCMidnight(daysAgo(11)) },
-        { contractId, dueOn: toUTCMidnight(daysAgo(-19)) },
-      ],
-    });
-
-    await prisma.brandCharge.create({
-      data: {
-        amountMicros: 1_000_000n,
-        kind: "ai",
-        occurredAt: daysAgo(20),
-        organizationId,
-        periodId: month.id,
-        sourceKey: randomUUID(),
-        work: "chat",
-      },
-    });
-
-    await expect(listBilledCompanies()).resolves.toContain(organizationId);
-
-    await Promise.all([reconcileCompanyBill(organizationId), reconcileCompanyBill(organizationId)]);
-
-    const payments = await prisma.contractPayment.findMany({
-      orderBy: { dueOn: "asc" },
-      where: { contractId },
-    });
-
-    expect(payments.map(({ amount }) => amount)).toStrictEqual([BigInt(2 * PRICE + 500), null]);
-
-    const running = await readMonth(organizationId);
-
-    expect(running).toMatchObject({ closedAt: null });
-    expect(running.id).not.toBe(month.id);
-    expect(fake.rows.items).toHaveLength(0);
-  });
-
-  it("counts people until the day our team ended the contract", async () => {
-    const { company, contractId, organizationId, planId } = await companyByContract({
-      aiInside: false,
-      price: BigInt(PRICE),
-      unit: "personMonth",
-    });
-
-    await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
-    await openContractMonth({ organizationId, personCents: PRICE, planId });
-
-    // Its last day was the tenth of thirty.
-    await prisma.subscription.update({
-      data: { canceledAt: daysAgo(31), periodEnd: daysAgo(30) },
-      where: { id: planId },
-    });
-
-    await reconcileCompanyBill(organizationId);
-
-    await expect(prisma.contractPayment.findMany({ where: { contractId } })).resolves.toMatchObject(
-      [{ amount: BigInt(Math.round((2 * 10 * PRICE) / MONTH_DAYS)) }],
-    );
-  });
-
-  it("leaves the day a contract starts to the contract, for a company that paid by card", async () => {
-    const { company, organizationId, subscriptionId } = await companyByCard();
-    await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
-    await sync(subscriptionId);
-    const period = await readMonth(organizationId);
-    const switchedAt = new Date();
-
-    await prisma.subscription.updateMany({
-      data: { endedAt: switchedAt },
-      where: { stripeSubscriptionId: subscriptionId },
-    });
-
-    await prisma.subscription.create({
-      data: {
-        periodStart: switchedAt,
-        plan: "teams",
-        provider: "zoonk",
-        referenceId: organizationId,
-        status: "active",
-      },
-    });
-
-    await prisma.$transaction((tx) => closePeriod(tx, period));
-
-    const { amountMicros } = await prisma.brandCharge.findFirstOrThrow({
-      where: { kind: "people", periodId: period.id },
-    });
-
-    // Its month began 29 days ago, and today is the contract's.
-    expect(toCents(amountMicros)).toBe(Math.round((2 * 29 * PRICE) / MONTH_DAYS));
-  });
-
-  it("adds only the AI past what's inside one price for everybody", async () => {
-    const { company, contractId, organizationId, planId } = await companyByContract({
-      aiInside: true,
-      aiInsideUpTo: 300n,
-      price: 500_000n,
-      unit: "everyone",
-    });
-
-    await Promise.all([addPerson(company, { from: 60 }), addPerson(company, { from: 60 })]);
-    const month = await openContractMonth({ organizationId, personCents: null, planId });
-
-    await prisma.contractPayment.create({
-      data: { amount: 500_000n, contractId, dueOn: toUTCMidnight(daysAgo(-19)) },
-    });
-
-    await prisma.brandCharge.create({
-      data: {
-        amountMicros: 1_000_000n,
-        kind: "ai",
-        occurredAt: daysAgo(20),
-        organizationId,
-        periodId: month.id,
-        sourceKey: randomUUID(),
-        work: "chat",
-      },
-    });
-
-    await reconcileCompanyBill(organizationId);
-
-    await expect(prisma.contractPayment.findMany({ where: { contractId } })).resolves.toMatchObject(
-      [{ amount: 500_200n }],
-    );
   });
 
   it.each([

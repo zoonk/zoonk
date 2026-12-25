@@ -99,7 +99,9 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
       where: { kind: "teams" },
     }),
     prisma.organizationContract.findMany({
-      include: { payments: { select: { dueOn: true, paidOn: true }, where: { paidOn: null } } },
+      include: {
+        payments: { select: { amount: true, dueOn: true, paidOn: true }, where: { paidOn: null } },
+      },
       where: { product: "teams", state: { not: "declined" } },
     }),
     prisma.subscription.findMany({

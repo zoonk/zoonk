@@ -21,6 +21,8 @@ export type BillTerms = {
   product: "brands" | "teams";
   /** In dollars, the room without which nothing new starts. */
   startMicros: bigint;
+  /** The calendar its days are counted on. */
+  timeZone: string;
 };
 
 function toBrandTerms(limitMicros: bigint | null): BillTerms {
@@ -32,6 +34,7 @@ function toBrandTerms(limitMicros: bigint | null): BillTerms {
     planName: COMPANY_PLAN.name,
     product: "brands",
     startMicros: NEW_LESSON_MICROS,
+    timeZone: "UTC",
   };
 }
 
@@ -39,7 +42,7 @@ function toTeamsTerms(
   company: Awaited<ReturnType<typeof listTeamsBillSettings>>[number],
   ceiling: AiCeiling | null,
 ): BillTerms {
-  const { aiLimitMicros, country, currency } = company;
+  const { aiLimitMicros, country, currency, timeZone } = company;
 
   return {
     ceiling,
@@ -49,6 +52,7 @@ function toTeamsTerms(
     planName: TEAMS_PLAN.name,
     product: "teams",
     startMicros: BigInt(CHAT_HOLD_MICROS),
+    timeZone,
   };
 }
 

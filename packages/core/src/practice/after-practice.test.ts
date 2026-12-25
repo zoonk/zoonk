@@ -168,7 +168,7 @@ describe("after a practice", () => {
     const person = await db.teamsPerson.findFirstOrThrow({ where: { id: people.marcus.id } });
 
     await expect(
-      answer && readShownAnswer({ db, message: answer, now: new Date(), person }),
+      answer && readShownAnswer({ db, message: answer, now: new Date(), person, tx: prisma }),
     ).resolves.toStrictEqual({
       from: "Leo Martins",
       path: `/practice/shown/${shownId}`,
@@ -198,7 +198,7 @@ describe("after a practice", () => {
 
     const message = await db.teamsMessage.findFirstOrThrow({ where: { about: shownId } });
     const person = await db.teamsPerson.findFirstOrThrow({ where: { id: toId } });
-    const facts = await readShown({ db, message, now: new Date(), person });
+    const facts = await readShown({ db, message, now: new Date(), person, tx: prisma });
 
     await db.teamsPerson.updateMany({ data: { leftOn: new Date() }, where: { id: toId } });
     const offeredLater = await findPeople();

@@ -23,6 +23,22 @@ export function paidNow(amount = COMPANY_PRICE.unit_amount) {
   };
 }
 
+function toRecord(value: unknown): object {
+  return typeof value === "object" && value !== null ? value : {};
+}
+
+/** An empty string clears a field, and canceling with the month writes its day too. */
+function toCancelAt(
+  { cancel_at: cancelAt, cancel_at_period_end: withMonth }: Record<string, unknown>,
+  monthEnd: number | undefined,
+): Record<string, unknown> {
+  if (withMonth === true) {
+    return { cancel_at: monthEnd };
+  }
+
+  return withMonth === false || cancelAt === "" ? { cancel_at: null } : {};
+}
+
 function sumRefunds(refunds: readonly Row[], paymentIntent: string): number {
   return refunds
     .filter((refund) => refund.payment_intent === paymentIntent)
@@ -33,9 +49,26 @@ function page<T>(data: T[]) {
   return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
 }
 
-/** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
-export function createFakeStripe() {
-  const rows = {
+function get(list: Row[], id: string): Row {
+  const row = list.find((entry) => entry.id === id);
+
+  if (!row) {
+    throw new Error(`Stripe has no ${id}`);
+  }
+
+  return structuredClone(row);
+}
+
+function change(list: Row[], id: string, data: Record<string, unknown>): Row {
+  Object.assign(list.find((entry) => entry.id === id) ?? {}, data);
+  return get(list, id);
+}
+
+const ofCustomer = (list: Row[], customer?: string) =>
+  structuredClone(list.filter((row) => !customer || row.customer === customer));
+
+function makeRows() {
+  return {
     checkouts: [] as Row[],
     customers: [] as Row[],
     invoices: [] as Row[],
@@ -43,6 +76,11 @@ export function createFakeStripe() {
     refunds: [] as Row[],
     subscriptions: [] as Row[],
   };
+}
+
+/** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
+export function createFakeStripe() {
+  const rows = makeRows();
 
   const answers = new Map<string, Row>();
   const periodEnds = new Map<string, number>();
@@ -63,24 +101,6 @@ export function createFakeStripe() {
 
     return saved;
   }
-
-  function get(list: Row[], id: string): Row {
-    const row = list.find((entry) => entry.id === id);
-
-    if (!row) {
-      throw new Error(`Stripe has no ${id}`);
-    }
-
-    return structuredClone(row);
-  }
-
-  function change(list: Row[], id: string, data: Record<string, unknown>): Row {
-    Object.assign(list.find((entry) => entry.id === id) ?? {}, data);
-    return get(list, id);
-  }
-
-  const ofCustomer = (list: Row[], customer?: string) =>
-    structuredClone(list.filter((row) => !customer || row.customer === customer));
 
   const client = {
     checkout: {
@@ -141,7 +161,11 @@ export function createFakeStripe() {
       }),
       retrieve: async (id: string) => get(rows.subscriptions, id),
       update: async (id: string, data: Record<string, unknown>) =>
-        change(rows.subscriptions, id, data),
+        change(rows.subscriptions, id, {
+          ...data,
+          ...toCancelAt(data, periodEnds.get(id)),
+          metadata: { ...get(rows.subscriptions, id).metadata, ...toRecord(data.metadata) },
+        }),
     },
   };
 
@@ -152,6 +176,22 @@ export function createFakeStripe() {
       payments: { data: [paidNow()] },
       status: "draft",
     });
+  }
+
+  /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
+  function renew(id: string) {
+    const start = periodEnds.get(id) ?? 0;
+    const { customer } = get(rows.subscriptions, id);
+    const owner = typeof customer === "string" ? customer : "";
+    const invoice = addInvoice(owner, "subscription_cycle");
+    periodEnds.set(id, start + MONTH);
+
+    change(rows.subscriptions, id, {
+      items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
+      latest_invoice: invoice.id,
+    });
+
+    return invoice;
   }
 
   return {
@@ -183,24 +223,31 @@ export function createFakeStripe() {
     },
     client,
     forgetKeys: () => answers.clear(),
-    /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
-    renew(id: string) {
-      const start = periodEnds.get(id) ?? 0;
-      const { customer } = get(rows.subscriptions, id);
-      const owner = typeof customer === "string" ? customer : "";
-      const invoice = addInvoice(owner, "subscription_cycle");
-      periodEnds.set(id, start + MONTH);
-
-      change(rows.subscriptions, id, {
-        items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
-        latest_invoice: invoice.id,
-      });
-
-      return invoice;
-    },
+    renew,
     rows,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
       change(rows[list], id, data),
+    /** What Stripe does by itself when a month ends or the day somebody chose comes. True when it did. */
+    turnClock(id: string): boolean {
+      const now = Date.now() / 1000;
+      const { cancel_at: cancelAt, ended_at: endedAt } = get(rows.subscriptions, id);
+
+      if (typeof endedAt === "number") {
+        return false;
+      }
+
+      if (typeof cancelAt === "number" && cancelAt <= now) {
+        change(rows.subscriptions, id, { ended_at: cancelAt, status: "canceled" });
+        return true;
+      }
+
+      if ((periodEnds.get(id) ?? 0) > now) {
+        return false;
+      }
+
+      renew(id);
+      return true;
+    },
   };
 }
 

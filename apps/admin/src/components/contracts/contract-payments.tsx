@@ -21,7 +21,7 @@ const COLUMNS: AdminTableColumn[] = [
 
 function PaymentState({
   isNext,
-  payment: { dueOn, paidOn },
+  payment: { amount, dueOn, paidOn },
   today,
 }: {
   isNext: boolean;
@@ -30,6 +30,10 @@ function PaymentState({
 }) {
   if (paidOn) {
     return <StateMark state="completed">Paid {formatDay(paidOn)}</StateMark>;
+  }
+
+  if (amount === 0) {
+    return null;
   }
 
   const late = daysBetweenIsoDays({ from: toIsoDay(dueOn), to: today });
@@ -60,7 +64,9 @@ export function ContractPayments({
       {payments.map((payment) => {
         const { amount, dueOn, fileName, id, paidOn } = payment;
         const price = amount === null ? "—" : formatMoney(amount, currency);
-        const canBePaid = !paidOn && (id === next?.id || toIsoDay(dueOn) < today);
+        // Nothing can have come for an amount nobody knows yet, or for nothing.
+        const canBePaid =
+          !paidOn && Boolean(amount) && (id === next?.id || toIsoDay(dueOn) < today);
 
         return (
           <AdminTableRow key={id}>

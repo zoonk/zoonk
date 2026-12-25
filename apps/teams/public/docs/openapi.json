@@ -4957,21 +4957,37 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "owedCents": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991,
+                                "description": "The part that isn't inside a contract's price"
                               }
                             },
                             "required": [
                               "cents",
-                              "kinds"
+                              "kinds",
+                              "owedCents"
                             ],
                             "additionalProperties": false
                           },
                           "currency": {
                             "type": "string"
                           },
-                          "endsAt": {
+                          "firstDay": {
                             "type": "string"
                           },
+                          "fixedCents": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "What a contract has for everybody, due in these days"
+                          },
                           "id": {
+                            "type": "string"
+                          },
+                          "lastDay": {
                             "type": "string"
                           },
                           "people": {
@@ -5006,9 +5022,6 @@
                               }
                             ]
                           },
-                          "startsAt": {
-                            "type": "string"
-                          },
                           "totalCents": {
                             "type": "integer",
                             "minimum": 0,
@@ -5018,11 +5031,12 @@
                         "required": [
                           "ai",
                           "currency",
-                          "endsAt",
+                          "firstDay",
+                          "fixedCents",
                           "id",
+                          "lastDay",
                           "people",
                           "personCents",
-                          "startsAt",
                           "totalCents"
                         ],
                         "additionalProperties": false
@@ -5120,21 +5134,37 @@
                                       "type": "null"
                                     }
                                   ]
+                                },
+                                "owedCents": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991,
+                                  "description": "The part that isn't inside a contract's price"
                                 }
                               },
                               "required": [
                                 "cents",
-                                "kinds"
+                                "kinds",
+                                "owedCents"
                               ],
                               "additionalProperties": false
                             },
                             "currency": {
                               "type": "string"
                             },
-                            "endsAt": {
+                            "firstDay": {
                               "type": "string"
                             },
+                            "fixedCents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "What a contract has for everybody, due in these days"
+                            },
                             "id": {
+                              "type": "string"
+                            },
+                            "lastDay": {
                               "type": "string"
                             },
                             "people": {
@@ -5169,9 +5199,6 @@
                                 }
                               ]
                             },
-                            "startsAt": {
-                              "type": "string"
-                            },
                             "totalCents": {
                               "type": "integer",
                               "minimum": 0,
@@ -5181,11 +5208,12 @@
                           "required": [
                             "ai",
                             "currency",
-                            "endsAt",
+                            "firstDay",
+                            "fixedCents",
                             "id",
+                            "lastDay",
                             "people",
                             "personCents",
-                            "startsAt",
                             "totalCents"
                           ],
                           "additionalProperties": false
@@ -5223,6 +5251,13 @@
                         {
                           "type": "object",
                           "properties": {
+                            "contractOn": {
+                              "description": "The first day of the contract that comes after it",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "endsAt": {
                               "type": [
                                 "string",
@@ -5236,6 +5271,12 @@
                               "type": "string",
                               "const": "card"
                             },
+                            "monthEndsAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "paidBy": {
                               "type": [
                                 "string",
@@ -5244,9 +5285,11 @@
                             }
                           },
                           "required": [
+                            "contractOn",
                             "endsAt",
                             "isTheirsToKeep",
                             "kind",
+                            "monthEndsAt",
                             "paidBy"
                           ],
                           "additionalProperties": false
@@ -5267,6 +5310,7 @@
                               ]
                             },
                             "endsOn": {
+                              "description": "Null once it passed: it goes on until our team ends it",
                               "type": [
                                 "string",
                                 "null"

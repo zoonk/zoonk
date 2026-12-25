@@ -1,13 +1,13 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { streamLessonQuestionAnswer } from "@zoonk/ai/tasks/lessons/lesson-question";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { defineOwnChange } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
-import { holdForCompany } from "../money/hold-for-company";
+import { holdForCompany, wasHelpAsked } from "../money/hold-for-company";
 import { loadToPlay, showGivenLesson } from "./_utils/given-content";
 import { readCompanyContext, toHelpContext } from "./_utils/help-context";
 import { readSavedAnswer } from "./_utils/own-answers";
@@ -29,12 +29,20 @@ const askSchema = z.strictObject({
   givenId: uuidSchema(),
   lessonId: uuidSchema(),
   question: questionSchema,
+  /** Made by the page for each question, so one that arrives twice is answered and paid once. */
+  requestId: uuidSchema(),
   stepId: uuidSchema().nullable(),
   version: z.int().positive(),
 });
 
 const startHelp = defineOwnChange({
-  input: askSchema.pick({ givenId: true, lessonId: true, stepId: true, version: true }),
+  input: askSchema.pick({
+    givenId: true,
+    lessonId: true,
+    requestId: true,
+    stepId: true,
+    version: true,
+  }),
   load: loadToPlay,
   name: "startHelp",
   output: z.object({
@@ -42,7 +50,7 @@ const startHelp = defineOwnChange({
     holdId: uuidSchema(),
     userId: uuidSchema(),
   }),
-  run: async ({ loaded, now, ...asking }, { stepId, version, ...named }) => {
+  run: async ({ loaded, now, ...asking }, { requestId, stepId, version, ...named }) => {
     const { actor, db, tx } = asking;
     const { organizationId, userId } = actor;
     const opened = await openForChange(asking, { ...named, version });
@@ -62,9 +70,15 @@ const startHelp = defineOwnChange({
 
     const saved = answers.findLast((answer) => answer.stepId === stepId);
 
+    await lockBill(tx, organizationId);
+
+    // Whoever sent it first has the answer: nothing keeps one to say again.
+    if (await wasHelpAsked(tx, requestId)) {
+      return refuse("busy");
+    }
+
     const held = await holdForCompany(tx, {
-      // Ours, never the page's: the same request sent again is another answer, paid and limited like the first.
-      id: randomUUID(),
+      id: requestId,
       now,
       organizationId,
       userId,

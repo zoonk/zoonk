@@ -29,6 +29,12 @@ function toWorkId(use: CompanyUse, id: string): string {
   return WORK[use] === "practice" ? `${use}:${id}` : id;
 }
 
+/** Whether this question for help was already heard, whatever came of it. Asked under the bill's lock. */
+export async function wasHelpAsked(tx: TransactionClient, id: string): Promise<boolean> {
+  const workKey = toWorkKey(WORK.help, toWorkId("help", id));
+  return (await tx.brandHold.count({ where: { workKey } })) > 0;
+}
+
 function hasDay(use: CompanyUse): use is keyof typeof PERSON_DAY {
   return Object.hasOwn(PERSON_DAY, use);
 }

@@ -24,7 +24,7 @@ function run({
 }
 
 async function payingWorld() {
-  const world = await makeTeamsWorld();
+  const world = await makeTeamsWorld({ isPaid: false });
   await startPaying(world, { country: "BR" });
   return world;
 }

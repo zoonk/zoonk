@@ -36,7 +36,7 @@ export type ListedTeamsCustomer = TeamsCustomer & {
 };
 
 export type StoredTeamsContract = OrganizationContract & {
-  payments: Pick<ContractPayment, "dueOn" | "paidOn">[];
+  payments: Pick<ContractPayment, "amount" | "dueOn" | "paidOn">[];
 };
 
 export type TeamsCard = Pick<
@@ -70,11 +70,32 @@ const NEED_ORDER: TeamsNeed["kind"][] = [
   "alone",
 ];
 
-/** Nothing closes on a contract's last day, so one our team didn't end still runs. */
+/**
+ * The one it's on, as access has it: the last that began, unless our team ended it. Nothing closes on its last
+ * day, so it still runs while the next one is only agreed.
+ */
+export function pickTeamsContract<Contract extends StoredTeamsContract>(
+  contracts: readonly Contract[],
+  today: string,
+): Contract | null {
+  const day = new Date(today);
+
+  const last = contracts
+    .filter(
+      ({ endsOn, startsOn, state }) =>
+        state === "agreed" && startsOn && endsOn && startsOn <= day && endsOn >= startsOn,
+    )
+    .toSorted((a, b) => Number(b.startsOn) - Number(a.startsOn))[0];
+
+  return last && getTeamsStage(last, today) !== "ended" ? last : pickContract(contracts, today);
+}
+
+/** One our team didn't end still runs after its last day. */
 export function getTeamsStage(contract: StoredTeamsContract, today: string): ContractStage {
   const stage = getContractStage(contract, today);
 
-  if (stage !== "ended" || contract.endedAt) {
+  // Another one that takes its place writes no reason.
+  if (stage !== "ended" || contract.endedWhy) {
     return stage;
   }
 
@@ -135,7 +156,7 @@ export function toTeamsCustomer({
 }): TeamsCustomer {
   const { ceiling, people, timeZone, trainings, ...shown } = company;
   const today = getIsoDay({ now, timeZone });
-  const plan = toPlan({ card, contract: pickContract(contracts, today), today });
+  const plan = toPlan({ card, contract: pickTeamsContract(contracts, today), today });
 
   const needs: TeamsNeed[] = [
     ...listContractNeeds({ contracts, people, today }),
