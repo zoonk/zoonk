@@ -489,7 +489,7 @@ describe("what a company reads about its learners", () => {
     const company = await companyFixture();
     const organizationId = company.organization.id;
 
-    const [ana, ben, { user: admin }, { user: other }] = await Promise.all([
+    const [ana, , { user: admin }, { user: other }] = await Promise.all([
       askerFixture({ company, words: "Nobody pays me" }),
       askerFixture({ agreed: false, company, words: "Not me" }),
       brandMemberFixture({ organizationId, role: "admin" }),
@@ -514,7 +514,6 @@ describe("what a company reads about its learners", () => {
     const people = "people" in opened ? await Array.fromAsync(opened.people) : [];
 
     expect(people.map((person) => person.email)).toStrictEqual([ana.user.email]);
-    expect(people.map((person) => person.email)).not.toContain(ben.user.email);
 
     await signInAs(other);
 

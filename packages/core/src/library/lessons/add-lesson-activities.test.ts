@@ -13,11 +13,11 @@ import { dataTableFixture, lessonDataTableFixture } from "@zoonk/testing/fixture
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import {
   approve,
   proposeFix,
-  signInApprover,
   signInProposer,
 } from "../../content-fixes/_test-utils/content-fix-steps";
 import { completeLessonContent } from "../generation/lesson-generation-state";
@@ -293,7 +293,7 @@ describe(advanceLessonActivitiesDraft, () => {
       reason: draft.reason,
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },

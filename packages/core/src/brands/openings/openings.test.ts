@@ -4,6 +4,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
+import { subscribe } from "../../_test-utils/company-world";
 import { getBrandOpening, listBrandOpenings } from "./get-openings";
 import { closeMissingOpenings, listDueJobsPages, readJobsPage, saveJobsPage } from "./jobs-page";
 import { readPosting } from "./read-posting";
@@ -164,12 +165,7 @@ describe("Openings from a company's jobs page", () => {
     const { jobsUrl, mechanic, organizationId } = await hiringCompany();
     const { user } = await brandMemberFixture({ organizationId, role: "admin" });
 
-    await Promise.all([
-      signInAs(user),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "brand", referenceId: organizationId, status: "active" }),
-    ]);
+    await Promise.all([signInAs(user), subscribe(organizationId)]);
 
     const userId = user.id;
 
@@ -210,14 +206,7 @@ describe("Openings from a company's jobs page", () => {
 
     await expect(readOpenings(paying.organizationId)).resolves.toStrictEqual([]);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        plan: "brand",
-        provider: "stripe",
-        referenceId: paying.organizationId,
-        status: "active",
-      });
+    await subscribe(paying.organizationId);
 
     const due = await listDueJobsPages();
 

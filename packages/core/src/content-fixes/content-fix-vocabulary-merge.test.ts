@@ -9,12 +9,8 @@ import {
   wordPronunciationFixture,
 } from "@zoonk/testing/fixtures/words";
 import { describe, expect, it } from "vitest";
-import {
-  approve,
-  proposeFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { approve, proposeFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
 const provenance = { model: "test", promptVersion: "test", runId: "test" };
@@ -47,7 +43,7 @@ async function approveMerge(change: { id: string; mergeInto: string; model: "Wor
     ]),
   );
 
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
 
   await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
     fix: { status: "applied" },

@@ -26,22 +26,6 @@ export type UnitGoal = Pick<
   | "userId"
 >;
 
-export type UnitPlan = Pick<Plan, "createdAt" | "graph" | "settings"> & {
-  items: readonly Pick<
-    PlanItem,
-    | "chapterId"
-    | "id"
-    | "completedAt"
-    | "kind"
-    | "lessonId"
-    | "lessons"
-    | "minutes"
-    | "skillId"
-    | "stage"
-    | "status"
-  >[];
-};
-
 export const UNIT_PLAN_SELECT = {
   columns: { createdAt: true, graph: true, settings: true },
   with: {
@@ -62,6 +46,10 @@ export const UNIT_PLAN_SELECT = {
     },
   },
 } as const;
+
+export type UnitPlan = Pick<Plan, keyof typeof UNIT_PLAN_SELECT.columns> & {
+  items: readonly Pick<PlanItem, keyof typeof UNIT_PLAN_SELECT.with.items.columns>[];
+};
 
 /** A level counts only the chapters this learner can see, so another learner's private chapter in a shared level never blocks it. */
 async function loadPrimaryCourse(client: TransactionClient, goal: UnitGoal) {

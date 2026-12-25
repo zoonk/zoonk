@@ -1,37 +1,10 @@
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import {
-  SESSION_NOW,
-  checkpointItemFixture,
-  sessionGoalFixture,
-} from "../sessions/_test-utils/session-goal";
+import { SESSION_NOW, reachedFightFixture } from "../sessions/_test-utils/session-goal";
 import { requestChallengeQuestions } from "./challenge-questions";
-
-async function thinChallengeSetup({ done = true }: { done?: boolean } = {}) {
-  const user = await userFixture();
-  const fixture = await sessionGoalFixture({ itemsPerSkill: 1, lessons: 3, userId: user.id });
-  const [first, second, third] = fixture.planItems;
-
-  await Promise.all([
-    db
-      .update(tables.planItems)
-      .set({ position: 5, stage: 2 })
-      .where(eq(tables.planItems.id, foundRow(third).id)),
-    db
-      .update(tables.planItems)
-      .set({ status: done ? "done" : "todo" })
-      .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
-  ]);
-
-  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
-
-  mockSession(user.id);
-
-  return { ...fixture, boss, user };
-}
 
 function addQuestions({ count, skillId }: { count: number; skillId: string }) {
   return Promise.all(
@@ -50,7 +23,7 @@ describe(requestChallengeQuestions, () => {
   });
 
   it("is only the learner's own challenge", async () => {
-    const { boss } = await thinChallengeSetup();
+    const { boss } = await reachedFightFixture({ itemsPerSkill: 1 });
 
     mockSession(null);
 
@@ -67,7 +40,7 @@ describe(requestChallengeQuestions, () => {
   });
 
   it("writes what the fight lacks of its questions, spread over its stage's skills", async () => {
-    const { boss, goal, skills, user } = await thinChallengeSetup();
+    const { boss, goal, skills, user } = await reachedFightFixture({ itemsPerSkill: 1 });
 
     await expect(requestChallengeQuestions({ planItemId: boss.id })).resolves.toStrictEqual({
       analytics: { distinctId: user.id, goalId: goal.id, platform: null },
@@ -92,7 +65,7 @@ describe(requestChallengeQuestions, () => {
 
 describe(requestChallengeQuestions, () => {
   it("counts a challenge's writing once, however many ask for it at once", async () => {
-    const { boss, user } = await thinChallengeSetup();
+    const { boss, user } = await reachedFightFixture({ itemsPerSkill: 1 });
 
     const requests = await Promise.all([
       requestChallengeQuestions({ planItemId: boss.id }),

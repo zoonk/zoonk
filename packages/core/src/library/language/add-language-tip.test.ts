@@ -5,10 +5,10 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it, vi } from "vitest";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
-  signInApprover,
   signInProposer,
   skilledLanguageLesson,
 } from "../../content-fixes/_test-utils/content-fix-steps";
@@ -217,7 +217,7 @@ describe("drafting a tip for a published lesson", () => {
     });
 
     const fix = await proposeFix(sample);
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -429,7 +429,7 @@ describe("fixing an explanation with steps", () => {
       change({ text: "Staff-entered text", tip: changedTip, title: "Prices" }),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },

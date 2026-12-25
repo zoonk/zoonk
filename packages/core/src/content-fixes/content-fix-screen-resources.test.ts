@@ -4,6 +4,7 @@ import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/l
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { mockClipVoice } from "../audio/_test-utils/clip-voice";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import {
@@ -17,10 +18,10 @@ import {
   approve,
   intro,
   proposeFix,
+  proposedFix,
   publishedLesson,
   question,
   revertInAdmin,
-  signInApprover,
   signInProposer,
   skilledLanguageLesson,
 } from "./_test-utils/content-fix-steps";
@@ -92,7 +93,7 @@ describe("resources reviewed with a screen list", () => {
         result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
       });
 
-      const { key } = await signInApprover();
+      const { key } = await signInStaffWithPasskey();
 
       await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
         fix: { status: "applied" },
@@ -188,7 +189,7 @@ describe("resources reviewed with a screen list", () => {
       result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -315,7 +316,7 @@ describe("resources reviewed with a screen list", () => {
       result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
     });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -453,7 +454,7 @@ describe("resources reviewed with a screen list", () => {
       .set({ audioUrl: "https://audio.test/corrected.mp3" })
       .where(eq(tables.sentences.id, target.id));
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: stale.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "stale" },
@@ -461,7 +462,7 @@ describe("resources reviewed with a screen list", () => {
 
     await signInProposer();
     const reviewed = await proposeFix(input);
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: reviewed.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -525,7 +526,7 @@ describe("resources reviewed with a screen list", () => {
 
     const fix = await proposeFix({ changes: [change], reason: "Show the count." });
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -589,7 +590,7 @@ describe("resources reviewed with a screen list", () => {
       const result = await storeFixPicture({ drawn, fixId: fix.id, need, scene });
       await recordFixMedia({ fixId: fix.id, key: need.key, result });
 
-      const { key } = await signInApprover();
+      const { key } = await signInStaffWithPasskey();
 
       await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
         fix: { status: "applied" },
@@ -602,35 +603,25 @@ describe("resources reviewed with a screen list", () => {
 
       await expect(linked()).resolves.toMatchObject({ content: { image: picture } });
 
-      const inverse = await revertInAdmin({
-        fixId: fix.id,
-        reason: "Restore the original screens",
-      });
+      const inverse = proposedFix(
+        await revertInAdmin({ fixId: fix.id, reason: "Restore the original screens" }),
+      );
 
-      if (inverse.status !== "proposed") {
-        throw new Error(JSON.stringify(inverse));
-      }
+      expect(inverse.media).toStrictEqual([]);
 
-      expect(inverse.fix.media).toStrictEqual([]);
-
-      await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+      await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
         fix: { status: "applied" },
       });
 
       await expect(linked()).resolves.toBeUndefined();
 
-      const restore = await revertInAdmin({
-        fixId: inverse.fix.id,
-        reason: "Restore the illustration",
-      });
+      const restore = proposedFix(
+        await revertInAdmin({ fixId: inverse.id, reason: "Restore the illustration" }),
+      );
 
-      if (restore.status !== "proposed") {
-        throw new Error(JSON.stringify(restore));
-      }
+      expect(restore.media).toStrictEqual([]);
 
-      expect(restore.fix.media).toStrictEqual([]);
-
-      await expect(approve({ fixId: restore.fix.id, key })).resolves.toMatchObject({
+      await expect(approve({ fixId: restore.id, key })).resolves.toMatchObject({
         fix: { status: "applied" },
       });
 
@@ -702,7 +693,7 @@ describe("resources reviewed with a screen list", () => {
         .map((need) => recordFixClip({ fixId: fix.id, need })),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -782,7 +773,7 @@ describe("resources reviewed with a screen list", () => {
       }),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     for (const fix of fixes) {
       // oxlint-disable-next-line no-await-in-loop -- the first approval creates the shared row
@@ -800,13 +791,11 @@ describe("resources reviewed with a screen list", () => {
     expect(new Set(rows.map(({ sentenceId }) => sentenceId)).size).toBe(1);
     expect(rows[0]?.sentence.audioUrl).toContain("blob.test");
 
-    const undo = await revertInAdmin({ fixId: fixes[1]?.id ?? "", reason: "Remove the line" });
+    const undo = proposedFix(
+      await revertInAdmin({ fixId: fixes[1]?.id ?? "", reason: "Remove the line" }),
+    );
 
-    if (undo.status !== "proposed") {
-      throw new Error(JSON.stringify(undo));
-    }
-
-    await expect(approve({ fixId: undo.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: undo.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 

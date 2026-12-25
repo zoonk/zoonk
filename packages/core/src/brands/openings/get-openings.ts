@@ -6,7 +6,6 @@ import { findBrandSubscription } from "../sites/subscription";
 import { asksSchema } from "./_utils/asks";
 import { type BrandOpeningSummary, type BrandOpeningView } from "./contract";
 
-/** What the posting asks for, by the language it was read in. */
 function readAsks({ asks, language }: { asks: unknown; language: string }): string[] {
   return asksSchema.safeParse(asks).data?.[language] ?? [];
 }

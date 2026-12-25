@@ -9,7 +9,8 @@ export const TEAM_COURSE = {
   visibility: "private",
 } satisfies Filter<"courses">;
 
-function ownedByTeam(organizationId: string) {
+/** What only one company's team may open, by the columns every kind of content shares. */
+export function ownedByTeam(organizationId: string) {
   return {
     organizationId,
     ownerId: { isNull: true },

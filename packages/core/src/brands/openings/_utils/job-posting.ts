@@ -34,7 +34,6 @@ function readAll<Value>(schema: z.ZodType<Value>, value: unknown): Value[] {
 export type JobPosting = {
   /** Past the last day the company takes applications. */
   isExpired: boolean;
-  isRemote: boolean;
   /** Where the job is, or where a remote one takes people from. */
   place: string | null;
   text: string;
@@ -108,7 +107,6 @@ export function readJobPosting({ html, now }: { html: string; now: Date }): JobP
 
   return {
     isExpired: isPast({ day: lastDay, now }),
-    isRemote,
     place: toPlace({ isRemote, posting }),
     text: toWords(posting.description),
     title: posting.title,

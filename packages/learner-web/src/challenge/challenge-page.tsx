@@ -29,7 +29,7 @@ async function loadChallenge(planItemId: string) {
 
   await tagStudyRead();
 
-  return getChallenge({ input: {}, planItemId });
+  return getChallenge({ planItemId });
 }
 
 async function ChallengeContent({ params, searchParams }: Props) {

@@ -100,7 +100,7 @@ describe("finished challenge score recovery", () => {
       status: "ready",
     });
 
-    await expect(getChallenge({ input: {}, planItemId: boss.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: boss.id })).resolves.toMatchObject({
       challenge: { passMark: 5, questions: 6 },
       status: "ready",
     });

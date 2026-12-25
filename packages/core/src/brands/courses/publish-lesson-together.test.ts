@@ -3,33 +3,32 @@ import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { type JsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
-import { signInAs } from "../../_test-utils/brand-member";
-import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
 import { proposeBrandChanges } from "../changes/propose-brand-changes";
-import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
 import {
   edited,
   explanation,
   keep,
   option,
+  ownWorld,
   press,
   question,
   readLesson,
+  undo,
 } from "./_test-utils/lesson-draft";
 import { type LessonDraft } from "./lesson-draft-contract";
 
 type Answers = NonNullable<LessonDraft["answers"]>;
 
-async function ownWorld() {
-  const world = await companyWorld();
-  await signInAs(world.owner);
-  return world;
-}
-
-function undo({ organizationId }: CompanyWorld, answer: object) {
-  const batchId = "batchId" in answer ? answer.batchId : null;
-  return undoBrandChanges({ input: { batchId }, organizationId });
-}
+const TYPED = {
+  acceptedAnswers: ["eight days"],
+  context: null,
+  image: null,
+  keyPoints: ["Eight days"],
+  question: "How long before it's due?",
+  sampleAnswer: "Eight days.",
+  visual: null,
+};
 
 function told(placeId: string, text: string | null, was: string | null = null): Answers[number] {
   return { asked: { kind: "buddy", suggestion: "example" }, placeId, text, was };
@@ -234,20 +233,7 @@ describe("two people editing one lesson", () => {
     const world = await ownWorld();
     const { organizationId, skillId } = world;
 
-    const typed = await itemFixture({
-      content: {
-        acceptedAnswers: ["eight days"],
-        context: null,
-        image: null,
-        keyPoints: ["Eight days"],
-        question: "How long before it's due?",
-        sampleAnswer: "Eight days.",
-        visual: null,
-      },
-      format: "typed",
-      organizationId,
-      skillId,
-    });
+    const typed = await itemFixture({ content: TYPED, format: "typed", organizationId, skillId });
 
     const said = (words: string, text: string) => ({
       asked: { kind: "answer" as const, words },
@@ -311,22 +297,12 @@ describe("a change someone took back", () => {
     const world = await ownWorld();
     const { organizationId, skillId } = world;
 
-    const content = {
-      acceptedAnswers: ["eight days"],
-      context: null,
-      image: null,
-      keyPoints: ["Eight days"],
-      question: "How long before it's due?",
-      sampleAnswer: "Eight days.",
-      visual: null,
-    };
-
-    const { id } = await itemFixture({ content, format: "typed", organizationId, skillId });
+    const { id } = await itemFixture({ content: TYPED, format: "typed", organizationId, skillId });
 
     const reworded = await press({
       lesson: await readLesson(world),
       organizationId,
-      questions: [{ content: { ...content, question: "How many days?" }, id, was: content }],
+      questions: [{ content: { ...TYPED, question: "How many days?" }, id, was: TYPED }],
     });
 
     const text = "One day too many.";
@@ -344,7 +320,7 @@ describe("a change someone took back", () => {
     const now = await readLesson(world);
     const back = now.questions.find(({ key }) => key === id);
 
-    expect(back).toMatchObject({ content: { question: content.question }, id });
+    expect(back).toMatchObject({ content: { question: TYPED.question }, id });
     expect(back?.savedAnswers.map((answer) => answer.text)).toStrictEqual([text]);
 
     // Taking the undo back too brings the new wording with what it says by now.
@@ -361,17 +337,7 @@ describe("a change someone took back", () => {
     const world = await ownWorld();
     const { organizationId, skillId } = world;
 
-    const content = {
-      acceptedAnswers: ["eight days"],
-      context: null,
-      image: null,
-      keyPoints: ["Eight days"],
-      question: "How long before it's due?",
-      sampleAnswer: "Eight days.",
-      visual: null,
-    };
-
-    const { id } = await itemFixture({ content, format: "typed", organizationId, skillId });
+    const { id } = await itemFixture({ content: TYPED, format: "typed", organizationId, skillId });
 
     const explained = await press({
       answers: [
@@ -384,7 +350,7 @@ describe("a change someone took back", () => {
     const reworded = await press({
       lesson: await readLesson(world),
       organizationId,
-      questions: [{ content: { ...content, question: "How many days?" }, id, was: content }],
+      questions: [{ content: { ...TYPED, question: "How many days?" }, id, was: TYPED }],
     });
 
     await undo(world, reworded);

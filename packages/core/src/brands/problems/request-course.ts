@@ -1,5 +1,6 @@
 import "server-only";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { capitalizeFirst } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -10,6 +11,7 @@ import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/br
 import { isCompanyFull } from "../billing/full-bills";
 import { createTeamCourse, oweTeamCourse, oweWriting } from "../courses/create-team-course";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
+import { pickSiteLanguage } from "./_utils/open-brand-site";
 import { ensureAnswerCourse } from "./answer-course";
 import { MAX_COURSE_WORDS } from "./brand-request-contract";
 
@@ -32,10 +34,6 @@ export type CourseAsk = z.input<typeof askSchema>;
 type Ask = z.output<typeof askSchema>;
 type WordedAsk = Extract<Ask, { words: string }>;
 
-function capitalize(words: string): string {
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
 async function pickLanguage({
   language,
   organizationId,
@@ -50,8 +48,7 @@ async function pickLanguage({
     }),
   );
 
-  const [main = "en"] = languages;
-  return languages.includes(language) ? language : main;
+  return pickSiteLanguage({ language, languages });
 }
 
 /** What someone on the team typed is already the need in general words, so nothing has to read it. */
@@ -69,7 +66,7 @@ async function findOrCreateProblem(
   }
 
   const language = await pickLanguage({ language: ask.language, organizationId });
-  const title = capitalize(ask.words);
+  const title = capitalizeFirst(ask.words);
   const identityKey = getProblemIdentityKey(title);
 
   const [created] = await db
@@ -133,7 +130,7 @@ async function writeForTeam(
   return createTeamCourse({
     language: await pickLanguage({ language: ask.language, organizationId }),
     organizationId,
-    title: capitalize(ask.words),
+    title: capitalizeFirst(ask.words),
     userId,
   });
 }

@@ -1,6 +1,7 @@
 import { getLanguageFlagCode } from "./language-flags";
 import { toCanonicalLanguage } from "./languages";
 import { type ReadingScript, isReadingScriptOf } from "./reading-script";
+import { capitalizeFirst } from "./string";
 
 /**
  * The countries where each language is a main language, as ISO 3166-1 alpha-2 codes. A learner's
@@ -48,10 +49,6 @@ export type RegionChoice = {
 
 function isRegionLanguage(language: string): language is keyof typeof LANGUAGE_REGIONS {
   return Object.hasOwn(LANGUAGE_REGIONS, language);
-}
-
-function capitalize(name: string): string {
-  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 /** Empty for a language without countries to pick from, or a tag that isn't a bare language. */
@@ -143,7 +140,7 @@ export function getVarietyNameInSentence({ language, region, userLanguage }: Var
  * the language and the country, never from the flag, so no country is shown that wasn't chosen.
  */
 export function getVarietyName(variety: Variety): string {
-  return capitalize(getVarietyNameInSentence(variety));
+  return capitalizeFirst(getVarietyNameInSentence(variety));
 }
 
 /** A `flag-icons` code: the country's flag when the learner chose one, else the language's. */

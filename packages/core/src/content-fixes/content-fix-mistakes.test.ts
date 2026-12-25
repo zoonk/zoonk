@@ -7,6 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { gradeChoiceAnswer, parseChoiceItem } from "../learner/_utils/choice-items";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
@@ -18,7 +19,6 @@ import {
   proposeFix,
   publishedLesson,
   question,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 
@@ -29,7 +29,7 @@ const program = "Two and two make:\n\n```javascript\nconst sum = 2 + 2;\nconsole
 async function apply(changes: object[]) {
   await signInProposer();
   const fix = await proposeFix({ changes, reason: "Show the program as code" });
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
 
   await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
     fix: { status: "applied" },

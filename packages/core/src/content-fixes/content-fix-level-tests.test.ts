@@ -1,12 +1,8 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { levelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { describe, expect, it } from "vitest";
-import {
-  approve,
-  proposeFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { approve, proposeFix, signInProposer } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
 
 async function bankFixture() {
@@ -63,7 +59,7 @@ describe("level test bank fixes", () => {
       { answerKeys: [second?.id], kind: "levelTestChanged", questions: [], speaking: [] },
     ]);
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
     await approve({ fixId: reworded.id, key });
 
     const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { id: bank.id } }));

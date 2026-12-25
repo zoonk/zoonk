@@ -93,12 +93,7 @@ async function insertTestedOutStandIns(
 /** Caller must hold the marked learner's plans; returns only changed items and inserted stand-ins, in plan order. */
 export async function testOutKnownPlanItems(
   tx: TransactionClient,
-  {
-    goalId,
-    testedOutAt,
-
-    ...input
-  }: TestOutInput & { goalId: string; testedOutAt: Date; timeZone: string },
+  { goalId, testedOutAt, ...input }: TestOutInput & { goalId: string; testedOutAt: Date },
 ): Promise<{
   itemIds: string[];
   requestedItemIds: string[];

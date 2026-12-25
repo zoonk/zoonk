@@ -1,8 +1,10 @@
-import { type PlanItem } from "@zoonk/db";
+import { type PlanItem, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { mockSession } from "../../_test-utils/mock-session";
 import { finishFightsFixture } from "../../plans/_test-utils/finish-fights";
 
 export const SESSION_NOW = new Date("2026-09-30T12:00:00Z");
@@ -77,6 +79,29 @@ export function checkpointItemFixture({
   stage?: number;
 }) {
   return planItemFixture({ kind, planId, position, stage, titleSnapshot: `Test ${kind}` });
+}
+
+/** The first stage's two lessons are done, so its fight is next, before a lesson of stage two. */
+export async function reachedFightFixture({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
+  const user = await userFixture();
+  const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
+  const [first, second, third] = fixture.planItems;
+
+  await Promise.all([
+    db
+      .update(tables.planItems)
+      .set({ position: 5, stage: 2 })
+      .where(eq(tables.planItems.id, foundRow(third).id)),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
+  ]);
+
+  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
+  mockSession(user.id);
+
+  return { ...fixture, boss, user };
 }
 
 export const NET_SCORED_EXAM_STRUCTURE = {

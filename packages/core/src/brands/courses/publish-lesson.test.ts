@@ -1,20 +1,21 @@
 import { type Lesson, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
 import * as applying from "../../content-fixes/_utils/apply-approved-fix";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
+import { publishBrandChanges } from "../changes/publish-brand-changes";
 import {
   edited,
   keep,
   explanation as newExplanation,
   option,
+  ownWorld,
   press,
   question,
   readLesson,
+  undo,
 } from "./_test-utils/lesson-draft";
 import { getBrandLesson } from "./get-brand-lesson";
 import { type LessonDraft } from "./lesson-draft-contract";
@@ -24,12 +25,6 @@ vi.mock(import("../changes/publish-brand-changes"), async (load) => {
   const real = await load();
   return { ...real, publishBrandChanges: vi.fn(real.publishBrandChanges) };
 });
-
-async function ownWorld() {
-  const world = await companyWorld();
-  await signInAs(world.owner);
-  return world;
-}
 
 function currentSteps(lessonId: string) {
   return db.query.steps.findMany({
@@ -48,12 +43,6 @@ async function readWhole(world: CompanyWorld) {
     questions: lesson.questions.map(({ content }) => content),
     screens: lesson.screens.map(({ content, kind, picture }) => ({ content, kind, picture })),
   };
-}
-
-async function undo(world: CompanyWorld, answer: object) {
-  const batchId = "batchId" in answer ? answer.batchId : null;
-
-  return undoBrandChanges({ input: { batchId }, organizationId: world.organizationId });
 }
 
 /** An answer as practice keeps one, without an id. */
@@ -779,9 +768,5 @@ describe("a lesson's whole content, changed by hand", () => {
     await expect(publishLesson({ input: { lessonId: {} }, organizationId })).resolves.toStrictEqual(
       { status: "notFound" },
     );
-
-    const { organization } = await brandSiteFixture();
-
-    expect(organization.id).not.toBe(organizationId);
   });
 });

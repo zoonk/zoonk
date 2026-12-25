@@ -24,7 +24,6 @@ describe(readJobPosting, () => {
   it("reads the title, the place and the words a job page declares", () => {
     expect(readJobPosting({ html: page(job), now })).toStrictEqual({
       isExpired: false,
-      isRemote: false,
       place: "Porto, Portugal",
       text: "You answer riders. Clear writing",
       title: "Support Mechanic",
@@ -46,7 +45,6 @@ describe(readJobPosting, () => {
 
     expect(readJobPosting({ html, now })).toMatchObject({
       isExpired: true,
-      isRemote: true,
       place: "Spain · Portugal",
     });
   });

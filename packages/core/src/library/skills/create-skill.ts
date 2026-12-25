@@ -13,8 +13,6 @@ import {
 } from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
-import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
-import { getSkillCacheTag } from "../../cache/tags";
 import {
   type LibraryProvenance,
   createOrFindByIdentity,
@@ -98,8 +96,6 @@ export async function addSkillsPrerequisites(
 
     await tx.insert(tables.skillPrerequisites).values(links).onConflictDoNothing();
   });
-
-  revalidateCacheTags([...new Set(links.map(({ skillId }) => getSkillCacheTag(skillId)))]);
 }
 
 export async function writeSkillsPrerequisites(

@@ -19,6 +19,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { toBlockPayload } from "../sessions/block-payload";
 import {
@@ -26,7 +27,6 @@ import {
   proposeFix,
   question,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -84,7 +84,7 @@ async function bankItem(attrs: Partial<Parameters<typeof itemFixture>[0]> = {}) 
 async function proposeAndApprove(input: unknown) {
   await signInProposer();
   const fix = await proposeFix(input);
-  const approver = await signInApprover();
+  const approver = await signInStaffWithPasskey();
   const decision = await approve({ fixId: fix.id, key: approver.key });
 
   return { approver, decision, fix };
@@ -115,7 +115,7 @@ describe("fixing a practice question's words in place", () => {
 
     await signInProposer();
     const revert = await revertFix({ fixId: fix.id, reason: "The old words were clearer." });
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(
       approve({ fixId: revert.status === "proposed" ? revert.fix.id : "", key: approver.key }),
@@ -242,7 +242,7 @@ describe("replacing a practice question", () => {
     expect(fix.effects).toStrictEqual([{ itemId: item.id, kind: "itemReplaced", replacementId }]);
     await expect(db.$count(tables.items, eq(tables.items.id, replacementId))).resolves.toBe(0);
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key: approver.key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -337,7 +337,7 @@ describe("replacing a practice question", () => {
       replaceContent(replacementId, { ...corrected, sampleAnswer: "It's Paris." }),
     );
 
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
 
     await expect(
       approve({ fixId: revert.status === "proposed" ? revert.fix.id : "", key: approver.key }),

@@ -14,11 +14,7 @@ import {
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import {
-  getLearnerModelCacheTag,
-  getLibraryLessonCacheTag,
-  getSkillCacheTag,
-} from "../../cache/tags";
+import { getLearnerModelCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { SECOND_TAKE_KEY_WHERE, getSecondTakeSkillId } from "../second-takes/second-take-identity";
@@ -338,8 +334,6 @@ export async function mergeSkillForAdmin({
   const { lessonIds, userIds } = await mergeInto(pair);
 
   revalidateCourseContent([
-    getSkillCacheTag(duplicate.id),
-    getSkillCacheTag(pair.survivor.id),
     ...userIds.map((userId) => getLearnerModelCacheTag(userId)),
     ...lessonIds.map((lessonId) => getLibraryLessonCacheTag(lessonId)),
   ]);

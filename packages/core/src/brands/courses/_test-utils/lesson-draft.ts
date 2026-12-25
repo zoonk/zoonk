@@ -1,4 +1,7 @@
 import { type JsonObject } from "@zoonk/utils/json";
+import { signInAs } from "../../../_test-utils/brand-member";
+import { type CompanyWorld, companyWorld } from "../../../_test-utils/company-world";
+import { undoBrandChanges } from "../../changes/publish-brand-changes";
 import { type BrandLessonDetail, type LessonScreen, getBrandLesson } from "../get-brand-lesson";
 import { type LessonDraft } from "../lesson-draft-contract";
 import { publishLesson } from "../publish-lesson";
@@ -6,6 +9,17 @@ import { publishLesson } from "../publish-lesson";
 type Place = { lessonId: string; organizationId: string };
 type Entry = LessonDraft["screens"]["list"][number];
 type Added = Extract<Entry, { key: string }>;
+
+export async function ownWorld() {
+  const world = await companyWorld();
+  await signInAs(world.owner);
+  return world;
+}
+
+export function undo({ organizationId }: CompanyWorld, answer: object) {
+  const batchId = "batchId" in answer ? answer.batchId : null;
+  return undoBrandChanges({ input: { batchId }, organizationId });
+}
 
 export async function readLesson(place: Place): Promise<BrandLessonDetail> {
   const answer = await getBrandLesson(place);

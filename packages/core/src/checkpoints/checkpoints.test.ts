@@ -11,6 +11,7 @@ import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import {
   SESSION_NOW,
   checkpointItemFixture,
+  reachedFightFixture,
   sessionGoalFixture,
 } from "../sessions/_test-utils/session-goal";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
@@ -24,26 +25,10 @@ import { getChallenge } from "./get-challenge";
 import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
 
-async function bossSetup({ itemsPerSkill }: { itemsPerSkill?: number } = {}) {
-  const user = await userFixture();
-  const fixture = await sessionGoalFixture({ itemsPerSkill, lessons: 3, userId: user.id });
-  const [first, second, third] = fixture.planItems;
-
-  await db
-    .update(tables.planItems)
-    .set({ position: 5, stage: 2 })
-    .where(eq(tables.planItems.id, foundRow(third).id));
-
-  await db
-    .update(tables.planItems)
-    .set({ status: "done" })
-    .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } }));
-
-  const boss = await checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 });
+async function bossSetup() {
+  const fixture = await reachedFightFixture();
   await layOutPlanFixture(fixture.plan.id);
-  mockSession(user.id);
-
-  return { ...fixture, boss, user };
+  return fixture;
 }
 
 async function startBoss(planItemId: string) {
@@ -54,6 +39,17 @@ async function startBoss(planItemId: string) {
   }
 
   return started.destination;
+}
+
+async function missQuestion(ref: { blockId: string; sessionId: string }, itemId = "") {
+  return answerStudyQuestion({
+    ...ref,
+    input: {
+      answer: await pickItemInBlock({ ...ref, itemId, right: false }),
+      durationMs: 4000,
+      itemId,
+    },
+  });
 }
 
 async function playCheckpoint({
@@ -191,20 +187,7 @@ describe("a stage's fight", () => {
       status: "unanswered",
     });
 
-    await Promise.all(
-      questions
-        .slice(4)
-        .map(async (rest) =>
-          answerStudyQuestion({
-            ...ref,
-            input: {
-              answer: await pickItemInBlock({ ...ref, itemId: rest.itemId, right: false }),
-              durationMs: 4000,
-              itemId: rest.itemId,
-            },
-          }),
-        ),
-    );
+    await Promise.all(questions.slice(4).map((rest) => missQuestion(ref, rest.itemId)));
 
     await expect(finishStudyBlock({ ...ref, input: {} })).resolves.toMatchObject({
       completion: { checkpoint: { correct: 4, passed: false, total: 6 } },
@@ -234,14 +217,7 @@ describe("a stage's fight", () => {
 
     const secondId = second?.itemId ?? "";
 
-    await answerStudyQuestion({
-      ...ref,
-      input: {
-        answer: await pickItemInBlock({ ...ref, itemId: secondId, right: false }),
-        durationMs: 4000,
-        itemId: secondId,
-      },
-    });
+    await missQuestion(ref, secondId);
 
     const lost = await finishStudyBlock({ ...ref, input: {} });
 
@@ -301,28 +277,18 @@ describe("a stage's fight", () => {
       detail: { block: { checkpoint: { passMark: 4 }, questions: 5 } },
     });
 
-    await expect(getChallenge({ input: {}, planItemId: boss.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: boss.id })).resolves.toMatchObject({
       challenge: { passMark: 4, questions: 5 },
     });
 
-    const missQuestion = async (itemId = "") =>
-      answerStudyQuestion({
-        ...ref,
-        input: {
-          answer: await pickItemInBlock({ ...ref, itemId, right: false }),
-          durationMs: 4000,
-          itemId,
-        },
-      });
-
     await answerBlockInOrder({ ...ref, count: 3 });
-    await missQuestion(asked[3]?.itemId);
+    await missQuestion(ref, asked[3]?.itemId);
 
     await expect(finishStudyBlock({ ...ref, input: {} })).resolves.toStrictEqual({
       status: "unanswered",
     });
 
-    await missQuestion(asked[4]?.itemId);
+    await missQuestion(ref, asked[4]?.itemId);
     const lost = await finishStudyBlock({ ...ref, input: {} });
 
     expect(lost).toMatchObject({
@@ -357,20 +323,7 @@ describe("a stage's fight", () => {
     const questions = started.status === "ready" ? started.detail.questions : [];
     await answerBlockInOrder({ ...ref, count: 3 });
 
-    await Promise.all(
-      questions
-        .slice(3, 5)
-        .map(async (question) =>
-          answerStudyQuestion({
-            ...ref,
-            input: {
-              answer: await pickItemInBlock({ ...ref, itemId: question.itemId, right: false }),
-              durationMs: 4000,
-              itemId: question.itemId,
-            },
-          }),
-        ),
-    );
+    await Promise.all(questions.slice(3, 5).map((question) => missQuestion(ref, question.itemId)));
 
     await expect(finishStudyBlock({ ...ref, input: {} })).resolves.toMatchObject({
       completion: { checkpoint: { correct: 3, passed: false, total: 5 } },

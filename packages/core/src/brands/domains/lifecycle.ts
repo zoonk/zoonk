@@ -52,7 +52,7 @@ export async function finishDomain(row: BrandDomain): Promise<void> {
   await tryRemoval(row.id);
 }
 
-export function expireDomain(row: BrandDomain) {
+function expireDomain(row: BrandDomain) {
   revalidateCourseContent([siteTag(row.organizationId), siteHostTag(row.hostname)]);
 }
 
@@ -101,7 +101,7 @@ async function finishRemoval(id: string) {
  * For a person who just took the address down: it already stopped opening the site, so a provider
  * that doesn't answer leaves the rest to their next check or the daily sweep.
  */
-export async function tryRemoval(id: string) {
+async function tryRemoval(id: string) {
   const { error } = await safeAsync(() => finishRemoval(id));
 
   if (error) {

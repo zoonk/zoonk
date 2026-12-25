@@ -13,7 +13,7 @@ import { startChallenge } from "./start-challenge";
 const INPUT = { timeZone: PATH_ZONE };
 
 async function readChallenge(planItemId: string) {
-  const result = await getChallenge({ input: INPUT, planItemId });
+  const result = await getChallenge({ planItemId });
 
   if (result.status !== "ready") {
     throw new Error(`Expected the challenge, got ${result.status}`);

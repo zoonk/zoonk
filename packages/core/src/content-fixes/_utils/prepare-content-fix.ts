@@ -63,15 +63,17 @@ export function targetsOf(change: StoredChange): FixTarget[] {
   return findStoredHandler(change).targets(change);
 }
 
-function targetKey({ id, model, part }: FixTarget): string {
-  return `${model}:${id}:${part}`;
+export function writtenKeys(changes: readonly StoredChange[]): Set<string> {
+  return new Set(
+    changes.flatMap((change) =>
+      targetsOf(change).map(({ id, model, part }) => `${model} ${id} ${part}`),
+    ),
+  );
 }
 
 /** Two changes of one fix writing the same thing would leave only the last one's value. */
 function overlapProblem(changes: readonly StoredChange[]): string | null {
-  const keys = changes.flatMap((change) => [
-    ...new Set(targetsOf(change).map((target) => targetKey(target))),
-  ]);
+  const keys = changes.flatMap((change) => [...writtenKeys([change])]);
 
   return new Set(keys).size === keys.length
     ? null

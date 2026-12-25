@@ -6,7 +6,6 @@ import { readPathItem } from "../plans/path/build-path";
 import { listPathStages } from "../plans/path/path-stages";
 import { readBlockPayload } from "../sessions/block-payload";
 import { type CheckpointKind } from "../sessions/brain-power";
-import { type StudySessionTimeZoneInput } from "../sessions/contract";
 import { countBlockRecordings } from "./_utils/boss-recordings";
 import { loadChallengeCall } from "./_utils/challenge-call";
 import { loadChallengeSize } from "./_utils/challenge-size";
@@ -83,13 +82,11 @@ function toResultView(result: ChallengeView["result"]): ChallengeView["result"] 
 }
 
 export async function getChallenge({
-  input,
   planItemId,
 }: {
-  input: Partial<StudySessionTimeZoneInput>;
   planItemId: string;
 }): Promise<ChallengeResult> {
-  const owned = await findOwnedChallenge({ planItemId, timeZone: input.timeZone });
+  const owned = await findOwnedChallenge({ planItemId });
 
   if (owned.status !== "ready") {
     return owned;

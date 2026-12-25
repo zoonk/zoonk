@@ -13,3 +13,17 @@ export function blankIcon(): Promise<Buffer> {
     .png()
     .toBuffer();
 }
+
+/** The image model's reply with `image`. */
+export function drawnImage(image: Buffer) {
+  return {
+    data: { image: { mediaType: "image/png", uint8Array: new Uint8Array(image) } },
+    prompt: "test",
+    provenance: {
+      generatedAt: "2026-11-05T12:00:00.000Z",
+      model: "openai/gpt-image-2.5-flare",
+      promptVersion: "icon-style-v1-test",
+      runId: "test",
+    },
+  };
+}

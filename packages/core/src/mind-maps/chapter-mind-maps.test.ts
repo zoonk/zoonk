@@ -16,11 +16,12 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "../content-fixes/_test-utils/content-fix-steps";
 import { listFollowUps } from "../follow-ups/follow-up-rows";
@@ -163,7 +164,7 @@ async function applyTitleFix(mapId: string, title?: string) {
   await signInProposer();
   const fix = await proposeFix(titleFix(mapId, title));
 
-  const approver = await signInApprover();
+  const approver = await signInStaffWithPasskey();
   await approve({ fixId: fix.id, key: approver.key });
   return fix;
 }
@@ -626,7 +627,7 @@ describe("chapter mind maps", () => {
 
     await signInProposer();
     const fix = await proposeFix(titleFix(map.id));
-    const approver = await signInApprover();
+    const approver = await signInStaffWithPasskey();
     const decided = await approve({ fixId: fix.id, key: approver.key });
 
     mockSession(user.id);
@@ -826,18 +827,13 @@ describe("chapter mind maps", () => {
     const fix = await applyTitleFix(map.id);
 
     await signInProposer();
-    const revert = await revertFix({ fixId: fix.id, reason: "Put it back." });
-
-    if (revert.status !== "proposed") {
-      throw new Error(`Expected a revert, got ${revert.status}`);
-    }
-
-    const approver = await signInApprover();
-    const decided = await approve({ fixId: revert.fix.id, key: approver.key });
+    const revert = proposedFix(await revertFix({ fixId: fix.id, reason: "Put it back." }));
+    const approver = await signInStaffWithPasskey();
+    const decided = await approve({ fixId: revert.id, key: approver.key });
 
     expect({
       decided: "fix" in decided ? decided.fix?.status : decided.status,
-      effects: revert.fix.effects,
+      effects: revert.effects,
       owed: await listOwedMindMapRedraws(),
       row: foundRow(await db.query.chapterMindMaps.findFirst({ where: { id: map.id } })),
     }).toMatchObject({

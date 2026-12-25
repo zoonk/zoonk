@@ -36,7 +36,7 @@ describe("a language unit's call, opened by its plan item", () => {
   it("needs Plus, and leaves a free learner the unit's practice", async () => {
     const { call, goal, user } = await reachedUnitCall();
 
-    await expect(getChallenge({ input: {}, planItemId: call.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: call.id })).resolves.toMatchObject({
       challenge: {
         call: { targetLanguage: "es" },
         kind: "weekly",
@@ -72,7 +72,7 @@ describe("a language unit's call, opened by its plan item", () => {
   it("starts for a learner with Plus", async () => {
     const { call } = await reachedUnitCall({ plus: true });
 
-    await expect(getChallenge({ input: {}, planItemId: call.id })).resolves.toMatchObject({
+    await expect(getChallenge({ planItemId: call.id })).resolves.toMatchObject({
       challenge: { call: { targetLanguage: "es" }, locked: false, questions: 0 },
     });
 

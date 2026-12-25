@@ -277,7 +277,7 @@ async function readScreen(opening: StudyBlockOpening) {
     case "session":
       return getStudyBlock({ blockId: opening.blockId ?? "", sessionId: opening.sessionId });
     case "challenge":
-      return getChallenge({ input: { timeZone: PATH_ZONE }, planItemId: opening.planItemId });
+      return getChallenge({ planItemId: opening.planItemId });
     case "checkpoint": {
       const call = await getCallPage({ blockId: opening.blockId, kind: "checkpoint" });
       return call.status === "ready" ? call : getCheckpoint(opening.blockId);

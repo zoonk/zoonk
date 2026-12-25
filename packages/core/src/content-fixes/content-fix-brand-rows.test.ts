@@ -8,11 +8,12 @@ import {
 } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import {
   approve,
   proposeFix,
+  proposedFix,
   revertFix,
-  signInApprover,
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { proposeContentFix } from "./propose-content-fix";
@@ -20,20 +21,16 @@ import { proposeContentFix } from "./propose-content-fix";
 async function approveFix(input: unknown) {
   await signInProposer();
   const fix = await proposeFix(input);
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
   return { decision: await approve({ fixId: fix.id, key }), fix };
 }
 
 async function revertAndApprove(fixId: string) {
   await signInProposer();
-  const revert = await revertFix({ fixId, reason: "Put it back." });
+  const revert = proposedFix(await revertFix({ fixId, reason: "Put it back." }));
 
-  if (revert.status !== "proposed") {
-    throw new Error(`Expected a revert, got ${revert.status}`);
-  }
-
-  const { key } = await signInApprover();
-  return approve({ fixId: revert.fix.id, key });
+  const { key } = await signInStaffWithPasskey();
+  return approve({ fixId: revert.id, key });
 }
 
 async function proposeRefused(change: unknown) {

@@ -44,7 +44,6 @@ export type ReviewedChange = {
    * approved as it is.
    */
   media: "failed" | "needed" | "ready" | "waiting";
-  /** The pictures, recordings and icons it brings. */
   newMedia: NewMedia[];
   status: ContentFixStatus;
   /** Null for the page itself and the company's own details. */
@@ -53,7 +52,6 @@ export type ReviewedChange = {
 };
 
 export type BrandChangeReview = {
-  /** Someone who can approve reads this. */
   canApprove: boolean;
   /** Everything in it is live and can go back to what it was; a lesson written again can't. */
   canUndo: boolean;
@@ -108,7 +106,6 @@ function priceUnconfirmed(fixes: readonly StoredFix[]): number {
 /** The rewrites a company pays for, or would; one turned down or replaced costs nothing. */
 const WRITTEN_AGAIN: ReadonlySet<ContentFixStatus> = new Set(["applied", "approved", "proposed"]);
 
-/** Each lesson the changes bring, and whether it still has to be written. */
 function listNewLessons(change: StoredChange): { isWritten: boolean }[] {
   if (change.op === "setScreens") {
     const { after, before } = change;

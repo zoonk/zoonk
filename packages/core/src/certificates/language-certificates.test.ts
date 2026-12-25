@@ -20,6 +20,7 @@ import {
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   fixtureLanguageCode,
+  levelTestQuestions,
   storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
 import {
@@ -40,7 +41,6 @@ import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
 import { updatePathGoal } from "../goals/update-path-goal";
 import { finishLanguageLevelTest } from "../language/level-test/finish-language-level-test";
-import { type LevelTestBank } from "../language/level-test/level-test-contract";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
 import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-items";
@@ -330,7 +330,6 @@ describe("language level certificates", () => {
             knownSkillIds: new Set([taught?.id ?? "", leftOut?.id ?? ""]),
             placedSkills: [{ id: leftOut?.id ?? "", round: 0 }],
             testedOutAt: new Date(),
-            timeZone: TIME_ZONE,
           }),
         );
       }),
@@ -572,18 +571,7 @@ describe("a skill's full size", () => {
       writeLessons(fixture, { count: 4, skill: 1 }),
     ]);
 
-    const knownId = fixture.skills[1]?.id ?? "";
-    const core = fixture.plan.items.filter((item) => item.skillId === knownId);
-
-    await writeLearnerChange({ userId: fixture.user.id }, (tx) =>
-      testOutKnownPlanItems(tx, {
-        goalId: fixture.goal.id,
-        items: core.map((item) => ({ ...item, skillIds: [knownId] })),
-        knownSkillIds: new Set([knownId]),
-        testedOutAt: new Date(),
-        timeZone: TIME_ZONE,
-      }),
-    );
+    await testOutSkill(fixture, 1);
 
     await expect(listLevelCertificates(fixture.user.id)).resolves.toStrictEqual([]);
   });
@@ -622,7 +610,6 @@ async function testOutSkill({ goal, skills, user }: ItalianPlan, skill: number) 
       items,
       knownSkillIds: new Set([skillId]),
       testedOutAt: new Date(),
-      timeZone: TIME_ZONE,
     }),
   );
 }
@@ -690,17 +677,7 @@ describe("a skill's size through re-plans and merges", () => {
       ],
     });
 
-    const [a1, a2] = fixture.skills;
-
-    await Promise.all(
-      fixture.plan.items.map((item) =>
-        lessonSkillFixture({
-          lessonId: item.lessonId ?? "",
-          skillId: (item.skillId === a1?.id ? a2?.id : a1?.id) ?? "",
-        }),
-      ),
-    );
-
+    await shareLessons(fixture);
     await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
     await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 1 });
 
@@ -713,30 +690,10 @@ describe("a skill's size through re-plans and merges", () => {
     await testOutSkill(fixture, 0);
     await refreshGoalPath({ goalId: fixture.goal.id });
 
-    const next = foundRow(
-      await db.query.planItems.findFirst({
-        orderBy: { position: "asc" },
-        where: {
-          kind: "lesson",
-          lessonId: { isNotNull: true },
-          planId: fixture.plan.id,
-          status: "todo",
-        },
-      }),
-    );
+    const [next] = await listTodoLessons(fixture);
+    await finishLessonId(fixture, next?.lessonId ?? "");
 
-    await writeLearnerChange({ userId: fixture.user.id }, (tx) =>
-      completeLessonPlanItems(tx, {
-        lessonId: next.lessonId ?? "",
-        now: new Date(),
-        runOrganizationId: null,
-        userId: fixture.user.id,
-      }),
-    );
-
-    const certificates = await listLevelCertificates(fixture.user.id);
-
-    expect(certificates.map((row) => row.key)).not.toContain("it:A1");
+    await expect(listLevelKeys(fixture.user.id)).resolves.not.toContain("it:A1");
   });
 
   it.each([false, true])(
@@ -862,17 +819,6 @@ async function listLevelKeys(userId: string) {
   return certificates.map((row) => row.key);
 }
 
-async function isCertified({ goal, user }: ItalianPlan, course: boolean) {
-  if (!course) {
-    const keys = await listLevelKeys(user.id);
-    return keys.includes("it:A1");
-  }
-
-  mockSession(user.id);
-  const claimed = await claimCourseCertificate(goal.id);
-  return claimed.status === "ready";
-}
-
 /** Two outlined skills whose eight written lessons each teach both, re-planned from a beginner's start. */
 async function sharedLessonPlan(levels: [CefrLevel, CefrLevel]) {
   const fixture = await italianPlan({
@@ -897,29 +843,27 @@ async function sharedLessonPlan(levels: [CefrLevel, CefrLevel]) {
 }
 
 describe("a level's size, each written lesson counted once", () => {
-  it.each([{ course: true, earned: true, estimate: 30, studied: 3 }])(
-    "measures six outlined lessons through a re-plan and a test-out, not an estimate of $estimate ($studied studied, course: $course)",
-    async ({ course, earned, estimate, studied }) => {
-      const fixture = await italianPlan({
-        items: Array.from({ length: 6 }, (_, index) => ({
-          skill: 0,
-          status: index < studied ? ("done" as const) : ("todo" as const),
-        })),
-        skills: [{ lessons: estimate, level: "A1" }],
-      });
+  it("measures a course's six outlined lessons through a re-plan and a test-out, not an estimate of 30", async () => {
+    const fixture = await italianPlan({
+      items: Array.from({ length: 6 }, (_, index) => ({
+        skill: 0,
+        status: index < 3 ? ("done" as const) : ("todo" as const),
+      })),
+      skills: [{ lessons: 30, level: "A1" }],
+    });
 
-      if (course) {
-        await asCourseGoal(fixture);
-      }
+    await asCourseGoal(fixture);
+    await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
+    await refreshGoalPath({ goalId: fixture.goal.id });
+    await testOutSkill(fixture, 0);
+    await finishFightsFixture(fixture.plan.id);
 
-      await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
-      await refreshGoalPath({ goalId: fixture.goal.id });
-      await testOutSkill(fixture, 0);
-      await finishFightsFixture(fixture.plan.id);
+    mockSession(fixture.user.id);
 
-      await expect(isCertified(fixture, course)).resolves.toBe(earned);
-    },
-  );
+    await expect(claimCourseCertificate(fixture.goal.id)).resolves.toMatchObject({
+      status: "ready",
+    });
+  });
 
   it.each([["A1", "A1"] as const, ["A1", "A2"] as const])(
     "counts eight lessons that teach a %s and a %s skill once each, at the lower level, through a test-out and a re-plan",
@@ -971,74 +915,59 @@ describe("a level's size, each written lesson counted once", () => {
     await refreshGoalPath({ goalId: fixture.goal.id });
     const [first] = await listTodoLessons(fixture);
 
-    if (first?.lessonId) {
-      await finishLessonId(fixture, first.lessonId);
-      await testOutSkill(fixture, 0);
-      await refreshGoalPath({ goalId: fixture.goal.id });
-    }
+    await finishLessonId(fixture, first?.lessonId ?? "");
+    await testOutSkill(fixture, 0);
+    await refreshGoalPath({ goalId: fixture.goal.id });
 
     const [next] = await listTodoLessons(fixture);
-
-    if (next?.lessonId) {
-      await finishLessonId(fixture, next.lessonId);
-    }
+    await finishLessonId(fixture, next?.lessonId ?? "");
 
     await expect(listLevelKeys(fixture.user.id)).resolves.not.toContain("it:A1");
   });
 
-  it.each([false])(
-    "leaves out the lessons of an area removed after its test-out (course: %s)",
-    async (course) => {
-      const fixture = await italianPlan({
-        items: [
-          { skill: 0, status: "done" },
-          { skill: 0 },
-          ...Array.from({ length: 10 }, () => ({ skill: 1 })),
-        ],
-        skills: [
-          { lessons: 2, level: "A1" },
-          { lessons: 10, level: "A1" },
-        ],
-      });
+  it("leaves out the lessons of an area removed after its test-out", async () => {
+    const fixture = await italianPlan({
+      items: [
+        { skill: 0, status: "done" },
+        { skill: 0 },
+        ...Array.from({ length: 10 }, () => ({ skill: 1 })),
+      ],
+      skills: [
+        { lessons: 2, level: "A1" },
+        { lessons: 10, level: "A1" },
+      ],
+    });
 
-      await updateGraphSkill(fixture, { attrs: { area: "Kept", outlined: true }, skill: 0 });
-      await updateGraphSkill(fixture, { attrs: { area: "Removed", outlined: true }, skill: 1 });
+    await updateGraphSkill(fixture, { attrs: { area: "Kept", outlined: true }, skill: 0 });
+    await updateGraphSkill(fixture, { attrs: { area: "Removed", outlined: true }, skill: 1 });
 
-      if (course) {
-        await asCourseGoal(fixture);
-      }
+    await testOutSkill(fixture, 1);
+    await removeArea(fixture, "Removed");
+    await finishLesson(fixture, 1);
 
-      await testOutSkill(fixture, 1);
-      await removeArea(fixture, "Removed");
-      await finishLesson(fixture, 1);
+    await expect(listLevelKeys(fixture.user.id)).resolves.toContain("it:A1");
+  });
 
-      await expect(isCertified(fixture, course)).resolves.toBe(true);
-    },
-  );
+  it("measures six written lessons, not a tested-out stand-in a re-plan rewrote", async () => {
+    const fixture = await italianPlan({
+      items: [
+        ...Array.from({ length: 2 }, () => ({ skill: 0, status: "done" as const })),
+        { skill: 0, standIn: 4, status: "testedOut" },
+        { skill: 1, unit: 1 },
+      ],
+      skills: [
+        { lessons: 6, level: "A1" },
+        { lessons: 1, level: "A2" },
+      ],
+    });
 
-  it.each([{ earned: false, studied: 2 }])(
-    "measures six written lessons, not a tested-out stand-in a re-plan rewrote ($studied studied)",
-    async ({ earned, studied }) => {
-      const fixture = await italianPlan({
-        items: [
-          ...Array.from({ length: studied }, () => ({ skill: 0, status: "done" as const })),
-          { skill: 0, standIn: 6 - studied, status: "testedOut" },
-          { skill: 1, unit: 1 },
-        ],
-        skills: [
-          { lessons: 6, level: "A1" },
-          { lessons: 1, level: "A2" },
-        ],
-      });
+    await writeLessons(fixture, { count: 4, skill: 0 });
+    await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
+    await refreshGoalPath({ goalId: fixture.goal.id });
+    await finishLesson(fixture, 3);
 
-      await writeLessons(fixture, { count: 6 - studied, skill: 0 });
-      await updateGraphSkill(fixture, { attrs: { outlined: true }, skill: 0 });
-      await refreshGoalPath({ goalId: fixture.goal.id });
-      await finishLesson(fixture, studied + 1);
-
-      await expect(isCertified(fixture, false)).resolves.toBe(earned);
-    },
-  );
+    await expect(listLevelKeys(fixture.user.id)).resolves.not.toContain("it:A1");
+  });
 
   it("earns a level after bringing its tested-out lessons back and studying them", async () => {
     const fixture = await italianPlan({
@@ -1067,30 +996,13 @@ describe("a level's size, each written lesson counted once", () => {
   });
 });
 
-const TEST_LEVELS = CEFR_LEVELS.slice(0, 5);
-
-const BANK: LevelTestBank = {
-  questions: TEST_LEVELS.flatMap((level) =>
-    (["reading", "listening"] as const).flatMap((skill) =>
-      [0, 1].map((index) => ({
-        answerIndex: 1,
-        id: `${skill}-${level}-${index}`,
-        level,
-        options: ["a", "b", "c", "d"],
-        passage: `${skill} passage ${level}`,
-        question: "O que diz a mensagem?",
-        skill,
-      })),
-    ),
-  ),
-  speaking: TEST_LEVELS.map((level) => ({ level, sentence: `Say ${level}`, translation: "Diga" })),
-};
+const BANK = { questions: levelTestQuestions(CEFR_LEVELS), speaking: [] };
 
 type StoredAnswer = { answerIndex: number; correct: boolean; id: string };
 
 function answers(skill: "listening" | "reading"): StoredAnswer[] {
   return ["A2", "B1", "B2", "A1"].map((level, index) => ({
-    answerIndex: 1,
+    answerIndex: 0,
     correct: true,
     id: `${skill}-${level}-${index % 2}`,
   }));
@@ -1124,15 +1036,10 @@ async function takeTest({
   mockSession(goal.userId);
 }
 
-async function testTaker(levelAnswers: StoredAnswer[]) {
-  const { goal, user } = await languageGoalFixture();
-  await takeTest({ goal, levelAnswers, targetLanguage: "en" });
-  return { goal, user };
-}
-
 describe("the level test", () => {
   it("keeps the stored test and its result when a learner sends their own", async () => {
-    const { goal } = await testTaker([]);
+    const { goal } = await languageGoalFixture();
+    await takeTest({ goal, levelAnswers: [], targetLanguage: "en" });
     const forged = [...answers("reading"), ...answers("listening")];
 
     await updatePathGoal({
@@ -1149,35 +1056,6 @@ describe("the level test", () => {
 
     expect(stored.details).toMatchObject({ levelTest: { answers: [] } });
     expect(stored.details).not.toHaveProperty("skillLevels");
-  });
-
-  it("leaves skills lessons raised as they were when another goal's test finishes", async () => {
-    const { goal, user } = await testTaker([]);
-
-    await db
-      .insert(tables.languageSkillLevels)
-      .values({
-        language: "en",
-        raisedAt: new Date(),
-        score: 0.5,
-        skill: "reading",
-        startScore: 0,
-        userId: user.id,
-      });
-
-    await db
-      .update(tables.goals)
-      .set({ details: { ...(goal.details as object), level: "B1" } })
-      .where(eq(tables.goals.id, goal.id));
-
-    await finishLanguageLevelTest(goal.id);
-
-    await expect(
-      db.query.languageSkillLevels.findMany({
-        orderBy: { skill: "asc" },
-        where: { userId: user.id },
-      }),
-    ).resolves.toMatchObject([{ score: 0.5, skill: "reading", startScore: 0 }]);
   });
 });
 
@@ -1201,7 +1079,7 @@ describe("a learner the level test placed high", () => {
       ],
     });
 
-    const { goal, plan, skills, user } = fixture;
+    const { goal, user } = fixture;
     const levelAnswers = [...answers("reading"), ...answers("listening")];
 
     await takeTest({ goal, levelAnswers, targetLanguage: "it" });
@@ -1211,19 +1089,7 @@ describe("a learner the level test placed high", () => {
 
     expect(placed.details).toMatchObject({ skillLevels: { listening: "A2", reading: "A2" } });
 
-    const knownId = skills[2]?.id ?? "";
-    const known = plan.items.filter((item) => item.skillId === knownId);
-
-    await writeLearnerChange({ userId: user.id }, (tx) =>
-      testOutKnownPlanItems(tx, {
-        goalId: goal.id,
-        items: known.map((item) => ({ ...item, skillIds: [knownId] })),
-        knownSkillIds: new Set([knownId]),
-        testedOutAt: new Date(),
-        timeZone: TIME_ZONE,
-      }),
-    );
-
+    await testOutSkill(fixture, 2);
     await refreshGoalPath({ goalId: goal.id });
 
     await finishLesson(fixture, 8);

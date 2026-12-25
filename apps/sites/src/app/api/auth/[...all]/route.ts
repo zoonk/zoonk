@@ -2,8 +2,9 @@ import { signIn } from "@/lib/site-login";
 import { auth } from "@zoonk/auth";
 import { toNextJsHandler } from "@zoonk/auth/next";
 import { NO_SESSION_HINT, SESSION_HINT_COOKIE } from "@zoonk/auth/session-hint";
+import { getSignInSite } from "@zoonk/core/brands/sites/get-site";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
-import { getSignInSite, siteGuest, siteSignOut } from "@zoonk/core/brands/sites/sign-in";
+import { siteGuest, siteSignOut } from "@zoonk/core/brands/sites/sign-in";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { type NextRequest, NextResponse } from "next/server";
 

@@ -4,20 +4,16 @@ import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fix
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { pickListeningSets } from "../exams/listening/pick-listening-sets";
 import { listItemSetsForSkills } from "../library/items/item-sets";
 import { LIBRARY_BANK } from "../library/items/question-bank";
-import {
-  approve,
-  proposeFix,
-  signInApprover,
-  signInProposer,
-} from "./_test-utils/content-fix-steps";
+import { approve, proposeFix, signInProposer } from "./_test-utils/content-fix-steps";
 
 async function apply(changes: object[]) {
   await signInProposer();
   const fix = await proposeFix({ changes, reason: "Probe." });
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
   const decided = await approve({ fixId: fix.id, key });
   return { decided, fix };
 }

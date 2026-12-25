@@ -49,12 +49,12 @@ function toAbsoluteUrl({ base, href }: { base: string; href: string | undefined 
 }
 
 /**
- * The document's elements in order. A template's content and a script's text aren't child elements
- * in the parsed tree, so what no visitor can follow is never listed.
+ * The elements from `root` down, in document order. A template's content and a script's text aren't
+ * child elements in the parsed tree, so what no visitor can follow is never listed.
  */
-function listElements(html: string): Element[] {
+export function listElements(root: DefaultTreeAdapterMap["parentNode"]): Element[] {
   const elements: Element[] = [];
-  const pending: DefaultTreeAdapterMap["parentNode"][] = [parse(html)];
+  const pending: DefaultTreeAdapterMap["parentNode"][] = [root];
 
   for (let node = pending.pop(); node; node = pending.pop()) {
     if ("tagName" in node) {
@@ -175,7 +175,7 @@ function readHeading(elements: Element[]): PageHeading {
   };
 }
 
-function readAttribute(element: Element, name: string): string | undefined {
+export function readAttribute(element: Element, name: string): string | undefined {
   return element.attrs.find((attribute) => attribute.name === name)?.value;
 }
 
@@ -195,7 +195,7 @@ function rankIcon(element: Element): number {
 }
 
 function openPage({ html, url }: { html: string; url: string }) {
-  const elements = listElements(html);
+  const elements = listElements(parse(html));
   const byName = (name: string) => elements.filter((element) => element.tagName === name);
 
   const baseHref = byName("base")
@@ -298,13 +298,13 @@ const MAX_READER_TEXT_NODES = 50_000;
 
 /** What a reader sees of a piece of HTML, up to `limit` characters. */
 export function readHtmlText({ html, limit }: { html: string; limit: number }): string {
-  const body = listElements(html).find((element) => element.tagName === "body");
+  const body = listElements(parse(html)).find((element) => element.tagName === "body");
   return readText(body, { limit, maxNodes: MAX_READER_TEXT_NODES });
 }
 
 /** The blocks of structured data (JSON-LD) a page declares, as written. */
 export function readStructuredData(html: string): string[] {
-  return listElements(html).flatMap((element) => {
+  return listElements(parse(html)).flatMap((element) => {
     if (element.tagName !== "script" || readAttribute(element, "type") !== "application/ld+json") {
       return [];
     }

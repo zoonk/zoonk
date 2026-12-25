@@ -16,13 +16,14 @@ import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction"
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
+import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
 import { mockClipVoice } from "../audio/_test-utils/clip-voice";
 import { checkLessonStep } from "../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { drawActivityData } from "../library/activities/activity-data";
 import { loadLessonDataTables } from "../library/data-tables/load-data-tables";
-import { drawnIcon } from "../library/icons/_test-utils/icon-images";
+import { drawnIcon, drawnImage } from "../library/icons/_test-utils/icon-images";
 import { CURRENT_STEPS, deleteRetiredSteps } from "../library/lessons/lesson-versions";
 import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables";
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
@@ -32,10 +33,10 @@ import {
   intro,
   optionsFor,
   proposeFix,
+  proposedFix,
   publishedLesson,
   question,
   revertInAdmin,
-  signInApprover,
   signInProposer,
   skilledLanguageLesson,
 } from "./_test-utils/content-fix-steps";
@@ -65,7 +66,7 @@ function current(lessonId: string) {
 async function apply(changes: object[]) {
   await signInProposer();
   const fix = await proposeFix({ changes, reason });
-  const { key } = await signInApprover();
+  const { key } = await signInStaffWithPasskey();
 
   await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
     fix: { status: "applied" },
@@ -243,19 +244,18 @@ describe("publishing one reviewed lesson screen version", () => {
       .where(matching.steps({ lessonId: lesson.id, version: 1 }));
 
     await deleteRetiredSteps();
-    const inverse = await revertInAdmin({ fixId: fix.id, reason: "Restore the previous lesson" });
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the previous lesson" }),
+    );
 
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
     const calls = await db.$count(
       tables.aiCalls,
-      matching.aiCalls({ runId: { in: [fix.id, inverse.fix.id] } }),
+      matching.aiCalls({ runId: { in: [fix.id, inverse.id] } }),
     );
 
     expect(calls).toBe(0);
@@ -304,7 +304,7 @@ describe("publishing one reviewed lesson screen version", () => {
         .returning(),
     );
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -332,13 +332,11 @@ describe("publishing one reviewed lesson screen version", () => {
 
     await answerExplanationFixture({ stepId: next.id });
 
-    const inverse = await revertInAdmin({ fixId: fix.id, reason: "Restore the previous screens" });
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the previous screens" }),
+    );
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
@@ -436,7 +434,7 @@ describe("publishing one reviewed lesson screen version", () => {
       .set({ content: { ...intro, title: "Changed while waiting" } })
       .where(eq(tables.steps.id, reading.id));
 
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "stale" },
@@ -473,13 +471,11 @@ describe("publishing one reviewed lesson screen version", () => {
         ),
       ]);
 
-      const inverse = await revertInAdmin({ fixId: fix.id, reason: "Undo the first correction" });
+      const inverse = proposedFix(
+        await revertInAdmin({ fixId: fix.id, reason: "Undo the first correction" }),
+      );
 
-      if (inverse.status !== "proposed") {
-        throw new Error(JSON.stringify(inverse));
-      }
-
-      await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+      await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
         fix: { status: "stale" },
       });
 
@@ -607,7 +603,7 @@ describe("publishing one reviewed lesson screen version", () => {
     });
 
     const fix = await proposeFix(input);
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(optionsFor(fix.id)).resolves.toMatchObject({ status: "changed" });
     expect(voiceClipWithModel).not.toHaveBeenCalled();
@@ -679,16 +675,11 @@ describe("publishing one reviewed lesson screen version", () => {
       db.query.words.findFirst({ where: { id: original.id } }).then(foundRow),
     ).resolves.toStrictEqual(original);
 
-    const inverse = await revertInAdmin({
-      fixId: fix.id,
-      reason: "Restore the previous vocabulary",
-    });
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the previous vocabulary" }),
+    );
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
 
@@ -744,23 +735,16 @@ describe("publishing one reviewed lesson screen version", () => {
 
     storeBlobUploads();
 
-    vi.mocked(generateLessonIconImage).mockResolvedValueOnce({
-      data: { image: { mediaType: "image/png", uint8Array: new Uint8Array(await drawnIcon()) } },
-      prompt: "test",
-      provenance: {
-        generatedAt: "2026-11-05T12:00:00.000Z",
-        model: "openai/gpt-image-2.5-flare",
-        promptVersion: "icon-style-test",
-        runId: "idea-icon-test",
-      },
-    } as never);
+    vi.mocked(generateLessonIconImage).mockResolvedValueOnce(
+      drawnImage(await drawnIcon()) as never,
+    );
 
     const result = await produceFixIdeaIcon({ fixId: fix.id, media });
 
     expect(result).toMatchObject({ kind: "ideaIcon" });
 
     await recordFixMedia({ fixId: fix.id, key: media.key, result });
-    const { key } = await signInApprover();
+    const { key } = await signInStaffWithPasskey();
 
     await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
@@ -956,13 +940,11 @@ describe("publishing one reviewed lesson screen version", () => {
       kind: "check",
     });
 
-    const inverse = await revertInAdmin({ fixId: fix.id, reason: "Restore the original practice" });
+    const inverse = proposedFix(
+      await revertInAdmin({ fixId: fix.id, reason: "Restore the original practice" }),
+    );
 
-    if (inverse.status !== "proposed") {
-      throw new Error(JSON.stringify(inverse));
-    }
-
-    await expect(approve({ fixId: inverse.fix.id, key })).resolves.toMatchObject({
+    await expect(approve({ fixId: inverse.id, key })).resolves.toMatchObject({
       fix: { status: "applied" },
     });
   });

@@ -92,7 +92,6 @@ function lastCode() {
   return code;
 }
 
-/** The session the last sign-in to `email` started. */
 function newestSession(email: string) {
   return db.query.sessions
     .findFirst({ orderBy: { createdAt: "desc" }, where: { user: { email } } })
