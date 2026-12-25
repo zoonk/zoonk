@@ -126,7 +126,6 @@ jobs:
           name: profile-tests-${{ matrix.shard }}
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main'
         uses: ./.github/actions/android-last-build
         with:
           build: tests-${{ matrix.shard }}
@@ -184,7 +183,6 @@ jobs:
           path: apps/android/build/reports/profile/
           if-no-files-found: ignore
       - name: Save this build
-        if: github.ref == 'refs/heads/main'
         uses: ./.github/actions/android-last-build
         with:
           build: ${{ matrix.job }}
@@ -233,7 +231,6 @@ jobs:
           name: profile-style
           path: apps/android/build/reports/profile/
       - name: Save this build
-        if: github.ref == 'refs/heads/main'
         uses: ./.github/actions/android-last-build
         with:
           build: style
