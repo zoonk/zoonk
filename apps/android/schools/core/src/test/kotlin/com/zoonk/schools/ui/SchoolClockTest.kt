@@ -15,7 +15,8 @@ class SchoolClockTest {
         val today = LocalDate.parse("2026-12-25")
 
         assertEquals("Sunday", showComingDay(today.plusDays(2), today, Locale.US))
-        assertEquals("Sun, Jan 3", showComingDay(today.plusDays(9), today, Locale.US))
+        // The month and its day stay on one line.
+        assertEquals("Sun, Jan\u00A03", showComingDay(today.plusDays(9), today, Locale.US))
     }
 
     @Test
