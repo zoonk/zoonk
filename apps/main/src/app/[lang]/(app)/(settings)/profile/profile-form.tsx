@@ -25,7 +25,7 @@ import { parseFormField } from "@zoonk/utils/form";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
-import { profileFormAction } from "./actions";
+import { type ProfileFormStatus, profileFormAction } from "./actions";
 import { CertificateNamePreview, PROFILE_FORM_CLASS } from "./certificate-name-preview";
 
 /** Nothing while the username is fine as it is; its rules only once it breaks one. */
@@ -99,9 +99,7 @@ function UsernameInput({
   );
 }
 
-type FormStatus = "error" | "idle" | "nameTooLong" | "success" | "usernameTaken";
-
-const initialState = { status: "idle" as FormStatus, username: "" };
+const initialState = { status: "idle" as ProfileFormStatus, username: "" };
 
 /** `children` sit between the fields and the bar, whose Save belongs to the fields alone. */
 export function ProfileForm({

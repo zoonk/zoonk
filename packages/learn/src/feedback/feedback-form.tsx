@@ -116,8 +116,8 @@ function ScreenAttached() {
 }
 
 /**
- * On a page, `children` sit between the form and the bar, whose Send belongs to the form alone.
- * With `topics`, the learner first picks what the message is, and the box's prompt follows it.
+ * On a page, `children` sit between the form and the bar, whose Send belongs to the form alone, and
+ * the learner first picks what the message is, which the box's prompt follows.
  */
 export function FeedbackForm({
   children,
@@ -125,17 +125,16 @@ export function FeedbackForm({
   defaultEmail,
   layout = "page",
   onSent,
-  topics = false,
 }: {
   children?: React.ReactNode;
   context: FeedbackFormContext;
   defaultEmail?: string | null;
   layout?: FeedbackFormLayout;
   onSent?: () => void;
-  topics?: boolean;
 }) {
   const t = useExtracted("feedback");
   const feedback = useContentFeedback();
+  const topics = layout === "page";
   const messageId = useId();
   const formId = useId();
   const viewerEmail = useViewerEmail({ defaultEmail, feedback });
@@ -280,18 +279,15 @@ export function FeedbackForm({
 }
 
 /**
- * The kinds when the form asks for one, the message's field and Send. A guest's form is taller by its email field, so what a page
+ * The kinds, the message's field and Send. A guest's form is taller by its email field, so what a page
  * shows under the form waits for the form.
  */
-export function FeedbackFormSkeleton({ topics = false }: { topics?: boolean }) {
+export function FeedbackFormSkeleton() {
   return (
     <>
-      {topics && <Skeleton className="h-control w-72 rounded-lg" />}
+      <Skeleton className="h-control w-72 rounded-lg" />
 
-      <div className="flex w-full flex-col gap-2">
-        {!topics && <Skeleton className="h-4 w-24" />}
-        <Skeleton className="h-32 w-full rounded-xl" />
-      </div>
+      <Skeleton className="h-32 w-full rounded-xl" />
 
       <BottomBar>
         <BottomBarActions>
