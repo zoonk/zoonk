@@ -733,12 +733,15 @@ private struct GuideCodeView: View {
     let longest =
       later.compactMap { $0.lines.indices.contains(index) ? $0.lines[index].gap?.text?.count : nil }
       .max() ?? 0
+    let rest = highlighted(String(line.text[cut...]))
     let spare = max(longest, Self.gapRoom) - (gap.text?.count ?? 0)
-    var filled = blank(spare / 2) + (gap.text.map(highlighted) ?? []) + blank(spare - spare / 2)
+    // Nothing after it can move at a line's end, where the last spaces would lose their underline.
+    let room = rest.isEmpty && gap.text != nil ? 0 : spare
+    var filled = blank(room / 2) + (gap.text.map(highlighted) ?? []) + blank(room - room / 2)
     for index in filled.indices {
       filled[index].gap = line.state == .wrong ? .wrong : gap.text == nil ? .open : .filled
     }
-    return highlighted(String(line.text[..<cut])) + filled + highlighted(String(line.text[cut...]))
+    return highlighted(String(line.text[..<cut])) + filled + rest
   }
 
   private func spoken(_ line: GuideBlock.Code.Line) -> String {
