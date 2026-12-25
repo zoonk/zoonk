@@ -52,12 +52,10 @@ export function readDisabledPlist({
 function saveBackupOnce({
   backupRoot,
   entries,
-  labels,
   udid,
 }: {
   backupRoot: string;
   entries: PlistEntries;
-  labels: readonly string[];
   udid: string;
 }): void {
   const file = backupPath({ backupRoot, udid });
@@ -68,7 +66,7 @@ function saveBackupOnce({
 
   const snapshot: BackupSnapshot = {};
 
-  for (const label of labels) {
+  for (const label of SLIM_DISABLED_LABELS) {
     snapshot[label] = label in entries ? (entries[label] ?? null) : null;
   }
 
@@ -124,12 +122,10 @@ function readBackup({
  */
 export function slimSimulator({
   backupRoot = DEFAULT_BACKUP_ROOT,
-  labels = SLIM_DISABLED_LABELS,
   root = DEFAULT_STORE_ROOT,
   udid,
 }: {
   backupRoot?: string;
-  labels?: readonly string[];
   root?: string;
   udid: string;
 }): SlimResult {
@@ -139,16 +135,16 @@ export function slimSimulator({
     return { changed: false, skipped: "unreadable" };
   }
 
-  const missing = labels.some((label) => entries[label] !== true);
+  const missing = SLIM_DISABLED_LABELS.some((label) => entries[label] !== true);
 
   if (!missing) {
     return { changed: false };
   }
 
-  saveBackupOnce({ backupRoot, entries, labels, udid });
+  saveBackupOnce({ backupRoot, entries, udid });
   const merged: PlistEntries = { ...entries };
 
-  for (const label of labels) {
+  for (const label of SLIM_DISABLED_LABELS) {
     merged[label] = true;
   }
 
@@ -159,12 +155,10 @@ export function slimSimulator({
 /** Restores every managed daemon key to its pre-slim state on a shut-down simulator. */
 export function restoreSimulator({
   backupRoot = DEFAULT_BACKUP_ROOT,
-  labels = SLIM_DISABLED_LABELS,
   root = DEFAULT_STORE_ROOT,
   udid,
 }: {
   backupRoot?: string;
-  labels?: readonly string[];
   root?: string;
   udid: string;
 }): SlimResult {
@@ -187,7 +181,7 @@ export function restoreSimulator({
   const restored = new Map(Object.entries(entries));
   let changed = false;
 
-  for (const label of labels) {
+  for (const label of SLIM_DISABLED_LABELS) {
     const prior = backup.snapshot[label];
 
     if (prior === null || prior === undefined) {
@@ -212,11 +206,9 @@ export function restoreSimulator({
 }
 
 export function countSlimmedLabels({
-  labels = SLIM_DISABLED_LABELS,
   root = DEFAULT_STORE_ROOT,
   udid,
 }: {
-  labels?: readonly string[];
   root?: string;
   udid: string;
 }): { disabled: number; total: number } | undefined {
@@ -226,8 +218,8 @@ export function countSlimmedLabels({
     return undefined;
   }
 
-  const disabled = labels.filter((label) => entries[label] === true).length;
-  return { disabled, total: labels.length };
+  const disabled = SLIM_DISABLED_LABELS.filter((label) => entries[label] === true).length;
+  return { disabled, total: SLIM_DISABLED_LABELS.length };
 }
 
 function listIosSimulators(): { name: string; state: string; udid: string }[] {

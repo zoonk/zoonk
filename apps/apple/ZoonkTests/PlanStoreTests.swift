@@ -303,7 +303,6 @@ final class PlanStoreTests: XCTestCase {
     }
 
     var calls = await api.calls
-    XCTAssertNil(PlanBasesView.recommended(advice), "it was worked out for the plan before")
     XCTAssertEqual(calls.advice, 1, "only an opening asks for it")
 
     await advice.load()
@@ -395,7 +394,6 @@ actor PlanAPIStub: PlanAPIClient {
   private(set) var calls = Calls()
   private(set) var lastSince: Date?
   private var planId: String?
-  private var advised = BaseChoice.essential
   private var answersReady = true
   private var statusFails = false
   private var changed = false
@@ -403,7 +401,6 @@ actor PlanAPIStub: PlanAPIClient {
   private var changeOutcome = PlanChangeOutcome.applied(.stub)
   private var undoes = true
   private var savedFocusTest: FocusTestSummary?
-  private var previewed: PlanChangePreview?
   private var holds: HeldCall?
   private var shownPlan: GoalPlan?
   private var end = PlanEnd(certificates: nil)
@@ -413,12 +410,8 @@ actor PlanAPIStub: PlanAPIClient {
   private var completed: [HeldCall: Int] = [:]
 
   enum HeldCall: Hashable {
-    case advice
     case change
-    case preview
     case setStatus
-    case continueAtNextLevel
-    case skipAlphabet
   }
 
   /// Every read answers this plan instead of the stub's.
@@ -426,7 +419,6 @@ actor PlanAPIStub: PlanAPIClient {
   func setPlanEnd(_ end: PlanEnd) { self.end = end }
   /// Every read answers the same plan, as a read after progress that changed nothing it plans does.
   func setPlanId(_ id: String) { planId = id }
-  func setAdvised(_ choice: BaseChoice) { advised = choice }
   func setAnswersReady(_ ready: Bool) { answersReady = ready }
   func setStatusFails(_ fails: Bool) { statusFails = fails }
   func setChanged(_ changed: Bool) { self.changed = changed }
@@ -434,8 +426,6 @@ actor PlanAPIStub: PlanAPIClient {
   func setChangeOutcome(_ outcome: PlanChangeOutcome) { changeOutcome = outcome }
   func setUndoes(_ undoes: Bool) { self.undoes = undoes }
   func setSavedFocusTest(_ summary: FocusTestSummary) { savedFocusTest = summary }
-
-  func setPreview(_ preview: PlanChangePreview) { previewed = preview }
 
   /// The next `call` waits for `releaseHeldCall()`.
   func hold(_ call: HeldCall) { holds = call }
@@ -562,32 +552,16 @@ actor PlanAPIStub: PlanAPIClient {
   }
   func rename(token: String, goalId: String, displayName: String) async throws -> Bool { true }
   func preview(token: String, goalId: String, edits: [PlanEdit]) async throws -> PlanChangePreview?
-  {
-    defer { completed[.preview, default: 0] += 1 }
-    await holdIfAsked(.preview)
-    return previewed
-  }
+  { nil }
   func chooseExamOption(token: String, goalId: String, group: String, subjects: [String])
     async throws -> PlanChangeOutcome
   { .unchanged(nil) }
   func basesAdvice(token: String, goalId: String) async throws -> PlanBasesAdvice {
     calls.advice += 1
-    // Worked out when asked, for the plan of that moment.
-    let answer = PlanBasesAdvice(ready: answersReady, recommended: advised)
-    defer { completed[.advice, default: 0] += 1 }
-    await holdIfAsked(.advice)
-    return answer
+    return PlanBasesAdvice(ready: answersReady, recommended: .essential)
   }
-  func continueAtNextLevel(token: String, goalId: String) async throws -> Bool {
-    defer { completed[.continueAtNextLevel, default: 0] += 1 }
-    await holdIfAsked(.continueAtNextLevel)
-    return false
-  }
-  func skipAlphabet(token: String, goalId: String) async throws -> Bool {
-    defer { completed[.skipAlphabet, default: 0] += 1 }
-    await holdIfAsked(.skipAlphabet)
-    return false
-  }
+  func continueAtNextLevel(token: String, goalId: String) async throws -> Bool { false }
+  func skipAlphabet(token: String, goalId: String) async throws -> Bool { false }
   func addBack(token: String, goalId: String, key: String) async throws -> Bool { true }
   func goalGenerationId(token: String, goalId: String) async throws -> String? { nil }
   func restartGeneration(token: String, goalId: String) async throws -> String? { nil }

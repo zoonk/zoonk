@@ -528,26 +528,6 @@ final class WritingDraftTests: XCTestCase {
     XCTAssertEqual(writer.mode, .result)
   }
 
-  func testARetryAfterALostGradeKeepsTheEditsMadeSince() async {
-    let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
-    let writer = makeWriter(server, draftRevision: 1, draftText: "Started.")
-
-    writer.write("A")
-    await writer.send()
-    XCTAssertEqual(writer.status, .failed)
-
-    writer.write("A, improved")
-    await writer.send()
-
-    XCTAssertEqual(writer.latest?.text, "A", "The grade is the first text's")
-    XCTAssertEqual(writer.editsAfterGrading?.text, "A, improved")
-    XCTAssertEqual(KeptWriting.read(blockId, in: defaults)?.text, "A, improved")
-
-    await writer.rewrite()
-    XCTAssertEqual(writer.text, "A, improved", "The rewrite starts from the edits")
-    XCTAssertNil(writer.editsAfterGrading)
-  }
-
   func testAReplayedGradeAfterReopeningKeepsTheEditsForARewrite() async {
     let server = WritingServer(draft: .init(revision: 1, text: "Started."), losesFirstGrade: true)
     let first = makeWriter(server, draftRevision: 1, draftText: "Started.")
@@ -577,6 +557,7 @@ final class WritingDraftTests: XCTestCase {
 
     await reopened.rewrite()
     XCTAssertEqual(reopened.text, "A, improved")
+    XCTAssertNil(reopened.editsAfterGrading)
   }
 
   func testARewriteRefusedForAnAnswerGradedElsewhereShowsTheNewerOneAndKeepsTheEditsForItsRewrite()

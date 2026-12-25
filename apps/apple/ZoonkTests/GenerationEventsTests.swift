@@ -13,16 +13,10 @@ final class GenerationEventsTests: XCTestCase {
         #"data: {"entityId":"lesson-1","status":"completed","step":"writeLesson"}"# + "\n\n"
           + #"data: {"status":"completed","step":"lessonReady"}"# + "\n\n"),
     ])
-    let clients = APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")),
-      transport: transport)
 
-    var events: [GenerationEvent] = []
-    for try await event in clients.generationEvents(
-      id: "run-1", token: "learner-token", backoff: .milliseconds(1))
-    {
-      events.append(event)
-    }
+    let events = try await collect(
+      clients(transport).generationEvents(
+        id: "run-1", token: "learner-token", backoff: .milliseconds(1)))
 
     XCTAssertEqual(
       events,
@@ -49,13 +43,8 @@ final class GenerationEventsTests: XCTestCase {
         #"data: {"lessonId":"lesson","status":"completed","step":"firstLessonReady"}"#,
       ].joined(separator: "\n\n") + "\n\n"
     let transport = RunsTransport(events: ["/v1/generations/run-1/events?startIndex=0": [written]])
-    let clients = APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport)
-    var steps: [String] = []
-    for try await event in clients.generationEvents(id: "run-1", token: nil) {
-      steps.append(event.step)
-    }
-    XCTAssertEqual(steps, ["writeFirstLesson", "goalReady", "firstLessonReady"])
+    let events = try await collect(clients(transport).generationEvents(id: "run-1", token: nil))
+    XCTAssertEqual(events.map(\.step), ["writeFirstLesson", "goalReady", "firstLessonReady"])
     let requests = await transport.requests
     XCTAssertEqual(requests, ["/v1/generations/run-1/events?startIndex=0"])
   }
@@ -69,13 +58,8 @@ final class GenerationEventsTests: XCTestCase {
     let transport = RunsTransport(
       events: ["/v1/generations/run-1/events?startIndex=0": [written]],
       statuses: ["/v1/generations/run-1": ["running"]])
-    let clients = APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport)
-    var steps: [String] = []
-    for try await event in clients.generationEvents(id: "run-1", token: nil) {
-      steps.append(event.step)
-    }
-    XCTAssertEqual(steps, ["writeFirstLesson", "goalReady"])
+    let events = try await collect(clients(transport).generationEvents(id: "run-1", token: nil))
+    XCTAssertEqual(events.map(\.step), ["writeFirstLesson", "goalReady"])
     let requests = await transport.requests
     XCTAssertEqual(requests, ["/v1/generations/run-1/events?startIndex=0"])
   }
@@ -96,12 +80,9 @@ final class GenerationEventsTests: XCTestCase {
 
   func testMissingGenerationEndsTheStreamWithNotFound() async throws {
     let transport = GenerationEventsTransport(responses: [.notFound])
-    let clients = APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")),
-      transport: transport)
 
     do {
-      for try await _ in clients.generationEvents(id: "missing", token: nil) {}
+      _ = try await collect(clients(transport).generationEvents(id: "missing", token: nil))
       XCTFail("Expected the stream to fail")
     } catch {
       XCTAssertEqual(error as? APIError, .notFound)
@@ -110,9 +91,7 @@ final class GenerationEventsTests: XCTestCase {
 
   func testAStoppedRunEndsItsStreamEvenWhenTheStreamStaysOpen() async throws {
     let transport = OpenStreamTransport(status: "failed")
-    let clients = APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport)
-    let events = clients.generationEvents(
+    let events = try clients(transport).generationEvents(
       id: "run-1", token: "learner-token", stopCheck: .milliseconds(10))
 
     let outcome = await outcome(of: events, within: .seconds(2))
@@ -147,9 +126,7 @@ final class GenerationEventsTests: XCTestCase {
         checkedAgain.fulfill()
       }
     }
-    let clients = APIClientFactory(
-      baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport)
-    let events = clients.generationEvents(
+    let events = try clients(transport).generationEvents(
       id: "run-1", token: "learner-token", stopCheck: .milliseconds(10))
 
     await fulfillment(of: [checkedAgain], timeout: 5)
@@ -408,9 +385,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       events: #"data: {"status":"started","step":"writeLesson"}"# + "\n\n"
         + #"data: {"entityId":"lesson-1","status":"completed","step":"lessonReady"}"# + "\n\n")
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport))
+    let api = try LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(id: "lesson-1", run: nil, token: "learner-token")
 
@@ -433,9 +408,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       events: #"data: {"status":"started","step":"writeLesson"}"# + "\n\n"
         + #"data: {"status":"error","step":"workflowError"}"# + "\n\n")
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport))
+    let api = try LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(id: "lesson-1", run: nil, token: "learner-token")
 
@@ -452,9 +425,7 @@ final class GenerationEventsTests: XCTestCase {
         #"{"alternative":null,"generationId":null,"setAside":false,"status":"failed"}"#,
       ],
       events: #"data: {"status":"error","step":"workflowError"}"# + "\n\n", nil)
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport))
+    let api = try LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(
       id: "lesson-1", run: nil, token: "learner-token", tick: .milliseconds(1))
@@ -481,9 +452,7 @@ final class GenerationEventsTests: XCTestCase {
       ],
       events: nil,
       #"data: {"entityId":"lesson-1","status":"completed","step":"lessonReady"}"# + "\n\n")
-    let api = LessonPlayerAPI(
-      clients: APIClientFactory(
-        baseURL: try XCTUnwrap(URL(string: "https://api.zoonk.test")), transport: transport))
+    let api = try LessonPlayerAPI(clients: clients(transport))
 
     let lesson = try await api.followWriting(
       id: "lesson-1", run: "run-1", token: "learner-token", tick: .seconds(60))

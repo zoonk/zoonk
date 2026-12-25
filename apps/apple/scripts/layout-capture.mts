@@ -10,11 +10,10 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
-import { isProcessRunning } from "../../../packages/utils/src/process.ts";
 import { type Capture as AlignmentCapture } from "../../../scripts/verify/alignment-capture.mts";
 import { readCaptures } from "../../../scripts/verify/alignment-validate.mts";
 import { evaluateFile } from "../../../scripts/verify/alignment.mts";
@@ -272,20 +271,8 @@ export async function saveCapture({
   const alignmentText = `${JSON.stringify({ captures, ...verdict }, null, 2)}\n`;
   await mkdir(out, { recursive: true });
 
-  // A save stopped before it moved its picture in left its staged copy behind, named by its process.
-  const stagedName = new RegExp(`^\\.${RegExp.escape(file)}\\.(\\d+)\\.staged$`, "u");
-
-  const names = await readdir(out);
-
-  const left = names.filter((name) => {
-    const pid = stagedName.exec(name)?.[1];
-    return pid !== undefined && !isProcessRunning(Number(pid));
-  });
-
-  await Promise.all(left.map(async (name) => rm(path.join(out, name), { force: true })));
-
   // The picture is the app's own drawing of the frame it measured; its hash proves it is that one.
-  const staged = path.join(out, `.${file}.${process.pid}.staged`);
+  const staged = path.join(out, `.${file}.staged`);
 
   try {
     await copyFile(picture, staged);

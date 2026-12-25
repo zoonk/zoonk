@@ -3,7 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class GoalPlanTests: XCTestCase {
-  /// A path-only response leaves out the old timing fields: the plan reads its lesson counts.
   func testAPathOnlyPlanReadsItsLessonCounts() throws {
     let plan = try goalPlanFixture(known: 3, studied: 9, total: 48)
 
@@ -13,8 +12,6 @@ final class GoalPlanTests: XCTestCase {
     XCTAssertNil(plan.state)
   }
 
-  /// A conversation-focused plan's focus, its calls' access and a unit's call read from the plan,
-  /// and a plan without them still reads.
   func testAUnitCallAndTheFocusReadFromThePlan() throws {
     let chapter = """
       { "cells": null, "chapterId": "unit", "closers": [], "far": false, "key": "unit", "lessonsDone": 4,
@@ -73,7 +70,6 @@ final class GoalPlanTests: XCTestCase {
     XCTAssertEqual(PlanSlotItem.items(plan: try goalPlanFixture(), courseComplete: false), [])
   }
 
-  /// An exam's date saves as the plan change core reads for it.
   func testAnExamDateSavesAsTheTargetDateChange() throws {
     let json = try JSONEncoder().encode(PlanEdit.examDate("2027-11-14"))
     let object = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: String])
@@ -91,7 +87,6 @@ final class GoalPlanTests: XCTestCase {
     }
   }
 
-  /// A stage's mark says what the learner did of it, whichever stage holds their place.
   func testAStageMarkSaysWhatTheLearnerDidOfIt() throws {
     let plan = try goalPlanFixture(stages: [
       stageFixture(number: 1, state: "upcoming", lessonsDone: 4),
@@ -103,7 +98,6 @@ final class GoalPlanTests: XCTestCase {
     XCTAssertEqual(plan.stages.map(\.progress), [.started, .started, .notStarted, .finished])
   }
 
-  /// A day's year stands apart, so the readout draws it small.
   func testADaysYearIsSetApart() throws {
     let parts = PlanDate.dayAndYear("2027-11-14", locale: Locale(identifier: "en_US"))
     let year = try XCTUnwrap(parts.year)
@@ -113,7 +107,6 @@ final class GoalPlanTests: XCTestCase {
   }
 }
 
-/// A stage of a path, with these chapters.
 func stageFixture(
   number: Int = 1, state: String = "current", chapters: [String] = [], lessonsDone: Int = 0,
   lessonsTotal: Int = 10
@@ -124,7 +117,6 @@ func stageFixture(
   """
 }
 
-/// A plan as a path, with these fields and nothing else to say.
 func goalPlanFixture(
   stages: [String] = [], examDate: String? = nil, state: String? = nil,
   keepsStudying: Bool = false, examChoices: [String] = [], known: Int = 0, studied: Int = 0,

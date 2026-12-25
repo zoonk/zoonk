@@ -907,7 +907,7 @@ final class FakeServer {
           return nil
         }
 
-        let check = await withTestOptionalContinuation { self.pendingCheck = $0 }
+        let check = try? await withTestContinuation { self.pendingCheck = $0 }
         // As the app's cache does: a write whose task was cancelled has no answer.
         return Task.isCancelled ? nil : check
       },

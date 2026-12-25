@@ -117,8 +117,7 @@ final class FittedTextInputTypingTests: XCTestCase {
     try await waitForTestCondition("Field holds \(field.text ?? "")") { field.text == "aaa" }
   }
 
-  /// Keys typed past a full field, at a typist's pace and faster, as the keyboard sends them. About
-  /// one run in ten used to leave refused characters in the field, the text behind it at the limit.
+  /// Refused characters stay in the field only in some runs, so each case repeats.
   func testTypingPastTheLimitLeavesNoRefusedCharacterInTheField() async throws {
     try XCTSkipIf(
       ProcessInfo.processInfo.isMacCatalystApp,

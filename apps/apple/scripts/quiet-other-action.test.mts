@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { bracesAt, codeOnly } from "./request-owners.mts";
 
 const SOURCES = path.join(import.meta.dirname, "../Zoonk");
 
@@ -11,13 +12,6 @@ const LOUD = /\.buttonStyle\(\s*\.(?:outline|secondary)\s*\)/u;
 
 type Source = { file: string; text: string };
 
-/** Comments and string literals blanked, so a brace or a style inside them counts for nothing. */
-function code(text: string) {
-  return text
-    .replaceAll(/\/\/.*$/gmu, (comment) => " ".repeat(comment.length))
-    .replaceAll(/"(?:\\.|[^"\\\n])*"/gu, (literal) => `"${" ".repeat(literal.length - 2)}"`);
-}
-
 /** The text between the first `{` at or after `from` and the brace that closes it. */
 function block(text: string, from: number) {
   const open = text.indexOf("{", from);
@@ -26,21 +20,7 @@ function block(text: string, from: number) {
     return "";
   }
 
-  let depth = 0;
-
-  for (let index = open; index < text.length; index += 1) {
-    if (text[index] === "{") {
-      depth += 1;
-    } else if (text[index] === "}") {
-      depth -= 1;
-
-      if (depth === 0) {
-        return text.slice(open, index + 1);
-      }
-    }
-  }
-
-  return text.slice(open);
+  return bracesAt(text, open);
 }
 
 /** Past a call's parenthesized arguments, where its trailing closure starts. */
@@ -115,7 +95,7 @@ describe("a bar's other action on the way into a goal", () => {
     const sources = FOLDERS.flatMap((folder) =>
       globSync(`Features/${folder}/**/*.swift`, { cwd: SOURCES }).map((file) => ({
         file,
-        text: code(readFileSync(path.join(SOURCES, file), "utf8")),
+        text: codeOnly(readFileSync(path.join(SOURCES, file), "utf8")),
       })),
     );
 

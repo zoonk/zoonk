@@ -13,10 +13,7 @@ final class LeftMidAnswerTests: XCTestCase {
 
   func testAnAnswerLeftOnItsWayStillSavesAndTheRowReadsItAfter() async throws {
     let server = SlowAnswerServer(goalID: goalID)
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
     let row: Resource<Int> = dependencies.cache.resource(
       audience: .signedIn, domains: [.learnerModel]
     ) { _ in await server.saved }
@@ -45,10 +42,7 @@ extension LeftMidAnswerTests {
   /// a Focus test's answer and for a level test's, with no restart.
   func testTheRowReadsAnAnswerThatSavedBeforeLeaving() async throws {
     let server = SlowAnswerServer(goalID: goalID)
-    let dependencies = AppDependencies(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .planTestAccount), imageLoader: .live(),
-      subscriptionStore: .live())
+    let dependencies = AppDependencies.hosted(transport: server)
     // The plan's own domains (`PlanStore.plan(goalId:)`).
     let row: Resource<Int> = dependencies.cache.resource(
       audience: .signedIn, domains: [.goals, .learnerModel, .userProgress, .userSubscription]

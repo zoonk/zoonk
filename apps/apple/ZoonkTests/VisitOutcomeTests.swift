@@ -5,8 +5,6 @@ import XCTest
 
 @MainActor
 final class VisitOutcomeTests: XCTestCase {
-  /// A later change on the same page doesn't hide an earlier one that failed: the time's save fails
-  /// while the email's, made after it, saves, and the page still says so (review of `697b994fb2`).
   func testATimeThatDidntSaveSaysSoWhenTheEmailSavedMeanwhile() async throws {
     let api = VisitRemindersAPI(fails: { $0.time != nil })
     await api.holdUpdates()
@@ -26,11 +24,9 @@ final class VisitOutcomeTests: XCTestCase {
     try await waitForTestCondition("The email's change did not save") {
       await api.saved > 0
     }
-    try await waitForTestCondition("Expected state did not arrive") {
+    try await waitForTestCondition("The time's failure didn't show: \(spoken(in: window))") {
       shows(Self.didntSave, in: window)
     }
-    XCTAssertTrue(
-      shows(Self.didntSave, in: window), "The time's failure shows: \(spoken(in: window))")
   }
 
   private static let didntSave = String(
