@@ -55,12 +55,7 @@ function loadSkillPlacements({
             orderBy: { position: "asc" },
             select: {
               lesson: {
-                select: {
-                  id: true,
-
-                  skills: { select: { skillId: true }, where: inSkills },
-                  title: true,
-                },
+                select: { skills: { select: { skillId: true }, where: inSkills }, title: true },
               },
             },
             where: { lesson: { ...visible, setAsideAt: null } },
