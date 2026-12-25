@@ -35,10 +35,8 @@ import {
   reportSignUpAfterAuthCreate,
 } from "./db-hooks";
 import { createEmailOTPPlugin, replaceEarlierEmailOTPs } from "./email-otp-plugin";
-import { validateEmailBeforeOTP } from "./email-signup-policy";
-import { guardUserCreation } from "./guests/account-creation-guard";
+import { assertSignUpEmailAllowed, validateEmailBeforeOTP } from "./email-signup-policy";
 import { PASSKEY_REGISTRATION_ORIGIN, PASSKEY_RP_ID } from "./passkeys/relying-party";
-import { ac, admin, member, owner } from "./permissions";
 import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
 import { failureReportsPlugin, reportAuthApiError } from "./plugins/failure-reports";
@@ -97,7 +95,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
         },
         before: async (user, context) => {
           rejectInvalidName(user.name);
-          await guardUserCreation(user, context);
+          await assertSignUpEmailAllowed(user.email);
           return nameProviderAccount(user, context);
         },
       },
@@ -166,10 +164,8 @@ export const baseAuthPlugins = [
     validationOrder: { username: "post-normalization" },
   }),
   organization({
-    ac,
     allowUserToCreateOrganization: false,
     membershipLimit: AUTH_MEMBERSHIP_LIMIT,
-    roles: { admin, member, owner },
     schema: {
       organization: {
         additionalFields: { kind: { defaultValue: "brand", required: true, type: "string" } },

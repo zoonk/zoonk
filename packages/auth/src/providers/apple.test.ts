@@ -1,52 +1,15 @@
 import { type AppleProfile } from "better-auth/social-providers";
+import { exportPKCS8, generateKeyPair } from "jose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({
-  importPrivateKey: vi.fn<() => Promise<unknown>>(),
-  signClientSecret: vi.fn<() => Promise<string>>(),
-}));
-
-vi.mock("jose", () => ({
-  SignJWT: class {
-    setAudience() {
-      return this;
-    }
-
-    setExpirationTime() {
-      return this;
-    }
-
-    setIssuedAt() {
-      return this;
-    }
-
-    setIssuer() {
-      return this;
-    }
-
-    setProtectedHeader() {
-      return this;
-    }
-
-    setSubject() {
-      return this;
-    }
-
-    sign = mocks.signClientSecret;
-  },
-  importPKCS8: mocks.importPrivateKey,
-}));
-
 describe("Apple provider profile mapping", () => {
-  beforeEach(() => {
-    vi.resetModules();
+  beforeEach(async () => {
+    const { privateKey } = await generateKeyPair("ES256", { extractable: true });
     vi.stubEnv("APPLE_APP_BUNDLE_IDENTIFIER", "com.zoonk.dev");
     vi.stubEnv("APPLE_CLIENT_ID", "com.zoonk.web");
     vi.stubEnv("APPLE_KEY_ID", "apple-key-id");
-    vi.stubEnv("APPLE_PRIVATE_KEY", "apple-private-key");
+    vi.stubEnv("APPLE_PRIVATE_KEY", await exportPKCS8(privateKey));
     vi.stubEnv("APPLE_TEAM_ID", "apple-team-id");
-    mocks.importPrivateKey.mockResolvedValue("private-key");
-    mocks.signClientSecret.mockResolvedValue("client-secret");
   });
 
   afterEach(() => {

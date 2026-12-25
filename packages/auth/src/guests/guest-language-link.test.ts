@@ -250,74 +250,70 @@ describe("guest language linking", () => {
     await expect(db.query.users.findFirst({ where: { id: guestId } })).resolves.toBeUndefined();
   });
 
-  it.each([true])(
-    "merges concurrent guests' first language evidence without private courses (with words: %s)",
-    async (withWords) => {
-      const [accountId, firstGuestId, secondGuestId] = await Promise.all([
-        createLearner({ isAnonymous: false }),
-        createLearner({ isAnonymous: true }),
-        createLearner({ isAnonymous: true }),
-      ]);
+  it("merges concurrent guests' first language evidence without private courses", async () => {
+    const [accountId, firstGuestId, secondGuestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+      createLearner({ isAnonymous: true }),
+    ]);
 
-      const wordId = randomUUID();
+    const wordId = randomUUID();
 
-      await Promise.all([
-        db.insert(tables.languageSkillLevels).values([
-          {
-            language: "en",
-            score: 2,
-            skill: "reading",
-            startScore: 1,
-            updatedAt: OLDER,
-            userId: firstGuestId,
-            windowTotal: 3,
-          },
-          {
-            language: "en",
-            score: 1.5,
-            skill: "reading",
-            startScore: 2,
-            updatedAt: NEWER,
-            userId: secondGuestId,
-            windowCorrect: 2,
-            windowTotal: 4,
-          },
-        ]),
-        withWords &&
-          db.insert(tables.learnerWords).values([
-            { language: "en", text: "hello", userId: firstGuestId, wordId },
-            { language: "en", text: "hello", userId: secondGuestId, wordId },
-          ]),
-      ]);
-
-      await Promise.all([
-        linkGuestAccount({ account: { id: accountId }, guestUserId: firstGuestId }),
-        linkGuestAccount({ account: { id: accountId }, guestUserId: secondGuestId }),
-      ]);
-
-      await expect(
-        db.query.languageSkillLevels.findMany({ where: { userId: accountId } }),
-      ).resolves.toMatchObject([
+    await Promise.all([
+      db.insert(tables.languageSkillLevels).values([
+        {
+          language: "en",
+          score: 2,
+          skill: "reading",
+          startScore: 1,
+          updatedAt: OLDER,
+          userId: firstGuestId,
+          windowTotal: 3,
+        },
         {
           language: "en",
           score: 1.5,
           skill: "reading",
           startScore: 2,
           updatedAt: NEWER,
+          userId: secondGuestId,
           windowCorrect: 2,
           windowTotal: 4,
         },
-      ]);
+      ]),
+      db.insert(tables.learnerWords).values([
+        { language: "en", text: "hello", userId: firstGuestId, wordId },
+        { language: "en", text: "hello", userId: secondGuestId, wordId },
+      ]),
+    ]);
 
-      await expect(
-        db.$count(tables.learnerWords, matching.learnerWords({ userId: accountId, wordId })),
-      ).resolves.toBe(withWords ? 1 : 0);
+    await Promise.all([
+      linkGuestAccount({ account: { id: accountId }, guestUserId: firstGuestId }),
+      linkGuestAccount({ account: { id: accountId }, guestUserId: secondGuestId }),
+    ]);
 
-      await expect(
-        db.$count(tables.users, matching.users({ id: { in: [firstGuestId, secondGuestId] } })),
-      ).resolves.toBe(0);
-    },
-  );
+    await expect(
+      db.query.languageSkillLevels.findMany({ where: { userId: accountId } }),
+    ).resolves.toMatchObject([
+      {
+        language: "en",
+        score: 1.5,
+        skill: "reading",
+        startScore: 2,
+        updatedAt: NEWER,
+        windowCorrect: 2,
+        windowTotal: 4,
+      },
+    ]);
+
+    await expect(
+      db.$count(tables.learnerWords, matching.learnerWords({ userId: accountId, wordId })),
+    ).resolves.toBe(1);
+
+    await expect(
+      db.$count(tables.users, matching.users({ id: { in: [firstGuestId, secondGuestId] } })),
+    ).resolves.toBe(0);
+  });
 
   it("keeps a skill the account's answers raised over a newer one nobody raised", async () => {
     const [accountId, guestId] = await Promise.all([

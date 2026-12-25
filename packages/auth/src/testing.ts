@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth/minimal";
 import { bearer } from "better-auth/plugins";
+import { plainPasswords } from "./_test-utils/plain-passwords";
 import { createEmailDeletionReauthentication } from "./email-deletion-reauthentication";
 import { createEmailOTPPlugin } from "./email-otp-plugin";
 import { guestPlugin } from "./plugins/guest";
@@ -9,13 +10,7 @@ import { baseAuthConfig, baseAuthPlugins, signInDatabaseHooks } from "./server";
 export const auth = betterAuth({
   ...baseAuthConfig,
   databaseHooks: signInDatabaseHooks,
-  emailAndPassword: {
-    enabled: true,
-    password: {
-      hash: async (password) => password,
-      verify: async ({ hash, password }) => hash === password,
-    },
-  },
+  emailAndPassword: plainPasswords,
   plugins: [
     ...baseAuthPlugins,
     bearer(),

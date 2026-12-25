@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { toCookieHeaders } from "./guests/_test-utils/guest-auth";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG_ERROR_CODE } from "./name-rules";
 import { auth } from "./testing";
 
@@ -18,12 +19,7 @@ async function signUp() {
     returnHeaders: true,
   });
 
-  const cookie = headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-
-  return { email, headers: new Headers({ cookie }) };
+  return { email, headers: toCookieHeaders(headers) };
 }
 
 describe("name limit", () => {

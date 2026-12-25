@@ -40,24 +40,10 @@ function mockGoogleToken(answer: Response) {
   );
 }
 
-/** Starts a browser's Google sign-in, then lands on its callback with `query`. */
-async function returnFromGoogle(query: Record<string, string>, callbackURL = "/") {
+/** Starts a browser's Google sign-in and returns its state and the cookies that keep it. */
+async function startGoogleSignIn(callbackURL = "/") {
   const { headers, response } = await auth.api.signInSocial({
     body: { callbackURL, provider: "google" },
-    returnHeaders: true,
-  });
-
-  const state = new URL(response.url ?? "").searchParams.get("state") ?? "";
-  const callback = new URL(authUrl("/callback/google"));
-  callback.search = new URLSearchParams({ ...query, state }).toString();
-
-  return auth.handler(new Request(callback, { headers: toCookieHeaders(headers) }));
-}
-
-/** Starts a browser's Google sign-in and returns its state and the cookies that keep it. */
-async function startGoogleSignIn() {
-  const { headers, response } = await auth.api.signInSocial({
-    body: { callbackURL: "/", provider: "google" },
     returnHeaders: true,
   });
 
@@ -65,6 +51,15 @@ async function startGoogleSignIn() {
     cookies: toCookieHeaders(headers),
     state: new URL(response.url ?? "").searchParams.get("state") ?? "",
   };
+}
+
+/** Starts a browser's Google sign-in, then lands on its callback with `query`. */
+async function returnFromGoogle(query: Record<string, string>, callbackURL?: string) {
+  const { cookies, state } = await startGoogleSignIn(callbackURL);
+  const callback = new URL(authUrl("/callback/google"));
+  callback.search = new URLSearchParams({ ...query, state }).toString();
+
+  return auth.handler(new Request(callback, { headers: cookies }));
 }
 
 /** A provider that posts its callback; the browser then follows each redirect it's sent. */

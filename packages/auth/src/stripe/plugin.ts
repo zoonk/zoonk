@@ -195,7 +195,6 @@ export function stripePlugin() {
   const plugin = stripe({
     createCustomerOnSignUp: false,
     onEvent: onStripeEvent,
-    organization: { enabled: true },
     stripeClient,
     stripeWebhookSecret: webhookSecret,
     subscription: {

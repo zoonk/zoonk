@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { betterAuth } from "better-auth/minimal";
 import { bearer } from "better-auth/plugins";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { plainPasswords } from "../_test-utils/plain-passwords";
 import { BETTER_AUTH_BASE_PATH } from "../config";
 import { linkGuestAccount } from "../guests/link-guest-account";
 import { issueAppChallenge } from "../request-guards/app-challenge";
@@ -22,13 +23,7 @@ const ORIGIN = "http://localhost:3000";
 const auth = betterAuth({
   ...baseAuthConfig,
   baseURL: ORIGIN,
-  emailAndPassword: {
-    enabled: true,
-    password: {
-      hash: async (password) => password,
-      verify: async ({ hash, password }) => hash === password,
-    },
-  },
+  emailAndPassword: plainPasswords,
   plugins: [...baseAuthPlugins, bearer(), guestPlugin(), restoreKeyPlugin()],
   rateLimit: { enabled: false },
   secret: "restore-key-plugin-test-secret-with-enough-entropy",

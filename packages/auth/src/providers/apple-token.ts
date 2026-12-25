@@ -1,6 +1,6 @@
 import { getApplePublicKey } from "better-auth/social-providers";
 import { decodeProtectedHeader, jwtVerify } from "jose";
-import { getAppleIdentityTokenIssuer } from "./apple";
+import { APPLE_ISSUER } from "./apple";
 import { AppleAuthorizationError } from "./apple-rest";
 
 const HEX_RADIX = 16;
@@ -57,12 +57,6 @@ export async function verifyNativeAppleIdentityToken({
   nonce?: string;
   token: string;
 }) {
-  const issuer = getAppleIdentityTokenIssuer();
-
-  if (!issuer) {
-    throw new AppleAuthorizationError("configuration");
-  }
-
   try {
     const protectedHeader = decodeProtectedHeader(token);
 
@@ -73,7 +67,12 @@ export async function verifyNativeAppleIdentityToken({
     const { payload } = await jwtVerify(
       token,
       await getAvailableApplePublicKey(protectedHeader.kid),
-      { algorithms: ["RS256"], audience: clientIdentifier, issuer, maxTokenAge: "1h" },
+      {
+        algorithms: ["RS256"],
+        audience: clientIdentifier,
+        issuer: APPLE_ISSUER,
+        maxTokenAge: "1h",
+      },
     );
 
     const validNonce = nonce ? await nonceMatches({ claim: payload.nonce, nonce }) : true;

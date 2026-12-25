@@ -197,7 +197,7 @@ describe(linkGuestAccount, () => {
     await expect(readMarks({ goalIds })).resolves.toStrictEqual(linked);
   });
 
-  it("moves a guest's mind maps, map requests and their owed runs, keeping the account's save of the same map", async () => {
+  it("moves a guest's mind maps and map requests, keeping the account's save of the same map", async () => {
     const [accountId, guestId] = await Promise.all([
       createLearner({ isAnonymous: false }),
       createLearner({ isAnonymous: true }),
@@ -218,34 +218,15 @@ describe(linkGuestAccount, () => {
         mapRequest({ clientKey: saved, mindMapId: publicMap.id, userId: accountId }),
       ]);
 
-    const reading = foundRow(
-      await db
-        .insert(tables.learnerMindMaps)
-        .values({ clientKey: "reading", inputHash: "reading", language: "en", userId: guestId })
-        .returning(),
-    );
-
-    const owedRun = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({
-          input: { learnerMapId: reading.id },
-          key: reading.id,
-          kind: "makeMindMap",
-          userId: guestId,
-        })
-        .returning(),
-    );
+    await db
+      .insert(tables.learnerMindMaps)
+      .values({ clientKey: "reading", inputHash: "reading", language: "en", userId: guestId });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     await expect(
       db.query.mindMaps.findFirst({ where: { id: privateMap.id } }).then(foundRow),
     ).resolves.toMatchObject({ ownerId: accountId });
-
-    await expect(
-      db.query.followUps.findFirst({ where: { id: owedRun.id } }).then(foundRow),
-    ).resolves.toMatchObject({ userId: accountId });
 
     const rows = await db.query.learnerMindMaps.findMany({
       columns: { clientKey: true, mindMapId: true, userId: true },

@@ -181,31 +181,28 @@ describe("guest profile linking", () => {
     ).resolves.toMatchObject({ suggestedTools: expected });
   });
 
-  it.each(["work"] as const)(
-    "keeps the general fallback when the account's %s answer takes precedence",
-    async (question) => {
-      const { userId, guestUserId } = await learners();
+  it("keeps the general fallback when the account's work answer takes precedence", async () => {
+    const { userId, guestUserId } = await learners();
 
-      await Promise.all([
-        answer(userId, question),
-        answer(guestUserId, question),
-        db
-          .update(tables.userLearningProfiles)
-          .set({ memoryEnabled: true })
-          .where(eq(tables.userLearningProfiles.userId, userId)),
-        db
-          .update(tables.userLearningProfiles)
-          .set({ suggestedTools: ["Tasy"] })
-          .where(eq(tables.userLearningProfiles.userId, guestUserId)),
-      ]);
+    await Promise.all([
+      answer(userId, "work"),
+      answer(guestUserId, "work"),
+      db
+        .update(tables.userLearningProfiles)
+        .set({ memoryEnabled: true })
+        .where(eq(tables.userLearningProfiles.userId, userId)),
+      db
+        .update(tables.userLearningProfiles)
+        .set({ suggestedTools: ["Tasy"] })
+        .where(eq(tables.userLearningProfiles.userId, guestUserId)),
+    ]);
 
-      await linkGuestAccount({ account: { id: userId }, guestUserId });
+    await linkGuestAccount({ account: { id: userId }, guestUserId });
 
-      await expect(
-        db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
-      ).resolves.toMatchObject({ suggestedTools: [] });
-    },
-  );
+    await expect(
+      db.query.userLearningProfiles.findFirst({ where: { userId } }).then(foundRow),
+    ).resolves.toMatchObject({ suggestedTools: [] });
+  });
 
   it.each(["absent", "pending", "failed"] as const)(
     "keeps the guest's pending suggestions owed when the account's follow-up is %s",

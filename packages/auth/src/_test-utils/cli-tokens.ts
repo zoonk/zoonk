@@ -3,22 +3,9 @@ import { DEVICE_CODE_GRANT_TYPE } from "@better-auth/oauth-provider";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { CLI_CLIENT_ID, STAFF_READ_SCOPE } from "../cli-login-contract";
 import { auth } from "../testing";
+import { toolBrowser } from "./brand-tools";
 
 type CliUser = { email: string; id: string; password: string };
-
-async function signIn(user: CliUser): Promise<Headers> {
-  const signedIn = await auth.api.signInEmail({
-    body: { email: user.email, password: user.password },
-    returnHeaders: true,
-  });
-
-  const cookie = signedIn.headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-
-  return new Headers({ cookie });
-}
 
 /** Another public client allowed the device grant, so its tokens are real but not the CLI's. */
 export async function otherCliClientFixture(): Promise<string> {
@@ -55,7 +42,7 @@ export async function claimedCliLoginFixture({
     body: { client_id: clientId, scope: scopes.join(" ") },
   });
 
-  const browser = await signIn(user);
+  const browser = await toolBrowser(user);
   await auth.api.deviceVerify({ headers: browser, query: { user_code: code.user_code } });
 
   return { browser, deviceCode: code.device_code, userCode: code.user_code };
