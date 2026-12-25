@@ -159,7 +159,6 @@ export function auditDuplicatedDefinitions(
     }))
     .filter(({ copies }) => copies.length > 1);
 
-  // A change that touches several copies of one rule gets one flag for them.
   const flagged = repeated.filter(
     ({ copies }, index) =>
       !repeated
