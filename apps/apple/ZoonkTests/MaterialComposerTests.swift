@@ -700,7 +700,7 @@ final class MaterialComposerTests: XCTestCase {
   /// the limit takes its place.
   func testUploadsStartedSinceTheReadShowAsUsed() {
     let allowance = PlanAllowance(
-      tier: .free, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
+      tier: .free,
       items: LearnerAllowance(
         tier: "free",
         items: [
@@ -718,7 +718,7 @@ final class MaterialComposerTests: XCTestCase {
 
   func testAnExpiredUploadAllowanceLetsTheServerDecideAgain() {
     let allowance = PlanAllowance(
-      tier: .free, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
+      tier: .free,
       items: LearnerAllowance(
         tier: "free",
         items: [

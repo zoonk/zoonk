@@ -658,7 +658,7 @@ private actor SettingsAPIStub: SettingsAPIClient {
   }
 
   nonisolated func getAllowance(token: String) async throws -> PlanAllowance {
-    PlanAllowance(tier: .free, buddyMessagesToday: 1, buddyMessagesDailyLimit: 5)
+    PlanAllowance(tier: .free)
   }
 
   nonisolated func getFreePlan() async throws -> FreePlan {

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Main's `GateWords`: what stopped, and at most one line under it.
 struct GateWords: View {
   var title: Text?
   var line: Text?
@@ -31,7 +30,6 @@ struct GateWords: View {
   }
 }
 
-/// The one action that leads to paying, wherever it shows.
 struct SubscribeButton: View {
   @Environment(AppRouter.self) private var router
 
@@ -111,8 +109,7 @@ struct CreateAccountGate: View {
   }
 }
 
-/// What ran out as the title, and when it comes back as the one line under it.
-struct LimitWords: Equatable {
+struct LimitWords {
   var title: LocalizedStringResource?
   var line: LocalizedStringResource?
 
@@ -129,13 +126,8 @@ struct LimitWords: Equatable {
     )
   }
 
-  /// The sentence for VoiceOver or a place that holds a string.
   var said: String {
     sentence.map { String(localized: $0) } ?? ""
-  }
-
-  static func == (lhs: LimitWords, rhs: LimitWords) -> Bool {
-    lhs.said == rhs.said
   }
 }
 
@@ -376,7 +368,6 @@ extension HelpLimit {
     }
   }
 
-  /// Main's `useLimitLabels`: what each cap limits, in a word or two, for its row.
   func rowLabel(_ kind: Kind?) -> LocalizedStringResource? {
     switch kind {
     case .lessons where isMonthly:
