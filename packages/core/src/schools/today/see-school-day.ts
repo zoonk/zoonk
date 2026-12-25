@@ -11,8 +11,8 @@ import { listMeetings } from "../day/class-meets";
 import { getMainGrade, makeCalendars } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { getFullName } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
+import { liveRole } from "../roles/role-rules";
 
 /** How late a class may be with its attendance before anybody else hears about it. */
 const MINUTES_TO_TAKE = 10;
@@ -106,10 +106,10 @@ export const seeSchoolDay = defineSchoolRead({
     const classes = await db.query.schoolClasses.findMany({
       where: { enrollments: openOnDay(date), year: { state: "open" } },
       with: {
-        roles: { where: heldOn(now), with: { person: true } },
+        roles: { where: liveRole(now), with: { person: true } },
         subjects: {
           orderBy: { id: "asc" },
-          with: { roles: { where: heldOn(now), with: { person: true } } },
+          with: { roles: { where: liveRole(now), with: { person: true } } },
         },
         year: true,
       },

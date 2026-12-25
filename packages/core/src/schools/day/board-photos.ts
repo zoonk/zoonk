@@ -15,10 +15,10 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { deleteSchoolFiles, getSchoolFolder } from "../data/school-files";
+import { liveRole } from "../roles/role-rules";
 import { holdSession, lockSession, placeSchema } from "../teaching/plan-place";
 import { claimedFileSchema, getWorkFileName } from "../work/hand-in-task";
 import { MOST_FILES } from "../work/work-file-names";
-import { heldOn } from "./their-subjects";
 
 const inSession = z.strictObject({ sessionId: uuidSchema() });
 const oneOf = inSession.extend({ name: z.string() });
@@ -51,18 +51,16 @@ async function readOwnBoards({
   const held = await db.query.schoolRoles.findMany({
     where: {
       AND: [
-        heldOn(now),
+        liveRole(now),
         { OR: [{ classId: classId ?? "" }, { classSubject: { classId: classId ?? "" } }] },
       ],
       personId,
     },
   });
 
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
+  const teaches = held.filter(
+    ({ role }) => getRoleAccess({ role, roles: school.settings.roles }).teaching,
   );
-
-  const teaches = held.filter(({ role }) => getRoleAccess({ changes, role }).teaching);
 
   return (classSubjectId) =>
     teaches.some((role) => role.classSubjectId === null || role.classSubjectId === classSubjectId);

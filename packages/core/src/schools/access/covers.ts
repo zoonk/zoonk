@@ -39,14 +39,8 @@ export function givesArea({
   }
 
   // The roles are those of the school that gave the role, a town's own included.
-  const changes = schools.find(({ id }) => id === grant.schoolId)?.settings.roles ?? {};
-
-  const access = getRoleAccess({
-    changes: Object.fromEntries(
-      Object.entries(changes).map(([role, change]) => [role, change.access]),
-    ),
-    role: grant.role,
-  })[area];
+  const roles = schools.find(({ id }) => id === grant.schoolId)?.settings.roles ?? {};
+  const access = getRoleAccess({ role: grant.role, roles })[area];
 
   return access === "change" || (access === "see" && action === "see");
 }

@@ -10,7 +10,7 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay, openOn } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
-import { heldOn } from "../day/their-subjects";
+import { liveRole } from "../roles/role-rules";
 import { addSaid, holdTalks, openTalks, putBack } from "./hold-talk";
 import { DAYS_TO_HELP } from "./see-to-talk";
 import { TALKS } from "./talk-reasons";
@@ -84,16 +84,12 @@ async function hasStudent({
   personId: string;
   school: SchoolFacts;
 }): Promise<boolean> {
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([role, { access }]) => [role, access]),
-  );
-
   const enrollments = { AND: [openOn({ now, schools: [school] })], personId };
 
   const roles = await db.query.schoolRoles.findMany({
     where: {
       AND: [
-        heldOn(now),
+        liveRole(now),
         {
           OR: [
             { reach: "school" },
@@ -107,7 +103,9 @@ async function hasStudent({
     },
   });
 
-  return roles.some(({ role }) => getRoleAccess({ changes, role }).notes === "change");
+  return roles.some(
+    ({ role }) => getRoleAccess({ role, roles: school.settings.roles }).notes === "change",
+  );
 }
 
 /** What the team will do, and whose it is: a first step, or another in place of the one on the screen. */

@@ -10,12 +10,13 @@ import { listFrameworks } from "../curricula/shared-curricula";
 import { classMeetsSchema } from "../day/class-meets";
 import { findCurriculum } from "../places/curricula-for";
 import { cycleSchema, localizedSchema } from "../places/place-schema";
+import { liveRole } from "../roles/role-rules";
 import { readYear } from "../years/saved-year";
 import { overlap } from "./class-hours";
 import { roomSchema, shiftSchema, subjectGradesSchema } from "./class-shape";
 import { takesTypedNames } from "./make-class";
 import { listSubjectKeys } from "./subject-keys";
-import { openRole, teacherSchema } from "./teachers";
+import { teacherSchema } from "./teachers";
 
 type Meets = z.output<typeof classMeetsSchema>;
 
@@ -88,7 +89,7 @@ export const seeClassSetup = defineSchoolRead({
       columns: {},
       // Whoever has it for good comes before a substitute with a last day.
       orderBy: (row: typeof tables.schoolRoles) => [desc(row.endsAt), desc(row.startsAt)],
-      where: { ...openRole(now), role: "teacher" },
+      where: { ...liveRole(now), role: "teacher" },
       with: { person: { columns: { familyName: true, givenName: true, id: true } } },
     } as const;
 

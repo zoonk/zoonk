@@ -12,10 +12,10 @@ import { type ListedFramework, getSharedCurricula } from "../curricula/shared-cu
 import { findCurriculum } from "../places/curricula-for";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
+import { liveRole } from "../roles/role-rules";
 import { pickCurrentYear } from "../years/current-year";
 import { subjectGradesSchema } from "./class-shape";
 import { readCourseTitles } from "./name-courses";
-import { openRole } from "./teachers";
 
 const subjectSchema = z.object({
   /** What each of its grades follows, for how far through it the class is. */
@@ -185,7 +185,7 @@ export const listClasses = defineSchoolList({
       return nothing;
     }
 
-    const mine = { ...openRole(now), personId: { in: [...personIds] } };
+    const mine = { ...liveRole(now), personId: { in: [...personIds] } };
     const isMe = (personId: string) => personIds.includes(personId);
 
     const isInNow = matching.enrollments(inAnyClassNow({ now, timeZone, year }));
@@ -202,7 +202,7 @@ export const listClasses = defineSchoolList({
         roles: { columns: { id: true }, where: { ...mine, reach: "schoolClass" } },
         subjects: {
           columns: { grades: true, id: true, subjectKey: true },
-          with: { roles: { columns: { personId: true }, where: openRole(now) } },
+          with: { roles: { columns: { personId: true }, where: liveRole(now) } },
         },
       },
     });

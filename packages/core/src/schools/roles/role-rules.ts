@@ -40,7 +40,7 @@ export function mustNotGiveMore({
   // down here or put back as it came, and never goes further.
   const isPastTown =
     role === TOWN_ROLE &&
-    givesMoreThanOwn({ after, before, own: getRoleAccess({ changes: {}, role }) });
+    givesMoreThanOwn({ after, before, own: getRoleAccess({ role, roles: {} }) });
 
   if (isPastTown || givesMoreThanOwn({ after, before, own: getOwnAccess(may) })) {
     refuse("notYours");

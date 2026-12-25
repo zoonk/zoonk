@@ -6,7 +6,7 @@ import { getRoleAccess } from "../access/roles";
 import { type SchoolFacts } from "../access/school-facts";
 import { roomSchema } from "../classes/class-shape";
 import { type YearRules, yearRulesSchema } from "../places/year-schema";
-import { heldOn } from "./their-subjects";
+import { liveRole } from "../roles/role-rules";
 
 type HeldRole = { personId: string; role: string };
 
@@ -19,11 +19,7 @@ function mayChange({
   role: string;
   school: SchoolFacts;
 }): boolean {
-  const changes = Object.fromEntries(
-    Object.entries(school.settings.roles).map(([key, { access }]) => [key, access]),
-  );
-
-  return getRoleAccess({ changes, role })[area] === "change";
+  return getRoleAccess({ role, roles: school.settings.roles })[area] === "change";
 }
 
 /**
@@ -68,7 +64,7 @@ export async function listTaughtSubjects({
 }) {
   const mine = new Set(personIds);
   const isMe = ({ personId }: HeldRole) => mine.has(personId);
-  const held = { ...heldOn(now), personId: { in: [...personIds] } };
+  const held = { ...liveRole(now), personId: { in: [...personIds] } };
   const solo = schools.filter(({ kind }) => kind === "solo").map(({ id }) => id);
 
   const rows = await reach.classSubjects.findMany({
@@ -80,10 +76,10 @@ export async function listTaughtSubjects({
       schoolClass: { year: { state: "open" } },
     },
     with: {
-      roles: { where: heldOn(now) },
+      roles: { where: liveRole(now) },
       schoolClass: {
         with: {
-          roles: { where: heldOn(now) },
+          roles: { where: liveRole(now) },
           subjects: { columns: { id: true }, orderBy: { id: "asc" } },
           year: true,
         },

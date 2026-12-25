@@ -4,7 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { getFullName } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
+import { liveRole } from "../roles/role-rules";
 import {
   MAX_HELPER_MINUTES,
   MIN_HELPER_MINUTES,
@@ -44,7 +44,7 @@ export const seeHelperSettings = defineSchoolRead({
 
     const staff = await db.query.schoolPeople.findMany({
       orderBy: { searchName: "asc" },
-      where: { mergedIntoId: { isNull: true }, roles: heldOn(now) },
+      where: { mergedIntoId: { isNull: true }, roles: liveRole(now) },
     });
 
     const isHere = new Set(staff.map(({ id }) => id));
@@ -84,7 +84,7 @@ export const changeHelpers = defineSchoolChange({
 
     const here = await db.$count(
       tables.schoolPeople,
-      matching.schoolPeople({ id: { in: [...ids] }, roles: heldOn(now) }),
+      matching.schoolPeople({ id: { in: [...ids] }, roles: liveRole(now) }),
     );
 
     if (here !== ids.length) {

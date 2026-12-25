@@ -6,12 +6,12 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { shownNameSchema } from "../day/see-class";
 import { getFullName } from "../day/shown-name";
-import { heldOn } from "../day/their-subjects";
 import { getAttendanceShare } from "../places/attendance";
 import { findPassing } from "../places/passing-rule";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { getWords } from "../places/place-words";
 import { wordsSchema } from "../places/place-words-schema";
+import { liveRole } from "../roles/role-rules";
 import { findSchoolPlace } from "../schools/school-place";
 import { toSchoolDay } from "../work/given-rows";
 import { type BookSubject } from "./book-rows";
@@ -89,7 +89,7 @@ async function readTeachers({ classId, db, now }: { classId: string; db: Schools
     orderBy: { id: "asc" },
     where: {
       AND: [
-        heldOn(now),
+        liveRole(now),
         {
           OR: [
             { classId },

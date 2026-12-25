@@ -8,7 +8,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { getSubjectCourse } from "../classes/class-shape";
-import { openRole } from "../classes/teachers";
+import { liveRole } from "../roles/role-rules";
 import { pickCurrentYear } from "../years/current-year";
 import { readYear } from "../years/saved-year";
 import { findGifted, giveToClasses, takeBack } from "./course-gifts";
@@ -82,7 +82,7 @@ async function holdOwnSubject({
   const role = await db.query.schoolRoles.findFirst({
     columns: { id: true },
     where: {
-      ...openRole(now),
+      ...liveRole(now),
       AND: [
         {
           OR: [
@@ -200,7 +200,7 @@ async function teachOwnCourse({
     columns: { endsAt: true, role: true },
     // The lasting one first, and a substitute's own ends with the rest of what they have there.
     orderBy: { endsAt: "desc" },
-    where: { ...openRole(now), classSubject: { classId }, personId, reach: "classSubject" },
+    where: { ...liveRole(now), classSubject: { classId }, personId, reach: "classSubject" },
   });
 
   const { id } = foundRow(
@@ -212,7 +212,7 @@ async function teachOwnCourse({
 
   const has = await db.$count(
     tables.schoolRoles,
-    matching.schoolRoles({ ...openRole(now), classSubjectId: id, personId }),
+    matching.schoolRoles({ ...liveRole(now), classSubjectId: id, personId }),
   );
 
   if (teaches && has === 0) {

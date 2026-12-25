@@ -28,10 +28,6 @@ export type SchoolRoleShape = {
 
 export type RoleSchool = { kind: SchoolKind; settings: SchoolSettings };
 
-function getChanges({ roles }: SchoolSettings): Partial<Record<string, RoleAccess>> {
-  return Object.fromEntries(Object.entries(roles).map(([role, { access }]) => [role, access]));
-}
-
 export function isReadyRole({ kind, role }: { kind: SchoolKind; role: string }): boolean {
   const ready: readonly string[] = READY_BY_KIND[kind];
   return ready.includes(role);
@@ -47,7 +43,7 @@ export function getSchoolRole({
   const own = school.settings.roles[role];
 
   return {
-    access: getRoleAccess({ changes: getChanges(school.settings), role }),
+    access: getRoleAccess({ role, roles: school.settings.roles }),
     name: own?.name ?? null,
     reach: own?.reach ?? (OF_CLASSES.includes(role) ? "classes" : "school"),
     role,
