@@ -438,7 +438,7 @@ private fun ReviewEntry(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 // A row opens on its own, so a passage shared with the question before it shows whole.
-                entry.set?.recodeOrNull<_, ItemSet>()?.let { AnsweredItemSet(it, app) }
+                entry.set?.recodeOrNull<_, ItemSet>()?.let { AnsweredItemSet(it, app, playsFor = entry.itemId.toString()) }
                 ItemSupport(
                     context = entry.context,
                     image = entry.image?.recode(),

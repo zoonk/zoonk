@@ -339,6 +339,7 @@ private struct SeekLine: View {
   let onSeek: (TimeInterval) -> Void
 
   private static let dot: CGFloat = 14
+  private static let touchTarget: CGFloat = 44
 
   var body: some View {
     GeometryReader { line in
@@ -354,7 +355,7 @@ private struct SeekLine: View {
           .offset(x: share * travel)
       }
       .frame(maxHeight: .infinity)
-      .contentShape(Rectangle().inset(by: -Self.dot / 2))
+      .contentShape(Rectangle().inset(by: (Self.dot - Self.touchTarget) / 2))
       .gesture(
         DragGesture(minimumDistance: 0).onChanged { drag in
           let place = (drag.location.x - Self.dot / 2) / travel

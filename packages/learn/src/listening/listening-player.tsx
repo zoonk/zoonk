@@ -58,7 +58,7 @@ function RecordingTimeline({
           step={MS_PER_SECOND}
           value={elapsedMs}
         >
-          <SliderControl className="-my-2 h-6">
+          <SliderControl className="-my-4.5">
             <SliderTrack className="bg-surface-3 h-1.5">
               <SliderIndicator className="bg-foreground" />
               <SliderThumb

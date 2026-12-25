@@ -249,14 +249,18 @@ fun ListeningSet(
     ListeningStimulus(playsFor, if (transcript == null) listening else listening.copy(transcript = transcript), app.speech)
 }
 
-/** What a question already answered was about, its recording free to hear again: a mock's review and the mistakes notebook. */
+/**
+ * What a question already answered was about, in a mock's review and the mistakes notebook. Rows about one recording each play
+ * their own, kept apart by [playsFor], so closing one never stops another.
+ */
 @Composable
 fun AnsweredItemSet(
     set: ItemSet,
     app: AppContainer,
+    playsFor: String,
     continued: Boolean = false,
 ) {
-    if (set.listening != null) ListeningSet(set, app) else ItemSetText(set, continued = continued)
+    if (set.listening != null) ListeningSet(set, app, playsFor = playsFor) else ItemSetText(set, continued = continued)
 }
 
 /** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */

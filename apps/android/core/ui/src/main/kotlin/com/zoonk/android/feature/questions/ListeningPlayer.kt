@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -260,7 +259,7 @@ private fun SeekLine(
             state = line,
             onValueChange = onSeek,
             modifier =
-                Modifier.height(24.dp).semantics {
+                Modifier.touchedPastItsLine().semantics {
                     contentDescription = title
                     stateDescription = time
                 },
@@ -269,6 +268,15 @@ private fun SeekLine(
         )
     }
 }
+
+/** Takes a full touch target around the dot without spreading the words above and below it. */
+private fun Modifier.touchedPastItsLine() =
+    layout { measurable, constraints ->
+        val height = TOUCH_TARGET.roundToPx()
+        val line = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+        val shown = SEEK_DOT.roundToPx()
+        layout(line.width, shown) { line.place(0, (shown - height) / 2) }
+    }
 
 /** Material starts a slider's track half a thumb in; this one shares the edge of the words around it. */
 private fun Modifier.pastTheInsets() =
@@ -315,6 +323,8 @@ private fun Fold(
 private fun nearestSecond(millis: Long) = (millis + 500) / 1000 * 1000
 
 private val SEEK_DOT = 14.dp
+
+private val TOUCH_TARGET = 48.dp
 
 private const val TICK_MS = 250L
 
