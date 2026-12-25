@@ -465,7 +465,7 @@ private fun TurnPages(
         if (turn.isPast || (isUntouched && turn.turn.tell != null)) return@LaunchedEffect
         withFrameNanos { }
         // The verdict's band can cover the answers, and what a press adds sits under them.
-        val showsAnswers = !isUntouched && turn.turn.asksInBar
+        val showsAnswers = turn.turn.asksInBar
         if (showsAnswers && turn.progress.isDone && turn.added.isNotEmpty()) answers.bringIntoView()
         lit.bringIntoView()
         if (showsAnswers && (turn.isLive || turn.added.isEmpty())) answers.bringIntoView()
