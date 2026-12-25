@@ -8,7 +8,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-lib
 import { findOwnedPlan } from "./_utils/owned-plan";
 import { applyChangeOperations } from "./_utils/part-areas";
 import { createGoalPath } from "./create-goal-plan";
-import { type PathOperation } from "./path/path-operations";
+import { type PathOperation } from "./path-plan-contract";
 
 /** A Monday in 2020, before the learning events other tests write, so nobody's pace moves it. */
 const NOW = new Date("2020-09-28T12:00:00Z");

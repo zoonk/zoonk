@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixtures from "../../../fixtures/goal-next.json";
-import { type PathItem } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
 import { goalNextSchema } from "../../stops/goal-next-contract";
 import { type MissionKind, type MissionPick } from "./catalog";
 import { toGoalMission } from "./goal-mission-view";

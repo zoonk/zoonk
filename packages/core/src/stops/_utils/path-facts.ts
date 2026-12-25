@@ -12,7 +12,8 @@ import {
   readLearnerExamContent,
 } from "../../library/exams/words/learner-exam";
 import { hasSavedPath } from "../../plans/path/compute-path";
-import { type PathItem, loadPathItems } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
+import { loadPathItems } from "../../plans/path/path-items";
 import { getStartOfWeek } from "../../plans/path/plan-date";
 import {
   type MockCadence,

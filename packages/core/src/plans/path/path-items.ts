@@ -11,8 +11,6 @@ import { hasSavedPath } from "./compute-path";
 import { loadPathInputs } from "./load-path-inputs";
 import { type PathItem } from "./path-item";
 
-export { type PathItem } from "./path-item";
-
 function toPathItems(items: SavedPlan["items"]): PathItem[] {
   return items.flatMap((item) => readPathItem(item) ?? []);
 }

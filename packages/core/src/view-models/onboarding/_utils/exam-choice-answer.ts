@@ -6,7 +6,7 @@ import {
   loadLearnerBlueprint,
   readLearnerExamStructure,
 } from "../../../library/exams/words/learner-exam";
-import { type PathOperation } from "../../../plans/path/path-operations";
+import { type PathOperation } from "../../../plans/path-plan-contract";
 import { type PlanState } from "../../../plans/path/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 

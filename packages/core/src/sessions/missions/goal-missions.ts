@@ -9,7 +9,8 @@ import {
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
 import { type PracticeMistake } from "../../mistakes/mistake-practice-eligibility";
-import { type PathItem, loadPathItems } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
+import { loadPathItems } from "../../plans/path/path-items";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { readPracticeAmount } from "../../plans/path/study-choices";
 import { type loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";

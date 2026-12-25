@@ -1,4 +1,4 @@
-import { type PathItem } from "../../plans/path/path-items";
+import { type PathItem } from "../../plans/path/path-item";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { type GoalAgenda, type GoalStop, type StopKind } from "../../stops/goal-next-contract";
 import { type MissionKind, type MissionPick } from "./catalog";
