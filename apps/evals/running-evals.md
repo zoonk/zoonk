@@ -274,11 +274,13 @@ Measure latency with `--latency` when nothing else is running.
 
 ## Sampling Real Inputs
 
-Test cases should come from what learners and the pipeline actually produce. `sample:production` reads a local database (it refuses any other host): the `zoonk` dev database by default, or `zoonk_prod_copy`, the local copy of production. It replaces emails, links, phone numbers and user names and writes `datasets/production-inputs.json`, which git ignores:
+Test cases should come from what learners and the pipeline actually produce. `sample:production` reads a local database (it refuses any other host): the `zoonk` dev database by default, or `zoonk_prod_copy`, the local copy of production. It writes `datasets/production-inputs.json`, which git ignores, with emails, links, phone numbers and the names and usernames of every account replaced:
 
 ```bash
 pnpm --filter evals sample:production --limit 50 --database-url postgresql://localhost:5432/zoonk_prod_copy
 ```
+
+A name is replaced in any script, with or without its accents and in any casing, and so is each of its parts, so a user called Rose blanks every "rose". The command only knows the names on accounts: a nickname, a friend's name, another spelling or a declined form ("Ивану") stays, and so does a single letter or a two-letter name typed in lowercase ("li"). Read an input for those before copying it into a case.
 
 Each section is sampled equally across what production recorded (and language), so rare labels still show up:
 
