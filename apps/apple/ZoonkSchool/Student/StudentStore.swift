@@ -25,6 +25,17 @@ struct OwnMarks: Equatable {
   let shared: SharedMarks?
 }
 
+extension Resource {
+  /// Writes what the school just saved into what was read before.
+  func note(_ change: (inout Value) -> Void) {
+    update {
+      var now = $0
+      change(&now)
+      return now
+    }
+  }
+}
+
 /// One read for each thing somebody opened, made on first use.
 @MainActor
 final class ReadsByID<ID: Hashable, Value: Equatable & Sendable> {
@@ -58,6 +69,8 @@ final class StudentStore {
   @ObservationIgnored let subject: ReadsByID<String, OwnSubjectPage>
   @ObservationIgnored let testResult: ReadsByID<String, OwnTestResult>
   @ObservationIgnored let work: ReadsByID<String, GivenWork>
+  // What a student does on these pages is written into the read as the school saves it, and each
+  // opening asks again, so one opened again is as they left it, with no signal too.
   @ObservationIgnored let practice: ReadsByID<String, SchoolPractice>
   @ObservationIgnored let handIn: ReadsByID<String, OwnWork>
   @ObservationIgnored let reading: ReadsByID<String, TextToReadAloud>
@@ -138,21 +151,20 @@ final class StudentStore {
       }
     }
     practice = ReadsByID { id in
-      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         try await SchoolPracticeAPI.read(id, client: client, session)
       }
     }
     handIn = ReadsByID { id in
-      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         try await OwnWork.read(id, client: client, session)
       }
     }
     reading = ReadsByID { id in
-      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+      cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         try await TextToReadAloud.read(id, client: client, session)
       }
     }
-    // Each opening asks again: it may have opened, closed or been handed in since.
     test = ReadsByID { [serverClock] id in
       cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         let seen = try await client.ask(session) {

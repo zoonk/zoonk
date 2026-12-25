@@ -57,6 +57,24 @@ struct LiveHandInAPI: HandInAPI {
   let cache: SchoolCache
   /// Whoever opened the page.
   let owner: AuthenticatedSession?
+  let shown: Resource<OwnWork>
+
+  func read() async throws -> HandInTask {
+    try await cache.changed(as: owner) { session in
+      let now = try await OwnWork.read(assignmentID, client: client, session)
+      guard case .toHandIn(let work) = now else { throw APIError.notFound }
+      shown.note { $0 = now }
+      return HandInTask(work)
+    }
+  }
+
+  private func note(_ change: (inout WorkToHandIn) -> Void) {
+    shown.note { now in
+      guard case .toHandIn(var work) = now else { return }
+      change(&work)
+      now = .toHandIn(work)
+    }
+  }
 
   func keepDraft(_ text: String, pasted: Bool) async throws {
     try await cache.changed(as: owner) { session in
@@ -66,12 +84,13 @@ struct LiveHandInAPI: HandInAPI {
           body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
         ).ok
       }
+      note { $0.text = text }
     }
   }
 
   func send(_ file: FileToSend) async throws -> (files: [HandedInFile], workID: String) {
-    let sent = try await cache.changed(as: owner) { session in
-      try await client.change(session) { client, _ in
+    try await cache.changed(as: owner) { session in
+      let sent = try await client.change(session) { client, _ in
         try await client.sendWorkFile(
           body: .multipartForm([
             .input(.init(payload: .init(body: .init(assignmentId: assignmentID)))),
@@ -79,19 +98,21 @@ struct LiveHandInAPI: HandInAPI {
           ])
         ).ok.body.json.data
       }
+      note { ($0.files, $0.workId) = (sent.files, sent.workId) }
+      return (sent.files.map(HandedInFile.init), sent.workId)
     }
-
-    return (sent.files.map(HandedInFile.init), sent.workId)
   }
 
   func remove(_ name: String) async throws -> [HandedInFile] {
     try await cache.changed(as: owner) { session in
-      try await client.change(session) {
+      let files = try await client.change(session) {
         try await $0.removeWorkFile(
           headers: .init(idempotencyKey: $1),
           body: .json(.init(assignmentId: assignmentID, name: name))
-        ).ok.body.json.data.files.map(HandedInFile.init)
+        ).ok.body.json.data.files
       }
+      note { $0.files = files }
+      return files.map(HandedInFile.init)
     }
   }
 
@@ -103,6 +124,7 @@ struct LiveHandInAPI: HandInAPI {
           body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
         ).ok
       }
+      note { ($0.state, $0.text) = (.handedIn, text ?? $0.text) }
     }
   }
 
@@ -113,6 +135,7 @@ struct LiveHandInAPI: HandInAPI {
           headers: .init(idempotencyKey: $1), body: .json(.init(workId: workID))
         ).ok
       }
+      note { $0.state = .open }
     }
   }
 
