@@ -12,13 +12,13 @@ import { describe, expect, it } from "vitest";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 import { listCatalogChapterLessons } from "../catalog/chapter-lessons";
 import { listCatalogCourseChapters } from "../catalog/course-chapters";
-import { listCourses, listCoursesPage } from "./list-courses";
+import { listCoursesPage } from "./list-courses";
 
 function createTestLanguage() {
   return randomUUID().slice(0, 10);
 }
 
-describe(listCourses, () => {
+describe(listCoursesPage, () => {
   it("excludes unpublished courses and courses from non-brand organizations", async () => {
     const language = createTestLanguage();
 
@@ -33,8 +33,8 @@ describe(listCourses, () => {
       courseFixture({ isPublished: true, language, organizationId: schoolOrganization.id }),
     ]);
 
-    const result = await listCourses({ language, limit: 100 });
-    const ids = result.map((course) => course.id);
+    const { courses } = await listCoursesPage({ language, limit: 100 });
+    const ids = courses.map((course) => course.id);
 
     expect(ids).toContain(publishedCourse.id);
     expect(ids).not.toContain(draftCourse.id);
@@ -62,12 +62,8 @@ describe(listCourses, () => {
       }),
     ]);
 
-    const [list, page] = await Promise.all([
-      listCourses({ language, limit: 100 }),
-      listCoursesPage({ language, limit: 100 }),
-    ]);
+    const page = await listCoursesPage({ language, limit: 100 });
 
-    expect(list.map((course) => course.id)).toStrictEqual([listed.id]);
     expect(page.courses.map((course) => course.id)).toStrictEqual([listed.id]);
   });
 
@@ -81,14 +77,14 @@ describe(listCourses, () => {
     ]);
 
     const [englishResult, portugueseResult] = await Promise.all([
-      listCourses({ language: english, limit: 100 }),
-      listCourses({ language: portuguese, limit: 100 }),
+      listCoursesPage({ language: english, limit: 100 }),
+      listCoursesPage({ language: portuguese, limit: 100 }),
     ]);
 
-    expect(englishResult.map((course) => course.id)).toContain(englishCourse.id);
-    expect(englishResult.map((course) => course.id)).not.toContain(portugueseCourse.id);
-    expect(portugueseResult.map((course) => course.id)).not.toContain(englishCourse.id);
-    expect(portugueseResult.map((course) => course.id)).toContain(portugueseCourse.id);
+    expect(englishResult.courses.map((course) => course.id)).toContain(englishCourse.id);
+    expect(englishResult.courses.map((course) => course.id)).not.toContain(portugueseCourse.id);
+    expect(portugueseResult.courses.map((course) => course.id)).not.toContain(englishCourse.id);
+    expect(portugueseResult.courses.map((course) => course.id)).toContain(portugueseCourse.id);
   });
 
   it("marks two listed courses that share a title for different audiences as twins, even across pages", async () => {
@@ -102,8 +98,8 @@ describe(listCourses, () => {
       courseFixture({ ...shared, title: "Cardiology" }),
     ]);
 
-    const listed = await listCourses({ language });
-    const twinOf = (id: string) => listed.find((course) => course.id === id)?.audienceTwin;
+    const { courses } = await listCoursesPage({ language });
+    const twinOf = (id: string) => courses.find((course) => course.id === id)?.audienceTwin;
 
     expect(twinOf(forProfessionals.id)).toBe(true);
     expect(twinOf(forEveryone.id)).toBe(true);
@@ -125,10 +121,9 @@ describe(listCourses, () => {
       organizationId: organization.id,
     });
 
-    const [list, page] = await Promise.all([
-      listCourses({ language }),
-      listCoursesPage({ language }),
-    ]);
+    const {
+      courses: [listed],
+    } = await listCoursesPage({ language });
 
     const cardKeys = [
       "audience",
@@ -147,17 +142,15 @@ describe(listCourses, () => {
       "title",
     ];
 
-    for (const listed of [list[0], page.courses[0]]) {
-      expect(listed).toMatchObject({ audience: "practitioner", id: course.id });
-      expect(Object.keys(listed ?? {}).toSorted()).toStrictEqual(cardKeys);
+    expect(listed).toMatchObject({ audience: "practitioner", id: course.id });
+    expect(Object.keys(listed ?? {}).toSorted()).toStrictEqual(cardKeys);
 
-      expect(Object.keys(listed?.organization ?? {}).toSorted()).toStrictEqual([
-        "id",
-        "logo",
-        "name",
-        "slug",
-      ]);
-    }
+    expect(Object.keys(listed?.organization ?? {}).toSorted()).toStrictEqual([
+      "id",
+      "logo",
+      "name",
+      "slug",
+    ]);
   });
 
   it("paginates by newest course first, using IDs to break ties", async () => {
@@ -169,32 +162,27 @@ describe(listCourses, () => {
     await prisma.course.createMany({
       data: ids.map((id, index) => ({
         createdAt: new Date(index === 4 ? "2026-04-01T00:00:00Z" : "2026-04-02T00:00:00Z"),
-        description: `Cursor course ${index}`,
+        description: `Paged course ${index}`,
         id,
         imageUrl: null,
         isPublished: true,
         language,
-        normalizedTitle: `cursor course ${index}`,
+        normalizedTitle: `paged course ${index}`,
         organizationId: organization.id,
-        slug: `cursor-${randomUUID()}-${index}`,
-        title: `Cursor Course ${index}`,
+        slug: `paged-${randomUUID()}-${index}`,
+        title: `Paged Course ${index}`,
       })),
     });
 
-    const firstPage = await listCourses({ language, limit: 3 });
-    const cursor = firstPage.at(-1);
-
-    expect(cursor).toBeDefined();
-
-    const [secondPage, offsetPage] = await Promise.all([
-      listCourses({ cursor: cursor?.id, language, limit: 3 }),
+    const [firstPage, secondPage] = await Promise.all([
+      listCoursesPage({ language, limit: 3 }),
       listCoursesPage({ language, limit: 3, offset: 3 }),
     ]);
 
-    expect(firstPage.map((course) => course.id)).toStrictEqual([ids[3], ids[2], ids[1]]);
-    expect(secondPage.map((course) => course.id)).toStrictEqual([ids[0], ids[4]]);
-    expect(offsetPage.courses.map((course) => course.id)).toStrictEqual([ids[0], ids[4]]);
-    expect(offsetPage.hasMore).toBe(false);
+    expect(firstPage.courses.map((course) => course.id)).toStrictEqual([ids[3], ids[2], ids[1]]);
+    expect(firstPage.hasMore).toBe(true);
+    expect(secondPage.courses.map((course) => course.id)).toStrictEqual([ids[0], ids[4]]);
+    expect(secondPage.hasMore).toBe(false);
   });
 
   it("adds each lesson's minutes to its chapter, including language lessons and dedicated activities", async () => {

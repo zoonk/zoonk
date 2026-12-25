@@ -10,12 +10,10 @@ export const LIST_COURSES_LIMIT = 20;
 
 type ListCoursesInput = {
   category?: CourseCategory;
-  cursor?: string;
   language: string;
   limit?: number;
+  offset?: number;
 };
-
-type ListCoursesPageInput = Omit<ListCoursesInput, "cursor"> & { offset?: number };
 
 const COURSE_CARD_SELECT = {
   audience: true,
@@ -90,20 +88,17 @@ async function findAudienceTwins({
 
 async function findCourses({
   category,
-  cursor,
   language,
   offset,
   take,
 }: {
   category?: CourseCategory;
-  cursor?: string;
   language: string;
   offset?: number;
   take: number;
 }) {
   const courses = await prisma.course.findMany({
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    ...(cursor && { cursor: { id: cursor }, skip: 1 }),
     ...(offset !== undefined && { skip: Math.max(Math.trunc(offset), 0) }),
     select: COURSE_CARD_SELECT,
     take,
@@ -124,24 +119,11 @@ async function findCourses({
     }));
 }
 
-export async function listCourses(params: ListCoursesInput) {
-  "use cache";
-  cacheLife("catalog");
-  cacheTag(COURSE_LIST_CACHE_TAG);
-
-  const limit = clampQueryItems(params.limit ?? LIST_COURSES_LIMIT);
-
-  return findCourses({
-    category: params.category,
-    cursor: params.cursor,
-    language: params.language,
-    take: limit,
-  });
-}
+export type CourseWithOrg = Awaited<ReturnType<typeof findCourses>>[number];
 
 /** Returns at most 100 courses; hasMore indicates another page. */
 export async function listCoursesPage(
-  params: ListCoursesPageInput,
+  params: ListCoursesInput,
 ): Promise<{ courses: CourseWithOrg[]; hasMore: boolean }> {
   "use cache";
   cacheLife("catalog");
@@ -158,5 +140,3 @@ export async function listCoursesPage(
 
   return { courses: courses.slice(0, limit), hasMore: courses.length > limit };
 }
-
-export type CourseWithOrg = Awaited<ReturnType<typeof listCourses>>[number];
