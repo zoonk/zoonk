@@ -11861,7 +11861,7 @@ msgctxt "lv_2Yj"
 msgid "{value} choose {base}"
 msgstr "{value} elemandan {base} seçme"
 
-#. Screen reader words for the ring between two functions in a formula: "f composed with g".
+#. Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".
 #: src/rich-text/use-spoken-text.ts
 msgctxt "fPCL2L"
 msgid "composed with"
