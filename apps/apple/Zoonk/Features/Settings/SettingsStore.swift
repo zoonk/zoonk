@@ -227,3 +227,37 @@ final class SettingsStore {
     await cache.mutate { try await api.exportAccountData(token: $0.bearerToken) }.value
   }
 }
+
+/// A queued save's result: false when it failed or couldn't be sent.
+private func saved<Reply>(_ result: MutationResult<Reply>?) -> Bool {
+  switch result {
+  case .done?, .obsolete?: true
+  case .failed?, nil: false
+  }
+}
+
+extension MutationResult {
+  fileprivate var value: Value? {
+    if case .done(let value) = self { value } else { nil }
+  }
+}
+
+extension LearnerMemory {
+  fileprivate func replacingFact(id: String, _ change: (inout MemoryFact) -> Void) -> LearnerMemory
+  {
+    var memory = self
+
+    if let index = memory.facts.firstIndex(where: { $0.id == id }) {
+      change(&memory.facts[index])
+    }
+
+    return memory
+  }
+
+  /// Newest first, as the server lists them.
+  fileprivate func restoring(_ restored: [MemoryFact]) -> LearnerMemory {
+    let restoredIds = Set(restored.map(\.id))
+    let facts = facts.filter { !restoredIds.contains($0.id) } + restored
+    return LearnerMemory(enabled: enabled, facts: facts.sorted { $0.createdAt > $1.createdAt })
+  }
+}
