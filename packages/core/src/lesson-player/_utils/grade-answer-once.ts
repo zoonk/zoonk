@@ -40,7 +40,7 @@ export async function gradeAnswerOnce({
   subject,
   userId,
 }: {
-  admission?: "assist" | "modelGrade" | "none";
+  admission?: "assist" | "modelGrade";
   answer: LessonStepAnswer;
   attemptId: string;
   durationMs: number;

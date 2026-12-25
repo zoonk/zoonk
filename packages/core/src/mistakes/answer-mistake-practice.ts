@@ -119,7 +119,7 @@ async function recordPracticeAnswer(
     };
   }
 
-  if (!saved && mistake.status !== "open") {
+  if (saved || mistake.status !== "open") {
     return { status: "invalidItem" };
   }
 
@@ -131,31 +131,19 @@ async function recordPracticeAnswer(
 
   const kind = getDrillKind(mistake.cause);
 
-  if (!saved) {
-    if (!(await startPracticeRound({ attemptId, mistakeId, run: input.run, timeZone, userId }))) {
-      return { status: "invalidItem" };
-    }
-
-    await saveDayBeforeActivity({ goalId, timeZone, userId });
+  if (!(await startPracticeRound({ attemptId, mistakeId, run: input.run, timeZone, userId }))) {
+    return { status: "invalidItem" };
   }
 
+  await saveDayBeforeActivity({ goalId, timeZone, userId });
+
   if (replay.kind === "item" && "itemId" in input) {
-    return answerItemMistake({
-      attemptId,
-      goalId,
-      input,
-      kind,
-      mistake,
-      replay,
-      saved,
-      timeZone,
-      userId,
-    });
+    return answerItemMistake({ attemptId, goalId, input, kind, mistake, replay, timeZone, userId });
   }
 
   if (replay.kind !== "lesson" || !("stepId" in input)) {
     return { status: "invalidItem" };
   }
 
-  return answerLessonMistake({ attemptId, input, kind, mistake, replay, saved, timeZone, userId });
+  return answerLessonMistake({ attemptId, input, kind, mistake, replay, timeZone, userId });
 }
