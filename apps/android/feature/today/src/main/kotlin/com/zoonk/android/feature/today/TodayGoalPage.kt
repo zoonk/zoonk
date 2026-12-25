@@ -26,10 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
@@ -43,6 +40,7 @@ import com.zoonk.android.feature.missions.MissionTarget
 import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
+import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.feature.plan.rememberExamChoicePicks
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
@@ -163,7 +161,13 @@ fun TodayGoalPage(
             model.writtenLessons.forEach { id -> launch { loadLesson(id) } }
         }
     }
-    FollowLessonsBeingWritten(model.lessonsBeingWritten, refreshIfLessonsMoved)
+    val beingWritten = model.lessonsBeingWritten
+    WhileShown(active = beingWritten.isNotEmpty(), key = beingWritten) {
+        while (true) {
+            delay(LESSON_CHECK_INTERVAL)
+            refreshIfLessonsMoved(beingWritten)
+        }
+    }
     // New lessons the learner asked for are written in the background; Today reads itself again until they're in.
     LaunchedEffect(model.goalId, read.today.rebuild == Today.Rebuild.PREPARING) {
         while (read.today.rebuild == Today.Rebuild.PREPARING) {
@@ -305,23 +309,6 @@ fun TodayGoalPage(
                 }
 
                 TodayActionBar(model, viewModel, skips.busy, actions, beside, noteRoom)
-            }
-        }
-    }
-}
-
-@Composable
-private fun FollowLessonsBeingWritten(
-    lessons: Set<UUID>,
-    refreshIfLessonsMoved: suspend (Set<UUID>) -> Unit,
-) {
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lessons) {
-        if (lessons.isEmpty()) return@LaunchedEffect
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                delay(LESSON_CHECK_INTERVAL)
-                refreshIfLessonsMoved(lessons)
             }
         }
     }

@@ -18,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,11 +31,8 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.R
 import com.zoonk.android.data.MutationResult
@@ -379,7 +375,7 @@ private fun FarTopicRequest(
             else -> null
         }
 
-    if (writing) FollowWhileWritten(topics, open.topic.skillId)
+    WhileShown(active = writing, key = open.topic.skillId) { topics.follow() }
     if (enabled) {
         Row(
             modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -448,16 +444,4 @@ private fun FarTopicText(
     modifier: Modifier = Modifier,
 ) {
     Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-}
-
-/** Follows the writing while the sheet shows it and the app is started. */
-@Composable
-private fun FollowWhileWritten(
-    topics: FarTopicViewModel,
-    skillId: UUID,
-) {
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, skillId) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { topics.follow() }
-    }
 }

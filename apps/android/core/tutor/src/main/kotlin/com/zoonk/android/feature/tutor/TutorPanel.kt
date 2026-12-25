@@ -46,11 +46,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
@@ -61,6 +58,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.sendAttempt
+import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -200,18 +198,14 @@ fun TutorPanel(
         val remote = turns?.let(state::remote)
 
         if (remote != null) {
-            val lifecycle = LocalLifecycleOwner.current.lifecycle
-            LaunchedEffect(remote) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followRemote(remote) } }
+            WhileShown(active = true, key = remote) { vm.followRemote(remote) }
         }
 
         for (turn in turns.orEmpty()) {
             val figure = turn.figure ?: continue
             if (figure.status == TutorFigure.Status.DRAWING) {
                 key(turn.id, figure.id) {
-                    val lifecycle = LocalLifecycleOwner.current.lifecycle
-                    LaunchedEffect(vm, lifecycle) {
-                        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.followFigure(turn.id, figure) }
-                    }
+                    WhileShown(active = true, key = vm) { vm.followFigure(turn.id, figure) }
                 }
             }
         }
