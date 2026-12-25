@@ -59,7 +59,7 @@ export function SettleDemo() {
 export function FillDemo() {
   return (
     <div className="flex max-w-xs flex-col gap-5">
-      <MissionTrack from={BEFORE} missions={AFTER} />
+      <MissionTrack delayMs={0} from={BEFORE} label="Missions" missions={AFTER} />
     </div>
   );
 }

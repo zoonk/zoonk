@@ -2069,6 +2069,10 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Önceki haftaya git"
 
+msgctxt "Z77HOL"
+msgid "Ask {arg1} about this mock exam"
+msgstr "{arg1} ile bu deneme sınavı hakkında konuş"
+
 #. In the goal box's paperclip menu: picks photos to add as material
 msgctxt "ZAWOGu"
 msgid "Photo Library"
