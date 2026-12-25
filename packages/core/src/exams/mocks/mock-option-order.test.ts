@@ -2,12 +2,12 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent } from "@zoonk/testing/fixtures/skills";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
+import { pick } from "./_test-utils/practice-sitting";
 import { runningMock, scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { startMock } from "./_test-utils/start-mock-block";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
 import { mockConditionsSchema } from "./mock-contract";
-import { saveMockAnswer } from "./save-mock-answer";
 
 const STORED_ORDER = choiceItemContent().options.map((option) => option.text);
 const RIGHT = "Right answer";
@@ -17,17 +17,6 @@ async function startedMock() {
   await startMock({ blockId: setup.blockId, input: {} });
   const mock = foundRow(await db.query.mockExams.findFirst({ where: { blockId: setup.blockId } }));
   return { ...setup, mock };
-}
-
-function save({
-  blockId,
-  itemId,
-  selectedIndex,
-}: Record<"blockId" | "itemId", string> & { selectedIndex: number }) {
-  return saveMockAnswer({
-    blockId,
-    input: { answer: { selectedIndex }, durationMs: 30_000, flagged: false, itemId },
-  });
 }
 
 /** Hands the mock in; its review lists every question with how it went. */
@@ -84,13 +73,13 @@ describe("the order a mock shows each question's options in", () => {
       throw new Error("Expected a question whose right option moved off the first place");
     }
 
-    await save({
-      blockId,
+    await pick({
+      index: tapped.options?.indexOf(RIGHT) ?? -1,
       itemId: tapped.itemId,
-      selectedIndex: tapped.options?.indexOf(RIGHT) ?? -1,
+      mockId: blockId,
     });
 
-    await save({ blockId, itemId: moved.itemId, selectedIndex: 0 });
+    await pick({ index: 0, itemId: moved.itemId, mockId: blockId });
 
     const { correct, review } = await handIn(blockId);
 
@@ -124,8 +113,8 @@ describe("the order a mock shows each question's options in", () => {
       throw new Error("Expected two questions");
     }
 
-    await save({ blockId, itemId: right.itemId, selectedIndex: STORED_ORDER.indexOf(RIGHT) });
-    await save({ blockId, itemId: wrong.itemId, selectedIndex: 1 });
+    await pick({ index: STORED_ORDER.indexOf(RIGHT), itemId: right.itemId, mockId: blockId });
+    await pick({ index: 1, itemId: wrong.itemId, mockId: blockId });
 
     const { correct, review } = await handIn(blockId);
 

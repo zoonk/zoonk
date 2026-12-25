@@ -184,28 +184,22 @@ describe(projectWritten, () => {
     });
   });
 
-  it.each([
-    {
-      combined: { high: 131, low: 118 },
-      long: { high: 44, low: 39 },
-      written: { high: 63, low: 56 },
-    },
-  ])(
-    "estimates CGU points from both questions without a minimum call",
-    ({ combined, long, written }) => {
-      const projection = projectWritten({
-        objective: OBJECTIVE,
-        samples: [sample({ high: 19, key: "short", low: 17 }), sample({ key: "long", ...long })],
-        structure: CGU,
-      });
+  it("estimates CGU points from both questions without a minimum call", () => {
+    const projection = projectWritten({
+      objective: OBJECTIVE,
+      samples: [
+        sample({ high: 19, key: "short", low: 17 }),
+        sample({ high: 44, key: "long", low: 39 }),
+      ],
+      structure: CGU,
+    });
 
-      expect(projection?.parts[0]?.range?.low).toBeCloseTo(written.low, 8);
-      expect(projection?.parts[0]?.range?.high).toBeCloseTo(written.high, 8);
-      expect(projection?.parts[0]?.standing).toBe("unmeasured");
-      expect(projection?.combined?.low).toBeCloseTo(combined.low, 8);
-      expect(projection?.combined?.high).toBeCloseTo(combined.high, 8);
-    },
-  );
+    expect(projection?.parts[0]?.range?.low).toBeCloseTo(56, 8);
+    expect(projection?.parts[0]?.range?.high).toBeCloseTo(63, 8);
+    expect(projection?.parts[0]?.standing).toBe("unmeasured");
+    expect(projection?.combined?.low).toBeCloseTo(118, 8);
+    expect(projection?.combined?.high).toBeCloseTo(131, 8);
+  });
 
   it("keeps a short objective separate even when both written tasks have scores", () => {
     const projection = projectWritten({

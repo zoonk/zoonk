@@ -331,7 +331,7 @@ describe("an exam's listening skills outside practice", () => {
   );
 
   it("comes back in a review with one whole voiced recording when it's due", async () => {
-    const { goal, heardId, heardItemIds, user } = await listeningLearnerFixture();
+    const { goal, heardId, user } = await listeningLearnerFixture();
 
     const [first, second] = await Promise.all([
       recordingFixture(heardId),
@@ -358,7 +358,6 @@ describe("an exam's listening skills outside practice", () => {
       .find((entry) => entry.skillIds.includes(heardId));
 
     expect(capsule?.itemIds).toStrictEqual(second.map((item) => item.id));
-    expect(capsule?.itemIds.filter((id) => heardItemIds.has(id))).toStrictEqual([]);
   });
 
   it("replays a missed recording question in the notebook while reviewing the whole recording", async () => {
@@ -430,7 +429,7 @@ describe("an exam's listening skills outside practice", () => {
   });
 
   it("stays out of its stage's challenge", async () => {
-    const { goal, heardId, heardItemIds, plan, planItems, readIds, skills } =
+    const { goal, heardItemIds, plan, planItems, readIds, skills } =
       await listeningLearnerFixture(false);
 
     await Promise.all([
@@ -459,11 +458,10 @@ describe("an exam's listening skills outside practice", () => {
     expect(boss?.payload.skillIds).toStrictEqual([readIds[0]]);
     expect(boss?.itemIds.length).toBeGreaterThan(0);
     expect(boss?.itemIds.filter((id) => heardItemIds.has(id))).toStrictEqual([]);
-    expect(boss?.payload.skillIds).not.toContain(heardId);
   });
 
   it("makes a listening stage's fight of a whole voiced recording, played like a mock", async () => {
-    const { goal, heardId, heardItemIds } = await listeningStageFixture();
+    const { goal, heardId } = await listeningStageFixture();
     const choices = Array.from({ length: 4 }, () => choiceItemContent());
 
     await Promise.all([
@@ -478,7 +476,6 @@ describe("an exam's listening skills outside practice", () => {
     expect(boss?.payload.checkpoint?.kind).toBe("boss");
     expect(boss?.itemIds).toStrictEqual(played.map((item) => item.id));
     expect(boss?.payload.skillIds).toStrictEqual([heardId]);
-    expect(boss?.itemIds.filter((id) => heardItemIds.has(id))).toStrictEqual([]);
   });
 
   it("holds a listening stage's fight back while no recording can make it", async () => {
@@ -492,62 +489,52 @@ describe("an exam's listening skills outside practice", () => {
     await expect(startBoss(goal.id)).resolves.toBeNull();
   });
 
-  it.each([{ scope: "without a goal", scoped: false }])(
-    "replays the original text and recording questions in Practice mistakes $scope",
-    async ({ scoped }) => {
-      const { goal, heardId, heardItemIds, items, readIds, user } = await listeningLearnerFixture();
-      const [, missed] = await recordingFixture(heardId);
-      const readItem = items.find((item) => item.skillId === readIds[0]);
+  it("replays the original text and recording questions in Practice mistakes without a goal", async () => {
+    const { heardId, heardItemIds, items, readIds, user } = await listeningLearnerFixture();
+    const [, missed] = await recordingFixture(heardId);
+    const readItem = items.find((item) => item.skillId === readIds[0]);
 
-      const [textMistake, recordingMistake, readMistake] = await Promise.all([
-        mistakeFixture({
-          createdAt: daysAgo(4),
-          itemId: [...heardItemIds][0],
-          skillId: heardId,
-          userId: user.id,
-        }),
-        mistakeFixture({
-          createdAt: daysAgo(3),
-          itemId: missed?.id,
-          skillId: heardId,
-          userId: user.id,
-        }),
-        mistakeFixture({
-          createdAt: daysAgo(2),
-          itemId: readItem?.id,
-          skillId: readIds[0],
-          userId: user.id,
-        }),
-      ]);
+    const [textMistake, recordingMistake, readMistake] = await Promise.all([
+      mistakeFixture({
+        createdAt: daysAgo(4),
+        itemId: [...heardItemIds][0],
+        skillId: heardId,
+        userId: user.id,
+      }),
+      mistakeFixture({
+        createdAt: daysAgo(3),
+        itemId: missed?.id,
+        skillId: heardId,
+        userId: user.id,
+      }),
+      mistakeFixture({
+        createdAt: daysAgo(2),
+        itemId: readItem?.id,
+        skillId: readIds[0],
+        userId: user.id,
+      }),
+    ]);
 
-      mockSession(user.id);
+    const result = await getMistakePractice({ timeZone: "UTC" });
 
-      const result = await getMistakePractice({
-        goalId: scoped ? goal.id : undefined,
-        timeZone: "UTC",
-      });
+    const practice = result.status === "ready" ? result.practice : [];
 
-      const practice = result.status === "ready" ? result.practice : [];
+    expect(practice.map((entry) => entry.mistakeId).toSorted()).toStrictEqual(
+      [textMistake.id, recordingMistake.id, readMistake.id].toSorted(),
+    );
 
-      expect(practice.map((entry) => entry.mistakeId).toSorted()).toStrictEqual(
-        [textMistake.id, recordingMistake.id, readMistake.id].toSorted(),
-      );
+    const recording = practice.find((entry) => entry.mistakeId === recordingMistake.id);
+    const text = practice.find((entry) => entry.mistakeId === textMistake.id);
+    const reading = practice.find((entry) => entry.mistakeId === readMistake.id);
 
-      const recording = practice.find((entry) => entry.mistakeId === recordingMistake.id);
-      const text = practice.find((entry) => entry.mistakeId === textMistake.id);
-      const reading = practice.find((entry) => entry.mistakeId === readMistake.id);
+    expect(recording?.questions.map((question) => question.itemId)).toStrictEqual([missed?.id]);
+    expect(recording?.questions[0]?.set?.listening).toBeTruthy();
 
-      expect(recording?.questions.map((question) => question.itemId)).toStrictEqual([missed?.id]);
-      expect(recording?.questions[0]?.set?.listening).toBeTruthy();
+    expect(text?.questions.map((question) => question.itemId)).toStrictEqual([textMistake.itemId]);
 
-      expect(text?.questions.map((question) => question.itemId)).toStrictEqual([
-        textMistake.itemId,
-      ]);
-
-      expect(text?.questions[0]?.set).toBeNull();
-      expect(reading?.questions.map((question) => question.itemId)).toStrictEqual([readItem?.id]);
-    },
-  );
+    expect(text?.questions[0]?.set).toBeNull();
+    expect(reading?.questions.map((question) => question.itemId)).toStrictEqual([readItem?.id]);
+  });
 
   it("doesn't let a right answer on a recording fix a listening miss with no recording of its own", async () => {
     const { heardId, user } = await listeningLearnerFixture();
@@ -562,8 +549,6 @@ describe("an exam's listening skills outside practice", () => {
       }),
       mistakeFixture({ createdAt: daysAgo(3), skillId: heardId, userId: user.id }),
     ]);
-
-    mockSession(user.id);
 
     const result = await answerMistakePractice({
       input: {

@@ -79,7 +79,6 @@ export async function pickListeningSets({
   client = db,
   mockOnly = false,
   now,
-  exclude = [],
   examBlueprintId,
   parts,
   reuse = false,
@@ -90,7 +89,6 @@ export async function pickListeningSets({
   now?: Date;
   mockOnly?: boolean;
   examBlueprintId: string;
-  exclude?: readonly string[];
   client?: TransactionClient;
   parts: readonly ListeningPart[];
   reuse?: boolean;
@@ -119,7 +117,6 @@ export async function pickListeningSets({
                 OR: [
                   { mockUses: blocked },
                   ...(reuse ? [] : [{ attempts: { userId } }]),
-                  { id: { in: [...exclude] } },
                   { mockOnly: false },
                   { retiredAt: { isNotNull: true } },
                 ],

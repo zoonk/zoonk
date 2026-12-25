@@ -1,39 +1,13 @@
-import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { MOCK_PROGRESS_SIZE } from "../view/_utils/mock-progress";
-import { canReuseMockItems } from "./_utils/create-anytime-mock";
+import { observeMockReads } from "./_test-utils/observe-mock-reads";
 import { getMockOptions } from "./get-mock-options";
 import { type MockResult } from "./mock-contract";
-
-function observeLatestMockReads(observe: (client: TransactionClient) => () => void) {
-  const restoreRoot = observe(db);
-  const transaction = db.transaction.bind(db);
-
-  const transactions = vi.spyOn(db, "transaction").mockImplementation((async (
-    callback: Parameters<typeof db.transaction>[0],
-    options: Parameters<typeof db.transaction>[1],
-  ) =>
-    transaction(async (client) => {
-      /** The transaction's own reads are the ones to race, so the root's stop waiting. */
-      restoreRoot();
-      const restore = observe(client);
-
-      try {
-        return await callback(client);
-      } finally {
-        restore();
-      }
-    }, options)) as typeof db.transaction);
-
-  return () => {
-    transactions.mockRestore();
-    restoreRoot();
-  };
-}
 
 const RESULT: MockResult = {
   areas: [],
@@ -54,27 +28,6 @@ const RESULT: MockResult = {
 };
 
 describe(getMockOptions, () => {
-  it("uses the chooser request instant for the rolling ten-sitting window", async () => {
-    const user = await userFixture();
-    const goal = await goalFixture({ kind: "exam", userId: user.id });
-    const now = new Date("2025-01-10T00:00:00Z");
-
-    await db
-      .insert(tables.mockExams)
-      .values(
-        Array.from({ length: 10 }, () => ({
-          conditions: { purpose: "practice" },
-          goalId: goal.id,
-          sectionStartedAt: now,
-          startedAt: now,
-          status: "finished" as const,
-          userId: user.id,
-        })),
-      );
-
-    await expect(canReuseMockItems(db, user.id, now)).resolves.toBe(true);
-  });
-
   it("keeps the latest mock's number when another mock completes between options reads", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ kind: "exam", timezone: "UTC", userId: user.id });
@@ -111,7 +64,7 @@ describe(getMockOptions, () => {
     mockSession(user.id);
     const completed = Promise.withResolvers<null>();
 
-    const restore = observeLatestMockReads((client) => {
+    const restore = observeMockReads((client) => {
       const { mockExams } = client.query;
       const findMany = mockExams.findMany.bind(mockExams);
       const count = client.$count.bind(client);

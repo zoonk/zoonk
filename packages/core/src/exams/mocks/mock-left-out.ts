@@ -3,7 +3,7 @@ import { getSectionName } from "../../library/exams/written-tasks";
 import { type MockConditions, type MockShape } from "./mock-contract";
 import { outlineMock } from "./mock-plan";
 import { type MockLeftOut } from "./mock-view-contract";
-import { type MockDayWrittenPart, getDayWrittenParts } from "./written-parts";
+import { getDayWrittenParts } from "./written-parts";
 import { outlineWrittenPrompts } from "./written-test-plan";
 
 const SECTION_PARTS = new Set<MockLeftOut["part"]>(["listening", "practical", "speaking"]);
@@ -73,25 +73,6 @@ export function listMockLeftOut({
   ];
 }
 
-function readMockWrittenParts({
-  day,
-  essays,
-  fullLength,
-  structure,
-}: {
-  day: number | null;
-  essays: number;
-  fullLength: boolean;
-  structure: ExamStructure | null;
-}): MockDayWrittenPart[] {
-  return outlineMock({
-    day,
-    essays: outlineWrittenPrompts({ day, structure }).slice(0, essays),
-    fullLength,
-    structure,
-  }).written;
-}
-
 export function listSatMockLeftOut({
   conditions,
   structure,
@@ -110,17 +91,17 @@ export function listSatMockLeftOut({
 
   const kind = conditions.shape?.kind ?? (conditions.fullLength ? "full" : "half");
 
-  const essays = conditions.sections.reduce((sum, section) => sum + section.essays.length, 0);
+  const essayCount = conditions.sections.reduce((sum, section) => sum + section.essays.length, 0);
 
   const asked =
     conditions.writtenParts?.map((part) => part.name) ??
-    readMockWrittenParts({
+    outlineMock({
       day: conditions.day,
-      essays,
+      essays: outlineWrittenPrompts({ day: conditions.day, structure }).slice(0, essayCount),
       fullLength: conditions.fullLength || kind === "written",
       structure,
     })
-      .filter((part) => part.asked)
+      .written.filter((part) => part.asked)
       .map((part) => part.name);
 
   return listMockLeftOut({

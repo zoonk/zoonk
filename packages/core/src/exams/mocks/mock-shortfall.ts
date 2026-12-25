@@ -58,7 +58,7 @@ function canWrite({
   );
 }
 
-type FormatCount = { format: MockFormat; needed: number; planned: number; wanted: number };
+type FormatCount = { format: MockFormat; planned: number; wanted: number };
 
 /** A format no section of this mock asks (the notice asks it on another day) needs no questions. */
 function listAskedFormats({ mix, plan }: { mix: readonly MockFormat[]; plan: MockPlan }) {
@@ -69,26 +69,21 @@ function listAskedFormats({ mix, plan }: { mix: readonly MockFormat[]; plan: Moc
 function countFormats({
   candidates,
   mix,
-  option,
   plan,
 }: {
   candidates: readonly MockCandidate[];
   mix: readonly MockFormat[];
-  option: { questions: number };
   plan: MockPlan;
 }): FormatCount[] {
   const asked = listAskedFormats({ mix, plan });
-  const weights = asked.map((format) => format.share);
-  const needed = apportion({ total: option.questions, weights });
   const planned = new Set(getPlannedItemIds(plan));
 
   const fresh = candidates.filter(
     (candidate) => !candidate.answered && planned.has(candidate.itemId),
   );
 
-  return asked.map((format, index) => ({
+  return asked.map((format) => ({
     format,
-    needed: needed[index] ?? 0,
     planned: fresh.filter((candidate) => asked.length === 1 || candidate.format === format.key)
       .length,
     wanted: plan.formatsWanted?.[format.key] ?? 0,
@@ -102,10 +97,9 @@ function listShortFormats(input: {
   plan: MockPlan;
 }): MockFormat[] {
   const { candidates, mix, option, plan } = input;
-  const newQuestions = countPlannedQuestions(plan) - plan.reused;
   const asked = listAskedFormats({ mix, plan });
   const writable = asked.filter((format) => canWrite({ candidates, format }));
-  const fallback = newQuestions < option.questions ? writable[0] : undefined;
+  const fallback = countPlannedQuestions(plan) < option.questions ? writable[0] : undefined;
 
   return countFormats(input)
     .filter(
@@ -182,9 +176,7 @@ export function getMockQuestionsShortfall({
     (candidate) => !candidate.answered && selected.has(candidate.itemId),
   );
 
-  const demand = plan.formatsWanted
-    ? Object.values(plan.formatsWanted).reduce((sum, count) => sum + count, 0)
-    : option.questions;
+  const demand = Object.values(plan.formatsWanted ?? {}).reduce((sum, count) => sum + count, 0);
 
   let remaining = onlyMissing ? Math.max(0, demand - fresh.length) : Number.POSITIVE_INFINITY;
 
@@ -229,11 +221,10 @@ export function getMockQuestionsShortfall({
           subjects,
         });
 
-  return countFormats({ candidates, mix, option, plan }).flatMap(({ format, needed, wanted }) => {
+  return countFormats({ candidates, mix, plan }).flatMap(({ format, wanted }) => {
     const bySubject = writers.get(format);
-    const size = plan.formatsWanted ? wanted : needed;
 
-    if (!shortFormats.has(format) || !bySubject?.size || size === 0) {
+    if (!shortFormats.has(format) || !bySubject?.size || wanted === 0) {
       return [];
     }
 
@@ -244,7 +235,7 @@ export function getMockQuestionsShortfall({
       getSubjectQuotas({
         option,
         plan,
-        size,
+        size: wanted,
         structure,
         subjects: eligibleSubjects.map(([name, group]) => ({
           name,

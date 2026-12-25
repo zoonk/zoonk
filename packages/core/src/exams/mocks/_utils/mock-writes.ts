@@ -82,7 +82,7 @@ export function planMockWrites({
     mix: getMockFormatMix(structure),
     onlyMissing: planned.reuse,
     option,
-    plan: { ...planned.plan, reused: 0 },
+    plan: planned.plan,
     skills: selected,
     structure,
   });

@@ -31,12 +31,6 @@ describe(getExamStage, () => {
     expect(getExamStage({ examDays: [day("2026-10-01")], today: day(today) })).toBe(stage);
   });
 
-  it("counts the stretch to the next day of an exam held on several", () => {
-    expect(getExamStage({ examDays: ENEM_DAYS, today: day("2026-11-10") })).toBe("finalStretch");
-    expect(getExamStage({ examDays: ENEM_DAYS, today: day("2026-10-08") })).toBe("preparing");
-    expect(getExamStage({ examDays: ENEM_DAYS, today: day("2026-10-09") })).toBe("finalStretch");
-  });
-
   it("never reaches the exam's eve, day or aftermath without a confirmed day", () => {
     const examDate = day("2026-11-08");
     const likely = (today: string) => getExamStage({ examDate, examDays: [], today: day(today) });

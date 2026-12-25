@@ -36,7 +36,6 @@ describe(getMockQuestionsShortfall, () => {
         formatsWanted: { "numeric:number:": 3, typed: 3 },
         fullLength: true,
         minutes: 6,
-        reused: 0,
         sections: [],
         written: [],
       },
@@ -95,7 +94,6 @@ describe(getMockQuestionsShortfall, () => {
         formatsWanted: { "choice:4": 9, "numeric:number:": 3 },
         fullLength: true,
         minutes: 120,
-        reused: 0,
         sections: [],
         written: [],
       },
@@ -158,7 +156,6 @@ describe(getMockQuestionsShortfall, () => {
         formatsWanted: { "choice:5": 12 },
         fullLength: true,
         minutes: 12,
-        reused: 0,
         sections: [],
         written: [],
       },
@@ -184,7 +181,6 @@ describe(getMockQuestionsShortfall, () => {
       formatsWanted: { choice: 8 },
       fullLength: true,
       minutes: 10,
-      reused: 0,
       sections: [
         {
           essays: [],
@@ -218,7 +214,6 @@ describe(getMockQuestionsShortfall, () => {
       formatsWanted: { "numeric:fraction:": 4 },
       fullLength: true,
       minutes: 10,
-      reused: 0,
       sections: [],
       written: [],
     };

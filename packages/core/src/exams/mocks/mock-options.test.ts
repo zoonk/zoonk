@@ -522,16 +522,7 @@ describe(planOptionMock, () => {
       subjects: subjects.map((name) => subject(name, null)),
     };
 
-    const bank = subjects.flatMap((name) =>
-      Array.from({ length: 20 }, (_, index) => ({
-        answered: false,
-        area: name,
-        difficulty: null,
-        itemFormat: "multipleChoice" as const,
-        itemId: `${name}#${index}`,
-        skillId: `${name}-skill-${index % 3}`,
-      })),
-    );
+    const bank = subjects.flatMap((name) => candidates(name, 20));
 
     const [full] = listMockOptions({ goalAreas: subjects, structure: camara });
 
@@ -539,7 +530,7 @@ describe(planOptionMock, () => {
       ? planOptionMock({ candidates: bank, option: full, structure: camara })
       : null;
 
-    const asked = (plan?.sections[0]?.itemIds ?? []).map((id) => id.split("#")[0]);
+    const asked = (plan?.sections[0]?.itemIds ?? []).map((id) => id.split("-")[0]);
 
     expect(asked).toStrictEqual(subjects.flatMap((name) => Array.from({ length: 10 }, () => name)));
   });
@@ -648,7 +639,6 @@ describe(planOptionMock, () => {
     }).toStrictEqual({ civil: 1, criminal: 6, ethics: 3 });
 
     expect(asked.some((id) => id.endsWith("-answered"))).toBe(false);
-    expect(plan.reused).toBe(0);
     expect(plan.minutes).toBe(38);
   });
 });
@@ -723,12 +713,10 @@ describe("an adaptive SAT with an empty bank", () => {
 
 describe("a subject whose skills can't write numbers", () => {
   it("leaves the numeric questions to the subjects that can, so writing fills the paper", () => {
-    const citation = { passage: "…", sourceId: "notice" };
-
     const structure: ExamStructure = {
       formats: [
-        { citation, description: "", kind: "multipleChoice", options: 4 },
-        { citation, description: "", kind: "numeric", options: null },
+        { citation: CITATION, description: "", kind: "multipleChoice", options: 4 },
+        { citation: CITATION, description: "", kind: "numeric", options: null },
       ],
       mock: {
         adaptive: false,
@@ -740,13 +728,7 @@ describe("a subject whose skills can't write numbers", () => {
         totalQuestions: 12,
       },
       rules: [],
-      subjects: ["Physics", "History"].map((name) => ({
-        citation,
-        name,
-        questions: null,
-        topics: [],
-        weight: null,
-      })),
+      subjects: ["Physics", "History"].map((name) => subject(name, null)),
     };
 
     const full = listMockOptions({ goalAreas: ["Physics", "History"], structure }).find(
@@ -841,7 +823,6 @@ describe("a choice whose options a written test is also named after", () => {
   });
 
   it("keeps asking the options' stated questions", () => {
-    const citation = { passage: "…", sourceId: "notice" };
     const option = { choiceGroup: "Language", group: "Objective", topics: [], weight: null };
 
     const structure: ExamStructure = {
@@ -860,9 +841,16 @@ describe("a choice whose options a written test is also named after", () => {
       },
       rules: [],
       subjects: [
-        { citation, group: "Objective", name: "Math", questions: 30, topics: [], weight: null },
-        { ...option, citation, name: "English", questions: 10 },
-        { ...option, citation, name: "French", questions: 10 },
+        {
+          citation: CITATION,
+          group: "Objective",
+          name: "Math",
+          questions: 30,
+          topics: [],
+          weight: null,
+        },
+        { ...option, citation: CITATION, name: "English", questions: 10 },
+        { ...option, citation: CITATION, name: "French", questions: 10 },
       ],
     };
 

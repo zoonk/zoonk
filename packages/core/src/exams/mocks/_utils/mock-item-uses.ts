@@ -100,21 +100,15 @@ export async function spendSection({
   tx,
   mockExamId,
   section,
-  conditions,
   userId,
   now,
 }: {
   tx: TransactionClient;
   mockExamId: string;
   section: number;
-  conditions: MockConditions;
   userId: string;
   now: Date;
 }) {
-  if (!conditions.sections[section]) {
-    return;
-  }
-
   await tx
     .update(tables.mockItemUses)
     .set({ spentAt: now })

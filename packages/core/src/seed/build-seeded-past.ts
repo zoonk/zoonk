@@ -8,10 +8,7 @@ import {
   hasPassedCheckpoint,
   selectCheckpointItems,
 } from "../checkpoints/checkpoint-rules";
-import {
-  loadAnytimeMockSetup,
-  resolveAnytimeOption,
-} from "../exams/mocks/_utils/anytime-mock-setup";
+import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { writeMockSitting } from "../exams/mocks/_utils/create-anytime-mock";
 import { loadSkillAreas } from "../exams/mocks/_utils/mock-candidates";
 import { gradeMockItem } from "../exams/mocks/_utils/mock-item-grading";
@@ -21,6 +18,7 @@ import { findPlanMock } from "../exams/mocks/_utils/owned-mock";
 import { type GradedMockAnswer, analyzeMock } from "../exams/mocks/mock-analysis";
 import { type MockAnswer } from "../exams/mocks/mock-answer-contract";
 import { type MockConditions } from "../exams/mocks/mock-contract";
+import { findMockOption } from "../exams/mocks/mock-options";
 import { listMockWrittenRequests } from "../exams/mocks/written-parts";
 import { getItemMarking } from "../exams/scoring/mock-points";
 import { getPickOutcome } from "../exams/scoring/partial-credit";
@@ -398,9 +396,9 @@ async function sitPastMock({ checkpoint, goal }: { checkpoint: PastCheckpoint; g
 
   const { day } = readBlockPayload(block).checkpoint?.mockIdentity ?? paper.identity;
 
-  const option = resolveAnytimeOption({
-    choice: { shape: { area: null, day, kind: "full" } },
-    setup,
+  const option = findMockOption({
+    options: setup.options,
+    shape: { area: null, day, kind: "full" },
   });
 
   if (!option) {

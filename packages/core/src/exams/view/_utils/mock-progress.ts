@@ -1,4 +1,4 @@
-import { type MockPurpose, type MockResult, type MockShape } from "../../mocks/mock-contract";
+import { type MockResult } from "../../mocks/mock-contract";
 import { type ExamMockProgress, type ExamSubjectTrend } from "../exam-view-contract";
 
 const IMPROVED_POINTS = 10;
@@ -16,14 +16,7 @@ export const MOCK_PROGRESS_SIZE = 20;
 
 const PERCENT = 100;
 
-export type ProgressMock = {
-  finishedAt: Date;
-  number: number;
-  purpose: MockPurpose;
-  result: MockResult;
-  reused: number;
-  shape: MockShape | null;
-};
+export type ProgressMock = { result: MockResult; reused: number };
 
 function toPercent({ part, whole }: { part: number; whole: number }): number {
   return whole > 0 ? Math.round((part / whole) * PERCENT) : 0;
@@ -106,13 +99,8 @@ export function getMockProgress(mocks: readonly ProgressMock[]): ExamMockProgres
 
   return {
     improved,
-    mocks: recent.map((mock) => ({
-      finishedAt: mock.finishedAt.toISOString(),
-      number: mock.number,
-      percent: getMockPercent(mock.result),
-      purpose: mock.purpose,
-      shape: mock.shape,
-    })),
+    // Apps from 2.13.0 on require this list, though no screen reads it.
+    mocks: [],
     needsWork: listNeedsWork({ improved, trends: subjects }),
     subjects,
   };

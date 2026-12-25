@@ -1,21 +1,19 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
+import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { finishAndSettle, submitAndSettle } from "./_test-utils/settle-handed-in";
 import { endMockBreak } from "./end-mock-break";
 import { getMock } from "./get-mock";
 import { type MockView, mockConditionsSchema } from "./mock-contract";
 import { saveMockAnswer } from "./save-mock-answer";
-import { startAnytimeMock } from "./start-anytime-mock";
 
 const CITATION = { passage: "From the notice.", sourceId: "source" };
 const UTC = "UTC";
@@ -71,32 +69,14 @@ async function breakSetup() {
     Promise.all(AREAS.map((area) => skillFixture({ name: `${area} ${crypto.randomUUID()}` }))),
   ]);
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: UTC,
+  const { goal } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    skills: skills.map((skill, index) => ({ area: AREAS[index] ?? "", skill })),
     userId: user.id,
   });
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: skills.map((skill, index) => ({
-        area: AREAS[index] ?? "",
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
-  });
-
-  await Promise.all([
-    ...skills.map((skill, position) =>
-      planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
-    ),
-    ...skills.flatMap((skill) =>
+  await Promise.all(
+    skills.flatMap((skill) =>
       Array.from({ length: 6 }, () =>
         itemFixture({
           content: choiceItemContent(),
@@ -106,23 +86,9 @@ async function breakSetup() {
         }),
       ),
     ),
-    db
-      .insert(tables.subscriptions)
-      .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
-  ]);
+  );
 
-  mockSession(user.id);
-
-  const started = await startAnytimeMock({
-    goalId: goal.id,
-    input: { shape: { area: null, day: null, kind: "full" } },
-  });
-
-  if (started.status !== "started") {
-    throw new Error(`Expected a started mock, got ${started.status}`);
-  }
-
-  return { id: started.id, userId: user.id };
+  return { id: await startFullMock(goal.id), userId: user.id };
 }
 
 async function readMock(id: string): Promise<MockView> {

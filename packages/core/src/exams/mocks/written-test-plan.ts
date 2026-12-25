@@ -48,7 +48,6 @@ export function planWrittenTest({
     day,
     fullLength: false,
     minutes: sections.reduce((sum, section) => sum + section.minutes, 0),
-    reused: 0,
     sections,
     written,
   };

@@ -1,5 +1,5 @@
 import { type StudySessionBlock } from "@zoonk/db";
-import { type ExamDayChecklistItem } from "../exams/mocks/mock-contract";
+import { type ExamDayChecklistItem } from "../exams/mocks/mock-checklist";
 import { type TrueFalseLabels } from "../library/exams/true-false-labels";
 import { type BlockCheckpoint } from "../sessions/block-payload";
 import { isTricksterDuel } from "../sessions/brain-power";

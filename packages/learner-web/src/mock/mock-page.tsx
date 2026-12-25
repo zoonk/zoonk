@@ -11,7 +11,6 @@ import { AuthGateScreen } from "../components/auth-gate";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { TaskNotFound } from "../components/learn/task-not-found";
 import { StoryHostView } from "../components/session/story-host-view";
-import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
 import { getAnswersHref } from "../lib/essays/answers-href";
 import { getTutorViewer } from "../lib/learn/tutor-viewer";
@@ -44,7 +43,7 @@ async function loadMock(blockId: string) {
 }
 
 async function MockContent({ params, searchParams }: Props) {
-  const [{ blockId, lang }, query] = await Promise.all([params, searchParams]);
+  const [{ blockId }, query] = await Promise.all([params, searchParams]);
 
   const [result, tutor, currentGoalId] = await Promise.all([
     loadMock(blockId),
@@ -62,20 +61,9 @@ async function MockContent({ params, searchParams }: Props) {
 
   const { mock } = result;
 
-  const sessionReturn = mock.sessionId
-    ? getSessionBlockReturn({ query, sessionId: mock.sessionId })
-    : { continueHref: "/today", query: {}, search: "" };
-
-  if (mock.status === "ready") {
-    if (!mock.planItemId) {
-      return <TaskNotFound />;
-    }
-
-    redirect({
-      href: { pathname: `/challenge/${mock.planItemId}`, query: sessionReturn.query },
-      locale: lang,
-    });
-  }
+  const continueHref = mock.sessionId
+    ? getSessionBlockReturn({ query, sessionId: mock.sessionId }).continueHref
+    : "/today";
 
   const answersHrefs = Object.fromEntries(
     mock.essays.map(({ itemId, writing }) => [
@@ -91,7 +79,7 @@ async function MockContent({ params, searchParams }: Props) {
           <MockClient
             againHref={MOCK_ENTRY_HREFS.choose}
             answersHrefs={answersHrefs}
-            continueHref={sessionReturn.continueHref}
+            continueHref={continueHref}
             mock={mock}
             tutor={{ ...tutor, goalId: mock.goalId ?? tutor.goalId }}
           />

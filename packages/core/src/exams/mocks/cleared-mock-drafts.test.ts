@@ -88,12 +88,10 @@ describe("cleared text in an abandoned mock", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it.each([
-    { format: "typed", text: "   " },
-    { format: "essay", text: "   " },
-  ] as const)(
-    "leaves a cleared $format draft ($text) unanswered and unscored",
-    async ({ format, text }) => {
+  it.each(["typed", "essay"] as const)(
+    "leaves a cleared %s draft unanswered and unscored",
+    async (format) => {
+      const text = "   ";
       const { mock, save, user } = await textSitting(format);
 
       await expect(save("An answer I changed my mind about.")).resolves.toStrictEqual({

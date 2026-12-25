@@ -1,4 +1,4 @@
-import { type TransactionClient, db, desc, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, desc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
 import { subjectLabels } from "../_utils/subject-labels";
+import { observeMockReads } from "../mocks/_test-utils/observe-mock-reads";
 import { type MockConditions, type MockResult } from "../mocks/mock-contract";
 import { nameMockResult } from "../mocks/mock-result-names";
 import { loadExamHistory } from "./_utils/exam-history";
@@ -16,32 +17,6 @@ import { getExamView } from "./get-exam-view";
 
 const MOCKS = 12;
 const QUESTIONS = 20;
-
-function observeHistoryQueries(observe: (client: TransactionClient) => () => void) {
-  const restoreRoot = observe(db);
-  const transaction = db.transaction.bind(db);
-
-  const transactions = vi.spyOn(db, "transaction").mockImplementation((async (
-    callback: Parameters<typeof db.transaction>[0],
-    options: Parameters<typeof db.transaction>[1],
-  ) =>
-    transaction(async (client) => {
-      /** The transaction's own reads are the ones to race, so the root's stop waiting. */
-      restoreRoot();
-      const restore = observe(client);
-
-      try {
-        return await callback(client);
-      } finally {
-        restore();
-      }
-    }, options)) as typeof db.transaction);
-
-  return () => {
-    transactions.mockRestore();
-    restoreRoot();
-  };
-}
 
 function netResult(correct: number): MockResult {
   return {
@@ -151,7 +126,7 @@ describe("exam screen history", () => {
     });
   });
 
-  it("keeps written sittings in history and plots only objective scores", async () => {
+  it("keeps written sittings in history", async () => {
     const { goal } = await historySetup(0);
 
     const written = {
@@ -206,11 +181,6 @@ describe("exam screen history", () => {
     const history = await loadExamHistory({ goalId: goal.id });
 
     expect(history.mocks.map(({ total }) => total)).toStrictEqual([20, 0, 20]);
-
-    expect(history.progress?.mocks).toMatchObject([
-      { number: 1, percent: 20 },
-      { number: 3, percent: 70 },
-    ]);
   });
 
   it("keeps numbering and calibration consistent when a mock completes between history reads", async () => {
@@ -222,7 +192,7 @@ describe("exam screen history", () => {
 
     const completed = Promise.withResolvers<null>();
 
-    const restore = observeHistoryQueries((client) => {
+    const restore = observeMockReads((client) => {
       const { mockExams } = client.query;
       const findMany = mockExams.findMany.bind(mockExams);
       const count = client.$count.bind(client);
@@ -280,10 +250,6 @@ describe("exam screen history", () => {
       expect(history.mocks.map((mock) => mock.number)).toStrictEqual([
         32, 31, 30, 29, 28, 27, 26, 25, 24, 23,
       ]);
-
-      expect(history.progress?.mocks.map((mock) => mock.number)).toStrictEqual(
-        Array.from({ length: 20 }, (_, index) => index + 13),
-      );
 
       expect(history.calibration).toMatchObject({
         blankingGain: 31,
@@ -531,25 +497,10 @@ describe("progress across mocks", () => {
     expect(mocks.find((mock) => mock.shape?.kind === "area")?.shape?.area).toBe("Math");
   });
 
-  it("shows each mock's share right over time, each subject's trend, what improved and what needs work", async () => {
+  it("shows each subject's trend, what improved and what needs work", async () => {
     const { goal } = await progressSetup({ plus: true });
     const result = await getExamView({ goalId: goal.id });
     const exam = result.status === "ready" ? result.exam : null;
-
-    expect(exam?.progress?.mocks).toStrictEqual([
-      expect.objectContaining({ number: 1, percent: 38, purpose: "planned" }),
-      expect.objectContaining({
-        number: 2,
-        percent: 50,
-        shape: expect.objectContaining({ kind: "area" }),
-      }),
-      expect.objectContaining({ number: 3, percent: 56, purpose: "planned" }),
-      expect.objectContaining({
-        number: 4,
-        percent: 63,
-        shape: expect.objectContaining({ kind: "full" }),
-      }),
-    ]);
 
     expect(exam?.progress?.subjects).toStrictEqual([
       { change: -12, colorKey: expect.any(String), name: "Languages", percents: [50, 50, 38] },
@@ -557,40 +508,6 @@ describe("progress across mocks", () => {
     ]);
 
     expect(exam?.progress).toMatchObject({ improved: ["Mathematics"], needsWork: ["Languages"] });
-  });
-
-  it("weighs a mock scored in points by its share of the points, not of right answers", async () => {
-    const { goal, user } = await progressSetup({ plus: true });
-
-    const points = {
-      asked: 40,
-      earned: 30,
-      max: 40,
-      met: null,
-      minimum: null,
-      parts: [],
-      projected: null,
-      short: null,
-      unjudged: [],
-    };
-
-    await db
-      .insert(tables.mockExams)
-      .values({
-        conditions: sat({ purpose: "practice", shape: { area: null, day: null, kind: "full" } }),
-        createdAt: daysAgo(1),
-        finishedAt: daysAgo(1),
-        goalId: goal.id,
-        result: { ...subjectResult({ Mathematics: 10 }, 20), points },
-        sectionStartedAt: daysAgo(1),
-        status: "finished",
-        userId: user.id,
-      });
-
-    const result = await getExamView({ goalId: goal.id });
-    const progress = result.status === "ready" ? result.exam.progress : null;
-
-    expect(progress?.mocks.at(-1)).toMatchObject({ number: 5, percent: 75 });
   });
 
   it("draws no trend from too little evidence: few questions of a subject, or a mostly repeated mock", async () => {
@@ -636,7 +553,6 @@ describe("progress across mocks", () => {
     const result = await getExamView({ goalId: goal.id });
     const progress = result.status === "ready" ? result.exam.progress : null;
 
-    expect(progress?.mocks).toHaveLength(8);
     expect(progress?.subjects.find((trend) => trend.name === "Ética")).toBeUndefined();
 
     expect(progress?.subjects.find((trend) => trend.name === "Civil Law")).toMatchObject({

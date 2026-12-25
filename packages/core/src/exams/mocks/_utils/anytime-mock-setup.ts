@@ -14,11 +14,10 @@ import { readExamPicks } from "../../choices/exam-choices";
 import { loadExamPicks } from "../../choices/load-exam-choices";
 import { getExamName } from "../../exam-name";
 import { toListeningExam } from "../../listening/listening-exam";
-import { type AnytimeMockChoice } from "../mock-contract";
 import { getDaySections } from "../mock-day-sections";
 import { getMockFormatMix } from "../mock-format-mix";
 import { type MockTypedPart } from "../mock-left-out";
-import { type MockOption, findMockOption, listMockOptions } from "../mock-options";
+import { type MockOption, listMockOptions } from "../mock-options";
 import { type MockCandidate } from "../mock-plan";
 import { type MockSizeSource } from "../mock-view-contract";
 import { type MockEssayCandidate } from "../written-parts";
@@ -146,16 +145,6 @@ export function listMissingRecordings({
   return getDaySections({ day: option.day, listening: setup.unvoiced, structure: setup.structure })
     .filter((section) => section.kind === "listening")
     .flatMap((section) => section.name ?? []);
-}
-
-export function resolveAnytimeOption({
-  choice,
-  setup,
-}: {
-  choice: AnytimeMockChoice;
-  setup: AnytimeMockSetup;
-}): MockOption | null {
-  return findMockOption({ options: setup.options, shape: choice.shape });
 }
 
 export async function findRunningAnytimeMock({

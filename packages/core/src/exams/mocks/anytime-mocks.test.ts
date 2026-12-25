@@ -1,5 +1,5 @@
 import { type Filter, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
-import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -11,13 +11,13 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../../_test-utils/mock-session";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
 import { buildExamIdentityKey } from "../../library/exams/exam-identity";
 import { readBlueprintContent, saveExamBlueprint } from "../../library/exams/save-exam-blueprint";
 import { awardMilestonesIn } from "../../milestones/award-milestones";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { SESSION_NOW, daysAgo } from "../../sessions/_test-utils/session-goal";
+import { mockLearnerFixture } from "./_test-utils/mock-learner";
 import { scheduledMockSetup } from "./_test-utils/scheduled-mock";
 import { finishAndSettle } from "./_test-utils/settle-handed-in";
 import { startMock } from "./_test-utils/start-mock-block";
@@ -61,32 +61,15 @@ async function anytimeSetup({
 
   const areaOf = (index: number) => areas[Math.floor(index / SKILLS_PER_AREA)] ?? "";
 
-  const goal = await goalFixture({
-    examBlueprintId: blueprint.id,
-    kind: "exam",
-    timezone: UTC,
+  const { goal, plan } = await mockLearnerFixture({
+    blueprintId: blueprint.id,
+    plus,
+    skills: skills.map((skill, index) => ({ area: areaOf(index), skill })),
     userId: user.id,
   });
 
-  const plan = await planFixture({
-    goalId: goal.id,
-    graph: {
-      skills: skills.map((skill, index) => ({
-        area: areaOf(index),
-        lessons: 1,
-        name: skill.name,
-        round: 0,
-        skillId: skill.id,
-        weight: null,
-      })),
-    },
-  });
-
-  await Promise.all([
-    ...skills.map((skill, position) =>
-      planItemFixture({ kind: "lesson", planId: plan.id, position, skillId: skill.id }),
-    ),
-    ...skills.flatMap((skill) =>
+  await Promise.all(
+    skills.flatMap((skill) =>
       Array.from({ length: itemsPerSkill }, () =>
         itemFixture({
           content: choiceItemContent(),
@@ -96,16 +79,7 @@ async function anytimeSetup({
         }),
       ),
     ),
-    plus
-      ? db
-          .insert(tables.subscriptions)
-          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
-          .returning()
-          .then(foundRow)
-      : null,
-  ]);
-
-  mockSession(user.id);
+  );
 
   return { goal, plan, skills, user };
 }

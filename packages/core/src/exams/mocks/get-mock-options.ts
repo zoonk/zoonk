@@ -10,18 +10,15 @@ import { subjectLabels } from "../_utils/subject-labels";
 import { getExamAreaColor } from "../exam-area-colors";
 import { getExamDocument } from "../exam-document";
 import { getAnytimeMockAccess } from "./_utils/anytime-mock-access";
-import {
-  findRunningAnytimeMock,
-  loadAnytimeMockSetup,
-  resolveAnytimeOption,
-} from "./_utils/anytime-mock-setup";
-import { canReuseMockItems, isCompleteMock, planFromBank } from "./_utils/create-anytime-mock";
+import { findRunningAnytimeMock, loadAnytimeMockSetup } from "./_utils/anytime-mock-setup";
+import { canReuseMockItems, isCompleteMock } from "./_utils/create-anytime-mock";
 import { findRecentMocks, toMockSummary } from "./_utils/finished-mocks";
 import { readMockSupplyRequest } from "./_utils/mock-supply-request";
 import { getBankTypedParts } from "./_utils/mock-typed-parts";
+import { planFromBank } from "./_utils/plan-from-bank";
 import { type MockOptionsView, mockConditionsSchema } from "./mock-contract";
 import { getOptionLastPercent } from "./mock-option-results";
-import { nameOptionAreas } from "./mock-options";
+import { findMockOption, nameOptionAreas } from "./mock-options";
 import { nameMockShape } from "./mock-result-names";
 
 export type MockOptionsResult =
@@ -68,7 +65,7 @@ export async function getMockOptions({
   const conditions = running ? mockConditionsSchema.safeParse(running.conditions).data : null;
 
   const { shape } = readMockSupplyRequest(goal.requestedMock);
-  const option = shape && resolveAnytimeOption({ choice: { shape }, setup });
+  const option = shape && findMockOption({ options: setup.options, shape });
 
   const requestedPlan =
     option &&
