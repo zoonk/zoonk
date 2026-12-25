@@ -13,6 +13,7 @@ export type SitePlace =
   | "brands"
   | "certificates"
   | "courses"
+  | "download"
   | "energy"
   | "level"
   | "mindMaps"

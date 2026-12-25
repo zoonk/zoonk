@@ -9,6 +9,7 @@ export const MENU_URLS = {
   collection: "/collection",
   courses: "/courses",
   dashboard: "/dashboard",
+  download: "/download",
   energy: "/energy",
   exam: "/exam",
   home: "/",

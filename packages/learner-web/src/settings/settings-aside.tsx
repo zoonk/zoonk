@@ -18,8 +18,17 @@ async function Account({ email }: { email: string }) {
   );
 }
 
-export async function SettingsAside() {
+/** `children` go under the account, so they come with it and nothing moves when it arrives. */
+export async function SettingsAside({ children }: { children?: React.ReactNode }) {
   const session = await getLearnerSession();
 
-  return session && !session.user.isAnonymous && <Account email={session.user.email} />;
+  return (
+    session &&
+    !session.user.isAnonymous && (
+      <>
+        <Account email={session.user.email} />
+        {children}
+      </>
+    )
+  );
 }

@@ -26,6 +26,7 @@ const MAIN_SITE: LearnerSite = {
     brands: MENU_URLS.brands,
     certificates: MENU_URLS.certificates,
     courses: MENU_URLS.courses,
+    download: MENU_URLS.download,
     energy: MENU_URLS.energy,
     level: MENU_URLS.level,
     mindMaps: MENU_URLS.mindMaps,

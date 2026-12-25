@@ -809,6 +809,62 @@
   }
 }
 
+/* ================= the download page ================= */
+.st-get {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: calc(40 * var(--u));
+
+  @media (width < 64rem) {
+    margin-top: 26px;
+  }
+}
+
+/* A computer's screen is scanned, however narrow its window; a phone or a tablet has the store's button itself. */
+.st-get-code {
+  flex: none;
+  width: 124px;
+  height: 124px;
+  border-radius: 16px;
+  box-shadow: var(--st-lift);
+
+  @media (width < 40rem), (pointer: coarse) {
+    display: none;
+  }
+}
+
+.st-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  .st-get-code + & {
+    @media (width >= 40rem) and (pointer: fine) {
+      flex-direction: column;
+    }
+  }
+
+  & > a {
+    @apply hit-area;
+    position: relative;
+    border-radius: 8px;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 2px var(--st-paper),
+        0 0 0 4px var(--st-accent);
+    }
+  }
+
+  & img {
+    display: block;
+    width: auto;
+    height: 55px;
+  }
+}
+
 /* ================= pages opened from a link: a certificate, a map, a plan, and none at all ================= */
 .st-lost {
   min-height: calc(760 * var(--u));
