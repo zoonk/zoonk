@@ -105,10 +105,11 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
     }),
     countTeams(now),
     readCeilings(now, companies),
-    db.query.brandPeriods.findMany({
-      columns: { organizationId: true, unpaidSince: true },
-      orderBy: { unpaidSince: "desc" },
-      where: { organization: { kind: "teams" }, unpaidSince: { isNotNull: true } },
+    db.query.brandUnpaidInvoices.findMany({
+      columns: { since: true },
+      orderBy: { since: "desc" },
+      where: { period: { organization: { kind: "teams" } } },
+      with: { period: { columns: { organizationId: true } } },
     }),
     listOwnerless(db),
   ]);
@@ -116,7 +117,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
   const ownerless = new Set(nobodys.map(({ organizationId }) => organizationId));
 
   // The oldest of each is the last one written.
-  const unpaidSince = new Map(unpaid.map((month) => [month.organizationId, month.unpaidSince]));
+  const unpaidSince = new Map(unpaid.map(({ period, since }) => [period.organizationId, since]));
 
   const looks = new Map(organizations.map((organization) => [organization.id, organization]));
 

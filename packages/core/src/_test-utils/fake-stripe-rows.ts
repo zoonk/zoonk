@@ -24,10 +24,18 @@ export function change(list: Row[], id: string, data: Record<string, unknown>): 
   return get(list, id);
 }
 
-export const withLines = (invoice: Row, items: readonly Row[]) => ({
-  ...invoice,
-  lines: { data: items.filter((item) => item.invoice === invoice.id) },
-});
+/** Its plan's own month, which costs nothing, and what we added to it. */
+export function withLines(invoice: Row, items: readonly Row[]) {
+  const added = items.filter((item) => item.invoice === invoice.id);
+  const own: unknown[] = Array.isArray(invoice.planLines) ? invoice.planLines : [];
+
+  return {
+    attempt_count: 0,
+    total: added.reduce((sum, { amount }) => sum + Number(amount), 0),
+    ...invoice,
+    lines: { data: [...own, ...added] },
+  };
+}
 
 export const ofCustomer = (list: Row[], customer?: string) =>
   structuredClone(list.filter((row) => !customer || row.customer === customer));
@@ -40,6 +48,7 @@ export function makeRows() {
   return {
     checkouts: [] as Row[],
     customers: [] as Row[],
+    events: [] as Row[],
     invoices: [] as Row[],
     items: [] as Row[],
     refunds: [] as Row[],

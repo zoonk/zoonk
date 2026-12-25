@@ -229,6 +229,10 @@ export const relations = defineRelations(tables, (r) => ({
       optional: false,
       to: r.subscriptions.id,
     }),
+    unpaidInvoices: r.many.brandUnpaidInvoices({
+      from: r.brandPeriods.id,
+      to: r.brandUnpaidInvoices.periodId,
+    }),
   },
   brandProblemProducts: {
     problem: r.one.brandProblems({
@@ -270,6 +274,13 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.brandSites.organizationId,
       optional: false,
       to: r.organizations.id,
+    }),
+  },
+  brandUnpaidInvoices: {
+    period: r.one.brandPeriods({
+      from: r.brandUnpaidInvoices.periodId,
+      optional: false,
+      to: r.brandPeriods.id,
     }),
   },
   certificates: {

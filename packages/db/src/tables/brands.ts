@@ -13,6 +13,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -638,8 +639,6 @@ export const brandPeriods = pgTable(
     startsAt: timestamp("starts_at", { precision: 3 }).notNull(),
     /** The plan it's a month of. Work a plan admitted is never on another plan's bill. */
     subscriptionId: uuid("subscription_id").notNull(),
-    /** When the card was first refused on its invoice. Null once it's paid, and while Stripe hasn't tried. */
-    unpaidSince: timestamp("unpaid_since", { precision: 3 }),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)
@@ -691,6 +690,38 @@ export const brandBillNotices = pgTable(
   ],
 );
 export type BrandBillNotice = typeof brandBillNotices.$inferSelect;
+
+/**
+ * What's still owed of each month a card pays, by invoice: a month's lines can be on several, and an invoice can have
+ * the lines of several months. A row goes once its invoice is paid or taken back.
+ */
+export const brandUnpaidInvoices = pgTable(
+  "brand_unpaid_invoices",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    periodId: uuid("period_id").notNull(),
+    /** The day the invoice was sent, however late we hear that its card was refused. */
+    since: timestamp({ precision: 3 }).notNull(),
+    /** Null when it could never be sent, since the customer was deleted in Stripe. */
+    stripeInvoiceId: text("stripe_invoice_id"),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.periodId],
+      foreignColumns: [brandPeriods.id],
+      name: "brand_unpaid_invoices_period_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    index("brand_unpaid_invoices_stripe_invoice_id_idx").on(t.stripeInvoiceId),
+    unique("brand_unpaid_invoices_period_id_stripe_invoice_id_key")
+      .on(t.periodId, t.stripeInvoiceId)
+      .nullsNotDistinct(),
+  ],
+);
+export type BrandUnpaidInvoice = typeof brandUnpaidInvoices.$inferSelect;
 
 /**
  * Admitted work a company pays for, made before the work starts. The person, goal and lesson are

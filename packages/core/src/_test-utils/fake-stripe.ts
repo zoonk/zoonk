@@ -2,10 +2,9 @@ import { randomUUID } from "node:crypto";
 import { addMonths, monthsBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { makeFailures } from "./fake-stripe-failures";
-import { makeInvoices } from "./fake-stripe-invoices";
+import { makeInvoiceItems, makeInvoices, toPlanInvoice } from "./fake-stripe-invoices";
 import { makePauses } from "./fake-stripe-pauses";
 import {
-  type Options,
   type Row,
   change,
   get,
@@ -15,7 +14,6 @@ import {
   makeRefunds,
   makeRows,
   ofCustomer,
-  page,
 } from "./fake-stripe-rows";
 import type Stripe from "stripe";
 
@@ -124,21 +122,14 @@ export function createFakeStripe() {
   const rows = makeRows();
   const periodEnds = new Map<string, number>();
   const { forgetKeys, insert } = makeInsert();
+  const { events, ...pauses } = makePauses({ insert, monthAfter, periodEnds, rows });
 
   const client = {
     billingPortal,
     checkout: makeCheckouts(rows.checkouts, insert),
     customers: makeCustomers(rows.customers, insert),
-    invoiceItems: {
-      create: async (input: Record<string, unknown> & { invoice: string }, options?: Options) => {
-        if (get(rows.invoices, input.invoice).status !== "draft") {
-          throw new Error("This invoice is no longer editable");
-        }
-
-        return insert(rows.items, input, options);
-      },
-      list: ({ customer }: { customer: string }) => page(ofCustomer(rows.items, customer)),
-    },
+    events,
+    invoiceItems: makeInvoiceItems(rows, insert),
     invoices: makeInvoices(rows, insert),
     ...makeRefunds(rows.refunds, insert),
     prices,
@@ -187,6 +178,7 @@ export function createFakeStripe() {
     insert(rows.invoices, {
       billing_reason: billingReason,
       customer,
+      hosted_invoice_url: `https://invoice.stripe.test/${rows.invoices.length}`,
       payments: { data: [paidNow()] },
       status: "draft",
     });
@@ -207,7 +199,12 @@ export function createFakeStripe() {
     const end = monthAfter(Number(first), months);
     const owner = typeof customer === "string" ? customer : "";
     const invoice = addInvoice(owner, "subscription_cycle");
-    change(rows.invoices, invoice.id, { default_payment_method: method });
+
+    change(rows.invoices, invoice.id, {
+      ...toPlanInvoice({ from: start, to: end }, id),
+      default_payment_method: method,
+    });
+
     periodEnds.set(id, end);
 
     change(rows.subscriptions, id, {
@@ -274,7 +271,9 @@ export function createFakeStripe() {
         }),
       );
 
-      periodEnds.set(subscription.id, monthAfter(start, 1));
+      const month = { from: start, to: monthAfter(start, 1) };
+      change(rows.invoices, invoice, toPlanInvoice(month, subscription.id));
+      periodEnds.set(subscription.id, month.to);
       return subscription;
     },
     client: {
@@ -287,7 +286,7 @@ export function createFakeStripe() {
     fail,
     forgetKeys,
     renew,
-    ...makePauses({ monthAfter, periodEnds, rows }),
+    ...pauses,
     rows,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
       change(rows[list], id, data),

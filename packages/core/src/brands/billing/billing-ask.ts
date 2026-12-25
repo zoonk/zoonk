@@ -45,7 +45,7 @@ export const billingAnswerSchema = z.object({
         amountCents: z.number(),
         createdAt: z.string(),
         id: z.string(),
-        periodId: z.string().nullable().default(null),
+        periodIds: z.array(z.string()).default([]),
         status: z.enum(["due", "paid", "void"]),
         url: z.string().nullable(),
       }),

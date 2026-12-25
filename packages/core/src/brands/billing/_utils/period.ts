@@ -307,7 +307,6 @@ export async function drawMissingMonths(
       settledMicros: 0n,
       startsAt,
       subscriptionId,
-      unpaidSince: null,
       updatedAt: startsAt,
       usdRate: rates.get(currency) ?? null,
     }),

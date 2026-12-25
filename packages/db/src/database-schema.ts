@@ -43,6 +43,7 @@ const MODEL_NAMES = {
   brandProblemProducts: "BrandProblemProduct",
   brandProblems: "BrandProblem",
   brandSites: "BrandSite",
+  brandUnpaidInvoices: "BrandUnpaidInvoice",
   certificates: "Certificate",
   chapterLessons: "ChapterLesson",
   chapterMindMaps: "ChapterMindMap",
