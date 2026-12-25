@@ -2,9 +2,7 @@ import "server-only";
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { readCompanySettings } from "@zoonk/core/teams/company/change-company";
-import { seeDayOne } from "@zoonk/core/teams/company/day-one";
 import { seeClosing } from "@zoonk/core/teams/data/close-company";
-import { seeChat } from "@zoonk/core/teams/giving/send-to-chat";
 import { listWaitingPeople } from "@zoonk/core/teams/joining/answer-people";
 import { listJoinLinks } from "@zoonk/core/teams/joining/join-links";
 import { listGroups } from "@zoonk/core/teams/people/groups";
@@ -17,17 +15,6 @@ import { type RoleRow, listRolePeople, listRoles } from "@zoonk/core/teams/setti
 import { readyOrMissing } from "./ready-or-missing";
 
 /** What each page shows is one capability's answer, read for one person and ready before their tap. */
-
-export async function getDayOne(company: string) {
-  "use cache: private";
-  return readyOrMissing(await askTeams(seeDayOne, { company, input: {} }));
-}
-
-export async function isForChat(company: string): Promise<boolean> {
-  "use cache: private";
-  const seen = await askTeams(seeChat, { company, input: {} });
-  return seen.status === "ready" && seen.data.isOpen;
-}
 
 export async function getPeople(input: { after?: string; company: string; search?: string }) {
   "use cache: private";

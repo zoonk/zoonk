@@ -15,15 +15,8 @@ import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "../../../lesson-player/playable-lesson";
+import { type OwnVerdict, VERDICTS, isMarked } from "./saved-verdict";
 import { toJson } from "./to-json";
-
-/**
- * `unmarked`: only a reader could judge it and none did, so the lesson's own answer shows and it counts as
- * answered. `practice`: a second go, or an activity nobody marks.
- */
-const VERDICTS = ["practice", "right", "unmarked", "wrong"] as const;
-
-export type OwnVerdict = (typeof VERDICTS)[number];
 
 const savedSchema = z.object({
   answer: z.unknown().transform((value) => lessonStepAnswerSchema.safeParse(value).data ?? null),
@@ -55,10 +48,6 @@ export function toSavedAnswer({
 
 export function readSavedAnswer({ answer }: Pick<TeamsOwnAnswer, "answer">): SavedAnswer {
   return savedSchema.parse(answer);
-}
-
-export function isMarked({ verdict }: Pick<SavedAnswer, "verdict">): boolean {
-  return verdict === "right" || verdict === "wrong";
 }
 
 export function toUnmarkedResult({

@@ -19,7 +19,7 @@ import {
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere, refuse } from "../access/teams-answer";
-import { readTimeZone } from "../lessons/returns";
+import { readTimeZone } from "../lessons/_utils/read-returns";
 import { CLOCK, readClock } from "../messages/owe-message";
 import { whereTheyMayLead } from "../people/_utils/find-leads";
 import { finishWork } from "../work/finish-work";

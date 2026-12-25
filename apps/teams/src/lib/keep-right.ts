@@ -1,16 +1,7 @@
 import "server-only";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
-import {
-  listToKeepRight,
-  openLessonToKeep,
-  seeToKeepRight,
-} from "@zoonk/core/teams/results/keep-right";
+import { openLessonToKeep, seeToKeepRight } from "@zoonk/core/teams/results/keep-right";
 import { readyOrMissing } from "./ready-or-missing";
-
-export async function getToKeepRight(company: string) {
-  "use cache: private";
-  return readyOrMissing(await askTeams(listToKeepRight, { company, input: {} }));
-}
 
 export async function getKeptCourse({
   company,

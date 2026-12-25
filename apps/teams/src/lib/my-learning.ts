@@ -5,12 +5,6 @@ import { seeReturns } from "@zoonk/core/teams/lessons/returns";
 import { seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { seeLesson } from "@zoonk/core/teams/lessons/see-lesson";
 import { seeMyCourses } from "@zoonk/core/teams/today/see-my-courses";
-import { seeToday } from "@zoonk/core/teams/today/see-today";
-
-export async function getToday(company: string) {
-  "use cache: private";
-  return askOwn(seeToday, { company, input: {} });
-}
 
 export async function getMyCourses(company: string) {
   "use cache: private";

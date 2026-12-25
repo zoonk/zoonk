@@ -1,5 +1,5 @@
 import { getCompanyPath } from "@/lib/company-paths";
-import { getQuestionsToMe } from "@/lib/required-reads";
+import { getQuestionsToMe } from "@/lib/today-reads";
 import {
   ListGroup,
   ListRowContent,
