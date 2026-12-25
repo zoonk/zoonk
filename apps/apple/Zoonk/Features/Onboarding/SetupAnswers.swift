@@ -246,9 +246,7 @@ struct SetupAnswers: Equatable, Sendable {
     current = refused.step
   }
 
-  /// Back opens the screen before, at once, even while its answer is on its way. `returns` says
-  /// whether a step in the history can still be shown, such as follow-ups the server no longer
-  /// has.
+  /// Back opens the screen before, at once, even while its answer is on its way.
   mutating func back() {
     guard let index = history.lastIndex(where: { $0 != current }) else {
       return

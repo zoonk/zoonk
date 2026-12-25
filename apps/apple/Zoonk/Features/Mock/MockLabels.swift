@@ -106,7 +106,7 @@ enum MockLabels {
   static func size(_ option: MockOption) -> String {
     [
       option.questions > 0 ? questionCount(option.questions) : nil,
-      duration(minutes: option.minutes),
+      studyDuration(minutes: option.minutes),
     ].compactMap(\.self).joinedFacts()
   }
 
@@ -186,10 +186,6 @@ enum MockLabels {
     }
   }
 
-  static func duration(minutes: Int) -> String {
-    studyDuration(minutes: minutes)
-  }
-
   static func number(_ value: Double, locale: Locale = .appLanguage) -> String {
     ActivityNumberFormat.format(value, digits: 2, locale: locale)
   }
@@ -236,6 +232,20 @@ enum MockLabels {
   }
 }
 
+extension MockView {
+  var handInLabel: Text {
+    isLastSectionCurrent
+      ? Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
+      : Text("Hand in section", tableName: "Mock", comment: "Hands in a section")
+  }
+
+  var handInTitle: Text {
+    isLastSectionCurrent
+      ? Text("Hand in the mock exam?", tableName: "Mock", comment: "Confirms handing in a mock")
+      : Text("Hand in this section?", tableName: "Mock", comment: "Confirms handing in a section")
+  }
+}
+
 /// Says where a mock's size comes from whenever it isn't the notice, so a number is never made up.
 struct MockSizeNote: View {
   let minutes: Int
@@ -258,7 +268,7 @@ struct MockSizeNote: View {
       return []
     }
 
-    let time = MockLabels.duration(minutes: minutes)
+    let time = studyDuration(minutes: minutes)
 
     if source.material {
       return [

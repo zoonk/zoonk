@@ -8,7 +8,7 @@ import XCTest
 final class GoalContentStoreTests: XCTestCase {
   func testAPracticeAnsweredAfterItsLearnerLeftChangesNothing() async throws {
     let transport = HeldPracticeTransport()
-    let cache = AppCache(session: .preview(account: .goalContentTestFixture))
+    let cache = AppCache(session: .preview(account: .planTestAccount))
     let store = GoalContentStore(
       api: GoalContentAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport)),
       cache: cache)
@@ -28,7 +28,7 @@ final class GoalContentStoreTests: XCTestCase {
     let transport = HeldPracticeTransport()
     let store = GoalContentStore(
       api: GoalContentAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport)),
-      cache: AppCache(session: .preview(account: .goalContentTestFixture)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
 
     let practicing = Task { await store.practice(goalId: "g1", areaId: "c1") }
     await transport.waitForHeldRequest()
@@ -70,13 +70,4 @@ private actor HeldPracticeTransport: ClientTransport {
     held?.resume()
     held = nil
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let goalContentTestFixture = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "goal-content-test-user",
-      image: nil, name: "Learner", username: "learner"))
 }

@@ -6,7 +6,7 @@ import XCTest
 final class OnboardingWriteTests: XCTestCase {
 
   func testARefusalIsThrownAsItsReasonAndKeepsTheSession() async {
-    let session = SessionStore.preview(account: .onboardingTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let cache = AppCache(session: session)
     let limit = OnboardingLimit(period: "total", resource: "activeGoals", tier: "free")
 
@@ -21,7 +21,7 @@ final class OnboardingWriteTests: XCTestCase {
   }
 
   func testUnauthorizedSignsThatSessionOutAndShowsNothing() async {
-    let session = SessionStore.preview(account: .onboardingTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let cache = AppCache(session: session)
 
     do {
@@ -33,17 +33,4 @@ final class OnboardingWriteTests: XCTestCase {
 
     XCTAssertNil(session.account)
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let onboardingTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "onboarding-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }

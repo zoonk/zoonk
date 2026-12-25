@@ -229,9 +229,7 @@ private struct GoalSteps: View {
       ) { answer, goalID in
         SetupReply(try await store.answer(answer, goalID: goalID, tailor: tailor))
       })
-    planFacts = PlanFact.all(
-      of: view.goal, played: PlayedLevel(view.instrument?.value1),
-      today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
+    planFacts = PlanFact.all(of: view.goal, played: PlayedLevel(view.instrument?.value1))
   }
 
   private var step: Components.Schemas.PathOnboardingStep {
@@ -426,7 +424,7 @@ private struct GoalSteps: View {
     .disabled(flow.leavingFrom != nil || startingOver.isRunning)
     .environment(flow)
     .environment(\.stepHeaderShowsSubject, false)
-    .environment(\.onboardingAside, .planSoFar(planFacts))
+    .environment(\.onboardingAside, planFacts)
     .environment(
       \.previousSetupAnswer,
       canGoBack && !flow.answers.isWaiting ? PreviousSetupAnswer(action: back) : nil
@@ -450,7 +448,6 @@ private struct GoalSteps: View {
       }
     }
     .navigationBarBackButtonHidden()
-    // The dashes or a test's progress take the title's place; without either, no title shows.
     .onPreferenceChange(TestTopKey.self) { testTop = $0 }
     // An open test is a task: ✕, and while a question shows, what it tests over its segments.
     .taskProgressBar(testTop?.question?.segments)
@@ -535,12 +532,8 @@ private struct GoalSteps: View {
   /// What the bar says of the answers on the screen shown: a save that didn't reach the server,
   /// with the way to send it again, or why this screen's answer wasn't taken.
   private var note: SetupNote? {
-    if startingOver.outcome == true {
+    if startingOver.outcome == true || flow.answers.refusedHere != nil {
       return .didntSave
-    }
-
-    if let refused = flow.answers.refusedHere {
-      return .refused(refused.refusal)
     }
 
     guard flow.answers.queue.failed else {
@@ -560,7 +553,6 @@ private struct GoalSteps: View {
       input, for: step, steps: view.steps, waits: view.decidesWhatFollows.contains(step))
   }
 
-  /// The About you screen on show, with what it opens on.
   private var profile: ProfileStepModel? {
     guard let question = step.profileQuestion,
       let saved = view.profile.questions.first(where: { $0.id == question })
@@ -675,10 +667,6 @@ struct SetupNote {
 
   private let kind: Kind
 
-  static func refused(_ refusal: OnboardingError) -> SetupNote {
-    SetupNote(kind: .refused(words(for: refusal)))
-  }
-
   static var didntSave: SetupNote {
     SetupNote(kind: .refused(notSaved))
   }
@@ -705,10 +693,6 @@ struct SetupNote {
       }
     }
   }
-
-  private static func words(for refusal: OnboardingError) -> String {
-    notSaved
-  }
 }
 
 /// A screen that reads the server, while the answers before it save; a save that didn't reach
@@ -722,7 +706,6 @@ private struct GateWait: View {
   }
 }
 
-/// What an About you step opens on.
 private struct ProfileStepModel {
   let question: ProfileQuestionView
   let draft: ProfileDraft
@@ -815,7 +798,6 @@ extension View {
   }
 }
 
-/// Asks before Start over clears the goal's answers.
 private struct StartOverConfirmation: ViewModifier {
   @Binding var isPresented: Bool
   let confirm: () -> Void

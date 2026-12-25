@@ -849,13 +849,7 @@ private struct TriedInWaitLead: View {
   }
 
   private func label(_ lesson: GenerationWait.FirstLesson?) -> Text {
-    lesson == nil
-      ? Text(
-        "Getting lesson 1 ready", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is prepared")
-      : Text(
-        "Writing lesson 1", tableName: "Onboarding",
-        comment: "The strip over a wait while the learner's first lesson is written")
+    Text(lesson == nil ? LocalizedStringResource.preparingLessonOne : .writingLessonOne)
   }
 }
 
@@ -961,21 +955,11 @@ extension LessonRunRefusal {
     case .slowDown(let until):
       .slowDown(until: until)
     case .limitReached(let tier, .last30Days(let availableAt, _)):
-      .usedUp(tier: tier.learnerTier, availableAt: availableAt)
+      .usedUp(tier: tier, availableAt: availableAt)
     case .limitReached(let tier, let period):
-      .limitReached(period: period.helpPeriod, tier: tier.learnerTier)
+      .limitReached(period: period.helpPeriod, tier: tier)
     case .failed, .notFound:
       nil
-    }
-  }
-}
-
-extension LessonRunRefusal.Tier {
-  fileprivate var learnerTier: LearnerTier {
-    switch self {
-    case .guest: .guest
-    case .free: .free
-    case .plus: .plus
     }
   }
 }
@@ -1018,7 +1002,7 @@ struct FirstLessonWaitView: View {
   var body: some View {
     WaitScreen(
       tried: goalID.map { .wait(goalId: $0) } ?? .entry,
-      stepsTitle: Text(Self.writing),
+      stepsTitle: Text(LocalizedStringResource.writingLessonOne),
       ready: holding.map { WaitReady(label: Text(LessonWaitWords.start), action: $0.moveOn) }
     ) {
       WaitPanel {
@@ -1028,7 +1012,8 @@ struct FirstLessonWaitView: View {
           StoppedStrip(failure: .generation, retry: write)
         } else {
           WaitStrip(
-            label: Text(Self.writing), seconds: GenerationWait.usualSeconds(progress.kind),
+            label: Text(LocalizedStringResource.writingLessonOne),
+            seconds: GenerationWait.usualSeconds(progress.kind),
             since: progress.runStartedAt ?? openedAt
           ) {
             progress.shownShare(at: $0)
@@ -1044,12 +1029,6 @@ struct FirstLessonWaitView: View {
     }
     .measuresWait(
       surface: "lessonWait", contentKind: "lesson", isActive: holding == nil, goalID: goalID)
-  }
-
-  static var writing: LocalizedStringResource {
-    LocalizedStringResource(
-      "Writing lesson 1", table: "Onboarding",
-      comment: "The strip over a wait while the learner's first lesson is written")
   }
 }
 

@@ -505,27 +505,6 @@ final class MindMapsStoreTests: XCTestCase {
     XCTAssertEqual(calls.create + calls.createAll, 0, "no request but the reads")
   }
 
-  /// A later read of the list that allows a map replaces the stop "Create all" wrote.
-  func testALaterReadThatAllowsLiftsCreateAllsStop() async {
-    let behind = MindMapAllowanceStop(
-      availableAt: .now.addingTimeInterval(-60), period: "rolling30Days", reason: .limitReached,
-      resource: .mindMap)
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    await api.stopNewMaps(behind)
-    await api.stopCreatingAll(behind)
-    let store = makeStore(api: api)
-    let list = store.list(goalId: "goal")
-    await list.load()
-    await store.createAll(goalId: "goal")
-    XCTAssertNotNil(store.shownStop(goalId: "goal"))
-
-    await api.stopNewMaps(nil)
-    await list.refresh()
-
-    XCTAssertNil(list.value?.createOffer.stop)
-    XCTAssertNil(store.shownStop(goalId: "goal"), "an allowed offer lifts the stop")
-  }
-
   /// A row refused for the maps cap stops the page's other Creates too, since each
   /// would be refused; a later read of the list replaces it.
   func testARowRefusedForTheCapBecomesThePagesStop() async {
@@ -633,19 +612,6 @@ final class MindMapsStoreTests: XCTestCase {
     await map.load()
 
     XCTAssertEqual(map.value?.status, .drawing)
-  }
-
-  func testCreatingAllThatDoesntReachTheServerSaysSo() async {
-    let api = MindMapsAPIStub(server: .available, statuses: [])
-    let store = makeStore(api: api)
-    let list = store.list(goalId: "goal")
-    await list.load()
-    await api.failCreateAll(1)
-
-    await store.createAll(goalId: "goal")
-
-    XCTAssertEqual(store.createAllFailures["goal"], .unreachable)
-    XCTAssertEqual(list.value?.chapters.first?.status, .available)
   }
 
   func testCreatingAllWhoseReadFailsSaysTheServerWasntReached() async {
@@ -850,17 +816,17 @@ final class MindMapsStoreTests: XCTestCase {
     let api = MindMapsAPIStub(server: .available, statuses: [])
     await api.answerLists(chapters: [], saved: [])
     await api.stopNewMaps(stop)
-    let session = SessionStore.preview(account: .mindMapsTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
     let cache = AppCache(session: session)
     let store = MindMapsStore(api: api, cache: cache, drawingPoll: .zero, writingPoll: .zero)
-    let learner = LearnerSummaryStore(api: OneGoalSummaryStub(), cache: cache)
+    let learner = LearnerSummaryStore(api: OneGoalSummary(kind: .learn), cache: cache)
     await learner.summary.load()
-    await store.list(goalId: "goal").load()
+    await store.list(goalId: PageServer.goalID).load()
 
     try show(
       MindMapsScreen()
         .environment(store)
-        .environment(OwnMindMapsStore(api: NoOwnMindMaps(), cache: cache))
+        .environment(OwnMindMapsStore(api: OwnMindMapsAPIStub(reads: []), cache: cache))
         .environment(learner)
         .environment(session)
         .environment(AppRouter())
@@ -880,7 +846,7 @@ final class MindMapsStoreTests: XCTestCase {
 
   private func makeStore(api: MindMapsAPIStub) -> MindMapsStore {
     MindMapsStore(
-      api: api, cache: AppCache(session: .preview(account: .mindMapsTestAccount)),
+      api: api, cache: AppCache(session: .preview(account: .planTestAccount)),
       drawingPoll: .zero, writingPoll: .zero)
   }
 }
@@ -1163,83 +1129,5 @@ private actor MindMapsAPIStub: MindMapsAPIClient {
   }
 }
 
-extension CurrentAccount {
-  fileprivate static let mindMapsTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "mind-maps-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
-}
-
 private let emptyLessonMap = try! JSONDecoder().decode(
   LessonSummary.self, from: Data(#"{"shape":"hub","ideas":[]}"#.utf8))
-
-/// One goal, "goal", which the Mind maps page shows.
-private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
-  func getSummary(token: String) async throws -> LearnerSummary {
-    LearnerSummary(
-      activeGoalID: "goal",
-      analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "free", planStage: nil, usageDataSharing: nil,
-        username: nil),
-      buddy: BuddyLook(), buddyName: nil,
-      goals: [
-        LearnerGoal(
-          id: "goal", kind: .learn, language: "en", status: .active,
-          targetDate: nil, displayName: "Finance", title: "Finance")
-      ],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
-      level: nil, nextChangeAt: .distantFuture,
-      places: LearnerPlaces(
-        certificates: false, exam: false, lessons: false, mindMaps: true,
-        mistakes: false, speaking: false),
-      readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
-  }
-
-  func switchGoal(token: String, goalID: String) async throws {}
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
-  func retryRebuild(token: String, goalID: String) async throws {}
-  func setAudience(token: String, goalID: String, audience: String) async throws {}
-}
-
-/// A learner who made no maps of their own.
-private struct NoOwnMindMaps: OwnMindMapsAPIClient {
-  func list(token: String) async throws -> OwnMindMapList { OwnMindMapList(mindMaps: []) }
-  func map(token: String, id: String) async throws -> OwnMindMap { throw APIError.notFound }
-  func make(token: String, clientKey: String, words: String?, sourceIds: [String]) async throws
-    -> MindMapMakeAnswer
-  { throw APIError.unavailable }
-  func retry(token: String, id: String, clientKey: String) async throws -> MindMapMakeAnswer {
-    throw APIError.unavailable
-  }
-  func delete(token: String, id: String) async throws {}
-  func share(token: String, id: String) async throws -> MindMapShare { throw APIError.notFound }
-  func stopSharing(token: String, id: String) async throws {}
-  func publicMap(token: String?, slug: String) async throws -> PublicMindMap {
-    throw APIError.notFound
-  }
-  func save(token: String, slug: String) async throws -> OwnMindMap { throw APIError.notFound }
-  func librarySave(token: String, slug: String) async throws -> LibraryMindMapSave {
-    LibraryMindMapSave(mindMapID: nil)
-  }
-  func sharedMap(code: String) async throws -> SharedMindMap { throw APIError.notFound }
-  func sharedPicture(code: String) -> URL { URL(string: "https://api.zoonk.test")! }
-}

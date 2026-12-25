@@ -26,7 +26,7 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   func testAnUploadWhoseAnswerWasLostReadsWhatIsLeftAgain() async {
-    let session = SessionStore.preview(account: .onboardingStoreTest)
+    let session = SessionStore.preview(account: .planTestAccount)
     let cache = AppCache(session: session)
     let server = DraftServer(Self.draft(prompt: "notes", goalsLeft: 2))
     let store = OnboardingStore(
@@ -51,14 +51,9 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   func testLessonOnesReadsThatKeepFailingStopTheWaitUntilReconnect() async {
-    let session = SessionStore.preview(account: .onboardingStoreTest)
     let server = UnreachableReads()
-    let store = OnboardingStore(
-      clients: APIClientFactory(
-        baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      cache: AppCache(session: session), session: session)
+    let store = makeStore(transport: server)
 
-    // The old poll counted no failure, so a lost connection kept the wait writing forever.
     let followed = await store.followFirstLesson(goalID: "goal", every: .milliseconds(1)) { _ in
       false
     }
@@ -441,7 +436,7 @@ final class OnboardingStoreTests: XCTestCase {
     let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
     let dependencies = AppDependencies(
       clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      session: .preview(account: .onboardingStoreTest), imageLoader: .live(),
+      session: .preview(account: .planTestAccount), imageLoader: .live(),
       subscriptionStore: .live(), learnerSummaryAPI: OneGoalSummary(kind: .learn))
     await dependencies.learnerSummaryStore.summary.load()
     let saved = dependencies.onboardingStore.startMaterial()
@@ -485,7 +480,7 @@ final class OnboardingStoreTests: XCTestCase {
 
   func testStartClearsOnHandoffAndRestoresOnlyRegisteredSourcesOnBack() async throws {
     let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
-    let session = SessionStore.preview(account: .onboardingStoreTest)
+    let session = SessionStore.preview(account: .planTestAccount)
     let store = makeStore(transport: server, session: session)
     let draft = store.startMaterial()
     await draft.read.load()
@@ -547,7 +542,7 @@ final class OnboardingStoreTests: XCTestCase {
   }
 
   private func makeStore(
-    transport: some ClientTransport, session: SessionStore = .preview(account: .onboardingStoreTest)
+    transport: some ClientTransport, session: SessionStore = .preview(account: .planTestAccount)
   ) -> OnboardingStore {
     return OnboardingStore(
       clients: APIClientFactory(
@@ -831,7 +826,6 @@ actor DraftServer: ClientTransport {
     heldRead = nil
   }
 
-  /// False when no read starts within two seconds of the held edit's answer.
   func waitForReadAfterEdit() async -> Bool {
     _ = try? await waitForTestCondition("The follow-up read never started") {
       await self.readsAfterEdit > 0
@@ -843,15 +837,6 @@ actor DraftServer: ClientTransport {
   func failEdits() {
     editsFail = true
   }
-}
-
-extension CurrentAccount {
-  static let onboardingStoreTest = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "onboarding-store-test-user",
-      image: nil, name: "Learner", username: "learner"))
 }
 
 /// The client reads dates with fractional seconds, as the API writes them.

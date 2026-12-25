@@ -259,9 +259,7 @@ extension GuideStep {
   }
 
   /// Lesson 1: its title once written, else about how long it takes.
-  static func lesson(
-    _ guide: OnboardingGuide, title: String?, state: State, kind: LessonKind = .ready
-  ) -> GuideStep {
+  static func lesson(_ guide: OnboardingGuide, title: String?, state: State) -> GuideStep {
     let detail: Text? =
       if let minutes = guide.lesson.preparationMinutes, title == nil {
         Text(
@@ -273,13 +271,8 @@ extension GuideStep {
 
     return GuideStep(
       id: "lesson", state: state,
-      symbol: kind == .writing ? "book" : title == nil ? "clock" : "play",
+      symbol: title == nil ? "clock" : "play",
       title: Text(OnboardingCopy.lessonOne), detail: detail)
-  }
-
-  enum LessonKind {
-    case ready
-    case writing
   }
 
   static func plan(state: State = .todo) -> GuideStep {

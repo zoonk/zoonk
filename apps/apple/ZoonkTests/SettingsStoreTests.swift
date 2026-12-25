@@ -70,7 +70,7 @@ final class SettingsStoreTests: XCTestCase {
         id: id, options: [], saved: .init(picks: [], studies: [], text: ""), status: nil,
         version: 1)
       var draft = ProfileDraft(unanswered)
-      draft.toggle(.ratherNotSay)
+      draft.toggleDeclinedByRow()
 
       XCTAssertTrue(draft.savesAChange(unanswered), "\(id)")
     }
@@ -82,7 +82,7 @@ final class SettingsStoreTests: XCTestCase {
       id: .work, options: [], saved: .init(picks: [], studies: [], text: ""),
       status: .answered, version: 1)
     var draft = ProfileDraft(emptied)
-    draft.toggle(.ratherNotSay)
+    draft.toggleDeclinedByRow()
 
     XCTAssertTrue(draft.savesAChange(emptied))
   }

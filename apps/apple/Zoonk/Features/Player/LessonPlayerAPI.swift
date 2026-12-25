@@ -617,7 +617,7 @@ struct LessonPlayerAPI: Sendable {
       let limit = (details?["limit"] ?? nil) as? [String: (any Sendable)?]
       let tierName = (limit?["tier"] ?? nil) as? String
       let periodName = (limit?["period"] ?? nil) as? String
-      let tier: LessonRunRefusal.Tier =
+      let tier: LearnerTier =
         switch tierName ?? (status == 403 ? "guest" : status == 402 ? "free" : "plus") {
         case "guest": .guest
         case "free": .free

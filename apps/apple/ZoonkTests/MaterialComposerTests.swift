@@ -740,10 +740,7 @@ final class MaterialComposerTests: XCTestCase {
   }
 
   private func makeStore(_ server: UploadServer) -> OnboardingStore {
-    let session = SessionStore.preview(account: .onboardingStoreTest)
-    return OnboardingStore(
-      clients: APIClientFactory(baseURL: URL(string: "https://api.zoonk.test")!, transport: server),
-      cache: AppCache(session: session), session: session)
+    AppDependencies.hosted(transport: server).onboardingStore
   }
 }
 

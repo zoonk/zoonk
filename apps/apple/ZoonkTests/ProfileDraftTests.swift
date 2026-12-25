@@ -74,7 +74,7 @@ final class ProfileDraftTests: XCTestCase {
       try sent(draft.skipInput),
       try decode(#"{"question":"addressForm","answer":{"declined":true}}"#))
     XCTAssertEqual(
-      try sent(ProfileDraft(declined.view).declining(.ratherNotSay).input), declined.answer)
+      try sent(ProfileDraft(declined.view).declining().input), declined.answer)
   }
 
   /// Saved favorites split as core splits them, each once, and save again joined by commas.

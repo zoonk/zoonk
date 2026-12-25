@@ -201,6 +201,7 @@
     "MistakeDrill.kind",
     "MockExam.examDocument",
     "MockExam.pacing",
+    "MockOption.pacing",
     "MockOptions.examDocument",
     "MockShape.kind",
     "MockSizeSource.formats",

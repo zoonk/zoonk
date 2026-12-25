@@ -218,7 +218,8 @@ struct PlacementTestFlow: View {
       number: attempt.answered + 1, total: attempt.questions, question: asked.question,
       labels: asked.labels, isSaving: isAnswering,
       failures: questionFailures, context: context, onReport: { showsSaveReport = true },
-      onAnswer: { submit($0, to: asked) }, onStop: { stop(attempt) }
+      onAnswer: { submit($0, to: asked) }, onStop: { stop(attempt) },
+      media: { EmptyView() }
     )
     .id(asked.question.itemId)
     // A question held behind the wait is timed from when it shows.

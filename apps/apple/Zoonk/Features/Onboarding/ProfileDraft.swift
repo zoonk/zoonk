@@ -24,12 +24,6 @@ extension Components.Schemas.PathOnboardingStep {
 /// One About you screen's answer as the learner makes it: built from what core saved, and turned
 /// back into the answer core takes, every field included.
 struct ProfileDraft: Equatable {
-  /// The row that declines a pick-one question instead of answering it. A question with several
-  /// picks declines by saving none.
-  enum Decline: Equatable {
-    case ratherNotSay
-  }
-
   static let otherOption = "other"
   /// Core's `MAX_SAYING_LENGTH`: how the learner learns best is kept as one of their sayings.
   static let sayingLimit = 300
@@ -40,13 +34,14 @@ struct ProfileDraft: Equatable {
   /// In pick order, which studies' subject fields follow. For `work`, the one status; for
   /// `addressForm`, the one form.
   private(set) var picks: [String]
-  private(set) var decline: Decline?
+  /// Only a pick-one question has the row; one with several picks declines by saving none.
+  private(set) var isDeclinedByRow = false
   /// Favorites, the job, the `other` condition's note or the support note. Typing answers the
   /// question, as a pick does. For tools, what's in the field and not yet added.
   var text: String {
     didSet {
       if !text.isEmpty {
-        decline = nil
+        isDeclinedByRow = false
       }
     }
   }
@@ -79,19 +74,13 @@ struct ProfileDraft: Equatable {
       subjects[study.field] = study.subject ?? ""
     }
 
-    decline =
-      if view.status == .declined && picks.isEmpty && text.isEmpty {
-        switch view.id {
-        case .addressForm, .work: .ratherNotSay
-        default: nil
-        }
-      } else {
-        nil
-      }
+    isDeclinedByRow =
+      view.status == .declined && picks.isEmpty && text.isEmpty
+      && (view.id == .addressForm || view.id == .work)
   }
 
   mutating func toggle(_ id: String) {
-    decline = nil
+    isDeclinedByRow = false
 
     if let index = picks.firstIndex(of: id) {
       picks.remove(at: index)
@@ -196,18 +185,18 @@ struct ProfileDraft: Equatable {
   private static let separators: Set<Character> = [",", ";", "、", "，", "\n", "\r", "\r\n"]
 
   /// Picking a declining row clears everything else, as any other pick clears it.
-  mutating func toggle(_ decline: Decline) {
-    if self.decline == decline {
-      self.decline = nil
+  mutating func toggleDeclinedByRow() {
+    if isDeclinedByRow {
+      isDeclinedByRow = false
     } else {
-      self = declining(decline)
+      self = declining()
     }
   }
 
   /// This question declined, whatever was picked or typed.
-  func declining(_ decline: Decline) -> ProfileDraft {
+  func declining() -> ProfileDraft {
     var draft = self
-    draft.decline = decline
+    draft.isDeclinedByRow = true
     draft.picks = []
     draft.text = ""
     draft.subjects = [:]
@@ -228,7 +217,7 @@ struct ProfileDraft: Equatable {
 
   /// Nothing picked, typed or declined.
   var isEmpty: Bool {
-    guard decline == nil else {
+    guard !isDeclinedByRow else {
       return false
     }
 
@@ -262,7 +251,7 @@ struct ProfileDraft: Equatable {
 
   /// Saving declines an empty screen.
   var isDeclined: Bool {
-    decline != nil || isEmpty
+    isDeclinedByRow || isEmpty
   }
 
   /// The job belongs to a status with work in it.

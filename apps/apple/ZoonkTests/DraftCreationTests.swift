@@ -98,7 +98,7 @@ final class DraftCreationTests: XCTestCase {
         """#.utf8))
   }
 
-  private let session = SessionStore.preview(account: .onboardingStoreTest)
+  private let session = SessionStore.preview(account: .planTestAccount)
 
   private func makeStore(_ server: DraftServer) -> OnboardingStore {
     OnboardingStore(

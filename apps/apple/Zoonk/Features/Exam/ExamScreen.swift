@@ -826,7 +826,7 @@ struct ExamFormatSection: View {
     let length = day.minutes.flatMap { minutes in
       minutes > 0
         ? String(
-          localized: "\(MockLabels.duration(minutes: minutes)) long", table: "Exam",
+          localized: "\(studyDuration(minutes: minutes)) long", table: "Exam",
           comment: "[duration] How long an exam day lasts, beside its date and start time")
         : nil
     }

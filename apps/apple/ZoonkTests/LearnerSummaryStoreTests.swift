@@ -8,7 +8,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
     let api = LearnerSummaryAPIStub(nextChanges: [.now.addingTimeInterval(-1), .distantFuture])
     let store = LearnerSummaryStore(
       api: api,
-      cache: AppCache(session: .preview(account: .summaryTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
 
     await store.summary.load()
     await store.refreshAtNextChange()
@@ -22,7 +22,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
     let api = LearnerSummaryAPIStub(nextChanges: [.distantFuture], switchError: .unavailable)
     let store = LearnerSummaryStore(
       api: api,
-      cache: AppCache(session: .preview(account: .summaryTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
 
     await store.summary.load()
     let switched = await store.switchGoal(to: "goal")
@@ -38,7 +38,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
     let api = LearnerSummaryAPIStub(nextChanges: [.distantFuture, .distantFuture])
     let store = LearnerSummaryStore(
       api: api,
-      cache: AppCache(session: .preview(account: .summaryTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
 
     await store.summary.load()
     let switched = await store.switchGoal(to: "goal")
@@ -54,7 +54,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
     let api = LearnerSummaryAPIStub(nextChanges: [.distantFuture], region: "AR")
     let store = LearnerSummaryStore(
       api: api,
-      cache: AppCache(session: .preview(account: .summaryTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
 
     await store.summary.load()
     await api.failReads()
@@ -70,7 +70,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
       nextChanges: [.distantFuture, .distantFuture], region: "AR", landsThenTimesOut: true)
     let store = LearnerSummaryStore(
       api: api,
-      cache: AppCache(session: .preview(account: .summaryTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
 
     await store.summary.load()
     let saved = await store.setTargetRegion("ES", goalID: "goal")
@@ -84,7 +84,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
     let api = LearnerSummaryAPIStub(nextChanges: [.distantFuture], contentCountry: "BR")
     let store = LearnerSummaryStore(
       api: api,
-      cache: AppCache(session: .preview(account: .summaryTestAccount)))
+      cache: AppCache(session: .preview(account: .planTestAccount)))
 
     await store.summary.load()
     await api.failReads()
@@ -102,7 +102,7 @@ final class LearnerSummaryStoreTests: XCTestCase {
     let plan = try await OneGoalSummary(kind: .exam).getSummary(token: "token")
     let noSelection = try await LearnerSummaryAPIStub(nextChanges: [.distantFuture], region: "AR")
       .getSummary(token: "token")
-    let session = SessionStore.preview(account: .summaryTestAccount)
+    let session = SessionStore.preview(account: .planTestAccount)
 
     func access(_ route: AppRoute, _ summary: LearnerSummary?) -> LearnerAccess {
       LearnerAccess(session: session, summary: summary, requirement: route.requirement)
@@ -160,21 +160,12 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
     return .saved(Self.row(country ?? "BR"), rebuild: .preparing)
   }
 
-  func retryRebuild(token: String, goalID: String) async throws {}
-  func setAudience(token: String, goalID: String, audience: String) async throws {}
-
   private static func row(_ code: String) -> ContentCountry {
     ContentCountry(code: code, name: code, kind: .content, editable: true, source: .picked)
   }
 
   func failReads() {
     readsFail = true
-  }
-
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
   }
 
   func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
@@ -223,7 +214,7 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
               contentCountry: Self.row(country))
           ]
         } ?? [],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
+      identity: LearnerIdentity(isAnonymous: false, userID: "learner"),
       level: nil,
       nextChangeAt: nextChanges.removeFirst(),
       places: LearnerPlaces(
@@ -239,17 +230,4 @@ private actor LearnerSummaryAPIStub: LearnerSummaryAPIClient {
       throw switchError
     }
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let summaryTestAccount = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false),
-      subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test",
-      id: "summary-test-user",
-      image: nil,
-      name: "Learner",
-      username: "learner"))
 }

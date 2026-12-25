@@ -179,7 +179,8 @@ private struct PausedToday {
   init(in test: XCTestCase, plans: PlanAPIStub) async throws {
     let dependencies = AppDependencies.hosted()
     let cache = AppCache(session: dependencies.sessionStore)
-    let learner = LearnerSummaryStore(api: PausedGoalSummary(), cache: cache)
+    let learner = LearnerSummaryStore(
+      api: OneGoalSummary(kind: .exam, status: .paused), cache: cache)
     await learner.summary.load()
     let tabs = PausedTabs()
 
@@ -236,45 +237,4 @@ private struct PausedTodayHost: View {
         .tag(1)
     }
   }
-}
-
-/// One paused goal, the active one.
-private struct PausedGoalSummary: LearnerSummaryAPIClient {
-  func getSummary(token: String) async throws -> LearnerSummary {
-    LearnerSummary(
-      activeGoalID: PageServer.goalID,
-      analytics: LearnerAnalytics(
-        disabled: false, goalKind: nil, plan: "free", planStage: nil, usageDataSharing: nil,
-        username: nil),
-      buddy: BuddyLook(), buddyName: nil,
-      goals: [
-        LearnerGoal(
-          id: PageServer.goalID, kind: .exam, language: "en", status: .paused,
-          targetDate: "2027-11-14", displayName: "ENEM", title: "ENEM")
-      ],
-      identity: LearnerIdentity(isAnonymous: false, signedInAt: .now, userID: "learner"),
-      level: nil, nextChangeAt: .distantFuture,
-      places: LearnerPlaces(
-        certificates: false, exam: true, lessons: false, mindMaps: false,
-        mistakes: false, speaking: false),
-      readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
-  }
-
-  func switchGoal(token: String, goalID: String) async throws {}
-  func setReadingScript(token: String, language: String, script: ReadingScript) async throws
-    -> Bool
-  {
-    true
-  }
-
-  func setTargetRegion(token: String, goalID: String, region: String?) async throws -> Bool {
-    true
-  }
-  func setContentCountry(token: String, goalID: String, country: String?) async throws
-    -> ContentCountryChange
-  {
-    .notOffered
-  }
-  func retryRebuild(token: String, goalID: String) async throws {}
-  func setAudience(token: String, goalID: String, audience: String) async throws {}
 }

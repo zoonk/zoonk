@@ -210,7 +210,8 @@ struct FocusTestFlow: View {
         let durationMs = Int(elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000)
         send(FocusSubmission(asked, answer: answer, durationMs: durationMs), to: asked)
       },
-      onStop: { send(FocusSubmission(asked), to: asked) }
+      onStop: { send(FocusSubmission(asked), to: asked) },
+      media: { EmptyView() }
     )
     .id("\(sitting.id):\(asked.question.itemId)")
     // A question held behind the wait is timed from when it shows.

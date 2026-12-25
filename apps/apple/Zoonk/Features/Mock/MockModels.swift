@@ -87,12 +87,11 @@ struct MockQuestion: Identifiable, Hashable, Sendable, Decodable {
   var writing: WritingPrompt?
   /// Nil for an essay.
   var practice: PracticeQuestion?
-  var wrongPenalty: Double?
 
   var id: String { itemId }
 
   private enum CodingKeys: String, CodingKey {
-    case area, context, format, itemId, number, question, set, writing, wrongPenalty
+    case area, context, format, itemId, number, question, set, writing
   }
 
   init(from decoder: any Decoder) throws {
@@ -105,7 +104,6 @@ struct MockQuestion: Identifiable, Hashable, Sendable, Decodable {
     question = try container.decode(String.self, forKey: .question)
     set = try container.decodeIfPresent(PracticeItemSet.self, forKey: .set)
     writing = try container.decodeIfPresent(WritingPrompt.self, forKey: .writing)
-    wrongPenalty = try container.decodeIfPresent(Double.self, forKey: .wrongPenalty)
     practice = format == .essay ? nil : try PracticeQuestion(from: decoder)
   }
 }
@@ -124,7 +122,6 @@ struct MockSection: Hashable, Decodable, Sendable {
     var mustAnswer: Bool
   }
 
-  var breakAfterMinutes: Int?
   var essays: Int
   var index: Int
   var minutes: Int
@@ -167,7 +164,6 @@ struct MockResult: Hashable, Decodable, Sendable {
   }
 
   struct Area: Hashable, Decodable, Sendable {
-    var colorKey: ExamAreaColor
     var correct: Double
     var name: String
     var points: Tally?
@@ -222,11 +218,9 @@ struct MockResult: Hashable, Decodable, Sendable {
   var coherence: Coherence?
   var correct: Double
   var irt: IRT?
-  var minutesUsed: Double
   /// Topics the plan moved earlier when this mock finished, as the plan names them.
   var movedTopics: [String]?
   var net: Net?
-  var plannedMinutes: Double
   /// Nil for an exam not scored in points.
   var points: MockPoints?
   var preparation: Preparation?
@@ -458,7 +452,6 @@ struct MockLeftOut: Hashable, OmittableAPIContent, Sendable {
 
 struct MockSizeSource: Hashable, Decodable, Sendable {
   enum Source: String, Decodable, Sendable {
-    case even
     case notice
     case pastEdition
     case unstated
@@ -469,16 +462,13 @@ struct MockSizeSource: Hashable, Decodable, Sendable {
     var url: String
   }
 
-  var formats: Source?
   var material: Bool
   var pastEdition: PastEdition?
   var questions: Source
-  var subjects: Source?
   var time: Source
 }
 
 struct PassMarks: Hashable, Decodable, Sendable {
-  var language: String
   var texts: [String]
 }
 
@@ -601,7 +591,6 @@ struct MockView: Hashable, Decodable, Sendable {
   var certificates: [CertificateFacts]
   var current: MockCurrent?
   var essays: [MockEssay]
-  var examDocument: ExamDocument
   var examQuestions: Int?
   var goalId: String?
   var leftOut: [MockLeftOut]
@@ -613,8 +602,6 @@ struct MockView: Hashable, Decodable, Sendable {
   var number: Int
   /// The finished mock still has open mistakes to practice.
   var practiceAvailable: Bool
-  /// `practice` where the exam shares one clock with its essay: the timer is pacing, not the board's.
-  var pacing: Pacing?
   var passMarks: PassMarks?
   var planItemId: String?
   var questions: Int
@@ -635,11 +622,6 @@ struct MockView: Hashable, Decodable, Sendable {
   var trueFalseLabels: PracticeTrueFalseLabels
   var verdict: MockVerdict?
   var week: StoryBeat.Week?
-
-  enum Pacing: String, Decodable, Sendable {
-    case official
-    case practice
-  }
 
   var currentSection: MockSection? {
     sections.first { $0.status == .current }
@@ -692,12 +674,7 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
     /// `needsChoice` when its questions wait for an exam choice.
     var availability: WritingAvailability?
     var kind: Kind
-    var minutes: Int?
     var name: String
-    var questions: Int?
-    var tasks: [WrittenTaskFact]?
-    /// When it's held ("Morning"), as the notice says.
-    var session: String?
   }
 
   var area: String?
@@ -705,13 +682,11 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var availability: WritingAvailability?
   var areas: [String]
   var day: Int?
-  var estimatedMinutes: Int
   var kind: MockShape.Kind
   /// How the learner last did on it, 0 to 100; absent before they sat it.
   var lastPercent: Int?
   var leftOut: [MockLeftOut]
   var minutes: Int
-  var pacing: MockView.Pacing?
   var questions: Int
   var sections: [Section]?
   var written: [String]
@@ -735,7 +710,6 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
 struct ExamMockSummary: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var blockId: String?
   var correct: Double
-  var examQuestions: Int?
   var finishedAt: Date
   var measure: Double
   var number: Int
@@ -767,10 +741,6 @@ struct MockOptions: Hashable, Decodable, Sendable {
   }
 
   var access: Access
-  /// Each area's color, by the exact name the options list it under.
-  var areaColors: [String: ExamAreaColor]
-  var examDocument: ExamDocument
-  var examName: String
   var lastMock: ExamMockSummary?
   var options: [MockOption]
   var requested: Requested?
