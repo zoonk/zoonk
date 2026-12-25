@@ -62,6 +62,9 @@ struct GuideAnswer: View {
         if look == .right {
           Image(systemName: "checkmark").foregroundStyle(.success).accessibilityHidden(true)
         }
+        if look == .struck, isSign(text) {
+          Image(systemName: "xmark").imageScale(.small).accessibilityHidden(true)
+        }
         if isCode {
           Text(verbatim: text)
             .typeStyle(.button.weight(.semibold).monospaced())
@@ -71,11 +74,16 @@ struct GuideAnswer: View {
         }
       }
     }
-    .buttonStyle(GuideChoiceStyle(look: look))
+    .buttonStyle(GuideChoiceStyle(look: look, strikes: !isSign(text)))
     .modifier(PickKey(index: look == .open ? index : nil))
     .disabled(look != .open)
     .accessibilityValue(verdict(look))
     .nudged(isNudged && look == .open)
+  }
+
+  /// A line through an answer this short hides it, so a cross before it says it's out.
+  private func isSign(_ text: String) -> Bool {
+    LessonRichText.spoken(text).count <= 3
   }
 
   private func verdict(_ look: GuideChoiceStyle.Look) -> Text {
@@ -125,13 +133,14 @@ struct GuideChoiceStyle: ButtonStyle {
   }
 
   let look: Look
+  let strikes: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   func makeBody(configuration: Configuration) -> some View {
     let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
 
     configuration.label
-      .strikethrough(look == .struck)
+      .strikethrough(look == .struck && strikes)
       .multilineTextAlignment(.center)
       .foregroundStyle(ink)
       .padding(.horizontal, 14)
