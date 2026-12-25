@@ -4,7 +4,7 @@ import {
 } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
 import { checkLevelTestQuestions } from "@zoonk/ai/tasks/language/check-level-test-questions";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { levelTestBankCheckWorkflow } from "./level-test-bank-check-workflow";
 
@@ -19,15 +19,15 @@ async function storeUncheckedBank(passage: string) {
     })),
   );
 
-  await prisma.languageLevelTest.create({
-    data: {
+  await db
+    .insert(tables.languageLevelTests)
+    .values({
       ...pair,
       content: { questions, speaking: [] },
       model: "test",
       promptVersion: "test",
       runId: crypto.randomUUID(),
-    },
-  });
+    });
 
   return { pair, questions };
 }
@@ -53,7 +53,7 @@ describe(levelTestBankCheckWorkflow, () => {
         .mock.calls.map(([input]) => [input.questions.length, input.serviceTier]),
     ).toStrictEqual(LEVEL_TEST_LEVELS.map(() => [4, "flex"]));
 
-    const row = await prisma.languageLevelTest.findUniqueOrThrow({ where: { languagePair: pair } });
+    const row = foundRow(await db.query.languageLevelTests.findFirst({ where: { ...pair } }));
 
     expect(row.checkedAt).toStrictEqual(expect.any(Date));
 

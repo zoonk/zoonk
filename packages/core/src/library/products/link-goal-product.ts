@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 
 export type GoalProductLink = { productId: string; productReleaseId: string | null };
@@ -17,18 +17,18 @@ export async function linkGoalToProduct({
   goalId: string;
   link: GoalProductLink | null;
 }): Promise<boolean> {
-  const goal = await prisma.goal.findUnique({ select: { userId: true }, where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({ columns: { userId: true }, where: { id: goalId } });
 
   if (!goal) {
     return false;
   }
 
   return writeLearnerChange({ goalIds: [goalId], userId: goal.userId }, async (tx) => {
-    const { count } = await tx.goal.updateMany({
-      data: { productCheckedAt: new Date(), ...link },
-      where: { id: goalId },
-    });
+    const { rowCount } = await tx
+      .update(tables.goals)
+      .set({ productCheckedAt: new Date(), ...link })
+      .where(eq(tables.goals.id, goalId));
 
-    return count > 0 ? true : unchanged(false);
+    return rowCount ? true : unchanged(false);
   });
 }

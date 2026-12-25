@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
@@ -14,8 +14,9 @@ const provenance = { generatedAt: new Date(), model: "test", promptVersion: "tes
 async function saveExamGraph(placed: readonly { courseId: string; skillId: string }[]) {
   const blueprint = await examBlueprintFixture({ language: "pt" });
 
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       ...provenance,
       examBlueprintId: blueprint.id,
       graph: {
@@ -32,8 +33,7 @@ async function saveExamGraph(placed: readonly { courseId: string; skillId: strin
       },
       language: blueprint.language,
       runId: randomUUID(),
-    },
-  });
+    });
 }
 
 describe(listExamCourses, () => {

@@ -87,7 +87,7 @@ function propertyNamed(object, name) {
     : undefined;
 }
 
-/** A `select` that names a text column, or a whole row (`true`, an `include`, no `select`). */
+/** `columns` that name a text column, or a whole row (`true`, or no `columns`). */
 function readsText(pick) {
   if (pick?.type === "Literal") {
     return pick.value === true;
@@ -97,12 +97,12 @@ function readsText(pick) {
     return false;
   }
 
-  const select = propertyNamed(pick, "select");
+  const columns = propertyNamed(pick, "columns");
 
   return (
-    !select ||
-    (select.type === "ObjectExpression" &&
-      select.properties.some(
+    !columns ||
+    (columns.type === "ObjectExpression" &&
+      columns.properties.some(
         (property) =>
           TEXT_COLUMNS.has(property.key?.name) &&
           !(property.value?.type === "Literal" && property.value.value === false),
@@ -110,20 +110,18 @@ function readsText(pick) {
   );
 }
 
-/** Follows `include` and `select` through relations to the exam's own row. */
+/** Follows `with` through relations to the exam's own row. */
 function readsBlueprintThrough(query) {
-  return ["include", "select"].some((key) => {
-    const picks = propertyNamed(query, key);
+  const relations = propertyNamed(query, "with");
 
-    return (
-      picks?.type === "ObjectExpression" &&
-      picks.properties.some((property) =>
-        property.key?.name === "examBlueprint"
-          ? readsText(property.value)
-          : readsBlueprintThrough(property.value),
-      )
-    );
-  });
+  return (
+    relations?.type === "ObjectExpression" &&
+    relations.properties.some((property) =>
+      property.key?.name === "examBlueprint"
+        ? readsText(property.value)
+        : readsBlueprintThrough(property.value),
+    )
+  );
 }
 
 function readsOfficialText(node) {
@@ -136,10 +134,20 @@ function readsOfficialText(node) {
 
   const onBlueprint =
     callee.object.type === "MemberExpression" &&
-    callee.object.property.name === "examBlueprint" &&
+    callee.object.property.name === "examBlueprints" &&
     callee.property.name?.startsWith("find");
 
   return onBlueprint ? readsText(query) : readsBlueprintThrough(query);
+}
+
+/** `tables.examBlueprints.structure`, as `select` names a column. */
+function namesTextColumn({ object, property }) {
+  return (
+    TEXT_COLUMNS.has(property.name) &&
+    object.type === "MemberExpression" &&
+    object.property.name === "examBlueprints" &&
+    object.object.name === "tables"
+  );
 }
 
 export default defineRule({
@@ -147,14 +155,6 @@ export default defineRule({
     let official = false;
 
     return {
-      before() {
-        const path = context.filename.replaceAll("\\", "/");
-
-        official =
-          OFFICIAL_WORK.test(path) ||
-          OFFICIAL_FILES.some((file) => path.endsWith(`/packages/core/src/${file}`));
-      },
-
       CallExpression(node) {
         if (!official && readsOfficialText(node)) {
           context.report({ messageId: "learner", node });
@@ -171,6 +171,19 @@ export default defineRule({
             context.report({ messageId: "learner", node: specifier });
           }
         }
+      },
+
+      MemberExpression(node) {
+        if (!official && namesTextColumn(node)) {
+          context.report({ messageId: "learner", node });
+        }
+      },
+      before() {
+        const path = context.filename.replaceAll("\\", "/");
+
+        official =
+          OFFICIAL_WORK.test(path) ||
+          OFFICIAL_FILES.some((file) => path.endsWith(`/packages/core/src/${file}`));
       },
     };
   },

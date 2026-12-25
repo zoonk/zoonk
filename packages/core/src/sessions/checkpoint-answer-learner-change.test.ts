@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -54,7 +54,7 @@ async function setup() {
 }
 
 async function versions({ plan }: Awaited<ReturnType<typeof setup>>) {
-  const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+  const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
   return { inputVersion: saved.inputVersion };
 }
 

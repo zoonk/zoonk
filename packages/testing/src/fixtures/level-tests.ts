@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 
 /** A private-use language with a random script subtag so test pairs stay distinct and Intl-readable. */
 export function fixtureLanguageCode(): string {
@@ -52,16 +52,18 @@ export function storeLevelTestBankFixture({
   content: object;
   pair: { language: string; targetLanguage: string };
 }) {
-  return prisma.languageLevelTest.create({
-    data: {
+  return db
+    .insert(tables.languageLevelTests)
+    .values({
       ...pair,
       audioOwedAt: new Date(),
       content: { ...content, voicing: true },
       model: "test",
       promptVersion: "test",
       runId: randomUUID(),
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /** `count` kept level tests that each gave `picks`: question id to option, null for "I don't know". */
@@ -84,14 +86,16 @@ export async function recordedLevelTestsFixture({
     id,
   }));
 
-  await prisma.anonymousLevelTest.createMany({
-    data: Array.from({ length: count }, () => ({
-      ...pair,
-      answers,
-      bankRunId: runId,
-      id: randomUUID(),
-      questions: [],
-      startScore,
-    })),
-  });
+  await db
+    .insert(tables.anonymousLevelTests)
+    .values(
+      Array.from({ length: count }, () => ({
+        ...pair,
+        answers,
+        bankRunId: runId,
+        id: randomUUID(),
+        questions: [],
+        startScore,
+      })),
+    );
 }

@@ -1,5 +1,13 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type StudySessionBlock,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
@@ -28,7 +36,7 @@ export async function fillCheckpointQuestions({
   afterWriting = false,
   block,
   goal,
-  tx = prisma,
+  tx = db,
   userId,
 }: {
   afterWriting?: boolean;
@@ -63,17 +71,20 @@ export async function fillCheckpointQuestions({
     return false;
   }
 
-  await tx.studySessionBlock.update({
-    data: {
-      estimatedMinutes: getCheckpointMinutes(itemIds.length),
-      payload: {
-        ...payload,
-        checkpoint: { ...checkpoint, passMark: getPassMark(itemIds.length) },
-        itemIds,
-      },
-    },
-    where: { id: block.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.studySessionBlocks)
+      .set({
+        estimatedMinutes: getCheckpointMinutes(itemIds.length),
+        payload: {
+          ...payload,
+          checkpoint: { ...checkpoint, passMark: getPassMark(itemIds.length) },
+          itemIds,
+        },
+      })
+      .where(eq(tables.studySessionBlocks.id, block.id))
+      .returning({ id: tables.studySessionBlocks.id }),
+  );
 
   return true;
 }

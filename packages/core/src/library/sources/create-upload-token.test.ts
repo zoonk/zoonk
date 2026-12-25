@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { issueSignedToken } from "@vercel/blob";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -100,10 +100,10 @@ describe(createSourceUploadToken, () => {
 
     mockGuestSession(user.id);
 
-    await prisma.learningEvent.update({
-      data: { endedAt: new Date() },
-      where: { id: sketch.runId },
-    });
+    await db
+      .update(tables.learningEvents)
+      .set({ endedAt: new Date() })
+      .where(eq(tables.learningEvents.id, sketch.runId));
 
     await expect(createSourceUploadToken(photo())).resolves.toMatchObject({
       status: "invalidPathname",
@@ -111,10 +111,10 @@ describe(createSourceUploadToken, () => {
 
     expect(issueSignedToken).not.toHaveBeenCalled();
 
-    await prisma.learningEvent.update({
-      data: { contentIds: { deferredStepIds: [sketch.stepId], lessonId: lesson.id } },
-      where: { id: sketch.runId },
-    });
+    await db
+      .update(tables.learningEvents)
+      .set({ contentIds: { deferredStepIds: [sketch.stepId], lessonId: lesson.id } })
+      .where(eq(tables.learningEvents.id, sketch.runId));
 
     await expect(createSourceUploadToken(photo())).resolves.toMatchObject({ status: "ready" });
   });
@@ -160,9 +160,9 @@ describe(createSourceUploadToken, () => {
 
     const id = getAnswerAttemptId({ key: attemptId, questionId: sketch.stepId, userId: user.id });
 
-    await prisma.modelGrade.create({
-      data: { id, questionId: sketch.stepId, result: { checked: false }, userId: user.id },
-    });
+    await db
+      .insert(tables.modelGrades)
+      .values({ id, questionId: sketch.stepId, result: { checked: false }, userId: user.id });
 
     await expect(createSourceUploadToken(input)).resolves.toMatchObject({
       status: "invalidPathname",
@@ -220,7 +220,7 @@ describe(createSourceUploadToken, () => {
     });
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "upload", userId: user.id })),
     ).resolves.toBe(3);
 
     expect(issueSignedToken).toHaveBeenCalledTimes(4);
@@ -319,7 +319,10 @@ describe(createSourceUploadToken, () => {
     ).resolves.toStrictEqual({ status: "invalidPathname" });
 
     expect(issueSignedToken).not.toHaveBeenCalled();
-    await expect(prisma.usageRecord.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("refuses once today's or the rolling month's uploads are used up, saying which", async () => {
@@ -378,7 +381,7 @@ describe(createSourceUploadToken, () => {
 
   it("gives a guest two small uploads, so a blurry photo can be taken again", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
     mockGuestSession(guest.id);
 
     const sign = () => createSourceUploadToken({ pathname: uploadPathname(guest.id) });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -59,10 +59,9 @@ test.describe("Quick explanations", () => {
     await expect(page).toHaveURL(/\/explain\/[0-9a-f-]{36}$/u);
     await expect(page.getByRole("heading", { name: "How a microwave works" })).toBeVisible();
 
-    const goal = await prisma.goal.findFirstOrThrow({
-      include: { user: true },
-      where: { prompt: question },
-    });
+    const goal = foundRow(
+      await db.query.goals.findFirst({ where: { prompt: question }, with: { user: true } }),
+    );
 
     expect(goal).toMatchObject({ kind: "explain", title: "How a microwave works" });
     expect(goal.details).toMatchObject({ question });
@@ -112,10 +111,10 @@ test.describe("Quick explanations", () => {
         await release.promise;
 
         await Promise.all([
-          prisma.plan.update({
-            data: { graph: { skills: plannedSkills([skill]) } },
-            where: { id: plan.id },
-          }),
+          db
+            .update(tables.plans)
+            .set({ graph: { skills: plannedSkills([skill]) } })
+            .where(eq(tables.plans.id, plan.id)),
           planItemFixture({
             kind: "lesson",
             lessonId: played.lesson.id,
@@ -204,10 +203,10 @@ test.describe("Quick explanations", () => {
     await page.route(
       `**/v1/generations/${runId}/events**`,
       async (route) => {
-        await prisma.goal.update({
-          data: { details: { declined: true, question: "how do I pick a lock?" } },
-          where: { id: goal.id },
-        });
+        await db
+          .update(tables.goals)
+          .set({ details: { declined: true, question: "how do I pick a lock?" } })
+          .where(eq(tables.goals.id, goal.id));
 
         const events = [
           { entityId: goal.id, status: "started", step: "classifyQuestion" },

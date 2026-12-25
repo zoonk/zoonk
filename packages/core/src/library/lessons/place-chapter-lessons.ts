@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
 import { getChapterCacheTags } from "../chapters/chapter-cache-tags";
@@ -15,24 +15,32 @@ export async function placeChapterLessons({
   tools?: ChapterTool[];
 }): Promise<void> {
   const [chapter, lessons] = await Promise.all([
-    prisma.chapter.findUniqueOrThrow({
-      select: { organizationId: true, ownerId: true, visibility: true },
-      where: { id: chapterId },
-    }),
-    prisma.lesson.findMany({
-      select: { organizationId: true, ownerId: true, visibility: true },
+    db.query.chapters
+      .findFirst({
+        columns: { organizationId: true, ownerId: true, visibility: true },
+        where: { id: chapterId },
+      })
+      .then(foundRow),
+    db.query.lessons.findMany({
+      columns: { organizationId: true, ownerId: true, visibility: true },
       where: { id: { in: [...lessonIds] } },
     }),
   ]);
 
   lessons.forEach((lesson) => assertPlacementVisibility({ child: lesson, container: chapter }));
 
-  await prisma.$transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockChapterLessons(tx, chapterId);
     await placeChapterLessonsInTransaction(tx, { chapterId, lessonIds });
 
     if (tools) {
-      await tx.chapter.update({ data: { tools }, where: { id: chapterId } });
+      foundRow(
+        await tx
+          .update(tables.chapters)
+          .set({ tools })
+          .where(eq(tables.chapters.id, chapterId))
+          .returning({ id: tables.chapters.id }),
+      );
     }
   });
 
@@ -41,16 +49,20 @@ export async function placeChapterLessons({
 
 /** Call before reading or replacing a chapter's lesson order, which two lessons split at once both move. */
 export async function lockChapterLessons(tx: TransactionClient, chapterId: string): Promise<void> {
-  await tx.$queryRaw`SELECT id FROM library_chapters WHERE id = ${chapterId}::uuid FOR NO KEY UPDATE`;
+  await tx.execute(
+    sql`SELECT id FROM library_chapters WHERE id = ${chapterId}::uuid FOR NO KEY UPDATE`,
+  );
 }
 
 export async function placeChapterLessonsInTransaction(
   tx: TransactionClient,
   { chapterId, lessonIds }: { chapterId: string; lessonIds: readonly string[] },
 ): Promise<void> {
-  await tx.chapterLesson.deleteMany({ where: { chapterId } });
+  await tx.delete(tables.chapterLessons).where(eq(tables.chapterLessons.chapterId, chapterId));
 
-  await tx.chapterLesson.createMany({
-    data: lessonIds.map((lessonId, position) => ({ chapterId, lessonId, position })),
-  });
+  if (lessonIds.length > 0) {
+    await tx
+      .insert(tables.chapterLessons)
+      .values(lessonIds.map((lessonId, position) => ({ chapterId, lessonId, position })));
+  }
 }

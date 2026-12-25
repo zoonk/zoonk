@@ -1,6 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { getAiSpendSince } from "./_utils/ai-spend-since";
 
 const TOP_SPENDERS = 20;
@@ -17,18 +17,19 @@ export async function listTopAiSpendingGoals(days: number) {
 
   const since = await getAiSpendSince(days);
 
-  const rows = await prisma.$queryRaw<SpenderRow[]>`
+  const { rows } = await db.execute<SpenderRow>(sql`
     SELECT goal_id AS id, COUNT(*) AS calls, SUM(cost_usd) AS cost_usd
     FROM ai_calls
     WHERE created_at >= ${since} AND goal_id IS NOT NULL
     GROUP BY goal_id
     ORDER BY SUM(cost_usd) DESC NULLS LAST
     LIMIT ${TOP_SPENDERS}
-  `;
+  `);
 
-  const goals = await prisma.goal.findMany({
-    select: { id: true, kind: true, title: true, user: { select: { email: true, id: true } } },
+  const goals = await db.query.goals.findMany({
+    columns: { id: true, kind: true, title: true },
     where: { id: { in: rows.map((row) => row.id) } },
+    with: { user: { columns: { email: true, id: true } } },
   });
 
   const goalsById = new Map(goals.map((goal) => [goal.id, goal]));
@@ -42,17 +43,17 @@ export async function listTopAiSpendingLearners(days: number) {
 
   const since = await getAiSpendSince(days);
 
-  const rows = await prisma.$queryRaw<SpenderRow[]>`
+  const { rows } = await db.execute<SpenderRow>(sql`
     SELECT user_id AS id, COUNT(*) AS calls, SUM(cost_usd) AS cost_usd
     FROM ai_calls
     WHERE created_at >= ${since} AND user_id IS NOT NULL
     GROUP BY user_id
     ORDER BY SUM(cost_usd) DESC NULLS LAST
     LIMIT ${TOP_SPENDERS}
-  `;
+  `);
 
-  const users = await prisma.user.findMany({
-    select: { email: true, id: true, isAnonymous: true, name: true },
+  const users = await db.query.users.findMany({
+    columns: { email: true, id: true, isAnonymous: true, name: true },
     where: { id: { in: rows.map((row) => row.id) } },
   });
 

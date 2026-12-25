@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { BIOGRAPHY_QUESTIONS } from "@zoonk/core/profile/questions/profile-question-rules";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { expect, test } from "./fixtures";
@@ -59,8 +59,8 @@ test("questions about the learner lead to the plan; a skipped one isn't asked ag
   await expect(planReveal(page)).toBeVisible();
 
   const [answers, facts] = await Promise.all([
-    prisma.profileAnswer.findMany({ where: { userId: noProgressUser.id } }),
-    prisma.memoryFact.findMany({ where: { status: "active", userId: noProgressUser.id } }),
+    db.query.profileAnswers.findMany({ where: { userId: noProgressUser.id } }),
+    db.query.memoryFacts.findMany({ where: { status: "active", userId: noProgressUser.id } }),
   ]);
 
   expect(answers.map(({ outcome, question }) => ({ outcome, question }))).toStrictEqual([
@@ -156,7 +156,7 @@ test("the tools question comes last with the learner's own list, takes any numbe
 
   await expect
     .poll(async () => {
-      const facts = await prisma.memoryFact.findMany({
+      const facts = await db.query.memoryFacts.findMany({
         where: { status: "active", userId: noProgressUser.id },
       });
 
@@ -207,7 +207,7 @@ test("picked conditions are saved with Something else's words, and the next scre
   // The next screen shows while the answer saves.
   await expect
     .poll(async () => {
-      const conditions = await prisma.learnerCondition.findMany({
+      const conditions = await db.query.learnerConditions.findMany({
         orderBy: { condition: "asc" },
         where: { userId: noProgressUser.id },
       });

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LanguageSkill, type LanguageSkillLevel, prisma } from "@zoonk/db";
+import { type LanguageSkill, type LanguageSkillLevel, db } from "@zoonk/db";
 import { formatCefrScore, parseCefrScore } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { readLanguageAim } from "../aims/language-aims";
@@ -52,7 +52,7 @@ export async function loadLanguageSkillLevels({
   language: string;
   userId: string;
 }): Promise<LanguageSkillLevelView[]> {
-  const rows = await prisma.languageSkillLevel.findMany({ where: { language, userId } });
+  const rows = await db.query.languageSkillLevels.findMany({ where: { language, userId } });
 
   return LANGUAGE_SKILLS.flatMap((skill) => {
     const row = rows.find((item) => item.skill === skill);

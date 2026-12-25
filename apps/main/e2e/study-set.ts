@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -118,7 +118,12 @@ async function writeEarlierPlan({
 
   const [session] = await Promise.all([
     studySessionFixture({ goalId, localDate: past, userId }),
-    prisma.lesson.update({ data: { setAsideAt: past }, where: { id: withdrawn.lessonId } }),
+    db
+      .update(tables.lessons)
+      .set({ setAsideAt: past })
+      .where(eq(tables.lessons.id, withdrawn.lessonId))
+      .returning()
+      .then(foundRow),
     ...rows.map((row, position) => planItemFixture({ ...row, planId, position, stage: null })),
     planItemFixture({
       kind: "boss",
@@ -247,27 +252,27 @@ export function findTodayStart(page: Page) {
 
 /** Two blocks' lessons have been studied; the second block's practice is still to do. */
 export async function seedPracticeStop(goalId: string) {
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
     orderBy: { position: "asc" },
     where: { plan: { goalId } },
   });
 
   const practice = items.findLast((item) => item.kind === "practice");
 
-  await prisma.planItem.updateMany({
-    data: { completedAt: new Date(), status: "done" },
-    where: { plan: { goalId }, position: { lt: practice?.position ?? 0 } },
-  });
+  await db
+    .update(tables.planItems)
+    .set({ completedAt: new Date(), status: "done" })
+    .where(matching.planItems({ plan: { goalId }, position: { lt: practice?.position ?? 0 } }));
 }
 
 /** A full mock exam the learner asked for today. */
 export async function seedDatedMock(goalId: string) {
   const from = utcDay(0).toISOString().slice(0, "YYYY-MM-DD".length);
 
-  await prisma.plan.update({
-    data: { settings: { mocks: { turns: [{ day: null, from, id: randomUUID() }] } } },
-    where: { goalId },
-  });
+  await db
+    .update(tables.plans)
+    .set({ settings: { mocks: { turns: [{ day: null, from, id: randomUUID() }] } } })
+    .where(eq(tables.plans.goalId, goalId));
 }
 
 /** Enough lessons studied before the path's own for the first mock to be due. */

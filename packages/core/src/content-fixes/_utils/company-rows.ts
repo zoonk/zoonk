@@ -1,4 +1,4 @@
-import { type Sql, type TransactionClient, sql } from "@zoonk/db";
+import { type SQL, type TransactionClient, sql } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
@@ -27,14 +27,15 @@ async function findCompanyIds(
    * here, so none can skip the rule. It starts from the lesson it's given: listing the company's
    * lessons first would read every lesson there is.
    */
-  const isSeenLesson = (lessonId: Sql) => sql`EXISTS (
+  const isSeenLesson = (lessonId: SQL) => sql`EXISTS (
     SELECT 1 FROM library_lessons l
     WHERE l.id = ${lessonId} AND l.organization_id = ${organizationId}::uuid
       AND (${seesTeam} OR l.visibility = 'public'))`;
 
   // An explanation our AI wrote holds what someone typed, so the company reaches only its own.
-  const rows = await db.$queryRaw<{ id: string }[]>(sql`
-    WITH asked AS (SELECT unnest(${ids}::uuid[]) AS id)
+  const rows = (
+    await db.execute<{ id: string }>(sql`
+    WITH asked AS (SELECT unnest(${sql.param(ids)}::uuid[]) AS id)
     SELECT asked.id::text AS id FROM asked WHERE
       asked.id = ${organizationId}::uuid
       OR EXISTS (SELECT 1 FROM products row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
@@ -72,7 +73,8 @@ async function findCompanyIds(
       OR EXISTS (SELECT 1 FROM lesson_skills link WHERE link.skill_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
       OR EXISTS (SELECT 1 FROM lesson_words link WHERE link.word_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
       OR EXISTS (SELECT 1 FROM lesson_sentences link WHERE link.sentence_id = asked.id AND ${isSeenLesson(sql`link.lesson_id`)})
-  `);
+  `)
+  ).rows;
 
   return new Set(rows.map((row) => row.id));
 }

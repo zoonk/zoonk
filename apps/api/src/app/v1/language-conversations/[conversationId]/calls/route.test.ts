@@ -14,7 +14,7 @@ import {
   languageConversationSetupSchema,
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { NextRequest } from "next/server";
@@ -118,7 +118,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith(connected?.sessionId);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      db.query.liveCallConnections.findFirst({ where: { id: setup.connectionId } }).then(foundRow),
     ).resolves.toMatchObject({ endReason: "learner", state: "ended" });
   });
 
@@ -134,7 +134,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     await expect(response.json()).resolves.toMatchObject({ error: { code: "CALL_RETRYABLE" } });
 
     await expect(
-      prisma.liveCallConnection.findFirstOrThrow({ where: { conversationId } }),
+      db.query.liveCallConnections.findFirst({ where: { conversationId } }).then(foundRow),
     ).resolves.toMatchObject({ costMicros: 0, endReason: "failed", state: "ended" });
 
     expect(createGeminiLiveSession).not.toHaveBeenCalled();
@@ -194,7 +194,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     await expect(statusOf(endCall(conversationId, setup.connectionId))).resolves.toBe(204);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      db.query.liveCallConnections.findFirst({ where: { id: setup.connectionId } }).then(foundRow),
     ).resolves.toMatchObject({ state: "live" });
   });
 
@@ -224,7 +224,7 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     ).resolves.toBe(400);
 
     await expect(
-      prisma.liveCallConnection.findUniqueOrThrow({ where: { id: setup.connectionId } }),
+      db.query.liveCallConnections.findFirst({ where: { id: setup.connectionId } }).then(foundRow),
     ).resolves.toMatchObject({ startedAt: null, state: "reserved" });
 
     expect(createGeminiLiveSession).not.toHaveBeenCalled();

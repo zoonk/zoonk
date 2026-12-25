@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { getSession } from "../../users/get-session";
@@ -82,9 +82,7 @@ async function resolveStepExampleLine({
     return { canRequest: false, line: null, status: "ready" };
   }
 
-  const cached = await prisma.stepExampleLine.findUnique({
-    where: { userStep: { stepId, userId } },
-  });
+  const cached = await db.query.stepExampleLines.findFirst({ where: { stepId, userId } });
 
   if (cached?.contextKey === context.key) {
     return { canRequest: false, line: cached.text, status: "ready" };

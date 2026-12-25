@@ -1,5 +1,5 @@
 import { judgePractitionerAudience } from "@zoonk/ai/tasks/profile/practitioner-audience";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -77,10 +77,13 @@ describe("answers the build didn't wait for", () => {
     await expect(judgeGoalAudience({ goalId: goal.id })).resolves.toBeNull();
     await expect(startGoalAudienceBuild(goal.id)).resolves.toBeNull();
 
-    const revealed = await prisma.goal.update({
-      data: { planRevealedAt: new Date() },
-      where: { id: goal.id },
-    });
+    const revealed = foundRow(
+      await db
+        .update(tables.goals)
+        .set({ planRevealedAt: new Date() })
+        .where(eq(tables.goals.id, goal.id))
+        .returning(),
+    );
 
     const plan = await planFixture({
       goalId: goal.id,
@@ -95,7 +98,9 @@ describe("answers the build didn't wait for", () => {
       changeOwnLevel({ goalId: goal.id, input: { audience: "practitioner", timeZone: "UTC" } }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(0);
 
     await expect(listOwed(user.id)).resolves.not.toContainEqual(
       expect.objectContaining({ kind: "judgeGoalAudience" }),
@@ -141,7 +146,10 @@ describe("answers the build didn't wait for", () => {
     await replyWithJob("Family doctor");
 
     await expect(
-      prisma.followUp.count({ where: { kind: "judgeGoalAudience", userId: user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "judgeGoalAudience", userId: user.id }),
+      ),
     ).resolves.toBe(51);
   });
 
@@ -238,7 +246,9 @@ describe("judging the current evidence", () => {
 
     await expect(startGoalAudienceBuild(goal.id)).resolves.toBe("practitioner");
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       audience: "practitioner",
       audienceEvidenceHash: expect.stringMatching(/^[a-f0-9]{64}$/u),
     });
@@ -276,7 +286,7 @@ describe("judging the current evidence", () => {
     await expect(startGoalAudienceBuild(goal.id)).resolves.toBe("practitioner");
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
     ).resolves.toBe(1);
 
     expect(judgePractitionerAudience).toHaveBeenCalledTimes(3);
@@ -328,7 +338,7 @@ describe("judging the current evidence", () => {
       await expect(startGoalAudienceBuild(goal.id)).resolves.toBe("practitioner");
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "assist", userId: user.id } }),
+        db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
       ).resolves.toBe(1);
     } finally {
       vi.useRealTimers();
@@ -355,10 +365,9 @@ describe("judging the current evidence", () => {
     await updateMemoryFact({ factId: fact.id, input: { category: "context" } });
     await finishJudging(goal.id);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      audienceEvidenceHash: null,
-      audienceJudgedPractitioner: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audienceEvidenceHash: null, audienceJudgedPractitioner: null });
 
     expect(judgePractitionerAudience).toHaveBeenCalledOnce();
   });
@@ -380,14 +389,16 @@ describe("judging the current evidence", () => {
     await started.promise;
     await replyWithJob("Accountant");
     await finishJudging(goal.id);
-    const newer = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const newer = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     slow.resolve(result(true));
     await original;
 
     expect(newer.audienceJudgedPractitioner).toBe(false);
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       audienceEvidenceHash: newer.audienceEvidenceHash,
       audienceJudgedPractitioner: false,
     });
@@ -401,7 +412,10 @@ describe("judging the current evidence", () => {
 
     expect(verdict).not.toBeNull();
 
-    await prisma.goal.update({ data: { audienceChoice: "general" }, where: { id: goal.id } });
+    await db
+      .update(tables.goals)
+      .set({ audienceChoice: "general" })
+      .where(eq(tables.goals.id, goal.id));
 
     if (verdict) {
       await saveGoalAudienceVerdict({ goalId: goal.id, verdict });
@@ -409,7 +423,9 @@ describe("judging the current evidence", () => {
 
     await expect(startGoalAudienceBuild(goal.id)).resolves.toBeNull();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({
       audience: null,
       audienceChoice: "general",
       audienceJudgedPractitioner: null,
@@ -428,15 +444,16 @@ describe("judging the current evidence", () => {
     await replyWithJob("Family doctor");
     await finishJudging(goal.id);
 
-    await expect(prisma.planChange.count({ where: { planId: plan.id } })).resolves.toBe(0);
+    await expect(
+      db.$count(tables.planChanges, eq(tables.planChanges.planId, plan.id)),
+    ).resolves.toBe(0);
 
     await expect(listOwed(user.id)).resolves.not.toContainEqual(
       expect.objectContaining({ kind: "rebuildGoalCurriculum" }),
     );
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      audience: null,
-      audienceJudgedPractitioner: true,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ audience: null, audienceJudgedPractitioner: true });
   });
 });

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -12,14 +12,17 @@ describe(rebuildGoalCurriculumWorkflow, () => {
     const goal = await goalFixture({ planRevealedAt: null, userId: user.id });
     await planFixture({ goalId: goal.id });
 
-    const followUp = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: user.id,
-      },
-    });
+    const followUp = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { goalId: goal.id },
+          key: goal.id,
+          kind: "rebuildGoalCurriculum",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     mockHookConflict(
       { returnValue: Promise.resolve(null), runId: "another-owner" },
@@ -30,10 +33,12 @@ describe(rebuildGoalCurriculumWorkflow, () => {
       /still being rebuilt/u,
     );
 
-    await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
+      1,
+    );
 
     await expect(
-      prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+      db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
     ).resolves.toMatchObject({ buildFailedAt: expect.any(Date) });
   });
 
@@ -42,18 +47,21 @@ describe(rebuildGoalCurriculumWorkflow, () => {
     const goal = await goalFixture({ kind: "exam", planRevealedAt: null, userId: user.id });
     await planFixture({ goalId: goal.id });
 
-    const followUp = await prisma.followUp.create({
-      data: {
-        input: { goalId: goal.id },
-        key: goal.id,
-        kind: "rebuildGoalCurriculum",
-        userId: user.id,
-      },
-    });
+    const followUp = foundRow(
+      await db
+        .insert(tables.followUps)
+        .values({
+          input: { goalId: goal.id },
+          key: goal.id,
+          kind: "rebuildGoalCurriculum",
+          userId: user.id,
+        })
+        .returning(),
+    );
 
-    await prisma.followUp.create({
-      data: { input: { goalId: goal.id }, key: goal.id, kind: "researchGoal", userId: user.id },
-    });
+    await db
+      .insert(tables.followUps)
+      .values({ input: { goalId: goal.id }, key: goal.id, kind: "researchGoal", userId: user.id });
 
     let waitedMs = 0;
 
@@ -62,12 +70,14 @@ describe(rebuildGoalCurriculumWorkflow, () => {
 
       // Research ends 20 minutes in, and a newer ask replaces this one, so its run ends there.
       if (waitedMs >= 20 * 60 * 1000) {
-        await prisma.followUp.deleteMany({ where: { kind: "researchGoal", userId: user.id } });
+        await db
+          .delete(tables.followUps)
+          .where(matching.followUps({ kind: "researchGoal", userId: user.id }));
 
-        await prisma.followUp.update({
-          data: { revision: { increment: 1 } },
-          where: { id: followUp.id },
-        });
+        await db
+          .update(tables.followUps)
+          .set({ revision: sql`${tables.followUps.revision} + ${1}` })
+          .where(eq(tables.followUps.id, followUp.id));
       }
     });
 
@@ -91,37 +101,46 @@ describe(rebuildGoalCurriculumWorkflow, () => {
 
       await planFixture({ goalId: goal.id });
 
-      const followUp = await prisma.followUp.create({
-        data: {
-          input: { goalId: goal.id },
-          key: goal.id,
-          kind: "rebuildGoalCurriculum",
-          userId: user.id,
-        },
-      });
+      const followUp = foundRow(
+        await db
+          .insert(tables.followUps)
+          .values({
+            input: { goalId: goal.id },
+            key: goal.id,
+            kind: "rebuildGoalCurriculum",
+            userId: user.id,
+          })
+          .returning(),
+      );
 
       await (ending === "done"
-        ? prisma.followUp.delete({ where: { id: followUp.id } })
-        : prisma.followUp.update({
-            data: { revision: { increment: 1 } },
-            where: { id: followUp.id },
-          }));
+        ? db
+            .delete(tables.followUps)
+            .where(eq(tables.followUps.id, followUp.id))
+            .returning()
+            .then(foundRow)
+        : db
+            .update(tables.followUps)
+            .set({ revision: sql`${tables.followUps.revision} + ${1}` })
+            .where(eq(tables.followUps.id, followUp.id))
+            .returning()
+            .then(foundRow));
 
       await expect(
         rebuildGoalCurriculumWorkflow({ followUp, goalId: goal.id }),
       ).resolves.toMatchObject({ status: "ready" });
 
       await expect(
-        prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }),
+        db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ).resolves.toMatchObject({ generationRunId: "owner-run" });
 
       await expect(
-        prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } }),
+        db.query.plans.findFirst({ where: { goalId: goal.id } }).then(foundRow),
       ).resolves.toMatchObject({ buildFailedAt: null });
 
       await expect(
-        prisma.followUp.findMany({
-          select: { failedAt: true, revision: true },
+        db.query.followUps.findMany({
+          columns: { failedAt: true, revision: true },
           where: { userId: user.id },
         }),
       ).resolves.toStrictEqual(ending === "done" ? [] : [{ failedAt: null, revision: 1 }]);

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
@@ -67,20 +67,22 @@ describe(listBrandChanges, () => {
 
     const batches = Array.from({ length: 31 }, () => randomUUID());
 
-    await prisma.contentFix.createMany({
-      data: [...batches, ...batches].map((batchId) => ({
-        batchId,
-        changes: [],
-        effects: [],
-        media: [],
-        organizationId,
-        proposerClientId: "dashboard",
-        reason: "",
-        status: "applied" as const,
-        unit: "course" as const,
-        unitId: world.courseId,
-      })),
-    });
+    await db
+      .insert(tables.contentFixes)
+      .values(
+        [...batches, ...batches].map((batchId) => ({
+          batchId,
+          changes: [],
+          effects: [],
+          media: [],
+          organizationId,
+          proposerClientId: "dashboard",
+          reason: "",
+          status: "applied" as const,
+          unit: "course" as const,
+          unitId: world.courseId,
+        })),
+      );
 
     const first = await history(world);
 

@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -16,7 +16,8 @@ import { finishStudyBlock } from "./finish-study-block";
 
 /** Keep foreign queues traversable, but count only this worker's active test connections. */
 function readOwnWaiters(holderPid: number) {
-  return prisma.$queryRaw<{ pid: number }[]>`
+  return db
+    .execute<{ pid: number }>(sql`
     WITH RECURSIVE waiting AS (
       SELECT pid FROM pg_stat_activity
       WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
@@ -27,7 +28,8 @@ function readOwnWaiters(holderPid: number) {
     )
     SELECT activity.pid FROM pg_stat_activity activity JOIN waiting USING (pid)
     WHERE activity.application_name = current_setting('application_name')
-      AND activity.application_name <> ''`;
+      AND activity.application_name <> ''`)
+    .then(({ rows }) => rows);
 }
 
 async function setup(kind: "checkpoint" | "practice" = "checkpoint") {
@@ -71,7 +73,7 @@ describe("checkpoint answer recording", () => {
     const { item, session, skill, user } = await setup();
 
     await expect(
-      prisma.$transaction(async (transaction) => {
+      db.transaction(async (transaction) => {
         await persistLearnerAnswer({
           input: {
             answer: { selectedIndex: 1 },
@@ -96,9 +98,9 @@ describe("checkpoint answer recording", () => {
     ).rejects.toThrow("Abort checkpoint recording");
 
     const counts = await Promise.all([
-      prisma.attempt.count({ where: { userId: user.id } }),
-      prisma.learnerSkill.count({ where: { userId: user.id } }),
-      prisma.mistake.count({ where: { userId: user.id } }),
+      db.$count(tables.attempts, eq(tables.attempts.userId, user.id)),
+      db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, user.id)),
+      db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id)),
     ]);
 
     expect(counts).toStrictEqual([0, 0, 0]);
@@ -121,14 +123,21 @@ describe("checkpoint answer recording", () => {
     const ready = Promise.withResolvers<number>();
     const release = Promise.withResolvers<null>();
 
-    const holding = prisma.$transaction(
+    const holding = db.transaction(
       async (tx) => {
-        await tx.$queryRaw`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`;
-        const [connection] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+        await tx.execute(
+          sql`SELECT id FROM learner_skills WHERE id = ${memory.id}::uuid FOR UPDATE`,
+        );
+
+        const [connection] = (
+          await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
+        ).rows;
+
         ready.resolve(connection?.pid ?? 0);
+
         await release.promise;
       },
-      { timeout: 12_000 },
+      { timeoutMs: 12_000 },
     );
 
     const held = Promise.allSettled([holding]);
@@ -140,11 +149,14 @@ describe("checkpoint answer recording", () => {
     try {
       await expect
         .poll(
-          async () => prisma.$queryRaw<{ pid: number }[]>`
+          async () =>
+            db
+              .execute<{ pid: number }>(sql`
         SELECT pid FROM pg_stat_activity
         WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
           AND application_name = current_setting('application_name') AND application_name <> ''
-      `,
+      `)
+              .then(({ rows }) => rows),
           { interval: 10, timeout: 4000 },
         )
         .toHaveLength(1);
@@ -156,7 +168,10 @@ describe("checkpoint answer recording", () => {
         .toHaveLength(2);
 
       await expect(
-        prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+        db.$count(
+          tables.attempts,
+          matching.attempts({ studySessionId: session.id, userId: user.id }),
+        ),
       ).resolves.toBe(0);
     } finally {
       release.resolve(null);
@@ -176,11 +191,14 @@ describe("checkpoint answer recording", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ studySessionId: session.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
     await expect(
-      prisma.learnerSkill.findUniqueOrThrow({ where: { id: memory.id } }),
+      db.query.learnerSkills.findFirst({ where: { id: memory.id } }).then(foundRow),
     ).resolves.toMatchObject({ recallDays: 3, reps: 3, state: "mastered" });
 
     await expect(
@@ -213,14 +231,14 @@ describe("checkpoint answer recording", () => {
       status: "ready",
     });
 
-    const mistake = await prisma.mistake.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const mistake = foundRow(
+      await db.query.mistakes.findFirst({ where: { itemId: item.id, userId: user.id } }),
+    );
 
     expect(mistake.cause).toBe("trap");
 
     await expect(
-      prisma.attempt.findUniqueOrThrow({ where: { id: mistake.attemptId ?? "" } }),
+      db.query.attempts.findFirst({ where: { id: mistake.attemptId ?? "" } }).then(foundRow),
     ).resolves.toMatchObject({ cause: "trap", evidence: "independent" });
   });
 
@@ -232,18 +250,18 @@ describe("checkpoint answer recording", () => {
       const ready = Promise.withResolvers<number>();
       const release = Promise.withResolvers<null>();
       /** The item FK holds both old inserts, or one new insert and its block-lock waiter. */
-      const holding = prisma.$transaction(
+      const holding = db.transaction(
         async (tx) => {
-          await tx.$queryRaw`SELECT id FROM items WHERE id = ${item.id}::uuid FOR UPDATE`;
+          await tx.execute(sql`SELECT id FROM items WHERE id = ${item.id}::uuid FOR UPDATE`);
 
-          const [connection] = await tx.$queryRaw<
-            { pid: number }[]
-          >`SELECT pg_backend_pid() AS pid`;
+          const [connection] = (
+            await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
+          ).rows;
 
           ready.resolve(connection?.pid ?? 0);
           await release.promise;
         },
-        { timeout: 12_000 },
+        { timeoutMs: 12_000 },
       );
 
       const held = Promise.allSettled([holding]);
@@ -254,12 +272,12 @@ describe("checkpoint answer recording", () => {
 
       const foreign = Promise.allSettled(
         Array.from({ length: 3 }, () =>
-          prisma.$transaction(
+          db.transaction(
             async (tx) => {
-              await tx.$queryRaw`SELECT set_config('application_name', ${foreignName}, true)`;
-              await tx.$queryRaw`SELECT id FROM items WHERE id = ${item.id}::uuid FOR KEY SHARE`;
+              await tx.execute(sql`SELECT set_config('application_name', ${foreignName}, true)`);
+              await tx.execute(sql`SELECT id FROM items WHERE id = ${item.id}::uuid FOR KEY SHARE`);
             },
-            { timeout: 12_000 },
+            { timeoutMs: 12_000 },
           ),
         ),
       );
@@ -284,11 +302,14 @@ describe("checkpoint answer recording", () => {
       try {
         await expect
           .poll(
-            async () => prisma.$queryRaw<{ pid: number }[]>`
+            async () =>
+              db
+                .execute<{ pid: number }>(sql`
               SELECT pid FROM pg_stat_activity
               WHERE datname = current_database() AND application_name = ${foreignName}
                 AND ${holderPid} = ANY(pg_blocking_pids(pid))
-            `,
+            `)
+                .then(({ rows }) => rows),
             { interval: 10, timeout: 4000 },
           )
           .toHaveLength(3);
@@ -314,7 +335,7 @@ describe("checkpoint answer recording", () => {
         { status: "fulfilled" },
       ]);
 
-      const attempts = await prisma.attempt.findMany({
+      const attempts = await db.query.attempts.findMany({
         where: { itemId: item.id, studySessionId: session.id, userId: user.id },
       });
 
@@ -332,9 +353,9 @@ describe("checkpoint answer recording", () => {
         kind === "checkpoint" ? [answered, answered] : [{ status: "alreadyAnswered" }, answered],
       );
 
-      const memory = await prisma.learnerSkill.findUniqueOrThrow({
-        where: { userSkill: { skillId: skill.id, userId: user.id } },
-      });
+      const memory = foundRow(
+        await db.query.learnerSkills.findFirst({ where: { skillId: skill.id, userId: user.id } }),
+      );
 
       expect(memory.reps).toBe(1);
     },
@@ -348,10 +369,10 @@ describe("checkpoint answer recording", () => {
       status: "ready",
     });
 
-    await prisma.studySessionBlock.update({
-      data: { completedAt: new Date(), finishedOn: session.localDate, status: "completed" },
-      where: { id: block.id },
-    });
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ completedAt: new Date(), finishedOn: session.localDate, status: "completed" })
+      .where(eq(tables.studySessionBlocks.id, block.id));
 
     await expect(submit(true)).resolves.toMatchObject({
       feedback: { isCorrect: false },
@@ -359,10 +380,13 @@ describe("checkpoint answer recording", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ studySessionId: session.id, userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
-    await expect(prisma.mistake.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, user.id))).resolves.toBe(1);
   });
 
   it.each(["completed", "deleted", "replaced"] as const)(
@@ -372,31 +396,37 @@ describe("checkpoint answer recording", () => {
       const ready = Promise.withResolvers<number>();
       const release = Promise.withResolvers<null>();
 
-      const holding = prisma.$transaction(
+      const holding = db.transaction(
         async (tx) => {
-          await tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${block.id}::uuid FOR UPDATE`;
+          await tx.execute(
+            sql`SELECT id FROM study_session_blocks WHERE id = ${block.id}::uuid FOR UPDATE`,
+          );
 
-          const [connection] = await tx.$queryRaw<
-            { pid: number }[]
-          >`SELECT pg_backend_pid() AS pid`;
+          const [connection] = (
+            await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`)
+          ).rows;
 
           ready.resolve(connection?.pid ?? 0);
           await release.promise;
 
           if (change === "deleted") {
-            await tx.studySessionBlock.delete({ where: { id: block.id } });
+            await tx
+              .delete(tables.studySessionBlocks)
+              .where(eq(tables.studySessionBlocks.id, block.id));
+
             return;
           }
 
-          await tx.studySessionBlock.update({
-            data:
+          await tx
+            .update(tables.studySessionBlocks)
+            .set(
               change === "completed"
                 ? { completedAt: new Date(), finishedOn: session.localDate, status: "completed" }
                 : { payload: toBlockPayload({ itemIds: [] }) },
-            where: { id: block.id },
-          });
+            )
+            .where(eq(tables.studySessionBlocks.id, block.id));
         },
-        { timeout: 12_000 },
+        { timeoutMs: 12_000 },
       );
 
       const held = Promise.allSettled([holding]);
@@ -407,12 +437,15 @@ describe("checkpoint answer recording", () => {
       try {
         await expect
           .poll(
-            async () => prisma.$queryRaw<{ pid: number }[]>`
+            async () =>
+              db
+                .execute<{ pid: number }>(sql`
           SELECT pid FROM pg_stat_activity
           WHERE datname = current_database() AND ${holderPid} = ANY(pg_blocking_pids(pid))
             AND application_name = current_setting('application_name') AND application_name <> ''
             AND query ~* 'study_session_blocks'
-        `,
+        `)
+                .then(({ rows }) => rows),
             { interval: 10, timeout: 4000 },
           )
           .toHaveLength(1);
@@ -431,10 +464,15 @@ describe("checkpoint answer recording", () => {
       await expect(answering).resolves.toMatchObject([{ status: "fulfilled", value: { status } }]);
 
       await expect(
-        prisma.attempt.count({ where: { studySessionId: session.id, userId: user.id } }),
+        db.$count(
+          tables.attempts,
+          matching.attempts({ studySessionId: session.id, userId: user.id }),
+        ),
       ).resolves.toBe(0);
 
-      await expect(prisma.learnerSkill.count({ where: { userId: user.id } })).resolves.toBe(0);
+      await expect(
+        db.$count(tables.learnerSkills, eq(tables.learnerSkills.userId, user.id)),
+      ).resolves.toBe(0);
     },
   );
 
@@ -468,7 +506,7 @@ describe("checkpoint answer recording", () => {
       }),
     ).resolves.toMatchObject({ feedback: { isCorrect: true }, status: "ready" });
 
-    const attempts = await prisma.attempt.findMany({
+    const attempts = await db.query.attempts.findMany({
       orderBy: { answeredAt: "asc" },
       where: { itemId: item.id, userId: user.id },
     });

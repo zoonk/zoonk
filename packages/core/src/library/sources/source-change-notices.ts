@@ -1,4 +1,4 @@
-import { type SourceChangeNotice, prisma } from "@zoonk/db";
+import { type SourceChangeNotice, db, jsonAt, matching, sql, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -36,19 +36,19 @@ export function recordSourceChangeNotice(
 ): Promise<SourceChangeNotice | null> {
   const { provenance, revision, ...notice } = input;
 
-  return prisma.$transaction(async (tx) => {
-    const { count } = await tx.source.updateMany({
-      data: {
+  return db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(tables.sources)
+      .set({
         noticeFailures: 0,
         unnoticedChangedAt: null,
         unnoticedChanges: null,
         unnoticedFromHash: null,
-        unnoticedRevision: { increment: 1 },
-      },
-      where: { id: notice.sourceId, unnoticedRevision: revision },
-    });
+        unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
+      })
+      .where(matching.sources({ id: notice.sourceId, unnoticedRevision: revision }));
 
-    if (count === 0) {
+    if (!rowCount) {
       return null;
     }
 
@@ -73,16 +73,16 @@ export async function recordFailedSourceNotice({
   revision: number;
   sourceId: string;
 }): Promise<void> {
-  await prisma.source.updateMany({
-    data: { noticeFailures: noticeFailures + 1 },
-    where: { id: sourceId, noticeFailures, unnoticedRevision: revision },
-  });
+  await db
+    .update(tables.sources)
+    .set({ noticeFailures: noticeFailures + 1 })
+    .where(matching.sources({ id: sourceId, noticeFailures, unnoticedRevision: revision }));
 }
 
 async function listNoticesInPlanChanges(goalId: string): Promise<Set<string>> {
-  const changes = await prisma.planChange.findMany({
-    select: { payload: true },
-    where: { payload: { equals: NOTICE_SOURCE, path: ["source"] }, plan: { goalId } },
+  const changes = await db.query.planChanges.findMany({
+    columns: { payload: true },
+    where: { RAW: (row) => jsonAt(row.payload, ["source"]).eq(NOTICE_SOURCE), plan: { goalId } },
   });
 
   return new Set(
@@ -119,19 +119,16 @@ export async function listGoalChangeNotices({
   }
 
   const goal = isUuid(goalId)
-    ? await prisma.goal.findFirst({
-        select: {
-          createdAt: true,
-          examBlueprint: { select: { id: true, language: true } },
-          examBlueprintId: true,
-          id: true,
-          language: true,
-          plan: { select: { noticeWaitEndedAt: true } },
-        },
+    ? await db.query.goals.findFirst({
+        columns: { createdAt: true, examBlueprintId: true, id: true, language: true },
         where: {
           id: goalId,
-          organizationId: session.site?.organizationId,
+          ...(session.site && { organizationId: session.site.organizationId }),
           userId: session.user.id,
+        },
+        with: {
+          examBlueprint: { columns: { id: true, language: true } },
+          plan: { columns: { noticeWaitEndedAt: true } },
         },
       })
     : null;
@@ -144,13 +141,13 @@ export async function listGoalChangeNotices({
   const since = getNewsStart({ goal, now: now.getTime() });
 
   const [notices, answered] = await Promise.all([
-    prisma.sourceChangeNotice.findMany({
+    db.query.sourceChangeNotices.findMany({
+      limit: MAX_GOAL_NOTICES,
       orderBy: { createdAt: "desc" },
-      take: MAX_GOAL_NOTICES,
       where: {
         OR: [
           ...(goal.examBlueprintId ? [{ examBlueprintId: goal.examBlueprintId }] : []),
-          { examBlueprintId: null, source: { goalSources: { some: { goalId: goal.id } } } },
+          { examBlueprintId: { isNull: true }, source: { goalSources: { goalId: goal.id } } },
         ],
         createdAt: { gte: since },
       },

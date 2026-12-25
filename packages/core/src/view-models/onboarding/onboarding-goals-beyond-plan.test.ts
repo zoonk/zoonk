@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -27,9 +27,11 @@ async function useLearner({ plus = false } = {}) {
 }
 
 function subscribe(userId: string) {
-  return prisma.subscription.create({
-    data: { plan: "plus", provider: "zoonk", referenceId: userId, status: "active" },
-  });
+  return db
+    .insert(tables.subscriptions)
+    .values({ plan: "plus", provider: "zoonk", referenceId: userId, status: "active" })
+    .returning()
+    .then(foundRow);
 }
 
 type CardGoal = { subject: string; targetDate?: string; title: string };
@@ -116,7 +118,7 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       status: "created",
     });
 
-    const stored = await prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } });
+    const stored = foundRow(await db.query.onboardingDrafts.findFirst({ where: { id: draft.id } }));
     const understood = parseStoredUnderstanding(stored.understanding);
 
     if (understood?.status !== "goals") {
@@ -144,10 +146,10 @@ describe("goals typed together beyond the goals a plan follows at once", () => {
       })),
     };
 
-    await prisma.onboardingDraft.update({
-      data: { understanding: oldUnderstanding },
-      where: { id: draft.id },
-    });
+    await db
+      .update(tables.onboardingDrafts)
+      .set({ understanding: oldUnderstanding })
+      .where(eq(tables.onboardingDrafts.id, draft.id));
 
     await expect(readWaitingGoals()).resolves.toMatchObject([
       {

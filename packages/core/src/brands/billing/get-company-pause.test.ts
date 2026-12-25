@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -44,10 +44,10 @@ describe(getCompanyPause, () => {
   it("promises no return when the company's plan ends with the month", async () => {
     const { subscription } = await visit({ limit: 49.35 });
 
-    await prisma.subscription.update({
-      data: { cancelAtPeriodEnd: true },
-      where: { id: subscription.id },
-    });
+    await db
+      .update(tables.subscriptions)
+      .set({ cancelAtPeriodEnd: true })
+      .where(eq(tables.subscriptions.id, subscription.id));
 
     await expect(getCompanyPause()).resolves.toBeNull();
   });

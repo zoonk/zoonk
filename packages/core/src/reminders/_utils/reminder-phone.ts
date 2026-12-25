@@ -6,7 +6,7 @@ export function getReminderPhone({
   reminder,
 }: {
   now: Date;
-  reminder: (StudyReminder & { pushSession: Pick<Session, "expiresAt"> | null }) | null;
+  reminder: (StudyReminder & { pushSession: Pick<Session, "expiresAt"> | null }) | undefined;
 }): StudyReminderView["push"]["phone"] {
   if (
     !reminder?.pushToken ||

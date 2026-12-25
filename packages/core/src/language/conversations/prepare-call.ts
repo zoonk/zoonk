@@ -1,4 +1,5 @@
 import "server-only";
+import { foundRow, tables } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
@@ -52,9 +53,7 @@ async function saveSituation({
     await lockUsageForViewer({ transaction, userId });
     const key = { goalId, scenarioId, userId };
 
-    const existing = await transaction.learnerCallScenario.findUnique({
-      where: { learnerGoalScenario: key },
-    });
+    const existing = await transaction.query.learnerCallScenarios.findFirst({ where: { ...key } });
 
     if (existing) {
       return unchanged(existing.situation === situation ? null : { status: "notFound" as const });
@@ -67,9 +66,12 @@ async function saveSituation({
       return unchanged({ limit, status: "limitReached" as const });
     }
 
-    const draft = await transaction.learnerCallScenario.create({
-      data: { ...key, level, situation, targetRegion: goal.targetRegion },
-    });
+    const draft = foundRow(
+      await transaction
+        .insert(tables.learnerCallScenarios)
+        .values({ ...key, level, situation, targetRegion: goal.targetRegion })
+        .returning(),
+    );
 
     const { decision } = await claimUsageInTransaction({
       generated: true,

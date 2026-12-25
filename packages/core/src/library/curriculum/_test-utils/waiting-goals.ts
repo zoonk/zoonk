@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Course, prisma } from "@zoonk/db";
+import { type Course, db, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { type skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -20,9 +20,15 @@ export async function waitingGoal(...skills: Skill[]) {
     userId: user.id,
   });
 
-  const plan = await prisma.plan.create({
-    data: { goalId: goal.id, settings: { startDate: WAITING_START.toISOString().slice(0, 10) } },
-  });
+  const plan = foundRow(
+    await db
+      .insert(tables.plans)
+      .values({
+        goalId: goal.id,
+        settings: { startDate: WAITING_START.toISOString().slice(0, 10) },
+      })
+      .returning(),
+  );
 
   await createGoalPath({
     goalId: goal.id,
@@ -87,7 +93,7 @@ export async function outlineSkill(
 }
 
 export async function plannedLessons(planId: string): Promise<string[]> {
-  const items = await prisma.planItem.findMany({
+  const items = await db.query.planItems.findMany({
     orderBy: { position: "asc" },
     where: { kind: "lesson", planId },
   });

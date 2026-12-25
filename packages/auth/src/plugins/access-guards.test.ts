@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { betterAuth } from "better-auth/minimal";
 import { describe, expect, it, vi } from "vitest";
@@ -48,9 +48,11 @@ const organizationAuth = betterAuth({
 
 async function signInAsBrandOwner() {
   const [organization, signUp] = await Promise.all([
-    prisma.organization.create({
-      data: { kind: "brand", name: "Brand", slug: `brand-${randomUUID()}` },
-    }),
+    db
+      .insert(tables.organizations)
+      .values({ kind: "brand", name: "Brand", slug: `brand-${randomUUID()}` })
+      .returning()
+      .then(foundRow),
     organizationAuth.api.signUpEmail({
       body: {
         email: `brand-owner-${randomUUID()}@example.test`,
@@ -61,9 +63,9 @@ async function signInAsBrandOwner() {
     }),
   ]);
 
-  await prisma.member.create({
-    data: { organizationId: organization.id, role: "owner", userId: signUp.response.user.id },
-  });
+  await db
+    .insert(tables.members)
+    .values({ organizationId: organization.id, role: "owner", userId: signUp.response.user.id });
 
   const cookie = signUp.headers
     .getSetCookie()
@@ -131,8 +133,9 @@ describe("access guards", () => {
     const { headers, userId } = await signUpLearner({ email: createTestEmail() });
     const dayFromNow = new Date(Date.now() + 86_400_000);
 
-    await prisma.subscription.create({
-      data: {
+    await db
+      .insert(tables.subscriptions)
+      .values({
         periodEnd: dayFromNow,
         plan: "plus",
         provider: "apple",
@@ -140,8 +143,7 @@ describe("access guards", () => {
         referenceId: userId,
         status: "active",
         userId,
-      },
-    });
+      });
 
     await expect(
       guestAuth.api.upgradeSubscription({ body: UPGRADE_BODY, headers }),
@@ -211,10 +213,13 @@ describe("access guards", () => {
     expect(answers.filter(({ status }) => status !== 403)).toStrictEqual([]);
 
     await expect(
-      prisma.organization.findUniqueOrThrow({
-        select: { invitations: true, name: true },
-        where: { id: organization.id },
-      }),
+      db.query.organizations
+        .findFirst({
+          columns: { name: true },
+          where: { id: organization.id },
+          with: { invitations: true },
+        })
+        .then(foundRow),
     ).resolves.toStrictEqual({ invitations: [], name: organization.name });
   });
 
@@ -229,10 +234,9 @@ describe("access guards", () => {
 
     expect(refusals).toStrictEqual([INVALID_PROFILE_UPDATE, INVALID_PROFILE_UPDATE]);
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toMatchObject({
-      name: "Ana",
-      username: null,
-    });
+    await expect(
+      db.query.users.findFirst({ where: { id: userId } }).then(foundRow),
+    ).resolves.toMatchObject({ name: "Ana", username: null });
   });
 
   it("changes no other account field", async () => {
@@ -253,8 +257,8 @@ describe("access guards", () => {
     expect(refusals).toStrictEqual([INVALID_PROFILE_UPDATE, INVALID_PROFILE_UPDATE]);
 
     await expect(
-      prisma.user.findMany({
-        select: { image: true, stripeCustomerId: true },
+      db.query.users.findMany({
+        columns: { image: true, stripeCustomerId: true },
         where: { id: { in: [learner.userId, stripeLearner.userId] } },
       }),
     ).resolves.toStrictEqual([
@@ -271,10 +275,9 @@ describe("access guards", () => {
       updateUser({ body: { name: "Ana Lima", username: username.toUpperCase() }, headers }),
     ).resolves.toMatchObject({ status: 200 });
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toMatchObject({
-      name: "Ana Lima",
-      username,
-    });
+    await expect(
+      db.query.users.findFirst({ where: { id: userId } }).then(foundRow),
+    ).resolves.toMatchObject({ name: "Ana Lima", username });
   });
 
   it("requires the deletion channel that reports provider cleanup", async () => {
@@ -290,6 +293,8 @@ describe("access guards", () => {
       operation: () => organizationAuth.api.deleteUser({ body: {}, headers }),
     });
 
-    await expect(prisma.user.findUnique({ where: { id: session?.user.id } })).resolves.toBeNull();
+    await expect(
+      db.query.users.findFirst({ where: { id: foundRow(session).user.id } }),
+    ).resolves.toBeUndefined();
   });
 });

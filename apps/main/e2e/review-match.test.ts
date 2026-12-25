@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -120,9 +120,9 @@ test.describe("Review match", () => {
       page.getByRole("region", { name: "Explain" }).getByText("il martedì → Thursday"),
     ).toBeVisible();
 
-    const attempt = await prisma.attempt.findFirstOrThrow({
-      where: { itemId: item.id, userId: user.id },
-    });
+    const attempt = foundRow(
+      await db.query.attempts.findFirst({ where: { itemId: item.id, userId: user.id } }),
+    );
 
     expect(attempt.isCorrect).toBe(false);
     expect(attempt.answer).toMatchObject({ misses: [{ left: 0 }] });

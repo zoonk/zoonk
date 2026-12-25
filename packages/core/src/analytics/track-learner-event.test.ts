@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -51,7 +51,11 @@ describe(trackLearnerEvents, () => {
 
   it("marks an account kept out of analytics on its person, since its device may send nothing", async () => {
     const { user } = await setup();
-    await prisma.user.update({ data: { analyticsDisabled: true }, where: { id: user.id } });
+
+    await db
+      .update(tables.users)
+      .set({ analyticsDisabled: true })
+      .where(eq(tables.users.id, user.id));
 
     await trackLearnerEvents({ events: [EVENT], platform: "android", userId: user.id });
 
@@ -63,10 +67,10 @@ describe(trackLearnerEvents, () => {
   it("sends nothing once the learner turned usage data off", async () => {
     const { user } = await setup();
 
-    await prisma.userLearningProfile.update({
-      data: { shareUsageData: false },
-      where: { userId: user.id },
-    });
+    await db
+      .update(tables.userLearningProfiles)
+      .set({ shareUsageData: false })
+      .where(eq(tables.userLearningProfiles.userId, user.id));
 
     await trackLearnerEvents({ events: [EVENT], userId: user.id });
 

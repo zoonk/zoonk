@@ -7,7 +7,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { citeMaterial } from "@zoonk/ai/tasks/material/cite-material";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -101,10 +101,10 @@ async function createClaimedLesson({ ownerId = null }: { ownerId?: string | null
 }
 
 function listSteps(lessonId: string) {
-  return prisma.step.findMany({
-    include: { item: true },
+  return db.query.steps.findMany({
     orderBy: { position: "asc" },
     where: { lessonId },
+    with: { item: true },
   });
 }
 
@@ -158,7 +158,7 @@ describe(writeLessonContent, () => {
     expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
+      db.query.lessonQualityDecisions.findMany({
         orderBy: { id: "asc" },
         where: { lessonId: lesson.id },
       }),
@@ -174,7 +174,7 @@ describe(writeLessonContent, () => {
 
     const [steps, stored] = await Promise.all([
       listSteps(lesson.id),
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ]);
 
     expect(stored).toMatchObject({ contentRunId: workflowRunId, contentStatus: "running" });
@@ -318,17 +318,16 @@ describe(writeLessonContent, () => {
       runId: draft.runId,
     });
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      select: { spec: true },
-      where: { id: lesson.id },
-    });
+    const stored = foundRow(
+      await db.query.lessons.findFirst({ columns: { spec: true }, where: { id: lesson.id } }),
+    );
 
     expect(stored.spec).toMatchObject({
       screens: temperatureSpec().screens.filter((_, index) => index !== 5),
     });
 
     await expect(
-      prisma.lessonQualityDecision.findMany({ where: { lessonId: lesson.id } }),
+      db.query.lessonQualityDecisions.findMany({ where: { lessonId: lesson.id } }),
     ).resolves.toMatchObject([
       {
         blocking: [
@@ -361,7 +360,7 @@ describe(writeLessonContent, () => {
 
     const [steps, stored] = await Promise.all([
       listSteps(lesson.id),
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ]);
 
     expect(steps).toStrictEqual([]);
@@ -371,7 +370,7 @@ describe(writeLessonContent, () => {
     expect(stored.setAsideAt).toBeNull();
 
     await expect(
-      prisma.lessonQualityDecision.findMany({
+      db.query.lessonQualityDecisions.findMany({
         orderBy: { id: "asc" },
         where: { lessonId: lesson.id },
       }),
@@ -406,16 +405,19 @@ describe(writeLessonContent, () => {
     );
 
     const [stored, planItem] = await Promise.all([
-      prisma.lesson.findUniqueOrThrow({ where: { id: lesson.id } }),
-      prisma.planItem.findUnique({ where: { id: item.id } }),
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
+      db.query.planItems.findFirst({ where: { id: item.id } }),
     ]);
 
     expect(stored.contentStatus).toBe("failed");
     expect(stored.setAsideAt).toBeInstanceOf(Date);
-    expect(planItem).toBeNull();
+    expect(planItem).toBeUndefined();
 
     await expect(
-      prisma.lessonQualityDecision.count({ where: { lessonId: lesson.id } }),
+      db.$count(
+        tables.lessonQualityDecisions,
+        eq(tables.lessonQualityDecisions.lessonId, lesson.id),
+      ),
     ).resolves.toBe(0);
   });
 
@@ -460,10 +462,9 @@ describe(writeLessonContent, () => {
     expect(fixLessonDraft).not.toHaveBeenCalled();
     expect(checkLessonQuality).toHaveBeenCalledOnce();
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      select: { spec: true },
-      where: { id: lesson.id },
-    });
+    const stored = foundRow(
+      await db.query.lessons.findFirst({ columns: { spec: true }, where: { id: lesson.id } }),
+    );
 
     expect(stored.spec).toMatchObject({
       screens: expect.arrayContaining([
@@ -477,7 +478,7 @@ describe(writeLessonContent, () => {
     });
 
     await expect(
-      prisma.lessonQualityDecision.findFirst({
+      db.query.lessonQualityDecisions.findFirst({
         where: { lessonId: lesson.id, phase: "practiceLoss" },
       }),
     ).resolves.toMatchObject({
@@ -528,7 +529,7 @@ describe(writeLessonContent, () => {
       .filter((_, index) => [0, 1, 2, 4, 5].includes(index))
       .map((screen) => (screen.kind === "activity" ? { ...screen, kind: "application" } : screen));
 
-    await prisma.lesson.update({ data: { spec }, where: { id: lesson.id } });
+    await db.update(tables.lessons).set({ spec }).where(eq(tables.lessons.id, lesson.id));
 
     const draft = {
       ...written,
@@ -576,7 +577,7 @@ describe(writeLessonContent, () => {
     });
 
     await expect(
-      prisma.lessonQualityDecision.findFirst({
+      db.query.lessonQualityDecisions.findFirst({
         where: { lessonId: lesson.id, phase: "practiceLoss" },
       }),
     ).resolves.toMatchObject({
@@ -594,7 +595,7 @@ describe(writeLessonContent, () => {
         : screen,
     );
 
-    await prisma.lesson.update({ data: { spec }, where: { id: lesson.id } });
+    await db.update(tables.lessons).set({ spec }).where(eq(tables.lessons.id, lesson.id));
 
     const written = writtenTemperatureLesson();
 
@@ -626,10 +627,9 @@ describe(writeLessonContent, () => {
       ]),
     );
 
-    const stored = await prisma.lesson.findUniqueOrThrow({
-      select: { spec: true },
-      where: { id: lesson.id },
-    });
+    const stored = foundRow(
+      await db.query.lessons.findFirst({ columns: { spec: true }, where: { id: lesson.id } }),
+    );
 
     expect(stored.spec).toMatchObject({
       screens: expect.arrayContaining([
@@ -683,9 +683,9 @@ describe(writeLessonContent, () => {
     expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     await expect(
-      prisma.lessonQualityDecision.findFirstOrThrow({
-        where: { lessonId: lesson.id, phase: "codeCheck" },
-      }),
+      db.query.lessonQualityDecisions
+        .findFirst({ where: { lessonId: lesson.id, phase: "codeCheck" } })
+        .then(foundRow),
     ).resolves.toMatchObject({
       blocking: [expect.objectContaining({ code: "longSentence", source: "code" })],
     });
@@ -711,19 +711,12 @@ describe(writeLessonContent, () => {
 
     const other = await goalFixture({ userId: user.id });
 
-    await prisma.learnerSaying.createMany({
-      data: [
-        { source: "settings", text: "Use football examples", userId: user.id },
-        { goalId: goal.id, source: "settings", text: "Use tables", userId: user.id },
-        { goalId: other.id, source: "settings", text: "Use charts", userId: user.id },
-        {
-          removedAt: new Date(),
-          source: "settings",
-          text: "Use cooking examples",
-          userId: user.id,
-        },
-      ],
-    });
+    await db.insert(tables.learnerSayings).values([
+      { source: "settings", text: "Use football examples", userId: user.id },
+      { goalId: goal.id, source: "settings", text: "Use tables", userId: user.id },
+      { goalId: other.id, source: "settings", text: "Use charts", userId: user.id },
+      { removedAt: new Date(), source: "settings", text: "Use cooking examples", userId: user.id },
+    ]);
 
     await learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: user.id });
     mockDraft(writtenTemperatureLesson());
@@ -753,10 +746,10 @@ describe(writeLessonContent, () => {
     const old = await libraryStepFixture({ lessonId: lesson.id, position: 0 });
     const workflowRunId = randomUUID();
 
-    await prisma.lesson.update({
-      data: { contentRunId: null, contentStatus: "failed" },
-      where: { id: lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ contentRunId: null, contentStatus: "failed" })
+      .where(eq(tables.lessons.id, lesson.id));
 
     await expect(
       claimLibraryGeneration({ id: lesson.id, target: "lessonContent", workflowRunId }),
@@ -784,10 +777,10 @@ describe(writeLessonContent, () => {
     const draft = writtenTemperatureLesson();
 
     vi.mocked(writeLessonDraft).mockImplementationOnce(async () => {
-      await prisma.lesson.update({
-        data: { contentRunId: randomUUID() },
-        where: { id: lesson.id },
-      });
+      await db
+        .update(tables.lessons)
+        .set({ contentRunId: randomUUID() })
+        .where(eq(tables.lessons.id, lesson.id));
 
       return {
         data: draft,

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, foundRow } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import {
@@ -80,20 +80,23 @@ export async function loadOwnedPlanContext(
 
 export async function loadPlanChangeView(
   changeId: string,
-  tx: TransactionClient = prisma,
+  tx: TransactionClient = db,
 ): Promise<PlanChangeView> {
-  const change = await tx.planChange.findUniqueOrThrow({
-    include: {
-      plan: {
-        select: {
-          goal: { select: { ...changeGoalSelect, examBlueprintId: true, language: true } },
-          graph: true,
-          version: true,
+  const change = foundRow(
+    await tx.query.planChanges.findFirst({
+      where: { id: changeId },
+      with: {
+        plan: {
+          columns: { graph: true, version: true },
+          with: {
+            goal: {
+              columns: { ...changeGoalSelect.columns, examBlueprintId: true, language: true },
+            },
+          },
         },
       },
-    },
-    where: { id: changeId },
-  });
+    }),
+  );
 
   const { goal, version } = change.plan;
 

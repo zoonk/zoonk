@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type OpenDeepening, getPlanEditLesson } from "../../plans/_utils/deepen-request";
 import { parsePlanChangePayload } from "../../plans/_utils/plan-change-payload";
@@ -15,10 +15,11 @@ async function loadOpenDeepening({
   context: PlanContext;
   threadId: string;
 }): Promise<OpenDeepening | undefined> {
-  const latest = await prisma.lessonQuestion.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { planChange: { select: { id: true, payload: true, status: true } } },
+  const latest = await db.query.lessonQuestions.findFirst({
+    columns: {},
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { planChange: { planId: context.plan.id }, threadId },
+    with: { planChange: { columns: { id: true, payload: true, status: true } } },
   });
 
   const change = latest?.planChange;
@@ -45,8 +46,8 @@ export async function loadTutorDeepenInput({
 
   const step =
     question.libraryStepId && subject.kind === "lesson"
-      ? await prisma.step.findFirst({
-          select: { content: true, skillId: true },
+      ? await db.query.steps.findFirst({
+          columns: { content: true, skillId: true },
           where: { id: question.libraryStepId, lessonId: subject.lesson.id },
         })
       : null;

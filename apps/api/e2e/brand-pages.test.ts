@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { BRAND_PAGES_SECRET_HEADER } from "@zoonk/utils/shared-secret";
 
@@ -10,14 +10,13 @@ test("only the landing server can open a preview and a takedown survives a repea
   const domain = `${slug}.com`;
   const previewKey = randomUUID();
 
-  const organization = await prisma.organization.create({
-    data: {
-      brandSite: { create: { languages: ["en"], previewKey, state: "ready" } },
-      domain,
-      name: "Paper Pond",
-      slug,
-    },
-  });
+  const organization = foundRow(
+    await db.insert(tables.organizations).values({ domain, name: "Paper Pond", slug }).returning(),
+  );
+
+  await db
+    .insert(tables.brandSites)
+    .values({ languages: ["en"], organizationId: organization.id, previewKey, state: "ready" });
 
   const path = "/internal/brand-pages";
   const headers = { [BRAND_PAGES_SECRET_HEADER]: "e2e-brand-pages" };
@@ -45,10 +44,10 @@ test("only the landing server can open a preview and a takedown survives a repea
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual({ url: `https://${slug}.zoonk.app/open/${previewKey}` });
 
-  await prisma.brandSite.update({
-    data: { removedAt: new Date() },
-    where: { organizationId: organization.id },
-  });
+  await db
+    .update(tables.brandSites)
+    .set({ removedAt: new Date() })
+    .where(eq(tables.brandSites.organizationId, organization.id));
 
   const removed = await request.post(path, { data, headers });
 

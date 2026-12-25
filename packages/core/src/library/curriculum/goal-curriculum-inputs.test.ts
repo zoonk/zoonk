@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
@@ -25,7 +25,7 @@ import {
 describe(loadGoalCurriculumInputs, () => {
   it("knows a guest and a plan already built, with the courses a rebuild keeps, and skips explain questions", async () => {
     const guest = await userFixture();
-    await prisma.user.update({ data: { isAnonymous: true }, where: { id: guest.id } });
+    await db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id));
 
     const [goal, question, course, otherLanguage] = await Promise.all([
       goalFixture({ userId: guest.id }),
@@ -510,10 +510,10 @@ describe(isAwaitingGraphAnswers, () => {
 
       const before = await loadGoalCurriculumInputs(goal.id);
 
-      await prisma.goal.update({
-        data: { details: { ...details, ...personal } },
-        where: { id: goal.id },
-      });
+      await db
+        .update(tables.goals)
+        .set({ details: { ...details, ...personal } })
+        .where(eq(tables.goals.id, goal.id));
 
       const after = await loadGoalCurriculumInputs(goal.id);
 
@@ -554,7 +554,7 @@ describe(isAwaitingGraphAnswers, () => {
       });
 
       const before = await loadGoalCurriculumInputs(goal.id);
-      await prisma.goal.update({ data: { details }, where: { id: goal.id } });
+      await db.update(tables.goals).set({ details }).where(eq(tables.goals.id, goal.id));
       const after = await loadGoalCurriculumInputs(goal.id);
 
       if (!before || !after) {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -49,7 +49,7 @@ async function answer({
   right?: boolean;
   run?: { answerIds: string[]; goalId?: string };
 }): Promise<string> {
-  const originalMistake = await prisma.mistake.findUniqueOrThrow({ where: { id: mistakeId } });
+  const originalMistake = foundRow(await db.query.mistakes.findFirst({ where: { id: mistakeId } }));
 
   const target =
     originalMistake.itemId === itemId
@@ -84,13 +84,13 @@ async function answer({
 }
 
 function loadToday(userId: string) {
-  return prisma.dailyProgress.findUnique({
-    where: { userDate: { date: getDateInTimeZone({ date: new Date(), timeZone: "UTC" }), userId } },
+  return db.query.dailyProgress.findFirst({
+    where: { date: { eq: getDateInTimeZone({ date: new Date(), timeZone: "UTC" }) }, userId },
   });
 }
 
 function loadRuns(userId: string) {
-  return prisma.learningEvent.findMany({ where: { lessonKind: "mistakePractice", userId } });
+  return db.query.learningEvents.findMany({ where: { lessonKind: "mistakePractice", userId } });
 }
 
 describe(finishMistakePractice, () => {
@@ -106,9 +106,9 @@ describe(finishMistakePractice, () => {
 
     await expect(loadToday(user.id)).resolves.toMatchObject({ lessonsCompleted: 1 });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      timezone: "UTC",
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ timezone: "UTC" });
   });
 
   it("counts a run like practice: today's totals, a learning day, Brain Power and the ledger", async () => {
@@ -149,7 +149,9 @@ describe(finishMistakePractice, () => {
       timeSpentSeconds: seconds,
     });
 
-    const progress = await prisma.userProgress.findUniqueOrThrow({ where: { userId: user.id } });
+    const progress = foundRow(
+      await db.query.userProgress.findFirst({ where: { userId: user.id } }),
+    );
 
     expect(progress.totalBrainPower).toBe(2n);
     expect(progress.currentEnergy).toBeCloseTo(0.1);
@@ -251,11 +253,11 @@ describe(finishMistakePractice, () => {
     await finishMistakePractice({ answerIds: [first, second], ended: true, timeZone: "UTC" });
 
     const [runs, days] = await Promise.all([
-      prisma.learningEvent.findMany({
+      db.query.learningEvents.findMany({
         orderBy: { localDate: "asc" },
         where: { lessonKind: "mistakePractice", userId: user.id },
       }),
-      prisma.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId: user.id } }),
+      db.query.dailyProgress.findMany({ orderBy: { date: "asc" }, where: { userId: user.id } }),
     ]);
 
     expect(runs).toMatchObject([
@@ -310,7 +312,7 @@ describe(finishMistakePractice, () => {
     const again = await answer({ ...sent, run: { answerIds: [] } });
 
     expect(again).toBe(first);
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
 
     await expect(loadRuns(user.id)).resolves.toMatchObject([
       { brainPower: 2, correctAnswers: 1, incorrectAnswers: 0 },
@@ -334,7 +336,7 @@ describe(finishMistakePractice, () => {
       run: { answerIds: [], goalId: theirs.id },
     });
 
-    await expect(prisma.attempt.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(1);
     await expect(loadRuns(user.id)).resolves.toStrictEqual([]);
   });
 
@@ -350,7 +352,7 @@ describe(finishMistakePractice, () => {
     ).resolves.toStrictEqual({ status: "invalid" });
 
     await expect(loadRuns(stranger.id)).resolves.toHaveLength(0);
-    await expect(loadToday(stranger.id)).resolves.toBeNull();
+    await expect(loadToday(stranger.id)).resolves.toBeUndefined();
   });
 
   it("won't count answers given outside mistake practice", async () => {

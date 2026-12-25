@@ -1,4 +1,4 @@
-import { type Certificate, prisma } from "@zoonk/db";
+import { type Certificate, db, foundRow, tables } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
 const CODE_LENGTH = 12;
@@ -11,8 +11,9 @@ function testCertificateCode(): string {
 export async function certificateFixture(
   attrs: FixtureAttrs<Certificate, "details"> & Pick<Certificate, "userId">,
 ) {
-  return prisma.certificate.create({
-    data: {
+  return db
+    .insert(tables.certificates)
+    .values({
       code: testCertificateCode(),
       completedOn: new Date("2026-11-03T00:00:00Z"),
       courseLevel: "beginner",
@@ -29,6 +30,7 @@ export async function certificateFixture(
       language: "en",
       title: "Quantum physics from scratch",
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

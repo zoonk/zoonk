@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it } from "vitest";
 import { pickInPlacement } from "../../_test-utils/shown-choice";
@@ -124,14 +124,17 @@ describe("test progress while a sitting stays open", () => {
 
       const mock =
         source === "mock"
-          ? await prisma.mockExam.create({
-              data: {
-                conditions: { purpose: "practice" },
-                goalId: goal.id,
-                sectionStartedAt: new Date(),
-                userId: user.id,
-              },
-            })
+          ? foundRow(
+              await db
+                .insert(tables.mockExams)
+                .values({
+                  conditions: { purpose: "practice" },
+                  goalId: goal.id,
+                  sectionStartedAt: new Date(),
+                  userId: user.id,
+                })
+                .returning(),
+            )
           : null;
 
       const otherItems = items
@@ -176,8 +179,8 @@ describe("test progress while a sitting stays open", () => {
       await finishGoalPlacement({ goalId: goal.id, input: {} });
 
       await expect(
-        prisma.learningEvent.findMany({
-          select: { correctAnswers: true, seconds: true },
+        db.query.learningEvents.findMany({
+          columns: { correctAnswers: true, seconds: true },
           where: { lessonKind: "focusTest", userId: user.id },
         }),
       ).resolves.toStrictEqual([{ correctAnswers: 1, seconds: 20 }]);

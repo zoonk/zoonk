@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type Filter, type TransactionClient, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { z } from "zod";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { type FixScope } from "../_utils/fix-scope";
@@ -19,7 +19,7 @@ const forgetStored = z.object({
 });
 
 async function findPlace(db: TransactionClient, id: string, scope: FixScope) {
-  const step = await db.step.findUnique({ ...ON_SCREEN, where: { id } });
+  const step = await db.query.steps.findFirst({ ...ON_SCREEN, where: { id } });
 
   if (step) {
     return {
@@ -28,7 +28,7 @@ async function findPlace(db: TransactionClient, id: string, scope: FixScope) {
     };
   }
 
-  const item = await db.item.findUnique({ ...QUESTION_READERS, where: { id } });
+  const item = await db.query.items.findFirst({ ...QUESTION_READERS, where: { id } });
   return item && { problem: questionPartProblem(scope, item), unit: { id, kind: "item" as const } };
 }
 
@@ -54,18 +54,27 @@ async function resolveForget(
  */
 export const explanationsForget = defineFixHandler({
   apply: async (tx, { id, unit }) => {
-    const replaced = { retiredAt: { not: null } };
+    const replaced = { retiredAt: { isNotNull: true } } satisfies Filter<"items">;
 
-    const item = unit.kind === "item" ? await tx.item.findUniqueOrThrow({ where: { id } }) : null;
+    const item =
+      unit.kind === "item" ? foundRow(await tx.query.items.findFirst({ where: { id } })) : null;
 
     const place = item
       ? [
           { itemId: id },
-          { item: { ...replaced, organizationId: item.organizationId, skillId: item.skillId } },
+          {
+            item: {
+              ...replaced,
+              organizationId: sameAs(item.organizationId),
+              skillId: item.skillId,
+            },
+          },
         ]
       : [{ stepId: id }, { step: { ...replaced, lessonId: unit.id } }];
 
-    await tx.answerExplanation.deleteMany({ where: { OR: place, model: { not: COMPANY_WRITER } } });
+    await tx
+      .delete(tables.answerExplanations)
+      .where(matching.answerExplanations({ OR: place, model: { ne: COMPANY_WRITER } }));
   },
   audience: "company",
   lockIds: () => [],
@@ -80,7 +89,7 @@ export const explanationsForget = defineFixHandler({
   resolve: (db, { id }, scope) => resolveForget(db, id, scope),
   revert: async () => refuse("Explanations written for what people typed don't come back."),
   stored: forgetStored,
-  table: sql`answer_explanations`,
+  table: "answer_explanations",
   targets: ({ id }) => [{ id, model, part: "forgotten" }],
   toProposed: ({ id }) => ({ id }),
 });

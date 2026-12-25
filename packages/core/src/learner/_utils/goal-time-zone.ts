@@ -1,60 +1,62 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { getDateInTimeZone, isValidTimeZone } from "@zoonk/utils/time-zone";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "./owned-goal";
 
 type StudyGoal = Pick<Goal, "id" | "timezone" | "userId">;
 
-type StudyReader = Pick<
-  TransactionClient,
-  "attempt" | "studySessionBlock" | "dailyProgress" | "learningEvent"
->;
-
 async function hasStudiedOn({
-  client = prisma,
+  client = db,
   day,
   goalId,
   userId,
 }: {
-  client?: StudyReader;
+  client?: TransactionClient;
   day: Date;
   goalId: string;
   userId: string;
 }): Promise<boolean> {
-  const answer = await client.attempt.findFirst({
-    select: { id: true },
-    where: { localDate: day, userId },
+  const answer = await client.query.attempts.findFirst({
+    columns: { id: true },
+    where: { localDate: { eq: day }, userId },
   });
 
   if (answer) {
     return true;
   }
 
-  const finished = await client.dailyProgress.findUnique({
-    select: { lessonsCompleted: true },
-    where: { userDate: { date: day, userId } },
+  const finished = await client.query.dailyProgress.findFirst({
+    columns: { lessonsCompleted: true },
+    where: { date: { eq: day }, userId },
   });
 
   if (finished?.lessonsCompleted) {
     return true;
   }
 
-  const block = await client.studySessionBlock.findFirst({
-    select: { id: true },
-    where: { session: { goalId, localDate: day, userId }, startedAt: { not: null } },
+  const block = await client.query.studySessionBlocks.findFirst({
+    columns: { id: true },
+    where: { session: { goalId, localDate: { eq: day }, userId }, startedAt: { isNotNull: true } },
   });
 
   if (block) {
     return true;
   }
 
-  const lesson = await client.learningEvent.findFirst({
-    select: { id: true },
-    where: { endedAt: null, goalId, kind: "lesson", lessonKind: "library", localDate: day, userId },
+  const lesson = await client.query.learningEvents.findFirst({
+    columns: { id: true },
+    where: {
+      endedAt: { isNull: true },
+      goalId,
+      kind: "lesson",
+      lessonKind: "library",
+      localDate: { eq: day },
+      userId,
+    },
   });
 
-  return lesson !== null;
+  return Boolean(lesson);
 }
 
 /** A device can move the goal until the learner starts work in its saved day. */
@@ -64,7 +66,7 @@ export async function studyGoalAt<T extends StudyGoal>({
   now,
   timeZone,
 }: {
-  client?: StudyReader;
+  client?: TransactionClient;
   goal: T;
   now: Date;
   timeZone?: string | null;
@@ -97,8 +99,8 @@ export async function adoptStudyZone(
   const id = goalId === undefined ? await findActiveGoalId(userId, undefined, tx) : goalId;
 
   const saved = id
-    ? await tx.goal.findFirst({
-        select: { id: true, timezone: true, userId: true },
+    ? await tx.query.goals.findFirst({
+        columns: { id: true, timezone: true, userId: true },
         where: { id, status: "active", userId },
       })
     : null;
@@ -110,7 +112,13 @@ export async function adoptStudyZone(
   const goal = await studyGoalAt({ client: tx, goal: saved, now, timeZone });
 
   if (goal.timezone !== saved.timezone) {
-    await tx.goal.update({ data: { timezone: goal.timezone }, where: { id: goal.id } });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ timezone: goal.timezone })
+        .where(eq(tables.goals.id, goal.id))
+        .returning({ id: tables.goals.id }),
+    );
   }
 
   return getAnswerTimeZone({ goal, timeZone });
@@ -139,11 +147,11 @@ export async function getLearnerTimeZone({
   const goalId = await findActiveGoalId(userId);
 
   const goal = goalId
-    ? await prisma.goal.findUnique({
-        select: { id: true, timezone: true, userId: true },
+    ? await db.query.goals.findFirst({
+        columns: { id: true, timezone: true, userId: true },
         where: { id: goalId },
       })
     : null;
 
-  return getStudyTimeZone({ goal, timeZone });
+  return getStudyTimeZone({ goal: goal ?? null, timeZone });
 }

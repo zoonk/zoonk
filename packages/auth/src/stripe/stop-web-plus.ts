@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { PLUS_PLAN } from "@zoonk/utils/subscription";
@@ -129,8 +129,9 @@ export function resumeSubscription(
 export async function saveSubscription(subscription: Stripe.Subscription): Promise<void> {
   const item = subscription.items.data[0];
 
-  await prisma.subscription.updateMany({
-    data: {
+  await db
+    .update(tables.subscriptions)
+    .set({
       cancelAt: subscription.cancel_at ? toDate(subscription.cancel_at) : null,
       cancelAtPeriodEnd: subscription.cancel_at_period_end,
       canceledAt: subscription.canceled_at ? toDate(subscription.canceled_at) : null,
@@ -140,9 +141,8 @@ export async function saveSubscription(subscription: Stripe.Subscription): Promi
         periodStart: toDate(item.current_period_start),
       }),
       status: subscription.status,
-    },
-    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
-  });
+    })
+    .where(matching.subscriptions({ provider: "stripe", stripeSubscriptionId: subscription.id }));
 }
 
 /**

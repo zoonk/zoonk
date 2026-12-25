@@ -1,5 +1,5 @@
 import "server-only";
-import { DbNull, type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { courseContentLanguage } from "../../courses/_utils/course-edition-family";
 import { isOpeningStarted } from "../../goals/_utils/ready-opening";
@@ -37,11 +37,16 @@ async function getLocalizedCourseGoalName({
 
   // The plan write holds the learner lock. Read the current name in case the learner renamed it while planning.
   const [course, current] = await Promise.all([
-    tx.course.findUnique({ select: { language: true, title: true }, where: { id: courseId } }),
-    tx.goal.findUniqueOrThrow({
-      select: { displayName: true, prompt: true, title: true },
-      where: { id: goal.id },
+    tx.query.courses.findFirst({
+      columns: { language: true, title: true },
+      where: { id: courseId },
     }),
+    tx.query.goals
+      .findFirst({
+        columns: { displayName: true, prompt: true, title: true },
+        where: { id: goal.id },
+      })
+      .then(foundRow),
   ]);
 
   if (
@@ -76,10 +81,9 @@ async function getNewOpening({
     return {};
   }
 
-  const current = await tx.goal.findUniqueOrThrow({
-    select: { openingStartedAt: true },
-    where: { id: goal.id },
-  });
+  const current = foundRow(
+    await tx.query.goals.findFirst({ columns: { openingStartedAt: true }, where: { id: goal.id } }),
+  );
 
   if (isOpeningStarted(current)) {
     return {};
@@ -90,7 +94,7 @@ async function getNewOpening({
         openingLessonId: replacementOpening.lessonId,
         openingSkill: { ...replacementOpening.skill, audience: replacementAudience },
       }
-    : { openingLessonId: null, openingSkill: DbNull };
+    : { openingLessonId: null, openingSkill: null };
 }
 
 export async function savePlanPrimaryCourse({
@@ -127,28 +131,31 @@ export async function savePlanPrimaryCourse({
   const changesAudience = audience !== undefined && audience !== goal.audience;
 
   if (changesCourse || localizedName || replacementOpening || changesAudience) {
-    await tx.goal.update({
-      data: {
-        audience,
-        ...localizedName,
-        ...(changesCourse && { primaryCourseId }),
-        ...(changesStart && {
-          details: isJsonObject(goal.details)
-            ? Object.fromEntries(
-                Object.entries(goal.details).filter(([key]) => key !== "courseStart"),
-              )
-            : undefined,
-        }),
-        ...(replacementOpening && { sourceCourseId: null }),
-        ...(await getNewOpening({
-          changesStart: Boolean(changesStart),
-          goal,
-          replacementAudience,
-          replacementOpening,
-          tx,
-        })),
-      },
-      where: { id: goal.id },
-    });
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({
+          audience,
+          ...localizedName,
+          ...(changesCourse && { primaryCourseId }),
+          ...(changesStart && {
+            details: isJsonObject(goal.details)
+              ? Object.fromEntries(
+                  Object.entries(goal.details).filter(([key]) => key !== "courseStart"),
+                )
+              : undefined,
+          }),
+          ...(replacementOpening && { sourceCourseId: null }),
+          ...(await getNewOpening({
+            changesStart: Boolean(changesStart),
+            goal,
+            replacementAudience,
+            replacementOpening,
+            tx,
+          })),
+        })
+        .where(eq(tables.goals.id, goal.id))
+        .returning({ id: tables.goals.id }),
+    );
   }
 }

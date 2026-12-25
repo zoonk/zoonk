@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { getLearningProfileCacheTag } from "../../cache/tags";
 import { getSession } from "../../users/get-session";
@@ -18,9 +18,9 @@ export async function getHowYouLearn(): Promise<HowYouLearnView | null> {
   const userId = session.user.id;
   cacheTag(getLearningProfileCacheTag(userId));
 
-  const sayings = await prisma.learnerSaying.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    where: { removedAt: null, userId },
+  const sayings = await db.query.learnerSayings.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { removedAt: { isNull: true }, userId },
   });
 
   return { sayings: sayings.map((saying) => toSayingView(saying)) };

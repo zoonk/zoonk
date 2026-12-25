@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 
 const APPLE_PROVIDER_ID = "apple";
 
 export function appleAccountFixture({ userId }: { userId: string }) {
-  return prisma.account.create({
-    data: {
+  return db
+    .insert(tables.accounts)
+    .values({
       accountId: `apple-${randomUUID()}`,
       id: randomUUID(),
       providerId: APPLE_PROVIDER_ID,
       userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }

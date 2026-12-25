@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,8 +35,11 @@ async function fieldDay({ details, due }: { details: Details; due: Date }) {
   );
 
   await Promise.all([
-    prisma.planItem.update({ data: { status: "done" }, where: { id: planItems[0]?.id } }),
-    prisma.goal.update({ data: { details }, where: { id: goal.id } }),
+    db
+      .update(tables.planItems)
+      .set({ status: "done" })
+      .where(eq(tables.planItems.id, foundRow(planItems[0]).id)),
+    db.update(tables.goals).set({ details }).where(eq(tables.goals.id, goal.id)),
     dueSkillFixture({ due, skillId, userId: user.id }),
   ]);
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
 import { deleteStoredFile } from "../files/delete-stored-file";
 import { readStoredFile } from "../files/read-stored-file";
@@ -35,8 +35,8 @@ export async function checkSpeechClipEnding({
   analytics: ClipAnalytics;
   assetId: string;
 }): Promise<SpeechClipEnding> {
-  const clip = await prisma.mediaAsset.findFirst({
-    select: { language: true, model: true, ownerId: true, prompt: true, url: true },
+  const clip = await db.query.mediaAssets.findFirst({
+    columns: { language: true, model: true, ownerId: true, prompt: true, url: true },
     where: { id: assetId, kind: "audio" },
   });
 
@@ -67,10 +67,10 @@ export async function checkSpeechClipEnding({
     };
   }
 
-  await prisma.mediaAsset.updateMany({
-    data: { checkOwedAt: null },
-    where: { id: assetId, url: clip.url },
-  });
+  await db
+    .update(tables.mediaAssets)
+    .set({ checkOwedAt: null })
+    .where(matching.mediaAssets({ id: assetId, url: clip.url }));
 
   return { status: "clean" };
 }
@@ -89,21 +89,27 @@ export async function replaceSpeechClip({
   candidate: ClipCandidate;
   replacing: string;
 }): Promise<boolean> {
-  const { count } = await prisma.mediaAsset.updateMany({
-    data: {
-      checkOwedAt: null,
-      durationMs: candidate.durationMs,
-      url: candidate.url,
-      ...toProvenanceData(candidate.provenance),
-    },
-    where: { id: assetId, url: replacing },
-  });
+  const count =
+    (
+      await db
+        .update(tables.mediaAssets)
+        .set({
+          checkOwedAt: null,
+          durationMs: candidate.durationMs,
+          url: candidate.url,
+          ...toProvenanceData(candidate.provenance),
+        })
+        .where(matching.mediaAssets({ id: assetId, url: replacing }))
+    ).rowCount ?? 0;
 
   if (count > 0) {
     return true;
   }
 
-  const shown = await prisma.mediaAsset.count({ where: { id: assetId, url: candidate.url } });
+  const shown = await db.$count(
+    tables.mediaAssets,
+    matching.mediaAssets({ id: assetId, url: candidate.url }),
+  );
 
   if (shown > 0) {
     return true;
@@ -125,5 +131,9 @@ export async function keepSpeechClip({
   url: string;
 }): Promise<void> {
   logInfo("[audio] Clip kept after no new voicing said only its text", { assetId });
-  await prisma.mediaAsset.updateMany({ data: { checkOwedAt: null }, where: { id: assetId, url } });
+
+  await db
+    .update(tables.mediaAssets)
+    .set({ checkOwedAt: null })
+    .where(matching.mediaAssets({ id: assetId, url }));
 }

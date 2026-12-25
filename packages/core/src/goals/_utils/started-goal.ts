@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, sameAs, tables } from "@zoonk/db";
 import { type CardPlace } from "./card-goal";
 import { getCourseGoalIds } from "./find-course-goal";
 
@@ -21,9 +21,9 @@ export async function findStartedGoal(
   { card, courseStart, organizationId = null, select, sourcePlanId, userId }: GoalStart,
 ): Promise<{ goalId: string; opens: boolean } | null> {
   if (sourcePlanId) {
-    const copy = await tx.goal.findFirst({
-      select: { id: true },
-      where: { organizationId, sourcePlanId, status: "active", userId },
+    const copy = await tx.query.goals.findFirst({
+      columns: { id: true },
+      where: { organizationId: sameAs(organizationId), sourcePlanId, status: "active", userId },
     });
 
     if (copy) {
@@ -42,9 +42,11 @@ export async function settleOpenedCard(
   { draftId }: CardPlace,
   userId: string,
 ): Promise<boolean> {
-  const { count } = await tx.onboardingDraft.deleteMany({
-    where: { goals: { none: {} }, id: draftId, userId },
-  });
+  const { rowCount } = await tx
+    .delete(tables.onboardingDrafts)
+    .where(matching.onboardingDrafts({ goals: false, id: draftId, userId }));
+
+  const count = rowCount ?? 0;
 
   return count > 0;
 }

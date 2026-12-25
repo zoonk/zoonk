@@ -1,4 +1,4 @@
-import { type Product, type TransactionClient, sql } from "@zoonk/db";
+import { type Product, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
@@ -31,8 +31,8 @@ export async function productNameProblem(
     return "name needs a letter or a number.";
   }
 
-  const other = await db.product.findFirst({
-    where: { organizationId, ...whereProductNamed(key), ...(id && { id: { not: id } }) },
+  const other = await db.query.products.findFirst({
+    where: { organizationId, ...whereProductNamed(key), ...(id && { id: { ne: id } }) },
   });
 
   if (!other) {
@@ -90,10 +90,12 @@ export async function companyWebsiteProblem(
   db: TransactionClient,
   { organizationId, website }: { organizationId: string; website: string },
 ): Promise<string | null> {
-  const { domain } = await db.organization.findUniqueOrThrow({
-    select: { domain: true },
-    where: { id: organizationId },
-  });
+  const { domain } = foundRow(
+    await db.query.organizations.findFirst({
+      columns: { domain: true },
+      where: { id: organizationId },
+    }),
+  );
 
   return domain !== null && toRegistrableDomain(website) === domain
     ? null
@@ -115,10 +117,10 @@ async function lostItsWebsite(
 
 export const productArchive = archiveHandlers({
   load: async (db, id) => {
-    const product = await db.product.findUnique({ where: { id } });
+    const product = await db.query.products.findFirst({ where: { id } });
 
     if (!product) {
-      return null;
+      return;
     }
 
     const archived = product.archivedAt !== null;
@@ -135,10 +137,15 @@ export const productArchive = archiveHandlers({
   model: "Product",
   rules: "It leaves the company's page, and Zoonk stops reading its site. Its courses stay.",
   state: z.object({}),
-  table: sql`products`,
+  table: "products",
   unit: (id) => ({ id, kind: "product" }),
   write: (tx, { archived, id }, { now }) =>
-    tx.product.update({ data: { archivedAt: archived ? now : null }, where: { id } }),
+    tx
+      .update(tables.products)
+      .set({ archivedAt: archived ? now : null })
+      .where(eq(tables.products.id, id))
+      .returning()
+      .then(foundRow),
 });
 
 const productFields = z.strictObject({
@@ -168,18 +175,22 @@ export const productCreate = createHandler({
   },
   row: productFields,
   rules: "create: { name, description, website, customersKnow? } adds a product.",
-  table: sql`products`,
+  table: "products",
   toFields: (row) => row,
   undo: productArchive.undoCreate,
   unit: (id) => ({ id, kind: "product" }),
   write: async (tx, { id, organizationId, row }, { fixId, now }) => {
-    const taken = await tx.product.findMany({ select: { slug: true }, where: { organizationId } });
+    const taken = await tx.query.products.findMany({
+      columns: { slug: true },
+      where: { organizationId },
+    });
 
     const normalizedName = toNameKey(row.name);
     const place = await findProductWebsite(tx, { organizationId, website: row.website });
 
-    await tx.product.create({
-      data: {
+    await tx
+      .insert(tables.products)
+      .values({
         ...row,
         ...("problem" in place ? {} : place),
         generatedAt: now,
@@ -193,7 +204,6 @@ export const productCreate = createHandler({
           base: toSlug(row.name) || normalizedName,
           taken: taken.map((product) => product.slug),
         }),
-      },
-    });
+      });
   },
 });

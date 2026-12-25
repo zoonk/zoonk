@@ -4,7 +4,7 @@ import {
   type PractitionerAudienceParams,
   judgePractitionerAudience,
 } from "@zoonk/ai/tasks/profile/practitioner-audience";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -58,9 +58,10 @@ async function claimGoalAudience({
   goalId: string;
   runId: string;
 }): Promise<AudienceClaim | null> {
-  const owner = await prisma.goal.findUnique({
-    select: { plan: { select: { id: true } }, userId: true },
+  const owner = await db.query.goals.findFirst({
+    columns: { userId: true },
     where: { id: goalId },
+    with: { plan: { columns: { id: true } } },
   });
 
   if (!owner) {
@@ -84,14 +85,17 @@ async function claimGoalAudience({
           return unchangedClaim;
         }
 
-        await tx.goal.update({
-          data: {
-            audienceClaimId: null,
-            audienceEvidenceHash: null,
-            audienceJudgedPractitioner: null,
-          },
-          where: { id: goalId },
-        });
+        foundRow(
+          await tx
+            .update(tables.goals)
+            .set({
+              audienceClaimId: null,
+              audienceEvidenceHash: null,
+              audienceJudgedPractitioner: null,
+            })
+            .where(eq(tables.goals.id, goalId))
+            .returning({ id: tables.goals.id }),
+        );
 
         if (!goal.planRevealedAt) {
           await setGoalRebuildAudience({ db: tx, goal });
@@ -122,7 +126,14 @@ async function claimGoalAudience({
       }
 
       const id = `${hash}|${now + AUDIENCE_CLAIM_MINUTES * MS_PER_MINUTE}|${runId}|${targetId}`;
-      await tx.goal.update({ data: { audienceClaimId: id }, where: { id: goalId } });
+
+      foundRow(
+        await tx
+          .update(tables.goals)
+          .set({ audienceClaimId: id })
+          .where(eq(tables.goals.id, goalId))
+          .returning({ id: tables.goals.id }),
+      );
 
       return { claim: { evidence, hash, id, userId: goal.userId }, retired: false };
     },
@@ -168,7 +179,7 @@ export async function saveGoalAudienceVerdict({
   verdict: NonNullable<Awaited<ReturnType<typeof judgeGoalAudience>>>;
 }): Promise<void> {
   const { hash, id, practitioner, userId } = verdict;
-  const plan = await prisma.plan.findUnique({ select: { id: true }, where: { goalId } });
+  const plan = await db.query.plans.findFirst({ columns: { id: true }, where: { goalId } });
 
   const saved = await writeLearnerChange(
     { lockPlanIds: plan ? [plan.id] : [], userId },
@@ -182,18 +193,28 @@ export async function saveGoalAudienceVerdict({
       const current = await readAudienceInputs({ goal, tx });
 
       if (current.hash !== hash) {
-        await tx.goal.update({ data: { audienceClaimId: null }, where: { id: goalId } });
+        foundRow(
+          await tx
+            .update(tables.goals)
+            .set({ audienceClaimId: null })
+            .where(eq(tables.goals.id, goalId))
+            .returning({ id: tables.goals.id }),
+        );
+
         return false;
       }
 
-      await tx.goal.update({
-        data: {
-          audienceClaimId: null,
-          audienceEvidenceHash: hash,
-          audienceJudgedPractitioner: practitioner,
-        },
-        where: { id: goalId },
-      });
+      foundRow(
+        await tx
+          .update(tables.goals)
+          .set({
+            audienceClaimId: null,
+            audienceEvidenceHash: hash,
+            audienceJudgedPractitioner: practitioner,
+          })
+          .where(eq(tables.goals.id, goalId))
+          .returning({ id: tables.goals.id }),
+      );
 
       const built =
         goal.audienceBuildStartedAt || parsePlanGraph(goal.plan?.graph).skills.length > 0;

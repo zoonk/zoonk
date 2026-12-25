@@ -1,4 +1,11 @@
-import { type CourseLevel, type LibraryVisibility, type TransactionClient } from "@zoonk/db";
+import {
+  type CourseLevel,
+  type LibraryVisibility,
+  type TransactionClient,
+  matching,
+  max,
+  tables,
+} from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toLibraryAccess } from "../../library/_utils/library-rows";
@@ -62,8 +69,12 @@ export async function insertLessons(
     lessons,
   }: { chapterId: string; context: FixContext; home: Home; lessons: readonly LessonRow[] },
 ): Promise<void> {
-  const taken = await tx.lesson.findMany({
-    select: { slug: true },
+  if (lessons.length === 0) {
+    return;
+  }
+
+  const taken = await tx.query.lessons.findMany({
+    columns: { slug: true },
     where: { homeChapterId: chapterId },
   });
 
@@ -75,41 +86,45 @@ export async function insertLessons(
 
   const isPrivate = home.visibility === "private";
 
-  await tx.skill.createMany({
-    data: lessons.map((lesson) => ({
-      ...companyProvenance(context),
-      description: lesson.canDo ?? lesson.description,
-      id: lesson.skillId,
-      identityKey: keyOf(home, `skill:${lesson.skillId}`),
-      language: home.language,
-      level: home.level,
-      name: lesson.title,
-      normalizedName: normalizeString(lesson.title),
-      organizationId: isPrivate ? home.organizationId : null,
-      targetLanguage: home.targetLanguage,
-      visibility: home.visibility,
-    })),
-  });
+  await tx
+    .insert(tables.skills)
+    .values(
+      lessons.map((lesson) => ({
+        ...companyProvenance(context),
+        description: lesson.canDo ?? lesson.description,
+        id: lesson.skillId,
+        identityKey: keyOf(home, `skill:${lesson.skillId}`),
+        language: home.language,
+        level: home.level,
+        name: lesson.title,
+        normalizedName: normalizeString(lesson.title),
+        organizationId: isPrivate ? home.organizationId : null,
+        targetLanguage: home.targetLanguage,
+        visibility: home.visibility,
+      })),
+    );
 
-  await tx.lesson.createMany({
-    data: lessons.map((lesson, index) => ({
-      ...companyProvenance(context),
-      ...sharedRowData(home),
-      canDo: lesson.canDo,
-      description: lesson.description,
-      estimatedMinutes: LESSON_MINUTES,
-      homeChapterId: chapterId,
-      id: lesson.id,
-      identityKey: keyOf(home, `lesson:${lesson.id}`),
-      normalizedTitle: normalizeString(lesson.title),
-      slug: slugs[index] ?? lesson.id,
-      title: lesson.title,
-    })),
-  });
+  await tx
+    .insert(tables.lessons)
+    .values(
+      lessons.map((lesson, index) => ({
+        ...companyProvenance(context),
+        ...sharedRowData(home),
+        canDo: lesson.canDo,
+        description: lesson.description,
+        estimatedMinutes: LESSON_MINUTES,
+        homeChapterId: chapterId,
+        id: lesson.id,
+        identityKey: keyOf(home, `lesson:${lesson.id}`),
+        normalizedTitle: normalizeString(lesson.title),
+        slug: slugs[index] ?? lesson.id,
+        title: lesson.title,
+      })),
+    );
 
-  await tx.lessonSkill.createMany({
-    data: lessons.map((lesson) => ({ lessonId: lesson.id, skillId: lesson.skillId })),
-  });
+  await tx
+    .insert(tables.lessonSkills)
+    .values(lessons.map((lesson) => ({ lessonId: lesson.id, skillId: lesson.skillId })));
 
   for (const { written } of lessons) {
     if (written) {
@@ -128,12 +143,19 @@ export async function insertChapters(
     home,
   }: { chapters: readonly ChapterRow[]; context: FixContext; courseId: string; home: Home },
 ): Promise<void> {
-  const [taken, last] = [
-    await tx.chapter.findMany({ select: { slug: true }, where: { homeCourseId: courseId } }),
-    await tx.courseChapter.aggregate({
-      _max: { position: true },
-      where: { courseId, level: home.level },
+  if (chapters.length === 0) {
+    return;
+  }
+
+  const [taken, [last]] = [
+    await tx.query.chapters.findMany({
+      columns: { slug: true },
+      where: { homeCourseId: courseId },
     }),
+    await tx
+      .select({ position: max(tables.courseChapters.position) })
+      .from(tables.courseChapters)
+      .where(matching.courseChapters({ courseId, level: home.level })),
   ];
 
   const slugs = assignSlugs(
@@ -142,31 +164,35 @@ export async function insertChapters(
     "chapter",
   );
 
-  const start = (last._max.position ?? -1) + 1;
+  const start = (last?.position ?? -1) + 1;
 
-  await tx.chapter.createMany({
-    data: chapters.map((chapter, index) => ({
-      ...companyProvenance(context),
-      ...sharedRowData(home),
-      description: chapter.description,
-      homeCourseId: courseId,
-      id: chapter.id,
-      identityKey: keyOf(home, `chapter:${chapter.id}`),
-      normalizedTitle: normalizeString(chapter.title),
-      outlineStatus: "completed" as const,
-      slug: slugs[index] ?? chapter.id,
-      title: chapter.title,
-    })),
-  });
+  await tx
+    .insert(tables.chapters)
+    .values(
+      chapters.map((chapter, index) => ({
+        ...companyProvenance(context),
+        ...sharedRowData(home),
+        description: chapter.description,
+        homeCourseId: courseId,
+        id: chapter.id,
+        identityKey: keyOf(home, `chapter:${chapter.id}`),
+        normalizedTitle: normalizeString(chapter.title),
+        outlineStatus: "completed" as const,
+        slug: slugs[index] ?? chapter.id,
+        title: chapter.title,
+      })),
+    );
 
-  await tx.courseChapter.createMany({
-    data: chapters.map((chapter, index) => ({
-      chapterId: chapter.id,
-      courseId,
-      level: home.level,
-      position: start + index,
-    })),
-  });
+  await tx
+    .insert(tables.courseChapters)
+    .values(
+      chapters.map((chapter, index) => ({
+        chapterId: chapter.id,
+        courseId,
+        level: home.level,
+        position: start + index,
+      })),
+    );
 
   for (const chapter of chapters) {
     // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.

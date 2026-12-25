@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc, jsonAt } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { studyGoalAt } from "../../learner/_utils/goal-time-zone";
 import { STUDY_SESSION_INCLUDE } from "../_utils/study-session-access";
@@ -27,10 +27,13 @@ export async function loadMissionMoment({
   timeZone: string;
   userId: string;
 }): Promise<MissionMomentView | null> {
-  const session = await prisma.studySession.findFirst({
-    include: STUDY_SESSION_INCLUDE,
-    orderBy: [{ localDate: "desc" }, { createdAt: "desc" }],
-    where: { missions: { array_contains: [{ completedBy: source }], path: ["picks"] }, userId },
+  const session = await db.query.studySessions.findFirst({
+    ...STUDY_SESSION_INCLUDE,
+    orderBy: (row) => [desc(row.localDate), desc(row.createdAt)],
+    where: {
+      RAW: (row) => jsonAt(row.missions, ["picks"]).contains([{ completedBy: source }]),
+      userId,
+    },
   });
 
   if (!session) {

@@ -1,4 +1,4 @@
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, desc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
@@ -18,15 +18,15 @@ const MOCKS = 12;
 const QUESTIONS = 20;
 
 function observeHistoryQueries(observe: (client: TransactionClient) => () => void) {
-  const restoreRoot = observe(prisma);
-  const transaction = prisma.$transaction.bind(prisma);
+  const restoreRoot = observe(db);
+  const transaction = db.transaction.bind(db);
 
-  const transactions = vi.spyOn(prisma, "$transaction").mockImplementation((async (
-    callback: Parameters<typeof prisma.$transaction>[0],
-    options: Parameters<typeof prisma.$transaction>[1],
+  const transactions = vi.spyOn(db, "transaction").mockImplementation((async (
+    callback: Parameters<typeof db.transaction>[0],
+    options: Parameters<typeof db.transaction>[1],
   ) =>
     transaction(async (client) => {
-      /** Prisma transaction proxies inherit root methods; do not stack root hooks on them. */
+      /** The transaction's own reads are the ones to race, so the root's stop waiting. */
       restoreRoot();
       const restore = observe(client);
 
@@ -35,7 +35,7 @@ function observeHistoryQueries(observe: (client: TransactionClient) => () => voi
       } finally {
         restore();
       }
-    }, options)) as typeof prisma.$transaction);
+    }, options)) as typeof db.transaction);
 
   return () => {
     transactions.mockRestore();
@@ -107,13 +107,13 @@ async function historySetup(mocks = MOCKS) {
   const left = { conditions: {}, createdAt: daysAgo(1), sectionStartedAt: daysAgo(1) };
 
   await Promise.all([
-    prisma.mockExam.createMany({
-      data: [
+    db
+      .insert(tables.mockExams)
+      .values([
         ...weekly,
         { ...left, goalId: goal.id, status: "active", userId: user.id },
         finished({ goalId: otherGoal.id, index: 1 }),
-      ],
-    }),
+      ]),
     studySessionFixture({ goalId: goal.id, localDate: daysAgo(2), userId: user.id }),
     studySessionFixture({ goalId: goal.id, localDate: daysAgo(1), userId: user.id }),
     studySessionFixture({ goalId: goal.id, localDate: SESSION_NOW, userId: user.id }),
@@ -186,18 +186,22 @@ describe("exam screen history", () => {
       },
     ];
 
-    await prisma.mockExam.createMany({
-      data: sittings.map(({ kind, result }, index) => ({
-        conditions: sat({ purpose: "practice", shape: { area: null, day: null, kind } }),
-        createdAt: daysAgo(3 - index),
-        finishedAt: daysAgo(3 - index),
-        goalId: goal.id,
-        result,
-        sectionStartedAt: daysAgo(3 - index),
-        status: "finished",
-        userId: goal.userId,
-      })),
-    });
+    if (sittings.length > 0) {
+      await db
+        .insert(tables.mockExams)
+        .values(
+          sittings.map(({ kind, result }, index) => ({
+            conditions: sat({ purpose: "practice", shape: { area: null, day: null, kind } }),
+            createdAt: daysAgo(3 - index),
+            finishedAt: daysAgo(3 - index),
+            goalId: goal.id,
+            result,
+            sectionStartedAt: daysAgo(3 - index),
+            status: "finished" as const,
+            userId: goal.userId,
+          })),
+        );
+    }
 
     const history = await loadExamHistory({ goalId: goal.id });
 
@@ -212,47 +216,52 @@ describe("exam screen history", () => {
   it("keeps numbering and calibration consistent when a mock completes between history reads", async () => {
     const { goal } = await historySetup(32);
 
-    const pending = await prisma.mockExam.findFirstOrThrow({
-      where: { goalId: goal.id, status: "active" },
-    });
+    const pending = foundRow(
+      await db.query.mockExams.findFirst({ where: { goalId: goal.id, status: "active" } }),
+    );
 
     const completed = Promise.withResolvers<null>();
 
     const restore = observeHistoryQueries((client) => {
-      const findMany = client.mockExam.findMany.bind(client.mockExam);
-      const count = client.mockExam.count.bind(client.mockExam);
-      const queryRaw = client.$queryRaw.bind(client);
+      const { mockExams } = client.query;
+      const findMany = mockExams.findMany.bind(mockExams);
+      const count = client.$count.bind(client);
+      const execute = client.execute.bind(client);
 
-      const rows = vi.spyOn(client.mockExam, "findMany").mockImplementation((async (
+      const rows = vi.spyOn(mockExams, "findMany").mockImplementation((async (
         args: Parameters<typeof findMany>[0],
       ) => {
         const snapshots = await findMany(args);
 
         try {
           await asAnotherRequest(() =>
-            prisma.mockExam.update({
-              data: { finishedAt: SESSION_NOW, result: netResult(18), status: "finished" },
-              where: { id: pending.id },
-            }),
+            db
+              .update(tables.mockExams)
+              .set({ finishedAt: SESSION_NOW, result: netResult(18), status: "finished" })
+              .where(eq(tables.mockExams.id, pending.id))
+              .returning()
+              .then(foundRow),
           );
 
           return snapshots;
         } finally {
           completed.resolve(null);
         }
-      }) as typeof client.mockExam.findMany);
+      }) as unknown as typeof findMany);
 
-      const counts = vi.spyOn(client.mockExam, "count").mockImplementation((async (
-        args: Parameters<typeof count>[0],
+      const counts = vi.spyOn(client, "$count").mockImplementation((async (
+        ...args: Parameters<typeof count>
       ) => {
         await completed.promise;
-        return count(args);
-      }) as typeof client.mockExam.count);
+        return count(...args);
+      }) as unknown as typeof count);
 
-      const calibration = vi.spyOn(client, "$queryRaw").mockImplementation((async (...args) => {
+      const calibration = vi.spyOn(client, "execute").mockImplementation((async (
+        query: Parameters<typeof execute>[0],
+      ) => {
         await completed.promise;
-        return queryRaw(...args);
-      }) as typeof client.$queryRaw);
+        return execute(query);
+      }) as unknown as typeof execute);
 
       return () => {
         rows.mockRestore();
@@ -265,7 +274,7 @@ describe("exam screen history", () => {
       const history = await loadExamHistory({ goalId: goal.id });
 
       await expect(
-        prisma.mockExam.count({ where: { goalId: goal.id, status: "finished" } }),
+        db.$count(tables.mockExams, matching.mockExams({ goalId: goal.id, status: "finished" })),
       ).resolves.toBe(33);
 
       expect(history.mocks.map((mock) => mock.number)).toStrictEqual([
@@ -311,18 +320,21 @@ describe("exam screen history", () => {
       },
     };
 
-    await prisma.mockExam.updateMany({
-      data: { result },
-      where: { goalId: goal.id, status: "finished" },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ result })
+      .where(matching.mockExams({ goalId: goal.id, status: "finished" }));
 
-    const latest = await prisma.mockExam.findFirstOrThrow({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      where: { goalId: goal.id, status: "finished" },
-    });
+    const latest = foundRow(
+      await db.query.mockExams.findFirst({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        where: { goalId: goal.id, status: "finished" },
+      }),
+    );
 
-    await prisma.mockExam.update({
-      data: {
+    await db
+      .update(tables.mockExams)
+      .set({
         result: {
           ...result,
           calibration: { ...result.calibration, blankingGain: -0.5 },
@@ -336,9 +348,8 @@ describe("exam screen history", () => {
             wrong: 10,
           },
         },
-      },
-      where: { id: latest.id },
-    });
+      })
+      .where(eq(tables.mockExams.id, latest.id));
 
     const history = await loadExamHistory({ goalId: goal.id });
 
@@ -424,21 +435,25 @@ async function progressSetup({ plus }: { plus: boolean }) {
   ];
 
   await Promise.all([
-    prisma.mockExam.createMany({
-      data: taken.map((mock, index) => ({
-        ...mock,
-        createdAt: daysAgo((taken.length - index) * 7),
-        finishedAt: daysAgo((taken.length - index) * 7),
-        goalId: goal.id,
-        sectionStartedAt: daysAgo((taken.length - index) * 7),
-        status: "finished" as const,
-        userId: user.id,
-      })),
-    }),
+    db
+      .insert(tables.mockExams)
+      .values(
+        taken.map((mock, index) => ({
+          ...mock,
+          createdAt: daysAgo((taken.length - index) * 7),
+          finishedAt: daysAgo((taken.length - index) * 7),
+          goalId: goal.id,
+          sectionStartedAt: daysAgo((taken.length - index) * 7),
+          status: "finished" as const,
+          userId: user.id,
+        })),
+      ),
     plus
-      ? prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-        })
+      ? db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+          .returning()
+          .then(foundRow)
       : null,
   ]);
 
@@ -488,17 +503,19 @@ describe("progress across mocks", () => {
   it("joins the same subject under old and current saved names in one trend", async () => {
     const { goal } = await progressSetup({ plus: true });
 
-    const first = await prisma.mockExam.findFirstOrThrow({
-      orderBy: { createdAt: "asc" },
-      where: { goalId: goal.id },
-    });
+    const first = foundRow(
+      await db.query.mockExams.findFirst({
+        orderBy: { createdAt: "asc" },
+        where: { goalId: goal.id },
+      }),
+    );
 
     const name = "Mathematics and its Technologies";
 
-    await prisma.mockExam.update({
-      data: { result: subjectResult({ Languages: 8, [name]: 4 }) },
-      where: { id: first.id },
-    });
+    await db
+      .update(tables.mockExams)
+      .set({ result: subjectResult({ Languages: 8, [name]: 4 }) })
+      .where(eq(tables.mockExams.id, first.id));
 
     const nameOf = subjectLabels({
       areas: ["Mathematics"],
@@ -557,8 +574,9 @@ describe("progress across mocks", () => {
       unjudged: [],
     };
 
-    await prisma.mockExam.create({
-      data: {
+    await db
+      .insert(tables.mockExams)
+      .values({
         conditions: sat({ purpose: "practice", shape: { area: null, day: null, kind: "full" } }),
         createdAt: daysAgo(1),
         finishedAt: daysAgo(1),
@@ -567,8 +585,7 @@ describe("progress across mocks", () => {
         sectionStartedAt: daysAgo(1),
         status: "finished",
         userId: user.id,
-      },
-    });
+      });
 
     const result = await getExamView({ goalId: goal.id });
     const progress = result.status === "ready" ? result.exam.progress : null;
@@ -600,17 +617,21 @@ describe("progress across mocks", () => {
       },
     ];
 
-    await prisma.mockExam.createMany({
-      data: later.map((mock, index) => ({
-        ...mock,
-        createdAt: daysAgo(3 - index * 0.5),
-        finishedAt: daysAgo(3 - index * 0.5),
-        goalId: goal.id,
-        sectionStartedAt: daysAgo(3 - index * 0.5),
-        status: "finished" as const,
-        userId: user.id,
-      })),
-    });
+    if (later.length > 0) {
+      await db
+        .insert(tables.mockExams)
+        .values(
+          later.map((mock, index) => ({
+            ...mock,
+            createdAt: daysAgo(3 - index * 0.5),
+            finishedAt: daysAgo(3 - index * 0.5),
+            goalId: goal.id,
+            sectionStartedAt: daysAgo(3 - index * 0.5),
+            status: "finished" as const,
+            userId: user.id,
+          })),
+        );
+    }
 
     const result = await getExamView({ goalId: goal.id });
     const progress = result.status === "ready" ? result.exam.progress : null;

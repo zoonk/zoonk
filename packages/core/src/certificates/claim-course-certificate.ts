@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getCertificatesCacheTag } from "../cache/tags";
@@ -34,8 +34,8 @@ export async function claimCourseCertificate(
 
   const userId = session.user.id;
 
-  const owned = await prisma.goal.findFirst({
-    select: { id: true },
+  const owned = await db.query.goals.findFirst({
+    columns: { id: true },
     where: { id: goalId, userId },
   });
 
@@ -56,9 +56,9 @@ export async function claimCourseCertificate(
     revalidateCacheTags([getCertificatesCacheTag(userId)]);
   }
 
-  const rows = await prisma.certificate.findMany({
-    include: CERTIFICATE_FACTS_INCLUDE,
-    where: { key: { in: claimed.keys }, kind: "course", userId },
+  const rows = await db.query.certificates.findMany({
+    ...CERTIFICATE_FACTS_INCLUDE,
+    where: { key: { in: [...claimed.keys] }, kind: "course", userId },
   });
 
   if (rows.length === 0) {

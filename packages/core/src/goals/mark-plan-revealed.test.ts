@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -25,9 +25,9 @@ describe(markPlanRevealed, () => {
       status: "ready",
     });
 
-    const profile = await prisma.userLearningProfile.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
+    const profile = foundRow(
+      await db.query.userLearningProfiles.findFirst({ where: { userId: user.id } }),
+    );
 
     expect(profile.activeGoalId).toBe(revealed.id);
   });

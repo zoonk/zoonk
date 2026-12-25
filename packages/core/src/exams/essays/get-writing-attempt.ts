@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { getLearnerSession } from "../../users/get-session";
@@ -32,13 +32,13 @@ async function findRewriteBlock({
     return null;
   }
 
-  const block = await prisma.studySessionBlock.findFirst({
+  const block = await db.query.studySessionBlocks.findFirst({
     where: {
+      RAW: (row) => jsonAt(row.payload, ["itemIds", "0"]).eq(itemId),
       kind: "produce",
-      payload: { equals: itemId, path: ["itemIds", "0"] },
       session: { userId },
       sessionId,
-      status: { not: "skipped" },
+      status: { ne: "skipped" },
     },
   });
 
@@ -56,8 +56,8 @@ async function findRewriteBlock({
     return null;
   }
 
-  const rewritten = await prisma.attempt.findFirst({
-    select: { id: true },
+  const rewritten = await db.query.attempts.findFirst({
+    columns: { id: true },
     where: { id: getWritingAttemptId({ admissionId: current, itemId }), userId },
   });
 
@@ -74,14 +74,8 @@ export async function getWritingAttempt(attemptId: string) {
   const userId = session.user.id;
 
   const attempt = isUuid(attemptId)
-    ? await prisma.attempt.findFirst({
-        select: {
-          answer: true,
-          answeredAt: true,
-          mockExam: { select: { goalId: true } },
-          studySession: { select: { goalId: true } },
-          studySessionId: true,
-        },
+    ? await db.query.attempts.findFirst({
+        columns: { answer: true, answeredAt: true, studySessionId: true },
         where: {
           id: attemptId,
           userId,
@@ -91,6 +85,10 @@ export async function getWritingAttempt(attemptId: string) {
               { mockExam: { goal: { organizationId: session.site.organizationId } } },
             ],
           }),
+        },
+        with: {
+          mockExam: { columns: { goalId: true } },
+          studySession: { columns: { goalId: true } },
         },
       })
     : null;
@@ -109,7 +107,7 @@ export async function getWritingAttempt(attemptId: string) {
   const { admissionId } = answer.conditions;
 
   const [item, blockId, previous] = await Promise.all([
-    answer.mockPrompt ? null : prisma.item.findUnique({ where: { id: itemId } }),
+    answer.mockPrompt ? null : db.query.items.findFirst({ where: { id: itemId } }),
     findRewriteBlock({ admissionId, attemptId, itemId, sessionId: attempt.studySessionId, userId }),
     findPreviousGrade({ ...attempt, itemId, userId, version: answer.conditions.version }),
   ]);

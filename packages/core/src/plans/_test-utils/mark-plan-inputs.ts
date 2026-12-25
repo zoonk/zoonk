@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { markPlansChanged } from "../../learner/_utils/mark-learner-changed";
 
 export async function markPlanInputsUntil({
@@ -12,6 +12,6 @@ export async function markPlanInputsUntil({
     return 0;
   }
 
-  await prisma.$transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
+  await db.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
   return 1 + (await markPlanInputsUntil({ planId, signal }));
 }

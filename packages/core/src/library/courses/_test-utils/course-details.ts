@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -30,7 +30,12 @@ export async function outlinedCourse(attrs?: Parameters<typeof courseFixture>[0]
     libraryChapterFixture({ description: "How antibodies find germs", title: "Antibodies" }),
     attrs?.description
       ? null
-      : prisma.course.update({ data: { description: null }, where: { id: course.id } }),
+      : db
+          .update(tables.courses)
+          .set({ description: null })
+          .where(eq(tables.courses.id, course.id))
+          .returning()
+          .then(foundRow),
   ]);
 
   await courseChapterFixture({ chapterId: chapter.id, courseId: course.id, level: "overview" });

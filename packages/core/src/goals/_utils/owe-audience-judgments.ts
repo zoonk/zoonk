@@ -1,4 +1,10 @@
-import { type Goal, type ProfileQuestion, type TransactionClient } from "@zoonk/db";
+import {
+  type Goal,
+  type ProfileQuestion,
+  type TransactionClient,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { loadProfileQuestionState } from "../../profile/questions/_utils/profile-question-state";
 import {
@@ -9,7 +15,7 @@ import {
 
 const GOAL_PAGE_SIZE = 50;
 
-const AUDIENCE_PAGE_SELECT = {
+const AUDIENCE_PAGE_COLUMNS = {
   details: true,
   id: true,
   kind: true,
@@ -18,7 +24,7 @@ const AUDIENCE_PAGE_SELECT = {
   replacesGoalId: true,
 } as const;
 
-type AudiencePageGoal = Pick<Goal, keyof typeof AUDIENCE_PAGE_SELECT>;
+type AudiencePageGoal = Pick<Goal, keyof typeof AUDIENCE_PAGE_COLUMNS>;
 
 export function changesAudienceAnswers(questions: readonly ProfileQuestion[]): boolean {
   return questions.includes("work") || questions.includes("studies");
@@ -35,14 +41,21 @@ async function forEachAudienceGoalPage({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  const goals = await tx.goal.findMany({
+  const goals = await tx.query.goals.findMany({
+    columns: AUDIENCE_PAGE_COLUMNS,
+    limit: GOAL_PAGE_SIZE,
     orderBy: { id: "asc" },
-    select: AUDIENCE_PAGE_SELECT,
-    take: GOAL_PAGE_SIZE,
     where: {
       ...AUDIENCE_GOALS,
-      AND: [{ OR: [{ audienceBuildStartedAt: { not: null } }, { planRevealedAt: { not: null } }] }],
-      audienceChoice: null,
+      AND: [
+        {
+          OR: [
+            { audienceBuildStartedAt: { isNotNull: true } },
+            { planRevealedAt: { isNotNull: true } },
+          ],
+        },
+      ],
+      audienceChoice: { isNull: true },
       ...(afterId && { id: { gt: afterId } }),
       userId,
     },
@@ -100,10 +113,10 @@ export async function dropAudienceJudgments({
   tx: TransactionClient;
   userId: string;
 }): Promise<void> {
-  await tx.goal.updateMany({
-    data: { audienceClaimId: null },
-    where: { audienceClaimId: { not: null }, userId },
-  });
+  await tx
+    .update(tables.goals)
+    .set({ audienceClaimId: null })
+    .where(matching.goals({ audienceClaimId: { isNotNull: true }, userId }));
 
   await oweAudienceBackgroundReview({ tx, userId });
 }

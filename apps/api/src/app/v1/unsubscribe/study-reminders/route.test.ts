@@ -1,5 +1,5 @@
 import { signStudyReminderUnsubscribeToken } from "@zoonk/core/reminders/email-unsubscribe";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { NextRequest } from "next/server";
@@ -9,9 +9,9 @@ import { GET as openPage, POST as unsubscribe } from "./route";
 async function subscribedLearner() {
   const user = await userFixture();
 
-  await prisma.studyReminder.create({
-    data: { emailOn: true, locale: "en", time: "19:00", userId: user.id },
-  });
+  await db
+    .insert(tables.studyReminders)
+    .values({ emailOn: true, locale: "en", time: "19:00", userId: user.id });
 
   return { token: signStudyReminderUnsubscribeToken(user.id), user };
 }
@@ -30,7 +30,7 @@ function oneClick(token: string) {
 }
 
 async function emailOn(userId: string) {
-  const reminder = await prisma.studyReminder.findUniqueOrThrow({ where: { userId } });
+  const reminder = foundRow(await db.query.studyReminders.findFirst({ where: { userId } }));
   return reminder.emailOn;
 }
 

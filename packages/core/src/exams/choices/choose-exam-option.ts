@@ -1,4 +1,4 @@
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import "server-only";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
@@ -36,7 +36,7 @@ export async function findOfferedChoices({
   choices,
   goal,
   picks,
-  db = prisma,
+  db: client = db,
 }: {
   choices: readonly ExamChoice[];
   goal: Pick<Goal, "examBlueprintId" | "language">;
@@ -46,7 +46,7 @@ export async function findOfferedChoices({
   const blueprint = goal.examBlueprintId
     ? await loadLearnerBlueprint(
         { examBlueprintId: goal.examBlueprintId, language: goal.language, wording: "store" },
-        db,
+        client,
       )
     : null;
 
@@ -82,7 +82,7 @@ export async function findOfferedChoices({
 
   const word = await loadSubmittedName(
     { examBlueprintId: blueprint.id, language: goal.language },
-    db,
+    client,
   );
 
   const offered = choices.flatMap(
@@ -129,10 +129,13 @@ async function applyChoices({
     write: async (tx) => {
       await markPlanWrite(tx, context.plan);
 
-      await tx.plan.update({
-        data: { settings: applied.state.settings },
-        where: { id: context.plan.id },
-      });
+      foundRow(
+        await tx
+          .update(tables.plans)
+          .set({ settings: applied.state.settings })
+          .where(eq(tables.plans.id, context.plan.id))
+          .returning({ id: tables.plans.id }),
+      );
     },
   });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient, foundRow } from "@zoonk/db";
 import { testEventContext, trackTestEvents } from "../../../analytics/test-events";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../../cache/tags";
@@ -71,7 +71,7 @@ type FinishInput = {
 async function savePart(input: FinishInput) {
   const { attemptId, goal, part, tx } = input;
   const goalId = goal.id;
-  const current = await tx.goal.findUniqueOrThrow({ where: { id: goalId } });
+  const current = foundRow(await tx.query.goals.findFirst({ where: { id: goalId } }));
   const record = readPlacementAttempt(current);
 
   if (currentAttemptId(record) !== attemptId) {
