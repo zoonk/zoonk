@@ -84,7 +84,15 @@ function useDays(days: { firstDay: Date; lastDay: Date } | null): string | null 
   });
 }
 
-function PastBill({ month, page }: { month: BillMonth; page?: string }) {
+function PastBill({
+  hasAiColumn,
+  month,
+  page,
+}: {
+  hasAiColumn: boolean;
+  month: BillMonth;
+  page?: string;
+}) {
   const t = useExtracted();
   const money = useMoney(month.currency);
   const { ai, closedDays, fixedCents, people, totalCents } = month;
@@ -124,14 +132,16 @@ function PastBill({ month, page }: { month: BillMonth; page?: string }) {
           {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
         </ListRowTrailing>
       )}
-      {fixedCents === 0 && (
-        <ListRowTrailing className="hidden min-w-28 justify-end sm:flex">
-          {t({
-            description:
-              "On a list of past bills. {price} is the part of the bill that was for AI.",
-            message: "{price} of AI",
-            values: { price: money(ai.owedCents) },
-          })}
+      {/* A bill of an agreed price keeps the column's room, so everything lines up. */}
+      {hasAiColumn && (
+        <ListRowTrailing className="hidden min-w-28 justify-end sm:flex sm:empty:flex">
+          {fixedCents === 0 &&
+            t({
+              description:
+                "On a list of past bills. {price} is the part of the bill that was for AI.",
+              message: "{price} of AI",
+              values: { price: money(ai.owedCents) },
+            })}
         </ListRowTrailing>
       )}
       <ListRowTrailing className="text-foreground min-w-16 justify-end">
@@ -161,10 +171,17 @@ export function PastBills({
   bills: Bill["bills"];
   pages: ReadonlyMap<string, string>;
 }) {
+  const hasAiColumn = bills.some(({ fixedCents }) => fixedCents === 0);
+
   return (
     <ListGroup>
       {bills.map((month) => (
-        <PastBill key={month.id} month={month} page={pages.get(month.id)} />
+        <PastBill
+          hasAiColumn={hasAiColumn}
+          key={month.id}
+          month={month}
+          page={pages.get(month.id)}
+        />
       ))}
     </ListGroup>
   );
