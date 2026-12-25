@@ -36,10 +36,12 @@ msgstr "결석"
 #: src/components/app/waiting-page.tsx
 #: src/components/ask/ask-screen.tsx
 #: src/components/attention/talks.tsx
+#: src/components/family/child-section.tsx
 #: src/components/lesson/lesson-stops.tsx
 #: src/components/own-test/test-stops.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/site/site-header.tsx
+#: src/components/student-app/school-events.tsx
 #: src/components/work/hand-in.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -222,6 +224,7 @@ msgstr "성적"
 #: src/components/plan/sheet-view.tsx
 #: src/components/student-app/student-certificate.tsx
 #: src/components/tests/test-results.tsx
+#: src/components/week/print-week.tsx
 msgctxt "CXRlIo"
 msgid "Print"
 msgstr "인쇄"
@@ -1636,9 +1639,9 @@ msgstr "AI가 가정에 보내는 메시지를 읽나요?"
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "YXabE2"
-msgid "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page."
-msgstr "반 모습은 전혀 남기지 않아요. 종이 답은 선생님의 휴대전화에서 읽어요. 글로 답하는 시험이면 학생이 쓴 부분만 과제로 남겨요. 학생이 자기 종이를 찍은 사진도 남아요."
+msgctxt "vC6u9T"
+msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
+msgstr "남기기로 고른 것만 남아요. 학생이 자기 종이를 찍은 사진이나 선생님이 칠판을 찍은 사진이고, 칠판 사진은 그 반만 열 수 있어요. 종이 답은 선생님의 휴대전화에서 읽어요. 글로 답하는 시험이면 학생이 쓴 부분만 과제로 남겨요."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -3090,6 +3093,39 @@ msgctxt "TMcwrI"
 msgid "Someone just changed this. Here’s how it is now."
 msgstr "방금 다른 분이 바꿨어요. 지금은 이렇게 되어 있어요."
 
+#. The classroom's chalkboard.
+#: src/components/board-photos/board-sheet.tsx
+#: src/components/plan/print-class.tsx
+#: src/components/plan/step-list.tsx
+msgctxt "wrpwYE"
+msgid "On the board"
+msgstr "칠판에 쓸 내용"
+
+#: src/components/board-photos/photo-tiles.tsx
+#: src/components/family/family-details.tsx
+#: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/level-fields.tsx
+#: src/components/grading/number-fields.tsx
+#: src/components/settings/helper-settings.tsx
+#: src/components/settings/note-settings.tsx
+#: src/components/work/add-work-file.tsx
+#: src/components/work/work-files.tsx
+#: src/components/year/day-list.tsx
+msgctxt "T0e6Lh"
+msgid "Remove {name}"
+msgstr "{name} 제거"
+
+#: src/components/board-photos/photo-tiles.tsx
+#: src/components/work/add-work-file.tsx
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr "사진 추가"
+
+#: src/components/board-photos/use-board-photos.ts
+msgctxt "QMogoP"
+msgid "That photo can’t be used. Take it again."
+msgstr "이 사진은 쓸 수 없어요. 다시 찍어 주세요."
+
 #: src/components/buddy/pick-buddy-card.tsx
 msgctxt "DWD-Vm"
 msgid "Choose your buddy"
@@ -3925,6 +3961,7 @@ msgstr "열려면 로그인하거나 계정을 만드세요"
 #. [open-action] Opens what waits for someone.
 #: src/components/enter/join-school.tsx
 #: src/components/people/person-health.tsx
+#: src/components/student-app/top-card.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
 #: src/components/today/use-waiting-lines.ts
@@ -4140,19 +4177,6 @@ msgstr "오늘은 하실 일이 없습니다"
 msgctxt "AoJX8H"
 msgid "Messages don’t arrive here"
 msgstr "여기로는 메시지가 가지 않습니다"
-
-#: src/components/family/family-details.tsx
-#: src/components/grading/curriculum-choices.tsx
-#: src/components/grading/level-fields.tsx
-#: src/components/grading/number-fields.tsx
-#: src/components/settings/helper-settings.tsx
-#: src/components/settings/note-settings.tsx
-#: src/components/work/add-work-file.tsx
-#: src/components/work/work-files.tsx
-#: src/components/year/day-list.tsx
-msgctxt "T0e6Lh"
-msgid "Remove {name}"
-msgstr "{name} 제거"
 
 #: src/components/family/family-details.tsx
 msgctxt "m0BalH"
@@ -7136,6 +7160,14 @@ msgctxt "zzSw4T"
 msgid "Who needs this?"
 msgstr "누구에게 보낼까요?"
 
+#. A kind of note about a student: something that helps whoever teaches them.
+#: src/components/notes/note-kind-name.ts
+#: src/components/student/teacher-parts.tsx
+#: src/lib/records/record-words.ts
+msgctxt "G_e8HE"
+msgid "Good to know"
+msgstr "알아 둘 내용"
+
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
 msgctxt "6u4Lme"
@@ -7159,6 +7191,12 @@ msgstr "교실을 나갔어요"
 msgctxt "TkWRDz"
 msgid "On the phone"
 msgstr "휴대전화를 썼어요"
+
+#: src/components/notes/note-kind-name.ts
+#: src/lib/records/record-words.ts
+msgctxt "-AzzTW"
+msgid "Talked with the family"
+msgstr "가족과 이야기했어요"
 
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
@@ -8076,6 +8114,7 @@ msgstr "계획됨"
 
 #. What a class would do next, that nobody planned yet.
 #: src/components/plan/plan-rows.tsx
+#: src/components/week/print-week.tsx
 #: src/components/week/week-class.tsx
 msgctxt "a0lFbM"
 msgid "Suggested"
@@ -8111,13 +8150,6 @@ msgstr "일정에서 빼기"
 msgctxt "yHmL6S"
 msgid "This class has no free time in the next weeks."
 msgstr "앞으로 몇 주 동안 이 반에 빈 수업이 없어요."
-
-#. The classroom's chalkboard.
-#: src/components/plan/print-class.tsx
-#: src/components/plan/step-list.tsx
-msgctxt "wrpwYE"
-msgid "On the board"
-msgstr "칠판에 쓸 내용"
 
 #: src/components/plan/print-class.tsx
 msgctxt "3M8jHy"
@@ -11297,11 +11329,6 @@ msgctxt "lTGyNy"
 msgid "Their family can read it"
 msgstr "가정에서도 읽을 수 있어요"
 
-#: src/components/student/teacher-parts.tsx
-msgctxt "G_e8HE"
-msgid "Good to know"
-msgstr "알아 둘 내용"
-
 #: src/components/tests/add-question.tsx
 msgctxt "I1ZErY"
 msgid "Add this question"
@@ -12157,6 +12184,12 @@ msgctxt "iteS1w"
 msgid "More courses"
 msgstr "다른 코스"
 
+#. Over the hours of a timetable's rows.
+#: src/components/week/print-week.tsx
+msgctxt "ug01Mk"
+msgid "Time"
+msgstr "시간"
+
 #. [button] Moves a class to another time. {title} is its topic.
 #: src/components/week/week-class.tsx
 msgctxt "VoDM1p"
@@ -12179,11 +12212,6 @@ msgstr "이번 주 이대로 쓰기"
 msgctxt "3fIk1e"
 msgid "Record your voice"
 msgstr "목소리 녹음하기"
-
-#: src/components/work/add-work-file.tsx
-msgctxt "XoZsd5"
-msgid "Add a photo"
-msgstr "사진 추가"
 
 #: src/components/work/add-work-file.tsx
 msgctxt "f0Sf6g"

@@ -36,10 +36,12 @@ msgstr "Not here"
 #: src/components/app/waiting-page.tsx
 #: src/components/ask/ask-screen.tsx
 #: src/components/attention/talks.tsx
+#: src/components/family/child-section.tsx
 #: src/components/lesson/lesson-stops.tsx
 #: src/components/own-test/test-stops.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/site/site-header.tsx
+#: src/components/student-app/school-events.tsx
 #: src/components/work/hand-in.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -222,6 +224,7 @@ msgstr "Grades"
 #: src/components/plan/sheet-view.tsx
 #: src/components/student-app/student-certificate.tsx
 #: src/components/tests/test-results.tsx
+#: src/components/week/print-week.tsx
 msgctxt "CXRlIo"
 msgid "Print"
 msgstr "Print"
@@ -1636,9 +1639,9 @@ msgstr "Does AI read our messages to families?"
 
 #. Answers “What does the camera keep?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "YXabE2"
-msgid "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page."
-msgstr "Nothing of the class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work. So is a photo a student takes of their own page."
+msgctxt "vC6u9T"
+msgid "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
+msgstr "Only what someone chooses to keep: a student’s photo of their own page, or a teacher’s photo of the board, which opens only for that class. Paper answers are read on the teacher’s phone. When a test asks for words, only what the student wrote is kept, as their work."
 
 #. A parent asks about the phone camera that reads what a class answered on paper.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -3090,6 +3093,39 @@ msgctxt "TMcwrI"
 msgid "Someone just changed this. Here’s how it is now."
 msgstr "Someone just changed this. Here’s how it is now."
 
+#. The classroom's chalkboard.
+#: src/components/board-photos/board-sheet.tsx
+#: src/components/plan/print-class.tsx
+#: src/components/plan/step-list.tsx
+msgctxt "wrpwYE"
+msgid "On the board"
+msgstr "On the board"
+
+#: src/components/board-photos/photo-tiles.tsx
+#: src/components/family/family-details.tsx
+#: src/components/grading/curriculum-choices.tsx
+#: src/components/grading/level-fields.tsx
+#: src/components/grading/number-fields.tsx
+#: src/components/settings/helper-settings.tsx
+#: src/components/settings/note-settings.tsx
+#: src/components/work/add-work-file.tsx
+#: src/components/work/work-files.tsx
+#: src/components/year/day-list.tsx
+msgctxt "T0e6Lh"
+msgid "Remove {name}"
+msgstr "Remove {name}"
+
+#: src/components/board-photos/photo-tiles.tsx
+#: src/components/work/add-work-file.tsx
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr "Add a photo"
+
+#: src/components/board-photos/use-board-photos.ts
+msgctxt "QMogoP"
+msgid "That photo can’t be used. Take it again."
+msgstr "That photo can’t be used. Take it again."
+
 #: src/components/buddy/pick-buddy-card.tsx
 msgctxt "DWD-Vm"
 msgid "Choose your buddy"
@@ -3925,6 +3961,7 @@ msgstr "Log in or create an account to open it"
 #. [open-action] Opens what waits for someone.
 #: src/components/enter/join-school.tsx
 #: src/components/people/person-health.tsx
+#: src/components/student-app/top-card.tsx
 #: src/components/today/first-day.tsx
 #: src/components/today/use-office-lines.ts
 #: src/components/today/use-waiting-lines.ts
@@ -4140,19 +4177,6 @@ msgstr "Nothing to do today"
 msgctxt "AoJX8H"
 msgid "Messages don’t arrive here"
 msgstr "Messages don’t arrive here"
-
-#: src/components/family/family-details.tsx
-#: src/components/grading/curriculum-choices.tsx
-#: src/components/grading/level-fields.tsx
-#: src/components/grading/number-fields.tsx
-#: src/components/settings/helper-settings.tsx
-#: src/components/settings/note-settings.tsx
-#: src/components/work/add-work-file.tsx
-#: src/components/work/work-files.tsx
-#: src/components/year/day-list.tsx
-msgctxt "T0e6Lh"
-msgid "Remove {name}"
-msgstr "Remove {name}"
 
 #: src/components/family/family-details.tsx
 msgctxt "m0BalH"
@@ -7136,6 +7160,14 @@ msgctxt "zzSw4T"
 msgid "Who needs this?"
 msgstr "Who needs this?"
 
+#. A kind of note about a student: something that helps whoever teaches them.
+#: src/components/notes/note-kind-name.ts
+#: src/components/student/teacher-parts.tsx
+#: src/lib/records/record-words.ts
+msgctxt "G_e8HE"
+msgid "Good to know"
+msgstr "Good to know"
+
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
 msgctxt "6u4Lme"
@@ -7159,6 +7191,12 @@ msgstr "Left the room"
 msgctxt "TkWRDz"
 msgid "On the phone"
 msgstr "On the phone"
+
+#: src/components/notes/note-kind-name.ts
+#: src/lib/records/record-words.ts
+msgctxt "-AzzTW"
+msgid "Talked with the family"
+msgstr "Talked with the family"
 
 #: src/components/notes/note-kind-name.ts
 #: src/lib/records/record-words.ts
@@ -8076,6 +8114,7 @@ msgstr "Planned"
 
 #. What a class would do next, that nobody planned yet.
 #: src/components/plan/plan-rows.tsx
+#: src/components/week/print-week.tsx
 #: src/components/week/week-class.tsx
 msgctxt "a0lFbM"
 msgid "Suggested"
@@ -8111,13 +8150,6 @@ msgstr "Take it off the calendar"
 msgctxt "yHmL6S"
 msgid "This class has no free time in the next weeks."
 msgstr "This class has no free time in the next weeks."
-
-#. The classroom's chalkboard.
-#: src/components/plan/print-class.tsx
-#: src/components/plan/step-list.tsx
-msgctxt "wrpwYE"
-msgid "On the board"
-msgstr "On the board"
 
 #: src/components/plan/print-class.tsx
 msgctxt "3M8jHy"
@@ -11297,11 +11329,6 @@ msgctxt "lTGyNy"
 msgid "Their family can read it"
 msgstr "Their family can read it"
 
-#: src/components/student/teacher-parts.tsx
-msgctxt "G_e8HE"
-msgid "Good to know"
-msgstr "Good to know"
-
 #: src/components/tests/add-question.tsx
 msgctxt "I1ZErY"
 msgid "Add this question"
@@ -12157,6 +12184,12 @@ msgctxt "iteS1w"
 msgid "More courses"
 msgstr "More courses"
 
+#. Over the hours of a timetable's rows.
+#: src/components/week/print-week.tsx
+msgctxt "ug01Mk"
+msgid "Time"
+msgstr "Time"
+
 #. [button] Moves a class to another time. {title} is its topic.
 #: src/components/week/week-class.tsx
 msgctxt "VoDM1p"
@@ -12179,11 +12212,6 @@ msgstr "Plan this week"
 msgctxt "3fIk1e"
 msgid "Record your voice"
 msgstr "Record your voice"
-
-#: src/components/work/add-work-file.tsx
-msgctxt "XoZsd5"
-msgid "Add a photo"
-msgstr "Add a photo"
 
 #: src/components/work/add-work-file.tsx
 msgctxt "f0Sf6g"
