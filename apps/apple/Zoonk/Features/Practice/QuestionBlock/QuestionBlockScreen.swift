@@ -524,7 +524,7 @@ private struct BlockFinishedView: View {
   let close: () -> Void
 
   var body: some View {
-    let moment = try? StudyJSON.recode(completion, as: BlockMoment.self)
+    let moment = try? PracticeJSON.recode(completion, as: BlockMoment.self)
 
     Story(
       beats: moment?.storyBeats() ?? [], live: true, onDone: close)

@@ -326,7 +326,7 @@ final class LiveCallTests: XCTestCase {
         .client(FakeTransport()),
       soFar: first.soFar)
     await refused.start()
-    XCTAssertEqual(refused.dropped, .init(reason: .limit, retry: nil))
+    XCTAssertEqual(refused.dropped, .init(reason: .refused(.limit), retry: nil))
 
     let unreserved = await refused.finish()
     XCTAssertEqual(unreserved?.connectionId, "connection-1")
@@ -419,11 +419,11 @@ final class LiveCallTests: XCTestCase {
       (.connect, .init(reason: nil, retry: .callAgain)),
       (.dropped, .init(reason: nil, retry: .callAgain)),
       // Paused for everyone: calling again now can't work.
-      (.callsPaused, .init(reason: .callsPaused, retry: nil)),
-      (.callInProgress, .init(reason: .callInProgress, retry: .callAgain)),
-      (.limit, .init(reason: .limit, retry: nil)),
-      (.plusRequired, .init(reason: .plusRequired, retry: nil)),
-      (.ended, .init(reason: .ended, retry: nil)),
+      (.callsPaused, .init(reason: .refused(.callsPaused), retry: nil)),
+      (.callInProgress, .init(reason: .refused(.callInProgress), retry: .callAgain)),
+      (.limit, .init(reason: .refused(.limit), retry: nil)),
+      (.plusRequired, .init(reason: .refused(.plusRequired), retry: nil)),
+      (.ended, .init(reason: .refused(.ended), retry: nil)),
     ]
 
     for (failure, dropped) in shown {
@@ -438,12 +438,12 @@ final class LiveCallTests: XCTestCase {
     // Typing instead keeps the microphone blocked: what stopped the typed reconnect is why.
     XCTAssertEqual(
       DroppedCall(continuing: true, phase: .failed, failure: .limit, micBlocked: true),
-      .init(reason: .limit, retry: nil))
+      .init(reason: .refused(.limit), retry: nil))
   }
 
   /// The cap's day came while the screen was open: Call again is back, and the server decides.
   func testACallTheCapStoppedCanBeCalledAgainOnceItsDayHasCome() {
-    let dropped = DroppedCall(reason: .limit, retry: nil)
+    let dropped = DroppedCall(reason: .refused(.limit), retry: nil)
     let monthly = HelpLimit.usedUp(tier: .free, availableAt: opens)
 
     XCTAssertNil(dropped.retryNow(limit: monthly, at: opens.addingTimeInterval(-60)))

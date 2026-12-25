@@ -31,16 +31,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let stage: PathStage
 
     private enum CodingKeys: String, CodingKey { case before }
-
-    init(before: Int, stage: PathStage) {
-      self.before = before
-      self.stage = stage
-    }
-
-    init(from decoder: any Decoder) throws {
-      before = try decoder.container(keyedBy: CodingKeys.self).decode(Int.self, forKey: .before)
-      stage = try PathStage(from: decoder)
-    }
   }
 
   struct Done: Decodable, Hashable, Sendable {
@@ -58,38 +48,10 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
       case id, brainPower, correct, total, netScore, taskKind, marks, mistakesFixed, stage
     }
 
-    init(
-      id: String, brainPower: Int, correct: Int, total: Int, netScore: Int?, taskKind: TaskKind,
-      marks: [Mark]? = nil, mistakesFixed: Int? = nil, stage: LessonStage? = nil
-    ) {
-      self.id = id
-      self.brainPower = brainPower
-      self.correct = correct
-      self.total = total
-      self.netScore = netScore
-      self.taskKind = taskKind
-      self.marks = marks
-      self.mistakesFixed = mistakesFixed
-      self.stage = stage
-    }
-
     /// A lesson that moved its stage on shows the stage; any other task, what it was.
     var movedStage: LessonStage? {
       guard let stage, stage.stage.lessonsDone > stage.before else { return nil }
       return stage
-    }
-
-    init(from decoder: any Decoder) throws {
-      let fields = try decoder.container(keyedBy: CodingKeys.self)
-      id = try fields.decode(String.self, forKey: .id)
-      brainPower = try fields.decode(Int.self, forKey: .brainPower)
-      correct = try fields.decode(Int.self, forKey: .correct)
-      total = try fields.decode(Int.self, forKey: .total)
-      netScore = try fields.decodeIfPresent(Int.self, forKey: .netScore)
-      taskKind = try fields.decode(TaskKind.self, forKey: .taskKind)
-      marks = try fields.decodeIfPresent([String].self, forKey: .marks)?.compactMap(Mark.init)
-      mistakesFixed = try fields.decodeIfPresent(Int.self, forKey: .mistakesFixed)
-      stage = try fields.decodeIfPresent(LessonStage.self, forKey: .stage)
     }
   }
 
@@ -137,23 +99,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
       case id, completed, offered
-    }
-
-    init(id: String, completed: [StudyMission.Kind], offered: [StudyMission]) {
-      self.id = id
-      self.completed = completed
-      self.offered = offered
-    }
-
-    init(from decoder: any Decoder) throws {
-      let fields = try decoder.container(keyedBy: CodingKeys.self)
-      id = try fields.decode(String.self, forKey: .id)
-      completed = try fields.decode([String].self, forKey: .completed)
-        .compactMap(StudyMission.Kind.init(rawValue:))
-      // Only missions this version doesn't know: a screen of them would be empty.
-      guard !completed.isEmpty else { throw UnsupportedAPIEnum() }
-      offered = try fields.decode([Lossy<StudyMission>].self, forKey: .offered)
-        .compactMap(\.value)
     }
 
     var justDone: [StudyMission] {
@@ -248,16 +193,6 @@ enum StoryBeat: Hashable, Identifiable, Sendable {
     let stage: WonStage
 
     private enum CodingKeys: String, CodingKey { case id }
-
-    init(id: String, stage: WonStage) {
-      self.id = id
-      self.stage = stage
-    }
-
-    init(from decoder: any Decoder) throws {
-      id = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .id)
-      stage = try WonStage(from: decoder)
-    }
   }
 
   struct NextLevel: Decodable, Hashable, Sendable {
@@ -342,6 +277,49 @@ extension StoryBeat: Decodable {
   }
 }
 
+extension StoryBeat.LessonStage {
+  init(from decoder: any Decoder) throws {
+    before = try decoder.container(keyedBy: CodingKeys.self).decode(Int.self, forKey: .before)
+    stage = try PathStage(from: decoder)
+  }
+}
+
+extension StoryBeat.Done {
+  init(from decoder: any Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    id = try fields.decode(String.self, forKey: .id)
+    brainPower = try fields.decode(Int.self, forKey: .brainPower)
+    correct = try fields.decode(Int.self, forKey: .correct)
+    total = try fields.decode(Int.self, forKey: .total)
+    netScore = try fields.decodeIfPresent(Int.self, forKey: .netScore)
+    taskKind = try fields.decode(StoryBeat.TaskKind.self, forKey: .taskKind)
+    marks = try fields.decodeIfPresent([String].self, forKey: .marks)?
+      .compactMap(StoryBeat.Mark.init)
+    mistakesFixed = try fields.decodeIfPresent(Int.self, forKey: .mistakesFixed)
+    stage = try fields.decodeIfPresent(StoryBeat.LessonStage.self, forKey: .stage)
+  }
+}
+
+extension StoryBeat.Missions {
+  init(from decoder: any Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    id = try fields.decode(String.self, forKey: .id)
+    completed = try fields.decode([String].self, forKey: .completed)
+      .compactMap(StudyMission.Kind.init(rawValue:))
+    // Only missions this version doesn't know: a screen of them would be empty.
+    guard !completed.isEmpty else { throw UnsupportedAPIEnum() }
+    offered = try fields.decode([Lossy<StudyMission>].self, forKey: .offered)
+      .compactMap(\.value)
+  }
+}
+
+extension StoryBeat.StageWon {
+  init(from decoder: any Decoder) throws {
+    id = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .id)
+    stage = try StoryBeat.WonStage(from: decoder)
+  }
+}
+
 /// One item of a list that keeps the ones it can read.
 private struct Lossy<Value: Decodable>: Decodable {
   let value: Value?
@@ -359,10 +337,6 @@ struct CompletionStory: Decodable, Hashable, Sendable {
     case beats
   }
 
-  init(beats: [StoryBeat]) {
-    self.beats = beats
-  }
-
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
     beats = try fields.decode([Lossy<StoryBeat>].self, forKey: .beats).compactMap(\.value)
@@ -370,7 +344,7 @@ struct CompletionStory: Decodable, Hashable, Sendable {
 
   /// A story as the generated client decodes it; nil when it can't be read.
   init?(_ story: some Encodable) {
-    guard let decoded = try? StudyJSON.recode(story, as: CompletionStory.self) else {
+    guard let decoded = try? PracticeJSON.recode(story, as: CompletionStory.self) else {
       return nil
     }
 

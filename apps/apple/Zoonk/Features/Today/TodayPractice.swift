@@ -5,7 +5,6 @@ struct TodayPracticeSection: View {
   @Environment(LearnerSummaryStore.self) private var learner
 
   let goalID: String?
-  var language: LanguageTodayView?
   var mockIsNext = false
 
   var body: some View {
@@ -61,36 +60,26 @@ struct TodayLanguagePracticeSection: View {
 
   var body: some View {
     if let pronunciation = language?.pronunciation {
-      notice(
-        summary: Text(
-          "Say \(pronunciation.count) words again", tableName: "Today",
-          comment: "Mispronounced words due to be said again today"),
-        mark: .symbol("mic"),
-        action: Text(
-          "Say them", tableName: "Today",
-          comment: "Opens the words to say aloud again; \"them\" is the words")
-      ) {
-        router.open(.pronunciation(goalId: view.goal.id))
-      }
-    }
-  }
-
-  private func notice(
-    summary: Text, mark: SuggestionMark.Kind, action: Text, open: @escaping () -> Void
-  ) -> some View {
-    Section {
-      SuggestionLine {
-        SuggestionMark(kind: mark)
-      } summary: {
-        summary
-      } action: {
-        Button(action: open) {
-          action
+      Section {
+        SuggestionLine {
+          SuggestionMark(kind: .symbol("mic"))
+        } summary: {
+          Text(
+            "Say \(pronunciation.count) words again", tableName: "Today",
+            comment: "Mispronounced words due to be said again today")
+        } action: {
+          Button {
+            router.open(.pronunciation(goalId: view.goal.id))
+          } label: {
+            Text(
+              "Say them", tableName: "Today",
+              comment: "Opens the words to say aloud again; \"them\" is the words")
+          }
+          .buttonStyle(.outline)
+          .controlSize(.small)
         }
-        .buttonStyle(.outline)
-        .controlSize(.small)
+        .listRowSeparator(.hidden)
       }
-      .listRowSeparator(.hidden)
     }
   }
 }

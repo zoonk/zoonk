@@ -230,15 +230,7 @@ final class TodayStore {
       }
     }
 
-    switch result {
-    case .done(let next):
-      show(next, goalID: goalID)
-      return .done(())
-    case .failed(let error):
-      return .failed(error)
-    case .obsolete:
-      return .obsolete
-    }
+    return result.map { show($0, goalID: goalID) }
   }
 
   func stop(blockID: String) -> (stop: GoalStop, request: StopPlace)? {

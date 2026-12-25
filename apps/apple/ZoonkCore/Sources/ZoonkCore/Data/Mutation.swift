@@ -7,6 +7,14 @@ public enum MutationResult<Value: Sendable>: Sendable {
   /// The session changed or the write was cancelled meanwhile: show nothing of it, since another
   /// learner's data may be on screen.
   case obsolete
+
+  public func map<Other: Sendable>(_ transform: (Value) -> Other) -> MutationResult<Other> {
+    switch self {
+    case .done(let value): .done(transform(value))
+    case .failed(let error): .failed(error)
+    case .obsolete: .obsolete
+    }
+  }
 }
 
 extension AppCache {

@@ -290,10 +290,7 @@ struct Story: View {
       } else if isLast, let lastActions {
         lastActions()
       } else {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Continue", table: "Session", comment: "Moves to the story's next screen"),
-          action: next)
+        ResultContinueButton(action: next)
       }
     }
     .id(beat.id)

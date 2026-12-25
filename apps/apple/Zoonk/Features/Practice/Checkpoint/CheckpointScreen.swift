@@ -390,7 +390,7 @@ struct CheckpointResultView: View {
   }
 
   var body: some View {
-    let moment = state.completion.flatMap { try? StudyJSON.recode($0, as: BlockMoment.self) }
+    let moment = state.completion.flatMap { try? PracticeJSON.recode($0, as: BlockMoment.self) }
 
     Group {
       if checkpoint.endedWithoutQuestions == true {

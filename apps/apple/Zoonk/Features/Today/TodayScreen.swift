@@ -60,15 +60,15 @@ struct TodayScreen: View {
         .lonePage()
     case .loaded(.goalNotActive):
       if let summary = learner.summary.value {
-        switch TodayRest(activeGoalID: summary.activeGoalID, goals: summary.goals) {
-        case .startGoal:
-          TodayStartGoal()
-        case .finished(let goal), .paused(let goal):
+        if let goal = summary.goals.first(where: { $0.id == summary.activeGoalID }) {
           VStack(spacing: 0) {
             UnfinishedGoalPanel()
             TodayGoalPaused(goal: goal)
           }
           .lonePage()
+        } else {
+          // An archived goal is no longer among the learner's goals, so nothing is left to resume.
+          TodayStartGoal()
         }
       } else {
         PageLoading()
@@ -280,20 +280,13 @@ private struct TodayPreparing: View {
     }
   }
 
-  /// Main's `TodayTest`: a test left halfway leads back to it.
-  private func setupLeft(title: Text, line: Text? = nil, action: Text) -> some View {
+  private func setupLeft(title: Text, action: Text) -> some View {
     ZoonkList {
       Section {
         VStack(alignment: .leading, spacing: 6) {
           TitleBuddy()
 
           PageHeader(title)
-
-          if let line {
-            line
-              .typeStyle(.data)
-              .foregroundStyle(.mutedForeground)
-          }
         }
       }
     }
@@ -504,26 +497,6 @@ private struct TodayGoalPaused: View {
       case .failed: .failed
       case .obsolete: nil
       }
-    }
-  }
-}
-
-/// What Today offers when core says its goal isn't active (main's `TodayGoalPaused`).
-enum TodayRest: Equatable {
-  case finished(LearnerGoal)
-  case paused(LearnerGoal)
-  /// Today's goal is no longer among the learner's goals (archived): nothing is left to resume, so
-  /// Today starts a goal as it does without one.
-  case startGoal
-
-  init(activeGoalID: String?, goals: [LearnerGoal]) {
-    switch goals.first(where: { $0.id == activeGoalID }) {
-    case .some(let goal) where goal.status == .completed:
-      self = .finished(goal)
-    case .some(let goal):
-      self = .paused(goal)
-    case nil:
-      self = .startGoal
     }
   }
 }

@@ -247,7 +247,7 @@ let contractReaders: [String: ContractReader] = [
   "createStudyBlockCompletion": {
     let done = try await PracticeAPI(clients: $0).finishStudyBlock(
       token: "t", sessionId: "1", blockId: "1")
-    return [try StudyJSON.recode(done, as: BlockMoment.self), done.checkpoint as Any]
+    return [try PracticeJSON.recode(done, as: BlockMoment.self), done.checkpoint as Any]
   },
   "getTestOut": {
     try await PracticeAPI(clients: $0).testOut(token: "t", goalId: "1", testOutId: "1")

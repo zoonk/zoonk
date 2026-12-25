@@ -452,7 +452,7 @@ private struct LiveCallRun: View {
   @ViewBuilder
   private func runView(_ call: LiveCall) -> some View {
     if saving == .ended {
-      CallProblemView(problem: .saveEnded) { action in
+      CallProblemView(failure: .ended, limit: nil) { action in
         handle(action, call: call)
       }
     } else if saving != nil {
@@ -489,7 +489,7 @@ private struct LiveCallRun: View {
         }
       }
     } else if call.phase == .failed, let failure = call.failure {
-      CallProblemView(problem: .call(failure, call.limit)) { action in
+      CallProblemView(failure: failure, limit: call.limit) { action in
         handle(action, call: call)
       }
     } else {

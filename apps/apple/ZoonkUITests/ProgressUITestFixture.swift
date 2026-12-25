@@ -13,8 +13,7 @@ let progressUITestSnapshotJSON =
     },
     "energy": {
       "currentEnergy": 82,
-      "days": \#(progressUITestEnergyDaysJSON),
-      "insights": { "averageEnergy": 73, "fullEnergyDays": 3 }
+      "days": \#(progressUITestEnergyDaysJSON)
     },
     "level": {
       "belt": "green",
@@ -22,7 +21,7 @@ let progressUITestSnapshotJSON =
       "bpToNextLevel": 240,
       "isMaxLevel": false,
       "level": 4,
-      "nextBelt": { "belt": "blue", "brainPowerToGo": 6240, "startBrainPower": 10000 },
+      "nextBelt": { "belt": "blue", "startBrainPower": 10000 },
       "progressInLevel": 760,
       "totalBrainPower": 3760
     },
@@ -61,9 +60,7 @@ let progressUITestSnapshotJSON =
         "incorrectAnswers": 9,
         "score": 82,
         "totalAnswers": 50
-      },
-      "periodEnd": "2026-08-20",
-      "periodStart": "2026-05-23"
+      }
     },
     "patterns": {
       "dayparts": [

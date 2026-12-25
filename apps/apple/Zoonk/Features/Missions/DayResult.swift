@@ -41,7 +41,7 @@ struct DayResult: Decodable, Hashable, Sendable {
   }
 
   init?(_ completion: some Encodable) {
-    guard let result = try? StudyJSON.recode(completion, as: DayResult.self) else {
+    guard let result = try? PracticeJSON.recode(completion, as: DayResult.self) else {
       return nil
     }
 

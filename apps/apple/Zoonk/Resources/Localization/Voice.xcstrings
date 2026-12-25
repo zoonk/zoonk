@@ -334,7 +334,7 @@
       }
     },
     "Open Settings" : {
-      "comment" : "[system-settings] Opens the app's page in iOS Settings to manage microphone access.\n[system-settings] Opens the app’s page in iOS Settings to manage microphone access."
+      "comment" : "[system-settings] Opens the app’s page in iOS Settings to manage microphone access."
     },
     "Or type your reply" : {},
     "Organizing what you say" : {},

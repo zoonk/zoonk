@@ -366,13 +366,9 @@ private struct PlanContent: View {
     }
     ForEach(buddyAnswers + remaining, id: \.id) { change in
       TutorPlanChangeCard(change: change, lessonId: nil, decisions: decisions) { decision in
-        switch await tutor.decide(change, goalId: goal.id, decision: decision) {
-        case .done(let saved):
+        await tutor.decide(change, goalId: goal.id, decision: decision).map { saved in
           buddyAnswers.removeAll { $0.id == saved.id }
           buddyAnswers.append(saved)
-          return .done(())
-        case .failed(let error): return .failed(error)
-        case .obsolete: return .obsolete
         }
       }
     }

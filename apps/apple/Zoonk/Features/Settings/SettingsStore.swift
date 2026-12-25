@@ -70,7 +70,7 @@ final class SettingsStore {
   /// False when it didn't save.
   @discardableResult
   func updatePreferences(_ update: PreferencesUpdate) async -> Bool {
-    let result = await save(update.applied, in: preferenceSaves, changing: [.learningProfile]) {
+    let result = await preferenceSaves.save(update.applied, invalidating: [.learningProfile]) {
       [api] in
       try await api.updatePreferences(token: $0.bearerToken, update)
     } confirm: {
@@ -85,7 +85,7 @@ final class SettingsStore {
   func setMemoryEnabled(_ enabled: Bool) async -> Bool {
     let change = { (memory: LearnerMemory) in LearnerMemory(enabled: enabled, facts: memory.facts) }
 
-    let result = await save(change, in: memorySaves, changing: [.memory]) { [api] in
+    let result = await memorySaves.save(change, invalidating: [.memory]) { [api] in
       try await api.setMemoryEnabled(token: $0.bearerToken, enabled)
     } confirm: { memory, _ in
       change(memory)
@@ -101,7 +101,7 @@ final class SettingsStore {
       memory.replacingFact(id: id) { $0.statement = statement }
     }
 
-    let result = await save(change, in: memorySaves, changing: [.memory]) { [api] in
+    let result = await memorySaves.save(change, invalidating: [.memory]) { [api] in
       try await api.updateMemoryFact(token: $0.bearerToken, factId: id, statement: statement)
     } confirm: { memory, _ in
       change(memory)
@@ -116,7 +116,7 @@ final class SettingsStore {
       LearnerMemory(enabled: memory.enabled, facts: memory.facts.filter { $0.id != id })
     }
 
-    return await save(change, in: memorySaves, changing: [.memory]) { [api] in
+    return await memorySaves.save(change, invalidating: [.memory]) { [api] in
       try await api.deleteMemoryFact(token: $0.bearerToken, factId: id)
     } confirm: { memory, _ in
       change(memory)
@@ -225,16 +225,6 @@ final class SettingsStore {
 
   func exportAccountData() async -> Data? {
     await cache.mutate { try await api.exportAccountData(token: $0.bearerToken) }.value
-  }
-
-  private func save<Value: Equatable & Sendable, Reply: Sendable>(
-    _ change: @escaping (Value) -> Value,
-    in saves: QueuedSaves<Value>,
-    changing domains: Set<DataDomain>,
-    _ write: @escaping (AuthenticatedSession) async throws -> Reply,
-    confirm: @escaping (Value, Reply) -> Value
-  ) async -> MutationResult<Reply>? {
-    await saves.save(change, invalidating: domains, write, confirm: confirm)
   }
 }
 

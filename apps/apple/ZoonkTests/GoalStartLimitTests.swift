@@ -28,8 +28,6 @@ final class GoalStartLimitTests: XCTestCase {
   }
 
   private func allowance(activeGoals used: Int) -> PlanAllowance {
-    PlanAllowance(
-      tier: .free, buddyMessagesToday: 0, buddyMessagesDailyLimit: nil,
-      activeGoals: PlanAllowance.Cap(limit: 3, used: used))
+    PlanAllowance(tier: .free, activeGoals: PlanAllowance.Cap(limit: 3, used: used))
   }
 }

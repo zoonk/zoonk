@@ -269,10 +269,8 @@ private struct ReminderTimeReadout: View {
 }
 
 /// The system blocks Zoonk's notifications, which only its Settings page turns back on.
-struct NotificationsOffNotice<Actions: View>: View {
+struct NotificationsOffNotice: View {
   @Environment(\.openURL) private var openURL
-
-  @ViewBuilder var actions: Actions
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -285,38 +283,17 @@ struct NotificationsOffNotice<Actions: View>: View {
       }
       .foregroundStyle(.mutedForeground)
 
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
-          buttons
+      Button {
+        if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+          openURL(url)
         }
-
-        VStack(alignment: .leading, spacing: 8) {
-          buttons
-        }
+      } label: {
+        Text(
+          "Open Settings", tableName: "Reminders",
+          comment: "[system-settings] Opens the system's notification settings for the app")
       }
+      .buttonStyle(.outline)
       .controlSize(.small)
     }
-  }
-
-  @ViewBuilder
-  private var buttons: some View {
-    Button {
-      if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-        openURL(url)
-      }
-    } label: {
-      Text(
-        "Open Settings", tableName: "Reminders",
-        comment: "[system-settings] Opens the system's notification settings for the app")
-    }
-    .buttonStyle(.outline)
-
-    actions
-  }
-}
-
-extension NotificationsOffNotice where Actions == EmptyView {
-  init() {
-    actions = EmptyView()
   }
 }

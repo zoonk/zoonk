@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// What the learner chose on a call's problem screen or the dropped one.
 enum CallProblemAction {
@@ -11,20 +10,18 @@ enum CallProblemAction {
 
 /// One title and what to do, never the learner's fault.
 struct CallProblemView: View {
-  enum Problem: Equatable {
-    case call(LiveCall.Failure, HelpLimit?)
-    /// Saving found the call already ended.
-    case saveEnded
-  }
-
-  let problem: Problem
+  let failure: LiveCall.Failure
+  let limit: HelpLimit?
   let onAction: (CallProblemAction) -> Void
 
   var body: some View {
     OpeningClock(availableAt: limit?.availableAt) { now in
       // Once a limit's day comes its words change, and keep the room they had.
-      GateScreen(title: title(now), symbol: symbol, held: limit?.isOpen(at: now) == false) {
-        description(now)
+      GateScreen(
+        title: CallRefusal.title(failure, limit: limit, now: now),
+        symbol: CallRefusal.symbol(failure), held: limit?.isOpen(at: now) == false
+      ) {
+        CallRefusal.text(failure, limit: limit, now: now)
       }
       .bottomBar {
         actions(now)
@@ -34,50 +31,19 @@ struct CallProblemView: View {
     .lonePage()
   }
 
-  private var limit: HelpLimit? {
-    if case .call(_, let limit) = problem {
-      return limit
-    }
-
-    return nil
-  }
-
-  private var symbol: String {
-    switch problem {
-    case .call(let failure, _): CallRefusal.symbol(failure)
-    case .saveEnded: CallRefusal.symbol(.ended)
-    }
-  }
-
-  private func title(_ now: Date) -> Text? {
-    switch problem {
-    case .saveEnded: CallRefusal.title(.ended, limit: nil)
-    case .call(let failure, let limit): CallRefusal.title(failure, limit: limit, now: now)
-    }
-  }
-
-  private func description(_ now: Date) -> Text? {
-    switch problem {
-    case .saveEnded:
-      CallRefusal.text(.ended, limit: nil)
-    case .call(let failure, let limit):
-      CallRefusal.text(failure, limit: limit, now: now)
-    }
-  }
-
   /// The screen's one way on, in its bottom bar; a gate's is "Subscribe" and the close button
   /// leaves. Once the cap's day has come, calling again asks the server.
   @ViewBuilder
   private func actions(_ now: Date) -> some View {
-    switch problem {
-    case .call(.callInProgress, _), .call(.connect, _), .call(.plusRequired, _),
-      .call(.limit, _) where limit?.isOpen(at: now) == true:
+    switch (failure, limit) {
+    case (.callInProgress, _), (.connect, _), (.plusRequired, _),
+      (.limit, _) where limit?.isOpen(at: now) == true:
       Button {
         onAction(.retry)
       } label: {
         Text("Try again", tableName: "Voice", comment: "Calls again")
       }
-    case .call(.limit, let limit?) where limit.needsAccount || limit.offersSubscription:
+    case (.limit, let limit?) where limit.needsAccount || limit.offersSubscription:
       LimitLogIn(limit: limit)
       LimitWayOn(limit: limit)
     default:
@@ -92,8 +58,6 @@ struct CallProblemView: View {
 
 /// A call that dropped can always be ended and saved, and called again when that can work.
 struct DroppedCallView: View {
-  @Environment(\.openURL) private var openURL
-
   let dropped: DroppedCall
   let limit: HelpLimit?
   /// Whom the learner talks with, for the microphone's explanation.
@@ -122,16 +86,10 @@ struct DroppedCallView: View {
       Text("The call dropped", tableName: "Voice")
     case .microphone:
       CallMicrophoneOff.title
-    case .plusRequired:
+    case .refused(.plusRequired):
       lock.title
-    case .callInProgress:
-      CallRefusal.title(.callInProgress, limit: nil)
-    case .callsPaused:
-      CallRefusal.title(.callsPaused, limit: nil)
-    case .ended:
-      CallRefusal.title(.ended, limit: nil)
-    case .limit:
-      CallRefusal.title(.limit, limit: limit, now: now)
+    case .refused(let failure):
+      CallRefusal.title(failure, limit: limit, now: now)
     }
   }
 
@@ -139,11 +97,7 @@ struct DroppedCallView: View {
     switch dropped.reason {
     case nil: CallRefusal.symbol(.dropped)
     case .microphone: "mic.slash"
-    case .plusRequired: CallRefusal.symbol(.plusRequired)
-    case .callInProgress: CallRefusal.symbol(.callInProgress)
-    case .callsPaused: CallRefusal.symbol(.callsPaused)
-    case .ended: CallRefusal.symbol(.ended)
-    case .limit: CallRefusal.symbol(.limit)
+    case .refused(let failure): CallRefusal.symbol(failure)
     }
   }
 
@@ -154,16 +108,10 @@ struct DroppedCallView: View {
         "Call again, or end the call to get feedback on what you said.", tableName: "Voice")
     case .microphone:
       CallMicrophoneOff.text(name: name)
-    case .plusRequired:
+    case .refused(.plusRequired):
       lock.line
-    case .callInProgress:
-      CallRefusal.text(.callInProgress, limit: nil)
-    case .callsPaused:
-      CallRefusal.text(.callsPaused, limit: nil)
-    case .ended:
-      CallRefusal.text(.ended, limit: nil)
-    case .limit:
-      CallRefusal.text(.limit, limit: limit, now: now)
+    case .refused(let failure):
+      CallRefusal.text(failure, limit: limit, now: now)
     }
   }
 
@@ -177,24 +125,8 @@ struct DroppedCallView: View {
     case .microphone:
       endButton
 
-      Button {
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-          openURL(url)
-        }
-      } label: {
-        Text(
-          "Open Settings", tableName: "Voice",
-          comment:
-            "[system-settings] Opens the app's page in iOS Settings to manage microphone access.")
-      }
-      .buttonStyle(.outline)
-
-      CallMainButton {
-        onAction(.type)
-      } label: {
-        Text("Type instead", tableName: "Voice")
-      }
-    case nil where dropped.reason == .limit:
+      CallMicrophoneOff { onAction(.type) }
+    case nil where dropped.reason == .refused(.limit):
       endButton
 
       // The limit's way on holds Call again's place until its day comes, then Call again takes it.
@@ -204,7 +136,7 @@ struct DroppedCallView: View {
           .controlSize(.large)
       }
     case nil:
-      if dropped.reason == .plusRequired {
+      if dropped.reason == .refused(.plusRequired) {
         SubscribeButton()
           .buttonStyle(.outline)
       }
@@ -243,7 +175,7 @@ struct DroppedCallView: View {
 /// Each refusal's words, on its own screen or as why a dropped call can't go on.
 private enum CallRefusal {
   /// For a limit whose day has come, that the call time is back.
-  static func title(_ failure: LiveCall.Failure, limit: HelpLimit?, now: Date = .now) -> Text? {
+  static func title(_ failure: LiveCall.Failure, limit: HelpLimit?, now: Date) -> Text? {
     switch failure {
     case .ended:
       Text("This call has ended", tableName: "Voice")
@@ -259,7 +191,7 @@ private enum CallRefusal {
     }
   }
 
-  static func text(_ failure: LiveCall.Failure, limit: HelpLimit?, now: Date = .now) -> Text? {
+  static func text(_ failure: LiveCall.Failure, limit: HelpLimit?, now: Date) -> Text? {
     switch failure {
     case .ended:
       Text("Start a new call to keep practicing.", tableName: "Voice")

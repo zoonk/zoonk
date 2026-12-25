@@ -70,7 +70,7 @@ struct PlacementWaitScreen: View {
         }
       }
     } progress: {
-      if failure == nil { WaitHeading(title: title) }
+      if failure == nil { StepHeader(title: title) }
 
       Section {
         GenerationTimeline(

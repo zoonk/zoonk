@@ -337,7 +337,6 @@ private struct TutorDeepen: Decodable {
   let donors: [Donor]
 }
 
-/// The full mock exams a change dates, one row each.
 private struct TutorMockTurnRows: View {
   let turns: [PlanChangeOperation.MockTurn]
 

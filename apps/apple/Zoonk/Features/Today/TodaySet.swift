@@ -92,7 +92,6 @@ struct TodaySetSection: View {
 }
 
 extension [StudyMission] {
-  /// Whether a mission still to do opens the stop.
   fileprivate func open(_ stop: GoalStop, goalID: String) -> Bool {
     let place = StopPlace(stop, goalID: goalID)
     return !stop.isOver && contains { !$0.isDone && $0.opens?.stop == place }
@@ -342,7 +341,6 @@ struct TodayActions: View {
     }
   }
 
-  /// What brings more lessons to a goal with nothing to start.
   @ViewBuilder
   private var lessonsAction: some View {
     switch next {
