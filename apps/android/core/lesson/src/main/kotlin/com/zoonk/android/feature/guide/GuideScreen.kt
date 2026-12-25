@@ -37,7 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -371,9 +373,17 @@ private fun GivenAnswer(move: GuideMove) {
     }
 }
 
-/** Under the drawing where the screen is wide, and at the top of a book's second page, where the eye goes from the first. */
+/**
+ * Under the drawing where the screen is wide, or so short (a phone on its side, very large text) that answers in the bar would
+ * leave the drawing no room, and at the top of a book's second page, where the eye goes from the first.
+ */
 @Composable
-private fun answersOnPage(): Boolean = isWideBar() || spreadShows()
+private fun answersOnPage(): Boolean {
+    val height = LocalWindowInfo.current.containerSize.height
+    return isWideBar() || spreadShows() || with(LocalDensity.current) { height.toDp() / fontScale } < SHORT_SCREEN
+}
+
+private val SHORT_SCREEN = 416.dp
 
 /** On a phone the answers sit in the bar, and what comes next takes their place. */
 @Composable
