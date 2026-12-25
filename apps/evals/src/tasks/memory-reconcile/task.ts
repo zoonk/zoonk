@@ -9,7 +9,6 @@ import {
   type MemoryReconcileInput,
   memoryReconcileClassifier,
 } from "@zoonk/ai/tasks/memory/memory-reconcile";
-import { isJsonObject } from "@zoonk/utils/json";
 import { PERSONA_TEST_CASES } from "./persona-cases";
 import { type MemoryReconcileExpected, TEST_CASES } from "./test-cases";
 
@@ -45,34 +44,22 @@ async function reconcileFact({ model, ...input }: MemoryReconcileInput & { model
   };
 }
 
-function getAction(output: string): string | null {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    return isJsonObject(parsed) && typeof parsed.action === "string" ? parsed.action : null;
-  } catch {
-    return null;
-  }
-}
-
-function toKind(label: string | null): string | null {
-  return label?.split("_")[0] ?? null;
+function toKind(label: string): string {
+  return label.split("_")[0] ?? label;
 }
 
 const scoreMemoryReconcile: TaskScorer<MemoryReconcileExpected> = ({ output, testCase }) => {
-  const action = getAction(output);
+  const { action } = JSON.parse(output) as MemoryReconcileOutput;
   const accepted = testCase.expected?.actions ?? [];
 
-  const classification = {
-    expected: toKind(accepted[0] ?? null) ?? "add",
-    predicted: toKind(action),
-  };
+  const classification = { expected: toKind(accepted[0] ?? "add"), predicted: toKind(action) };
 
-  if (action && accepted.includes(action)) {
+  if (accepted.includes(action)) {
     return { ...createFixedScore({ conclusion: "None", score: 10 }), classification };
   }
 
-  const destructive = action?.startsWith("replace") || action?.startsWith("remove");
-  const conclusion = `Expected ${accepted.join(" or ")}; got ${action ?? "no action"}.`;
+  const destructive = action.startsWith("replace") || action.startsWith("remove");
+  const conclusion = `Expected ${accepted.join(" or ")}; got ${action}.`;
 
   return { ...createFixedScore({ conclusion, score: destructive ? 6 : 7 }), classification };
 };

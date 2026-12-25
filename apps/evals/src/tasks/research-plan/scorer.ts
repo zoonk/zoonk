@@ -26,14 +26,6 @@ type ScoredPlan = ResearchSearchPlan & {
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
-function parsePlan(output: string): ScoredPlan | null {
-  try {
-    return JSON.parse(output) as ScoredPlan;
-  } catch {
-    return null;
-  }
-}
-
 function includesAny({ value, words }: { value: string | null; words: string[] }): boolean {
   return words.some((word) => normalizeString(value ?? "").includes(normalizeString(word)));
 }
@@ -129,9 +121,9 @@ function listChecks({ expected, plan }: { expected: ResearchPlanExpected; plan: 
 }
 
 export const scoreResearchPlan: TaskScorer<ResearchPlanExpected> = ({ output, testCase }) => {
-  const plan = parsePlan(output);
+  const plan = JSON.parse(output) as ScoredPlan;
 
-  if (!plan || !testCase.expected) {
+  if (!testCase.expected) {
     return createFixedScore({ conclusion: "No plan", score: MIN_SCORE });
   }
 

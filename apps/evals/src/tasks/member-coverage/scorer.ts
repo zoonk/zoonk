@@ -1,38 +1,20 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { isJsonObject } from "@zoonk/utils/json";
+import { type MemberCoverage } from "@zoonk/ai/tasks/curriculum/member-coverage";
 
 /** A goal that names no complete list, or one with this many members and these uncovered. */
 export type MemberCoverageExpected = { size: number; uncovered: number[] } | { set: null };
 
 type Generated = { set: boolean; size: number; uncovered: number[] };
 
-function toNumbers(value: unknown): number[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
+function getGenerated(output: string): Generated {
+  const { members, set, uncovered } = JSON.parse(output) as MemberCoverage;
 
-  return value.flatMap((item) =>
-    isJsonObject(item) && typeof item.number === "number" ? [item.number] : [],
-  );
-}
-
-function getGenerated(output: string): Generated | null {
-  try {
-    const parsed: unknown = JSON.parse(output);
-
-    if (!isJsonObject(parsed)) {
-      return null;
-    }
-
-    return {
-      set: typeof parsed.set === "string",
-      size: Array.isArray(parsed.members) ? parsed.members.length : 0,
-      uncovered: toNumbers(parsed.uncovered).toSorted((a, b) => a - b),
-    };
-  } catch {
-    return null;
-  }
+  return {
+    set: set !== null,
+    size: members.length,
+    uncovered: uncovered.map((member) => member.number).toSorted((a, b) => a - b),
+  };
 }
 
 function sameNumbers(a: readonly number[], b: readonly number[]): boolean {
@@ -61,10 +43,6 @@ export const scoreMemberCoverage: TaskScorer<MemberCoverageExpected> = ({ output
   }
 
   const generated = getGenerated(output);
-
-  if (!generated) {
-    return createFixedScore({ conclusion: "The output isn't a member check.", score: 6 });
-  }
 
   if ("set" in expected) {
     return scoreNoSet(generated);

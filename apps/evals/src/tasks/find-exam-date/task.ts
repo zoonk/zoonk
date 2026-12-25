@@ -17,14 +17,6 @@ export type FindExamDateExpected = {
   status: "any" | "notOfficial" | "official";
 };
 
-function parseOutput(output: string): ExamDateFinding | null {
-  try {
-    return JSON.parse(output) as ExamDateFinding;
-  } catch {
-    return null;
-  }
-}
-
 function checkOfficial({
   expected,
   found,
@@ -47,10 +39,10 @@ function checkOfficial({
 }
 
 const scoreExamDate: TaskScorer<FindExamDateExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as ExamDateFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

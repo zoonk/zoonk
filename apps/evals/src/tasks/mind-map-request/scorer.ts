@@ -1,7 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { type MindMapRequestReading } from "@zoonk/ai/tasks/mind-maps/mind-map-request-schema";
-import { isJsonObject } from "@zoonk/utils/json";
 import { normalizeString } from "@zoonk/utils/string";
 
 export type MindMapRequestExpected = {
@@ -17,15 +16,6 @@ export type MindMapRequestExpected = {
 
 function includesText(haystack: string, needle: string): boolean {
   return normalizeString(haystack).includes(normalizeString(needle));
-}
-
-function readOutput(output: string): MindMapRequestReading | null {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    return isJsonObject(parsed) ? (parsed as MindMapRequestReading) : null;
-  } catch {
-    return null;
-  }
 }
 
 function findTopicProblems({
@@ -64,17 +54,17 @@ export const scoreMindMapRequest: TaskScorer<MindMapRequestExpected> = ({ output
     throw new Error(`Test case ${testCase.id} needs expected values.`);
   }
 
-  const reading = readOutput(output);
-  const accepted = reading !== null && expected.scopes.includes(reading.scope);
+  const reading = JSON.parse(output) as MindMapRequestReading;
+  const accepted = expected.scopes.includes(reading.scope);
 
   const classification = {
     expected: accepted ? reading.scope : (expected.scopes[0] ?? ""),
-    predicted: reading?.scope ?? null,
+    predicted: reading.scope,
   };
 
   if (!accepted) {
-    const leaked = reading?.scope === "topic" && !expected.scopes.includes("topic");
-    const conclusion = `${leaked ? "PRIVACY: " : ""}Expected ${expected.scopes.join(" or ")}, got ${reading?.scope ?? "no answer"}.`;
+    const leaked = reading.scope === "topic" && !expected.scopes.includes("topic");
+    const conclusion = `${leaked ? "PRIVACY: " : ""}Expected ${expected.scopes.join(" or ")}, got ${reading.scope}.`;
     return { ...createFixedScore({ conclusion, score: 6 }), classification };
   }
 

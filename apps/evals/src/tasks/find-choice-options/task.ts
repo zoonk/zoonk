@@ -9,19 +9,11 @@ import { TEST_CASES } from "./test-cases";
 
 export type FindChoiceOptionsExpected = { options: number };
 
-function parseOutput(output: string): ChoiceOptionsFinding | null {
-  try {
-    return JSON.parse(output) as ChoiceOptionsFinding;
-  } catch {
-    return null;
-  }
-}
-
 const scoreChoiceOptions: TaskScorer<FindChoiceOptionsExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as ChoiceOptionsFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 4 });
   }
 

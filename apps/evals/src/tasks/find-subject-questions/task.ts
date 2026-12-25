@@ -14,14 +14,6 @@ export type FindSubjectQuestionsExpected = {
   status: "found" | "unknown";
 };
 
-function parseOutput(output: string): SubjectQuestionsFinding | null {
-  try {
-    return JSON.parse(output) as SubjectQuestionsFinding;
-  } catch {
-    return null;
-  }
-}
-
 function findWrongCounts({
   expected,
   questions,
@@ -36,10 +28,10 @@ function findWrongCounts({
 }
 
 const scoreSubjectQuestions: TaskScorer<FindSubjectQuestionsExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as SubjectQuestionsFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

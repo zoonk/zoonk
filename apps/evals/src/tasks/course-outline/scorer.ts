@@ -13,15 +13,6 @@ const MAX_CHAPTER_TOOLS = 4;
 
 type Outline = { chapters: OutlineChapter[]; uncoveredSkillKeys: string[] };
 
-function parseOutline(output: string): Outline {
-  try {
-    const parsed = JSON.parse(output) as Partial<Outline>;
-    return { chapters: parsed.chapters ?? [], uncoveredSkillKeys: parsed.uncoveredSkillKeys ?? [] };
-  } catch {
-    return { chapters: [], uncoveredSkillKeys: [] };
-  }
-}
-
 function getToolProblems({
   chapter,
   level,
@@ -141,7 +132,7 @@ function inspectOutline({
   output: string;
   params: CourseOutlineParams;
 }) {
-  const { chapters, uncoveredSkillKeys } = parseOutline(output);
+  const { chapters, uncoveredSkillKeys } = JSON.parse(output) as Outline;
   const kept = getKeptChapters({ chapters, existingBand: expected?.existingBand === true, params });
   return { chapters, kept, missing: missingSkills({ kept, params, uncoveredSkillKeys }) };
 }

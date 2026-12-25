@@ -7,34 +7,12 @@ import {
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { normalizeString } from "@zoonk/utils/string";
-import { z } from "zod";
 import { type ExpectedFact, type MemoryExtractionExpected, TEST_CASES } from "./test-cases";
 
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
-const outputSchema = z.object({
-  facts: z.array(
-    z.object({
-      category: z.string(),
-      evidence: z.string(),
-      expiresOn: z.string().nullable(),
-      intent: z.string(),
-      statement: z.string(),
-    }),
-  ),
-});
-
-type OutputFact = z.infer<typeof outputSchema>["facts"][number];
-
-function getFacts(output: string): OutputFact[] | null {
-  try {
-    const parsed = outputSchema.safeParse(JSON.parse(output));
-    return parsed.success ? parsed.data.facts : null;
-  } catch {
-    return null;
-  }
-}
+type OutputFact = MemoryExtractionSchema["facts"][number];
 
 function containsAny(text: string, keywords: readonly string[]): boolean {
   const normalized = normalizeString(text);
@@ -97,13 +75,13 @@ function checkFacts({
 }
 
 const scoreMemoryExtraction: TaskScorer<MemoryExtractionExpected> = ({ output, testCase }) => {
-  const facts = getFacts(output);
   const expected = testCase.expected;
 
-  if (!facts || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "Output had no facts array.", score: MIN_SCORE });
   }
 
+  const { facts } = JSON.parse(output) as MemoryExtractionSchema;
   const { passed, problems, total } = checkFacts({ expected, facts });
   const score = MIN_SCORE + (SCORE_RANGE * passed) / total;
 

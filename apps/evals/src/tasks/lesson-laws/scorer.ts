@@ -37,21 +37,13 @@ export type LessonLawsExpected = {
   forbidden?: string[];
 };
 
-type LessonSourcesOutput = { guidelines: LessonGuideline[]; laws: LessonLaw[] };
+/** Outputs saved before guidelines existed have none. */
+type LessonSourcesOutput = { guidelines?: LessonGuideline[]; laws: LessonLaw[] };
 
 type Check = { label: string; passed: boolean };
 
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
-
-function parseOutput(output: string): LessonSourcesOutput | null {
-  try {
-    const parsed = JSON.parse(output) as Partial<LessonSourcesOutput>;
-    return parsed.laws ? { guidelines: parsed.guidelines ?? [], laws: parsed.laws } : null;
-  } catch {
-    return null;
-  }
-}
 
 function includesAny({ value, words }: { value: string; words: string[] }): boolean {
   return words.some((word) => normalizeString(value).includes(normalizeString(word)));
@@ -161,7 +153,7 @@ function listChecks({
   expected: LessonLawsExpected;
   output: LessonSourcesOutput;
 }) {
-  const { guidelines, laws } = output;
+  const { guidelines = [], laws } = output;
   const text = JSON.stringify(output);
   const forbidden = expected.forbidden ?? [];
 
@@ -177,13 +169,15 @@ function listChecks({
 }
 
 export const scoreLessonLaws: TaskScorer<LessonLawsExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
-
-  if (!parsed || !testCase.expected) {
+  if (!testCase.expected) {
     return createFixedScore({ conclusion: "No laws", score: MIN_SCORE });
   }
 
-  const checks = listChecks({ expected: testCase.expected, output: parsed });
+  const checks = listChecks({
+    expected: testCase.expected,
+    output: JSON.parse(output) as LessonSourcesOutput,
+  });
+
   const failed = checks.filter((check) => !check.passed).map((check) => check.label);
   const passed = checks.length - failed.length;
 

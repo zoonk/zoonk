@@ -1,11 +1,11 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
 import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/library-identity-subject";
+import { type SearchTermsData } from "@zoonk/ai/tasks/identity/library-search-terms";
 import {
   matchesSearchTerms,
   parseSearchTerms,
 } from "@zoonk/core/library/identity/text-search-query";
-import { isJsonObject } from "@zoonk/utils/json";
 
 export type LibrarySearchItem = { id: string; text: string };
 
@@ -21,25 +21,6 @@ type ItemScore = { conclusion: string | null; found: boolean; score: number };
 
 function getBaseTerms(subject: LibraryIdentitySubject): string[] {
   return [subject.item.title, ...(subject.item.skills ?? [])];
-}
-
-function toTerms(value: unknown): string[] {
-  const terms = isJsonObject(value) && Array.isArray(value.terms) ? value.terms : [];
-  return terms.filter((term): term is string => typeof term === "string");
-}
-
-function getGeneratedTerms(output: string): string[][] | null {
-  try {
-    const parsed: unknown = JSON.parse(output);
-
-    if (!isJsonObject(parsed) || !Array.isArray(parsed.subjects)) {
-      return null;
-    }
-
-    return parsed.subjects.map((entry) => toTerms(entry));
-  } catch {
-    return null;
-  }
 }
 
 function scoreItem({
@@ -77,11 +58,11 @@ export const scoreLibrarySearchTerms: TaskScorer<LibrarySearchTermsExpected> = (
   output,
   testCase,
 }) => {
-  const generated = getGeneratedTerms(output);
+  const generated = JSON.parse(output) as SearchTermsData;
   const expected = testCase.expected;
   const { subjects } = testCase.userInput as { subjects: LibraryIdentitySubject[] };
 
-  if (!generated || !expected) {
+  if (!expected) {
     return {
       ...createFixedScore({ conclusion: "Output had no subjects list.", score: MISSED_SCORE }),
       classification: { expected: "found", predicted: null },
@@ -91,7 +72,7 @@ export const scoreLibrarySearchTerms: TaskScorer<LibrarySearchTermsExpected> = (
   const scores = subjects.map((subject, index) =>
     scoreItem({
       expected: expected.items[index] ?? { library: [], targetId: "" },
-      generated: generated[index] ?? [],
+      generated: generated.subjects[index]?.terms ?? [],
       number: index + 1,
       subject,
     }),

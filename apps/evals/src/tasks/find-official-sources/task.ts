@@ -44,14 +44,6 @@ type FoundOutput = {
   searchCalls: number;
 };
 
-function parseOutput(output: string): FoundOutput | null {
-  try {
-    return JSON.parse(output) as FoundOutput;
-  } catch {
-    return null;
-  }
-}
-
 /** What names a document's edition: its address, title and the edition the finder read in it. */
 function namesHint(document: FoundOutput["documents"][number], hint: string): boolean {
   return [document.url, document.title, document.edition ?? ""]
@@ -290,10 +282,10 @@ function scoreTitles({ found, scored }: { found: FoundOutput; scored: Score }): 
 }
 
 const scoreFoundSources: TaskScorer<FindOfficialSourcesExpected> = async ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as FoundOutput;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

@@ -35,37 +35,29 @@ function parseOutput(output: string): {
   operations: GeneratedOperation[] | null;
   understood: boolean;
 } {
-  try {
-    const parsed: unknown = JSON.parse(output);
+  const parsed = JSON.parse(output) as Record<string, unknown>;
 
-    if (!isJsonObject(parsed)) {
-      return { kind: null, leftOut: 0, operations: null, understood: false };
-    }
-
-    if (!Array.isArray(parsed.operations)) {
-      return {
-        kind: typeof parsed.kind === "string" ? parsed.kind : null,
-        leftOut: 0,
-        operations: null,
-        understood: false,
-      };
-    }
-
-    const operations = parsed.operations.flatMap((operation: unknown): GeneratedOperation[] =>
-      isJsonObject(operation) && typeof operation.kind === "string"
-        ? [{ ...operation, kind: operation.kind }]
-        : [],
-    );
-
+  if (!Array.isArray(parsed.operations)) {
     return {
-      kind: operations[0]?.kind ?? "none",
-      leftOut: Array.isArray(parsed.leftOut) ? parsed.leftOut.length : 0,
-      operations,
-      understood: parsed.understood === true,
+      kind: typeof parsed.kind === "string" ? parsed.kind : null,
+      leftOut: 0,
+      operations: null,
+      understood: false,
     };
-  } catch {
-    return { kind: null, leftOut: 0, operations: null, understood: false };
   }
+
+  const operations = parsed.operations.flatMap((operation: unknown): GeneratedOperation[] =>
+    isJsonObject(operation) && typeof operation.kind === "string"
+      ? [{ ...operation, kind: operation.kind }]
+      : [],
+  );
+
+  return {
+    kind: operations[0]?.kind ?? "none",
+    leftOut: Array.isArray(parsed.leftOut) ? parsed.leftOut.length : 0,
+    operations,
+    understood: parsed.understood === true,
+  };
 }
 
 function sameSet(a: unknown, b: readonly (number | string)[]): boolean {

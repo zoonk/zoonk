@@ -27,14 +27,6 @@ function hasMathMarkup(text: string): boolean {
   );
 }
 
-function parseOutput(output: string): MaterialAnswer | null {
-  try {
-    return JSON.parse(output) as MaterialAnswer;
-  } catch {
-    return null;
-  }
-}
-
 function listChecks({
   answer,
   expected,
@@ -61,9 +53,9 @@ function listChecks({
 }
 
 const scoreAnswer: TaskScorer<AnswerFromMaterialExpected> = ({ output, testCase }) => {
-  const answer = parseOutput(output);
+  const answer = JSON.parse(output) as MaterialAnswer;
 
-  if (!answer || !testCase.expected) {
+  if (!testCase.expected) {
     return createFixedScore({ conclusion: "No answer", score: MIN_SCORE });
   }
 

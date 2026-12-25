@@ -18,14 +18,6 @@ export type PartNumbersExpected = Record<string, Record<string, Numbers>>;
 const MIN_SCORE = 2;
 const SCORE_RANGE = 8;
 
-function parseOutput(output: string): PartNumbersEvalOutput | null {
-  try {
-    return JSON.parse(output) as PartNumbersEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 /** The same numbers give the same text, whatever order the parts come in. */
 function toKey(numbers: Record<string, Numbers> | undefined): string {
   return JSON.stringify(
@@ -36,11 +28,11 @@ function toKey(numbers: Record<string, Numbers> | undefined): string {
 }
 
 const scorePartNumbers: TaskScorer<PartNumbersExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as PartNumbersEvalOutput;
   const expected = testCase.expected;
   const input = testCase.userInput as PartNumbersEvalInput | undefined;
 
-  if (!parsed?.kept || !expected || !input) {
+  if (!expected || !input) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

@@ -30,19 +30,11 @@ function isOnSite({ sites, url }: { sites: string[]; url: string }): boolean {
 }
 
 const scorePages: TaskScorer<FindProductPagesExpected> = ({ output, testCase }) => {
-  let pages: ProductPages | null = null;
-
-  try {
-    pages = JSON.parse(output) as ProductPages;
-  } catch {
-    pages = null;
-  }
-
-  if (!pages || !testCase.expected) {
+  if (!testCase.expected) {
     return createFixedScore({ conclusion: "No pages", score: MIN_SCORE });
   }
 
-  const found = pages;
+  const found = JSON.parse(output) as ProductPages;
 
   const checks = Object.entries(testCase.expected).map(([field, sites]) => {
     const urls =

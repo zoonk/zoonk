@@ -81,19 +81,12 @@ function listChecks({
 
 const scoreComparison: TaskScorer<CompareReleaseLessonsExpected> = ({ output, testCase }) => {
   const expected = testCase.expected;
-  let parsed: ReleaseComparison | null = null;
 
-  try {
-    parsed = JSON.parse(output) as ReleaseComparison;
-  } catch {
-    parsed = null;
-  }
-
-  if (!parsed || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No comparison", score: MIN_SCORE });
   }
 
-  const checks = listChecks({ expected, output: parsed });
+  const checks = listChecks({ expected, output: JSON.parse(output) as ReleaseComparison });
   const failed = checks.filter((check) => !check.passed).map((check) => check.label);
 
   return createFixedScore({

@@ -762,14 +762,6 @@ function fromKept({ kept }: ExtractionEvalOutput): Reading {
   };
 }
 
-function parseOutput(output: string): ExtractionEvalOutput | null {
-  try {
-    return JSON.parse(output) as ExtractionEvalOutput;
-  } catch {
-    return null;
-  }
-}
-
 function checkReading({
   expected,
   parsed,
@@ -829,9 +821,9 @@ function checkReading({
 }
 
 const scoreExtraction: TaskScorer<ExtractionExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const parsed = JSON.parse(output) as ExtractionEvalOutput;
 
-  if (!parsed?.kept) {
+  if (!parsed.kept) {
     return createFixedScore({ conclusion: "Invalid output", score: MIN_SCORE });
   }
 

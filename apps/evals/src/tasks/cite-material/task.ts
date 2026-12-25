@@ -12,24 +12,12 @@ type CiteMaterialOutput = { citations: ScreenMaterialRef[] };
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
 
-function parseOutput(output: string): CiteMaterialOutput | null {
-  try {
-    return JSON.parse(output) as CiteMaterialOutput;
-  } catch {
-    return null;
-  }
-}
-
 const scoreCiteMaterial: TaskScorer<CiteMaterialExpected> = ({ output, testCase }) => {
-  const parsed = parseOutput(output);
+  const { citations } = JSON.parse(output) as CiteMaterialOutput;
   const expected = testCase.expected?.refs ?? [];
 
-  if (!parsed) {
-    return createFixedScore({ conclusion: "No citations", score: MIN_SCORE });
-  }
-
   const misses = expected.flatMap((allowed, index) => {
-    const ref = parsed.citations.find((citation) => citation.screen === index + 1)?.ref ?? null;
+    const ref = citations.find((citation) => citation.screen === index + 1)?.ref ?? null;
 
     const isRight =
       ref === null ? allowed.length === 0 || allowed.includes("none") : allowed.includes(ref);

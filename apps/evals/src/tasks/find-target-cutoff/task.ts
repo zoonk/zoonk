@@ -25,19 +25,11 @@ export type FindTargetCutoffExpected =
       maxScore: number;
     };
 
-function parseOutput(output: string): TargetCutoffFinding | null {
-  try {
-    return JSON.parse(output) as TargetCutoffFinding;
-  } catch {
-    return null;
-  }
-}
-
 const scoreTargetCutoff: TaskScorer<FindTargetCutoffExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as TargetCutoffFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

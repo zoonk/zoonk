@@ -115,19 +115,12 @@ function listChecks({
 
 const scoreReading: TaskScorer<ReadProductPagesExpected> = ({ output, testCase }) => {
   const expected = testCase.expected;
-  let parsed: ReadOutput | null = null;
 
-  try {
-    parsed = JSON.parse(output) as ReadOutput;
-  } catch {
-    parsed = null;
-  }
-
-  if (!parsed || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No reading", score: MIN_SCORE });
   }
 
-  const checks = listChecks({ expected, output: parsed });
+  const checks = listChecks({ expected, output: JSON.parse(output) as ReadOutput });
   const failed = checks.filter((check) => !check.passed).map((check) => check.label);
 
   return createFixedScore({

@@ -6,14 +6,6 @@ export type CourseDetailsExpected = { categories?: string[]; foreignLanguage?: s
 
 type ListField = keyof typeof PAGE_LIST_ITEMS;
 
-function parseDetails(output: string): CourseDetails | null {
-  try {
-    return JSON.parse(output) as CourseDetails;
-  } catch {
-    return null;
-  }
-}
-
 function checkList({ details, field }: { details: CourseDetails; field: ListField }): string[] {
   const items = PAGE_LIST_ITEMS[field];
   const list = details.landingPage[field];
@@ -97,12 +89,7 @@ export const checkCourseDetailsOutput: TaskCodeChecks<CourseDetailsExpected> = (
   testCase,
 }) => {
   const { expected } = testCase;
-  const details = parseDetails(output);
-
-  if (!details) {
-    const problems = ["The output isn't JSON."];
-    return { blockingProblems: problems, passed: 0, problems, total: 1 };
-  }
+  const details = JSON.parse(output) as CourseDetails;
 
   const checks = [
     { criterion: "language", problems: checkText(details) },
