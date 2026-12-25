@@ -1085,20 +1085,11 @@ struct LessonWaitingView: View {
       }
     }
     .bottomBar {
-      if hasStart {
-        Button(action: write) {
-          if writing == .failed {
-            Text("Try again", tableName: "Player")
-          } else {
-            Text(LessonWaitWords.start)
-          }
-        }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
-        .disabled(isWriting)
+      if isWriting {
         // The lesson opens by itself, so the wait keeps only the button's room.
-        .opacity(isWriting ? 0 : 1)
-        .accessibilityHidden(isWriting)
+        start.hidden()
+      } else if hasStart {
+        start
       }
     }
     .announcesStatus(notWrittenLine)
@@ -1106,10 +1097,23 @@ struct LessonWaitingView: View {
       surface: "lessonWait", contentKind: "lesson", isActive: writing == .writing, goalID: goalID)
   }
 
+  private var start: some View {
+    Button(action: write) {
+      if writing == .failed {
+        Text("Try again", tableName: "Player")
+      } else {
+        Text(LessonWaitWords.start)
+      }
+    }
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
+    .disabled(isWriting)
+  }
+
   private var isWriting: Bool { writing == .writing || writing == .written }
 
   /// A limit's notice and a set-aside lesson's have their own way on, or none.
-  private var hasStart: Bool { isWriting || writing == .notStarted || writing == .failed }
+  private var hasStart: Bool { writing == .notStarted || writing == .failed }
 
   private var line: String? {
     switch writing {
