@@ -83,14 +83,17 @@ describe(shortenTable, () => {
     expect(text).toContain("minute | visits");
   });
 
-  it("keeps the highest value written with a decimal comma", () => {
+  it.each([
+    ["1.234.567,80", "987,65"],
+    ["2", "0,125"],
+  ])("keeps the highest value, %s, among decimals like %s", (highest, usual) => {
     const rows = Array.from(
       { length: 5000 },
-      (_, index) => `Loja ${index};${index === 3333 ? "1.234.567,80" : "987,65"}`,
+      (_, index) => `Loja ${index};${index === 3333 ? highest : usual}`,
     );
 
     const text = shortenTable({ maxCharacters: 4000, text: ["loja;vendas", ...rows].join("\n") });
 
-    expect(text).toContain("Loja 3333 | 1.234.567,80");
+    expect(text).toContain(`Loja 3333 | ${highest}`);
   });
 });

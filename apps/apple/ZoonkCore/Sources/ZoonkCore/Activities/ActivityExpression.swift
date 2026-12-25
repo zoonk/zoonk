@@ -406,6 +406,7 @@ public enum ActivityExpression {
     "log2": .unary(log2),
     "log_base": Function(minArguments: 1, maxArguments: 2) { arguments in
       let base = arguments.count > 1 ? arguments[1] : 10
+      guard base > 0 else { return .nan }
       return base == 10 ? log10(arguments[0]) : log(arguments[0]) / log(base)
     },
     "max": Function(minArguments: 1, maxArguments: .max) { $0.max() ?? .nan },

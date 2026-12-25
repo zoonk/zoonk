@@ -48,6 +48,10 @@ function roundTo(args: readonly number[]): number {
 
 /** Excel's and Google Sheets' `LOG`: base 10 unless a base is given. */
 function logInBase([value = Number.NaN, base = 10]: readonly number[]): number {
+  if (base <= 0) {
+    return Number.NaN;
+  }
+
   return base === 10 ? Math.log10(value) : Math.log(value) / Math.log(base);
 }
 

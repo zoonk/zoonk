@@ -114,6 +114,7 @@ describe(formulaPassesExamples, () => {
     ["=LOG(A1)", true],
     ["=log(a1, 10)", true],
     ["=LN(A1)", false],
+    ["=LOG(A1, 0)", false],
   ])("reads %s as a spreadsheet does", (formula, passes) => {
     const powersOfTen = {
       examples: [

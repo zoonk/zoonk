@@ -98,7 +98,8 @@ function findNewest({ after, organizationId, show }: Listing & { organizationId:
   return db
     .execute<FoundBatch>(sql`
     SELECT newest.batch_id::text AS "batchId", newest.id::text AS id, newest.fix_ids AS "fixIds" FROM (
-      SELECT fix.batch_id, max(fix.id) AS id, array_agg(fix.id::text) AS fix_ids
+      SELECT fix.batch_id, (array_agg(fix.id ORDER BY fix.id DESC))[1] AS id,
+        array_agg(fix.id::text) AS fix_ids
       FROM content_fixes fix WHERE ${shown} GROUP BY fix.batch_id
     ) newest ${before} ORDER BY newest.id DESC LIMIT ${PAGE_SIZE + 1}`)
     .then(({ rows }) => rows);

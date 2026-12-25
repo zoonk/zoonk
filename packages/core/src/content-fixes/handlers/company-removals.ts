@@ -14,7 +14,7 @@ const rowSchema = z.record(z.string(), z.json());
 
 type Row = z.infer<typeof rowSchema>;
 /** The states of a map or drawing that a run still has to finish. */
-const BEING_MADE = new Set<string>(["drawing", "pending", "running"]);
+const BEING_MADE = new Set<string>(["drawing", "running"]);
 
 type RemovalOp = "putBack" | "remove";
 
@@ -296,7 +296,9 @@ export const drawingRemoval = removalHandlers({
   },
   model: "TutorFigure",
   putBack: async (tx, row) => {
-    await tx.delete(tables.tutorFigures).where(matching.tutorFigures(drawingPlace.parse(row)));
+    await tx
+      .delete(tables.tutorFigures)
+      .where(matching.tutorFigures({ ...drawingPlace.parse(row), status: { ne: "drawing" } }));
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.
     await tx.insert(tables.tutorFigures).values(row as never);
@@ -329,7 +331,9 @@ export const chapterMapRemoval = removalHandlers({
   },
   model: "ChapterMindMap",
   putBack: async (tx, row) => {
-    await tx.delete(tables.chapterMindMaps).where(matching.chapterMindMaps(mapPlace.parse(row)));
+    await tx
+      .delete(tables.chapterMindMaps)
+      .where(matching.chapterMindMaps({ ...mapPlace.parse(row), status: { ne: "running" } }));
 
     const values = { ...row, structure: isJsonObject(row.structure) ? row.structure : null };
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The row is the one this change deleted.

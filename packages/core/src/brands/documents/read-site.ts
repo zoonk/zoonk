@@ -15,29 +15,51 @@ const MAX_ADDRESSES = 20_000;
 const READING_MS = 600_000;
 
 type Results = {
+  /** Addresses that no longer exist, by their keys. */
   gone: string[];
   problems: PageProblem[];
   read: number;
   /** Each page read, under the address it ended at. */
   readKeys: Set<string>;
-  /** Addresses that now lead to another page. */
-  redirected: string[];
+  /** Addresses that now lead to another page, by their keys. */
+  redirected: { from: string; to: string }[];
 };
 
 /** What a reading that brought nothing says went wrong: the reason most of its pages gave. */
-function toOutcome(
-  { gone, problems, read, readKeys, redirected }: Results,
-  addresses: number,
-): ReadingOutcome {
+type Reading = {
+  addresses: number;
+  base: string;
+  known: readonly string[];
+  listed: readonly string[];
+};
+
+/**
+ * The redirects that replaced a page. A site can send many pages to one for a day, such as while
+ * it's repaired, so those count only when that one is a page the site lists.
+ */
+function findMovedKeys(
+  { readKeys, redirected }: Results,
+  { base, listed }: Pick<Reading, "base" | "listed">,
+): string[] {
+  const pages = new Set(listed.map((url) => toAddressKey(url)));
+  pages.delete(toAddressKey(base));
+  const unlisted = redirected.filter(({ to }) => !pages.has(to));
+  const counted =
+    unlisted.length <= readKeys.size ? redirected : redirected.filter(({ to }) => pages.has(to));
+  return counted.map(({ from }) => from);
+}
+
+function toOutcome(results: Results, { addresses, base, known, listed }: Reading): ReadingOutcome {
+  const { gone, problems, read, readKeys } = results;
+
   if (read > 0) {
     const missing = problems.filter((problem) => problem === "empty" || problem === "notFound");
     const repeated = read - readKeys.size;
-    // A site that sends many of its pages to one may do so for a day, such as while it's repaired.
-    const moved = redirected.length <= readKeys.size ? redirected : [];
+    const goneKeys = new Set([...gone, ...findMovedKeys(results, { base, listed })]);
 
     return {
       found: addresses - missing.length - repeated,
-      gone: [...gone, ...moved],
+      gone: known.filter((url) => goneKeys.has(toAddressKey(url))),
       status: "read",
     };
   }
@@ -87,7 +109,7 @@ export async function readSite({
   let waiting: string[] = [];
 
   const results: Results = {
-    gone: known.filter((url) => !isPageOf({ base, url })),
+    gone: known.flatMap((url) => (isPageOf({ base, url }) ? [] : toAddressKey(url))),
     problems: [],
     read: 0,
     readKeys: new Set(),
@@ -133,14 +155,14 @@ export async function readSite({
     results.read += pages.length;
 
     reads.forEach((read, position) => {
-      const url = batch[position] ?? "";
+      const from = toAddressKey(batch[position] ?? "");
 
       if (read.status === "read") {
-        const key = toAddressKey(read.page.url);
-        results.readKeys.add(key);
+        const to = toAddressKey(read.page.url);
+        results.readKeys.add(to);
 
-        if (key !== toAddressKey(url)) {
-          results.redirected.push(url);
+        if (from !== to) {
+          results.redirected.push({ from, to });
         }
 
         return;
@@ -149,7 +171,7 @@ export async function readSite({
       results.problems.push(read.status);
 
       if (read.status === "notFound") {
-        results.gone.push(url);
+        results.gone.push(from);
       }
     });
 
@@ -164,5 +186,10 @@ export async function readSite({
     }
   }
 
-  return toOutcome(results, asked.length + waiting.length);
+  return toOutcome(results, {
+    addresses: asked.length + waiting.length,
+    base,
+    known,
+    listed: urls,
+  });
 }

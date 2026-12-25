@@ -1,6 +1,6 @@
 import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
-import { type CourseLevel } from "@zoonk/db";
+import { type CourseLevel, db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type ContentOwner } from "../_utils/content-organization";
@@ -300,6 +300,22 @@ export async function planScopeLessons({
   return { batch, context, count: lessons.length, requested };
 }
 
+/** The keys that lessons set aside still hold, so a new lesson of the same name needs its own. */
+async function findSetAsideKeys({
+  identityKeys,
+  language,
+}: {
+  identityKeys: readonly string[];
+  language: string;
+}): Promise<Set<string>> {
+  const lessons = await db.query.lessons.findMany({
+    columns: { identityKey: true },
+    where: { identityKey: { in: [...identityKeys] }, language, setAsideAt: { isNotNull: true } },
+  });
+
+  return new Set(lessons.map((lesson) => lesson.identityKey));
+}
+
 export async function storeScopeLessons({
   plan: { context, requested, count },
   resolutions,
@@ -313,11 +329,23 @@ export async function storeScopeLessons({
     resolution.kind === "generate" ? [{ identityKey: resolution.identityKey, item }] : [],
   );
 
+  const setAside = await findSetAsideKeys({
+    identityKeys: newLessons.map(({ identityKey }) => identityKey),
+    language: context.scope.language,
+  });
+
   const created = await createHomeChapterLessons({
     contentOwner: context.contentOwner,
     homeChapterId: context.homeChapterId,
     lessons: newLessons.map(({ identityKey, item }) =>
-      toNewLesson({ context, identityKey, lesson: item.lesson, skills: item.skills }),
+      toNewLesson({
+        context,
+        identityKey: setAside.has(identityKey)
+          ? `${identityKey}:${context.provenance.runId}`
+          : identityKey,
+        lesson: item.lesson,
+        skills: item.skills,
+      }),
     ),
     ownerId: context.scope.ownerId,
   });

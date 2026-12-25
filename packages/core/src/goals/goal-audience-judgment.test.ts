@@ -151,7 +151,7 @@ describe("answers the build didn't wait for", () => {
 
 describe("a fact about work the learner takes back", () => {
   it("is judged again once undone", async () => {
-    const { user } = await setupDoctorGoal();
+    const { user } = await setupDoctorGoal({ planRevealedAt: new Date() });
     const fact = await memoryFactFixture({ category: "background", userId: user.id });
     await db.delete(tables.followUps).where(eq(tables.followUps.userId, user.id));
 

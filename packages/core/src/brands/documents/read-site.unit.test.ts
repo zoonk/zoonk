@@ -46,12 +46,21 @@ describe(readSite, () => {
 
   it("drops the copy of a page that now leads to another", async () => {
     const redirects = { [at("a")]: at("b"), [at("c")]: `${at("c")}/` };
-    const known = [at("a"), at("b"), at("c")];
+    const known = [`${at("a")}/`, at("b"), at("c")];
 
-    await expect(read({ known, pages: [at("b"), at("c")], redirects })).resolves.toStrictEqual({
+    await expect(read({ known, pages: ["a", "b", "c"].map((name) => at(name)), redirects })).resolves.toStrictEqual({
       found: 2,
-      gone: [at("a")],
+      gone: [`${at("a")}/`],
       status: "read",
+    });
+  });
+
+  it("drops several pages the site joined into one it lists", async () => {
+    const known = ["a", "b", "c"].map((name) => at(name));
+    const redirects = Object.fromEntries(known.map((url) => [url, at("all")]));
+
+    await expect(read({ known, pages: [at("all")], redirects })).resolves.toMatchObject({
+      gone: known,
     });
   });
 

@@ -34,6 +34,6 @@ export async function countOpenReviewFlags(target: { itemId: string } | { lesson
 
   return db.$count(
     tables.contentReviewFlags,
-    matching.contentReviewFlags({ ...target, status: "open" }),
+    matching.contentReviewFlags({ ...OPEN_REVIEW_FLAG, ...target }),
   );
 }

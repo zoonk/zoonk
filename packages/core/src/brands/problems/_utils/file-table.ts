@@ -47,12 +47,12 @@ type DecimalMark = "," | ".";
 
 const toCompact = (cell: string) => cell.replaceAll(/[^\d.,-]/gu, "");
 
-/** "987,65" and "1.234,5" can only have a decimal comma, and "1.234.567" can only group with dots. */
+/** "987,65", "0,125" and "1.234,5" can only have a decimal comma, and "1.234.567" can only group with dots. */
 const DECIMAL_COMMA =
-  /^-?(?:[\d.]*,(?:\d{1,2}|\d{4,})|\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:\.\d{3}){2,})$/u;
+  /^-?(?:[\d.]*,(?:\d{1,2}|\d{4,})|(?:0|\d{4,})?,\d{3}|\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:\.\d{3}){2,})$/u;
 
 const DECIMAL_POINT =
-  /^-?(?:[\d,]*\.(?:\d{1,2}|\d{4,})|\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?:,\d{3}){2,})$/u;
+  /^-?(?:[\d,]*\.(?:\d{1,2}|\d{4,})|(?:0|\d{4,})?\.\d{3}|\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?:,\d{3}){2,})$/u;
 
 /** How these cells write decimals; null when they're all like "12.345", which reads both ways. */
 function findDecimalMark(cells: readonly string[]): DecimalMark | null {
