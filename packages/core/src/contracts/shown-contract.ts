@@ -1,5 +1,6 @@
 import { type ContractPayment, type OrganizationContract, type Subscription } from "@zoonk/db";
 import { getContractStage } from "./contract-needs";
+import { listAskedPayments } from "./payment-days";
 
 type StoredContract = OrganizationContract & {
   payments: ContractPayment[];
@@ -20,10 +21,9 @@ export function toShownContract(
 ) {
   return {
     ...contract,
-    payments: payments.map(({ amount, ...payment }) => ({
-      ...payment,
-      amount: amount === null ? null : Number(amount),
-    })),
+    payments: listAskedPayments({ endsOn: contract.endsOn, payments }).map(
+      ({ amount, ...payment }) => ({ ...payment, amount: amount === null ? null : Number(amount) }),
+    ),
     plan: subscription?.plan ?? null,
     price: price === null ? null : Number(price),
     stage: getContractStage({ ...contract, payments, price }, today),

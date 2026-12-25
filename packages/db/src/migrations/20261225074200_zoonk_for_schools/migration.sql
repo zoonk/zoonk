@@ -81,6 +81,8 @@ CREATE TABLE "organization_contracts" (
 	"currency" varchar(3),
 	"starts_on" date,
 	"ends_on" date,
+	"agreed_ends_on" date,
+	"replaces_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
 	"pay_how" text,
 	"pay_every_months" smallint,
 	"order_number" text,

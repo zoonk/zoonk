@@ -1,7 +1,8 @@
 import "server-only";
 import { type ContractProduct, type TransactionClient, sql } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { readHeldPlans } from "./find-plans";
-import { type HeldPlan } from "./plan-days";
+import { type HeldPlan, toMoments } from "./plan-days";
 
 const LOCK_NAMESPACE = 51_876;
 
@@ -35,15 +36,15 @@ function shareDays(a: Days, b: Days): boolean {
   );
 }
 
-export function findPlansOnDays({
+export function findPlansOnDays<Plan extends Coverage & Days>({
   asked,
   family,
   plans,
 }: {
   asked: Coverage & Days;
   family: PlanFamily;
-  plans: readonly HeldPlan[];
-}): HeldPlan[] {
+  plans: readonly Plan[];
+}): Plan[] {
   const covered = new Set(listCovered(asked, family));
 
   return plans.filter(
@@ -80,4 +81,75 @@ export async function claimPlanDays({
   await lockPlanDays(tx, { headId: family.headId, product });
   const plans = await readHeldPlans({ db: tx, organizationIds: family.memberIds, product });
   return findPlansOnDays({ asked, family, plans });
+}
+
+/** Whether somebody else signed that one, for more places than this covers. */
+export function leavesOthers({
+  asked,
+  family,
+  plan,
+}: {
+  asked: Coverage;
+  family: PlanFamily;
+  plan: Coverage;
+}): boolean {
+  const covered = new Set(listCovered(asked, family));
+
+  return (
+    plan.referenceId !== asked.referenceId &&
+    listCovered(plan, family).some((id) => !covered.has(id))
+  );
+}
+
+/**
+ * The ones agreed for these days that another already took the place of. If that one is taken back before it
+ * starts, they'd go on into this one's days.
+ */
+export async function findCutOnDays({
+  asked,
+  family,
+  product,
+  tx,
+}: {
+  asked: Coverage & Days;
+  family: PlanFamily & { timeZone: string };
+  product: ContractProduct;
+  tx: TransactionClient;
+}): Promise<{ id: string }[]> {
+  const rows = await tx.query.organizationContracts.findMany({
+    columns: {
+      agreedEndsOn: true,
+      coveredIds: true,
+      organizationId: true,
+      startsOn: true,
+      subscriptionId: true,
+    },
+    where: {
+      agreedEndsOn: { isNotNull: true },
+      organizationId: { in: [...family.memberIds] },
+      product,
+    },
+  });
+
+  const plans = rows.flatMap(
+    ({ agreedEndsOn, coveredIds, organizationId, startsOn, subscriptionId }) =>
+      agreedEndsOn && organizationId && startsOn && subscriptionId
+        ? [
+            {
+              ...toMoments({
+                endsOn: toIsoDay(agreedEndsOn),
+                startsOn: toIsoDay(startsOn),
+                timeZone: family.timeZone,
+              }),
+              coveredIds,
+              id: subscriptionId,
+              referenceId: organizationId,
+            },
+          ]
+        : [],
+  );
+
+  return findPlansOnDays({ asked, family, plans }).filter(
+    (plan) => !leavesOthers({ asked, family, plan }),
+  );
 }

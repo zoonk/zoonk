@@ -71,6 +71,6 @@ export async function endSchoolPlan({
   const signer = await findSigner(schoolId);
 
   return signer
-    ? endContract({ approval, contractId, lastDay, timeZone: signer.timeZone, why })
+    ? endContract({ approval, contractId, family: signer, lastDay, product: "schools", why })
     : { status: "notFound" as const };
 }

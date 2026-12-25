@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "2192a627-bdf7-4e21-bca5-43c64f2840c8",
+  "id": "1ccfcb12-d5b5-4a0c-a20a-88a76be59d49",
   "prevIds": ["6c76ed5e-d160-47bf-9324-dda01ff37ee9"],
   "footprints": [
     {
@@ -6738,6 +6738,38 @@
         "notNull": false,
         "dimensions": 0,
         "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organization_contracts",
+        "name": "agreed_ends_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organization_contracts",
+        "name": "replaces_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
         "generated": null,
         "identity": null,
         "entityType": "columns"

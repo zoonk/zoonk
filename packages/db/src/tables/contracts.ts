@@ -17,7 +17,7 @@ import { organizations, subscriptions } from "./accounts";
 import { appNow } from "./column-types";
 import { contractPriceUnit, contractProduct, contractState } from "./enums";
 
-/** From "talk to us" to over. Agreeing something new makes another one and shortens this, so the old one stays. */
+/** From "talk to us" to over. Agreeing something new makes another one, so the old one stays. */
 export const organizationContracts = pgTable.withRLS(
   "organization_contracts",
   {
@@ -45,6 +45,10 @@ export const organizationContracts = pgTable.withRLS(
     startsOn: date("starts_on", { mode: "date" }),
     /** Its last day. The day before `startsOn` when it was replaced before it started. */
     endsOn: date("ends_on", { mode: "date" }),
+    /** The last day that was agreed, while another one ends this sooner. Null when `endsOn` is it. */
+    agreedEndsOn: date("agreed_ends_on", { mode: "date" }),
+    /** The plans (`subscriptionId`) this one takes the place of from its first day. */
+    replacesIds: uuid("replaces_ids").array().notNull().default([]),
     payHow: text("pay_how"),
     /** Null when it's paid at once. */
     payEveryMonths: smallint("pay_every_months"),

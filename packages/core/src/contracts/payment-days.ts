@@ -55,3 +55,14 @@ export function listPayments(terms: ContractTerms): { amount: number | null; due
 
   return days.map((dueOn, index) => ({ amount: index === days.length - 1 ? last : each, dueOn }));
 }
+
+/** What's asked for or was paid. Those due after its last day come back if what replaces it is taken back. */
+export function listAskedPayments<Payment extends { dueOn: Date; paidOn: Date | null }>({
+  endsOn,
+  payments,
+}: {
+  endsOn: Date | null;
+  payments: readonly Payment[];
+}): Payment[] {
+  return payments.filter(({ dueOn, paidOn }) => paidOn || !endsOn || dueOn <= endsOn);
+}

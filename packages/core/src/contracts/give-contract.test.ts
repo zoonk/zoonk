@@ -2,6 +2,7 @@ import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-con
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor, signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
@@ -11,6 +12,8 @@ import { type PlanFamily, claimPlanDays } from "./claim-plan-days";
 import { type ContractInput } from "./contract-terms";
 import { findPlans } from "./find-plans";
 import { giveContract } from "./give-contract";
+import { listAskedPayments } from "./payment-days";
+import { SHOWN_CONTRACT_FIELDS, toShownContract } from "./shown-contract";
 
 const TIME_ZONE = "America/Sao_Paulo";
 
@@ -82,6 +85,60 @@ function give({
 async function signAndGive(input: Omit<Parameters<typeof give>[0], "approval">) {
   const { key } = await signInStaffWithPasskey();
   return withApproval(key, (approval) => give({ ...input, approval }));
+}
+
+type Key = Awaited<ReturnType<typeof signInStaffWithPasskey>>["key"];
+
+/** Each takes the place of whatever is on its days, as our team would agree to. */
+async function giveInTurn({
+  coveredIds = [],
+  family,
+  key,
+  sent,
+}: {
+  coveredIds?: string[];
+  family: Family;
+  key: Key;
+  sent: Partial<ContractInput["terms"]>[];
+}): Promise<string[]> {
+  const ids: string[] = [];
+
+  for (const terms of sent) {
+    const input = agreed({ coveredIds, terms: { ...agreed().terms, ...terms } });
+    // oxlint-disable-next-line no-await-in-loop -- Each is agreed after the one before.
+    const refused = await give({ family, sent: input });
+    const stops = "plans" in refused ? refused.plans.map(({ id }) => id) : [];
+
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    const given = await withApproval(key, (approval) =>
+      give({ approval, family, sent: { ...input, stops } }),
+    );
+
+    ids.push("contractId" in given ? given.contractId : "");
+  }
+
+  return ids;
+}
+
+function takeBack({
+  contractId = "",
+  family,
+  key,
+}: {
+  contractId?: string;
+  family: Family;
+  key: Key;
+}) {
+  return withApproval(key, (approval) =>
+    endContract({
+      approval,
+      contractId,
+      family,
+      lastDay: getIsoDay({ now: new Date(), timeZone: TIME_ZONE }),
+      product: "schools",
+      why: "They changed their minds",
+    }),
+  );
 }
 
 function planAt(id: string, now: string, lenderId: string | null = null) {
@@ -206,7 +263,98 @@ describe("a plan given by contract", () => {
     );
 
     expect(kept).toMatchObject({ endsOn: new Date("2097-06-14"), people: 900, state: "agreed" });
-    expect(kept.payments.at(-1)?.dueOn).toStrictEqual(new Date("2097-05-31"));
+    expect(listAskedPayments(kept).at(-1)?.dueOn).toStrictEqual(new Date("2097-05-31"));
+  });
+
+  it("gives the first one its days and payments back when the next is taken back before it starts", async () => {
+    const family = await makeFamily(0);
+    const { key } = await signInStaffWithPasskey();
+    const [first] = await giveInTurn({ family, key, sent: [{}] });
+    const [next] = await giveInTurn({ family, key, sent: [{ startsOn: "2097-06-15" }] });
+
+    const readFirst = async () =>
+      toShownContract(
+        foundRow(
+          await db.query.organizationContracts.findFirst({
+            ...SHOWN_CONTRACT_FIELDS,
+            where: { id: first },
+          }),
+        ),
+        "2097-02-01",
+      );
+
+    const cut = await readFirst();
+
+    expect(cut).toMatchObject({ endedWhy: null, endsOn: new Date("2097-06-14") });
+    expect(cut.payments).toHaveLength(4);
+
+    await expect(takeBack({ contractId: next, family, key })).resolves.toStrictEqual({
+      status: "done",
+    });
+
+    const back = await readFirst();
+
+    expect(back).toMatchObject({
+      agreedEndsOn: null,
+      endedAt: null,
+      endedById: null,
+      endsOn: new Date("2098-01-31"),
+    });
+
+    expect(back.payments).toHaveLength(12);
+
+    await expect(planAt(family.headId, "2098-01-31T12:00:00Z")).resolves.toMatchObject({
+      current: { plan: "schoolAndLessons" },
+      next: null,
+    });
+  });
+
+  it("lets a place's plan go on when what was to replace it never starts for another place", async () => {
+    const family = await makeFamily(2);
+    const [first = "", second = ""] = family.placeIds;
+    const { key } = await signInStaffWithPasskey();
+    await giveInTurn({ coveredIds: [first], family, key, sent: [{}] });
+    await giveInTurn({ family, key, sent: [{ startsOn: "2097-09-01" }] });
+
+    const isOpenInDecember = async (id: string) =>
+      Boolean((await planAt(id, "2097-12-10T12:00:00Z", family.headId))?.current);
+
+    const [last] = await giveInTurn({
+      coveredIds: [second],
+      family,
+      key,
+      sent: [{ endsOn: "2097-10-31", startsOn: "2097-08-01" }],
+    });
+
+    // The one for both never starts now, so the first place keeps its own and the second has only the last.
+    await expect(isOpenInDecember(first)).resolves.toBe(true);
+    await expect(isOpenInDecember(second)).resolves.toBe(false);
+
+    await takeBack({ contractId: last, family, key });
+
+    await expect(isOpenInDecember(second)).resolves.toBe(true);
+
+    await expect(planAt(first, "2097-08-31T12:00:00Z", family.headId)).resolves.toMatchObject({
+      current: { coveredIds: [first] },
+      next: { coveredIds: [] },
+    });
+  });
+
+  it("never ends a network's plan for a school that joined it with one of its own", async () => {
+    const network = await makeFamily(1);
+    const alone = await makeFamily(0);
+    const [member = ""] = network.placeIds;
+    const { key } = await signInStaffWithPasskey();
+    await giveInTurn({ family: network, key, sent: [{}] });
+    await giveInTurn({ family: alone, key, sent: [{ startsOn: "2097-06-01" }] });
+
+    await expect(
+      planAt(alone.headId, "2097-12-10T12:00:00Z", network.headId),
+    ).resolves.toMatchObject({ current: { referenceId: alone.headId } });
+
+    await expect(planAt(member, "2097-12-10T12:00:00Z", network.headId)).resolves.toMatchObject({
+      current: { referenceId: network.headId },
+    });
   });
 
   it("answers the request they made, and never one from somebody else", async () => {
@@ -386,8 +534,9 @@ describe("a plan given by contract", () => {
         endContract({
           approval,
           contractId,
+          family,
           lastDay,
-          timeZone: TIME_ZONE,
+          product: "schools",
           why: "The school closed",
         }),
       );
