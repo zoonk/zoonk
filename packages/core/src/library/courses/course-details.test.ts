@@ -1,6 +1,8 @@
 import { generateCourseDetails } from "@zoonk/ai/tasks/courses/course-details";
 import { prisma } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
+import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { getLanguageName } from "@zoonk/utils/languages";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { COURSE_LIST_CACHE_TAG, getCourseCacheTag } from "../../cache/tags";
@@ -128,7 +130,69 @@ describe(writeCourseDetails, () => {
     expect(stored.detailsRunId).toBeNull();
   });
 
-  it("lists a language exam under both exams and languages without a model", async () => {
+  it("lists an exam's courses on a foreign language as the language's own course, made once if nobody started it", async () => {
+    const organization = await aiOrganizationFixture();
+    // A pair of its own, so the courses other tests save never show up here.
+    const language = "eu";
+    const targetLanguage = "fo";
+
+    vi.mocked(generateCourseDetails).mockResolvedValue({
+      data: { ...details, categories: ["languages"], foreignLanguage: targetLanguage },
+      provenance,
+    } as Awaited<ReturnType<typeof generateCourseDetails>>);
+
+    const courses = await Promise.all([
+      outlinedCourse({ language, organizationId: organization.id }),
+      outlinedCourse({ language, organizationId: organization.id, targetLanguage }),
+    ]);
+
+    await Promise.all(courses.map((course) => writeCourseDetails({ courseId: course.id })));
+
+    const [own, ...copies] = await prisma.course.findMany({
+      where: { format: "language", language, targetLanguage },
+    });
+
+    const stored = await Promise.all(courses.map((course) => readCourse(course.id)));
+
+    expect(copies).toStrictEqual([]);
+
+    expect(own).toMatchObject({
+      format: "language",
+      isPublished: false,
+      title: getLanguageName({ targetLanguage, userLanguage: language }),
+    });
+
+    expect(stored.map((course) => course.listedAsId)).toStrictEqual([own?.id, own?.id]);
+
+    expect(stored.map((course) => course.categories.map((item) => item.category))).toStrictEqual([
+      ["languages"],
+      ["languages"],
+    ]);
+  });
+
+  it("keeps a company's course on a language and a whole exam's listed as themselves", async () => {
+    const [brand, library] = await Promise.all([
+      organizationFixture({ kind: "brand" }),
+      aiOrganizationFixture(),
+    ]);
+
+    vi.mocked(generateCourseDetails).mockResolvedValue({
+      data: { ...details, categories: ["languages"], foreignLanguage: "es" },
+      provenance,
+    } as Awaited<ReturnType<typeof generateCourseDetails>>);
+
+    const courses = await Promise.all([
+      outlinedCourse({ organizationId: brand.id }),
+      outlinedCourse({ format: "exam", organizationId: library.id }),
+    ]);
+
+    await Promise.all(courses.map((course) => writeCourseDetails({ courseId: course.id })));
+    const stored = await Promise.all(courses.map((course) => readCourse(course.id)));
+
+    expect(stored.map((course) => course.listedAsId)).toStrictEqual([null, null]);
+  });
+
+  it("lists a whole language exam under exams alone, without a model", async () => {
     const course = await outlinedCourse({
       description: "IELTS, part by part",
       format: "exam",
@@ -142,7 +206,7 @@ describe(writeCourseDetails, () => {
     const stored = await readCourse(course.id);
 
     expect(generateCourseDetails).not.toHaveBeenCalled();
-    expect(stored.categories.map((item) => item.category)).toStrictEqual(["exams", "languages"]);
+    expect(stored.categories.map((item) => item.category)).toStrictEqual(["exams"]);
   });
 
   it("leaves a course with everything its page needs untouched", async () => {

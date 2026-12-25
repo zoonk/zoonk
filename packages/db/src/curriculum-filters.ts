@@ -24,11 +24,18 @@ export function getCourseRouteWhere({
   });
 }
 
-/** Courses for new people to find. A company's leave with its page; whoever has a plan keeps theirs. */
+/**
+ * Courses for new people to find. A company's leave with its page, and one listed as another leaves
+ * for it; whoever has a plan keeps theirs.
+ */
 export function getOpenCourseWhere(where: Prisma.CourseWhereInput = {}): Prisma.CourseWhereInput {
   return getPublishedCourseWhere({
     // Nested, so a condition added on top never replaces it.
-    AND: [where, { NOT: { organization: { brandSite: { removedAt: { not: null } } } } }],
+    AND: [
+      where,
+      { listedAsId: null },
+      { NOT: { organization: { brandSite: { removedAt: { not: null } } } } },
+    ],
   });
 }
 
@@ -46,12 +53,13 @@ export function getListedCourseWhere(where: Prisma.CourseWhereInput = {}): Prism
 }
 
 export function isListedCourse(
-  course: Pick<Course, "description" | "isPublished" | "visibility"> & {
+  course: Pick<Course, "description" | "isPublished" | "listedAsId" | "visibility"> & {
     organization: { brandSite: Pick<BrandSite, "removedAt"> | null } | null;
   },
 ): boolean {
   return (
     course.isPublished &&
+    course.listedAsId === null &&
     course.visibility === "public" &&
     course.description !== null &&
     !course.organization?.brandSite?.removedAt

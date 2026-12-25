@@ -1292,7 +1292,7 @@ describe("a learn goal's opening", () => {
     expect(first?.lessonId).toBe(lessonId);
     expect(skillIds).toStrictEqual([chapter?.skill.id, ...sharedSkillIds]);
     expect(sharedSkillIds).not.toContain(chapter?.skill.id);
-    expect(goal.primaryCourseId).not.toBe(course.id);
+    expect(goal.primaryCourseId).toBe(course.id);
 
     expect(getStreamedEvents()).toContainEqual({
       entityId: beginner.goal.id,

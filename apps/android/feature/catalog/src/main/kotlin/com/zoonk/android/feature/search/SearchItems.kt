@@ -499,9 +499,9 @@ private fun mocksGroup(
 }
 
 /**
- * Main's ranking: titles that hold the query first, then (for a query long enough to mean
- * something) what matched on its description. A chapter the plan's results already show isn't
- * listed again; [shownInPlan] are their ids.
+ * Main's ranking: courses as the API ranks them, then chapters whose titles hold the query, then
+ * (for a query long enough to mean something) those that matched on their description. A chapter
+ * the plan's results already show isn't listed again; [shownInPlan] are their ids.
  */
 @Composable
 private fun catalogGroup(
@@ -518,7 +518,7 @@ private fun catalogGroup(
         if (longQuery) items.filterNot { matchesSearch(query, title(it)) } else emptyList()
 
     val courses =
-        ranked(results?.courses.orEmpty()) { it.title }.map {
+        results?.courses.orEmpty().map {
             SearchItem(
                 "course-${it.id}",
                 it.title,
