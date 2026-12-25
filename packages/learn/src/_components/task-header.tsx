@@ -263,14 +263,12 @@ export function TaskHeaderSegments({
   label,
   segments,
   value,
-  weights,
 }: {
   count?: React.ReactNode;
   groups?: readonly number[];
   label: string;
   segments: readonly TaskSegment[];
   value: number;
-  weights?: readonly number[];
 }) {
   const locale = useAppLocale();
   const isDense = segments.length > DENSE_SEGMENTS;
@@ -311,11 +309,6 @@ export function TaskHeaderSegments({
                   data-segment={segment}
                   // oxlint-disable-next-line react/no-array-index-key -- Segments are positions, not items.
                   key={offset}
-                  style={
-                    weights
-                      ? { flexGrow: Math.max(1, weights[group.start + offset] ?? 1) }
-                      : undefined
-                  }
                 />
               ))}
             </span>

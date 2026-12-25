@@ -14,7 +14,6 @@ export type ExamHrefs = {
   back: string;
   callTask: (task: string) => string;
   speakingMock: string;
-  challenge: (planItemId: string) => string;
   examTask: (conversationId: string) => string;
   mock: (blockId: string) => string;
 };

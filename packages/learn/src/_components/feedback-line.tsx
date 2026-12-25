@@ -13,7 +13,6 @@ type FeedbackKind =
   | "spelled"
   | "right"
   | "notQuite"
-  | "bestReply"
   | "trap"
   | "memory";
 
@@ -56,8 +55,6 @@ export function FeedbackLine({
       return t.rich("<label>Right:</label> <answer></answer>", parts);
     case "notQuite":
       return t.rich("<label>Not quite:</label> <answer></answer>", parts);
-    case "bestReply":
-      return t.rich("<label>Best reply:</label> <answer></answer>", parts);
     case "trap":
       return t.rich("<label>The trap:</label> <answer></answer>", parts);
     case "memory":

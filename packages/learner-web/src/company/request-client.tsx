@@ -3,9 +3,9 @@
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { RequestFacts, RequestProducts } from "@zoonk/learn/company/request-facts";
+import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-failure-notice";
 import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
-import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
 import { useRefreshUntilShown } from "@zoonk/learn/generation/use-refresh-until-shown";
 import { GoalErrorAlert, GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import {

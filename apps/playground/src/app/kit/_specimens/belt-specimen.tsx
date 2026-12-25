@@ -1,6 +1,5 @@
 "use client";
 
-import { BeltBadge } from "@zoonk/learn/_components/belt-badge";
 import { Belt, LevelBelt } from "@zoonk/ui/components/belt";
 import { Button } from "@zoonk/ui/components/button";
 import { BELT_COLORS_ORDER, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
@@ -80,17 +79,6 @@ function Marks() {
             <Belt className="w-6" color={color} tied={index <= EARNED} />
           </span>
         ))}
-      </div>
-
-      <SectionLabel>In a row</SectionLabel>
-      <div className="flex flex-col gap-2">
-        <span className="flex items-center gap-3">
-          <BeltBadge color="orange" />
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="font-semibold">Orange belt, level 4</span>
-            <span className="text-muted-foreground text-xs">Green belt comes after level 10</span>
-          </span>
-        </span>
       </div>
 
       <SectionLabel>Every size</SectionLabel>

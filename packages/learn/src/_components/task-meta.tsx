@@ -1,6 +1,4 @@
-import { cn } from "@zoonk/ui/lib/utils";
 import { Fragment } from "react";
-import { BrainPowerAmount } from "./brain-power-amount";
 
 const NO_BREAK_SPACE = "\u00A0";
 
@@ -75,32 +73,17 @@ export function FactSegments({
   );
 }
 
-export function TaskMeta({
-  className,
-  facts,
-  reward,
-}: {
-  className?: string;
-  facts: readonly (string | false | null | undefined)[];
-  /** The Brain Power the task gives. */
-  reward?: number;
-}) {
-  if (!facts.some(Boolean) && reward === undefined) {
+export function TaskMeta({ facts }: { facts: readonly (string | false | null | undefined)[] }) {
+  if (!facts.some(Boolean)) {
     return null;
   }
 
   return (
     <p
-      className={cn(
-        "text-muted-foreground font-mono text-xs leading-5 text-balance tabular-nums",
-        className,
-      )}
+      className="text-muted-foreground font-mono text-xs leading-5 text-balance tabular-nums"
       data-slot="task-meta"
     >
-      <FactSegments
-        extra={reward !== undefined && <BrainPowerAmount points={reward} />}
-        facts={facts}
-      />
+      <FactSegments facts={facts} />
     </p>
   );
 }

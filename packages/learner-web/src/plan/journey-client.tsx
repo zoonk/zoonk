@@ -8,8 +8,8 @@ import {
   JourneyScreen,
   type JourneyStanding,
   type PlanEnd,
-  type PlanTutor,
 } from "@zoonk/learn/journey/journey-screen";
+import { type PlanTutor } from "@zoonk/learn/plan/plan-context";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";

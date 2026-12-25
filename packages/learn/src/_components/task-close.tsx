@@ -70,9 +70,6 @@ function isPlainClick(event: React.MouseEvent): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-/** A bar's bare glyph is 20px (craft I2). */
-const CLOSE_CLASS = "shrink-0";
-
 type TaskCloseProps = {
   /** The task's own ways out, which the ✕ and Esc open in place of leaving; it reads `useTaskExitAsk`. */
   ask?: React.ReactNode;
@@ -220,7 +217,7 @@ export function TaskClose({
           <Button
             {...shared}
             busy={busy}
-            className={cn(CLOSE_CLASS, className)}
+            className={cn("shrink-0", className)}
             disabled={disabled}
             edge="start"
             focusableWhenDisabled
@@ -248,7 +245,7 @@ export function TaskClose({
           {...shared}
           className={cn(
             buttonVariants({ edge: "start", size: "icon-bar", variant: "ghost" }),
-            CLOSE_CLASS,
+            "shrink-0",
             className,
           )}
           href={href}

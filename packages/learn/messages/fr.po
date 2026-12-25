@@ -52,18 +52,6 @@ msgctxt "MgRkLo"
 msgid "For professionals"
 msgstr "Pour les professionnels"
 
-#: src/_components/brain-power-amount.tsx
-#: src/_components/moment-readouts.tsx
-msgctxt "XjzZDx"
-msgid "<number>+{points}</number> <words>Brain Power</words>"
-msgstr "<number>+{points}</number> <words>Puissance Mentale</words>"
-
-#. Brain Power's short form after an amount, as in “+50 BP”. Use the short form the style guide gives.
-#: src/_components/brain-power-amount.tsx
-msgctxt "_Q0taG"
-msgid "BP"
-msgstr "PM"
-
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -92,7 +80,6 @@ msgstr "Sauté"
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
 #: src/generation/generation-step-label.ts
-#: src/generation/generation-wait.tsx
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
 msgctxt "studyItemDone"
@@ -143,10 +130,17 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} sur {total}"
 
+#: src/_components/choice-picker.tsx
+#: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/understood-country-picker.tsx
+#: src/onboarding/understood/understood-row.tsx
+msgctxt "C9D4Tz"
+msgid "Edit {field}"
+msgstr "Modifier {field}"
+
 #: src/_components/closer-row.tsx
 #: src/_components/stop-row.tsx
 #: src/journey/path-stage-row.tsx
-#: src/journey/unit-call-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
 msgctxt "9G_42V"
@@ -156,7 +150,6 @@ msgstr ", terminé"
 #. [block-status] Read aloud after a study block's title: the learner passed it over.
 #: src/_components/closer-row.tsx
 #: src/_components/stop-row.tsx
-#: src/journey/unit-call-row.tsx
 msgctxt "bUQLj8"
 msgid ", skipped"
 msgstr ", sautée"
@@ -309,14 +302,14 @@ msgid "{days, plural, =0 {The day is here} one {# day left} other {# days left}}
 msgstr "{days, plural, =0 {Le grand jour est arrivé} one {Encore # jour} other {Encore # jours}}"
 
 #: src/_components/days-left.tsx
-msgctxt "daysLeft.vjhiy6"
-msgid "{days, plural, one {~# day left} other {~# days left}}"
-msgstr "{days, plural, one {Encore ~# jour} other {Encore ~# jours}}"
-
-#: src/_components/days-left.tsx
 msgctxt "daysLeft.1L3MIn"
 msgid "Day not set yet"
 msgstr "Jour pas encore fixé"
+
+#: src/_components/days-left.tsx
+msgctxt "daysLeft.vjhiy6"
+msgid "{days, plural, one {~# day left} other {~# days left}}"
+msgstr "{days, plural, one {Encore ~# jour} other {Encore ~# jours}}"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.qYeHQe"
@@ -326,7 +319,6 @@ msgstr "{days, plural, one {Encore environ # jour} other {Encore environ # jours
 #: src/_components/detail-page.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/steps-bar.tsx
-#: src/ceremonies/use-ceremony-copy.ts
 #: src/challenge/challenge-footer.tsx
 #: src/checkpoints/checkpoint-result-view.tsx
 #: src/collection/collection-labels.tsx
@@ -382,7 +374,7 @@ msgid "Start"
 msgstr "Commencer"
 
 #: src/_components/download-row.tsx
-#: src/certificates/certificate-page.tsx
+#: src/certificates/certificate-sharing.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-viewer.tsx
 msgctxt "5q3qC0"
@@ -489,11 +481,6 @@ msgstr "<label>Bonne réponse :</label> <answer></answer>"
 msgctxt "jr1d5u"
 msgid "<label>Not quite:</label> <answer></answer>"
 msgstr "<label>Ce n’est pas ça :</label> <answer></answer>"
-
-#: src/_components/feedback-line.tsx
-msgctxt "NJyk7s"
-msgid "<label>Best reply:</label> <answer></answer>"
-msgstr "<label>Meilleure réponse :</label> <answer></answer>"
 
 #: src/_components/feedback-line.tsx
 msgctxt "Sj5_A7"
@@ -895,11 +882,10 @@ msgctxt "8PETCo"
 msgid "You first matched:"
 msgstr "Tu as d’abord associé :"
 
-#. How many answers the learner got right in a fight with the Trickster.
 #: src/_components/moment-readouts.tsx
-msgctxt "42ufnf"
-msgid "{correct, plural, =0 {<number>#</number> right} one {<number>#</number> right} other {<number>#</number> right}}"
-msgstr "{correct, plural, =0 {<number>#</number> bonne réponse} one {<number>#</number> bonne réponse} other {<number>#</number> bonnes réponses}}"
+msgctxt "XjzZDx"
+msgid "<number>+{points}</number> <words>Brain Power</words>"
+msgstr "<number>+{points}</number> <words>Puissance Mentale</words>"
 
 #. Counts words the learner said aloud in pronunciation practice.
 #: src/_components/moment-readouts.tsx
@@ -2254,13 +2240,6 @@ msgctxt "6Vl5-v"
 msgid "{buddy} grew up!"
 msgstr "{buddy} a grandi !"
 
-#. Puts the new glasses on the learner's buddy. The buddy wears them, not the learner.
-#: src/ceremonies/use-ceremony-copy.ts
-#: src/session/story/use-beat-choice.ts
-msgctxt "d5UGw8"
-msgid "Wear them"
-msgstr "Les lui mettre"
-
 #: src/certificates/certificate-copy-button.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "p556q3"
@@ -2479,11 +2458,6 @@ msgid "Can do"
 msgstr "Savoir-faire"
 
 #: src/certificates/certificate-name.tsx
-msgctxt "CG1x0d"
-msgid "Name on your certificates"
-msgstr "Nom sur tes certificats"
-
-#: src/certificates/certificate-name.tsx
 msgctxt "Zeqtwb"
 msgid "Your name, as it should appear"
 msgstr "Ton nom, tel qu’il doit apparaître"
@@ -2492,6 +2466,11 @@ msgstr "Ton nom, tel qu’il doit apparaître"
 msgctxt "m4c_De"
 msgid "Your full name"
 msgstr "Ton nom complet"
+
+#: src/certificates/certificate-name.tsx
+msgctxt "CG1x0d"
+msgid "Name on your certificates"
+msgstr "Nom sur tes certificats"
 
 #: src/certificates/certificate-page.tsx
 #: src/certificates/certificates-screen.tsx
@@ -2520,11 +2499,6 @@ msgstr "Certificat vérifié · délivré par Zoonk"
 msgctxt "ko85l6"
 msgid "Certificate of completion, issued on <whole>{date}</whole>."
 msgstr "Certificat de fin de formation, délivré le <whole>{date}</whole>."
-
-#: src/certificates/certificate-page.tsx
-msgctxt "CXRlIo"
-msgid "Print"
-msgstr "Imprimer"
 
 #. Link under a small picture of a certificate on a phone: opens the certificate's picture at full size.
 #: src/certificates/certificate-page.tsx
@@ -2597,6 +2571,11 @@ msgstr "Publier sur"
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Partager"
+
+#: src/certificates/certificate-sharing.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "Imprimer"
 
 #: src/certificates/certificate-sharing.tsx
 msgctxt "L2bkq_"
@@ -2834,14 +2813,12 @@ msgid "You hadn’t answered any yet, so this one isn’t scored. Nothing is los
 msgstr "Tu n’avais encore répondu à aucune question, donc ce combat n’est pas noté. Tu ne perds rien."
 
 #: src/checkpoints/checkpoint-labels.tsx
-#: src/checkpoints/duel-aside.tsx
 msgctxt "N6ZXzw"
 msgid "You won"
 msgstr "Tu as gagné"
 
 #. Said when the learner lost a quiz duel to a character called the Trickster. Don't give the Trickster a gender where your language can avoid it.
 #: src/checkpoints/checkpoint-labels.tsx
-#: src/checkpoints/duel-aside.tsx
 msgctxt "Uq2vNC"
 msgid "The Trickster won"
 msgstr "Le Farceur a gagné"
@@ -5286,17 +5263,6 @@ msgstr "Plus d’expression orale : des phrases à dire à voix haute"
 msgctxt "8hQwmQ"
 msgid "What to practice most"
 msgstr "Que pratiquer en priorité"
-
-#: src/language-aim/language-focus.tsx
-#: src/onboarding/understood/edit-material.tsx
-#: src/onboarding/understood/instrument-picker.tsx
-#: src/onboarding/understood/purpose-picker.tsx
-#: src/onboarding/understood/understood-aim-picker.tsx
-#: src/onboarding/understood/understood-country-picker.tsx
-#: src/onboarding/understood/understood-row.tsx
-msgctxt "C9D4Tz"
-msgid "Edit {field}"
-msgstr "Modifier {field}"
 
 #: src/language-aim/use-aim-words.ts
 msgctxt "DV8li2"
@@ -12420,6 +12386,12 @@ msgstr "À la même heure demain ?"
 msgctxt "zSzHqS"
 msgid "Remind me"
 msgstr "Me rappeler d’étudier"
+
+#. Puts the new glasses on the learner's buddy. The buddy wears them, not the learner.
+#: src/session/story/use-beat-choice.ts
+msgctxt "d5UGw8"
+msgid "Wear them"
+msgstr "Les lui mettre"
 
 #: src/session/study-block-skip-menu.tsx
 msgctxt "AsEGDY"

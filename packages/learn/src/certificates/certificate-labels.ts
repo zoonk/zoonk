@@ -88,7 +88,6 @@ export function useCertificateDate() {
   return {
     long: (isoDate: string) => formatDate(isoDate, "sentence", { year: "always" }),
     month: (isoDate: string) => formatDate(isoDate, "sentenceMonth", { year: "always" }),
-    short: (isoDate: string) => formatDate(isoDate, "row", { year: "always" }),
   };
 }
 

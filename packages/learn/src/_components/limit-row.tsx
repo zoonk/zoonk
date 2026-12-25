@@ -3,7 +3,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { LockIcon } from "lucide-react";
 import { type ReactNode } from "react";
 
-/** How much of something a learner gets, and how much of it is left. */
 export type Allowance = { left: number; total: number };
 
 /** More than this many cells in a row read as a texture, so a longer allowance is a short meter. */

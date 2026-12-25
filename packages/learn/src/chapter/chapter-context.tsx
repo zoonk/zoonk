@@ -25,17 +25,7 @@ type ChapterScreenValue = {
   hrefs: ChapterHrefs;
 };
 
-const ChapterScreenContext = createContext<ChapterScreenValue | null>(null);
-
-export function ChapterScreenProvider({
-  children,
-  value,
-}: {
-  children: React.ReactNode;
-  value: ChapterScreenValue;
-}) {
-  return <ChapterScreenContext value={value}>{children}</ChapterScreenContext>;
-}
+export const ChapterScreenContext = createContext<ChapterScreenValue | null>(null);
 
 export function useChapterScreen(): ChapterScreenValue {
   const value = use(ChapterScreenContext);

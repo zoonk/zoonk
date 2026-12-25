@@ -63,7 +63,7 @@ function DroppedCallReason({
   const copy = useRefusalCopy();
 
   if (reason === "limit") {
-    return <CallLimitReason limit={limit} untitled />;
+    return <CallLimitReason limit={limit} />;
   }
 
   if (microphoneText) {

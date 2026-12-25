@@ -4,22 +4,12 @@ import {
   type Allowance as LearnerAllowance,
   getReachedCap,
 } from "@zoonk/core/entitlements/contract";
+import { toHelpLimit } from "./comes-back-words";
 import { type HelpLimit } from "./help-limit-notice";
 import { type Allowance } from "./limit-row";
 
-type Caps = Pick<
-  AllowanceItem,
-  | "dailyLimit"
-  | "remaining"
-  | "rollingLimit"
-  | "totalLimit"
-  | "usedLast30Days"
-  | "usedToday"
-  | "usedTotal"
->;
-
 /** The cap that runs out first, as cells: how many it gives and how many are left. */
-function toAllowance(item: Caps): Allowance | null {
+function toAllowance(item: AllowanceItem): Allowance | null {
   const caps = [
     { limit: item.dailyLimit, used: item.usedToday },
     { limit: item.rollingLimit, used: item.usedLast30Days },
@@ -57,19 +47,6 @@ export function findShownAllowance({
 
   return {
     allowance: { left: item.remaining, total: cells.total },
-    limit: reached && toHelpLimit(reached),
+    limit: reached && toHelpLimit({ ...reached, availableAt: reached.availableAt?.toISOString() }),
   };
-}
-
-function toHelpLimit(reached: NonNullable<ReturnType<typeof getReachedCap>>): HelpLimit {
-  if (reached.period === "rolling30Days") {
-    return {
-      availableAt: reached.availableAt?.toISOString() ?? null,
-      period: "rolling30Days",
-      status: "limitReached",
-      tier: reached.tier,
-    };
-  }
-
-  return { period: reached.period, status: "limitReached", tier: reached.tier };
 }

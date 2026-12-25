@@ -1,23 +1,18 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
-import { ChevronDownIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { ChoicePicker } from "../_components/choice-picker";
 import { SettingChoiceList } from "../onboarding/choice-list";
 import { useLanguageFocusWords } from "./language-focus-words";
 
 export function LanguageFocusChoices({
   callsRequirePlus,
-  details,
   numberKeys = true,
   onPick,
   pending,
   value,
 }: {
   callsRequirePlus: boolean;
-  details?: Partial<Record<LanguageFocus, string>>;
   numberKeys?: boolean;
   onPick: (focus: LanguageFocus) => void;
   pending: boolean;
@@ -25,17 +20,11 @@ export function LanguageFocusChoices({
 }) {
   const words = useLanguageFocusWords();
 
-  const descriptions: Record<LanguageFocus, string | undefined> = {
-    balanced: details?.balanced,
-    conversation: [words.conversationLine({ callsRequirePlus }), details?.conversation]
-      .filter(Boolean)
-      .join(" · "),
-  };
-
   return (
     <SettingChoiceList
       choices={LANGUAGE_FOCUSES.map((focus) => ({
-        description: descriptions[focus],
+        description:
+          focus === "conversation" ? words.conversationLine({ callsRequirePlus }) : undefined,
         label: words.name(focus),
         value: focus,
       }))}
@@ -60,7 +49,6 @@ export function LanguageFocusPicker({
   onPick: (focus: LanguageFocus) => Promise<boolean>;
   value: LanguageFocus;
 }) {
-  const t = useExtracted();
   const words = useLanguageFocusWords();
 
   return (
@@ -74,19 +62,9 @@ export function LanguageFocusPicker({
         />
       )}
       current={value}
+      label={label}
       onPick={onPick}
       title={words.title}
-      trigger={
-        <Button
-          aria-label={t("Edit {field}", { field: label })}
-          className="text-muted-foreground -my-2 shrink-0"
-          edge="end"
-          size="icon"
-          variant="ghost"
-        />
-      }
-    >
-      <ChevronDownIcon aria-hidden="true" />
-    </ChoicePicker>
+    />
   );
 }

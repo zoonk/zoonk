@@ -80,8 +80,6 @@ export function TaskActionLabel({ children }: { children: React.ReactNode }) {
   return <span className="min-w-0 wrap-break-word">{children}</span>;
 }
 
-export const TASK_OPTION_CLASS = "w-full lg:w-auto";
-
 export const TASK_BACK_ACTION_CLASS = "size-11 shrink-0 lg:mr-auto";
 
 export type TaskAsideWidth = "default" | "half";
@@ -123,19 +121,17 @@ export const TASK_ASIDE_HEADER_CLASS =
   "px-frame flex min-h-13 shrink-0 items-center justify-between gap-3 pr-16 xl:min-h-15";
 
 function TaskAsideHeader({
-  className,
   meta,
   title,
   titleId,
 }: {
-  className?: string;
   meta?: React.ReactNode;
   title?: React.ReactNode;
   titleId?: string;
 }) {
   return (
     <div
-      className={cn(TASK_ASIDE_HEADER_CLASS, "items-start py-4 xl:py-5", className)}
+      className={cn(TASK_ASIDE_HEADER_CLASS, "items-start py-4 xl:py-5")}
       data-slot="task-aside-header"
     >
       {title && (

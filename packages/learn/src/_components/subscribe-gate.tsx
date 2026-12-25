@@ -14,7 +14,6 @@ import { TaskActions } from "./task-layout";
 
 type GateLink = (props: { children: ReactNode; className?: string; href: string }) => ReactNode;
 
-/** What stopped, and at most one line under it. */
 /** A line that counts down shows each tick, while a screen reader hears `said` in its place. */
 export function SaidLine({ line, said }: { line: ReactNode; said?: string }) {
   if (said === undefined) {

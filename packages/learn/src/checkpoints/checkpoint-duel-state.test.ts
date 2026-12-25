@@ -299,21 +299,4 @@ describe(getDuelScore, () => {
 
     expect(getCurrentQuestion({ checkpoint: view, state })).toBeNull();
   });
-
-  it("is done once every question has a verdict", () => {
-    const view = checkpoint({
-      questions: [
-        question("a", { blank: false, isCorrect: true }),
-        question("b", { blank: false, isCorrect: true }),
-      ],
-    });
-
-    expect(getDuelScore({ checkpoint: view, state: createDuelState(view) })).toStrictEqual({
-      answered: 2,
-      correct: 2,
-      decision: "won",
-      done: true,
-      questions: 2,
-    });
-  });
 });

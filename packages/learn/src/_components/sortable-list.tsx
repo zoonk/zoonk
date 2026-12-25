@@ -55,12 +55,10 @@ export type RowDrag = {
 
 export function SortableRow({
   children,
-  disabled,
   drag,
   id,
 }: {
   children: React.ReactNode;
-  disabled?: boolean;
   drag?: RowDrag;
   id: string;
 }) {
@@ -76,10 +74,8 @@ export function SortableRow({
         {...drag?.listeners}
         className={cn(
           ROW_FACE_CLASS,
-          "focus-visible:ring-ring/50 touch-none outline-none select-none focus-visible:ring-[3px]",
-          !disabled && "hover:bg-accent cursor-grab active:cursor-grabbing",
+          "focus-visible:ring-ring/50 hover:bg-accent cursor-grab touch-none outline-none select-none focus-visible:ring-[3px] active:cursor-grabbing",
         )}
-        disabled={disabled}
         type="button"
       >
         <RowLead>
@@ -132,7 +128,6 @@ const VARIANTS = {
 };
 
 export type SortableListProps = {
-  disabled?: boolean;
   items: readonly SortableItem[];
   label: string;
   onReorder: (ids: string[]) => void;
@@ -142,7 +137,6 @@ export type SortableListProps = {
 };
 
 export function SortableRows({
-  disabled,
   items,
   label,
   ref,
@@ -160,7 +154,7 @@ export function SortableRows({
   return (
     <ol aria-label={label} className={className} data-slot="activity-sortable-list" ref={ref}>
       {items.map((item, index) => {
-        const row = { children: renderItem(item, index), disabled, id: item.id };
+        const row = { children: renderItem(item, index), id: item.id };
         return Wrap ? <Wrap key={item.id} {...row} row={Row} /> : <Row key={item.id} {...row} />;
       })}
     </ol>

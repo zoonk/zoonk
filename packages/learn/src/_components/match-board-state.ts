@@ -11,9 +11,7 @@ export const UNPAIRED = -1;
 type Selection = { index: number; side: MatchSide };
 
 export type MatchBoardState = {
-  /** The wrong try showing right now. */
   cue: MatchTry | null;
-  /** The pair that just locked, shown right for a moment before it settles. */
   locked: MatchTry | null;
   /** The last try, while it was a wrong one. */
   missed: MatchTry | null;
@@ -37,7 +35,6 @@ type Tap = {
   total: number;
 };
 
-/** A board the learner already finished: each left card's partner, and the wrong tries before. */
 export type FinishedBoard = { misses?: MatchTry[]; pairs: number[] };
 
 export function createMatchBoard({
@@ -65,7 +62,6 @@ export function pairedCount(pairs: readonly number[]): number {
   return pairs.filter((right) => right !== UNPAIRED).length;
 }
 
-/** Undoes a pair and picks the card tapped, so the next tap gives it a new partner. */
 function unpair(board: MatchBoardState, { index, side }: Tap): ReturnType<typeof tapCard> {
   const left = side === "left" ? index : partnerIn(board.pairs, side, index);
   const attempt = { left, right: board.pairs[left] ?? UNPAIRED };
@@ -77,7 +73,6 @@ function unpair(board: MatchBoardState, { index, side }: Tap): ReturnType<typeof
   };
 }
 
-/** Lets go of the picked card (Esc). */
 export function dropPick(board: MatchBoardState): MatchBoardState {
   return { ...board, cue: null, missed: null, selected: null };
 }
@@ -182,7 +177,6 @@ export function cardState(
   return selected?.side === side && selected.index === index ? "selected" : "idle";
 }
 
-/** Each left card's first wrong try, in the order they happened. */
 export function firstMisses(misses: readonly MatchTry[]): MatchTry[] {
   return misses.filter(
     (miss, index) => misses.findIndex((other) => other.left === miss.left) === index,

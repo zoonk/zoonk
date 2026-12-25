@@ -6,7 +6,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type BuddyGlasses, type BuddyKind } from "@zoonk/utils/buddy";
 import { useExtracted } from "next-intl";
 import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";
-import { BuddyGlassesName } from "./buddy-labels";
+import { useBuddyGlassesName } from "./buddy-labels";
 import { type BuddyLook } from "./buddy-picker";
 
 const OPTION_CLASS = cn(
@@ -29,6 +29,7 @@ export function BuddyGlassesPicker({
   value: BuddyGlasses;
 }) {
   const t = useExtracted();
+  const glassesName = useBuddyGlassesName();
 
   return (
     <RadioGroup
@@ -56,9 +57,7 @@ export function BuddyGlassesPicker({
             view="face"
           />
 
-          <span className="flex min-w-0 flex-1 text-sm font-semibold">
-            <BuddyGlassesName glasses={glasses} />
-          </span>
+          <span className="flex min-w-0 flex-1 text-sm font-semibold">{glassesName(glasses)}</span>
 
           <RadioGroupItem value={glasses} />
         </RadioGroupOption>

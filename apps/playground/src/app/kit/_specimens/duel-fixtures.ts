@@ -1,11 +1,11 @@
-import { type CheckpointProvider } from "@zoonk/learn/checkpoints/checkpoint-context";
+import { type CheckpointContext } from "@zoonk/learn/checkpoints/checkpoint-context";
 import { type CheckpointScreen } from "@zoonk/learn/checkpoints/checkpoint-screen";
 
 type ScreenProps = React.ComponentProps<typeof CheckpointScreen>;
 export type DuelCheckpoint = ScreenProps["checkpoint"];
 export type DuelActions = ScreenProps["actions"];
 export type DuelCompletion = NonNullable<Awaited<ReturnType<DuelActions["finish"]>>>;
-export type DuelState = React.ComponentProps<typeof CheckpointProvider>["value"]["duel"]["state"];
+export type DuelState = NonNullable<React.ContextType<typeof CheckpointContext>>["duel"]["state"];
 type Question = DuelCheckpoint["questions"][number];
 
 /** Every question's right answer is its second option, so a specimen can be played to either end. */

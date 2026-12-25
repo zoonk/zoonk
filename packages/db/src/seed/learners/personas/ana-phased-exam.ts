@@ -1,3 +1,4 @@
+import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type TransactionClient, eq, foundRow, tables } from "../../../index";
 import { SEED_LANGUAGES, type SeedLanguage, localizeText, t } from "../../_utils/localize";
@@ -43,15 +44,9 @@ const PAPERS = [
   },
 ];
 
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, "YYYY-MM-DD".length);
-}
-
 function buildPhasedExam({ firstDay, language }: { firstDay: string; language: SeedLanguage }) {
   const dates = DAY_OFFSETS.map((offset, index) => ({
-    date: addDays(firstDay, offset),
+    date: addIsoDays({ day: firstDay, days: offset }),
     label: localizeText(t(`Day ${index + 1}`, `${index + 1}º dia de provas`), language),
   }));
 

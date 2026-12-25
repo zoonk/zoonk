@@ -10,7 +10,6 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
@@ -70,26 +69,13 @@ function useNameSave({
   return { canSave, isTooLong, name, pending, setName, submit };
 }
 
-/** In place on the award moment and on the page, while there's no name to print or a change to make. */
-export function CertificateNameField({
-  className,
-  current,
-  onCancel,
-  onSaved,
-  save,
-}: {
-  className?: string;
-  current: string | null;
-  onCancel?: () => void;
-  onSaved?: (name: string) => void;
-  save: SaveCertificateName;
-}) {
+/** In place on the page while there's no name to print. */
+export function CertificateNameField({ save }: { save: SaveCertificateName }) {
   const t = useExtracted();
   const id = useId();
 
   const { canSave, isTooLong, name, pending, setName, submit } = useNameSave({
-    current,
-    onSaved,
+    current: null,
     save,
   });
 
@@ -99,11 +85,11 @@ export function CertificateNameField({
         const value = formData.get("name");
         submit(typeof value === "string" ? value : "");
       }}
-      className={cn("flex w-full max-w-md flex-col gap-2 text-left", className)}
+      className="flex w-full max-w-md flex-col gap-2 text-left"
       data-slot="certificate-name-field"
     >
       <label className="text-compact font-medium" htmlFor={`${id}-name`}>
-        {current ? t("Name on your certificates") : t("Your name, as it should appear")}
+        {t("Your name, as it should appear")}
       </label>
 
       <div className="flex gap-2">
@@ -111,16 +97,9 @@ export function CertificateNameField({
           aria-describedby={`${id}-hint`}
           aria-invalid={isTooLong}
           autoComplete="name"
-          autoFocus={Boolean(current)}
           id={`${id}-name`}
           name="name"
           onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && onCancel) {
-              event.stopPropagation();
-              onCancel();
-            }
-          }}
           placeholder={t("Your full name")}
           required
           value={name}
