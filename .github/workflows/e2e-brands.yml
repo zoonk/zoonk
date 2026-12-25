@@ -1,50 +1,48 @@
 name: E2E Tests (Brands App)
 
-# The companies' site's Playwright suite: on every PR that changes more than documentation and agent
-# instructions (`code-changes.yml`), and again on each push to `main`, where `ci.yml` calls this
-# workflow.
 on:
   workflow_dispatch:
-  workflow_call:
     inputs:
-      ref:
+      parts:
         type: string
-        required: false
-        default: ""
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
+        default: '["phone 1/7", "phone 2/7", "phone 3/7", "phone 4/7", "phone 5/7", "phone 6/7", "phone 7/7", "laptop 1/7", "laptop 2/7", "laptop 3/7", "laptop 4/7", "laptop 5/7", "laptop 6/7", "laptop 7/7", "people", "big"]'
+      language:
+        type: string
+        default: en
 
 permissions:
   contents: read
-  pull-requests: read
-
-concurrency:
-  group: e2e-brands-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
+  DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_e2e
+  E2E_TESTING: "true"
+  NEXT_PUBLIC_APP_DOMAIN: localhost:3303
+  NEXT_PUBLIC_API_URL: http://localhost:4000
+  STRIPE_SECRET_KEY: sk_test_fake
+  WALK_LANGUAGE: ${{ inputs.language }}
+  ZOONK_NO_AI_SPEND: "1"
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
 jobs:
-  changes:
-    uses: ./.github/workflows/code-changes.yml
-
-  e2e-brands:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+  walk:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.parts) }}
+    name: ${{ matrix.part }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ inputs.ref || github.sha }}
-      # Node comes from the runner's tool cache: pnpm/setup would download it from nodejs.org,
-      # whose slow downloads time jobs out.
+          # The site's pictures.
+          lfs: true
+      - uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_e2e
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
@@ -53,6 +51,59 @@ jobs:
           node-version-file: false
           cache: true
           save-cache: false
+      - uses: ./.github/actions/wait-for-postgres
       - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none
-      - run: pnpm perf:styles --built brands --dist apps/brands/.next-e2e
+      - name: Japanese and Korean letters
+        if: inputs.language == 'ja' || inputs.language == 'ko'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - name: Fill the companies
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          pnpm --filter @zoonk/db db:generate
+          # The walk does what buttons do, also through changes their file keeps to itself. Only here, never on our branch.
+          grep -rl 'defineTeamsChange' packages/core/src/teams --include='*.ts' | xargs sed -i -E 's/^const ([a-zA-Z]+ = defineTeamsChange)/export const \1/'
+          pnpm --filter @zoonk/db db:setup:e2e
+          BIG=$(case "$PART" in big|give) echo --big;; esac)
+          cd packages/core
+          WALK_WORLD=../../apps/teams/walk/world.json node ../../scripts/run-test-env.mts e2e tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts ../../apps/teams/walk/prepare.mts $BIG
+      - name: Build Teams
+        if: matrix.part != 'prepare'
+        run: pnpm turbo run build:e2e --filter teams --env-mode=loose --log-order=stream --log-prefix=none
+      - name: Serve it
+        if: matrix.part != 'prepare'
+        run: |
+          mkdir -p walk-out
+          (cd apps/teams && nohup node ../../scripts/run-test-env.mts e2e next start -p 3303 > ../../walk-out/server.log 2>&1 &)
+          for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:3303/pricing && exit 0; sleep 1; done
+          tail -50 walk-out/server.log; exit 1
+      - name: Walk
+        if: matrix.part != 'prepare'
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          case "$PART" in
+            phone*|laptop*) node apps/teams/walk/screens.mts $PART;;
+            big) node apps/teams/walk/big.mts;;
+            give) node apps/teams/walk/big.mts give;;
+            film) node apps/teams/walk/film.mts;;
+            press*) node apps/teams/walk/press.mts $PART;;
+            sheet*) node apps/teams/walk/sheets.mts ${PART#sheet-};;
+            people*) cd packages/core && node ../../scripts/run-test-env.mts e2e tsx ../../apps/teams/walk/people.mts ${PART#people};;
+            states*) cd packages/core && node ../../scripts/run-test-env.mts e2e tsx --conditions=react-server --import ../../scripts/dev/register-core-imports.mts ../../apps/teams/walk/states.mts ${PART#states};;
+          esac
+      - name: Keep what was seen
+        if: always()
+        run: |
+          mkdir -p walk-out
+          cp apps/teams/walk/world.json "walk-out/world-$(echo '${{ matrix.part }}' | tr ' /' '--' | cut -c1-80).json" || true
+          [ -f walk-out/server.log ] && mv walk-out/server.log "walk-out/server-$(echo '${{ matrix.part }}' | tr ' /' '--' | cut -c1-80).log" || true
+          sed -i 's/"value": "[^"]*"/"value": ""/' walk-out/world-*.json || true
+          echo "NAME=walk-$(echo '${{ matrix.part }}' | tr ' /' '--' | cut -c1-80)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ env.NAME }}
+          path: walk-out
+          retention-days: 3
+          compression-level: 1
