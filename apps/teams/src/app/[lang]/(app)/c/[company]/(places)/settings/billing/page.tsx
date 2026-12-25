@@ -91,7 +91,6 @@ async function Bill({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-10">
-      {isOffered && <TeamPrice params={params} />}
       {closedAt && (
         <div className="flex flex-col items-start gap-5">
           <p className="text-title text-balance">{t("This company is closed")}</p>
@@ -112,6 +111,7 @@ async function Bill({ params, searchParams }: Props) {
           <MonthLines company={company} month={month} />
         </>
       )}
+      {isOffered && <TeamPrice params={params} />}
       {plan.kind === "contract" && (
         <PageSection>
           <PageSectionTitle>{t("What was agreed")}</PageSectionTitle>
