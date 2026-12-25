@@ -404,6 +404,11 @@ msgctxt "5_fIOF"
 msgid "Still unsure? {arg1}."
 msgstr "Hai ancora dubbi? {arg1}."
 
+#. Over the full view of a certificate whose picture didn't load
+msgctxt "5coPPK"
+msgid "This certificate didn’t load."
+msgstr "Questo certificato non si è caricato."
+
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
 msgid "That’s all the goals you can study at once. Pause one, or subscribe to study more."
@@ -873,6 +878,7 @@ msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "parlare inglese per vivere a Londra"
 
+#. The list's next page didn't load
 msgctxt "Dlievc"
 msgid "That didn’t load. Try again."
 msgstr "Non siamo riusciti a caricare i dati. Riprova."
@@ -2757,6 +2763,7 @@ msgid "Touch and hold a step to move it."
 msgstr "Tieni premuto un passaggio per spostarlo."
 
 #. [system-settings] Opens the system's notification settings for the app
+#. [system-settings] Opens the app's page in iOS Settings to manage microphone access.
 #. [system-settings] Opens the app’s page in iOS Settings to manage microphone access.
 #. [system-settings] Opens Android's app settings so the learner can allow microphone access.
 #. [system-settings] Opens Android's notification settings for Zoonk.
