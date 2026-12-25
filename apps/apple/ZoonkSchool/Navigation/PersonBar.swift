@@ -101,6 +101,8 @@ private struct WidthCap: Layout {
 }
 
 private struct AccountMenu: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
   @Environment(SchoolSessions.self) private var sessions
 
   let person: PersonHere
@@ -109,7 +111,19 @@ private struct AccountMenu: View {
     let name = person.who.name ?? ""
 
     Menu {
-      Section(name) {
+      Section(who) {
+        if let email = person.who.email {
+          Button {
+            router.show(
+              sheet: HelpPage(person: person, email: email, dependencies: dependencies))
+          } label: {
+            Label {
+              Text("Help", tableName: "Places", comment: "[support] Writes to Zoonk's team.")
+            } icon: {
+              Image(systemName: "lifepreserver")
+            }
+          }
+        }
         Button {
           sessions.signOut(person)
         } label: {
@@ -125,6 +139,12 @@ private struct AccountMenu: View {
     }
     .accessibilityLabel(
       Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in"))
+  }
+
+  /// Which account this is, when the name alone doesn't say.
+  private var who: String {
+    let email = person.who.email == person.who.name ? nil : person.who.email
+    return [person.who.name, email].compactMap(\.self).joined(separator: "\n")
   }
 }
 

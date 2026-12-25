@@ -22,15 +22,19 @@ public struct SchoolPerson: Codable, Hashable, Sendable {
   public let kind: Kind
   /// An adult's Zoonk account.
   public let accountID: String?
+  /// Nil for a child and a family, whose session is no account.
+  public let email: String?
   public let name: String?
   public let buddy: Buddy?
   public let schools: [SchoolHere]
 
   public init(
-    kind: Kind, accountID: String? = nil, name: String?, buddy: Buddy? = nil, schools: [SchoolHere]
+    kind: Kind, accountID: String? = nil, email: String? = nil, name: String?, buddy: Buddy? = nil,
+    schools: [SchoolHere]
   ) {
     self.kind = kind
     self.accountID = accountID
+    self.email = email
     self.name = name
     self.buddy = buddy
     self.schools = schools

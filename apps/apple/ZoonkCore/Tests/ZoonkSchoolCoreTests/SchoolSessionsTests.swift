@@ -109,6 +109,22 @@ struct SchoolSessionsTests {
     #expect(sessions.current == nil)
   }
 
+  @Test func nobodyLeavesEveryDeviceBeforeTheSchoolHeardIt() async throws {
+    let sessions = SchoolSessions(api: api, store: store)
+    api.people = ["teacher": .teacher]
+    try await sessions.open(NewSchoolSession(token: "teacher", door: .account))
+    let teacher = try #require(sessions.current)
+
+    api.failure = .network
+    await #expect(throws: APIError.network) { try await sessions.signOutEverywhere(teacher) }
+    #expect(sessions.current == teacher)
+
+    // Another device ended this session first.
+    api.failure = .unauthorized
+    try await sessions.signOutEverywhere(teacher)
+    #expect(sessions.current == nil)
+  }
+
   @Test func whatTheSchoolChangedShowsOnReturn() async throws {
     let sessions = SchoolSessions(api: api, store: store)
     api.people = ["teacher": .teacher]
@@ -190,6 +206,11 @@ private final class SessionAPI: SchoolSessionAPI {
   }
 
   func leave(_ session: AuthenticatedSession) async throws {
+    left.insert(session.bearerToken)
+  }
+
+  func leaveEverywhere(_ session: AuthenticatedSession) async throws {
+    if let failure { throw failure }
     left.insert(session.bearerToken)
   }
 

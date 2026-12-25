@@ -7,6 +7,7 @@ import ZoonkCore
 public protocol SchoolSessionAPI: Sendable {
   func whoAmI(_ session: AuthenticatedSession) async throws -> SchoolPerson
   func leave(_ session: AuthenticatedSession) async throws
+  func leaveEverywhere(_ session: AuthenticatedSession) async throws
 }
 
 /// The way in somebody just passed.
@@ -168,6 +169,18 @@ public final class SchoolSessions: CacheSession {
   public func signOut(_ person: PersonHere) {
     tellLeft(person.session)
     keep(here.removing(person))
+  }
+
+  /// Every device of an account, one that was lost too. On a throw nobody left: what the school didn't
+  /// hear ended nothing there.
+  public func signOutEverywhere(_ person: PersonHere) async throws {
+    do {
+      try await api.leaveEverywhere(person.session)
+    } catch APIError.unauthorized {
+      // It's over already, so there's nothing left to ask with: they log in again.
+    }
+
+    await expire(person.session)
   }
 
   /// Before a student comes in, whose session is alone on a device.
