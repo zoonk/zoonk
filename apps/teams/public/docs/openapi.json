@@ -5429,7 +5429,8 @@
                               ]
                             },
                             "isLastDay": {
-                              "type": "boolean"
+                              "type": "boolean",
+                              "description": "It ended today and works until midnight. One paid by card today starts tomorrow"
                             },
                             "isPaused": {
                               "type": "boolean",
