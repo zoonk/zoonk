@@ -30,9 +30,7 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.ListeningQuestions
 import com.zoonk.android.feature.questions.ListeningStimulus
-import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.SetPlace
 import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.android.feature.questions.TrueFalseWords
@@ -246,7 +244,6 @@ fun ListeningSet(
     askedIn: String,
     app: AppContainer,
     practice: Boolean = false,
-    questions: ListeningQuestions? = null,
     transcript: List<TranscriptLine>? = null,
     placed: Boolean = true,
 ) {
@@ -261,18 +258,8 @@ fun ListeningSet(
             speech = app.speech,
             plays = app.listeningPlays,
             practice = practice,
-            questions = questions,
         )
     }
-}
-
-/** The questions a run asks about [question]'s recording, to read before it plays. */
-fun listeningQuestions(
-    questions: List<Question>,
-    question: Question,
-): ListeningQuestions {
-    val onRecording = questions.filter { it.set?.id == question.set?.id }
-    return ListeningQuestions(onRecording.indexOfFirst { it.itemId == question.itemId }, onRecording.map { it.question })
 }
 
 /** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */

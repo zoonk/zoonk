@@ -183,8 +183,10 @@ export function ListeningPlayer({
               <span id={playsId}>
                 {isUsedUp
                   ? t("No plays left")
-                  : t("{count, plural, one {# play left} other {# plays left}}", {
-                      count: plays - played,
+                  : t({
+                      description: "How many more times the learner can play an exam recording.",
+                      message: "{count, plural, one {# play left} other {# plays left}}",
+                      values: { count: plays - played },
                     })}
               </span>
             )}

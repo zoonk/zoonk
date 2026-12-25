@@ -59,7 +59,6 @@ import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
-import com.zoonk.android.feature.practice.listeningQuestions
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
@@ -69,6 +68,7 @@ import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionAnswer
+import com.zoonk.android.feature.questions.RecordingQuestions
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.ReviewedAnswerPair
 import com.zoonk.android.feature.questions.TrackQuestionTime
@@ -327,7 +327,6 @@ internal fun DuelPlay(
                             set,
                             askedIn = read.checkpoint.blockId.toString(),
                             app = app,
-                            questions = listeningQuestions(read.questions, question),
                             transcript = state.transcripts[set.id],
                         )
                     }
@@ -371,6 +370,7 @@ private fun QuestionCard(
         onSubmit = viewModel::confirm,
         part = part,
     )
+    if (part.showsTurn) RecordingQuestions(question, read.questions)
 }
 
 @Composable

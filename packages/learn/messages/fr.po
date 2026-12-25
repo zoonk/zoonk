@@ -6797,36 +6797,6 @@ msgid "Saved"
 msgstr "Enregistrées"
 
 #: src/listening/listening-player.tsx
-msgctxt "jKT4no"
-msgid "Listen again as often as you like."
-msgstr "Réécoute l’enregistrement autant de fois que tu veux."
-
-#: src/listening/listening-player.tsx
-msgctxt "R9wLlc"
-msgid "The recording stopped before the end, so you can play it once more from the start."
-msgstr "L’enregistrement s’est arrêté avant la fin, tu peux donc le réécouter une fois depuis le début."
-
-#: src/listening/listening-player.tsx
-msgctxt "xszPTB"
-msgid "You’ve used every play. Answer from what you heard."
-msgstr "Tu as utilisé toutes tes écoutes. Réponds d’après ce que tu as entendu."
-
-#: src/listening/listening-player.tsx
-msgctxt "U8nTz3"
-msgid "You can listen one more time."
-msgstr "Tu peux écouter encore une fois."
-
-#: src/listening/listening-player.tsx
-msgctxt "GPsm_J"
-msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "Tu l’entends une fois, comme à l’examen. Lis d’abord les questions."
-
-#: src/listening/listening-player.tsx
-msgctxt "ORdNHa"
-msgid "You hear it twice, like in the exam. Read the questions first."
-msgstr "Tu l’entends deux fois, comme à l’examen. Lis d’abord les questions."
-
-#: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
 msgid "Play it again"
 msgstr "Réécouter"
@@ -6860,24 +6830,30 @@ msgid "{elapsed} of {total}"
 msgstr "{elapsed} sur {total}"
 
 #: src/listening/listening-player.tsx
+msgctxt "roRVc2"
+msgid "No plays left"
+msgstr "Plus aucune lecture"
+
+#. How many more times the learner can play an exam recording.
+#: src/listening/listening-player.tsx
+msgctxt "xIpAd9"
+msgid "{count, plural, one {# play left} other {# plays left}}"
+msgstr "{count, plural, one {# lecture restante} other {# lectures restantes}}"
+
+#: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
 msgid "The recording didn’t load. Check your connection and try again."
 msgstr "L’enregistrement ne s’est pas chargé. Vérifie ta connexion et réessaie."
-
-#: src/listening/listening-player.tsx
-msgctxt "Qq4qMa"
-msgid "Playing. It doesn’t pause, like in the exam."
-msgstr "Lecture en cours. L’enregistrement ne peut pas être mis en pause, comme à l’examen."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Transcription"
 
-#: src/listening/listening-stimulus.tsx
-msgctxt "IKiWjm"
-msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
-msgstr "{count, plural, =0 {Questions sur cet enregistrement (#)} one {Question sur cet enregistrement (#)} other {Questions sur cet enregistrement (#)}}"
+#: src/listening/recording-questions.tsx
+msgctxt "IQ5Yst"
+msgid "Next questions"
+msgstr "Questions suivantes"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
