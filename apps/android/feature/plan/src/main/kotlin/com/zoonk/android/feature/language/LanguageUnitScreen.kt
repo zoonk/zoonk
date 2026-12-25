@@ -5,22 +5,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,7 +48,6 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.ChapterViewModel
-import com.zoonk.android.feature.goalcontent.DetailHero
 import com.zoonk.android.feature.goalcontent.FinishedActions
 import com.zoonk.android.feature.goalcontent.LessonPlanAction
 import com.zoonk.android.feature.goalcontent.PracticeOutcome
@@ -91,17 +83,15 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TestOutRow
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.planLessons
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
-import com.zoonk.android.ui.scaffold.DETAIL_GAP
+import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.scaffold.PageWithSupportingPane
-import com.zoonk.android.ui.scaffold.TrackBarEdge
-import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonkType
@@ -112,10 +102,6 @@ import com.zoonk.api.models.LanguageUnitMistakesInner
 import com.zoonk.api.models.PathChapter
 import kotlinx.coroutines.launch
 import java.util.UUID
-
-internal class UnitActions(
-    val open: (AppRoute) -> Unit,
-)
 
 @Composable
 fun LanguageUnitScreen(
@@ -143,7 +129,6 @@ private fun UnitEntry(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val unit = load.value
-    val actions = remember(navigator) { UnitActions(open = navigator::open) }
     // Main reads the selected goal's plan, so a unit of another goal opened from a link marks nothing.
     val summary by app.learnerSummary.summary.collectShown()
     val planGoalId = summary.value?.planGoal?.id
@@ -188,7 +173,7 @@ private fun UnitEntry(
                     UnitPage(
                         unit,
                         upNext,
-                        actions,
+                        navigator::open,
                         listState,
                         ask = { TutorAskButton(TutorScope.Chapter(chapterId.toString()), app, navigator) },
                         practice = practice?.state,
@@ -236,7 +221,7 @@ private fun UnitFrame(
 internal fun UnitPage(
     unit: LanguageUnit,
     upNext: Boolean,
-    actions: UnitActions,
+    open: (AppRoute) -> Unit,
     listState: LazyListState = rememberLazyListState(),
     ask: (@Composable () -> Unit)? = null,
     practice: PracticeState? = null,
@@ -244,66 +229,23 @@ internal fun UnitPage(
     onChangeLessons: ((String) -> Unit)? = null,
 ) {
     val lessons = remember(unit) { unit.lessons.map { it.listed() } }
-    val padding = PaddingValues(horizontal = pageListMargin(), vertical = 24.dp)
     val aboutLabel = stringResource(R.string.language_unit_about)
-    val openLesson = { id: UUID -> actions.open(AppRoute.Lesson(id.toString())) }
+    val openLesson = { id: UUID -> open(AppRoute.Lesson(id.toString())) }
     // Practice and reference move between the aside and the page as the window changes, so what's open lives here.
     val expanded = rememberSaveable(saver = EXPANDED_SAVER) { mutableStateListOf() }
 
-    PageWithSupportingPane(
-        supportingPane = {
-            Row {
-                VerticalDivider()
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(padding)
-                        .semantics { paneTitle = aboutLabel },
-                    verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
-                ) {
-                    UnitPractice(unit, actions, expanded)
-                    UnitReference(unit, expanded)
-                }
-            }
+    val next = lessons.firstOrNull { it.next }
+    val planned = lessons.planLessons()
+    val finished = onPractice != null && planned.isNotEmpty() && planned.all { it.done }
+
+    DetailPage(
+        aside = {
+            UnitPractice(unit, open, expanded)
+            UnitReference(unit, expanded)
         },
-    ) { asideBeside ->
-        val next = lessons.firstOrNull { it.next }
-        TrackBarEdge(listState)
-        Column(Modifier.fillMaxSize()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.then(if (asideBeside) Modifier else Modifier.widthIn(max = PAGE_WIDTH)).weight(1f).fillMaxWidth(),
-                contentPadding = padding,
-                verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
-            ) {
-                item(key = "hero") { UnitHero(unit, lessons) }
-                if (lessons.isNotEmpty()) {
-                    item(key = "lessons") {
-                        Column {
-                            LessonList(lessons, upNext, onOpen = openLesson)
-                            if (practice != null && onChangeLessons != null) {
-                                unit.lessonChange?.let { LessonPlanAction(it, true, practice, onChangeLessons) }
-                            }
-                        }
-                    }
-                }
-                if (unit.unit.objectives.isNotEmpty()) {
-                    item(key = "objectives") {
-                        UnitObjectives(
-                            unit.unit.objectives,
-                            finished =
-                                lessons.isNotEmpty() && lessons.all { it.done },
-                        )
-                    }
-                }
-                if (!asideBeside) {
-                    item(key = "practice") { UnitPractice(unit, actions, expanded) }
-                    if (hasReference(unit)) item(key = "reference") { UnitReference(unit, expanded) }
-                }
-            }
-            val planned = lessons.planLessons()
-            val finished = onPractice != null && planned.isNotEmpty() && planned.all { it.done }
+        asideLabel = aboutLabel,
+        listState = listState,
+        mainBar = {
             // Main's `UnitBottomBar`: the next lesson, or once the unit is done the way on, then the buddy's ask.
             if (finished || next != null || ask != null) {
                 val note = if (finished) unitPracticeMessage(practice?.outcome) else null
@@ -315,7 +257,7 @@ internal fun UnitPage(
                                     nextLabel = stringResource(R.string.goalcontent_next_unit),
                                     practicing = practice?.running == true,
                                     onPractice = onPractice,
-                                    onNext = unit.unit.nextChapterId?.let { { actions.open(AppRoute.Chapter(it.toString())) } },
+                                    onNext = unit.unit.nextChapterId?.let { { open(AppRoute.Chapter(it.toString())) } },
                                     modifier = main,
                                 )
                             }
@@ -333,6 +275,31 @@ internal fun UnitPage(
                     }
                 }
             }
+        },
+    ) { asideBeside ->
+        item(key = "hero") { UnitHero(unit, lessons) }
+        if (lessons.isNotEmpty()) {
+            item(key = "lessons") {
+                Column(Modifier.bleed(LIST_ITEM_INSET)) {
+                    LessonList(lessons, upNext, onOpen = openLesson)
+                    if (practice != null && onChangeLessons != null) {
+                        unit.lessonChange?.let { LessonPlanAction(it, true, practice, onChangeLessons) }
+                    }
+                }
+            }
+        }
+        if (unit.unit.objectives.isNotEmpty()) {
+            item(key = "objectives") {
+                UnitObjectives(
+                    unit.unit.objectives,
+                    finished =
+                        lessons.isNotEmpty() && lessons.all { it.done },
+                )
+            }
+        }
+        if (!asideBeside) {
+            item(key = "practice") { UnitPractice(unit, open, expanded) }
+            if (hasReference(unit)) item(key = "reference") { UnitReference(unit, expanded) }
         }
     }
 }
@@ -362,7 +329,7 @@ private fun UnitHero(
 ) {
     val info = unit.unit
 
-    DetailHero {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(info.title, Modifier.pageTitle(), style = MaterialTheme.typography.headlineMedium)
         LessonsMeter(
             lessons,
@@ -391,7 +358,7 @@ private fun UnitObjectives(
     objectives: List<String>,
     finished: Boolean,
 ) {
-    Column {
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
         SectionHeader(
             stringResource(if (finished) R.string.language_can_already else R.string.language_unit_objectives),
             Modifier.padding(horizontal = LIST_ITEM_INSET),
@@ -406,19 +373,19 @@ private fun UnitObjectives(
 @Composable
 private fun UnitPractice(
     unit: LanguageUnit,
-    actions: UnitActions,
+    open: (AppRoute) -> Unit,
     expanded: SnapshotStateList<String>,
 ) {
     val chapterId = unit.unit.chapterId
     val rows =
         buildList<@Composable () -> Unit> {
-            add { PracticeConversation(unit.conversation, chapterId, unit.goalId, actions.open) }
+            add { PracticeConversation(unit.conversation, chapterId, unit.goalId, open) }
             if (unit.canTestOut) {
                 add {
                     TestOutRow(
                         title = unit.unit.title,
                         isUnit = true,
-                        onOpen = { actions.open(AppRoute.TestOut(chapterId = chapterId.toString())) },
+                        onOpen = { open(AppRoute.TestOut(chapterId = chapterId.toString())) },
                     )
                 }
             }
@@ -438,13 +405,13 @@ private fun UnitPractice(
                     PronunciationRow(
                         count = due.count.toInt(),
                         words = due.words,
-                        onOpen = { actions.open(AppRoute.Pronunciation(unit.goalId?.toString())) },
+                        onOpen = { open(AppRoute.Pronunciation(unit.goalId?.toString())) },
                     )
                 }
             }
         }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.language_unit_practice), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             rows.forEachIndexed { index, row ->
@@ -569,7 +536,7 @@ private fun UnitReference(
             }
         }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.bleed(LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeader(stringResource(R.string.language_unit_reference), Modifier.padding(horizontal = LIST_ITEM_INSET))
         Column {
             rows.forEachIndexed { index, row ->
@@ -600,4 +567,3 @@ private fun SnapshotStateList<String>.show(
 private val EXPANDED_SAVER = listSaver<SnapshotStateList<String>, String>(save = { it.toList() }, restore = { it.toMutableStateList() })
 
 private const val SHOWN_OBJECTIVES = 3
-private val PAGE_WIDTH = 720.dp
