@@ -453,9 +453,11 @@ private fun TurnPages(
         // With no sentence to read first, what the turn asks about is in sight from the start.
         if (turn.isPast || (isUntouched && turn.turn.tell != null)) return@LaunchedEffect
         withFrameNanos { }
+        // The verdict's band can cover the answers, and what a press adds sits under them.
+        val showsAnswers = !isUntouched && turn.turn.asksInBar
+        if (showsAnswers && turn.progress.isDone && turn.added.isNotEmpty()) answers.bringIntoView()
         lit.bringIntoView()
-        // A miss is put right with the answers left, which the verdict's band can cover.
-        if (turn.isLive && !isUntouched) answers.bringIntoView()
+        if (showsAnswers && (turn.isLive || turn.added.isEmpty())) answers.bringIntoView()
     }
 
     BoxWithConstraints(
