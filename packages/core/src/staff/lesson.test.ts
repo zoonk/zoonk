@@ -1,5 +1,5 @@
 import { STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
@@ -49,29 +49,29 @@ describe("staff lesson", () => {
     };
 
     await Promise.all([
-      prisma.lesson.update({
-        data: {
+      db
+        .update(tables.lessons)
+        .set({
           spec: { ...plan, plannedAt: "2026-11-20" },
           stagedSummary: { ideas: [{ label: "Staged", text: "A different plan." }] },
           summary: { ideas },
-        },
-        where: { id: lesson.id },
-      }),
-      prisma.step.updateMany({
-        data: { version: 2 },
-        where: { id: { in: steps.map(({ id }) => id) } },
-      }),
+        })
+        .where(eq(tables.lessons.id, lesson.id)),
+      db
+        .update(tables.steps)
+        .set({ version: 2 })
+        .where(matching.steps({ id: { in: steps.map(({ id }) => id) } })),
       libraryStepFixture({ lessonId: lesson.id, position: 0, staged: true, version: 3 }),
     ]);
 
     await Promise.all([
       libraryStepFixture({ lessonId: lesson.id, position: 0, retiredAt: new Date(), version: 1 }),
-      prisma.step.update({
-        data: {
+      db
+        .update(tables.steps)
+        .set({
           marks: { example: null, iconId: null, iconPending: false, ideaIndex: 0, underline: null },
-        },
-        where: { id: first.id },
-      }),
+        })
+        .where(eq(tables.steps.id, first.id)),
     ]);
 
     const result = await getStaffLesson({ lessonId: lesson.id });

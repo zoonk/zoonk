@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { republishLesson } from "../_test-utils/publish-lesson-version";
@@ -52,7 +52,7 @@ describe("completed lesson version replay", () => {
         throw new Error(`Expected completion, got ${completed.status}`);
       }
 
-      const savedRun = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+      const savedRun = foundRow(await db.query.learningEvents.findFirst({ where: { id: runId } }));
 
       const expected = {
         completion: {
@@ -74,9 +74,9 @@ describe("completed lesson version replay", () => {
 
       const { runId: laterRunId } = await startRun(lessonId);
 
-      const laterStep = await prisma.step.findFirstOrThrow({
-        where: { kind: "typedAnswer", lessonId, version: 2 },
-      });
+      const laterStep = foundRow(
+        await db.query.steps.findFirst({ where: { kind: "typedAnswer", lessonId, version: 2 } }),
+      );
 
       await expect(
         checkLessonStep({
@@ -91,7 +91,9 @@ describe("completed lesson version replay", () => {
       ).resolves.toMatchObject({ status: "checked" });
 
       await expect(
-        prisma.attempt.findFirstOrThrow({ where: { stepId: laterStep.id, userId: setup.user.id } }),
+        db.query.attempts
+          .findFirst({ where: { stepId: laterStep.id, userId: setup.user.id } })
+          .then(foundRow),
       ).resolves.toMatchObject({ answeredAt: new Date(), stepId: laterStep.id });
 
       await expect(
@@ -105,14 +107,16 @@ describe("completed lesson version replay", () => {
         }),
       ).resolves.toMatchObject(expected);
 
-      await prisma.step.deleteMany({ where: { lessonId, retiredAt: { not: null } } });
+      await db
+        .delete(tables.steps)
+        .where(matching.steps({ lessonId, retiredAt: { isNotNull: true } }));
 
       await expect(
         completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
       ).resolves.toMatchObject(expected);
 
       await expect(
-        prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } }),
+        db.query.learningEvents.findFirst({ where: { id: runId } }).then(foundRow),
       ).resolves.toStrictEqual(savedRun);
     },
   );

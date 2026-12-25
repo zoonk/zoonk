@@ -1,4 +1,4 @@
-import { type DatabaseModel, databaseSchema } from "@zoonk/db/schema";
+import { type DatabaseModel, databaseSchema } from "@zoonk/db/database-schema";
 import { staffCredentialPolicy } from "./policy";
 
 export const readableModels = databaseSchema.models.filter(

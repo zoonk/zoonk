@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
@@ -20,12 +20,14 @@ async function listGroup({
   organizationId: string;
   page: number;
 }): Promise<ProblemList> {
-  const rows = await prisma.$queryRaw<ListedRow[]>`
+  const rows = (
+    await db.execute<ListedRow>(sql`
     SELECT *, (count(*) OVER ())::int AS total FROM (${askedProblems(organizationId)}) asked
     WHERE "hasLesson" = ${hasLesson}
     ORDER BY people + tickets DESC, id
     LIMIT ${LIST_PAGE_SIZE} OFFSET ${getPageOffset(page)}
-  `;
+  `)
+  ).rows;
 
   return {
     page,

@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 
 const BILL_LOCK_NAMESPACE = 51_874;
 const PLAN_LOCK_NAMESPACE = 51_875;
@@ -8,7 +8,9 @@ const PLAN_LOCK_NAMESPACE = 51_875;
  * lock, so two starts can't both take the last of a limit and no charge lands on a closing bill.
  */
 export async function lockBill(tx: TransactionClient, organizationId: string): Promise<void> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${BILL_LOCK_NAMESPACE}::int, hashtext(${organizationId}))::text`;
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${BILL_LOCK_NAMESPACE}::int, hashtext(${organizationId}))::text`,
+  );
 }
 
 /**
@@ -16,5 +18,7 @@ export async function lockBill(tx: TransactionClient, organizationId: string): P
  * always what stays. Taken before the bill's lock.
  */
 export async function lockPlan(tx: TransactionClient, stripeSubscriptionId: string): Promise<void> {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(${PLAN_LOCK_NAMESPACE}::int, hashtext(${stripeSubscriptionId}))::text`;
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(${PLAN_LOCK_NAMESPACE}::int, hashtext(${stripeSubscriptionId}))::text`,
+  );
 }

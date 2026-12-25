@@ -1,6 +1,6 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
@@ -13,7 +13,6 @@ import { type MemoryChange } from "../memory/memory-contract";
 import { claimAnswerInTransaction } from "./_utils/answer-claim";
 import { markClaimedLessonQuestionAnswerFailed } from "./_utils/failed-answer";
 import { loadLearnerNames } from "./_utils/learner-names";
-import { lessonQuestionResourceOmit } from "./_utils/question-resource";
 import { questionsOf } from "./_utils/questions-of";
 import {
   type CompleteLessonQuestionAnswerInput,
@@ -31,9 +30,10 @@ async function getQuestionAnswerAccess({
   learner: LearnerScope;
   questionId: string;
 }) {
-  const question = await prisma.lessonQuestion.findFirst({
-    select: { thread: true },
+  const question = await db.query.lessonQuestions.findFirst({
+    columns: {},
     where: { id: questionId, ...questionsOf(learner) },
+    with: { thread: true },
   });
 
   return question
@@ -224,18 +224,18 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
 async function getConditionalWriteOutcome({
   learner,
   questionId,
-  updatedCount,
+  isUpdated,
 }: {
   learner: LearnerScope;
   questionId: string;
-  updatedCount: number;
+  isUpdated: boolean;
 }) {
-  if (updatedCount > 0) {
+  if (isUpdated) {
     return { status: "updated" as const };
   }
 
-  const exists = await prisma.lessonQuestion.findFirst({
-    omit: lessonQuestionResourceOmit,
+  const exists = await db.query.lessonQuestions.findFirst({
+    columns: { id: true },
     where: { id: questionId, ...questionsOf(learner) },
   });
 
@@ -254,12 +254,12 @@ export async function completeLessonQuestionAnswer(input: CompleteLessonQuestion
     return { status: "notFound" as const };
   }
 
-  const saved = await saveCompletedAnswer({ input, learner });
+  const isUpdated = await saveCompletedAnswer({ input, learner });
 
   const outcome = await getConditionalWriteOutcome({
+    isUpdated,
     learner,
     questionId: input.questionId,
-    updatedCount: saved.count,
   });
 
   return outcome;
@@ -312,5 +312,5 @@ export async function failLessonQuestionAnswer({
     revision,
   });
 
-  return getConditionalWriteOutcome({ learner, questionId, updatedCount: updated.count });
+  return getConditionalWriteOutcome({ isUpdated: updated > 0, learner, questionId });
 }

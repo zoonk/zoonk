@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandSiteWhereInput, prisma } from "@zoonk/db";
+import { type Filter, db, eq, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { LISTED_COURSE } from "../academy/listed-course";
@@ -19,12 +19,19 @@ export type SetupMail = {
 };
 
 const IN_SETUP = {
-  claimedAt: { not: null },
-  removedAt: null,
+  claimedAt: { isNotNull: true },
+  removedAt: { isNull: true },
   state: { in: ["draft", "found"] },
-} as const satisfies BrandSiteWhereInput;
+} satisfies Filter<"brandSites">;
 
-const SENT_AT = { ready: "academyMailedAt", waiting: "setupRemindedAt" } as const;
+const UNSENT = {
+  ready: { academyMailedAt: { isNull: true } },
+  waiting: { setupRemindedAt: { isNull: true } },
+} satisfies Record<SetupMail["kind"], Filter<"brandSites">>;
+
+function sentAt(kind: SetupMail["kind"], at: Date | null) {
+  return kind === "ready" ? { academyMailedAt: at } : { setupRemindedAt: at };
+}
 
 /**
  * Takes the mail before it's sent, so however many runs look, each company gets one of a kind. Who
@@ -34,27 +41,28 @@ async function claimMail({
   kind,
   now,
   where,
-}: Pick<SetupMail, "kind"> & { now: Date; where: BrandSiteWhereInput }): Promise<SetupMail[]> {
-  const unsent = { [SENT_AT[kind]]: null };
-
-  const owed = await prisma.brandSite.findMany({
-    include: {
+}: Pick<SetupMail, "kind"> & { now: Date; where: Filter<"brandSites"> }): Promise<SetupMail[]> {
+  const owed = await db.query.brandSites.findMany({
+    where: { AND: [IN_SETUP, UNSENT[kind], where] },
+    with: {
       organization: {
-        select: {
-          members: { select: { user: { select: { email: true } } }, where: { role: "owner" } },
-          name: true,
-          slug: true,
+        columns: { name: true, slug: true },
+        with: {
+          members: {
+            columns: {},
+            where: { role: "owner" },
+            with: { user: { columns: { email: true } } },
+          },
         },
       },
     },
-    where: { AND: [IN_SETUP, unsent, where] },
   });
 
-  const claimed = await prisma.brandSite.updateManyAndReturn({
-    data: { [SENT_AT[kind]]: now },
-    select: { id: true },
-    where: { ...unsent, id: { in: owed.map((site) => site.id) } },
-  });
+  const claimed = await db
+    .update(tables.brandSites)
+    .set(sentAt(kind, now))
+    .where(matching.brandSites({ ...UNSENT[kind], id: { in: owed.map((site) => site.id) } }))
+    .returning({ id: tables.brandSites.id });
 
   const mine = new Set(claimed.map((site) => site.id));
 
@@ -79,8 +87,8 @@ export function claimReadyMail(organizationId?: string, now = new Date()): Promi
     kind: "ready",
     now,
     where: {
-      organization: { courses: { some: { academyCourse: LISTED_COURSE } } },
-      organizationId,
+      organization: { courses: { academyCourse: LISTED_COURSE } },
+      ...(organizationId && { organizationId }),
       state: "draft",
     },
   });
@@ -94,7 +102,7 @@ export function claimWaitingMail(now = new Date()): Promise<SetupMail[]> {
     kind: "waiting",
     now,
     where: {
-      OR: [{ academyMailedAt: null }, { academyMailedAt: { lt: before } }],
+      OR: [{ academyMailedAt: { isNull: true } }, { academyMailedAt: { lt: before } }],
       claimedAt: { lt: before },
     },
   });
@@ -105,5 +113,8 @@ export async function returnSetupMail({
   kind,
   organizationId,
 }: Pick<SetupMail, "kind" | "organizationId">): Promise<void> {
-  await prisma.brandSite.updateMany({ data: { [SENT_AT[kind]]: null }, where: { organizationId } });
+  await db
+    .update(tables.brandSites)
+    .set(sentAt(kind, null))
+    .where(eq(tables.brandSites.organizationId, organizationId));
 }

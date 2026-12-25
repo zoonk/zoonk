@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { reuseLessonsAsk } from "../lookahead/_utils/lessons-asked";
@@ -39,7 +39,7 @@ export async function prepareGoalNext(input: PrepareGoalNextInput): Promise<Prep
   }
 
   const [lessonsAskedAt, session] = await Promise.all([
-    reuseLessonsAsk(prisma, { goalId: goal.id, now: new Date() }),
+    reuseLessonsAsk(db, { goalId: goal.id, now: new Date() }),
     getLearnerSession(),
   ]);
 

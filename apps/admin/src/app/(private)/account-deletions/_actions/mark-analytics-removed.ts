@@ -1,7 +1,7 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { parseFormField } from "@zoonk/utils/form";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidatePath } from "next/cache";
@@ -15,10 +15,10 @@ export async function markAnalyticsRemovedAction(formData: FormData) {
     throw new Error("Invalid account deletion");
   }
 
-  await prisma.accountDeletion.updateMany({
-    data: { analyticsRemovedAt: new Date() },
-    where: { analyticsRemovedAt: null, id: deletionId },
-  });
+  await db
+    .update(tables.accountDeletions)
+    .set({ analyticsRemovedAt: new Date() })
+    .where(matching.accountDeletions({ analyticsRemovedAt: { isNull: true }, id: deletionId }));
 
   revalidatePath("/account-deletions");
 }

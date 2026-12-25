@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { cacheTag } from "next/cache";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
@@ -51,8 +51,8 @@ async function loadPracticeEligibleMistakes({
     return skillId ? mistakes.filter((mistake) => getTopicId(mistake) === skillId) : mistakes;
   }
 
-  const mistakes = await prisma.mistake.findMany({
-    select: {
+  const mistakes = await db.query.mistakes.findMany({
+    columns: {
       attemptId: true,
       conversationId: true,
       createdAt: true,
@@ -94,8 +94,8 @@ export async function hasReadyMistakes({
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  const candidate = await prisma.mistake.findFirst({
-    select: { id: true },
+  const candidate = await db.query.mistakes.findFirst({
+    columns: { id: true },
     where: { ...openVisibleMistakeWhere, userId },
   });
 

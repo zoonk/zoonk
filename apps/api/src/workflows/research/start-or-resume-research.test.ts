@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -89,7 +89,9 @@ describe(startOrResumeResearch, () => {
     });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ select: { researchRunId: true }, where: { id: goal.id } }),
+      db.query.goals
+        .findFirst({ columns: { researchRunId: true }, where: { id: goal.id } })
+        .then(foundRow),
     ).resolves.toStrictEqual({ researchRunId: "new-run" });
   });
 });

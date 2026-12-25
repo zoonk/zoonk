@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
@@ -7,12 +7,12 @@ import { readCourseStart } from "./course-start-details";
 import { isResearchedCourseStart, isResearchedGoalKind } from "./goal-research";
 
 export async function oweGoalPreparation(
-  db: TransactionClient,
+  client: TransactionClient,
   { goalId, userId }: { goalId: string; userId: string },
 ): Promise<void> {
   const input = { goalId, platform: await getRequestPlatform() };
 
-  await oweFollowUps({ db, followUps: [{ input, kind: "prepareGoal" }], userId });
+  await oweFollowUps({ db: client, followUps: [{ input, kind: "prepareGoal" }], userId });
 }
 
 /** A shared plan and a catalog course already hold what research would find. */
@@ -34,8 +34,8 @@ function needsResearch(
 
 /** Internal: the caller authorized the goal. */
 export async function readGoalPreparation(goalId: string) {
-  const goal = await prisma.goal.findUnique({
-    select: {
+  const goal = await db.query.goals.findFirst({
+    columns: {
       details: true,
       examBlueprintId: true,
       generationRunId: true,

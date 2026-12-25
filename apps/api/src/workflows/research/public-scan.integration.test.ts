@@ -3,7 +3,7 @@ import { transcribeMaterial } from "@zoonk/ai/tasks/material/transcribe-material
 import { extractExamBlueprint } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { findExamDays } from "@zoonk/ai/tasks/research/find-exam-days";
 import { extractBlueprintDraft } from "@zoonk/core/library/exams/extract-blueprint";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { Response as PageResponse, fetch } from "undici";
 import { assert, describe, expect, it, vi } from "vitest";
@@ -145,7 +145,10 @@ describe("a scanned timetable", () => {
 
     vi.setSystemTime(new Date("2026-01-01"));
     await recordExamDaysStep({ examBlueprintId: blueprint.id, finding, sourceId });
-    const saved = await prisma.examBlueprint.findUniqueOrThrow({ where: { id: blueprint.id } });
+
+    const saved = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
 
     expect(saved.edition).toMatchObject({
       dates: [{ citation: { passage, sourceId }, date: "2026-06-04" }],

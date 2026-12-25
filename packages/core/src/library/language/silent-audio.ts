@@ -1,6 +1,6 @@
 import "server-only";
 import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
-import { prisma } from "@zoonk/db";
+import { type Filter, asc, db, isNull, matching, tables } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { type ClipCandidate } from "../../audio/voice-clip";
 import { deleteStoredFile } from "../../files/delete-stored-file";
@@ -37,22 +37,29 @@ const SILENT_AUDIO_PER_SWEEP = 500;
  */
 export async function getSilentAudioWhere() {
   const [words, sentences] = await Promise.all([
-    prisma.word.groupBy({ by: ["targetLanguage"], where: { audioUrl: null } }),
-    prisma.sentence.groupBy({ by: ["targetLanguage"], where: { audioUrl: null } }),
+    db
+      .selectDistinct({ targetLanguage: tables.words.targetLanguage })
+      .from(tables.words)
+      .where(isNull(tables.words.audioUrl)),
+    db
+      .selectDistinct({ targetLanguage: tables.sentences.targetLanguage })
+      .from(tables.sentences)
+      .where(isNull(tables.sentences.audioUrl)),
   ]);
 
   const languages = [...new Set([...words, ...sentences].map((row) => row.targetLanguage))].filter(
     (language) => isTTSSupportedLanguage(language),
   );
 
-  return { audioUrl: null, targetLanguage: { in: languages } };
+  return {
+    audioUrl: { isNull: true },
+    targetLanguage: { in: languages },
+  } satisfies Filter<"words">;
 }
 
 const select = {
-  audioFailures: true,
-  id: true,
-  organization: { select: { slug: true } },
-  targetLanguage: true,
+  columns: { audioFailures: true, id: true, targetLanguage: true },
+  with: { organization: { columns: { slug: true } } },
 } as const;
 
 type SelectedRow = {
@@ -88,25 +95,23 @@ function toSentenceRow(row: SelectedRow & { sentence: string }): SilentRow {
   };
 }
 
-const voiceable = { audioFailures: { lt: AUDIO_FAILURES }, audioUrl: null };
+const voiceable = {
+  audioFailures: { lt: AUDIO_FAILURES },
+  audioUrl: { isNull: true },
+} satisfies Filter<"words">;
 
 /**
  * Internal bridge for the daily sweep: the rows untouched longest first, leaving out those every
  * voice already failed, so they never hold voiceable rows out of the batch.
  */
 export async function listSilentAudio(): Promise<SilentAudio[]> {
-  const where = { ...(await getSilentAudioWhere()), ...voiceable };
+  const where = { ...(await getSilentAudioWhere()), ...voiceable } satisfies Filter<"words">;
 
-  const query = {
-    orderBy: { updatedAt: "asc" },
-    select: { id: true },
-    take: SILENT_AUDIO_PER_SWEEP,
-    where,
-  } as const;
+  const query = { columns: { id: true }, limit: SILENT_AUDIO_PER_SWEEP, where } as const;
 
   const [words, sentences] = await Promise.all([
-    prisma.word.findMany(query),
-    prisma.sentence.findMany(query),
+    db.query.words.findMany({ ...query, orderBy: (row) => [asc(row.updatedAt), asc(row.id)] }),
+    db.query.sentences.findMany({ ...query, orderBy: (row) => [asc(row.updatedAt), asc(row.id)] }),
   ]);
 
   return [
@@ -130,13 +135,15 @@ export async function listLessonSilentAudio({
   }
 
   const [words, sentences] = await Promise.all([
-    prisma.word.findMany({
-      select: { ...select, ...readingSelect, word: true },
+    db.query.words.findMany({
+      columns: { ...select.columns, ...readingSelect.columns, word: true },
       where: { ...voiceable, id: { in: [...wordIds] } },
+      with: { ...select.with, ...readingSelect.with },
     }),
-    prisma.sentence.findMany({
-      select: { ...select, sentence: true },
+    db.query.sentences.findMany({
+      columns: { ...select.columns, sentence: true },
       where: { ...voiceable, id: { in: [...sentenceIds] } },
+      with: { ...select.with },
     }),
   ]);
 
@@ -145,15 +152,23 @@ export async function listLessonSilentAudio({
 
 /** Internal workflow bridge: null when the row has a clip, every voice failed it, or none speaks it. */
 export async function findSilentAudio({ id, kind }: SilentAudio): Promise<SilentRow | null> {
-  const where = { ...voiceable, id };
+  const where = { ...voiceable, id } satisfies Filter<"words">;
 
   const row =
     kind === "word"
-      ? await prisma.word
-          .findFirst({ select: { ...select, ...readingSelect, word: true }, where })
+      ? await db.query.words
+          .findFirst({
+            columns: { ...select.columns, ...readingSelect.columns, word: true },
+            where,
+            with: { ...select.with, ...readingSelect.with },
+          })
           .then((word) => (word ? toWordRow(word) : null))
-      : await prisma.sentence
-          .findFirst({ select: { ...select, sentence: true }, where })
+      : await db.query.sentences
+          .findFirst({
+            columns: { ...select.columns, sentence: true },
+            where,
+            with: { ...select.with },
+          })
           .then((sentence) => (sentence ? toSentenceRow(sentence) : null));
 
   return row && isTTSSupportedLanguage(row.language) ? row : null;
@@ -161,11 +176,11 @@ export async function findSilentAudio({ id, kind }: SilentAudio): Promise<Silent
 
 function findSavedUrl({ id, kind }: SilentAudio): Promise<string | null | undefined> {
   return kind === "word"
-    ? prisma.word
-        .findUnique({ select: { audioUrl: true }, where: { id } })
+    ? db.query.words
+        .findFirst({ columns: { audioUrl: true }, where: { id } })
         .then((row) => row?.audioUrl)
-    : prisma.sentence
-        .findUnique({ select: { audioUrl: true }, where: { id } })
+    : db.query.sentences
+        .findFirst({ columns: { audioUrl: true }, where: { id } })
         .then((row) => row?.audioUrl);
 }
 
@@ -183,18 +198,27 @@ export async function saveSilentAudio({
 }): Promise<void> {
   const data = toAudioData(candidate);
 
-  const { count } =
+  const { rowCount } =
     row.kind === "word"
-      ? await prisma.word.updateMany({
-          data,
-          where: { audioUrl: null, id: row.id, readingKey: row.readingKey ?? "", word: row.text },
-        })
-      : await prisma.sentence.updateMany({
-          data,
-          where: { audioUrl: null, id: row.id, sentence: row.text },
-        });
+      ? await db
+          .update(tables.words)
+          .set(data)
+          .where(
+            matching.words({
+              audioUrl: { isNull: true },
+              id: row.id,
+              readingKey: row.readingKey ?? "",
+              word: row.text,
+            }),
+          )
+      : await db
+          .update(tables.sentences)
+          .set(data)
+          .where(
+            matching.sentences({ audioUrl: { isNull: true }, id: row.id, sentence: row.text }),
+          );
 
-  if (count === 0 && (await findSavedUrl(row)) !== candidate.url) {
+  if (!rowCount && (await findSavedUrl(row)) !== candidate.url) {
     await deleteStoredFile({ url: candidate.url });
   }
 }
@@ -204,13 +228,21 @@ export async function saveSilentAudio({
  * when read, so a retry of this write counts the run once.
  */
 export async function recordUnvoiceableAudio(row: SilentRow): Promise<void> {
-  const where = { audioFailures: row.audioFailures, audioUrl: null, id: row.id };
+  const where = {
+    audioFailures: row.audioFailures,
+    audioUrl: { isNull: true },
+    id: row.id,
+  } satisfies Filter<"words">;
+
   const data = { audioFailures: row.audioFailures + 1 };
 
   await (row.kind === "word"
-    ? prisma.word.updateMany({
-        data,
-        where: { ...where, readingKey: row.readingKey ?? "", word: row.text },
-      })
-    : prisma.sentence.updateMany({ data, where: { ...where, sentence: row.text } }));
+    ? db
+        .update(tables.words)
+        .set(data)
+        .where(matching.words({ ...where, readingKey: row.readingKey ?? "", word: row.text }))
+    : db
+        .update(tables.sentences)
+        .set(data)
+        .where(matching.sentences({ ...where, sentence: row.text })));
 }

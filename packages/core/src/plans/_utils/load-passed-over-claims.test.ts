@@ -1,9 +1,5 @@
-import {
-  goalFixture,
-  planChangeFixture,
-  planFixture,
-  plannedSkills,
-} from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseRows } from "@zoonk/testing/statement-counter";
@@ -27,7 +23,7 @@ describe("passed-over claims on a fresh read", () => {
     const read = (skillId: string) =>
       countDatabaseRows(
         () => loadClaimEvents({ goalId: goal.id, skillIds: [skillId], userId: user.id }),
-        'WHERE ("public"."plan_changes"."plan_id" = $1 AND "public"."plan_changes"."status"',
+        'from "plan_changes"',
       );
 
     const [unaskedHistory, askedHistory] = await Promise.all([read(asked.id), read(skipped.id)]);

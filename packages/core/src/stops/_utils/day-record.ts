@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
+import { type Filter, type Goal, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { type MissionDocument } from "../../sessions/missions/catalog";
@@ -24,16 +24,16 @@ export async function loadNewDayMissions({
   goal: Goal;
   now: Date;
 }): Promise<MissionDocument | null> {
-  const saved = await prisma.studySession.findUnique({
-    select: { id: true },
-    where: { userGoalDate: { goalId: goal.id, localDate: facts.today, userId: goal.userId } },
+  const saved = await db.query.studySessions.findFirst({
+    columns: { id: true },
+    where: { goalId: goal.id, localDate: { eq: facts.today }, userId: goal.userId },
   });
 
   if (saved) {
     return null;
   }
 
-  const next = loadPathAgenda({ client: prisma, facts, goal, now, readBlueprint });
+  const next = loadPathAgenda({ client: db, facts, goal, now, readBlueprint });
 
   return loadMissionDocument({
     goal,
@@ -59,20 +59,21 @@ export async function ensureDayRecord(
   tx: TransactionClient,
   { goal, missions, today }: { goal: Goal; missions: MissionDocument | null; today: Date },
 ): Promise<StudySessionRow> {
-  const key = { goalId: goal.id, localDate: today, userId: goal.userId };
+  const day = { goalId: goal.id, userId: goal.userId };
 
-  const record = await tx.studySession.upsert({
-    create: { ...key, ...(missions && { missions }) },
-    update: {},
-    where: { userGoalDate: key },
-  });
+  await tx
+    .insert(tables.studySessions)
+    .values({ ...day, localDate: today, ...(missions && { missions }) })
+    .onConflictDoNothing();
 
-  const blocks = await tx.studySessionBlock.findMany({
-    orderBy: { position: "asc" },
-    where: { sessionId: record.id },
-  });
+  const record = foundRow(
+    await tx.query.studySessions.findFirst({
+      where: { ...day, localDate: { eq: today } },
+      with: { blocks: { orderBy: { position: "asc" } } },
+    }),
+  );
 
-  return { ...record, blocks, goal };
+  return { ...record, goal };
 }
 
 /**
@@ -87,13 +88,10 @@ export async function openFinishDay({
   blockId: string;
   userId: string;
 }): Promise<string | null> {
-  const block = await prisma.studySessionBlock.findFirst({
-    select: {
-      completedAt: true,
-      finishedOn: true,
-      session: { select: { goal: true, id: true, localDate: true } },
-    },
+  const block = await db.query.studySessionBlocks.findFirst({
+    columns: { completedAt: true, finishedOn: true },
     where: { id: blockId, session: { userId } },
+    with: { session: { columns: { id: true, localDate: true }, with: { goal: true } } },
   });
 
   const goal = block?.session.goal;
@@ -126,8 +124,13 @@ export async function openGoalDay({
   localDate: Date;
   now: Date;
 }): Promise<string | null> {
-  const day = { goalId: goal.id, localDate, userId: goal.userId };
-  const saved = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+  const day = {
+    goalId: goal.id,
+    localDate: { eq: localDate },
+    userId: goal.userId,
+  } satisfies Filter<"studySessions">;
+
+  const saved = await db.query.studySessions.findFirst({ columns: { id: true }, where: day });
 
   if (saved) {
     return saved.id;
@@ -140,9 +143,13 @@ export async function openGoalDay({
   }
 
   const missions = await loadMissionDocument({ goal, next, now });
-  await prisma.studySession.createMany({ data: [{ ...day, missions }], skipDuplicates: true });
 
-  const record = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+  await db
+    .insert(tables.studySessions)
+    .values({ goalId: goal.id, localDate, missions, userId: goal.userId })
+    .onConflictDoNothing();
+
+  const record = await db.query.studySessions.findFirst({ columns: { id: true }, where: day });
   return record?.id ?? null;
 }
 
@@ -153,9 +160,12 @@ export async function appendBlock(
 ): Promise<StudySessionRow> {
   const position = Math.max(-1, ...record.blocks.map((row) => row.position)) + 1;
 
-  const created = await tx.studySessionBlock.create({
-    data: { ...block, position, sessionId: record.id, status: "active" },
-  });
+  const created = foundRow(
+    await tx
+      .insert(tables.studySessionBlocks)
+      .values({ ...block, position, sessionId: record.id, status: "active" })
+      .returning(),
+  );
 
   return { ...record, blocks: [...record.blocks, created] };
 }

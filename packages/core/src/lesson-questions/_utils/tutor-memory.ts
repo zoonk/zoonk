@@ -1,5 +1,5 @@
 import "server-only";
-import { MemoryCategory, prisma } from "@zoonk/db";
+import { MemoryCategory, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { markMemoryFactsUsed } from "../../memory/_utils/mark-facts-used";
@@ -65,16 +65,10 @@ export async function rememberTutorExchange({
   questionId: string;
   userId: string;
 }): Promise<MemoryChange[]> {
-  const question = await prisma.lessonQuestion.findFirst({
-    select: {
-      answer: true,
-      goalId: true,
-      question: true,
-      sharedAnswerId: true,
-      status: true,
-      thread: true,
-    },
-    where: { id: questionId, teachingChange: null, thread: { userId } },
+  const question = await db.query.lessonQuestions.findFirst({
+    columns: { answer: true, goalId: true, question: true, sharedAnswerId: true, status: true },
+    where: { id: questionId, teachingChange: false, thread: { userId } },
+    with: { thread: true },
   });
 
   if (!question?.answer || question.status !== "completed" || question.sharedAnswerId) {

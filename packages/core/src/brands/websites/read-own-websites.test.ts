@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -9,15 +9,20 @@ import { readOwnWebsites } from "./read-own-websites";
 type Site = { isMain?: boolean; pages?: string[]; products?: string[]; url: string };
 
 async function connect(organizationId: string, { isMain, pages = [], products = [], url }: Site) {
-  const website = await prisma.brandDocument.create({
-    data: { isMain, organizationId, origin: "site", state: "ready", title: url, url },
-  });
+  const website = foundRow(
+    await db
+      .insert(tables.brandDocuments)
+      .values({ isMain, organizationId, origin: "site", state: "ready", title: url, url })
+      .returning(),
+  );
 
   const sources = await Promise.all(pages.map((extractedText) => sourceFixture({ extractedText })));
 
-  await prisma.brandDocumentSource.createMany({
-    data: sources.map((source) => ({ documentId: website.id, sourceId: source.id })),
-  });
+  if (sources.length > 0) {
+    await db
+      .insert(tables.brandDocumentSources)
+      .values(sources.map((source) => ({ documentId: website.id, sourceId: source.id })));
+  }
 
   const taken = await Promise.all(
     products.map((name) => productFixture({ name, organizationId, websiteDocumentId: website.id })),
@@ -45,9 +50,9 @@ describe(readOwnWebsites, () => {
 
     const read = await sourceFixture({ extractedText: "We send invoices and reminders." });
 
-    await prisma.brandDocumentSource.create({
-      data: { documentId: website.id, sourceId: read.id },
-    });
+    await db
+      .insert(tables.brandDocumentSources)
+      .values({ documentId: website.id, sourceId: read.id });
 
     await expect(readOwnWebsites(organizationId)).resolves.toMatchObject([
       { isMain: true, pages: [{ text: "We send invoices and reminders." }] },
@@ -64,7 +69,10 @@ describe(readOwnWebsites, () => {
       url: `https://shop.${organization.domain}`,
     });
 
-    await prisma.product.update({ data: { archivedAt: new Date() }, where: { id: taken[1]?.id } });
+    await db
+      .update(tables.products)
+      .set({ archivedAt: new Date() })
+      .where(eq(tables.products.id, taken[1]?.id ?? ""));
 
     const [website] = await readOwnWebsites(organizationId);
 

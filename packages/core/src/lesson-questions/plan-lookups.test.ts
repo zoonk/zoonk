@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,10 +24,12 @@ async function plannedLearner({
 
   await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
 
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { items: { orderBy: { position: "asc" } } },
-    where: { goalId: goal.id },
-  });
+  const plan = foundRow(
+    await db.query.plans.findFirst({
+      where: { goalId: goal.id },
+      with: { items: { orderBy: { position: "asc" } } },
+    }),
+  );
 
   const open = active ? { goal } : await unplannedGoalFixture({ userId: user.id });
 

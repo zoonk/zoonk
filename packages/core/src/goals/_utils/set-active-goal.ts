@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 
 export async function setActiveGoal(
   tx: TransactionClient,
@@ -11,35 +11,36 @@ export async function setActiveGoal(
   if (organizationId) {
     const organizationUser = { organizationId, userId };
 
-    const current = await tx.brandPerson.findUnique({
-      select: { currentGoalId: true },
-      where: { organizationUser },
+    const current = await tx.query.brandPeople.findFirst({
+      columns: { currentGoalId: true },
+      where: { ...organizationUser },
     });
 
     if (current?.currentGoalId === activeGoalId) {
       return false;
     }
 
-    await tx.brandPerson.upsert({
-      create: { ...organizationUser, currentGoalId: activeGoalId },
-      update: { currentGoalId: activeGoalId },
-      where: { organizationUser },
-    });
+    await tx
+      .insert(tables.brandPeople)
+      .values({ ...organizationUser, currentGoalId: activeGoalId })
+      .onConflictDoUpdate({
+        set: { currentGoalId: activeGoalId },
+        target: [tables.brandPeople.organizationId, tables.brandPeople.userId],
+      });
 
     return true;
   }
 
-  const current = await tx.userLearningProfile.findUnique({ where: { userId } });
+  const current = await tx.query.userLearningProfiles.findFirst({ where: { userId } });
 
   if (current?.activeGoalId === activeGoalId) {
     return false;
   }
 
-  await tx.userLearningProfile.upsert({
-    create: { activeGoalId, userId },
-    update: { activeGoalId },
-    where: { userId },
-  });
+  await tx
+    .insert(tables.userLearningProfiles)
+    .values({ activeGoalId, userId })
+    .onConflictDoUpdate({ set: { activeGoalId }, target: tables.userLearningProfiles.userId });
 
   return true;
 }

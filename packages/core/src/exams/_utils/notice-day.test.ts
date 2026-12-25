@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type Goal } from "@zoonk/db";
-import { goalFixture, planChangeFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { planChangeFixture } from "@zoonk/testing/fixtures/plan-changes";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";

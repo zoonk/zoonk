@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   brandFixture,
@@ -72,10 +72,10 @@ describe(findOrCreateProductCourse, () => {
     const { announced, product } = await storedProduct();
     const made = await findOrCreateProductCourse(request({ productId: product.id }));
 
-    await prisma.course.update({
-      data: { productReleaseId: announced.id },
-      where: { id: made.course.id },
-    });
+    await db
+      .update(tables.courses)
+      .set({ productReleaseId: announced.id })
+      .where(eq(tables.courses.id, made.course.id));
 
     const found = await findOrCreateProductCourse(request({ productId: product.id }));
 

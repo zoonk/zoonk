@@ -79,9 +79,9 @@ export async function lessonStopProgress({
   const progress = { lessonId, since, userId, version };
 
   const [rows, answers] = await Promise.all([
-    client.step.findMany({
+    client.query.steps.findMany({
+      columns: { id: true, kind: true },
       orderBy: { position: "asc" },
-      select: { id: true, kind: true },
       where: { lessonId, ...stepsOfVersion(version) },
     }),
     loadProgressAnswers(progress),

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { type NewsletterSource } from "@zoonk/db/enums";
 import { type NewsletterSignupInput } from "./newsletter-contract";
 
@@ -12,8 +12,8 @@ export async function subscribeEmailToNewsletter({
   locale,
   source,
 }: NewsletterSignupInput & { source: Exclude<NewsletterSource, "app"> }): Promise<void> {
-  await prisma.newsletterSubscriber.createMany({
-    data: [{ email, locale, source }],
-    skipDuplicates: true,
-  });
+  await db
+    .insert(tables.newsletterSubscribers)
+    .values([{ email, locale, source }])
+    .onConflictDoNothing();
 }

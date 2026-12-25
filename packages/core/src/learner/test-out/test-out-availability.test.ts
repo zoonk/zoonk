@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
@@ -20,15 +20,15 @@ async function setup() {
   vi.setSystemTime(new Date("2026-10-13T04:00:00Z"));
   const [fixture, library] = await Promise.all([signedInCourseGoal(), aiOrganizationFixture()]);
 
-  await prisma.course.update({
-    data: { organizationId: library.id },
-    where: { id: fixture.course.id },
-  });
+  await db
+    .update(tables.courses)
+    .set({ organizationId: library.id })
+    .where(eq(tables.courses.id, fixture.course.id));
 
-  await prisma.goal.update({
-    data: { timezone: "America/Sao_Paulo" },
-    where: { id: fixture.goal.id },
-  });
+  await db
+    .update(tables.goals)
+    .set({ timezone: "America/Sao_Paulo" })
+    .where(eq(tables.goals.id, fixture.goal.id));
 
   const chapterId = fixture.chapters[0]?.id ?? "";
 
@@ -78,10 +78,15 @@ describe("test-out offers after a failed test", () => {
   it("removes every offer when the plan has nothing the chapter's test can skip", async () => {
     const fixture = await setup();
 
-    await prisma.planItem.updateMany({
-      data: { status: "testedOut" },
-      where: { chapterId: fixture.chapterId, planId: fixture.items[0]?.planId },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "testedOut" })
+      .where(
+        matching.planItems({
+          chapterId: fixture.chapterId,
+          planId: foundRow(fixture.items).planId,
+        }),
+      );
 
     await expect(readOffers(fixture)).resolves.toMatchObject({
       chapter: { available: false },
@@ -92,10 +97,10 @@ describe("test-out offers after a failed test", () => {
   it("recognizes studying a chapter's lesson when the plan schedules its whole chapter", async () => {
     const fixture = await setup();
 
-    await prisma.planItem.update({
-      data: { kind: "chapter", lessonId: null },
-      where: { id: fixture.items[0]?.id },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ kind: "chapter", lessonId: null })
+      .where(eq(tables.planItems.id, foundRow(fixture.items[0]).id));
 
     await failedTestOut(fixture);
 

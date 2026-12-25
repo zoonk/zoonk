@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, matching, tables } from "@zoonk/db";
 
 /**
  * Takes `key` for work about to run unless someone took it less than `ttlMs` ago; an older claim was
@@ -11,14 +11,16 @@ export async function takeWorkClaim(
 ): Promise<Date | null> {
   const now = new Date();
 
-  await db.workClaim.deleteMany({
-    where: { createdAt: { lte: new Date(now.getTime() - ttlMs) }, key },
-  });
+  await db
+    .delete(tables.workClaims)
+    .where(matching.workClaims({ createdAt: { lte: new Date(now.getTime() - ttlMs) }, key }));
 
-  const { count } = await db.workClaim.createMany({
-    data: [{ createdAt: now, key, userId }],
-    skipDuplicates: true,
-  });
+  const { rowCount } = await db
+    .insert(tables.workClaims)
+    .values({ createdAt: now, key, userId })
+    .onConflictDoNothing();
+
+  const count = rowCount ?? 0;
 
   return count > 0 ? now : null;
 }
@@ -28,6 +30,10 @@ export async function releaseWorkClaim(
   db: TransactionClient,
   { claimedAt, key }: { claimedAt: Date; key: string },
 ): Promise<boolean> {
-  const { count } = await db.workClaim.deleteMany({ where: { createdAt: claimedAt, key } });
+  const { rowCount } = await db
+    .delete(tables.workClaims)
+    .where(matching.workClaims({ createdAt: { eq: claimedAt }, key }));
+
+  const count = rowCount ?? 0;
   return count > 0;
 }

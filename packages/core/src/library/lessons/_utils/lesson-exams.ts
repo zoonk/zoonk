@@ -1,5 +1,5 @@
 import "server-only";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, type Filter, db } from "@zoonk/db";
 import { type CandidateExam, toCandidateExam } from "../../exams/candidate-exams";
 import { asksShortAnswers, readGoalExamFormats } from "../../exams/short-answers";
 import { MissingExamWordsError } from "../../exams/words/exam-words";
@@ -32,11 +32,11 @@ async function wordedLessonExams(blueprints: ExamBlueprint[], language: string) 
 export async function loadLessonExams(
   input: LessonGoalsOf & { language: string },
 ): Promise<CandidateExam[]> {
-  const blueprints = await prisma.examBlueprint.findMany({
+  const blueprints = await db.query.examBlueprints.findMany({
     orderBy: { updatedAt: "desc" },
     where: {
-      goals: { some: { kind: "exam", language: input.language, ...lessonGoalsFilter(input) } },
-      ownerId: null,
+      goals: { kind: "exam", language: input.language, ...lessonGoalsFilter(input) },
+      ownerId: { isNull: true },
     },
   });
 
@@ -49,13 +49,13 @@ export async function loadLessonExams(
 export async function loadLessonShortAnswers(
   input: LessonGoalsOf & { language: string },
 ): Promise<boolean> {
-  const goals = { ...lessonGoalsFilter(input), language: input.language };
+  const goals = { ...lessonGoalsFilter(input), language: input.language } satisfies Filter<"goals">;
 
   const [blueprints, noticeGoals] = await Promise.all([
-    prisma.examBlueprint.findMany({ where: { goals: { some: goals } } }),
-    prisma.goal.findMany({
-      select: { details: true, kind: true },
-      where: { ...goals, examBlueprintId: null, kind: "exam" },
+    db.query.examBlueprints.findMany({ where: { goals } }),
+    db.query.goals.findMany({
+      columns: { details: true, kind: true },
+      where: { ...goals, examBlueprintId: { isNull: true }, kind: "exam" },
     }),
   ]);
 

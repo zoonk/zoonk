@@ -1,7 +1,7 @@
 import "server-only";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { type TutorLink } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
-import { type Goal, prisma } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import {
   NO_CONNECTIONS,
@@ -49,13 +49,10 @@ async function loadLessonFacts({
     return new Map();
   }
 
-  const lessons = await prisma.lesson.findMany({
-    select: {
-      canDo: true,
-      id: true,
-      skills: { orderBy: { createdAt: "asc" }, select: { skillId: true } },
-    },
-    where: { id: { in: lessonIds } },
+  const lessons = await db.query.lessons.findMany({
+    columns: { canDo: true, id: true },
+    where: { id: { in: [...lessonIds] } },
+    with: { skills: { columns: { skillId: true }, orderBy: { createdAt: "asc" } } },
   });
 
   const connections = goal.kind === "learn" && graph ? readGoalConnections(graph) : NO_CONNECTIONS;
@@ -110,7 +107,7 @@ export async function loadPlanDayContext({
 }): Promise<Pick<PlanScopeContext, "challenges" | "mocksInPlan" | "today">> {
   const now = new Date();
   const facts = await loadPathFacts({ goal, now });
-  const next = facts && (await buildGoalNext({ client: prisma, facts, goal, now }));
+  const next = facts && (await buildGoalNext({ client: db, facts, goal, now }));
   const end = plan.stages.find((stage) => stage.state === "current")?.end;
 
   // A mock the learner dated comes first, beside the block or without one, then a stage's mistakes.

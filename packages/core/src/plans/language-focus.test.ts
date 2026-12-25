@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -41,8 +41,9 @@ async function setup(details: Record<string, unknown> = AIMED) {
 }
 
 function readDetails(goalId: string) {
-  return prisma.goal
-    .findUniqueOrThrow({ select: { details: true }, where: { id: goalId } })
+  return db.query.goals
+    .findFirst({ columns: { details: true }, where: { id: goalId } })
+    .then(foundRow)
     .then((goal) => goal.details);
 }
 
@@ -57,7 +58,7 @@ describe("a language goal's focus as a plan change", () => {
 
     await expect(readPlanFocus(goal.id)).resolves.toBe("balanced");
 
-    const before = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const before = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
     const result = await changeGoalPath({ goalId: goal.id, input: TO_CONVERSATION });
 
     expect(result).toMatchObject({ change: { canUndo: true }, status: "applied" });
@@ -69,7 +70,7 @@ describe("a language goal's focus as a plan change", () => {
 
     await expect(readPlanFocus(goal.id)).resolves.toBe("conversation");
 
-    const after = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+    const after = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
     expect(after.inputsKey).not.toBe(before.inputsKey);
   });
@@ -104,7 +105,7 @@ describe("a language goal's focus as a plan change", () => {
     "refuses a focus for a goal that can't have one ($kind, $details.reason)",
     async ({ details, kind }) => {
       const { goal } = await setup(details);
-      await prisma.goal.update({ data: { kind }, where: { id: goal.id } });
+      await db.update(tables.goals).set({ kind }).where(eq(tables.goals.id, goal.id));
 
       await expect(
         changeGoalPath({ goalId: goal.id, input: TO_CONVERSATION }),

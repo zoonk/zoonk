@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type MistakePracticeInput } from "../contract";
@@ -29,9 +29,7 @@ export async function startPracticeRound({
   const id = run.roundId;
   const scope = practiceScopeKey(run);
 
-  const existing = await prisma.mistakePracticeRound.findUnique({
-    where: { userId_id: { id, userId } },
-  });
+  const existing = await db.query.mistakePracticeRounds.findFirst({ where: { id, userId } });
 
   if (existing) {
     if (existing.scope !== scope || existing.endedAt || !existing.mistakeIds.includes(mistakeId)) {
@@ -60,8 +58,8 @@ export async function startPracticeRound({
   const localDate = getDateInTimeZone({ date: new Date(), timeZone });
 
   return writeLearnerChange({ userId }, async (tx) => {
-    const current = await tx.mistakePracticeRound.findFirst({
-      where: { endedAt: null, scope, userId },
+    const current = await tx.query.mistakePracticeRounds.findFirst({
+      where: { endedAt: { isNull: true }, scope, userId },
     });
 
     // A block's run is one run on any day; a notebook run is the day's.
@@ -74,10 +72,15 @@ export async function startPracticeRound({
         return unchanged(true);
       }
 
-      await tx.mistakePracticeRound.update({
-        data: { seenLessonIds: { push: lessonId } },
-        where: { userId_id: { id, userId } },
-      });
+      foundRow(
+        await tx
+          .update(tables.mistakePracticeRounds)
+          .set({
+            seenLessonIds: sql`array_append(${tables.mistakePracticeRounds.seenLessonIds}, ${lessonId})`,
+          })
+          .where(matching.mistakePracticeRounds({ id, userId }))
+          .returning({ userId: tables.mistakePracticeRounds.userId }),
+      );
 
       return true;
     }
@@ -96,24 +99,27 @@ export async function startPracticeRound({
         return unchanged(false);
       }
 
-      await tx.mistakePracticeRound.update({
-        data: { endedAt: new Date() },
-        where: { userId_id: { id: current.id, userId } },
-      });
+      foundRow(
+        await tx
+          .update(tables.mistakePracticeRounds)
+          .set({ endedAt: new Date() })
+          .where(matching.mistakePracticeRounds({ id: current.id, userId }))
+          .returning({ userId: tables.mistakePracticeRounds.userId }),
+      );
     }
 
-    const created = await tx.mistakePracticeRound.createMany({
-      data: {
+    const created = await tx
+      .insert(tables.mistakePracticeRounds)
+      .values({
         id,
         localDate,
         mistakeIds: batch.practice.map(({ mistakeId: member }) => member),
         scope,
         seenLessonIds: lessonId ? [lessonId] : [],
         userId,
-      },
-      skipDuplicates: true,
-    });
+      })
+      .onConflictDoNothing();
 
-    return created.count === 1 || unchanged(false);
+    return (created.rowCount ?? 0) === 1 || unchanged(false);
   });
 }

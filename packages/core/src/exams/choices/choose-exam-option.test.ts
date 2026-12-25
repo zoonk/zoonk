@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterLessonFixture,
@@ -66,7 +66,7 @@ async function setup({ built = true }: { built?: boolean } = {}) {
 }
 
 async function loadChoices(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({ where: { id: planId } });
+  const plan = foundRow(await db.query.plans.findFirst({ where: { id: planId } }));
   return parsePlanSettings(plan.settings).examChoices;
 }
 
@@ -116,10 +116,10 @@ describe("exam option choices", () => {
     async (built) => {
       const { goal, plan } = await setup({ built });
 
-      await prisma.plan.update({
-        data: { settings: { examSubjects: ["Física", MATH] } },
-        where: { id: plan.id },
-      });
+      await db
+        .update(tables.plans)
+        .set({ settings: { examSubjects: ["Física", MATH] } })
+        .where(eq(tables.plans.id, plan.id));
 
       const choose = (subject: string) =>
         choosePathExamOption({
@@ -134,7 +134,7 @@ describe("exam option choices", () => {
 
       await expect(choose(LANGUAGES)).resolves.toMatchObject({ status: "applied" });
 
-      const saved = await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } });
+      const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
 
       expect(parsePlanSettings(saved.settings)).toMatchObject({
         examChoices: [],
@@ -151,7 +151,7 @@ describe("exam option choices", () => {
       status: "applied",
     });
 
-    await expect(prisma.plan.findUnique({ where: { id: plan.id } })).resolves.toMatchObject({
+    await expect(db.query.plans.findFirst({ where: { id: plan.id } })).resolves.toMatchObject({
       inputsKey: expect.stringMatching(/^stages:/u),
     });
 
@@ -180,7 +180,7 @@ describe("exam option choices", () => {
 
     const changeId = result.status === "applied" ? (result.change?.id ?? "") : "";
 
-    const change = await prisma.planChange.findUniqueOrThrow({ where: { id: changeId } });
+    const change = foundRow(await db.query.planChanges.findFirst({ where: { id: changeId } }));
 
     expect(change.payload).toMatchObject({
       operations: [{ group: FOREIGN, kind: "setExamChoice", subjects: [SPANISH] }],
@@ -221,7 +221,10 @@ describe("exam option choices", () => {
     ]);
 
     await expect(
-      prisma.followUp.findMany({ select: { key: true, kind: true }, where: { userId: user.id } }),
+      db.query.followUps.findMany({
+        columns: { key: true, kind: true },
+        where: { userId: user.id },
+      }),
     ).resolves.toStrictEqual([{ key: goal.id, kind: "prepareGoalLessons" }]);
   });
 
@@ -233,9 +236,9 @@ describe("exam option choices", () => {
 
     expect(again).toStrictEqual({ change: null, onboardingMissions: null, status: "applied" });
 
-    await expect(prisma.planChange.count({ where: { plan: { goalId: goal.id } } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.planChanges, matching.planChanges({ plan: { goalId: goal.id } })),
+    ).resolves.toBe(1);
   });
 
   it("keeps the option for the planner when the plan isn't built yet", async () => {
@@ -372,10 +375,12 @@ describe("exam option choices", () => {
 
       await replanWaitingGoal(goal.id);
 
-      const current = await prisma.plan.findUniqueOrThrow({
-        include: { items: { orderBy: { position: "asc" }, where: { status: "todo" } } },
-        where: { goalId: goal.id },
-      });
+      const current = foundRow(
+        await db.query.plans.findFirst({
+          where: { goalId: goal.id },
+          with: { items: { orderBy: { position: "asc" }, where: { status: "todo" } } },
+        }),
+      );
 
       expect(current.items.map((item) => item.lessonId)).toStrictEqual(
         expect.arrayContaining(written),

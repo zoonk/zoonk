@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getPasskeysCacheTag } from "../cache/tags";
@@ -14,15 +14,15 @@ async function approvesChanges(user: { id: string; role?: string | null }): Prom
     return true;
   }
 
-  const member = await prisma.member.findFirst({
-    select: { id: true },
+  const member = await db.query.members.findFirst({
+    columns: { id: true },
     where: {
-      organization: { brandSite: { claimedAt: { not: null }, removedAt: null } },
+      organization: { brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } } },
       userId: user.id,
     },
   });
 
-  return member !== null;
+  return Boolean(member);
 }
 
 /** The signed-in person's passkeys, oldest first. Null when they have nothing to approve with one. */
@@ -37,9 +37,9 @@ export async function getPasskeys(): Promise<PasskeyView[] | null> {
 
   cacheTag(getPasskeysCacheTag(session.user.id));
 
-  return prisma.passkey.findMany({
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { createdAt: true, id: true, name: true },
+  return db.query.passkeys.findMany({
+    columns: { createdAt: true, id: true, name: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { userId: session.user.id },
   });
 }

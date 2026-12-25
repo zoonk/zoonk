@@ -12,7 +12,7 @@ import {
   recordGptLiveUsage,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/language/live-conversation-models";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
@@ -69,7 +69,7 @@ async function call(providers: readonly LiveCallProvider[] = GEMINI_FIRST) {
 }
 
 function connection(id: string) {
-  return prisma.liveCallConnection.findUniqueOrThrow({ where: { id } });
+  return db.query.liveCallConnections.findFirst({ where: { id } }).then(foundRow);
 }
 
 function geminiIsDown() {
@@ -99,7 +99,7 @@ describe("a live call's fallback", () => {
     });
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversation.id } }),
+      db.query.languageConversations.findFirst({ where: { id: conversation.id } }).then(foundRow),
     ).resolves.toMatchObject({ liveModel: GEMINI });
 
     expect(createGptLiveSession).not.toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe("a live call's fallback", () => {
     expect(row.providerSessionId).toMatch(/^gpt-/u);
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversation.id } }),
+      db.query.languageConversations.findFirst({ where: { id: conversation.id } }).then(foundRow),
     ).resolves.toMatchObject({ liveModel: GPT });
 
     // One reservation, and the learner pays for the time they were on, at the price of who took it.
@@ -139,7 +139,7 @@ describe("a live call's fallback", () => {
     await endLiveCall({ connectionId, reason: "learner" });
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toMatchObject([{ costMicros: getGptLiveCostMicros(60), seconds: 60 }]);
   });
 
@@ -191,7 +191,7 @@ describe("a live call's fallback", () => {
     );
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toMatchObject([{ costMicros: getLiveCallReservationMicros(120) }]);
   });
 
@@ -204,7 +204,7 @@ describe("a live call's fallback", () => {
     await expect(connection(connectionId)).resolves.toMatchObject({ state: "ended" });
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toMatchObject([{ seconds: 0 }]);
   });
 
@@ -233,7 +233,7 @@ describe("a live call's fallback", () => {
       expect(row).toMatchObject({ costMicros: 0, providerSessionId: null, startedAt: null });
 
       await expect(
-        prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+        db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
       ).resolves.toMatchObject([{ costMicros: 0, seconds: 0 }]);
     },
   );
@@ -259,7 +259,7 @@ describe("a live call's fallback", () => {
     expect(createGptLiveSession).not.toHaveBeenCalled();
 
     await expect(
-      prisma.languageConversation.findUniqueOrThrow({ where: { id: conversation.id } }),
+      db.query.languageConversations.findFirst({ where: { id: conversation.id } }).then(foundRow),
     ).resolves.toMatchObject({ startedAt: null });
   });
 
@@ -349,7 +349,7 @@ describe("a live call's fallback", () => {
     await endLiveCall({ connectionId, reason: "deadline" });
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "conversation", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
     ).resolves.toMatchObject([{ seconds: 0 }]);
   });
 
@@ -364,10 +364,10 @@ describe("a live call's fallback", () => {
 
     const goal = await goalFixture({ organizationId, userId: user.id });
 
-    await prisma.languageConversation.update({
-      data: { goalId: goal.id },
-      where: { id: conversation.id },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ goalId: goal.id })
+      .where(eq(tables.languageConversations.id, conversation.id));
 
     await expect(offer()).resolves.toMatchObject({ protocol: "gemini-live", status: "ready" });
   });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { NAME_MAX_LENGTH, NAME_TOO_LONG_ERROR_CODE } from "./name-rules";
 import { auth } from "./testing";
@@ -36,7 +36,7 @@ describe("name limit", () => {
       }),
     ).rejects.toMatchObject({ body: { code: NAME_TOO_LONG_ERROR_CODE }, statusCode: 400 });
 
-    await expect(prisma.user.findUnique({ where: { email } })).resolves.toBeNull();
+    await expect(db.query.users.findFirst({ where: { email } })).resolves.toBeUndefined();
   });
 
   it("refuses a name sent to Better Auth's update endpoint as anything but text", async () => {
@@ -49,8 +49,8 @@ describe("name limit", () => {
       }),
     ).rejects.toMatchObject({ statusCode: 400 });
 
-    await expect(prisma.user.findUniqueOrThrow({ where: { email } })).resolves.toMatchObject({
-      name: "Ana",
-    });
+    await expect(
+      db.query.users.findFirst({ where: { email } }).then(foundRow),
+    ).resolves.toMatchObject({ name: "Ana" });
   });
 });

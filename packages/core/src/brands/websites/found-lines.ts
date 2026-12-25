@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
 import { getProductLines } from "../directory/_utils/page-line";
 import { type FoundProduct } from "./findings";
 
@@ -6,12 +6,12 @@ type FoundWithId = FoundProduct & { id: string };
 
 /** Two websites' products can be added at once, and each writes a page's whole list. */
 async function lockPages(tx: TransactionClient, organizationId: string) {
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT id FROM brand_pages WHERE organization_id = ${organizationId}::uuid
     ORDER BY id FOR NO KEY UPDATE
-  `;
+  `);
 
-  return tx.brandPage.findMany({ where: { organizationId } });
+  return tx.query.brandPages.findMany({ where: { organizationId } });
 }
 
 /** A line the company wrote itself stays, out of sight, for when its product comes back. */
@@ -24,14 +24,16 @@ export async function dropFoundLines(
 
   await Promise.all(
     pages.map((page) =>
-      tx.brandPage.update({
-        data: {
+      tx
+        .update(tables.brandPages)
+        .set({
           productLines: getProductLines(page).filter(
             ({ line, productId }) => found.get(productId)?.[page.language] !== line,
           ),
-        },
-        where: { id: page.id },
-      }),
+        })
+        .where(eq(tables.brandPages.id, page.id))
+        .returning()
+        .then(foundRow),
     ),
   );
 }
@@ -51,9 +53,13 @@ export async function addFoundLines(
 ): Promise<void> {
   const pages = await lockPages(tx, organizationId);
 
-  const shown = await tx.product.findMany({
-    select: { id: true },
-    where: { archivedAt: null, id: { notIn: products.map(({ id }) => id) }, organizationId },
+  const shown = await tx.query.products.findMany({
+    columns: { id: true },
+    where: {
+      archivedAt: { isNull: true },
+      id: { notIn: products.map(({ id }) => id) },
+      organizationId,
+    },
   });
 
   const shownIds = new Set(shown.map(({ id }) => id));
@@ -69,10 +75,12 @@ export async function addFoundLines(
         return line && !written.has(id) ? [{ line, productId: id }] : [];
       });
 
-      return tx.brandPage.update({
-        data: { productLines: lines.toSpliced(second, 0, ...added) },
-        where: { id: page.id },
-      });
+      return tx
+        .update(tables.brandPages)
+        .set({ productLines: lines.toSpliced(second, 0, ...added) })
+        .where(eq(tables.brandPages.id, page.id))
+        .returning()
+        .then(foundRow);
     }),
   );
 }

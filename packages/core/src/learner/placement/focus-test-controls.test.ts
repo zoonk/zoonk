@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { describe, expect, it } from "vitest";
 import { PLAN_SHOWN, examTestGoalFixture } from "../_test-utils/exam-test-goal";
@@ -20,13 +20,13 @@ describe(updateFocusTest, () => {
       status: "ready",
     });
 
-    const first = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+    const first = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
 
     await dismiss();
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      details: first.details,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ details: first.details });
   });
 
   it("has no controls for a goal that isn't an exam, or for another learner's", async () => {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   brandMemberFixture,
@@ -51,10 +51,12 @@ async function prepare({
 }
 
 function readSite(organizationId: string) {
-  return prisma.brandSite.findUniqueOrThrow({
-    select: { languages: true, monthlyLimitMicros: true, paysJobPrep: true },
-    where: { organizationId },
-  });
+  return db.query.brandSites
+    .findFirst({
+      columns: { languages: true, monthlyLimitMicros: true, paysJobPrep: true },
+      where: { organizationId },
+    })
+    .then(foundRow);
 }
 
 describe("what a company's own AI prepares for its person to sign", () => {
@@ -67,16 +69,18 @@ describe("what a company's own AI prepares for its person to sign", () => {
     const id = randomUUID();
     const address = `days-${id.slice(0, 13)}`;
 
-    const { slug } = await prisma.organization.update({
-      data: { domain: `co${id.replaceAll("-", "")}.com` },
-      where: { id: organizationId },
-    });
+    const { slug } = foundRow(
+      await db
+        .update(tables.organizations)
+        .set({ domain: `co${id.replaceAll("-", "")}.com` })
+        .where(eq(tables.organizations.id, organizationId))
+        .returning(),
+    );
 
     const readSlug = () =>
-      prisma.organization.findUniqueOrThrow({
-        select: { slug: true },
-        where: { id: organizationId },
-      });
+      db.query.organizations
+        .findFirst({ columns: { slug: true }, where: { id: organizationId } })
+        .then(foundRow);
 
     const before = await readSite(organizationId);
 

@@ -1,4 +1,4 @@
-import { type TransactionClient, sql } from "@zoonk/db";
+import { type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
 import { z } from "zod";
 import {
   getCourseEditionProblem,
@@ -43,9 +43,11 @@ async function resolve(
       return refuse("The courses no longer share a family.");
     }
 
-    await db.$queryRaw`SELECT id FROM course_families WHERE id = ${course.familyId}::uuid FOR NO KEY UPDATE`;
+    await db.execute(
+      sql`SELECT id FROM course_families WHERE id = ${course.familyId}::uuid FOR NO KEY UPDATE`,
+    );
 
-    const members = await db.course.count({ where: { familyId: course.familyId } });
+    const members = await db.$count(tables.courses, eq(tables.courses.familyId, course.familyId));
 
     if (detachIds.length === 2 && members !== 2) {
       return refuse("The family gained editions after the link was applied.");
@@ -85,14 +87,18 @@ function editionHandler(op: EditionOp) {
   return defineFixHandler({
     apply: async (tx, { detachIds, editionId, id, sourceFamilyId }) => {
       if (detachIds) {
-        await tx.$executeRaw`UPDATE plans p SET graph = p.graph - 'editionCandidate'
+        await tx.execute(sql`UPDATE plans p SET graph = p.graph - 'editionCandidate'
         FROM goals g, courses member
         WHERE p.goal_id = g.id AND p.graph ? 'editionCandidate'
           AND member.family_id = ${sourceFamilyId}::uuid
-          AND ((g.source_course_id = ANY(${detachIds}::uuid[]) AND g.primary_course_id = member.id)
-            OR (g.primary_course_id = ANY(${detachIds}::uuid[]) AND g.source_course_id = member.id))`;
+          AND ((g.source_course_id = ANY(${sql.param(detachIds)}::uuid[]) AND g.primary_course_id = member.id)
+            OR (g.primary_course_id = ANY(${sql.param(detachIds)}::uuid[]) AND g.source_course_id = member.id))`);
 
-        await tx.course.updateMany({ data: { familyId: null }, where: { id: { in: detachIds } } });
+        await tx
+          .update(tables.courses)
+          .set({ familyId: null })
+          .where(matching.courses({ id: { in: [...detachIds] } }));
+
         return;
       }
 
@@ -138,7 +144,7 @@ function editionHandler(op: EditionOp) {
         id: change.id,
       }),
     stored,
-    table: sql`courses`,
+    table: "courses",
     targets: ({ editionId, id }) =>
       [id, editionId].map((courseId) => ({ id: courseId, model, part: "familyId" })),
     toProposed: ({ detachIds, editionId, id }): Link => ({ detachIds, editionId, id }),

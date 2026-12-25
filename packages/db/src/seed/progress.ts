@@ -1,0 +1,93 @@
+import { type TransactionClient, tables } from "../index";
+import { type SeedUsers } from "./users";
+
+export function seededRandom(seed: number) {
+  const x = Math.sin(seed) * 10_000;
+  return x - Math.floor(x);
+}
+
+function buildOwnerDailyProgress(
+  today: Date,
+  userId: string,
+): {
+  brainPowerEarned: number;
+  correctAnswers: number;
+  date: Date;
+  dayOfWeek: number;
+  energyAtEnd: number;
+  incorrectAnswers: number;
+  lessonsCompleted: number;
+  timeSpentSeconds: number;
+  userId: string;
+}[] {
+  const indices = Array.from({ length: 90 }, (_, i) => 89 - i);
+
+  return indices
+    .filter((i) => {
+      // sin(0) is 0, which would always skip today.
+      const seed = (i + 1) * 12_345;
+      return seededRandom(seed) > 0.15;
+    })
+    .map((i) => {
+      const date = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
+      const seed = (i + 1) * 12_345;
+      const monthsAgo = Math.floor(i / 30);
+      const baseEnergy = 72 - monthsAgo * 5;
+      const energyVariation = (seededRandom(seed + 1) - 0.5) * 15;
+
+      return {
+        brainPowerEarned: 150 + Math.floor(seededRandom(seed + 2) * 350),
+        correctAnswers: 12 + Math.floor(seededRandom(seed + 4) * 25),
+        date,
+        dayOfWeek: date.getUTCDay(),
+        energyAtEnd: Math.max(20, Math.min(95, baseEnergy + energyVariation)),
+        incorrectAnswers: 1 + Math.floor(seededRandom(seed + 5) * 6),
+        lessonsCompleted: 2 + Math.floor(seededRandom(seed + 6) * 8),
+        timeSpentSeconds: 900 + Math.floor(seededRandom(seed + 8) * 2100),
+        userId,
+      };
+    });
+}
+
+async function seedUserProgress(db: TransactionClient, users: SeedUsers, now: Date) {
+  await Promise.all([
+    db
+      .insert(tables.userProgress)
+      .values({
+        currentEnergy: 72.5,
+        lastActiveAt: now,
+        totalBrainPower: BigInt(15_750),
+        userId: users.owner.id,
+      })
+      .onConflictDoNothing({ target: tables.userProgress.userId }),
+    db
+      .insert(tables.userProgress)
+      .values({
+        currentEnergy: 45.2,
+        lastActiveAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
+        totalBrainPower: BigInt(8500),
+        userId: users.admin.id,
+      })
+      .onConflictDoNothing({ target: tables.userProgress.userId }),
+    db
+      .insert(tables.userProgress)
+      .values({
+        currentEnergy: 15,
+        lastActiveAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+        totalBrainPower: BigInt(2100),
+        userId: users.member.id,
+      })
+      .onConflictDoNothing({ target: tables.userProgress.userId }),
+  ]);
+}
+
+export async function seedProgress(db: TransactionClient, users: SeedUsers): Promise<void> {
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+
+  await seedUserProgress(db, users, now);
+
+  const dailyProgressData = buildOwnerDailyProgress(today, users.owner.id);
+
+  await db.insert(tables.dailyProgress).values(dailyProgressData).onConflictDoNothing();
+}

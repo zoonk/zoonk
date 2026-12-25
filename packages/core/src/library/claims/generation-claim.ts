@@ -1,5 +1,5 @@
 import "server-only";
-import { type GenerationStatus, type TransactionClient, prisma } from "@zoonk/db";
+import { type GenerationStatus, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import {
   getCourseCacheTag,
@@ -23,10 +23,12 @@ type ClaimState = { runId: string | null; status: GenerationStatus | null };
 type ClaimTargetOps = {
   /** Runs each time the run holds the claim, so a retried step repeats it. */
   afterClaim?: (id: string) => Promise<unknown>;
-  claim: (db: TransactionClient, input: ClaimInput) => Promise<{ count: number }>;
-  finish: (input: ClaimInput & { status: "completed" | "failed" }) => Promise<{ count: number }>;
-  read: (db: TransactionClient, id: string) => Promise<ClaimState | null>;
-  reset?: (db: TransactionClient, id: string) => Promise<unknown>;
+  claim: (client: TransactionClient, input: ClaimInput) => Promise<{ rowCount: number | null }>;
+  finish: (
+    input: ClaimInput & { status: "completed" | "failed" },
+  ) => Promise<{ rowCount: number | null }>;
+  read: (client: TransactionClient, id: string) => Promise<ClaimState | undefined>;
+  reset?: (client: TransactionClient, id: string) => Promise<unknown>;
   tags: (id: string) => Promise<string[]> | string[];
 };
 
@@ -34,76 +36,84 @@ const CLAIMABLE_STATUSES: GenerationStatus[] = ["pending", "failed"];
 
 const CLAIM_TARGETS: Readonly<Record<LibraryGenerationTarget, ClaimTargetOps>> = {
   chapterOutline: {
-    claim: (db, { id, workflowRunId }) =>
-      db.chapter.updateMany({
-        data: { outlineRunId: workflowRunId, outlineStatus: "running" },
-        where: { id, outlineStatus: { in: CLAIMABLE_STATUSES } },
-      }),
+    claim: (client, { id, workflowRunId }) =>
+      client
+        .update(tables.chapters)
+        .set({ outlineRunId: workflowRunId, outlineStatus: "running" })
+        .where(matching.chapters({ id, outlineStatus: { in: [...CLAIMABLE_STATUSES] } })),
     finish: ({ id, status, workflowRunId }) =>
-      prisma.chapter.updateMany({
-        data: { outlineStatus: status },
-        where: { id, outlineRunId: workflowRunId, outlineStatus: "running" },
-      }),
-    read: async (db, id) => {
-      const chapter = await db.chapter.findUnique({ where: { id } });
+      db
+        .update(tables.chapters)
+        .set({ outlineStatus: status })
+        .where(matching.chapters({ id, outlineRunId: workflowRunId, outlineStatus: "running" })),
+    read: async (client, id) => {
+      const chapter = await client.query.chapters.findFirst({ where: { id } });
       return chapter && { runId: chapter.outlineRunId, status: chapter.outlineStatus };
     },
     tags: (id) => getChapterCacheTags(id),
   },
   courseOutline: {
-    claim: (db, { id, workflowRunId }) =>
-      db.course.updateMany({
-        data: { outlineRunId: workflowRunId, outlineStatus: "running" },
-        where: { OR: [{ outlineStatus: { in: CLAIMABLE_STATUSES } }, { outlineStatus: null }], id },
-      }),
+    claim: (client, { id, workflowRunId }) =>
+      client
+        .update(tables.courses)
+        .set({ outlineRunId: workflowRunId, outlineStatus: "running" })
+        .where(
+          matching.courses({
+            OR: [
+              { outlineStatus: { in: [...CLAIMABLE_STATUSES] } },
+              { outlineStatus: { isNull: true } },
+            ],
+            id,
+          }),
+        ),
     finish: ({ id, status, workflowRunId }) =>
-      prisma.course.updateMany({
-        data: { outlineStatus: status },
-        where: { id, outlineRunId: workflowRunId, outlineStatus: "running" },
-      }),
-    read: async (db, id) => {
-      const course = await db.course.findUnique({ where: { id } });
+      db
+        .update(tables.courses)
+        .set({ outlineStatus: status })
+        .where(matching.courses({ id, outlineRunId: workflowRunId, outlineStatus: "running" })),
+    read: async (client, id) => {
+      const course = await client.query.courses.findFirst({ where: { id } });
       return course && { runId: course.outlineRunId, status: course.outlineStatus };
     },
     tags: (id) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)],
   },
   lessonContent: {
-    afterClaim: (id) => prisma.$transaction((tx) => retireUnaskedQuestions(tx, { lessonId: id })),
-    claim: (db, { id, workflowRunId }) =>
-      db.lesson.updateMany({
-        data: { contentRunId: workflowRunId, contentStatus: "running" },
-        where: { contentStatus: { in: CLAIMABLE_STATUSES }, id },
-      }),
+    afterClaim: (id) => db.transaction((tx) => retireUnaskedQuestions(tx, { lessonId: id })),
+    claim: (client, { id, workflowRunId }) =>
+      client
+        .update(tables.lessons)
+        .set({ contentRunId: workflowRunId, contentStatus: "running" })
+        .where(matching.lessons({ contentStatus: { in: [...CLAIMABLE_STATUSES] }, id })),
     finish: ({ id, status, workflowRunId }) =>
-      prisma.lesson.updateMany({
-        data: { contentStatus: status },
-        where: { contentRunId: workflowRunId, contentStatus: "running", id },
-      }),
-    read: async (db, id) => {
-      const lesson = await db.lesson.findUnique({
-        omit: { spec: true, summary: true },
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: status })
+        .where(matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id })),
+    read: async (client, id) => {
+      const lesson = await client.query.lessons.findFirst({
+        columns: { spec: false, summary: false },
         where: { id },
       });
 
       return lesson && { runId: lesson.contentRunId, status: lesson.contentStatus };
     },
-    reset: (db, id) => startLessonVersion(db, id),
+    reset: (client, id) => startLessonVersion(client, id),
     tags: (id) => [getLibraryLessonCacheTag(id)],
   },
   lessonSpec: {
-    claim: (db, { id, workflowRunId }) =>
-      db.lesson.updateMany({
-        data: { specRunId: workflowRunId, specStatus: "running" },
-        where: { id, specStatus: { in: CLAIMABLE_STATUSES } },
-      }),
+    claim: (client, { id, workflowRunId }) =>
+      client
+        .update(tables.lessons)
+        .set({ specRunId: workflowRunId, specStatus: "running" })
+        .where(matching.lessons({ id, specStatus: { in: [...CLAIMABLE_STATUSES] } })),
     finish: ({ id, status, workflowRunId }) =>
-      prisma.lesson.updateMany({
-        data: { specStatus: status },
-        where: { id, specRunId: workflowRunId, specStatus: "running" },
-      }),
-    read: async (db, id) => {
-      const lesson = await db.lesson.findUnique({
-        omit: { spec: true, summary: true },
+      db
+        .update(tables.lessons)
+        .set({ specStatus: status })
+        .where(matching.lessons({ id, specRunId: workflowRunId, specStatus: "running" })),
+    read: async (client, id) => {
+      const lesson = await client.query.lessons.findFirst({
+        columns: { spec: false, summary: false },
         where: { id },
       });
 
@@ -132,7 +142,7 @@ function toClaimResult({
 }
 
 async function claimWith(
-  db: TransactionClient,
+  client: TransactionClient,
   {
     id,
     ops,
@@ -140,14 +150,14 @@ async function claimWith(
     workflowRunId,
   }: ClaimInput & { ops: ClaimTargetOps; target: LibraryGenerationTarget },
 ): Promise<{ changed: boolean; result: LibraryClaimResult }> {
-  const claim = await ops.claim(db, { id, workflowRunId });
+  const claim = await ops.claim(client, { id, workflowRunId });
 
-  if (claim.count > 0) {
-    await ops.reset?.(db, id);
+  if (claim.rowCount) {
+    await ops.reset?.(client, id);
     return { changed: true, result: "claimed" };
   }
 
-  const state = await ops.read(db, id);
+  const state = await ops.read(client, id);
 
   if (!state) {
     throw new Error(`Cannot claim ${target} for missing row ${id}.`);
@@ -166,8 +176,8 @@ export async function claimLibraryGeneration({
   const input = { id, ops, target, workflowRunId };
 
   const { changed, result } = ops.reset
-    ? await prisma.$transaction((tx) => claimWith(tx, input))
-    : await claimWith(prisma, input);
+    ? await db.transaction((tx) => claimWith(tx, input))
+    : await claimWith(db, input);
 
   if (result === "claimed") {
     await ops.afterClaim?.(id);
@@ -191,11 +201,11 @@ export async function finishLibraryGeneration({
   target: LibraryGenerationTarget;
 }): Promise<boolean> {
   const ops = CLAIM_TARGETS[target];
-  const { count } = await ops.finish({ id, status, workflowRunId });
+  const { rowCount } = await ops.finish({ id, status, workflowRunId });
 
-  if (count > 0) {
+  if (rowCount) {
     revalidateCourseContent(await ops.tags(id));
   }
 
-  return count > 0;
+  return Boolean(rowCount);
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, foundRow } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { settleFinishedLesson } from "../../brands/billing/charges";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -115,7 +115,7 @@ export async function finishLessonRun({
     const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
     const { completedAt } = lock;
 
-    const currentRun = await tx.learningEvent.findUniqueOrThrow({ where: { id: run.id } });
+    const currentRun = foundRow(await tx.query.learningEvents.findFirst({ where: { id: run.id } }));
 
     if (currentRun.endedAt) {
       return unchanged(null);

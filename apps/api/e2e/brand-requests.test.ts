@@ -3,7 +3,7 @@ import {
   type BrandRequestView,
   brandRequestViewSchema,
 } from "@zoonk/core/brands/problems/brand-request-contract";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
@@ -33,10 +33,10 @@ async function waitUntilRead(
 }
 
 function listPlanTitles(goalId: string) {
-  return prisma.planItem
+  return db.query.planItems
     .findMany({
+      columns: { titleSnapshot: true },
       orderBy: { position: "asc" },
-      select: { titleSnapshot: true },
       where: { kind: "lesson", plan: { goalId } },
     })
     .then((items) => items.map((item) => item.titleSnapshot));

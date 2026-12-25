@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -152,7 +152,10 @@ describe("mock answers in preparation's mastery evidence", () => {
     });
 
     await expect(
-      prisma.attempt.count({ where: { mockExamId: { not: null }, userId: user.id } }),
+      db.$count(
+        tables.attempts,
+        matching.attempts({ mockExamId: { isNotNull: true }, userId: user.id }),
+      ),
     ).resolves.toBe(9);
   });
 });

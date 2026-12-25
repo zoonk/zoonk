@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
@@ -130,9 +130,9 @@ describe("the learner's data the buddy looks up", () => {
     ]);
 
     await Promise.all([
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
       learningProfileFixture({
         activeGoalId: goal.id,
         buddyKind: "noodle",
@@ -190,7 +190,10 @@ describe("the learner's data the buddy looks up", () => {
     }
 
     await Promise.all([
-      prisma.goal.update({ data: { primaryCourseId: studied.course.id }, where: { id: goal.id } }),
+      db
+        .update(tables.goals)
+        .set({ primaryCourseId: studied.course.id })
+        .where(eq(tables.goals.id, goal.id)),
       learningEventFixture({
         contentIds: { chapterId: studied.chapters[0]?.id, lessonId: studied.lessons[0]?.[0]?.id },
         userId: user.id,

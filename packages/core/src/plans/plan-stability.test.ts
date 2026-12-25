@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
@@ -20,10 +20,12 @@ describe("path stability", () => {
     mockSession(user.id);
 
     const read = () =>
-      prisma.plan.findUniqueOrThrow({
-        include: { items: { orderBy: { position: "asc" } } },
-        where: { goalId: goal.id },
-      });
+      db.query.plans
+        .findFirst({
+          where: { goalId: goal.id },
+          with: { items: { orderBy: { position: "asc" } } },
+        })
+        .then(foundRow);
 
     const before = await read();
 

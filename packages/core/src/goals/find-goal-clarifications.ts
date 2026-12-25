@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type GoalClarification, readClarifications } from "./goal-clarifications";
 
 /**
@@ -13,8 +13,8 @@ export async function findGoalClarifications(goal: {
     return [];
   }
 
-  const draft = await prisma.onboardingDraft.findUnique({
-    select: { clarifications: true },
+  const draft = await db.query.onboardingDrafts.findFirst({
+    columns: { clarifications: true },
     where: { id: goal.onboardingDraftId },
   });
 

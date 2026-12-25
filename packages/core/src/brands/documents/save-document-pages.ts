@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandDocument, type Source, prisma } from "@zoonk/db";
+import { type BrandDocument, type Source, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { buildSourceIdentityKey, scopeCompanyKey } from "@zoonk/utils/identity-key";
 import { SOURCE_READ_VERSION, type SourceStructure } from "../../library/sources/source-contract";
 import { appendTextChange, summarizeTextChange } from "../../library/sources/text-change";
@@ -47,9 +47,9 @@ export async function saveChangedPage({
   };
   sourceId: string;
 }): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`;
-    const stored = await tx.source.findUniqueOrThrow({ where: { id: sourceId } });
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT id FROM sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`);
+    const stored = foundRow(await tx.query.sources.findFirst({ where: { id: sourceId } }));
 
     // Two connected addresses can hold one page, and the slower reading may have fetched it first.
     if (stored.fetchedAt > content.fetchedAt) {
@@ -61,21 +61,24 @@ export async function saveChangedPage({
       previous: stored.extractedText,
     });
 
-    await tx.source.update({
-      data: {
-        ...content,
-        ...(change && {
-          noticeFailures: 0,
-          unnoticedChangedAt: new Date(),
-          unnoticedChanges: stored.unnoticedChanges
-            ? appendTextChange({ earlier: stored.unnoticedChanges, later: change })
-            : change,
-          unnoticedFromHash: stored.unnoticedFromHash ?? stored.contentHash,
-          unnoticedRevision: { increment: 1 },
-        }),
-      },
-      where: { id: sourceId },
-    });
+    foundRow(
+      await tx
+        .update(tables.sources)
+        .set({
+          ...content,
+          ...(change && {
+            noticeFailures: 0,
+            unnoticedChangedAt: new Date(),
+            unnoticedChanges: stored.unnoticedChanges
+              ? appendTextChange({ earlier: stored.unnoticedChanges, later: change })
+              : change,
+            unnoticedFromHash: stored.unnoticedFromHash ?? stored.contentHash,
+            unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
+          }),
+        })
+        .where(eq(tables.sources.id, sourceId))
+        .returning({ id: tables.sources.id }),
+    );
   });
 }
 
@@ -93,10 +96,13 @@ async function savePage({
   const content = toContent(page);
 
   if (stored && stored.contentHash === page.contentHash) {
-    await prisma.source.update({
-      data: { fetchedAt: content.fetchedAt, title: page.title },
-      where: { id: stored.id },
-    });
+    foundRow(
+      await db
+        .update(tables.sources)
+        .set({ fetchedAt: content.fetchedAt, title: page.title })
+        .where(eq(tables.sources.id, stored.id))
+        .returning({ id: tables.sources.id }),
+    );
 
     return stored.id;
   }
@@ -109,8 +115,9 @@ async function savePage({
   const { organizationId } = document;
   const identityKey = getPageKey({ document, page });
 
-  const created = await prisma.source.upsert({
-    create: {
+  const [created] = await db
+    .insert(tables.sources)
+    .values({
       ...content,
       identityKey,
       kind: "official",
@@ -118,13 +125,17 @@ async function savePage({
       organizationId,
       structure: { images: 0, pages: null, topic: "product" },
       visibility: document.audience === "team" ? "private" : "public",
-    },
-    select: { id: true },
-    update: {},
-    where: { languageIdentity: { identityKey, language } },
-  });
+    })
+    .onConflictDoNothing({ target: [tables.sources.language, tables.sources.identityKey] })
+    .returning({ id: tables.sources.id });
 
-  return created.id;
+  const source =
+    created ??
+    foundRow(
+      await db.query.sources.findFirst({ columns: { id: true }, where: { identityKey, language } }),
+    );
+
+  return source.id;
 }
 
 /**
@@ -140,7 +151,7 @@ export async function saveDocumentPages({
   pages: readonly DocumentPage[];
   runId: string;
 }): Promise<string[]> {
-  const document = await prisma.brandDocument.findUnique({ where: { id: documentId, runId } });
+  const document = await db.query.brandDocuments.findFirst({ where: { id: documentId, runId } });
 
   if (!document) {
     return [];
@@ -150,8 +161,8 @@ export async function saveDocumentPages({
   const language = await getMainLanguage(organizationId);
   const keyed = new Map(pages.map((page) => [getPageKey({ document, page }), page]));
 
-  const stored = await prisma.source.findMany({
-    select: { contentHash: true, id: true, identityKey: true },
+  const stored = await db.query.sources.findMany({
+    columns: { contentHash: true, id: true, identityKey: true },
     where: { identityKey: { in: [...keyed.keys()] }, organizationId },
   });
 
@@ -161,10 +172,12 @@ export async function saveDocumentPages({
     [...keyed].map(([key, page]) => savePage({ document, language, page, stored: byKey.get(key) })),
   );
 
-  await prisma.brandDocumentSource.createMany({
-    data: sourceIds.map((sourceId) => ({ documentId, sourceId })),
-    skipDuplicates: true,
-  });
+  if (sourceIds.length > 0) {
+    await db
+      .insert(tables.brandDocumentSources)
+      .values(sourceIds.map((sourceId) => ({ documentId, sourceId })))
+      .onConflictDoNothing();
+  }
 
   return sourceIds;
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { translateAcademy } from "@zoonk/ai/tasks/brands/translate-academy";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
 import { Response as PageResponse, fetch } from "undici";
@@ -34,7 +34,11 @@ async function page(): Promise<PageToPublish> {
 
   const { organizationId } = request.job;
   const runId = randomUUID();
-  await prisma.brandSite.update({ data: { runId }, where: { organizationId } });
+
+  await db
+    .update(tables.brandSites)
+    .set({ runId })
+    .where(eq(tables.brandSites.organizationId, organizationId));
 
   return {
     kind: "business",
@@ -63,9 +67,9 @@ describe("Making a company page", () => {
     // The step that ran again after its page committed.
     await expect(publishPage(first)).resolves.toBe(true);
 
-    const [product] = await prisma.product.findMany({
-      include: { academyWrites: true },
+    const [product] = await db.query.products.findMany({
       where: { organizationId },
+      with: { academyWrites: true },
     });
 
     expect(product).toMatchObject({
@@ -81,8 +85,13 @@ describe("Making a company page", () => {
 
     const owner = await userFixture();
     await signInAs(owner);
-    await prisma.member.create({ data: { organizationId, role: "owner", userId: owner.id } });
-    await prisma.brandSite.update({ data: { claimedAt: new Date() }, where: { organizationId } });
+    await db.insert(tables.members).values({ organizationId, role: "owner", userId: owner.id });
+
+    await db
+      .update(tables.brandSites)
+      .set({ claimedAt: new Date() })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
     const next = { language: "en", organizationId, runId: randomUUID() };
 
     await expect(translatePage(next)).resolves.toBeNull();
@@ -114,13 +123,16 @@ describe("Making a company page", () => {
     });
 
     await expect(
-      prisma.academyWrite.count({ where: { product: { organizationId }, status: "pending" } }),
+      db.$count(
+        tables.academyWrites,
+        matching.academyWrites({ product: { organizationId }, status: "pending" }),
+      ),
     ).resolves.toBe(2);
 
-    await prisma.brandPage.updateMany({
-      data: { editedAt: new Date(), example: "Edited" },
-      where: { language: "en", organizationId },
-    });
+    await db
+      .update(tables.brandPages)
+      .set({ editedAt: new Date(), example: "Edited" })
+      .where(matching.brandPages({ language: "en", organizationId }));
 
     await publishTranslatedPage({ ...next, translated });
 
@@ -138,7 +150,7 @@ describe("Making a company page", () => {
     await expect(publishPage({ ...empty, products: [] })).resolves.toBe(false);
 
     await expect(
-      prisma.brandSite.findUnique({ where: { organizationId: empty.organizationId } }),
+      db.query.brandSites.findFirst({ where: { organizationId: empty.organizationId } }),
     ).resolves.toMatchObject({ state: "unreadable" });
   });
 
@@ -151,11 +163,11 @@ describe("Making a company page", () => {
     expect(revalidateTag).toHaveBeenCalledWith(BRAND_LIST_CACHE_TAG, { expire: 0 });
 
     await expect(
-      prisma.brandSite.findUnique({ where: { organizationId: person.organizationId } }),
+      db.query.brandSites.findFirst({ where: { organizationId: person.organizationId } }),
     ).resolves.toMatchObject({ state: "needsProof" });
 
     await expect(
-      prisma.brandSite.findUnique({ where: { organizationId: scam.organizationId } }),
+      db.query.brandSites.findFirst({ where: { organizationId: scam.organizationId } }),
     ).resolves.toMatchObject({ state: "refused" });
 
     await expect(publishPage(removed)).resolves.toBe(false);

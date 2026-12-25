@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { type AcademyCourse, getAcademy } from "./get-academy";
 
 export type TeamCourse = Pick<
@@ -29,11 +29,8 @@ export type TeamAcademy = {
 };
 
 const PLACE = {
-  course: { select: { imageUrl: true } },
-  hiddenAt: true,
-  kind: true,
-  position: true,
-  shelf: { select: { position: true } },
+  columns: { hiddenAt: true, kind: true, position: true },
+  with: { course: { columns: { imageUrl: true } }, shelf: { columns: { position: true } } },
 } as const;
 
 /** What the company took off its page, in the order it was there. */
@@ -44,20 +41,22 @@ async function readHidden({
   language: string;
   organizationId: string;
 }): Promise<TeamCourse[]> {
-  const hidden = { hiddenAt: { not: null }, product: { archivedAt: null } };
+  const hidden = {
+    hiddenAt: { isNotNull: true },
+    product: { archivedAt: { isNull: true } },
+  } satisfies Filter<"academyCourses">;
 
-  const rows = await prisma.academyCourse.findMany({
-    select: {
-      ...PLACE,
-      course: { select: { id: true, imageUrl: true, slug: true, title: true } },
-      line: true,
-      original: { select: PLACE },
-      originalId: true,
-    },
+  const rows = await db.query.academyCourses.findMany({
+    columns: { ...PLACE.columns, line: true, originalId: true },
     where: {
-      OR: [{ originalId: null, ...hidden }, { original: hidden }],
-      course: { archivedAt: null, organizationId },
+      OR: [{ originalId: { isNull: true }, ...hidden }, { original: hidden }],
+      course: { archivedAt: { isNull: true }, organizationId },
       language,
+    },
+    with: {
+      ...PLACE.with,
+      course: { columns: { id: true, imageUrl: true, slug: true, title: true } },
+      original: { ...PLACE },
     },
   });
 
@@ -90,9 +89,9 @@ async function readHidden({
 }
 
 async function readPlaceIds(courses: readonly AcademyCourse[]): Promise<Map<string, string>> {
-  const rows = await prisma.academyCourse.findMany({
-    select: { courseId: true, originalId: true },
-    where: { courseId: { in: courses.map(({ id }) => id) }, originalId: { not: null } },
+  const rows = await db.query.academyCourses.findMany({
+    columns: { courseId: true, originalId: true },
+    where: { courseId: { in: courses.map(({ id }) => id) }, originalId: { isNotNull: true } },
   });
 
   return new Map(rows.map(({ courseId, originalId }) => [courseId, originalId ?? courseId]));

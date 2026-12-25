@@ -1,7 +1,7 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { loadMissingSteps } from "./_utils/missing-steps";
 import {
@@ -70,13 +70,15 @@ export function readTrackedMissions(): OnboardingMissionKey[] | null {
 
 /** Internal. Locks the learner's row; callers hold the learner lock first. */
 export async function lockOnboardingMissions(
-  tx: Pick<TransactionClient, "$queryRaw">,
+  tx: TransactionClient,
   userId: string,
 ): Promise<LockedRecord | null> {
-  const [row] = await tx.$queryRaw<LockedRecord[]>`
+  const [row] = (
+    await tx.execute<LockedRecord>(sql`
     SELECT done, skipped, resolved_at AS "resolvedAt" FROM onboarding_missions
     WHERE user_id = ${userId}::uuid FOR UPDATE
-  `;
+  `)
+  ).rows;
 
   return row ?? null;
 }
@@ -99,10 +101,13 @@ export async function saveOnboardingMissions(
     !isDeepStrictEqual(record.skipped, before.skipped);
 
   if (changed) {
-    await tx.onboardingMissions.update({
-      data: { done, ...(resolved && { resolvedAt: new Date() }), skipped: [...record.skipped] },
-      where: { userId },
-    });
+    foundRow(
+      await tx
+        .update(tables.onboardingMissions)
+        .set({ done, ...(resolved && { resolvedAt: new Date() }), skipped: [...record.skipped] })
+        .where(eq(tables.onboardingMissions.userId, userId))
+        .returning({ userId: tables.onboardingMissions.userId }),
+    );
   }
 
   const tracked = finishedInWrite.getStore();
@@ -141,12 +146,13 @@ export async function enrollOnboardingMissions(
   tx: TransactionClient,
   { goalIds, userId }: { goalIds: readonly string[]; userId: string },
 ): Promise<OnboardingSettlement> {
-  const earlierGoals = await tx.goal.count({
-    where: { id: { notIn: [...goalIds] }, kind: { not: "explain" }, userId },
-  });
+  const earlierGoals = await tx.$count(
+    tables.goals,
+    matching.goals({ id: { notIn: [...goalIds] }, kind: { ne: "explain" }, userId }),
+  );
 
   if (earlierGoals === 0) {
-    await tx.onboardingMissions.createMany({ data: [{ userId }], skipDuplicates: true });
+    await tx.insert(tables.onboardingMissions).values([{ userId }]).onConflictDoNothing();
   }
 
   return settleOnboardingMissions(tx, { userId });
@@ -161,8 +167,8 @@ export async function settleLearnerOnboardingMissions({
 }: {
   userId: string;
 }): Promise<OnboardingSettlement> {
-  const enrolled = await prisma.onboardingMissions.findUnique({
-    select: { resolvedAt: true },
+  const enrolled = await db.query.onboardingMissions.findFirst({
+    columns: { resolvedAt: true },
     where: { userId },
   });
 

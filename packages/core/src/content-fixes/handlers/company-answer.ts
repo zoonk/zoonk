@@ -1,4 +1,4 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { placeCourse } from "../../brands/academy/place-course";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 
@@ -17,10 +17,9 @@ export async function answerProblem(
   db: TransactionClient,
   { language, problemId }: { language: string; problemId: string },
 ): Promise<string | null> {
-  const problem = await db.brandProblem.findUniqueOrThrow({
-    include: { course: true },
-    where: { id: problemId },
-  });
+  const problem = foundRow(
+    await db.query.brandProblems.findFirst({ where: { id: problemId }, with: { course: true } }),
+  );
 
   if (problem.language !== language) {
     return `That problem is in ${problem.language}. Write the course in it, or leave problemId out.`;
@@ -44,40 +43,46 @@ export async function offerCourse(
   const key = getProblemIdentityKey(title);
   const identity = { identityKey: key, language, organizationId };
 
-  const same = await tx.brandProblem.findUnique({
-    where: problemId ? { id: problemId } : { organizationLanguageIdentity: identity },
+  const same = await tx.query.brandProblems.findFirst({
+    where: problemId ? { id: problemId } : identity,
   });
 
-  const isUnanswered = same !== null && !same.courseId;
+  const isUnanswered = same && !same.courseId;
 
   const problem = isUnanswered
-    ? await tx.brandProblem.update({
-        // Others are told this problem when they bring it, so in words the company wrote.
-        data: { ...answers, summary: description, title },
-        where: { id: same.id },
-      })
-    : await tx.brandProblem.create({
-        data: {
-          ...identity,
-          ...answers,
-          identityKey: same ? `${key} ${courseId}` : key,
-          summary: description,
-          title,
-        },
-      });
+    ? foundRow(
+        await tx
+          .update(tables.brandProblems)
+          // Others are told this problem when they bring it, so in words the company wrote.
+          .set({ ...answers, summary: description, title })
+          .where(eq(tables.brandProblems.id, same.id))
+          .returning(),
+      )
+    : foundRow(
+        await tx
+          .insert(tables.brandProblems)
+          .values({
+            ...identity,
+            ...answers,
+            identityKey: same ? `${key} ${courseId}` : key,
+            summary: description,
+            title,
+          })
+          .returning(),
+      );
 
   if (isUnanswered) {
-    await tx.brandProblemProduct.updateMany({
-      data: { line: description },
-      where: { problemId: problem.id },
-    });
+    await tx
+      .update(tables.brandProblemProducts)
+      .set({ line: description })
+      .where(eq(tables.brandProblemProducts.problemId, problem.id));
   }
 
   if (productId) {
-    await tx.brandProblemProduct.createMany({
-      data: [{ line: description, position: 0, problemId: problem.id, productId }],
-      skipDuplicates: true,
-    });
+    await tx
+      .insert(tables.brandProblemProducts)
+      .values([{ line: description, position: 0, problemId: problem.id, productId }])
+      .onConflictDoNothing();
   }
 
   await placeCourse(tx, { ...course, productId: productId ?? null });

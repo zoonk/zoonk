@@ -2,9 +2,13 @@ import {
   type Goal,
   type GoalKind,
   type Plan,
-  type PlanChange,
   type PlanItem,
-  prisma,
+  db,
+  eq,
+  foundRow,
+  max,
+  sql,
+  tables,
 } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -33,8 +37,9 @@ export async function goalFixture({
   ...attrs
 }: FixtureAttrs<Goal, "details" | "livingPlanWindow" | "openingSkill" | "requestedMock"> &
   Pick<Goal, "userId">) {
-  return prisma.goal.create({
-    data: {
+  return db
+    .insert(tables.goals)
+    .values({
       details: { answered: SETUP_ANSWERED, ...details },
       displayName: title,
       kind: "learn",
@@ -44,8 +49,9 @@ export async function goalFixture({
       subjectIsDiscipline: false,
       title,
       ...attrs,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 /**
@@ -65,7 +71,7 @@ async function withLessonSkill(item: PlanItemAttrs): Promise<PlanItemAttrs> {
     return item;
   }
 
-  const linked = await prisma.lessonSkill.findFirst({ where: { lessonId: item.lessonId } });
+  const linked = await db.query.lessonSkills.findFirst({ where: { lessonId: item.lessonId } });
 
   if (linked) {
     return { ...item, skillId: linked.skillId };
@@ -81,13 +87,12 @@ export async function planFixture(
 ): Promise<Plan & { items: PlanItem[] }>;
 export async function planFixture(attrs: PlanAttrs): Promise<Plan>;
 export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: PlanItemAttrs[] }) {
-  const plan = await prisma.plan.create({
-    data: {
-      // A fixture's items are the path as saved; a plan from before paths passes `inputsKey: null`.
-      inputsKey: "stages:fixture",
-      ...attrs,
-    },
-  });
+  const plan = foundRow(
+    await db
+      .insert(tables.plans)
+      .values({ inputsKey: "stages:fixture", ...attrs })
+      .returning(),
+  );
 
   if (!items) {
     return plan;
@@ -108,11 +113,14 @@ export async function planItemFixture(
   attrs: FixtureAttrs<PlanItem, "facts"> & Pick<PlanItem, "planId">,
 ) {
   const position =
-    attrs.position ?? (await prisma.planItem.count({ where: { planId: attrs.planId } }));
+    attrs.position ??
+    (await db.$count(tables.planItems, eq(tables.planItems.planId, attrs.planId)));
 
-  return prisma.planItem.create({
-    data: { kind: "lesson", stage: 1, titleSnapshot: "Test plan item", ...attrs, position },
-  });
+  return db
+    .insert(tables.planItems)
+    .values({ kind: "lesson", stage: 1, titleSnapshot: "Test plan item", ...attrs, position })
+    .returning()
+    .then(foundRow);
 }
 
 /** Lessons the learner studied before the plan's own, as the path's first items. */
@@ -126,42 +134,46 @@ export async function studiedLessonsFixture({
   goalId: string;
 }) {
   const [plan, lessons] = await Promise.all([
-    prisma.plan.findUniqueOrThrow({ where: { goalId } }),
+    db.query.plans.findFirst({ where: { goalId } }).then(foundRow),
     libraryLessonsFixture(count),
   ]);
 
   // Positions are unique in a plan and start at 0, so the plan's items step aside, then move past
   // the studied lessons.
-  await prisma.$transaction(async (tx) => {
-    const { _max } = await tx.planItem.aggregate({
-      _max: { position: true },
-      where: { planId: plan.id },
-    });
+  await db.transaction(async (tx) => {
+    const [last] = await tx
+      .select({ position: max(tables.planItems.position) })
+      .from(tables.planItems)
+      .where(eq(tables.planItems.planId, plan.id));
 
-    const aside = (_max.position ?? 0) + 1;
+    const aside = (last?.position ?? 0) + 1;
 
-    await tx.planItem.updateMany({
-      data: { position: { decrement: aside } },
-      where: { planId: plan.id },
-    });
+    await tx
+      .update(tables.planItems)
+      .set({ position: sql`${tables.planItems.position} - ${aside}` })
+      .where(eq(tables.planItems.planId, plan.id));
 
-    await tx.planItem.updateMany({
-      data: { position: { increment: aside + count } },
-      where: { planId: plan.id },
-    });
+    await tx
+      .update(tables.planItems)
+      .set({ position: sql`${tables.planItems.position} + ${aside + count}` })
+      .where(eq(tables.planItems.planId, plan.id));
 
-    await tx.planItem.createMany({
-      data: lessons.map((lesson, position) => ({
-        completedAt,
-        kind: "lesson" as const,
-        lessonId: lesson.id,
-        planId: plan.id,
-        position,
-        stage: 0,
-        status: "done" as const,
-        titleSnapshot: lesson.title,
-      })),
-    });
+    if (lessons.length > 0) {
+      await tx
+        .insert(tables.planItems)
+        .values(
+          lessons.map((lesson, position) => ({
+            completedAt,
+            kind: "lesson" as const,
+            lessonId: lesson.id,
+            planId: plan.id,
+            position,
+            stage: 0,
+            status: "done" as const,
+            titleSnapshot: lesson.title,
+          })),
+        );
+    }
   });
 }
 
@@ -262,13 +274,15 @@ function placeClosers({ goalKind, items }: { goalKind: GoalKind; items: readonly
 
 /** Closes each stage that has nothing at its end, once the test's items are final. */
 export async function layOutPlanFixture(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: {
-      goal: { select: { kind: true } },
-      items: { include: { skill: true }, orderBy: { position: "asc" } },
-    },
-    where: { id: planId },
-  });
+  const plan = foundRow(
+    await db.query.plans.findFirst({
+      where: { id: planId },
+      with: {
+        goal: { columns: { kind: true } },
+        items: { orderBy: { position: "asc" }, with: { skill: true } },
+      },
+    }),
+  );
 
   const lessons = plan.items.filter(
     (item) => LEARN_KINDS.has(item.kind) && item.status !== "skipped",
@@ -278,83 +292,41 @@ export async function layOutPlanFixture(planId: string) {
   const graph = isJsonObject(plan.graph) ? plan.graph : {};
 
   // Positions are unique in a plan, so moved items step aside before taking their new place.
-  const laidOut = await prisma.$transaction(async (tx) => {
+  const laidOut = await db.transaction(async (tx) => {
     await Promise.all(
       moved.map((item) =>
-        tx.planItem.update({ data: { position: -1 - item.position }, where: { id: item.id } }),
+        tx
+          .update(tables.planItems)
+          .set({ position: -1 - item.position })
+          .where(eq(tables.planItems.id, item.id))
+          .returning()
+          .then(foundRow),
       ),
     );
 
     await Promise.all(
       moved.map((item) =>
-        tx.planItem.update({ data: { position: item.position }, where: { id: item.id } }),
+        tx
+          .update(tables.planItems)
+          .set({ position: item.position })
+          .where(eq(tables.planItems.id, item.id))
+          .returning()
+          .then(foundRow),
       ),
     );
 
-    return tx.plan.update({
-      data: {
+    return tx
+      .update(tables.plans)
+      .set({
         graph: graphFromItems({ graph, items: lessons }),
         lastStage: Math.max(0, ...plan.items.map((item) => item.stage ?? 0)),
-      },
-      where: { id: planId },
-    });
+      })
+      .where(eq(tables.plans.id, planId))
+      .returning()
+      .then(foundRow);
   });
 
   const added = await Promise.all(closers.map((closer) => planItemFixture({ ...closer, planId })));
 
   return { closers: added, plan: laidOut };
-}
-
-const UNDOABLE_KINDS = new Set(["edited", "testedOut"]);
-
-function toIsoDay(date: Date | null): string | null {
-  return date ? date.toISOString().slice(0, 10) : null;
-}
-
-async function snapshotPlan(planId: string) {
-  const plan = await prisma.plan.findUniqueOrThrow({
-    include: { goal: true, items: { orderBy: { position: "asc" } } },
-    where: { id: planId },
-  });
-
-  return {
-    inputsKey: plan.inputsKey,
-    items: plan.items.map((item) => ({
-      chapterId: item.chapterId,
-      completedAt: item.completedAt?.toISOString() ?? null,
-      facts: item.facts,
-      id: item.id,
-      kind: item.kind,
-      lessonId: item.lessonId,
-      lessons: item.lessons,
-      minutes: item.minutes,
-      skillId: item.skillId,
-      stage: item.stage,
-      status: item.status,
-      titleSnapshot: item.titleSnapshot,
-    })),
-    sourceSkillIds: plan.sourceSkillIds,
-    state: {
-      goal: { targetDate: toIsoDay(plan.goal.targetDate) },
-      graph: plan.graph,
-      settings: plan.settings,
-    },
-    todaySession: null,
-  };
-}
-
-export async function planChangeFixture(
-  attrs: FixtureAttrs<PlanChange, "payload"> & Pick<PlanChange, "planId">,
-) {
-  const change = await prisma.planChange.create({
-    data: { kind: "addLesson", reason: "Test reason for the change", ...attrs },
-  });
-
-  if (UNDOABLE_KINDS.has(change.kind) && change.status === "applied") {
-    await prisma.planChangeSnapshot.create({
-      data: { changeId: change.id, plan: await snapshotPlan(change.planId) },
-    });
-  }
-
-  return change;
 }

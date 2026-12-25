@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { brandFixture } from "@zoonk/testing/fixtures/products";
@@ -13,10 +13,10 @@ describe(getBrandProfile, () => {
     const { brandSlug, course, organizationId, product } = await academyCompany();
     const { imageUrl, slug, title } = course;
 
-    await prisma.brandPage.updateMany({
-      data: { line: "Invoices for people who work for themselves." },
-      where: { organizationId },
-    });
+    await db
+      .update(tables.brandPages)
+      .set({ line: "Invoices for people who work for themselves." })
+      .where(eq(tables.brandPages.organizationId, organizationId));
 
     await expect(getBrandProfile({ brandSlug, language })).resolves.toMatchObject({
       courses: [],
@@ -50,7 +50,10 @@ describe(getBrandProfile, () => {
     });
 
     // A language it turned off leaves its page too, and opens nothing in the apps.
-    await prisma.brandSite.update({ data: { languages: ["pt"] }, where: { organizationId } });
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["pt"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
 
     await expect(getBrandProfile({ brandSlug, language })).resolves.toMatchObject({
       example: null,

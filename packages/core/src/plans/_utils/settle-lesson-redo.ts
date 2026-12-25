@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { parsePlanSettings } from "../path/plan-state";
 import { readLessonRedos } from "./lesson-redos";
 
@@ -14,8 +14,8 @@ export async function settleLessonRedo(
     userId,
   }: { blockId: string; goalId: string; lessonId: string; redoId: string; userId: string },
 ): Promise<void> {
-  const plan = await tx.plan.findUnique({
-    select: { id: true, settings: true },
+  const plan = await tx.query.plans.findFirst({
+    columns: { id: true, settings: true },
     where: { goal: { userId }, goalId },
   });
 
@@ -34,26 +34,31 @@ export async function settleLessonRedo(
     return;
   }
 
-  await tx.plan.update({
-    data: {
-      settings: {
-        ...settings,
-        lessonRedos: redos.map((redo) =>
-          redo.id === match.id ? { ...redo, status: "done" as const } : redo,
-        ),
-      },
-    },
-    where: { id: plan.id },
-  });
+  foundRow(
+    await tx
+      .update(tables.plans)
+      .set({
+        settings: {
+          ...settings,
+          lessonRedos: redos.map((redo) =>
+            redo.id === match.id ? { ...redo, status: "done" as const } : redo,
+          ),
+        },
+      })
+      .where(eq(tables.plans.id, plan.id))
+      .returning({ id: tables.plans.id }),
+  );
 
-  await tx.studySessionBlock.updateMany({
-    data: { status: "skipped" },
-    where: {
-      id: { not: blockId },
-      lessonId,
-      payload: { equals: redoId, path: ["lessonRedoId"] },
-      session: { goalId, userId },
-      status: "active",
-    },
-  });
+  await tx
+    .update(tables.studySessionBlocks)
+    .set({ status: "skipped" })
+    .where(
+      matching.studySessionBlocks({
+        RAW: (row) => jsonAt(row.payload, ["lessonRedoId"]).eq(redoId),
+        id: { ne: blockId },
+        lessonId,
+        session: { goalId, userId },
+        status: "active",
+      }),
+    );
 }

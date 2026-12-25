@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type LearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { questionsOf } from "./questions-of";
 import { findThreadSubject } from "./tutor-subject";
@@ -14,20 +14,15 @@ export async function findAnsweringQuestion({
   questionId: string;
   revision: number;
 }) {
-  const question = await prisma.lessonQuestion.findFirst({
-    select: {
-      contextSnapshot: true,
-      goalId: true,
-      libraryStepId: true,
-      question: true,
-      thread: true,
-    },
+  const question = await db.query.lessonQuestions.findFirst({
+    columns: { contextSnapshot: true, goalId: true, libraryStepId: true, question: true },
     where: {
       generationRevision: revision,
       id: questionId,
       status: "running",
       ...questionsOf(learner),
     },
+    with: { thread: true },
   });
 
   if (!question?.goalId) {
@@ -36,7 +31,7 @@ export async function findAnsweringQuestion({
 
   const [access, goal] = await Promise.all([
     findThreadSubject({ learner, thread: question.thread }),
-    prisma.goal.findFirst({ where: { id: question.goalId, ...goalsOf(learner) } }),
+    db.query.goals.findFirst({ where: { id: question.goalId, ...goalsOf(learner) } }),
   ]);
 
   return access.status === "ready" && goal ? { goal, question, subject: access.subject } : null;

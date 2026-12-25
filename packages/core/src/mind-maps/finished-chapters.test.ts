@@ -1,4 +1,4 @@
-import { type GoalKind, prisma } from "@zoonk/db";
+import { type GoalKind, db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -78,8 +78,8 @@ async function finishRun({ lessonId, runId }: { lessonId: string; runId: string 
 }
 
 function owedMaps(userId: string) {
-  return prisma.followUp.findMany({
-    select: { input: true, key: true },
+  return db.query.followUps.findMany({
+    columns: { input: true, key: true },
     where: { kind: "makeChapterMindMap", userId },
   });
 }
@@ -105,11 +105,11 @@ describe("a finished chapter", () => {
     ]);
 
     await expect(
-      prisma.chapterMindMap.count({ where: { chapterId: chapter.chapter.id } }),
+      db.$count(tables.chapterMindMaps, eq(tables.chapterMindMaps.chapterId, chapter.chapter.id)),
     ).resolves.toBe(0);
 
     await expect(
-      prisma.usageRecord.count({ where: { kind: "mindMap", userId: user.id } }),
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "mindMap", userId: user.id })),
     ).resolves.toBe(0);
 
     await expect(getChapterMindMap({ chapterId: chapter.chapter.id })).resolves.toMatchObject({
@@ -132,15 +132,15 @@ describe("a finished chapter", () => {
       const live = state === "quiet";
       vi.stubGlobal("zoonkMapRunReader", async () => (live ? state : null));
 
-      await prisma.chapterMindMap.create({
-        data: {
+      await db
+        .insert(tables.chapterMindMaps)
+        .values({
           chapterId,
           language: "en",
           runId: state,
           status: "running",
           updatedAt: live ? new Date(Date.now() - 11 * 60_000) : new Date(),
-        },
-      });
+        });
 
       await finishRun({ lessonId, ...(await startRun(lessonId)) });
 
@@ -153,12 +153,12 @@ describe("a finished chapter", () => {
       ).resolves.toStrictEqual({ generationId: live ? state : null, status: "drawing" });
 
       await expect(
-        prisma.usageRecord.count({ where: { kind: "mindMap", userId: user.id } }),
+        db.$count(tables.usageRecords, matching.usageRecords({ kind: "mindMap", userId: user.id })),
       ).resolves.toBe(live ? 0 : 1);
 
-      await expect(prisma.followUp.count({ where: { key: `${chapterId}:launch` } })).resolves.toBe(
-        live ? 0 : 1,
-      );
+      await expect(
+        db.$count(tables.followUps, eq(tables.followUps.key, `${chapterId}:launch`)),
+      ).resolves.toBe(live ? 0 : 1);
     },
   );
 
@@ -168,14 +168,14 @@ describe("a finished chapter", () => {
     const lessonId = chapter.last.id;
 
     await Promise.all([
-      prisma.lesson.updateMany({
-        data: { homeChapterId: chapter.chapter.id },
-        where: { id: { in: [chapter.first.id, lessonId] } },
-      }),
-      prisma.planItem.updateMany({
-        data: { chapterId: null },
-        where: { plan: { goalId: goal.id } },
-      }),
+      db
+        .update(tables.lessons)
+        .set({ homeChapterId: chapter.chapter.id })
+        .where(matching.lessons({ id: { in: [chapter.first.id, lessonId] } })),
+      db
+        .update(tables.planItems)
+        .set({ chapterId: null })
+        .where(matching.planItems({ plan: { goalId: goal.id } })),
     ]);
 
     await expect(getChapterMindMap({ chapterId: chapter.chapter.id })).resolves.toMatchObject({
@@ -198,15 +198,15 @@ describe("a finished chapter", () => {
 
     await lessonSkillFixture({ lessonId: chapter.first.id, skillId: skill.id });
 
-    await prisma.lesson.update({
-      data: { homeChapterId: chapter.chapter.id },
-      where: { id: chapter.first.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ homeChapterId: chapter.chapter.id })
+      .where(eq(tables.lessons.id, chapter.first.id));
 
-    await prisma.planItem.updateMany({
-      data: { chapterId: null, status: "todo" },
-      where: { lessonId: chapter.first.id, plan: { goalId: goal.id } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ chapterId: null, status: "todo" })
+      .where(matching.planItems({ lessonId: chapter.first.id, plan: { goalId: goal.id } }));
 
     const lessonId = chapter.last.id;
 
@@ -249,10 +249,10 @@ describe("a finished chapter", () => {
 
     await Promise.all([
       planItemFixture({ chapterId: chapter.chapter.id, lessonId, planId: laterPlan.id }),
-      prisma.userLearningProfile.update({
-        data: { activeGoalId: later.id },
-        where: { userId: user.id },
-      }),
+      db
+        .update(tables.userLearningProfiles)
+        .set({ activeGoalId: later.id })
+        .where(eq(tables.userLearningProfiles.userId, user.id)),
     ]);
 
     await expect(finishRun({ lessonId, ...(await startRun(lessonId)) })).resolves.toMatchObject({
@@ -265,9 +265,9 @@ describe("a finished chapter", () => {
     const chapter = await chapterOfTwoLessons();
     const lessonId = chapter.last.id;
 
-    await prisma.chapterMindMap.create({
-      data: { chapterId: chapter.chapter.id, language: "en", status: "completed" },
-    });
+    await db
+      .insert(tables.chapterMindMaps)
+      .values({ chapterId: chapter.chapter.id, language: "en", status: "completed" });
 
     const second = await learnerOf(chapter);
 

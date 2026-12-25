@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, jsonAt, matching, sql, tables } from "@zoonk/db";
 import { type z } from "zod";
 import { type ProposedFix, prepareBatch, storeBatch } from "../../content-fixes/_utils/fix-batch";
 import { resolveReleaseMove } from "../../content-fixes/handlers/course-release";
@@ -36,19 +36,22 @@ function closeOlder(
     source,
   }: { lessonIds: readonly string[]; organizationId: string; source: Source },
 ) {
-  return tx.contentFix.updateMany({
-    data: { decidedAt: new Date(), status: "withdrawn" },
-    where: {
-      changes: {
-        array_contains: [{ op: "rewrite", source: { id: source.id, kind: source.kind } }],
-      },
-      organizationId,
-      proposerClientId: REWRITE_CLIENT,
-      status: "proposed",
-      unit: "lesson",
-      unitId: { in: [...lessonIds] },
-    },
-  });
+  return tx
+    .update(tables.contentFixes)
+    .set({ decidedAt: new Date(), status: "withdrawn" })
+    .where(
+      matching.contentFixes({
+        RAW: (row) =>
+          jsonAt(row.changes).contains([
+            { op: "rewrite", source: { id: source.id, kind: source.kind } },
+          ]),
+        organizationId,
+        proposerClientId: REWRITE_CLIENT,
+        status: "proposed",
+        unit: "lesson",
+        unitId: { in: [...lessonIds] },
+      }),
+    );
 }
 
 /** Leaves out what can't be written again, so one archived lesson doesn't stop the others. */
@@ -66,14 +69,16 @@ async function listRewritable({
   const checked = await Promise.all(
     lessons.map(async ({ id, why }) => {
       const rewrite = { id, source, why: why ?? null };
-      const found = await resolveLessonRewrite(prisma, rewrite, scope);
+      const found = await resolveLessonRewrite(db, rewrite, scope);
       return found.ok ? [rewrite] : [];
     }),
   );
 
   return checked
     .flat()
-    .map((rewrite) => [(db: TransactionClient) => resolveLessonRewrite(db, rewrite, scope)]);
+    .map((rewrite) => [
+      (client: TransactionClient) => resolveLessonRewrite(client, rewrite, scope),
+    ]);
 }
 
 async function propose({
@@ -103,11 +108,13 @@ async function propose({
 
   const stored = await storeBatch<{ batchId: string }>({
     admit: async (tx) => {
-      await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+      await tx.execute(
+        sql`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`,
+      );
 
-      const earlier = await tx.contentFix.findUnique({
-        select: { batchId: true },
-        where: { organizationRequest: { organizationId, requestKey } },
+      const earlier = await tx.query.contentFixes.findFirst({
+        columns: { batchId: true },
+        where: { organizationId, requestKey },
       });
 
       if (!earlier && source.kind !== "release") {
@@ -118,7 +125,7 @@ async function propose({
         });
       }
 
-      return earlier;
+      return earlier ?? null;
     },
     batch: batch.prepared,
     proposer: { clientId: REWRITE_CLIENT, userId: null },
@@ -192,7 +199,7 @@ export async function proposeCourseRelease({
     courseId,
     organizationId,
     proposals: [
-      { changes: [(db) => resolveReleaseMove(db, move, scope)], reason },
+      { changes: [(client) => resolveReleaseMove(client, move, scope)], reason },
       ...rewrites.map((changes) => ({ changes, reason })),
     ],
     source,

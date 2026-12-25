@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getSession } from "../users/get-session";
 import { ownMapInclude, toOwnMindMapView, toOwnMindMapViews } from "./_utils/own-map-view";
@@ -23,8 +23,8 @@ export async function getOwnMindMap(id: string): Promise<OwnMindMapResult> {
   }
 
   const row = isUuid(id)
-    ? await prisma.learnerMindMap.findFirst({
-        include: ownMapInclude,
+    ? await db.query.learnerMindMaps.findFirst({
+        ...ownMapInclude,
         where: { id, userId: session.user.id },
       })
     : null;
@@ -50,9 +50,9 @@ export async function listOwnMindMaps(): Promise<OwnMindMapsResult> {
     return { status: "unauthorized" };
   }
 
-  const rows = await prisma.learnerMindMap.findMany({
-    include: ownMapInclude,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  const rows = await db.query.learnerMindMaps.findMany({
+    ...ownMapInclude,
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { status: { in: ["reading", "linked"] }, userId: session.user.id },
   });
 
@@ -89,11 +89,11 @@ export async function findSavedMindMap(slug: string): Promise<SavedMindMapResult
     return { status: "unauthorized" };
   }
 
-  const row = await prisma.learnerMindMap.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true },
+  const own = await db.query.learnerMindMaps.findFirst({
+    columns: { id: true },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { mindMap: { slug, visibility: "public" }, status: "linked", userId: session.user.id },
   });
 
-  return { mindMapId: row?.id ?? null, status: "ready" };
+  return { mindMapId: own?.id ?? null, status: "ready" };
 }

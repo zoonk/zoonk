@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import {
   studySessionBlockFixture,
@@ -128,7 +128,9 @@ async function setup() {
 
 function readBlocks(blocks: readonly { id: string }[]) {
   return Promise.all(
-    blocks.map((block) => prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } })),
+    blocks.map((block) =>
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
+    ),
   );
 }
 
@@ -177,7 +179,9 @@ describe("shared lessons in saved days", () => {
 
     const lock = holdLearnerLock({
       beforeCommit: (tx) =>
-        tx.$queryRaw`SELECT id FROM study_session_blocks WHERE id = ${fixture.skipped.id}::uuid FOR UPDATE`,
+        tx.execute(
+          sql`SELECT id FROM study_session_blocks WHERE id = ${fixture.skipped.id}::uuid FOR UPDATE`,
+        ),
       userId: fixture.user.id,
     });
 
@@ -199,27 +203,31 @@ describe("shared lessons in saved days", () => {
     await expectCarryover(fixture);
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: fixture.current.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: fixture.current.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(
-      prisma.planItem.findFirstOrThrow({
-        where: { lessonId: fixture.lesson.id, planId: archivedPlan.id },
-      }),
+      db.query.planItems
+        .findFirst({ where: { lessonId: fixture.lesson.id, planId: archivedPlan.id } })
+        .then(foundRow),
     ).resolves.toMatchObject({ completedAt: NOW, status: "done" });
 
-    const owed = await prisma.followUp.count({
-      where: { kind: "settleSessionDay", userId: fixture.user.id },
-    });
+    const owed = await db.$count(
+      tables.followUps,
+      matching.followUps({ kind: "settleSessionDay", userId: fixture.user.id }),
+    );
 
     await complete();
 
     await expect(
-      prisma.followUp.count({ where: { kind: "settleSessionDay", userId: fixture.user.id } }),
+      db.$count(
+        tables.followUps,
+        matching.followUps({ kind: "settleSessionDay", userId: fixture.user.id }),
+      ),
     ).resolves.toBe(owed);
 
     await expect(
-      prisma.dailyProgress.findFirstOrThrow({ where: { userId: fixture.user.id } }),
+      db.query.dailyProgress.findFirst({ where: { userId: fixture.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ lessonsCompleted: 1 });
   });
 });

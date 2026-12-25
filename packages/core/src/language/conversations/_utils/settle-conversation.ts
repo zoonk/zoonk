@@ -1,5 +1,12 @@
 import "server-only";
-import { type LearningEventKind, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import {
+  type LearningEventKind,
+  type StudySessionBlock,
+  type TransactionClient,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
 import { CHECKPOINT_LEDGER_KINDS } from "../../../checkpoints/_utils/checkpoint-results";
@@ -61,11 +68,13 @@ async function findBlockContext(tx: TransactionClient, studyBlockId: string | nu
   }
 
   /** Queue changes take the block before a linked conversation and can replace its payload. */
-  await tx.$queryRaw`
+  await tx.execute(sql`
     SELECT id FROM study_session_blocks WHERE id = ${studyBlockId}::uuid FOR UPDATE
-  `;
+  `);
 
-  return tx.studySessionBlock.findUnique({ where: { id: studyBlockId } });
+  return tx.query.studySessionBlocks
+    .findFirst({ where: { id: studyBlockId } })
+    .then((row) => row ?? null);
 }
 
 /** The unit's closer this call ends: the stop it was started from, else the one waiting in its chapter. */
@@ -77,8 +86,8 @@ async function findUnitCloserId(
     return planItemId;
   }
 
-  const item = await tx.planItem.findFirst({
-    select: { id: true },
+  const item = await tx.query.planItems.findFirst({
+    columns: { id: true },
     where: {
       chapterId: row.chapterId,
       kind: "checkpoint",
@@ -121,11 +130,11 @@ async function settleCallStop(
     wasTodo: item.wasTodo,
   });
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
     UPDATE learning_events
     SET content_ids = content_ids || jsonb_build_object('ending', ${JSON.stringify({ finishedBlock, stageWon } satisfies CallEnding)}::jsonb)
     WHERE id = ${eventId}::uuid
-  `;
+  `);
 }
 
 function readPlanItemId(payload: unknown): string | null {
@@ -199,19 +208,28 @@ export async function settleConversation(
           )
         : spokenSeconds;
 
-    const { count } = await tx.languageConversation.updateMany({
-      data: {
-        endedAt: lock.completedAt,
-        feedback: feedback?.feedback ?? undefined,
-        objectivesMet,
-        spoke: input.spoke,
-        spokenSeconds,
-        status: "completed",
-        unitEvidence: input.unitEvidence,
-        ...feedback?.provenance,
-      },
-      where: { id: row.id, reviewRunId: input.reviewRunId, status: "ready" },
-    });
+    const count =
+      (
+        await tx
+          .update(tables.languageConversations)
+          .set({
+            endedAt: lock.completedAt,
+            feedback: feedback?.feedback ?? undefined,
+            objectivesMet,
+            spoke: input.spoke,
+            spokenSeconds,
+            status: "completed",
+            unitEvidence: input.unitEvidence,
+            ...feedback?.provenance,
+          })
+          .where(
+            matching.languageConversations({
+              id: row.id,
+              reviewRunId: input.reviewRunId,
+              status: "ready",
+            }),
+          )
+      ).rowCount ?? 0;
 
     if (count === 0) {
       return unchanged(null);
@@ -246,8 +264,9 @@ export async function settleConversation(
 
     const finished =
       block &&
-      (await tx.studySessionBlock.updateMany({
-        data: {
+      (await tx
+        .update(tables.studySessionBlocks)
+        .set({
           brainPower: credit.brainPower,
           completedAt: lock.completedAt,
           ...(payload && {
@@ -261,9 +280,8 @@ export async function settleConversation(
             },
           }),
           status: "completed",
-        },
-        where: { id: block.id, status: "active" },
-      }));
+        })
+        .where(matching.studySessionBlocks({ id: block.id, status: "active" })));
 
     await settleCallStop(tx, {
       eventId: credit.events[0].id,
@@ -273,7 +291,7 @@ export async function settleConversation(
       userId,
     });
 
-    if (block && finished && finished.count > 0) {
+    if (block && finished?.rowCount) {
       const source = { id: row.id, kind: "conversation" };
       await oweBlockCompletion(tx, { block, source, timeZone, userId });
     }

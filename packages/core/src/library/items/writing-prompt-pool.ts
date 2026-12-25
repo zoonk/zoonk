@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { prisma } from "@zoonk/db";
+import { db, jsonAt, type tables } from "@zoonk/db";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import {
@@ -41,15 +41,20 @@ export async function readWritingPool({
 }) {
   const chosenSubjects = toChosenSubjects(scope.choices);
 
-  const items = await prisma.item.findMany({
+  const items = await db.query.items.findMany({
+    columns: { content: true },
+    limit: USED_PROMPTS,
     orderBy: { createdAt: "desc" },
-    select: { content: true },
-    take: USED_PROMPTS,
     where: {
       AND: [
-        { content: { equals: taskKey, path: ["writing", "taskKey"] } },
+        { RAW: (row) => jsonAt(row.content, ["writing", "taskKey"]).eq(taskKey) },
         ...(chosenSubjects.length > 0
-          ? [{ content: { equals: chosenSubjects, path: ["writing", "chosenSubjects"] } }]
+          ? [
+              {
+                RAW: (row: typeof tables.items) =>
+                  jsonAt(row.content, ["writing", "chosenSubjects"]).eq(chosenSubjects),
+              },
+            ]
           : []),
       ],
       examBlueprintId: blueprintId,
@@ -89,13 +94,10 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
 
   const { goalId, userId } = input;
 
-  const goal = await prisma.goal.findFirst({
-    select: {
-      examBlueprint: true,
-      language: true,
-      plan: { select: { graph: true, settings: true } },
-    },
+  const goal = await db.query.goals.findFirst({
+    columns: { language: true },
     where: { id: goalId, kind: "exam", userId },
+    with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
   });
 
   const official = goal?.examBlueprint;
@@ -139,7 +141,7 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
     return null;
   }
 
-  const result = await findWritingPrompts({ goalId, requests: [input], tx: prisma, userId });
+  const result = await findWritingPrompts({ goalId, requests: [input], tx: db, userId });
   const missing = result.status === "missing" ? (result.requests[0]?.count ?? 0) : 0;
 
   return { blueprint, goal, missing, poolToken, scope, structure, task };

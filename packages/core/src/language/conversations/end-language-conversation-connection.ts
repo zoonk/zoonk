@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { getLearnerSession } from "../../users/get-session";
@@ -28,8 +28,8 @@ export async function endLanguageConversationConnection({
 
   if (
     session.site &&
-    !(await prisma.languageConversation.findFirst({
-      select: { id: true },
+    !(await db.query.languageConversations.findFirst({
+      columns: { id: true },
       where: {
         goal: { organizationId: session.site.organizationId },
         id: conversationId,
@@ -40,7 +40,7 @@ export async function endLanguageConversationConnection({
     return { status: "notFound" };
   }
 
-  const connection = await prisma.liveCallConnection.findFirst({
+  const connection = await db.query.liveCallConnections.findFirst({
     where: { conversationId, id: connectionId, userId: session.user.id },
   });
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { type ProductRelease, prisma } from "@zoonk/db";
+import { type ProductRelease, db } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { toNameKey, toVersionKey, whereProductNamed } from "./product-keys";
 import { toRegistrableDomain } from "./registrable-domain";
@@ -14,15 +14,17 @@ export type ProductHints = {
 };
 
 const PRODUCT_INCLUDE = {
-  organization: true,
-  releases: true,
-  releasesSource: { select: { contentHash: true, fetchedAt: true } },
+  with: {
+    organization: true,
+    releases: true,
+    releasesSource: { columns: { contentHash: true, fetchedAt: true } },
+  },
 } as const;
 
 function loadCandidates(nameKey: string) {
-  return prisma.product.findMany({
-    include: PRODUCT_INCLUDE,
-    where: { archivedAt: null, ...whereProductNamed(nameKey) },
+  return db.query.products.findMany({
+    ...PRODUCT_INCLUDE,
+    where: { archivedAt: { isNull: true }, ...whereProductNamed(nameKey) },
   });
 }
 
@@ -133,8 +135,8 @@ export async function findProductById({
   now?: Date;
   productId: string;
 }): Promise<FoundProduct | null> {
-  const product = await prisma.product.findUnique({
-    include: PRODUCT_INCLUDE,
+  const product = await db.query.products.findFirst({
+    ...PRODUCT_INCLUDE,
     where: { id: productId },
   });
 

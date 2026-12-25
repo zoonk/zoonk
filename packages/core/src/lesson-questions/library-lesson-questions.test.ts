@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
   activityContentFixtures,
   engineModeFixtures,
@@ -73,10 +73,12 @@ async function ask({
 }
 
 function answerWith({ answer, questionId }: { answer: string; questionId: string }) {
-  return prisma.lessonQuestion.update({
-    data: { answer, status: "completed" },
-    where: { id: questionId },
-  });
+  return db
+    .update(tables.lessonQuestions)
+    .set({ answer, status: "completed" })
+    .where(eq(tables.lessonQuestions.id, questionId))
+    .returning()
+    .then(foundRow);
 }
 
 async function askAnswered({ answer, ...asked }: Parameters<typeof ask>[0] & { answer: string }) {
@@ -86,7 +88,7 @@ async function askAnswered({ answer, ...asked }: Parameters<typeof ask>[0] & { a
 }
 
 async function storedSnapshot(questionId: string) {
-  const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: questionId } });
+  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: questionId } }));
   return parseLessonQuestionContextSnapshot(stored.contextSnapshot);
 }
 
@@ -271,7 +273,9 @@ describe("questions about a Library lesson", () => {
       lessonId: lesson.id,
     });
 
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
+    const stored = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: question.id } }),
+    );
 
     expect(shown).not.toStrictEqual(playableStepContent.check.options.map(({ id }) => id));
 
@@ -294,7 +298,9 @@ describe("questions about a Library lesson", () => {
       lessonId: lesson.id,
     });
 
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
+    const stored = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: question.id } }),
+    );
 
     expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
       answer: {
@@ -321,9 +327,9 @@ describe("questions about a Library lesson", () => {
       title: "Law 8,112 of 1990",
     });
 
-    await prisma.lessonSource.create({
-      data: { articles: ["Article 20"], lessonId: lesson.id, sourceId: law.id },
-    });
+    await db
+      .insert(tables.lessonSources)
+      .values({ articles: ["Article 20"], lessonId: lesson.id, sourceId: law.id });
 
     const question = await ask({
       context: { kind: "step", stepId: check.id, stepNumber: 3 },
@@ -415,7 +421,9 @@ describe("questions about a Library lesson", () => {
       lessonId: lesson.id,
     });
 
-    const stored = await prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } });
+    const stored = foundRow(
+      await db.query.lessonQuestions.findFirst({ where: { id: question.id } }),
+    );
 
     expect(parseLessonQuestionContextSnapshot(stored.contextSnapshot)).toMatchObject({
       answer: { isCorrect: false, selectedAnswer: "It spins around" },
@@ -595,9 +603,18 @@ describe("questions about a Library lesson", () => {
 
     await expect(
       Promise.all([
-        prisma.lessonQuestion.count({ where: { thread: { userId: { in: userIds } } } }),
-        prisma.lessonQuestionThread.count({ where: { userId: { in: userIds } } }),
-        prisma.usageRecord.count({ where: { kind: "tutorMessage", userId: guest.user.id } }),
+        db.$count(
+          tables.lessonQuestions,
+          matching.lessonQuestions({ thread: { userId: { in: [...userIds] } } }),
+        ),
+        db.$count(
+          tables.lessonQuestionThreads,
+          matching.lessonQuestionThreads({ userId: { in: [...userIds] } }),
+        ),
+        db.$count(
+          tables.usageRecords,
+          matching.usageRecords({ kind: "tutorMessage", userId: guest.user.id }),
+        ),
       ]),
     ).resolves.toStrictEqual([0, 0, 0]);
   });
@@ -607,7 +624,7 @@ describe("questions about a Library lesson", () => {
     const question = await ask({ context: { kind: "lesson" }, lessonId: lesson.id });
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "tutorMessage", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "tutorMessage", userId: user.id } }),
     ).resolves.toMatchObject([{ targetId: question.id }]);
 
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({
@@ -615,7 +632,7 @@ describe("questions about a Library lesson", () => {
     });
 
     await expect(
-      prisma.usageRecord.findMany({ where: { kind: "tutorMessage", userId: user.id } }),
+      db.query.usageRecords.findMany({ where: { kind: "tutorMessage", userId: user.id } }),
     ).resolves.toMatchObject([{ targetId: question.id }]);
   });
 
@@ -644,7 +661,7 @@ describe("questions about a Library lesson", () => {
     ]);
 
     await expect(
-      prisma.lessonQuestion.count({ where: { thread: { userId: user.id } } }),
+      db.$count(tables.lessonQuestions, matching.lessonQuestions({ thread: { userId: user.id } })),
     ).resolves.toBe(1);
   });
 
@@ -670,7 +687,7 @@ describe("questions about a Library lesson", () => {
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).rejects.toBe(outage);
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: question.id } }),
+      db.query.lessonQuestions.findFirst({ where: { id: question.id } }).then(foundRow),
     ).resolves.toMatchObject({ generationRevision: 1, status: "failed" });
 
     await expect(claimLessonQuestionAnswer({ questionId: question.id })).resolves.toMatchObject({

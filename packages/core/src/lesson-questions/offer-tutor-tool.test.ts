@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
@@ -146,9 +146,11 @@ async function examSetup({
       },
     }),
     plus
-      ? prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-        })
+      ? db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+          .returning()
+          .then(foundRow)
       : null,
   ]);
 
@@ -241,7 +243,7 @@ describe("app tools the buddy offers", () => {
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.questionId } }),
+      db.query.lessonQuestions.findFirst({ where: { id: asked.questionId } }).then(foundRow),
     ).resolves.toMatchObject({ toolOffer: null });
   });
 
@@ -282,7 +284,7 @@ describe("app tools the buddy offers", () => {
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.questionId } }),
+      db.query.lessonQuestions.findFirst({ where: { id: asked.questionId } }).then(foundRow),
     ).resolves.toMatchObject({ toolOffer: { goalId: goal.id, kind: "mockExam" } });
   });
 
@@ -301,7 +303,7 @@ describe("app tools the buddy offers", () => {
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: freeAsked.questionId } }),
+      db.query.lessonQuestions.findFirst({ where: { id: freeAsked.questionId } }).then(foundRow),
     ).resolves.toMatchObject({ toolOffer: { access: "plusRequired", kind: "mockExam" } });
   });
 
@@ -311,9 +313,12 @@ describe("app tools the buddy offers", () => {
     await offerTutorTool({ ...asked, tool: "mockExam" });
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
-    const membership = await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" },
-    });
+    const membership = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" })
+        .returning(),
+    );
 
     const kept = keepRequestReads(subscription.readActiveSubscription);
     const read = vi.spyOn(subscription, "readActiveSubscription").mockImplementation(kept);
@@ -332,7 +337,7 @@ describe("app tools the buddy offers", () => {
 
     await expect(start()).resolves.toMatchObject({ status: "preparing" });
 
-    await prisma.subscription.delete({ where: { id: membership.id } });
+    await db.delete(tables.subscriptions).where(eq(tables.subscriptions.id, membership.id));
 
     await expect(start()).resolves.toMatchObject({ status: "plusRequired" });
 
@@ -377,8 +382,8 @@ describe("app tools the buddy offers", () => {
       status: "unavailable",
     });
 
-    const saved = await prisma.lessonQuestion.findMany({
-      select: { toolOffer: true },
+    const saved = await db.query.lessonQuestions.findMany({
+      columns: { toolOffer: true },
       where: { id: { in: [unbuiltAsked, learnAsked].map((ask) => ask.questionId) } },
     });
 
@@ -444,7 +449,7 @@ describe("every feature the buddy can suggest", () => {
     });
 
     await expect(
-      prisma.lessonQuestion.findUniqueOrThrow({ where: { id: asked.questionId } }),
+      db.query.lessonQuestions.findFirst({ where: { id: asked.questionId } }).then(foundRow),
     ).resolves.toMatchObject({ toolOffer: { access: "open", kind: "startGoal" } });
   });
 
@@ -482,31 +487,33 @@ describe("every feature the buddy can suggest", () => {
       },
     ];
 
-    await prisma.lessonQuestionThread.create({
-      data: {
-        goalId: goal.id,
-        id: goal.id,
-        kind: "plan",
-        questions: {
-          create: saved.map((toolOffer) => ({
-            answer: "Here you go.",
-            contextKind: "plan" as const,
-            contextSnapshot: {},
-            goalId: goal.id,
-            question: toolOffer.kind,
-            requestFingerprint: randomUUID(),
-            requestId: randomUUID(),
-            status: "completed" as const,
-            toolOffer,
-          })),
-        },
-        userId: goal.userId,
-      },
-    });
+    await db
+      .insert(tables.lessonQuestionThreads)
+      .values({ goalId: goal.id, id: goal.id, kind: "plan", userId: goal.userId });
 
-    const membership = await prisma.subscription.create({
-      data: { plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" },
-    });
+    await db
+      .insert(tables.lessonQuestions)
+      .values(
+        saved.map((toolOffer) => ({
+          answer: "Here you go.",
+          contextKind: "plan" as const,
+          contextSnapshot: {},
+          goalId: goal.id,
+          question: toolOffer.kind,
+          requestFingerprint: randomUUID(),
+          requestId: randomUUID(),
+          status: "completed" as const,
+          threadId: goal.id,
+          toolOffer,
+        })),
+      );
+
+    const membership = foundRow(
+      await db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: goal.userId, status: "active" })
+        .returning(),
+    );
 
     const read = async () => {
       const result = await getLessonQuestionThread({ target: buddyTarget(goal.id) });
@@ -523,7 +530,7 @@ describe("every feature the buddy can suggest", () => {
       ]),
     );
 
-    await prisma.subscription.delete({ where: { id: membership.id } });
+    await db.delete(tables.subscriptions).where(eq(tables.subscriptions.id, membership.id));
 
     await expect(read()).resolves.toStrictEqual(
       expect.arrayContaining([
@@ -713,7 +720,7 @@ describe("every feature the buddy can suggest", () => {
     });
 
     await expect(
-      prisma.goal.findUniqueOrThrow({ where: { id: spanish.id } }),
+      db.query.goals.findFirst({ where: { id: spanish.id } }).then(foundRow),
     ).resolves.toMatchObject({ targetRegion: "UY" });
   });
 
@@ -736,11 +743,13 @@ describe("every feature the buddy can suggest", () => {
       offerTutorTool({ ...asked, country: "PT", tool: "homeCountry" }),
     ).resolves.toMatchObject({ offer: { country: "PT", kind: "homeCountry" }, status: "offered" });
 
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      contentCountry: null,
-    });
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    ).resolves.toMatchObject({ contentCountry: null });
 
-    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: goal.userId } });
+    const profile = await db.query.userLearningProfiles.findFirst({
+      where: { userId: goal.userId },
+    });
 
     expect(profile?.homeCountry ?? null).toBeNull();
 
@@ -757,8 +766,9 @@ describe("every feature the buddy can suggest", () => {
       question: "I live in Portugal and need Portugal's finance lessons",
     });
 
-    await prisma.lessonQuestion.update({
-      data: {
+    await db
+      .update(tables.lessonQuestions)
+      .set({
         toolOffer: {
           country: "PT",
           countryName: "Portugal",
@@ -767,9 +777,8 @@ describe("every feature the buddy can suggest", () => {
           languageFlag: "pt",
           lessonVariety: { language: "pt", region: "BR" },
         },
-      },
-      where: { id: asked.questionId },
-    });
+      })
+      .where(eq(tables.lessonQuestions.id, asked.questionId));
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
@@ -795,10 +804,10 @@ describe("every feature the buddy can suggest", () => {
     const { goal } = await learnSetup();
     const asked = await askBuddy({ goalId: goal.id, question: "Can I go over my mistakes?" });
 
-    await prisma.lessonQuestion.update({
-      data: { toolOffer: { goalId: goal.id, kind: "mistakes", open: 2 } },
-      where: { id: asked.questionId },
-    });
+    await db
+      .update(tables.lessonQuestions)
+      .set({ toolOffer: { goalId: goal.id, kind: "mistakes", open: 2 } })
+      .where(eq(tables.lessonQuestions.id, asked.questionId));
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 
@@ -816,8 +825,9 @@ describe("every feature the buddy can suggest", () => {
     const { goal } = await learnSetup();
     const asked = await askBuddy({ goalId: goal.id, question: "Can I practice the essay?" });
 
-    await prisma.lessonQuestion.update({
-      data: {
+    await db
+      .update(tables.lessonQuestions)
+      .set({
         toolOffer: {
           access: "plusRequired",
           cadence: "biweekly",
@@ -826,9 +836,8 @@ describe("every feature the buddy can suggest", () => {
           subject: "Redação",
           subjectKey: "redacao",
         },
-      },
-      where: { id: asked.questionId },
-    });
+      })
+      .where(eq(tables.lessonQuestions.id, asked.questionId));
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
 

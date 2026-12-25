@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, sql } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -46,9 +46,13 @@ describe("a merge's inputs while it waits", () => {
     const held = Promise.withResolvers<number>();
     const resume = Promise.withResolvers<null>();
 
-    const gate = prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM skills WHERE id = ${incoming.id}::uuid FOR UPDATE`;
-      const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
+    const gate = db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT id FROM skills WHERE id = ${incoming.id}::uuid FOR UPDATE`);
+
+      const {
+        rows: [backend],
+      } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS pid`);
+
       held.resolve(backend!.pid);
       await resume.promise;
     });
@@ -78,10 +82,10 @@ describe("a merge's inputs while it waits", () => {
       stage = "second writer plan lock";
       await waitForBlockedStatement(pid, /FROM plans AS plan[\s\S]*FOR UPDATE/u);
     } catch (error) {
-      const activity = await prisma.$queryRaw`
+      const { rows: activity } = await db.execute<Record<string, unknown>>(sql`
           SELECT pid, query, wait_event_type, wait_event, pg_blocking_pids(pid) AS blockers
           FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()
-        `;
+        `);
 
       throw new Error(`${stage}: ${JSON.stringify(activity)}`, { cause: error });
     } finally {
@@ -93,18 +97,18 @@ describe("a merge's inputs while it waits", () => {
 
     await Promise.all(
       [incomingPlan, duplicatePlan, survivorPlan, masteryPlan].map(({ plan }, index) =>
-        expect(prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).resolves.toMatchObject({
-          inputVersion: index === 2 ? 1 : 2,
-        }),
+        expect(
+          db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
+        ).resolves.toMatchObject({ inputVersion: index === 2 ? 1 : 2 }),
       ),
     );
 
     await expect(
-      prisma.learnerSkill.findFirstOrThrow({ where: { userId: masteryPlan.user.id } }),
+      db.query.learnerSkills.findFirst({ where: { userId: masteryPlan.user.id } }).then(foundRow),
     ).resolves.toMatchObject({ skillId: survivor.id });
 
     await expect(
-      prisma.skill.findUniqueOrThrow({ where: { id: incoming.id } }),
+      db.query.skills.findFirst({ where: { id: incoming.id } }).then(foundRow),
     ).resolves.toMatchObject({ mergedIntoId: survivor.id });
   });
 });

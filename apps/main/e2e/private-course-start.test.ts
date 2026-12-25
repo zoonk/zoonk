@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { privateCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { type Page, expect, test } from "./fixtures";
 
@@ -61,9 +61,10 @@ test.describe("Private course start authorization", () => {
     }
 
     await expect(
-      prisma.goal.count({
-        where: { primaryCourseId: { in: courses.map(({ course }) => course.id) } },
-      }),
+      db.$count(
+        tables.goals,
+        matching.goals({ primaryCourseId: { in: courses.map(({ course }) => course.id) } }),
+      ),
     ).resolves.toBe(0);
   });
 });

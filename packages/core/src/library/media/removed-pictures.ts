@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type ImageScope, getImageScope } from "../lessons/image-scope";
 import { getOptionPictureRequests, getStepImageRequest } from "./_utils/step-image-request";
@@ -26,12 +26,12 @@ export type RemovedPictures = {
  */
 function owesRedraw(now: Date) {
   return {
-    lesson: { setAsideAt: null, steps: { none: { staged: true } } },
+    lesson: { NOT: { steps: { staged: true } }, setAsideAt: { isNull: true } },
     pictureRedraws: { lt: PICTURE_REDRAWS },
     pictureRemovedAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
-    retiredAt: null,
+    retiredAt: { isNull: true },
     staged: false,
-  };
+  } satisfies Filter<"steps">;
 }
 
 /**
@@ -39,14 +39,17 @@ function owesRedraw(now: Date) {
  * writes nothing, so a lesson whose redraw never starts is listed again the next day.
  */
 export async function listRemovedPictures(now = new Date()): Promise<RemovedPictures[]> {
-  const steps = await prisma.step.findMany({
+  const steps = await db.query.steps.findMany({
+    columns: { id: true },
+    limit: SCREENS_PER_SWEEP,
     orderBy: { pictureRemovedAt: "asc" },
-    select: {
-      id: true,
-      lesson: { select: { id: true, owner: { select: { isAnonymous: true } }, visibility: true } },
-    },
-    take: SCREENS_PER_SWEEP,
     where: owesRedraw(now),
+    with: {
+      lesson: {
+        columns: { id: true, visibility: true },
+        with: { owner: { columns: { isAnonymous: true } } },
+      },
+    },
   });
 
   const lessons = new Map<string, RemovedPictures>();
@@ -78,12 +81,12 @@ export async function reopenRemovedPictures({
 }): Promise<string[]> {
   const claimed = await Promise.all(
     stepIds.map(async (id) => {
-      const { count } = await prisma.step.updateMany({
-        data: { pictureRedraws: { increment: 1 }, pictureRemovedAt: null },
-        where: { ...owesRedraw(now), id },
-      });
+      const { rowCount } = await db
+        .update(tables.steps)
+        .set({ pictureRedraws: sql`${tables.steps.pictureRedraws} + ${1}`, pictureRemovedAt: null })
+        .where(matching.steps({ ...owesRedraw(now), id }));
 
-      return count > 0 ? id : null;
+      return rowCount ? id : null;
     }),
   );
 
@@ -96,15 +99,14 @@ export async function reopenRemovedPictures({
  * steps' retries, leaves it listed for its next try instead of out of the sweep for good.
  */
 export async function markUnfinishedRedraws(stepIds: readonly string[]): Promise<number> {
-  const steps = await prisma.step.findMany({
-    select: {
-      content: true,
-      id: true,
-      kind: true,
-      mediaAssetId: true,
-      optionPictures: { select: { optionId: true } },
+  const steps = await db.query.steps.findMany({
+    columns: { content: true, id: true, kind: true, mediaAssetId: true },
+    where: {
+      id: { in: [...stepIds] },
+      pictureRemovedAt: { isNull: true },
+      retiredAt: { isNull: true },
     },
-    where: { id: { in: [...stepIds] }, pictureRemovedAt: null, retiredAt: null },
+    with: { optionPictures: { columns: { optionId: true } } },
   });
 
   const unfinished = steps.filter((step) => {
@@ -116,10 +118,15 @@ export async function markUnfinishedRedraws(stepIds: readonly string[]): Promise
     );
   });
 
-  const { count } = await prisma.step.updateMany({
-    data: { pictureRemovedAt: new Date() },
-    where: { id: { in: unfinished.map(({ id }) => id) }, pictureRemovedAt: null },
-  });
+  const { rowCount } = await db
+    .update(tables.steps)
+    .set({ pictureRemovedAt: new Date() })
+    .where(
+      matching.steps({
+        id: { in: unfinished.map(({ id }) => id) },
+        pictureRemovedAt: { isNull: true },
+      }),
+    );
 
-  return count;
+  return rowCount ?? 0;
 }

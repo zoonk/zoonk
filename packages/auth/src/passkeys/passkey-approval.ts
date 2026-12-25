@@ -2,7 +2,7 @@ import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
 } from "@simplewebauthn/server";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { type PasskeyApprovalOptions, type PasskeyAssertion } from "./passkey-approval-contract";
 import { PASSKEY_APPROVAL_ORIGIN, PASSKEY_RP_ID } from "./relying-party";
@@ -16,8 +16,8 @@ const APPROVAL_TIMEOUT_MS = 300_000;
 export async function createPasskeyApprovalOptions(
   userId: string,
 ): Promise<PasskeyApprovalOptions | null> {
-  const passkeys = await prisma.passkey.findMany({
-    select: { credentialID: true, transports: true },
+  const passkeys = await db.query.passkeys.findMany({
+    columns: { credentialID: true, transports: true },
     where: { userId },
   });
 
@@ -64,7 +64,9 @@ export async function verifyPasskeyApproval({
   origin?: string;
   userId: string;
 }): Promise<boolean> {
-  const passkey = await prisma.passkey.findFirst({ where: { credentialID: assertion.id, userId } });
+  const passkey = await db.query.passkeys.findFirst({
+    where: { credentialID: assertion.id, userId },
+  });
 
   if (!passkey) {
     return false;
@@ -90,10 +92,13 @@ export async function verifyPasskeyApproval({
     return false;
   }
 
-  const { count } = await prisma.passkey.updateMany({
-    data: { counter: verification.authenticationInfo.newCounter },
-    where: { counter: passkey.counter, id: passkey.id },
-  });
+  const count =
+    (
+      await db
+        .update(tables.passkeys)
+        .set({ counter: verification.authenticationInfo.newCounter })
+        .where(matching.passkeys({ counter: passkey.counter, id: passkey.id }))
+    ).rowCount ?? 0;
 
   return count === 1;
 }

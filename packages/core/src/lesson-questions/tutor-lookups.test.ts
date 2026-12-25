@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
@@ -180,10 +180,10 @@ describe(lookUpTutorData, () => {
       throw new Error("Expected a planned lesson");
     }
 
-    await prisma.lesson.update({
-      data: { summary: { ideas: [{ text: "Fractions are parts of a whole." }] } },
-      where: { id: lesson.id },
-    });
+    await db
+      .update(tables.lessons)
+      .set({ summary: { ideas: [{ text: "Fractions are parts of a whole." }] } })
+      .where(eq(tables.lessons.id, lesson.id));
 
     const asked = await askBuddy({ goalId: goal.id });
 
@@ -316,10 +316,10 @@ describe(lookUpTutorData, () => {
     const math = library.skills[0]?.id ?? "";
     const biology = library.skills[1]?.id ?? "";
 
-    await prisma.planItem.updateMany({
-      data: { completedAt: new Date(), status: "done" },
-      where: { lessonId: library.lessons[0]?.id ?? "" },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ completedAt: new Date(), status: "done" })
+      .where(eq(tables.planItems.lessonId, library.lessons[0]?.id ?? ""));
 
     await playableMistakeFixture({ skillId: math, userId: user.id });
     await mergeSkills({ duplicateId: math, survivorId: biology });
@@ -357,12 +357,10 @@ describe(lookUpTutorData, () => {
       status: "finished" as const,
     };
 
-    await prisma.mockExam.createMany({
-      data: [
-        { ...finished, goalId: goal.id, userId: user.id },
-        { ...finished, goalId: otherGoal.id, userId: otherGoal.userId },
-      ],
-    });
+    await db.insert(tables.mockExams).values([
+      { ...finished, goalId: goal.id, userId: user.id },
+      { ...finished, goalId: otherGoal.id, userId: otherGoal.userId },
+    ]);
 
     await expect(lookUp(asked, { what: "mocks" })).resolves.toMatchObject({
       mocks: [
@@ -492,10 +490,15 @@ describe(lookUpTutorData, () => {
     const { goal, library } = await plannedLearner(true);
     const [first, second] = library.lessons;
 
-    await prisma.planItem.updateMany({
-      data: { status: "testedOut" },
-      where: { lessonId: { in: [first?.id ?? "", second?.id ?? ""] }, plan: { goalId: goal.id } },
-    });
+    await db
+      .update(tables.planItems)
+      .set({ status: "testedOut" })
+      .where(
+        matching.planItems({
+          lessonId: { in: [first?.id ?? "", second?.id ?? ""] },
+          plan: { goalId: goal.id },
+        }),
+      );
 
     const asked = await askBuddy({ goalId: goal.id });
 
