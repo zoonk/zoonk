@@ -17,6 +17,7 @@ import { type Metadata } from "next";
 import { Suspense } from "react";
 import { ItemAnswers } from "./item-answers";
 import { ItemExplanations } from "./item-explanations";
+import { ItemGrades } from "./item-grades";
 import { ItemAbout, ItemDetails, ItemQuestion } from "./item-overview";
 
 export const metadata: Metadata = { title: "Practice question" };
@@ -83,6 +84,7 @@ async function ItemDetailContent({ params, searchParams }: PageProps<"/items/[id
           <>
             <ItemDetails item={item} />
             <ItemExplanations item={item} />
+            <ItemGrades item={item} />
           </>
         ) : null}
 

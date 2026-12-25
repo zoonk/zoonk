@@ -27,6 +27,7 @@ import {
   sendNoToken,
 } from "../../_test-utils/brand-tool";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { approveBrandAction } from "../approvals/brand-action-approval";
 import { type BrandActionInput } from "../approvals/brand-actions";
 import { runBrandAction } from "../approvals/run-brand-action";
@@ -368,6 +369,18 @@ describe("every capability", () => {
       }),
     ).resolves.toMatchObject({ status: "invalid" });
 
+    await db
+      .insert(tables.sharedGrades)
+      .values(
+        [screen, question].map((place) => ({
+          ...place,
+          ...generatedProvenance({ generatedAt: new Date() }),
+          answer: ORDER,
+          grade: {},
+          questionHash: "test",
+        })),
+      );
+
     const forget = [screen.stepId, question.itemId].map((id) => ({
       changes: [{ forget: true, id, model: "AnswerExplanation" }],
     }));
@@ -388,6 +401,10 @@ describe("every capability", () => {
         tables.answerExplanations,
         matching.answerExplanations({ id: { in: typed.map(({ id }) => id) } }),
       ),
+    ).resolves.toBe(0);
+
+    await expect(
+      db.$count(tables.sharedGrades, matching.sharedGrades({ OR: [screen, question] })),
     ).resolves.toBe(0);
   });
 

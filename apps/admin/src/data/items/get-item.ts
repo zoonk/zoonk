@@ -15,6 +15,7 @@ export async function getItem(itemId: string) {
     with: {
       answerExplanations: { orderBy: { createdAt: "desc" } },
       examBlueprint: { columns: { id: true, name: true } },
+      sharedGrades: { orderBy: { createdAt: "desc" } },
       skill: { columns: { id: true, language: true, name: true } },
       source: { columns: { id: true, title: true, visibility: true } },
     },

@@ -44,6 +44,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   Product: "Product",
   ProductRelease: "Product release",
   Sentence: "Sentence",
+  SharedGrade: "Saved grade",
   Skill: "Skill",
   Source: "Source",
   SourceChangeNotice: "Source notice",
@@ -193,10 +194,18 @@ function OperationChange({
           <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
         </>
       );
+    case "forget":
+      return change.model === "SharedGrade" ? (
+        <>
+          <p className="text-sm">
+            Deletes this grade. The next person who types this answer is graded again.
+          </p>
+          {fieldChanges(change.fields)}
+        </>
+      ) : null;
     // Only a company proposes these and it reviews them itself, so no fix staff can open holds one.
     case "archive":
     case "create":
-    case "forget":
     case "hide":
     case "leaveFindings":
     case "moveToRelease":

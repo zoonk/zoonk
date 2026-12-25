@@ -20,6 +20,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { isJsonObject } from "@zoonk/utils/json";
 import { settleWithin } from "@zoonk/utils/timeout";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
@@ -1425,6 +1426,63 @@ describe(checkLessonStep, () => {
     ]);
 
     expect([attempts, mistakes]).toStrictEqual([1, 0]);
+  });
+
+  it("gives the next learner the saved grade of the same answer, until the question changes", async () => {
+    const { lesson, run, steps } = await setupRun();
+    const step = stepOfKind(steps, "typedAnswer");
+
+    vi.mocked(gradeTypedAnswer).mockResolvedValue(
+      taskResult(typedGrade({ feedback: "That's another idea.", isCorrect: false, score: 0 }).data),
+    );
+
+    const first = await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell" },
+      runId: run.id,
+      stepId: step.id,
+    });
+
+    const next = await signInLearner();
+    const nextRun = await lessonRunFixture({ lessonId: lesson.id, userId: next.id });
+
+    await db
+      .insert(tables.modelGrades)
+      .values(Array.from({ length: 5 }, () => ({ questionId: step.id, userId: next.id })));
+
+    const reused = await check({
+      answer: { kind: "typedAnswer", text: "It is a  hard shell." },
+      runId: nextRun.id,
+      stepId: step.id,
+    });
+
+    expect(first).toMatchObject({ result: { checked: true, isCorrect: false } });
+
+    expect(reused).toMatchObject({
+      result: { checked: true, feedback: "That's another idea.", isCorrect: false },
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+
+    await db
+      .update(tables.steps)
+      .set({
+        content: {
+          ...(isJsonObject(step.content) && step.content),
+          keyPoints: ["Says it's a hard shell"],
+        },
+      })
+      .where(eq(tables.steps.id, step.id));
+
+    const last = await signInLearner();
+    const lastRun = await lessonRunFixture({ lessonId: lesson.id, userId: last.id });
+
+    await check({
+      answer: { kind: "typedAnswer", text: "it is a hard shell" },
+      runId: lastRun.id,
+      stepId: step.id,
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
   });
 
   it("grades written answers sent at once with the model no more than a screen's daily cap", async () => {

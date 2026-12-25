@@ -1,12 +1,15 @@
 import "server-only";
-import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { type ClaimSubject } from "../../entitlements/_utils/find-sponsor";
 import { claimModelGrade } from "./model-grading";
+import { type TypedGrading, findSharedGrade, gradeForEveryone } from "./shared-grades";
 import { type TypedItem, getTypedQuestionText, isAcceptedWithoutModel } from "./typed-items";
 
 export type TypedVerdict = { feedback: string | null; isCorrect: boolean };
 
-/** May call a model, without claiming small AI help; after its daily per-question cap only accepted answers count. */
+/**
+ * Reuses the grade of whoever typed the same answer before. Otherwise it may call a model, without
+ * claiming small AI help; after its daily per-question cap only accepted answers count.
+ */
 export async function gradeTypedItemAnswer({
   item,
   claimId,
@@ -26,33 +29,40 @@ export async function gradeTypedItemAnswer({
     return { feedback: null, isCorrect: false };
   }
 
-  const claim = await claimModelGrade({
-    id: claimId,
-    question: { itemId: item.id },
-    subject,
-    userId,
-  });
-
-  if (!claim) {
-    return { feedback: null, isCorrect: isAcceptedWithoutModel({ item, practicedLanguage, text }) };
-  }
-
   const { content } = item;
+  const question = { itemId: item.id };
 
-  const { data } = await gradeTypedAnswer({
+  const grading: TypedGrading = {
     acceptedAnswers: content.acceptedAnswers,
-    analytics: {
-      contentScope: "personal",
-      distinctId: userId,
-      ...(claim.holdId && { holdId: claim.holdId }),
-    },
     answer: text,
     keyPoints: content.keyPoints,
     language: item.language,
     practicedLanguage,
     question: getTypedQuestionText(item),
     sampleAnswer: content.sampleAnswer,
+  };
+
+  const shared = await findSharedGrade({ grading, question });
+
+  if (shared) {
+    return { feedback: shared.feedback, isCorrect: shared.isCorrect };
+  }
+
+  const claim = await claimModelGrade({ id: claimId, question, subject, userId });
+
+  if (!claim) {
+    return { feedback: null, isCorrect: isAcceptedWithoutModel({ item, practicedLanguage, text }) };
+  }
+
+  const { feedback, isCorrect } = await gradeForEveryone({
+    analytics: {
+      contentScope: "personal",
+      distinctId: userId,
+      ...(claim.holdId && { holdId: claim.holdId }),
+    },
+    grading,
+    question,
   });
 
-  return { feedback: data.feedback, isCorrect: data.isCorrect };
+  return { feedback, isCorrect };
 }
