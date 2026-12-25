@@ -181,7 +181,7 @@ export function usePractice({ stepId, reopened }: Props) {
     setTake,
     silence,
     status,
-    take: result ? (practiceTakes?.get(stepId) ?? take) : take,
+    take: result ? practiceTakes?.get(stepId) : take,
     unavailable,
   };
 }

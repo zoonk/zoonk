@@ -220,8 +220,9 @@ struct SpeakPractice: View {
     return line
   }
   @ViewBuilder private var playback: some View {
-    // A result is of the take that got it, not of a later one that couldn't be checked.
-    if let take = (result == nil ? clip : nil) ?? store.practiceTakes[step.id] ?? clip {
+    // A result plays the take that got it, never a later one that couldn't be checked.
+    let isRestored = result != nil && reopened == nil
+    if let take = (isRestored ? nil : clip) ?? store.practiceTakes[step.id] {
       TakePlayback(take: take)
     }
   }
