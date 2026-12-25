@@ -8,10 +8,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../teams/access/teams-answer";
+import { readForModel } from "./_utils/read-for-model";
 import { runOwn } from "./_utils/run-own";
 import { COMING, LOST_MS, whenFree } from "./_utils/when-free";
 import { lastState, lockRun, playRun, runResultSchema } from "./practice-run";
-import { readPracticeForModel } from "./see-run";
 
 /** Taken before a model writes it, so a second tab or a line sent again never pays for another. */
 const claimPracticeAnswer = defineOwnChange({
@@ -123,17 +123,17 @@ export async function answerLine({
     return { data: { kind: "saved", words: already }, status: "ready" };
   }
 
-  const read = await runOwn({ capability: readPracticeForModel, company, sent: { runId } });
+  const read = await readForModel({ company, runId });
 
   if (read.status !== "ready") {
     return read;
   }
 
-  const { holdId, lines, page, userId } = read.data;
+  const { analytics, lines, page } = read.data;
   const { hides, person, story, wants } = page.scene;
 
   const { generation } = streamPracticeLine({
-    analytics: { contentScope: "personal", distinctId: userId, holdId: holdId ?? undefined },
+    analytics,
     channel: "chat",
     language: page.language,
     said: lines.filter(({ isDropped }) => !isDropped),
