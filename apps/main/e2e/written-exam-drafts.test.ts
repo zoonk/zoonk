@@ -4,6 +4,7 @@ import { deliverWritingGrade } from "@zoonk/core/exams/essays/writing-guide";
 import { prisma } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
 import {
@@ -14,44 +15,24 @@ import {
   startWrittenQuestion,
 } from "./written-exam-fixtures";
 
+async function readWriting(blockId: string) {
+  const { payload } = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
+  return isJsonObject(payload) && isJsonObject(payload.writing) ? payload.writing : null;
+}
+
 async function savedDraftText(blockId: string): Promise<string | null> {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-  const payload: unknown = block.payload;
-
-  if (typeof payload !== "object" || payload === null || !("writing" in payload)) {
-    return null;
-  }
-
-  const { writing } = payload;
-
-  return typeof writing === "object" &&
-    writing !== null &&
-    "draft" in writing &&
-    typeof writing.draft === "object" &&
-    writing.draft !== null &&
-    "text" in writing.draft &&
-    typeof writing.draft.text === "string"
-    ? writing.draft.text
-    : null;
+  const writing = await readWriting(blockId);
+  return getString(writing?.draft, "text");
 }
 
 async function admissionOf(blockId: string): Promise<string> {
-  const block = await prisma.studySessionBlock.findUniqueOrThrow({ where: { id: blockId } });
-  const payload: unknown = block.payload;
+  const admissionId = getString(await readWriting(blockId), "admissionId");
 
-  if (
-    typeof payload === "object" &&
-    payload !== null &&
-    "writing" in payload &&
-    typeof payload.writing === "object" &&
-    payload.writing !== null &&
-    "admissionId" in payload.writing &&
-    typeof payload.writing.admissionId === "string"
-  ) {
-    return payload.writing.admissionId;
+  if (admissionId === null) {
+    throw new Error("Expected an admitted writing block");
   }
 
-  throw new Error("Expected an admitted writing block");
+  return admissionId;
 }
 
 function isDraftSave(page: Page, status: (code: number) => boolean) {

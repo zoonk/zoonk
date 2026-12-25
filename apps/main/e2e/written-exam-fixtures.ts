@@ -15,7 +15,7 @@ import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { isJsonObject } from "@zoonk/utils/json";
-import { CRITERIA, GRADING, getWrittenExamStructure, task } from "./written-exam-blueprint";
+import { CRITERIA, GRADING, WRITTEN_EXAM_STRUCTURE, task } from "./written-exam-blueprint";
 
 const SHORT_TITLE = "Internal and external control";
 const SHORT_OTHER_TITLE = "Accountability of public agents";
@@ -92,18 +92,14 @@ function addWrittenExamPrompts({ blueprintId, skillId }: { blueprintId: string; 
  * A CGU-like exam learner whose next stop is a written question, after a finished first set, with the
  * question's prompt in the bank and, with `prompts: false`, none, so its start has to write one.
  */
-export async function createWrittenExamGoal({
-  plus = false,
-  prompts = true,
-  specialty = false,
-}: { plus?: boolean; prompts?: boolean; specialty?: boolean } = {}) {
+export async function createWrittenExamGoal({ prompts = true } = {}) {
   const [user, skill, blueprint] = await Promise.all([
     createE2EUser(getBaseURL()),
     skillFixture({ name: `Write answers about public control ${randomUUID()}` }),
     examBlueprintFixture({
       identityKey: `cgu-${randomUUID()}`,
       name: "CGU",
-      structure: getWrittenExamStructure({ specialty }),
+      structure: WRITTEN_EXAM_STRUCTURE,
     }),
   ]);
 
@@ -140,10 +136,6 @@ export async function createWrittenExamGoal({
       settings: { writtenCadence: "finalWeeks", writtenSkillIds: [skill.id] },
     }),
     learningProfileFixture({ activeGoalId: goal.id, buddyKind: "zu", userId: user.id }),
-    plus &&
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
   ]);
 
   const { lesson } = await playableLessonFixture({ steps: ["check"] });
@@ -165,7 +157,7 @@ export async function createWrittenExamGoal({
     planItemFixture({ kind: "boss", planId: plan.id, position: 3, titleSnapshot: "" }),
   ]);
 
-  return { blueprintId: blueprint.id, goalId: goal.id, items, skillId: skill.id, user };
+  return { items, user };
 }
 
 /** Today's Start opens the written question, which the tap admits. */
