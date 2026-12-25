@@ -342,11 +342,20 @@
 
 .st-sheet-foot {
   flex: none;
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 12px var(--st-margin) max(20px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--st-line);
+
+  /* The start button takes the room left, or a line of its own where a language's words don't fit. */
+  & > :first-child {
+    flex: 1 0 auto;
+  }
+
+  & > :last-child {
+    flex: 999 0 auto;
+  }
 }
 
 /* ================= small pieces ================= */
