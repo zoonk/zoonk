@@ -1,9 +1,3 @@
--- One round trip, with what learners write to locked first, so the release still running waits a moment instead
--- of deadlocking with this. Only the last two change shape, so everything else can still be read.
-LOCK TABLE "users", "organizations", "subscriptions", "courses", "library_chapters", "library_lessons", "skills",
-  "sources", "media_assets", "items", "brand_documents" IN SHARE ROW EXCLUSIVE MODE;
-LOCK TABLE "sessions", "live_call_connections" IN ACCESS EXCLUSIVE MODE;
-
 -- Written by drizzle-kit from the tables:
 CREATE TYPE "BrandChargeWork" AS ENUM('new_lesson', 'call', 'chat', 'help');
 CREATE TYPE "ContractPriceUnit" AS ENUM('everyone', 'personMonth');
