@@ -4,7 +4,6 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
@@ -12,32 +11,16 @@ import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut, markSkillsKnown } from "../learner/_utils/known-skills";
 import { getPathGoalPreparation } from "../preparation/get-goal-preparation";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { blockPracticeFixture } from "../sessions/_test-utils/block-questions";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
 import { readBlockPayload } from "../sessions/block-payload";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { planClock } from "./_test-utils/plan-clock";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { type PlanGraph } from "./path/plan-state";
 
-const TODAY = new Date("2026-10-08T00:00:00Z");
-
-function day(offset: number): Date {
-  return new Date(TODAY.getTime() + offset * MS_PER_DAY);
-}
-
-function setClock(offset: number) {
-  const now = new Date(day(offset).getTime() + 12 * 60 * 60 * 1000);
-
-  vi.setSystemTime(now);
-
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: day(offset),
-    currentInstant: now,
-    timeZone: "UTC",
-  });
-}
+const { day, setClock } = planClock(new Date("2026-10-08T00:00:00Z"));
 
 const NOTES = "4) Organelas (CAI MUITO!!)";
 const ANNOUNCEMENT = "A prof disse: vai ter uma dissertativa sobre osmose!";
@@ -99,7 +82,7 @@ async function setup(shape: Shape) {
   const [missed, frequent, ordinary, studied] = library.skills as [Skill, Skill, Skill, Skill];
 
   const { goal } = await unplannedGoalFixture({
-    createdAt: TODAY,
+    createdAt: day(0),
 
     details: { placementDeclined: true },
     examBlueprintId: blueprint.id,

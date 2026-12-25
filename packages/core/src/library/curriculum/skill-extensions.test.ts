@@ -13,10 +13,10 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { mockProgressDay } from "../../_test-utils/progress-day";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
-import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import { EVERYONE } from "../private-to";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import { listSkillExtensions, planSkillExtensions } from "./skill-extensions";
@@ -178,11 +178,7 @@ describe("skill extensions", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2020-09-28T00:00:00Z"),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
+    mockProgressDay(NOW);
   });
 
   afterEach(() => {

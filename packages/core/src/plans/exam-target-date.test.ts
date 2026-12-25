@@ -3,7 +3,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
@@ -55,11 +55,7 @@ describe("the date an exam plan counts down to", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date(`${TODAY}T00:00:00Z`),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
+    mockProgressDay(NOW);
   });
 
   afterEach(() => {

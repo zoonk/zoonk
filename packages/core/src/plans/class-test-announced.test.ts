@@ -7,7 +7,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
@@ -122,11 +122,7 @@ describe("a class test whose material announces its questions", () => {
     const now = new Date(TODAY.getTime() + 12 * 60 * 60 * 1000);
     vi.setSystemTime(now);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: TODAY,
-      currentInstant: now,
-      timeZone: "UTC",
-    });
+    mockProgressDay(now);
   });
 
   afterEach(() => {

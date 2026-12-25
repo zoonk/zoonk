@@ -3,10 +3,10 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut } from "../learner/_utils/known-skills";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
 import { createGoalPath } from "./create-goal-plan";
@@ -70,11 +70,7 @@ describe("a change the learner didn't make names the topics it moves", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2020-09-28T00:00:00Z"),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
+    mockProgressDay(NOW);
   });
 
   afterEach(() => {

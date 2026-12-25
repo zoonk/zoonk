@@ -7,9 +7,9 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { loadNoticeDay } from "../exams/_utils/notice-day";
 import { placementItemBank } from "../learner/_test-utils/placement-tap-items";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { announceTestedOutItems } from "./announce-tested-out-items";
@@ -133,11 +133,7 @@ describe(runPlanSetupTask, () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date(`${TODAY}T00:00:00Z`),
-      currentInstant: NOW,
-      timeZone: "UTC",
-    });
+    mockProgressDay(NOW);
   });
 
   afterEach(() => {

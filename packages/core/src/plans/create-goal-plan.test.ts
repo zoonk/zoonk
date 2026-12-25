@@ -16,7 +16,7 @@ import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
@@ -25,11 +25,7 @@ import { getGoalPath } from "./get-goal-plan";
 const NOW = new Date("2020-09-28T12:00:00Z");
 
 function mockClock(day: string) {
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: new Date(`${day}T00:00:00Z`),
-    currentInstant: new Date(`${day}T12:00:00Z`),
-    timeZone: "UTC",
-  });
+  mockProgressDay(new Date(`${day}T12:00:00Z`));
 }
 
 async function setup({ day = "2020-09-28" }: { day?: string } = {}) {

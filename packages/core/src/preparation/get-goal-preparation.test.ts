@@ -11,12 +11,12 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { pickInPlacement } from "../_test-utils/shown-choice";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { markSkillsKnown } from "../learner/_utils/known-skills";
 import * as requestClock from "../learner/facts/request-instant";
 import { answerPlacementQuestion } from "../learner/placement/answer-placement-question";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
 const NOW = new Date();
@@ -25,11 +25,7 @@ const daysAgo = (days: number) => new Date(NOW.getTime() - days * MS_PER_DAY);
 function mockClock(now = NOW) {
   vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(now);
 
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
-    currentInstant: now,
-    timeZone: "UTC",
-  });
+  mockProgressDay(now);
 }
 
 async function setup(rounds = [2, 2]) {

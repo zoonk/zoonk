@@ -1,18 +1,10 @@
 import { db, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "./get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { getScorePatterns } from "./get-score-patterns";
-
-function mockScoreDate(now: Date = new Date(), timeZone = "UTC") {
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: now,
-    currentInstant: now,
-    timeZone,
-  });
-}
 
 function ledgerRow({
   correctAnswers,
@@ -40,7 +32,7 @@ describe(getScorePatterns, () => {
   it("returns every group with counts and strongest score-volume rankings", async () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     mockSession(user.id);
-    mockScoreDate(new Date("2026-01-31T23:59:59.999Z"));
+    mockProgressDay(new Date("2026-01-31T23:59:59.999Z"));
 
     const userId = user.id;
 
@@ -149,7 +141,7 @@ describe(getScorePatterns, () => {
     const timeZone = "America/Los_Angeles";
     const user = await userFixture();
     mockSession(user.id);
-    mockScoreDate(now, timeZone);
+    mockProgressDay(now, timeZone);
 
     const userId = user.id;
 
@@ -237,7 +229,7 @@ describe(getScorePatterns, () => {
   it("counts a session's answers once, from its lessons and blocks", async () => {
     const user = await userFixture();
     mockSession(user.id);
-    mockScoreDate(new Date("2026-01-31T23:59:59.999Z"));
+    mockProgressDay(new Date("2026-01-31T23:59:59.999Z"));
 
     const endedAt = new Date("2026-01-15T09:30:00.000Z");
     const answers = { correctAnswers: 3, endedAt, incorrectAnswers: 1, userId: user.id };

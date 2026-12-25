@@ -1,10 +1,10 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { mockProgressDay } from "../../_test-utils/progress-day";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { getGoalPath } from "../../plans/get-goal-plan";
-import { getRequestProgressDateContext } from "../../progress/get-request-date-context";
 import {
   ENGLISH,
   FOREIGN,
@@ -50,11 +50,7 @@ describe("the language an ENEM learner takes, in their plan's areas", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: new Date("2020-09-28T00:00:00Z"),
-      currentInstant: NOW,
-      timeZone: TIME_ZONE,
-    });
+    mockProgressDay(NOW, TIME_ZONE);
   });
 
   afterEach(() => {

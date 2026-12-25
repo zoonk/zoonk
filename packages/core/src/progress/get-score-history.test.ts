@@ -1,25 +1,17 @@
 import { db, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { getRequestProgressDateContext } from "./get-request-date-context";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { getScore } from "./get-score";
 import { getScoreHistory } from "./get-score-history";
-
-function mockScoreDate(now: Date = new Date(), timeZone = "UTC") {
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: now,
-    currentInstant: now,
-    timeZone,
-  });
-}
 
 describe(getScoreHistory, () => {
   it("uses weighted totals for the rolling score and each weekly trend point", async () => {
     const now = new Date("2026-07-23T12:00:00.000Z");
     const user = await userFixture();
     mockSession(user.id);
-    mockScoreDate(now);
+    mockProgressDay(now);
 
     await db.insert(tables.dailyProgress).values([
       {
@@ -84,7 +76,7 @@ describe(getScoreHistory, () => {
     const timeZone = "Pacific/Kiritimati";
     const user = await userFixture();
     mockSession(user.id);
-    mockScoreDate(now, timeZone);
+    mockProgressDay(now, timeZone);
 
     await db.insert(tables.dailyProgress).values([
       {

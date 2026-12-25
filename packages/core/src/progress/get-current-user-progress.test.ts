@@ -1,9 +1,9 @@
 import { dailyProgressFixtureMany, userProgressFixture } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { getCurrentUserProgress } from "./get-current-user-progress";
-import { getRequestProgressDateContext } from "./get-request-date-context";
 import { getCurrentUserScorePatterns } from "./get-score-patterns";
 
 const CURRENT_DATE = new Date("2026-07-27T00:00:00.000Z");
@@ -12,11 +12,7 @@ describe(getCurrentUserProgress, () => {
   beforeEach(() => {
     mockSession(null);
 
-    vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-      currentDate: CURRENT_DATE,
-      currentInstant: CURRENT_DATE,
-      timeZone: "UTC",
-    });
+    mockProgressDay(CURRENT_DATE);
   });
 
   it("composes compact caller-owned progress without detail collections", async () => {

@@ -1,26 +1,18 @@
 import { dailyProgressFixtureMany } from "@zoonk/testing/fixtures/progress";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { getLearningActivity } from "./get-learning-activity";
-import { getRequestProgressDateContext } from "./get-request-date-context";
 
 const CURRENT_DATE = new Date("2025-01-10T00:00:00Z");
 const NEXT_DATE = new Date("2025-01-11T00:00:00Z");
-
-function mockCurrentDate(currentDate: Date) {
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate,
-    currentInstant: currentDate,
-    timeZone: "UTC",
-  });
-}
 
 describe("authenticated users", () => {
   it("lights the calendar on every learning day with its study time, the same days the lifetime total counts", async () => {
     const [user, otherUser] = await Promise.all([userFixture(), userFixture()]);
     mockSession(user.id);
-    mockCurrentDate(CURRENT_DATE);
+    mockProgressDay(CURRENT_DATE);
 
     await dailyProgressFixtureMany([
       {
@@ -109,7 +101,7 @@ describe("authenticated users", () => {
   it("uses the learner-local completion date near the server day boundary", async () => {
     const user = await userFixture();
     mockSession(user.id);
-    mockCurrentDate(NEXT_DATE);
+    mockProgressDay(NEXT_DATE);
 
     await dailyProgressFixtureMany([
       { date: new Date("2025-01-11T00:00:00Z"), lessonsCompleted: 1, userId: user.id },
