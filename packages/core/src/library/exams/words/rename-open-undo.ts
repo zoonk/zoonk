@@ -3,13 +3,8 @@ import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { renameNamedValues } from "./rename-named-values";
-import {
-  type ExamRenames,
-  renameGraphNames,
-  renameList,
-  renameSettingNames,
-} from "./rename-stored-names";
+import { renameNamedValues, renameSettingNames } from "./rename-named-values";
+import { type ExamRenames, renameGraphNames, renameList } from "./rename-stored-names";
 
 type AreaNames = Pick<ExamRenames, "areas" | "topics">;
 
