@@ -1,21 +1,36 @@
 import { spawn } from "node:child_process";
-import { readdirSync, rmSync, statSync } from "node:fs";
+import { readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender";
 const RENDER = join(import.meta.dirname, "../../../../scripts/dev/render.mts");
 const SUSPECT_MS = 10_000;
 
-/** Blender takes its turn on the GPU like every other render on this machine. */
-export async function runBlender({
+const WORKERS = 2;
+
+/** Blender takes its turn on the GPU like every other render on this machine. Two share the shots. */
+export async function renderShots({
+  first,
   out,
-  plans,
   script,
+  shared,
+  shots,
 }: {
+  /** The first seed asked for, so two benches in one folder keep their plans apart. */
+  first: number | undefined;
   out: string;
-  plans: string[];
   script: string;
+  /** What every shot needs. */
+  shared: object;
+  shots: object[];
 }) {
+  const plans = Array.from({ length: Math.min(WORKERS, shots.length) }, (_, worker) => {
+    const path = join(out, `plan-${first}-${worker}.json`);
+    const mine = shots.filter((_shot, i) => i % WORKERS === worker);
+    writeFileSync(path, JSON.stringify({ ...shared, out, shots: mine }));
+    return path;
+  });
+
   const runs = await Promise.allSettled(plans.map((plan) => runOne({ plan, script })));
   const failed = runs.find((run) => run.status === "rejected");
 

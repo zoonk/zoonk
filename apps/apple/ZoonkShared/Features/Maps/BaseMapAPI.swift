@@ -102,26 +102,19 @@ final class BaseMapRequests: Sendable {
 
 /// A response that names base maps arrives with their drawings loaded or failed, so what it shows
 /// is laid out once (`BaseMapStore`).
-struct BaseMapMiddleware: ClientMiddleware {
+struct BaseMapMiddleware: AnswerMiddleware {
   let requests: BaseMapRequests
 
-  func intercept(
-    _ request: HTTPRequest,
-    body: HTTPBody?,
-    baseURL: URL,
-    operationID: String,
-    next:
-      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
-  ) async throws -> (HTTPResponse, HTTPBody?) {
-    let (response, responseBody) = try await next(request, body, baseURL)
-
-    guard operationID != "getBaseMap", response.status == .ok, let responseBody,
+  func incoming(_ response: HTTPResponse, _ body: HTTPBody?, to operationID: String) async throws
+    -> (HTTPResponse, HTTPBody?)
+  {
+    guard operationID != "getBaseMap", response.status == .ok, let body,
       response.headerFields[.contentType]?.hasPrefix("application/json") == true
     else {
-      return (response, responseBody)
+      return (response, body)
     }
 
-    let data = try await Data(collecting: responseBody, upTo: .max)
+    let data = try await Data(collecting: body, upTo: .max)
     let ids = BaseMapRequests.named(in: data)
 
     if !ids.isEmpty {

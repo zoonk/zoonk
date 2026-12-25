@@ -19,6 +19,10 @@ gradlePlugin {
             id = "zoonk.android.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
+        register("androidCompose") {
+            id = "zoonk.android.compose"
+            implementationClass = "AndroidComposeConventionPlugin"
+        }
         register("androidScreens") {
             id = "zoonk.android.screens"
             implementationClass = "AndroidScreensConventionPlugin"

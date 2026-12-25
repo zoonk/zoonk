@@ -9,7 +9,7 @@ import {
   layoutSheet,
 } from "@zoonk/paper-scan/layout-sheet";
 import sharp from "sharp";
-import { runBlender } from "./blender.mts";
+import { renderShots } from "./blender.mts";
 import { coffee, eraser, pencil } from "./pencil.mts";
 import { makePosters } from "./posters.mts";
 import { type Random, seededRandom } from "./random.mts";
@@ -34,20 +34,8 @@ export async function renderSheets({ out, seeds }: { out: string; seeds: number[
   await makePosters(textures);
   const missing = seeds.filter((seed) => !existsSync(join(out, `${nameOf(seed)}.jpg`)));
   const shots = await Promise.all(missing.map((seed) => planSheet({ out, seed, textures })));
-  const workers = Math.min(2, shots.length);
 
-  const plans = Array.from({ length: workers }, (_, worker) => {
-    const plan = join(out, `plan-${seeds[0]}-${worker}.json`);
-
-    writeFileSync(
-      plan,
-      JSON.stringify({ out, shots: shots.filter((_shot, i) => i % workers === worker), textures }),
-    );
-
-    return plan;
-  });
-
-  await runBlender({ out, plans, script: "sheet.py" });
+  await renderShots({ first: seeds[0], out, script: "sheet.py", shared: { textures }, shots });
 }
 
 function nameOf(seed: number) {

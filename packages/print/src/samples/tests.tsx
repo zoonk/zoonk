@@ -3,7 +3,7 @@ import { TestPaper } from "../documents/test-paper";
 import { type PrintItem } from "../server/print-set";
 import { JAPAN_SCHOOL, type Sample, US_SCHOOL } from "./schools";
 import { drawSheet } from "./sheet-shapes";
-import { speakFractions } from "./spoken-math";
+import { LIKE_SIX_EIGHTHS, speakFractions } from "./spoken-math";
 
 function testInJapanese(student: string): PrintItem {
   const { drawing, words } = drawSheet("a4");
@@ -19,12 +19,7 @@ function testInJapanese(student: string): PrintItem {
           paper="a4"
           questions={[
             {
-              choices: [
-                String.raw`$\frac{2}{6}$`,
-                String.raw`$\frac{3}{4}$`,
-                String.raw`$\frac{4}{10}$`,
-                String.raw`$\frac{1}{2}$`,
-              ],
+              choices: LIKE_SIX_EIGHTHS,
               text: String.raw`$\frac{6}{8}$ と同じ大きさの分数はどれですか。`,
             },
             {

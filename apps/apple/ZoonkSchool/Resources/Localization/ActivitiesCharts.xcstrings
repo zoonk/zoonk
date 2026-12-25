@@ -45,7 +45,6 @@
       }
     },
     "%@ has more bonds than it can make." : {},
-    "%@ has no bonds." : {},
     "%@ hasn’t moved." : {},
     "%@ is selected. Pick another atom to bond them, or an element to add one bonded to it." : {},
     "%@ moved down." : {},

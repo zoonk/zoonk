@@ -2,6 +2,7 @@ import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.library")
+    id("zoonk.android.compose")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -15,45 +16,26 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:resources"))
     implementation(project(":core:runtime"))
 
-    val composeBom = platform(libs.androidx.compose.bom)
-    implementation(composeBom)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.window)
     implementation(libs.coil.compose)
     implementation(libs.commonmark)
     implementation(libs.commonmark.ext.gfm.strikethrough)
     implementation(libs.commonmark.ext.gfm.tables)
-    implementation(libs.kotlinx.coroutines.android)
-
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
 
     testFixturesApi(libs.androidx.window.testing)
     testFixturesImplementation(project(":core:resources"))
-    testFixturesImplementation(composeBom)
+    testFixturesImplementation(platform(libs.androidx.compose.bom))
     testFixturesImplementation(libs.androidx.compose.ui.test.junit4)
     testFixturesCompileOnly(libs.robolectric)
 
     testImplementation(testFixtures(project(":core:runtime")))
-    testImplementation(composeBom)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 val rootDir = isolated.rootProject.projectDirectory

@@ -21,7 +21,7 @@ struct TranslatorPageTests {
       page.replacingOccurrences(of: "${VLIBRAS_RULES}", with: rules.joined(separator: "; "))
     ) { $0.replacingOccurrences(of: "${\($1.name)}", with: $1.value) }
 
-    #expect(TranslatorPage.vlibras == filled)
+    #expect(TranslatorPage.vlibras == filled + "\n")
   }
 
   @Test func theFrameHasNoOriginAndItsPageCannotEndTheScriptItIsIn() {

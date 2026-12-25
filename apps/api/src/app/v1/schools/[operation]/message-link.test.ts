@@ -17,12 +17,8 @@ import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
-
-vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => new Map()),
-  headers: vi.fn(async () => new Headers()),
-}));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
+vi.mock("next/headers", () => import("@/_test-utils/request-headers"));
 
 /** Neither a model nor the files' store is asked here: what matters is whose message each is given. */
 const given = vi.hoisted(() => ({ files: [] as string[], voices: [] as string[] }));

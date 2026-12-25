@@ -4,6 +4,7 @@ let markCells = 6
 
 /// 60 patterns of 16 cells, the first cell the highest bit, read left to right and top to bottom.
 /// Schools keep printed cards for years, so they never change.
+// copied-on-purpose: Swift can't read the TypeScript a card is printed from, and what's printed in schools never changes.
 let cardPatterns = [
   489, 603, 924, 1127, 1490, 1713, 1834, 2292, 2355, 2735, 2886, 3102, 3461, 3965, 4157, 4518, 4805,
   5259, 5452, 5886, 6250, 6623, 6802, 6921, 7249, 7716, 8163, 9091, 9663, 10_393, 10_540, 11_258,

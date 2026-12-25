@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sendToDoor } from "@/_test-utils/school-door";
+import { askEach } from "@zoonk/core/schools/_test-utils/ask-each";
 import {
   CAPABILITY_CASES,
   type CapabilityCase,
@@ -23,12 +24,8 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
-
-vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => new Map()),
-  headers: vi.fn(async () => new Headers()),
-}));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
+vi.mock("next/headers", () => import("@/_test-utils/request-headers"));
 
 const errorSchema = z.object({
   error: z.object({ code: z.string(), details: z.unknown().optional() }),
@@ -63,17 +60,7 @@ async function whoGetsIn({
   // A message's link is its own page's, on the web: at this door its holder is nobody.
   const people = PERSONAS.filter((persona) => persona !== "linkHolder");
 
-  const answers = test.undo
-    ? await people.reduce<Promise<Awaited<ReturnType<typeof ask>>[]>>(async (earlier, persona) => {
-        const done = await earlier;
-        const answer = await ask(persona);
-
-        await test.undo?.(world);
-
-        return [...done, answer];
-      }, Promise.resolve([]))
-    : await Promise.all(people.map((persona) => ask(persona)));
-
+  const answers = await askEach({ ask, people, undo: test.undo, world });
   const known = new Set([200, NOT_THERE, 409]);
 
   expect(answers.filter(({ status }) => !known.has(status))).toStrictEqual([]);

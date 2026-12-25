@@ -18,7 +18,6 @@ dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.core)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
 

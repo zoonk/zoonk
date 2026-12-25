@@ -26,12 +26,9 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.InlineFailure
-import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageLoading
-import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.theme.zoonkType
@@ -42,6 +39,7 @@ import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.FamilyMessages
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.showSchoolDay
 import com.zoonk.schools.ui.showSchoolTime
@@ -189,17 +187,14 @@ fun MeetingsTogether(
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            Column(Modifier.bleed(16.dp).dividedRows()) {
-                ordered.forEachIndexed { index, meeting ->
-                    if (index > 0) ListDivider()
-                    ListRow(
-                        headline = { Text(meeting.teacher) },
-                        supporting = listRowDescription(meeting.child),
-                        meta = {
-                            Text(showSchoolTime(meeting.startsAt.toJavaInstant(), meeting.timeZone), style = MaterialTheme.zoonkType.data)
-                        },
-                    )
-                }
+            DayRows(ordered) { meeting ->
+                ListRow(
+                    headline = { Text(meeting.teacher) },
+                    supporting = listRowDescription(meeting.child),
+                    meta = {
+                        Text(showSchoolTime(meeting.startsAt.toJavaInstant(), meeting.timeZone), style = MaterialTheme.zoonkType.data)
+                    },
+                )
             }
             model.problem?.let {
                 InlineFailure(

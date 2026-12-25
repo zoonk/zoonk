@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.practice
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -16,11 +15,8 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.player.LessonTitle
-import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.Question
-import com.zoonk.android.feature.questions.fillsPage
-import com.zoonk.android.feature.questions.hasPassage
 import com.zoonk.android.feature.questions.isBankQuestion
 import com.zoonk.android.feature.session.LocalStudyBlockSkip
 import com.zoonk.android.feature.session.TaskBlockMenu
@@ -38,44 +34,22 @@ import com.zoonk.api.models.FeedbackSubmissionContext
 import java.util.UUID
 
 /**
- * [RunPages] with what only a learner's own run has: a problem to report, a stop to skip and a fight's sounds. A [duel]
- * lands its answers with a fight's. A [spokenTitle] is only for TalkBack, for a run whose screen already shows who it's
- * against (main's spoken `TaskHeaderTitle`).
+ * What only a learner's own run has: a problem to [report], a stop to skip and a fight's sounds. A [duel] lands its answers with
+ * a fight's. A [spokenTitle] is only for TalkBack, for a run whose screen already shows who it's against (main's spoken
+ * `TaskHeaderTitle`).
  */
 @Composable
-internal fun RunFrame(
+internal fun learnersRun(
     title: String,
-    question: Question?,
-    place: Int,
     app: AppContainer,
-    onClose: () -> Unit,
-    mainAction: (() -> Unit)?,
-    report: FeedbackTarget?,
-    progress: @Composable (asideShown: Boolean) -> Unit,
-    actions: (@Composable () -> Unit)?,
-    closeHint: String? = null,
-    aside: (@Composable ColumnScope.() -> Unit)? = null,
-    note: (@Composable () -> Unit)? = null,
-    onNumberKey: ((Int) -> Boolean)? = null,
-    verdict: RunVerdict? = null,
-    singlePage: Boolean = false,
-    spreads: Boolean = true,
+    report: FeedbackTarget? = null,
     spokenTitle: Boolean = false,
     duel: Boolean = false,
-    hasPassage: Boolean = question?.hasPassage == true,
-    fillsPage: Boolean = question?.fillsPage == true,
-    help: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
-) {
+): RunAround {
     val feedback = report?.let { rememberReportProblem(app, it) }
     val skip = LocalStudyBlockSkip.current
-    RunPages(
+    return RunAround(
         title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
-        question = question,
-        place = place,
-        onClose = onClose,
-        mainAction = mainAction,
-        onPick = rememberAnswerSounds(verdict?.isCorrect, place, duel),
         menu = { item ->
             TaskBlockMenu(
                 skip,
@@ -90,19 +64,7 @@ internal fun RunFrame(
                     },
             )
         },
-        progress = progress,
-        actions = actions,
-        closeHint = closeHint,
-        aside = aside,
-        note = note,
-        onNumberKey = onNumberKey,
-        verdict = verdict,
-        singlePage = singlePage,
-        spreads = spreads,
-        hasPassage = hasPassage,
-        fillsPage = fillsPage,
-        help = help,
-        content = content,
+        sounds = { isCorrect, place -> rememberAnswerSounds(isCorrect, place, duel) },
     )
 }
 

@@ -1,11 +1,8 @@
 package com.zoonk.schools.today
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -14,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.ApiError
@@ -24,15 +20,11 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.StatusMessage
+import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.WhoAmIOutput
@@ -40,7 +32,7 @@ import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.LocalPeopleHere
-import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
@@ -139,23 +131,10 @@ private fun <T : Any> OwnDay(
     val refresh: () -> Unit = { scope.launch { day.refresh() } }
 
     PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, modifier.fillMaxSize()) {
-        when (val shown = state) {
-            is LoadState.Loaded -> {
-                Column(
-                    Modifier.verticalScroll(rememberBarScrollState()).centeredColumn(PAGE_WIDTH).padding(pagePadding()),
-                    Arrangement.spacedBy(32.dp),
-                ) {
-                    PageTitleRow(stringResource(R.string.school_place_today))
-                    content(shown.value)
-                }
-            }
-
-            is LoadState.Failed -> {
-                LoadFailedMessage(onRetry = refresh)
-            }
-
-            else -> {
-                PageLoading()
+        ResourceContent(state, onRetry = refresh) { shown ->
+            PageColumn {
+                PageTitleRow(stringResource(R.string.school_place_today))
+                content(shown)
             }
         }
     }

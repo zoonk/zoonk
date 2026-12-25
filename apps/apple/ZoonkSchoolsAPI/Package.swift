@@ -5,6 +5,7 @@ import PackageDescription
 let warnings: [SwiftSetting] =
   Context.environment["ZOONK_WARNINGS_AS_ERRORS"] == "YES" ? [.treatAllWarnings(as: .error)] : []
 
+// copied-on-purpose: SwiftPM reads each manifest alone, so two packages can't share what they depend on.
 let package = Package(
   name: "ZoonkSchoolsAPI",
   platforms: [.iOS(.v26)],
@@ -26,8 +27,7 @@ let package = Package(
       ],
       exclude: ["openapi-generator-config.yaml"],
       swiftSettings: warnings,
-      plugins: ["GeneratedSchoolsClient"]
-    ),
-    .plugin(name: "GeneratedSchoolsClient", capability: .buildTool()),
+      plugins: [.plugin(name: "GeneratedClient", package: "ZoonkAPI")]
+    )
   ]
 )

@@ -1,3 +1,5 @@
+import { generateNamedData } from "@zoonk/ai/tasks/data-tables/name-data";
+import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
@@ -20,46 +22,17 @@ import { signInWithSchoolSession } from "../../../../../packages/core/src/school
 import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { writeContentWorkflow } from "./write-content-workflow";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
+vi.mock("next/headers", () => import("@/_test-utils/request-headers"));
 
-vi.mock("next/headers", () => ({
-  cookies: vi.fn(async () => new Map()),
-  headers: vi.fn(async () => new Headers()),
-}));
-
-vi.mock("@zoonk/ai/tasks/schools/find-file-topics", () => ({ findFileTopics: vi.fn() }));
-
-vi.mock("@zoonk/ai/tasks/lesson-laws/lesson-laws", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  generateLessonLaws: vi.fn().mockResolvedValue({ data: { guidelines: [], laws: [] } }),
-}));
-
-vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  tagLesson: vi.fn(),
-}));
-
-vi.mock("@zoonk/ai/tasks/data-tables/name-data", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  generateNamedData: vi.fn().mockResolvedValue({ data: { data: [] } }),
-}));
-
-vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  checkLessonQuality: vi.fn(),
-}));
-
-vi.mock("@zoonk/ai/tasks/schools/read-as-student", () => ({ readAsStudent: vi.fn() }));
-
-vi.mock("@zoonk/ai/tasks/lesson-spec/lesson-spec", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  generateLessonSpec: vi.fn(),
-}));
-
-vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-writer", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  writeLessonDraft: vi.fn(),
-}));
+vi.mock("@zoonk/ai/tasks/data-tables/name-data", { spy: true });
+vi.mock("@zoonk/ai/tasks/lesson-laws/lesson-laws", { spy: true });
+vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", { spy: true });
+vi.mock("@zoonk/ai/tasks/lesson-spec/lesson-spec", { spy: true });
+vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-writer", { spy: true });
+vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", { spy: true });
+vi.mock("@zoonk/ai/tasks/schools/find-file-topics", { spy: true });
+vi.mock("@zoonk/ai/tasks/schools/read-as-student", { spy: true });
 
 const NOTES = `Why a vaccine works
 
@@ -72,6 +45,9 @@ const spec = recordedOutput<Awaited<ReturnType<typeof generateLessonSpec>>["data
 
 describe("a lesson from a teacher's own file, the whole way", () => {
   beforeEach(() => {
+    vi.mocked(generateNamedData).mockResolvedValue(taskResult({ data: [] }) as never);
+    vi.mocked(generateLessonLaws).mockResolvedValue(taskResult({ guidelines: [], laws: [] }));
+
     vi.mocked(findFileTopics)
       .mockReset()
       .mockResolvedValue(

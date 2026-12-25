@@ -1,8 +1,8 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { CARD_COUNT, drawCard } from "@zoonk/paper-scan/draw-card";
 import sharp from "sharp";
-import { runBlender } from "./blender.mts";
+import { renderShots } from "./blender.mts";
 import { makePosters } from "./posters.mts";
 import { type Random, seededRandom } from "./random.mts";
 import { toSvg } from "./to-svg.mts";
@@ -47,30 +47,17 @@ export async function renderRooms({ cardSide, frames, out, seeds, width, withCar
     .filter((seed) => !existsSync(join(out, `${nameOf(seed)}.json`)))
     .map((seed) => planShot({ frames, seed, withCards }));
 
-  const workers = Math.min(2, shots.length);
+  const shared = {
+    cardSide,
+    fieldOfView: 67,
+    height: (width * 3) / 4,
+    posters,
+    samples: 12,
+    textures,
+    width,
+  };
 
-  const plans = Array.from({ length: workers }, (_, worker) => {
-    const plan = join(out, `plan-${seeds[0]}-${worker}.json`);
-
-    writeFileSync(
-      plan,
-      JSON.stringify({
-        cardSide,
-        fieldOfView: 67,
-        height: (width * 3) / 4,
-        out,
-        posters,
-        samples: 12,
-        shots: shots.filter((_shot, i) => i % workers === worker),
-        textures,
-        width,
-      }),
-    );
-
-    return plan;
-  });
-
-  await runBlender({ out, plans, script: "room.py" });
+  await renderShots({ first: seeds[0], out, script: "room.py", shared, shots });
 }
 
 function nameOf(seed: number) {

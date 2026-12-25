@@ -1,7 +1,7 @@
 import { AnswerKey, Worksheet } from "../documents/worksheet";
 import { EQUAL_BARS } from "./pictures";
 import { MEXICO_SCHOOL, type Sample } from "./schools";
-import { speakFractions } from "./spoken-math";
+import { LIKE_SIX_EIGHTHS, speakFractions } from "./spoken-math";
 
 export const worksheet: Sample = {
   items: [
@@ -25,12 +25,7 @@ export const worksheet: Sample = {
                 text: "Sombrea la segunda barra para que tenga la misma parte que la primera. ¿Cuántos octavos sombreaste?",
               },
               {
-                choices: [
-                  String.raw`$\frac{2}{6}$`,
-                  String.raw`$\frac{3}{4}$`,
-                  String.raw`$\frac{4}{10}$`,
-                  String.raw`$\frac{1}{2}$`,
-                ],
+                choices: LIKE_SIX_EIGHTHS,
                 text: String.raw`¿Cuál fracción vale lo mismo que $\frac{6}{8}$?`,
               },
               {

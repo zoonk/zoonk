@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
@@ -37,18 +38,15 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.buddy.BuddyCheer
 import com.zoonk.android.R as ZoonkR
 
-/** Where a lesson or a practice ends: what they did and what's next. No score, no prize and nothing to come back for. */
+/** A page a student's work ends on, with their buddy glad of it: [title], then what came of it. */
 @Composable
-internal fun StudyEnd(
+internal fun EndPage(
     title: String,
-    finished: FinishLessonOutputFinished,
     navigator: SchoolNavigator,
     onClose: () -> Unit,
-    header: @Composable RowScope.() -> Unit = {},
-    next: String? = null,
-    actions: @Composable (main: Modifier) -> Unit = { main ->
-        Button(onClick = onClose, modifier = main) { Text(stringResource(ZoonkR.string.player_done)) }
-    },
+    header: @Composable RowScope.() -> Unit,
+    actions: @Composable (main: Modifier) -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     TaskScaffold(
         onClose = onClose,
@@ -70,16 +68,34 @@ internal fun StudyEnd(
                 BuddyCheer()
                 StepTitle(title)
             }
-            AnswerMarks(finished)
-            if (next != null) {
-                Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        stringResource(ZoonkR.string.player_next_lesson),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(next, style = MaterialTheme.typography.titleMedium)
-                }
+            content()
+        }
+    }
+}
+
+/** Where a lesson or a practice ends: what they did and what's next. No score, no prize and nothing to come back for. */
+@Composable
+internal fun StudyEnd(
+    title: String,
+    finished: FinishLessonOutputFinished,
+    navigator: SchoolNavigator,
+    onClose: () -> Unit,
+    header: @Composable RowScope.() -> Unit = {},
+    next: String? = null,
+    actions: @Composable (main: Modifier) -> Unit = { main ->
+        Button(onClick = onClose, modifier = main) { Text(stringResource(ZoonkR.string.player_done)) }
+    },
+) {
+    EndPage(title, navigator, onClose, header, actions) {
+        AnswerMarks(finished)
+        if (next != null) {
+            Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(ZoonkR.string.player_next_lesson),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(next, style = MaterialTheme.typography.titleMedium)
             }
         }
     }

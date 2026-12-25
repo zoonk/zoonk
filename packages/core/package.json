@@ -1072,6 +1072,7 @@
     "./saved-lessons/contract": "./src/saved-lessons/contract.ts",
     "./saved-lessons/list-saved-lessons": "./src/saved-lessons/list-saved-lessons.ts",
     "./saved-lessons/save-lesson": "./src/saved-lessons/save-lesson.ts",
+    "./schools/_test-utils/ask-each": "./src/schools/_test-utils/ask-each.ts",
     "./schools/_test-utils/capability-cases": "./src/schools/_test-utils/capability-cases.ts",
     "./schools/_test-utils/one-school": "./src/schools/_test-utils/one-school.ts",
     "./schools/_test-utils/school-world": "./src/schools/_test-utils/school-world.ts",

@@ -2,6 +2,7 @@ import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.library")
+    id("zoonk.android.compose")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -40,20 +41,11 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:resources"))
     api(project(":core:runtime"))
     api(project(":core:navigation"))
 
-    val composeBom = platform(libs.androidx.compose.bom)
-    implementation(composeBom)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.process)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
 
     // Session, private pictures and event streams.
@@ -73,20 +65,8 @@ dependencies {
     implementation(libs.firebase.messaging)
 
     testFixturesApi(testFixtures(project(":core:runtime")))
-    testFixturesImplementation(composeBom)
-    testFixturesImplementation(libs.androidx.compose.runtime)
-    testFixturesImplementation(libs.androidx.compose.ui.test.junit4)
-    testFixturesImplementation(libs.kotlinx.coroutines.test)
-    testFixturesImplementation(libs.okhttp.mockwebserver3)
 
-    testImplementation(composeBom)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.datastore)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.okhttp.mockwebserver3)
 }
 
 val rootDir = isolated.rootProject.projectDirectory

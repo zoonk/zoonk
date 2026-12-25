@@ -110,16 +110,7 @@ struct EnterFlowTests {
 
   @Test func anAdultSaysTheChildrenAreTheirsBeforeTheyJoinTheAccount() async throws {
     let flow = flow()
-    let sessions = try #require(api.sessions)
-    try await sessions.open(NewSchoolSession(token: "teacher", door: .account))
-    flow.open(.message("held"))
-    flow.sendFamilyCode()
-    try await until { flow.step == .familyCode(.link("held"), sentTo: "r…@example.com") }
-    flow.check("123456")
-    try await until {
-      flow.step
-        == .familyAccount(.link("held"), code: "123456", name: "Grace Lin", isOther: false)
-    }
+    let sessions = try await openFamilyLinkAsTeacher(flow)
 
     flow.joinAccount()
     try await until { flow.hasJoined }
@@ -128,13 +119,7 @@ struct EnterFlowTests {
 
   @Test func somebodyElseAtThatSchoolLeavesBeforeTheFamilysPageOpens() async throws {
     let flow = flow()
-    let sessions = try #require(api.sessions)
-    try await sessions.open(NewSchoolSession(token: "teacher", door: .account))
-    flow.open(.message("held"))
-    flow.sendFamilyCode()
-    try await until { if case .familyCode = flow.step { true } else { false } }
-    flow.check("123456")
-    try await until { if case .familyAccount = flow.step { true } else { false } }
+    let sessions = try await openFamilyLinkAsTeacher(flow)
 
     ways.refusals = [SchoolRefusal(code: "REFUSED", reason: "otherPerson", name: "Grace Lin")]
     flow.joinAccount()
@@ -166,6 +151,21 @@ struct EnterFlowTests {
       api: api, store: PeopleHereInMemory(PeopleHere(classCodes: codes)))
     api.sessions = sessions
     return EnterFlow(waysIn: ways, sessions: sessions)
+  }
+
+  /// A family's link opened on a teacher's phone, its code typed, and now whose the children are.
+  private func openFamilyLinkAsTeacher(_ flow: EnterFlow) async throws -> SchoolSessions {
+    let sessions = try #require(api.sessions)
+    try await sessions.open(NewSchoolSession(token: "teacher", door: .account))
+    flow.open(.message("held"))
+    flow.sendFamilyCode()
+    try await until { flow.step == .familyCode(.link("held"), sentTo: "r…@example.com") }
+    flow.check("123456")
+    try await until {
+      flow.step
+        == .familyAccount(.link("held"), code: "123456", name: "Grace Lin", isOther: false)
+    }
+    return sessions
   }
 
   private func until(_ isTrue: () -> Bool) async throws {

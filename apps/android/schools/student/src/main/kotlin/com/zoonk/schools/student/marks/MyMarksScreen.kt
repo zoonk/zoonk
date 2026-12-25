@@ -32,22 +32,21 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.MarkCell
 import com.zoonk.schools.api.models.MarkScale
-import com.zoonk.schools.api.models.PaperFactsStudentsInner
-import com.zoonk.schools.api.models.PlaceWords
 import com.zoonk.schools.api.models.SeeSharedMarksOutput
 import com.zoonk.schools.api.models.SharedPart
 import com.zoonk.schools.api.models.SharedSubject
 import com.zoonk.schools.api.models.SharedTest
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.data.isMarked
 import com.zoonk.schools.data.show
 import com.zoonk.schools.navigation.OwnMarksPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.TestResultPage
 import com.zoonk.schools.student.study.ReadPage
 import com.zoonk.schools.ui.DayDetail
-import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.TopCard
+import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.schoolSubject
 
@@ -118,9 +117,6 @@ private fun SeeSharedMarksOutput.scaleOf(
     kind: SharedPart.Kind = SharedPart.Kind.BY_HAND,
 ): MarkScale? = (if (kind == SharedPart.Kind.HABIT) paper.habitScales else paper.scales)[subject.gradeKey]
 
-/** False on a scale that only takes a comment. */
-private val MarkScale?.isMarked get() = this is MarkScale.MarkScaleNumberValue || this is MarkScale.MarkScaleLevelsValue
-
 @Composable
 internal fun pointsOf(
     points: Double,
@@ -179,60 +175,22 @@ private fun Year(
     marks: SeeSharedMarksOutput,
     say: (Map<String, String>) -> String,
 ) {
-    val words = marks.paper.words
     if (marks.isYearForTeacher) {
         // In place of a young student's year, when it's news their teacher gives them.
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionHeader(words.year)
+            SectionHeader(marks.paper.words.year)
             Text(stringResource(R.string.school_marks_teacher_will_talk), style = MaterialTheme.typography.titleMedium)
         }
         return
     }
-    val student = marks.paper.students.firstOrNull()
-    val ended = student?.outcome?.let { words.nameOf(it) }
-    val marked =
-        if (!marks.scale.isMarked) {
-            emptyList()
-        } else {
-            marks.paper.subjects.mapNotNull { subject ->
-                student
-                    ?.subjects
-                    ?.firstOrNull { it.id == subject.id }
-                    ?.year
-                    ?.let { subject to it }
-            }
-        }
-    if (ended == null && marked.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(words.year)
-        ended?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        if (marked.isNotEmpty()) {
-            DayRows(marked) { (subject, year) ->
-                ListRow(
-                    headline = { Text(say(subject.name)) },
-                    leading = { SubjectGlyph(schoolSubject(subject.key)) },
-                    trailing = { ResultText(marks.scale, year) },
-                )
-            }
-        }
+    YearResult(marks.paper, marks.scale) { subject, year ->
+        ListRow(
+            headline = { Text(say(subject.name)) },
+            leading = { SubjectGlyph(schoolSubject(subject.key)) },
+            trailing = { ResultText(marks.scale, year) },
+        )
     }
 }
-
-private fun PlaceWords.nameOf(outcome: PaperFactsStudentsInner.Outcome): String? =
-    when (outcome) {
-        PaperFactsStudentsInner.Outcome.FAILED -> stays
-
-        PaperFactsStudentsInner.Outcome.PASSED -> passed
-
-        PaperFactsStudentsInner.Outcome.PASSED_BY_COUNCIL -> passedByCouncil
-
-        PaperFactsStudentsInner.Outcome.PLAN -> plan
-
-        PaperFactsStudentsInner.Outcome.RECOVERY -> recovery
-
-        // Only credits count there, or this build has no word for it.
-        PaperFactsStudentsInner.Outcome.CREDITS, PaperFactsStudentsInner.Outcome.UNKNOWN_DEFAULT_OPEN_API -> null
-    }
 
 /** Everything a result is made of: each mark, how much it counts when they don't all count the same, and what they add up to. */
 @Composable

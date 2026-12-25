@@ -61,6 +61,7 @@ import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.SeeTeachersOutputInner
 import com.zoonk.schools.data.ChildDetails
 import com.zoonk.schools.data.FamilyStore
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.Face
@@ -175,30 +176,27 @@ private fun SaidAway(
     model: ChildViewModel,
 ) {
     if (child.saidAway.isEmpty()) return
-    Column(Modifier.bleed(16.dp).dividedRows()) {
-        child.saidAway.forEachIndexed { index, said ->
-            if (index > 0) ListDivider()
-            val days =
-                showDays(said.startsOn.toJavaLocalDate(), said.endsOn.toJavaLocalDate(), child.today.day.toJavaLocalDate(), currentLocale())
-            ListRow(
-                headline = { Text(days) },
-                leading = { DoneMark() },
-                supporting =
-                    listRowDescription(
-                        stringResource(if (said.comesLater) R.string.school_family_away_later else R.string.school_family_away_known),
-                    ),
-                trailing =
-                    if (said.canTakeBack) {
-                        {
-                            TextButton(onClick = { model.takeBack(said) }, enabled = model.busy == null, edge = ButtonEdge.End) {
-                                Text(stringResource(R.string.school_family_undo))
-                            }
+    DayRows(child.saidAway) { said ->
+        val days =
+            showDays(said.startsOn.toJavaLocalDate(), said.endsOn.toJavaLocalDate(), child.today.day.toJavaLocalDate(), currentLocale())
+        ListRow(
+            headline = { Text(days) },
+            leading = { DoneMark() },
+            supporting =
+                listRowDescription(
+                    stringResource(if (said.comesLater) R.string.school_family_away_later else R.string.school_family_away_known),
+                ),
+            trailing =
+                if (said.canTakeBack) {
+                    {
+                        TextButton(onClick = { model.takeBack(said) }, enabled = model.busy == null, edge = ButtonEdge.End) {
+                            Text(stringResource(R.string.school_family_undo))
                         }
-                    } else {
-                        null
-                    },
-            )
-        }
+                    }
+                } else {
+                    null
+                },
+        )
     }
     if (model.problem?.change == ChildViewModel.TAKE_BACK) InlineFailure(stringResource(R.string.school_messages_failed))
 }

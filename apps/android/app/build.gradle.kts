@@ -2,6 +2,7 @@ import com.zoonk.buildlogic.packageLocalApi
 
 plugins {
     id("zoonk.android.application")
+    id("zoonk.android.compose")
     alias(libs.plugins.aboutlibraries.android)
     alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.sentry.android)
@@ -123,8 +124,6 @@ aboutLibraries {
 }
 
 dependencies {
-    // First, so our strings that replace a library's (close_sheet) win the resource merge.
-    implementation(project(":core:resources"))
     implementation(project(":core:navigation"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
@@ -143,24 +142,14 @@ dependencies {
     implementation(project(":feature:practice"))
     implementation(project(":feature:player"))
     implementation(project(":feature:today"))
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-
-    val composeBom = platform(libs.androidx.compose.bom)
-    implementation(composeBom)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-    implementation(libs.androidx.compose.ui.tooling.preview)
 
     // Navigation, routes and the adaptive shell.
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigationevent.compose)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.play.review)
 
@@ -178,22 +167,13 @@ dependencies {
     // Product analytics.
     implementation(libs.posthog.android)
 
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.leakcanary.android)
 
     testImplementation(testFixtures(project(":core:data")))
     testImplementation(testFixtures(project(":core:designsystem")))
     testImplementation(testFixtures(project(":core:navigation")))
-    testImplementation(composeBom)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.okhttp.mockwebserver3)
 
-    androidTestImplementation(composeBom)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.test.ext.junit)

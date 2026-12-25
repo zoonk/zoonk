@@ -1,9 +1,7 @@
 package com.zoonk.schools.app
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,19 +9,16 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.zoonk.android.data.shownLocale
+import com.zoonk.android.data.keepToShownLocale
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.schools.enter.SchoolLink
 
 class MainActivity : ComponentActivity() {
     private var link by mutableStateOf<SchoolLink?>(null)
 
-    // A device language the app lacks stays first in Android's configuration while the strings fall back to English, so dates
-    // would follow that language inside English copy.
-    @SuppressLint("AppBundleLocaleChanges") // It picks the device's language whose split Play installed, or the base's English.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
-        applyOverrideConfiguration(Configuration().apply { setLocale(newBase.resources.configuration.shownLocale()) })
+        keepToShownLocale(newBase)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
