@@ -146,7 +146,7 @@ export const seeMyCertificates = defineOwnRead({
     const [proofs, sent] = await Promise.all([
       readOwnProofs(client, actor.organizationId),
       systemDb(db, actor.organizationId).query.teamsImports.findMany({
-        orderBy: { createdAt: "desc" },
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: {
           RAW: (row) => jsonAt(row.rows, ["personId"]).eq(actor.personId),
           appliedAt: { isNull: true },

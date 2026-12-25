@@ -1,5 +1,5 @@
 import "server-only";
-import { db, tables } from "@zoonk/db";
+import { db, desc, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
@@ -88,7 +88,7 @@ export async function findReadLogo(key: {
   userId: string;
 }): Promise<string | null> {
   const row = await db.query.verifications.findFirst({
-    orderBy: { createdAt: "desc" },
+    orderBy: (look) => [desc(look.createdAt), desc(look.id)],
     where: { expiresAt: { gt: new Date() }, identifier: lookKey(key) },
   });
 

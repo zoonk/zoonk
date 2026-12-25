@@ -1,4 +1,4 @@
-import { type Filter, matching, tables } from "@zoonk/db";
+import { type Filter, desc, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
@@ -21,7 +21,7 @@ export const listShownToMe = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db, now }) => {
     const shown = await db.query.teamsShownPractices.findMany({
-      orderBy: { createdAt: "desc" },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { toId: actor.personId, until: { gt: now } },
       with: { person: { columns: { name: true } } },
     });

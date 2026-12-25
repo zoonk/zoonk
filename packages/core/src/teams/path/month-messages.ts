@@ -1,5 +1,5 @@
 import "server-only";
-import { db, foundRow } from "@zoonk/db";
+import { db, desc, foundRow } from "@zoonk/db";
 import { addDays, daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
@@ -143,7 +143,7 @@ export async function readFirstMonth({
   const [month, giving] = await Promise.all([
     readMonth(client, { personId: person.id, today }),
     client.query.teamsAssignments.findFirst({
-      orderBy: { createdAt: "desc" },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: {
         pathId: { isNotNull: true },
         stoppedAt: { isNull: true },

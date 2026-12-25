@@ -1,7 +1,7 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, desc, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type CompanyRefusal } from "../../companies/company-caller";
@@ -26,7 +26,7 @@ export const seeOwnAi = defineTeamsRead({
     const [{ aiProposes, aiSeesNames }, used] = await Promise.all([
       database.query.teamsCompanies.findFirst().then(foundRow),
       db.query.oauthRefreshTokens.findFirst({
-        orderBy: { createdAt: "desc" },
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: {
           expiresAt: { gt: now },
           referenceId: actor.organizationId,

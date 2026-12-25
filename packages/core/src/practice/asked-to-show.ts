@@ -1,4 +1,4 @@
-import { type PracticeRun, asc } from "@zoonk/db";
+import { type PracticeRun, asc, desc } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -68,7 +68,7 @@ export async function readAsked(db: OwnDb, now: Date): Promise<AskedToShow[]> {
     }),
     findGivers(db, assignments),
     db.query.practiceRuns.findMany({
-      orderBy: { createdAt: "desc" },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { workId: { in: works.map(({ id }) => id) } },
     }),
     db.query.teamsTrainings.findMany({

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asc, foundRow, tables } from "@zoonk/db";
+import { asc, desc, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -145,7 +145,7 @@ export const listMyShown = defineOwnRead({
   run: async ({ db, now }) => {
     const [shown, names] = await Promise.all([
       db.query.teamsShownPractices.findMany({
-        orderBy: { createdAt: "desc" },
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { until: { gt: now } },
       }),
       db.names.findMany(),

@@ -1,5 +1,5 @@
 import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
-import { asc, db } from "@zoonk/db";
+import { asc, db, desc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getProvidersFor } from "../live-calls/_utils/live-call-providers";
@@ -59,7 +59,7 @@ export const listMyPractices = defineOwnRead({
     const [company, ready, runs, unspoken] = await Promise.all([
       client.query.teamsCompanies.findFirst(),
       readReadySituations(client),
-      client.query.practiceRuns.findMany({ orderBy: { createdAt: "desc" } }),
+      client.query.practiceRuns.findMany({ orderBy: (row) => [desc(row.createdAt), desc(row.id)] }),
       findUnspoken({ db: client, tx: db }),
     ]);
 

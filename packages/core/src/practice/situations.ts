@@ -1,6 +1,6 @@
 import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { type TeamsSituation, eq, foundRow, tables } from "@zoonk/db";
+import { type TeamsSituation, desc, eq, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -80,7 +80,7 @@ export const listSituations = defineTeamsRead({
   run: async ({ db }) => {
     const [costs, situations, { languages }] = await Promise.all([
       readCosts(db),
-      db.query.teamsSituations.findMany({ orderBy: { createdAt: "desc" } }),
+      db.query.teamsSituations.findMany({ orderBy: (row) => [desc(row.createdAt), desc(row.id)] }),
       db.query.teamsCompanies.findFirst({ columns: { languages: true } }).then(foundRow),
     ]);
 

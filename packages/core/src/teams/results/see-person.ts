@@ -102,7 +102,7 @@ export const seePerson = defineTeamsRead({
         },
       }),
       db.query.teamsShownPractices.findMany({
-        orderBy: { createdAt: "desc" },
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { personId, until: { gt: now } },
         with: { situation: { columns: { title: true } } },
       }),

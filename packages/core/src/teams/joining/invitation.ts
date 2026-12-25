@@ -1,6 +1,6 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
-import { type TeamsPerson, asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type TeamsPerson, asc, db, desc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { headers } from "next/headers";
@@ -78,7 +78,7 @@ async function findWho({ groups, id: personId, organizationId }: Invited) {
   const client = systemDb(db, organizationId);
 
   const sent = await client.query.teamsMessages.findFirst({
-    orderBy: { createdAt: "desc" },
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { kind: "invite", personId },
   });
 
