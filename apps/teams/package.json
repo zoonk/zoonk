@@ -44,7 +44,6 @@
     "@mdx-js/loader": "catalog:",
     "@mdx-js/react": "catalog:",
     "@next/mdx": "catalog:",
-    "@sentry/nextjs": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
     "@types/mdx": "catalog:",
     "@types/node": "catalog:",

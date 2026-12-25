@@ -33,6 +33,8 @@ function bundleDriver(config: NextConfig): NextConfig {
  * every new server installs a hook that then handles each file it loads. The hook was a tenth of
  * what a new server's first page cost, so the driver is bundled and `startSentryServer` turns the
  * hook off.
+ *
+ * @public
  */
 export function withSentry(
   nextConfig: ConfigFunction | NextConfig,

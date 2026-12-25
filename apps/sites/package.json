@@ -43,7 +43,6 @@
     "translation-resilience": "catalog:"
   },
   "devDependencies": {
-    "@sentry/nextjs": "catalog:",
     "@tailwindcss/turbopack": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
