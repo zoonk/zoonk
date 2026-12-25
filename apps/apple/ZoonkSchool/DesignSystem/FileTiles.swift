@@ -49,24 +49,37 @@ struct AddTile: View {
   }
 }
 
-/// Photos of a board, side by side.
-struct BoardTiles<Tiles: View>: View {
-  @ScaledMetric(relativeTo: .body) private var fourAcross: CGFloat = 480
-  @State private var columns = 3
-  @ViewBuilder let tiles: Tiles
+/// Photos of a board, three across, or four where there's room. A sheet is as tall as they are from its
+/// first frame, which a lazy grid isn't.
+struct BoardTiles: Layout {
+  private static let gap = 10.0
+  private static let widest = 576.0
+  private static let fourAcross = 480.0
 
-  var body: some View {
-    LazyVGrid(
-      columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns), spacing: 10
-    ) {
-      tiles
-    }
-    .frame(maxWidth: 576)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .onGeometryChange(for: Int.self) { [fourAcross] in
-      $0.size.width >= fourAcross ? 4 : 3
-    } action: {
-      columns = $0
+  private func tile(_ width: Double) -> (across: Int, size: CGSize) {
+    let across = width >= Self.fourAcross ? 4 : 3
+    let side = (min(width, Self.widest) - Self.gap * Double(across - 1)) / Double(across)
+    return (across, CGSize(width: side, height: side / TileShape.board.ratio))
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let width = proposal.replacingUnspecifiedDimensions().width
+    let (across, size) = tile(width)
+    let rows = Double((subviews.count + across - 1) / across)
+    return CGSize(width: width, height: max(0, rows * (size.height + Self.gap) - Self.gap))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let (across, size) = tile(bounds.width)
+
+    for (index, subview) in subviews.enumerated() {
+      subview.place(
+        at: CGPoint(
+          x: bounds.minX + Double(index % across) * (size.width + Self.gap),
+          y: bounds.minY + Double(index / across) * (size.height + Self.gap)),
+        proposal: ProposedViewSize(size))
     }
   }
 }
