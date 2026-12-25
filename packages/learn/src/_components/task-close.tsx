@@ -10,7 +10,7 @@ import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef, useState } from "react";
 import { LearnLink } from "../learn-link";
-import { goBackTo, goBackToApp } from "../shell/app-history";
+import { goBackTo, goBackToApp, isPlainClick } from "../shell/app-history";
 import { type TaskExitConfirmation, type TaskExitDialog } from "../shell/task-exit-dialog";
 
 const exitDialog = createOnDemand(() => import("../shell/task-exit-dialog"));
@@ -65,10 +65,6 @@ type CloseLinkProps = {
   prefetch?: "auto";
   ref?: React.Ref<HTMLAnchorElement>;
 };
-
-function isPlainClick(event: React.MouseEvent): boolean {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
 
 type TaskCloseProps = {
   /** The task's own ways out, which the ✕ and Esc open in place of leaving; it reads `useTaskExitAsk`. */

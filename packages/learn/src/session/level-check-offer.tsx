@@ -19,11 +19,6 @@ type HostLink = React.ComponentType<{
   href: string;
 }>;
 
-/** A level test-out names its level; the quick test takes none. */
-function readOfferLevel(offer: LevelCheckOffer): string | null {
-  return "level" in offer && typeof offer.level === "string" ? offer.level : null;
-}
-
 /**
  * After a run of easy lessons, a lesson's end offers a check that can skip what the learner already
  * knows. "Not now" is saved, so the same offer waits until something new happens.
@@ -45,7 +40,7 @@ export function LevelCheckOfferCard({
   const saveFailed = useChangeSaveFailed();
   const [dismissed, setDismissed] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const level = readOfferLevel(offer);
+  const level = offer.kind === "levelTestOut" ? offer.level : null;
 
   if (dismissed) {
     return null;

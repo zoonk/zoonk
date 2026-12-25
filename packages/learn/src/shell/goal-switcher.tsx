@@ -34,8 +34,6 @@ import {
 import { type WaitingStart, useMakeRoom } from "./make-room";
 import { useGoalSwitch } from "./use-goal-switch";
 
-export { useGoalSwitchPending, useGoalSwitchTransition } from "./use-goal-switch";
-
 const makeRoomSheet = createOnDemand(() => import("./make-room-sheet"));
 
 function useGoalLine(goal: SwitcherGoal): React.ReactNode {

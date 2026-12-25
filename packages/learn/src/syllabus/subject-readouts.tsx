@@ -6,18 +6,7 @@ import { CoverageBar } from "../_components/coverage-bar";
 import { ShareReadout } from "../_components/share-readout";
 import { useFormatProgressShare } from "../_utils/percent";
 import { type SyllabusSubject } from "./syllabus-types";
-
-/** Of the subject's lessons, the share studied and the share the learner already knew. */
-function getCoverage(subject: SyllabusSubject): { known: number; studied: number } {
-  if (subject.lessonsTotal === 0) {
-    return { known: 0, studied: 0 };
-  }
-
-  const studied = Math.min(1, subject.lessonsDone / subject.lessonsTotal);
-  const known = Math.min(1 - studied, subject.lessonsKnown / subject.lessonsTotal);
-
-  return { known, studied };
-}
+import { getSubjectBar } from "./use-subject-progress";
 
 /**
  * How far into the subject as the headline ("36%"), what it rests on at the bar's end ("11 of 15 right"), and the bar under both. An exam
@@ -33,7 +22,7 @@ export function SubjectReadouts({ subject }: { subject: SyllabusSubject }) {
     return null;
   }
 
-  const coverage = preparation === null ? getCoverage(subject) : { known: 0, studied: preparation };
+  const coverage = getSubjectBar(subject);
 
   const said =
     preparation === null

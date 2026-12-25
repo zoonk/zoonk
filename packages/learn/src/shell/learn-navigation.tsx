@@ -24,8 +24,6 @@ import {
   TabBarTitle,
 } from "./tab-bar";
 
-export type { LearnTab } from "./learn-tabs";
-
 /** Undefined until the learner’s own buddy is known. */
 type TabBuddy = LearnBuddy | null | undefined;
 

@@ -1,8 +1,5 @@
 "use client";
 
-import { type FinishedChapter } from "@zoonk/core/sessions/completion-contract";
-import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebration";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -12,18 +9,11 @@ import { PendingMoment } from "./pending-moment";
 import { type StoryMoment, type StudyMomentView } from "./session-types";
 import { SessionStory } from "./story/session-story";
 import { Story } from "./story/story";
-import { getLessonStoryBeats } from "./story/story-beats";
+import { type LessonResult, getLessonStoryBeats } from "./story/story-beats";
 
 type LessonMomentCompletion = {
   failures: number;
-  result:
-    | (ProgressCelebration & {
-        brainPower: number;
-        finishedChapter: FinishedChapter | null;
-        story?: CompletionStory;
-        studyBlock: StudyMomentView | null;
-      })
-    | null;
+  result: (LessonResult & { studyBlock: StudyMomentView | null }) | null;
   status: "failed" | "saved" | "saving";
   testedOut: boolean;
 };

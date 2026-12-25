@@ -25,7 +25,7 @@ import {
   TaskHeaderMiddle,
   getTaskAsideRootProps,
 } from "../_components/task-layout";
-import { goBackToApp } from "./app-history";
+import { goBackToApp, isPlainClick } from "./app-history";
 import { type TaskExitConfirmation, type TaskExitDialog } from "./task-exit-dialog";
 
 export type TaskFrameAside = {
@@ -254,10 +254,7 @@ export function TaskMainLink({
   toApp?: boolean;
 }) {
   const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const isPlainClick =
-      event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-
-    if (toApp && isPlainClick && goBackToApp()) {
+    if (toApp && isPlainClick(event) && goBackToApp()) {
       event.preventDefault();
     }
   };

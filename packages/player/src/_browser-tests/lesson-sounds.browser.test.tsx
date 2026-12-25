@@ -227,13 +227,29 @@ describe("lesson sounds", () => {
                 ...result,
                 completion: {
                   ...result.completion,
-                  ceremony: {
-                    beltStartBrainPower: null,
-                    earnedAt: new Date().toISOString(),
-                    id: "belt",
-                    key: "orange",
-                    kind: "belt",
-                    shownAt: null,
+                  story: {
+                    beats: [
+                      {
+                        brainPower: 10,
+                        correct: 1,
+                        id: "done",
+                        kind: "done",
+                        netScore: null,
+                        stage: null,
+                        taskKind: "learn",
+                        total: 1,
+                      },
+                      {
+                        id: "milestone",
+                        key: "orange",
+                        kind: "milestone",
+                        milestoneId: "belt",
+                        milestoneKind: "belt",
+                        shownAt: null,
+                      },
+                    ],
+                    completionId: "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4aff",
+                    version: 1,
                   },
                 },
               }

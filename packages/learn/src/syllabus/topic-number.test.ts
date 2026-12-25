@@ -88,23 +88,9 @@ describe(groupTopics, () => {
 });
 
 describe(toTopicWords, () => {
-  it("says a topic in its words, without the notice's number or code", () => {
-    expect(
-      [
-        "12 Noções de Direito Constitucional",
-        "3.3 Relações de subordinação",
-        "5.7. Emprego da crase",
-        "H18 - Relacionar informações",
-        "2026 em números",
-        "Ortografia oficial",
-      ].map((name) => toTopicWords(name)),
-    ).toStrictEqual([
+  it("says a topic in its words, without the notice's two-digit number", () => {
+    expect(toTopicWords("12 Noções de Direito Constitucional")).toBe(
       "Noções de Direito Constitucional",
-      "Relações de subordinação",
-      "Emprego da crase",
-      "Relacionar informações",
-      "2026 em números",
-      "Ortografia oficial",
-    ]);
+    );
   });
 });

@@ -1,8 +1,6 @@
 import { type SyllabusSubject, type SyllabusView } from "./syllabus-types";
 
-export type SyllabusSectionSubject = Omit<SyllabusSubject, "chapters" | "topics"> & {
-  topicCount: number;
-};
+export type SyllabusSectionSubject = Omit<SyllabusSubject, "chapters" | "topics">;
 
 export type SyllabusSectionView = Omit<SyllabusView, "subjects"> & {
   subjects: SyllabusSectionSubject[];
@@ -11,9 +9,8 @@ export type SyllabusSectionView = Omit<SyllabusView, "subjects"> & {
 export function toSyllabusSection(syllabus: SyllabusView): SyllabusSectionView {
   return {
     ...syllabus,
-    subjects: syllabus.subjects.map(({ chapters: _chapters, topics, ...subject }) => ({
-      ...subject,
-      topicCount: topics.length,
-    })),
+    subjects: syllabus.subjects.map(
+      ({ chapters: _chapters, topics: _topics, ...subject }) => subject,
+    ),
   };
 }

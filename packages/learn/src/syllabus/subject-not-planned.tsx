@@ -2,13 +2,10 @@
 
 import { type WrittenPractice } from "@zoonk/core/plans/written-practice-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { safeAsync } from "@zoonk/utils/error";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { CircleMinusIcon, ListPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
 import { NoticeCard } from "../_components/notice-card";
-import { useChangeSaveFailed } from "../_components/save-error";
+import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { type NotPlannedReason, type SyllabusSubject } from "./syllabus-types";
 
 /** Each resolves to whether it was saved. */
@@ -27,8 +24,7 @@ function RestoreButton({
   restore: SubjectActions["restore"];
 }) {
   const t = useExtracted();
-  const saveFailed = useChangeSaveFailed();
-  const [isPending, startTransition] = useTransition();
+  const { isPending, run } = useOptimisticSave();
 
   return (
     <div className="flex flex-col items-start gap-1.5">
@@ -36,19 +32,7 @@ function RestoreButton({
         busy={isPending}
         icon={<ListPlusIcon aria-hidden="true" />}
         size="sm"
-        onClick={() =>
-          startTransition(async () => {
-            const { data: restored } = await safeAsync(() => untilNavigation(restore(areas)));
-
-            if (restored === LEFT) {
-              return;
-            }
-
-            if (!restored) {
-              saveFailed();
-            }
-          })
-        }
+        onClick={() => run(null, () => restore(areas))}
         variant="outline"
       >
         {t("Add it back")}

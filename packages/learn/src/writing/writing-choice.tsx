@@ -7,25 +7,10 @@ import { EnterLink } from "../_components/enter-button";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 
-/** A written task that waits for an exam choice says which, on the row it limits. */
-function useChoiceLine() {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  return (choiceGroups: readonly string[]): string =>
-    t({
-      description:
-        "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.",
-      message: "The questions depend on this choice: {groups}",
-      values: { groups: format.list(choiceGroups, { type: "conjunction" }) },
-    });
-}
-
 /** The sentence under a written task that waits for an exam choice, naming the task when others don't wait. */
 export function useChoiceSentence() {
   const t = useExtracted();
   const format = useFormatter();
-  const choiceLine = useChoiceLine();
 
   return ({ choiceGroups, task }: { choiceGroups: readonly string[]; task?: string }) =>
     task
@@ -35,7 +20,12 @@ export function useChoiceSentence() {
           message: "{task} depends on this choice: {groups}",
           values: { groups: format.list(choiceGroups, { type: "conjunction" }), task },
         })
-      : choiceLine(choiceGroups);
+      : t({
+          description:
+            "Under a written test or question whose question depends on an exam choice the learner hasn't made, such as which specialty they'll take. {groups} names the choices.",
+          message: "The questions depend on this choice: {groups}",
+          values: { groups: format.list(choiceGroups, { type: "conjunction" }) },
+        });
 }
 
 function useChoiceAction(choiceGroups: readonly string[]) {

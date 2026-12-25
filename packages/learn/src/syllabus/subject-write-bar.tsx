@@ -25,18 +25,12 @@ type WriteAction = NonNullable<WrittenSubject["writeActions"]>[number];
 
 /**
  * The exam choices some of the part's tasks wait for, and whether every task does, so there's
- * nothing to write until they're made. A server without write actions says it for the whole part.
+ * nothing to write until they're made.
  */
 function getPendingChoice(
   written: WrittenSubject,
 ): { all: boolean; groups: string[]; task?: WriteAction } | null {
   const actions = written.writeActions ?? [];
-
-  if (actions.length === 0) {
-    return written.availability?.status === "needsChoice"
-      ? { all: true, groups: written.availability.choiceGroups }
-      : null;
-  }
 
   const groups = actions.flatMap(({ availability }) =>
     availability.status === "needsChoice" ? availability.choiceGroups : [],

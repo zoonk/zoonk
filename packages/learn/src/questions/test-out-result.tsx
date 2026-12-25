@@ -1,9 +1,7 @@
 "use client";
 
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
 import { MomentReadouts } from "../_components/moment-readouts";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { Steps } from "../_components/steps";
@@ -13,7 +11,7 @@ import { ResultStory } from "../session/story/result-story";
 import { getEarnedBeats } from "../session/story/story-beats";
 import { TaskMainLink } from "../shell/task-frame";
 import { type GradedTestOut } from "./test-out-run";
-import { UndoButton } from "./undo-button";
+import { useResultUndo } from "./undo-button";
 
 function useResultDetail({ outcome, undone }: { outcome: GradedTestOut; undone: boolean }) {
   const t = useExtracted();
@@ -99,31 +97,14 @@ export function TestOutResult({
   undone?: boolean;
 }) {
   const t = useExtracted();
-  const [undo, setUndo] = useState<"done" | "failed" | null>(undone ? "done" : null);
-  const [isPending, startTransition] = useTransition();
-  const { changeId } = outcome;
-
-  const runUndo = () => {
-    if (!changeId) {
-      return;
-    }
-
-    startTransition(async () => {
-      const done = await untilNavigation(onUndo(changeId)).catch(() => false);
-
-      if (done === LEFT) {
-        return;
-      }
-
-      setUndo(done ? "done" : "failed");
-    });
-  };
+  const undo = useResultUndo({ changeId: outcome.changeId, onUndo });
+  const isUndone = undone || undo.undone;
 
   // An undone test put the chapter back in the plan, so it isn't finished.
   const earned = getEarnedBeats({
     ceremony: outcome.ceremony,
     certificates: outcome.certificates,
-    finishedChapter: undo === "done" ? null : outcome.finishedChapter,
+    finishedChapter: isUndone ? null : outcome.finishedChapter,
     id: "test-out",
     missions: null,
     onboardingMissions: outcome.onboardingMissions,
@@ -139,16 +120,9 @@ export function TestOutResult({
           after={page.after}
           exitHref={closeHref}
           finalAction={page.next ?? wayOn}
-          finalSecondAction={
-            changeId &&
-            undo !== "done" && (
-              <UndoButton failed={undo === "failed"} onUndo={runUndo} pending={isPending} />
-            )
-          }
+          finalSecondAction={!isUndone && undo.button(false)}
           hideBack
-          items={[
-            { content: <ResultStep outcome={outcome} undone={undo === "done"} />, id: "result" },
-          ]}
+          items={[{ content: <ResultStep outcome={outcome} undone={isUndone} />, id: "result" }]}
           startAtEnd={page.startAtEnd}
         />
       )}

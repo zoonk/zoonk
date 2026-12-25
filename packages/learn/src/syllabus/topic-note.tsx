@@ -42,18 +42,9 @@ export function useNotPlannedReason({ isModule }: { isModule: boolean }) {
   };
 }
 
-function ReasonText({ isModule, reason }: { isModule: boolean; reason: NotPlannedReason | null }) {
-  const reasonText = useNotPlannedReason({ isModule });
-  const text = reasonText(reason);
-  return text ? <span className="text-muted-foreground text-xs">{text}</span> : null;
-}
-
 /** Only an exam's subjects list topics. */
 export function TopicNote({ topic }: { topic: SyllabusTopic }) {
-  return (
-    <ReasonText
-      isModule={false}
-      reason={topic.status === "known" ? "known" : topic.notPlannedReason}
-    />
-  );
+  const reasonText = useNotPlannedReason({ isModule: false });
+  const text = reasonText(topic.status === "known" ? "known" : topic.notPlannedReason);
+  return text ? <span className="text-muted-foreground text-xs">{text}</span> : null;
 }

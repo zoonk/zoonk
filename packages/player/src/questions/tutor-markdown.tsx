@@ -3,6 +3,7 @@
 import { isTutorAppPath, readTutorBlockLink } from "@zoonk/core/lesson-questions/tutor-app-links";
 import { CodeBlock, CodeListing, InlineCode } from "@zoonk/learn/code/code-listing";
 import { DisplayMath } from "@zoonk/learn/rich-text/display-math";
+import { isPlainClick } from "@zoonk/learn/shell/app-history";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -91,10 +92,6 @@ export type TutorAnswerLinks = {
 const BUDDY_REHYPE_PLUGINS = [defaultRehypePlugins.sanitize, defaultRehypePlugins.harden].flatMap(
   (plugin) => (plugin ? [plugin] : []),
 );
-
-function isPlainClick(event: MouseEvent<HTMLAnchorElement>) {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
 
 type AnswerLinks = Omit<TutorAnswerLinks, "openBlock"> & {
   openBlock?: (blockId: string) => void;

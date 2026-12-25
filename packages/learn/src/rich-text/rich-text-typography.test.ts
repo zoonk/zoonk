@@ -55,6 +55,12 @@ describe("typesetting numbers without grouping", () => {
     );
   });
 
+  it("keeps a sign or a percent written after its amount on the amount's line", () => {
+    expect(typesetNumbers({ group: false, locale: "pt", text: "custa 96,00 € ou 40 %" })).toBe(
+      `custa 96,00${NBSP}€ ou 40${NBSP}%`,
+    );
+  });
+
   it("keeps the groups of a quantity together without joining separate numbers", () => {
     expect(
       typesetNumbers({

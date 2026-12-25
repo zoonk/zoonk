@@ -70,11 +70,6 @@ function TodayLimitRow() {
   );
 }
 
-/**
- * Where the learner stands: the limit on free lessons, the missions, the week. Rows that open a
- * sheet while the page is one column; beside the page, the missions and the week are drawn in full.
- * Today's notice leads them, and joins their list when it's a row.
- */
 /** The onboarding missions while they last, the day they end, then the day's three. */
 function TodayMissions({ full }: { full: boolean }) {
   const { actions, buddy, today } = useTodayScreen();

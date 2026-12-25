@@ -1,37 +1,15 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, FlagIcon } from "lucide-react";
+import { FlagIcon } from "lucide-react";
 
-/** As many lessons as a phone's row holds as checks; a longer chapter draws its last ones. */
-const MOST_CHECKS = 6;
-
-/**
- * A finished chapter as a story screen's object: its lessons as a line of checks that ends in a
- * flag. Without a count the line alone leads to the flag, so no lesson is drawn that wasn't counted.
- */
-export function StageChapter({
-  arrives = false,
-  lessons,
-}: {
-  arrives?: boolean;
-  lessons: number | null;
-}) {
-  const checks = Math.min(lessons ?? 0, MOST_CHECKS);
-
+/** A finished chapter as a story screen's object: a line that leads to a flag. */
+export function StageChapter({ arrives = false }: { arrives?: boolean }) {
   return (
     <div
       aria-hidden="true"
       className="mb-8 flex w-full max-w-80 items-center"
       data-slot="stage-chapter"
     >
-      {Array.from({ length: checks }, (_, index) => (
-        <span className="contents" key={index}>
-          <span className="bg-success text-background flex aspect-square size-7 h-auto max-w-[11%] shrink-0 items-center justify-center rounded-full [@media(width<20em)]:size-5">
-            <CheckIcon className="size-3.5 max-w-2/3" />
-          </span>
-          <span className="bg-success h-0.5 flex-1" />
-        </span>
-      ))}
-      {checks === 0 && <span className="bg-success h-0.5 flex-1" />}
+      <span className="bg-success h-0.5 flex-1" />
       <span
         className={cn(
           "text-success-text flex size-10 max-w-[15%] shrink-0 items-center justify-center",
@@ -41,7 +19,7 @@ export function StageChapter({
       >
         <FlagIcon className="size-8 max-w-full" />
       </span>
-      {checks === 0 && <span className="h-0.5 flex-1" />}
+      <span className="h-0.5 flex-1" />
     </div>
   );
 }

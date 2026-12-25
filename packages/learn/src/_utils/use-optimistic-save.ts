@@ -14,12 +14,12 @@ export function useOptimisticSave() {
   const [isPending, startTransition] = useTransition();
 
   const run = <T extends boolean | object>(
-    update: () => void,
+    update: (() => void) | null,
     save: () => Promise<T | null>,
     onSaved?: (saved: T) => void,
   ) => {
     startTransition(async () => {
-      update();
+      update?.();
       const { data: saved } = await safeAsync(() => untilNavigation(save()));
 
       if (saved === LEFT) {

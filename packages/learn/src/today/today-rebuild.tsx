@@ -1,10 +1,9 @@
 "use client";
 
-import { type GoalRebuild } from "@zoonk/core/goals/country-contract";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import {
   ListRow,
   ListRowContent,
@@ -21,28 +20,6 @@ import {
   useRebuildWords,
 } from "../plan/plan-rebuild-notice";
 import { useTodayScreen } from "./today-context";
-
-type RebuildState = Exclude<GoalRebuild, "none">;
-
-/**
- * Follows the goal's rebuild as Today reads it. `asked` is a switch the learner just made here,
- * which shows as preparing until a read says how it's going; once a read saw it and it's gone, the
- * new lessons are in and nothing is left to say.
- */
-function useRebuildState(asked: boolean): RebuildState | null {
-  const saved = useTodayScreen().today.rebuild;
-  const [seen, setSeen] = useState(false);
-
-  if (saved !== null && !seen) {
-    setSeen(true);
-  }
-
-  if (saved === null) {
-    return asked && !seen ? "preparing" : null;
-  }
-
-  return saved;
-}
 
 function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
   const { actions } = useTodayScreen();
@@ -75,9 +52,9 @@ function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
  * or stopped with its way on (Try again, or an account for a guest). Plan says the same in the same
  * words.
  */
-export function TodayRebuild({ asked = false }: { asked?: boolean }) {
+export function TodayRebuild() {
   const words = useRebuildWords();
-  const shown = useRebuildState(asked);
+  const shown = useTodayScreen().today.rebuild;
 
   if (shown === null) {
     return null;

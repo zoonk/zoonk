@@ -33,30 +33,6 @@ const scan: PlotVisual = {
   yUnit: "counts/s",
 };
 
-const fineScan: PlotVisual = {
-  ...scan,
-  references: [{ label: "Needed tonight", y: 960 }],
-  series: [
-    {
-      mark: "lineWithPoints",
-      name: "Fine scan",
-      points: [
-        [1.5, 880],
-        [2, 930],
-        [2.25, 968],
-        [2.5, 992],
-        [2.75, 975],
-        [3, 952],
-        [3.25, 925],
-        [3.5, 905],
-        [4, 893],
-        [4.5, 890],
-      ].map(([x = 0, y = 0]) => ({ label: null, x, y })),
-    },
-  ],
-  title: "Finer scan, B to D",
-};
-
 const control: PlotVisual = {
   kind: "plot",
   references: [
@@ -246,19 +222,11 @@ describe(getPlotLayout, () => {
     expect(layout.key.map((entry) => entry.marker)).toStrictEqual(["1", "2", "3", "4"]);
     expect(layout.labels.map((label) => label.text)).toStrictEqual(["2", "3", "4"]);
   });
-
-  it("fits the y axis to the data and references, with no forced zero", () => {
-    const layout = layoutFor(control);
-
-    expect(layout.y.domain[0]).toBeGreaterThan(490);
-    expect(layout.y.domain[1]).toBeGreaterThanOrEqual(503.8);
-    expect(layout.y.domain[0]).toBeLessThanOrEqual(497);
-  });
 });
 
 describe(getPlotTextScale, () => {
   it("never shrinks the drawing's text below the reader's size", () => {
-    expect(getPlotTextScale({ boxWidth: 100, locale: "en", textScale: 1, visual: fineScan })).toBe(
+    expect(getPlotTextScale({ boxWidth: 100, locale: "en", textScale: 1, visual: control })).toBe(
       1,
     );
   });

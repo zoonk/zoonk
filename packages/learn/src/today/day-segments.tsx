@@ -23,19 +23,16 @@ export function DaySegment({
   className,
   share = 0,
   state,
-  weight = 1,
 }: {
   arrives?: boolean;
   className?: string;
   share?: number;
   state: DaySegmentState;
-  weight?: number;
 }) {
   return (
     <MeterPart
       as="span"
       className={cn("relative overflow-hidden", SEGMENT_STATE_CLASS[state], className)}
-      weight={Math.max(1, weight)}
     >
       {share > 0 && (
         <span
@@ -50,21 +47,13 @@ export function DaySegment({
   );
 }
 
-export type DayMeterPart = { id: number | string; share?: number; state: DaySegmentState };
+export type DayMeterPart = { id: number | string; state: DaySegmentState };
 
 /**
  * Study steps as equal parts; a single step draws no meter. Without a `label` it hides from
  * assistive tech, for a screen whose words already say it.
  */
-export function DayMeter({
-  className,
-  label,
-  parts,
-}: {
-  className?: string;
-  label?: string;
-  parts: readonly DayMeterPart[];
-}) {
+export function DayMeter({ label, parts }: { label?: string; parts: readonly DayMeterPart[] }) {
   if (parts.length < 2) {
     return null;
   }
@@ -73,7 +62,7 @@ export function DayMeter({
     <div
       aria-hidden={label ? undefined : true}
       aria-label={label}
-      className={cn(METER_PARTS_CLASS, className)}
+      className={METER_PARTS_CLASS}
       data-slot="day-meter"
       role={label ? "img" : undefined}
     >
@@ -81,7 +70,6 @@ export function DayMeter({
         <DaySegment
           className={part.state === "ahead" ? AHEAD_STEP_CLASS : undefined}
           key={part.id}
-          share={part.share}
           state={part.state}
         />
       ))}

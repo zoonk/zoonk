@@ -248,7 +248,7 @@ export function ExamScreen({
       >
         <ExamHero
           titleEnd={
-            <LearnTitleEnd listed="learner">
+            <LearnTitleEnd>
               <ExamOptionsMenu />
             </LearnTitleEnd>
           }

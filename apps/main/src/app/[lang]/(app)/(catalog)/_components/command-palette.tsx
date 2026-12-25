@@ -3,7 +3,7 @@
 import { openKeyboardShortcuts } from "@/lib/keyboard-shortcuts-event";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
-import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
+import { useGoalSwitchTransition } from "@zoonk/learn/shell/use-goal-switch";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { logout } from "@zoonk/learner-web/lib/logout";
 import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";

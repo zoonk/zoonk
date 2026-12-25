@@ -1,7 +1,7 @@
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "../_components/page";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { TodayStatusClause, TodayStatusLine, TodayStatusSentence } from "./today-status-line";
+import { TodayStatusLine, TodayStatusSentence } from "./today-status-line";
 
 export { TodayPractice } from "./today-practice";
 
@@ -11,18 +11,16 @@ export { TodayPractice } from "./today-practice";
  */
 export function TitleBuddy({
   buddy,
-  expression,
   sleeping = false,
 }: {
   buddy: LearnBuddy | null;
-  expression?: React.ComponentProps<typeof BuddyArt>["expression"];
   sleeping?: boolean;
 }) {
   return (
     <BuddyArt
       buddy={buddy}
       className="mb-1 [--buddy-height:7.5rem]"
-      expression={sleeping ? "sleepy" : expression}
+      expression={sleeping ? "sleepy" : undefined}
       fit="ink"
     />
   );
@@ -39,21 +37,16 @@ export function TodayPageHeader({ art, title }: { art?: React.ReactNode; title: 
   );
 }
 
-/** Pausing a goal never swaps the page for another. */
 /** `bottomBar` is the state's `BottomBar`, with its one way on. */
 export function TodayAtRest({
   banner = null,
   bottomBar,
-  clause,
-  detail,
   icon,
   sentence,
   title,
 }: {
   banner?: React.ReactNode;
   bottomBar: React.ReactNode;
-  clause?: string;
-  detail?: React.ReactNode;
   icon: React.ReactNode;
   sentence: string;
   title: string;
@@ -63,14 +56,9 @@ export function TodayAtRest({
       {banner}
       <TodayPageHeader title={title} />
 
-      <div className="flex flex-col gap-4">
-        <TodayStatusLine icon={icon}>
-          <TodayStatusSentence>{sentence}</TodayStatusSentence>
-          {clause && <TodayStatusClause>{clause}</TodayStatusClause>}
-        </TodayStatusLine>
-
-        {detail}
-      </div>
+      <TodayStatusLine icon={icon}>
+        <TodayStatusSentence>{sentence}</TodayStatusSentence>
+      </TodayStatusLine>
 
       {bottomBar}
     </Page>

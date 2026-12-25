@@ -1,15 +1,15 @@
 "use client";
 
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { useGoalSwitchPending } from "@zoonk/learn/shell/goal-switcher";
-import { markAppEntry } from "@zoonk/learn/shell/learn-bar";
+import { markAppEntry } from "@zoonk/learn/shell/app-history";
 import {
   LearnBottomNavigation,
   LearnSideNavigation,
-  type LearnTab,
   type LearnTabMissions,
 } from "@zoonk/learn/shell/learn-navigation";
 import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
+import { type LearnTab } from "@zoonk/learn/shell/learn-tabs";
+import { useGoalSwitchPending } from "@zoonk/learn/shell/use-goal-switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";

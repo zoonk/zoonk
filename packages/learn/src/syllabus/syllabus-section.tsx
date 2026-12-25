@@ -24,11 +24,6 @@ import { getSubjectShare, useSubjectProgress } from "./use-subject-progress";
 
 const SECTION_TITLE_ID = "journey-syllabus-title";
 
-function useSectionTitle(syllabus: SyllabusSectionView): string {
-  const t = useExtracted();
-  return namesModules(syllabus.goal.kind) ? t("Modules") : t("Subjects");
-}
-
 /** From this width a row shows its exam's question count in a column of its own. */
 const QUESTIONS_COLUMNS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_minmax(8rem,14rem)]";
 
@@ -43,11 +38,6 @@ const NOTE_GRID_CLASS = cn(
   "grid min-h-11 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_fit-content(50%)] items-center gap-x-3.5 py-2",
   "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1 @max-2xs/subjects:*:text-start",
 );
-
-/** A module's bar holds what was studied and what was known; an exam's is one fill, which needs no key. */
-function BarsMeaning({ syllabus }: { syllabus: SyllabusSectionView }) {
-  return syllabus.goal.kind === "exam" ? null : <CoverageLegend />;
-}
 
 function SubjectRow({
   href,
@@ -136,15 +126,13 @@ export function SyllabusSection({
   syllabus: SyllabusSectionView;
 }) {
   const t = useExtracted();
-  const title = useSectionTitle(syllabus);
+  const isModule = namesModules(syllabus.goal.kind);
 
   const showQuestions =
     syllabus.subjects.some(({ questions }) => (questions ?? 0) > 0) &&
     syllabus.subjects.every(
       ({ questions, writtenPart }) => writtenPart !== undefined || (questions ?? 0) > 0,
     );
-
-  const isModule = namesModules(syllabus.goal.kind);
 
   return (
     <PageSection
@@ -153,8 +141,11 @@ export function SyllabusSection({
       data-slot="syllabus"
     >
       <PageSectionHeader>
-        <PageSectionTitle id={SECTION_TITLE_ID}>{title}</PageSectionTitle>
-        <BarsMeaning syllabus={syllabus} />
+        <PageSectionTitle id={SECTION_TITLE_ID}>
+          {isModule ? t("Modules") : t("Subjects")}
+        </PageSectionTitle>
+        {/* An exam's bar is one fill, which needs no key. */}
+        {isModule && <CoverageLegend />}
       </PageSectionHeader>
 
       <SharedExamsNote sharedExams={syllabus.sharedExams} />

@@ -130,7 +130,7 @@ describe(questionBlockReducer, () => {
     detailWith([question("a"), question("b")]),
   );
 
-  it("shows the grade after an answer and carries Hyperdrive", () => {
+  it("shows the grade after an answer", () => {
     const checking = reduce(start, {
       answer: { selectedIndex: 0 },
       durationMs: 4000,
@@ -146,7 +146,6 @@ describe(questionBlockReducer, () => {
     });
 
     expect(graded.phase).toMatchObject({ kind: "feedback" });
-    expect(graded.hyperdrive).toBe(2);
 
     expect(graded.answers).toStrictEqual({
       a: { answer: { selectedIndex: 0 }, blank: false, isCorrect: true },
