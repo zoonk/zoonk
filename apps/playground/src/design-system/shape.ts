@@ -113,7 +113,6 @@ export const ICON_MEANINGS: readonly IconMeaning[] = [
 ];
 
 export const ICON_RULES: readonly string[] = [
-  "Lucide, in five sizes: 16px (`size-4`) beside text, 14px (`size-3.5`) as a list's mark, 20px (`size-5`) alone in a bar's button that has no outline or beside 18px text, 16px inside an outlined or filled square button, 24px (`size-6`) as an empty state's or a notice's one mark, 12px (`size-3`) inside a 24px control.",
   "The stroke is Lucide's own; only a glyph of 12px or less may be thickened.",
   "One thing, one icon: the way back is `chevron-left` and the name of the page it goes back to (`BackLink`), close is `x`, more is `ellipsis`. No button holds an arrow: a forward glyph is `chevron-right` after the label (`FORWARD_ICON`), the same glyph that ends a row that opens a page.",
   "Navigation, meta and plan-line icons are neutral (`muted-foreground`); the current item takes the text color.",

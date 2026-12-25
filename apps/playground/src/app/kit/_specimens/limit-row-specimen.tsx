@@ -16,33 +16,12 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { Button } from "@zoonk/ui/components/button";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { ChevronRightIcon, DumbbellIcon, LockOpenIcon, NotebookPenIcon } from "lucide-react";
 import { ADAPTERS } from "../../design/moments/celebration-specimens";
-import { DAY_MS } from "./specimen-dates";
+import { SectionLabel } from "./specimen-page";
 
-const ROUTES = { signUp: "#", upgrade: "#" };
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-label">{children}</h2>;
-}
-
-function Link({
-  children,
-  className,
-  href,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  href: string;
-}) {
-  return (
-    <a className={className} href={href}>
-      {children}
-    </a>
-  );
-}
-
-const SHARED = { linkComponent: Link, routes: ROUTES };
+const SHARED = { linkComponent: ADAPTERS.linkComponent, routes: ADAPTERS.routes };
 const DAYS_AWAY = 26;
 const BREAK_SECONDS = 42;
 const MONTH = 20;
@@ -53,7 +32,7 @@ const DOZEN = 12;
 const COUNTS = [1, DAY, SEVERAL, MOST, DOZEN, MONTH];
 
 function inDays(days: number): string {
-  return new Date(Date.now() + days * DAY_MS).toISOString();
+  return new Date(Date.now() + days * MS_PER_DAY).toISOString();
 }
 
 function Chevron() {

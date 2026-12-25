@@ -1,15 +1,32 @@
 "use client";
 
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { MissionTrack } from "@zoonk/learn/missions/mission-track";
+import { LevelBelt } from "@zoonk/ui/components/belt";
 import { Burst } from "@zoonk/ui/components/burst";
 import { CountUp } from "@zoonk/ui/components/count-up";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, StarIcon } from "lucide-react";
-import { LevelBadge, MissionsTrack, plus } from "./demo-parts";
 
 const EARNED = 27;
 const TILE_EARNED = 12;
 const BONUS = 50;
+
+type Missions = React.ComponentProps<typeof MissionTrack>["missions"];
+
+const BEFORE: Missions = [
+  { done: 1, kind: "review", total: 1 },
+  { done: 1, kind: "somethingNew", total: 2 },
+  { done: 0, kind: "practice", total: 1 },
+];
+
+const AFTER = BEFORE.map((mission) =>
+  mission.kind === "somethingNew" ? { ...mission, done: mission.total } : mission,
+);
+
+function plus(value: number): string {
+  return `+${value}`;
+}
 
 export function CountDemo() {
   return (
@@ -30,7 +47,7 @@ export function CountDemo() {
 export function SettleDemo() {
   return (
     <div className="flex flex-wrap items-center gap-10">
-      <LevelBadge />
+      <LevelBelt arrives={{ delayMs: 0 }} className="w-32" color="orange" level={4} />
 
       <CheckIcon aria-hidden="true" className="text-success animate-settle size-5" />
 
@@ -42,7 +59,7 @@ export function SettleDemo() {
 export function FillDemo() {
   return (
     <div className="flex max-w-xs flex-col gap-5">
-      <MissionsTrack />
+      <MissionTrack from={BEFORE} missions={AFTER} />
     </div>
   );
 }
