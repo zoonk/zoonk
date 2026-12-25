@@ -228,7 +228,7 @@ async function saveSteps({
 
 /**
  * Said to be coming later, and a class counted them as away, with a reason or without one. The first begins the wait,
- * and `tellAbsence` finds whether this one ends it.
+ * and `tellAbsence` finds when it ends.
  */
 async function followLater({ by, db, found, now }: OpenCase): Promise<void> {
   const { absence, before } = found;

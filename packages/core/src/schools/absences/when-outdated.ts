@@ -17,26 +17,20 @@ export function isAwaited({ reason, state }: Pick<AbsenceCase, "reason" | "state
 
 type Asked = { absence: Absence; db: SchoolsDb; school: Pick<SchoolFacts, "timeZone"> };
 
-/** Two hours after a class counted them as away or it was said, or when a class after that one counts them too. */
+/** Two hours after a class first counted them as away, or after it was last said, when that's later. */
 async function findWaitEnd({ absence, db, school }: Asked): Promise<Date | null> {
   const { day, personId } = absence;
   const { timeZone } = school;
   const seen = await readSeenDays({ day, db, personIds: [personId], timeZone });
 
-  const aways = seen.get(personId)?.aways ?? [];
+  const awaySince = seen.get(personId)?.awaySince;
   const said = readCase(absence).story.findLast(({ choice }) => choice === "later");
-  const [first] = aways;
-  const last = aways.at(-1);
 
-  if (!first || !last || !said) {
+  if (!awaySince || !said) {
     return null;
   }
 
-  const since = first.takenAt > said.at ? first.takenAt : said.at;
-
-  return last.slot > first.slot && last.takenAt > since
-    ? last.takenAt
-    : new Date(since.getTime() + LATER_MS);
+  return new Date(Math.max(awaySince.getTime(), said.at.getTime()) + LATER_MS);
 }
 
 /** When a class had them on an earlier day of what was said about this one. */

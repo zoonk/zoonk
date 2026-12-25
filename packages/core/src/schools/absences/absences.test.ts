@@ -1071,7 +1071,7 @@ describe("an absence nobody explained", () => {
       });
     });
 
-    it("asks where a child is when the next class doesn't have them either, though they were coming later", async () => {
+    it("waits through the classes of two hours for a child who comes later, and then asks where they are", async () => {
       await announce(TODAY, TODAY, { as: "office", reason: "later" });
       // Why she isn't there yet, from the words beside her name. It doesn't say that she came.
       await sayAway("health-appointment", { slot: MORNING });
@@ -1084,6 +1084,11 @@ describe("an absence nobody explained", () => {
       wait(60 * MINUTE);
       await sayAway("unexcused", { slot: AFTERNOON });
       wait(2 * MINUTE);
+      await work();
+
+      expect(titles()).toStrictEqual([]);
+
+      wait(57 * MINUTE);
       await work();
 
       expect(titles()).toStrictEqual(["Ava isn’t at school today."]);
