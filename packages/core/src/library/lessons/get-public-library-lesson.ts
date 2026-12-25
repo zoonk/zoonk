@@ -8,49 +8,39 @@ import { type PublicFirstScreen, toPublicFirstScreen } from "./_utils/public-fir
 import { readLessonMap } from "./lesson-map";
 import { CURRENT_STEPS } from "./lesson-versions";
 
-async function getCachedPublicLesson(lessonId: string) {
+async function getCachedPublicLessons(lessonIds: string[]) {
   "use cache";
   cacheLife("catalog");
-  cacheTag(getLibraryLessonCacheTag(lessonId));
+  cacheTag(...lessonIds.map((lessonId) => getLibraryLessonCacheTag(lessonId)));
 
-  return db.query.lessons
-    .findFirst({
-      columns: {
-        contentStatus: true,
-        description: true,
-        id: true,
-        identityKey: true,
-        language: true,
-        slug: true,
-        summary: true,
-        title: true,
-        updatedAt: true,
-        visibility: true,
+  return db.query.lessons.findMany({
+    columns: {
+      contentStatus: true,
+      description: true,
+      id: true,
+      identityKey: true,
+      language: true,
+      slug: true,
+      summary: true,
+      title: true,
+      updatedAt: true,
+      visibility: true,
+    },
+    where: { id: { in: lessonIds } },
+    with: {
+      steps: {
+        columns: { content: true, kind: true },
+        limit: 1,
+        orderBy: { position: "asc" },
+        where: CURRENT_STEPS,
       },
-      where: { id: lessonId },
-      with: {
-        steps: {
-          columns: { content: true, kind: true },
-          limit: 1,
-          orderBy: { position: "asc" },
-          where: CURRENT_STEPS,
-        },
-      },
-    })
-    .then((row) => row ?? null);
+    },
+  });
 }
 
-export async function getPublicLibraryLesson({ lessonId }: { lessonId: string }) {
-  if (!isUuid(lessonId)) {
-    return null;
-  }
+type CachedLesson = Awaited<ReturnType<typeof getCachedPublicLessons>>[number];
 
-  const lesson = await getCachedPublicLesson(lessonId);
-
-  if (!lesson || lesson.visibility !== "public" || isSecondTakeIdentityKey(lesson.identityKey)) {
-    return null;
-  }
-
+function toPublicLesson(lesson: CachedLesson) {
   const [firstStep] = lesson.steps;
   const isWritten = lesson.contentStatus === "completed" && firstStep !== undefined;
 
@@ -71,4 +61,29 @@ export async function getPublicLibraryLesson({ lessonId }: { lessonId: string })
   };
 }
 
-export type PublicLibraryLesson = NonNullable<Awaited<ReturnType<typeof getPublicLibraryLesson>>>;
+export type PublicLibraryLesson = ReturnType<typeof toPublicLesson>;
+
+/** By id, in one query: a page that shows several lessons reads them together. */
+export async function getPublicLibraryLessons(
+  lessonIds: readonly string[],
+): Promise<Map<string, PublicLibraryLesson>> {
+  const ids = lessonIds.filter((lessonId) => isUuid(lessonId));
+  const lessons = ids.length > 0 ? await getCachedPublicLessons(ids) : [];
+
+  return new Map(
+    lessons
+      .filter(
+        (lesson) => lesson.visibility === "public" && !isSecondTakeIdentityKey(lesson.identityKey),
+      )
+      .map((lesson) => [lesson.id, toPublicLesson(lesson)]),
+  );
+}
+
+export async function getPublicLibraryLesson({
+  lessonId,
+}: {
+  lessonId: string;
+}): Promise<PublicLibraryLesson | null> {
+  const [lesson] = (await getPublicLibraryLessons([lessonId])).values();
+  return lesson ?? null;
+}
