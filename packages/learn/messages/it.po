@@ -6797,11 +6797,6 @@ msgid "Saved"
 msgstr "Salvate"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} su {total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "roRVc2"
 msgid "No plays left"
 msgstr "Nessuna riproduzione rimasta"
@@ -6811,6 +6806,11 @@ msgstr "Nessuna riproduzione rimasta"
 msgctxt "xIpAd9"
 msgid "{count, plural, one {# play left} other {# plays left}}"
 msgstr "{count, plural, one {# riproduzione rimasta} other {# riproduzioni rimaste}}"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} su {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"

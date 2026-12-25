@@ -6797,11 +6797,6 @@ msgid "Saved"
 msgstr "Kaydedilenler"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} / {total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "roRVc2"
 msgid "No plays left"
 msgstr "Kullanım hakkı kalmadı"
@@ -6811,6 +6806,11 @@ msgstr "Kullanım hakkı kalmadı"
 msgctxt "xIpAd9"
 msgid "{count, plural, one {# play left} other {# plays left}}"
 msgstr "{count, plural, one {# kez daha dinleyebilirsin} other {# kez daha dinleyebilirsin}}"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} / {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"

@@ -3,6 +3,7 @@ package com.zoonk.android.feature.questions
 import android.os.SystemClock
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -123,6 +125,8 @@ fun ListeningStimulus(
     }
 }
 
+private val Question.numberOnRecording get() = (set?.position ?: 0) + 1
+
 /** Main's `RecordingQuestions`: what else to listen for, since the recording plays only once or twice for all its [questions]. */
 @Composable
 fun RecordingQuestions(
@@ -142,10 +146,15 @@ fun RecordingQuestions(
             fontWeight = FontWeight.Medium,
         )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val number = MaterialTheme.typography.bodyMedium.withTabularFigures()
+            val widest = ahead.maxOf { it.numberOnRecording }
             ahead.forEach { next ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val number = (next.set?.position ?: 0) + 1
-                    Text("$number.", color = color, style = MaterialTheme.typography.bodyMedium.withTabularFigures())
+                    // Every number takes the widest one's room, so the questions share an edge.
+                    Box {
+                        Text("$widest.", Modifier.alpha(0f).clearAndSetSemantics {}, style = number)
+                        Text("${next.numberOnRecording}.", color = color, style = number)
+                    }
                     ItemLine(next.question, style = MaterialTheme.typography.bodyMedium.copy(color = color))
                 }
             }

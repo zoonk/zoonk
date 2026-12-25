@@ -6797,11 +6797,6 @@ msgid "Saved"
 msgstr "Gespeichert"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} von {total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "roRVc2"
 msgid "No plays left"
 msgstr "Keine Wiedergaben mehr"
@@ -6811,6 +6806,11 @@ msgstr "Keine Wiedergaben mehr"
 msgctxt "xIpAd9"
 msgid "{count, plural, one {# play left} other {# plays left}}"
 msgstr "{count, plural, one {# Wiedergabe übrig} other {# Wiedergaben übrig}}"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} von {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"

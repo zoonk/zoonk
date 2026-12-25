@@ -6797,11 +6797,6 @@ msgid "Saved"
 msgstr "保存済み"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed}/{total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "roRVc2"
 msgid "No plays left"
 msgstr "再生できる回数はありません"
@@ -6811,6 +6806,11 @@ msgstr "再生できる回数はありません"
 msgctxt "xIpAd9"
 msgid "{count, plural, one {# play left} other {# plays left}}"
 msgstr "{count, plural, other {あと#回再生できます}}"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed}/{total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"

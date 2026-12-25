@@ -492,11 +492,15 @@ struct RecordingQuestionsView: View {
           .typeStyle(.note.weight(.medium))
           .accessibilityAddTraits(.isHeader)
 
-        VStack(alignment: .leading, spacing: 6) {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 6) {
           ForEach(questions, id: \.itemId) { question in
-            LessonRichText("\((question.set?.position ?? 0) + 1). \(question.question)")
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
+            GridRow {
+              Text(verbatim: "\((question.set?.position ?? 0) + 1).").monospacedDigit()
+              LessonRichText(question.question)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
           }
         }
       }

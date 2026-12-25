@@ -6797,11 +6797,6 @@ msgid "Saved"
 msgstr "저장됨"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed}/{total}"
-
-#: src/listening/listening-player.tsx
 msgctxt "roRVc2"
 msgid "No plays left"
 msgstr "남은 재생 횟수 없음"
@@ -6811,6 +6806,11 @@ msgstr "남은 재생 횟수 없음"
 msgctxt "xIpAd9"
 msgid "{count, plural, one {# play left} other {# plays left}}"
 msgstr "{count, plural, other {#회 남음}}"
+
+#: src/listening/listening-player.tsx
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed}/{total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
