@@ -52,8 +52,8 @@ struct TestRead: Equatable, Sendable {
     var shown = shown
 
     for index in open.questions.indices {
-      guard let answer = answers[open.questions[index].questionId] else { continue }
-      open.questions[index].own = try PracticeJSON.recode(answer)
+      open.questions[index].own = try answers[open.questions[index].questionId]
+        .map { try PracticeJSON.recode($0) }
     }
 
     open.leftMs = left.map { $0 / .milliseconds(1) }
@@ -96,7 +96,9 @@ struct LiveOwnTestAPI: OwnTestAPI {
   /// What a test says goes through the queue, whenever it gets there.
   static func answers(_ client: SchoolsClient) -> SchoolTestAnswers {
     SchoolTestAnswers { said, key, session in
-      let answer: SchoolSchemas.AnswerTestInput.AnswerPayload = try PracticeJSON.recode(said.answer)
+      let answer: SchoolSchemas.AnswerTestInput.AnswerPayload? = try said.answer.map {
+        try PracticeJSON.recode($0)
+      }
       let heard = try await client.sendLate(session, key: key) {
         try await $0.answerTest(
           headers: .init(idempotencyKey: $1),

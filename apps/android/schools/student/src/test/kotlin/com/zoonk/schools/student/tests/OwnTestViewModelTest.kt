@@ -60,7 +60,7 @@ private class FakeOwnTest(
     var isOver = false
     var leftMs = 1_700_000L
     var handedIn = 0
-    val said = mutableListOf<Pair<String, Answer>>()
+    val said = mutableListOf<Pair<String, Answer?>>()
     private val keys = mutableSetOf<String>()
 
     private fun reach() {
@@ -204,10 +204,28 @@ class OwnTestViewModelTest {
             model.say(question, Answer.Numeric(1.0), isTyped = true)
             advanceTimeBy(500)
             model.say(question, Answer.Numeric(12.0), isTyped = true)
-            assertEquals(emptyList<Pair<String, Answer>>(), api.said)
+            assertEquals(emptyList<Pair<String, Answer?>>(), api.said)
             advanceTimeBy(1_300)
             assertEquals(listOf(FIRST to Answer.Numeric(12.0)), api.said)
         }
+    }
+
+    @Test
+    fun `a number they clear is taken back, and stays so when the test opens again`() {
+        val api = FakeOwnTest()
+        open(api) { model, _ ->
+            val question = checkNotNull(model.run?.question)
+            model.say(question, null, isTyped = true)
+            advanceTimeBy(1_300)
+            assertEquals(emptyList<Pair<String, Answer?>>(), api.said)
+            model.say(question, Answer.Numeric(12.0), isTyped = true)
+            advanceTimeBy(1_300)
+            model.say(question, null, isTyped = true)
+            assertEquals(listOf(false, false), model.run?.answered)
+            advanceTimeBy(1_300)
+            assertEquals(listOf(FIRST to Answer.Numeric(12.0), FIRST to null), api.said)
+        }
+        open(api) { model, _ -> assertEquals(emptyMap<String, Answer>(), model.run?.answers) }
     }
 
     @Test
@@ -215,7 +233,7 @@ class OwnTestViewModelTest {
         val api = FakeOwnTest(isFirst = true)
         open(api) { model, _ ->
             model.pick(0)
-            assertEquals(emptyList<Pair<String, Answer>>(), api.said)
+            assertEquals(emptyList<Pair<String, Answer?>>(), api.said)
             api.isOffline = true
             model.goOn()
             assertEquals(FIRST, model.run?.question?.itemId)

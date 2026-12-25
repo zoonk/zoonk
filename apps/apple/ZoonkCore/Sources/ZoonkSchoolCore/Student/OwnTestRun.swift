@@ -188,8 +188,8 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
         && (open.said[said.questionID]?.at.map { said.at > $0 } ?? true)
     }
 
-    return open.said.mapValues(\.answer)
-      .merging(left.map { ($0.questionID, $0.answer) }) { $1 }
+    // Setting nothing takes out what they cleared.
+    return left.reduce(into: open.said.mapValues(\.answer)) { $0[$1.questionID] = $1.answer }
   }
 
   private func begin(_ read: OwnTest<Question, Answer>, _ open: OwnTest<Question, Answer>.Open) {
@@ -226,9 +226,11 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
     whenOver()
   }
 
-  /// A pick is sent at once. What's typed waits for a pause, or for the next question.
-  public func say(_ answer: Answer, isTyped: Bool) {
+  /// A pick is sent at once. What's typed waits for a pause, or for the next question. What's cleared
+  /// is taken back, unless nothing was there.
+  public func say(_ answer: Answer?, isTyped: Bool) {
     guard let now = running, !isOver, let question = now.question else { return }
+    guard answer != nil || now.answers[question.id] != nil else { return }
     if held?.questionID != question.id { flush() }
     isUnderWay = true
     touched.insert(question.id)
@@ -237,7 +239,11 @@ public final class OwnTestRun<Question: Sendable, Answer: Codable & Equatable & 
       workID: now.workID, questionID: question.id, answer: answer, at: clock.now,
       durationMs: time.milliseconds, submissionID: UUID())
     soon?.cancel()
-    guard !now.isFirst else { return }
+
+    guard !now.isFirst else {
+      if answer == nil { held = nil }
+      return
+    }
 
     if isTyped {
       soon = Task {

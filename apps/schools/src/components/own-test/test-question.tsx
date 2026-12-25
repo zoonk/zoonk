@@ -11,7 +11,8 @@ import { useExtracted } from "next-intl";
 
 const MAX_TEXT = 20_000;
 
-export type SayAnswer = (said: { answer: TestAnswer; isTyped: boolean }) => void;
+/** Null is a box they cleared. */
+export type SayAnswer = (said: { answer: TestAnswer | null; isTyped: boolean }) => void;
 
 function AnswerField({
   answer,
@@ -43,7 +44,7 @@ function AnswerField({
     <NumericAnswerField
       entry={entry}
       locked={false}
-      onChange={(number) => number !== null && onSay({ answer: { number }, isTyped: true })}
+      onChange={(number) => onSay({ answer: number === null ? null : { number }, isTyped: true })}
       onSubmit={(number) => {
         onSay({ answer: { number }, isTyped: true });
         onNext();
@@ -58,7 +59,9 @@ function AnswerField({
       className="min-h-40 text-base"
       defaultValue={answer && "text" in answer ? answer.text : ""}
       maxLength={MAX_TEXT}
-      onChange={({ target }) => onSay({ answer: { text: target.value }, isTyped: true })}
+      onChange={({ target: { value: text } }) =>
+        onSay({ answer: text.trim() ? { text } : null, isTyped: true })
+      }
     />
   );
 }
