@@ -30,8 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zoonk.android.R
-import com.zoonk.android.feature.catalog.courseLevelName
 import com.zoonk.android.feature.certificates.CertificateKind
+import com.zoonk.android.feature.certificates.levelWord
 import com.zoonk.android.feature.certificates.naming
 import com.zoonk.android.feature.certificates.words
 import com.zoonk.android.ui.format.DateStyle
@@ -126,7 +126,7 @@ internal fun certificateTitle(facts: OwnedCertificateFacts): String {
         }
 
         else -> {
-            name.courseLevel?.let { courseLevelName(it, name.audience) }?.let { stringResource(R.string.certificates_level_complete, it) }
+            name.levelWord()?.let { stringResource(R.string.certificates_level_complete, it) }
                 ?: stringResource(R.string.certificates_course_complete)
         }
     }
