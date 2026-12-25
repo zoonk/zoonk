@@ -10,6 +10,7 @@ import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { lockCompany } from "../people/_utils/lock-company";
 import { openStay } from "../people/stays";
+import { countEarlier } from "../work/count-earlier";
 import { findInviter } from "./_utils/find-inviter";
 import { readAccount } from "./_utils/read-account";
 import { type Waiting, readWhatWaits } from "./_utils/read-what-waits";
@@ -187,6 +188,7 @@ export async function acceptInvitation(
       return { status: "ended" };
     }
 
+    await countEarlier(tx, { now, organizationId, personId, userId });
     const opened = await openStay(tx, { now, organizationId, personId });
     return opened === "opened" ? { address: company.address, status: "in" } : { status: "waits" };
   });

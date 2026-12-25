@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type PlannedAssignment, type PlannedPerson, planWorks } from "../work/_utils/plan-works";
+import { planWorks } from "../work/_utils/plan-works";
+import { type PlannedAssignment, type PlannedPerson } from "../work/_utils/planned";
 import { moveByAway, toDate } from "./_utils/month-days";
 import { type PathThing } from "./path-contract";
 import { partOfDay, sortRows } from "./path-parts";

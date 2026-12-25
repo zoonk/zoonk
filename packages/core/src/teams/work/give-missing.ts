@@ -8,14 +8,11 @@ import { pickWorkingHours } from "../messages/working-hours";
 import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
+import { findEarlierRows } from "../people/_utils/earlier-rows";
 import { isAwayOn } from "../people/_utils/is-away";
 import { lockPeople } from "./_utils/lock-people";
-import {
-  type MovedWork,
-  type PlannedAssignment,
-  type PlannedPerson,
-  planWorks,
-} from "./_utils/plan-works";
+import { type MovedWork, planWorks } from "./_utils/plan-works";
+import { type PlannedAssignment, type PlannedPerson } from "./_utils/planned";
 import { withoutWaiting } from "./_utils/without-waiting";
 
 type Returned = { awayFrom: Date; on: Date };
@@ -151,12 +148,20 @@ async function planPeople(
     people.flatMap(({ works }) => works.map(({ assignment }) => assignment)),
   );
 
+  const nowOf = await findEarlierRows(db, people);
+
   const proofs = await db.teamsProof.findMany({
     where: {
+      OR: [
+        { personId: { in: people.map(({ id }) => id) }, workId: null },
+        // One from before they left counts until its date.
+        {
+          OR: [{ validUntil: null }, { validUntil: { gte: today } }],
+          personId: { in: [...nowOf.keys()] },
+        },
+      ],
       correctedBy: { none: {} },
-      personId: { in: people.map(({ id }) => id) },
       trainingId: { not: null },
-      workId: null,
     },
   });
 
@@ -174,8 +179,10 @@ async function planPeople(
         joinedOn,
       })),
       id: person.id,
-      proofs: proofs.flatMap(({ doneOn, personId, trainingId, validUntil }) =>
-        personId === person.id && trainingId ? [{ doneOn, trainingId, validUntil }] : [],
+      proofs: proofs.flatMap(({ doneOn, personId, trainingId, trainingVersion, validUntil }) =>
+        (nowOf.get(personId) ?? personId) === person.id && trainingId
+          ? [{ doneOn, trainingId, validUntil, version: trainingVersion ?? undefined }]
+          : [],
       ),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,

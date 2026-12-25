@@ -8,6 +8,8 @@ import { makeJoinLink } from "../joining/join-links";
 import { takeOutPerson } from "../people/take-out";
 import { readCertificate } from "../proof/read-certificate";
 import { seeMyCertificates } from "../proof/sent-certificates";
+import { readRequired } from "../required/read-required";
+import { seePerson } from "../results/see-person";
 import { closeLastDays } from "../today/company-day";
 import { seeToday } from "../today/see-today";
 import { changeLastDay, seePlace } from "./change-last-day";
@@ -95,7 +97,12 @@ describe("somebody who leaves", () => {
     const { code } = await giveCertificate(world, "Refunds");
     await get(world, { capability: takeOutPerson, sent: { personId } });
 
-    const { path } = await get(world, { capability: makeJoinLink, sent: { maxPeople: 5 } });
+    // Their team gives the course that certificate is of.
+    const { path } = await get(world, {
+      capability: makeJoinLink,
+      sent: { groupId: world.groupId("Support"), maxPeople: 5 },
+    });
+
     const token = path.slice("/j/".length);
     await world.as("nina", () => joinWithLink({ locale: "en", name: "Nina Park", token }));
 
@@ -113,6 +120,20 @@ describe("somebody who leaves", () => {
     await expect(
       get(world, { as: "nina", capability: takePracticeBack, sent: { shownId: shown[0]?.id } }),
     ).resolves.toBeDefined();
+
+    const [{ open }, { missing }, back] = await Promise.all([
+      get(world, { as: "nina", capability: seeToday }),
+      get(world, {
+        as: "leo",
+        capability: readRequired,
+        sent: { trainingId: world.refunds.trainingId },
+      }),
+      get(world, { as: "leo", capability: seePerson, sent: { personId: personIds[0] } }),
+    ]);
+
+    expect(open.map(({ title }) => title)).not.toContain("Refunds after 30 days");
+    expect(missing.map(({ name }) => name)).not.toContain("Nina Park");
+    expect(back.certificates).toMatchObject([{ code }]);
   });
 
   it("stays after all", async () => {

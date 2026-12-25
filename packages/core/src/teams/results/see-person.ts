@@ -5,6 +5,7 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { notThere } from "../access/teams-answer";
 import { isInAMonth } from "../path/_utils/in-a-month";
 import { byName } from "../people/_utils/by-name";
+import { findEveryRow } from "../people/_utils/earlier-rows";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { getProofFile } from "../proof/_utils/proof-file";
@@ -76,6 +77,8 @@ export const seePerson = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }, { personId }) => {
+    const rows = await findEveryRow(db, personId);
+
     const [person, works, shown, proofs, { today }] = await Promise.all([
       db.teamsPerson.findFirst({
         include: { groups: { include: { group: { select: { id: true, name: true } } } } },
@@ -105,7 +108,17 @@ export const seePerson = defineTeamsRead({
       }),
       db.teamsProof.findMany({
         orderBy: [{ doneOn: "desc" }],
-        where: { correctedBy: { none: {} }, personId, source: { in: ["elsewhere", "inPerson"] } },
+        where: {
+          OR: [
+            { personId, source: { in: ["elsewhere", "inPerson"] } },
+            // What they took here in an earlier stay is no work of this one, and it still counts.
+            {
+              personId: { in: rows.filter((id) => id !== personId) },
+              source: { not: "beforeZoonk" },
+            },
+          ],
+          correctedBy: { none: {} },
+        },
       }),
       readToday(db, now),
     ]);
@@ -119,7 +132,7 @@ export const seePerson = defineTeamsRead({
     return {
       awayUntil: person.awayUntil,
       certificates: good.map((proof) => ({
-        code: proof.source === "inPerson" ? proof.code : null,
+        code: proof.source === "elsewhere" ? null : proof.code,
         hasFile: getProofFile(proof) !== null,
         id: proof.id,
         title: proof.title,

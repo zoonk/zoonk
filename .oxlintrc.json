@@ -712,6 +712,7 @@
         "packages/core/src/teams/work/_utils/open-works.ts",
         "packages/core/src/teams/work/_utils/write-proof.ts",
         "packages/core/src/teams/work/finish-waiting.ts",
+        "packages/core/src/teams/work/count-earlier.ts",
         "packages/core/src/teams/work/finish-work.ts",
         "packages/core/src/teams/work/give-missing.ts",
         "packages/core/src/teams/writing/claim-free-course.ts",

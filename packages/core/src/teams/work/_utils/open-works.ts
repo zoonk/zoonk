@@ -4,6 +4,7 @@ import { latest } from "@zoonk/utils/calendar-day";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
 import { findPlaces } from "../../path/_utils/find-who";
+import { findEarlierRows } from "../../people/_utils/earlier-rows";
 import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
 import { type WorkNeed, signatureSchema } from "../work-facts";
@@ -37,6 +38,11 @@ export async function addTheirs(
   db: SystemDb,
   { now, works }: { now: Date; works: readonly WorkWithRules[] },
 ) {
+  const nowOf = await findEarlierRows(
+    db,
+    works.map(({ person }) => person),
+  );
+
   const [company, parts, proofs, places] = await Promise.all([
     readPlacedCompany(db),
     db.teamsOwnPart.findMany({
@@ -46,7 +52,7 @@ export async function addTheirs(
     db.teamsProof.findMany({
       select: { personId: true, trainingId: true, workId: true },
       where: {
-        personId: { in: works.map(({ personId }) => personId) },
+        personId: { in: [...works.map(({ personId }) => personId), ...nowOf.keys()] },
         trainingId: { in: works.flatMap(({ trainingId }) => trainingId ?? []) },
       },
     }),
@@ -71,7 +77,9 @@ export async function addTheirs(
     facts: toPersonFacts(company, { leads: work.person.groups.some(({ leads }) => leads) }),
     isFirstTime: !proofs.some(
       ({ personId, trainingId, workId }) =>
-        personId === work.personId && trainingId === work.trainingId && workId !== work.id,
+        (nowOf.get(personId) ?? personId) === work.personId &&
+        trainingId === work.trainingId &&
+        workId !== work.id,
     ),
     parts: parts.filter(({ workId }) => workId === work.id),
     today: getCompanyDay(company, now),

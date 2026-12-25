@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type PlannedAssignment, type PlannedPerson, planWorks } from "./plan-works";
+import { planWorks } from "./plan-works";
+import { type PlannedAssignment, type PlannedPerson } from "./planned";
 
 type PlannedWork = PlannedPerson["works"][number];
 
@@ -272,6 +273,28 @@ describe("next year", () => {
     expect(gets([yearly], { proofs, today: day("2026-04-25") })).toStrictEqual([
       ["yearly", "2026-05-20", 1],
     ]);
+  });
+
+  it("counts one from before they left, unless everybody was asked again since", () => {
+    const proofs = [{ doneOn: GIVEN, trainingId: "refunds", validUntil: null, version: 1 }];
+    const back = day("2026-06-01");
+
+    const again = {
+      proofs,
+      since: back,
+      stay: { fromDay: back, openedAt: back },
+      stays: [{ fromDay: back, toDay: null }],
+      today: back,
+    };
+
+    const asked = given("asked", {
+      givenOn: day("2026-04-01"),
+      newsVersion: 2,
+      whoeverJoins: false,
+    });
+
+    expect(gets([given("once")], again)).toStrictEqual([]);
+    expect(gets([given("once"), asked], again)).toStrictEqual([["once", null, 1]]);
   });
 
   it("gives time to whoever's day passed long ago", () => {

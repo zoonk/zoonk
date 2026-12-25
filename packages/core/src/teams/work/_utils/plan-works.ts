@@ -1,62 +1,10 @@
-import { type TeamsAssignment, type TeamsWork } from "@zoonk/db";
+import { type TeamsWork } from "@zoonk/db";
 import { addDays, addMonths, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
-import {
-  type HeldRow,
-  type MonthRow,
-  type NewPerson,
-  findMonthStart,
-  findRowDay,
-} from "../../path/_utils/month-start";
+import { type HeldRow, findMonthStart, findRowDay } from "../../path/_utils/month-start";
+import { type Finish, finishesOf, isNews } from "./finishes";
+import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
 
 export const ROUND_AHEAD_DAYS = 30;
-
-export type PlannedAssignment = Pick<
-  TeamsAssignment,
-  | "createdAt"
-  | "dueInDays"
-  | "dueOn"
-  | "everyMonths"
-  | "forEveryone"
-  | "id"
-  | "kind"
-  | "language"
-  | "newsVersion"
-  | "situationId"
-  | "trainingId"
-  | "whoeverJoins"
-> & {
-  /** When its day was picked, or that same day when nobody changed it. */
-  datedOn: Date;
-  givenOn: Date;
-  groupIds: ReadonlySet<string>;
-  month: MonthRow | null;
-  personIds: ReadonlySet<string>;
-};
-
-type PlannedWork = Pick<
-  TeamsWork,
-  | "assignmentId"
-  | "createdAt"
-  | "doneOn"
-  | "dueOn"
-  | "id"
-  | "kind"
-  | "round"
-  | "situationId"
-  | "startedOn"
-  | "trainingId"
-  | "trainingVersion"
-> & { language: string | null; row: HeldRow | null };
-
-type PlannedProof = { doneOn: Date; trainingId: string; validUntil: Date | null };
-
-export type PlannedPerson = NewPerson & {
-  proofs: readonly PlannedProof[];
-  since: Date;
-  /** Every time they were there, for what was only for whoever was. */
-  stays: readonly { fromDay: Date; toDay: Date | null }[];
-  works: readonly PlannedWork[];
-};
 
 type NewWork = Pick<
   TeamsWork,
@@ -66,8 +14,6 @@ type NewWork = Pick<
 export type MovedWork = Pick<TeamsWork, "assignmentId" | "dueOn" | "id" | "round">;
 
 export type WorkPlan = { create: NewWork[]; drop: string[]; move: MovedWork[] };
-
-type Finish = { doneOn: Date; validUntil: Date | null; version: number | null };
 
 type Offer = {
   assignment: PlannedAssignment;
@@ -117,37 +63,6 @@ function firstDue({ datedOn, dueInDays, dueOn }: PlannedAssignment, from: Date):
   return days === null ? dueOn : addDays(since, days);
 }
 
-function toFinish({ doneOn, trainingVersion }: PlannedWork): Finish[] {
-  return doneOn ? [{ doneOn, validUntil: null, version: trainingVersion }] : [];
-}
-
-/** A course done for any reason answers it; a practice, only since it was given. */
-function finishesOf(assignment: PlannedAssignment, person: PlannedPerson): Finish[] {
-  const { givenOn, id, kind, month, newsVersion, situationId, trainingId } = assignment;
-
-  if (kind === "training") {
-    return [
-      ...person.works
-        .filter((work) => work.kind === "training" && work.trainingId === trainingId)
-        .flatMap((work) => toFinish(work))
-        // New words to sign, so what they signed before doesn't answer it.
-        .filter(({ version }) => newsVersion === null || (version ?? 0) >= newsVersion),
-      ...person.proofs
-        .filter((proof) => proof.trainingId === trainingId)
-        .map(({ doneOn, validUntil }) => ({ doneOn, validUntil, version: null })),
-    ];
-  }
-
-  return person.works
-    .filter((work) =>
-      kind === "situation"
-        ? work.situationId === situationId &&
-          (work.assignmentId === id || (work.doneOn !== null && work.doneOn >= givenOn))
-        : work.assignmentId === id || (month !== null && work.row?.rowId === month.rowId),
-    )
-    .flatMap((work) => toFinish(work));
-}
-
 /** The next time comes from each person's own finish, and is there a month before its day. */
 function nextOffer({
   assignment,
@@ -175,18 +90,46 @@ function nextOffer({
   return { assignment, dueOn: next >= today ? next : late, isAgain: true };
 }
 
-/** Only whoever took an older version hears what changed, or signs the new words. Everybody else gets the new course. */
-function isNews({ newsVersion, trainingId }: PlannedAssignment, person: PlannedPerson): boolean {
-  const took = person.works
-    .filter((work) => work.trainingId === trainingId && work.doneOn !== null)
-    .map(({ trainingVersion }) => trainingVersion ?? 0);
+/**
+ * The version each course was asked of everybody again, for who wasn't there to be asked. What they took before it
+ * doesn't answer the course they're given now.
+ */
+function findMissed(
+  assignments: readonly PlannedAssignment[],
+  person: PlannedPerson,
+): ReadonlyMap<string, number> {
+  const asked = assignments.flatMap((assignment) => {
+    const { kind, newsVersion, trainingId } = assignment;
 
-  return took.length > 0 && newsVersion !== null && Math.max(...took) < newsVersion;
+    return kind === "training" &&
+      newsVersion !== null &&
+      trainingId &&
+      !reachesFrom(assignment, person)
+      ? [{ newsVersion, trainingId }]
+      : [];
+  });
+
+  return new Map(
+    [...Map.groupBy(asked, ({ trainingId }) => trainingId)].map(([trainingId, versions]) => [
+      trainingId,
+      Math.max(...versions.map(({ newsVersion }) => newsVersion)),
+    ]),
+  );
 }
 
 function toOffer(
   assignment: PlannedAssignment,
-  { person, redatedId, today }: { person: PlannedPerson; redatedId: string | null; today: Date },
+  {
+    missed,
+    person,
+    redatedId,
+    today,
+  }: {
+    missed: ReadonlyMap<string, number>;
+    person: PlannedPerson;
+    redatedId: string | null;
+    today: Date;
+  },
 ): Offer | null {
   const from = reachesFrom(assignment, person);
   const isRedated = assignment.id === redatedId;
@@ -195,7 +138,7 @@ function toOffer(
     return null;
   }
 
-  const [last] = finishesOf(assignment, person).toSorted(
+  const [last] = finishesOf(assignment, { missed, person }).toSorted(
     (a, b) => Number(b.doneOn) - Number(a.doneOn),
   );
 
@@ -351,8 +294,10 @@ export function planWorks({
     assignments.filter((each) => reachesFrom(each, person)).map(({ id }) => id),
   );
 
+  const missed = findMissed(assignments, person);
+
   const offers = assignments
-    .map((assignment) => toOffer(assignment, { person, redatedId, today }))
+    .map((assignment) => toOffer(assignment, { missed, person, redatedId, today }))
     .filter((offer) => offer !== null)
     .toSorted((a, b) => byDue(a, b));
 

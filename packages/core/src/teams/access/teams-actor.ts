@@ -7,8 +7,10 @@ import {
   DASHBOARD_CLIENT,
   getCompanyCaller,
 } from "../../companies/company-caller";
+import { findEarlierRows } from "../people/_utils/earlier-rows";
 import { type OwnScope } from "./own-db";
 import { type TeamsReach } from "./reach";
+import { systemDb } from "./system-db";
 
 type TeamsRole = TeamsPerson["role"];
 
@@ -121,11 +123,20 @@ export async function findReach(
     return { kind: "nobody" };
   }
 
-  const people = await db.teamsGroupPerson.findMany({
-    distinct: ["personId"],
-    select: { personId: true },
-    where: { groupId: { in: [...leads] }, organizationId },
+  const people = await db.teamsPerson.findMany({
+    select: { id: true, leftOn: true, userId: true },
+    where: { groups: { some: { groupId: { in: [...leads] } } }, organizationId },
   });
 
-  return { groupIds: leads, kind: "teams", personIds: people.map(({ personId }) => personId) };
+  // Whoever joined again brings their certificates from before, whichever team they were in.
+  const earlier = await findEarlierRows(
+    systemDb(db, organizationId),
+    people.filter(({ leftOn }) => !leftOn),
+  );
+
+  return {
+    groupIds: leads,
+    kind: "teams",
+    personIds: [...new Set([...people.map(({ id }) => id), ...earlier.keys()])],
+  };
 }
