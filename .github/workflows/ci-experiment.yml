@@ -49,7 +49,7 @@ jobs:
           echo "== transforms by the day they were made (MB, entries)"
           du -sk --time $transforms/*/ | awk '{split($2,d," "); s[$2]+=$1; n[$2]++} END{for (k in s) printf "   %s %6d MB %6d\n", k, s[k]/1024, n[k]}' | sort | tail -14
           echo "== the most room, by what they hold"
-          du -sk $transforms/*/ | sort -rn | head -3000 | while read -r size d; do echo "$size $(find $d/transformed -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -1)"; done | awk '{s[$2]+=$1; n[$2]++} END{for (k in s) printf "   %6d MB %4d %s\n", s[k]/1024, n[k], k}' | sort -rn | head -14
+          du -sk $transforms/*/ | sort -rn | awk 'NR<=3000' | while read -r size d; do echo "$size $(find $d/transformed -mindepth 1 -maxdepth 1 -printf '%f\n' 2>/dev/null | head -1)"; done | awk '{s[$2]+=$1; n[$2]++} END{for (k in s) printf "   %6d MB %4d %s\n", s[k]/1024, n[k], k}' | sort -rn | head -14
           case $BUILD in
             release) args=(build) ;;
             checks) args=(lint "LINT_TASKS=:app:lintRelease") ;;
@@ -70,14 +70,14 @@ jobs:
           beforeSettings {
               caches {
                   cleanup.set(Cleanup.ALWAYS)
-                  createdResources.removeUnusedEntriesOlderThan.set(System.currentTimeMillis() - 40 * 60 * 1000)
+                  createdResources.setRemoveUnusedEntriesAfterDays(1)
               }
           }
           K
             start=$(date +%s); apps/android/gradlew --no-daemon --quiet --project-dir /tmp/empty --init-script /tmp/trim.init.gradle.kts help > /tmp/trim.txt 2>&1 || { echo "FAILED"; tail -20 /tmp/trim.txt; }
             echo "== trim: $(( $(date +%s) - start ))s"; tail -3 /tmp/trim.txt | cut -c1-200; sizes
           }
-          pack() { t=$(date +%s.%N); (cd ~ && tar -cf - --exclude='.gradle/caches/build-cache-*' .gradle/caches .gradle/wrapper $(ls -d .m2/repository/org/robolectri* 2>/dev/null) | zstd -T0 --long=31 -q -f -o /dev/shm/h.zst); echo "   packed to $(($(stat -c %s /dev/shm/h.zst)/1000000)) MB in $(echo "$(date +%s.%N) - $t" | bc)s"; }
+          pack() { t=$(date +%s.%N); (cd ~ && find .gradle/caches .gradle/wrapper $(ls -d .m2/repository/org/robolectri* 2>/dev/null) -printf '%f\t%s\t%p\0' | sort -z | cut -z -f3- | tar --null --no-recursion --files-from=- -cf - | zstd -T0 --long -q -f -o /dev/shm/h.zst); echo "   packed to $(($(stat -c %s /dev/shm/h.zst)/1000000)) MB in $(echo "$(date +%s.%N) - $t" | bc)s"; }
           # The restored home was last used by main's builds, so everything in it is fresh to the journal's day.
           run "a first build"
           run "the next one"
@@ -85,8 +85,6 @@ jobs:
           trim
           pack
           run "the next one, after trimming"
-          trim
-          pack
           run "and another"
 
   window-lab:
@@ -288,11 +286,13 @@ jobs:
           took() { printf '== %s: %.1fs\n' "$1" "$(echo "$(now) - $2" | bc)"; }
           actions="repos/$GITHUB_REPOSITORY/actions"
           t=$(now)
+          # Only a push to this repository's main can supply the build, as in the last-build action.
           for page in 1 2 3 4 5; do
-            found=$(gh api "$actions/artifacts?per_page=100&page=$page" --jq '[.artifacts[] | select(.name | startswith("macOS-ARM64-apple-mac-build")) | select(.workflow_run.head_branch == "main")][0] | select(.) | "\(.id) \(.size_in_bytes)"')
+            found=$(gh api "$actions/artifacts?per_page=100&page=$page" --jq '[.artifacts[] | select(.expired == false) | select(.name | startswith("macOS-ARM64-apple-mac-build")) | select(.workflow_run.head_branch == "main") | select(.workflow_run.head_repository_id == .workflow_run.repository_id)][0] | select(.) | "\(.id) \(.size_in_bytes) \(.workflow_run.id)"')
             [ -n "$found" ] && break
           done
-          took "find it ($found)" $t; id=${found% *}
+          [ "$(gh api "$actions/runs/${found##* }" --jq 'select(.event == "push") | .path')" = .github/workflows/apple.yml ] || { echo "not a build of main's"; exit 1; }
+          took "find it ($found)" $t; id=${found%% *}
           link() { curl -sS -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/$actions/artifacts/$id/zip"; }
           for turn in 1 2; do
             rm -rf /tmp/d; mkdir -p /tmp/d/one /tmp/d/stream; url=$(link)
