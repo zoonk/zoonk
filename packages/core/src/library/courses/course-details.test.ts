@@ -1,5 +1,5 @@
 import { generateCourseDetails } from "@zoonk/ai/tasks/courses/course-details";
-import { prisma } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import { aiOrganizationFixture, organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { getLanguageName } from "@zoonk/utils/languages";
@@ -16,10 +16,9 @@ const storedLandingPage = {
 };
 
 async function readCourse(courseId: string) {
-  return prisma.course.findUniqueOrThrow({
-    include: { categories: { orderBy: { category: "asc" } } },
-    where: { id: courseId },
-  });
+  return db.query.courses
+    .findFirst({ where: { id: courseId }, with: { categories: { orderBy: { category: "asc" } } } })
+    .then(foundRow);
 }
 
 describe(writeCourseDetails, () => {
@@ -148,7 +147,7 @@ describe(writeCourseDetails, () => {
 
     await Promise.all(courses.map((course) => writeCourseDetails({ courseId: course.id })));
 
-    const [own, ...copies] = await prisma.course.findMany({
+    const [own, ...copies] = await db.query.courses.findMany({
       where: { format: "language", language, targetLanguage },
     });
 

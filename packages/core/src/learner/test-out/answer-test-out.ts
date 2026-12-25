@@ -67,7 +67,7 @@ export async function answerTestOut({
 
     const row =
       next?.id === input.itemId
-        ? await tx.item.findUnique({ include: ITEM_IMAGE_INCLUDE, where: { id: next.id } })
+        ? await tx.query.items.findFirst({ ...ITEM_IMAGE_INCLUDE, where: { id: next.id } })
         : null;
 
     const item = row ? parsePlacementItem(row) : null;

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { getSpeakingMockExam } from "../../exams/language-exam";
 import {
   type LanguageViewGoalResult,
@@ -52,9 +52,9 @@ export async function listUnitCalls({
     studiedUnits({ goalId: goal.id, userId }),
     getSpeakingLevel({ goal, targetLanguage, userId }),
     readCallAvailability(),
-    prisma.learnerCallScenario.findFirst({
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { scenarioId: true, situation: true },
+    db.query.learnerCallScenarios.findFirst({
+      columns: { scenarioId: true, situation: true },
+      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { goalId: goal.id, userId },
     }),
   ]);
@@ -63,9 +63,13 @@ export async function listUnitCalls({
 
   const saved =
     chapterIds.length > 0
-      ? await prisma.conversationScenario.findMany({
-          select: { chapterId: true, content: true },
-          where: { chapterId: { in: chapterIds }, level, targetRegion: getScenarioRegion(goal) },
+      ? await db.query.conversationScenarios.findMany({
+          columns: { chapterId: true, content: true },
+          where: {
+            chapterId: { in: [...chapterIds] },
+            level,
+            targetRegion: getScenarioRegion(goal),
+          },
         })
       : [];
 

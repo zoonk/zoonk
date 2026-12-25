@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -124,7 +124,7 @@ describe("a question whose picture is removed after a failed check", () => {
     });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: ids.blockId } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: ids.blockId } }).then(foundRow),
     ).resolves.toMatchObject({ status: "skipped" });
   });
 
@@ -171,45 +171,48 @@ describe("a question whose picture is removed after a failed check", () => {
       itemFixture({ skillId: skill.id }),
     ]);
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
-          sections: [
-            {
-              essays: [],
-              itemIds: [earlier.id],
-              minutes: 30,
-              name: "First section",
-              questions: 1,
-              routing: null,
-            },
-            {
-              essays: [],
-              itemIds: [answered.id, unasked.id, plain.id],
-              minutes: 30,
-              name: "Questions",
-              questions: 3,
-              routing: null,
-            },
-          ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
-          wrongPenalty: 1,
-        },
-        sectionStartedAt: new Date(),
-        startedAt: new Date(),
-        userId: user.id,
-      },
-    });
+    const mock = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {
+            day: null,
+            examQuestions: null,
+            fullLength: true,
+            partialCredit: "allOrNothing",
+            purpose: "practice",
+            reused: 0,
+            scoring: "raw",
+            sections: [
+              {
+                essays: [],
+                itemIds: [earlier.id],
+                minutes: 30,
+                name: "First section",
+                questions: 1,
+                routing: null,
+              },
+              {
+                essays: [],
+                itemIds: [answered.id, unasked.id, plain.id],
+                minutes: 30,
+                name: "Questions",
+                questions: 3,
+                routing: null,
+              },
+            ],
+            shape: null,
+            startTime: null,
+            timeZone: null,
+            timedOutSections: [],
+            wrongPenalty: 1,
+          },
+          sectionStartedAt: new Date(),
+          startedAt: new Date(),
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     mockSession(user.id);
 
@@ -269,8 +272,8 @@ describe("a question whose picture is removed after a failed check", () => {
       status: "ready",
     });
 
-    const attempts = await prisma.attempt.findMany({
-      select: { isCorrect: true, itemId: true },
+    const attempts = await db.query.attempts.findMany({
+      columns: { isCorrect: true, itemId: true },
       where: { mockExamId: mock.id },
     });
 
@@ -301,36 +304,39 @@ describe("a question whose picture is removed after a failed check", () => {
 
     const section = { essays: [], minutes: 30, name: "Module" };
 
-    const mock = await prisma.mockExam.create({
-      data: {
-        conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
-          sections: [
-            { ...section, itemIds: [unasked.id, plain.id], questions: 2, routing: null },
-            {
-              ...section,
-              itemIds: [],
-              questions: 1,
-              routing: { easier: [easier.id], harder: [harder.id] },
-            },
-          ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
-          wrongPenalty: 1,
-        },
-        sectionStartedAt: new Date(),
-        startedAt: new Date(),
-        userId: user.id,
-      },
-    });
+    const mock = foundRow(
+      await db
+        .insert(tables.mockExams)
+        .values({
+          conditions: {
+            day: null,
+            examQuestions: null,
+            fullLength: true,
+            partialCredit: "allOrNothing",
+            purpose: "practice",
+            reused: 0,
+            scoring: "raw",
+            sections: [
+              { ...section, itemIds: [unasked.id, plain.id], questions: 2, routing: null },
+              {
+                ...section,
+                itemIds: [],
+                questions: 1,
+                routing: { easier: [easier.id], harder: [harder.id] },
+              },
+            ],
+            shape: null,
+            startTime: null,
+            timeZone: null,
+            timedOutSections: [],
+            wrongPenalty: 1,
+          },
+          sectionStartedAt: new Date(),
+          startedAt: new Date(),
+          userId: user.id,
+        })
+        .returning(),
+    );
 
     mockSession(user.id);
     await removeImageAsset({ assetId: asset.id });
@@ -367,10 +373,10 @@ describe("a question whose picture is removed after a failed check", () => {
     const bank = await placementItemBank(skills.slice(0, 4).map((skill) => skill.id));
     const answers = new Map(bank.flat().map(({ answer, item }) => [item.id, answer]));
 
-    await prisma.item.update({
-      data: { content: picturedContent(), mediaAssetId: asset.id },
-      where: { id: bank[0]![0]!.item.id },
-    });
+    await db
+      .update(tables.items)
+      .set({ content: picturedContent(), mediaAssetId: asset.id })
+      .where(eq(tables.items.id, bank[0]![0]!.item.id));
 
     mockSession(user.id);
     const chapterId = chapters[0]?.id ?? "";
@@ -430,7 +436,7 @@ describe("a question block with nothing answered yet", () => {
     ).resolves.toStrictEqual({ status: "noAnswers" });
 
     await expect(
-      prisma.studySessionBlock.findUniqueOrThrow({ where: { id: block.id } }),
+      db.query.studySessionBlocks.findFirst({ where: { id: block.id } }).then(foundRow),
     ).resolves.toMatchObject({ status: "active" });
   });
 });

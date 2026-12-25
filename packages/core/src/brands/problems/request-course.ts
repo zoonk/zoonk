@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -43,10 +43,12 @@ async function pickLanguage({
   language: string;
   organizationId: string;
 }): Promise<string> {
-  const { languages } = await prisma.brandSite.findUniqueOrThrow({
-    select: { languages: true },
-    where: { organizationId },
-  });
+  const { languages } = foundRow(
+    await db.query.brandSites.findFirst({
+      columns: { languages: true },
+      where: { organizationId },
+    }),
+  );
 
   const [main = "en"] = languages;
   return languages.includes(language) ? language : main;
@@ -58,8 +60,8 @@ async function findOrCreateProblem(
   organizationId: string,
 ): Promise<string | null> {
   if ("problemId" in ask) {
-    const problem = await prisma.brandProblem.findFirst({
-      select: { id: true },
+    const problem = await db.query.brandProblems.findFirst({
+      columns: { id: true },
       where: { id: ask.problemId, organizationId },
     });
 
@@ -70,12 +72,26 @@ async function findOrCreateProblem(
   const title = capitalize(ask.words);
   const identityKey = getProblemIdentityKey(title);
 
-  const problem = await prisma.brandProblem.upsert({
-    create: { answerable: true, identityKey, language, organizationId, summary: title, title },
-    select: { id: true },
-    update: {},
-    where: { organizationLanguageIdentity: { identityKey, language, organizationId } },
-  });
+  const [created] = await db
+    .insert(tables.brandProblems)
+    .values({ answerable: true, identityKey, language, organizationId, summary: title, title })
+    .onConflictDoNothing({
+      target: [
+        tables.brandProblems.organizationId,
+        tables.brandProblems.language,
+        tables.brandProblems.identityKey,
+      ],
+    })
+    .returning({ id: tables.brandProblems.id });
+
+  const problem =
+    created ??
+    foundRow(
+      await db.query.brandProblems.findFirst({
+        columns: { id: true },
+        where: { identityKey, language, organizationId },
+      }),
+    );
 
   return problem.id;
 }
@@ -85,10 +101,13 @@ async function writeForCustomers({
   problemId,
   userId,
 }: { problemId: string } & Pick<BrandActor, "userId">): Promise<string | null> {
-  const { organizationId } = await prisma.brandProblem.update({
-    data: { answerable: true },
-    where: { id: problemId },
-  });
+  const { organizationId } = foundRow(
+    await db
+      .update(tables.brandProblems)
+      .set({ answerable: true })
+      .where(eq(tables.brandProblems.id, problemId))
+      .returning(),
+  );
 
   const course = await ensureAnswerCourse({ id: problemId, kind: "problem" });
 
@@ -97,7 +116,7 @@ async function writeForCustomers({
   }
 
   const { courseId } = course;
-  await prisma.$transaction((tx) => oweWriting(tx, { courseId, userId }));
+  await db.transaction((tx) => oweWriting(tx, { courseId, userId }));
   revalidateCourseContent([siteTag(organizationId)]);
   return courseId;
 }

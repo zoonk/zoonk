@@ -1,5 +1,5 @@
 import { suggestProfileTools } from "@zoonk/ai/tasks/profile/suggest-profile-tools";
-import { prisma } from "@zoonk/db";
+import { type Filter, db, matching, tables } from "@zoonk/db";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -47,7 +47,7 @@ function mockTools(tools: string[]) {
 describe(writeProfileToolSuggestions, () => {
   it("retries a failed suggestion using the learner's last assist only once", async () => {
     const { id: userId } = await userFixture();
-    const where = { kind: "assist", userId } as const;
+    const where = { kind: "assist", userId } satisfies Filter<"usageRecords">;
 
     const [task] = await Promise.all([
       askForTools(userId),
@@ -57,12 +57,12 @@ describe(writeProfileToolSuggestions, () => {
     vi.mocked(suggestProfileTools).mockRejectedValueOnce(new Error("model unavailable"));
 
     await expect(writeProfileToolSuggestions(task)).rejects.toThrow("model unavailable");
-    await expect(prisma.usageRecord.count({ where })).resolves.toBe(100);
+    await expect(db.$count(tables.usageRecords, matching.usageRecords(where))).resolves.toBe(100);
 
     mockTools(["Figma"]);
 
     await expect(writeProfileToolSuggestions(task)).resolves.toStrictEqual(["Figma"]);
-    await expect(prisma.usageRecord.count({ where })).resolves.toBe(100);
+    await expect(db.$count(tables.usageRecords, matching.usageRecords(where))).resolves.toBe(100);
   });
 
   it("charges a new revision of the same ask separately", async () => {
@@ -79,6 +79,9 @@ describe(writeProfileToolSuggestions, () => {
     mockTools(["Canva"]);
 
     await expect(writeProfileToolSuggestions(next)).resolves.toStrictEqual(["Canva"]);
-    await expect(prisma.usageRecord.count({ where: { kind: "assist", userId } })).resolves.toBe(2);
+
+    await expect(
+      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId })),
+    ).resolves.toBe(2);
   });
 });

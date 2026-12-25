@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -87,15 +87,15 @@ describe("the skill projection's Library rows on a GET", () => {
       skillFixture({ name: "Percentages" }),
     ]);
 
-    await prisma.skillPrerequisite.create({
-      data: { prerequisiteId: planned.skillId, skillId: other.id },
-    });
+    await db
+      .insert(tables.skillPrerequisites)
+      .values({ prerequisiteId: planned.skillId, skillId: other.id });
 
     const lessonInput = { chapterIds: [chapter.chapterId], lessonIds: [planned.lessonId] };
     const skillIds = [planned.skillId, chapter.skillId, other.id];
     const chapterIds = [planned.chapterId, chapter.chapterId];
 
-    const read = async (from: "shared" | typeof prisma) => {
+    const read = async (from: "shared" | typeof db) => {
       const [rows, survivorOf, titles, edges, levels] = await Promise.all([
         readItemSkillRows(lessonInput, from),
         readSurvivorOf(skillIds, from),
@@ -113,6 +113,6 @@ describe("the skill projection's Library rows on a GET", () => {
       };
     };
 
-    await expect(read("shared")).resolves.toStrictEqual(await read(prisma));
+    await expect(read("shared")).resolves.toStrictEqual(await read(db));
   });
 });

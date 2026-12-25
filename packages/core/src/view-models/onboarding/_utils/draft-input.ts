@@ -1,4 +1,4 @@
-import { type OnboardingDraft, type TransactionClient } from "@zoonk/db";
+import { type OnboardingDraft, type TransactionClient, sameAs } from "@zoonk/db";
 import { type GoalClarification } from "../../../goals/goal-clarifications";
 import { type GoalUnderstandingInput } from "../onboarding-contract";
 import { readingKey } from "./understanding-cache";
@@ -52,10 +52,10 @@ export async function findDraftBeingRead({
   userId: string;
   organizationId?: string;
 }): Promise<OnboardingDraft | null> {
-  const drafts = await tx.onboardingDraft.findMany({
+  const drafts = await tx.query.onboardingDrafts.findMany({
     where: {
       language: input.language,
-      organizationId: organizationId ?? null,
+      organizationId: sameAs(organizationId ?? null),
       status: "understanding",
       userId,
     },

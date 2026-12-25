@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 
 export type PlanInputRoots = { lessonIds?: readonly string[]; skillIds?: readonly string[] };
 
@@ -8,26 +8,26 @@ export async function resolvePlanInputDependents(
   tx: TransactionClient,
   { lessonIds = [], skillIds = [] }: PlanInputRoots,
 ): Promise<string[]> {
-  const plans = await tx.$queryRaw<{ id: string }[]>`
+  const { rows: plans } = await tx.execute<{ id: string }>(sql`
     WITH source_chapters(id) AS (
-      SELECT chapter_id FROM chapter_lessons WHERE lesson_id = ANY(${[...lessonIds]}::uuid[])
+      SELECT chapter_id FROM chapter_lessons WHERE lesson_id = ANY(${sql.param([...lessonIds])}::uuid[])
     ), merged_skills AS (
       SELECT id, merged_into_id FROM skills
-      WHERE id = ANY(${[...skillIds]}::uuid[]) OR merged_into_id = ANY(${[...skillIds]}::uuid[])
+      WHERE id = ANY(${sql.param([...skillIds])}::uuid[]) OR merged_into_id = ANY(${sql.param([...skillIds])}::uuid[])
     ), source_skills(id) AS (
-      SELECT unnest(${[...skillIds]}::uuid[])
+      SELECT unnest(${sql.param([...skillIds])}::uuid[])
       UNION SELECT id FROM merged_skills
       UNION SELECT merged_into_id FROM merged_skills WHERE merged_into_id IS NOT NULL
-      UNION SELECT skill_id FROM lesson_skills WHERE lesson_id = ANY(${[...lessonIds]}::uuid[])
+      UNION SELECT skill_id FROM lesson_skills WHERE lesson_id = ANY(${sql.param([...lessonIds])}::uuid[])
       UNION SELECT skill_id FROM chapter_skills WHERE chapter_id IN (SELECT id FROM source_chapters)
     )
     SELECT id FROM plans WHERE source_skill_ids && ARRAY(SELECT id FROM source_skills)
     UNION
     SELECT plan_id FROM plan_items WHERE skill_id IN (SELECT id FROM source_skills)
     UNION
-    SELECT plan_id FROM plan_items WHERE lesson_id = ANY(${[...lessonIds]}::uuid[])
+    SELECT plan_id FROM plan_items WHERE lesson_id = ANY(${sql.param([...lessonIds])}::uuid[])
     ORDER BY id
-  `;
+  `);
 
   return plans.map(({ id }) => id);
 }

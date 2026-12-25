@@ -40,9 +40,9 @@ export async function recordPlayedParts(
     instrumentIdentityKey({ instrument, key: partSkillKey(part.key) }),
   );
 
-  const skills = await tx.skill.findMany({
+  const skills = await tx.query.skills.findMany({
+    columns: { id: true, identityKey: true },
     orderBy: { id: "asc" },
-    select: { id: true, identityKey: true },
     where: { identityKey: { in: [...bySkill.keys()] }, language },
   });
 

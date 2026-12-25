@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { generateExamSpeakingCard } from "@zoonk/ai/tasks/language/exam-speaking-card";
 import { drawExamSpeakingPhoto } from "@zoonk/ai/tasks/language/exam-speaking-photo";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { milestoneFixture } from "@zoonk/testing/fixtures/memory";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -105,9 +105,11 @@ async function deleLearner({ plus = true, title = "DELE B2" } = {}) {
       userId: user.id,
     }),
     plus
-      ? prisma.subscription.create({
-          data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-        })
+      ? db
+          .insert(tables.subscriptions)
+          .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+          .returning()
+          .then(foundRow)
       : null,
   ]);
 
@@ -126,8 +128,9 @@ async function startTask({ goalId, task }: { goalId: string; task: string }) {
 }
 
 function createSpeakingSitting(goal: { id: string; userId: string }) {
-  return prisma.mockExam.create({
-    data: {
+  return db
+    .insert(tables.mockExams)
+    .values({
       conditions: {
         day: null,
         examQuestions: null,
@@ -157,8 +160,9 @@ function createSpeakingSitting(goal: { id: string; userId: string }) {
       sectionStartedAt: new Date(),
       startedAt: new Date(),
       userId: goal.userId,
-    },
-  });
+    })
+    .returning()
+    .then(foundRow);
 }
 
 async function sitSpeakingPaper(goal: { id: string; userId: string }) {
@@ -166,7 +170,7 @@ async function sitSpeakingPaper(goal: { id: string; userId: string }) {
   const writing = { kind: "speakingPaper", mockId: mock.id, userId: goal.userId } as const;
   await writeTestCall(writing);
 
-  const sitting = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+  const sitting = foundRow(await db.query.mockExams.findFirst({ where: { id: mock.id } }));
   const sectionId = mockConditionsSchema.parse(sitting.conditions).sections[0]?.speakingSectionId;
   const read = await getSpeakingSection(sectionId ?? "");
 
@@ -179,10 +183,12 @@ async function sitSpeakingPaper(goal: { id: string; userId: string }) {
 
 /** A mock's paper adds up only once its sitting ends. */
 function endSitting(mockId: string) {
-  return prisma.mockExam.update({
-    data: { finishedAt: new Date(), status: "finished" },
-    where: { id: mockId },
-  });
+  return db
+    .update(tables.mockExams)
+    .set({ finishedAt: new Date(), status: "finished" })
+    .where(eq(tables.mockExams.id, mockId))
+    .returning()
+    .then(foundRow);
 }
 
 async function connect(conversationId: string) {
@@ -242,9 +248,9 @@ describe("exam speaking tasks", () => {
 
     expect(generateExamSpeakingCard).not.toHaveBeenCalled();
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("starts a task of a language goal on the paper of the exam it names, at its target", async () => {
@@ -260,9 +266,11 @@ describe("exam speaking tasks", () => {
         title: "Francês com a família",
         userId: user.id,
       }),
-      prisma.subscription.create({
-        data: { plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" },
-      }),
+      db
+        .insert(tables.subscriptions)
+        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" })
+        .returning()
+        .then(foundRow),
     ]);
 
     mockSession(user.id);
@@ -302,9 +310,9 @@ describe("exam speaking tasks", () => {
 
     expect(generateExamSpeakingCard).not.toHaveBeenCalled();
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("starts a task with any of today's call time left, and waits, unwritten, once none is", async () => {
@@ -399,8 +407,8 @@ describe("exam speaking tasks", () => {
     expect(completed).toMatchObject({ ceremony: { key: "heart" }, status: "completed" });
 
     await expect(
-      prisma.milestone.findMany({
-        select: { key: true },
+      db.query.milestones.findMany({
+        columns: { key: true },
         where: { key: { in: ["goggles", "heart"] }, kind: "glasses", userId: user.id },
       }),
     ).resolves.toStrictEqual([{ key: "heart" }]);
@@ -420,9 +428,9 @@ describe("exam speaking tasks", () => {
       }),
     );
 
-    const row = await prisma.languageConversation.findUniqueOrThrow({
-      where: { id: conversationId },
-    });
+    const row = foundRow(
+      await db.query.languageConversations.findFirst({ where: { id: conversationId } }),
+    );
 
     expect(row).toMatchObject({
       feedback: {
@@ -438,7 +446,7 @@ describe("exam speaking tasks", () => {
     });
 
     await expect(
-      prisma.learningEvent.findFirst({ where: { userId: user.id } }),
+      db.query.learningEvents.findFirst({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ kind: "mock", seconds: 200 });
   });
 
@@ -506,10 +514,10 @@ describe("exam speaking tasks", () => {
       runs: reviewRunsInline,
     });
 
-    await prisma.languageConversation.update({
-      data: { endedAt: new Date(Date.now() - 60_000) },
-      where: { id: first },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ endedAt: new Date(Date.now() - 60_000) })
+      .where(eq(tables.languageConversations.id, first));
 
     gradeAt(1);
     const second = await startTask({ goalId: goal.id, task: "t3" });
@@ -587,7 +595,7 @@ describe("exam speaking tasks", () => {
     });
 
     await expect(
-      prisma.languageSkillLevel.findFirst({
+      db.query.languageSkillLevels.findFirst({
         where: { language: "es", skill: "speaking", userId: user.id },
       }),
     ).resolves.toMatchObject({ windowCorrect: 4, windowTotal: 5 });
@@ -728,16 +736,16 @@ describe("exam speaking tasks", () => {
 
     await saveExamTask(save);
 
-    await prisma.languageConversation.update({
-      data: { startedAt: new Date() },
-      where: { id: save.conversationId },
-    });
+    await db
+      .update(tables.languageConversations)
+      .set({ startedAt: new Date() })
+      .where(eq(tables.languageConversations.id, save.conversationId));
 
     await saveExamTask(save);
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      1,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(1);
   });
 
   it("binds nothing when the goal's paper changed while its cards were written", async () => {
@@ -763,18 +771,18 @@ describe("exam speaking tasks", () => {
       }),
     );
 
-    await prisma.goal.update({ data: { title: "DELE B1" }, where: { id: goal.id } });
+    await db.update(tables.goals).set({ title: "DELE B1" }).where(eq(tables.goals.id, goal.id));
     await saveSpeakingPaper({ ...sitting, cards, plan });
 
-    const kept = await prisma.mockExam.findUniqueOrThrow({ where: { id: mock.id } });
+    const kept = foundRow(await db.query.mockExams.findFirst({ where: { id: mock.id } }));
 
     expect(
       mockConditionsSchema.parse(kept.conditions).sections[0]?.speakingSectionId,
     ).toBeUndefined();
 
-    await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
-      0,
-    );
+    await expect(
+      db.$count(tables.languageConversations, eq(tables.languageConversations.userId, user.id)),
+    ).resolves.toBe(0);
   });
 
   it("binds a whole paper to its sitting once: writing it again adds nothing", async () => {
@@ -787,11 +795,17 @@ describe("exam speaking tasks", () => {
     expect(generateExamSpeakingCard).toHaveBeenCalledTimes(written);
 
     await expect(
-      prisma.languageConversation.count({ where: { sectionId: section.id, userId: user.id } }),
+      db.$count(
+        tables.languageConversations,
+        matching.languageConversations({ sectionId: section.id, userId: user.id }),
+      ),
     ).resolves.toBe(section.tasks.length);
 
     await expect(
-      prisma.languageConversation.count({ where: { kind: "examSpeaking", userId: user.id } }),
+      db.$count(
+        tables.languageConversations,
+        matching.languageConversations({ kind: "examSpeaking", userId: user.id }),
+      ),
     ).resolves.toBe(section.tasks.length);
   });
 });

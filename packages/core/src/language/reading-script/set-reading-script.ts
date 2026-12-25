@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { type ReadingScript, isReadingScriptOf } from "@zoonk/utils/reading-script";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -25,11 +25,13 @@ async function saveReadingScript(
 ): Promise<void> {
   const language = getBaseLanguage(sentLanguage);
 
-  await tx.learnerLanguage.upsert({
-    create: { language, readingScript, userId },
-    update: { readingScript },
-    where: { userId_language: { language, userId } },
-  });
+  await tx
+    .insert(tables.learnerLanguages)
+    .values({ language, readingScript, userId })
+    .onConflictDoUpdate({
+      set: { readingScript },
+      target: [tables.learnerLanguages.userId, tables.learnerLanguages.language],
+    });
 }
 
 /** A goal that names a script saves it as the learner's; one that names none changes nothing. */
@@ -69,9 +71,9 @@ export async function setReadingScript({
   const { userId } = learner;
 
   const changed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
-    const saved = await tx.learnerLanguage.findUnique({
-      select: { readingScript: true },
-      where: { userId_language: { language, userId } },
+    const saved = await tx.query.learnerLanguages.findFirst({
+      columns: { readingScript: true },
+      where: { language, userId },
     });
 
     // A first explicit choice is saved even when it's the default, so a guest's choice merged in

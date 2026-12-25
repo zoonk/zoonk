@@ -1,5 +1,5 @@
 import "server-only";
-import { getAddressWhere, prisma } from "@zoonk/db";
+import { db, getAddressWhere } from "@zoonk/db";
 import {
   type EntitlementViewer,
   getEntitlementViewer,
@@ -22,16 +22,22 @@ export type StartOpeningPlanResult =
   | { status: "closed" | "notFound" | "subscriptionNeeded" | "unauthorized" };
 
 function findOpening({ brandSlug, openingSlug }: { brandSlug: string; openingSlug: string }) {
-  return prisma.brandOpening.findFirst({
-    include: { organization: { include: { brandSite: true } } },
-    where: {
-      organization: {
-        ...getAddressWhere(brandSlug),
-        brandSite: { claimedAt: { not: null }, removedAt: null, state: "ready" },
+  return db.query.brandOpenings
+    .findFirst({
+      where: {
+        organization: {
+          ...getAddressWhere(brandSlug),
+          brandSite: {
+            claimedAt: { isNotNull: true },
+            removedAt: { isNull: true },
+            state: "ready",
+          },
+        },
+        slug: openingSlug,
       },
-      slug: openingSlug,
-    },
-  });
+      with: { organization: { with: { brandSite: true } } },
+    })
+    .then((row) => row ?? null);
 }
 
 /** The company pays when it chose to and subscribes. Otherwise it takes the person's own Plus. */

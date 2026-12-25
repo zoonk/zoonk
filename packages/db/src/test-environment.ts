@@ -33,7 +33,7 @@ function withRunApi(environment: TestEnvironment): TestEnvironment {
   return apiUrl ? { ...environment, NEXT_PUBLIC_API_URL: apiUrl } : environment;
 }
 
-/** Overrides a development URL in the shell, so Prisma, Vitest, Playwright and E2E share one. */
+/** Overrides a development URL in the shell, so migrations, Vitest, Playwright and E2E share one. */
 export function getTestEnvironment(mode: "test" | "e2e"): TestEnvironment {
   const directory = resolve(import.meta.dirname, "..");
   const url = getLocalDatabaseUrl(mode);

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -36,7 +36,10 @@ describe("staff lesson activities", () => {
   });
 
   afterEach(async () => {
-    await prisma.staffJob.updateMany({ data: { endedAt: new Date() }, where: { endedAt: null } });
+    await db
+      .update(tables.staffJobs)
+      .set({ endedAt: new Date() })
+      .where(matching.staffJobs({ endedAt: { isNull: true } }));
   });
 
   it("starts one lane per lesson up to the lane count, and a rerun joins the job", async () => {

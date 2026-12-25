@@ -1,5 +1,5 @@
 import "server-only";
-import { PlanItemKind, PlanItemStatus, type TransactionClient } from "@zoonk/db";
+import { PlanItemKind, PlanItemStatus, type TransactionClient, tables } from "@zoonk/db";
 import { z } from "zod";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
 import { isSameFocus } from "../../learner/placement/focus-test-summary";
@@ -76,10 +76,7 @@ export async function savePlanSnapshot({
   context: PlanContext;
   tx: TransactionClient;
 }): Promise<void> {
-  await tx.planChangeSnapshot.create({
-    data: { changeId, plan: toPlanSnapshot(context) },
-    select: { id: true },
-  });
+  await tx.insert(tables.planChangeSnapshots).values({ changeId, plan: toPlanSnapshot(context) });
 }
 
 export function parsePlanSnapshot(value: unknown): PlanSnapshot | null {

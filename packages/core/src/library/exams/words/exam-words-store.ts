@@ -1,6 +1,6 @@
 import "server-only";
 import { UnusableOutputError } from "@zoonk/ai/unusable-output";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, db, sql, tables } from "@zoonk/db";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { lockSourceBlueprint } from "../../../plans/_utils/plan-source-publication";
@@ -14,11 +14,11 @@ import { renameExamNames } from "./rename-exam-names";
 
 export async function loadExamWords(
   { examBlueprintId, language }: { examBlueprintId: string; language: string },
-  db: TransactionClient = prisma,
+  client: TransactionClient = db,
 ): Promise<ExamWords> {
-  const row = await db.examBlueprintWords.findUnique({
-    select: { words: true },
-    where: { blueprintLanguage: { examBlueprintId, language: getBaseLanguage(language) } },
+  const row = await client.query.examBlueprintWords.findFirst({
+    columns: { words: true },
+    where: { examBlueprintId, language: getBaseLanguage(language) },
   });
 
   return toExamWords(row?.words);
@@ -36,9 +36,9 @@ export async function saveExamWords(
     throw new Error("Unsupported exam wording language");
   }
 
-  const snapshot = await tx.examBlueprintWords.findUnique({
-    select: { wordedAt: true, words: true },
-    where: { blueprintLanguage: { examBlueprintId, language: code } },
+  const snapshot = await tx.query.examBlueprintWords.findFirst({
+    columns: { wordedAt: true, words: true },
+    where: { examBlueprintId, language: code },
   });
 
   const prior = toExamWords(snapshot?.words);
@@ -57,15 +57,17 @@ export async function saveExamWords(
     await lockSourceBlueprint(tx, examBlueprintId);
   }
 
-  await tx.examBlueprintWords.createMany({
-    data: [{ examBlueprintId, language: code }],
-    skipDuplicates: true,
-  });
+  await tx
+    .insert(tables.examBlueprintWords)
+    .values([{ examBlueprintId, language: code }])
+    .onConflictDoNothing();
 
-  const [locked] = await tx.$queryRaw<{ words: unknown; worded_at: Date | null }[]>`
+  const {
+    rows: [locked],
+  } = await tx.execute<{ words: unknown; worded_at: Date | null }>(sql`
       SELECT words, worded_at FROM exam_blueprint_words
       WHERE exam_blueprint_id = ${examBlueprintId}::uuid AND language = ${code}
-      FOR UPDATE`;
+      FOR UPDATE`);
 
   const before = toExamWords(locked?.words);
   const merged = { ...words, ...before };
@@ -88,10 +90,10 @@ export async function saveExamWords(
     );
   }
 
-  await tx.$executeRaw`
+  await tx.execute(sql`
       UPDATE exam_blueprint_words
       SET words = ${JSON.stringify(words)}::jsonb || words, updated_at = CURRENT_TIMESTAMP
-      WHERE exam_blueprint_id = ${examBlueprintId}::uuid AND language = ${code}`;
+      WHERE exam_blueprint_id = ${examBlueprintId}::uuid AND language = ${code}`);
 
   await renameExamNames(tx, {
     after: merged,

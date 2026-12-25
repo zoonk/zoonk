@@ -1,13 +1,13 @@
 import "server-only";
 import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { prisma } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 
 export async function countSubscribersByPlan() {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const results = await prisma.$queryRaw<{ count: bigint; plan: string }[]>`
+  const { rows: results } = await db.execute<{ count: bigint; plan: string }>(sql`
     WITH current_subscriptions AS (
       SELECT
         subscriptions.plan,
@@ -26,7 +26,7 @@ export async function countSubscribersByPlan() {
     WHERE subscription_rank = 1
     GROUP BY plan
     ORDER BY plan ASC
-  `;
+  `);
 
   return results.map((row) => ({ count: Number(row.count), plan: row.plan }));
 }

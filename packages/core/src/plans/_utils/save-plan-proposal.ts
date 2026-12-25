@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, desc, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import {
   getProposedAreas,
   loadFocusOwnership,
@@ -30,8 +30,8 @@ async function loadProposalAnswer({
   context: PlanContext;
   tx: TransactionClient;
 }) {
-  const current = await tx.lessonQuestion.findFirst({
-    select: { threadId: true },
+  const current = await tx.query.lessonQuestions.findFirst({
+    columns: { threadId: true },
     where: {
       generationRevision: answer.revision,
       goalId: context.goal.id,
@@ -45,10 +45,11 @@ async function loadProposalAnswer({
     return current;
   }
 
-  const prior = await tx.lessonQuestion.findFirst({
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { planChange: { select: { id: true, status: true } } },
+  const prior = await tx.query.lessonQuestions.findFirst({
+    columns: {},
+    orderBy: (row) => [desc(row.createdAt), desc(row.id)],
     where: { planChange: { planId: context.plan.id }, threadId: current.threadId },
+    with: { planChange: { columns: { id: true, status: true } } },
   });
 
   return prior?.planChange?.id === answer.replaces &&
@@ -66,7 +67,7 @@ async function isPathFocusDue({
   payload: StoredPlanChangePayload;
   tx: TransactionClient;
 }) {
-  const goal = await tx.goal.findUniqueOrThrow({ where: { id: context.goal.id } });
+  const goal = foundRow(await tx.query.goals.findFirst({ where: { id: context.goal.id } }));
   const areas = getProposedAreas(payload);
   const { focusAreas } = context.state.settings;
 
@@ -85,10 +86,10 @@ async function isPathFocusDue({
     return false;
   }
 
-  const previous = await tx.planChange.findMany({
-    select: { payload: true, status: true },
+  const previous = await tx.query.planChanges.findMany({
+    columns: { payload: true, status: true },
     where: {
-      payload: { equals: FOCUS_TEST_SOURCE, path: ["source"] },
+      RAW: (row) => jsonAt(row.payload, ["source"]).eq(FOCUS_TEST_SOURCE),
       planId: context.plan.id,
       status: { in: ["proposed", "declined", "undone"] },
     },
@@ -132,36 +133,44 @@ export async function savePlanProposal({
 
       const deepen = operations.find((operation) => operation.kind === "deepenTopic");
 
-      const created = await tx.planChange.create({
-        data: {
-          ...(deepen && { id: deepen.requestId }),
-          kind: "edited",
-          payload,
-          planId: context.plan.id,
-          reason,
-          status: "proposed",
-          ...provenance,
-        },
-      });
+      const created = foundRow(
+        await tx
+          .insert(tables.planChanges)
+          .values({
+            ...(deepen && { id: deepen.requestId }),
+            kind: "edited",
+            payload,
+            planId: context.plan.id,
+            reason,
+            status: "proposed",
+            ...provenance,
+          })
+          .returning(),
+      );
 
       await extraWrites?.(tx);
 
       if (answer) {
-        await tx.lessonQuestion.update({
-          data: { planChangeId: created.id },
-          where: { id: answer.questionId },
-        });
+        foundRow(
+          await tx
+            .update(tables.lessonQuestions)
+            .set({ planChangeId: created.id })
+            .where(eq(tables.lessonQuestions.id, answer.questionId))
+            .returning({ id: tables.lessonQuestions.id }),
+        );
       }
 
       if (answer?.replaces) {
-        await tx.planChange.updateMany({
-          data: { status: "replaced" },
-          where: {
-            id: answer.replaces,
-            planId: context.plan.id,
-            status: { in: ["proposed", "declined"] },
-          },
-        });
+        await tx
+          .update(tables.planChanges)
+          .set({ status: "replaced" })
+          .where(
+            matching.planChanges({
+              id: answer.replaces,
+              planId: context.plan.id,
+              status: { in: ["proposed", "declined"] },
+            }),
+          );
       }
 
       const replaced = await replaceWaitingProposals({

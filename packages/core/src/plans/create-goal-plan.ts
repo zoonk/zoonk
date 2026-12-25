@@ -1,5 +1,13 @@
 import "server-only";
-import { type Goal, type PlanSetupTask, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Goal,
+  type PlanSetupTask,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { oweOpeningLessons } from "../follow-ups/owe-goal-lessons";
 import { verifyGoalRebuild } from "../goals/_utils/verify-goal-rebuild";
@@ -33,8 +41,8 @@ async function keepKnownSkills({
   editionCandidate: _previous,
   ...graph
 }: PlanGraph): Promise<PlanGraph> {
-  const known = await prisma.skill.findMany({
-    select: { id: true },
+  const known = await db.query.skills.findMany({
+    columns: { id: true },
     where: { id: { in: graph.skills.map((skill) => skill.skillId) } },
   });
 
@@ -168,7 +176,13 @@ async function planFromGraph({
     }
 
     if (Object.keys(plan).length > 0) {
-      await tx.plan.update({ data: plan, where: { id: context.plan.id } });
+      foundRow(
+        await tx
+          .update(tables.plans)
+          .set(plan)
+          .where(eq(tables.plans.id, context.plan.id))
+          .returning({ id: tables.plans.id }),
+      );
     }
 
     if (isFirst && (await hasFinishedLesson(tx, context.plan.id))) {
@@ -183,12 +197,12 @@ async function planFromGraph({
 
 /** Saving a first plan checks off the lessons the learner finished before it existed. */
 async function hasFinishedLesson(tx: TransactionClient, planId: string): Promise<boolean> {
-  const finished = await tx.planItem.findFirst({
-    select: { id: true },
+  const finished = await tx.query.planItems.findFirst({
+    columns: { id: true },
     where: { kind: "lesson", planId, status: "done" },
   });
 
-  return finished !== null;
+  return Boolean(finished);
 }
 
 /**
@@ -229,14 +243,13 @@ export async function createGoalPath({
    */
   waitsForNotice?: boolean;
 }): Promise<GoalPlanCreation> {
-  const goal = await prisma.goal.findUnique({ select: { id: true }, where: { id: goalId } });
+  const goal = await db.query.goals.findFirst({ columns: { id: true }, where: { id: goalId } });
 
   if (!goal) {
     return { setupTasks: [], status: "notFound" };
   }
 
-  // Not an upsert: Prisma's upsert reads first, so a concurrent run's insert would fail it.
-  await prisma.plan.createMany({ data: [{ goalId }], skipDuplicates: true });
+  await db.insert(tables.plans).values({ goalId }).onConflictDoNothing();
 
   const built = await withPlanRetry(() =>
     planFromGraph({

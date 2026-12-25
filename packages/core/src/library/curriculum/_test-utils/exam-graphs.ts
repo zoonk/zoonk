@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type ExamBlueprint, prisma } from "@zoonk/db";
+import { type ExamBlueprint, db, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { type PlanGraph } from "../../../plans/path/plan-state";
 
@@ -12,8 +12,9 @@ export async function examGraphFixture({
   graph: PlanGraph;
   primaryCourseId?: string;
 }) {
-  await prisma.examSkillGraph.create({
-    data: {
+  await db
+    .insert(tables.examSkillGraphs)
+    .values({
       examBlueprintId: blueprint.id,
       generatedAt: new Date(),
       graph,
@@ -22,8 +23,7 @@ export async function examGraphFixture({
       primaryCourseId,
       promptVersion: "test",
       runId: randomUUID(),
-    },
-  });
+    });
 }
 
 export async function saveExamGraph(placed: readonly { courseId: string; skillId: string }[]) {

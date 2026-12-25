@@ -1,5 +1,12 @@
 import "server-only";
-import { type SourceChangeNotice, type TransactionClient, sql } from "@zoonk/db";
+import {
+  type SourceChangeNotice,
+  type TransactionClient,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 
 /** The `contentHash` of a source as a writer read it, captured in the query that read its text. */
@@ -30,10 +37,10 @@ type NoticeData = Pick<
  * read before it checks them, so each sees the other's rows whichever commits first.
  */
 async function lockSourcesForNotice(tx: TransactionClient, sourceIds: readonly string[]) {
-  await tx.$queryRaw`
-    SELECT id FROM sources WHERE id = ANY(${[...sourceIds]}::uuid[])
+  await tx.execute(sql`
+    SELECT id FROM sources WHERE id = ANY(${sql.param([...sourceIds])}::uuid[])
     ORDER BY id FOR NO KEY UPDATE
-  `;
+  `);
 }
 
 type ReadSourceState = { contentHash: string; replacedById: string | null };
@@ -50,12 +57,14 @@ async function lockReadSources(
     return new Map();
   }
 
-  const sources = await tx.$queryRaw<
-    { content_hash: string; id: string; replaced_by_id: string | null }[]
-  >`
-    SELECT id, content_hash, replaced_by_id FROM sources WHERE id = ANY(${ids}::uuid[])
+  const { rows: sources } = await tx.execute<{
+    content_hash: string;
+    id: string;
+    replaced_by_id: string | null;
+  }>(sql`
+    SELECT id, content_hash, replaced_by_id FROM sources WHERE id = ANY(${sql.param(ids)}::uuid[])
     ORDER BY id ${forWrite ? sql`FOR NO KEY UPDATE` : sql`FOR SHARE`}
-  `;
+  `);
 
   return new Map(
     sources.map((source) => [
@@ -98,13 +107,15 @@ export async function saveStepSources(
     false,
   );
 
-  await tx.stepSource.createMany({
-    data: steps.flatMap((step) =>
-      (step.sources ?? [])
-        .filter((source) => read.has(source.sourceId))
-        .map((source) => ({ ...source, stepId: step.id })),
-    ),
-  });
+  const rows = steps.flatMap((step) =>
+    (step.sources ?? [])
+      .filter((source) => read.has(source.sourceId))
+      .map((source) => ({ ...source, stepId: step.id })),
+  );
+
+  if (rows.length > 0) {
+    await tx.insert(tables.stepSources).values(rows);
+  }
 }
 
 export function toSourceVersions(
@@ -122,41 +133,46 @@ async function flagContentBuiltOnSource({
   notice: SourceChangeNotice;
   sourceIds: readonly string[];
   tx: TransactionClient;
-}): Promise<number> {
+}): Promise<void> {
   const builtOn = { in: [...new Set(sourceIds)] };
-  const otherVersion = { not: notice.contentHash };
+  const otherVersion = { ne: notice.contentHash };
 
   const [read, cited, items] = await Promise.all([
-    tx.step.groupBy({
-      by: ["lessonId"],
+    tx
+      .selectDistinct({ lessonId: tables.steps.lessonId })
+      .from(tables.steps)
+      .where(
+        matching.steps({
+          ...CURRENT_STEPS,
+          sources: {
+            OR: [{ contentHash: otherVersion }, { contentHash: { isNull: true } }],
+            sourceId: builtOn,
+          },
+        }),
+      ),
+    tx
+      .selectDistinct({ lessonId: tables.steps.lessonId })
+      .from(tables.steps)
+      .where(matching.steps({ ...CURRENT_STEPS, sourceId: builtOn, sources: false })),
+    tx.query.items.findMany({
+      columns: { id: true },
       where: {
-        ...CURRENT_STEPS,
-        sources: {
-          some: { OR: [{ contentHash: otherVersion }, { contentHash: null }], sourceId: builtOn },
-        },
+        OR: [{ sourceHash: otherVersion }, { sourceHash: { isNull: true } }],
+        sourceId: builtOn,
       },
-    }),
-    tx.step.groupBy({
-      by: ["lessonId"],
-      where: { ...CURRENT_STEPS, sourceId: builtOn, sources: { none: {} } },
-    }),
-    tx.item.findMany({
-      select: { id: true },
-      where: { OR: [{ sourceHash: otherVersion }, { sourceHash: null }], sourceId: builtOn },
     }),
   ]);
 
   const lessonIds = new Set([...read, ...cited].map((step) => step.lessonId));
 
-  const { count } = await tx.contentReviewFlag.createMany({
-    data: [
-      ...[...lessonIds].map((lessonId) => ({ lessonId, noticeId: notice.id })),
-      ...items.map((item) => ({ itemId: item.id, noticeId: notice.id })),
-    ],
-    skipDuplicates: true,
-  });
+  const flags = [
+    ...[...lessonIds].map((lessonId) => ({ lessonId, noticeId: notice.id })),
+    ...items.map((item) => ({ itemId: item.id, noticeId: notice.id })),
+  ];
 
-  return count;
+  if (flags.length > 0) {
+    await tx.insert(tables.contentReviewFlags).values(flags).onConflictDoNothing();
+  }
 }
 
 export async function createSourceChangeNotice({
@@ -172,7 +188,7 @@ export async function createSourceChangeNotice({
 
   await lockSourcesForNotice(tx, sourceIds);
 
-  const notice = await tx.sourceChangeNotice.create({ data });
+  const notice = foundRow(await tx.insert(tables.sourceChangeNotices).values(data).returning());
 
   await flagContentBuiltOnSource({ notice, sourceIds, tx });
   return notice;
@@ -234,11 +250,13 @@ async function reconcileReviewFlags({
 
   const latest = await Promise.all(
     noticedSources.map((sourceId) =>
-      tx.sourceChangeNotice.findFirst({
-        orderBy: { createdAt: "desc" },
-        select: { contentHash: true, id: true, sourceId: true },
-        where: { sourceId },
-      }),
+      tx.query.sourceChangeNotices
+        .findFirst({
+          columns: { contentHash: true, id: true, sourceId: true },
+          orderBy: { createdAt: "desc" },
+          where: { sourceId },
+        })
+        .then((row) => row ?? null),
     ),
   );
 
@@ -246,17 +264,24 @@ async function reconcileReviewFlags({
     (notice) => notice && notice.contentHash === current.get(notice.sourceId)?.contentHash,
   );
 
-  await tx.contentReviewFlag.createMany({
-    data: noticed.flatMap((notice) =>
-      notice ? targets.map((target) => ({ ...target, noticeId: notice.id })) : [],
-    ),
-    skipDuplicates: true,
-  });
+  const rows = noticed.flatMap((notice) =>
+    notice ? targets.map((target) => ({ ...target, noticeId: notice.id })) : [],
+  );
 
-  await tx.contentReviewFlag.updateMany({
-    data: { resolvedAt: new Date(), status: "rewritten" },
-    where: { OR: [...targets], notice: { sourceId: { notIn: stale } }, status: "open" },
-  });
+  if (rows.length > 0) {
+    await tx.insert(tables.contentReviewFlags).values(rows).onConflictDoNothing();
+  }
+
+  await tx
+    .update(tables.contentReviewFlags)
+    .set({ resolvedAt: new Date(), status: "rewritten" })
+    .where(
+      matching.contentReviewFlags({
+        OR: [...targets],
+        notice: { sourceId: { notIn: [...stale] } },
+        status: "open",
+      }),
+    );
 }
 
 /** Call in the transaction that changes which steps are the lesson's current ones. */
@@ -264,9 +289,10 @@ export async function reconcileLessonReviewFlags(
   tx: TransactionClient,
   lessonId: string,
 ): Promise<void> {
-  const steps = await tx.step.findMany({
-    select: { sourceId: true, sources: { select: { contentHash: true, sourceId: true } } },
+  const steps = await tx.query.steps.findMany({
+    columns: { sourceId: true },
     where: { lessonId, ...CURRENT_STEPS },
+    with: { sources: { columns: { contentHash: true, sourceId: true } } },
   });
 
   const reads = steps.flatMap((step): SourceRead[] => {

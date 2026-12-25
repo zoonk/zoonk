@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -110,16 +110,20 @@ describe("lesson replay identity vs picture arrival", () => {
 
     expect(wrong.mistake).not.toBeNull();
 
-    await prisma.mistake.update({
-      data: {
+    await db
+      .update(tables.mistakes)
+      .set({
         createdAt: new Date(Date.now() - 2 * 86_400_000),
         missedAt: new Date(Date.now() - 2 * 86_400_000),
-      },
-      where: { id: wrong.mistake!.id },
-    });
+      })
+      .where(eq(tables.mistakes.id, wrong.mistake!.id));
 
     const asset = await mediaAssetFixture();
-    await prisma.step.update({ data: { mediaAssetId: asset.id }, where: { id: step.id } });
+
+    await db
+      .update(tables.steps)
+      .set({ mediaAssetId: asset.id })
+      .where(eq(tables.steps.id, step.id));
 
     const after = await servedReplay(step.id, user.id);
 
@@ -134,9 +138,10 @@ describe("lesson replay identity vs picture arrival", () => {
       userId: user.id,
     });
 
-    const open = await prisma.mistake.count({
-      where: { status: "open", stepId: step.id, userId: user.id },
-    });
+    const open = await db.$count(
+      tables.mistakes,
+      matching.mistakes({ status: "open", stepId: step.id, userId: user.id }),
+    );
 
     const right = await answer({
       answeredAt: new Date(),
@@ -151,7 +156,7 @@ describe("lesson replay identity vs picture arrival", () => {
     expect(open).toBe(1);
     expect(right.fixedMistakeIds).toStrictEqual([wrong.mistake!.id]);
 
-    const saved = await prisma.mistake.findUniqueOrThrow({ where: { id: wrong.mistake!.id } });
+    const saved = foundRow(await db.query.mistakes.findFirst({ where: { id: wrong.mistake!.id } }));
 
     expect(saved.snapshot).toMatchObject({ replay: before });
   });

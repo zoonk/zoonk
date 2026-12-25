@@ -1,5 +1,13 @@
 import "server-only";
-import { type LearnerSourceOrigin, type TransactionClient, prisma } from "@zoonk/db";
+import {
+  type Filter,
+  type LearnerSourceOrigin,
+  type TransactionClient,
+  db,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 
 type OwnSources = {
@@ -22,7 +30,9 @@ function toCurrentIds(
 
 /** The learner's sources that exist where they're asking: a company's site has only what it was given. */
 export function givenTo(organizationId?: string | null) {
-  return organizationId ? { organizationIds: { has: organizationId } } : {};
+  return (
+    organizationId ? { organizationIds: { arrayContains: [organizationId] } } : {}
+  ) satisfies Filter<"learnerSources">;
 }
 
 /**
@@ -37,16 +47,20 @@ export async function giveSources(
     userId,
   }: { organizationId: string; sourceIds: readonly string[]; userId: string },
 ): Promise<number> {
-  const { count } = await tx.learnerSource.updateMany({
-    data: { organizationIds: { push: organizationId } },
-    where: {
-      NOT: { organizationIds: { has: organizationId } },
-      sourceId: { in: [...sourceIds] },
-      userId,
-    },
-  });
+  const { rowCount } = await tx
+    .update(tables.learnerSources)
+    .set({
+      organizationIds: sql`array_append(${tables.learnerSources.organizationIds}, ${organizationId})`,
+    })
+    .where(
+      matching.learnerSources({
+        NOT: { organizationIds: { arrayContains: [organizationId] } },
+        sourceId: { in: [...sourceIds] },
+        userId,
+      }),
+    );
 
-  return count;
+  return rowCount ?? 0;
 }
 
 /**
@@ -55,7 +69,7 @@ export async function giveSources(
  * a company, only what they gave that company's page.
  */
 export async function findOwnSources({
-  db = prisma,
+  db: client = db,
   organizationId,
   origin,
   sourceIds,
@@ -73,26 +87,27 @@ export async function findOwnSources({
   const links =
     ids.length === 0
       ? []
-      : await db.learnerSource.findMany({
-          select: {
+      : await client.query.learnerSources.findMany({
+          columns: {},
+          where: {
+            OR: [
+              { sourceId: { in: [...ids] } },
+              { source: { redirectedFrom: { fromId: { in: [...ids] }, userId } } },
+            ],
+            ...givenTo(organizationId),
+            ...(origin !== undefined && { origin }),
+            userId,
+          },
+          with: {
             source: {
-              select: {
-                id: true,
+              columns: { id: true },
+              with: {
                 redirectedFrom: {
-                  select: { fromId: true },
-                  where: { fromId: { in: ids }, userId },
+                  columns: { fromId: true },
+                  where: { fromId: { in: [...ids] }, userId },
                 },
               },
             },
-          },
-          where: {
-            OR: [
-              { sourceId: { in: ids } },
-              { source: { redirectedFrom: { some: { fromId: { in: ids }, userId } } } },
-            ],
-            ...givenTo(organizationId),
-            origin,
-            userId,
           },
         });
 
@@ -112,8 +127,8 @@ export async function followSourceRedirects(sourceIds: readonly string[]): Promi
   const redirects =
     sourceIds.length === 0
       ? []
-      : await prisma.sourceRedirect.findMany({
-          select: { fromId: true, toId: true },
+      : await db.query.sourceRedirects.findMany({
+          columns: { fromId: true, toId: true },
           where: { fromId: { in: [...sourceIds] } },
         });
 

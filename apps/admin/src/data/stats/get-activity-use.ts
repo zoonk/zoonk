@@ -2,7 +2,7 @@ import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
 import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet/alphabet-identity";
-import { prisma, sql } from "@zoonk/db";
+import { db, sql } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
 
 export type ActivityUseRow = {
@@ -51,7 +51,7 @@ export async function getActivityUse(start: Date, end: Date, timeZone: string) {
 
   const range = getZonedRange({ end, start, timeZone });
 
-  const rows = await prisma.$queryRaw<ActivityUseSqlRow[]>(sql`
+  const { rows } = await db.execute<ActivityUseSqlRow>(sql`
     WITH dated AS (
       SELECT
         lesson_id,

@@ -1,5 +1,5 @@
 import "server-only";
-import { type Source, prisma } from "@zoonk/db";
+import { type Source, db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { documentStructure } from "./_utils/page-readings";
@@ -98,19 +98,25 @@ async function rereadOlderFile(source: OlderSource, readScan?: ReadScan) {
     topic,
   });
 
-  await prisma.$transaction(async (tx) => {
-    const { count } = await tx.source.updateMany({
-      data: {
+  await db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(tables.sources)
+      .set({
         contentHash,
         ...text,
         readVersion: SOURCE_READ_VERSION,
         structure: { ...documentStructure(parsed), topic, ...(edition && { edition }) },
-      },
-      where: { contentHash: source.contentHash, id: source.id, readVersion: source.readVersion },
-    });
+      })
+      .where(
+        matching.sources({
+          contentHash: source.contentHash,
+          id: source.id,
+          readVersion: source.readVersion,
+        }),
+      );
 
     // Matching typed text can't vouch for a downloaded annex, so only the kept file keeps the reading.
-    if (count && copy && parsed.visualPages && contentHash !== source.contentHash) {
+    if (rowCount && copy && parsed.visualPages && contentHash !== source.contentHash) {
       await keepExamReading({
         contentHash,
         previousHash: source.contentHash,
@@ -129,14 +135,14 @@ export async function refreshOlderExamPdfs(
     return;
   }
 
-  const sources = await prisma.source.findMany({
-    omit: { extractedText: true },
+  const sources = await db.query.sources.findMany({
+    columns: { extractedText: false },
     where: {
-      id: { in: sourceIds },
+      id: { in: [...sourceIds] },
       mimeType: { in: [PDF_CONTENT_TYPE, ZIP_CONTENT_TYPE] },
-      ownerId: null,
+      ownerId: { isNull: true },
       readVersion: { lt: SOURCE_READ_VERSION },
-      url: { not: null },
+      url: { isNotNull: true },
       visibility: "public",
     },
   });

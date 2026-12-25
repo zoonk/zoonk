@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, prisma } from "@zoonk/db";
+import { type TransactionClient, asc, db, foundRow, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { trimPunctuation } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
@@ -25,22 +25,24 @@ async function findOrCreateWords({
     (text) => isInStoredScript({ language: targetLanguage, text }) && !existing(text),
   );
 
-  const organization = await prisma.organization.findUnique({ where: { slug: AI_ORG_SLUG } });
+  const organization = await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } });
 
   if (missing.length > 0 && organization) {
-    await prisma.word.createMany({
-      data: missing.map((word) => ({
-        organizationId: organization.id,
-        romanization: toStoredRomanization({
-          language: targetLanguage,
-          romanization: null,
-          text: word,
-        }),
-        targetLanguage,
-        word,
-      })),
-      skipDuplicates: true,
-    });
+    await db
+      .insert(tables.words)
+      .values(
+        missing.map((word) => ({
+          organizationId: organization.id,
+          romanization: toStoredRomanization({
+            language: targetLanguage,
+            romanization: null,
+            text: word,
+          }),
+          targetLanguage,
+          word,
+        })),
+      )
+      .onConflictDoNothing();
   }
 
   const rows =
@@ -73,14 +75,16 @@ function holdsWord({
  * A shared sentence with the text the learner was asked to say. It's found by its text, not by the
  * step, so a mistake replayed after its step was deleted still finds it.
  */
-function findMissedSentence({ language, text }: { language: string; text: string | null }) {
-  return text
-    ? prisma.sentence.findFirst({
-        orderBy: [{ audioUrl: { nulls: "last", sort: "asc" } }, { id: "asc" }],
-        select: { id: true, sentence: true, targetLanguage: true },
+async function findMissedSentence({ language, text }: { language: string; text: string | null }) {
+  const sentence = text
+    ? await db.query.sentences.findFirst({
+        columns: { id: true, sentence: true, targetLanguage: true },
+        orderBy: (row) => [asc(row.audioUrl), asc(row.id)],
         where: { sentence: text, targetLanguage: language },
       })
     : null;
+
+  return sentence ?? null;
 }
 
 export type PronunciationReviewWords = {
@@ -145,9 +149,9 @@ export async function schedulePronunciationReviews(
 ): Promise<string[]> {
   const schedule = schedulePronunciationMiss({ now, timeZone });
 
-  const existing = await tx.pronunciationReview.findMany({
-    include: { sentence: { select: { id: true, sentence: true, targetLanguage: true } } },
+  const existing = await tx.query.pronunciationReviews.findMany({
     where: { userId, wordId: { in: rows.map((row) => row.id) } },
+    with: { sentence: { columns: { id: true, sentence: true, targetLanguage: true } } },
   });
 
   const planned = rows.flatMap((row) => {
@@ -168,18 +172,22 @@ export async function schedulePronunciationReviews(
 
   const reviews = await Promise.all(
     planned.map(({ nextSentenceId, row }) =>
-      tx.pronunciationReview.upsert({
-        create: {
+      tx
+        .insert(tables.pronunciationReviews)
+        .values({
           ...schedule,
           language: targetLanguage,
           sentenceId: nextSentenceId,
           userId,
           userLanguage,
           wordId: row.id,
-        },
-        update: { ...schedule, sentenceId: nextSentenceId, userLanguage },
-        where: { userWord: { userId, wordId: row.id } },
-      }),
+        })
+        .onConflictDoUpdate({
+          set: { ...schedule, sentenceId: nextSentenceId, userLanguage },
+          target: [tables.pronunciationReviews.userId, tables.pronunciationReviews.wordId],
+        })
+        .returning()
+        .then(foundRow),
     ),
   );
 

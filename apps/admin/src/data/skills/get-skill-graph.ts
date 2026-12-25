@@ -1,11 +1,13 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { type Skill, prisma } from "@zoonk/db";
+import { type Skill, db } from "@zoonk/db";
 
 /** Upper bound on skills per side, so a hub skill can't render hundreds of rows. */
 const MAX_GRAPH_SKILLS = 60;
 
-const graphSkillSelect = { id: true, level: true, mergedIntoId: true, name: true } as const;
+const graphSkillSelect = {
+  columns: { id: true, level: true, mergedIntoId: true, name: true },
+} as const;
 
 export type GraphSkill = Pick<Skill, "id" | "level" | "mergedIntoId" | "name">;
 
@@ -15,17 +17,19 @@ export async function getSkillGraph(skillId: string) {
   await requireAdminRouteAccess();
 
   const [prerequisiteEdges, dependentEdges] = await Promise.all([
-    prisma.skillPrerequisite.findMany({
+    db.query.skillPrerequisites.findMany({
+      columns: {},
+      limit: MAX_GRAPH_SKILLS,
       orderBy: { prerequisite: { name: "asc" } },
-      select: { prerequisite: { select: graphSkillSelect } },
-      take: MAX_GRAPH_SKILLS,
       where: { skillId },
+      with: { prerequisite: { ...graphSkillSelect } },
     }),
-    prisma.skillPrerequisite.findMany({
+    db.query.skillPrerequisites.findMany({
+      columns: {},
+      limit: MAX_GRAPH_SKILLS,
       orderBy: { skill: { name: "asc" } },
-      select: { skill: { select: graphSkillSelect } },
-      take: MAX_GRAPH_SKILLS,
       where: { prerequisiteId: skillId },
+      with: { skill: { ...graphSkillSelect } },
     }),
   ]);
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { readSiteToken } from "@zoonk/auth/site-login";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { findTeamSite } from "./get-site";
 import { isPrivateSite } from "./private-site";
 import { SITE_COOKIE } from "./request";
@@ -69,7 +69,7 @@ export async function siteIdentity(request: SiteRequest) {
 }
 
 async function isMember(organizationUser: { organizationId: string; userId: string }) {
-  return (await prisma.member.count({ where: organizationUser })) > 0;
+  return (await db.$count(tables.members, matching.members(organizationUser))) > 0;
 }
 
 export async function hasSiteConsent({
@@ -81,9 +81,9 @@ export async function hasSiteConsent({
     return true;
   }
 
-  const person = await prisma.brandPerson.findUnique({
-    select: { consentedAt: true },
-    where: { organizationUser: { organizationId: site.organizationId, userId: user.id } },
+  const person = await db.query.brandPeople.findFirst({
+    columns: { consentedAt: true },
+    where: { organizationId: site.organizationId, userId: user.id },
   });
 
   return Boolean(person?.consentedAt);

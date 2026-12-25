@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
@@ -54,11 +54,11 @@ describe(findCachedUnderstanding, () => {
 
     await expect(readCached({ goal, userId: other.id })).resolves.toBeNull();
 
-    await prisma.user.delete({ where: { id: user.id } });
+    await db.delete(tables.users).where(eq(tables.users.id, user.id));
 
     await expect(
-      prisma.goalUnderstanding.findUnique({ where: { id: row.id } }),
-    ).resolves.toBeNull();
+      db.query.goalUnderstandings.findFirst({ where: { id: row.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("ignores a cached reading with no question", async () => {
@@ -79,10 +79,10 @@ describe(findCachedUnderstanding, () => {
     const goal = `pass the enem ${randomUUID()}`;
     const row = await goalUnderstandingFixture({ goal, result: RESULT, userId: user.id });
 
-    await prisma.goalUnderstanding.update({
-      data: { promptVersion: "000000000000" },
-      where: { id: row.id },
-    });
+    await db
+      .update(tables.goalUnderstandings)
+      .set({ promptVersion: "000000000000" })
+      .where(eq(tables.goalUnderstandings.id, row.id));
 
     await expect(readCached({ goal, userId: user.id })).resolves.toMatchObject({
       goals: [{ title: "Pass the ENEM" }],
@@ -94,10 +94,10 @@ describe(findCachedUnderstanding, () => {
     const goal = `pass the enem ${randomUUID()}`;
     const row = await goalUnderstandingFixture({ goal, result: RESULT, userId: user.id });
 
-    await prisma.goalUnderstanding.update({
-      data: { generatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) },
-      where: { id: row.id },
-    });
+    await db
+      .update(tables.goalUnderstandings)
+      .set({ generatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) })
+      .where(eq(tables.goalUnderstandings.id, row.id));
 
     await expect(readCached({ goal, userId: user.id })).resolves.toBeNull();
   });

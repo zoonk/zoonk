@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import { countKnownChapters } from "../goals/instrument-level";
 import { getOwnLevel } from "../learner/placement/placement-contract";
 import { type ContextPlanItem, type PlanContext } from "./_utils/plan-context";
@@ -42,10 +42,10 @@ export async function placeInstrumentLevel(
     return {};
   }
 
-  const chapters = await prisma.courseChapter.findMany({
-    orderBy: [{ level: "asc" }, { position: "asc" }],
-    select: { chapterId: true },
-    take: countKnownChapters(getOwnLevel({ goal: context.goal })),
+  const chapters = await db.query.courseChapters.findMany({
+    columns: { chapterId: true },
+    limit: countKnownChapters(getOwnLevel({ goal: context.goal })),
+    orderBy: (row) => [asc(row.level), asc(row.position)],
     where: { courseId: outline.courseId },
   });
 

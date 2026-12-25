@@ -1,4 +1,4 @@
-import { prisma } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,10 +62,10 @@ async function setup({
 
   const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });
 
-  await prisma.lesson.updateMany({
-    data: { estimatedMinutes: lessonMinutes },
-    where: { id: { in: library.lessons.map((lesson) => lesson.id) } },
-  });
+  await db
+    .update(tables.lessons)
+    .set({ estimatedMinutes: lessonMinutes })
+    .where(matching.lessons({ id: { in: library.lessons.map((lesson) => lesson.id) } }));
 
   const graph = {
     ...library.graph,
@@ -96,7 +96,7 @@ async function plannedTopics({
   library: { skills: readonly { id: string }[] };
   planId: string;
 }): Promise<Set<string>> {
-  const items = await prisma.planItem.findMany({ where: { kind: "lesson", planId } });
+  const items = await db.query.planItems.findMany({ where: { kind: "lesson", planId } });
   const skillIds = new Set(items.flatMap((item) => (item.skillId ? [item.skillId] : [])));
 
   return new Set(
@@ -148,9 +148,9 @@ describe("a change the learner didn't make names the topics it moves", () => {
       timeZone: "UTC",
     });
 
-    const result = await prisma.planChange.findFirstOrThrow({
-      where: { kind: "testedOut", planId: plan.id },
-    });
+    const result = foundRow(
+      await db.query.planChanges.findFirst({ where: { kind: "testedOut", planId: plan.id } }),
+    );
 
     expect(parsePlanChangePayload(result.payload).pathEffect?.topics).toContain(
       "Matemática: fundamentos",

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { daysAfterLearnerToday, goalFixture } from "@zoonk/testing/fixtures/goals";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
@@ -33,9 +33,9 @@ function answersOf(goalId: string) {
 }
 
 function readQuestions(userId: string) {
-  return prisma.profileAnswer.findMany({
+  return db.query.profileAnswers.findMany({
+    columns: { outcome: true, question: true },
     orderBy: { answeredAt: "asc" },
-    select: { outcome: true, question: true },
     where: { userId },
   });
 }
@@ -192,7 +192,7 @@ test("a school exam goes on without a date from I don't know yet, and isn't aske
   await reachProfileQuestion(page, "Do you work or study?");
 
   await expect
-    .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
+    .poll(() => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow))
     .toMatchObject({
       details: { answered: expect.arrayContaining(["targetDate"]) },
       targetDate: null,
@@ -209,7 +209,7 @@ test("a school exam keeps the date picked, and today's counts as none", async ({
 }) => {
   const goal = await openExamDateQuestion(page, noProgressUser.id);
   const date = page.getByLabel("Date", { exact: true });
-  const readGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
+  const readGoal = () => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow);
 
   // A phone's date picker fills in today when the field is tapped.
   await date.fill(new Date().toISOString().slice(0, 10));
@@ -242,15 +242,15 @@ test("Finish later waits for the last save and stays on failure so it can be ret
 }) => {
   const goal = await createMappedGoal(noProgressUser.id);
 
-  await prisma.goal.update({
-    data: {
+  await db
+    .update(tables.goals)
+    .set({
       details: {
         answered: ANSWERED.filter((step) => step !== "learningSupport"),
         subject: "algebra",
       },
-    },
-    where: { id: goal.id },
-  });
+    })
+    .where(eq(tables.goals.id, goal.id));
 
   const fail = Promise.withResolvers<null>();
   let held = false;
@@ -442,7 +442,7 @@ test("Back reopens an answered question with the learner's answer, before and af
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect
-    .poll(() => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } }))
+    .poll(() => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow))
     .toMatchObject({ details: { level: "basic" } });
 
   await page.goto(`/start/${goal.id}`);

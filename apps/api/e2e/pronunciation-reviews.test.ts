@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { request } from "@playwright/test";
-import { prisma } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
@@ -36,9 +36,9 @@ async function learnerWithReviews(userId: string) {
     wordFixture({ organizationId: organization.id, targetLanguage: "en" }),
   ]);
 
-  await prisma.wordPronunciation.create({
-    data: { pronunciation: "RÉNT", tip: "O r é suave.", userLanguage: "pt", wordId: due.id },
-  });
+  await db
+    .insert(tables.wordPronunciations)
+    .values({ pronunciation: "RÉNT", tip: "O r é suave.", userLanguage: "pt", wordId: due.id });
 
   const [review] = await Promise.all([
     pronunciationReviewFixture({ userId, wordId: due.id }),
@@ -57,10 +57,6 @@ test.describe("Pronunciation reviews API", () => {
 
   test.beforeAll(() => {
     baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
-  test.afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   test("requires authentication", async () => {
@@ -196,8 +192,8 @@ test.describe("Pronunciation reviews API", () => {
     });
 
     await expect(
-      prisma.learningEvent.findMany({
-        select: { brainPower: true },
+      db.query.learningEvents.findMany({
+        columns: { brainPower: true },
         where: { lessonKind: "pronunciationReview", userId: user.id },
       }),
     ).resolves.toStrictEqual([{ brainPower: 2 }]);
@@ -210,7 +206,10 @@ test.describe("Pronunciation reviews API", () => {
     expect(empty.status()).toBe(422);
 
     await expect(
-      prisma.learningEvent.count({ where: { lessonKind: "pronunciationReview", userId: user.id } }),
+      db.$count(
+        tables.learningEvents,
+        matching.learningEvents({ lessonKind: "pronunciationReview", userId: user.id }),
+      ),
     ).resolves.toBe(1);
 
     await apiContext.dispose();

@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
@@ -45,12 +45,12 @@ export async function getBrandPerson({
 
   const row =
     reader.subscribed && isUuid(personId)
-      ? await prisma.brandPerson.findFirst({
-          include: { user: { select: { email: true, image: true, name: true, username: true } } },
+      ? await db.query.brandPeople.findFirst({
           where: {
             ...namedPeople({ organizationId: reader.organizationId, view: "everyone" }),
             userId: personId,
           },
+          with: { user: { columns: { email: true, image: true, name: true, username: true } } },
         })
       : null;
 
@@ -63,10 +63,10 @@ export async function getBrandPerson({
   const { organizationId: company, userId } = row;
 
   const [asked, learning, lessons] = await Promise.all([
-    prisma.onboardingDraft.findFirst({
+    db.query.onboardingDrafts.findFirst({
+      columns: { prompt: true },
       orderBy: { createdAt: "desc" },
-      select: { prompt: true },
-      where: { ...sharedRequests(company), prompt: { not: "" }, userId },
+      where: { ...sharedRequests(company), prompt: { ne: "" }, userId },
     }),
     listLearning({ organizationId: company, userId }),
     countFinishedLessons({ organizationId: company, userIds: [userId] }),

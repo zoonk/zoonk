@@ -1,6 +1,6 @@
 import "server-only";
 import { type BrandAddressVerdict } from "@zoonk/ai/tasks/brands/check-brand-address";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, tables } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 
 type Asked = { organizationId: string; slug: string; tx: TransactionClient };
@@ -33,18 +33,18 @@ export async function saveVerdict({
   verdict,
   ...asked
 }: Asked & { verdict: BrandAddressVerdict }) {
-  await tx.verification.create({
-    data: {
+  await tx
+    .insert(tables.verifications)
+    .values({
       expiresAt: new Date(Date.now() + MS_PER_WEEK),
       identifier: identify(asked),
       value: verdict,
-    },
-  });
+    });
 }
 
 /** What was decided about a name this company asked for, or `unchecked`. Two at once may both decide. */
 export async function readVerdict({ tx, ...asked }: Asked) {
-  const saved = await tx.verification.findMany({
+  const saved = await tx.query.verifications.findMany({
     where: { expiresAt: { gt: new Date() }, identifier: identify(asked) },
   });
 
