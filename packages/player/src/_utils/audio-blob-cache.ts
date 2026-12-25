@@ -2,8 +2,6 @@ const MAX_AUDIO_BLOB_CACHE_ENTRIES = 16;
 
 export type AudioBlobCache = Map<string, string>;
 
-type RevokeObjectUrl = (objectUrl: string) => void;
-
 export function getCachedAudioSourceUrl({
   cache,
   sourceUrl,
@@ -27,19 +25,17 @@ export function storeAudioObjectUrl({
   cache,
   maxEntries = MAX_AUDIO_BLOB_CACHE_ENTRIES,
   objectUrl,
-  revokeObjectUrl,
   sourceUrl,
 }: {
   cache: AudioBlobCache;
   maxEntries?: number;
   objectUrl: string;
-  revokeObjectUrl: RevokeObjectUrl;
   sourceUrl: string;
 }): void {
   const existingObjectUrl = cache.get(sourceUrl);
 
   if (existingObjectUrl) {
-    revokeObjectUrl(existingObjectUrl);
+    URL.revokeObjectURL(existingObjectUrl);
     cache.delete(sourceUrl);
   }
 
@@ -55,20 +51,14 @@ export function storeAudioObjectUrl({
     const oldestObjectUrl = cache.get(oldestSourceUrl);
 
     if (oldestObjectUrl) {
-      revokeObjectUrl(oldestObjectUrl);
+      URL.revokeObjectURL(oldestObjectUrl);
     }
 
     cache.delete(oldestSourceUrl);
   }
 }
 
-export function clearAudioObjectUrlCache({
-  cache,
-  revokeObjectUrl,
-}: {
-  cache: AudioBlobCache;
-  revokeObjectUrl: RevokeObjectUrl;
-}): void {
-  cache.forEach((objectUrl) => revokeObjectUrl(objectUrl));
+export function clearAudioObjectUrlCache(cache: AudioBlobCache): void {
+  cache.forEach((objectUrl) => URL.revokeObjectURL(objectUrl));
   cache.clear();
 }
