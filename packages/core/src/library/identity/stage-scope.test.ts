@@ -49,12 +49,14 @@ describe("content written for an age", () => {
     };
 
     const lessonSearch = getLessonIdentitySearch(lessonRequest);
+
     const courseSearch = getCourseIdentitySearch({
       ...general,
       format: "core",
       kind: "course",
       title,
     });
+
     const chapter = await libraryChapterFixture({ homeCourseId: course.id, title });
 
     const lesson = await libraryLessonFixture({
