@@ -121,14 +121,14 @@ struct LessonAskBuddyOffer: View {
   var body: some View {
     if tutor.panel != nil, !isDismissed {
       VStack(alignment: .leading, spacing: 8) {
-        Text(Self.message(.pause, buddyName: learnerSummary.buddyDisplayName))
+        Text(Self.message(.pause, buddyName: buddyName))
           .typeStyle(.body)
 
         ButtonRow {
           Button {
             store.ask(suggestionId: "simpler")
           } label: {
-            Text("Ask \(learnerSummary.buddyDisplayName)", tableName: "Player")
+            askLabel
           }
           .buttonStyle(.outline)
 
@@ -147,15 +147,35 @@ struct LessonAskBuddyOffer: View {
     }
   }
 
-  static func message(_ reason: Reason, buddyName: String) -> String {
-    switch reason {
-    case .misses:
+  private var buddyName: String? {
+    learnerSummary.summary.value?.buddyDisplayName
+  }
+
+  static func message(_ reason: Reason, buddyName: String?) -> String {
+    switch (reason, buddyName) {
+    case (.misses, let name?):
       String(
-        localized: "This one is tricky. \(buddyName) can explain it another way.", table: "Player",
+        localized: "This one is tricky. \(name) can explain it another way.", table: "Player",
         comment: "Offer to ask the buddy after two misses")
-    case .pause:
+    case (.misses, nil):
       String(
-        localized: "Taking your time? \(buddyName) can explain it another way.", table: "Player")
+        localized: "This one is tricky. Your buddy can explain it another way.", table: "Player",
+        comment: "Offer to ask the buddy after two misses")
+    case (.pause, let name?):
+      String(
+        localized: "Taking your time? \(name) can explain it another way.", table: "Player")
+    case (.pause, nil):
+      String(
+        localized: "Taking your time? Your buddy can explain it another way.", table: "Player")
+    }
+  }
+
+  @ViewBuilder
+  private var askLabel: some View {
+    if let buddyName {
+      Text("Ask \(buddyName)", tableName: "Player")
+    } else {
+      Text("Ask your buddy", tableName: "Player")
     }
   }
 }
@@ -177,7 +197,8 @@ private struct BuddyOfferAnnouncement: ViewModifier {
   func body(content: Content) -> some View {
     content.announcesStatus(
       isShown && tutor.panel != nil
-        ? LessonAskBuddyOffer.message(reason, buddyName: learnerSummary.buddyDisplayName) : nil)
+        ? LessonAskBuddyOffer.message(
+          reason, buddyName: learnerSummary.summary.value?.buddyDisplayName) : nil)
   }
 }
 

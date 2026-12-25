@@ -182,6 +182,9 @@
     <string name="mindmaps_used_up_guest">You’ve made all the maps you can without an account.</string>
     <!-- Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made. -->
     <string name="mindmaps_open_now">Maps you can open now</string>
+    <string name="mindmaps_subscribe">Subscribe</string>
+    <!-- Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now. -->
+    <string name="mindmaps_no_more_for_now">No more new mind maps for now.</string>
     <string name="mindmaps_start_failed">We couldn’t start your map. Try again.</string>
     <string name="mindmaps_refused_title">We can’t make a map of that</string>
     <string name="mindmaps_refused_line">Try another topic.</string>

@@ -104,6 +104,11 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "アカウントを読み込めません"
 
+#. Accessibility status while the next course page loads.
+msgctxt "0hVy1i"
+msgid "Loading more courses"
+msgstr "さらにコースを読み込んでいます"
+
 #. A rhythm's tempo in beats per minute
 msgctxt "0lDYRB"
 msgid "{arg1} bpm"
@@ -209,6 +214,10 @@ msgstr "{count, plural, other {正しく分類できた数：{arg1} / {arg2}}}"
 msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, other {記述式の問題が#問未回答です。}}"
+
+msgctxt "2mygEi"
+msgid "Taking your time? Your buddy can explain it another way."
+msgstr "考え中ですか？相棒が別の方法で説明できます。"
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
@@ -345,10 +354,19 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "{arg1}番：{arg2}、正解"
 
+msgctxt "5JlTql"
+msgid "Ask your buddy"
+msgstr "相棒に質問する"
+
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1}：{arg2}（{arg3}）から{arg4}（{arg5}）まで"
+
+#. Offer to ask the buddy after two misses
+msgctxt "5LvPWK"
+msgid "This one is tricky. Your buddy can explain it another way."
+msgstr "少し難しい問題ですね。相棒に別の説明をしてもらえます。"
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -571,6 +589,11 @@ msgctxt "8LjmtX"
 msgid "{count, plural, one {{arg1} of {arg2} lesson done} other {{arg1} of {arg2} lessons done}}"
 msgstr "{count, plural, other {{arg1} / {arg2}レッスン完了}}"
 
+#. Message when another course page cannot load because the device is offline.
+msgctxt "8PTOkB"
+msgid "Couldn’t load more while offline."
+msgstr "オフラインのため、続きを読み込めませんでした。"
+
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 msgctxt "8RCbuD"
 msgid "{count, plural, one {# to fix} other {# to fix}}"
@@ -790,6 +813,7 @@ msgid "Not in the official guide"
 msgstr "公式ガイドに含まれていない"
 
 #. Under the mind map maker box when the learner can't make another map yet
+#. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "現在、新しいマインドマップはこれ以上作成できません。"
@@ -3585,6 +3609,11 @@ msgstr "{count, plural, other {#回の模試}}"
 msgctxt "zhiTed"
 msgid "{count, plural, one {# you already know} other {# you already know}}"
 msgstr "{count, plural, other {うち#章はもともと知っていた}}"
+
+#. Message when another course page cannot be loaded.
+msgctxt "zlsvfD"
+msgid "Couldn’t load more courses."
+msgstr "続きのコースを読み込めませんでした。"
 
 #. The white belt's color, under it on the belt rack
 #. Each belt's one-word name under its drawing in the row of every belt.

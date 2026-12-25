@@ -104,6 +104,11 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "계정을 불러올 수 없어요"
 
+#. Accessibility status while the next course page loads.
+msgctxt "0hVy1i"
+msgid "Loading more courses"
+msgstr "코스를 더 불러오고 있어요"
+
 #. A rhythm's tempo in beats per minute
 msgctxt "0lDYRB"
 msgid "{arg1} bpm"
@@ -209,6 +214,10 @@ msgstr "{count, plural, other {올바르게 분류한 항목 {arg1}/{arg2}개}}"
 msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, other {서술형 문제 #개가 비어 있어요.}}"
+
+msgctxt "2mygEi"
+msgid "Taking your time? Your buddy can explain it another way."
+msgstr "생각할 시간이 더 필요한가요? 짝꿍이 다른 방식으로 설명해 줄 수 있어요."
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
@@ -345,10 +354,19 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "{arg1}번 자리: {arg2}, 정답"
 
+msgctxt "5JlTql"
+msgid "Ask your buddy"
+msgstr "짝꿍에게 질문하기"
+
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1}, {arg2} ({arg3})부터 {arg4} ({arg5})까지"
+
+#. Offer to ask the buddy after two misses
+msgctxt "5LvPWK"
+msgid "This one is tricky. Your buddy can explain it another way."
+msgstr "이 문제는 좀 어려워요. 짝꿍이 다른 방식으로 설명해 줄 수 있어요."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -571,6 +589,11 @@ msgctxt "8LjmtX"
 msgid "{count, plural, one {{arg1} of {arg2} lesson done} other {{arg1} of {arg2} lessons done}}"
 msgstr "{count, plural, other {레슨 {arg1}개 완료(총 {arg2}개)}}"
 
+#. Message when another course page cannot load because the device is offline.
+msgctxt "8PTOkB"
+msgid "Couldn’t load more while offline."
+msgstr "오프라인 상태라 더 불러오지 못했어요."
+
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 msgctxt "8RCbuD"
 msgid "{count, plural, one {# to fix} other {# to fix}}"
@@ -790,6 +813,7 @@ msgid "Not in the official guide"
 msgstr "공식 안내서에 없는 내용"
 
 #. Under the mind map maker box when the learner can't make another map yet
+#. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "지금은 새 마인드맵을 더 만들 수 없어요."
@@ -3585,6 +3609,11 @@ msgstr "{count, plural, other {모의고사 #회}}"
 msgctxt "zhiTed"
 msgid "{count, plural, one {# you already know} other {# you already know}}"
 msgstr "{count, plural, other {#개 이미 아는 챕터}}"
+
+#. Message when another course page cannot be loaded.
+msgctxt "zlsvfD"
+msgid "Couldn’t load more courses."
+msgstr "코스를 더 불러오지 못했어요."
 
 #. The white belt's color, under it on the belt rack
 #. Each belt's one-word name under its drawing in the row of every belt.

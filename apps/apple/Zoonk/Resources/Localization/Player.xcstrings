@@ -238,6 +238,7 @@
     "Ask something else" : {
       "comment" : "Opens the buddy to ask about the screen in the learner's own words"
     },
+    "Ask your buddy" : {},
     "Back" : {},
     "Back to chapter" : {
       "comment" : "Returns to the chapter from a completed lesson"
@@ -607,6 +608,7 @@
     "Summary" : {},
     "Take a short break" : {},
     "Taking your time? %@ can explain it another way." : {},
+    "Taking your time? Your buddy can explain it another way." : {},
     "Tap along" : {},
     "The conversation so far" : {
       "comment" : "VoiceOver: the conversation before a reply"
@@ -625,6 +627,9 @@
     "This lesson isn’t available" : {},
     "This lesson isn’t ready yet" : {},
     "This one is tricky. %@ can explain it another way." : {
+      "comment" : "Offer to ask the buddy after two misses"
+    },
+    "This one is tricky. Your buddy can explain it another way." : {
       "comment" : "Offer to ask the buddy after two misses"
     },
     "This question comes back at the end of the lesson" : {},

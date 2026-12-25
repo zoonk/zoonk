@@ -104,6 +104,11 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "Conta indisponível"
 
+#. Accessibility status while the next course page loads.
+msgctxt "0hVy1i"
+msgid "Loading more courses"
+msgstr "Carregando mais cursos"
+
 #. A rhythm's tempo in beats per minute
 msgctxt "0lDYRB"
 msgid "{arg1} bpm"
@@ -209,6 +214,10 @@ msgstr "{count, plural, one {{arg1} de {arg2} no grupo certo} many {{arg1} de {a
 msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {Há # questão discursiva em branco.} many {# questões discursivas estão em branco.} other {# questões discursivas estão em branco.}}"
+
+msgctxt "2mygEi"
+msgid "Taking your time? Your buddy can explain it another way."
+msgstr "Pensando com calma? Seu colega pode explicar de outro jeito."
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "2uPZr-"
@@ -345,10 +354,19 @@ msgctxt "5BIGjW"
 msgid "Spot {arg1}: {arg2}, right"
 msgstr "Ponto {arg1}: {arg2}, correto"
 
+msgctxt "5JlTql"
+msgid "Ask your buddy"
+msgstr "Pergunte para seu colega"
+
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} de {arg2} ({arg3}) a {arg4} ({arg5})"
+
+#. Offer to ask the buddy after two misses
+msgctxt "5LvPWK"
+msgid "This one is tricky. Your buddy can explain it another way."
+msgstr "Essa é difícil. Seu colega pode explicar de outra forma."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -571,6 +589,11 @@ msgctxt "8LjmtX"
 msgid "{count, plural, one {{arg1} of {arg2} lesson done} other {{arg1} of {arg2} lessons done}}"
 msgstr "{count, plural, one {{arg1} de {arg2} aula concluída} many {{arg1} de {arg2} aulas concluídas} other {{arg1} de {arg2} aulas concluídas}}"
 
+#. Message when another course page cannot load because the device is offline.
+msgctxt "8PTOkB"
+msgid "Couldn’t load more while offline."
+msgstr "Não foi possível carregar mais cursos sem conexão."
+
 #. The mistakes notebook's readout: how many mistakes are left to fix, such as “3 to fix”.
 msgctxt "8RCbuD"
 msgid "{count, plural, one {# to fix} other {# to fix}}"
@@ -790,6 +813,7 @@ msgid "Not in the official guide"
 msgstr "Fora do guia oficial"
 
 #. Under the mind map maker box when the learner can't make another map yet
+#. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Não é possível criar mais mapas mentais por enquanto."
@@ -3585,6 +3609,11 @@ msgstr "{count, plural, one {# simulado} other {# simulados}}"
 msgctxt "zhiTed"
 msgid "{count, plural, one {# you already know} other {# you already know}}"
 msgstr "{count, plural, one {# que você já conhece} many {# que você já conhece} other {# que você já conhece}}"
+
+#. Message when another course page cannot be loaded.
+msgctxt "zlsvfD"
+msgid "Couldn’t load more courses."
+msgstr "Não foi possível carregar mais cursos."
 
 #. The white belt's color, under it on the belt rack
 #. Each belt's one-word name under its drawing in the row of every belt.

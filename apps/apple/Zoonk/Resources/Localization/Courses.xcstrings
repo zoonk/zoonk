@@ -133,6 +133,12 @@
     "Continue your plan" : {
       "comment" : "Takes a learner whose goal follows this course back to Today"
     },
+    "Couldn’t load more courses." : {
+      "comment" : "Message when another course page cannot be loaded."
+    },
+    "Couldn’t load more while offline." : {
+      "comment" : "Message when another course page cannot load because the device is offline."
+    },
     "Course categories" : {
       "comment" : "Accessibility label for the horizontally scrolling course category selector."
     },
@@ -240,6 +246,9 @@
     },
     "Loading courses" : {
       "comment" : "Accessibility status while the course catalog loads."
+    },
+    "Loading more courses" : {
+      "comment" : "Accessibility status while the next course page loads."
     },
     "Math" : {
       "comment" : "Course category for mathematics."

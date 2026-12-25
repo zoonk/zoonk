@@ -30,6 +30,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.TitledSheet
@@ -190,7 +191,12 @@ private fun MakerRefusal(
                 }
 
                 is Limit.Reached, is Limit.SlowDown -> {
-                    MindMapLimit(limit, refusal.resource.limitSubject, navigate)
+                    val subscribe = limit !is Limit.Reached || (limit.tier != LimitTier.Plus && limit.liftedByPlus)
+                    WordsThenLink(
+                        stringResource(R.string.mindmaps_no_more_for_now),
+                        stringResource(R.string.mindmaps_subscribe).takeIf { subscribe },
+                        onClick = { navigate(AppRoute.Subscription) },
+                    )
                 }
             }
         }
@@ -227,6 +233,27 @@ internal fun LinkThenWords(
             withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(statusLink(link, onClick)) }
             append(" ")
             append(words)
+        },
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium.balanced(),
+    )
+}
+
+/** [words], then a link after them when there's one: "No more new mind maps for now. Subscribe". */
+@Composable
+private fun WordsThenLink(
+    words: String,
+    link: String?,
+    onClick: () -> Unit,
+) {
+    LinkText(
+        buildAnnotatedString {
+            append(words)
+            if (link != null) {
+                append(" ")
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface)) { append(statusLink(link, onClick)) }
+            }
         },
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         color = MaterialTheme.colorScheme.onSurfaceVariant,

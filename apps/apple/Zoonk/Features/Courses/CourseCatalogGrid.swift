@@ -42,12 +42,11 @@ struct CourseCatalogGrid: View {
     } footer: {
       SectionFooter {
         if page.canLoadMore {
-          NextPageRow(failure: catalog.loadMoreFailure) {
+          CourseGridLoadMoreView(
+            failure: catalog.loadMoreFailure, isLoading: catalog.isLoadingMore
+          ) {
             await catalog.loadMoreCourses(category: category)
           }
-          .buttonStyle(.outline)
-          .frame(maxWidth: .infinity)
-          .padding(.vertical, 16)
         }
       }
     }
@@ -203,5 +202,61 @@ private struct CourseCell: View {
     if showsSubject, let subject = course.subject {
       CourseSubjectLabel(subject: subject)
     }
+  }
+}
+
+private struct CourseGridLoadMoreView: View {
+  let failure: APIError?
+  let isLoading: Bool
+  let retry: @MainActor () async -> Void
+
+  var body: some View {
+    Group {
+      if let failure {
+        VStack(spacing: 10) {
+          Label {
+            if failure == .network {
+              Text(
+                "Couldn’t load more while offline.",
+                tableName: "Courses",
+                comment:
+                  "Message when another course page cannot load because the device is offline.")
+            } else {
+              Text(
+                "Couldn’t load more courses.",
+                tableName: "Courses",
+                comment: "Message when another course page cannot be loaded.")
+            }
+          } icon: {
+            Image(
+              systemName: failure == .network
+                ? "wifi.exclamationmark" : "exclamationmark.triangle")
+          }
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+
+          Button {
+            Task {
+              await retry()
+            }
+          } label: {
+            Text(
+              "Try again",
+              tableName: "Courses",
+              comment: "Retries loading catalog content after a failure.")
+          }
+          .buttonStyle(.outline)
+        }
+      } else if isLoading {
+        ProgressView()
+          .accessibilityLabel(
+            Text(
+              "Loading more courses",
+              tableName: "Courses",
+              comment: "Accessibility status while the next course page loads."))
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, 16)
   }
 }
