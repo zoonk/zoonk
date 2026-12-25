@@ -2,6 +2,9 @@ package com.zoonk.schools.data
 
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.SessionKind
+import com.zoonk.android.feature.feedback.FeedbackApi
+import com.zoonk.api.models.FeedbackSubmission
+import com.zoonk.schools.api.models.AppPlatform
 import com.zoonk.schools.api.models.ListChildrenOutputInner
 import com.zoonk.schools.api.models.ListMeetingsTogetherOutputInner
 import com.zoonk.schools.api.models.ListQuestionsOutputInner
@@ -10,6 +13,8 @@ import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.OpenMyDayOutput
 import com.zoonk.schools.api.models.SayHowItWentInput
 import com.zoonk.schools.api.models.WhoAmIOutput
+import com.zoonk.schools.api.models.WriteToZoonkInput
+import java.util.UUID
 
 class LiveSchoolSessionApi(
     private val api: SchoolsClients,
@@ -29,6 +34,30 @@ class LiveSchoolSessionApi(
             // Nobody signed in with one.
             SessionKind.MessageLink -> {}
         }
+    }
+
+    override suspend fun leaveEverywhere(session: AuthenticatedSession) {
+        api.ask(session) { tasks.signOutEverywhere(NOTHING_SENT) }
+    }
+}
+
+/** What somebody writes to our team about the school on their screen, who answer the account's email. */
+class LiveHelpApi(
+    private val api: SchoolsClients,
+    private val schoolId: () -> String?,
+) : FeedbackApi {
+    override suspend fun send(
+        session: AuthenticatedSession?,
+        submission: FeedbackSubmission,
+    ) {
+        val asked =
+            WriteToZoonkInput(
+                message = submission.message,
+                platform = AppPlatform.ANDROID,
+                schoolId = schoolId()?.let(UUID::fromString),
+                topic = submission.context?.topic?.let { topic -> WriteToZoonkInput.Topic.entries.first { it.value == topic.value } },
+            )
+        api.ask(session) { tasks.writeToZoonk(asked) }
     }
 }
 

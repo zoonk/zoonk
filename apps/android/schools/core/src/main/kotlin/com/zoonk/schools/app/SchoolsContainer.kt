@@ -17,6 +17,7 @@ import com.zoonk.android.data.reachesLocalApi
 import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.feature.audio.ExoAudioOutput
 import com.zoonk.android.feature.audio.Sounds
+import com.zoonk.android.feature.feedback.FeedbackSender
 import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.ClassesStore
 import com.zoonk.schools.data.FamilyMessages
@@ -27,6 +28,7 @@ import com.zoonk.schools.data.LinkedMessage
 import com.zoonk.schools.data.LiveAttendanceApi
 import com.zoonk.schools.data.LiveFamilyApi
 import com.zoonk.schools.data.LiveFamilyMessagesApi
+import com.zoonk.schools.data.LiveHelpApi
 import com.zoonk.schools.data.LiveSchoolSessionApi
 import com.zoonk.schools.data.LiveTalksApi
 import com.zoonk.schools.data.LiveTodayApi
@@ -36,6 +38,7 @@ import com.zoonk.schools.data.RollKind
 import com.zoonk.schools.data.RoomKind
 import com.zoonk.schools.data.RoomPlace
 import com.zoonk.schools.data.RoomStore
+import com.zoonk.schools.data.SchoolSessionState
 import com.zoonk.schools.data.SchoolSessions
 import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.SealedKeptFiles
@@ -98,6 +101,7 @@ class SchoolsContainer(
     val cache = AppCache(sessions, scope)
 
     val waysIn: WaysIn = LiveWaysIn(api)
+    val help = FeedbackSender(LiveHelpApi(api) { (sessions.state.value as? SchoolSessionState.SignedIn)?.here?.school?.id }, sessions)
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)

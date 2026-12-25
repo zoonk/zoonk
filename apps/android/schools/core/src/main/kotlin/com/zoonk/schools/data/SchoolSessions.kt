@@ -71,6 +71,9 @@ interface SchoolSessionApi {
     suspend fun whoAmI(session: AuthenticatedSession): WhoAmIOutput
 
     suspend fun leave(session: AuthenticatedSession)
+
+    /** On every device. Throws [ApiException]. */
+    suspend fun leaveEverywhere(session: AuthenticatedSession)
 }
 
 /** Where [PeopleHere] is kept. Everything throws [IOException]. */
@@ -227,6 +230,12 @@ class SchoolSessions(
         session ?: return
         tellLeft(session)
         keep(here.without(session))
+    }
+
+    /** On a lost phone too. Throws [ApiException], and nobody left: what wasn't heard ended nothing there. */
+    suspend fun signOutEverywhere(session: AuthenticatedSession) {
+        api.leaveEverywhere(session)
+        expire(session)
     }
 
     /** Before a student comes in, whose session is alone on a device. */

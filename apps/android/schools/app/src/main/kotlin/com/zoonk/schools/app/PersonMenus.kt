@@ -150,13 +150,15 @@ private fun roleName(role: String): Int? =
         else -> null
     }
 
-/** Who is signed in, and the way out, which the next person holding this phone needs in sight. */
+/** Who is signed in, and the way out, which the next person holding this phone needs in sight. [onHelp] is for an adult's account. */
 @Composable
 internal fun AccountMenu(
     person: PersonHere,
+    onHelp: () -> Unit,
     onLogOut: () -> Unit,
 ) {
     val name = person.who.name.orEmpty()
+    val email = person.who.email
     val label = stringResource(ZoonkR.string.navigation_user_menu)
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Box {
@@ -170,9 +172,24 @@ internal fun AccountMenu(
                 Alignment.CenterVertically,
             ) {
                 Face(initialsOf(name), size = 32.dp * glyphScale())
-                Text(name, style = MaterialTheme.typography.titleSmall)
+                Column {
+                    Text(name, style = MaterialTheme.typography.titleSmall)
+                    if (email != null && email != name) {
+                        Text(email, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
             HorizontalDivider()
+            if (email != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(ZoonkR.string.account_menu_help)) },
+                    onClick = {
+                        isOpen = false
+                        onHelp()
+                    },
+                    leadingIcon = { Icon(painterResource(ZoonkR.drawable.ic_help), contentDescription = null) },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.school_log_out)) },
                 onClick = {

@@ -50747,6 +50747,10 @@
               }
             ]
           },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -50846,6 +50850,7 @@
         "required": [
           "accountId",
           "buddy",
+          "email",
           "kind",
           "name",
           "schools"

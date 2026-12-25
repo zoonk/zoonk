@@ -220,4 +220,19 @@ class SchoolSessionsTest {
             }
             assertEquals("Grace", sessions.person)
         }
+
+    @Test
+    fun `logging out everywhere ends nothing here until the school hears it`() =
+        test { sessions ->
+            sessions.open(GRACE)
+            val session = sessions.current!!
+            api.isOffline = true
+            assertThrows(ApiException::class.java) { kotlinx.coroutines.runBlocking { sessions.signOutEverywhere(session) } }
+            assertEquals("Grace", sessions.person)
+
+            api.isOffline = false
+            sessions.signOutEverywhere(session)
+            assertNull(sessions.current)
+            assertEquals(emptyList<PersonHere>(), file.kept.people)
+        }
 }

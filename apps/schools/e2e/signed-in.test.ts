@@ -1,5 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { signInNewPerson } from "./account";
+import { signInAgain, signInNewPerson } from "./account";
 
 test("someone signed in opens the app from the home page, and logging out ends it", async ({
   baseURL,
@@ -20,6 +20,33 @@ test("someone signed in opens the app from the home page, and logging out ends i
   await page.goto("/today");
 
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+});
+
+test("whoever lost a phone logs out of it from another one", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { email } = await signInNewPerson({ baseURL, context, name: "Grace Lin" });
+  const lost = await browser.newContext({ baseURL });
+  await signInAgain({ baseURL, context: lost, email });
+  const onLost = await lost.newPage();
+  await onLost.goto("/today");
+
+  await expect(onLost.getByRole("heading", { name: "You’re not in a school yet" })).toBeVisible();
+
+  await page.goto("/help");
+  await page.getByRole("button", { name: "Log out everywhere" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Log out" }).click();
+
+  await expect(page).not.toHaveURL(/\/help$/u);
+
+  await onLost.goto("/classes");
+
+  await expect(onLost.getByRole("link", { name: "Log in" })).toBeVisible();
+
+  await lost.close();
 });
 
 test("a visitor can't make an account or a guest here, only come back signed in from Zoonk", async ({
