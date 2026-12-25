@@ -1,15 +1,14 @@
 import "server-only";
-import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
+import { holdYearEnds } from "./hold-class-year";
 import { isTermClosed, saveResult } from "./hold-subject";
 import { type SavedYear, readYearEnds, toClosedYear } from "./judge-year";
 import { paperFactsSchema } from "./paper-facts";
 import { showShown, shownSchema } from "./plan-sharing";
 import { readClassPapers } from "./read-class-papers";
-import { readMarkBook } from "./read-mark-book";
 import { isHeldBack } from "./report-card";
 import { readYearLeft, yearLeftSchema } from "./year-left";
 
@@ -116,13 +115,7 @@ export const closeClassYear = defineSchoolChange({
   name: "closeClassYear",
   output: z.object({}),
   run: async ({ db, may, now, school }, { classId }) => {
-    if (!may("see", "results")) {
-      return refuse("someoneAbove");
-    }
-
-    await db.execute(sql`SELECT id FROM school_classes WHERE id = ${classId}::uuid FOR UPDATE`);
-    const book = await readMarkBook({ classId, db, now, school });
-    const ends = await readYearEnds({ book, db });
+    const ends = await holdYearEnds({ classId, db, may, now, school });
     // One that's closed changes only with a reason, and never by closing the class again.
     const open = ends.filter(({ isClosed }) => !isClosed);
 
