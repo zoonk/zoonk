@@ -7,12 +7,11 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { appliedFixFixture } from "../content-fixes/_test-utils/applied-fix";
 import { type Json, toJson } from "../content-fixes/_utils/resolved-change";
+import { answerStep } from "./_test-utils/answer-step";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { startRun } from "./_test-utils/start-run";
-import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
-import { type LessonStepAnswer } from "./contract";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 
 const TIME_ZONE = "UTC";
@@ -61,21 +60,6 @@ async function fixScreen({
   });
 }
 
-function answer({
-  runId,
-  stepId,
-  value,
-}: {
-  runId: string;
-  stepId: string;
-  value: LessonStepAnswer;
-}) {
-  return checkLessonStep({
-    input: { answer: value, durationMs: 5000, runId, timeZone: TIME_ZONE },
-    stepId,
-  });
-}
-
 async function savedAnswers({ stepId, userId }: { stepId: string; userId: string }) {
   const [attempts, mistakes] = await Promise.all([
     db.$count(tables.attempts, matching.attempts({ stepId, userId })),
@@ -94,7 +78,7 @@ describe("answers to a screen fixed during the run", () => {
     await fixScreen({ content: movedKey, step });
 
     await expect(
-      answer({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "likely" } }),
+      answerStep({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "likely" } }),
     ).resolves.toMatchObject(EXCUSED);
 
     await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toStrictEqual({
@@ -103,7 +87,7 @@ describe("answers to a screen fixed during the run", () => {
     });
 
     await expect(
-      answer({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "path" } }),
+      answerStep({ runId: run.id, stepId: step.id, value: { kind: "check", optionId: "path" } }),
     ).resolves.toMatchObject({ result: { checked: true, isCorrect: true }, status: "checked" });
 
     await expect(savedAnswers({ stepId: step.id, userId: user.id })).resolves.toMatchObject({
@@ -127,7 +111,7 @@ describe("answers to a screen fixed during the run", () => {
         step,
       });
 
-      const outcome = await answer({
+      const outcome = await answerStep({
         runId: run.id,
         stepId: step.id,
         value: { kind: "check", optionId: "likely" },
@@ -178,7 +162,7 @@ describe("answers to a screen fixed during the run", () => {
     const step = stepOfKind(steps, "reading");
 
     await expect(
-      answer({
+      answerStep({
         runId: run.id,
         stepId: step.id,
         value: { arrangedWords: ["How", "much", "is", "the", "rent?"], kind: "reading" },
@@ -211,7 +195,7 @@ describe("answers to a screen fixed during the run", () => {
       .where(matching.lessonWords({ lessonId: lesson.id, wordId: word.id }));
 
     await expect(
-      answer({
+      answerStep({
         runId: run.runId,
         stepId: translation.id,
         value: { kind: "translation", selectedOptionId: word.id },
@@ -264,7 +248,7 @@ describe("answers to a screen fixed during the run", () => {
       });
 
     const wrongPick = () =>
-      answer({
+      answerStep({
         runId: run.id,
         stepId: step.id,
         value: { kind: "translation", selectedOptionId: crypto.randomUUID() },
@@ -314,7 +298,7 @@ describe("answers to a screen fixed during the run", () => {
     const step = stepOfKind(steps, "listening");
 
     await expect(
-      answer({
+      answerStep({
         runId: run.id,
         stepId: step.id,
         value: { arrangedWords: ["How", "much", "the", "rent?"], kind: "listening" },
@@ -331,7 +315,11 @@ describe("answers to a screen fixed during the run", () => {
     await fixScreen({ content: movedKey, step: fixed });
 
     await expect(
-      answer({ runId: run.runId, stepId: fixed.id, value: { kind: "check", optionId: "likely" } }),
+      answerStep({
+        runId: run.runId,
+        stepId: fixed.id,
+        value: { kind: "check", optionId: "likely" },
+      }),
     ).resolves.toMatchObject(EXCUSED);
 
     const resumed = await startRun(lesson.id);
@@ -349,7 +337,7 @@ describe("answers to a screen fixed during the run", () => {
 
     expect(shownFixed).toHaveProperty("content.options.length", movedKey.options.length);
 
-    await answer({
+    await answerStep({
       runId: run.runId,
       stepId: blank.id,
       value: { kind: "fillBlank", userAnswers: playableStepContent.fillBlank.answers },

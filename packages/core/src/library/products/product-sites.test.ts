@@ -1,17 +1,10 @@
 import { type BrandPageKind } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { requestedUrl } from "../../_test-utils/served-pages";
 import { readJudgedPage } from "./inspected-page";
 import { type ProductSites, chooseProductSites, toPageKindKey } from "./product-proofs";
 import { inspectProductSites, isOfficialPage, needsOwnerJudgment } from "./product-sites";
-
-function requestedUrl(input: Parameters<typeof fetch>[0]): string {
-  if (typeof input === "string") {
-    return input;
-  }
-
-  return "href" in input ? input.href : input.url;
-}
 
 type Page = { links?: { name?: string; url: string }[]; shell?: boolean; title?: string };
 type Served = Page | string[] | { redirect: string } | "refused";

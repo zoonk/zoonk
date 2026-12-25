@@ -22,8 +22,8 @@ import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-ex
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { db, foundRow } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
-import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { servePage } from "../../../../../packages/core/src/_test-utils/served-pages";
 import { readNoticeAgainWorkflow } from "../freshness/read-notice-again-workflow";
 import { ensureExamWords } from "./steps/exam-words-steps";
 
@@ -151,9 +151,7 @@ function satReading(): BlueprintExtraction {
 }
 
 async function storedExam({ extraction = reading("Discipline"), notice = NOTICE } = {}) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(notice, { headers: { "content-type": "text/plain" } }),
-  );
+  servePage(notice);
 
   const source = await storeWebSource({
     kind: "official",

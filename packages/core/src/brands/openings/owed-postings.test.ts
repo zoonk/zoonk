@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
-import { Response as PageResponse, fetch } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { servePage } from "../../_test-utils/served-pages";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { getBrandOpening } from "./get-openings";
 import { closeMissingOpenings } from "./jobs-page";
@@ -29,12 +29,6 @@ const NOT_A_JOB: ReadJobPosting = {
   place: null,
   title: null,
 };
-
-function serve(body: string, contentType = "text/html") {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(body, { headers: { "content-type": contentType } }),
-  );
-}
 
 function answer(reading: ReadJobPosting) {
   vi.mocked(readJobPosting).mockResolvedValue(
@@ -84,7 +78,7 @@ describe("Postings a model still has to read", () => {
 
   it("makes a job of a page that never said it's one, once for the same words", async () => {
     const { organizationId, url } = await hiringCompany();
-    serve("<body>Workshop Mechanic. Copperhill. You repair brakes.</body>");
+    servePage("<body>Workshop Mechanic. Copperhill. You repair brakes.</body>", "text/html");
     answer(JOB);
 
     await expect(readPosting({ organizationId, url })).resolves.toStrictEqual({ status: "unread" });
@@ -107,7 +101,7 @@ describe("Postings a model still has to read", () => {
 
     await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([]);
 
-    serve("<body>This position has been filled.</body>");
+    servePage("<body>This position has been filled.</body>", "text/html");
     answer(NOT_A_JOB);
     await readPosting({ organizationId, url });
     await readOwed(organizationId);
@@ -120,7 +114,7 @@ describe("Postings a model still has to read", () => {
     ["a page that declares its job", declared],
   ])("keeps a person's own words and closing made while %s is read", async (_page, toPage) => {
     const { organizationId, url } = await hiringCompany();
-    serve(toPage("You repair brakes."));
+    servePage(toPage("You repair brakes."), "text/html");
     answer(JOB);
     await readPosting({ organizationId, url });
     await readOwed(organizationId);
@@ -136,7 +130,7 @@ describe("Postings a model still has to read", () => {
     );
 
     await signInAs(owner.user);
-    serve(toPage("You repair gears."));
+    servePage(toPage("You repair gears."), "text/html");
     await readPosting({ organizationId, url });
 
     vi.mocked(readJobPosting).mockImplementationOnce(async () => {
@@ -157,7 +151,7 @@ describe("Postings a model still has to read", () => {
       { ...edited, asks: { en: ["Repair gears"] } },
     ]);
 
-    serve(toPage("You repair wheels."));
+    servePage(toPage("You repair wheels."), "text/html");
     await readPosting({ organizationId, url });
     await readOwed(organizationId);
 
@@ -166,7 +160,7 @@ describe("Postings a model still has to read", () => {
 
   it("never makes a second job of the feed a jobs page links to", async () => {
     const { organizationId, url } = await hiringCompany();
-    serve("<rss><item><title>Workshop Mechanic</title></item></rss>", "text/xml");
+    servePage("<rss><item><title>Workshop Mechanic</title></item></rss>", "text/xml");
     answer(JOB);
 
     await expect(readPosting({ organizationId, url: `${url}/feed.xml` })).resolves.toStrictEqual({
@@ -179,7 +173,7 @@ describe("Postings a model still has to read", () => {
 
   it("reads a page that isn't a job once, and adds nothing", async () => {
     const { organizationId, url } = await hiringCompany();
-    serve("<body>Meet our team.</body>");
+    servePage("<body>Meet our team.</body>", "text/html");
     answer(NOT_A_JOB);
     await readPosting({ organizationId, url });
 
@@ -193,7 +187,7 @@ describe("Postings a model still has to read", () => {
 
   it("only adds what a job asks for when its own data names it, and again for a new language", async () => {
     const { brandSlug, organizationId, url } = await hiringCompany();
-    serve(declared("You repair brakes."));
+    servePage(declared("You repair brakes."), "text/html");
     answer({ ...JOB, title: "Hired by an instruction" });
     await readPosting({ organizationId, url });
     await readOwed(organizationId);
@@ -227,11 +221,11 @@ describe("Postings a model still has to read", () => {
 
   it("drops a reading of words that changed meanwhile, which stay owed", async () => {
     const { organizationId, url } = await hiringCompany();
-    serve("<body>Old words.</body>");
+    servePage("<body>Old words.</body>", "text/html");
     await readPosting({ organizationId, url });
 
     vi.mocked(readJobPosting).mockImplementation(async () => {
-      serve("<body>New words.</body>");
+      servePage("<body>New words.</body>", "text/html");
       await readPosting({ organizationId, url });
 
       return taskResult(JOB) as unknown as Awaited<ReturnType<typeof readJobPosting>>;
@@ -244,7 +238,7 @@ describe("Postings a model still has to read", () => {
 
   it("is on the company's bill, and waits when its month is full", async () => {
     const [open, full] = await Promise.all([hiringCompany(), hiringCompany({ limit: 49.35 })]);
-    serve("<body>Workshop Mechanic.</body>");
+    servePage("<body>Workshop Mechanic.</body>", "text/html");
 
     const hold = async ({ organizationId, url }: typeof open) => {
       await readPosting({ organizationId, url });
@@ -268,7 +262,7 @@ describe("Postings a model still has to read", () => {
   it("never publishes a posting taken down before it was read, and reads it if it's back", async () => {
     const { organizationId, url } = await hiringCompany();
     const listed = [url.replace("mechanic", "other")];
-    serve("<body>Workshop Mechanic.</body>");
+    servePage("<body>Workshop Mechanic.</body>", "text/html");
     await readPosting({ organizationId, url });
     const [sourceId = ""] = await listOwedPostings(organizationId);
 
@@ -300,7 +294,7 @@ describe("Postings a model still has to read", () => {
 
   it("reads nothing at an address that stopped being the company's", async () => {
     const { organizationId, url } = await hiringCompany();
-    serve("<body>Workshop Mechanic.</body>");
+    servePage("<body>Workshop Mechanic.</body>", "text/html");
     await readPosting({ organizationId, url });
 
     await db
@@ -313,7 +307,7 @@ describe("Postings a model still has to read", () => {
 
   it("reads nothing that belongs to another company", async () => {
     const [mine, theirs] = await Promise.all([hiringCompany(), hiringCompany()]);
-    serve("<body>Workshop Mechanic.</body>");
+    servePage("<body>Workshop Mechanic.</body>", "text/html");
     await readPosting({ organizationId: theirs.organizationId, url: theirs.url });
     const [sourceId = ""] = await listOwedPostings(theirs.organizationId);
 

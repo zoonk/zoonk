@@ -51,6 +51,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHook } from "workflow";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { requestedUrl } from "../../../../../packages/core/src/_test-utils/served-pages";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { mockHookConflict } from "../../../mocks/workflow";
@@ -113,14 +114,6 @@ async function answerPdf() {
   return new PageResponse(new TextEncoder().encode("%PDF-1.7"), {
     headers: { "content-type": "application/pdf" },
   });
-}
-
-function requestedUrl(input: Parameters<typeof fetch>[0]): string {
-  if (typeof input === "string") {
-    return input;
-  }
-
-  return "href" in input ? input.href : input.url;
 }
 
 async function readFixture(name: string) {

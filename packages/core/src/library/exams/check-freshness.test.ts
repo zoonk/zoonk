@@ -16,9 +16,10 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { Response as PageResponse, fetch } from "undici";
+import { fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
+import { servePage } from "../../_test-utils/served-pages";
 import { mockDecision, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { getSourceValidUntil } from "../sources/freshness-schedule";
 import { hashPreviousReading } from "../sources/parse-document";
@@ -30,12 +31,6 @@ import { checkFreshness } from "./check-freshness";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
 
 const NOW = new Date("2026-09-26T12:00:00.000Z");
-
-function servePage(text: string) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(`<p>${text}</p>`, { headers: { "content-type": "text/html" } }),
-  );
-}
 
 function daysFromNow(days: number) {
   return new Date(NOW.getTime() + days * MS_PER_DAY);
@@ -50,7 +45,7 @@ async function examWithLearner({
   registrationEndsAt?: Date | null;
   targetDate?: Date | null;
 }) {
-  servePage("A prova terá 50 questões.");
+  servePage("<p>A prova terá 50 questões.</p>", "text/html");
 
   const source = await storeWebSource({
     kind: "official",
@@ -153,7 +148,7 @@ describe(checkFreshness, () => {
 
   it("asks for a blueprint update when the notice changed", async () => {
     const { blueprint } = await examWithLearner({ examDate: daysFromNow(90) });
-    servePage("A prova terá 60 questões.");
+    servePage("<p>A prova terá 60 questões.</p>", "text/html");
 
     const check = await checkFreshness({
       now: NOW,
@@ -220,9 +215,7 @@ describe(checkFreshness, () => {
         download.set([255, 0, 0, 255], bytes.indexOf(Buffer.from([0, 255, 255, 0])));
       }
 
-      vi.mocked(fetch).mockImplementation(
-        async () => new PageResponse(download, { headers: { "content-type": "application/pdf" } }),
-      );
+      servePage(download, "application/pdf");
 
       const target = { examBlueprintId: blueprint.id, kind: "exam" } as const;
       const blueprintUpdate = copy === "kept" ? null : { examBlueprintId: blueprint.id };
@@ -250,7 +243,7 @@ describe(checkFreshness, () => {
 
   it("doesn't ask again for a notice version whose reading was set aside", async () => {
     const { blueprint, source } = await examWithLearner({ examDate: daysFromNow(90) });
-    servePage("A prova terá 60 questões.");
+    servePage("<p>A prova terá 60 questões.</p>", "text/html");
     const target = { examBlueprintId: blueprint.id, kind: "exam" } as const;
 
     await checkFreshness({ now: NOW, target });
@@ -389,7 +382,10 @@ describe(checkFreshness, () => {
       topic,
     } as const;
 
-    servePage("Art. 1º A autoridade deve publicar o relatório anual de fiscalização. ".repeat(4));
+    servePage(
+      `<p>${"Art. 1º A autoridade deve publicar o relatório anual de fiscalização. ".repeat(4)}</p>`,
+      "text/html",
+    );
 
     const source = await storeWebSource({
       kind: "official",
@@ -427,7 +423,7 @@ describe(checkFreshness, () => {
   });
 
   it("reports what changed in a source learners rely on", async () => {
-    servePage("Alíquota de 15%.");
+    servePage("<p>Alíquota de 15%.</p>", "text/html");
 
     const source = await storeWebSource({
       kind: "official",
@@ -440,7 +436,7 @@ describe(checkFreshness, () => {
 
     await linkSourceToGoal(source.id);
 
-    servePage("Alíquota de 17%.");
+    servePage("<p>Alíquota de 17%.</p>", "text/html");
 
     const check = await checkFreshness({
       now: NOW,
@@ -461,11 +457,11 @@ describe(checkFreshness, () => {
   });
 
   it("asks for a product's releases to be read when its releases page changed, never a notice", async () => {
-    servePage("Version 1 is out.");
+    servePage("<p>Version 1 is out.</p>", "text/html");
     const [{ course, source }, user] = await Promise.all([productReleasesPage(), userFixture()]);
     await goalFixture({ primaryCourseId: course.id, userId: user.id });
 
-    servePage("Version 2 is out.");
+    servePage("<p>Version 2 is out.</p>", "text/html");
 
     await expect(
       checkFreshness({ now: NOW, target: { kind: "source", sourceId: source.id } }),
@@ -477,7 +473,7 @@ describe(checkFreshness, () => {
   });
 
   it("reads the releases again when an earlier check saved the new page but didn't read it", async () => {
-    servePage("Version 2 is out.");
+    servePage("<p>Version 2 is out.</p>", "text/html");
 
     const [{ product, source }, user] = await Promise.all([
       productReleasesPage({ releasesHash: "read-before" }),
@@ -492,7 +488,7 @@ describe(checkFreshness, () => {
   });
 
   it("reads a read releases page's product again while its newest release's own page is due", async () => {
-    servePage("Version 1.0 and version 2.0.");
+    servePage("<p>Version 1.0 and version 2.0.</p>", "text/html");
     const [{ product, source }, user] = await Promise.all([productReleasesPage(), userFixture()]);
     await goalFixture({ productId: product.id, userId: user.id });
 
@@ -516,7 +512,7 @@ describe(checkFreshness, () => {
   });
 
   it("asks only for the products with active learners when several share the docs page it checks", async () => {
-    servePage("Version 1.0 and version 2.0.");
+    servePage("<p>Version 1.0 and version 2.0.</p>", "text/html");
 
     const docs = await storeWebSource({
       kind: "official",
@@ -568,7 +564,8 @@ describe(checkFreshness, () => {
     const name = uniqueWord();
 
     servePage(
-      "Recurrent pregnancy loss: a committee opinion. Pregnancy loss is defined as two losses.",
+      "<p>Recurrent pregnancy loss: a committee opinion. Pregnancy loss is defined as two losses.</p>",
+      "text/html",
     );
 
     const source = await storeWebSource({

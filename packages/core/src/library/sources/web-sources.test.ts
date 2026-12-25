@@ -3,10 +3,10 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { buildSourceIdentityKey } from "@zoonk/utils/identity-key";
-import { Response as PageResponse, fetch } from "undici";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { holdSourceLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { servePage } from "../../_test-utils/served-pages";
 import {
   getCandidateIds,
   mockDecision,
@@ -26,11 +26,7 @@ import {
   storeWebSource,
 } from "./web-sources";
 
-function servePage(html: string) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(html, { headers: { "content-type": "text/html; charset=utf-8" } }),
-  );
-}
+const HTML_CONTENT_TYPE = "text/html; charset=utf-8";
 
 const NOTICE_TEXT = [
   "Edital nº 1 de 2026. O concurso público destina-se ao provimento de vagas no cargo de",
@@ -57,14 +53,8 @@ function latin1Page(body: string): Uint8Array {
   return Buffer.from(`<html><body>${body}</body></html>`, "latin1");
 }
 
-function serveBytes(bytes: Uint8Array) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(bytes, { headers: { "content-type": "text/html" } }),
-  );
-}
-
 function storeLawPage(bytes: Uint8Array) {
-  serveBytes(bytes);
+  servePage(bytes, "text/html");
   return storeWebSource({ ...EDITAL, topic: "regulation", url: newUrl() });
 }
 
@@ -193,7 +183,7 @@ describe(listReadableSourceIds, () => {
 describe(storeWebSource, () => {
   it("stores a page once per canonical address with its text, validity and the board's reuse policy", async () => {
     const url = `https://www.cebraspe.org.br/concursos/${randomUUID()}/`;
-    servePage(noticePage({ questions: 50, token: "a" }));
+    servePage(noticePage({ questions: 50, token: "a" }), HTML_CONTENT_TYPE);
 
     const source = await storeWebSource({
       kind: "official",
@@ -218,7 +208,7 @@ describe(storeWebSource, () => {
     expect(stored.reusePolicy).toMatchObject({ pastQuestions: "allowedWithCitation" });
     expect(stored.validUntil?.getTime()).toBeGreaterThan(Date.now());
 
-    servePage(noticePage({ questions: 50, token: "b" }));
+    servePage(noticePage({ questions: 50, token: "b" }), HTML_CONTENT_TYPE);
 
     const again = await storeWebSource({
       kind: "official",
@@ -234,7 +224,7 @@ describe(storeWebSource, () => {
   });
 
   it("keeps the first name given to a page stored under its file name when stores race", async () => {
-    servePage(noticePage({ questions: 50, token: "a" }));
+    servePage(noticePage({ questions: 50, token: "a" }), HTML_CONTENT_TYPE);
 
     const law = { ...EDITAL, topic: "regulation" as const, url: `${newUrl()}/l9784.htm` };
     const source = await storeWebSource({ ...law, title: "L9784" });
@@ -262,7 +252,7 @@ describe(storeWebSource, () => {
         `<p>Art. ${index + 1}. ${"O servidor público responde pelos seus atos. ".repeat(4)}</p>`,
     );
 
-    servePage(`<html><body>${articles.join("")}</body></html>`);
+    servePage(`<html><body>${articles.join("")}</body></html>`, HTML_CONTENT_TYPE);
 
     const [law, notice] = await Promise.all([
       storeWebSource({ ...EDITAL, topic: "regulation", url: newUrl() }),
@@ -284,7 +274,7 @@ describe(storeWebSource, () => {
 
 describe(refreshWebSource, () => {
   it("reports unchanged when only the page's markup changed", async () => {
-    servePage(noticePage({ questions: 50, token: "a" }));
+    servePage(noticePage({ questions: 50, token: "a" }), HTML_CONTENT_TYPE);
     const source = await storeWebSource({ ...EDITAL, topic: "exam", url: newUrl() });
 
     const examDate = new Date("2028-04-10T00:00:00Z");
@@ -294,7 +284,7 @@ describe(refreshWebSource, () => {
       .set({ validUntil: examDate })
       .where(eq(tables.sources.id, source.id));
 
-    servePage(noticePage({ questions: 50, token: "c" }));
+    servePage(noticePage({ questions: 50, token: "c" }), HTML_CONTENT_TYPE);
 
     await expect(refreshWebSource(source.id)).resolves.toMatchObject({
       source: { validUntil: examDate },
@@ -303,14 +293,14 @@ describe(refreshWebSource, () => {
   });
 
   it("stores a new version, and keeps a law's earlier text until a notice covers the change", async () => {
-    servePage(noticePage({ questions: 50, token: "a" }));
+    servePage(noticePage({ questions: 50, token: "a" }), HTML_CONTENT_TYPE);
 
     const [exam, law] = await Promise.all([
       storeWebSource({ ...EDITAL, topic: "exam", url: newUrl() }),
       storeWebSource({ ...EDITAL, topic: "regulation", url: newUrl() }),
     ]);
 
-    servePage(noticePage({ questions: 60, token: "d" }));
+    servePage(noticePage({ questions: 60, token: "d" }), HTML_CONTENT_TYPE);
 
     await expect(
       Promise.all([refreshWebSource(exam.id), refreshWebSource(law.id)]),
@@ -334,7 +324,7 @@ describe(refreshWebSource, () => {
   });
 
   it("cites a guideline revised at its address without the edition its old text belonged to", async () => {
-    servePage(guidelinePage(2022));
+    servePage(guidelinePage(2022), HTML_CONTENT_TYPE);
 
     const { id } = await storeWebSource({
       edition: "Update 2022",
@@ -355,7 +345,7 @@ describe(refreshWebSource, () => {
       title: "Recurrent pregnancy loss (Update 2022)",
     });
 
-    servePage(guidelinePage(2026));
+    servePage(guidelinePage(2026), HTML_CONTENT_TYPE);
 
     await expect(refreshWebSource(id)).resolves.toMatchObject({ status: "changed" });
 
@@ -393,7 +383,7 @@ describe(refreshWebSource, () => {
       text: "Art. 1\uFFFD A al\uFFFDquota \uFFFD de 1,5%.",
     });
 
-    serveBytes(latin1Page("<p>Art. 1º A alíquota é de 15%.</p>"));
+    servePage(latin1Page("<p>Art. 1º A alíquota é de 15%.</p>"), "text/html");
     await refreshWebSource(law.id);
 
     await expect(
@@ -404,7 +394,7 @@ describe(refreshWebSource, () => {
   });
 
   it("records the current reader on a law whose text reads the same", async () => {
-    servePage(noticePage({ questions: 50, token: "a" }));
+    servePage(noticePage({ questions: 50, token: "a" }), HTML_CONTENT_TYPE);
 
     const law = await storeWebSource({ ...EDITAL, topic: "regulation", url: newUrl() });
     await db.update(tables.sources).set({ readVersion: 0 }).where(eq(tables.sources.id, law.id));
@@ -419,16 +409,20 @@ describe(refreshWebSource, () => {
   it("keeps what each of two saves at once changed in a law, whichever saves first", async () => {
     const url = `https://example.gov.br/${randomUUID()}`;
     const law = { ...EDITAL, topic: "regulation" as const, url };
-    servePage("<p>Art. 1º A alíquota é de 15%.</p>");
+    servePage("<p>Art. 1º A alíquota é de 15%.</p>", HTML_CONTENT_TYPE);
     const source = await storeWebSource(law);
     const held = holdSourceLock(source.id);
     const holder = await held.pid;
 
-    servePage("<p>Art. 1º A alíquota é de 17%.</p>");
+    servePage("<p>Art. 1º A alíquota é de 17%.</p>", HTML_CONTENT_TYPE);
     const research = storeWebSource(law);
     await waitForBlockedStatement(holder, SOURCE_WRITE);
 
-    servePage("<p>Art. 1º A alíquota é de 15%.</p><p>Art. 2º Declare até maio.</p>");
+    servePage(
+      "<p>Art. 1º A alíquota é de 15%.</p><p>Art. 2º Declare até maio.</p>",
+      HTML_CONTENT_TYPE,
+    );
+
     const check = refreshWebSource(source.id);
     await waitForBlockedStatement(holder, SOURCE_WRITE, 2);
 
@@ -444,12 +438,12 @@ describe(refreshWebSource, () => {
   });
 
   it("flags what was written from a law's old text while its new text waited to be saved", async () => {
-    servePage("<p>Art. 1º A alíquota é de 15%.</p>");
+    servePage("<p>Art. 1º A alíquota é de 15%.</p>", HTML_CONTENT_TYPE);
     const source = await storeWebSource({ ...EDITAL, topic: "regulation", url: newUrl() });
     const held = holdSourceLock(source.id);
     const holder = await held.pid;
 
-    servePage("<p>Art. 1º A alíquota é de 17%.</p>");
+    servePage("<p>Art. 1º A alíquota é de 17%.</p>", HTML_CONTENT_TYPE);
     const check = refreshWebSource(source.id);
     await waitForBlockedStatement(holder, SOURCE_WRITE);
 

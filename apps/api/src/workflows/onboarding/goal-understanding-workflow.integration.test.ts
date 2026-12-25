@@ -20,6 +20,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { toGetResult } from "../../../../../packages/core/src/_test-utils/blob-uploads";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import { startUploadReading } from "../research/read-upload-workflow";
 import { goalUnderstandingWorkflow } from "./goal-understanding-workflow";
@@ -68,22 +69,9 @@ describe(startUploadReading, () => {
       ),
     );
 
-    vi.mocked(get).mockImplementation(async () => ({
-      blob: {
-        cacheControl: "",
-        contentDisposition: "",
-        contentType: "application/pdf",
-        downloadUrl: url,
-        etag: "",
-        pathname,
-        size: bytes.length,
-        uploadedAt: new Date(),
-        url,
-      },
-      headers: new Headers(),
-      statusCode: 200,
-      stream: new Blob([bytes]).stream(),
-    }));
+    vi.mocked(get).mockImplementation(async () =>
+      toGetResult({ bytes, contentType: "application/pdf", pathname, url }),
+    );
 
     const source = await sourceFixture({
       blobUrl: url,
@@ -366,22 +354,9 @@ describe(goalUnderstandingWorkflow, () => {
         "base64",
       );
 
-      vi.mocked(get).mockImplementation(async () => ({
-        blob: {
-          cacheControl: "",
-          contentDisposition: "",
-          contentType: "image/png",
-          downloadUrl: url,
-          etag: "",
-          pathname,
-          size: image.length,
-          uploadedAt: new Date(),
-          url,
-        },
-        headers: new Headers(),
-        statusCode: 200,
-        stream: new Blob([image]).stream(),
-      }));
+      vi.mocked(get).mockImplementation(async () =>
+        toGetResult({ bytes: image, contentType: "image/png", pathname, url }),
+      );
 
       const photo = await sourceFixture({
         blobUrl: url,

@@ -17,6 +17,7 @@ import { BRAND_PAGES_SECRET_HEADER } from "@zoonk/utils/shared-secret";
 import { Response as PageResponse, fetch as fetchPage } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
+import { servePage } from "../../../../../../packages/core/src/_test-utils/served-pages";
 
 vi.mock("undici", async (original) => ({ ...(await original<object>()), fetch: vi.fn() }));
 
@@ -113,9 +114,7 @@ function judged(kind: Awaited<ReturnType<typeof judgeBrandSite>>["kind"]) {
 }
 
 function siteAnswers(html = `<title>Fernwood Kilns</title><p>${SITE_TEXT}</p>`) {
-  vi.mocked(fetchPage).mockImplementation(
-    async () => new PageResponse(html, { headers: { "content-type": "text/html" } }),
-  );
+  servePage(html, "text/html");
 }
 
 function siteRefuses() {

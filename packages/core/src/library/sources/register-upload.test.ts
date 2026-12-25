@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockUploadedFile } from "../../_test-utils/blob-uploads";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { servePage } from "../../_test-utils/served-pages";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { createSourceUploadToken } from "./create-upload-token";
@@ -45,12 +46,6 @@ function serveLinkedPage() {
 
 function uniqueText() {
   return `${NOTICE_TEXT} ${randomUUID()}`;
-}
-
-function servePublisherCopy(text: string) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(text, { headers: { "content-type": "text/plain" } }),
-  );
 }
 
 function shareNotice(sourceId: string) {
@@ -222,7 +217,7 @@ describe(registerSourceUpload, () => {
       .resolves.toStrictEqual([]);
 
     const publisherText = "Biology notes\f\fCell division";
-    servePublisherCopy(publisherText);
+    servePage(publisherText);
 
     await expect.soft(shareNotice(sourceId)).resolves.toBeNull();
 
@@ -779,7 +774,7 @@ describe(registerSourceUpload, () => {
     const user = await userFixture();
     const goal = await goalFixture({ researchUploadReason: "noOfficialSource", userId: user.id });
     const text = uniqueText();
-    servePublisherCopy(text);
+    servePage(text);
     mockSession(user.id);
 
     const first = await registerSourceUpload({
@@ -798,7 +793,7 @@ describe(registerSourceUpload, () => {
     ).resolves.toMatchObject({ status: "ready" });
 
     await shareNotice(first.source.id);
-    servePublisherCopy(uniqueText());
+    servePage(uniqueText());
 
     await expect(refreshWebSource(first.source.id)).resolves.toMatchObject({ status: "changed" });
 

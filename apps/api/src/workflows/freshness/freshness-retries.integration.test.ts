@@ -5,9 +5,9 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { NoObjectGeneratedError } from "ai";
-import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { servePage } from "../../../../../packages/core/src/_test-utils/served-pages";
 import { freshnessWorkflow } from "./freshness-workflow";
 
 vi.mock("undici", async (importOriginal) => ({
@@ -19,12 +19,6 @@ vi.mock("@zoonk/ai/tasks/research/read-product-pages", async (importOriginal) =>
   ...(await importOriginal<object>()),
   readProductPages: vi.fn(),
 }));
-
-function servePage(text: string) {
-  vi.mocked(fetch).mockImplementation(
-    async () => new PageResponse(text, { headers: { "content-type": "text/plain" } }),
-  );
-}
 
 describe("releases page durability", () => {
   it("records a releases page the model can't read after its retries, so the next check skips it", async () => {

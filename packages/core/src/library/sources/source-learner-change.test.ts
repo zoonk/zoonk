@@ -6,6 +6,7 @@ import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { toGetResult } from "../../_test-utils/blob-uploads";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
@@ -34,22 +35,7 @@ function mockUploadedNotes({ text, userId }: { text: string; userId: string }) {
     claimed.resolve(null);
     await resume.promise;
 
-    return {
-      blob: {
-        cacheControl: "",
-        contentDisposition: "",
-        contentType: "text/markdown",
-        downloadUrl: url,
-        etag: "etag",
-        pathname,
-        size: bytes.byteLength,
-        uploadedAt: new Date(),
-        url,
-      },
-      headers: new Headers(),
-      statusCode: 200,
-      stream: new Response(bytes).body!,
-    };
+    return toGetResult({ bytes, contentType: "text/markdown", pathname, url });
   });
 
   return { claimed, pathname, resume };
