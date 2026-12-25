@@ -1,4 +1,4 @@
-import { withSentry } from "@zoonk/core/analytics/with-sentry";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -52,15 +52,20 @@ const nextConfig: NextConfig = {
   redirects: async () => accountRedirects,
 };
 
-const configure = withSentry(learner.withNextIntl(nextConfig), { project: "zoonk-sites" });
+const config = withSentryConfig(learner.withNextIntl(nextConfig), {
+  bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
+  org: "zoonk",
+  project: "zoonk-sites",
+  silent: true,
+  widenClientFileUpload: true,
+});
 
 /** The sheet is compiled by then, and reading the app's code again held up the first request. */
-const getConfig: typeof configure = (phase, context) => {
+export default function getConfig(phase: string) {
   if (phase !== PHASE_PRODUCTION_SERVER) {
     writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
   }
 
-  return configure(phase, context);
-};
-
-export default getConfig;
+  return config;
+}

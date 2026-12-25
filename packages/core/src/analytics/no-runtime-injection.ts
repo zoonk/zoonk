@@ -1,2 +1,2 @@
-/** What `with-sentry.ts` puts in place of the hook, which `startSentryServer` never calls. */
+/** What a server's bundle has in place of Sentry's hook, which `startSentryServer` never installs. */
 export const registerDiagnosticsChannelInjection = null;

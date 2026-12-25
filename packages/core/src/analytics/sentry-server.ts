@@ -3,8 +3,9 @@ import {
   captureMessage,
   httpIntegration,
   init,
-  postgresIntegration,
+  startInactiveSpan,
 } from "@sentry/nextjs";
+import { type QueryTimer, registerQueryTimer } from "@zoonk/db/query-timer";
 import { registerFailureReporter } from "@zoonk/utils/logger";
 import { getSentryPrivacyOptions, sendFailureReport, withSiteHost } from "@zoonk/utils/sentry";
 
@@ -22,11 +23,34 @@ const IGNORED_SPANS = [
   { op: /^cache\.(?:get|put)$/u },
 ];
 
+const SPAN_FAILED = 2;
+
+const timeQuery: QueryTimer = (sql) => {
+  const span = startInactiveSpan({
+    attributes: {
+      "db.query.text": sql,
+      "db.system.name": "postgresql",
+      "sentry.origin": "auto.db.postgres",
+    },
+    name: sql,
+    onlyIfParent: true,
+    op: "db",
+  });
+
+  return (error) => {
+    if (error) {
+      span.setStatus({ code: SPAN_FAILED, message: "internal_error" });
+    }
+
+    span.end();
+  };
+};
+
 /**
  * Next's own request span is a trace's root, named by its route: Sentry's incoming request span
- * would sit above it, named only by its method. The `pg` driver times each statement. The pool's
- * connect spans, one per statement, are left out: a wait for a free connection then shows only as
- * a slower span around the statement, or as the error when the wait times out.
+ * would sit above it, named only by its method. Our database pool times each statement, so Sentry's
+ * own hook stays off: every new server would install it, and it then handles each file the server
+ * loads. `next.config.ts` leaves its code out too.
  */
 export function startSentryServer({ manySites = false }: { manySites?: boolean } = {}) {
   const privacy = getSentryPrivacyOptions();
@@ -38,7 +62,6 @@ export function startSentryServer({ manySites = false }: { manySites?: boolean }
       return manySites ? withSiteHost(kept) : kept;
     },
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
-    // `with-sentry.ts` adds the timings at build instead.
     enableRuntimeChannelInjection: false,
     ignoreSpans: IGNORED_SPANS,
     integrations: (defaults) => [
@@ -46,11 +69,12 @@ export function startSentryServer({ manySites = false }: { manySites?: boolean }
       // On Vercel the SDK flushes after every response, so per-request sessions and client reports
       // would each cost a request to Sentry. Errors and sampled traces still go.
       httpIntegration({ disableIncomingRequestSpans: true, sessions: false }),
-      postgresIntegration({ ignoreConnectSpans: true }),
     ],
     sendClientReports: false,
     tracesSampleRate: 0.1,
   });
+
+  registerQueryTimer(timeQuery);
 
   registerFailureReporter((report) =>
     sendFailureReport({ captureException, captureMessage }, report),

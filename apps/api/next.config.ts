@@ -1,5 +1,6 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
-import { withSentry } from "@zoonk/core/analytics/with-sentry";
+import { SENTRY_HOOK_ALIAS } from "@zoonk/core/analytics/sentry-next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
@@ -189,6 +190,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),
+      ...SENTRY_HOOK_ALIAS,
       "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
       ...e2eAliases,
     },
@@ -218,4 +220,11 @@ const withNextIntl = createNextIntlPlugin({
   },
 });
 
-export default withSentry(withWorkflow(withNextIntl(nextConfig)), { project: "zoonk-api" });
+export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
+  bundleSizeOptimizations: { excludeDebugStatements: true },
+  deterministicPrerenders: true,
+  org: "zoonk",
+  project: "zoonk-api",
+  silent: true,
+  widenClientFileUpload: true,
+});
