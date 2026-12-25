@@ -380,7 +380,6 @@ private final class TestClock {
   }
 }
 
-/// Also Today's tests', for plan changes saved from the Plan's screens.
 actor PlanAPIStub: PlanAPIClient {
   struct Calls {
     var advice = 0
@@ -414,7 +413,6 @@ actor PlanAPIStub: PlanAPIClient {
     case setStatus
   }
 
-  /// Every read answers this plan instead of the stub's.
   func setPlan(_ plan: GoalPlan) { shownPlan = plan }
   func setPlanEnd(_ end: PlanEnd) { self.end = end }
   /// Every read answers the same plan, as a read after progress that changed nothing it plans does.

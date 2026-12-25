@@ -31,7 +31,6 @@ final class SetupAnswersTests: XCTestCase {
     return state
   }
 
-  /// Sends the oldest answer and saves it with the steps the server would list after it.
   private func savingNext(
     _ state: SetupAnswers, steps: [Step], goalID: String = "goal",
     file: StaticString = #filePath, line: UInt = #line

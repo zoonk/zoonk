@@ -216,7 +216,6 @@ final class PlacementTestContractTests: XCTestCase {
   }
 }
 
-/// Answers a level test answer with a test that asks nothing more, keeping the body it was sent.
 private actor LevelTestAnswerServer: ClientTransport {
   private(set) var body = Data()
 

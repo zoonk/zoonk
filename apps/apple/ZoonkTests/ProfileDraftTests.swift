@@ -170,7 +170,6 @@ final class ProfileDraftTests: XCTestCase {
     XCTAssertEqual(emoji.typedTools.last, "\u{1F3A8}")
   }
 
-  /// What the field does as each word lands in it.
   private func enter(_ text: String, into draft: inout ProfileDraft) {
     let old = draft.text
     draft.text = text

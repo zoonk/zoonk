@@ -40,7 +40,6 @@ final class PlanSlotOpeningTests: XCTestCase {
 
   private static let claim = String(localized: "Get your certificate", table: "Plan")
 
-  /// A finished plan whose certificate the learner hasn't claimed yet.
   private func finishedPlan() async throws -> PlanAPIStub {
     let api = PlanAPIStub()
     await api.setPlan(try goalPlanFixture(state: "finished"))

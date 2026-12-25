@@ -493,7 +493,6 @@ extension StoryBeat {
   }
 }
 
-/// A screen's own options in the header's "…" menu.
 private struct StoryMenu: ViewModifier {
   let options: AnyView?
 

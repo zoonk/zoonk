@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// What every story screen draws from beyond its beat.
 struct StoryFacts {
   var buddy: BuddyLook
   var buddyName: String
@@ -46,7 +45,6 @@ private struct StoryBurst: View {
   }
 }
 
-/// One beat's screen: its object, its title and its one label or row of readouts.
 struct StoryBeatScreen: View {
   let beat: StoryBeat
   let facts: StoryFacts
@@ -670,7 +668,6 @@ struct PathStageComplete<Object: View>: View {
   }
 }
 
-/// The stage that comes next: its number, its first chapter and how long it is.
 private struct NextPathStageCard: View {
   let next: StoryBeat.WonStage.Next
 

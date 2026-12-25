@@ -1,7 +1,6 @@
 import SwiftUI
 
 extension TextEditing {
-  /// The sheet that corrects one fact Zoonk remembers.
   @MainActor
   static func memory(_ fact: MemoryFact, store: SettingsStore) -> TextEditing {
     TextEditing(

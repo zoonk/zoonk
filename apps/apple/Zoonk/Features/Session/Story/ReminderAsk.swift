@@ -22,7 +22,6 @@ struct ReminderAsk: Equatable {
   }
 }
 
-/// The ask's one value: the time, large, which opens the system's time wheel.
 struct ReminderAskTime: View {
   @Binding var ask: ReminderAsk
 

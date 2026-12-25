@@ -2,8 +2,6 @@ import XCTest
 
 @testable import Zoonk
 
-/// A change says the lessons it adds and takes out, as signed counts, and the topics they're from;
-/// whom the lessons are for leads instead when it switches that.
 final class PlanChangeEffectTests: XCTestCase {
   private func effect(_ json: String) throws -> PlanEffect {
     try JSONDecoder().decode(PlanEffect.self, from: Data(json.utf8))

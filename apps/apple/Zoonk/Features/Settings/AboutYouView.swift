@@ -163,7 +163,6 @@ struct AboutYouView: View {
   }
 }
 
-/// The page's topics in its order.
 private enum AboutYouGroup: CaseIterable {
   case learn
   case day
@@ -303,7 +302,6 @@ private struct QuestionRow: View {
   }
 }
 
-/// A question's mark and name, both quiet while it has no answer or can't change.
 private struct QuestionLabel<Trailing: View>: View {
   let question: ProfileQuestion
   let isQuiet: Bool
