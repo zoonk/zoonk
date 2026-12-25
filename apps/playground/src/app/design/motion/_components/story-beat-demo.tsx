@@ -10,7 +10,7 @@ const BEATS = [DONE];
 export function StoryBeatDemo() {
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <div className="flex h-136 flex-col">
+      <div className="flex h-160 flex-col">
         <Story
           beats={BEATS}
           exitHref="/kit"
