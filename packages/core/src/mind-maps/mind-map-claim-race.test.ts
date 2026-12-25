@@ -8,6 +8,13 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import {
+  LEARNER_LOCK,
+  holdChapterMapsLock,
+  holdLearnerLock,
+  waitForBlockedStatement,
+} from "../_test-utils/learner-lock";
+import { MAP_STRUCTURE } from "../_test-utils/map-structure";
 import { mockSession } from "../_test-utils/mock-session";
 import { failChapterMindMap, showChapterMindMap } from "./chapter-mind-map-generation";
 import { getChapterMindMap } from "./get-chapter-mind-map";
@@ -25,37 +32,15 @@ async function learnerOf({ chapterId, lessonId }: { chapterId: string; lessonId:
 
 /** A real table lock holds both requests at their map claim, after each read the map as available. */
 async function askTogether(asks: Parameters<typeof requestChapterMindMapFor>[0][]) {
-  const ready = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
-
-  const locking = prisma.$transaction(
-    async (tx) => {
-      await tx.$executeRaw`LOCK TABLE chapter_mind_maps IN SHARE MODE`;
-      const [connection] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      ready.resolve(connection!.pid);
-      await release.promise;
-    },
-    { timeout: 12_000 },
-  );
-
-  void locking.catch(ready.reject);
-  const pid = await ready.promise;
+  const lock = holdChapterMapsLock();
+  const pid = await lock.pid;
   const requests = Promise.all(asks.map((ask) => requestChapterMindMapFor(ask)));
 
   try {
-    await expect
-      .poll(
-        () => prisma.$queryRaw<{ query: string }[]>`
-          SELECT query FROM pg_stat_activity
-          WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-            AND query ~* 'chapter_mind_maps'
-        `,
-        { interval: 10, timeout: 4000 },
-      )
-      .toHaveLength(asks.length);
+    await waitForBlockedStatement(pid, /chapter_mind_maps/u, asks.length);
   } finally {
-    release.resolve(null);
-    await locking;
+    lock.release();
+    await lock.done;
   }
 
   return requests;
@@ -72,38 +57,16 @@ async function askHeldBack({
   meanwhile: () => Promise<void>;
   waiting: Parameters<typeof requestChapterMindMapFor>[0];
 }) {
-  const ready = Promise.withResolvers<number>();
-  const release = Promise.withResolvers<null>();
-
-  const locking = prisma.$transaction(
-    async (tx) => {
-      await tx.$queryRaw`SELECT id FROM users WHERE id = ${waiting.userId}::uuid FOR UPDATE`;
-      const [connection] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`;
-      ready.resolve(connection!.pid);
-      await release.promise;
-    },
-    { timeout: 12_000 },
-  );
-
-  void locking.catch(ready.reject);
-  const pid = await ready.promise;
+  const lock = holdLearnerLock({ userId: waiting.userId });
+  const pid = await lock.pid;
   const request = requestChapterMindMapFor(waiting);
 
   try {
-    await expect
-      .poll(
-        () => prisma.$queryRaw<{ pid: number }[]>`
-          SELECT pid FROM pg_stat_activity
-          WHERE datname = current_database() AND ${pid} = ANY(pg_blocking_pids(pid))
-        `,
-        { interval: 10, timeout: 4000 },
-      )
-      .toHaveLength(1);
-
+    await waitForBlockedStatement(pid, LEARNER_LOCK);
     await meanwhile();
   } finally {
-    release.resolve(null);
-    await locking;
+    lock.release();
+    await lock.done;
   }
 
   return request;
@@ -119,19 +82,6 @@ async function writtenChapter() {
 
   return { chapterId: chapter.id, lessonId: lesson.id };
 }
-
-const STRUCTURE = {
-  branches: ["Atom", "Nucleus", "Electron"].map((title) => ({
-    drawing: title,
-    explanation: `What ${title} means`,
-    points: [title],
-    title,
-  })),
-  centralIdea: "Matter is made of atoms",
-  comparison: null,
-  summary: "Atoms have a nucleus and electrons",
-  title: "Atoms",
-};
 
 describe("a request that read the map as available, then waited at its claim", () => {
   it("joins the map another learner started meanwhile for free, even at its limit", async () => {
@@ -167,7 +117,7 @@ describe("a request that read the map as available, then waited at its claim", (
         await expect(requestChapterMindMapFor(first)).resolves.toMatchObject({ status: "drawing" });
 
         await prisma.chapterMindMap.update({
-          data: { status: "completed", structure: STRUCTURE },
+          data: { status: "completed", structure: MAP_STRUCTURE },
           where: { chapterId: chapter.chapterId },
         });
       },
@@ -229,7 +179,11 @@ describe("a chapter map shared across learners", () => {
     await prisma.followUp.deleteMany({ where: { userId: first.userId } });
 
     await prisma.chapterMindMap.update({
-      data: { runId: "quiet", structure: STRUCTURE, updatedAt: new Date(Date.now() - 11 * 60_000) },
+      data: {
+        runId: "quiet",
+        structure: MAP_STRUCTURE,
+        updatedAt: new Date(Date.now() - 11 * 60_000),
+      },
       where: { chapterId: chapter.chapterId },
     });
 
@@ -259,7 +213,13 @@ describe("a chapter map shared across learners", () => {
     const where = { chapterId: chapter.chapterId };
 
     await prisma.chapterMindMap.create({
-      data: { ...where, language: "en", runId: "stalled", status: "running", structure: STRUCTURE },
+      data: {
+        ...where,
+        language: "en",
+        runId: "stalled",
+        status: "running",
+        structure: MAP_STRUCTURE,
+      },
     });
 
     await Promise.all(asks.map((ask) => requestChapterMindMapFor(ask)));

@@ -561,13 +561,7 @@ describe("a guest making all chapter maps", () => {
   });
 
   it("starts nothing once the day all guests share is spent", async () => {
-    await prisma.guestSpendDay.create({
-      data: {
-        day: getUsagePeriodStarts(new Date()).day,
-        spentMicros: GUEST_DAILY_SPEND_BUDGET_MICROS,
-      },
-    });
-
+    await spendGuestDay();
     const { goal, guest } = await guestCourseGoal();
 
     await expect(requestGoalMindMaps({ goalId: goal.id })).resolves.toMatchObject({
