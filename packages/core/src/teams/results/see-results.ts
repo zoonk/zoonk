@@ -7,6 +7,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { countLearners } from "./_utils/count-learners";
+import { givenPracticeSchema, readGivenPractices } from "./_utils/given-practices";
 import { readStillShared } from "./_utils/still-shared";
 import { knowsTopicsSchema, teamStepSchema } from "./_utils/topics-contract";
 
@@ -31,6 +32,7 @@ export const seeResults = defineTeamsRead({
       .describe("Planned, of what a law or the company's own date asked, done in the last 30 days"),
     /** The day they came to Zoonk. There's nothing to count before it. */
     openedOn: z.date(),
+    practices: z.array(givenPracticeSchema).describe("The last conversations given to practice"),
     rows: z
       .array(rowSchema)
       .describe("Empty while there's nothing to say yet, which never means that all is well"),
@@ -43,7 +45,7 @@ export const seeResults = defineTeamsRead({
     const { openedOn, today } = await readToday(db, now);
     const since = new Date(today.getTime() - (MONTH_DAYS - 1) * MS_PER_DAY);
 
-    const [required, [learned = 0], paid, latest] = await Promise.all([
+    const [required, [learned = 0], paid, latest, practices] = await Promise.all([
       db.$groups(
         tables.teamsWorks,
         { by: ["personId"] },
@@ -60,6 +62,7 @@ export const seeResults = defineTeamsRead({
         matching.teamsWorks({ doneOn: { gte: since }, dueOn: { isNotNull: true } }),
       ),
       db.query.teamsTopics.findFirst({ orderBy: { week: "desc" }, where: { kind: "knows" } }),
+      readGivenPractices(db),
     ]);
 
     const topics = latest
@@ -104,6 +107,7 @@ export const seeResults = defineTeamsRead({
       learned,
       minutes: paid[0]?.sum ?? 0,
       openedOn,
+      practices,
       rows: courses.map(({ id, title }) => ({
         steps: teams.map(
           ({ steps }) => steps.find(({ trainingId }) => trainingId === id)?.step ?? null,
