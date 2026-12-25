@@ -54,7 +54,6 @@
       "comment" : "[button] Cancels a meeting with a teacher."
     },
     "Can’t pick them up" : {},
-    "Choose File" : {},
     "Email or phone" : {},
     "Ends" : {
       "comment" : "The day a child's absence ends."
@@ -80,15 +79,12 @@
       "comment" : "Every time a teacher offered for a meeting is taken."
     },
     "Off for now, because another adult in the family said no." : {},
-    "Photo Library" : {},
     "Print" : {
       "comment" : "Prints report cards."
     },
     "Remove %@" : {},
     "Say more" : {},
     "Send" : {},
-    "Send a photo or a file" : {},
-    "Send another" : {},
     "Sent" : {},
     "Share" : {},
     "Sick" : {
@@ -111,7 +107,6 @@
     "Stopped" : {
       "comment" : "The school's messages no longer come to this phone or address, by the family's own tap."
     },
-    "Take Photo" : {},
     "Teachers’ notes" : {},
     "Tell the office" : {},
     "Tell the school" : {},
@@ -119,6 +114,7 @@
     "That didn’t get through. Try again." : {},
     "That didn’t save. Try again." : {},
     "That file didn’t get through. Try again." : {},
+    "That file is too big. The most is %lld MB." : {},
     "The language we write to you in" : {},
     "The office hasn’t said yet" : {},
     "The office still has to answer what you asked before." : {},
@@ -136,6 +132,7 @@
     "Undo" : {},
     "Waiting for the office" : {},
     "We can’t send a code there yet. Ask the school’s office to add it." : {},
+    "We couldn’t read that file. Try again, or try a PDF." : {},
     "What everyone with your child knows" : {},
     "What should everyone know?" : {},
     "Who can pick them up" : {},

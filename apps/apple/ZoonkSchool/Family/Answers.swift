@@ -1,6 +1,4 @@
-import PhotosUI
 import SwiftUI
-import UniformTypeIdentifiers
 import ZoonkSchoolsAPI
 
 /// One tap answers. Each says all of itself, and the one they gave stays marked.
@@ -129,108 +127,41 @@ struct SayMore: View {
   }
 }
 
-/// A paper the school asked for, as a photo or a file.
-struct SendPaper: View {
-  /// What a school can open, as the web's field takes it.
-  private static let documents: [UTType] = [
-    .pdf, .commaSeparatedText, .plainText,
-    UTType(filenameExtension: "docx"), UTType(filenameExtension: "odt"),
-    UTType(filenameExtension: "pptx"), UTType(filenameExtension: "xlsx"), .image,
-  ].compactMap(\.self)
-  /// Small print stays readable, and it fits what a request carries.
-  private static let photoSide = 2400.0
-
-  let isDone: Bool
+/// Every page of the paper the school asked for, or of a doctor's note for a child who's sick.
+struct SendPapers: View {
+  let message: SeenMessage
+  /// In the family's own words.
+  let label: String
   let flow: AnswerFlow
+  @Binding var way: FileWay?
 
-  @State private var isPickingPhoto = false
-  @State private var isPickingFile = false
-  @State private var isTakingPhoto = false
-  @State private var photo: PhotosPickerItem?
+  /// The paper is what the message is for, and not one more page or something beside the answer.
+  private var isMain: Bool { message.kind == .file && message.answer?.papers.isEmpty != false }
 
   var body: some View {
-    Menu {
-      if UIImagePickerController.isSourceTypeAvailable(.camera) {
-        way(Text("Take Photo", tableName: "Family"), "camera") { isTakingPhoto = true }
-      }
-      way(Text("Photo Library", tableName: "Family"), "photo.on.rectangle") {
-        isPickingPhoto = true
-      }
-      way(Text("Choose File", tableName: "Family"), "folder") { isPickingFile = true }
-    } label: {
-      Label {
-        if isDone {
-          Text("Send another", tableName: "Family")
-        } else {
-          Text("Send a photo or a file", tableName: "Family")
-        }
-      } icon: {
-        Image(systemName: "camera").coveredBySpinner(flow.doing == .sendingFile)
-      }
-    }
-    .buttonStyle(ZoonkButtonStyle(variant: isDone ? .outline : .main))
-    .buttonSizing(.flexible)
-    .controlSize(.extraLarge)
-    .allowsHitTesting(flow.doing == nil)
-    .accessibilityBusy(flow.doing == .sendingFile)
-    .photosPicker(isPresented: $isPickingPhoto, selection: $photo, matching: .images)
-    .fileImporter(isPresented: $isPickingFile, allowedContentTypes: Self.documents) {
-      if case .success(let url) = $0 { send(url) }
-    }
-    .fullScreenCover(isPresented: $isTakingPhoto) {
-      CameraPicker(onTaken: send)
-        .ignoresSafeArea()
-    }
-    .onChange(of: photo) {
-      guard let photo else { return }
-      self.photo = nil
-
-      Task {
-        if let picked = try? await photo.loadTransferable(type: PickedImage.self) {
-          send(picked.image)
-        } else {
-          flow.fileUnreadable()
+    VStack(alignment: .leading, spacing: 12) {
+      AddFileMenu(add: flow.send, way: $way, takesFiles: true) {
+        Label {
+          Text(verbatim: label)
+            .typeStyle(.stepHeading.weight(.medium))
+            .wordedIn(message.language)
+        } icon: {
+          Image(systemName: "camera").coveredBySpinner(flow.doing == .sendingFile)
         }
       }
-    }
-  }
+      .buttonStyle(ZoonkButtonStyle(variant: isMain ? .main : .outline))
+      .buttonSizing(.flexible)
+      .controlSize(.extraLarge)
+      .allowsHitTesting(flow.doing == nil)
+      .accessibilityBusy(flow.doing == .sendingFile)
 
-  private func way(_ title: Text, _ symbol: String, _ pick: @escaping () -> Void) -> some View {
-    Button(action: pick) {
-      Label {
-        title
-      } icon: {
-        Image(systemName: symbol)
+      if flow.hasUnsent {
+        BusyButton(isBusy: flow.doing == .sendingFile, icon: .retry, action: flow.sendAgain) {
+          Text("Try again", tableName: "Player")
+        }
+        .buttonStyle(.outline)
+        .controlSize(.large)
       }
-    }
-  }
-
-  private func send(_ image: UIImage) {
-    Task {
-      let side = Self.photoSide
-
-      if let data = await Task.detached(operation: { image.jpeg(longSide: side) }).value {
-        flow.send(FamilyFile(name: "photo.jpg", data: data))
-      } else {
-        flow.fileUnreadable()
-      }
-    }
-  }
-
-  private func send(_ url: URL) {
-    let isScoped = url.startAccessingSecurityScopedResource()
-    defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
-
-    if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true {
-      if let image = UIImage(contentsOfFile: url.path(percentEncoded: false)) {
-        send(image)
-      } else {
-        flow.fileUnreadable()
-      }
-    } else if let data = try? Data(contentsOf: url) {
-      flow.send(FamilyFile(name: url.lastPathComponent, data: data))
-    } else {
-      flow.fileUnreadable()
     }
   }
 }

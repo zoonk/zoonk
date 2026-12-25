@@ -87,6 +87,44 @@ struct AnswerFlowTests {
     #expect(school.answered.last?.answer == FamilyAnswer(voice: FakeSchool.kept))
   }
 
+  /// The page got there and the word that it did got lost, which nobody at either end can see.
+  @Test func aPageWhoseAnswerGotLostIsNeverAtTheSchoolTwice() async throws {
+    let flow = AnswerFlow(school)
+    school.loses = 1
+    flow.send([page(1)])
+    try await until { flow.doing == nil }
+    #expect(flow.problem == .fileNotSent)
+    flow.sendAgain()
+    try await until { flow.doing == nil }
+    #expect(flow.problem == nil)
+    #expect(!flow.hasUnsent)
+    #expect(school.papers == ["paper-1"])
+
+    // Or they pick it again.
+    school.loses = 1
+    flow.send([page(2)])
+    try await until { flow.doing == nil }
+    flow.send([page(2)])
+    try await until { flow.doing == nil }
+    #expect(!flow.hasUnsent)
+    #expect(school.papers == ["paper-1", "paper-2"])
+  }
+
+  @Test func aPageThatCantGoTakesNoOtherWithIt() async throws {
+    let flow = AnswerFlow(school)
+    school.unusable = SchoolRefusal(code: "REFUSED", reason: "unreadable")
+    flow.send([page(1), { .tooBig }, page(2)])
+    try await until { flow.doing == nil }
+    #expect(school.papers == ["paper-1"])
+    #expect(flow.problem == .fileTooBig)
+    // Neither would ever get through, so neither is offered again.
+    #expect(!flow.hasUnsent)
+  }
+
+  private func page(_ number: UInt8) -> @Sendable () async -> PickedFile {
+    { .ready(FileToSend(name: "photo.jpg", type: "image/jpeg", data: Data([number]))) }
+  }
+
   @Test func aTimeSomebodyElseTookSaysSoAndReadsTheTimesAgain() async throws {
     let flow = AnswerFlow(school)
     school.booking = SchoolRefusal(code: "REFUSED", reason: "taken")
@@ -225,27 +263,45 @@ private func until(_ isTrue: () -> Bool) async throws {
 
 @MainActor
 private final class FakeSchool: FamilyAnswering {
-  static let kept = StoredFile(pathname: "schools/voice.m4a", proof: "proof")
+  static let kept = StoredFile(pathname: "voice", proof: "proof")
 
   var after = AfterAnswer.known
   var fails = false
   var isHeld = false
   var spoken: SpokenWords?
   var booking: SchoolRefusal?
+  /// Said of the first page alone.
+  var unusable: SchoolRefusal?
+  /// How many answers it saves and the phone never hears about.
+  var loses = 0
+  private(set) var papers: [String] = []
+  private var uploads = 0
   private(set) var answered: [(answer: FamilyAnswer, key: UUID)] = []
 
   func answer(_ answer: FamilyAnswer, key: UUID) async -> MutationResult<SchoolAnswer<AfterAnswer>>
   {
     answered.append((answer, key))
     while isHeld { await Task.yield() }
+    if let paper = answer.file?.pathname, !papers.contains(paper) { papers.append(paper) }
+    if loses > 0 {
+      loses -= 1
+      return .failed(.network)
+    }
     return fails ? .failed(.network) : .done(.done(after))
   }
 
-  func keep(_ file: FamilyFile) async -> MutationResult<SchoolAnswer<StoredFile>> {
-    .done(.done(Self.kept))
+  /// Each upload is another file to it, whatever is in it.
+  func keep(_ file: FileToSend) async -> MutationResult<SchoolAnswer<StoredFile>> {
+    if file.type == "audio/mp4" { return .done(.done(Self.kept)) }
+    if let unusable {
+      self.unusable = nil
+      return .done(.refused(unusable))
+    }
+    uploads += 1
+    return .done(.done(StoredFile(pathname: "paper-\(uploads)", proof: "proof")))
   }
 
-  func hear(_ voice: FamilyFile) async -> MutationResult<SchoolAnswer<SpokenWords>> {
+  func hear(_ voice: FileToSend) async -> MutationResult<SchoolAnswer<SpokenWords>> {
     spoken.map { .done(.done($0)) } ?? .failed(.unavailable)
   }
 

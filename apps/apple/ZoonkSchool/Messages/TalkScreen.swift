@@ -174,7 +174,9 @@ private struct SaidView: View {
       if let picked {
         SaidBubble(words: picked, language: said.language, isMine: !said.isMine)
           .frame(maxWidth: .infinity, alignment: said.isMine ? .leading : .trailing)
-      } else if let answer = said.answer?.value1, !answer.papers.isEmpty {
+      }
+
+      if let answer = said.answer?.value1, !answer.papers.isEmpty {
         TheirFiles(
           deliveryID: said.deliveryId, papers: answer.papers, mayOpen: answer.mayOpenPapers,
           isMine: !said.isMine
