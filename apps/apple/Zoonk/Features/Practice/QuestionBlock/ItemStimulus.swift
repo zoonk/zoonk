@@ -37,37 +37,35 @@ struct ItemSetStimulusView: View {
 private struct SetPlace: View {
   let set: PracticeItemSet
 
-  var body: some View {
+  var body: some View { Chip(label) }
+
+  private var label: Text {
     let position = set.position + 1
 
-    Group {
-      switch set.kind {
-      case .audio:
+    return switch set.kind {
+    case .audio:
+      Text(
+        "Question \(position) of \(set.count) on this recording", tableName: "Practice",
+        comment: "Where a question sits among the questions about the same recording.")
+    case .case:
+      Text(
+        "Question \(position) of \(set.count) on this case", tableName: "Practice",
+        comment: "Where a question sits among the questions about the same case.")
+    case .chart:
+      if case .map = set.visual {
         Text(
-          "Question \(position) of \(set.count) on this recording", tableName: "Practice",
-          comment: "Where a question sits among the questions about the same recording.")
-      case .case:
+          "Question \(position) of \(set.count) on this map", tableName: "Practice",
+          comment: "Where a question sits among the questions about the same map.")
+      } else {
         Text(
-          "Question \(position) of \(set.count) on this case", tableName: "Practice",
-          comment: "Where a question sits among the questions about the same case.")
-      case .chart:
-        if case .map = set.visual {
-          Text(
-            "Question \(position) of \(set.count) on this map", tableName: "Practice",
-            comment: "Where a question sits among the questions about the same map.")
-        } else {
-          Text(
-            "Question \(position) of \(set.count) on this chart", tableName: "Practice",
-            comment: "Where a question sits among the questions about the same chart.")
-        }
-      case .text:
-        Text(
-          "Question \(position) of \(set.count) on this text", tableName: "Practice",
-          comment: "Where a question sits among the questions about the same text.")
+          "Question \(position) of \(set.count) on this chart", tableName: "Practice",
+          comment: "Where a question sits among the questions about the same chart.")
       }
+    case .text:
+      Text(
+        "Question \(position) of \(set.count) on this text", tableName: "Practice",
+        comment: "Where a question sits among the questions about the same text.")
     }
-    .typeStyle(.meta.weight(.medium))
-    .foregroundStyle(.mutedForeground)
   }
 }
 

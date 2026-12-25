@@ -53,6 +53,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -288,10 +289,14 @@ private fun ListeningPlayer(
                     val total = durationMs ?: 0
                     Meter(if (total > 0) elapsedMs / total.toFloat() else 0f)
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        val style = MaterialTheme.typography.labelSmall.withTabularFigures()
+                        val style = MaterialTheme.zoonkType.data
                         val color = MaterialTheme.colorScheme.onSurfaceVariant
                         Text(
-                            stringResource(R.string.listening_elapsed, formatClock(elapsedMs), formatClock(total)),
+                            stringResource(
+                                R.string.listening_elapsed,
+                                formatClock(nearestSecond(elapsedMs)),
+                                formatClock(nearestSecond(total)),
+                            ),
                             color = color,
                             style = style,
                         )
@@ -345,5 +350,8 @@ private fun Fold(
         if (open) content()
     }
 }
+
+/** `formatClock` rounds up, for a countdown; a recording's times go to the nearest second, as main's do. */
+private fun nearestSecond(millis: Long) = (millis + 500) / 1000 * 1000
 
 private const val TICK_MS = 250L
