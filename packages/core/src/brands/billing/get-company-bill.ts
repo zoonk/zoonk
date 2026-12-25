@@ -43,7 +43,6 @@ function toPlanStatus(subscription: Subscription | undefined): CompanyPlanStatus
     : { status: "active" };
 }
 
-/** Edits whose pictures or audio wait, and lessons whose rewrite does. */
 async function countWaiting(organizationId: string): Promise<CompanyMonth["waiting"]> {
   const [changes, flagged, approved] = await Promise.all([
     db.$count(

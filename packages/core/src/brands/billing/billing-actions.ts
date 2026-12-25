@@ -14,7 +14,6 @@ function defineBillingAction(ask: BillingPress["ask"]) {
   });
 }
 
-/** Straight to Stripe's page. */
 export const subscribeCompany = defineBillingAction("subscribe");
 
 /**
@@ -26,5 +25,4 @@ export const resumeCompanyPlan = defineBillingAction("resume");
 /** Keeps the month that's paid, and resuming undoes it until then. */
 export const cancelCompanyPlan = defineBillingAction("cancel");
 
-/** The card, the billing details and every invoice, on Stripe's own page. */
 export const openBillingPortal = defineBillingAction("openPortal");
