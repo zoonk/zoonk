@@ -24,7 +24,6 @@ import { type ComputedPath } from "./compute-path";
 import { loadStartedItemIds } from "./load-path-inputs";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
-import { toStoredGraph } from "./stored-graph";
 
 async function maintainChanges({
   context,
@@ -132,7 +131,7 @@ async function writePathMetadata({
     .update(tables.plans)
     .set({
       ...(owesNew && { connectionsCheckedAt: null }),
-      graph: toStoredGraph(graph),
+      graph,
       inputsKey: computed.inputsKey,
       lastStage: built.lastStage,
       settings: state.settings,
