@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { type ContentFix, type TeamsProposal, type TransactionClient } from "@zoonk/db";
-import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
+import { type StoredChange } from "../../content-fixes/contract";
 import { systemDb } from "../access/system-db";
 import { type ProposalPayload, payloadSchema } from "./proposal-contract";
 
@@ -43,12 +43,17 @@ function listFixParts({ changes, id }: ReadFix): Part[] {
   return [...new Map(parts.map((part) => [part.id, part])).values()];
 }
 
-function toProposal(row: TeamsProposal, stored: readonly ContentFix[]): Proposal {
-  const fixes = stored.map((fix) => ({
-    ...fix,
-    changes: contentFixChangesSchema.parse(fix.changes),
-  }));
+/** Checking a stored change loads every kind of change there is, and most companies have none waiting. */
+async function readFixes(stored: readonly ContentFix[]): Promise<ReadFix[]> {
+  if (stored.length === 0) {
+    return [];
+  }
 
+  const { contentFixChangesSchema } = await import("../../content-fixes/contract");
+  return stored.map((fix) => ({ ...fix, changes: contentFixChangesSchema.parse(fix.changes) }));
+}
+
+function toProposal(row: TeamsProposal, fixes: ReadFix[]): Proposal {
   const payload = payloadSchema.parse(row.payload);
   const { situation } = payload;
 
@@ -87,7 +92,7 @@ export async function readProposals(
         })
       : [];
 
-  const byBatch = Map.groupBy(stored, ({ batchId }) => batchId);
+  const byBatch = Map.groupBy(await readFixes(stored), ({ batchId }) => batchId);
   return rows.map((row) => toProposal(row, byBatch.get(row.batchId ?? "") ?? []));
 }
 

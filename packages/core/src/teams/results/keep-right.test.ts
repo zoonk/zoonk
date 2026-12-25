@@ -9,7 +9,8 @@ import { readHistory } from "../settings/history";
 import { askKeepers } from "../today/company-day";
 import { getKeeperDay } from "../trainings/change-training";
 import { askForFix } from "./ask-for-fix";
-import { checkLessonToKeep, listToKeepRight, openLessonToKeep, seeToKeepRight } from "./keep-right";
+import { checkLessonToKeep, openLessonToKeep, seeToKeepRight } from "./keep-right";
+import { listToKeepRight } from "./list-to-keep-right";
 import { sayStillRight } from "./say-still-right";
 
 const DAY = new Date("2026-06-03");

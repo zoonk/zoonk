@@ -25,7 +25,7 @@ import { findBrandSubscription } from "./subscription";
 vi.unmock("../../users/get-session");
 
 const account = vi.hoisted(() => vi.fn());
-vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
+vi.mock("@zoonk/auth/session-reader", () => ({ sessionReader: { api: { getSession: account } } }));
 
 function visit(host: string, forwarded?: string) {
   vi.mocked(headers).mockResolvedValue(

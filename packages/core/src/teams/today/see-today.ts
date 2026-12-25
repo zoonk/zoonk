@@ -8,6 +8,7 @@ import { isBack, listComingBack } from "../../practice/coming-back";
 import { PRACTICE_MINUTES } from "../../practice/practice-minutes";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
+import { readReturns, readTimeZone } from "../lessons/_utils/read-returns";
 import {
   type Given,
   type OutlinedCourse,
@@ -16,7 +17,6 @@ import {
   outlineCourses,
 } from "../lessons/given";
 import { readNeeds } from "../lessons/read-needs";
-import { readReturns, readTimeZone } from "../lessons/returns";
 import { myMonthTodaySchema, readMyMonthToday } from "../path/my-month";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";

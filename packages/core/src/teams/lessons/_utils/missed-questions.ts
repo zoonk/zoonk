@@ -1,6 +1,6 @@
 import { type TeamsOwnAnswer } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { isMarked, readSavedAnswer } from "./own-answers";
+import { isMarked, readVerdict } from "./saved-verdict";
 
 const MOST_RETURNS_A_DAY = 4;
 
@@ -21,7 +21,7 @@ export function findMissed(
 
   const missed = [...byScreen.values()].flatMap((rows) => {
     const marked = rows
-      .map((row) => ({ ...row, ...readSavedAnswer(row) }))
+      .map((row) => ({ ...row, verdict: readVerdict(row) }))
       .filter((row) => isMarked(row))
       .toSorted((a, b) => Number(a.createdAt) - Number(b.createdAt));
 

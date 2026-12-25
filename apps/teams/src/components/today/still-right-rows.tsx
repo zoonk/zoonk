@@ -1,6 +1,6 @@
-import { getToKeepRight } from "@/lib/keep-right";
 import { getMyCompany } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
+import { getToKeepRight } from "@/lib/today-reads";
 import { getStillRightPath } from "@/lib/training-paths";
 import {
   ListGroup,

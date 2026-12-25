@@ -6,7 +6,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
-import { readTimeZone } from "../lessons/returns";
+import { readTimeZone } from "../lessons/_utils/read-returns";
 import { toWeekday } from "../work/_utils/days";
 import { countWorkingDays } from "./_utils/month-days";
 import { type Month, type MonthItem, isOver, readMonth } from "./_utils/read-month";
