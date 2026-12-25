@@ -217,8 +217,7 @@ private fun String.placeOf(
         ?: -1
 }
 
-private fun String.startsContraction(end: Int): Boolean =
-    getOrNull(end) in listOf('\'', '’') && getOrNull(end + 1)?.isLetter() == true
+private fun String.startsContraction(end: Int): Boolean = getOrNull(end) in listOf('\'', '’') && getOrNull(end + 1)?.isLetter() == true
 
 private val WORD_CHARACTER = Regex("[\\p{L}\\p{M}\\p{N}]")
 
