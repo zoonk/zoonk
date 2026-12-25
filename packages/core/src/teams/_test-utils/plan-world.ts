@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type ContractPayment, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_HOUR } from "@zoonk/utils/date";
+import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
@@ -18,15 +18,13 @@ import {
   type ContractInput,
   type PAY_EVERY_MONTHS,
 } from "../../contracts/contract-terms";
-import { runTeamsCapability } from "../access/run-teams-capability";
 import { hasLivePlan } from "../has-live-plan";
 import { holdForCompany } from "../money/hold-for-company";
-import { seeAi, seeBill } from "../money/see-bill";
 import { cancelTeamsPlan, endTeamsCard, resumeTeamsPlan } from "../money/teams-checkout";
 import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
 import { setMoney } from "./paying-team";
 import { readAsked, readLedger } from "./read-money";
-import { signedInAs } from "./sign-in";
+import { makeReads } from "./read-pages";
 import { makeCompany } from "./teams-world";
 
 const MORNING = 10;
@@ -151,6 +149,14 @@ async function join(
   await database.insert(tables.teamsStays).values({ fromDay: toDay(day), personId });
 }
 
+/** As a card has from before we kept it. */
+async function forgetFirstDay(organizationId: string): Promise<void> {
+  await db
+    .update(tables.subscriptions)
+    .set({ startedAt: null })
+    .where(eq(tables.subscriptions.referenceId, organizationId));
+}
+
 /**
  * One company, its card and its contracts, moved through days that a test names. Everything is ours but Stripe and
  * the staff's passkey, which the test file mocks. Each of its days starts at ten in the morning where it is.
@@ -187,9 +193,10 @@ export async function makePlanWorld({
   }
 
   const listCards = () => fake.rows.subscriptions.map(({ id }) => id);
+  const listAlive = () => fake.rows.subscriptions.filter((one) => one.ended_at === null);
 
   const card = { isDeclined: false };
-  const getCardId = () => listCards().at(-1) ?? "";
+  const getCardId = () => listAlive()[0]?.id ?? "";
 
   /** The news of the payment that failed comes after it was paid, and twice: what counts is how it is now. */
   async function payFailedCard() {
@@ -240,27 +247,25 @@ export async function makePlanWorld({
     return result;
   }
 
-  async function payByCard() {
-    card.isDeclined = false;
-    const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+  /** Stripe's side of it, before anybody tells us. */
+  function buyCard(startsAt = new Date()): string {
+    if (listAlive().length === 0) {
+      card.isDeclined = false;
+    }
+
+    const { id } = fake.addSubscription({ customer, organizationId, startsAt });
 
     fake.set("subscriptions", id, {
+      created: Math.floor(startsAt.getTime() / MS_PER_SECOND),
       currency,
       metadata: { kind: "company", organizationId, personCents: String(CARD_CENTS) },
     });
 
-    await syncCompanySubscription(id);
-  }
-
-  async function readBill() {
-    const answer = await signedInAs(owner.id, () =>
-      runTeamsCapability({ capability: seeBill, company: address, sent: {} }),
-    );
-
-    return seeBill.output.parse(answer.status === "ready" ? answer.data : null);
+    return id;
   }
 
   return {
+    ...makeReads(owner.id, address),
     agree,
     at,
     cancelCard: () => cancelTeamsPlan(organizationId),
@@ -281,6 +286,14 @@ export async function makePlanWorld({
       fake.fail(customer, times);
     },
     fake,
+    forgetFirstDay: () => forgetFirstDay(organizationId),
+    /** Every event of its cards comes now, and each of them twice. */
+    hearAgain: async () => {
+      for (const id of [...listCards(), ...listCards()]) {
+        // oxlint-disable-next-line no-await-in-loop -- One after the other is what's checked.
+        await handleCompanyEvent(companyEvent("subscription", id));
+      }
+    },
     hearNews: () => safeAsync(turnClock),
     isOpenOn: async (day: string) => {
       at(day, NIGHT);
@@ -294,17 +307,19 @@ export async function makePlanWorld({
       [...given].find(([, id]) => id === contractId)?.[0] ?? contractId,
     organizationId,
     passHour,
-    payByCard,
+    payByCard: () => syncCompanySubscription(buyCard()),
     payFailedCard,
-    readAi: async () => {
-      const answer = await signedInAs(owner.id, () =>
-        runTeamsCapability({ capability: seeAi, company: address, sent: {} }),
-      );
+    /** Its events come in the wrong order, and each of them twice. */
+    payTwice: async () => {
+      const first = buyCard(new Date(Date.now() - MS_PER_MINUTE));
+      const second = buyCard();
 
-      return seeAi.output.parse(answer.status === "ready" ? answer.data : null);
+      for (const id of [second, first, second, first]) {
+        // oxlint-disable-next-line no-await-in-loop -- One after the other is what's checked.
+        await handleCompanyEvent(companyEvent("subscription", id));
+      }
     },
-    readAsked: () => readAsked({ fake, given, organizationId }),
-    readBill,
+    readAsked: () => readAsked({ fake, given, organizationId, timeZone }),
     readLedger: () => readLedger(organizationId),
     receive: async (
       name: string,
@@ -312,7 +327,7 @@ export async function makePlanWorld({
       paidOn = dueOn,
       kind?: ContractPayment["kind"],
     ) => {
-      const { payments } = await readAsked({ fake, given, organizationId });
+      const { payments } = await readAsked({ fake, given, organizationId, timeZone });
 
       const payment = payments.find(
         (one) => one.contract === name && one.dueOn === dueOn && (!kind || one.kind === kind),
@@ -324,8 +339,9 @@ export async function makePlanWorld({
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
     /** It stops trying the card, and ends the plan. */
     stopTrying: async () => {
-      await fake.client.subscriptions.cancel(getCardId());
-      await syncCompanySubscription(getCardId());
+      const id = getCardId();
+      await fake.client.subscriptions.cancel(id);
+      await syncCompanySubscription(id);
     },
   };
 }

@@ -4,7 +4,7 @@ import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { readPlans } from "../../contracts/read-plans";
+import { hasNoDay } from "../../contracts/card";
 import { TEAMS_PLAN } from "../../teams/money/_utils/teams-plan";
 import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
 import { letWaitingIn } from "../../teams/people/let-waiting-in";
@@ -18,8 +18,11 @@ import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
 import { billContractPeriods } from "./bill-contract-period";
 import { billPeriod } from "./bill-period";
-import { cancelOverCard } from "./cancel-over-card";
-import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
+import {
+  type SavedSubscription,
+  readCompanyId,
+  saveCompanySubscription,
+} from "./save-company-subscription";
 import { tidyBill } from "./tidy-bill";
 import type Stripe from "stripe";
 
@@ -54,6 +57,38 @@ async function billEndedPeriods({
 }
 
 /**
+ * A card that another plan took the days of is over here whatever Stripe says, and we owe Stripe to cancel it. Every
+ * event and the hourly run ask, until it answers. One that never opened anything gives back what it cost, whenever that
+ * was paid and whether it still runs. True when it canceled one now.
+ */
+async function endTaken({ card, isKept, subscription }: SavedSubscription): Promise<boolean> {
+  if (!card?.isOver || !card.isTaken) {
+    return false;
+  }
+
+  const isUnused = !isKept || hasNoDay(card);
+
+  // The money first: a run that dies here finds the plan still going, and gives nothing back twice.
+  if (isUnused) {
+    await refundMonth({ subscription });
+  }
+
+  if (subscription.ended_at !== null) {
+    return false;
+  }
+
+  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
+
+  if (isUnused) {
+    reportFailure("A company paid by card beside another plan, so the card's plan was stopped", {
+      tags: { "stripe.subscription": subscription.id },
+    });
+  }
+
+  return true;
+}
+
+/**
  * Brings one company subscription up to date from what Stripe says now: our copy of it, the bill of
  * its period, and every ended period that isn't on an invoice yet. Every event and the hourly run
  * call this, so a repeated, late or missed event ends in the same place.
@@ -62,7 +97,7 @@ async function billEndedPeriods({
  * checkout or a renewal paid after that bought nothing, so its money goes back, even when the
  * payment only succeeds once the plan is over.
  */
-export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
+async function syncOne(subscriptionId: string): Promise<void> {
   const found = await saveCompanySubscription(subscriptionId);
 
   if (!found) {
@@ -71,16 +106,17 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
 
   const lostAt = await findLostAt(found.organizationId);
 
-  const changed = lostAt ? await endPlan(found.subscription) : await cancelOverCard(found);
+  // What a card that never had a day cost goes back whether or not they still have their page.
+  const changed =
+    (await endTaken(found)) || (lostAt !== null && (await endPlan(found.subscription)));
+
+  if (!found.isKept) {
+    return;
+  }
 
   const saved = changed ? await saveCompanySubscription(subscriptionId) : found;
 
   if (!saved) {
-    return;
-  }
-
-  if (await endSecondSubscription(saved)) {
-    await saveCompanySubscription(subscriptionId);
     return;
   }
 
@@ -96,6 +132,58 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
   if (lostAt) {
     await refundMonth({ paidAfter: lostAt, subscription: saved.subscription });
   }
+}
+
+/** Theirs that still run or have a month to bill, and the newest one, the oldest first. */
+async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
+  const [{ data }, unbilled] = await Promise.all([
+    stripeClient.subscriptions.list({ customer, status: "all" }),
+    db.query.subscriptions.findMany({
+      columns: { stripeSubscriptionId: true },
+      where: { brandPeriods: { billedAt: { isNull: true } }, stripeCustomerId: customer },
+    }),
+  ]);
+
+  const waiting = new Set(unbilled.map(({ stripeSubscriptionId }) => stripeSubscriptionId));
+
+  const own = data
+    .filter((subscription) => readCompanyId(subscription) !== null)
+    .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
+
+  return own.filter(
+    ({ ended_at: endedAt, id }, index) =>
+      endedAt === null || waiting.has(id) || index === own.length - 1,
+  );
+}
+
+async function syncAll(customer: string): Promise<void> {
+  // One at a time: each closes periods the next one reads.
+  for (const { id } of await listOwn(customer)) {
+    // oxlint-disable-next-line no-await-in-loop -- Two subscriptions of one company share its bills.
+    await syncOne(id);
+  }
+}
+
+/**
+ * What an event or a press is about. Of two paid at once the first one stays, so the news of one we don't know yet
+ * has us read all of theirs, the oldest first, before anything is used on it.
+ */
+export async function syncCompanySubscription(stripeSubscriptionId: string): Promise<void> {
+  const known = await db.$count(
+    tables.subscriptions,
+    matching.subscriptions({ provider: "stripe", stripeSubscriptionId }),
+  );
+
+  if (known === 0) {
+    const subscription = await stripeClient.subscriptions.retrieve(stripeSubscriptionId);
+    const customer = getStripeId(subscription.customer);
+
+    if (readCompanyId(subscription) && customer) {
+      await syncAll(customer);
+    }
+  }
+
+  await syncOne(stripeSubscriptionId);
 }
 
 const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
@@ -125,59 +213,6 @@ async function endPlan(subscription: Stripe.Subscription): Promise<boolean> {
   }
 
   await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
-  return true;
-}
-
-/**
- * Two checkouts paid at once would charge the company every month twice, so the first stays and the
- * newer ends at once with its money back.
- */
-async function endSecondSubscription({
-  organizationId,
-  subscription,
-}: CompanySubscription): Promise<boolean> {
-  const { product } = await readBillTerms(db, organizationId);
-
-  const { cards } = await readPlans({
-    now: new Date(),
-    organizationIds: [organizationId],
-    product,
-  });
-
-  const over = new Set(cards.flatMap((card) => (card.isOver ? card.stripeSubscriptionId : [])));
-
-  const hasOther = cards.some(
-    ({ isOver, stripeSubscriptionId }) => !isOver && stripeSubscriptionId !== subscription.id,
-  );
-
-  if (!hasOther || !LIVE_STATUSES.has(subscription.status)) {
-    return false;
-  }
-
-  const { data } = await stripeClient.subscriptions.list({
-    customer: getStripeId(subscription.customer) ?? undefined,
-    status: "all",
-  });
-
-  // One a contract ended isn't the first, though Stripe hasn't heard yet.
-  const [first] = data
-    .filter(
-      (entry) =>
-        LIVE_STATUSES.has(entry.status) && readCompanyId(entry) !== null && !over.has(entry.id),
-    )
-    .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
-
-  if (!first || first.id === subscription.id) {
-    return false;
-  }
-
-  await refundMonth({ subscription });
-  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
-
-  reportFailure("A company paid for its plan twice, so the second was refunded", {
-    tags: { "stripe.subscription": subscription.id },
-  });
-
   return true;
 }
 
@@ -244,25 +279,8 @@ async function syncWithStripe(organizationId: string): Promise<void> {
     where: { id: organizationId },
   });
 
-  if (!company?.stripeCustomerId) {
-    return;
-  }
-
-  const { data } = await stripeClient.subscriptions.list({
-    customer: company.stripeCustomerId,
-    status: "all",
-  });
-
-  const own = data
-    .filter((subscription) => readCompanyId(subscription) !== null)
-    .toSorted((a, b) => b.created - a.created);
-
-  const current = own.filter((subscription, index) => index === 0 || !subscription.ended_at);
-
-  // One at a time: each closes periods the next one reads.
-  for (const { id } of current) {
-    // oxlint-disable-next-line no-await-in-loop -- Two subscriptions of one company share its bills.
-    await syncCompanySubscription(id);
+  if (company?.stripeCustomerId) {
+    await syncAll(company.stripeCustomerId);
   }
 }
 

@@ -1,14 +1,14 @@
 import "server-only";
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { pressBilling } from "../../brands/billing/ask-billing";
-import { findLivePlan } from "../../companies/money/find-live-plan";
-import { isAhead } from "../../contracts/contract";
+import { findCard } from "../../contracts/card";
+import { isAhead, isRunning } from "../../contracts/contract";
 import { readContracts } from "../../contracts/read-contracts";
+import { readPlans } from "../../contracts/read-plans";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
-import { hasLivePlan } from "../has-live-plan";
 import { authorizePayer } from "../money/change-plan";
 
 export const seeClosing = defineTeamsRead({
@@ -18,12 +18,12 @@ export const seeClosing = defineTeamsRead({
   output: z.object({ closedAt: z.date().nullable(), paysByCard: z.boolean() }),
   reach: "company",
   run: async ({ actor: { organizationId }, db: client, now }) => {
-    const [{ closedAt }, plan] = await Promise.all([
+    const [{ closedAt }, { cards }] = await Promise.all([
       client.query.teamsCompanies.findFirst().then(foundRow),
-      findLivePlan(db, { now, organizationId, product: "teams" }),
+      readPlans({ now, organizationIds: [organizationId], product: "teams" }),
     ]);
 
-    return { closedAt, paysByCard: plan?.provider === "stripe" };
+    return { closedAt, paysByCard: findCard(cards)?.endedAt === null };
   },
   tool: false,
 });
@@ -36,7 +36,17 @@ const markClosed = defineTeamsChange({
   output: z.object({}),
   reach: "company",
   run: async ({ actor, db: client, now, tx }) => {
-    if (await hasLivePlan(actor.organizationId, { db: tx, now })) {
+    const { organizationId } = actor;
+
+    const plans = await readPlans({
+      db: tx,
+      now,
+      organizationIds: [organizationId],
+      product: "teams",
+    });
+
+    // A card that ended has the rest of today, and one that didn't would go on asking for money.
+    if (plans.contracts.some((one) => isRunning(one)) || findCard(plans.cards)?.endedAt === null) {
       return refuse("contract");
     }
 

@@ -157,6 +157,26 @@ function findPlan(stripeSubscriptionId: string) {
   return db.query.subscriptions.findFirst({ where: { stripeSubscriptionId } }).then(foundRow);
 }
 
+/** One with a plan our team agreed on, which ended this many days from now when it says so. */
+async function contractedBrand(endsIn?: number) {
+  const { organization, owner } = await brandSiteFixture();
+  const organizationId = organization.id;
+  const customer = `cus_${organizationId}`;
+
+  await db
+    .update(tables.organizations)
+    .set({ stripeCustomerId: customer })
+    .where(eq(tables.organizations.id, organizationId));
+
+  await contractFixture({
+    endedOn: endsIn === undefined ? null : new Date(Date.now() + endsIn * MS_PER_DAY),
+    organizationId,
+    product: "brands",
+  });
+
+  return { customer, organization, organizationId, owner };
+}
+
 describe("a company's invoices", () => {
   beforeEach(() => {
     setAiPrice();
@@ -443,17 +463,7 @@ describe("a company's invoices", () => {
   });
 
   it("gives back a plan paid by card beside a contract, and opens no checkout for one", async () => {
-    const { organization, owner } = await brandSiteFixture();
-    const organizationId = organization.id;
-    const customer = `cus_${organizationId}`;
-
-    await db
-      .update(tables.organizations)
-      .set({ stripeCustomerId: customer })
-      .where(eq(tables.organizations.id, organizationId));
-
-    await contractFixture({ organizationId, product: "brands" });
-
+    const { customer, organization, organizationId, owner } = await contractedBrand();
     const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
     const event = companyEvent("subscription", id);
     await handleCompanyEvent(event);
@@ -476,28 +486,102 @@ describe("a company's invoices", () => {
     });
   });
 
-  it("gives back a plan paid during a contract, when we hear of it after that contract ended", async () => {
+  it.each([
+    ["runs still", false],
+    ["ended already", true],
+  ])(
+    "gives back a plan paid during a contract that ended since, when it %s",
+    async (_, hasEnded) => {
+      const { customer, organizationId } = await contractedBrand(-1);
+
+      const { id } = fake.addSubscription({
+        customer,
+        organizationId,
+        startsAt: new Date(Date.now() - 3 * MS_PER_DAY),
+      });
+
+      if (hasEnded) {
+        await fake.client.subscriptions.cancel(id);
+      }
+
+      await handleCompanyEvent(companyEvent("subscription", id));
+      await handleCompanyEvent(companyEvent("subscription", id));
+      await reconcileCompanyBill(organizationId);
+
+      expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+      expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+    },
+  );
+
+  it("gives back a plan paid beside a contract after the page was taken down", async () => {
+    const { customer, organizationId } = await contractedBrand();
+
+    await db
+      .update(tables.brandSites)
+      .set({ removedAt: new Date(Date.now() - MS_PER_MINUTE) })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
+    const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
+    await handleCompanyEvent(companyEvent("checkout.session", id));
+    await handleCompanyEvent(companyEvent("checkout.session", id));
+
+    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+    expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+  });
+
+  it("starts a plan once the bank confirms its first payment, and asks nothing before", async () => {
     const { organization } = await brandSiteFixture();
-    const organizationId = organization.id;
-    const customer = `cus_${organizationId}`;
-    const paidAt = new Date(Date.now() - 3 * MS_PER_DAY);
+    const customer = `cus_${organization.id}`;
 
     await db
       .update(tables.organizations)
       .set({ stripeCustomerId: customer })
-      .where(eq(tables.organizations.id, organizationId));
+      .where(eq(tables.organizations.id, organization.id));
 
-    await contractFixture({
-      endedOn: new Date(Date.now() - MS_PER_DAY),
-      organizationId,
-      product: "brands",
+    const { id } = fake.addSubscription({
+      customer,
+      organizationId: organization.id,
+      startsAt: new Date(),
     });
 
-    const { id } = fake.addSubscription({ customer, organizationId, startsAt: paidAt });
+    fake.set("subscriptions", id, { status: "incomplete" });
+    await handleCompanyEvent(companyEvent("subscription", id));
+    await reconcileCompanyBill(organization.id);
+
+    await expect(findPlan(id)).resolves.toMatchObject({ status: "incomplete" });
+
+    await expect(
+      db.$count(tables.brandPeriods, eq(tables.brandPeriods.organizationId, organization.id)),
+    ).resolves.toBe(0);
+
+    fake.set("subscriptions", id, { status: "active" });
     await handleCompanyEvent(companyEvent("subscription", id));
 
-    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
+    await expect(getBillPeriod(organization.id)).resolves.toMatchObject({ closedAt: null });
+  });
+
+  it("gives back what's paid once we canceled a plan beside a contract", async () => {
+    const { customer, organizationId } = await contractedBrand();
+
+    const { id, latest_invoice: invoice } = fake.addSubscription({
+      customer,
+      organizationId,
+      startsAt: new Date(),
+    });
+
+    fake.set("subscriptions", id, { status: "incomplete" });
+    fake.set("invoices", String(invoice), { payments: { data: [] }, status: "open" });
+    await handleCompanyEvent(companyEvent("invoice", id));
+
     expect(fake.rows.subscriptions).toMatchObject([{ status: "canceled" }]);
+    expect(fake.rows.refunds).toStrictEqual([]);
+
+    fake.set("invoices", String(invoice), { payments: { data: [paidNow()] }, status: "paid" });
+    await handleCompanyEvent(companyEvent("invoice", id));
+    fake.forgetKeys();
+    await handleCompanyEvent(companyEvent("invoice", id));
+
+    expect(fake.rows.refunds).toMatchObject([{ amount: 4900 }]);
   });
 
   it("keeps a cancellation when an older look at Stripe is saved after it", async () => {

@@ -52,11 +52,11 @@ export async function pauseCard(
   }
 }
 
-/** Stripe says it's paid: before it closed, as if it never failed, or it opens now. True when it was closed. */
+/** Stripe says it's paid: before it closed, as if it never failed, or it opens now. */
 export async function resumeCard(
   tx: TransactionClient,
   { now, subscriptionId }: Pick<Card, "now" | "subscriptionId">,
-): Promise<boolean> {
+): Promise<void> {
   await tx
     .update(tables.brandPeriods)
     .set({ pausedAt: null })
@@ -64,35 +64,13 @@ export async function resumeCard(
       matching.brandPeriods({ pausedAt: { gt: now }, resumedAt: { isNull: true }, subscriptionId }),
     );
 
-  const count =
-    (
-      await tx
-        .update(tables.brandPeriods)
-        .set({ resumedAt: now })
-        .where(
-          matching.brandPeriods({
-            pausedAt: { isNotNull: true },
-            resumedAt: { isNull: true },
-            subscriptionId,
-          }),
-        )
-    ).rowCount ?? 0;
-
-  return count > 0;
-}
-
-/** The month it was paid in, when it failed in an earlier one: its first days were closed too. */
-export async function openLateMonth(
-  tx: TransactionClient,
-  { now, startsAt, subscriptionId }: Omit<Card, "status">,
-): Promise<void> {
   await tx
     .update(tables.brandPeriods)
-    .set({ pausedAt: startsAt, resumedAt: now })
+    .set({ resumedAt: now })
     .where(
       matching.brandPeriods({
-        pausedAt: { isNull: true },
-        startsAt: { eq: startsAt },
+        pausedAt: { isNotNull: true },
+        resumedAt: { isNull: true },
         subscriptionId,
       }),
     );

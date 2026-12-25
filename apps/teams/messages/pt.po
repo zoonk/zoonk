@@ -10410,12 +10410,6 @@ msgstr "quantas pessoas trabalham lá"
 
 #. In a company's history, after “changed”: a part of the company's page that somebody changed.
 #: src/lib/history/company-words.ts
-msgctxt "history.EIusPt"
-msgid "the time zone"
-msgstr "o fuso horário"
-
-#. In a company's history, after “changed”: a part of the company's page that somebody changed.
-#: src/lib/history/company-words.ts
 msgctxt "history.wFuc3p"
 msgid "words we never use"
 msgstr "as palavras que a gente nunca usa"

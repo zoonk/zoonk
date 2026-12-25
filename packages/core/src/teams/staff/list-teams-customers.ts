@@ -72,7 +72,7 @@ async function withMonths(
     organizationIds: customers.map(({ id }) => id),
   });
 
-  // The oldest first, so of a card and the contract that ended it today, the contract's is the one kept.
+  // The oldest first, so of a card that ends today and one bought since, the new one's is kept.
   const byCompany = new Map(months.toReversed().map((month) => [month.organizationId, month]));
 
   return customers.map((customer) => {

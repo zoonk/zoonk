@@ -59,8 +59,8 @@ const NEED_ORDER: TeamsNeed["kind"][] = [
 
 type Shown = Pick<TeamsCustomer, "endsOn" | "payHow" | "stage">;
 
-function describeCard({ isOver, lastDay, stopsOn }: Card): Shown {
-  return { endsOn: stopsOn ?? lastDay, payHow: "card", stage: isOver ? "ended" : "active" };
+function describeCard({ isOver, stopsOn }: Card): Shown {
+  return { endsOn: stopsOn, payHow: "card", stage: isOver ? "ended" : "active" };
 }
 
 function describeContract({ endsOn, payHow, stage, stopsOn }: Contract): Shown {

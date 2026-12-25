@@ -168,7 +168,7 @@ export async function checkNow({
   }).toStrictEqual({
     admin: {
       firstStart: model.getFirstStart(),
-      hasCard: Boolean(model.card?.knownFrom),
+      hasCard: model.hasCard(),
       lastDays: running && listLastDays(model, running),
       rows: sorted(rows),
       soFar: sorted(soFar),

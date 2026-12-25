@@ -8,7 +8,7 @@ import {
   listMonths,
   total,
 } from "./model-calendar";
-import { type ModelCard, type ModelContract, type PlanModel, getCardMonth } from "./plan-model";
+import { type ModelCard, type ModelContract, type PlanModel } from "./plan-model";
 
 export type Row = {
   cents: number;
@@ -21,6 +21,8 @@ export type Row = {
 };
 
 type SoFar = { cents: number; contract: string; dueOn: string; readyOn: string };
+/** `to` is the first day of the month after it, as Stripe writes a period. */
+export type CardLine = { cents: number; from: string; kind: string; to: string };
 type Bill = { cents: number; from: string; to: string };
 
 const CARD_PRICE = 500;
@@ -154,39 +156,36 @@ export function listExpected(model: PlanModel): { rows: Row[]; soFar: SoFar[] } 
 }
 
 function hasCardDay(model: PlanModel, card: ModelCard, day: string): boolean {
-  const earlier = model.cards.slice(0, model.cards.indexOf(card));
-
   return (
-    card.from <= day &&
+    model.getFirstDay(card) <= day &&
     (!card.end || day < card.end) &&
     !card.paused.some(([first, last]) => first <= day && day <= last) &&
     !(card === model.card && model.isPaused() && model.isPaused(day)) &&
-    !model.contracts.some((contract) => model.hasDay(contract, day)) &&
-    !earlier.some((one) => hasCardDay(model, one, day))
+    !model.contracts.some((contract) => model.hasDay(contract, day))
   );
 }
 
 /** The days of a card's month that are its own, and what they come to. */
 function listCardMonths(model: PlanModel, card: ModelCard) {
-  const months: { ai: number; days: string[]; index: number; people: number }[] = [];
+  const { aiUsed, from, knownFrom } = card;
 
-  for (let index = 0; getCardMonth(card, index).from <= (card.knownFrom ?? ""); index += 1) {
-    const { from, to } = getCardMonth(card, index);
-    const days = listDays(from, to).filter((day) => hasCardDay(model, card, day));
-    const whole = listDays(from, to).length;
-    const people = Math.round((CARD_PRICE * countPersonDays(model, days)) / whole);
-    months.push({ ai: card.aiUsed.get(index) ?? 0, days, index, people });
-  }
-
-  return months;
+  return (knownFrom ? listMonths(from, knownFrom) : []).map((month) => {
+    const whole = listDays(month.from, month.to);
+    const days = whole.filter((day) => hasCardDay(model, card, day));
+    const people = Math.round((CARD_PRICE * countPersonDays(model, days)) / whole.length);
+    return { ai: aiUsed.get(month.index) ?? 0, days, month, people };
+  });
 }
 
-/** Each line of the card's invoices, once all of them went out. */
-export function listCardLines(model: PlanModel): number[] {
+/** Each line of the card's invoices, for the month it was used in, once all of them went out. */
+export function listCardLines(model: PlanModel): CardLine[] {
   return model.cards
     .flatMap((card) => listCardMonths(model, card))
-    .flatMap(({ ai, people }) => [people, ai])
-    .filter((cents) => cents > 0);
+    .flatMap(({ ai, month, people }) => [
+      { cents: people, from: month.from, kind: "people", to: after(month.to, 1) },
+      { cents: ai, from: month.from, kind: "ai", to: after(month.to, 1) },
+    ])
+    .filter(({ cents }) => cents > 0);
 }
 
 /** Each month as its owner reads it, with the installments due in it. */
@@ -196,10 +195,11 @@ export function listBills(model: PlanModel): Bill[] {
   const byCard = model.cards.flatMap((card) =>
     listCardMonths(model, card)
       .filter(({ ai, days }) => ai > 0 || days.length > 0)
-      .map(({ ai, days, index, people }) => {
-        const { from } = getCardMonth(card, index);
-        return { cents: ai + people, from: days[0] ?? from, to: days.at(-1) ?? from };
-      }),
+      .map(({ ai, days, month: { from }, people }) => ({
+        cents: ai + people,
+        from: days[0] ?? from,
+        to: days.at(-1) ?? from,
+      })),
   );
 
   const byContract = model.contracts.flatMap((contract) => {

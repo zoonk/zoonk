@@ -66,6 +66,10 @@ async function Bills({
   return <PastBills bills={bills} pages={pages} received={received} />;
 }
 
+/** Whoever agreed on a plan with us isn't sold another. On a card's last day the next one is, and starts tomorrow. */
+const isForSale = (plan: Awaited<ReturnType<typeof getBill>>["plan"]) =>
+  !plan.next && (plan.kind === "none" || (plan.kind === "card" && plan.isLastDay));
+
 async function Bill({ params, searchParams }: Props) {
   const { company } = await params;
 
@@ -79,8 +83,7 @@ async function Bill({ params, searchParams }: Props) {
   const { bills, currency, month, plan, received } = bill;
   // One amount for everybody, paid when it was agreed, has no month to add up.
   const isOnePrice = plan.kind === "contract" && plan.unit === "everyone";
-  // Whoever agreed on a plan with us isn't sold another.
-  const isOffered = plan.kind === "none" && !plan.next && closedAt === null;
+  const isOffered = isForSale(plan) && closedAt === null;
 
   if (plan.kind === "none" && !plan.next && search[PAID_PARAM]) {
     return <ConfirmingPayment company={company} />;
@@ -88,32 +91,27 @@ async function Bill({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-10">
-      {isOffered && <TeamPrice params={params} />}
       {closedAt && (
         <div className="flex flex-col items-start gap-5">
           <p className="text-title text-balance">{t("This company is closed")}</p>
           <OpenAgainButton company={company} />
         </div>
       )}
-      {plan.kind === "none" && <PlanNotice company={company} currency={currency} plan={plan} />}
-      {plan.kind !== "none" && (
+      <PlanNotice company={company} currency={currency} plan={plan} />
+      {bill.ceiling && <AiCeiling ceiling={bill.ceiling} />}
+      {month && (
         <>
-          <PlanNotice company={company} currency={currency} plan={plan} />
-          {bill.ceiling && <AiCeiling ceiling={bill.ceiling} />}
-          {month && (
-            <>
-              {!isOnePrice && (
-                <MonthTotal
-                  cents={month.totalCents}
-                  currency={month.currency}
-                  startsOn={month.firstDay}
-                />
-              )}
-              <MonthLines company={company} month={month} />
-            </>
+          {!isOnePrice && (
+            <MonthTotal
+              cents={month.totalCents}
+              currency={month.currency}
+              startsOn={month.firstDay}
+            />
           )}
+          <MonthLines company={company} month={month} />
         </>
       )}
+      {isOffered && <TeamPrice params={params} />}
       {plan.kind === "contract" && (
         <PageSection>
           <PageSectionTitle>{t("What was agreed")}</PageSectionTitle>
@@ -128,7 +126,7 @@ async function Bill({ params, searchParams }: Props) {
           </Suspense>
         </PageSection>
       )}
-      {plan.kind === "card" && <PlanActions company={company} plan={plan} />}
+      {plan.kind === "card" && !plan.isLastDay && <PlanActions company={company} plan={plan} />}
       {isOffered && <AddCardBar params={params} />}
     </div>
   );

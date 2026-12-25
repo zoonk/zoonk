@@ -5428,6 +5428,10 @@
                                 }
                               ]
                             },
+                            "isLastDay": {
+                              "type": "boolean",
+                              "description": "It ended today and works until midnight. One paid by card today starts tomorrow"
+                            },
                             "isPaused": {
                               "type": "boolean",
                               "description": "The card failed for a week, so nothing new starts until it's paid"
@@ -5524,6 +5528,7 @@
                           },
                           "required": [
                             "endsAt",
+                            "isLastDay",
                             "isPaused",
                             "isTheirsToKeep",
                             "kind",

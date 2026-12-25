@@ -1,11 +1,13 @@
 import { expect } from "vitest";
 import { checkNow } from "./check-plan";
 import { expectAllAsked } from "./expect-all-asked";
-import { CARD_MONTH, PlanModel } from "./plan-model";
+import { PlanModel } from "./plan-model";
 import { makePlanWorld } from "./plan-world";
 import { ACTIONS, type Turn, cancelCard } from "./random-actions";
 import { makeRandom } from "./random-numbers";
 
+/** So a month the card began is over too. */
+const LAST_DAYS = 62;
 const DAYS_TO_WAIT = { from: 1, to: 40 };
 const THINGS_DONE = { from: 4, to: 18 };
 const REAIS_PER_DOLLAR = 5;
@@ -30,23 +32,23 @@ async function passDays(turn: Turn, days: number, isDown: boolean): Promise<void
   let changed = false;
 
   for (let passed = 1; passed <= days; passed += 1) {
-    const hadCard = model.card !== null;
     const changes = model.turnDay();
     const isLast = passed === days;
     const isWatched = changes || isLast;
 
-    // Stripe turns a card's month at ten, and everything of ours turns at midnight.
-    if (isWatched && (!hadCard || model.getRunning()) && random.pick([true, false])) {
+    if (isWatched && random.pick([true, false])) {
       world.at(model.today, JUST_AFTER_MIDNIGHT);
       // oxlint-disable-next-line no-await-in-loop -- Days come one after the other.
       await checkNow(turn);
     }
 
+    // Stripe turns a card's month at ten, and everything of ours turns at midnight.
     if (isWatched || changed) {
       world.at(model.today, MORNING);
-      model.isCardHourPast = true;
+      model.isHourPast = true;
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await world.hearNews();
+      model.hear();
     }
 
     if ((isWatched || changed) && (!isDown || isLast)) {
@@ -82,7 +84,7 @@ async function finish(turn: Turn): Promise<void> {
   }
 
   await cancelCard(turn);
-  await passDays(turn, 2 * CARD_MONTH + 1, false);
+  await passDays(turn, LAST_DAYS, false);
   await checkNow(turn);
   await expectAllAsked(turn);
 }

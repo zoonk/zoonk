@@ -1,7 +1,7 @@
 import "server-only";
 import { type ContractProduct, type TransactionClient, db } from "@zoonk/db";
 import { PAUSES } from "../companies/money/card-pause";
-import { CARD_COLUMNS, type Card, describeCards, isOpen } from "./card";
+import { CARD_COLUMNS, type Card, type StoredCard, describeCards, isOpen } from "./card";
 import { type Contract, isRunning } from "./contract";
 import { CONTRACT_PLANS } from "./contract-terms";
 import { readContracts, readTimeZones } from "./read-contracts";
@@ -20,11 +20,14 @@ export type Plans = {
  */
 export async function readPlans({
   db: client = db,
+  heard,
   now,
   organizationIds,
   product,
 }: {
   db?: TransactionClient;
+  /** A card Stripe just told us of, which isn't saved yet. */
+  heard?: StoredCard;
   now: Date;
   organizationIds: readonly string[];
   product: ContractProduct;
@@ -53,7 +56,8 @@ export async function readPlans({
     readTimeZones(client, { organizationIds, product }),
   ]);
 
-  return { cards: describeCards(cards, { contracts, now, timeZoneOf: zones }), contracts };
+  const all = heard ? [...cards, heard] : cards;
+  return { cards: describeCards(all, { contracts, now, timeZoneOf: zones }), contracts };
 }
 
 export type PlanNow =

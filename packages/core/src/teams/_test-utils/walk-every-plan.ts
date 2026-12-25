@@ -1,7 +1,8 @@
 import { db, eq, tables } from "@zoonk/db";
+import { FIRST_DAY, findChangeDay, findNextStart } from "./case-days";
 import { checkNow } from "./check-plan";
 import { expectAllAsked } from "./expect-all-asked";
-import { after, before } from "./model-calendar";
+import { after, before, findMonth } from "./model-calendar";
 import { listLastDays } from "./model-money";
 import { type PlanCase, WAYS, type Way, isCard, namePlanCase } from "./plan-cases";
 import { PlanModel } from "./plan-model";
@@ -13,6 +14,7 @@ import {
   agree,
   cancelCard,
   endPlan,
+  keepCard,
   payByCard,
   payFirst,
   spend,
@@ -21,18 +23,7 @@ import {
 import { makePlanWorld } from "./plan-world";
 
 const PEOPLE = ["Ada", "Jo"];
-const FIRST_DAY = "2027-01-10";
-const CARD_FAILS_ON = "2027-02-09";
-const CONTRACT_MIDDLE = "2027-02-20";
-const CARD_MIDDLE = "2027-01-25";
-const FAILING_MIDDLE = "2027-02-17";
-const CARD_LAST = "2027-02-08";
-const FAILING_LAST = "2027-03-10";
-const NEXT_AFTER_CARD = "2027-03-20";
-const NEXT_AFTER_NONE = "2027-01-30";
 
-/** The first goes on past its last day until the next one starts. */
-const DAYS_BETWEEN = 11;
 const DAYS_TO_START = { "in 40 days": 40, today: 0, tomorrow: 1, yesterday: -1 };
 
 const MORNING = 10;
@@ -44,7 +35,8 @@ const JUST_AFTER_MIDNIGHT = 0.02;
 const DAYS_SILENT = 20;
 const DAYS_AFTER = 2;
 const DAYS_AFTER_FAILING = 9;
-const LAST_MONTH_DAYS = 32;
+const LAST_MONTH_DAYS = 34;
+const PRESSES = new Set<PlanCase["change"]>(["buy a card", "cancel the card", "keep the card"]);
 
 const check = (turn: Turn) => checkNow({ ...turn, isWhole: true });
 
@@ -57,7 +49,7 @@ async function checkAt(turn: Turn, hour: number): Promise<void> {
 async function runHour(turn: Turn, { hasJob }: { hasJob: boolean }): Promise<void> {
   const { hour, it, model, world } = turn;
   world.at(model.today, hour);
-  model.isCardHourPast = true;
+  model.isHourPast = true;
   const answers = [await world.hearNews()];
 
   if (hasJob) {
@@ -77,15 +69,44 @@ async function runHour(turn: Turn, { hasJob }: { hasJob: boolean }): Promise<voi
   await check(turn);
 }
 
+/** All day long. A press still gets its answer, and what else happened comes after midnight. */
+function holdNews(turn: Turn): void {
+  const { it, world } = turn;
+
+  if (it.stripe === "tells us after midnight, twice" && !turn.hasFailed) {
+    turn.hasFailed = true;
+    turn.isSilent = true;
+    world.fake.fail(world.customer, Number.POSITIVE_INFINITY);
+  }
+}
+
+function answer(turn: Turn): void {
+  turn.isSilent = false;
+  turn.world.fake.fail(turn.world.customer, 0);
+}
+
+async function tellNews(turn: Turn): Promise<void> {
+  const { it, model, world } = turn;
+
+  if (it.stripe === "tells us after midnight, twice" && turn.isSilent) {
+    answer(turn);
+    world.at(model.today, JUST_AFTER_MIDNIGHT);
+    await world.hearAgain();
+    model.hear();
+    await check(turn);
+  }
+}
+
 /** What Stripe misses is what was pressed, or else that a contract took a card's place. */
 function startSilence(turn: Turn, isPressed = false): void {
   const { it, model, world } = turn;
   const { change, stripe } = it;
   const next = model.getNext();
   const starts = model.contracts.some((one) => !one.isTakenBack && one.from === model.today);
-  const isAsked = change === "buy a card" || change === "cancel the card" || !next;
+  const isAsked = PRESSES.has(change) || !next;
+  const isFailing = stripe === "fails once" || stripe === "fails all along";
 
-  if (stripe === "answers" || turn.hasFailed || !(isPressed ? isAsked : starts)) {
+  if (!isFailing || turn.hasFailed || !(isPressed ? isAsked : starts)) {
     return;
   }
 
@@ -100,18 +121,20 @@ async function passUntil(turn: Turn, until: string): Promise<void> {
   let isOwed = true;
 
   while (model.today < until) {
-    const { card } = model;
     const yesterday = model.getRunning();
-    const isChanged = model.turnDay(false);
+    const isChanged = model.turnDay();
     const running = model.getRunning();
     const isWatched = isChanged || isOwed || model.today === until;
 
     if (turn.isChanged) {
       startSilence(turn);
+      // oxlint-disable-next-line no-await-in-loop -- Days come one after the other.
+      await tellNews(turn);
+    } else if (model.today === findChangeDay(turn.it)) {
+      holdNews(turn);
     }
 
-    // Stripe's months turn later in the day, and everything of ours at midnight.
-    if (isWatched && (!card || running)) {
+    if (isWatched) {
       // oxlint-disable-next-line no-await-in-loop -- Days come one after the other.
       await checkAt(turn, JUST_AFTER_MIDNIGHT);
     }
@@ -130,38 +153,6 @@ async function passUntil(turn: Turn, until: string): Promise<void> {
   }
 }
 
-function findChangeDay({ next, now, when }: PlanCase): string {
-  const isContract = now !== "none" && !isCard(now);
-  const isFailing = now === "card that fails";
-
-  if (when === "on its first day") {
-    return isFailing ? CARD_FAILS_ON : FIRST_DAY;
-  }
-
-  if (when === "in the middle") {
-    const byCard = isFailing ? FAILING_MIDDLE : CARD_MIDDLE;
-    return isContract ? CONTRACT_MIDDLE : byCard;
-  }
-
-  if (next) {
-    return before(findNextStart(now));
-  }
-
-  const byCard = isFailing ? FAILING_LAST : CARD_LAST;
-  return isContract ? findEnd(now) : byCard;
-}
-
-const findEnd = (way: Way) => toContract(way, { from: FIRST_DAY, name: "" }).end;
-
-function findNextStart(now: PlanCase["now"]): string {
-  if (now === "none") {
-    return NEXT_AFTER_NONE;
-  }
-
-  return isCard(now) ? NEXT_AFTER_CARD : after(findEnd(now), DAYS_BETWEEN);
-}
-
-/** The plan it has, and the one that waits, whose first payment comes early. */
 async function start(turn: Turn): Promise<void> {
   const { it, model, world } = turn;
   const { job, next, now } = it;
@@ -177,6 +168,10 @@ async function start(turn: Turn): Promise<void> {
 
   if (isCard(now)) {
     await payByCard(turn);
+  }
+
+  if (now === "canceled card") {
+    await cancelCard(turn);
   }
 
   if (now === "card that fails") {
@@ -196,7 +191,7 @@ async function start(turn: Turn): Promise<void> {
 }
 
 async function turnToMidnight(turn: Turn): Promise<void> {
-  turn.model.turnDay(false);
+  turn.model.turnDay();
   turn.world.at(turn.model.today, JUST_AFTER_MIDNIGHT);
 }
 
@@ -216,6 +211,8 @@ async function makeChange(turn: Turn): Promise<void> {
     await payByCard(turn);
   } else if (it.change === "cancel the card") {
     await cancelCard(turn);
+  } else if (it.change === "keep the card") {
+    await keepCard(turn);
   } else if (it.change === "take back the next" && next) {
     await endPlan(turn, { contract: next, lastDay: today });
   } else if (typeof it.change === "object" && "agreeFrom" in it.change) {
@@ -244,7 +241,7 @@ function findLastDay({ isSilent, it, model }: Turn): string {
   const isFailing = model.card?.failsNext && !model.card.failedOn;
 
   const month =
-    model.card && after(model.findCardMonth(model.card).to, isFailing ? DAYS_AFTER_FAILING : 1);
+    model.card && after(findMonth(model.card.from, today).to, isFailing ? DAYS_AFTER_FAILING : 1);
 
   const until = next?.from ?? [today, last ?? today, month ?? today].toSorted().at(-1) ?? today;
   const wanted = after(until, DAYS_AFTER);
@@ -254,7 +251,7 @@ function findLastDay({ isSilent, it, model }: Turn): string {
 
 /** Everything is over the day after, whatever Stripe heard, and then it answers and sends its last invoice. */
 async function finish(turn: Turn): Promise<void> {
-  const { model, world } = turn;
+  const { model } = turn;
   const { today } = model;
   const next = model.getNext();
   const running = model.getRunning();
@@ -269,8 +266,7 @@ async function finish(turn: Turn): Promise<void> {
   }
 
   await passUntil(turn, after(today, 1));
-  turn.isSilent = false;
-  world.fake.fail(world.customer, 0);
+  answer(turn);
   await runHour(turn, { hasJob: true });
 
   if (model.card) {
@@ -299,6 +295,14 @@ async function walk(turn: Turn): Promise<void> {
   if (it.job === "just before midnight") {
     turn.hour = LATE;
     world.at(day, JUST_BEFORE_MIDNIGHT);
+  }
+
+  if (day === FIRST_DAY || it.job === "just after midnight") {
+    holdNews(turn);
+  }
+
+  if (turn.isSilent && PRESSES.has(it.change)) {
+    answer(turn);
   }
 
   startSilence(turn, true);

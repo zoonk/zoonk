@@ -30,11 +30,12 @@ export type Checkout = {
 const GONE = { problem: "gone", status: "refused" } as const;
 const SUBSCRIBED = { problem: "alreadySubscribed", status: "refused" } as const;
 
-/** The one that's on, or that a failed payment closed. One a contract ended is over, though Stripe hasn't heard. */
+/** The one that's on, or that a failed payment closed. One a contract or Stripe ended can't be changed. */
 async function findCardPlan(organizationId: string): Promise<Card | null> {
   const now = new Date();
   const { cards } = await readPlans({ now, organizationIds: [organizationId], product: "teams" });
-  return findCard(cards);
+  const card = findCard(cards);
+  return card?.endedAt ? null : card;
 }
 
 /** Under the bill's lock, so two tabs make one customer. */
@@ -111,16 +112,19 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   // Paid in another tab, before Stripe's event reached us: a second checkout would make a second plan.
   const hasSettled = await settleUnsavedCheckout(organizationId, latest);
 
-  // A contract is a plan too, and our team is who ends one.
-  if (
-    hasSettled ||
-    (await findLivePlan(db, { now: new Date(), organizationId, product: "teams" }))
-  ) {
+  const [card, live] = await Promise.all([
+    findCardPlan(organizationId),
+    findLivePlan(db, { now: new Date(), organizationId, product: "teams" }),
+  ]);
+
+  // A contract is a plan too, and our team is who ends one. A card that ended today is on until midnight, and
+  // another one starts tomorrow.
+  if (hasSettled || live?.provider === "zoonk" || (live && card)) {
     return SUBSCRIBED;
   }
 
   // Its card failed and closed the plan: another plan wouldn't pay for that month, and a new card does.
-  if (await findCardPlan(organizationId)) {
+  if (card) {
     return openTeamsPortal(organizationId);
   }
 

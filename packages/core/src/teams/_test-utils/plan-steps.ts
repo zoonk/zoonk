@@ -44,7 +44,7 @@ export function toContract(
   const price = unit === "everyone" ? FIXED_CENTS : PERSON_CENTS;
 
   return {
-    aiInside: unit === "everyone" ? FEW_CENTS : null,
+    aiInside: way !== "trial" && way.hasAi ? FEW_CENTS : null,
     aiUsed: new Map(),
     closed: new Set(),
     end: after(from, DAYS_LONG[every ?? 1]),
@@ -90,13 +90,28 @@ export async function payFirst({ model, world }: Turn, name: string): Promise<vo
 export async function payByCard({ model, world }: Turn): Promise<void> {
   const { error } = await safeAsync(world.payByCard);
   model.payByCard(!error);
+
+  // Of one we didn't know, every other one of theirs is read too.
+  if (!error) {
+    model.hear();
+  }
 }
 
 export async function cancelCard({ model, world }: Turn): Promise<void> {
-  const { error } = await safeAsync(world.cancelCard);
+  const { data } = await safeAsync(world.cancelCard);
 
-  if (model.card && !error) {
-    model.card.isCanceled = true;
+  if (data?.status === "done") {
+    model.hear();
+    model.cancelCard();
+  }
+}
+
+export async function keepCard({ model, world }: Turn): Promise<void> {
+  const { data } = await safeAsync(world.keepCard);
+
+  if (data?.status === "done") {
+    model.hear();
+    model.keepCard();
   }
 }
 

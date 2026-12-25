@@ -52,11 +52,6 @@ async function getFieldNames(locale: SupportedLocale): Promise<Readonly<Record<s
         "In a company's history, after “changed”: a part of the company's page that somebody changed.",
       message: "how many people work there",
     }),
-    timeZone: t({
-      description:
-        "In a company's history, after “changed”: a part of the company's page that somebody changed.",
-      message: "the time zone",
-    }),
     wordsItAvoids: t({
       description:
         "In a company's history, after “changed”: a part of the company's page that somebody changed.",
