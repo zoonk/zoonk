@@ -27,7 +27,7 @@ import {
   lessonAnswerOutput,
   loadAnsweredScreen,
 } from "../work/answer-lesson";
-import { finishedLessonSchema, stopSitting, tallyLessonTry } from "../work/finish-lesson";
+import { finishedLessonFields, stopSitting, tallyLessonTry } from "../work/finish-lesson";
 import { loadGivenRows, loadGivenScreens } from "../work/given-lesson";
 import { openSitting, toLessonRun } from "../work/start-lesson";
 import { loadLessonToTake, mayTakeLesson } from "./find-course-to-take";
@@ -277,7 +277,7 @@ export const finishTraining = defineSchoolChange({
       .object({ code: z.string(), completedOn: z.iso.date(), name: z.string(), title: z.string() })
       .nullable(),
     /** Null when an answer they gave never arrived, so the lesson goes back to it, or when it `hadEnded`. */
-    finished: finishedLessonSchema.nullable(),
+    finished: z.object(finishedLessonFields).nullable(),
     /** It ended before this was sent, and its answers were deleted then: only their device has them. */
     hadEnded: z.boolean(),
   }),

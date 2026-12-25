@@ -11,7 +11,7 @@ import { readSignedQuestions } from "../signing/read-signing";
 import { answerQuestions } from "./answer-questions";
 import { FIRST_VERSION, readAssignmentContent } from "./assignment-content";
 import { explainAnswer } from "./explain-answer";
-import { finishedLessonSchema } from "./finish-lesson";
+import { finishedLessonFields } from "./finish-lesson";
 import { holdWork } from "./hold-work";
 import { findOpenTry, openTry } from "./open-try";
 import { showQuestion } from "./show-question";
@@ -211,7 +211,7 @@ export const finishPractice = defineSchoolChange({
   isOnPhone: true,
   isOwnWork: true,
   name: "finishPractice",
-  output: z.object({ finished: finishedLessonSchema.nullable() }),
+  output: z.object({ finished: z.object(finishedLessonFields).nullable() }),
   run: async ({ db, now }, { workId }) => {
     const held = await holdWork(db, workId);
     const practice = held && (await readPractice(db, held.assignment.id));

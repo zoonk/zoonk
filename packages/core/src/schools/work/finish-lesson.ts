@@ -15,14 +15,17 @@ import { type WorkPlace, readWorkPlace, toSavedPlace } from "./work-place";
 
 type WorkDb = Parameters<typeof holdGivenLesson>[0];
 
-/** What a student did in one try. Nothing here compares, scores or rewards. */
-export const finishedLessonSchema = z.object({
+/**
+ * What a student did in one try. Nothing here compares, scores or rewards. Fields and not a schema: the phone
+ * apps' contract gives a schema two operations share a name of its own, and these have each operation's.
+ */
+export const finishedLessonFields = {
   right: z.int(),
   /** Answers their teacher reads next. */
   waiting: z.int(),
   wrong: z.int(),
-});
-export type FinishedLesson = z.output<typeof finishedLessonSchema>;
+};
+export type FinishedLesson = z.output<z.ZodObject<typeof finishedLessonFields>>;
 
 export type FinishLessonOutcome =
   | { finished: FinishedLesson; status: "finished" }

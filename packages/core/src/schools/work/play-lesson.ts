@@ -13,7 +13,7 @@ import { answerLesson } from "./answer-given-lesson";
 import { lessonAnswerInput, lessonAnswerOutput, loadAnsweredScreen } from "./answer-lesson";
 import { findClassCourse, readOpenLessons } from "./class-course";
 import { findLessonPlayer, lessonAtVersion, lessonInAssignment } from "./find-lesson-player";
-import { finishGivenLesson, finishedLessonSchema } from "./finish-lesson";
+import { finishGivenLesson, finishedLessonFields } from "./finish-lesson";
 import { openClassLesson } from "./give-lesson";
 import { loadGivenRows, loadGivenScreens } from "./given-lesson";
 import { loadToPlay } from "./load-to-play";
@@ -211,7 +211,7 @@ export const finishLesson = defineSchoolChange({
   name: "finishLesson",
   output: z.object({
     /** Null when an answer they gave never arrived, so the lesson goes back to it. */
-    finished: finishedLessonSchema.nullable(),
+    finished: z.object(finishedLessonFields).nullable(),
   }),
   run: async (
     { db, loaded, now },
