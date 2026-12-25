@@ -4,7 +4,6 @@ import { db, desc } from "@zoonk/db";
 import { loadContentFixLocations } from "./_utils/content-fix-locations";
 import { STAFF_FIXES, WAITING_STAFF_FIXES } from "./_utils/staff-fixes";
 
-const MAX_PENDING = 100;
 const MAX_DECIDED = 50;
 
 const fixSelect = {
@@ -34,7 +33,6 @@ export async function listContentFixes() {
   const [pending, decided] = await Promise.all([
     db.query.contentFixes.findMany({
       ...fixSelect,
-      limit: MAX_PENDING,
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: WAITING_STAFF_FIXES,
     }),
