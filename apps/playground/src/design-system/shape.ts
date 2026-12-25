@@ -60,9 +60,9 @@ export const CONTROL_SIZES: readonly ControlSize[] = [
 ];
 
 export const CONTROL_RULES: readonly string[] = [
-  "Controls on one row share one height, and an icon button is as tall as the button beside it (`icon-sm` beside `sm`). A chip is 22px.",
+  "Controls side by side share one height, and an icon button is as tall as the button beside it (`icon-sm` beside `sm`). Only the way back (`BackLink`, 30px) is smaller than its bar's buttons. A chip is 22px.",
   "A filled and an outlined button of one size draw at the same size.",
-  "A bar's buttons are 8px apart, and the bar pads 12px above and below them. With a main and a second action, both are one height; a third is a quiet option in the column.",
+  "A bottom bar's buttons are 8px apart, and the bar pads the frame's gutter above and below them, at least 16px. With a main and a second action, both are one height; a third is a quiet option in the column.",
   "The control height (`--control-height`) follows the device's main pointer, never the screen's width: 44px on touch and 36px with a mouse. Large buttons, inputs, selects and a top bar's buttons (`bar`, `icon-bar`) take it.",
   "A bottom bar's buttons, and what sits level with them, are 44px with every pointer (`keep-touch-size`).",
 ];
