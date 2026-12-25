@@ -4,16 +4,13 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import {
   type HistoryPeriod,
   calculateDateRanges,
+  endOfDay,
   formatPeriodLabel,
 } from "@zoonk/utils/date-ranges";
 import { validateOffset } from "@zoonk/utils/number";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 const CUSTOM_PERIOD_MAX_DAILY_DAYS = 62;
-const END_OF_DAY_HOURS = 23;
-const END_OF_DAY_MINUTES = 59;
-const END_OF_DAY_SECONDS = 59;
-const END_OF_DAY_MS = 999;
 
 export type AdminStatsPeriod = "all" | "custom" | "month" | "year";
 
@@ -50,28 +47,14 @@ function parseCustomDate(value: string | string[] | undefined): Date | undefined
   return date;
 }
 
-function getEndOfDay(date: Date): Date {
-  return new Date(
-    Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate(),
-      END_OF_DAY_HOURS,
-      END_OF_DAY_MINUTES,
-      END_OF_DAY_SECONDS,
-      END_OF_DAY_MS,
-    ),
-  );
-}
-
 /** Current-period charts stop at today instead of plotting future buckets as zeroes. */
 function getChartEnd({ end, today }: { end: Date; today: Date }): Date {
-  const endOfToday = getEndOfDay(today);
+  const endOfToday = endOfDay(today);
   return end < endOfToday ? end : endOfToday;
 }
 
 function getCustomDateRanges({ end, start }: { end: Date; start: Date }) {
-  const currentEnd = getEndOfDay(end);
+  const currentEnd = endOfDay(end);
   const duration = currentEnd.getTime() - start.getTime() + 1;
   const previousEnd = new Date(start.getTime() - 1);
   const previousStart = new Date(previousEnd.getTime() - duration + 1);
