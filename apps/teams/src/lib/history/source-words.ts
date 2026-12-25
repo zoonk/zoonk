@@ -6,6 +6,7 @@ import { type Said, toText } from "./history-entry";
 type Kind =
   | "addDocumentAddress"
   | "addDocumentFile"
+  | "addLesson"
   | "declineProposal"
   | "hideNamesFromAi"
   | "letAiPropose"
@@ -22,6 +23,11 @@ export async function getSourceWords(locale: SupportedLocale): Promise<Said<Kind
     addDocumentAddress: ({ about, after }) =>
       t("added a document: {title}", { title: about ?? toText(after.address) }),
     addDocumentFile: ({ after }) => t("added a document: {title}", { title: toText(after.file) }),
+    addLesson: ({ about, after }) =>
+      t("added the lesson {title} to {course}", {
+        course: about ?? "",
+        title: toText(after.title),
+      }),
     declineProposal: () => t("said no to what an AI suggested"),
     hideNamesFromAi: () => t("stopped your own AI from seeing names"),
     letAiPropose: ({ after }) =>

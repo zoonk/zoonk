@@ -540,6 +540,7 @@ msgstr "Voir ce que la loi demande"
 #. Puts something a document says in a course.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/page.tsx
 #: src/components/courses/add-document.tsx
+#: src/components/courses/add-lesson.tsx
 #: src/components/courses/left-out.tsx
 #: src/components/courses/start-from.tsx
 #: src/components/path/add-row.tsx
@@ -2085,6 +2086,22 @@ msgctxt "e6Ph5-"
 msgid "Address"
 msgstr "Adresse"
 
+#. A row with a plus. Adds an empty lesson to a course, for somebody to write.
+#: src/components/courses/add-lesson.tsx
+msgctxt "P0RDEK"
+msgid "A lesson"
+msgstr "Une leçon"
+
+#. [item-name] A field: what a course is called.
+#. [item-name] A field: what the plan of a new person's first month is called.
+#: src/components/courses/add-lesson.tsx
+#: src/components/courses/course-menu.tsx
+#: src/components/courses/start-from.tsx
+#: src/components/path/path-menu.tsx
+msgctxt "itemName"
+msgid "Name"
+msgstr "Nom"
+
 #: src/components/courses/ask-for-change.tsx
 msgctxt "aHUdFa"
 msgid "What should it say?"
@@ -2433,15 +2450,6 @@ msgstr "Choisir qui veille à son exactitude"
 msgctxt "Acw0Lv"
 msgid "Anybody can take it"
 msgstr "Ouvert à tout le monde"
-
-#. [item-name] A field: what a course is called.
-#. [item-name] A field: what the plan of a new person's first month is called.
-#: src/components/courses/course-menu.tsx
-#: src/components/courses/start-from.tsx
-#: src/components/path/path-menu.tsx
-msgctxt "itemName"
-msgid "Name"
-msgstr "Nom"
 
 #: src/components/courses/course-menu.tsx
 msgctxt "fGbZBI"
@@ -11138,6 +11146,11 @@ msgstr "a annulé l’ajout d’une liste de cours suivis avant Zoonk"
 msgctxt "history.eENeD6"
 msgid "added a document: {title}"
 msgstr "a ajouté un document : {title}"
+
+#: src/lib/history/source-words.ts
+msgctxt "history.wpgYe5"
+msgid "added the lesson {title} to {course}"
+msgstr "a ajouté la leçon {title} au cours {course}"
 
 #: src/lib/history/source-words.ts
 msgctxt "history.276uKi"

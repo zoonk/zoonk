@@ -540,6 +540,7 @@ msgstr "法律で求められる研修を見る"
 #. Puts something a document says in a course.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/page.tsx
 #: src/components/courses/add-document.tsx
+#: src/components/courses/add-lesson.tsx
 #: src/components/courses/left-out.tsx
 #: src/components/courses/start-from.tsx
 #: src/components/path/add-row.tsx
@@ -2085,6 +2086,22 @@ msgctxt "e6Ph5-"
 msgid "Address"
 msgstr "アドレス"
 
+#. A row with a plus. Adds an empty lesson to a course, for somebody to write.
+#: src/components/courses/add-lesson.tsx
+msgctxt "P0RDEK"
+msgid "A lesson"
+msgstr "レッスン"
+
+#. [item-name] A field: what a course is called.
+#. [item-name] A field: what the plan of a new person's first month is called.
+#: src/components/courses/add-lesson.tsx
+#: src/components/courses/course-menu.tsx
+#: src/components/courses/start-from.tsx
+#: src/components/path/path-menu.tsx
+msgctxt "itemName"
+msgid "Name"
+msgstr "名前"
+
 #: src/components/courses/ask-for-change.tsx
 msgctxt "aHUdFa"
 msgid "What should it say?"
@@ -2433,15 +2450,6 @@ msgstr "内容の管理担当を選ぶ"
 msgctxt "Acw0Lv"
 msgid "Anybody can take it"
 msgstr "誰でも受講できる"
-
-#. [item-name] A field: what a course is called.
-#. [item-name] A field: what the plan of a new person's first month is called.
-#: src/components/courses/course-menu.tsx
-#: src/components/courses/start-from.tsx
-#: src/components/path/path-menu.tsx
-msgctxt "itemName"
-msgid "Name"
-msgstr "名前"
 
 #: src/components/courses/course-menu.tsx
 msgctxt "fGbZBI"
@@ -11138,6 +11146,11 @@ msgstr "Zoonkの利用前に受講したコースのリストを取り消しま�
 msgctxt "history.eENeD6"
 msgid "added a document: {title}"
 msgstr "文書を追加しました：{title}"
+
+#: src/lib/history/source-words.ts
+msgctxt "history.wpgYe5"
+msgid "added the lesson {title} to {course}"
+msgstr "「{course}」にレッスン「{title}」を追加しました"
 
 #: src/lib/history/source-words.ts
 msgctxt "history.276uKi"

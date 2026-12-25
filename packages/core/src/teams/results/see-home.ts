@@ -10,6 +10,7 @@ import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { readWaitingProposals } from "../proposals/see-proposals";
 import { countMissing } from "../required/company-part";
+import { listBlankCourses } from "../trainings/list-blank-courses";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { countLearners } from "./_utils/count-learners";
 import { findWhoseDay } from "./_utils/whose-day";
@@ -125,7 +126,10 @@ async function readDecisions(
     db.query.teamsTrainings.findMany({
       orderBy: (row) => [desc(row.updatedAt), asc(row.id)],
       where: { OR: [{ state: "draft" }, { askKeeperOn: { lte: today }, state: "ready" }] },
-      with: { editions: { columns: { id: true } }, keeper: { columns: { id: true, name: true } } },
+      with: {
+        editions: { columns: { courseId: true, id: true } },
+        keeper: { columns: { id: true, name: true } },
+      },
     }),
     db.query.teamsNotes.findMany({
       orderBy: { createdAt: "asc" },
@@ -138,6 +142,10 @@ async function readDecisions(
     columns: { id: true, title: true },
     where: { id: { in: notes.flatMap(({ trainingId }) => trainingId ?? []) } },
   });
+
+  const blank = await listBlankCourses(
+    trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId)),
+  );
 
   return [
     ...(waiting.length > 0
@@ -154,8 +162,12 @@ async function readDecisions(
       })),
     ...toProposalRow(proposals),
     ...due,
-    ...trainings.map((training): Decision => {
+    ...trainings.flatMap((training): Decision | readonly Decision[] => {
       const { cardId, editions, id, keeper, state, title } = training;
+
+      if (state === "draft" && editions.some(({ courseId }) => blank.has(courseId))) {
+        return [];
+      }
 
       if (state === "draft") {
         const card = cardId && editions.length === 0 ? findLawCard(cardId) : null;

@@ -6,6 +6,7 @@ export const HISTORY_KINDS = [
   "addDocumentAddress",
   "addDocumentFile",
   "addLanguage",
+  "addLesson",
   "addPastTraining",
   "addPoints",
   "addReadySituation",

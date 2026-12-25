@@ -22,6 +22,14 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITE,
     input: ({ draft: { trainingId } }) => ({ language: "pt", requestId: randomUUID(), trainingId }),
   },
+  addLesson: {
+    can: WRITE,
+    input: ({ draft }) => ({
+      requestId: randomUUID(),
+      title: "Lock up",
+      trainingId: draft.trainingId,
+    }),
+  },
   addPoints: {
     can: WRITE,
     input: ({ draft }) => ({ pointIds: [draft.pointId], trainingId: draft.trainingId }),
