@@ -231,7 +231,7 @@ describe("a proof", () => {
 
 describe("a company's history", () => {
   it("only grows, and goes with everything else when the company is deleted", async () => {
-    const world = await makeTeamsWorld();
+    const world = await makeTeamsWorld({ isPaid: false });
     const { db: client, organizationId, people } = world;
 
     const entry = foundRow(
