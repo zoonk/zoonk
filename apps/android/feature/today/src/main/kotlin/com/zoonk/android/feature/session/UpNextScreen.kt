@@ -46,6 +46,7 @@ import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.GenerationFailureNotice
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.Limit
@@ -394,12 +395,7 @@ internal fun UpNextScreen(
                             )
                         }
                         if (viewModel.moveFailed) {
-                            Text(
-                                stringResource(R.string.today_save_failed),
-                                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
+                            InlineFailure(stringResource(R.string.today_save_failed), Modifier.padding(top = 8.dp))
                         }
                     }
                     // An instrument's Review is a set to play, which no question explains.

@@ -35,9 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -78,6 +76,7 @@ import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -578,12 +577,7 @@ private fun LazyListScope.notebookMore(
     item {
         Column(Modifier.padding(top = ITEM_GAP), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (page.moreFailed) {
-                Text(
-                    stringResource(R.string.mistakes_more_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                InlineFailure(stringResource(R.string.mistakes_more_failed))
             }
             OutlinedButton(busy = page.loadingMore, onClick = actions.onMore) { Text(stringResource(R.string.mistakes_show_more)) }
         }

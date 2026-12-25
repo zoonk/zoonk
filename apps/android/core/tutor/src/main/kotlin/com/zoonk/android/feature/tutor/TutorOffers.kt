@@ -57,6 +57,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.OutlinedButton
@@ -489,12 +490,7 @@ private fun FlagTile(
 
 @Composable
 internal fun OfferFailure(message: String) {
-    Text(
-        message,
-        Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    InlineFailure(message, politeness = LiveRegionMode.Assertive)
 }
 
 @Composable

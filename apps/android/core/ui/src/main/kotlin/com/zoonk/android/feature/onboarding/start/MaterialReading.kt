@@ -2,17 +2,11 @@ package com.zoonk.android.feature.onboarding.start
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -22,6 +16,7 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.AttachedSource
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import kotlinx.coroutines.delay
@@ -68,12 +63,12 @@ fun UnreadableNote(chips: List<ShownChip>) {
     if (missing.isEmpty() && unread.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (missing.isNotEmpty()) {
-            MaterialNote(
+            InlineFailure(
                 missing.singleOrNull()?.let { stringResource(R.string.onboarding_material_unreadable_one, chipTitle(it.chip)) }
                     ?: stringResource(R.string.onboarding_material_unreadable_some),
             )
         }
-        if (unread.isNotEmpty()) MaterialNote(unreadHint(unread.map { it.chip.title }))
+        if (unread.isNotEmpty()) InlineFailure(unreadHint(unread.map { it.chip.title }))
     }
 }
 
@@ -83,13 +78,3 @@ fun unreadHint(titles: List<String>) =
     titles.singleOrNull()?.let {
         stringResource(R.string.onboarding_material_unread_one, it.ifBlank { stringResource(R.string.onboarding_your_text) })
     } ?: stringResource(R.string.onboarding_material_unread_some)
-
-@Composable
-private fun MaterialNote(text: String) {
-    Text(
-        text,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-    )
-}

@@ -53,6 +53,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MutedText
@@ -290,12 +291,7 @@ private fun StartForm(
 ) {
     Column(Modifier.widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (failed) {
-            Text(
-                stringResource(R.string.planlink_failed),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            InlineFailure(stringResource(R.string.planlink_failed))
         }
         if (limit != null) {
             MutedText(goalLimitMessage(limit), Modifier.semantics { liveRegion = LiveRegionMode.Polite })

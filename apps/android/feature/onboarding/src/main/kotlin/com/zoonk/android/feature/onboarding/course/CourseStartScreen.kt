@@ -67,6 +67,7 @@ import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TaskActions
@@ -289,12 +290,7 @@ private fun CourseStartForm(
             onSubscribe = { remedy(AppRoute.Subscription) },
         ) {
             if (vm.failure == CourseStartFailure.Failed) {
-                Text(
-                    stringResource(R.string.onboarding_course_failed),
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                InlineFailure(stringResource(R.string.onboarding_course_failed))
             }
             val starting = stringResource(R.string.onboarding_course_starting)
             TaskActions { main ->

@@ -77,6 +77,7 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QuestionPanel
@@ -492,12 +493,7 @@ private fun MaterialSyncNotice(
     if (!loadFailed && material.failure == null) return
     val message = if (loadFailed) R.string.onboarding_material_load_failed else R.string.onboarding_material_save_failed
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(message),
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        InlineFailure(stringResource(message), Modifier.weight(1f))
         if (material.failure != UnsentMaterial.Failure.Conflict) {
             TextButton(onClick = material::retry) { Text(stringResource(R.string.load_failed_try_again)) }
         }

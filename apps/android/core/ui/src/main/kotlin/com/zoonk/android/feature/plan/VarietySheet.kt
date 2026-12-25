@@ -1,24 +1,19 @@
 package com.zoonk.android.feature.plan
 
 import android.content.res.Resources
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.SavingChoiceList
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.varietyNameInSentence
@@ -80,12 +75,7 @@ fun VarietySheet(
     ) {
         // A language's countries run past the screen, so the error shows up here, where the learner is reading.
         if (failed) {
-            Text(
-                stringResource(R.string.onboarding_save_failed),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            InlineFailure(stringResource(R.string.onboarding_save_failed))
         }
         SavingChoiceList(
             choices = choices,

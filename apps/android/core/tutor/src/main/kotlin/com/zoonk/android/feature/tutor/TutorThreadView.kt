@@ -62,6 +62,7 @@ import com.zoonk.android.ui.OnVisitEnd
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LearnerBubble
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
@@ -228,16 +229,13 @@ internal fun TutorThreadView(
         } else if (failure != null) {
             item(key = "failure", contentType = "failure") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text =
-                            if (failure == TutorFailure.Failed && state.unresolvedQuestion != null) {
-                                stringResource(R.string.tutor_error_last_question)
-                            } else {
-                                failureMessage(failure)
-                            },
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
+                    InlineFailure(
+                        if (failure == TutorFailure.Failed && state.unresolvedQuestion != null) {
+                            stringResource(R.string.tutor_error_last_question)
+                        } else {
+                            failureMessage(failure)
+                        },
+                        politeness = LiveRegionMode.Assertive,
                     )
                     if (failure.blocksComposer) FailureAction(failure, routes, onRetry = vm::send, modifier = Modifier.fillMaxWidth())
                 }

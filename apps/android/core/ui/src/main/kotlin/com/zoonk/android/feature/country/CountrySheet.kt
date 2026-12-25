@@ -49,6 +49,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.BusyContent
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -115,12 +116,7 @@ fun CountrySheet(
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
                 if (failed) {
-                    Text(
-                        stringResource(R.string.onboarding_save_failed),
-                        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    InlineFailure(stringResource(R.string.onboarding_save_failed))
                 }
                 OutlinedTextField(
                     state = queryField,
