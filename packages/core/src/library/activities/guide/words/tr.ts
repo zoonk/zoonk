@@ -34,6 +34,7 @@ export const tr: GuideWords = {
   valueAt: (place) => `Grafik ${place} noktasında neyi gösteriyor?`,
   whereTo: "Nereye gider?",
   whichAtom: "Sıradaki atom hangisi?",
+  whichIsRight: "Hangisi doğru?",
   whichLine: "Hangi çizgi kayar?",
   whichNote: "Hangi nota değişir?",
   whichWay: "Hangi yöne?",

@@ -2,6 +2,8 @@ import "server-only";
 import { type LearningEvent, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { lessonStepAnswerSchema } from "../../lesson-player/contract";
+import { playedTurns } from "../../lesson-player/lesson-run";
 import { completeDrillBlock } from "../../sessions/_utils/complete-drill-block";
 import { getAnswersEnergyDelta, scoreAnswers } from "../../sessions/brain-power";
 import { getReached } from "../../sessions/reached";
@@ -218,15 +220,20 @@ export function getPracticeStoryOpening({
     ...new Map([...runAnswers, ...answers].map((answer) => [answer.id, answer])).values(),
   ];
 
+  // Every screen of a hands-on practice ends right, so no count says it was wrong.
+  const counted = practiced.filter(
+    ({ answer }) => !playedTurns(lessonStepAnswerSchema.safeParse(answer).data),
+  );
+
   return {
     ...doneBeat({
       brainPower: result.brainPower,
       completionId,
-      correct: practiced.filter(({ isCorrect }) => isCorrect).length,
+      correct: counted.filter(({ isCorrect }) => isCorrect).length,
       taskKind: "practice",
-      total: practiced.length,
+      total: counted.length,
     }),
-    marks: practiced.map((answer) => practiceMark(answer)),
+    marks: counted.map((answer) => practiceMark(answer)),
     mistakesFixed: new Set(practiced.flatMap(({ answer }) => readFixedMistakeIds(answer))).size,
   };
 }

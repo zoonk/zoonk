@@ -113,8 +113,13 @@ function screen(label: string | null, shows = ""): GuideBlock {
   return { kind: "screen", label, lines: shows.split("\n") };
 }
 
+/** A finished program is the learner's to change anywhere, not only where its last piece went. */
+function everyLine(code: string): number[] {
+  return code.split("\n").map((_, index) => index + 1);
+}
+
 export const codeRunnerGuide: GuideBuilder<"codeRunner"> = ({ content, order, words }) => {
-  const { example, fileName = null, free, language, steps } = content.fields;
+  const { example, fileName = null, free, language, solution, steps } = content.fields;
 
   if (!steps) {
     return { turns: [] };
@@ -139,7 +144,12 @@ export const codeRunnerGuide: GuideBuilder<"codeRunner"> = ({ content, order, wo
         gapTurn(step, index, { draw, order, sofar: steps[index - 1]?.shows ?? example?.shows }),
       ),
       {
-        ...freeTool(free ?? words.free),
+        ...freeTool(free ?? words.free, [
+          tool({
+            explores: true,
+            fields: { ...content.fields, editableLines: everyLine(solution) },
+          }),
+        ]),
         tell: "explanation" in content.check ? content.check.explanation : null,
       },
     ],
@@ -214,23 +224,26 @@ function outcome(isRight: boolean): GuidePartState {
   return isRight ? "done" : "wrong";
 }
 
-/** Which examples a pattern let in when it was published, and whether it should. */
+/** Which examples a pattern let in when it was published, as the program would say it. */
 function samples({ shouldMatch, shouldNotMatch }: Regex, accepted: readonly boolean[]): GuideBlock {
   return {
     facts: [...shouldMatch, ...shouldNotMatch].map((sample, index) => ({
       label: `\`${sample}\``,
-      state: outcome(accepted[index] === index < shouldMatch.length),
+      state: "plain",
       value: accepted[index] ? FITS : MISSES,
     })),
     kind: "facts",
   };
 }
 
-/** What a formula gives for each example, and whether it should. */
+/** What a formula gives for each example, and whether it should, once a piece is in. */
 function results(
   { examples, tolerance }: Formula,
-  pattern: string,
-  format: GuideInput<"patternTester">["format"],
+  {
+    format,
+    isAnswered,
+    pattern,
+  }: { format: GuideInput<"patternTester">["format"]; isAnswered: boolean; pattern: string },
 ): GuideBlock {
   const tested = testFormulaExamples(pattern, {
     examples: examples.map(({ inputs, output }) => ({
@@ -251,7 +264,12 @@ function results(
         ...inputs.map(({ name, value: input }) =>
           cell(`${index}:${name}`, format(input), "plain", true),
         ),
-        cell(`${index}:result`, value === null ? null : format(value), outcome(passes), true),
+        cell(
+          `${index}:result`,
+          value === null ? null : format(value),
+          isAnswered ? outcome(passes) : "plain",
+          true,
+        ),
       ];
     }),
   );
@@ -280,8 +298,13 @@ function formulaTurns(fields: Formula, { format, order }: PatternInput) {
   const { example, steps = [] } = fields;
 
   const draw: Draw<string> = (code, before) => {
-    const formula = code.filled === null ? before : fillGap(code.text, [code.filled]);
-    return [codeBlock("text", null, code), ...(formula ? [results(fields, formula, format)] : [])];
+    const isAnswered = code.filled !== null;
+    const pattern = code.filled === null ? before : fillGap(code.text, [code.filled]);
+
+    return [
+      codeBlock("text", null, code),
+      ...(pattern ? [results(fields, { format, isAnswered, pattern })] : []),
+    ];
   };
 
   const before = [example?.code, ...steps.map(({ answer, code }) => fillGap(code, answer))];
@@ -313,7 +336,7 @@ export const patternTesterGuide: GuideBuilder<"patternTester"> = ({ content, wor
     turns: [
       ...turns,
       {
-        ...freeTool(fields.free ?? words.free, [tool({ explores: true })]),
+        ...freeTool(words.free),
         tell: "explanation" in content.check ? content.check.explanation : null,
       },
     ],

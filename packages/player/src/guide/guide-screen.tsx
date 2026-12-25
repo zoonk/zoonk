@@ -32,8 +32,9 @@ import { KeyboardSound } from "./keyboard-sound";
 import { type GuidePlay } from "./use-guide";
 import { useIdleHelp } from "./use-idle-help";
 import { useRestingValue } from "./use-resting-value";
+import { useShortScreen } from "./use-short-screen";
 
-/** Answered in the bar on a phone, and right under the drawing where the screen is wide. */
+/** Answered in the bar on a phone, and right under the drawing where the screen is wide or short. */
 const ASKS_IN_BAR = new Set<GuideTurn["move"]["kind"]>(["build", "pick", "type"]);
 
 /** Nothing to be right about. */
@@ -210,13 +211,20 @@ function TurnWords({ id, opens, turn }: { id: string; opens: boolean; turn: Guid
   );
 }
 
-type Turn = { canShow: boolean; isNudged: boolean; isWaiting: boolean; play: GuidePlay };
+type Turn = {
+  canShow: boolean;
+  isNudged: boolean;
+  isShort: boolean;
+  isWaiting: boolean;
+  play: GuidePlay;
+};
 
 /** On a phone the answers sit in the bar, and what comes next takes their place. */
 function TurnBar({
   canShow,
   isBusy,
   isNudged,
+  isShort,
   isWaiting,
   play,
   saveError,
@@ -231,12 +239,12 @@ function TurnBar({
       band={isJudged && <Verdict play={play} />}
       tone={isJudged ? getTone(play) : undefined}
     >
-      {canShow && (
+      {canShow && !isShort && (
         <div className="absolute inset-e-0 bottom-full px-(--page-gutter) pb-4 lg:hidden">
           <ShowMe onPress={play.showMe} />
         </div>
       )}
-      {isWaiting && ASKS_IN_BAR.has(turn.move.kind) && (
+      {isWaiting && !isShort && ASKS_IN_BAR.has(turn.move.kind) && (
         <GuideAnswer className="w-full lg:hidden" isNudged={isNudged} play={play} />
       )}
       {saveError}
@@ -273,6 +281,8 @@ export function GuideScreen({
   const taps = useTaps(play, isNudged);
   const control = useControl(play);
   const drawn = turn.scene.length;
+  const isShort = useShortScreen();
+  const inPage = isShort ? undefined : "max-lg:hidden";
 
   const drawing = {
     content: step.content,
@@ -300,9 +310,9 @@ export function GuideScreen({
           />
 
           {ASKS_IN_BAR.has(turn.move.kind) && (
-            <GuideAnswer className="max-lg:hidden" isNudged={isNudged} play={play} />
+            <GuideAnswer className={inPage} isNudged={isNudged} play={play} />
           )}
-          {canShow && <ShowMe className="self-start max-lg:hidden" onPress={play.showMe} />}
+          {canShow && <ShowMe className={cn("self-start", inPage)} onPress={play.showMe} />}
           {/* Under the answers, so they hold still when a press adds to the drawing. */}
           <GuideScene
             {...drawing}
@@ -317,6 +327,7 @@ export function GuideScreen({
         canShow={canShow}
         isBusy={isBusy}
         isNudged={isNudged}
+        isShort={isShort}
         isWaiting={isWaiting}
         play={play}
         saveError={saveError}

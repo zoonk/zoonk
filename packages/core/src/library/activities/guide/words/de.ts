@@ -34,6 +34,7 @@ export const de: GuideWords = {
   valueAt: (place) => `Was zeigt das Diagramm bei ${place}?`,
   whereTo: "Wohin gehört das?",
   whichAtom: "Welches Atom kommt als Nächstes?",
+  whichIsRight: "Was stimmt?",
   whichLine: "Welche Linie verschiebt sich?",
   whichNote: "Welcher Ton ändert sich?",
   whichWay: "In welche Richtung?",

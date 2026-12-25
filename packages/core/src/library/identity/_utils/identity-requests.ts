@@ -1,5 +1,5 @@
 import { type LibraryIdentitySubject } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { type ContentAudience, type CourseLevel } from "@zoonk/db";
+import { type ContentAudience, type CourseFormat, type CourseLevel } from "@zoonk/db";
 import { type ContentOwner } from "../../_utils/content-organization";
 import { type TextSearch } from "./text-search-sql";
 
@@ -13,6 +13,7 @@ type IdentityRequestBase = {
 };
 
 export type CourseIdentityRequest = IdentityRequestBase & {
+  format: CourseFormat;
   kind: "course";
   targetLanguage: string | null;
   title: string;

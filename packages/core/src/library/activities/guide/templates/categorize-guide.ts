@@ -72,7 +72,7 @@ function sorted({ groups, items }: Fields): GuideBlock[] {
   ];
 }
 
-export const categorizeGuide: GuideBuilder<"categorize"> = ({ content }) => {
+export const categorizeGuide: GuideBuilder<"categorize"> = ({ content, words }) => {
   const { example, groups, items } = content.fields;
   const picture: GuideBlock[] = content.image ? [{ kind: "picture" }] : [];
 
@@ -85,7 +85,8 @@ export const categorizeGuide: GuideBuilder<"categorize"> = ({ content }) => {
     opening: draw(example ?? {}, true),
     turns: [
       ...items.map((item) => ({
-        ask: content.prompt,
+        // One written to be sorted whole names the sorting, which no single case answers.
+        ask: example ? content.prompt : words.whichIsRight,
         id: `case:${item.id}`,
         move: pick(
           groups.map(({ id, label }) => ({
