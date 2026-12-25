@@ -1,5 +1,6 @@
 import { eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { ready } from "../_test-utils/test-school";
@@ -20,6 +21,7 @@ import { joinPeople, splitPeople } from "./join-people";
 import { listPeople } from "./list-people";
 import { seePerson } from "./see-person";
 
+const OCTOBER_FIRST = new Date("2026-10-01T15:00:00Z");
 const READY = expect.objectContaining({ status: "ready" });
 
 function readEnrollments(world: SchoolWorld, personId: string) {
@@ -68,15 +70,6 @@ async function addTwin(world: SchoolWorld): Promise<string> {
   );
 
   return personId;
-}
-
-/** For `beforeEach`. */
-function stayOnOctoberFirst() {
-  vi.useFakeTimers({ now: new Date("2026-10-01T15:00:00Z"), toFake: ["Date"] });
-
-  return () => {
-    vi.useRealTimers();
-  };
 }
 
 describe("the people of a school", () => {
@@ -522,7 +515,7 @@ async function openSchoolWithAna() {
 }
 
 describe("a child's place in a class", () => {
-  beforeEach(stayOnOctoberFirst);
+  beforeEach(() => freezeClock(OCTOBER_FIRST));
 
   it("ends with a departure, a move planned after it too, and comes back whole", async () => {
     const { callRoll, leave, move, undo: takeBack } = await openSchoolWithAna();
@@ -695,7 +688,7 @@ async function openMixed(gradeKeys: string[]) {
 }
 
 describe("a child's grade in a class of several", () => {
-  beforeEach(stayOnOctoberFirst);
+  beforeEach(() => freezeClock(OCTOBER_FIRST));
 
   it("changes in the same place, once, and a closed term keeps its mark", async () => {
     const { change, closeTerm, readGrades, within } = await openMixed(["5"]);
