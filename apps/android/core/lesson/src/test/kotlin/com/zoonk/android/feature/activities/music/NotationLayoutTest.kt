@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities.music
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotationLayoutTest {
@@ -24,6 +25,29 @@ class NotationLayoutTest {
 
         assertEquals(listOf("2", "4", "0", "2", "0"), frets.map { it.text })
         assertEquals(listOf(24f, 24f, 12f, 12f, 0f), frets.map { it.y - b })
+    }
+
+    @Test
+    fun everyFullLineEndsAtTheSameEdgeWithRepeatsAndNewKeys() {
+        val notes = "C D E F | G A B c |"
+        val staves =
+            drawing("M:4/4\nL:1/4\nK:G\n$notes [K:D] $notes |: $notes C D [K:Eb] E F | G A B c |")
+                .items
+                .mapNotNull { it.mark as? NotationDrawing.Mark.Box }
+                .filter { it.left == 0f && it.width > 100f }
+                .map { it.width }
+
+        assertEquals(20, staves.size)
+        staves.forEach { assertEquals(326f, it, 0.01f) }
+    }
+
+    @Test
+    fun aTripletsNumberSitsClearOfTheBeamBelowIt() {
+        val items = drawing("L:1/8\nK:C\n(3cBA z2 |").items.map { it.mark }
+        val number = items.filterIsInstance<NotationDrawing.Mark.Text>().single { it.kind == NotationDrawing.TextKind.TupletNumber }
+        val beam = items.filterIsInstance<NotationDrawing.Mark.Beam>().single()
+
+        assertTrue(number.y - 8f > beam.points.maxOf { it.second })
     }
 
     @Test

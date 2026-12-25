@@ -58,6 +58,10 @@ private struct NotationLayout {
 
   /// The key signature in force: the tune's, until a bar changes it.
   private var fifths: Int
+  /// Each key change with the key it replaces, by the note it comes before.
+  private let keyChanges: [NotationElementID: (from: Int, to: Int)]
+  /// The key each bar's line would start in: a change at its first note counts.
+  private let startKeys: [Int]
 
   private var items: [NotationDrawing.Item] = []
   private var placedCenters: [NotationElementID: CGFloat] = [:]
@@ -83,6 +87,21 @@ private struct NotationLayout {
     self.tabSpace = tabSpace
     self.textHeight = textHeight
     fifths = tune.fifths
+
+    var changes: [NotationElementID: (from: Int, to: Int)] = [:]
+    var key = tune.fifths
+    startKeys = tune.bars.enumerated().map { bar, data in
+      let start = data.elements.first?.fifths ?? key
+
+      for (index, element) in data.elements.enumerated() {
+        guard let change = element.fifths else { continue }
+        changes[NotationElementID(bar: bar, index: index)] = (key, change)
+        key = change
+      }
+
+      return start
+    }
+    keyChanges = changes
   }
 
   mutating func draw() -> NotationDrawing {
@@ -117,10 +136,10 @@ private struct NotationLayout {
 
   mutating func drawInOneLine(barWidth: CGFloat) -> NotationDrawing {
     let bars = tune.bars.indices.filter { !tune.bars[$0].elements.isEmpty }
-    let natural = bars.reduce(0) { $0 + idealWidth(of: $1) }
+    let room = barWidth * CGFloat(bars.count) - fixedWidth(of: bars)
     let end = drawBars(
       bars, from: drawHeader(isFirst: true),
-      stretch: max(1, barWidth * CGFloat(bars.count) / max(natural, 1)))
+      stretch: max(1, room / max(stretchingWidth(of: bars), 1)))
     let centers = bars.flatMap { bar in
       tune.bars[bar].elements.indices.map { index in
         placedCenters[NotationElementID(bar: bar, index: index)] ?? 0
@@ -134,19 +153,19 @@ private struct NotationLayout {
     let drawn = tune.bars.indices.filter { !tune.bars[$0].elements.isEmpty }
     var lines: [[Int]] = []
     var current: [Int] = []
-    var used = headerWidth(isFirst: true)
 
     for bar in drawn {
-      let barWidth = idealWidth(of: bar)
+      let line = current + [bar]
+      let used =
+        headerWidth(isFirst: lines.isEmpty, fifths: startKeys[line[0]])
+        + stretchingWidth(of: line) + fixedWidth(of: line)
 
-      if !current.isEmpty, current.count >= preferredBars || used + barWidth > width {
+      if !current.isEmpty, current.count >= preferredBars || used > width {
         lines.append(current)
-        current = []
-        used = headerWidth(isFirst: false)
+        current = [bar]
+      } else {
+        current = line
       }
-
-      current.append(bar)
-      used += barWidth
     }
 
     if !current.isEmpty {
@@ -156,12 +175,9 @@ private struct NotationLayout {
     return lines
   }
 
-  private var keyWidth: CGFloat {
-    tune.fifths == 0 ? 0 : CGFloat(abs(tune.fifths)) * space * 1.05 + space * 0.6
-  }
-
-  private func headerWidth(isFirst: Bool) -> CGFloat {
+  private func headerWidth(isFirst: Bool, fifths: Int) -> CGFloat {
     let clef = space * 3.4
+    let keyWidth = fifths == 0 ? 0 : CGFloat(abs(fifths)) * space * 1.05 + space * 0.6
     let meter: CGFloat = isFirst && tune.meter != .none ? space * 2.4 : 0
     return clef + keyWidth + meter
   }
@@ -182,10 +198,34 @@ private struct NotationLayout {
     max(idealSpace(element.written), minimumSpace(element))
   }
 
-  private func idealWidth(of bar: Int) -> CGFloat {
-    tune.bars[bar].elements.reduce(space * 1.6) { $0 + elementWidth($1) }
-      + (tune.bars[bar].startsRepeat ? space * 1.5 : 0)
-      + (tune.bars[bar].fifths.map { CGFloat(abs($0)) * space * 1.05 + space * 1.1 } ?? 0)
+  /// The part of a line's bars that spreads to fill the width: the notes and the space around them.
+  private func stretchingWidth(of bars: [Int]) -> CGFloat {
+    bars.reduce(0) { total, bar in
+      tune.bars[bar].elements.reduce(total + space * 1.6) { $0 + elementWidth($1) }
+    }
+  }
+
+  /// The part that never stretches: repeat signs and new keys. A key that changes at the line's
+  /// first note is in its header.
+  private func fixedWidth(of bars: [Int]) -> CGFloat {
+    bars.reduce(0) { total, bar in
+      tune.bars[bar].elements.indices.reduce(
+        total + (tune.bars[bar].startsRepeat ? space * 1.5 : 0)
+      ) { width, index in
+        guard bar != bars.first || index > 0,
+          let change = keyChanges[NotationElementID(bar: bar, index: index)]
+        else { return width }
+        let signs = Self.cancelled(change).count + abs(change.to)
+        return width + CGFloat(signs) * space * 1.05 + space * 1.1
+      }
+    }
+  }
+
+  /// Which of the old signature's signs a new one drops: all of them when sharps turn to flats or
+  /// the reverse.
+  private static func cancelled(_ change: (from: Int, to: Int)) -> Range<Int> {
+    let kept = change.from * change.to > 0 ? abs(change.to) : 0
+    return min(kept, abs(change.from))..<abs(change.from)
   }
 
   /// Draws one line and returns how much it stretched its bars: full lines fill the width, and
@@ -193,20 +233,21 @@ private struct NotationLayout {
   private mutating func drawLine(_ bars: [Int], isFirst: Bool, isLast: Bool, previous: CGFloat?)
     -> CGFloat
   {
-    if let first = bars.first, let change = tune.bars[first].fifths {
-      fifths = change
+    if let first = bars.first {
+      fifths = startKeys[first]
     }
 
     let x = drawHeader(isFirst: isFirst)
-    let natural = bars.reduce(0) { $0 + idealWidth(of: $1) }
-    let fill = (width - x) / max(natural, 1)
+    let fixed = fixedWidth(of: bars)
+    let natural = stretchingWidth(of: bars)
+    let fill = (width - x - fixed) / max(natural, 1)
     let stretch: CGFloat =
       if !isLast || fill <= 1 {
         fill
       } else if let previous {
         min(fill, previous)
       } else {
-        natural >= (width - x) * 0.6 ? fill : 1
+        natural + fixed >= (width - x) * 0.6 ? fill : 1
       }
 
     drawBars(bars, from: x, stretch: stretch)
@@ -287,8 +328,24 @@ private struct NotationLayout {
   }
 
   private mutating func drawKeySignature(at start: CGFloat) -> CGFloat {
-    let sharps = [8, 5, 9, 6, 3, 7, 4]
-    let flats = [4, 7, 3, 6, 2, 5, 1]
+    let x = drawSigns(0..<abs(fifths), of: fifths, as: fifths > 0 ? .sharp : .flat, at: start)
+    return fifths == 0 ? x : x + space * 0.6
+  }
+
+  /// Cancels the signs the old key had with naturals and shows the new key's.
+  private mutating func drawKeyChange(_ change: (from: Int, to: Int), at start: CGFloat) -> CGFloat
+  {
+    fifths = change.to
+    let x = drawSigns(
+      Self.cancelled(change), of: change.from, as: .natural, at: start + space * 0.5)
+    return drawKeySignature(at: x) + (fifths == 0 ? space * 0.6 : 0)
+  }
+
+  /// Signs where a key signature sets them on the staff, sharps or flats in their own order.
+  private mutating func drawSigns(
+    _ range: Range<Int>, of fifths: Int, as sign: MusicGlyph, at start: CGFloat
+  ) -> CGFloat {
+    let positions = fifths > 0 ? [8, 5, 9, 6, 3, 7, 4] : [4, 7, 3, 6, 2, 5, 1]
     let offset =
       switch tune.clef {
       case .treble: 0
@@ -297,13 +354,12 @@ private struct NotationLayout {
       }
     var x = start
 
-    for index in 0..<abs(fifths) {
-      let position = (fifths > 0 ? sharps : flats)[index] + offset
-      glyph(fifths > 0 ? .sharp : .flat, x: x, y: y(position))
+    for index in range {
+      glyph(sign, x: x, y: y(positions[index] + offset))
       x += space * 1.05
     }
 
-    return fifths == 0 ? x : x + space * 0.6
+    return x
   }
 
   private mutating func drawMeter(at start: CGFloat) -> CGFloat {
@@ -358,13 +414,6 @@ private struct NotationLayout {
     let data = tune.bars[bar]
     var x = start
 
-    // A key change mid-line shows its new signature where it starts; at a line's start the
-    // header already shows it.
-    if let change = data.fifths, !startsLine {
-      fifths = change
-      x = drawKeySignature(at: x + space * 0.5)
-    }
-
     if data.startsRepeat {
       add(.fill(Path(CGRect(x: x + space * 0.2, y: 0, width: space * 0.45, height: space * 4))))
       add(.fill(Path(CGRect(x: x + space * 0.85, y: 0, width: stemWidth, height: space * 4))))
@@ -376,6 +425,13 @@ private struct NotationLayout {
     var placed: [Placed] = []
 
     for (index, element) in data.elements.enumerated() {
+      // At a line's start the header already shows the new key.
+      if let change = keyChanges[NotationElementID(bar: bar, index: index)],
+        !startsLine || index > 0
+      {
+        x = drawKeyChange(change, at: x)
+      }
+
       let width = elementWidth(element) * stretch
       let hasAccidental = element.pitches.contains { $0.accidental != nil }
       let headX = x + (hasAccidental ? space * 1.2 : 0)
@@ -471,18 +527,19 @@ private struct NotationLayout {
   }
 
   private mutating func drawElements(_ placed: [Placed], barEnd: CGFloat) {
-    var beamed = Set<Int>()
+    // Where the beam ends each stem it joins.
+    var beamed: [Int: CGFloat] = [:]
 
     for group in beamGroups(placed) {
-      drawBeamGroup(group.map { placed[$0] })
-      beamed.formUnion(group)
+      let ends = drawBeamGroup(group.map { placed[$0] })
+      beamed.merge(zip(group, ends)) { _, end in end }
     }
 
     for (index, item) in placed.enumerated() {
       if item.element.isRest {
         drawRest(item)
       } else {
-        drawNote(item, hasBeam: beamed.contains(index))
+        drawNote(item, hasBeam: beamed[index] != nil)
       }
 
       if let symbol = item.element.chordSymbol {
@@ -494,14 +551,15 @@ private struct NotationLayout {
       }
 
       if let tuplet = item.element.tuplet {
-        let last = placed[min(index + tuplet.count - 1, placed.count - 1)]
-        let isUp = stemsUp(
-          placed[index...min(index + tuplet.count - 1, placed.count - 1)].map(\.element))
+        let notes = index...min(index + tuplet.count - 1, placed.count - 1)
+        let last = placed[notes.upperBound]
+        let isUp = stemsUp(placed[notes].map(\.element))
         let centerX = (item.x + last.x + last.headWidth) / 2
+        let reaches = notes.map { reach(of: placed[$0], stemEnd: beamed[$0]) }
         let edge =
           isUp
-          ? min(topOfNote(item), topOfNote(last)) - space * 1.6
-          : max(bottomOfNote(item), bottomOfNote(last)) + space * 1.2
+          ? reaches.reduce(space * 4) { min($0, $1.lowerBound) } - space * 1.6
+          : reaches.reduce(space * 4) { max($0, $1.upperBound) } + space * 1.6
         add(.text("\(tuplet.number)", at: CGPoint(x: centerX, y: edge), kind: .tupletNumber))
       }
 
@@ -539,10 +597,18 @@ private struct NotationLayout {
       ? min(headTop, stemEnd(item, up: true)) : min(headTop, 0)
   }
 
-  private func bottomOfNote(_ item: Placed) -> CGFloat {
+  /// From the top of a note to its bottom with its stem, which ends at `stemEnd` when a beam joins it.
+  private func reach(of item: Placed, stemEnd beamEnd: CGFloat?) -> ClosedRange<CGFloat> {
     let positions = positions(item.element)
-    let headBottom = y(positions.first ?? 4) + space * 0.5
-    return max(headBottom, space * 4)
+    let top = y(positions.last ?? 4) - space * 0.5
+    let bottom = y(positions.first ?? 4) + space * 0.5
+
+    guard !item.element.isRest, Self.noteType(item.element.written).base < 1 else {
+      return top...bottom
+    }
+
+    let end = beamEnd ?? stemEnd(item, up: stemsUp([item.element]))
+    return min(top, end)...max(bottom, end)
   }
 
   private func stemLength(_ base: Double) -> CGFloat {
@@ -709,9 +775,10 @@ private struct NotationLayout {
     return groups
   }
 
-  private mutating func drawBeamGroup(_ group: [Placed]) {
+  /// Returns where each note's stem ends.
+  private mutating func drawBeamGroup(_ group: [Placed]) -> [CGFloat] {
     guard let first = group.first, let last = group.last else {
-      return
+      return []
     }
 
     let up = stemsUp(group.map(\.element))
@@ -797,6 +864,8 @@ private struct NotationLayout {
         }
       }
     }
+
+    return group.map { beamY(at: stemX($0, up: up)) }
   }
 
   private mutating func addBeam(
