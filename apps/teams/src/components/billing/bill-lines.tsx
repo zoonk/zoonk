@@ -94,54 +94,6 @@ function useDays() {
   };
 }
 
-/** A month that's on two invoices has a page for each, and what a card refused comes first. */
-function BillPages({
-  isUnpaid,
-  money,
-  name,
-  pages,
-}: {
-  isUnpaid: boolean;
-  money: (cents: number) => string;
-  name: string;
-  pages: readonly BillPage[];
-}) {
-  const t = useExtracted();
-
-  return pages.map(({ amountCents, isDue, url }, index) => {
-    // Only a price tells two of one month apart, so it's said to whoever can't see which is which.
-    const price = pages.length > 1 ? `, ${money(amountCents)}` : "";
-
-    return isUnpaid && isDue && index === 0 ? (
-      <a
-        aria-label={`${t("Pay the bill of {dates}", { dates: name })}${price}`}
-        className={buttonVariants({ size: "sm" })}
-        href={url}
-        key={url}
-        rel="noreferrer"
-        target="_blank"
-      >
-        {t({
-          description:
-            "A button on a company's bill whose card was refused. It opens Stripe's page.",
-          message: "Pay",
-        })}
-      </a>
-    ) : (
-      <a
-        aria-label={`${t("Open the bill of {dates}", { dates: name })}${price}`}
-        className={buttonVariants({ edge: "end", size: "icon-sm", variant: "ghost" })}
-        href={url}
-        key={url}
-        rel="noreferrer"
-        target="_blank"
-      >
-        <DownloadIcon aria-hidden="true" />
-      </a>
-    );
-  });
-}
-
 function PastBill({
   hasAiColumn,
   month,
@@ -217,6 +169,54 @@ function PastBill({
       {pages.length === 0 && <GivenMenuSpace />}
     </ListRow>
   );
+}
+
+/** A month that's on two invoices has a page for each, and what a card refused comes first. */
+function BillPages({
+  isUnpaid,
+  money,
+  name,
+  pages,
+}: {
+  isUnpaid: boolean;
+  money: (cents: number) => string;
+  name: string;
+  pages: readonly BillPage[];
+}) {
+  const t = useExtracted();
+
+  return pages.map(({ amountCents, isDue, url }, index) => {
+    // Only a price tells two of one month apart, so it's said to whoever can't see which is which.
+    const price = pages.length > 1 ? `, ${money(amountCents)}` : "";
+
+    return isUnpaid && isDue && index === 0 ? (
+      <a
+        aria-label={`${t("Pay the bill of {dates}", { dates: name })}${price}`}
+        className={buttonVariants({ size: "sm" })}
+        href={url}
+        key={url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        {t({
+          description:
+            "A button on a company's bill whose card was refused. It opens Stripe's page.",
+          message: "Pay",
+        })}
+      </a>
+    ) : (
+      <a
+        aria-label={`${t("Open the bill of {dates}", { dates: name })}${price}`}
+        className={buttonVariants({ edge: "end", size: "icon-sm", variant: "ghost" })}
+        href={url}
+        key={url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <DownloadIcon aria-hidden="true" />
+      </a>
+    );
+  });
 }
 
 /** Money that came for days no bill has yet, on the day it came. */
