@@ -116,8 +116,8 @@ function giveWith(texts: ({ text: string; title: string } | { textId: string })[
 
 const asStudent = <T>(run: () => Promise<T>) => world.as("student", run);
 
-async function send(assignmentId: string, text = TEXT) {
-  const sent = await asStudent(() => changeSchool(handIn, { assignmentId, text }));
+async function send(assignmentId: string, text = TEXT, over = [""]) {
+  const sent = await asStudent(() => changeSchool(handIn, { assignmentId, over, text }));
   return ready<{ isToRead: boolean; workId: string }>(sent);
 }
 
@@ -505,7 +505,10 @@ describe("a text a student hands in", () => {
 
     // The student takes it back and takes the sentence out, before anyone read it or after.
     ready(await asStudent(() => changeSchool(takeBackHandIn, { workId })));
-    ready(await asStudent(() => changeSchool(keepDraft, { assignmentId, text: TEXT })));
+
+    ready(
+      await asStudent(() => changeSchool(keepDraft, { assignmentId, over: [flagged], text: TEXT })),
+    );
 
     await expect(readAsPrincipal()).resolves.toMatchObject({ data: { asks } });
 
@@ -676,16 +679,18 @@ describe("a text a student hands in", () => {
     const { assignmentId } = await give();
 
     ready(
-      await asStudent(() => changeSchool(keepDraft, { assignmentId, pasted: true, text: TEXT })),
+      await asStudent(() =>
+        changeSchool(keepDraft, { assignmentId, over: [""], pasted: true, text: TEXT }),
+      ),
     );
 
     ready(
       await asStudent(() =>
-        changeSchool(keepDraft, { assignmentId, pasted: true, text: `${TEXT} Ok.` }),
+        changeSchool(keepDraft, { assignmentId, over: [TEXT], pasted: true, text: `${TEXT} Ok.` }),
       ),
     );
 
-    await send(assignmentId);
+    await send(assignmentId, TEXT, [`${TEXT} Ok.`]);
 
     await expect(seeWriting(assignmentId)).resolves.toMatchObject({
       pastedAt: [expect.any(String)],

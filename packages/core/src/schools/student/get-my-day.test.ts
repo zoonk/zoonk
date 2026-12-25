@@ -90,7 +90,7 @@ describe("a student who was away", () => {
     expect(elsewhere).not.toContain(missedId);
 
     await world.as("student", () =>
-      changeSchool(handIn, { assignmentId: missedId, text: "One went pale." }),
+      changeSchool(handIn, { assignmentId: missedId, over: [""], text: "One went pale." }),
     );
 
     await expect(readMyDay()).resolves.toMatchObject({ catchUp: null });

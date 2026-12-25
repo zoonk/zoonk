@@ -238,8 +238,8 @@ async function liveTheDay(index: number): Promise<string> {
   await getMySubjects();
   await playLesson(index);
   await doPractice();
-  await changeSchool(handIn, { assignmentId: day.file, text: WORDS });
-  const wrote = await changeSchool(handIn, { assignmentId: day.writing, text: WORDS });
+  await changeSchool(handIn, { assignmentId: day.file, over: [""], text: WORDS });
+  const wrote = await changeSchool(handIn, { assignmentId: day.writing, over: [""], text: WORDS });
 
   if (index === 0) {
     await changeSchool(askForPerson, { personId: seededPersonId(KEY, students[0] ?? ["", ""]) });

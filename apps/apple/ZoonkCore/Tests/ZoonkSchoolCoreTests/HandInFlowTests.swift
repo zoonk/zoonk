@@ -54,53 +54,69 @@ struct HandInFlowTests {
   @Test func aReadOfThePageNeverTakesWhatTheyAreWriting() async throws {
     let flow = await opened()
     flow.text = "Mine"
-    await flow.take(Self.task(isText: false))
-    #expect(flow.text == "Mine")
-    // They wrote on another device too, so both stay.
     await flow.take(Self.task(text: "Theirs", isText: false))
-    #expect(flow.text == "Theirs\n\nMine")
-    await flow.take(Self.task(text: "Theirs again", isText: false))
-    #expect(flow.text.contains("Theirs again"))
-    #expect(flow.text.contains("Mine"))
-  }
-
-  @Test func aWordInAPageReadBeforeTheEssayWasWrittenNeverReplacesTheEssay() async throws {
-    api.text = Self.essay
-    let flow = await opened(from: "")
-    flow.text = "Rain"
+    #expect(flow.text == "Mine")
+    // They wrote on another device too, so the school keeps both.
+    api.text = "Theirs"
     flow.leave()
-    try await eventually { api.text.hasSuffix("Rain") }
-    #expect(api.text == "\(Self.essay)\n\nRain")
-    #expect(flow.text == api.text)
+    try await eventually { flow.text == "Theirs\n\nMine" }
+    #expect(api.text == flow.text)
+    #expect(draft.left == nil)
   }
 
-  @Test func handingInAPageReadBeforeTheEssayWasWrittenShowsThemTheEssayFirst() async throws {
+  @Test func whatTheyWriteWhileASaveIsOnItsWayGoesInOnce() async throws {
+    let flow = await opened(from: "")
+    api.text = Self.essay
+    flow.text = "Snow"
+    api.whenAsked = { flow.text = "Snow falls." }
+    flow.leave()
+    try await eventually { api.text == "\(Self.essay)\n\nSnow" }
+    #expect(flow.text == "Snow falls.")
+    api.whenAsked = nil
+    flow.leave()
+    try await eventually { flow.text == "\(Self.essay)\n\nSnow falls." }
+    #expect(api.text == flow.text)
+  }
+
+  @Test func handingInAnOldPageShowsThemTheNewerEssayFirst() async throws {
     api.text = Self.essay
     let flow = await opened(from: "Rain falls.")
     flow.handIn()
     try await eventually { flow.text == Self.essay && !flow.isSending }
     #expect(flow.isOpen)
+    #expect(flow.trouble == nil)
     flow.handIn()
     try await eventually { flow.task?.state == .handedIn }
     #expect(api.text == Self.essay)
   }
 
-  /// `kept` is what the page still had on this device when it opened again.
-  @Test(arguments: ["", essay])
-  func whatTheyWroteOnAnotherDeviceSinceIsNeverReplacedByThisOne(kept: String) async throws {
+  @Test func whatAnotherDeviceHandedInIsShownAndTheWordsHereWaitForThemToChangeIt() async throws {
+    let flow = await opened(from: "Rain falls.")
+    (api.text, api.isHandedIn) = (Self.essay, true)
+    flow.text = "Rain falls. Oh."
+    flow.leave()
+    try await eventually { flow.task?.state == .handedIn }
+    #expect(flow.task?.text == Self.essay)
+    #expect(api.text == Self.essay)
+
+    flow.takeBack()
+    try await eventually { flow.text == "\(Self.essay)\n\nOh." }
+    #expect(flow.isOpen)
+  }
+
+  @Test func wordsKeptOnThisDeviceJoinWhatTheyWroteOnAnotherSince() async throws {
     api.failure = APIError.network
-    let first = await opened()
-    first.text = "Rain falls."
+    let first = await opened(from: "Rain falls.")
+    first.text = "Rain falls. Oh."
     first.leave()
     try await eventually { draft.left != nil && !api.asked.isEmpty }
 
     api.failure = nil
     api.text = Self.essay
-    let again = await opened(from: kept)
+    let again = await opened()
     again.leave()
-    try await eventually { again.text == Self.essay }
-    try await Task.sleep(for: .milliseconds(50))
-    #expect(api.text == Self.essay)
+    try await eventually { api.text == "\(Self.essay)\n\nOh." }
+    try await eventually { again.text == api.text && draft.left == nil }
   }
 
   @Test func wordsWrittenAfterASaveWhoseReplyWasLostAreStillThere() async throws {
@@ -150,6 +166,9 @@ private final class FakeHandIn: HandInAPI {
   var losesReplies = false
   var page: String?
   var text = ""
+  var isHandedIn = false
+  /// Runs while a save is on its way back.
+  var whenAsked: (@MainActor () -> Void)?
   var asked: [String] = []
 
   private func note(_ what: String) throws {
@@ -157,21 +176,36 @@ private final class FakeHandIn: HandInAPI {
     if let failure { throw failure }
   }
 
-  private func save(_ text: String) throws {
-    self.text = text
+  /// The school's own rule, short: what it doesn't know of stays, and what's new here goes after it.
+  func keepDraft(_ draft: UnsavedText, pasted: Bool) async throws -> String {
+    try note("draft \(draft.text)")
+    if isHandedIn { throw HandedInElsewhere(task(.handedIn)) }
+
+    if !knows(draft) {
+      let had = draft.over[0]
+      let added = draft.over.dropFirst().map { "\n\n" + $0.dropFirst(had.count) }
+      let theirs =
+        added.first { text.hasSuffix($0) }.map { String(text.dropLast($0.count)) } ?? text
+      let mine = draft.text.dropFirst(had.count).trimmingCharacters(in: .whitespaces)
+      text = mine.isEmpty ? theirs : "\(theirs)\n\n\(mine)"
+    } else {
+      text = draft.text
+    }
+
+    let kept = text
+    whenAsked?()
     if losesReplies { throw APIError.network }
+    return kept
   }
 
-  func read() async throws -> HandInTask {
-    try note("read")
-    return HandInTask(
-      state: .open, files: [], text: text, workID: nil, asksText: true, isText: false,
+  private func knows(_ draft: UnsavedText) -> Bool {
+    draft.over.contains(text) || draft.text.hasPrefix(text)
+  }
+
+  private func task(_ state: HandInTask.State) -> HandInTask {
+    HandInTask(
+      state: state, files: [], text: text, workID: "work", asksText: true, isText: false,
       isYearOpen: true)
-  }
-
-  func keepDraft(_ text: String, pasted: Bool) async throws {
-    try note("draft \(text)")
-    try save(text)
   }
 
   func send(_ file: FileToSend) async throws -> (files: [HandedInFile], workID: String) {
@@ -180,11 +214,18 @@ private final class FakeHandIn: HandInAPI {
   }
 
   func remove(_ name: String) async throws -> [HandedInFile] { [] }
-  func handIn(_ text: String?, pasted: Bool) async throws {
-    try note("hand in \(text ?? "")")
-    try save(text ?? "")
+
+  func handIn(_ draft: UnsavedText, asksText: Bool, pasted: Bool) async throws {
+    try note("hand in \(draft.text)")
+    guard knows(draft) else { throw SchoolRefusal(code: "REFUSED", reason: "changed") }
+    (text, isHandedIn) = (draft.text, true)
   }
-  func takeBack(_ workID: String) async throws { try note("take back") }
+
+  func takeBack(_ workID: String) async throws {
+    try note("take back")
+    isHandedIn = false
+  }
+
   func readPage(_ name: String, in workID: String) async throws -> String? { page }
 }
 

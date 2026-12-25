@@ -1,10 +1,9 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { matching, tables } from "@zoonk/db";
-import { toJson } from "../work/to-json";
+import { type SchoolReceipt, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "./in-schools";
 import { ALREADY_SENT, type Outcome } from "./school-answer";
-import { seal } from "./seal";
+import { seal, unseal } from "./seal";
 import { type FoundTarget } from "./targets";
 
 type Sent = {
@@ -41,6 +40,11 @@ function digest({ capability, personId, sent, targetId }: Sent): string {
     .digest("hex");
 }
 
+/** What a change answered, which may be a student's own words. */
+export function openReceipt({ output }: Pick<SchoolReceipt, "output">): unknown {
+  return typeof output === "string" ? JSON.parse(unseal(output)) : undefined;
+}
+
 /** What the first one with this key was, for one sent again. The same key for anything else is `other`. */
 async function readEarlier(db: SchoolsDb, sent: Sent): Promise<Earlier> {
   const { key, personId } = sent;
@@ -51,7 +55,7 @@ async function readEarlier(db: SchoolsDb, sent: Sent): Promise<Earlier> {
   }
 
   return earlier.outcome === "done"
-    ? { output: earlier.output, status: "done" }
+    ? { output: openReceipt(earlier), status: "done" }
     : { status: earlier.outcome };
 }
 
@@ -73,7 +77,7 @@ export async function claimReceipt({ db, sent }: { db: SchoolsDb; sent: Sent }):
   return count === 1 ? { status: "first" } : readEarlier(db, sent);
 }
 
-/** Kept as the phone reads it, so one sent again gets the same: a time as text, and nothing where a field is empty. */
+/** Sealed as the phone reads it, so one sent again gets the same: a time as text, and nothing where a field is empty. */
 export async function fillReceipt({
   db,
   key,
@@ -87,7 +91,7 @@ export async function fillReceipt({
 }): Promise<void> {
   await db
     .update(tables.schoolReceipts)
-    .set({ output: toJson({ output }).output ?? undefined })
+    .set({ output: seal(JSON.stringify(output)) })
     .where(matching.schoolReceipts({ key, personId }));
 }
 

@@ -2485,7 +2485,14 @@
             "$ref": "#/components/responses/NotThere"
           },
           "409": {
-            "$ref": "#/components/responses/Refused"
+            "description": "It can't be done as things are now. Error code: REFUSED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeepDraftRefusal"
+                }
+              }
+            }
           },
           "428": {
             "$ref": "#/components/responses/SecondStepNeeded"
@@ -12314,6 +12321,16 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "over": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40100
+            },
+            "description": "What this page knows the school had: first the text it last read or was answered with, then any it sent since with no answer, oldest first"
+          },
           "pasted": {
             "default": false,
             "type": "boolean"
@@ -12321,11 +12338,12 @@
           "text": {
             "nullable": true,
             "type": "string",
-            "maxLength": 20000
+            "maxLength": 40100
           }
         },
         "required": [
           "assignmentId",
+          "over",
           "text"
         ],
         "additionalProperties": false
@@ -13038,17 +13056,28 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "over": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40100
+            },
+            "description": "What this page knows the school had: first the text it last read or was answered with, then any it sent since with no answer, oldest first"
+          },
           "pasted": {
             "default": false,
             "type": "boolean"
           },
           "text": {
             "type": "string",
-            "maxLength": 20000
+            "maxLength": 40100
           }
         },
         "required": [
           "assignmentId",
+          "over",
           "text"
         ],
         "additionalProperties": false
@@ -13060,10 +13089,71 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "text": {
+            "nullable": true,
+            "description": "What the school has now, when another device wrote since and it kept both. Null when it's what was sent",
+            "type": "string"
           }
         },
         "required": [
-          "workId"
+          "workId",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "KeepDraftRefusal": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Stable machine-readable error code. Clients must preserve unknown codes for forward compatibility.",
+                "example": "VALIDATION_ERROR"
+              },
+              "details": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "Whose name the words need, such as who is signed in here",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "Why, in one word. A build must accept one it doesn't know"
+                  },
+                  "now": {
+                    "description": "What's there now, when somebody else changed it first",
+                    "nullable": true,
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/SeeHandInOutput"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "message": {
+                "type": "string",
+                "description": "Error message"
+              }
+            },
+            "required": [
+              "code",
+              "details",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
         ],
         "additionalProperties": false
       },

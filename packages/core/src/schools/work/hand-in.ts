@@ -23,16 +23,31 @@ import {
   toShownFiles,
 } from "./hand-in-task";
 import { holdWork } from "./hold-work";
+import { keepBoth, knowsText } from "./keep-both";
 import { sealWords } from "./own-words";
+import { seeHandIn } from "./see-hand-in";
 import { findStudentInClass } from "./student-in-class";
 import { WORK_FILE_ENDINGS } from "./work-file-names";
 
 const STUDENT = ["student"] as const;
-const MAX_TEXT = 20_000;
+/** Room for two of the longest anybody types (20,000 in each app's box), when two devices each wrote one. */
+const MAX_TEXT = 40_100;
+/** What a device had read or saved, and a few it sent with no answer. */
+const MOST_OVER = 4;
 
 const inAssignment = z.strictObject({ assignmentId: uuidSchema() });
 const inWork = z.strictObject({ workId: uuidSchema() });
 const textSchema = z.string().max(MAX_TEXT);
+
+/** So words written on another device since are never replaced by a page that didn't show them. */
+const overSchema = z
+  .array(textSchema)
+  .min(1)
+  .max(MOST_OVER)
+  .meta({
+    description:
+      "What this page knows the school had: first the text it last read or was answered with, then any it sent since with no answer, oldest first",
+  });
 
 async function findOwnTask({
   assignmentId,
@@ -68,33 +83,58 @@ const ownWork = z.object({ workId: uuidSchema() });
 /** Sent with the words when a long piece of them was pasted since the last time. */
 const pasted = z.boolean().default(false);
 
-/** Keeps what they've written so far, so a battery that dies loses nothing. */
+const keptDraft = ownWork.extend({
+  text: z
+    .string()
+    .nullable()
+    .meta({
+      description:
+        "What the school has now, when another device wrote since and it kept both. Null when it's what was sent",
+    }),
+});
+
+/**
+ * Keeps what they've written so far, so a battery that dies loses nothing, and so does going on with it on
+ * another device.
+ */
 export const keepDraft = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
-  input: inAssignment.extend({ pasted, text: textSchema }),
+  input: inAssignment.extend({ over: overSchema, pasted, text: textSchema }),
   isOnPhone: true,
   isOwnWork: true,
   name: "keepDraft",
-  output: ownWork,
+  output: keptDraft,
   run: async (
     { actor: { personId }, db, now, school, target: { classId } },
-    { assignmentId, pasted: hasPasted, text },
+    { assignmentId, over, pasted: hasPasted, text },
   ) => {
     const { student } = await findOwnTask({ assignmentId, classId, db, now, personId, school });
     const work = await holdOpenHandIn({ assignmentId, db, now, student });
+    const kept = keepBoth({ atSchool: readWorkText(work), over, text });
+
+    if (kept.length > MAX_TEXT) {
+      return refuse("tooLong");
+    }
 
     foundRow(
       await db
         .update(tables.works)
-        .set({ ...addPaste({ hasPasted, now, work }), words: sealWords([text]) })
+        .set({ ...addPaste({ hasPasted, now, work }), words: sealWords([kept]) })
         .where(eq(tables.works.id, work.id))
         .returning({ id: tables.works.id }),
     );
 
-    return { after: {}, before: null, output: { workId: work.id } };
+    const output = { text: kept === text ? null : kept, workId: work.id };
+    return { after: {}, before: null, output };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
+  // Handed in on another device since, which the page then shows.
+  whenChanged: {
+    ask: ({ assignmentId }) => ({ assignmentId }),
+    reason: "handedIn",
+    see: seeHandIn,
+  },
 });
 
 const withFiles = ownWork.extend({ files: z.array(shownFileSchema) });
@@ -184,11 +224,12 @@ export const removeWorkFile = defineSchoolChange({
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
+/** Hands in only the words they see: refused as `changed` when the school has newer ones. */
 export const handIn = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
   /** Null keeps what's there, for work with no text. */
-  input: inAssignment.extend({ pasted, text: textSchema.nullable() }),
+  input: inAssignment.extend({ over: overSchema, pasted, text: textSchema.nullable() }),
   isOnPhone: true,
   isOwnWork: true,
   name: "handIn",
@@ -196,7 +237,7 @@ export const handIn = defineSchoolChange({
   output: ownWork.extend({ isToRead: z.boolean() }),
   run: async (
     { actor: { personId }, db, now, school, target: { classId } },
-    { assignmentId, pasted: hasPasted, text },
+    { assignmentId, over, pasted: hasPasted, text },
   ) => {
     const { student, task } = await findOwnTask({
       assignmentId,
@@ -208,10 +249,15 @@ export const handIn = defineSchoolChange({
     });
 
     const work = await holdHandIn({ assignmentId, db, now, student });
-    const written = text ?? readWorkText(work);
+    const atSchool = readWorkText(work);
+    const written = text ?? atSchool;
 
-    if (work.state === "handedIn" && written === readWorkText(work)) {
+    if (work.state === "handedIn" && written === atSchool) {
       return { after: {}, before: null, output: { isToRead: false, workId: work.id } };
+    }
+
+    if (!knowsText({ atSchool, over, text: written })) {
+      return refuse("changed");
     }
 
     if (!written.trim() && work.fileUrls.length === 0) {

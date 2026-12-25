@@ -104,14 +104,18 @@ struct ScrollingTextField: UIViewRepresentable {
   }
 
   /// Words set from outside, such as text put back, an example picked or typing cut to the limit:
-  /// the caret goes after them, or where it was set from outside too. The field's own last caret
-  /// belongs to the words they replace.
+  /// the caret goes after them, or where it was set from outside too. It stays before the same words
+  /// when they still come last, such as with more put in above where somebody is writing.
   private func show(_ words: String, in field: PastingTextView, _ coordinator: Coordinator) {
+    let after = (field.text as NSString).substring(from: NSMaxRange(field.selectedRange))
     field.attributedText = NSAttributedString(string: words, attributes: coordinator.attributes)
     field.invalidateIntrinsicContentSize()
 
     if let range = selection.flatMap({ Self.range($0, in: words) }), range != coordinator.reported {
       field.selectedRange = range
+    } else if !after.isEmpty, (words as NSString).hasSuffix(after) {
+      let caret = (words as NSString).length - (after as NSString).length
+      field.selectedRange = NSRange(location: caret, length: 0)
     }
   }
 

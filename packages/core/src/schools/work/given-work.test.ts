@@ -74,6 +74,22 @@ async function stateOf(assignmentId: string) {
   return mine?.work.find(({ id }) => id === assignmentId);
 }
 
+/** One student with the same work open on two devices, each knowing only what it was told. */
+async function openTwice() {
+  const { assignmentId } = await ready(give(plants));
+
+  const keep = (over: string[], text: string) =>
+    asAva(() => ready(changeSchool(keepDraft, { assignmentId, over, text })));
+
+  const send = (over: string[], text: string) =>
+    asAva(() => changeSchool(handIn, { assignmentId, over, text }));
+
+  const see = () => asAva(() => ready(askSchool(seeHandIn, { assignmentId })));
+
+  await keep([""], "Rain falls.");
+  return { assignmentId, keep, see, send };
+}
+
 describe("work a teacher gives", () => {
   beforeAll(async () => {
     world = await makeSchoolWorld();
@@ -93,7 +109,10 @@ describe("work a teacher gives", () => {
     await expect(stateOf(assignmentId)).resolves.toBeUndefined();
 
     const second = await ready(give(plants));
-    await asAva(() => changeSchool(keepDraft, { assignmentId: second.assignmentId, text: "So" }));
+
+    await asAva(() =>
+      changeSchool(keepDraft, { assignmentId: second.assignmentId, over: [""], text: "So" }),
+    );
 
     await expect(
       asTeacher(() => changeSchool(takeBackWork, { assignmentId: second.assignmentId })),
@@ -223,10 +242,12 @@ describe("work a teacher gives", () => {
   it("goes from a draft to the teacher and back, and another try starts from what was there", async () => {
     const { assignmentId } = await ready(give(plants));
 
-    await ready(asAva(() => changeSchool(keepDraft, { assignmentId, text: "The one in the" })));
+    await ready(
+      asAva(() => changeSchool(keepDraft, { assignmentId, over: [""], text: "The one in the" })),
+    );
 
     await expect(
-      asAva(() => changeSchool(handIn, { assignmentId, text: " " })),
+      asAva(() => changeSchool(handIn, { assignmentId, over: ["The one in the"], text: " " })),
     ).resolves.toStrictEqual({ reason: "empty", status: "refused" });
 
     const {
@@ -234,12 +255,26 @@ describe("work a teacher gives", () => {
     } = await ready(asAva(() => changeSchool(addWorkFile, { assignmentId, ending: "webp" })));
 
     const { workId } = await ready(
-      asAva(() => changeSchool(handIn, { assignmentId, text: "The one in the dark is pale." })),
+      asAva(() =>
+        changeSchool(handIn, {
+          assignmentId,
+          over: ["The one in the"],
+          text: "The one in the dark is pale.",
+        }),
+      ),
     );
 
     // The answer to that press got lost, so they wrote on and pressed again.
     await expect(
-      ready(asAva(() => changeSchool(handIn, { assignmentId, text: "It's pale." }))),
+      ready(
+        asAva(() =>
+          changeSchool(handIn, {
+            assignmentId,
+            over: ["The one in the", "The one in the dark is pale."],
+            text: "It's pale.",
+          }),
+        ),
+      ),
     ).resolves.toMatchObject({ workId });
 
     await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
@@ -248,7 +283,12 @@ describe("work a teacher gives", () => {
 
     // Changing their mind is fine until it's read.
     await ready(asAva(() => changeSchool(takeBackHandIn, { workId })));
-    await ready(asAva(() => changeSchool(handIn, { assignmentId, text: "It went pale." })));
+
+    await ready(
+      asAva(() =>
+        changeSchool(handIn, { assignmentId, over: ["It's pale."], text: "It went pale." }),
+      ),
+    );
 
     await expect(
       asTeacher(() => ready(askSchool(seeToCheck, { assignmentId }))),
@@ -269,7 +309,11 @@ describe("work a teacher gives", () => {
 
     await expect(stateOf(assignmentId)).resolves.toMatchObject({ isDone: false });
 
-    await ready(asAva(() => changeSchool(keepDraft, { assignmentId, text: "It went pale." })));
+    await ready(
+      asAva(() =>
+        changeSchool(keepDraft, { assignmentId, over: ["It went pale."], text: "It went pale." }),
+      ),
+    );
 
     await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
       { files: [page], text: "It went pale." },
@@ -279,6 +323,99 @@ describe("work a teacher gives", () => {
     await expect(
       asTeacher(() => changeSchool(checkWork, { result: "done", words: "", workId })),
     ).resolves.toStrictEqual({ reason: "newerTry", status: "refused" });
+  });
+
+  it("lets a page change and delete its own words, also when an answer never reached it", async () => {
+    const { keep, see } = await openTwice();
+
+    await expect(keep(["Rain falls."], "Snow falls.")).resolves.toMatchObject({ text: null });
+    // "Snow falls." got here and its answer didn't.
+    await expect(keep(["Rain falls.", "Snow falls."], "Hail.")).resolves.toMatchObject({
+      text: null,
+    });
+
+    await expect(see()).resolves.toMatchObject({ text: "Hail." });
+  });
+
+  it("keeps what was written on another device since, and the words of the page left open", async () => {
+    const { keep, see } = await openTwice();
+    await keep(["Rain falls."], "Rain falls. It runs to the sea.");
+    const both = "Rain falls. It runs to the sea.\n\nThen the sun.";
+
+    await expect(keep(["Rain falls."], "Rain falls. Then the sun.")).resolves.toMatchObject({
+      text: both,
+    });
+
+    // Its answer got lost, and they wrote on.
+    await expect(
+      keep(["Rain falls.", "Rain falls. Then the sun."], "Rain falls. Then the sun is back."),
+    ).resolves.toMatchObject({ text: "Rain falls. It runs to the sea.\n\nThen the sun is back." });
+
+    await expect(see()).resolves.toMatchObject({
+      text: "Rain falls. It runs to the sea.\n\nThen the sun is back.",
+    });
+  });
+
+  it("keeps both when two devices save at the same moment", async () => {
+    const { keep, see } = await openTwice();
+
+    await Promise.all([
+      keep(["Rain falls."], "Rain falls. It runs."),
+      keep(["Rain falls."], "Rain falls. It dries."),
+    ]);
+
+    const { text } = (await see()) ?? { text: "" };
+
+    expect(text).toMatch(/^Rain falls\./u);
+    expect(text).toContain("It runs.");
+    expect(text).toContain("It dries.");
+  });
+
+  it("changes nothing when two texts don't fit in one", async () => {
+    const { assignmentId, keep, see } = await openTwice();
+    const long = `Rain falls. ${"a".repeat(30_000)}`;
+    await keep(["Rain falls."], long);
+
+    await expect(
+      asAva(() =>
+        changeSchool(keepDraft, {
+          assignmentId,
+          over: ["Rain falls."],
+          text: `Rain falls. ${"b".repeat(30_000)}`,
+        }),
+      ),
+    ).resolves.toStrictEqual({ reason: "tooLong", status: "refused" });
+
+    await expect(see()).resolves.toMatchObject({ text: long });
+  });
+
+  it("is never handed in from a page that doesn't show the newest words", async () => {
+    const { assignmentId, keep, see, send } = await openTwice();
+    const newest = "Rain falls. It runs to the sea.";
+    await keep(["Rain falls."], newest);
+
+    await expect(send(["Rain falls."], "Rain falls.")).resolves.toStrictEqual({
+      reason: "changed",
+      status: "refused",
+    });
+
+    await expect(see()).resolves.toMatchObject({ state: "open", text: newest });
+    await expect(send([newest], newest)).resolves.toMatchObject({ status: "ready" });
+
+    // Nor is it changed once it's in, from the page that was left open.
+    await expect(send(["Rain falls."], "Rain falls. Oh.")).resolves.toMatchObject({
+      reason: "changed",
+    });
+
+    await expect(
+      asAva(() =>
+        changeSchool(keepDraft, { assignmentId, over: ["Rain falls."], text: "Rain falls. Oh." }),
+      ),
+    ).resolves.toMatchObject({
+      now: { state: "handedIn", text: newest },
+      reason: "handedIn",
+      status: "refused",
+    });
   });
 
   it("is handed in by the teacher for a student with no device, and never for another class's", async () => {

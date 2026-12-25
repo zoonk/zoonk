@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.DraftStore
@@ -22,6 +23,7 @@ import com.zoonk.schools.api.models.SeeHandInOutput.State
 import com.zoonk.schools.api.models.WorkFile
 import com.zoonk.schools.data.OwnWorkStore
 import com.zoonk.schools.data.PageRead
+import com.zoonk.schools.data.handedIn
 import com.zoonk.schools.files.FileToSend
 import com.zoonk.schools.files.PickedToSend
 import com.zoonk.schools.files.ReadToSend
@@ -52,8 +54,11 @@ internal data class UnsentFile(
 @Serializable
 internal data class UnsavedText(
     val text: String,
-    /** What the school had then. Once it has something else, they wrote on somewhere else since, and that's the newer one. */
-    val over: String,
+    /**
+     * What the school had when it last answered, then what it was sent since with no answer. Once it has something else, they wrote
+     * on another device since, and it keeps both.
+     */
+    val over: List<String>,
 )
 
 /** What a press led to that the page says in passing. */
@@ -77,7 +82,7 @@ internal class HandInViewModel(
     private val assignmentId: String,
     private val store: OwnWorkStore,
     drafts: DraftStore,
-    sessions: SessionSource,
+    private val sessions: SessionSource,
 ) : ViewModel() {
     val visit = Visit()
     val trouble = visit.outcome<HandInTrouble>()
@@ -106,12 +111,19 @@ internal class HandInViewModel(
         private set
     var isMicrophoneOff by mutableStateOf(false)
 
+    /** Whoever opened the page. */
+    private val owner = sessions.current?.accountId
     private val draft = sessions.current?.let { drafts.open(it, "handIn.$assignmentId", UnsavedText.serializer()) }
     private val paste = PasteWatch()
-    private var saved = ""
+
+    /** As [UnsavedText.over]. */
+    private var known = emptyList<String>()
+    private val saving = Mutex()
     private val uploads = Mutex()
     private var nextId = 0
 
+    private val written get() = text.text.toString()
+    private val isSaved get() = known.all { it == written }
     val isOpen get() = task?.let { it.state == State.OPEN && it.isYearOpen } == true
     val isEmpty get() = text.text.isBlank() && task?.files.isNullOrEmpty()
     private var isRecording by mutableStateOf(false)
@@ -122,26 +134,26 @@ internal class HandInViewModel(
         viewModelScope.launch {
             snapshotFlow { text.text.toString() }.drop(1).collectLatest { now ->
                 paste.note(now)
-                if (now == saved || !isOpen) return@collectLatest
-                draft?.saveDebounced(UnsavedText(now, over = saved))
+                if (isSaved || !isOpen) return@collectLatest
+                draft?.saveDebounced(UnsavedText(now, over = known))
                 delay(SAVED_AFTER)
-                // Leaving the page may have sent it already, and another device may have written since.
-                if (now != saved) keep(now)
+                save()
             }
         }
     }
 
-    /** Each read of it. What they're in the middle of stays theirs. */
+    /** Each read of it. What they're in the middle of stays theirs, and the school joins it with what's newer there once it's saved. */
     suspend fun take(read: SeeHandInOutput) {
         val before = task
-        if (before != null && (isSending || uploading > 0 || text.text.toString() != saved)) return
-        saved = read.text
-        val unsaved = if (before == null && read.state == State.OPEN) draft?.value?.first() else null
-        if (task !== before) return
+        val left = if (before == null) draft?.value?.first() else null
+        if (task !== before || isSending || uploading > 0) return
         task = read
-        val shown = unsaved?.takeIf { it.over == read.text }?.text ?: read.text
-        if (text.text.toString() != shown) text.setTextAndPlaceCursorAtEnd(shown)
+        if (before != null && !isSaved) return
+        known = left?.over ?: listOf(read.text)
+        val shown = left?.text ?: read.text
+        if (written != shown) text.setTextAndPlaceCursorAtEnd(shown)
         paste.note(shown)
+        if (left != null) viewModelScope.launch { save() }
     }
 
     fun pasted(
@@ -149,22 +161,61 @@ internal class HandInViewModel(
         before: String,
     ) = paste.paste(words, before)
 
-    private suspend fun keep(now: String) {
+    /** One at a time, so an older text never arrives after a newer one. */
+    private suspend fun save() = store.save { saving.withLock { if (isOpen && !isSaved) keep() } }
+
+    private suspend fun <T> send(write: suspend (UnsavedText, Boolean) -> MutationResult<T>): Pair<String, MutationResult<T>> {
+        val sent = UnsavedText(written, known)
+        // One that waited its turn never goes out as the next student on this phone.
+        if (sessions.current?.accountId != owner) return sent.text to MutationResult.Obsolete
         val pastes = paste.pastes
-        store.keepDraft(assignmentId, now, paste.hasPasted) {
-            paste.tell(pastes)
-            saved = now
-            draft?.flush()
-            val left = draft?.value?.first()
-            // They may have gone on writing meanwhile.
-            draft?.replace(left, left?.copy(over = now)?.takeIf { it.text != now })
+        known = known.take(MOST_KNOWN - 1) + sent.text
+        val answer = write(sent, paste.hasPasted)
+        if (answer is MutationResult.Done) paste.tell(pastes)
+        if (answer is MutationResult.Failed && answer.code == REFUSED) known = sent.over
+        return sent.text to answer
+    }
+
+    /** Leaves what the school has on the screen. */
+    private suspend fun keep(): MutationResult<String> {
+        val (sent, kept) = send { draft, pasted -> store.keepDraft(assignmentId, draft.text, draft.over, pasted) }
+        val elsewhere = (kept as? MutationResult.Failed)?.handedIn
+        if (elsewhere != null) {
+            val hadAll = isSaved
+            task = elsewhere
+            if (hadAll) hear(elsewhere.text, isShown = true)
+            return MutationResult.Done(elsewhere.text)
+        }
+        // While they go on writing, the next save brings both.
+        if (kept is MutationResult.Done && (kept.value == sent || written == sent)) hear(kept.value, isShown = written == sent)
+        return kept
+    }
+
+    private suspend fun hear(
+        kept: String,
+        isShown: Boolean,
+    ) {
+        known = listOf(kept)
+        task = task?.copy(text = kept)
+        if (!isShown) return
+        show(kept)
+        draft?.remove()
+    }
+
+    /** The cursor stays before the same words, with more put in above where they're writing. */
+    private fun show(kept: String) {
+        if (written == kept) return
+        text.edit {
+            val caret = selection.max
+            val after = asCharSequence().substring(caret)
+            replace(0, length, kept)
+            selection = TextRange(if (kept.endsWith(after)) kept.length - after.length else minOf(caret, kept.length))
         }
     }
 
     /** The app is leaving the screen, and what's written goes to the school now. */
     fun pause() {
-        val now = text.text.toString()
-        if (isOpen && !isSending && now != saved) viewModelScope.launch { keep(now) }
+        viewModelScope.launch { save() }
     }
 
     fun add(picked: List<PickedToSend>) {
@@ -263,24 +314,30 @@ internal class HandInViewModel(
 
     fun handIn() =
         change {
-            val now = text.text.toString()
-            val pastes = paste.pastes
-            val asksText = SeeHandInOutput.Accepts.TEXT in task?.accepts.orEmpty()
-            val handed = store.handIn(assignmentId, now.takeIf { asksText }, paste.hasPasted)
-            if (handed is MutationResult.Done) {
-                saved = now
-                paste.tell(pastes)
-                draft?.remove()
-                task = task?.copy(state = State.HANDED_IN, text = now)
+            store.save {
+                saving.withLock {
+                    val asksText = SeeHandInOutput.Accepts.TEXT in task?.accepts.orEmpty()
+                    val (sent, handed) =
+                        send { draft, pasted -> store.handIn(assignmentId, draft.text.takeIf { asksText }, draft.over, pasted) }
+                    if (handed is MutationResult.Done) {
+                        task = task?.copy(state = State.HANDED_IN)
+                        hear(sent, isShown = written == sent)
+                    }
+                    // The school has something newer: that's on the screen now, for them to see first.
+                    if (handed is MutationResult.Failed && handed.code == REFUSED) keep() else handed
+                }
             }
-            handed
         }
 
     fun takeBack() {
         val workId = task?.workId?.toString() ?: return
         change {
             val back = store.takeBack(workId)
-            if (back is MutationResult.Done) task = task?.copy(state = State.OPEN)
+            if (back is MutationResult.Done) {
+                task = task?.copy(state = State.OPEN)
+                // Written here before another device handed it in.
+                save()
+            }
             back
         }
     }
@@ -294,7 +351,7 @@ internal class HandInViewModel(
             if (done is MutationResult.Failed) {
                 trouble.send(
                     asked,
-                    if (done.code == "REFUSED" &&
+                    if (done.code == REFUSED &&
                         task?.state == State.HANDED_IN
                     ) {
                         HandInTrouble.AlreadyRead
@@ -318,6 +375,10 @@ internal class HandInViewModel(
             { model -> VoiceRecorder(context.applicationContext, model.viewModelScope, maxDurationMs = LONGEST_VOICE.inWholeMilliseconds) }
 
         private val SAVED_AFTER = 1.2.seconds
+
+        /** As many as a save may name. */
+        private const val MOST_KNOWN = 4
+        private const val REFUSED = "REFUSED"
     }
 }
 

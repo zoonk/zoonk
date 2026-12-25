@@ -6,6 +6,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.api.ApiJson
 import com.zoonk.schools.api.models.HandInInput
 import com.zoonk.schools.api.models.KeepDraftInput
 import com.zoonk.schools.api.models.ReadPhotoTextInput
@@ -19,6 +20,7 @@ import com.zoonk.schools.api.models.SendWorkFileOutput
 import com.zoonk.schools.api.models.TakeBackHandInInput
 import com.zoonk.schools.api.models.WorkFile
 import com.zoonk.schools.files.FileToSend
+import kotlinx.serialization.json.JsonObject
 import java.util.UUID
 
 /** What a student's page about one thing they were given shows. */
@@ -47,13 +49,17 @@ interface OwnWorkApi {
         assignmentId: String,
     ): OwnWork?
 
-    /** [pasted] when a piece of it came from somewhere else. */
+    /**
+     * What the school has now: [text], or that and what they wrote on another device since. [over] is what it had when it last
+     * answered, then what it was sent since with no answer. [pasted] when a piece of it came from somewhere else.
+     */
     suspend fun keepDraft(
         session: AuthenticatedSession,
         assignmentId: String,
         text: String,
+        over: List<String>,
         pasted: Boolean,
-    )
+    ): String
 
     suspend fun send(
         session: AuthenticatedSession,
@@ -67,11 +73,12 @@ interface OwnWorkApi {
         name: String,
     ): List<WorkFile>
 
-    /** [text] is null where none was asked for. */
+    /** [text] is null where none was asked for. Refused while the school has something newer than [over]. */
     suspend fun handIn(
         session: AuthenticatedSession,
         assignmentId: String,
         text: String?,
+        over: List<String>,
         pasted: Boolean,
     )
 
@@ -105,9 +112,11 @@ class LiveOwnWorkApi(
         session: AuthenticatedSession,
         assignmentId: String,
         text: String,
+        over: List<String>,
         pasted: Boolean,
-    ) {
-        api.ask(session) { learning.keepDraft(KeepDraftInput(UUID.fromString(assignmentId), text, pasted), UUID.randomUUID()) }
+    ): String {
+        val input = KeepDraftInput(assignmentId = UUID.fromString(assignmentId), over = over, text = text, pasted = pasted)
+        return api.ask(session) { learning.keepDraft(input, UUID.randomUUID()) }.data.text ?: text
     }
 
     override suspend fun send(
@@ -129,9 +138,11 @@ class LiveOwnWorkApi(
         session: AuthenticatedSession,
         assignmentId: String,
         text: String?,
+        over: List<String>,
         pasted: Boolean,
     ) {
-        api.ask(session) { learning.handIn(HandInInput(UUID.fromString(assignmentId), text, pasted), UUID.randomUUID()) }
+        val input = HandInInput(assignmentId = UUID.fromString(assignmentId), over = over, text = text, pasted = pasted)
+        api.ask(session) { learning.handIn(input, UUID.randomUUID()) }
     }
 
     override suspend fun takeBack(
@@ -160,18 +171,22 @@ class OwnWorkStore(
 
     fun work(assignmentId: String): Resource<OwnWork> = works[assignmentId]
 
-    /** Quiet: the text stays on the phone, sealed, and goes again. [onKept] runs once the school has it, though they left meanwhile. */
+    /** A save and what it changes on the phone, which go on though they left meanwhile. */
+    suspend fun <T> save(block: suspend () -> T): T = cache.save(block)
+
+    /** Quiet: the text stays on the phone, sealed, and goes again. [handedIn] says what's there when another device was first. */
     suspend fun keepDraft(
         assignmentId: String,
         text: String,
+        over: List<String>,
         pasted: Boolean,
-        onKept: suspend () -> Unit,
-    ) = cache.save {
+    ): MutationResult<String> {
         val kept =
-            cache.mutate(replacing = { kept(assignmentId) { it.copy(text = text) } }, shows = null) {
-                api.keepDraft(it, assignmentId, text, pasted)
+            cache.mutate(replacing = { now -> kept(assignmentId) { it.copy(text = now) } }, shows = null) {
+                api.keepDraft(it, assignmentId, text, over, pasted)
             }
-        if (kept is MutationResult.Done) onKept()
+        (kept as? MutationResult.Failed)?.handedIn?.let { now -> works[assignmentId].update { OwnWork.ToHandIn(now) } }
+        return kept
     }
 
     /** What went wrong is said beside the file. */
@@ -193,8 +208,12 @@ class OwnWorkStore(
     suspend fun handIn(
         assignmentId: String,
         text: String?,
+        over: List<String>,
         pasted: Boolean,
-    ): MutationResult<Unit> = cache.mutate(setOf(SchoolDomain.OwnWork)) { api.handIn(it, assignmentId, text, pasted) }
+    ): MutationResult<Unit> =
+        cache.mutate(setOf(SchoolDomain.OwnWork), explained = { it.code == "REFUSED" }) {
+            api.handIn(it, assignmentId, text, over, pasted)
+        }
 
     suspend fun takeBack(workId: String): MutationResult<Unit> =
         cache.mutate(setOf(SchoolDomain.OwnWork), explained = { it.code == "REFUSED" }) { api.takeBack(it, workId) }
@@ -220,6 +239,10 @@ class OwnWorkStore(
         listOfNotNull(now?.let { shown.replacing(OwnWork.ToHandIn(change(it.task))) })
     }
 }
+
+/** What the school has, of work another device handed in first. */
+val MutationResult.Failed.handedIn: SeeHandInOutput?
+    get() = ((details as? JsonObject)?.get("now") as? JsonObject)?.let { ApiJson.decodeFromJsonElement(SeeHandInOutput.serializer(), it) }
 
 /** What came of a photo of a page. */
 sealed interface PageRead {
