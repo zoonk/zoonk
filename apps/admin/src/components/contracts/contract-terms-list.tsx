@@ -1,6 +1,6 @@
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { formatDay } from "@/lib/format";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract } from "@zoonk/core/contracts/contract";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
@@ -14,7 +14,7 @@ import {
   planLabel,
 } from "./contract-words";
 
-function describePrice(contract: ShownContract, { one }: PeopleWords): string | null {
+function describePrice(contract: Contract, { one }: PeopleWords): string | null {
   const { currency, endsOn, people, price, priceUnit, startsOn } = contract;
 
   if (price === null || !currency || !startsOn || !endsOn) {
@@ -52,11 +52,8 @@ function PeopleMeter({ agreed, now }: { agreed: number; now: number | null }) {
   );
 }
 
-/** One that was replaced before it started has no days. */
-export function describeDays({ endsOn, startsOn }: Pick<ShownContract, "endsOn" | "startsOn">) {
-  return startsOn && endsOn && endsOn >= startsOn
-    ? `${formatDay(startsOn)} to ${formatDay(endsOn)}`
-    : null;
+export function describeDays({ endsOn, startsOn }: Pick<Contract, "endsOn" | "startsOn">) {
+  return startsOn && endsOn ? `${formatDay(startsOn)} to ${formatDay(endsOn)}` : null;
 }
 
 export function ContractTermsList({
@@ -66,7 +63,7 @@ export function ContractTermsList({
   people,
   peopleNow,
 }: {
-  contract: ShownContract;
+  contract: Contract;
   covers: string | null;
   fileHref: string;
   people: PeopleWords;

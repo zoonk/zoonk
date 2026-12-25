@@ -13,10 +13,10 @@ import { getTeam, getTeamRequest } from "@/data/teams/teams";
 import { countryName } from "@/lib/country-name";
 import { formatCount } from "@/lib/format";
 import { readQueryParam } from "@/lib/query-param";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract, isAhead } from "@zoonk/core/contracts/contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
-import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -41,20 +41,15 @@ const TABS = [
 function findRunning({ contracts, currentId, today }: TeamsCustomerDetail) {
   const current = contracts.find(({ id }) => id === currentId);
 
-  if (!current?.endsOn || !["active", "trial", "upcoming"].includes(current.stage)) {
+  if (!current?.endsOn || !isAhead(current)) {
     return null;
   }
 
-  const [next] = contracts
-    .filter(({ id, stage }) => id !== current.id && stage === "upcoming")
-    .flatMap(({ startsOn }) => startsOn ?? [])
-    .toSorted((a, b) => Number(a) - Number(b));
+  const agreed = toIsoDay(current.endsOn);
+  const stop = current.stopsOn && toIsoDay(current.stopsOn);
 
-  const endsOn = toIsoDay(current.endsOn);
-  const lastDay = next ? toIsoDay(addDays(next, -1)) : null;
-
-  // One that went on past its last day has only today or later, until the next one starts.
-  return { id: current.id, latestEnd: endsOn >= today ? endsOn : lastDay };
+  // One that went on past the last day that was agreed has only today or later, until it stops.
+  return { id: current.id, latestEnd: stop ?? (agreed >= today ? agreed : null) };
 }
 
 function findRequest({ contracts }: TeamsCustomerDetail) {
@@ -97,7 +92,7 @@ function TeamHeader({ customer }: { customer: TeamsCustomerDetail }) {
   );
 }
 
-function RequestPage({ request }: { request: ShownContract }) {
+function RequestPage({ request }: { request: Contract }) {
   const name = request.askedFor?.split("\n")[0] ?? request.contactName ?? "Someone";
 
   return (

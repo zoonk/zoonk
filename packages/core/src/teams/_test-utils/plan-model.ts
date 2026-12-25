@@ -1,26 +1,32 @@
-import { addIsoDays, daysBetweenIsoDays } from "@zoonk/utils/calendar-day";
-import { listDays } from "./walk-plan";
+import { type ModelMonth, after, before, findMonth, getMonth, listMonths } from "./model-calendar";
 
+const FIRST_DAY = "2027-01-01";
 export const CARD_MONTH = 30;
 const CARD_WEEK = 7;
-const FIRST_DAY = "2027-01-01";
 
-export const after = (day: string, days: number) => addIsoDays({ day, days });
-const before = (day: string) => after(day, -1);
-
-type Installment = { cents: number; dueOn: string };
-
-export type Contract = {
-  /** Another one took its place before its first day, or our team took it back. */
-  isGone: boolean;
+export type ModelContract = {
+  /** What a price has inside it each month, and null when AI is on the bill. */
+  aiInside: number | null;
+  /** Cents of AI by month. */
+  aiUsed: Map<number, number>;
+  closed: Set<number>;
+  /** The last day that was agreed. */
+  end: string;
+  /** The last day our team chose. */
+  endedOn: string | null;
+  every: 1 | 3 | null;
   from: string;
-  installments: Installment[];
+  isTakenBack: boolean;
   name: string;
-  stop: string | null;
-  to: string;
+  /** Null to try it. */
+  price: number | null;
+  received: Map<string, string>;
+  unit: "everyone" | "personMonth";
 };
 
-type Card = {
+export type ModelCard = {
+  aiUsed: Map<number, number>;
+  closed: Set<number>;
   /** The first day it's no longer on. */
   end: string | null;
   failsNext: boolean;
@@ -31,52 +37,143 @@ type Card = {
   paused: [from: string, to: string][];
 };
 
+type Stay = { from: string; to: string | null };
+
+const add = (used: Map<number, number>, month: number, cents: number) =>
+  used.set(month, (used.get(month) ?? 0) + cents);
+
+export function getCardMonth(card: ModelCard, index: number): ModelMonth {
+  const from = after(card.from, index * CARD_MONTH);
+  return { from, index, to: after(from, CARD_MONTH - 1) };
+}
+
 /**
- * What our team, an owner and Stripe did, and by the simplest rules what that means for each day. It's written
- * apart from what it checks on purpose: day by day, where ours works from the whole list at once.
+ * What our team, an owner and Stripe did, written down as each was picked, and by the simplest rules what that
+ * means for each day. It goes day by day and never asks our code anything, so what it works out is a second
+ * opinion.
  */
 export class PlanModel {
-  card: Card | null = null;
-  cards: Card[] = [];
-  contracts: Contract[] = [];
-  current: Contract | null = null;
-  spentCents = 0;
+  card: ModelCard | null = null;
+  readonly cards: ModelCard[] = [];
+  readonly contracts: ModelContract[] = [];
+  readonly people = new Map<string, Stay[]>();
   today = FIRST_DAY;
 
-  /** From its first day a contract has the place of the ones agreed before it. */
-  begin(contract: Contract): void {
-    const older = new Set(this.contracts.slice(0, this.contracts.indexOf(contract)));
-    const others = this.contracts.filter((one) => one !== contract && !one.isGone);
-
-    for (const one of others) {
-      if (older.has(one) && one.from >= contract.from && one.from <= contract.to) {
-        one.isGone = true;
-      } else if (one.from < contract.from && (!one.stop || one.stop >= contract.from)) {
-        one.stop = before(contract.from);
-      }
-    }
-
-    // One whose days all passed is cut by what began since.
-    const [next] = others
-      .filter(({ from, isGone }) => !isGone && from > contract.from && from <= this.today)
-      .toSorted((a, b) => a.from.localeCompare(b.from));
-
-    if (next) {
-      contract.stop = before(next.from);
-    } else {
-      this.current = contract;
-    }
-
-    if (this.card && (!this.card.end || this.card.end > contract.from)) {
-      this.endCard(contract.from);
+  constructor(people: readonly string[]) {
+    for (const name of people) {
+      this.people.set(name, [{ from: FIRST_DAY, to: null }]);
     }
   }
 
+  /** By their first day. Each stops where the next one starts. */
+  listStanding(): ModelContract[] {
+    return this.contracts
+      .filter(({ isTakenBack }) => !isTakenBack)
+      .toSorted((a, b) => a.from.localeCompare(b.from));
+  }
+
+  findStop(contract: ModelContract): string | null {
+    const next = this.listStanding().find(({ from }) => from > contract.from);
+    const ends = [contract.endedOn, next ? before(next.from) : null].filter((day) => day !== null);
+    return ends.toSorted()[0] ?? null;
+  }
+
+  hasDay(contract: ModelContract, day: string): boolean {
+    const stop = this.findStop(contract);
+    return !contract.isTakenBack && contract.from <= day && (!stop || day <= stop);
+  }
+
+  getRunning(): ModelContract | null {
+    return this.contracts.find((contract) => this.hasDay(contract, this.today)) ?? null;
+  }
+
+  getNext(): ModelContract | null {
+    return this.listStanding().find(({ from }) => from > this.today) ?? null;
+  }
+
+  /** It takes back the one that waits, and any that began on its first day or later. */
+  agree(contract: ModelContract): void {
+    const { today } = this;
+
+    for (const other of this.listStanding()) {
+      if (other.from > today || other.from >= contract.from) {
+        other.isTakenBack = true;
+      }
+    }
+
+    this.contracts.push(contract);
+
+    if (contract.from > today) {
+      return;
+    }
+
+    // What was used in a month whose days it has now is on its bill with them, and a closed one stays.
+    const month = findMonth(contract.from, today).index;
+
+    const take = (used: Map<number, number>, isTaken: (index: number) => boolean) => {
+      for (const [index, cents] of used) {
+        if (isTaken(index)) {
+          used.delete(index);
+          add(contract.aiUsed, month, cents);
+        }
+      }
+    };
+
+    for (const { aiUsed, closed, from } of this.contracts.slice(0, -1)) {
+      take(aiUsed, (index) => !closed.has(index) && getMonth(from, index).from >= contract.from);
+    }
+
+    for (const card of this.cards) {
+      take(
+        card.aiUsed,
+        (index) => !card.closed.has(index) && getCardMonth(card, index).from >= contract.from,
+      );
+    }
+
+    this.endCard(contract.from);
+  }
+
+  spend(cents: number): void {
+    const contract = this.getRunning();
+
+    if (contract) {
+      add(contract.aiUsed, findMonth(contract.from, this.today).index, cents);
+    } else if (this.card) {
+      const { card, today } = this;
+      let index = 0;
+
+      while (getCardMonth(card, index).to < today) {
+        index += 1;
+      }
+
+      add(card.aiUsed, index, cents);
+    }
+  }
+
+  come(name: string): void {
+    this.people.set(name, [...(this.people.get(name) ?? []), { from: this.today, to: null }]);
+  }
+
+  go(name: string): void {
+    const stay = this.people.get(name)?.at(-1);
+
+    if (stay) {
+      stay.to = this.today;
+    }
+  }
+
+  isThere(name: string): boolean {
+    return this.people.get(name)?.at(-1)?.to === null;
+  }
+
   endCard(end: string): void {
-    if (this.card) {
-      this.card.end = end;
+    const { card } = this;
+
+    if (card) {
+      card.end = card.end && card.end < end ? card.end : end;
       this.unfail(end);
       this.card = null;
+      this.closeCards();
     }
   }
 
@@ -94,83 +191,88 @@ export class PlanModel {
     }
   }
 
-  isCardMonth(day: string): boolean {
-    const passed = this.card ? daysBetweenIsoDays({ from: this.card.from, to: day }) : 0;
-    return passed > 0 && passed % CARD_MONTH === 0;
-  }
-
-  isPaused(day: string): boolean {
+  isPaused(day = this.today): boolean {
     const failedOn = this.card?.failedOn;
     return Boolean(failedOn) && after(failedOn ?? day, CARD_WEEK) <= day;
   }
 
-  /** The morning of the next day. True when something changes on it. */
-  turnDay(): boolean {
-    this.today = after(this.today, 1);
-    const { current, today } = this;
-    const hasEnded = current?.stop === before(today);
-
-    if (hasEnded) {
-      this.current = null;
-    }
-
-    const starting = this.contracts.findLast(({ from, isGone }) => !isGone && from === today);
-
-    if (starting) {
-      this.begin(starting);
-    }
-
-    const isNewMonth = this.isCardMonth(today);
-
-    if (this.card && isNewMonth) {
-      if (this.card.isCanceled) {
-        this.endCard(today);
-      } else if (this.card.failsNext && !this.card.failedOn) {
-        this.card.failedOn = today;
-      }
-    }
-
-    const closes = this.card?.failedOn && after(this.card.failedOn, CARD_WEEK) === today;
-    return hasEnded || Boolean(starting) || isNewMonth || Boolean(closes);
-  }
-
   getPlan(): "card" | "contract" | "none" {
-    if (this.current) {
+    if (this.getRunning()) {
       return "contract";
     }
 
     return this.card ? "card" : "none";
   }
 
-  hasContract(day: string): boolean {
-    return this.contracts.some(
-      ({ from, isGone, stop }) => !isGone && from <= day && (!stop || day <= stop),
+  /** The first moment of the next day. True when something changes on it. */
+  turnDay(): boolean {
+    const yesterday = this.getRunning();
+    const month = yesterday && findMonth(yesterday.from, this.today).index;
+    this.today = after(this.today, 1);
+    const running = this.getRunning();
+    const isCardTurned = this.turnCard();
+
+    return (
+      isCardTurned ||
+      running !== yesterday ||
+      (running !== null && findMonth(running.from, this.today).index !== month)
     );
   }
 
-  listBilledDays(): string[] {
-    const cardDays = this.cards.map(({ end, from, paused }) =>
-      listDays([[from, end ? before(end) : this.today]]).filter(
-        (day) =>
-          !this.hasContract(day) && !paused.some(([first, last]) => first <= day && day <= last),
-      ),
-    );
+  /** What Stripe does at ten in the morning, when each of the card's months began. */
+  private turnCard(): boolean {
+    const { card, today } = this;
 
-    const contractDays = listDays([[after(FIRST_DAY, -CARD_MONTH), this.today]]).filter((day) =>
-      this.hasContract(day),
-    );
+    if (!card) {
+      return false;
+    }
 
-    return [...new Set([...contractDays, ...cardDays.flat()])].toSorted();
+    const running = this.getRunning();
+
+    if (running) {
+      this.endCard(running.from);
+      return true;
+    }
+
+    let isNewMonth = false;
+
+    for (let index = 1; getCardMonth(card, index).from <= today; index += 1) {
+      isNewMonth = getCardMonth(card, index).from === today;
+    }
+
+    if (isNewMonth && card.isCanceled) {
+      this.endCard(today);
+    } else if (isNewMonth && card.failsNext) {
+      card.failedOn ??= today;
+    }
+
+    return isNewMonth || (card.failedOn !== null && after(card.failedOn, CARD_WEEK) === today);
   }
 
-  /** What was agreed for everybody and is due while it ran, or was received already. */
-  sumFixed(received: ReadonlySet<string>): number {
-    return this.contracts
-      .flatMap(({ installments, isGone, name, stop }) =>
-        installments.filter(
-          ({ dueOn }) => received.has(`${name} ${dueOn}`) || (!isGone && (!stop || dueOn <= stop)),
-        ),
-      )
-      .reduce((total, { cents }) => total + cents, 0);
+  private closeCards(): void {
+    for (const card of this.cards) {
+      for (let index = 0; getCardMonth(card, index).from <= this.today; index += 1) {
+        if (card.end || getCardMonth(card, index).to < this.today) {
+          card.closed.add(index);
+        }
+      }
+    }
+  }
+
+  /** Our hourly job: every month that's over is on a closed bill. */
+  runJob(): void {
+    this.closeCards();
+
+    for (const contract of this.listStanding()) {
+      const stop = this.findStop(contract);
+
+      const until = stop && stop < this.today ? stop : this.today;
+
+      for (const { index, to } of listMonths(contract.from, until)) {
+        if ((stop && stop < to ? stop : to) < this.today) {
+          contract.closed.add(index);
+        }
+      }
+    }
   }
 }

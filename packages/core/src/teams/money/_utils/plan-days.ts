@@ -3,28 +3,40 @@ import { type BrandPeriod, type Subscription, type TransactionClient } from "@zo
 import { addDays, earliest, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { PAUSES, type Pause, isPausedAt } from "../../../companies/money/card-pause";
-import { CONTRACT_RUN_FIELDS, listContractRuns } from "../../../contracts/contract-runs";
+import { type Contract } from "../../../contracts/contract";
+import { readContracts } from "../../../contracts/read-contracts";
 import { type Days } from "./people-days";
 import { TEAMS_PLAN } from "./teams-plan";
 
-const PLAN_FIELDS = {
-  columns: { ...CONTRACT_RUN_FIELDS.columns, provider: true, referenceId: true },
+const CARD_FIELDS = {
+  columns: { endedAt: true, id: true, periodEnd: true, referenceId: true },
 } as const;
 
-export type CompanyPlan = Pick<Subscription, keyof (typeof PLAN_FIELDS)["columns"]> & {
+type Card = Pick<Subscription, keyof (typeof CARD_FIELDS)["columns"]> & {
   /** When a card that failed closed it. */
   brandPeriods: Pause[];
 };
 
-export function listCompanyPlans(
+export type CompanyPlans = { cards: Card[]; contracts: Contract[] };
+
+export async function listCompanyPlans(
   db: TransactionClient,
-  organizationIds: readonly string[],
-): Promise<CompanyPlan[]> {
-  return db.query.subscriptions.findMany({
-    ...PLAN_FIELDS,
-    where: { plan: TEAMS_PLAN.name, referenceId: { in: [...organizationIds] } },
-    with: { brandPeriods: PAUSES },
-  });
+  { now, organizationIds }: { now: Date; organizationIds: readonly string[] },
+): Promise<CompanyPlans> {
+  const [cards, contracts] = await Promise.all([
+    db.query.subscriptions.findMany({
+      ...CARD_FIELDS,
+      where: {
+        plan: TEAMS_PLAN.name,
+        provider: "stripe",
+        referenceId: { in: [...organizationIds] },
+      },
+      with: { brandPeriods: PAUSES },
+    }),
+    readContracts({ db, now, organizationIds, product: "teams" }),
+  ]);
+
+  return { cards, contracts };
 }
 
 type Period = Pick<
@@ -35,7 +47,7 @@ type Period = Pick<
 type ToDay = (moment: Date) => Date;
 
 /** The last day on a card's own bill: the one it ended on, or the last of a month it finished. */
-function getCardEnd({ endedAt, periodEnd }: CompanyPlan, toDay: ToDay): Date | null {
+function getCardEnd({ endedAt, periodEnd }: Card, toDay: ToDay): Date | null {
   if (!endedAt) {
     return null;
   }
@@ -44,7 +56,7 @@ function getCardEnd({ endedAt, periodEnd }: CompanyPlan, toDay: ToDay): Date | n
 }
 
 /** The last day an earlier card was charged for. One that ended unpaid had closed before that. */
-function getLastPaidDay(card: CompanyPlan, toDay: ToDay): Date | null {
+function getLastPaidDay(card: Card, toDay: ToDay): Date | null {
   const end = getCardEnd(card, toDay);
 
   const closed = card.brandPeriods.flatMap((month) =>
@@ -94,50 +106,48 @@ function leaveOut(charged: Days, closed: Days | null): { charged: Days; closed: 
 export function getChargedDays({
   now,
   period,
-  plans,
+  plans: { cards, contracts },
   timeZone,
 }: {
   now: Date;
   period: Period;
-  plans: readonly CompanyPlan[];
+  plans: CompanyPlans;
   timeZone: string;
 }): { charged: Days; closed: Days | null; isLast: boolean; month: Days } {
   const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
+  const { organizationId, subscriptionId } = period;
   const month = { from: toDay(period.startsAt), to: addDays(toDay(period.endsAt), -1) };
-  const own = plans.filter(({ referenceId }) => referenceId === period.organizationId);
-  const plan = own.find(({ id }) => id === period.subscriptionId);
-  const contracts = listContractRuns(own.filter(({ provider }) => provider === "zoonk"));
+  const contract = contracts.find((one) => one.subscriptionId === subscriptionId);
 
-  if (plan?.provider !== "stripe") {
-    const run = contracts.find(({ id }) => id === period.subscriptionId);
-    // One taken back before its first day has none.
-    const end = run ? run.endsAt : period.startsAt;
-    const to = end ? earliest(month.to, addDays(toDay(end), -1)) : month.to;
-
-    // One that never ran, though its first month had opened, has only that one.
-    const isLast = run
-      ? end !== null && end > period.startsAt && end <= period.endsAt
-      : period.startsAt.getTime() === plan?.periodStart?.getTime();
-
-    return { charged: { from: month.from, to }, closed: null, isLast, month };
+  if (contract) {
+    const { stopsOn } = contract;
+    const isLast = stopsOn !== null && stopsOn <= month.to;
+    return { charged: { ...month, to: isLast ? stopsOn : month.to }, closed: null, isLast, month };
   }
 
-  const end = getCardEnd(plan, toDay);
+  const own = cards.filter(({ referenceId }) => referenceId === organizationId);
+  const card = own.find(({ id }) => id === subscriptionId);
+  const end = card ? getCardEnd(card, toDay) : null;
 
-  const contract = contracts.find(
-    ({ endsAt, startsAt }) =>
-      (endsAt === null || endsAt > period.startsAt) && (!end || toDay(startsAt) <= end),
+  // Whatever starts first after this month began. One before it that's over took none of its days.
+  const starts = contracts.flatMap(({ startsOn, state, stopsOn, ...one }) =>
+    one.organizationId === organizationId &&
+    state === "agreed" &&
+    startsOn &&
+    (stopsOn === null || stopsOn >= month.from)
+      ? [startsOn]
+      : [],
   );
 
   const paidByCards = own
-    .filter(({ endedAt, id }) => id !== plan.id && endedAt && endedAt <= period.startsAt)
-    .map((card) => (card.provider === "stripe" ? getLastPaidDay(card, toDay) : null))
+    .filter(({ endedAt, id }) => id !== subscriptionId && endedAt && endedAt <= period.startsAt)
+    .map((other) => getLastPaidDay(other, toDay))
     .filter((day) => day !== null);
 
   const to = earliest(
     month.to,
     ...(end ? [end] : []),
-    ...(contract ? [addDays(toDay(contract.startsAt), -1)] : []),
+    ...starts.filter((day) => !end || day <= end).map((day) => addDays(day, -1)),
   );
 
   const from = latest(month.from, ...paidByCards.map((day) => addDays(day, 1)));

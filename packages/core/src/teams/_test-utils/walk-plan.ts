@@ -41,12 +41,27 @@ export const refuseToEnd =
 export const receive = (name: string, dueOn: string) => async (world: PlanWorld) =>
   expect(world.receive(name, dueOn)).resolves.toStrictEqual({ status: "done" });
 
+/** There's nothing to press for it in Admin, and the write says no too. */
+export const refuseToReceive = (name: string, dueOn: string) => async (world: PlanWorld) => {
+  const { payments } = await world.readAsked();
+
+  expect(
+    payments.filter(
+      (payment) => payment.contract === name && payment.dueOn === dueOn && payment.mayBePaid,
+    ),
+  ).toStrictEqual([]);
+
+  const { status } = await world.receive(name, dueOn);
+
+  expect(["invalid", "notFound"]).toContain(status);
+};
+
 export const card = (world: PlanWorld) => world.payByCard();
 export const spend = (micros: number) => (world: PlanWorld) => world.spendOnAi(micros);
 
 const sum = (amounts: readonly number[]) => amounts.reduce((total, amount) => total + amount, 0);
 
-export function listDays(ranges: Way["open"]): string[] {
+function listDays(ranges: Way["open"]): string[] {
   return ranges.flatMap(([from, to]) => {
     const days: string[] = [];
 
@@ -134,21 +149,21 @@ export async function checkWay(
 }
 
 /** Once everything is over: the page, the ledger and what was asked for are one, and so are the days on them. */
-export async function checkBills(world: PlanWorld, days: readonly string[]) {
+async function checkBills(world: PlanWorld, days: readonly string[]) {
   const [asked, ledger, { bills }] = await Promise.all([
     world.readAsked(),
     world.readLedger(),
     world.readBill(),
   ]);
 
-  // An amount nobody knows can't be paid, and would be late forever.
-  expect(asked.payments.filter(({ cents }) => cents === null)).toStrictEqual([]);
-
-  // The ledger owes what was added to payments and what the card's invoices say, and nothing else.
-  expect(ledger).toStrictEqual({ card: sum(asked.card), contracts: asked.extra });
+  // The ledger owes what months added to payments and what the card's invoices say, and nothing else.
+  expect(ledger).toStrictEqual({
+    card: sum(asked.card),
+    contracts: sum(asked.payments.filter(({ kind }) => kind === "used").map(({ cents }) => cents)),
+  });
 
   expect(sum(bills.map(({ totalCents }) => totalCents))).toBe(
-    sum([...asked.card, ...asked.payments.map(({ cents }) => cents ?? 0)]),
+    sum([...asked.card, ...asked.payments.map(({ cents }) => cents)]),
   );
 
   // What came for a contract that never started is on a bill of its own, which is for no day.

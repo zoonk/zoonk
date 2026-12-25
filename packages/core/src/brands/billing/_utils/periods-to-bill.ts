@@ -37,9 +37,9 @@ export async function listPeriodsToBill(organizationId: string): Promise<BrandPe
 
 /** The same for contracts. A month is over when the contract is in another one, or ended. */
 export async function listContractPeriodsToBill(organizationId: string): Promise<BrandPeriod[]> {
-  const { planName, timeZone } = await readBillTerms(db, organizationId);
+  const { product } = await readBillTerms(db, organizationId);
   const now = new Date();
-  const live = await findLivePlan(db, { now, organizationId, planName });
+  const live = await findLivePlan(db, { now, organizationId, product });
 
   return db.query.brandPeriods.findMany({
     orderBy: { startsAt: "asc" },
@@ -48,10 +48,7 @@ export async function listContractPeriodsToBill(organizationId: string): Promise
       organizationId,
       subscription: { provider: "zoonk" },
       ...(live && {
-        NOT: {
-          startsAt: { eq: getPlanMonth(live, { now, timeZone }).startsAt },
-          subscriptionId: live.id,
-        },
+        NOT: { startsAt: { eq: getPlanMonth(live, now).startsAt }, subscriptionId: live.id },
       }),
     },
   });

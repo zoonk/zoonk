@@ -97,7 +97,7 @@ export function AddCardButton({
 
   const words = t({
     description:
-      "On the payment page, above its button. The page itself says the plan is free, so this says what's charged. {price} is for one person.",
+      "On the payment page, under the plan's name. The page itself says the plan is free, so this says what's charged. {price} is for one person.",
     message:
       "{price} for each person, each month, by the day. What our AI does for your team, such as new lessons and practice, is added at the end of the month.",
     values: { price: money(offer.personCents) },

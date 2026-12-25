@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { chargeHold } from "../../brands/billing/charges";
 import {
@@ -204,16 +205,7 @@ describe("closing a company's month", () => {
       const { organizationId, subscriptionId } = await companyByCard();
       const cancel = vi.spyOn(fake.client.subscriptions, "cancel");
 
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: daysAgo(ends),
-          periodStart: daysAgo(40),
-          plan: "teams",
-          provider: "zoonk",
-          referenceId: organizationId,
-          status: "active",
-        });
+      await contractFixture({ endsOn: daysAgo(ends), organizationId, startsOn: daysAgo(40) });
 
       await sync(subscriptionId);
       await reconcileCompanyBill(organizationId);

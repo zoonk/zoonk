@@ -2,9 +2,9 @@ import "server-only";
 import { type ContractDraft, getYearEnd } from "@/components/contracts/contract-draft";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { type Contract } from "@zoonk/core/contracts/contract";
 import { getDayAfter } from "@zoonk/core/contracts/contract-needs";
 import { type ContractFacts } from "@zoonk/core/contracts/contract-terms";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 
@@ -22,7 +22,7 @@ const NO_FACTS: ContractFacts = {
   orderNumber: null,
 };
 
-export function toFacts(contract: ShownContract): ContractFacts {
+export function toFacts(contract: Contract): ContractFacts {
   const {
     contactEmail,
     contactName,
@@ -46,7 +46,7 @@ export function toFacts(contract: ShownContract): ContractFacts {
   };
 }
 
-function getStart(running: ShownContract | null, today: string): string {
+function getStart(running: Contract | null, today: string): string {
   if (!running?.endsOn) {
     return today;
   }
@@ -56,7 +56,7 @@ function getStart(running: ShownContract | null, today: string): string {
 }
 
 /** The order and the file are the other contract's. */
-function toNextFacts(contract: ShownContract | null): ContractFacts {
+function toNextFacts(contract: Contract | null): ContractFacts {
   return contract
     ? { ...toFacts(contract), fileName: null, fileUrl: null, orderNumber: null }
     : NO_FACTS;

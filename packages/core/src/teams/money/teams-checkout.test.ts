@@ -50,7 +50,7 @@ describe(openTeamsCheckout, () => {
       {
         allowed_payment_method_types: ["card"],
         currency: "brl",
-        custom_text: { submit: { message: "R$19 por pessoa" } },
+        line_items: [{ price_data: { product_data: { description: "R$19 por pessoa" } } }],
         subscription_data: { metadata: { kind: "company", organizationId, personCents: "1900" } },
       },
     ]);

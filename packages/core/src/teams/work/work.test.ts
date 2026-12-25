@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { type Filter, type TeamsAssignment, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type TeamsAssignment, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it } from "vitest";
+import { endContracts } from "../../_test-utils/contract-fixture";
 import { findLawCard } from "../../requirements/requirements";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { finishWork, startWork } from "./finish-work";
@@ -210,19 +211,14 @@ describe("giving something", () => {
     const { db: client, organizationId, people } = other;
     const there = await client.$count(tables.teamsWorks);
     const training = await makeTraining(other);
-    const plan = { plan: "teams", referenceId: organizationId } satisfies Filter<"subscriptions">;
 
     await give(other, { trainingId: training.id });
 
-    await db.update(tables.subscriptions).set({ endedAt: NOW }).where(matching.subscriptions(plan));
+    await endContracts(organizationId);
 
     await expect(giveTo(other, [people.nina.id])).resolves.toStrictEqual([]);
 
-    await db
-      .update(tables.subscriptions)
-      .set({ endedAt: null })
-      .where(matching.subscriptions(plan));
-
+    await endContracts(organizationId, false);
     await client.update(tables.teamsCompanies).set({ closedAt: NOW });
 
     await expect(giveTo(other, [people.nina.id])).resolves.toStrictEqual([]);

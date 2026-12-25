@@ -3,6 +3,8 @@ import { type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { getPersonPrice } from "../../contracts/contract";
+import { type LivePlan } from "./find-live-plan";
 import { saveExchangeRates } from "./save-exchange-rates";
 
 /** Null for dollars. Throws while we have no rate, since a month can't open without one. */
@@ -48,25 +50,13 @@ export async function ensureRate(currency: string): Promise<boolean> {
   return !error;
 }
 
-type Plan = { id: string; provider: "stripe" | "zoonk" };
-
-async function readContractPrice(tx: TransactionClient, plan: Plan): Promise<number | null> {
-  const contract = await tx.query.organizationContracts.findFirst({
-    columns: { price: true, priceUnit: true },
-    where: { subscriptionId: plan.id },
-  });
-
-  return contract?.priceUnit === "personMonth" && contract.price !== null
-    ? Number(contract.price)
-    : null;
-}
-
+/** A price for everybody isn't by the month, and one for each person is on the contract, or on the card's last month. */
 export async function readPersonCents(
   tx: TransactionClient,
-  { agreed, plan }: { agreed?: number; plan: Plan },
+  { agreed, plan }: { agreed?: number; plan: LivePlan },
 ): Promise<number | null> {
   if (plan.provider === "zoonk") {
-    return readContractPrice(tx, plan);
+    return getPersonPrice(plan.contract);
   }
 
   if (agreed !== undefined) {

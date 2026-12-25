@@ -17,9 +17,13 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions } from "./accounts";
 import { appNow } from "./column-types";
-import { contractPriceUnit, contractProduct, contractState } from "./enums";
+import { contractPaymentKind, contractPriceUnit, contractProduct, contractState } from "./enums";
 
-/** From "talk to us" to over. Agreeing something new makes another one and shortens this, so the old one stays. */
+/**
+ * From "talk to us" to over. What was agreed never changes: agreeing on something new makes another one, which
+ * says whose place it takes. Nothing outside core's `contracts` folder reads a row, since when one runs and what's
+ * asked for it depend on the others and on the day.
+ */
 export const organizationContracts = pgTable(
   "organization_contracts",
   {
@@ -41,8 +45,10 @@ export const organizationContracts = pgTable(
     currency: varchar({ length: 3 }),
     endedAt: timestamp("ended_at", { precision: 3 }),
     endedById: uuid("ended_by_id"),
+    /** The last day our team chose when it ended it. Another contract that takes its place writes nothing here. */
+    endedOn: date("ended_on", { mode: "date" }),
     endedWhy: text("ended_why"),
-    /** Its last day. The day before `startsOn` when it was replaced before it started. */
+    /** The last day that was agreed. */
     endsOn: date("ends_on", { mode: "date" }),
     fileName: text("file_name"),
     fileUrl: text("file_url"),
@@ -65,6 +71,8 @@ export const organizationContracts = pgTable(
     price: bigint({ mode: "bigint" }),
     priceUnit: contractPriceUnit("price_unit").default("everyone").notNull(),
     product: contractProduct().notNull(),
+    /** The plans whose place it takes from its first day. They're over the day before. */
+    replacesIds: uuid("replaces_ids").array().notNull().default([]),
     startsOn: date("starts_on", { mode: "date" }),
     state: contractState().default("asked").notNull(),
     subscriptionId: uuid("subscription_id"),
@@ -105,22 +113,18 @@ export type OrganizationContract = typeof organizationContracts.$inferSelect;
 export const contractPayments = pgTable(
   "contract_payments",
   {
-    /** In the contract's currency, in its smallest unit. Null until what was used is counted. */
-    amount: bigint({ mode: "bigint" }),
+    /** In the contract's currency, in its smallest unit. It's final: what's still being counted has no row. */
+    amount: bigint({ mode: "bigint" }).notNull(),
     contractId: uuid("contract_id").notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     dueOn: date("due_on", { mode: "date" }).notNull(),
-    /**
-     * How much of `amount` the months that ended added to what was agreed: their people, and the AI that isn't
-     * inside the price. Written with `amount`, and asked for even when the rest of the payment no longer is.
-     */
-    extra: bigint({ mode: "bigint" }).default(0n).notNull(),
     fileName: text("file_name"),
     /** The invoice our team attached. */
     fileUrl: text("file_url"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    kind: contractPaymentKind().notNull(),
     paidOn: date("paid_on", { mode: "date" }),
     /** The staff account that said it came. */
     saidById: uuid("said_by_id"),
@@ -138,7 +142,7 @@ export const contractPayments = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("restrict"),
-    uniqueIndex("contract_payments_contract_id_due_on_key").on(t.contractId, t.dueOn),
+    uniqueIndex("contract_payments_contract_id_kind_due_on_key").on(t.contractId, t.kind, t.dueOn),
     index("contract_payments_open_idx")
       .on(t.dueOn)
       .where(sql`(paid_on IS NULL)`),

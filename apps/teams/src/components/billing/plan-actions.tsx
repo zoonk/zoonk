@@ -106,7 +106,7 @@ export function PlanActions({ company, plan }: { company: string; plan: CardPlan
           </ListRowContent>
         </ListRowButton>
       )}
-      {!plan.endsAt && !plan.contractOn && plan.monthEndsAt && (
+      {!plan.endsAt && !plan.next && plan.monthEndsAt && (
         <CancelPlan company={company} endsAt={plan.monthEndsAt} />
       )}
     </ListGroup>

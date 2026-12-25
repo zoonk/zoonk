@@ -1571,6 +1571,24 @@ msgctxt "RZQsiO"
 msgid "Update card"
 msgstr "Update card"
 
+#. On a company's bill: what it agreed on for after its plan. {day} is a day, such as January 20, 2027.
+#: src/components/billing/plan-notice.tsx
+msgctxt "ZLEMRv"
+msgid "Free from {day}"
+msgstr "Free from {day}"
+
+#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5.
+#: src/components/billing/plan-notice.tsx
+msgctxt "CsfJB2"
+msgid "From {day}, {price} for each person, each month"
+msgstr "From {day}, {price} for each person, each month"
+
+#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5,000.
+#: src/components/billing/plan-notice.tsx
+msgctxt "pZTpEE"
+msgid "From {day}, {price} for everybody"
+msgstr "From {day}, {price} for everybody"
+
 #: src/components/billing/plan-notice.tsx
 msgctxt "pJEzFF"
 msgid "{price} for each person, each month"
@@ -1595,12 +1613,6 @@ msgstr "AI included, up to {price} a month"
 msgctxt "AoZ6rD"
 msgid "Until {day}"
 msgstr "Until {day}"
-
-#. On the bill of a company that pays by card and agreed on a contract with us. {day} is a day, such as January 8, 2027.
-#: src/components/billing/plan-notice.tsx
-msgctxt "ii7q5T"
-msgid "Your contract starts on {day}."
-msgstr "Your contract starts on {day}."
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "AEFCf3"
@@ -1669,7 +1681,7 @@ msgctxt "TK3Q2T"
 msgid "Nothing, required courses included"
 msgstr "Nothing, required courses included"
 
-#. On the payment page, above its button. The page itself says the plan is free, so this says what's charged. {price} is for one person.
+#. On the payment page, under the plan's name. The page itself says the plan is free, so this says what's charged. {price} is for one person.
 #: src/components/billing/start-paying.tsx
 msgctxt "HtnIbo"
 msgid "{price} for each person, each month, by the day. What our AI does for your team, such as new lessons and practice, is added at the end of the month."

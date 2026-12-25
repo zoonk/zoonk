@@ -1,13 +1,10 @@
 import "server-only";
 import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables } from "@zoonk/db";
-import { getContractMonth } from "../../../companies/money/contract-month";
-import {
-  findLivePlan,
-  getPlanMonth,
-  readContractRuns,
-} from "../../../companies/money/find-live-plan";
+import { listContractMonths } from "../../../companies/money/contract-month";
+import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
-import { type ContractRun } from "../../../contracts/contract-runs";
+import { type Contract, getPersonPrice } from "../../../contracts/contract";
+import { readContracts } from "../../../contracts/read-contracts";
 import { findBrandSubscription } from "../../sites/subscription";
 import { type BillTerms, readBillTerms } from "./bill-terms";
 
@@ -15,15 +12,15 @@ async function openTeamPeriod(
   tx: TransactionClient,
   { now, organizationId, personCents: agreed, terms }: Opening & { terms: BillTerms },
 ): Promise<BrandPeriod | null> {
-  const { currency, planName, timeZone } = terms;
-  const plan = await findLivePlan(tx, { now, organizationId, planName });
+  const { currency, product } = terms;
+  const plan = await findLivePlan(tx, { now, organizationId, product });
 
   if (!plan) {
     return null;
   }
 
   const { id: subscriptionId } = plan;
-  const { endsAt, startsAt } = getPlanMonth(plan, { now, timeZone });
+  const { endsAt, startsAt } = getPlanMonth(plan, now);
   const where = { startsAt: { eq: startsAt }, subscriptionId } satisfies Filter<"brandPeriods">;
   const opened = await tx.query.brandPeriods.findFirst({ where });
 
@@ -93,27 +90,26 @@ export async function openPeriod(
   return period.closedAt ? null : period;
 }
 
-function keyOf(subscriptionId: string, startsAt: Date): string {
+type Opened = Pick<BrandPeriod, "startsAt" | "subscriptionId">;
+
+function keyOf({ startsAt, subscriptionId }: Opened): string {
   return `${subscriptionId}:${startsAt.getTime()}`;
 }
 
-function listRunMonths({
+function listMissing({
+  contracts,
   now,
-  run: { endsAt, startsAt },
-  timeZone,
+  opened,
 }: {
+  contracts: readonly Contract[];
   now: Date;
-  run: ContractRun;
-  timeZone: string;
-}): { endsAt: Date; startsAt: Date }[] {
-  const until = endsAt && endsAt <= now ? new Date(endsAt.getTime() - 1) : now;
-  const months: { endsAt: Date; startsAt: Date }[] = [];
+  opened: readonly Opened[];
+}) {
+  const known = new Set(opened.map((one) => keyOf(one)));
 
-  for (let moment = startsAt; moment <= until; moment = months.at(-1)?.endsAt ?? now) {
-    months.push(getContractMonth({ now: moment, startsAt, timeZone }));
-  }
-
-  return months;
+  return contracts
+    .flatMap((contract) => listContractMonths(contract, now))
+    .filter((month) => !known.has(keyOf(month)));
 }
 
 /**
@@ -124,24 +120,18 @@ export async function openContractMonths(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<void> {
-  const { currency, planName, timeZone } = await readBillTerms(tx, organizationId);
+  const { currency } = await readBillTerms(tx, organizationId);
+  const organizationIds = [organizationId];
 
-  const [runs, opened] = await Promise.all([
-    readContractRuns(tx, { organizationId, planName }),
+  const [contracts, opened] = await Promise.all([
+    readContracts({ db: tx, now, organizationIds, product: "teams" }),
     tx.query.brandPeriods.findMany({
       columns: { startsAt: true, subscriptionId: true },
       where: { organizationId },
     }),
   ]);
 
-  const known = new Set(opened.map((one) => keyOf(one.subscriptionId, one.startsAt)));
-
-  const missing = runs
-    .filter(({ startsAt }) => startsAt <= now)
-    .flatMap((run) =>
-      listRunMonths({ now, run, timeZone }).map((month) => ({ ...month, subscriptionId: run.id })),
-    )
-    .filter(({ startsAt, subscriptionId }) => !known.has(keyOf(subscriptionId, startsAt)));
+  const missing = listMissing({ contracts, now, opened });
 
   if (missing.length === 0) {
     return;
@@ -149,24 +139,76 @@ export async function openContractMonths(
 
   const usdRate = await readNewestRate(tx, currency);
 
-  const prices = await Promise.all(
-    missing.map(({ subscriptionId }) =>
-      readPersonCents(tx, { plan: { id: subscriptionId, provider: "zoonk" } }),
-    ),
-  );
-
   await tx
     .insert(tables.brandPeriods)
     .values(
-      missing.map((month, index) => ({
-        ...month,
+      missing.map(({ contract, endsAt, startsAt, subscriptionId }) => ({
         currency,
+        endsAt,
         organizationId,
-        personCents: prices[index],
+        personCents: getPersonPrice(contract),
+        startsAt,
+        subscriptionId,
         usdRate,
       })),
     )
     .onConflictDoNothing();
+}
+
+/**
+ * The months these contracts are in that nothing opened yet, as they'll be opened: a page read between midnight
+ * and our hourly job says what it says at any other minute. Nothing was used in one, or it'd be open.
+ */
+export async function drawMissingMonths(
+  tx: TransactionClient,
+  {
+    contracts,
+    currencyOf,
+    now,
+    opened,
+  }: {
+    contracts: readonly Contract[];
+    currencyOf: (organizationId: string) => string;
+    now: Date;
+    opened: readonly Opened[];
+  },
+): Promise<BrandPeriod[]> {
+  const missing = listMissing({ contracts, now, opened }).flatMap((month) => {
+    const { organizationId } = month.contract;
+
+    return organizationId
+      ? [{ ...month, currency: currencyOf(organizationId), organizationId }]
+      : [];
+  });
+
+  const currencies = [...new Set(missing.map(({ currency }) => currency))];
+
+  const rates = new Map(
+    await Promise.all(
+      currencies.map(async (currency) => [currency, await readNewestRate(tx, currency)] as const),
+    ),
+  );
+
+  return missing.map(
+    ({ contract, currency, endsAt, organizationId, startsAt, subscriptionId }) => ({
+      billedAt: null,
+      closedAt: null,
+      createdAt: startsAt,
+      currency,
+      endsAt,
+      id: keyOf({ startsAt, subscriptionId }),
+      organizationId,
+      pausedAt: null,
+      personCents: getPersonPrice(contract),
+      reservedMicros: 0n,
+      resumedAt: null,
+      settledMicros: 0n,
+      startsAt,
+      subscriptionId,
+      updatedAt: startsAt,
+      usdRate: rates.get(currency) ?? null,
+    }),
+  );
 }
 
 /**

@@ -120,7 +120,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
   // A contract is a plan too, and our team is who ends one.
   if (
     hasSettled ||
-    (await findLivePlan(db, { now: new Date(), organizationId, planName: TEAMS_PLAN.name }))
+    (await findLivePlan(db, { now: new Date(), organizationId, product: "teams" }))
   ) {
     return SUBSCRIBED;
   }
@@ -156,14 +156,14 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
       allowed_payment_method_types: ["card"],
       cancel_url: back.href,
       currency: terms.currency,
-      custom_text: { submit: { message: words } },
       customer,
       customer_update: { address: "auto", name: "auto" },
       line_items: [
         {
           price_data: {
             currency: terms.currency,
-            product_data: { name: "Zoonk for Teams" },
+            // Under the "$0.00 per month" Stripe shows in its largest words, so nobody thinks it's free.
+            product_data: { description: words, name: "Zoonk for Teams" },
             recurring: { interval: "month" },
             unit_amount: 0,
           },

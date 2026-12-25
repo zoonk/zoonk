@@ -220,6 +220,7 @@
     "zoonk/ordered-sort": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
+    "zoonk/contract-rows": "error",
     "zoonk/teams-doors": "error",
     "zoonk/unchecked-action-input": "error",
     "zoonk/unique-sibling-keys": "error"
@@ -796,8 +797,17 @@
       "rules": { "zoonk/teams-doors": "off" }
     },
     {
+      "files": [
+        "packages/core/src/contracts/**",
+        "packages/core/src/teams/seed/**",
+        "packages/db/src/**"
+      ],
+      "rules": { "zoonk/contract-rows": "off" }
+    },
+    {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
       "rules": {
+        "zoonk/contract-rows": "off",
         "zoonk/no-workflow-ai-task": "off",
         "zoonk/no-custom-retry": "off",
         "zoonk/no-own-zoonk-in-teams": "off",

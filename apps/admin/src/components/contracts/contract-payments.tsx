@@ -2,14 +2,17 @@ import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-tab
 import { AdminTableRow } from "@/components/admin-table-row";
 import { StateMark } from "@/components/state-mark";
 import { formatCount, formatDay } from "@/lib/format";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract } from "@zoonk/core/contracts/contract";
 import { TableCell } from "@zoonk/ui/components/table";
 import { daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatMoney } from "./contract-words";
 import { InvoiceCell } from "./invoice-cell";
 import { PaidButton } from "./paid-button";
 
-type Payment = ShownContract["payments"][number];
+type Payment = Contract["payments"][number];
+
+/** What's still being counted, which nobody can have paid. */
+type SoFar = { cents: number; dueOn: Date; readyOn: Date };
 
 const COLUMNS: AdminTableColumn[] = [
   { label: "Due" },
@@ -21,7 +24,7 @@ const COLUMNS: AdminTableColumn[] = [
 
 function PaymentState({
   isNext,
-  payment: { amount, dueOn, paidOn },
+  payment: { dueOn, isLate, paidOn },
   today,
 }: {
   isNext: boolean;
@@ -32,63 +35,104 @@ function PaymentState({
     return <StateMark state="completed">Paid {formatDay(paidOn)}</StateMark>;
   }
 
-  const late = daysBetweenIsoDays({ from: toIsoDay(dueOn), to: today });
-
-  // Nothing is late when there's nothing to pay, or nobody knows how much yet.
-  if (amount === 0 || (amount === null && late > 0)) {
-    return null;
-  }
-
-  if (late > 0) {
-    return <StateMark state="past_due">{formatCount(late, "day")} late</StateMark>;
+  if (isLate) {
+    const days = daysBetweenIsoDays({ from: toIsoDay(dueOn), to: today });
+    return <StateMark state="past_due">{formatCount(days, "day")} late</StateMark>;
   }
 
   return isNext ? <StateMark state="pending">Next</StateMark> : null;
 }
 
-/** Saying it's paid writes the day and who said so, and opens nothing. */
+/** A phone has no room for the amount's own column. */
+function DueCell({ amount, dueOn }: { amount: string; dueOn: Date }) {
+  return (
+    <TableCell className="font-medium">
+      {formatDay(dueOn)}
+      <span className="text-muted-foreground block font-mono text-xs font-normal md:hidden">
+        {amount}
+      </span>
+    </TableCell>
+  );
+}
+
+function SoFarRow({ ai, currency, soFar }: { ai: string; currency: string; soFar: SoFar }) {
+  const amount = `${formatMoney(soFar.cents, currency)}${ai} so far`;
+
+  return (
+    <AdminTableRow>
+      <DueCell amount={amount} dueOn={soFar.dueOn} />
+      <TableCell numeric>{amount}</TableCell>
+      <TableCell>
+        <StateMark state="pending">Ready {formatDay(soFar.readyOn, { year: false })}</StateMark>
+      </TableCell>
+      <TableCell />
+      <TableCell className="max-md:hidden" />
+    </AdminTableRow>
+  );
+}
+
+/**
+ * Saying it's paid writes the day and who said so, and opens nothing. AI on top of a price for everybody is paid
+ * apart, so it says it's AI.
+ */
 export function ContractPayments({
   currency,
   fileHref,
   payments,
+  priceUnit,
+  soFar,
   today,
 }: {
   currency: string;
   fileHref: (paymentId: string) => string;
   payments: readonly Payment[];
+  priceUnit: Contract["priceUnit"];
+  soFar: readonly SoFar[];
   today: string;
 }) {
-  const next = payments.find(({ dueOn, paidOn }) => !paidOn && toIsoDay(dueOn) >= today);
+  const ai = priceUnit === "everyone" ? " of AI" : "";
+  const next = payments.find(({ isLate, mayBePaid }) => mayBePaid && !isLate);
+
+  const rows = [
+    ...payments.map((payment) => ({ dueOn: payment.dueOn, payment, soFar: null })),
+    ...soFar.map((counted) => ({ dueOn: counted.dueOn, payment: null, soFar: counted })),
+  ].toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn));
 
   return (
-    <AdminTableColumns columns={COLUMNS} emptyLabel="None." isEmpty={payments.length === 0}>
-      {payments.map((payment) => {
-        const { amount, dueOn, fileName, id, paidOn } = payment;
-        const price = amount === null ? "—" : formatMoney(amount, currency);
-        // Nothing can have come for an amount nobody knows yet, or for nothing.
-        const canBePaid =
-          !paidOn && Boolean(amount) && (id === next?.id || toIsoDay(dueOn) < today);
+    <AdminTableColumns columns={COLUMNS} emptyLabel="None." isEmpty={rows.length === 0}>
+      {rows.map(({ payment, soFar: counted }) => {
+        if (counted) {
+          return (
+            <SoFarRow
+              ai={ai}
+              currency={currency}
+              key={`so far ${counted.dueOn.getTime()}`}
+              soFar={counted}
+            />
+          );
+        }
+
+        const { amount, dueOn, fileName, id, kind, mayBePaid, paidOn } = payment;
+        const price = `${formatMoney(amount, currency)}${kind === "used" ? ai : ""}`;
 
         return (
           <AdminTableRow key={id}>
-            <TableCell className="font-medium">
-              {formatDay(dueOn)}
-              {/* A phone has no room for the amount's own column. */}
-              <span className="text-muted-foreground block font-mono text-xs font-normal md:hidden">
-                {price}
-              </span>
-            </TableCell>
+            <DueCell amount={price} dueOn={dueOn} />
             <TableCell numeric>{price}</TableCell>
             <TableCell>
-              <PaymentState isNext={id === next?.id} payment={payment} today={today} />
+              <PaymentState
+                isNext={next?.dueOn.getTime() === dueOn.getTime()}
+                payment={payment}
+                today={today}
+              />
             </TableCell>
             <TableCell>
-              {(fileName || paidOn || canBePaid) && (
+              {(fileName || paidOn || mayBePaid) && (
                 <InvoiceCell fileName={fileName} href={fileHref(id)} paymentId={id} />
               )}
             </TableCell>
             <TableCell className="text-right max-md:col-span-full">
-              {canBePaid && <PaidButton due={formatDay(dueOn)} paymentId={id} today={today} />}
+              {mayBePaid && <PaidButton due={formatDay(dueOn)} paymentId={id} today={today} />}
             </TableCell>
           </AdminTableRow>
         );

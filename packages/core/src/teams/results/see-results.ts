@@ -29,6 +29,8 @@ export const seeResults = defineTeamsRead({
     minutes: z
       .int()
       .describe("Planned, of what a law or the company's own date asked, done in the last 30 days"),
+    /** The day they came to Zoonk. There's nothing to count before it. */
+    openedOn: z.date(),
     rows: z
       .array(rowSchema)
       .describe("Empty while there's nothing to say yet, which never means that all is well"),
@@ -38,7 +40,7 @@ export const seeResults = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const { today } = await readToday(db, now);
+    const { openedOn, today } = await readToday(db, now);
     const since = new Date(today.getTime() - (MONTH_DAYS - 1) * MS_PER_DAY);
 
     const [required, [learned = 0], paid, latest] = await Promise.all([
@@ -101,6 +103,7 @@ export const seeResults = defineTeamsRead({
     return {
       learned,
       minutes: paid[0]?.sum ?? 0,
+      openedOn,
       rows: courses.map(({ id, title }) => ({
         steps: teams.map(
           ({ steps }) => steps.find(({ trainingId }) => trainingId === id)?.step ?? null,

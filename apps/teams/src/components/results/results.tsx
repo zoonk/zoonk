@@ -226,9 +226,10 @@ function Counts({
   company,
   learned,
   minutes,
+  openedOn,
   toGo,
   today,
-}: { company: string; today: Date } & Counted) {
+}: { company: string; openedOn: Date; today: Date } & Counted) {
   const t = useExtracted();
   const toMinutes = useMinutes();
 
@@ -252,7 +253,7 @@ function Counts({
           message: "Paid training in the last 30 days",
         })}
       </CountRow>
-      <PayrollRows company={company} today={today} />
+      <PayrollRows company={company} openedOn={openedOn} today={today} />
     </ListGroup>
   );
 }

@@ -2,13 +2,13 @@ import "server-only";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { z } from "zod";
 import { pressBilling } from "../../brands/billing/ask-billing";
-import { findLivePlan, readContractRuns } from "../../companies/money/find-live-plan";
-import { findRunAhead } from "../../contracts/contract-runs";
+import { findLivePlan } from "../../companies/money/find-live-plan";
+import { isAhead } from "../../contracts/contract";
+import { readContracts } from "../../contracts/read-contracts";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { changeTeams, runTeamsCapability } from "../access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
-import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { authorizePayer } from "../money/change-plan";
 
 export const seeClosing = defineTeamsRead({
@@ -20,7 +20,7 @@ export const seeClosing = defineTeamsRead({
   run: async ({ actor: { organizationId }, db: client, now }) => {
     const [{ closedAt }, plan] = await Promise.all([
       client.query.teamsCompanies.findFirst().then(foundRow),
-      findLivePlan(db, { now, organizationId, planName: TEAMS_PLAN.name }),
+      findLivePlan(db, { now, organizationId, product: "teams" }),
     ]);
 
     return { closedAt, paysByCard: plan?.provider === "stripe" };
@@ -72,10 +72,11 @@ export async function closeCompany(company: string): Promise<TeamsAnswer<object>
   }
 
   const { organizationId } = authorizePayer.output.parse(answer.data);
-  const contracts = await readContractRuns(db, { organizationId, planName: TEAMS_PLAN.name });
+  const organizationIds = [organizationId];
+  const contracts = await readContracts({ now: new Date(), organizationIds, product: "teams" });
 
   // Before the card, so nobody loses it to a company that stays open. One that starts later would open a bill.
-  if (findRunAhead(contracts, new Date())) {
+  if (contracts.some((contract) => isAhead(contract))) {
     return { reason: "contract", status: "refused" };
   }
 

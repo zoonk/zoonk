@@ -38,45 +38,98 @@ function CardFailed({ company, paidBy }: { company: string; paidBy: Date | null 
   );
 }
 
-export function Agreed({
-  currency,
-  plan,
-}: {
-  currency: string;
-  plan: Extract<Bill["plan"], { kind: "contract" }>;
-}) {
-  const t = useExtracted();
-  const day = useFormatIsoDate();
-  const money = useMoney(currency);
-  const { aiInsideCents, endsOn, priceCents, unit } = plan;
+type Contract = Extract<Bill["plan"], { kind: "contract" }>;
+type Next = NonNullable<Contract["next"]>;
 
-  const facts = [
-    priceCents !== null &&
-      (unit === "personMonth"
-        ? t("{price} for each person, each month", { price: money(priceCents) })
-        : t("{price} for everybody", { price: money(priceCents) })),
-    aiInsideCents !== null &&
-      t({
-        description: "On a contract. The price includes AI up to {price} in each month.",
-        message: "AI included, up to {price} a month",
-        values: { price: money(aiInsideCents) },
-      }),
-    endsOn && t("Until {day}", { day: day(toIsoDay(endsOn)) }),
-  ].filter((fact) => typeof fact === "string");
-
+function Facts({ facts }: { facts: readonly (string | null)[] }) {
   return (
     <ul className="text-muted-foreground flex flex-col gap-1 text-sm">
-      {facts.map((fact) => (
-        <li key={fact}>{fact}</li>
-      ))}
+      {facts
+        .filter((fact) => fact !== null)
+        .map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
     </ul>
   );
 }
 
-export function PlanNotice({ company, plan }: { company: string; plan: Bill["plan"] }) {
+/** What comes after the plan that's on, and what it costs. */
+function useNext(currency: string): (next: Next) => string {
+  const t = useExtracted();
+  const day = useFormatIsoDate();
+  const money = useMoney(currency);
+
+  return ({ priceCents, startsOn, unit }) => {
+    const from = day(toIsoDay(startsOn));
+
+    if (priceCents === null) {
+      return t({
+        description:
+          "On a company's bill: what it agreed on for after its plan. {day} is a day, such as January 20, 2027.",
+        message: "Free from {day}",
+        values: { day: from },
+      });
+    }
+
+    const price = money(priceCents);
+
+    return unit === "personMonth"
+      ? t({
+          description:
+            "On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5.",
+          message: "From {day}, {price} for each person, each month",
+          values: { day: from, price },
+        })
+      : t({
+          description:
+            "On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5,000.",
+          message: "From {day}, {price} for everybody",
+          values: { day: from, price },
+        });
+  };
+}
+
+export function Agreed({ currency, plan }: { currency: string; plan: Contract }) {
+  const t = useExtracted();
+  const day = useFormatIsoDate();
+  const money = useMoney(currency);
+  const describeNext = useNext(currency);
+  const { aiInsideCents, endsOn, next, priceCents, unit } = plan;
+  const price = priceCents === null ? null : money(priceCents);
+
+  return (
+    <Facts
+      facts={[
+        price &&
+          (unit === "personMonth"
+            ? t("{price} for each person, each month", { price })
+            : t("{price} for everybody", { price })),
+        aiInsideCents === null
+          ? null
+          : t({
+              description: "On a contract. The price includes AI up to {price} in each month.",
+              message: "AI included, up to {price} a month",
+              values: { price: money(aiInsideCents) },
+            }),
+        endsOn && t("Until {day}", { day: day(toIsoDay(endsOn)) }),
+        next && describeNext(next),
+      ]}
+    />
+  );
+}
+
+export function PlanNotice({
+  company,
+  currency,
+  plan,
+}: {
+  company: string;
+  currency: string;
+  plan: Bill["plan"];
+}) {
   const t = useExtracted();
   const day = useFormatMomentDate();
-  const isoDay = useFormatIsoDate();
+  const describeNext = useNext(currency);
 
   if (plan.kind !== "card") {
     return null;
@@ -86,17 +139,8 @@ export function PlanNotice({ company, plan }: { company: string; plan: Bill["pla
     return <CardFailed company={company} paidBy={plan.isPaused ? null : plan.paidBy} />;
   }
 
-  if (plan.contractOn) {
-    return (
-      <p className="text-sm">
-        {t({
-          description:
-            "On the bill of a company that pays by card and agreed on a contract with us. {day} is a day, such as January 8, 2027.",
-          message: "Your contract starts on {day}.",
-          values: { day: isoDay(toIsoDay(plan.contractOn)) },
-        })}
-      </p>
-    );
+  if (plan.next) {
+    return <p className="text-sm">{describeNext(plan.next)}</p>;
   }
 
   return plan.endsAt ? (

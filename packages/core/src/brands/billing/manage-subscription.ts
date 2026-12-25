@@ -32,11 +32,7 @@ function findLiveSubscription(organizationId: string): Promise<Subscription | nu
 
 /** Our team agreed on the plan, so there's nothing to pay here. */
 async function hasContract(organizationId: string): Promise<boolean> {
-  const plan = await findLivePlan(db, {
-    now: new Date(),
-    organizationId,
-    planName: COMPANY_PLAN.name,
-  });
+  const plan = await findLivePlan(db, { now: new Date(), organizationId, product: "brands" });
 
   return plan?.provider === "zoonk";
 }

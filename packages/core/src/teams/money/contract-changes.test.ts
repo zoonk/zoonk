@@ -7,6 +7,7 @@ import {
   give,
   receive,
   refuseToEnd,
+  refuseToReceive,
   spend,
 } from "../_test-utils/walk-plan";
 
@@ -133,7 +134,7 @@ const WAYS: Way[] = [
     until: "2027-05-01",
   },
   {
-    name: "is still asked for every installment when what would replace it is taken back, before either began",
+    name: "is still asked for every installment when what would replace it is taken back",
     open: [["2027-01-01", "2027-03-31"]],
     payments: [
       ["a", "2027-01-31", 10_000],
@@ -141,16 +142,12 @@ const WAYS: Way[] = [
       ["a", "2027-03-31", 10_000],
     ],
     steps: [
-      [
-        "2026-12-01",
-        give("a", { from: "2027-01-01", price: 30_000, to: "2027-03-31", unit: "everyone" }),
-      ],
-      ["2026-12-10", give("b", { from: "2027-02-01", price: 500, to: "2027-06-30" })],
-      ["2026-12-20", end("b", "2026-12-20")],
+      ["2027-01-01", give("a", { ...FLAT, from: "2027-01-01", price: 30_000, to: "2027-03-31" })],
+      ["2027-01-10", give("b", { from: "2027-02-01", price: 500, to: "2027-06-30" })],
+      ["2027-01-20", end("b", "2027-01-20")],
       ["2027-03-31", end("a", "2027-03-31")],
     ],
     until: "2027-05-01",
-    world: { since: "2026-12-01" },
   },
   {
     name: "keeps the last day our team chose when what would replace it is taken back",
@@ -161,40 +158,45 @@ const WAYS: Way[] = [
       ["a", "2027-03-31", 800],
     ],
     steps: [
-      ["2026-12-01", give("a", YEAR)],
-      ["2026-12-03", end("a", "2027-03-31")],
-      ["2026-12-10", give("b", { from: "2027-02-01", price: 500, to: "2027-06-30" })],
-      ["2026-12-20", end("b", "2026-12-20")],
+      ["2027-01-01", give("a", YEAR)],
+      ["2027-01-03", end("a", "2027-03-31")],
+      ["2027-01-10", give("b", { from: "2027-02-01", price: 500, to: "2027-06-30" })],
+      ["2027-01-20", end("b", "2027-01-20")],
     ],
     until: "2027-05-01",
-    world: { since: "2026-12-01" },
   },
   {
-    name: "never starts when another is agreed for its days, and does when that one is taken back",
-    open: [["2027-02-01", "2027-02-28"]],
-    payments: [["a", "2027-02-28", 800]],
+    name: "waits to start when another is agreed, which takes it back for good",
+    open: [["2027-01-01", "2027-02-28"]],
+    // "b" is $100 for February, and never asked for, though its first day passed.
+    payments: [
+      ["a", "2027-01-31", 800],
+      ["a", "2027-02-14", 400],
+      ["c", "2027-02-28", 500],
+    ],
     steps: [
-      ["2027-01-01", give("a", { from: "2027-02-01", to: "2027-02-28" })],
-      ["2027-01-05", give("b", { from: "2027-01-20", price: 500, to: "2027-12-31" })],
-      ["2027-01-10", end("b", "2027-01-10")],
-      ["2027-02-28", end("a", "2027-02-28")],
+      ["2027-01-01", give("a", YEAR)],
+      ["2027-01-05", give("b", { ...FLAT, from: "2027-02-01", to: "2027-02-28" })],
+      ["2027-01-06", give("c", { from: "2027-02-15", price: 500, to: "2027-12-31" })],
+      ["2027-01-08", refuseToReceive("b", "2027-02-28")],
+      ["2027-02-28", end("c", "2027-02-28")],
     ],
     until: "2027-04-01",
   },
   {
-    name: "goes on until the contract agreed before it starts, which it leaves alone",
+    name: "goes on past its last day, and can't be ended after the next one starts",
     open: [["2027-01-12", "2027-03-13"]],
-    // A month of "b", two days of the next (1000 × 2 ÷ 28), then a month of "a".
+    // A month of "a", two days of the next (1000 × 2 ÷ 28), then a month of "b".
     payments: [
-      ["b", "2027-02-11", 1000],
-      ["b", "2027-02-13", 71],
-      ["a", "2027-03-13", 800],
+      ["a", "2027-02-11", 1000],
+      ["a", "2027-02-13", 71],
+      ["b", "2027-03-13", 800],
     ],
     steps: [
-      ["2027-01-02", give("a", { from: "2027-02-14", to: "2027-04-04" })],
-      ["2027-01-03", give("b", { from: "2027-01-12", price: 500, to: "2027-01-25" })],
-      ["2027-01-30", refuseToEnd("b", "2027-02-20")],
-      ["2027-03-13", end("a", "2027-03-13")],
+      ["2027-01-12", give("a", { from: "2027-01-12", price: 500, to: "2027-01-25" })],
+      ["2027-01-28", give("b", { from: "2027-02-14", to: "2027-04-04" })],
+      ["2027-01-30", refuseToEnd("a", "2027-02-20")],
+      ["2027-03-13", end("b", "2027-03-13")],
     ],
     until: "2027-05-01",
   },
@@ -210,6 +212,34 @@ const WAYS: Way[] = [
       ["2027-01-20", end("b", "2027-01-20")],
     ],
     until: "2027-03-01",
+  },
+  {
+    name: "can't be paid for a quarter before its last month is counted",
+    open: [["2027-01-01", "2027-06-30"]],
+    payments: [
+      ["a", "2027-03-31", 2400],
+      ["a", "2027-06-30", 2400],
+    ],
+    steps: [
+      ["2027-01-01", give("a", { every: 3, from: "2027-01-01", to: "2027-06-30" })],
+      ["2027-02-01", refuseToReceive("a", "2027-03-31")],
+      ["2027-03-31", refuseToReceive("a", "2027-03-31")],
+      ["2027-04-01", receive("a", "2027-03-31")],
+      ["2027-06-30", end("a", "2027-06-30")],
+    ],
+    until: "2027-08-01",
+  },
+  {
+    name: "can't be paid at once before its last month is counted",
+    open: [["2027-01-01", "2027-03-31"]],
+    payments: [["a", "2027-03-31", 2400]],
+    steps: [
+      ["2027-01-01", give("a", { every: null, from: "2027-01-01", to: "2027-03-31" })],
+      ["2027-03-31", refuseToReceive("a", "2027-03-31")],
+      ["2027-03-31", end("a", "2027-03-31")],
+      ["2027-04-01", receive("a", "2027-03-31")],
+    ],
+    until: "2027-05-01",
   },
   {
     name: "pays every three months: two payments in six months",
@@ -263,11 +293,11 @@ const WAYS: Way[] = [
     until: "2027-06-01",
   },
   {
-    name: "adds AI to a last payment that was received already",
+    name: "asks for AI apart when a last payment was received already",
     open: [["2027-01-01", "2027-01-31"]],
     payments: [
       ["a", "2027-01-31", 10_000],
-      ["a", "2027-02-01", 10],
+      ["a", "2027-01-31", 10],
     ],
     steps: [
       ["2027-01-01", give("a", { ...JANUARY, ...FLAT })],
@@ -289,20 +319,19 @@ const WAYS: Way[] = [
     until: "2027-03-01",
   },
   {
-    name: "paid early for months another contract takes the place of",
+    name: "paid early for a month another contract takes the place of",
     open: [["2027-01-01", "2027-02-28"]],
-    // $300 in three installments, of which the last came before the new one was agreed.
+    // $300 in three installments, of which the second came before the new one was agreed.
     payments: [
       ["a", "2027-01-31", 10_000],
+      ["a", "2027-02-28", 10_000],
       ["b", "2027-02-28", 1000],
-      ["a", "2027-03-31", 10_000],
     ],
     steps: [
-      [
-        "2027-01-01",
-        give("a", { from: "2027-01-01", price: 30_000, to: "2027-03-31", unit: "everyone" }),
-      ],
-      ["2027-01-05", receive("a", "2027-03-31")],
+      ["2027-01-01", give("a", { ...FLAT, from: "2027-01-01", price: 30_000, to: "2027-03-31" })],
+      ["2027-01-04", refuseToReceive("a", "2027-02-28")],
+      ["2027-01-05", receive("a", "2027-01-31")],
+      ["2027-01-06", receive("a", "2027-02-28")],
       ["2027-01-10", give("b", { from: "2027-02-01", price: 500, to: "2027-12-31" })],
       ["2027-02-28", end("b", "2027-02-28")],
     ],
@@ -320,10 +349,11 @@ const WAYS: Way[] = [
     until: "2027-03-01",
   },
   {
-    name: "adds AI to a payment nobody made yet, and what's received late changes nothing",
+    name: "asks for AI apart, and what's received late changes nothing",
     open: [["2027-01-01", "2027-02-28"]],
     payments: [
-      ["a", "2027-01-31", 5010],
+      ["a", "2027-01-31", 5000],
+      ["a", "2027-01-31", 10],
       ["a", "2027-02-28", 5000],
     ],
     steps: [
@@ -392,7 +422,6 @@ const WAYS: Way[] = [
   {
     name: "has one person, who's free",
     open: [["2027-01-01", "2027-01-31"]],
-    payments: [["a", "2027-01-31", 0]],
     steps: [
       ["2027-01-01", give("a", JANUARY)],
       ["2027-01-31", end("a", "2027-01-31")],

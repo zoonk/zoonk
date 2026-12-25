@@ -15,7 +15,6 @@ import {
   findOwnerName,
   listTeamsBillSettings,
 } from "./_utils/teams-bill-settings";
-import { TEAMS_PLAN } from "./_utils/teams-plan";
 
 export const seeOffer = defineTeamsRead({
   input: z.strictObject({}),
@@ -40,7 +39,7 @@ export const seeOffer = defineTeamsRead({
     const [[company], isPaying, plan, people, ownerName, waiting] = await Promise.all([
       listTeamsBillSettings(db, [organizationId]),
       hasLivePlan(organizationId, { now }),
-      findLivePlan(db, { now, organizationId, planName: TEAMS_PLAN.name }),
+      findLivePlan(db, { now, organizationId, product: "teams" }),
       countPeople(db, organizationId),
       findOwnerName(db, organizationId),
       countWaitingForPlan(db, organizationId),

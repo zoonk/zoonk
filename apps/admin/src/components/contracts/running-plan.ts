@@ -1,72 +1,76 @@
 import { formatDay } from "@/lib/format";
-import { addIsoDays } from "@zoonk/utils/calendar-day";
+import {
+  type HeldPlan,
+  type PlanFamily,
+  findChanged,
+  leavesOthers,
+} from "@zoonk/core/contracts/plan-changes";
+import { addDays } from "@zoonk/utils/calendar-day";
 
-export type RunningPlan = {
-  /** Empty means all of them. */
-  covers: string[];
-  /** Null for one paid by card, which renews. */
-  endsOn: string | null;
-  id: string;
-  isCard: boolean;
+/** `signer` is whoever has it, by name. */
+export type RunningPlan = HeldPlan & { signer: string };
+
+export type PlanHolder = PlanFamily & {
   /** The contract stops the card by itself, so staff don't need Stripe. */
-  isCardStoppedHere?: boolean;
-  /** By whoever they belong to, who signed for others too. */
-  isLent: boolean;
-  /** Theirs, and not one of the places inside. */
-  isOwn: boolean;
-  plan: string;
-  signer: string;
-  startsOn: string;
+  areCardsStoppedHere: boolean;
+  /** Who the new contract is for. */
+  ownerId: string;
 };
 
-type Asked = { coveredIds: readonly string[]; endsOn: string; startsOn: string };
-
-function isOnSameDays(plan: RunningPlan, { coveredIds, endsOn, startsOn }: Asked): boolean {
-  const sharesPlaces =
-    coveredIds.length === 0 ||
-    plan.covers.length === 0 ||
-    plan.covers.some((id) => coveredIds.includes(id));
-
-  return (
-    sharesPlaces && plan.startsOn <= endsOn && (plan.endsOn === null || startsOn <= plan.endsOn)
-  );
-}
+type Asked = { coveredIds: string[]; endsOn: string; startsOn: string };
 
 export type PlanClash = { blocks: boolean; ids: string[]; words: string | null };
 
-function dayBefore(day: string): string {
-  return formatDay(new Date(addIsoDays({ day, days: -1 })));
-}
-
-function toWords(plan: RunningPlan, startsOn: string): string {
-  if (plan.isCard) {
-    return plan.isCardStoppedHere
-      ? `Its card pays until ${dayBefore(startsOn)}, then this plan starts.`
-      : `${plan.signer} pays by card until you cancel it in Stripe.`;
+/** What core refuses to do unless we said it here, so both ask the same question. */
+export function findClash({
+  asked: { coveredIds, endsOn, startsOn },
+  holder,
+  plans,
+}: {
+  asked: Asked;
+  holder: PlanHolder;
+  plans: readonly RunningPlan[];
+}): PlanClash {
+  if (!startsOn || !endsOn) {
+    return { blocks: false, ids: [], words: null };
   }
 
-  if (plan.isLent) {
-    return `${plan.signer} has a plan that covers it on these days. Change that one.`;
-  }
+  const { areCardsStoppedHere, ownerId } = holder;
+  const first = new Date(startsOn);
+  const asked = { coveredIds, endsOn: new Date(endsOn), referenceId: ownerId, startsOn: first };
+  const { stops, takesBack } = findChanged({ asked, family: holder, plans });
+  const isLent = (plan: RunningPlan) => leavesOthers({ asked, family: holder, plan });
+  const lastDay = formatDay(addDays(first, -1));
 
-  const whose = plan.isOwn ? "The plan it has" : `${plan.signer}’s own plan`;
+  const nameOf = ({ referenceId, signer }: RunningPlan) =>
+    referenceId === ownerId ? "The plan" : `${signer}’s own plan`;
 
-  if (plan.startsOn >= startsOn) {
-    return `${whose}, from ${formatDay(new Date(plan.startsOn))}, won’t start.`;
-  }
+  const describeStop = (plan: RunningPlan) => {
+    if (plan.isCard) {
+      return areCardsStoppedHere
+        ? `Its card pays until ${lastDay}, then this plan starts.`
+        : `${plan.signer} pays by card until you cancel it in Stripe.`;
+    }
 
-  return `${whose} stops on ${dayBefore(startsOn)}.`;
-}
+    return isLent(plan)
+      ? `${plan.signer} has a plan that covers it on these days. Change that one.`
+      : `${nameOf(plan)} it has stops on ${lastDay}.`;
+  };
 
-export function findClash(plans: readonly RunningPlan[], asked: Asked): PlanClash {
-  const met =
-    asked.startsOn && asked.endsOn ? plans.filter((plan) => isOnSameDays(plan, asked)) : [];
+  const words = [
+    ...takesBack.map((plan) =>
+      isLent(plan)
+        ? `${plan.signer} has a plan that covers it on these days. Change that one.`
+        : `${nameOf(plan)} from ${formatDay(plan.startsOn)} is taken back.`,
+    ),
+    ...stops.map((plan) => describeStop(plan)),
+  ];
+
+  const changed = [...takesBack, ...stops];
 
   return {
-    blocks: met.some(({ isCard, isCardStoppedHere, isLent }) =>
-      isCard ? !isCardStoppedHere : isLent,
-    ),
-    ids: met.map(({ id }) => id),
-    words: met.map((plan) => toWords(plan, asked.startsOn)).join(" ") || null,
+    blocks: changed.some((plan) => (plan.isCard && !areCardsStoppedHere) || isLent(plan)),
+    ids: changed.map(({ id }) => id),
+    words: words.join(" ") || null,
   };
 }

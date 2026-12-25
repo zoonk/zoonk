@@ -179,7 +179,7 @@ describe("a company our team looks after", () => {
 
     await expect(getTeamsCustomer(organizationId)).resolves.toMatchObject({
       contracts: [{ aiInside: true, aiInsideUpTo: 20_000, price: 400, stage: "active" }],
-      months: [{ currency: "usd", isRunning: true, personCents: 400 }],
+      months: [{ currency: "usd", isNow: true, personCents: 400 }],
       people: 2,
     });
   });
@@ -223,7 +223,7 @@ describe("a company our team looks after", () => {
     // Our team hears that a card stops before anything does.
     const unsaid = await giveTeamsPlan({ organizationId, sent: contract({ startsOn }) });
 
-    expect(unsaid).toMatchObject({ plans: [{ provider: "stripe" }], status: "hasPlan" });
+    expect(unsaid).toMatchObject({ plans: [{ isCard: true }], status: "hasPlan" });
 
     const stops = "plans" in unsaid ? unsaid.plans.map((plan) => plan.id) : [];
 
@@ -343,7 +343,6 @@ describe("a company our team looks after", () => {
 
     await world.agree("january", { from: "2027-01-01", to: "2027-01-31" });
     await world.agree("february", { from: "2027-02-01", price: 500, to: "2027-12-31" });
-    await world.agree("march", { from: "2027-03-01", price: 600, to: "2027-12-31" });
 
     const read = async () => {
       const customer = await getTeamsCustomer(organizationId);
@@ -356,19 +355,30 @@ describe("a company our team looks after", () => {
           id === currentId ? "current" : stage,
         ]),
         late: "customers" in list && list.customers.find(({ id }) => id === organizationId)?.needs,
+        soFar: contracts
+          .flatMap(({ soFar }) => soFar.map(({ cents }) => cents))
+          .toSorted((a, b) => a - b),
       };
     };
 
-    world.at("2027-02-01");
+    // A minute after midnight nothing closed January yet, so what it adds is still being counted.
+    world.at("2027-02-01", 0.02);
+    await world.agree("march", { from: "2027-03-01", price: 600, to: "2027-12-31" });
+
+    const contracts = [
+      ["2027-03-01", "upcoming"],
+      ["2027-02-01", "current"],
+      ["2027-01-01", "ended"],
+    ];
+
+    await expect(read()).resolves.toStrictEqual({ contracts, late: [], soFar: [800, 1000] });
+
     await world.passHour();
 
     await expect(read()).resolves.toStrictEqual({
-      contracts: [
-        ["2027-03-01", "upcoming"],
-        ["2027-02-01", "current"],
-        ["2027-01-01", "ended"],
-      ],
+      contracts,
       late: [{ days: 1, kind: "late" }],
+      soFar: [1000],
     });
 
     await world.receive("january", "2027-01-31", "2027-02-01");
@@ -376,11 +386,12 @@ describe("a company our team looks after", () => {
 
     await expect(read()).resolves.toStrictEqual({
       contracts: [
-        ["2027-03-01", "neverStarted"],
+        ["2027-03-01", "takenBack"],
         ["2027-02-01", "current"],
         ["2027-01-01", "ended"],
       ],
       late: [],
+      soFar: [1000],
     });
   });
 

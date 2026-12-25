@@ -5,15 +5,21 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { latest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { lockBill } from "../../brands/billing/_utils/lock-bill";
-import { openContractMonths } from "../../brands/billing/_utils/period";
+import { openContractMonths, openPeriod } from "../../brands/billing/_utils/period";
+import { askForUsed } from "../../brands/billing/bill-contract-period";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
+import { moveMonths } from "../../brands/billing/move-months";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { ensureRate } from "../../companies/money/month-money";
 import { endContract } from "../../contracts/change-contract";
+import { getStart } from "../../contracts/contract";
 import { contractInputSchema } from "../../contracts/contract-terms";
-import { type GiveContractResult, giveContract } from "../../contracts/give-contract";
-import { toDay } from "../../contracts/shorten-contract";
+import {
+  type GiveContractResult,
+  type GivenContract,
+  giveContract,
+} from "../../contracts/give-contract";
+import { readContracts } from "../../contracts/read-contracts";
 import { writeZoonkHistory } from "../access/history";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { endAiCeiling } from "../money/_utils/ai-ceiling";
@@ -54,13 +60,15 @@ async function findPaidUntil(
   tx: TransactionClient,
   { organizationId, timeZone }: { organizationId: string; timeZone: string },
 ): Promise<Date | null> {
+  const now = new Date();
+
   const [periods, plans] = await Promise.all([
     tx.query.brandPeriods.findMany({ where: { closedAt: { isNotNull: true }, organizationId } }),
-    listCompanyPlans(tx, [organizationId]),
+    listCompanyPlans(tx, { now, organizationIds: [organizationId] }),
   ]);
 
   const days = periods
-    .map((period) => getChargedDays({ now: new Date(), period, plans, timeZone }).charged)
+    .map((period) => getChargedDays({ now, period, plans, timeZone }).charged)
     .filter(({ from, to }) => from <= to);
 
   return days.length > 0 ? latest(...days.map(({ to }) => to)) : null;
@@ -91,8 +99,42 @@ async function endCard(organizationId: string): Promise<void> {
 }
 
 /**
- * It opens on its first day, paid or not, and the months it already had open here. A card's plan pays until the
- * day before, by that same day and in this one press.
+ * The months it already had open here. What was used since its first day under a contract that loses those days is
+ * on its bill with them, and a contract it stops at the end of a month is asked for what that one added.
+ */
+async function openMonths(
+  tx: TransactionClient,
+  { changedIds, contractId, now, organizationId }: GivenContract & { organizationId: string },
+): Promise<void> {
+  await openContractMonths(tx, { now, organizationId });
+  const organizationIds = [organizationId];
+  const contracts = await readContracts({ db: tx, now, organizationIds, product: "teams" });
+  const contract = contracts.find(({ id }) => id === contractId);
+  const from = contract && getStart(contract);
+
+  if (!from || from > now) {
+    return;
+  }
+
+  const month = await openPeriod(tx, { now, organizationId });
+
+  if (month) {
+    await moveMonths(tx, { from, subscriptionIds: changedIds, to: month });
+  }
+
+  for (const stopped of contracts) {
+    const { stopsOn, subscriptionId } = stopped;
+
+    if (stopsOn && subscriptionId && contract.replacesIds.includes(subscriptionId)) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await askForUsed(tx, { contract: stopped, day: stopsOn });
+    }
+  }
+}
+
+/**
+ * It opens on its first day, paid or not. A card's plan pays until the day before, by that same day and in this
+ * one press.
  */
 export async function giveTeamsPlan({
   approval,
@@ -128,11 +170,23 @@ export async function giveTeamsPlan({
     findProblem: async (tx, { startsOn }) => {
       const paidUntil = await findPaidUntil(tx, { organizationId, timeZone: signer.timeZone });
 
-      return paidUntil && toDay(startsOn) <= paidUntil
+      return paidUntil && new Date(startsOn) <= paidUntil
         ? `It already has a bill for the days until ${toIsoDay(paidUntil)}. Start this one after that.`
         : null;
     },
     findSigner: findTeamsSigner,
+    onGiven: async (tx, saved) => {
+      await fixTeamsCurrency(tx, { currency, organizationId });
+
+      // Our team knows who it is, so nothing of ours holds its AI anymore, before its first day too.
+      await endAiCeiling(tx, { now: saved.now, organizationId });
+      await openMonths(tx, { ...saved, organizationId });
+
+      await writeZoonkHistory(tx, {
+        entry: { after: { plan: "contract" }, before: null, what: "givePlan" },
+        organizationId,
+      });
+    },
     organizationId,
     product: "teams",
     sent,
@@ -142,20 +196,6 @@ export async function giveTeamsPlan({
     return given;
   }
 
-  await db.transaction(async (tx) => {
-    await lockBill(tx, organizationId);
-    await fixTeamsCurrency(tx, { currency, organizationId });
-
-    // Our team knows who it is, so nothing of ours holds its AI anymore, before its first day too.
-    await endAiCeiling(tx, { now: new Date(), organizationId });
-    await openContractMonths(tx, { now: new Date(), organizationId });
-
-    await writeZoonkHistory(tx, {
-      entry: { after: { plan: "contract" }, before: null, what: "givePlan" },
-      organizationId,
-    });
-  });
-
   await endCard(organizationId);
   await letWaitingIn(organizationId);
   revalidateCourseContent([getTeamsTag(organizationId)]);
@@ -164,11 +204,8 @@ export async function giveTeamsPlan({
 
 /** After its last day nothing new starts. */
 export async function endTeamsPlan({
-  approval,
-  contractId,
-  lastDay,
   organizationId,
-  why,
+  ...asked
 }: {
   approval?: PasskeyAssertion;
   contractId: string;
@@ -182,15 +219,7 @@ export async function endTeamsPlan({
     return { status: "notFound" as const };
   }
 
-  const ended = await endContract({
-    approval,
-    contractId,
-    family: signer,
-    goesOn: true,
-    lastDay,
-    product: "teams",
-    why,
-  });
+  const ended = await endContract({ ...asked, family: signer, product: "teams" });
 
   if (ended.status === "done") {
     revalidateCourseContent([getTeamsTag(organizationId)]);

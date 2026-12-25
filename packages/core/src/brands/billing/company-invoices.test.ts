@@ -5,6 +5,7 @@ import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction"
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
@@ -451,16 +452,7 @@ describe("a company's invoices", () => {
       .set({ stripeCustomerId: customer })
       .where(eq(tables.organizations.id, organizationId));
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date(Date.now() + 100 * MS_PER_DAY),
-        periodStart: new Date(Date.now() - MS_PER_DAY),
-        plan: "company",
-        provider: "zoonk",
-        referenceId: organizationId,
-        status: "active",
-      });
+    await contractFixture({ organizationId, product: "brands" });
 
     const { id } = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
     const event = companyEvent("subscription", id);

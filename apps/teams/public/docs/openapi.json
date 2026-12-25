@@ -5358,19 +5358,6 @@
                         {
                           "type": "object",
                           "properties": {
-                            "contractOn": {
-                              "anyOf": [
-                                {
-                                  "type": "string",
-                                  "format": "date",
-                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ],
-                              "description": "The first day of the contract that comes after it"
-                            },
                             "endsAt": {
                               "anyOf": [
                                 {
@@ -5406,6 +5393,63 @@
                                 }
                               ]
                             },
+                            "next": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "aiInsideCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "priceCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Null when it's for nothing, to try it"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "enum": [
+                                        "everyone",
+                                        "personMonth"
+                                      ]
+                                    },
+                                    "startsOn": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    }
+                                  },
+                                  "required": [
+                                    "aiInsideCents",
+                                    "priceCents",
+                                    "unit",
+                                    "startsOn"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "What was agreed for after this plan, which has its place from its first day"
+                            },
                             "paidBy": {
                               "anyOf": [
                                 {
@@ -5421,12 +5465,12 @@
                             }
                           },
                           "required": [
-                            "contractOn",
                             "endsAt",
                             "isPaused",
                             "isTheirsToKeep",
                             "kind",
                             "monthEndsAt",
+                            "next",
                             "paidBy"
                           ],
                           "additionalProperties": false
@@ -5446,6 +5490,26 @@
                                 }
                               ]
                             },
+                            "priceCents": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Null when it's for nothing, to try it"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "enum": [
+                                "everyone",
+                                "personMonth"
+                              ]
+                            },
                             "endsOn": {
                               "anyOf": [
                                 {
@@ -5457,38 +5521,77 @@
                                   "type": "null"
                                 }
                               ],
-                              "description": "Null once it passed: it goes on until our team ends it"
+                              "description": "The last day of this price. Null once it passed: it goes on until our team ends it"
                             },
                             "kind": {
                               "type": "string",
                               "const": "contract"
                             },
-                            "priceCents": {
+                            "next": {
                               "anyOf": [
                                 {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 9007199254740991
+                                  "type": "object",
+                                  "properties": {
+                                    "aiInsideCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "priceCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Null when it's for nothing, to try it"
+                                    },
+                                    "unit": {
+                                      "type": "string",
+                                      "enum": [
+                                        "everyone",
+                                        "personMonth"
+                                      ]
+                                    },
+                                    "startsOn": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                    }
+                                  },
+                                  "required": [
+                                    "aiInsideCents",
+                                    "priceCents",
+                                    "unit",
+                                    "startsOn"
+                                  ],
+                                  "additionalProperties": false
                                 },
                                 {
                                   "type": "null"
                                 }
-                              ]
-                            },
-                            "unit": {
-                              "type": "string",
-                              "enum": [
-                                "everyone",
-                                "personMonth"
-                              ]
+                              ],
+                              "description": "What was agreed for after this plan, which has its place from its first day"
                             }
                           },
                           "required": [
                             "aiInsideCents",
+                            "priceCents",
+                            "unit",
                             "endsOn",
                             "kind",
-                            "priceCents",
-                            "unit"
+                            "next"
                           ],
                           "additionalProperties": false
                         }

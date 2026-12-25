@@ -1,64 +1,148 @@
-import { db, matching, sum, tables } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { expect } from "vitest";
+import { getTeamsCustomer } from "../staff/get-teams-customer";
+import { total } from "./model-calendar";
+import { type Row, describePlan, listBills, listCardLines, listExpected } from "./model-money";
 import { CARD_MONTH, PlanModel } from "./plan-model";
 import { type PlanWorld, makePlanWorld } from "./plan-world";
-import { ACTIONS, MICROS_PER_CENT, type Turn, cancelCard, readPayments } from "./random-actions";
+import { ACTIONS, type Turn, cancelCard } from "./random-actions";
 import { makeRandom } from "./random-numbers";
-import { checkBills } from "./walk-plan";
 
 const DAYS_TO_WAIT = { from: 1, to: 40 };
 const THINGS_DONE = { from: 4, to: 18 };
+const REAIS_PER_DOLLAR = 5;
+const JUST_AFTER_MIDNIGHT = 0.02;
+const MORNING = 10;
+const PEOPLE = ["Ada", "Jo"];
 
 /** One wait in five our job is down, unless there's a card, whose week starts when we hear that it failed. */
 const IS_DOWN = [true, false, false, false, false] as const;
 
-/** Received payments and what months added to others: neither is ever less than it was. */
-async function readKept(world: PlanWorld) {
-  const payments = await readPayments(world);
+const keyOf = (row: { contract: string; dueOn: string; kind?: string }) =>
+  `${row.contract} ${row.dueOn} ${row.kind ?? ""}`;
+
+const sorted = <Named extends { contract: string; dueOn: string; kind?: string }>(
+  rows: readonly Named[],
+) => rows.toSorted((a, b) => keyOf(a).localeCompare(keyOf(b)));
+
+/** What our team sees of each contract, and what it can press. */
+async function readAdmin(world: PlanWorld) {
+  const customer = await getTeamsCustomer(world.organizationId);
+  const contracts = customer.status === "ready" ? customer.contracts : [];
 
   return {
-    extra: payments.reduce((total, { extra }) => total + Number(extra), 0),
-    received: payments
-      .filter(({ paidOn }) => paidOn !== null)
-      .map(({ amount, id }) => `${id} ${amount}`)
-      .toSorted(),
+    rows: contracts.flatMap(({ id, payments }): Row[] =>
+      payments.map(({ amount, dueOn, kind, mayBePaid, paidOn }) => ({
+        cents: amount,
+        contract: world.nameOf(id),
+        dueOn: toIsoDay(dueOn),
+        kind,
+        mayBePaid,
+        paidOn: paidOn && toIsoDay(paidOn),
+      })),
+    ),
+    soFar: contracts.flatMap(({ id, soFar }) =>
+      soFar.map(({ cents, dueOn }) => ({
+        cents,
+        contract: world.nameOf(id),
+        dueOn: toIsoDay(dueOn),
+      })),
+    ),
   };
 }
 
-async function checkNight({ model, world }: Turn, kept: Awaited<ReturnType<typeof readKept>>) {
-  const isOpen = await world.isOpenOn(model.today);
-  const { plan } = await world.readBill();
-  const isPaused = !model.current && model.isPaused(model.today);
+type Page = Awaited<ReturnType<PlanWorld["readBill"]>>;
+
+function readPlan({ plan }: Page) {
+  if (plan.kind === "none") {
+    return { kind: "none" };
+  }
+
+  const next = plan.next && {
+    price: plan.next.priceCents,
+    startsOn: toIsoDay(plan.next.startsOn),
+    unit: plan.next.unit,
+  };
+
+  if (plan.kind === "card") {
+    return { kind: "card", next };
+  }
+
+  const { endsOn, priceCents, unit } = plan;
+  return { kind: "contract", next, price: priceCents, unit, until: endsOn && toIsoDay(endsOn) };
+}
+
+const listRows = (bills: readonly { cents: number; from: string; to: string }[]) =>
+  bills.map(({ cents, from, to }) => `${from} – ${to}: ${cents}`).toSorted();
+
+/** Everything somebody could read or press at this moment, against what the model works out by itself. */
+async function checkNow({ model, world }: Turn): Promise<void> {
+  const page = await world.readBill();
+  const expected = listExpected(model);
+  const admin = await readAdmin(world);
 
   expect({
-    isOpen,
-    isPaused: plan.kind === "card" && plan.isPaused,
-    plan: plan.kind,
+    plan: readPlan(page),
+    rows: sorted(admin.rows),
+    soFar: sorted(admin.soFar),
   }).toStrictEqual({
-    isOpen: model.getPlan() !== "none" && !isPaused,
-    isPaused,
-    plan: model.getPlan(),
+    plan: describePlan(model),
+    rows: sorted(expected.rows),
+    soFar: sorted(expected.soFar),
   });
 
-  const now = await readKept(world);
+  // Nobody knows yet for how long a card that's failing closes it.
+  if (!model.card?.failedOn) {
+    const shown = [...page.bills, ...(page.month ? [page.month] : [])];
 
-  expect(now.extra).toBeGreaterThanOrEqual(kept.extra);
-  expect(now.received).toStrictEqual(expect.arrayContaining(kept.received));
+    expect(
+      listRows(
+        shown.map(({ firstDay, lastDay, totalCents }) => ({
+          cents: totalCents,
+          from: toIsoDay(firstDay),
+          to: toIsoDay(lastDay),
+        })),
+      ),
+    ).toStrictEqual(listRows(listBills(model)));
+  }
+}
 
-  return now;
+async function checkNight(turn: Turn): Promise<void> {
+  const { model, world } = turn;
+  await checkNow(turn);
+  const isOpen = await world.isOpenOn(model.today);
+  const { plan } = await world.readBill();
+  const isPaused = !model.getRunning() && model.isPaused();
+
+  expect({ isOpen, isPaused: plan.kind === "card" && plan.isPaused }).toStrictEqual({
+    isOpen: model.getPlan() !== "none" && !isPaused,
+    isPaused,
+  });
 }
 
 /** Our hourly job runs whenever something changes and the day after, unless it's down. */
-async function passDays({ model, world }: Turn, days: number, isDown: boolean): Promise<void> {
+async function passDays(turn: Turn, days: number, isDown: boolean): Promise<void> {
+  const { model, random, world } = turn;
   let changed = false;
 
-  for (let passed = 0; passed < days; passed += 1) {
+  for (let passed = 1; passed <= days; passed += 1) {
+    const hadCard = model.card !== null;
     const changes = model.turnDay();
+    const isLast = passed === days;
+    const isWatched = changes || isLast;
 
-    if ((changes || changed || passed === days - 1) && (!isDown || passed === days - 1)) {
-      world.at(model.today);
+    // Stripe turns a card's month at ten, and everything of ours turns at midnight.
+    if (isWatched && (!hadCard || model.getRunning()) && random.pick([true, false])) {
+      world.at(model.today, JUST_AFTER_MIDNIGHT);
       // oxlint-disable-next-line no-await-in-loop -- Days come one after the other.
+      await checkNow(turn);
+    }
+
+    if ((isWatched || changed) && (!isDown || isLast)) {
+      world.at(model.today, MORNING);
+      // oxlint-disable-next-line no-await-in-loop -- The same.
       await world.passHour();
+      model.runJob();
     }
 
     changed = changes;
@@ -66,46 +150,48 @@ async function passDays({ model, world }: Turn, days: number, isDown: boolean): 
 }
 
 async function finish(turn: Turn): Promise<void> {
-  const { model, received, world } = turn;
+  const { model, world } = turn;
+  const next = model.getNext();
+  const running = model.getRunning();
 
-  // The newest first: taking one back leaves the ones it was going to take the place of.
-  for (const contract of model.contracts.toReversed()) {
-    const { from, isGone, name } = contract;
+  if (next) {
+    await expect(world.endContract(next.name, model.today)).resolves.toMatchObject({
+      status: "done",
+    });
 
-    const isAhead = contract === model.current || from > model.today;
+    next.isTakenBack = true;
+  }
 
-    // One can't be ended twice on one day.
-    if (!isGone && isAhead && contract.stop !== model.today) {
-      // oxlint-disable-next-line no-await-in-loop -- One at a time, as our team does.
-      const { status } = await world.endContract(name, model.today);
+  // One can't be ended twice on one day.
+  if (running && running.endedOn !== model.today) {
+    await expect(world.endContract(running.name, model.today)).resolves.toMatchObject({
+      status: "done",
+    });
 
-      expect({ name, status }).toStrictEqual({ name, status: "done" });
-
-      contract.stop = model.today;
-      contract.isGone = from > model.today;
-    }
+    running.endedOn = model.today;
   }
 
   await cancelCard(turn);
   await passDays(turn, 2 * CARD_MONTH + 1, false);
+  await checkNow(turn);
 
-  const asked = await checkBills(world, model.listBilledDays());
-  const fixed = asked.payments.reduce((total, { cents }) => total + (cents ?? 0), 0) - asked.extra;
+  const { card } = await world.readAsked();
+  const lines = listCardLines(model);
 
-  expect({ fixed }).toStrictEqual({ fixed: model.sumFixed(received) });
+  expect(card.toSorted((a, b) => a - b)).toStrictEqual(lines.toSorted((a, b) => a - b));
 
-  const [ai] = await db
-    .select({ micros: sum(tables.brandCharges.amountMicros).mapWith(Number) })
-    .from(tables.brandCharges)
-    .where(matching.brandCharges({ kind: "ai", organizationId: world.organizationId }));
+  // What it was asked for, the bills it can read, and nothing left to count.
+  expect(listExpected(model).soFar).toStrictEqual([]);
 
-  expect(ai?.micros ?? 0).toBe(model.spentCents * MICROS_PER_CENT);
+  expect(total(listBills(model).map(({ cents }) => cents))).toBe(
+    total([...lines, ...listExpected(model).rows.map(({ cents }) => cents)]),
+  );
 }
 
 /**
- * A company that our team, its owner, Stripe and time do anything to, in any order. After each thing: it's open
- * when its plan says so, its page says the same plan, and nothing it paid or owes is gone. At the end: its page,
- * the ledger and what it was asked for are one, and each day it had a plan is on one bill.
+ * A company that our team, its owner, Stripe and time do anything to, in any order. The model writes down what was
+ * agreed and who was in, and works out every amount and day by itself. After each thing, and at midnight before
+ * our job ran, what Admin shows and offers and what the owner reads are the model's, row by row.
  */
 export async function expectRandomWalk(
   seed: number,
@@ -118,15 +204,14 @@ export async function expectRandomWalk(
     ["US", "America/Phoenix"],
   ] as const);
 
-  const world = await makePlanWorld({ country, timeZone });
+  const world = await makePlanWorld({ country, people: PEOPLE, timeZone });
   stripe.client = world.fake.client;
-  const turn: Turn = { model: new PlanModel(), random, received: new Set(), world };
+  const rate = country === "BR" ? REAIS_PER_DOLLAR : 1;
+  const turn: Turn = { model: new PlanModel(PEOPLE), random, rate, world };
   const { model } = turn;
   const done: string[] = [];
 
   try {
-    let kept = await readKept(world);
-
     for (let count = random.between(THINGS_DONE); count > 0; count -= 1) {
       // oxlint-disable-next-line no-await-in-loop -- One thing after the other.
       const words = await random.pick(ACTIONS)(turn);
@@ -134,7 +219,7 @@ export async function expectRandomWalk(
       if (words) {
         done.push(`${model.today}: ${words}`);
         // oxlint-disable-next-line no-await-in-loop -- The same.
-        kept = await checkNight(turn, kept);
+        await checkNight(turn);
         const isDown = !model.card && random.pick(IS_DOWN);
         // oxlint-disable-next-line no-await-in-loop -- The same.
         await passDays(turn, random.pick([1, random.between(DAYS_TO_WAIT)]), isDown);
@@ -144,6 +229,8 @@ export async function expectRandomWalk(
     done.push(`${model.today}: the end`);
     await finish(turn);
   } catch (error) {
-    throw new Error(`Seed ${seed}\n${done.join("\n")}\n${String(error)}`, { cause: error });
+    throw new Error(`Seed ${seed}\n${done.join("\n")}\n${model.today}: ${String(error)}`, {
+      cause: error,
+    });
   }
 }

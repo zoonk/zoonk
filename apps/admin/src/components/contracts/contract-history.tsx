@@ -2,7 +2,7 @@ import { AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime, formatDay } from "@/lib/format";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract } from "@zoonk/core/contracts/contract";
 import { TableCell } from "@zoonk/ui/components/table";
 import { describeDays } from "./contract-terms-list";
 import { type PeopleWords, formatMoney, planLabel } from "./contract-words";
@@ -15,7 +15,7 @@ const COLUMNS = [
   { label: "When", size: "text" as const },
 ];
 
-function describeTerms(contract: ShownContract, { many }: PeopleWords): string {
+function describeTerms(contract: Contract, { many }: PeopleWords): string {
   const { currency, people, plan, price } = contract;
 
   return [
@@ -33,7 +33,7 @@ function listContractEntries({
   names,
   people,
 }: {
-  contract: ShownContract;
+  contract: Contract;
   names: Record<string, string>;
   people: PeopleWords;
 }): Entry[] {
@@ -74,7 +74,7 @@ function listContractEntries({
             what:
               contract.state === "declined"
                 ? "Request closed"
-                : `${planLabel(contract.plan)} ${contract.stage === "neverStarted" ? "taken back" : "ended early"}`,
+                : `${planLabel(contract.plan)} ${contract.stage === "takenBack" ? "taken back" : "ended early"}`,
             who: nameOf(endedById),
           },
         ]
@@ -100,7 +100,7 @@ export async function ContractHistory({
   names,
   people,
 }: {
-  contracts: readonly ShownContract[];
+  contracts: readonly Contract[];
   names: Record<string, string>;
   people: PeopleWords;
 }) {

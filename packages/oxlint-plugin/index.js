@@ -4,6 +4,7 @@ import appLink from "./rules/app-link.js";
 import barDecidesSize from "./rules/bar-decides-size.js";
 import buddyInAsk from "./rules/buddy-in-ask.js";
 import callerSlotWins from "./rules/caller-slot-wins.js";
+import contractRows from "./rules/contract-rows.js";
 import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
@@ -61,6 +62,7 @@ export default eslintCompatPlugin({
     "bar-decides-size": barDecidesSize,
     "buddy-in-ask": buddyInAsk,
     "caller-slot-wins": callerSlotWins,
+    "contract-rows": contractRows,
     "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,

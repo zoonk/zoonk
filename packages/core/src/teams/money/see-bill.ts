@@ -2,18 +2,18 @@ import "server-only";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { type BrandPeriod, db, desc } from "@zoonk/db";
+import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { getLimitRoom } from "../../brands/billing/_utils/period";
 import { PAUSES, isPausedAt } from "../../companies/money/card-pause";
-import { findLivePlan, readContractRuns } from "../../companies/money/find-live-plan";
-import { findRunAhead } from "../../contracts/contract-runs";
+import { type Contract, findNext, isRunning } from "../../contracts/contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { ceilingSchema, readShownCeiling } from "./_utils/read-ceiling";
-import { type TeamMonth, readPaidBeforeStart, readTeamMonths } from "./_utils/read-team-month";
+import { type TeamMonth, readTeamMonths } from "./_utils/read-team-month";
 import { countPeople, listTeamsBillSettings } from "./_utils/teams-bill-settings";
 import { TEAMS_PLAN } from "./_utils/teams-plan";
 
@@ -50,9 +50,16 @@ export const monthSchema = z.object({
 
 export const noPlanSchema = z.object({ kind: z.literal("none") });
 
+const termsSchema = z.object({
+  aiInsideCents: cents.nullable(),
+  priceCents: cents.nullable().describe("Null when it's for nothing, to try it"),
+  unit: z.enum(["everyone", "personMonth"]),
+});
+
+/** The contract that comes after what's on now, from its first day. */
+export const nextSchema = termsSchema.extend({ startsOn: z.date() });
+
 export const cardPlanSchema = z.object({
-  /** The first day of the contract that comes after it. */
-  contractOn: z.date().nullable(),
   endsAt: z.date().nullable(),
   /** Its card failed for a week, so nothing new starts until it's paid, and nobody pays for those days. */
   isPaused: z.boolean(),
@@ -60,75 +67,74 @@ export const cardPlanSchema = z.object({
   isTheirsToKeep: z.boolean(),
   kind: z.literal("card"),
   monthEndsAt: z.date().nullable(),
+  next: nextSchema.nullable(),
   /** When it closes, or closed, unless the card is paid. */
   paidBy: z.date().nullable(),
 });
 
-export const contractPlanSchema = z.object({
-  aiInsideCents: cents.nullable(),
-  /** Null once it passed: it goes on until our team ends it. */
+export const contractPlanSchema = termsSchema.extend({
+  /** The last day of this price. Null once the one that was agreed passed: it goes on until our team ends it. */
   endsOn: z.date().nullable(),
   kind: z.literal("contract"),
-  priceCents: cents.nullable(),
-  unit: z.enum(["everyone", "personMonth"]),
+  next: nextSchema.nullable(),
 });
 
 const planSchema = z.discriminatedUnion("kind", [noPlanSchema, cardPlanSchema, contractPlanSchema]);
 
 type Plan = z.infer<typeof planSchema>;
 
-async function readContract(subscriptionId: string, today: Date): Promise<Plan> {
-  const contract = await db.query.organizationContracts.findFirst({ where: { subscriptionId } });
-
-  return contract
-    ? {
-        aiInsideCents: contract.aiInside ? Number(contract.aiInsideUpTo ?? 0n) : null,
-        endsOn: contract.endsOn && contract.endsOn >= today ? contract.endsOn : null,
-        kind: "contract",
-        priceCents: contract.price === null ? null : Number(contract.price),
-        unit: contract.priceUnit,
-      }
-    : { kind: "none" };
+function toTerms({ aiInside, aiInsideUpTo, price, priceUnit }: Contract) {
+  return {
+    aiInsideCents: aiInside ? (aiInsideUpTo ?? 0) : null,
+    priceCents: price,
+    unit: priceUnit,
+  };
 }
 
-type Asked = { now: Date; organizationId: string; timeZone: string };
+function toNext(contracts: readonly Contract[]): z.infer<typeof nextSchema> | null {
+  const next = findNext(contracts);
+  return next?.startsOn ? { ...toTerms(next), startsOn: next.startsOn } : null;
+}
+
+type Asked = {
+  contracts: readonly Contract[];
+  now: Date;
+  organizationId: string;
+  timeZone: string;
+};
 
 /** `subscriptionId` says which months are its own, so the one going on isn't among the bills. */
 type Shown = { plan: Plan; subscriptionId: string | null };
 
 /** One that failed stays here after it stopped counting, so its owner still finds where to change it. */
-async function readCard({ now, organizationId, timeZone }: Asked): Promise<Shown> {
-  const [plan, runs] = await Promise.all([
-    db.query.subscriptions.findFirst({
-      orderBy: (row) => [desc(row.periodStart), desc(row.id)],
-      where: {
-        endedAt: { isNull: true },
-        periodStart: { lte: now },
-        plan: TEAMS_PLAN.name,
-        provider: "stripe",
-        referenceId: organizationId,
-        status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
-      },
-      with: { brandPeriods: PAUSES },
-    }),
-    readContractRuns(db, { organizationId, planName: TEAMS_PLAN.name }),
-  ]);
+async function readCard({ contracts, now, organizationId }: Asked): Promise<Shown> {
+  const plan = await db.query.subscriptions.findFirst({
+    orderBy: (row) => [desc(row.periodStart), desc(row.id)],
+    where: {
+      endedAt: { isNull: true },
+      periodStart: { lte: now },
+      plan: TEAMS_PLAN.name,
+      provider: "stripe",
+      referenceId: organizationId,
+      status: { notIn: ["canceled", "incomplete", "incomplete_expired"] },
+    },
+    with: { brandPeriods: PAUSES },
+  });
 
   if (!plan) {
     return { plan: { kind: "none" }, subscriptionId: null };
   }
 
-  const contract = findRunAhead(runs, now);
   const failed = plan.brandPeriods.find(({ resumedAt }) => resumedAt === null);
 
   return {
     plan: {
-      contractOn: contract && getDateInTimeZone({ date: contract.startsAt, timeZone }),
       endsAt: plan.cancelAt ?? (plan.cancelAtPeriodEnd ? plan.periodEnd : null),
       isPaused: plan.brandPeriods.some((month) => isPausedAt(month, now)),
       isTheirsToKeep: plan.cancelAtPeriodEnd === true,
       kind: "card",
       monthEndsAt: plan.periodEnd,
+      next: toNext(contracts),
       paidBy: failed?.pausedAt ?? null,
     },
     subscriptionId: plan.id,
@@ -136,49 +142,68 @@ async function readCard({ now, organizationId, timeZone }: Asked): Promise<Shown
 }
 
 /** The plan that's on, as access has it. */
-async function readPlan(asked: Asked): Promise<Shown> {
-  const { now, organizationId, timeZone } = asked;
-  const live = await findLivePlan(db, { now, organizationId, planName: TEAMS_PLAN.name });
+function readPlan(asked: Asked): Shown | Promise<Shown> {
+  const { contracts, now, timeZone } = asked;
+  const running = contracts.find((contract) => isRunning(contract));
 
-  return live?.provider === "zoonk"
-    ? {
-        plan: await readContract(live.id, getDateInTimeZone({ date: now, timeZone })),
-        subscriptionId: live.id,
-      }
-    : readCard(asked);
+  if (!running) {
+    return readCard(asked);
+  }
+
+  const { endsOn, stopsOn, subscriptionId } = running;
+  const today = getDateInTimeZone({ date: now, timeZone });
+  const agreed = endsOn && endsOn >= today ? endsOn : null;
+
+  return {
+    plan: {
+      ...toTerms(running),
+      endsOn: stopsOn ?? agreed,
+      kind: "contract",
+      next: toNext(contracts),
+    },
+    subscriptionId,
+  };
+}
+
+/** What came for a contract that never started, which has no month to be on: a bill of the day it came. */
+function listReceipts(contracts: readonly Contract[]) {
+  return contracts
+    .filter(({ stage }) => stage === "takenBack")
+    .flatMap(({ currency, payments }) =>
+      payments.flatMap(({ amount, id, paidOn }) =>
+        paidOn
+          ? [
+              {
+                ai: { cents: 0, kinds: null, owedCents: 0 },
+                closedDays: null,
+                currency: (currency ?? DEFAULT_CURRENCY).toLowerCase(),
+                firstDay: paidOn,
+                fixedCents: amount,
+                id,
+                lastDay: paidOn,
+                people: { cents: 0, count: 0 },
+                personCents: null,
+                totalCents: amount,
+              },
+            ]
+          : [],
+      ),
+    );
 }
 
 /** What's over is a bill, even before our hourly job closes it. */
-async function readMonths({
-  now,
-  organizationId,
-  subscriptionId,
-}: {
-  now: Date;
-  organizationId: string;
-  subscriptionId: string | null;
-}): Promise<{ bills: TeamMonth[]; month: TeamMonth | null }> {
-  const [periods, paidBeforeStart] = await Promise.all([
-    db.query.brandPeriods.findMany({
-      limit: BILLS_SHOWN,
-      orderBy: { startsAt: "desc" },
-      where: { organizationId },
-    }),
-    readPaidBeforeStart(db, organizationId),
-  ]);
-
-  const months = await readTeamMonths(db, { now, periods });
-
-  const running = periods.find(
-    (period) =>
-      period.subscriptionId === subscriptionId && period.startsAt <= now && now < period.endsAt,
-  );
+function splitMonths(
+  months: readonly TeamMonth[],
+  { contracts, subscriptionId }: { contracts: readonly Contract[]; subscriptionId: string | null },
+): { bills: z.infer<typeof monthSchema>[]; month: TeamMonth | null } {
+  const month = months.find((one) => one.isNow && one.subscriptionId === subscriptionId) ?? null;
 
   return {
-    bills: [...months.filter(({ id }) => id !== running?.id), ...paidBeforeStart].toSorted(
-      (a, b) => Number(b.firstDay) - Number(a.firstDay),
-    ),
-    month: months.find(({ id }) => id === running?.id) ?? null,
+    bills: [
+      ...months.filter(({ id }) => id !== month?.id).slice(0, BILLS_SHOWN),
+      ...listReceipts(contracts),
+    ].toSorted((a, b) => Number(b.firstDay) - Number(a.firstDay)),
+    month,
   };
 }
 
@@ -207,13 +232,19 @@ export const seeBill = defineTeamsRead({
       return notThere();
     }
 
+    const { contracts, months } = await readTeamMonths(db, {
+      now,
+      organizationIds: [organizationId],
+    });
+
     const { plan, subscriptionId } = await readPlan({
+      contracts,
       now,
       organizationId,
       timeZone: company.timeZone,
     });
 
-    const { bills, month } = await readMonths({ now, organizationId, subscriptionId });
+    const { bills, month } = splitMonths(months, { contracts, subscriptionId });
 
     const currency = company.currency ?? getBillCurrency(company.country);
     const priced = BILL_CURRENCIES.find((code) => code === currency) ?? "usd";
@@ -274,7 +305,9 @@ export const seeAi = defineTeamsRead({
       return notThere();
     }
 
-    const [month] = await readTeamMonths(db, { now, periods: period ? [period] : [] });
+    const {
+      months: [month],
+    } = await readTeamMonths(db, { now, onlyNow: true, organizationIds: [organizationId] });
 
     return {
       aiCents: month?.ai.cents ?? 0,
