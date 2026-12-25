@@ -35,8 +35,9 @@ private struct PracticeScreen: View {
         StudyNotRead(read: read)
       }
     }
+    .loads(read, refreshable: false)
     .onChange(of: read.value, initial: true) { _, practice in
-      if played == nil, let practice { play(practice) }
+      if played?.run.isUnderWay != true, let practice { play(practice) }
     }
   }
 
@@ -49,7 +50,7 @@ private struct PracticeScreen: View {
         workID: practice.workID,
         api: SchoolPracticeAPI(
           assignmentID: assignmentID, client: dependencies.client, cache: dependencies.cache,
-          owner: dependencies.sessions.authenticatedSession),
+          owner: dependencies.sessions.authenticatedSession, shown: read),
         isRight: \.isCorrect))
   }
 

@@ -76,8 +76,12 @@ public final class PracticeRun<Answer: Equatable & Sendable, Feedback: Sendable>
   public private(set) var failures = 0
   public var time: QuestionTime
 
+  /// They've begun an answer or the end of it, so what's read from now on never begins it again.
+  public var isUnderWay: Bool { draft != nil || hasSent }
+
   private let api: any PracticeAPI<Answer, Feedback>
   private let isRight: (Feedback) -> Bool
+  @ObservationIgnored private var hasSent = false
   @ObservationIgnored private var workID: String?
   @ObservationIgnored private var tried: Answer?
   @ObservationIgnored private var unsaved: PracticeSubmission<Answer>?
@@ -106,6 +110,7 @@ public final class PracticeRun<Answer: Equatable & Sendable, Feedback: Sendable>
   /// An answer sent again unchanged is the same one, with the time it first took.
   public func submit(_ answer: Answer) async {
     guard acceptsAnswer, asked.indices.contains(index) else { return }
+    hasSent = true
     let id = asked[index].id
     let again = unsaved.flatMap { $0.questionID == id && $0.answer == answer ? $0 : nil }
     let (durationMs, submissionID) = (
@@ -162,6 +167,7 @@ public final class PracticeRun<Answer: Equatable & Sendable, Feedback: Sendable>
 
   public func finish() async {
     if case .finishing = phase { return }
+    hasSent = true
     phase = .finishing
 
     do {

@@ -26,12 +26,13 @@ private struct ReadAloudScreen: View {
         StudyNotRead(read: read)
       }
     }
+    .loads(read, refreshable: false)
     .onAppear {
       guard reading == nil else { return }
       reading = ReadingAloud(
         api: LiveReadingAPI(
           assignmentID: assignmentID, client: dependencies.client, cache: dependencies.cache,
-          owner: dependencies.sessions.authenticatedSession),
+          owner: dependencies.sessions.authenticatedSession, shown: read),
         microphone: SchoolMicrophone())
     }
   }
