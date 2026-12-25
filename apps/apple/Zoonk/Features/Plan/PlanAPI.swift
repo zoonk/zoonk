@@ -82,12 +82,6 @@ struct PlanChangeResult: Decodable {
   }
 }
 
-private struct ExamChoiceRequest: Encodable {
-  let group: String
-  let subjects: [String]
-  let timeZone: String
-}
-
 struct PlanAPI: PlanAPIClient {
   let clients: APIClientFactory
   /// Changing the plan and choosing a focus are steps, which can finish their mission.
