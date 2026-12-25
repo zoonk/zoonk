@@ -81,18 +81,26 @@ public struct HandInTask: Hashable, Sendable {
   public var isOpen: Bool { state == .open && isYearOpen }
 }
 
+/// Another device handed it in first, and this is what the school has.
+public struct HandedInElsewhere: Error {
+  let task: HandInTask
+
+  public init(_ task: HandInTask) {
+    self.task = task
+  }
+}
+
 /// Each throws `APIError` or `SchoolRefusal`.
 @MainActor
 public protocol HandInAPI {
-  /// What the school has now.
-  func read() async throws -> HandInTask
-  /// `pasted` when a piece of it came from somewhere else.
-  func keepDraft(_ text: String, pasted: Bool) async throws
+  /// What the school has now: `draft`'s text, or that and what they wrote on another device since.
+  /// Throws `HandedInElsewhere` too.
+  func keepDraft(_ draft: UnsavedText, pasted: Bool) async throws -> String
   /// Everything that's in now, and the work it's in.
   func send(_ file: FileToSend) async throws -> (files: [HandedInFile], workID: String)
   func remove(_ name: String) async throws -> [HandedInFile]
-  /// `text` is nil where none was asked for.
-  func handIn(_ text: String?, pasted: Bool) async throws
+  /// The words go only where some were asked for. Refused while the school has newer ones.
+  func handIn(_ draft: UnsavedText, asksText: Bool, pasted: Bool) async throws
   func takeBack(_ workID: String) async throws
   /// The words on a photo of their page. Nil when it stays a photo, for the teacher to read.
   func readPage(_ name: String, in workID: String) async throws -> String?
@@ -101,9 +109,9 @@ public protocol HandInAPI {
 /// What's written and not at the school yet.
 public struct UnsavedText: Codable, Equatable, Sendable {
   public let text: String
-  /// What the school had then, or was sent and may have. Once it has something else, they wrote on
-  /// somewhere else since, and that's the newer one.
-  let over: [String]
+  /// What the school had when it last answered, then what it was sent since with no answer. Once it
+  /// has something else, they wrote on another device since, and it keeps both.
+  public let over: [String]
 }
 
 /// What somebody wrote and the school doesn't have yet, on this device and theirs alone.
@@ -140,6 +148,8 @@ public final class HandInFlow {
   public static let mostText = 20_000
   public static let longestVoice = Duration.seconds(5 * 60)
   private static let savedAfter = Duration.milliseconds(1200)
+  /// As many as a save may name.
+  private static let mostKnown = 4
 
   /// Nil until it was read.
   public private(set) var task: HandInTask?
@@ -159,17 +169,8 @@ public final class HandInFlow {
   private let draft: any DraftKeeping
   private let pause: (Duration) async throws -> Void
   @ObservationIgnored private var paste = PasteWatch()
-  /// The school's text as it was last read or saved.
-  @ObservationIgnored private var saved = ""
-  /// What the box holds until they write in it.
-  @ObservationIgnored private var shown = ""
-  /// It was sent, and nobody said it arrived.
-  @ObservationIgnored private var inDoubt: String?
-  /// What an earlier visit left here.
-  @ObservationIgnored private var left: UnsavedText?
-  /// The school said on this visit what it has. The page may have opened on an older read, and what's
-  /// sent takes the place of all that's there.
-  @ObservationIgnored private var hasHeard = false
+  /// What the school had when it last answered, then what it was sent since with no answer.
+  @ObservationIgnored private var known: [String] = []
   @ObservationIgnored private var soon: Task<Void, Never>?
   @ObservationIgnored private var saving: Task<Void, Never>?
   @ObservationIgnored private var uploads: Task<Void, Never>?
@@ -197,36 +198,22 @@ public final class HandInFlow {
     return !isEmpty && uploading == 0 && unsent.isEmpty && reading == 0
   }
 
-  /// Each read of it. What they're in the middle of stays theirs.
+  /// Each read of it. What they're in the middle of stays theirs, and the school joins it with what's
+  /// newer there once it's saved.
   public func take(_ read: HandInTask) async {
-    if task == nil {
-      left = read.isOpen ? await draft.read() : nil
-      // A later read may have come first.
-      if task == nil { return show(read) }
-    }
+    let isFirst = task == nil
+    let left = isFirst ? await draft.read() : nil
+    // A later read may have come first.
+    guard isFirst == (task == nil), !isSending, uploading == 0, read != task else { return }
 
-    if !isSending, uploading == 0, read != task { show(read) }
-  }
-
-  /// The box holds the newest of what they wrote, and both when they were writing here too.
-  private func show(_ read: HandInTask) {
-    let (now, before) = (read.text, saved)
-    let isWriting = text != shown
-    let isNews = !known.contains(now)
-    saved = now
     task = read
-
-    if !isWriting {
-      shown = left.flatMap { $0.over.contains(now) ? $0.text : nil } ?? now
-      text = shown
-    } else if isNews {
-      text = Self.join(now, text.hasPrefix(before) ? String(text.dropFirst(before.count)) : text)
-    }
-
-    paste.note(text)
+    guard isFirst || isSaved else { return }
+    known = left?.over ?? [read.text]
+    text = left?.text ?? read.text
+    wrote()
   }
 
-  private var known: [String] { [saved, inDoubt].compactMap(\.self) }
+  private var isSaved: Bool { known.allSatisfy { $0 == text } }
 
   private static func join(_ first: String, _ then: String) -> String {
     [first, then].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -241,7 +228,7 @@ public final class HandInFlow {
   private func wrote() {
     paste.note(text)
     soon?.cancel()
-    guard isOpen, text != saved || text != shown else { return }
+    guard isOpen, !isSaved else { return }
     let now = UnsavedText(text: text, over: known)
 
     soon = Task {
@@ -256,54 +243,54 @@ public final class HandInFlow {
   private func save() {
     saving = Task { [before = saving] in
       await before?.value
-      try? await hear()
-      guard hasHeard, isOpen, text != saved else { return }
-      try? await send(text) { try await api.keepDraft($0, pasted: $1) }
+      if isOpen, !isSaved { try? await keep() }
     }
   }
 
-  /// What they wrote on another device since is on the screen before anything takes its place.
-  private func hear() async throws {
-    guard !hasHeard else { return }
-    show(try await api.read())
-    inDoubt = nil
-    hasHeard = true
-  }
-
-  private func send(
-    _ now: String, _ write: (_ text: String, _ pasted: Bool) async throws -> Void
-  ) async throws {
-    let pastes = paste.pastes
-    inDoubt = now
+  private func send<Answer>(
+    _ write: (_ draft: UnsavedText, _ pasted: Bool) async throws -> Answer
+  ) async throws -> (sent: String, answer: Answer) {
+    let (sent, pastes) = (UnsavedText(text: text, over: known), paste.pastes)
+    known = Array(known.prefix(Self.mostKnown - 1)) + [sent.text]
 
     do {
-      try await write(now, paste.hasPasted)
-    } catch {
-      hasHeard = false
+      let answer = try await write(sent, paste.hasPasted)
+      paste.tell(of: pastes)
+      return (sent.text, answer)
+    } catch  where error is SchoolRefusal || error is HandedInElsewhere {
+      known = sent.over
       throw error
     }
+  }
 
-    paste.tell(of: pastes)
-    (saved, shown, inDoubt, left) = (now, now, nil, nil)
-    task?.text = now
-    if text == now { await draft.forget() }
+  /// Leaves what the school has on the screen.
+  private func keep() async throws {
+    do {
+      let (sent, kept) = try await send { try await api.keepDraft($0, pasted: $1) }
+      // While they go on writing, the next save brings both.
+      if kept == sent || text == sent { await hear(kept, showing: text == sent) }
+    } catch let elsewhere as HandedInElsewhere {
+      let hadAll = isSaved
+      task = elsewhere.task
+      if hadAll { await hear(elsewhere.task.text, showing: true) }
+    }
+  }
+
+  private func hear(_ kept: String, showing: Bool) async {
+    known = [kept]
+    task?.text = kept
+    guard showing else { return }
+    text = kept
+    await draft.forget()
   }
 
   /// The page or the app is leaving the screen, and what's written goes to the school now.
   public func leave() {
     soon?.cancel()
-
-    if isOpen, !isSending, text != saved {
-      let now = UnsavedText(text: text, over: known)
-      Task { await draft.keep(now) }
-      save()
-    }
-
-    // Another device may be next.
-    saving = Task { [before = saving] in
-      await before?.value
-      hasHeard = false
-    }
+    guard isOpen, !isSending, !isSaved else { return }
+    let now = UnsavedText(text: text, over: known)
+    Task { await draft.keep(now) }
+    save()
   }
 
   // MARK: Files
@@ -395,16 +382,19 @@ public final class HandInFlow {
   public func handIn() {
     guard mayHandIn else { return }
     soon?.cancel()
-    let seen = text
 
     change { [self] in
       await saving?.value
-      try await hear()
-      // Written or handed in somewhere else since: that's on the screen now, for them to see first.
-      guard isOpen, text == seen else { return }
-      let asksText = task?.asksText == true
-      try await send(seen) { try await api.handIn(asksText ? $0 : nil, pasted: $1) }
-      task?.state = .handedIn
+
+      do {
+        let asksText = task?.asksText == true
+        let (sent, _) = try await send { try await api.handIn($0, asksText: asksText, pasted: $1) }
+        task?.state = .handedIn
+        await hear(sent, showing: text == sent)
+      } catch is SchoolRefusal {
+        // The school has something newer: that's on the screen now, for them to see first.
+        try await keep()
+      }
     }
   }
 
@@ -414,6 +404,8 @@ public final class HandInFlow {
     change { [self] in
       try await api.takeBack(workID)
       task?.state = .open
+      // Written here before another device handed it in.
+      save()
     }
   }
 

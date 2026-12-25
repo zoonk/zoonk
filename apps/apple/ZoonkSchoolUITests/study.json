@@ -761,7 +761,7 @@
     },
     {
       "operation": "keepDraft",
-      "body": { "data": { "workId": "01a2ab15-9dce-761b-8542-dbfd133e31d2" } }
+      "body": { "data": { "workId": "01a2ab15-9dce-761b-8542-dbfd133e31d2", "text": null } }
     },
     {
       "operation": "handIn",

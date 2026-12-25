@@ -59,15 +59,6 @@ struct LiveHandInAPI: HandInAPI {
   let owner: AuthenticatedSession?
   let shown: Resource<OwnWork>
 
-  func read() async throws -> HandInTask {
-    try await cache.changed(as: owner) { session in
-      let now = try await OwnWork.read(assignmentID, client: client, session)
-      guard case .toHandIn(let work) = now else { throw APIError.notFound }
-      shown.note(as: session) { $0 = now }
-      return HandInTask(work)
-    }
-  }
-
   private func note(as session: AuthenticatedSession, _ change: (inout WorkToHandIn) -> Void) {
     shown.note(as: session) { now in
       guard case .toHandIn(var work) = now else { return }
@@ -76,15 +67,26 @@ struct LiveHandInAPI: HandInAPI {
     }
   }
 
-  func keepDraft(_ text: String, pasted: Bool) async throws {
-    try await cache.changed(as: owner) { session in
-      _ = try await client.change(session) {
-        try await $0.keepDraft(
-          headers: .init(idempotencyKey: $1),
-          body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
-        ).ok
+  func keepDraft(_ draft: UnsavedText, pasted: Bool) async throws -> String {
+    do {
+      return try await cache.changed(as: owner) { session in
+        let kept = try await client.change(session) {
+          try await $0.keepDraft(
+            headers: .init(idempotencyKey: $1),
+            body: .json(
+              .init(
+                assignmentId: assignmentID, over: draft.over, pasted: pasted, text: draft.text))
+          ).ok.body.json.data.text
+        }
+        let text = kept ?? draft.text
+        note(as: session) { $0.text = text }
+        return text
       }
-      note(as: session) { $0.text = text }
+    } catch let refusal as SchoolRefusal where refusal.now != nil {
+      let now = try JSONDecoder().decode(
+        WorkToHandIn.self, from: JSONEncoder().encode(refusal.now))
+      if let owner { shown.note(as: owner) { $0 = .toHandIn(now) } }
+      throw HandedInElsewhere(HandInTask(now))
     }
   }
 
@@ -116,12 +118,15 @@ struct LiveHandInAPI: HandInAPI {
     }
   }
 
-  func handIn(_ text: String?, pasted: Bool) async throws {
+  func handIn(_ draft: UnsavedText, asksText: Bool, pasted: Bool) async throws {
+    let text = asksText ? draft.text : nil
+
     try await cache.changed(as: owner, invalidating: .ownWork) { session in
       _ = try await client.change(session) {
         try await $0.handIn(
           headers: .init(idempotencyKey: $1),
-          body: .json(.init(assignmentId: assignmentID, pasted: pasted, text: text))
+          body: .json(
+            .init(assignmentId: assignmentID, over: draft.over, pasted: pasted, text: text))
         ).ok
       }
       note(as: session) { ($0.state, $0.text) = (.handedIn, text ?? $0.text) }
