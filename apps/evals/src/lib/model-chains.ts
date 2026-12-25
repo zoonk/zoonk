@@ -6,6 +6,8 @@ import { DEFAULT_REASONING } from "./models";
 const TASKS_DIR = path.resolve("src/tasks");
 export const AI_TASKS_DIR = path.resolve("../../packages/ai/src/tasks");
 
+const PROVIDER_OPTIONS = path.resolve("../../packages/ai/src/provider-options.ts");
+
 /** Where an eval calls production: its `task.ts`, or the `generate.ts` a pipeline eval keeps apart. */
 const ENTRY_FILES = ["task.ts", "generate.ts"];
 
@@ -113,6 +115,7 @@ async function readDecisionChain(file: string): Promise<ChainModel[] | null> {
   const [main] = await firstFound([
     () => resolveConstant(file, "EVALUATION_MODEL"),
     () => resolveConstant(file, "DECISION_MODEL"),
+    () => resolveConstant(file, "model"),
   ]);
 
   const [fallback] = await resolveOption(file, "fallbackModel");
@@ -121,6 +124,13 @@ async function readDecisionChain(file: string): Promise<ChainModel[] | null> {
     model,
     reasoning: DEFAULT_REASONING,
   }));
+}
+
+/** A picture's task names only its main model: `runImageChain` adds the backups every picture shares. */
+async function readImageFallbacks(file: string): Promise<NamedEntry[]> {
+  return /\brunImageChain\(/u.test(await readSource(file))
+    ? resolveConstant(PROVIDER_OPTIONS, "IMAGE_FALLBACK_MODELS")
+    : [];
 }
 
 async function readReasoning(file: string): Promise<string | undefined> {
@@ -163,6 +173,7 @@ async function readFileChain(file: string): Promise<ChainModel[] | null> {
     () => resolveConstant(file, "fallbackModels"),
     () => resolveConstant(file, "defaultFallbackModels"),
     () => resolveOption(file, "fallbackModels"),
+    () => readImageFallbacks(file),
   ]);
 
   const entries = whole.length > 0 ? whole : [...(main ? [main] : []), ...fallbacks];

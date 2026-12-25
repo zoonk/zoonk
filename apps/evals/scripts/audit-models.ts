@@ -445,6 +445,7 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
   if (chains.length === 0) {
     return {
       aiTasks: [],
+      auditedElsewhere: imported.map((chain) => path.basename(chain.aiTask)),
       oneRunDefault: false,
       report: null,
       taskId: task.id,
@@ -463,6 +464,7 @@ async function auditTask(task: RegisteredTask, evalIds: ReadonlySet<string>) {
 
   return {
     aiTasks: chains.map((chain) => chain.aiTask),
+    auditedElsewhere: [],
     oneRunDefault: audits.some((audit) => audit.oneRunDefault),
     report: findings.length > 0 ? [header, ...findings].join("\n") : null,
     taskId: task.id,
@@ -558,6 +560,10 @@ async function main() {
   const unevaluated = await findUnevaluated(new Set(audits.flatMap((audit) => audit.aiTasks)));
   const newerModelGaps = await findNewerModelGaps(tasks);
 
+  const elsewhere = audits.flatMap(({ auditedElsewhere, taskId }) =>
+    auditedElsewhere.length > 0 ? [`${taskId} (${auditedElsewhere.join(", ")})`] : [],
+  );
+
   const unread = audits.filter((audit) => audit.unread).map((audit) => audit.taskId);
 
   const oneRun = audits.filter((audit) => audit.oneRunDefault).map((audit) => audit.taskId);
@@ -573,6 +579,7 @@ async function main() {
       "",
       `Defaults with fewer than two runs per case, so a miss that comes and goes can hide: ${oneRun.join(", ") || "none"}.`,
       `Evals whose production models this couldn't read, so nothing above covers them: ${unread.join(", ") || "none"}.`,
+      `Evals of a production task another eval covers, so look there for its models: ${elsewhere.join(", ") || "none"}.`,
       `AI tasks with a model chain that no eval calls: ${unevaluated.join(", ") || "none"}.`,
       "",
     ].join("\n"),
