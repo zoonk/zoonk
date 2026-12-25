@@ -5,7 +5,7 @@ import {
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
 import { safeAsync } from "@zoonk/utils/error";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { getFromBrowser } from "../lib/api/browser-api";
 
 export type LessonPage = {
@@ -79,10 +79,7 @@ export function useCompletedLessons({ first, goalId, group }: Query & { first: L
   const list = lists.get(selected?.key ?? null);
   const page = list?.page;
 
-  const completed = useMemo(
-    () => uniqueLessons([...lists.values()].flatMap((item) => item.page?.lessons ?? [])),
-    [lists],
-  );
+  const completed = uniqueLessons([...lists.values()].flatMap((item) => item.page?.lessons ?? []));
 
   const busy = !list || list.request === "busy";
 

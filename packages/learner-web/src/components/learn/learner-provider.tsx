@@ -2,7 +2,6 @@
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
-import { useMemo } from "react";
 import { loadCountries } from "../../lib/countries/load-countries";
 import { useWriteNow } from "../../lib/essays/use-write-now";
 import { WorkflowRunFollower } from "../../lib/workflow/workflow-run-follower";
@@ -22,14 +21,11 @@ export function LearnerProvider({ children }: { children: React.ReactNode }) {
   const signUp = useSignUpHref();
   const writeNow = useWriteNow();
 
-  const adapters = useMemo(
-    (): LearnAdapters => ({
-      ...LEARN_ADAPTERS,
-      routes: { ...LEARN_ADAPTERS.routes, allGoals: allGoalsHref, signUp, upgrade: upgradeHref },
-      writeNow,
-    }),
-    [allGoalsHref, signUp, upgradeHref, writeNow],
-  );
+  const adapters: LearnAdapters = {
+    ...LEARN_ADAPTERS,
+    routes: { ...LEARN_ADAPTERS.routes, allGoals: allGoalsHref, signUp, upgrade: upgradeHref },
+    writeNow,
+  };
 
   return (
     <LearnProvider adapters={adapters}>

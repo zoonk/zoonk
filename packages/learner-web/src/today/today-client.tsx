@@ -129,13 +129,10 @@ function keepStage({ next, read }: { next: GoalNext; read: GoalNext }): GoalNext
 function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }) {
   const [came, setCame] = useState<{ from: GoalNext; next: GoalNext } | null>(null);
 
-  const onNext = useCallback(
-    (next: GoalNext) => {
-      setCame({ from: read, next: keepStage({ next, read }) });
-      refresh();
-    },
-    [read, refresh],
-  );
+  const onNext = (next: GoalNext) => {
+    setCame({ from: read, next: keepStage({ next, read }) });
+    refresh();
+  };
 
   return { next: came?.from === read ? came.next : read, onNext };
 }
