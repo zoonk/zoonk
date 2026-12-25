@@ -64,7 +64,6 @@ describe(parseInvocation, () => {
     expect(parseInvocation(["staff", "fixes", "propose", "--check", file]).command).toStrictEqual({
       name: "request",
       request: { body: proposal, method: "POST", path: "/staff/content-fixes/check" },
-      shape: undefined,
     });
 
     expect(

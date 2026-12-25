@@ -1,9 +1,7 @@
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
 import { CliError, EXIT_CODES } from "./errors.ts";
 
-export type OutputShape = { kind: "models"; names: string[] };
-
-function shapeModels(body: Record<string, unknown>, names: string[]) {
+export function shapeModels(body: Record<string, unknown>, names: string[]) {
   const models = Array.isArray(body.models)
     ? body.models.filter((model) => isJsonObject(model))
     : [];
@@ -27,18 +25,4 @@ function shapeModels(body: Record<string, unknown>, names: string[]) {
   return {
     models: models.filter((model) => typeof model.name === "string" && names.includes(model.name)),
   };
-}
-
-export function shapeOutput({
-  body,
-  shape,
-}: {
-  body: Record<string, unknown>;
-  shape?: OutputShape;
-}): unknown {
-  if (!shape) {
-    return body;
-  }
-
-  return shapeModels(body, shape.names);
 }
