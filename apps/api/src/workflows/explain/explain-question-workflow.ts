@@ -11,7 +11,6 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { setUpPlan } from "../goals/plan-setup";
-import { readGoalLearnerStep } from "../goals/steps/goal-lookahead-steps";
 import { listPlanSetupTasksStep } from "../goals/steps/goal-plan-steps";
 import { recordGoalRunStep } from "../goals/steps/record-goal-run-step";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
@@ -299,15 +298,22 @@ async function answer({ goalId, ...run }: AnswerRun & { goalId: string }): Promi
   });
 }
 
-/** The goal's learner is read now: a guest may have made an account while the run wrote. */
+/**
+ * The goal is read again: a guest may have made an account while the run wrote, and an explanation
+ * can be saved before a later step fails.
+ */
 async function countFailure({
   goalId,
   platform,
 }: Omit<AnswerRun, "workflowRunId"> & { goalId: string }) {
-  const learner = await readGoalLearnerStep(goalId);
+  const goal = await loadExplainGoalStep(goalId);
+
+  if (goal?.answered) {
+    return;
+  }
 
   await trackGenerationFailedStep({
-    analytics: { distinctId: learner?.userId, goalId, platform },
+    analytics: { distinctId: goal?.userId, goalId, platform },
     contentKind: "explanation",
     task: "explain-question",
   });
@@ -332,26 +338,27 @@ export async function explainQuestionWorkflow({
 
   const { goFurther, result } = await answer({ goalId, platform, workflowRunId }).catch(
     async (error: unknown) => {
-      await explainProgressStep(
-        {
-          entityId: goalId,
-          reason: "aiGenerationFailed",
-          status: "error",
-          step: WORKFLOW_ERROR_STEP,
-        },
-        { last: true },
-      );
+      await Promise.all([
+        explainProgressStep(
+          {
+            entityId: goalId,
+            reason: "aiGenerationFailed",
+            status: "error",
+            step: WORKFLOW_ERROR_STEP,
+          },
+          { last: true },
+        ),
+        countFailure({ goalId, platform }),
+      ]);
 
-      await countFailure({ goalId, platform });
       throw error;
     },
   );
 
-  await finish(result);
-
-  if (result.status === "failed") {
-    await countFailure({ goalId, platform });
-  }
+  await Promise.all([
+    finish(result),
+    result.status === "failed" ? countFailure({ goalId, platform }) : null,
+  ]);
 
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
   await goFurther?.();
