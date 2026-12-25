@@ -11,7 +11,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
     /// A part of another area, listed under it.
     let partOf: String?
     let pastBasics: Bool
-    let reduced: Bool
     let skipped: Bool
 
     var id: String { name }
