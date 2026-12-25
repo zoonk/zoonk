@@ -12,54 +12,79 @@ env:
   PNPM_CONFIG_RUNTIME: "false"
 
 jobs:
-  pack-lab:
-    if: contains(github.event.head_commit.message, 'pack lab')
+  window-lab:
+    if: contains(github.event.head_commit.message, 'window lab')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        build: [release, checks, tests-1]
+        build: [release, checks, tests-1, style]
     steps:
-      - name: Where a restore and a save spend their time
+      - name: Which window packs a build best
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT: android-build-${{ matrix.build }}
         run: |
-          lscpu | grep "Model name"; df -h / /dev/shm | tail -2; ls ~/.gradle ~/.m2 2>/dev/null | head
+          lscpu | grep "Model name"; sysctl vm.dirty_ratio vm.dirty_background_ratio vm.dirty_expire_centisecs; free -m | head -2
           now() { date +%s.%N; }
           took() { printf '== %s: %.1fs\n' "$1" "$(echo "$(now) - $2" | bc)"; }
           cold() { sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null; }
-          t=$(now)
           for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&per_page=20" --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .id'); do
             artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=$ARTIFACT" --jq '[.artifacts[] | select(.expired | not)][0].id // empty')
             [ -n "$artifact" ] && break
           done
-          link() { curl --fail --silent --output /dev/null --write-out '%{redirect_url}' --header "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip"; }
-          link > /dev/null; took "find the build" $t
-          for turn in 1 2; do
-            for to in "$RUNNER_TEMP" /dev/shm; do
-              rm -f /dev/shm/b.zip "$RUNNER_TEMP/b.zip" /tmp/out -r; cold; url=$(link); t=$(now)
-              aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none --dir="$to" --out=b.zip "$url"
-              took "download to $to, turn $turn" $t; ls -l $to/b.zip | awk '{print "   " $5/1e6 " MB"}'
-              mkdir -p /tmp/out; t=$(now)
-              unzip -p $to/b.zip project.tar.zst | zstd -dc | tar -xf - -C /tmp/out & p=$!
-              unzip -p $to/b.zip home.tar.zst | zstd -dc | tar -xf - -C /tmp/out; wait $p
-              took "unpack from $to, turn $turn" $t
+          url=$(curl --fail --silent --output /dev/null --write-out '%{redirect_url}' --header "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip")
+          t=$(now); aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none --dir=/dev/shm --out=b.zip "$url"; took "download $(stat -c %s /dev/shm/b.zip | awk '{print int($1/1e6)}') MB" $t
+          mkdir -p /tmp/out/home /tmp/out/project; cd /tmp/out; t=$(now)
+          unzip -p /dev/shm/b.zip project.tar.zst | zstd -dc | tar -xf - -C project & p=$!
+          unzip -p /dev/shm/b.zip home.tar.zst | zstd -dc | tar -xf - -C home; wait $p; took "unpack as today" $t; rm /dev/shm/b.zip
+          files() { (cd $1 && find . -mindepth 1 \( -type d -printf '0\t\t0\t%p\n' \) -o -printf '1\t%f\t%s\t%p\n' | LC_ALL=C sort -t$'\t' -k1,1 -k2,2 -k3,3n | cut -f4-); }
+          # usage: try <project or home> <in order or by name> <zstd arguments>
+          try() {
+            t=$(now)
+            if [ "$2" = "by name" ]; then files $1 | tar -C $1 --no-recursion -T - -cf - | zstd -T0 "${@:3}" -q -f -o /dev/shm/h.zst; else tar -C $1 -cf - . | zstd -T0 "${@:3}" -q -f -o /dev/shm/h.zst; fi
+            pack=$(echo "$(now) - $t" | bc); rm -rf /tmp/back; mkdir /tmp/back; cold; t=$(now)
+            zstd -dc --long=31 /dev/shm/h.zst | tar -xf - -C /tmp/back; back=$(echo "$(now) - $t" | bc)
+            rm -rf /tmp/back; mkdir /tmp/back; cold; sudo sysctl --quiet --write vm.dirty_ratio=80; t=$(now)
+            zstd -dc --long=31 /dev/shm/h.zst | tar -xf - -C /tmp/back; more=$(echo "$(now) - $t" | bc); sudo sysctl --quiet --write vm.dirty_ratio=20; t=$(now)
+            zstd -dc --long=31 /dev/shm/h.zst > /dev/null
+            printf '== %s, %s, %s: %d MB, pack %.1fs, unpack %.1fs, with more waiting writes %.1fs (decompress %.1fs)\n' "$1" "$2" "${*:3}" $(($(stat -c %s /dev/shm/h.zst)/1000000)) $pack $back $more "$(echo "$(now) - $t" | bc)"
+          }
+          tar -C home -cf - . > /dev/null
+          try home "in order" -3
+          try home "in order" -3 --long=27
+          try home "in order" -3 --long=31
+          try home "by name" -3 --long=27
+          diff <(cd home && find . -printf '%p %y %m %s %l\n' | sort) <(cd /tmp/back && find . -printf '%p %y %m %s %l\n' | sort) | head -5; echo "compared"
+          try home "by name" -3 --long=31
+          try project "in order" -3
+          try project "in order" -3 --long=27
+
+  install-lab:
+    if: contains(github.event.head_commit.message, 'window lab')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04-arm, ubuntu-latest]
+        copy: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-workspace
+      - name: Install with the default limit on waiting writes and with a higher one
+        run: |
+          lscpu | grep "Model name"; sysctl vm.dirty_ratio vm.dirty_background_ratio; free -m | head -2
+          store=$(pnpm store path); du -sm "$store" node_modules | cat
+          for turn in 1 2 3; do
+            for ratio in 20 80; do
+              find . -name node_modules -type d -prune -print0 | xargs -0 rm -rf; rm -rf "$store"
+              sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null; sudo sysctl --quiet --write vm.dirty_ratio=$ratio
+              start=$(date +%s.%N); pnpm install --frozen-lockfile > /tmp/install.txt 2>&1 || tail -5 /tmp/install.txt
+              printf '== turn %s, limit %s%%: %.1fs\n' $turn $ratio "$(echo "$(date +%s.%N) - $start" | bc)"
             done
           done
-          t=$(now); unzip -p /dev/shm/b.zip home.tar.zst | zstd -dc > /dev/null; took "only decompress home" $t
-          cd /tmp/out; rm /dev/shm/b.zip
-          echo "== what home holds (MB)"; du -m --max-depth=1 .gradle/caches .gradle/wrapper .gradle/caches/[0-9]* .m2 2>/dev/null | sort -rn | awk '$1>=10' | head -30
-          echo "== files by kind (MB, count)"; find .gradle .m2 -type f -printf '%s %f\n' 2>/dev/null | awk '{n=split($2,a,"."); k=n>1?a[n]:"-"; s[k]+=$1; c[k]++} END{for(k in s) if(s[k]>2e7) printf "%6d %6d %s\n", s[k]/1e6, c[k], k}' | sort -rn | head -20
-          echo "== the same bytes more than once"
-          find .gradle .m2 -type f -size +64k -print0 2>/dev/null | xargs -0 -P4 -n200 sha1sum | sort > /tmp/sums.txt
-          awk '{print $1, $2}' /tmp/sums.txt | while read -r h f; do echo "$h $(stat -c %s "$f") $f"; done > /tmp/sized.txt
-          awk '{t+=$2; if($1==last){d+=$2; n++} last=$1} END{printf "%d MB in files over 64 KB, %d MB of it in %d repeats\n", t/1e6, d/1e6, n}' /tmp/sized.txt
-          awk '$1==last{split($3,a,"/"); k=$3; sub(/[0-9a-f]{32}/,"#",k); sub(/.*\//,"",k); s[k]+=$2; n[k]++} {last=$1} END{for(k in s) printf "%6d MB %4d %s\n", s[k]/1e6, n[k], k}' /tmp/sized.txt | sort -rn | head -12
-          pack() { t=$(now); tar -cf - .gradle/caches .gradle/wrapper $(ls -d .m2/repository/org/robolectri* 2>/dev/null) | zstd -T0 "$@" -q -f -o /dev/shm/h.zst; took "pack with $*" $t; ls -l /dev/shm/h.zst | awk '{print "   " $5/1e6 " MB"}'; }
-          pack -3; pack -3; pack -3 --long=31; t=$(now); zstd -dc --long=31 /dev/shm/h.zst > /dev/null; took "decompress it" $t
-          pack -1 --long=31; pack -6 --long=31
 
   shrink-lab:
     if: contains(github.event.head_commit.message, 'shrink lab')
@@ -93,16 +118,15 @@ jobs:
           [ $PLAN = times ] && for c in BooleanOption OptionalBooleanOption IntegerOption StringOption; do echo "-- $c"; unzip -p "$jar" com/android/build/gradle/options/$c.class | strings | grep -E "android\." | grep -iE "r8|shrink|thread|worker|parallel|dex|lint|minif" | tr '\n' ' '; echo; done
           # usage: shrink <name> <tasks> <jvm arguments>
           shrink() {
-            rm -f /tmp/gc.txt; start=$(date +%s)
+            rm -f /tmp/gc.txt /tmp/threads.txt; start=$(date +%s)
             (while :; do sleep 5; pid=$(pgrep -f GradleDaemon | head -1); [ -n "$pid" ] && ps -L -p "$pid" -o cputimes=,comm= 2>/dev/null | awk '{t=$1; $1=""; sub(/[ #]*[0-9]+$/,""); s[$0]+=t; n+=t} END{if(n>30) for(k in s) if(s[k]>=3) printf "   %6d s %s\n", s[k], k}' | sort -rn > /tmp/threads.new; [ -s /tmp/threads.new ] && mv /tmp/threads.new /tmp/threads.txt; done) & watch=$!
             make -C apps/android build BUILD_TASKS="$2" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"-Dfile.encoding=UTF-8 -Xlog:gc:file=/tmp/gc.txt $3\" -x lintVitalRelease" 2>&1 |
               while IFS= read -r line; do printf '%(%T)T %s\n' -1 "$line"; done > /tmp/gradle.txt || true
             kill $watch
-            echo "== $1: $(( $(date +%s) - start ))s"; grep -E "BUILD|actionable|went wrong" /tmp/gradle.txt; cat /tmp/threads.txt
-            awk '/Pause/{n++; sub(/ms$/,"",$NF); s+=$NF; if(/Full/) f++} END{printf "   %d collections (%d full), %.1fs paused\n", n, f, s/1000}' /tmp/gc.txt; grep -E "Pause Full" /tmp/gc.txt | tail -2
+            echo "== $1: $(( $(date +%s) - start ))s"; grep -E "BUILD|actionable|went wrong" /tmp/gradle.txt || true; cat /tmp/threads.txt 2>/dev/null || true
+            awk '/Pause/{n++; sub(/ms$/,"",$NF); s+=$NF; if(/Full/) f++} END{printf "   %d collections (%d full), %.1fs paused\n", n, f, s/1000}' /tmp/gc.txt; grep -E "Pause Full" /tmp/gc.txt | tail -2 || true
           }
           today="-Xmx8g -XX:+UseParallelGC"; only=":app:minifyReleaseWithR8 --rerun"
-          shrink "the whole release build" ":app:assembleRelease" "$today"
           case $PLAN in
             times)
               shrink "with R8's own times" "$only" "$today -Dcom.android.tools.r8.printtimes=1"; grep -vE "> Task|^.{9}$" /tmp/gradle.txt | cut -c10-150 | head -150
