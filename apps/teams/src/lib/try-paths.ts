@@ -11,7 +11,7 @@ export function getTogetherPath(readyId: string, side?: Side): string {
 }
 
 export function getOtherPhonePath(readyId: string, side: Side): string {
-  return `${getTogetherPath(readyId, side)}&invite`;
+  return `${getTogetherPath(readyId, side)}&invite=1`;
 }
 
 export function getTryLessonPath(lessonId: string): string {

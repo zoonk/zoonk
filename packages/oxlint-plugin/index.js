@@ -32,6 +32,7 @@ import noPromptWording from "./rules/no-prompt-wording.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
+import noValuelessSearchParam from "./rules/no-valueless-search-param.js";
 import noWordmark from "./rules/no-wordmark.js";
 import noWorkflowAiTask from "./rules/no-workflow-ai-task.js";
 import oneAnswerOption from "./rules/one-answer-option.js";
@@ -90,6 +91,7 @@ export default eslintCompatPlugin({
     "no-silent-catch": noSilentCatch,
     "no-t-function-as-argument": noTFunctionAsArgument,
     "no-uncaught-transition-await": noUncaughtTransitionAwait,
+    "no-valueless-search-param": noValuelessSearchParam,
     "no-wordmark": noWordmark,
     "no-workflow-ai-task": noWorkflowAiTask,
     "one-answer-option": oneAnswerOption,
