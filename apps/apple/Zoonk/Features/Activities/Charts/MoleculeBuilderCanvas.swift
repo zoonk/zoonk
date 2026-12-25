@@ -496,18 +496,7 @@ private struct MoleculeGround: View {
     let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
 
     Canvas { context, size in
-      let spacing: CGFloat = 18
-      let radius: CGFloat = 1
-      var dots = Path()
-
-      for x in stride(from: spacing / 2, through: size.width, by: spacing) {
-        for y in stride(from: spacing / 2, through: size.height, by: spacing) {
-          dots.addEllipse(
-            in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
-        }
-      }
-
-      context.fill(dots, with: .color(.vizGrid))
+      context.fillDots(size: size, spacing: 18, radius: 1, with: .color(.vizGrid))
     }
     .background(Color(.background).opacity(0.6))
     .clipShape(shape)
