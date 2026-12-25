@@ -71,6 +71,7 @@ test.describe("Login Page", () => {
     await google.click();
 
     const notifications = page.getByRole("region", { name: "Notifications" });
+
     await expect(notifications.getByText(/We couldn’t log you in/u)).toBeVisible();
 
     const retry = page.waitForRequest(socialUrl);

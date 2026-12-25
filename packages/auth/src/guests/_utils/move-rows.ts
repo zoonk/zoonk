@@ -45,13 +45,14 @@ export function movedColumns({
   };
 }
 
-/** The `SET` of a clash the guest's row wins whole. */
+/** The `SET` of a clash the guest's row wins whole. The account's row keeps its id, which other rows name. */
 export function takeGuestRow(table: PgTable) {
+  const names = Object.values(getColumns(table)).map((column) => column.name);
+
   return sql.join(
-    Object.values(getColumns(table)).map(({ name }) => {
-      const column = sql.identifier(name);
-      return sql`${column} = EXCLUDED.${column}`;
-    }),
+    names
+      .filter((name) => name !== "id")
+      .map((name) => sql`${sql.identifier(name)} = EXCLUDED.${sql.identifier(name)}`),
     sql`, `,
   );
 }

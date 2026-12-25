@@ -21,6 +21,33 @@ function moveUsageRecords(context: GuestLinkContext) {
   });
 }
 
+/** The account keeps its memory of a skill, with the last time either side was taught it. */
+function moveLearnerSkills(context: GuestLinkContext) {
+  return moveRows(context, {
+    key: [tables.learnerSkills.skillId],
+    table: tables.learnerSkills,
+    update: sql`helped_at = GREATEST(learner_skills.helped_at, EXCLUDED.helped_at)`,
+  });
+}
+
+/** Only one practice is open per scope, so an earlier day's ends for the guest's, as starting one does. */
+async function moveMistakePracticeRounds(context: GuestLinkContext) {
+  const { guestUserId, transaction, userId } = context;
+
+  await transaction.execute(sql`
+    UPDATE mistake_practice_rounds AS account SET ended_at = now()
+    FROM mistake_practice_rounds AS guest
+    WHERE account.user_id = ${userId}::uuid AND guest.user_id = ${guestUserId}::uuid
+      AND account.scope = guest.scope AND account.local_date < guest.local_date
+      AND account.ended_at IS NULL AND guest.ended_at IS NULL
+  `);
+
+  await moveRows(context, {
+    key: [tables.mistakePracticeRounds.id],
+    table: tables.mistakePracticeRounds,
+  });
+}
+
 /** A source the account found through research and the guest uploaded stays the guest's upload. */
 function moveLearnerSources(context: GuestLinkContext) {
   return moveRows(context, {
@@ -46,8 +73,8 @@ function moveWordMeaningReviews(context: GuestLinkContext) {
 }
 
 /**
- * The account keeps its own review of a word both practiced, so a held take of the guest's review
- * counts toward the account's instead of a review that's gone.
+ * A word both practiced keeps the account's row, so a held take of the guest's review counts toward
+ * it, on the schedule of whoever said it last. A review with no sentence is never due.
  */
 async function movePronunciationReviews(context: GuestLinkContext) {
   const { guestUserId, transaction, userId } = context;
@@ -66,6 +93,9 @@ async function movePronunciationReviews(context: GuestLinkContext) {
   await moveRows(context, {
     key: [tables.pronunciationReviews.wordId],
     table: tables.pronunciationReviews,
+    update: sql`${takeGuestRow(tables.pronunciationReviews)}
+      WHERE EXCLUDED.sentence_id IS NOT NULL
+        AND EXCLUDED.updated_at > pronunciation_reviews.updated_at`,
   });
 }
 
@@ -85,11 +115,10 @@ function moveBrandPeople(context: GuestLinkContext) {
 }
 
 /**
- * Tables where the account's row stays when both have one: a script it chose for a language, a map it
- * saved, a mistakes practice it has open. A guest's certificates are never issued, so its own stays too.
+ * Tables where the account's row stays when both have one, such as a script it chose for a language
+ * or a map it saved. A guest's certificates are never issued, so its own stays too.
  */
 const ACCOUNT_ROW_STAYS = [
-  { key: [tables.learnerSkills.skillId], table: tables.learnerSkills },
   { key: [tables.milestones.kind, tables.milestones.key], table: tables.milestones },
   { key: [tables.certificates.kind, tables.certificates.key], table: tables.certificates },
   { key: [tables.learnerWords.wordId], table: tables.learnerWords },
@@ -102,7 +131,6 @@ const ACCOUNT_ROW_STAYS = [
   { key: [tables.learnerMindMaps.clientKey], table: tables.learnerMindMaps },
   { key: [tables.savedLessons.lessonId], table: tables.savedLessons },
   { key: [tables.learnerLanguages.language], table: tables.learnerLanguages },
-  { key: [tables.mistakePracticeRounds.id], table: tables.mistakePracticeRounds },
   { key: [tables.mockItemUses.itemId], table: tables.mockItemUses },
 ];
 
@@ -112,6 +140,8 @@ export async function moveKeyedRows(context: GuestLinkContext) {
     await moveRows(context, { key, table });
   }
 
+  await moveLearnerSkills(context);
+  await moveMistakePracticeRounds(context);
   await moveCodeRuns(context);
   await moveUsageRecords(context);
   await moveLearnerSources(context);
