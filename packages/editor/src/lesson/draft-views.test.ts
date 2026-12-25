@@ -6,7 +6,9 @@ import { findLessonMissing, isChanged } from "./draft-checks";
 import { NO_DRAFT } from "./draft-schema";
 import { isOrderTheirs, viewScreens } from "./draft-views";
 import {
+  type ScreenEdit,
   addScreen,
+  changeScreen,
   deleteScreen,
   moveScreen,
   putBackScreen,
@@ -14,7 +16,6 @@ import {
   startPress,
   takeTheirOrder,
   takeTheirScreen,
-  writeScreen,
 } from "./draft-writes";
 import { cleanContent } from "./layout";
 import { startScreen } from "./new-screens";
@@ -56,6 +57,14 @@ function view(id: string, draft = NO_DRAFT, screens = LESSON) {
   return found;
 }
 
+function write(
+  key: string,
+  change: ReturnType<ScreenEdit>,
+  { draft = NO_DRAFT, screens = LESSON } = {},
+) {
+  return changeScreen({ draft, edit: () => change, key, screens });
+}
+
 function lessonOf(screens: LessonScreen[]) {
   return {
     id: "lesson",
@@ -73,7 +82,7 @@ function send(draft: typeof NO_DRAFT, screens: LessonScreen[]) {
 
 describe("someone's draft over a lesson a colleague publishes meanwhile", () => {
   it("follows its screens into the lesson's new version", () => {
-    const draft = writeScreen(NO_DRAFT, view("b"), { content: { text: "Mine" } });
+    const draft = write("b", { content: { text: "Mine" } });
     const newer = [screen("a"), screen("b"), screen("c")];
 
     expect(read(draft, newer)).toStrictEqual(["a", "Mine", "c"]);
@@ -102,7 +111,7 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
   });
 
   it("loses nothing this person wrote in a screen they deleted, and says so", () => {
-    const draft = writeScreen(NO_DRAFT, view("b"), { content: { text: "Mine" } });
+    const draft = write("b", { content: { text: "Mine" } });
     const views = viewScreens({ draft, screens: [screen("a"), screen("c")] });
 
     expect(views.map(({ content, isGone }) => [content.text, isGone])).toContainEqual([
@@ -115,7 +124,7 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
     const source = { id: crypto.randomUUID(), page: 2 };
     const seen = view("b");
 
-    const draft = writeScreen(NO_DRAFT, seen, {
+    const draft = write("b", {
       beside: { ...seen.beside, source },
       content: { text: "Mine" },
       sourceTitle: "Bike guide",
@@ -162,8 +171,11 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
       { asked, placeId: "b", text: "Mine", was: "Before" },
     ]);
 
-    expect(settleDraft(draft, [toAnswerKey("b", asked)]).answers).toStrictEqual(draft.answers);
-    expect(settleDraft(draft, []).answers).toStrictEqual({});
+    expect(
+      settleDraft({ draft, kept: [toAnswerKey("b", asked)], pressed: draft }).answers,
+    ).toStrictEqual(draft.answers);
+
+    expect(settleDraft({ draft, kept: [], pressed: draft }).answers).toStrictEqual({});
   });
 
   it("brings back a screen this person deleted once a colleague says where it's from", () => {
@@ -255,17 +267,49 @@ describe("someone's draft over a lesson a colleague publishes meanwhile", () => 
 
     expect(isChanged(pressed, lessonOf(live))).toBe(false);
 
-    const added = viewScreens({ draft: pressed, screens: live }).at(-1);
-
-    if (!added) {
-      throw new Error("Expected the new screen");
-    }
-
-    const edited = writeScreen(pressed, added, { content: { ...added.content, text: "Newer" } });
+    const edited = changeScreen({
+      draft: pressed,
+      edit: ({ content }) => ({ content: { ...content, text: "Newer" } }),
+      key,
+      screens: live,
+    });
 
     expect(send(edited, live).screens.list.at(-1)).toMatchObject({
       edit: { content: { basis: null, text: "Newer" }, was: { content: { text: "New" } } },
       id: key,
+    });
+  });
+
+  it("adds a picture that finished uploading late, and nothing older with it", () => {
+    const picture = { id: "photo", url: "/photo.png" };
+
+    const land = (draft: typeof NO_DRAFT) =>
+      changeScreen({
+        draft,
+        edit: ({ content }) => ({ content: { ...content, image: { alt: "" } }, picture }),
+        key: "b",
+        screens: LESSON,
+      });
+
+    const typed = write("b", { content: { text: "Typed meanwhile" } });
+
+    expect(view("b", land(typed))).toMatchObject({
+      content: { image: { alt: "" }, text: "Typed meanwhile" },
+      picture,
+    });
+
+    const pressed = startPress(typed);
+    const settled = settleDraft({ draft: land(pressed), kept: [], pressed });
+    const live = [screen("a"), screen("b", "Typed meanwhile"), screen("c")];
+
+    expect(settleDraft({ draft: pressed, kept: [], pressed }).screens).toStrictEqual({});
+
+    expect(view("b", settled, live)).toMatchObject({
+      conflicts: [],
+      content: { image: { alt: "" }, text: "Typed meanwhile" },
+      isChanged: true,
+      isTheirs: false,
+      picture,
     });
   });
 

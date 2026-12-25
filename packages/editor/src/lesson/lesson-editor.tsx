@@ -140,7 +140,7 @@ function useLessonPublish({
 
         publish({
           message: t("The lesson is updated"),
-          onPublished: settle,
+          onPublished: (kept) => settle(pressed, kept),
           onRefused: refuse,
           save: () => actions.publish(toSentLesson({ draft: pressed, lesson, requestKey })),
         });

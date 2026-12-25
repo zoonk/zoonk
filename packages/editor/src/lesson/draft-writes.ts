@@ -15,15 +15,11 @@ import {
   viewScreens,
 } from "./draft-views";
 
-export type ScreenChange = Partial<
+type ScreenChange = Partial<
   Pick<ScreenDraft, "beside" | "content" | "isDrawn" | "picture" | "sourceTitle">
 >;
 
-export function writeScreen(
-  draft: LessonDraft,
-  view: ScreenView,
-  change: ScreenChange,
-): LessonDraft {
+function writeScreen(draft: LessonDraft, view: ScreenView, change: ScreenChange): LessonDraft {
   const { beside, conflicts, content, isDrawn, isTheirs, key, kind, live, picture, sourceTitle } =
     view;
 
@@ -44,6 +40,24 @@ export function writeScreen(
       [key]: { beside, content, isDrawn, kind, picture, sent, sourceTitle, was, ...change },
     },
   };
+}
+
+/** What someone changes on a screen, worked out from what it says by the time it's written. */
+export type ScreenEdit = (view: ScreenView) => ScreenChange;
+
+export function changeScreen({
+  draft,
+  edit,
+  key,
+  screens,
+}: {
+  draft: LessonDraft;
+  edit: ScreenEdit;
+  key: string;
+  screens: readonly LessonScreen[];
+}): LessonDraft {
+  const view = viewScreens({ draft, screens }).find((row) => row.key === key);
+  return view ? writeScreen(draft, view, edit(view)) : draft;
 }
 
 /**
@@ -286,8 +300,19 @@ export function startPress(draft: LessonDraft): LessonDraft & { requestKey: stri
   };
 }
 
-/** Lets go of what just went live, and of nothing someone else changed first (`kept`). */
-export function settleDraft(draft: LessonDraft, kept: readonly string[]): LessonDraft {
+/**
+ * Lets go of what just went live (`pressed`), and of nothing someone else changed first (`kept`). A
+ * picture that finished uploading after the press wasn't sent, so its screen stays.
+ */
+export function settleDraft({
+  draft,
+  kept,
+  pressed,
+}: {
+  draft: LessonDraft;
+  kept: readonly string[];
+  pressed: LessonDraft;
+}): LessonDraft {
   const drop = <Row>(rows: Record<string, Row>) => without(rows, (_, key) => !kept.includes(key));
   const deleted = drop(draft.order?.deleted ?? {});
   const keepsOrder = kept.includes("order") || Object.keys(deleted).length > 0;
@@ -301,7 +326,10 @@ export function settleDraft(draft: LessonDraft, kept: readonly string[]): Lesson
     ideas: kept.includes("ideas") ? draft.ideas : null,
     order: draft.order && keepsOrder ? { ...draft.order, deleted } : null,
     questions: drop(draft.questions),
-    screens: drop(draft.screens),
+    screens: without(
+      draft.screens,
+      (screen, key) => !kept.includes(key) && screen === pressed.screens[key],
+    ),
     topics: drop(draft.topics),
   };
 }

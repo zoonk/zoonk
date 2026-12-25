@@ -58,7 +58,7 @@ function ListedScreen({
       lessonId={lesson.id}
       missing={isHere && missing.kind === "screen" ? missing.missing : null}
       name={names[index] ?? ""}
-      onChange={(change) => parts.change(view, change)}
+      onChange={(edit) => parts.change(view, edit)}
       onDelete={() => parts.remove(view, index)}
       onDown={index < views.length - 1 ? () => parts.move(view, 1) : undefined}
       onTakeTheirs={(paths) => parts.takeTheirs(view, paths)}

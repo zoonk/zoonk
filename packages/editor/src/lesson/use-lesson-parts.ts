@@ -14,7 +14,9 @@ import {
   viewScreens,
 } from "./draft-views";
 import {
+  type ScreenEdit,
   addScreen,
+  changeScreen,
   deleteQuestion,
   deleteScreen,
   moveScreen,
@@ -22,7 +24,6 @@ import {
   takeTheirOrder,
   takeTheirScreen,
   writeQuestion,
-  writeScreen,
 } from "./draft-writes";
 import { type NewScreen, startQuestion, startScreen } from "./new-screens";
 import { type useLessonDraft } from "./use-lesson-draft";
@@ -37,15 +38,11 @@ type Place = {
 };
 
 function placeOfScreen({ key }: ScreenView): Place {
-  const find = (draft: LessonDraft, { screens }: BrandLessonDetail) =>
-    viewScreens({ draft, screens }).find((view) => view.key === key);
-
   return {
-    read: (draft, lesson) => find(draft, lesson)?.content,
-    write: (draft, lesson, edit) => {
-      const view = find(draft, lesson);
-      return view ? writeScreen(draft, view, { content: edit(view.content) }) : draft;
-    },
+    read: (draft, { screens }) =>
+      viewScreens({ draft, screens }).find((view) => view.key === key)?.content,
+    write: (draft, { screens }, edit) =>
+      changeScreen({ draft, edit: ({ content }) => ({ content: edit(content) }), key, screens }),
   };
 }
 
@@ -115,8 +112,10 @@ export function useScreenParts({
 
   return {
     add,
-    change: (view: ScreenView, change: Parameters<typeof writeScreen>[2]) =>
-      update((current) => writeScreen(current, view, change)),
+    change: ({ key }: ScreenView, edit: ScreenEdit) =>
+      update((current, saved) =>
+        changeScreen({ draft: current, edit, key, screens: saved.screens }),
+      ),
     move: ({ key }: ScreenView, by: -1 | 1) =>
       update((current) => moveScreen({ by, draft: current, key, screens })),
     remove,
