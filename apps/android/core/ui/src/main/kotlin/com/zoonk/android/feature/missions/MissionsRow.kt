@@ -34,7 +34,6 @@ fun MissionsRow(
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val title = stringResource(R.string.today_missions_row)
-    val locale = currentLocale()
     SheetRow(
         title = title,
         row = { open ->
@@ -49,20 +48,23 @@ fun MissionsRow(
                         Buddy(buddy, Modifier.size(size * 0.75f), crop = BuddyCrop.Face)
                     }
                 },
-                meta = {
-                    Text(
-                        stringResource(
-                            R.string.missions_done_of,
-                            formatNumber(done.toDouble(), locale),
-                            formatNumber(total.toDouble(), locale),
-                        ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
-                    )
-                },
+                meta = { DoneOfTotal(done, total) },
             )
         },
         opened = opened,
         content = content,
+    )
+}
+
+@Composable
+internal fun DoneOfTotal(
+    done: Int,
+    total: Int,
+) {
+    val locale = currentLocale()
+    Text(
+        stringResource(R.string.missions_done_of, formatNumber(done.toDouble(), locale), formatNumber(total.toDouble(), locale)),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.zoonkType.data.withTabularFigures(),
     )
 }

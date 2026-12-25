@@ -42,21 +42,14 @@ enum class PlanRebuild(
     val stopped: Boolean get() = this != Preparing
 }
 
-val Today.Rebuild.shown: PlanRebuild?
-    get() =
-        when (this) {
-            Today.Rebuild.PREPARING -> PlanRebuild.Preparing
-            Today.Rebuild.FAILED -> PlanRebuild.Failed
-            Today.Rebuild.LIMIT_REACHED -> PlanRebuild.LimitReached
-            Today.Rebuild.SIGN_UP_REQUIRED -> PlanRebuild.SignUpRequired
-            Today.Rebuild.UNKNOWN_DEFAULT_OPEN_API -> null
-        }
+val Today.Rebuild.shown: PlanRebuild? get() = shownRebuild(value)
 
-val PathGoal.Rebuild.shown: PlanRebuild?
-    get() =
-        LearnerSummaryGoal.Rebuild.entries
-            .firstOrNull { it.value == value }
-            ?.shown
+val PathGoal.Rebuild.shown: PlanRebuild? get() = shownRebuild(value)
+
+private fun shownRebuild(value: String): PlanRebuild? =
+    LearnerSummaryGoal.Rebuild.entries
+        .firstOrNull { it.value == value }
+        ?.shown
 
 val LearnerSummaryGoal.Rebuild.shown: PlanRebuild?
     get() =
