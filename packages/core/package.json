@@ -22,6 +22,7 @@
     "./analytics/sentry-server": "./src/analytics/sentry-server.ts",
     "./analytics/server": "./src/analytics/server.ts",
     "./analytics/shared-properties": "./src/analytics/shared-properties.ts",
+    "./analytics/start-sentry-later": "./src/analytics/start-sentry-later.ts",
     "./analytics/track-learner-event": "./src/analytics/track-learner-event.ts",
     "./analytics/track-onboarding-progress": "./src/analytics/track-onboarding-progress.ts",
     "./analytics/use-report-error": "./src/analytics/use-report-error.ts",
