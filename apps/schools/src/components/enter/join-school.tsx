@@ -228,7 +228,7 @@ function Looking() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center" role="status">
-      <Spinner className="size-10" />
+      <Spinner aria-hidden="true" className="size-10" />
       <span className="sr-only">{t("Opening your invitation")}</span>
     </main>
   );

@@ -12,7 +12,8 @@ const ONLY_NUMBER = /^\d{1,3}$/u;
 function shorten(name: string): string {
   const [first = "", ...rest] = name.split(/\s+/u);
   const last = rest.at(-1);
-  return last ? `${first} ${last.charAt(0).toLocaleUpperCase()}.` : first;
+  const [letter] = last ?? "";
+  return letter ? `${first} ${letter.toLocaleUpperCase()}.` : first;
 }
 
 function readStudent(line: string): TypedStudent {

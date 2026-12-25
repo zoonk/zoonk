@@ -3155,6 +3155,15 @@ msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Le lezioni che completi compaiono qui, così puoi rifarle quando vuoi."
 
 #: src/completed-lessons/completed-lessons-view.tsx
+#: src/missions/mission-done-layer.tsx
+#: src/ready-lessons/ready-lesson-list.tsx
+#: src/ready-lessons/ready-lessons-sheet.tsx
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "Caricamento"
+
+#: src/completed-lessons/completed-lessons-view.tsx
 #: src/country/country-picker.tsx
 #: src/today/today-week-added.tsx
 msgctxt "eFuLTR"

@@ -2391,6 +2391,22 @@ msgctxt "QCv9lw"
 msgid "Main menu"
 msgstr "Menu principal"
 
+#: src/components/app/school-toaster.tsx
+#: src/components/keys/student-keys-sheet.tsx
+#: src/components/people/same-person.tsx
+#: src/components/people/undo-import.tsx
+#: src/components/scan/scan-screen.tsx
+#: src/components/site/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Fermer"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/components/app/school-toaster.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Notifications"
+
 #: src/components/app/sign-in-gate.tsx
 #: src/components/enter/ask-teacher.tsx
 #: src/components/lesson/lesson-stops.tsx
@@ -6172,15 +6188,6 @@ msgstr "Votre école doit d’abord choisir deux personnes."
 msgctxt "tIFXHG"
 msgid "Pick them"
 msgstr "Les choisir"
-
-#: src/components/keys/student-keys-sheet.tsx
-#: src/components/people/same-person.tsx
-#: src/components/people/undo-import.tsx
-#: src/components/scan/scan-screen.tsx
-#: src/components/site/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "Fermer"
 
 #: src/components/keys/student-keys-sheet.tsx
 msgctxt "JaF7S9"
@@ -12342,6 +12349,11 @@ msgstr "Planifier cette semaine"
 msgctxt "3fIk1e"
 msgid "Record your voice"
 msgstr "Enregistrer ta voix"
+
+#: src/components/work/add-work-file.tsx
+msgctxt "rk4AIy"
+msgid "Adding your file"
+msgstr "Ajout de ton fichier"
 
 #: src/components/work/add-work-file.tsx
 msgctxt "f0Sf6g"

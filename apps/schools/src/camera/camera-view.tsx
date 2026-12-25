@@ -20,7 +20,7 @@ function CameraNotice({ onRetry, state }: { onRetry: () => void; state: CameraSt
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
       {isAsking ? (
-        <Spinner className="size-6" />
+        <Spinner aria-hidden="true" className="size-6" />
       ) : (
         <CameraOffIcon aria-hidden="true" className="size-7" />
       )}

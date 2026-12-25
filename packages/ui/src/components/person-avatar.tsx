@@ -1,3 +1,4 @@
+import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { Avatar, AvatarFallback, AvatarImage } from "./avatar";
 
 type Person = { image?: string | null; name?: string | null };
@@ -7,7 +8,7 @@ function initialsOf(name: string | null | undefined): string {
   const words = (name ?? "").trim().split(/\s+/u).filter(Boolean);
 
   const letters = [words.at(0), words.length > 1 ? words.at(-1) : undefined]
-    .map((word) => word?.at(0) ?? "")
+    .map((word) => firstCharacter(word ?? ""))
     .join("");
 
   return letters.toUpperCase() || "?";

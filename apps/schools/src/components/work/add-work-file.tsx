@@ -137,7 +137,7 @@ export function AddWorkFile({
       ))}
       {Array.from({ length: pending }, (_, index) => (
         <li className={cn(TILE_CLASS, "bg-muted")} key={index}>
-          <Spinner />
+          <Spinner aria-label={t("Adding your file")} />
         </li>
       ))}
       {accepts.includes("photo") && (

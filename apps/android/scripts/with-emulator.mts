@@ -53,12 +53,14 @@ async function runConnectedTests({
 
 async function bootDisposableTestEmulator({
   avdName,
+  onListed,
   onSpawn,
   signal,
   testId,
   toolchain,
 }: {
   avdName: string;
+  onListed: () => void;
   onSpawn: (pid: number) => void;
   signal: AbortSignal;
   testId: string;
@@ -88,6 +90,7 @@ async function bootDisposableTestEmulator({
     emulatorProcess: started.emulatorProcess,
     environment: toolchain.environment,
     expectedId: testId,
+    onListed,
     serial: started.serial,
     signal,
   });
@@ -183,6 +186,7 @@ async function runWithDisposableEmulator({
 
     const started = await bootDisposableTestEmulator({
       avdName,
+      onListed: bootSlot.release,
       onSpawn: cleanup.setPid,
       signal: cleanup.signal,
       testId,
@@ -190,8 +194,6 @@ async function runWithDisposableEmulator({
     });
 
     cleanup.setSerial(started.serial);
-    bootSlot.release();
-    bootSlot = undefined;
 
     // `-read-only` inherits the base AVD's userdata; remove existing Debug packages for a clean run.
     uninstallPackages({

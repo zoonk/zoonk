@@ -74,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript script={timeZoneCookieScript()} />
       </head>
       <body className="font-sans antialiased">
-        <Toaster />
+        <Toaster closeLabel="Close" label="Notifications" />
         {children}
       </body>
     </html>

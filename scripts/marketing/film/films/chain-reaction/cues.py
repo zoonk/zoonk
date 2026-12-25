@@ -51,11 +51,11 @@ def main(audio):
     def made(beat, name, level, sound):
         add(beat + save(folder, name, *sound) / BEAT, f"fx/{name}", level)
 
-    rail = soften(steady(load(folder / "roll.mp3")), 1700)
-    raw, bowl = steady(load(folder / "roll.mp3")), steady(load(folder / "glass4.mp3"), 0.3, 3.8)
+    rail = soften(steady(load(folder / "roll")), 1700)
+    raw, bowl = steady(load(folder / "roll")), steady(load(folder / "glass4"), 0.3, 3.8)
     size = min(len(raw), len(bowl))
     glass = soften(raw[:size] / np.abs(raw).std() + 0.7 * bowl[:size] / np.abs(bowl).std(), 2800)
-    tick = soften(load(folder / "domino.mp3"), 3000)
+    tick = soften(load(folder / "domino"), 3000)
 
     down = physics.PRESS * BEAT - 0.42
     made(0, "run-weight", -21, rolling(rail, lambda t: np.column_stack([t * 0, t * 0, run.weight(t) * 4]), 0.0, down))
@@ -69,7 +69,7 @@ def main(audio):
     # Seventy hits in two seconds blur into a buzz, so a real line of dominoes plays under a few clear ones.
     line = run.dominoes
     fall = line.hits[-1] - line.hits[0]
-    falling = soften(steady(load(folder / "cascade.mp3"), 0.4, 2.8), 2200)
+    falling = soften(steady(load(folder / "cascade"), 0.4, 2.8), 2200)
     size = int((fall + 0.5) * RATE)
     t = np.arange(size) / RATE
     body = np.interp(np.arange(size) * 0.94 % (len(falling) - 2), np.arange(len(falling)), falling)
@@ -99,7 +99,7 @@ def main(audio):
     near = 0.78 - 0.22 * np.sin(np.interp(t - run.funnel.enter, run.funnel.track[:, 0], run.funnel.track[:, 2]))
     made(run.funnel.enter / BEAT, "run-funnel", -14, tuple(one * near for one in circling))
     # The drop into the neck is glass on steel at its sharpest, right where the ear is already full.
-    clink = ease(load(folder / "drop.mp3"), 3200, -14, 0.9)
+    clink = ease(load(folder / "drop"), 3200, -14, 0.9)
     made(run.funnel.leave / BEAT, "run-drop", -17, (clink, clink))
     made(run.three.start / BEAT, "run-third", -17, rolling(rail, run.ball_two, run.three.start, run.three.end))
     add(physics.PAN, "fx/pan", -6)

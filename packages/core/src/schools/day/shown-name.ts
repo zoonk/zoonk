@@ -6,7 +6,9 @@ export const NAME_PARTS = {
 } as const;
 
 function firstLetter(words: string | null): string {
-  return words?.trim().at(0)?.toUpperCase() ?? "";
+  // Letter by letter: some Japanese names start with one that takes two of a string's places.
+  const [first = ""] = words?.trim() ?? "";
+  return first.toUpperCase();
 }
 
 export function getFirstName({

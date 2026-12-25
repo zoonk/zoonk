@@ -87,14 +87,24 @@ function freeBytes(): number {
   return bavail * bsize;
 }
 
-function report(line: string): void {
-  const stamped = `${new Date().toISOString()} ${line}\n`;
-  process.stdout.write(stamped);
-  appendFileSync(logPath, stamped);
+function toGigabytes(bytes: number): string {
+  return (bytes / 1024 ** 3).toFixed(1);
+}
+
+/** The log's date is the last sweep's, so a dry run never writes to it. */
+function reporter({ dryRun }: { dryRun: boolean }): (line: string) => void {
+  return (line) => {
+    const stamped = `${new Date().toISOString()} ${line}\n`;
+    process.stdout.write(stamped);
+
+    if (!dryRun) {
+      appendFileSync(logPath, stamped);
+    }
+  };
 }
 
 /** The sweep empties the trash once everything is moved. */
-function moveToTrash(target: string): void {
+function moveToTrash(target: string, report: (line: string) => void): void {
   try {
     moveBuildOutput({ output: target, to: path.join(trashDirectory, randomUUID()) });
     report(`Removed ${target}`);
@@ -108,10 +118,12 @@ function removeOldEvidence({
   dryRun,
   folder,
   now,
+  report,
 }: {
   dryRun: boolean;
   folder: string;
   now: number;
+  report: (line: string) => void;
 }): void {
   try {
     const evidence = findOldEvidence({ folder, now });
@@ -176,7 +188,11 @@ function removeUnusedCacheEntries({
  * folders. Never where a process is running. Also shuts down emulators nobody has used for hours.
  */
 export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Promise<void> {
-  const remove = dryRun ? (target: string) => report(`Would remove ${target}`) : moveToTrash;
+  const report = reporter({ dryRun });
+
+  const remove = (target: string) =>
+    dryRun ? report(`Would remove ${target}`) : moveToTrash(target, report);
+
   const now = Date.now();
   const freeBefore = freeBytes();
   const registered = await listRegisteredWorktrees(repository);
@@ -221,7 +237,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     .map(({ name }) => path.join(reviewDirectory, name));
 
   for (const folder of reviewFolders.filter((directory) => !isBusy(directory))) {
-    removeOldEvidence({ dryRun, folder, now });
+    removeOldEvidence({ dryRun, folder, now, report });
   }
 
   await removeOrphanedProveBases({ dryRun, isBusy, report, repository });
@@ -241,8 +257,7 @@ export async function sweep({ dryRun = false }: { dryRun?: boolean } = {}): Prom
     rmSync(trashDirectory, { force: true, recursive: true });
   }
 
-  const freed = (freeBytes() - freeBefore) / 1024 ** 3;
-  report(`Sweep finished; free space changed by ${freed.toFixed(1)} GB.`);
+  report(`Sweep finished; free space changed by ${toGigabytes(freeBytes() - freeBefore)} GB.`);
 }
 
 /** Runs the sweep apart from the caller, which doesn't wait for it; one sweep runs at a time. */

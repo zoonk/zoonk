@@ -65,7 +65,7 @@ export function PickSheet({
           event.target.value = "";
         }}
       >
-        {pending ? <Spinner /> : <UploadIcon aria-hidden="true" />}
+        {pending ? <Spinner aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}
         {t("Choose a file")}
       </FileButton>
     </div>

@@ -49,7 +49,7 @@ export function TodayRebuild() {
       <ListRowLeading>
         {shown === "preparing" ? (
           <ListRowIcon>
-            <Spinner className="size-4" />
+            <Spinner aria-hidden="true" className="size-4" />
           </ListRowIcon>
         ) : (
           <ListRowIcon>

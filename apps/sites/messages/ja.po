@@ -493,6 +493,17 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
 
+#: src/app/[host]/[lang]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[host]/[lang]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "通知"
+
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
 msgctxt "TaW_Jm"
@@ -545,6 +556,11 @@ msgstr "試行回数が多すぎます。しばらくしてからもう一度お
 msgctxt "_8e0dn"
 msgid "Something went wrong. Try again in a moment."
 msgstr "問題が発生しました。少し待ってからもう一度お試しください。"
+
+#: src/components/address-field.tsx
+msgctxt "1SvspN"
+msgid "Checking..."
+msgstr "確認しています…"
 
 #: src/components/address-field.tsx
 msgctxt "2WLaH7"
@@ -2939,6 +2955,11 @@ msgstr "自社のアカデミーを作成する"
 msgctxt "FeZQvz"
 msgid "This page is yours"
 msgstr "このページのオーナーになりました"
+
+#: src/components/page-is-yours.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "読み込み中"
 
 #. Printed on a company's poster beside a QR code, under the title of a course.
 #: src/components/poster/poster.tsx

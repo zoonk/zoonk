@@ -78,8 +78,6 @@ describe("dragging activity items with a finger", () => {
 
     expect(scroller.scrollTop).toBeGreaterThan(top);
     await expect.element(field).toHaveValue(answer);
-
-    await page.viewport(375, 812);
   });
 
   it("unit circle: the angle where the finger lands is the one checked", async () => {
@@ -134,7 +132,6 @@ describe("dragging activity items with a finger", () => {
     await expect.element(page.getByRole("button", { name: "Put Aorta on spot 1" })).toBeVisible();
 
     await settled;
-    await page.viewport(375, 812);
   });
 
   it("labeled diagram: tapping a name still puts it on the highlighted spot", async () => {

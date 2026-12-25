@@ -79,7 +79,7 @@ export function ContractFileField({
       }}
       size="lg"
     >
-      {sending ? <Spinner /> : <PaperclipIcon aria-hidden="true" />}
+      {sending ? <Spinner aria-hidden="true" /> : <PaperclipIcon aria-hidden="true" />}
       PDF or photo
     </FileButton>
   );

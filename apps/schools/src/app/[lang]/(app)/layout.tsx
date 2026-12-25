@@ -1,10 +1,10 @@
 import { KeepTheDay } from "@/components/app/keep-the-day";
 import { SchoolFrame } from "@/components/app/school-frame";
 import { SchoolProviders } from "@/components/app/school-providers";
+import { SchoolToaster } from "@/components/app/school-toaster";
 import { AppMessages } from "@/i18n/app-messages/app-messages";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { Toaster } from "@zoonk/ui/components/toast";
 import { type Metadata } from "next";
 import "@/app/utilities.css";
 
@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: LayoutProps<"/[lang]">) {
 
   return (
     <AppMessages locale={locale}>
-      <Toaster />
+      <SchoolToaster />
       <KeepTheDay offlinePath={getPathname({ href: "/offline", locale })} />
       <SchoolProviders>
         <SchoolFrame>{children}</SchoolFrame>

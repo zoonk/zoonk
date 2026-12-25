@@ -17,7 +17,7 @@ export function AddPage({ isBusy, onPick }: { isBusy: boolean; onPick: (files: F
         "has-focus-visible:border-ring has-focus-visible:ring-ring/50 cursor-pointer self-start has-focus-visible:ring-[3px]",
       )}
     >
-      {isBusy ? <Spinner /> : <CameraIcon aria-hidden="true" />}
+      {isBusy ? <Spinner aria-hidden="true" /> : <CameraIcon aria-hidden="true" />}
       {t({
         description: "[button] A student wrote on paper and takes a photo of the page.",
         message: "Photo of my page",

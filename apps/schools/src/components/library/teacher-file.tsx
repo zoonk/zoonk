@@ -75,7 +75,7 @@ function PickFile({ busy, onPick }: { busy: boolean; onPick: (file: File) => voi
         }}
         size="lg"
       >
-        {busy ? <Spinner /> : <UploadIcon aria-hidden="true" />}
+        {busy ? <Spinner aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}
         {busy ? t("Reading your file…") : t("Choose a file")}
       </FileButton>
       <p className="text-muted-foreground text-sm">
