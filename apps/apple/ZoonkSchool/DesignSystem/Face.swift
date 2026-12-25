@@ -4,10 +4,12 @@ import SwiftUI
 /// beside it, so VoiceOver hears nothing.
 struct Face: View {
   let initials: String
+  let fill: Color
   @ScaledMetric private var size: Double
 
-  init(initials: String, size: Double = 32) {
+  init(initials: String, size: Double = 32, fill: Color = .muted) {
     self.initials = initials
+    self.fill = fill
     _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
   }
 
@@ -18,7 +20,7 @@ struct Face: View {
       .dynamicTypeSize(.large)
       .foregroundStyle(Color(.foreground))
       .frame(width: size, height: size)
-      .background(.muted, in: .circle)
+      .background(fill, in: .circle)
       .accessibilityHidden(true)
   }
 

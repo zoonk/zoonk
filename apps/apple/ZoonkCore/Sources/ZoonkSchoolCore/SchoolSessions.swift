@@ -7,6 +7,7 @@ import ZoonkCore
 public protocol SchoolSessionAPI: Sendable {
   func whoAmI(_ session: AuthenticatedSession) async throws -> SchoolPerson
   func leave(_ session: AuthenticatedSession) async throws
+  func leaveEverywhere(_ session: AuthenticatedSession) async throws
 }
 
 /// The way in somebody just passed.
@@ -42,6 +43,7 @@ public final class SchoolSessions: CacheSession {
   private let api: any SchoolSessionAPI
   private let store: any PeopleHereStoring
   @ObservationIgnored private var left: [(PersonHere) -> Void] = []
+  @ObservationIgnored private var signedOut: [(PersonHere) -> Void] = []
   @ObservationIgnored private let now: () -> Date
   /// What the device keeps is older than `here`.
   @ObservationIgnored private var isBehind = false
@@ -69,6 +71,12 @@ public final class SchoolSessions: CacheSession {
   /// `forget` hears each person whose session ends here, however it ends.
   public func whenLeft(_ forget: @escaping (PersonHere) -> Void) {
     left.append(forget)
+  }
+
+  /// `forget` hears each person who signs out here. However else a session ends, what they did and the
+  /// school doesn't have yet stays, sealed, for the same person.
+  public func whenSignedOut(_ forget: @escaping (PersonHere) -> Void) {
+    signedOut.append(forget)
   }
 
   /// On each return to the app, the first one too: a session's last minute may have passed, or the
@@ -166,13 +174,31 @@ public final class SchoolSessions: CacheSession {
   /// Leaves at once, with no signal too: what the device held is gone before anyone else has it. The
   /// server hears when it can, and a child's or a family's session ends by itself.
   public func signOut(_ person: PersonHere) {
-    tellLeft(person.session)
-    keep(here.removing(person))
+    for forget in signedOut { forget(person) }
+    leave(person)
   }
 
-  /// Before a student comes in, whose session is alone on a device.
+  /// Every device of an account, one that was lost too. On a throw nobody left: what the school didn't
+  /// hear ended nothing there.
+  public func signOutEverywhere(_ person: PersonHere) async throws {
+    do {
+      try await api.leaveEverywhere(person.session)
+    } catch APIError.unauthorized {
+      // It's over already, so there's nothing left to ask with: they log in again.
+    }
+
+    await expire(person.session)
+  }
+
+  /// Before a student comes in, whose session is alone on a device. A teacher whose tablet it is comes
+  /// back later for what the school doesn't have yet.
   public func signOutEveryone() {
-    here.people.forEach(signOut)
+    here.people.forEach(leave)
+  }
+
+  private func leave(_ person: PersonHere) {
+    tellLeft(person.session)
+    keep(here.removing(person))
   }
 
   private func tellLeft(_ session: AuthenticatedSession) {

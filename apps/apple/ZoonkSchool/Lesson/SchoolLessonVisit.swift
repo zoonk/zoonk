@@ -4,26 +4,21 @@ import SwiftUI
 /// leads to an account, and what a child does is told to nobody else.
 @MainActor
 final class SchoolLessonVisit: LessonServices {
-  private let given: GivenLesson
+  private let work: GivenWork
+  private let student: StudentStore
   private let api: SchoolLessonAPI
-  private let cache: SchoolCache
-  private(set) var learnerID: String?
+  /// The work their answers go to, once it started.
+  private var runID: String?
 
-  init(given: GivenLesson, api: SchoolLessonAPI, cache: SchoolCache) {
-    self.given = given
-    self.api = api
-    self.cache = cache
+  init(work: GivenWork, student: StudentStore) {
+    self.work = work
+    self.student = student
+    api = SchoolLessonAPI(client: student.client)
   }
 
-  /// The lesson as the student opens it, read before they press anything.
-  func lesson() -> Resource<LessonLoad> {
-    cache.resource(audience: .signedIn, domains: [.lessonProgress(given.lessonID)]) {
-      [weak self, api, given] session in
-      let seen = try await api.lesson(given, session)
-      self?.learnerID = seen.learnerID
-      return .ready(seen.lesson)
-    }
-  }
+  private var given: GivenLesson { work.lesson }
+  private var cache: SchoolCache { student.cache }
+  var learnerID: String? { try? cache.session.ownID }
 
   var session: LessonSession? {
     cache.session.authenticatedSession.map { LessonSession(id: $0.bearerToken) }
@@ -39,7 +34,9 @@ final class SchoolLessonVisit: LessonServices {
   func start(runID: String?, for session: LessonSession?) async
     -> MutationResult<LessonStartOutcome>
   {
-    await write(for: session) { [api, given] in try await api.start(given, $0) }
+    let started = await write(for: session) { [api, given] in try await api.start(given, $0) }
+    if case .done(.success(let run)) = started { self.runID = run.runId }
+    return started
   }
 
   func check(_ check: LessonCheck, for session: LessonSession?) async
@@ -65,15 +62,15 @@ final class SchoolLessonVisit: LessonServices {
   func complete(_ completion: LessonCompletion, for session: LessonSession?) async
     -> MutationResult<LessonCompletionOutcome>
   {
-    await write(for: session, invalidating: [.lessonProgress(given.lessonID)]) { [api, given] in
-      try await api.finish(completion, of: given, $0)
+    await write(for: session, invalidating: .ownWork) { [api, work] in
+      try await api.finish(completion, of: work, $0)
     }
   }
 
   func completed(_ summary: LessonCompletionSummary, for session: LessonSession?) async {}
 
-  /// The school decides what a model may do with a child's work; none of it is on this phone yet.
-  var help: LessonHelp { [] }
+  /// The school and the family decide whether a model may explain a child's answers.
+  var help: LessonHelp { student.lessonFacts[given]?.isAIOn == true ? .explanations : [] }
 
   func hint(stepID: String, request: CodeHintRequest, for session: LessonSession?) async
     -> MutationResult<CodeHintOutcome>
@@ -81,7 +78,18 @@ final class SchoolLessonVisit: LessonServices {
 
   func explainAnswer(stepID: String, answer: String, for session: LessonSession?) async
     -> MutationResult<AnswerExplanationOutcome>
-  { .obsolete }
+  {
+    guard let runID else { return .done(.failed) }
+
+    return await write(for: session) { [api] in
+      do {
+        return try await api.why(stepID: stepID, runID: runID, $0).map { .explained($0) }
+          ?? .failed
+      } catch is SchoolRefusal {
+        return .failed
+      }
+    }
+  }
 
   func uploadSketch(_ photo: UIImage, stepID: String, runID: String, for session: LessonSession?)
     async -> ActivityAnswer?

@@ -1,28 +1,25 @@
 import Foundation
 import HTTPTypes
+import OpenAPIRuntime
 import Synchronization
 
-extension BaseMapStore {
-  /// Drawings change only with a release of the maps, and the route's ETag says when.
-  private static let maxAge = Duration.seconds(24 * 60 * 60)
-
-  convenience init(cache: AppCache, api: BaseMapAPI) {
-    self.init { id in
-      cache.resource(audience: .everyone, maxAge: BaseMapStore.maxAge) { _ in
-        try await api.getBaseMap(id: id)
-      }
-    }
-  }
-}
-
+/// The base maps' drawings, each kept on the device beside the tag that says whether it changed.
 struct BaseMapAPI: Sendable {
-  private let clients: APIClientFactory
+  /// Each app asks with its own client. It sends the tag as it came: the generated client would
+  /// percent-encode one given to it, and the server would never know it again.
+  typealias Ask =
+    @Sendable (_ id: String, _ etag: String?) async throws -> Operations.GetBaseMap.Output
+
+  private let ask: Ask
   private let directory: URL
 
-  init(clients: APIClientFactory, directory: URL = BaseMapAPI.defaultDirectory) {
-    self.clients = clients
+  init(directory: URL = BaseMapAPI.defaultDirectory, ask: @escaping Ask) {
+    self.ask = ask
     self.directory = directory
   }
+
+  /// Drawings change only with a release of the maps, and the route's ETag says when.
+  static let maxAge = Duration.seconds(24 * 60 * 60)
 
   static var defaultDirectory: URL {
     URL.cachesDirectory.appending(path: "BaseMaps", directoryHint: .isDirectory)
@@ -33,13 +30,7 @@ struct BaseMapAPI: Sendable {
     let saved = savedMap(id)
 
     do {
-      let output = try await clients.perform(
-        token: nil, headers: saved?.etag.map { [.ifNoneMatch: $0] } ?? [:]
-      ) {
-        try await $0.getBaseMap(path: .init(baseMapId: id))
-      }
-
-      switch output {
+      switch try await ask(id, saved?.etag) {
       case .ok(let response):
         let geometry = try response.body.json
         save(SavedBaseMap(etag: response.headers.eTag, geometry: geometry), id: id)
@@ -106,5 +97,37 @@ final class BaseMapRequests: Sendable {
 
     let text = String(decoding: data, as: UTF8.self)
     return Set(text.matches(of: #/"baseMapId"\s*:\s*"([a-z0-9-]+)"/#).map { String($0.output.1) })
+  }
+}
+
+/// A response that names base maps arrives with their drawings loaded or failed, so what it shows
+/// is laid out once (`BaseMapStore`).
+struct BaseMapMiddleware: ClientMiddleware {
+  let requests: BaseMapRequests
+
+  func intercept(
+    _ request: HTTPRequest,
+    body: HTTPBody?,
+    baseURL: URL,
+    operationID: String,
+    next:
+      @concurrent @Sendable (HTTPRequest, HTTPBody?, URL) async throws -> (HTTPResponse, HTTPBody?)
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    let (response, responseBody) = try await next(request, body, baseURL)
+
+    guard operationID != "getBaseMap", response.status == .ok, let responseBody,
+      response.headerFields[.contentType]?.hasPrefix("application/json") == true
+    else {
+      return (response, responseBody)
+    }
+
+    let data = try await Data(collecting: responseBody, upTo: .max)
+    let ids = BaseMapRequests.named(in: data)
+
+    if !ids.isEmpty {
+      await requests.load(ids)
+    }
+
+    return (response, HTTPBody(data))
   }
 }

@@ -3,6 +3,11 @@ import SwiftUI
 
 typealias SchoolCache = SessionCache<SchoolSessions>
 
+/// A kind of change that waits, with what's said of one the school turned down.
+protocol SchoolWaitingKind: WaitingKind {
+  func refusedWords(_ label: String) -> LocalizedStringResource
+}
+
 /// Everything that lives as long as the app, wired once.
 @MainActor
 @Observable
@@ -10,33 +15,77 @@ final class SchoolDependencies {
   let sessions: SchoolSessions
   let cache: SchoolCache
   let client: SchoolsClient
-  let secondStep: SecondStep
+  /// What this device holds for a room with no signal.
+  let kept: KeptThings
+  let waiting: WaitingChanges
+  let waitingKinds: [any SchoolWaitingKind]
   let waysIn: LiveWaysIn
   let images: ImageLoader
   let clock: SchoolClock
   let today: TodayStore
+  let student: StudentStore
+  let testAnswers: SchoolTestAnswers
+  let drafts: OwnDrafts
+  let baseMaps: BaseMapStore
+  let schoolFiles: SchoolFiles
 
   init(
-    client: SchoolsClient, people: any PeopleHereStoring, clock: SchoolClock = SchoolClock(),
+    client: SchoolsClient, people: any PeopleHereStoring, files: any KeptFiles,
+    clock: SchoolClock = SchoolClock(),
     fetch: @escaping ImageLoader.Fetch = { try await URLSession.shared.data(for: $0) }
   ) {
     let sessions = SchoolSessions(api: LiveSchoolSessionAPI(client: client), store: people)
     self.client = client
     self.sessions = sessions
-    secondStep = client.secondStep
     cache = SchoolCache(session: sessions)
+    kept = KeptThings(files: files)
+    // Each part of the app adds its kind of change here.
+    let testAnswers = LiveOwnTestAPI.answers(client)
+    self.testAnswers = testAnswers
+    waitingKinds = [testAnswers]
+    waiting = WaitingChanges(kinds: waitingKinds, kept: kept, sessions: sessions)
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     self.clock = clock
-    today = TodayStore(client: client, cache: cache)
-    // Whoever left can't prove anything anymore, and what waited for it is theirs.
-    sessions.whenLeft { [secondStep] _ in secondStep.settle(passed: false) }
+    today = TodayStore(client: client, cache: cache, kept: kept)
+    let student = StudentStore(client: client, cache: cache, kept: kept)
+    drafts = OwnDrafts(kept: kept, sessions: sessions)
+    self.student = student
+    let schoolFiles = SchoolFiles(client: client, sessions: sessions)
+    self.schoolFiles = schoolFiles
+    let maps = BaseMapStore(client: client, cache: cache)
+    baseMaps = maps
+    client.baseMaps.connect { await maps.load($0) }
+    sessions.whenLeft { _ in
+      student.forget()
+      schoolFiles.forgetAll()
+    }
+    sessions.whenSignedOut(LessonDefaults.forget)
   }
 
   static func live() -> SchoolDependencies {
-    let secondStep = SecondStep()
-    return SchoolDependencies(
-      client: .live(baseURL: apiBaseURL, secondStep: secondStep), people: KeychainPeople())
+    let dependencies = SchoolDependencies(
+      client: .live(baseURL: apiBaseURL), people: KeychainPeople(), files: SealedFolder.live)
+    let wake = SignalWake(asking: apiBaseURL)
+    dependencies.waiting.whenWaiting = wake.follow
+    return dependencies
+  }
+
+  /// While the app is open: a line that says it's there and carries nothing never says when it's back.
+  func sendWhileOpen() async {
+    await waiting.sendAll()
+
+    while (try? await Task.sleep(for: .seconds(20))) != nil {
+      if waiting.hasSomethingToSend { waiting.send() }
+    }
+  }
+
+  /// The app was just left, and the system stops it in a moment.
+  func finishSending() async {
+    guard waiting.hasSomethingToSend else { return }
+    let time = UIApplication.shared.beginBackgroundTask()
+    await waiting.sendAll()
+    UIApplication.shared.endBackgroundTask(time)
   }
 
   private static var apiBaseURL: URL {

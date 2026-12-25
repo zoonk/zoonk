@@ -18,13 +18,17 @@ struct LiveSchoolSessionAPI: SchoolSessionAPI {
       _ = try await client.ask(session) { try await $0.leaveDevice(body: .json(.init())) }
     }
   }
+
+  func leaveEverywhere(_ session: AuthenticatedSession) async throws {
+    _ = try await client.ask(session) { try await $0.signOutEverywhere(body: .json(.init())).ok }
+  }
 }
 
 extension SchoolPerson {
   init(_ who: ZoonkSchoolsAPI.Components.Schemas.WhoAmIOutput) {
     self.init(
       kind: Kind(rawValue: who.kind.rawValue) ?? .unknown, accountID: who.accountId,
-      name: who.name,
+      email: who.email, name: who.name,
       buddy: who.buddy.map { Buddy(kind: $0.value1.kind.rawValue, name: $0.value1.name) },
       schools: who.schools.map(SchoolHere.init))
   }

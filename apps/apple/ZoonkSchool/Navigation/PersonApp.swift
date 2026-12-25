@@ -66,8 +66,7 @@ private struct PlaceRoot: View {
   }
 }
 
-/// What opens over the places, or over a task: the next task, the sheet a page asked for and the
-/// second step's.
+/// What opens over the places, or over a task: the next task and the sheet a page asked for.
 private struct SchoolLayer: ViewModifier {
   @Environment(SchoolRouter.self) private var router
 
@@ -79,14 +78,13 @@ private struct SchoolLayer: ViewModifier {
       .fullScreenCover(item: router.task(over: depth)) { task in
         AnyView(task.screen.modifier(SchoolLayer(depth: depth + 1)))
           .environment(router)
+          .environment(\.isTaskScreen, true)
           .zoonkStyles()
       }
       .sheet(item: router.sheet(over: depth)) { sheet in
         sheet.screen
-          .secondStep(isTop: true)
           .environment(router)
           .zoonkSheet()
       }
-      .secondStep(isTop: router.isTop(depth))
   }
 }

@@ -16,8 +16,26 @@ const OWNERS: Record<string, string> = {
     "An animation cue the character plays, not a request.",
   "Enter/EnterScreen.swift: flow":
     "The way in, a stack of its own with no split: whoever closes it is signed in to nothing.",
-  "Enter/SecondStepSheet.swift: checking, sending":
-    "The second step's sheet: closing it answers whoever asked, and only a new code goes on.",
+  "Student/Buddy/OwnBuddy.swift: saving":
+    "The buddy's sheet, which the router presents: closing it is leaving, and the pick saves anyway.",
+  "Student/CatchUpScreen.swift: opener":
+    "What a student missed, a page with no split, above the rows that leave as they're scrolled.",
+  "Lesson/SchoolLessonEnd.swift: opening":
+    "A school lesson's end, which has no split: whoever leaves it isn't taken to the next lesson.",
+  "Student/Reading/ReadAloudScreen.swift: reading":
+    "A text read aloud, a task with no split: nobody is heard once it's closed or covered.",
+  "Student/SubjectScreen.swift: certificate, opener":
+    "One of a student's subjects, a page with no split, above the rows that leave as they're scrolled.",
+  "Student/TalkScreen.swift: asking":
+    "Asking for a person, a task with no split. The ask itself always goes on.",
+  "Student/Tests/OwnTestScreen.swift: starting":
+    "A test before it starts, a task with no split; the start itself goes on.",
+  "Student/Work/OwnWorkScreen.swift: flow, recorder":
+    "Something to hand in, a page with no split: its recording ends, and what's written is saved.",
+  "Student/Work/WorkFiles.swift: opening":
+    "A document's tile, whose only request is the copy it's about to show: another tap asks again.",
+  "Today/StudentDay.swift: opener":
+    "A student's Today, which has no split, above the rows that leave as they're scrolled.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Music/RhythmTapperActivity.swift: calibration":

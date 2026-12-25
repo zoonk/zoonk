@@ -35,22 +35,19 @@ private struct SchoolMenu: View {
     if let current = sessions.here.school {
       if choices.count > 1 {
         Menu {
-          Picker(selection: chosen) {
-            ForEach(choices) { choice in
-              VStack {
-                Text(verbatim: choice.school.name)
-                if let jobs = choice.school.jobs { Text(verbatim: jobs) }
-              }
-              .tag(choice.id)
+          ForEach(choices) { choice in
+            Toggle(isOn: isOpen(choice)) {
+              Text(verbatim: choice.school.name)
+              if let jobs = choice.school.jobs { Text(verbatim: jobs) }
             }
-          } label: {
-            Text("Open another school", tableName: "Places")
           }
-          .pickerStyle(.inline)
-          .labelsVisibility(.hidden)
         } label: {
           name(of: current, isMenu: true)
         }
+        .menuSwitches()
+        // The bar's own style would move the name in from the page's edge.
+        .menuStyle(.button)
+        .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: current.name))
         .accessibilityHint(Text("Open another school", tableName: "Places"))
       } else {
@@ -59,15 +56,11 @@ private struct SchoolMenu: View {
     }
   }
 
-  private var chosen: Binding<String> {
+  private func isOpen(_ choice: Choice) -> Binding<Bool> {
     Binding {
-      choices.first {
-        $0.person.id == sessions.here.currentID && $0.school.id == sessions.here.school?.id
-      }?.id ?? ""
-    } set: { id in
-      if let choice = choices.first(where: { $0.id == id }) {
-        sessions.open(school: choice.school.id, as: choice.person)
-      }
+      choice.person.id == sessions.here.currentID && choice.school.id == sessions.here.school?.id
+    } set: { _ in
+      sessions.open(school: choice.school.id, as: choice.person)
     }
   }
 
@@ -108,6 +101,8 @@ private struct WidthCap: Layout {
 }
 
 private struct AccountMenu: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
   @Environment(SchoolSessions.self) private var sessions
 
   let person: PersonHere
@@ -116,7 +111,22 @@ private struct AccountMenu: View {
     let name = person.who.name ?? ""
 
     Menu {
-      Section(name) {
+      Section(who) {
+        if person.who.kind == .student { StudentMenuItems() }
+
+        if let email = person.who.email {
+          Button {
+            router.show(
+              sheet: HelpPage(person: person, email: email, dependencies: dependencies))
+          } label: {
+            Label {
+              Text("Help", tableName: "Places", comment: "[support] Writes to Zoonk's team.")
+            } icon: {
+              Image(systemName: "lifepreserver")
+            }
+          }
+        }
+
         Button {
           sessions.signOut(person)
         } label: {
@@ -132,6 +142,12 @@ private struct AccountMenu: View {
     }
     .accessibilityLabel(
       Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in"))
+  }
+
+  /// Which account this is, when the name alone doesn't say.
+  private var who: String {
+    let email = person.who.email == person.who.name ? nil : person.who.email
+    return [person.who.name, email].compactMap(\.self).joined(separator: "\n")
   }
 }
 

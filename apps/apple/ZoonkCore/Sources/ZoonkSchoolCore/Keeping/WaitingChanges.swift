@@ -1,0 +1,329 @@
+import Foundation
+import Observation
+import ZoonkCore
+
+/// One thing somebody did that the school doesn't have yet.
+public struct Waiting<Content: Codable & Sendable>: Codable, Sendable {
+  /// Its `Idempotency-Key`: the same however often it's sent, and another as soon as `content` says
+  /// something else.
+  public let key: UUID
+  public let kind: String
+  /// What it's about, such as one class's attendance on one day. Said again, it takes the place of
+  /// what waited there.
+  public let place: String
+  /// Whose it is, a `PersonHere.ownerID`.
+  public let owner: String
+  /// The class or the test, for the words about what isn't sent yet.
+  public let label: String
+  public let saidAt: Date
+  public let content: Content
+  /// A try didn't get through, so it's only on this device for now.
+  public fileprivate(set) var wasTried = false
+}
+
+extension Waiting: Equatable where Content: Equatable {}
+
+/// Something that waits, whatever its kind.
+public protocol WaitingChange: Sendable {
+  var key: UUID { get }
+  var kind: String { get }
+  var place: String { get }
+  var owner: String { get }
+  var label: String { get }
+  var saidAt: Date { get }
+  var wasTried: Bool { get }
+}
+
+extension Waiting: WaitingChange {}
+
+/// What the school did with one.
+public enum Sent<Content: Sendable>: Sendable {
+  /// It has it, or its office does.
+  case saved
+  /// It never will.
+  case refused
+  /// Nothing yet. It goes again.
+  case notYet
+  /// It stays here as `Content`, for its person to say something about first.
+  case asks(Content)
+}
+
+/// A kind of change a device keeps until there's a signal. The API needs a key for each.
+@MainActor
+public protocol WaitingKind<Content>: Sendable {
+  associatedtype Content: Codable & Sendable
+
+  var name: String { get }
+  /// False while it waits for an answer from its person.
+  func isReady(_ content: Content) -> Bool
+  /// Throws what `SchoolsClient` throws, which `WaitingChanges` reads as every kind's: only what one
+  /// kind answers in its own way is caught here.
+  func send(
+    _ waiting: Waiting<Content>, as session: AuthenticatedSession
+  ) async throws -> Sent<Content>
+}
+
+extension WaitingKind {
+  public func isReady(_ content: Content) -> Bool { true }
+}
+
+public struct RefusedChange: Identifiable, Sendable {
+  public let id: UUID
+  public let kind: String
+  public let place: String
+  public let label: String
+  let owner: String
+}
+
+/// Everything done with no signal, sealed on the device until the school has it. In memory first, so
+/// a screen never waits for the disk, and sent one at a time in the order it was said: a slow line
+/// carries one.
+///
+/// Only the person who did it sees it or sends it. One whose session the school ended finds it again
+/// when they're back within two days, and one who signs out leaves nothing.
+@MainActor
+@Observable
+public final class WaitingChanges {
+  private static let prefix = "waiting:"
+
+  private var all: [any WaitingChange] = []
+  private var allRefused: [RefusedChange] = []
+  /// After each round, whether something still has to be sent.
+  @ObservationIgnored public var whenWaiting: (Bool) -> Void = { _ in }
+
+  @ObservationIgnored private let kinds: [String: any WaitingKind]
+  @ObservationIgnored private let kept: KeptThings
+  @ObservationIgnored private let sessions: SchoolSessions
+  @ObservationIgnored private let now: () -> Date
+  @ObservationIgnored private var loading: Task<Void, Never>?
+  @ObservationIgnored private var isLoaded = false
+  /// Who signed out here, by their `PersonHere.id`, and whose what was still being read was.
+  @ObservationIgnored private var signedOut: Set<UUID> = []
+  @ObservationIgnored private var forgotten: Set<String> = []
+  @ObservationIgnored private var sending: Task<Void, Never>?
+
+  public init(
+    kinds: [any WaitingKind], kept: KeptThings, sessions: SchoolSessions,
+    now: @escaping () -> Date = { Date() }
+  ) {
+    self.kinds = Dictionary(uniqueKeysWithValues: kinds.map { ($0.name, $0) })
+    self.kept = kept
+    self.sessions = sessions
+    self.now = now
+    sessions.whenSignedOut { [weak self] in self?.forgetAll(of: $0) }
+  }
+
+  /// What waits here of whoever's screens these are, the first said first. Another person signed in
+  /// on the same device has theirs sent, and never shown.
+  public var own: [any WaitingChange] {
+    sessions.current.map { left(by: $0) } ?? []
+  }
+
+  /// The ones of theirs the school turned down, until the screen has said so.
+  public var refused: [RefusedChange] {
+    allRefused.filter { $0.owner == sessions.current?.ownerID }
+  }
+
+  public func left(by person: PersonHere) -> [any WaitingChange] {
+    all.filter { $0.owner == person.ownerID }
+  }
+
+  public func own<Kind: WaitingKind>(_ kind: Kind) -> [Waiting<Kind.Content>] {
+    own.filter { $0.kind == kind.name }.compactMap { $0 as? Waiting<Kind.Content> }
+  }
+
+  public var hasSomethingToSend: Bool { all.contains(where: canGo) }
+
+  public func acknowledge(_ change: RefusedChange) {
+    allRefused.removeAll { $0.id == change.id }
+  }
+
+  /// Reads what an earlier run of the app left, once.
+  public func load() async {
+    if loading == nil { loading = Task { await readAll() } }
+    await loading?.value
+  }
+
+  private func readAll() async {
+    var left: [any WaitingChange] = []
+
+    for kind in kinds.values {
+      // What can't be read stays on the disk for the next opening.
+      left += (try? await read(kind)) ?? []
+    }
+
+    all = left.filter { !forgotten.contains($0.owner) }.sorted { $0.saidAt < $1.saidAt }
+    isLoaded = true
+  }
+
+  private func read<Kind: WaitingKind>(_ kind: Kind) async throws -> [any WaitingChange] {
+    try await kept.read(Waiting<Kind.Content>.self, prefix: "\(Self.prefix)\(kind.name):")
+  }
+
+  /// Keeps what whoever is signed in just said and sends it. `content` is given what still waited
+  /// about the same thing.
+  public func put<Kind: WaitingKind>(
+    _ kind: Kind, place: String, label: String,
+    content: @escaping (_ before: Waiting<Kind.Content>?) -> Kind.Content
+  ) {
+    guard let person = sessions.current else { return }
+    let owner = person.ownerID
+
+    let put = { [self] in
+      // They may have signed out while the disk was read.
+      guard !signedOut.contains(person.id) else { return }
+      let before = find(kind.name, owner, place) as? Waiting<Kind.Content>
+      replace(
+        Waiting(
+          key: UUID(), kind: kind.name, place: place, owner: owner, label: label, saidAt: now(),
+          content: content(before), wasTried: before?.wasTried ?? false))
+      send()
+    }
+
+    if isLoaded {
+      put()
+    } else {
+      Task {
+        await load()
+        put()
+      }
+    }
+  }
+
+  /// Takes back what the school no longer needs, such as the answers of a test that's over.
+  public func drop(_ kind: some WaitingKind, where isGone: (_ place: String) -> Bool) {
+    for one in all where one.kind == kind.name && isGone(one.place) { remove(one) }
+  }
+
+  private func forgetAll(of person: PersonHere) {
+    signedOut.insert(person.id)
+    if !isLoaded { forgotten.insert(person.ownerID) }
+    all.removeAll { $0.owner == person.ownerID }
+    allRefused.removeAll { $0.owner == person.ownerID }
+    kept.forgetAll(of: person.ownerID)
+  }
+
+  /// Sends everything that can go now, and returns once each was tried.
+  public func sendAll() async {
+    await send().value
+  }
+
+  /// Asked again while one round goes on, it's the same round.
+  @discardableResult
+  public func send() -> Task<Void, Never> {
+    if let sending { return sending }
+    let round = Task { await sendEach() }
+    sending = round
+    return round
+  }
+
+  private func sendEach() async {
+    defer { sending = nil }
+    await load()
+    var tried: Set<UUID> = []
+
+    // Read again each time: what was drawn from the list may have been said again since.
+    while let next = all.first(where: { !tried.contains($0.key) && canGo($0) }),
+      let kind = kinds[next.kind]
+    {
+      tried.insert(next.key)
+      guard await send(next, of: kind) else { break }
+    }
+
+    whenWaiting(hasSomethingToSend)
+  }
+
+  private func canGo(_ one: any WaitingChange) -> Bool {
+    guard session(of: one.owner) != nil, let kind = kinds[one.kind] else { return false }
+    return isReady(one, of: kind)
+  }
+
+  private func isReady<Kind: WaitingKind>(_ one: any WaitingChange, of kind: Kind) -> Bool {
+    (one as? Waiting<Kind.Content>).map { kind.isReady($0.content) } ?? false
+  }
+
+  private func session(of owner: String) -> AuthenticatedSession? {
+    sessions.here.people.first { $0.ownerID == owner }?.session
+  }
+
+  /// False when the line is down, for the others too.
+  private func send<Kind: WaitingKind>(_ change: any WaitingChange, of kind: Kind) async -> Bool {
+    guard let one = change as? Waiting<Kind.Content>, let session = session(of: one.owner) else {
+      return true
+    }
+
+    var isLineUp = true
+    let sent: Sent<Kind.Content>
+
+    do {
+      sent = try await kind.send(one, as: session)
+    } catch {
+      isLineUp = error as? APIError != .network
+      if error as? APIError == .unauthorized { await sessions.expire(session) }
+      sent = Self.read(error)
+    }
+
+    // An answer to something said again since changes nothing.
+    guard latest(one)?.key == one.key else { return isLineUp }
+
+    switch sent {
+    case .saved:
+      remove(one)
+    case .refused:
+      remove(one)
+      allRefused.append(
+        RefusedChange(
+          id: one.key, kind: one.kind, place: one.place, label: one.label, owner: one.owner))
+    case .notYet:
+      var tried = one
+      tried.wasTried = true
+      all = all.map { $0.key == one.key ? tried : $0 }
+    case .asks(let content):
+      replace(
+        Waiting(
+          key: UUID(), kind: one.kind, place: one.place, owner: one.owner, label: one.label,
+          saidAt: one.saidAt, content: content))
+    }
+
+    return isLineUp
+  }
+
+  /// What went wrong, of any kind of change.
+  private static func read<Content>(_ error: any Error) -> Sent<Content> {
+    switch error {
+    case is HeldForOffice: .saved
+    // Somebody else is signed in where it went, or it's asked for later. Nothing is wrong with it.
+    case let refusal as SchoolRefusal: refusal.isForLater ? .notYet : .refused
+    case APIError.notFound: .refused
+    default: .notYet
+    }
+  }
+
+  private func find(_ kind: String, _ owner: String, _ place: String) -> (any WaitingChange)? {
+    all.first { $0.kind == kind && $0.owner == owner && $0.place == place }
+  }
+
+  private func latest(_ one: any WaitingChange) -> (any WaitingChange)? {
+    find(one.kind, one.owner, one.place)
+  }
+
+  private func replace(_ next: Waiting<some Codable & Sendable>) {
+    if let before = latest(next) { all.removeAll { $0.key == before.key } }
+    all.append(next)
+    kept.keep(next, as: name(of: next), of: next.owner)
+  }
+
+  private func remove(_ one: any WaitingChange) {
+    all.removeAll { $0.key == one.key }
+    kept.forget(name(of: one))
+  }
+
+  private func name(of one: any WaitingChange) -> String {
+    "\(Self.prefix)\(one.kind):\(one.owner):\(one.place)"
+  }
+}
+
+extension SchoolRefusal {
+  /// Nothing is wrong with what was sent: it goes again.
+  var isForLater: Bool { reason == "otherPerson" || isTooManyTries }
+}

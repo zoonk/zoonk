@@ -9,15 +9,18 @@ public struct SchoolRefusal: Error, Decodable, Hashable, Sendable {
   public let reason: String?
   /// Whose name the words need, such as who is signed in here.
   public let name: String?
+  /// What the school has now, of something somebody else changed first.
+  public let now: JSONValue?
 
-  public init(code: String, reason: String? = nil, name: String? = nil) {
+  public init(code: String, reason: String? = nil, name: String? = nil, now: JSONValue? = nil) {
     self.code = code
     self.reason = reason
     self.name = name
+    self.now = now
   }
 
-  /// The person proves it's them first, and the same request goes again.
-  public var needsSecondStep: Bool { code == "SECOND_STEP_NEEDED" }
+  /// What was sent isn't what the operation takes.
+  public var isUnfit: Bool { code == "VALIDATION_ERROR" }
   /// Too many wrong tries for one day.
   public var isTooManyTries: Bool { code == "TOO_MANY_TRIES" }
   /// The school's plan is over, so nothing changes there.
@@ -31,10 +34,11 @@ public struct SchoolRefusal: Error, Decodable, Hashable, Sendable {
     let details = try? error.nestedContainer(keyedBy: Keys.self, forKey: .details)
     reason = try? details?.decodeIfPresent(String.self, forKey: .reason)
     name = try? details?.decodeIfPresent(String.self, forKey: .name)
+    now = try? details?.decodeIfPresent(JSONValue.self, forKey: .now)
   }
 
   private enum Keys: CodingKey {
-    case error, code, details, reason, name
+    case error, code, details, reason, name, now
   }
 }
 
@@ -53,7 +57,7 @@ public enum SchoolAnswer<Value: Sendable>: Sendable {
 
 extension SchoolAnswer: Equatable where Value: Equatable {}
 
-extension SessionCache where Session == SchoolSessions {
+extension SessionCache {
   /// Sends a change and reads `domains` again once it's saved. A refusal is an answer of its own, for
   /// the screen to say why.
   public func change<Value: Sendable>(

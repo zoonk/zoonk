@@ -745,11 +745,8 @@ enum MaterialPhoto {
     file: URL, thumbnail: Data?
   ) {
     let size = image.size
-    let scale = min(1, longSide / max(size.width, size.height, 1))
 
-    guard
-      let data = redrawn(image, to: CGSize(width: size.width * scale, height: size.height * scale))
-        .jpegData(compressionQuality: 0.8)
+    guard let data = image.jpeg(longSide: longSide)
     else {
       throw CocoaError(.fileWriteUnknown)
     }
@@ -761,21 +758,10 @@ enum MaterialPhoto {
 
     let side: CGFloat = 96
     let thumbScale = side / max(min(size.width, size.height), 1)
-    let thumbnail = redrawn(
-      image, to: CGSize(width: size.width * thumbScale, height: size.height * thumbScale))
+    let thumbnail = image.redrawn(
+      to: CGSize(width: size.width * thumbScale, height: size.height * thumbScale))
 
     return (file, thumbnail.jpegData(compressionQuality: 0.7))
-  }
-
-  /// Drawn upright at `size` points, one pixel each.
-  nonisolated private static func redrawn(_ image: UIImage, to size: CGSize) -> UIImage {
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    format.opaque = true
-
-    return UIGraphicsImageRenderer(size: size, format: format).image { _ in
-      image.draw(in: CGRect(origin: .zero, size: size))
-    }
   }
 }
 

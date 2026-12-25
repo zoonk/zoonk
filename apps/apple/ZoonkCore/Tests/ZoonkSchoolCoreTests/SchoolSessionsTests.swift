@@ -109,6 +109,22 @@ struct SchoolSessionsTests {
     #expect(sessions.current == nil)
   }
 
+  @Test func nobodyLeavesEveryDeviceBeforeTheSchoolHeardIt() async throws {
+    let sessions = SchoolSessions(api: api, store: store)
+    api.people = ["teacher": .teacher]
+    try await sessions.open(NewSchoolSession(token: "teacher", door: .account))
+    let teacher = try #require(sessions.current)
+
+    api.failure = .network
+    await #expect(throws: APIError.network) { try await sessions.signOutEverywhere(teacher) }
+    #expect(sessions.current == teacher)
+
+    // Another device ended this session first.
+    api.failure = .unauthorized
+    try await sessions.signOutEverywhere(teacher)
+    #expect(sessions.current == nil)
+  }
+
   @Test func whatTheSchoolChangedShowsOnReturn() async throws {
     let sessions = SchoolSessions(api: api, store: store)
     api.people = ["teacher": .teacher]
@@ -125,36 +141,6 @@ struct SchoolSessionsTests {
 
 @MainActor
 struct SchoolAnswerTests {
-  @Test func aSecondStepRunsWhatWaitedOnceTheyPassed() async throws {
-    let step = SecondStep()
-    var tries = 0
-
-    async let value = step.around {
-      tries += 1
-      if tries == 1 { throw SchoolRefusal(code: "SECOND_STEP_NEEDED") }
-      return "health note"
-    }
-
-    while !step.isAsked { await Task.yield() }
-    step.settle(passed: true)
-    #expect(try await value == "health note")
-    #expect(!step.isAsked)
-  }
-
-  @Test func twoReadsAskOnceAndClosingTheSheetRefusesBoth() async {
-    let step = SecondStep()
-    let refusal = SchoolRefusal(code: "SECOND_STEP_NEEDED")
-    let first = Task { try await step.around { () -> Int in throw refusal } }
-    let second = Task { try await step.around { () -> Int in throw refusal } }
-
-    for _ in 0..<100 { await Task.yield() }
-    #expect(step.isAsked)
-    step.settle(passed: false)
-    await #expect(throws: refusal) { try await first.value }
-    await #expect(throws: refusal) { try await second.value }
-    #expect(!step.isAsked)
-  }
-
   @Test func aRefusalAndAChangeHeldForTheOfficeAreAnswers() async throws {
     let api = SessionAPI()
     api.people = ["teacher": .teacher]
@@ -208,7 +194,7 @@ private final class FullStore: PeopleHereStoring {
 }
 
 @MainActor
-private final class SessionAPI: SchoolSessionAPI {
+final class SessionAPI: SchoolSessionAPI {
   var people: [String: SchoolPerson] = [:]
   var failure: APIError?
   private var left: Set<String> = []
@@ -223,26 +209,31 @@ private final class SessionAPI: SchoolSessionAPI {
     left.insert(session.bearerToken)
   }
 
+  func leaveEverywhere(_ session: AuthenticatedSession) async throws {
+    if let failure { throw failure }
+    left.insert(session.bearerToken)
+  }
+
   func waitUntilLeft(_ token: String) async {
     while !left.contains(token) { await Task.yield() }
   }
 }
 
 extension SchoolPerson {
-  fileprivate static let teacher = SchoolPerson(
+  static let teacher = SchoolPerson(
     kind: .adult, accountID: "account", name: "Grace Lin", schools: [.named("riverbend")])
 
-  fileprivate static func student(_ name: String) -> SchoolPerson {
+  static func student(_ name: String) -> SchoolPerson {
     SchoolPerson(kind: .student, name: name, schools: [.named("riverbend", person: name)])
   }
 
-  fileprivate static func family(_ name: String) -> SchoolPerson {
+  static func family(_ name: String) -> SchoolPerson {
     SchoolPerson(kind: .family, name: name, schools: [.named("school-\(name)", person: name)])
   }
 }
 
 extension SchoolHere {
-  fileprivate static func named(_ id: String, person: String = "person") -> SchoolHere {
+  static func named(_ id: String, person: String = "person") -> SchoolHere {
     SchoolHere(id: id, name: id, personID: person, place: "US-OR", timeZone: "America/Los_Angeles")
   }
 }

@@ -22,7 +22,7 @@ struct RecordButton: View {
                 "Stops a recording. Hints tell the learner to press it by this name.")
             // The clock moves every second, so it stays out of the button's name.
             PlanDate.stopwatch(
-              from: startedAt, to: startedAt.addingTimeInterval(VoiceRecorder.maxDuration)
+              from: startedAt, to: startedAt.addingTimeInterval(recorder.maxDuration)
             )
             .monospacedDigit()
             .opacity(0.7)
