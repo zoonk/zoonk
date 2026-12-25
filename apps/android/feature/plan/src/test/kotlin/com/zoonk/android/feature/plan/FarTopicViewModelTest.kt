@@ -5,13 +5,13 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.unknownValue
 import com.zoonk.api.models.SkillOutline
 import com.zoonk.api.models.SkillOutlineChapter
 import com.zoonk.api.models.SkillOutlineGeneration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -19,13 +19,10 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
@@ -40,11 +37,8 @@ class FarTopicViewModelTest {
     private val django = topic("6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1e02", "Django")
     private val chapters = listOf(SkillOutlineChapter(UUID.fromString(CHAPTER_LATER), "Routes and views"))
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun stop() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
     fun openingATopicAndRetryingAFailedReadWriteNothing() =

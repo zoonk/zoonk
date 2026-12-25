@@ -3,6 +3,7 @@ package com.zoonk.android.feature.player
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPhase
@@ -15,17 +16,12 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PlayableLibraryStep
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -42,9 +38,7 @@ class UnplayableStepTest {
     private val dispatcher = StandardTestDispatcher()
     private val sessions = FakeSession(AuthenticatedSession("ana", "token-a", "local-a"))
 
-    @Before fun main() = Dispatchers.setMain(dispatcher)
-
-    @After fun reset() = Dispatchers.resetMain()
+    @get:Rule val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test fun anActivityTheAppCantDrawAndAKindItDoesntKnowArePassedAndNamedAtCompletion() =
         runTest(dispatcher) {

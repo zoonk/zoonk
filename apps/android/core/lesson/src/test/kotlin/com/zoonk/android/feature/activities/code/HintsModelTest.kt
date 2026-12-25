@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.code
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.EventTracker
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.MutationResult
 import com.zoonk.api.models.ActivityHint
 import com.zoonk.api.models.ActivityHintFocus
@@ -10,19 +11,15 @@ import com.zoonk.api.models.ActivityHintRequest
 import com.zoonk.api.models.ActivityHintRequestWork
 import com.zoonk.api.models.ActivityHintRequestWorkSql
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.time.Clock
@@ -53,15 +50,8 @@ class HintsModelTest {
             ActivityHintRequestWorkSql(ActivityHintRequestWorkSql.Kind.SQL, "", null),
         )
 
-    @Before
-    fun start() {
-        Dispatchers.setMain(dispatcher)
-    }
-
-    @After
-    fun stop() {
-        Dispatchers.resetMain()
-    }
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun hint(
         text: String,

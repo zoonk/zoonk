@@ -5,6 +5,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.feature.language.ReadingScriptApi
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.player.engine.LessonAction
@@ -14,19 +15,14 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -43,9 +39,7 @@ class ReadingScriptReloadTest {
             .copy(targetLanguage = "sr", readingScript = ReadingScript.CYRL)
     private val api = FakeLessonPlayerApi(LessonLoad.Ready(cyrillic))
 
-    @Before fun main() = Dispatchers.setMain(dispatcher)
-
-    @After fun reset() = Dispatchers.resetMain()
+    @get:Rule val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test fun checkedScreensKeepTheirAnswersAndTheOpenOneStartsCleanInTheNewLetters() =
         runTest(dispatcher) {

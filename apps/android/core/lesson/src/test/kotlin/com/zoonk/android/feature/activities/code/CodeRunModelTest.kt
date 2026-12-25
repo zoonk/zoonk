@@ -1,24 +1,21 @@
 package com.zoonk.android.feature.activities.code
 
 import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.ui.components.Limit
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.time.Clock
 import java.util.UUID
@@ -42,15 +39,8 @@ class CodeRunModelTest {
 
     private val printed = ProgramRun(null, "", "hello\n", ProgramStop.Done, runId = "ec8eedd5-7adf-48aa-b686-ed38e40340b5")
 
-    @Before
-    fun start() {
-        Dispatchers.setMain(dispatcher)
-    }
-
-    @After
-    fun stop() {
-        Dispatchers.resetMain()
-    }
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private fun CodeRunModel.run(
         code: String,
