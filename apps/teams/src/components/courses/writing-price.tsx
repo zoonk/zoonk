@@ -8,6 +8,13 @@ import { type z } from "zod";
 
 export type WritingCost = z.output<typeof seeWritingCost.output>;
 
+const WHOLE_AMOUNTS_FROM = 1000;
+
+/** An estimate of $82.80 reads as if we knew it to the cent. */
+function roundEstimate(cents: number): number {
+  return cents < WHOLE_AMOUNTS_FROM ? cents : Math.round(cents / 100) * 100;
+}
+
 /**
  * `lessons` is how many, when somebody can count them. `asTheyGo`: the first are written now and the others as people
  * get to them, so it's the most it comes to.
@@ -24,12 +31,12 @@ export function useWritingPrice({ currency, kind, lessonCents }: WritingCost) {
       });
     }
 
-    const price = formatPrice(lessonCents * (lessons ?? 1), currency, locale);
+    const price = formatPrice(roundEstimate(lessonCents * (lessons ?? 1)), currency, locale);
 
     if (asTheyGo) {
       return t({
         description:
-          "Beside the button that gives a long course. Its lessons are written as people get to them. {price} is what all of them cost, such as $61.20.",
+          "Beside the button that gives a long course. Its lessons are written as people get to them. {price} is what all of them cost, such as $61.",
         message: "About {price} if somebody finishes it",
         values: { price },
       });
