@@ -42,9 +42,9 @@ struct StudyAPI: StudyAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.getToday(query: .init(timeZone: timeZone)) {
       case .ok(let response):
-        return .goal(try StudyJSON.recode(try response.body.json))
+        return .goal(try PracticeJSON.recode(try response.body.json))
       case .notFound(let response):
-        let problem: TodayProblem = try StudyJSON.recode(try response.body.json)
+        let problem: TodayProblem = try PracticeJSON.recode(try response.body.json)
 
         guard problem.error.code == "NO_ACTIVE_GOAL" else {
           throw APIError.notFound
@@ -52,7 +52,7 @@ struct StudyAPI: StudyAPIClient {
 
         return .noGoal
       case .conflict(let response):
-        let problem: TodayProblem = try StudyJSON.recode(try response.body.json)
+        let problem: TodayProblem = try PracticeJSON.recode(try response.body.json)
 
         if problem.error.code == "PLAN_NOT_READY", let goal = problem.error.details?.goal {
           return .preparing(goalID: goal.id, displayName: goal.displayName)
@@ -224,7 +224,7 @@ struct StudyAPI: StudyAPIClient {
         query: .init(timeZone: TimeZone.current.identifier))
       {
       case .ok(let response):
-        return try StudyJSON.recode(try response.body.json)
+        return try PracticeJSON.recode(try response.body.json)
       case .notFound:
         return nil
       case .unauthorized:
@@ -256,7 +256,7 @@ struct StudyAPI: StudyAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.getLanguageToday(path: .init(goalId: goalID)) {
       case .ok(let response):
-        return try StudyJSON.recode(try response.body.json)
+        return try PracticeJSON.recode(try response.body.json)
       case .unauthorized:
         throw APIError.unauthorized
       case .notFound:
@@ -279,17 +279,13 @@ struct StudyAPI: StudyAPIClient {
         await moments?.hear(missions.flatMap { OnboardingMissions($0.value1) })
         return .answered
       case .conflict(let response):
-        let problem: APIProblem = try StudyJSON.recode(try response.body.json)
-
-        guard problem.error.code == "UPLOAD_ALREADY_READ" else {
+        guard try response.body.json.error.code == "UPLOAD_ALREADY_READ" else {
           throw APIError.unavailable
         }
 
         return .alreadyRead
       case .unprocessableContent(let response):
-        let problem: APIProblem = try StudyJSON.recode(try response.body.json)
-
-        guard problem.error.code == "UPLOAD_UNREADABLE" else {
+        guard try response.body.json.error.code == "UPLOAD_UNREADABLE" else {
           throw APIError.unavailable
         }
 

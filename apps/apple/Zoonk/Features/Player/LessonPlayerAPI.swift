@@ -338,7 +338,7 @@ struct LessonPlayerAPI: Sendable {
       }
 
       let block = completion.studyBlock.flatMap {
-        try? StudyJSON.recode($0, as: BlockMoment.self)
+        try? PracticeJSON.recode($0, as: BlockMoment.self)
       }
 
       var day = block?.day ?? DayResult(completion)

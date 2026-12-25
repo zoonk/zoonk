@@ -18,10 +18,8 @@ struct TodayView: Decodable, Equatable, Sendable {
       case learn
     }
 
-    let examDocument: ExamDocument
     let id: String
     let kind: Kind
-    let title: String
   }
 
   /// Core picks the one notice Today shows, the most pressing first.
@@ -128,14 +126,6 @@ enum UploadAnswer: Equatable, Sendable {
   case unreadable
 }
 
-struct APIProblem: Decodable, Sendable {
-  struct Body: Decodable, Sendable {
-    let code: String
-  }
-
-  let error: Body
-}
-
 struct TodayProblem: Decodable, Sendable {
   struct Body: Decodable, Sendable {
     struct Details: Decodable, Sendable {
@@ -158,8 +148,6 @@ struct TodayProblem: Decodable, Sendable {
 struct LanguageTodayView: Decodable, Equatable, Sendable {
   struct Pronunciation: Decodable, Equatable, Sendable {
     let count: Int
-    /// The first few.
-    let words: [String]
   }
 
   struct Speaking: Decodable, Equatable, Sendable {
@@ -170,7 +158,6 @@ struct LanguageTodayView: Decodable, Equatable, Sendable {
   }
 
   let pronunciation: Pronunciation?
-  let speaking: Speaking?
 }
 
 /// A lesson the learner skipped, which leaves the path for the Plan's "Skipped": one tap on Undo

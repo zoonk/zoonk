@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// What one of the learner's weeks added up to.
 typealias WeeklyRecap = Components.Schemas.WeeklyRecap
 
 /// Main's `TodayWeekSheet`: the week behind Today's row. Its time, each day's share of it, then a
@@ -189,7 +188,6 @@ private struct WeekColumns: View {
   }
 }
 
-/// A gain over the week before, in progress blue after an up arrow.
 private struct WeekGain: View {
   let text: String
 

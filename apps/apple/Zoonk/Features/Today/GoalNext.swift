@@ -70,7 +70,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   }
 
   init(_ next: Components.Schemas.GoalNext) throws {
-    self = try StudyJSON.recode(next)
+    self = try PracticeJSON.recode(next)
   }
 
   /// The block, or a dated mock and the stage's mistakes on their own while the goal has no block

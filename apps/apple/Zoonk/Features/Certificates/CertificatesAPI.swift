@@ -20,7 +20,7 @@ struct CertificatesAPI: CertificatesAPIClient {
     try await clients.perform(token: token) { client in
       switch try await client.listCertificates() {
       case .ok(let response):
-        return try StudyJSON.recode(try response.body.json.certificates)
+        return try PracticeJSON.recode(try response.body.json.certificates)
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
@@ -44,7 +44,7 @@ struct CertificatesAPI: CertificatesAPIClient {
       case .ok(let response):
         return try response.body.json.certificates.map { certificate in
           ClaimedCertificate(
-            facts: try StudyJSON.recode(certificate), wasShown: certificate.shownAt != nil)
+            facts: try PracticeJSON.recode(certificate), wasShown: certificate.shownAt != nil)
         }
       case .conflict: return []
       case .unauthorized: throw APIError.unauthorized

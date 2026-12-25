@@ -250,7 +250,7 @@ final class CheckpointDuelTests: XCTestCase {
       Components.Schemas.StudyBlockCompletion.self,
       from: JSONSerialization.data(withJSONObject: payload))
     state.finished(completion)
-    let moment: BlockMoment = try StudyJSON.recode(completion)
+    let moment: BlockMoment = try PracticeJSON.recode(completion)
 
     XCTAssertEqual(
       state.resultBeats(for: load.checkpoint, moment: moment),

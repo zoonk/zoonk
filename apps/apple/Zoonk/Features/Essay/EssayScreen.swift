@@ -514,7 +514,7 @@ private struct EssayContent: View {
 
       switch result {
       case .done(let completion):
-        return .finished(try? StudyJSON.recode(completion, as: BlockMoment.self))
+        return .finished(try? PracticeJSON.recode(completion, as: BlockMoment.self))
       case .failed: return .failed
       case .obsolete: return nil
       }

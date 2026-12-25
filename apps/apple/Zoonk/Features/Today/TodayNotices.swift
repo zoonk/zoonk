@@ -145,7 +145,6 @@ extension Text {
   }
 }
 
-/// A prompt's sheet, which Today presents.
 private struct TodayPromptSheet<Details: View, Actions: View>: View {
   var failed = false
   var tracksInsets = true

@@ -52,7 +52,7 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
 
 extension StudyMission {
   init?(_ mission: Components.Schemas.StudyMission) {
-    guard let mission = try? StudyJSON.recode(mission, as: StudyMission.self) else {
+    guard let mission = try? PracticeJSON.recode(mission, as: StudyMission.self) else {
       return nil
     }
 

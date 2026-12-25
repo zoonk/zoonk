@@ -67,7 +67,7 @@ struct TodayGoalView: View {
         notice
         UnfinishedGoalSection()
         status(isBeside: isBeside)
-        TodayPracticeSection(goalID: view.goal.id, language: language, mockIsNext: mockIsNext)
+        TodayPracticeSection(goalID: view.goal.id, mockIsNext: mockIsNext)
       }
       .bottomBar(note: isBeside ? nil : barNote) {
         if !isBeside { actions }
@@ -219,7 +219,6 @@ struct TodayGoalView: View {
     }
   }
 
-  /// How far the learner got in the lesson that comes next.
   private var lessonShare: Double {
     guard case .study(let next) = view.next, let stop = next.next, stop.kind == .lesson else {
       return 0
