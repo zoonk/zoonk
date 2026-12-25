@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- [button] Reads a pile of paper tests with the phone's camera. -->
+    <string name="school_tests_read">Read the tests</string>
+    <string name="school_tests_ask_cards">Ask with cards</string>
+    <!-- Read by a screen reader: %1$d of %2$d students. -->
+    <string name="school_tests_did_it" tools:ignore="PluralsCandidate">%1$d of %2$d did it</string>
+    <string name="school_tests_camera">The tests, through this phone’s camera</string>
+    <string name="school_tests_camera_off">The camera is off here. Turn it on to read the tests.</string>
+    <string name="school_tests_first">Hold the phone over the first test</string>
+    <!-- One row of a paper test the camera couldn't be sure of. -->
+    <string name="school_tests_which">Question %1$d: which one is it?</string>
+    <string name="school_tests_row">The row on the paper</string>
+    <!-- [answer-status] A question a student didn't answer. -->
+    <string name="school_tests_blank">Blank</string>
+    <string name="school_tests_again">Read this sheet again</string>
+    <string name="school_tests_whose">Whose test is this?</string>
+    <string name="school_tests_top">The top of the sheet</string>
+    <string name="school_tests_students">Students</string>
+    <string name="school_tests_skip">Skip this sheet</string>
+    <string name="school_tests_nothing_marked">Nothing is marked on this one</string>
+    <!-- A student who missed the test. -->
+    <string name="school_tests_was_away">Wasn’t here</string>
+    <!-- A student who was there and answered nothing. -->
+    <string name="school_tests_left_blank">Left it blank</string>
+    <!-- %1$s is a student and %2$d a page of their test. -->
+    <string name="school_tests_missing">%1$s: page %2$d is missing</string>
+    <!-- How many tests of a pile were read. -->
+    <string name="school_tests_count" tools:ignore="PluralsCandidate">%1$d read</string>
+    <string name="school_tests_already">Already read</string>
+    <string name="school_tests_page">Page %1$d of %2$d</string>
+    <plurals name="school_tests_to_check">
+        <item quantity="one">%d written answer to check</item>
+        <item quantity="other">%d written answers to check</item>
+    </plurals>
+    <!-- A student's points in a test, of how many there were. -->
+    <string name="school_tests_score">%1$d of %2$d</string>
+    <string name="school_tests_not_in_class">This sheet isn’t from this class</string>
+    <!-- A sheet from another test. %1$s is its name and %2$s its class. -->
+    <string name="school_tests_other">This one is from “%1$s”, %2$s</string>
+    <string name="school_tests_unknown">This sheet is from another test</string>
+    <string name="school_tests_file">Read a file from a scanner</string>
+    <string name="school_tests_file_nothing">There’s no sheet of this test in that file</string>
+    <!-- %1$s is a class. -->
+    <string name="school_tests_not_saved">A test from %1$s wasn’t saved. Read it again.</string>
+</resources>

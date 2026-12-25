@@ -135,6 +135,12 @@ describe("taking attendance", () => {
     await take(atSameTime, { [ava]: "excused", [ben]: "unexcused" }, { by: "office" });
 
     await expect(listCodes()).resolves.toStrictEqual({ Ava: "excused", Ben: "tardy" });
+
+    // The teacher took it first, and hears who said the other thing since.
+    await expect(take(later, { [ava]: "tardy", [ben]: "tardy" })).resolves.toMatchObject({
+      now: { takenBy: "Olga Rossi" },
+      reason: "changed",
+    });
   });
 
   it("tells nobody about a wrong tap put right in time, and closes one already told", async () => {

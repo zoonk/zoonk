@@ -107,9 +107,9 @@ private fun SeeMeetingTimesOutputTaken.How.icon(): Int =
 @StringRes
 private fun SeeMeetingTimesOutputTaken.How.words(): Int =
     when (this) {
-        SeeMeetingTimesOutputTaken.How.PHONE -> R.string.school_family_meet_phone
-        SeeMeetingTimesOutputTaken.How.VIDEO -> R.string.school_family_meet_video
-        else -> R.string.school_family_meet_in_person
+        SeeMeetingTimesOutputTaken.How.PHONE -> R.string.school_meetings_phone
+        SeeMeetingTimesOutputTaken.How.VIDEO -> R.string.school_meetings_video
+        else -> R.string.school_meetings_in_person
     }
 
 /** The one they have, with where it is, and what gives it back. */

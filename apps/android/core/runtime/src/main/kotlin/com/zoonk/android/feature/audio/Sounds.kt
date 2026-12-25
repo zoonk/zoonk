@@ -27,7 +27,8 @@ data class SoundHapticStep(
  */
 class Sounds(
     context: Context,
-    private val speech: SpeechPlayer,
+    /** The app is saying something. */
+    private val isTalking: () -> Boolean,
 ) {
     private val context = context.applicationContext
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -75,10 +76,7 @@ class Sounds(
 
     private fun id(cue: SoundCue): Int = ids.getOrPut(cue) { pool.load(context, cue.resource, 1) }
 
-    private fun appAudioPlaying(): Boolean {
-        val state = speech.playback.value?.state
-        return state == SpeechState.Playing || state == SpeechState.Loading || audio?.activeRecordingConfigurations?.isNotEmpty() == true
-    }
+    private fun appAudioPlaying(): Boolean = isTalking() || audio?.activeRecordingConfigurations?.isNotEmpty() == true
 
     private fun feel(
         steps: List<SoundHapticStep>,

@@ -73,11 +73,13 @@ interface SchoolSessionApi {
     suspend fun leave(session: AuthenticatedSession)
 }
 
-/** Where [PeopleHere] is kept. Both throw [IOException]. */
+/** Where [PeopleHere] is kept. Everything throws [IOException]. */
 interface PeopleHereFile {
     suspend fun read(): PeopleHere
 
     suspend fun write(here: PeopleHere)
+
+    suspend fun delete()
 }
 
 /** The way in someone just passed. */
@@ -92,7 +94,7 @@ data class NewSession(
 /**
  * The only writer of who is signed in. [onLeft] runs on the main thread for each session that ends here, before anything draws
  * without it, so nothing of one person is left for the next: a phone goes from hand to hand in a classroom. [onSignedOut] runs
- * for one who logged out, whose unsent work goes too. However else a session ends, that stays, sealed, for the same person.
+ * for one who logged out, whose copies of the day go too. What they did and the school doesn't have yet stays, sealed, for them.
  *
  * Call it on the main thread.
  */
@@ -110,6 +112,9 @@ class SchoolSessions(
     val state: StateFlow<SchoolSessionState> = mutableState.asStateFlow()
 
     private var here = PeopleHere()
+
+    /** Whose sessions the disk has. Null while nobody knows, since a file that can't be read may hold anyone's. */
+    private var onDisk: Set<AuthenticatedSession>? = null
     private val writing = Mutex()
     private var restored = false
 
@@ -125,10 +130,12 @@ class SchoolSessions(
         if (restored) return
         restored = true
         val kept =
-            try {
-                file.read()
-            } catch (_: IOException) {
-                PeopleHere()
+            writing.withLock {
+                try {
+                    file.read().also { onDisk = it.sessions }
+                } catch (_: IOException) {
+                    PeopleHere()
+                }
             }
         // Someone may have signed in while the file was read.
         if (state.value != SchoolSessionState.Restoring) return
@@ -184,7 +191,8 @@ class SchoolSessions(
                 who,
                 endsAt,
             )
-        val stay = here.people.filter { staysBeside(it, person) }
+        val (stay, gone) = here.people.partition { staysBeside(it, person) }
+        gone.forEach { tellLeft(it.session) }
         keep(
             here.copy(
                 people = stay + person,
@@ -273,15 +281,28 @@ class SchoolSessions(
         publish(next)
         scope.launch {
             writing.withLock {
+                // The last word, whichever change gets here last.
+                val last = here
                 try {
-                    // The last word, whichever change gets here last.
-                    file.write(here)
+                    file.write(last)
+                    onDisk = last.sessions
                 } catch (_: IOException) {
-                    // In memory until the app closes, and then they sign in again.
+                    // In memory until the app closes. Whoever left can't be found there then, so everyone signs in again.
+                    if (onDisk?.let(last.sessions::containsAll) != true) deleteFile()
                 }
             }
         }
     }
+
+    private suspend fun deleteFile() =
+        try {
+            file.delete()
+            onDisk = emptySet()
+        } catch (_: IOException) {
+            // The next change tries again.
+        }
+
+    private val PeopleHere.sessions get() = people.mapTo(mutableSetOf()) { it.session }
 
     private fun publish(next: PeopleHere) {
         val left = here.people.map { it.session } - next.people.map { it.session }.toSet()

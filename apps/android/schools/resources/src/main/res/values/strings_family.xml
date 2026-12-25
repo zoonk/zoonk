@@ -5,8 +5,6 @@
     <string name="school_family_cannot_read">This phone can’t read it aloud</string>
     <!-- Read by a screen reader before the name of the language a message was written in, on the button that shows it as it was. -->
     <string name="school_family_as_written">As it was written</string>
-    <string name="school_family_sent">Sent</string>
-    <string name="school_family_not_sent">That didn’t get through. Try again.</string>
     <!-- The school's messages no longer come to this phone or address, by the family's own tap. -->
     <string name="school_family_stopped">Stopped</string>
     <!-- A message's link opens nothing: it was taken back, or isn't theirs to read. -->
@@ -14,16 +12,9 @@
     <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
     <string name="school_family_send_file">Send a photo or a file</string>
     <string name="school_family_send_another">Send another</string>
-    <string name="school_family_send">Send</string>
     <string name="school_family_voice">Answer by voice</string>
     <string name="school_family_voice_stop">Stop recording</string>
     <string name="school_family_write_answer">Answer the school</string>
-    <!-- How a meeting happens. -->
-    <string name="school_family_meet_in_person">At school</string>
-    <!-- How a meeting happens. -->
-    <string name="school_family_meet_phone">By phone</string>
-    <!-- How a meeting happens. -->
-    <string name="school_family_meet_video">By video</string>
     <string name="school_family_meet_another">Another time</string>
     <!-- [button] Cancels a meeting with a teacher. -->
     <string name="school_family_meet_cancel">Can’t go</string>
@@ -59,11 +50,8 @@
     <string name="school_family_away_known">The school knows</string>
     <string name="school_family_away_asked">The school asked you about this day. Answer their message.</string>
     <string name="school_family_away_no_classes">There’s no school on those days.</string>
-    <string name="school_family_notes">Teachers’ notes</string>
     <string name="school_family_teachers">Write to a teacher</string>
-    <string name="school_family_your_message">Your message</string>
     <string name="school_family_yours">Your family</string>
-    <string name="school_family_change_failed">That didn’t save. Try again.</string>
     <string name="school_family_reach">How we reach you</string>
     <string name="school_family_reach_off">Messages don’t arrive here</string>
     <!-- %1$s is a phone, an email or a person. -->
@@ -90,14 +78,6 @@
     <string name="school_family_first_name">First name</string>
     <string name="school_family_last_name">Last name</string>
     <string name="school_family_relation">Who they are to the child</string>
-    <string name="school_family_mother">Mother</string>
-    <string name="school_family_father">Father</string>
-    <string name="school_family_grandmother">Grandmother</string>
-    <string name="school_family_grandfather">Grandfather</string>
-    <string name="school_family_aunt">Aunt</string>
-    <string name="school_family_uncle">Uncle</string>
-    <!-- An adult who answers for a child. -->
-    <string name="school_family_guardian">Guardian</string>
     <string name="school_family_known">What everyone with your child knows</string>
     <string name="school_family_known_add">Add an allergy or a medicine</string>
     <!-- To a parent, under what the school tells teachers about their child, such as an allergy. -->

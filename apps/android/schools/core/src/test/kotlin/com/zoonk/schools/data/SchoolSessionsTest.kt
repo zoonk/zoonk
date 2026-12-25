@@ -93,6 +93,7 @@ class SchoolSessionsTest {
 
             assertEquals("Ava", sessions.person)
             assertEquals(listOf("grace", "mara"), left)
+            assertEquals("the school hears each one ended", listOf("grace", "mara"), api.left)
             assertEquals(listOf("ava"), file.kept.people.map { it.session.bearerToken })
         }
 
@@ -164,6 +165,39 @@ class SchoolSessionsTest {
             assertNull(sessions.current)
             assertEquals(emptyList<PersonHere>(), file.kept.people)
         }
+
+    @Test
+    fun `someone who left a phone with no room to write it down isn't there at the next opening`() {
+        test { sessions ->
+            sessions.open(AVA)
+            file.isFull = true
+            sessions.signOut()
+        }
+        api.isOffline = true
+        test { assertNull(it.person) }
+    }
+
+    @Test
+    fun `whoever is in a file that couldn't be read isn't there after somebody else came in`() {
+        test { it.open(GRACE) }
+        file.isUnreadable = true
+        test { sessions ->
+            file.isFull = true
+            sessions.open(AVA)
+        }
+        file.isUnreadable = false
+        test { assertNull(it.person) }
+    }
+
+    @Test
+    fun `a phone with no room keeps who was there when nobody left`() {
+        test { sessions ->
+            sessions.open(MARA)
+            file.isFull = true
+            sessions.open(MARA_THERE)
+        }
+        test { assertEquals("mara", it.current?.bearerToken) }
+    }
 
     @Test
     fun `an answer about someone who left meanwhile doesn't bring them back`() =

@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -32,10 +35,12 @@ import org.robolectric.Shadows.shadowOf
 
 object ShellTest {
     lateinit var navigator: AppNavigator
+    var summary by mutableStateOf(everyPlace)
     val viewModelsCreated = mutableMapOf<String, Int>()
     val viewModelsCleared = mutableListOf<String>()
 
     fun reset() {
+        summary = everyPlace
         viewModelsCreated.clear()
         viewModelsCleared.clear()
     }
@@ -83,7 +88,7 @@ fun ShellTestHost(summary: LearnerSummary = everyPlace) {
 class ShellTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ShellTestHost() }
+        setContent { ShellTestHost(ShellTest.summary) }
     }
 }
 

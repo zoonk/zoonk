@@ -1,5 +1,6 @@
 package com.zoonk.schools.today
 
+import com.zoonk.schools.api.models.ClassState
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
 import java.time.Duration
 import java.time.Instant
@@ -50,4 +51,19 @@ internal fun pickNow(
         later = (ahead + untimed).filter { meeting -> current.none { it === meeting } },
         untaken = over.filter { it.isUntaken && it.rollKey !in shown }.distinctBy { it.rollKey },
     )
+}
+
+/** How it went is asked while the class packs up. */
+private val WRAP_UP = Duration.ofMinutes(10)
+
+internal enum class DayStep { Attendance, HowItWent }
+
+/** A class's one next step on the phone. */
+internal fun stepOf(
+    meeting: ListTodayOutputMeetingsInner,
+    now: Instant,
+): DayStep? {
+    if (meeting.isUntaken) return DayStep.Attendance
+    val isEnding = meeting.end?.let { it.minus(WRAP_UP) <= now } ?: false
+    return DayStep.HowItWent.takeIf { meeting.classSubjectId != null && meeting.state == ClassState.PLANNED && isEnding }
 }

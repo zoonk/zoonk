@@ -1,4 +1,4 @@
-package com.zoonk.schools.attendance
+package com.zoonk.schools.ui
 
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
@@ -20,7 +20,7 @@ import java.time.ZoneOffset
 /** Any day from [first] to [last], in Material's own calendar. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PickDay(
+fun PickDay(
     day: LocalDate,
     first: LocalDate,
     last: LocalDate,

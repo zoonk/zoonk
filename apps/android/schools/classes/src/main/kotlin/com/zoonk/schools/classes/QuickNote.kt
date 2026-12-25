@@ -83,7 +83,7 @@ internal fun QuickNote(
         footer = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (isSerious) Note(R.string.school_note_contact_told, MaterialTheme.colorScheme.onSurfaceVariant)
-                if (model.hasFailed) Note(R.string.school_note_not_saved, MaterialTheme.colorScheme.error)
+                if (model.hasFailed) Note(R.string.school_not_saved, MaterialTheme.colorScheme.error)
                 Button(
                     onClick = { kind?.let { model.save(NewNote(personId, it, words.text.toString().trim(), familySees)) } },
                     Modifier.fillMaxWidth(),

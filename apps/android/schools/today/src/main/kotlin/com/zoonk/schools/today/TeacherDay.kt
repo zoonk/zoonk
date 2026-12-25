@@ -11,7 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,8 +71,10 @@ internal fun TeacherDay(
     read: ListTodayOutput,
     onPhone: List<Waiting<RollOnPhone>>,
     isOffline: Boolean,
+    howItWent: HowItWentViewModel,
     navigator: SchoolNavigator,
 ) {
+    var aboutKey by rememberSaveable { mutableStateOf<String?>(null) }
     val now by rememberNow()
     val today = remember(read, onPhone) { read.withOwn(onPhone) }
     val day = pickNow(today.meetings, now)
@@ -100,11 +105,15 @@ internal fun TeacherDay(
         ClassCard(
             meeting,
             schoolOf(meeting.schoolId),
+            // Kept attendance goes by itself when there's a signal. The diary doesn't.
+            step = stepOf(meeting, now).takeUnless { it == DayStep.HowItWent && isOffline },
             onAttendance = { takeAttendance(meeting) },
             // With no signal, attendance is all there is to open.
             onOpen = if (isOffline) null else ({ openClass(meeting) }),
+            onHowItWent = { aboutKey = meeting.key },
         )
     }
+    today.meetings.firstOrNull { it.key == aboutKey }?.let { HowItWentSheet(it, howItWent, onClose = { aboutKey = null }) }
 
     if (day.current.isEmpty() && next != null) {
         val zone = today.schools.firstOrNull { it.id == next.schoolId }?.timeZone ?: "UTC"
@@ -123,7 +132,7 @@ internal fun TeacherDay(
         MeetingRow(
             meeting,
             clock = clocks[meeting.schoolId],
-            clashes = today.meetings.any { it !== meeting && overlaps(it, meeting) },
+            clashes = today.meetings.any { it.key != meeting.key && overlaps(it, meeting) },
             school = schoolOf(meeting.schoolId),
             onOpen = { if (isOffline && meeting.roll != null) takeAttendance(meeting) else openClass(meeting) },
         )
@@ -181,8 +190,10 @@ private fun ToCheck(
 private fun ClassCard(
     meeting: ListTodayOutputMeetingsInner,
     school: ShownSchool?,
+    step: DayStep?,
     onAttendance: () -> Unit,
     onOpen: (() -> Unit)?,
+    onHowItWent: () -> Unit,
 ) {
     TopCard {
         CardHead(
@@ -209,13 +220,25 @@ private fun ClassCard(
                 Text(count, style = MaterialTheme.typography.titleSmall)
             }
         }
-        if (meeting.roll != null && meeting.roll?.taken == null) {
-            Button(onAttendance, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
-                Text(stringResource(R.string.school_today_take_attendance))
+        when (step) {
+            DayStep.Attendance -> {
+                Button(onAttendance, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                    Text(stringResource(R.string.school_today_take_attendance))
+                }
             }
-        } else if (onOpen != null) {
-            OutlinedButton(onOpen, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
-                Text(stringResource(R.string.school_today_open_class))
+
+            DayStep.HowItWent -> {
+                Button(onHowItWent, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                    Text(stringResource(R.string.school_today_how_it_went))
+                }
+            }
+
+            null -> {
+                if (onOpen != null) {
+                    OutlinedButton(onOpen, Modifier.fillMaxWidth(), size = ButtonSize.Large) {
+                        Text(stringResource(R.string.school_today_open_class))
+                    }
+                }
             }
         }
     }
@@ -307,6 +330,8 @@ private fun MeetingRow(
         },
     )
 }
+
+private val ListTodayOutputMeetingsInner.key get() = "$classId:$classSubjectId:$day:$sessionSlot"
 
 /** The day with what this phone took since it was read, sent or not. */
 private fun ListTodayOutput.withOwn(onPhone: List<Waiting<RollOnPhone>>): ListTodayOutput {

@@ -18,6 +18,7 @@ import com.zoonk.schools.api.apis.PeopleApi
 import com.zoonk.schools.api.apis.ResultsApi
 import com.zoonk.schools.api.apis.TasksApi
 import com.zoonk.schools.api.apis.TeachingApi
+import com.zoonk.schools.api.apis.TestSheets
 import com.zoonk.schools.api.apis.WorkApi
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
@@ -48,5 +49,6 @@ class SchoolsServices(
     val results: ResultsApi by lazy { retrofit.create() }
     val tasks: TasksApi by lazy { retrofit.create() }
     val teaching: TeachingApi by lazy { retrofit.create() }
+    val testSheets: TestSheets by lazy { retrofit.create() }
     val work: WorkApi by lazy { retrofit.create() }
 }

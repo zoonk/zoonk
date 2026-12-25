@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -33,10 +34,9 @@ import com.zoonk.schools.data.AttendanceStore
 import com.zoonk.schools.data.TodayStore
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.PAGE_WIDTH
 import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
-
-private val PAGE_WIDTH = 720.dp
 
 /** Whoever is signed in opens on their own day, and only theirs is asked for. */
 @Composable
@@ -77,18 +77,19 @@ private fun AdultDay(
     val isOffline = fresh == LoadState.Failed(ApiError.Network)
     val worksHere = who.schools.any { it.roles.isNotEmpty() }
     val hasFamily = who.schools.any { it.isFamily }
+    val howItWent = viewModel { HowItWentViewModel(store) }
     when {
         worksHere && hasFamily -> {
             // Collected out here so both are asked for at once.
             val children by store.family.collectShown()
             OwnDay(store.teacher, modifier) {
-                TeacherDay(it, onPhone, isOffline, navigator)
+                TeacherDay(it, onPhone, isOffline, howItWent, navigator)
                 (children as? LoadState.Loaded)?.let { loaded -> FamilyDay(loaded.value, who.schools, family, isOnly = false) }
             }
         }
 
         worksHere -> {
-            OwnDay(store.teacher, modifier) { TeacherDay(it, onPhone, isOffline, navigator) }
+            OwnDay(store.teacher, modifier) { TeacherDay(it, onPhone, isOffline, howItWent, navigator) }
         }
 
         hasFamily -> {

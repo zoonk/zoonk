@@ -448,6 +448,10 @@ msgctxt "6GuMBB"
 msgid "Matches the expected output"
 msgstr "正しい出力と一致しています"
 
+msgctxt "6KmiUZ"
+msgid "The camera is off here. Turn it on to read the tests."
+msgstr "カメラがオフです。答案を読み取るには、オンにしてください。"
+
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -1189,6 +1193,11 @@ msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "カメラがオフです。オンにするか、クラスのコードを使ってね。"
 
+#. %1$s is a class.
+msgctxt "Jx2x0r"
+msgid "A test from {arg1} wasn’t saved. Read it again."
+msgstr "{arg1}の答案を1枚保存できませんでした。もう一度読み取ってください。"
+
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1685,6 +1694,10 @@ msgstr "{arg1}の学習計画を作成しています"
 msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, other {まず{arg1}レッスンを作成するため、数分かかります。}}"
+
+msgctxt "S1k3-6"
+msgid "The camera is off here. Turn it on to read the cards."
+msgstr "カメラがオフです。カードを読み取るには、オンにしてください。"
 
 #. Removes the selected atom
 msgctxt "S5rysV"
@@ -3172,6 +3185,11 @@ msgstr "{arg1}、実行結果にこの行がありません"
 msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "この章から始める"
+
+#. How far one table got in a race. %2$s is a share, such as 40%.
+msgctxt "sRE4RD"
+msgid "Table {arg1}: {arg2}"
+msgstr "{arg1}班：{arg2}"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"

@@ -448,6 +448,10 @@ msgctxt "6GuMBB"
 msgid "Matches the expected output"
 msgstr "Corrisponde al risultato atteso"
 
+msgctxt "6KmiUZ"
+msgid "The camera is off here. Turn it on to read the tests."
+msgstr "La fotocamera qui è disattivata. Attivala per leggere le verifiche."
+
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
 msgctxt "6L_Man"
@@ -1189,6 +1193,11 @@ msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "La fotocamera qui è disattivata. Attivala o usa il codice della tua classe."
 
+#. %1$s is a class.
+msgctxt "Jx2x0r"
+msgid "A test from {arg1} wasn’t saved. Read it again."
+msgstr "Una verifica di {arg1} non è stata salvata. Leggila di nuovo."
+
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1685,6 +1694,10 @@ msgstr "Stiamo creando il tuo piano per {arg1}"
 msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, one {Prima prepariamo {arg1} lezione, quindi ci vogliono alcuni minuti.} many {Prima prepariamo {arg1} lezioni, quindi ci vogliono alcuni minuti.} other {Prima prepariamo {arg1} lezioni, quindi ci vogliono alcuni minuti.}}"
+
+msgctxt "S1k3-6"
+msgid "The camera is off here. Turn it on to read the cards."
+msgstr "La fotocamera qui è disattivata. Attivala per leggere i cartellini."
 
 #. Removes the selected atom
 msgctxt "S5rysV"
@@ -3172,6 +3185,11 @@ msgstr "{arg1}, manca nel tuo risultato"
 msgctxt "sMeiIL"
 msgid "Start from this chapter"
 msgstr "Inizia da questo capitolo"
+
+#. How far one table got in a race. %2$s is a share, such as 40%.
+msgctxt "sRE4RD"
+msgid "Table {arg1}: {arg2}"
+msgstr "Tavolo {arg1}: {arg2}"
 
 #. Describes how often essay practice comes in the learner's plan.
 msgctxt "sY5rHa"

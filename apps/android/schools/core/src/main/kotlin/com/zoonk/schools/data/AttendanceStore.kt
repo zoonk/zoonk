@@ -171,7 +171,7 @@ class AttendanceStore(
                 ),
                 roll.codes,
                 roll.languages,
-                roll.students.associate { it.enrollmentId to it.name.short },
+                roll.students.associate { it.enrollmentId to it.name.kept },
                 here,
                 roll.students.size,
             )

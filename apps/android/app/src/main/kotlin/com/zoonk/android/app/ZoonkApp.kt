@@ -322,6 +322,32 @@ internal data class ShownLearner(
     }
 }
 
+/** The active goal the window last read, saved with it: a learner can have none, unlike one whose goals aren't read yet. */
+private data class ShownGoal(
+    val isRead: Boolean = false,
+    val id: String? = null,
+) {
+    companion object {
+        val Saver = listSaver<ShownGoal, Any?>({ listOf(it.isRead, it.id) }, { ShownGoal(it[0] as Boolean, it[1] as String?) })
+    }
+}
+
+/** Every way a goal starts or becomes the active one ends in the summary, so the tabs follow it from there. */
+@Composable
+private fun FollowsActiveGoal(
+    navigator: AppNavigator,
+    summary: LearnerSummary?,
+) {
+    var shown by rememberSaveable(stateSaver = ShownGoal.Saver) { mutableStateOf(ShownGoal()) }
+    val current = summary?.let { ShownGoal(isRead = true, id = it.activeGoalId?.toString()) }
+
+    LaunchedEffect(navigator, current) {
+        if (current == null) return@LaunchedEffect
+        if (shown.isRead && shown != current) navigator.activeGoalChanged()
+        shown = current
+    }
+}
+
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun AppShell(
@@ -333,6 +359,8 @@ fun AppShell(
     visitor: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    FollowsActiveGoal(navigator, summary)
+
     val snackbarAnchors = remember { SnackbarAnchors() }
     val entries =
         navigator.rememberEntries(

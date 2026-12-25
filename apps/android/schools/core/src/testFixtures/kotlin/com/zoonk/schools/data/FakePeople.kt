@@ -6,6 +6,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.api.ApiJson
 import com.zoonk.schools.api.models.WhoAmIOutput
 import kotlinx.coroutines.CompletableDeferred
+import java.io.IOException
 
 /** Who the school says somebody is, as its API answers. */
 fun who(
@@ -47,9 +48,17 @@ class FakeSessionApi(
 class MemoryPeople(
     var kept: PeopleHere = PeopleHere(),
 ) : PeopleHereFile {
-    override suspend fun read() = kept
+    var isFull = false
+    var isUnreadable = false
+
+    override suspend fun read() = if (isUnreadable) throw IOException("The key didn't answer") else kept
 
     override suspend fun write(here: PeopleHere) {
+        if (isFull) throw IOException("No room left")
         kept = here
+    }
+
+    override suspend fun delete() {
+        kept = PeopleHere()
     }
 }

@@ -103,7 +103,7 @@ export function PapersScreen({
       }
       back={back}
       bar={<YearBar isWholeYear={isWholeYear} papers={papers} />}
-      readout={
+      action={
         !isYearly && (
           <NativeSelect
             aria-label={words.term}

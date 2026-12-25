@@ -195,7 +195,7 @@ private fun SaidAway(
             )
         }
     }
-    if (model.problem?.change == ChildViewModel.TAKE_BACK) InlineFailure(stringResource(R.string.school_family_not_sent))
+    if (model.problem?.change == ChildViewModel.TAKE_BACK) InlineFailure(stringResource(R.string.school_messages_failed))
 }
 
 @Composable
@@ -208,7 +208,7 @@ private fun Details(
     DaysAtSchool(details.days)
     if (details.notes.isNotEmpty()) {
         val today = child.today.day.toJavaLocalDate()
-        Section(stringResource(R.string.school_family_notes), details.notes) { note ->
+        Section(stringResource(R.string.school_student_notes), details.notes) { note ->
             ListRow(
                 headline = { Text(note.words ?: note.kind.shownName()) },
                 supporting = listRowDescription(listOf(note.kind.shownName().takeIf { note.words != null }, note.writtenBy).factsLine()),
@@ -268,13 +268,13 @@ private fun WriteSheet(
     teacher: SeeTeachersOutputInner,
     onClose: () -> Unit,
 ) {
-    val label = stringResource(R.string.school_family_your_message)
+    val label = stringResource(R.string.school_messages_words)
     FamilySheet(
         title = teacher.name,
-        action = stringResource(R.string.school_family_send),
+        action = stringResource(R.string.school_messages_send),
         busy = model.busy != null,
         canSend = model.words.text.isNotBlank(),
-        problem = model.problem?.let { stringResource(R.string.school_family_not_sent) },
+        problem = model.problem?.let { stringResource(R.string.school_messages_failed) },
         onSend = { model.write(UUID.fromString(teacher.id)) },
         onClose = onClose,
     ) {

@@ -31,8 +31,7 @@ class AnswerSoundsTest {
         compose.setContent {
             val hostView = LocalView.current
             SideEffect { view = hostView }
-            val speech = previewSpeech()
-            val sounds = remember(hostView, speech) { Sounds(hostView.context, speech) }
+            val sounds = remember(hostView) { Sounds(hostView.context, isTalking = { false }) }
             CompositionLocalProvider(LocalStoryHost provides StoryHost(sounds = sounds, soundsOn = { false })) {
                 rememberAnswerSounds(check.value?.let { false }, check.value)
             }
