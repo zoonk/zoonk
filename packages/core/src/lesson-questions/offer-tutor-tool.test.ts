@@ -19,6 +19,7 @@ import { keepRequestReads } from "../_test-utils/keep-request-reads";
 import { mockSession } from "../_test-utils/mock-session";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
 import * as subscription from "../learner/facts/subscription";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { askBuddy } from "./_test-utils/ask-buddy";
@@ -83,12 +84,8 @@ const MOCK_QUESTIONS: Record<(typeof MOCK_AREAS)[number], number> = {
   Philosophy: 2,
 };
 
-const MOCK_STRUCTURE = {
-  formats: [],
+const MOCK_STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: MOCK_AREAS.map((name) => ({
       day: null,
@@ -100,7 +97,6 @@ const MOCK_STRUCTURE = {
     timeLimitMinutes: 36,
     totalQuestions: 18,
   },
-  rules: [],
   subjects: MOCK_AREAS.map((name) => ({
     citation: { passage: "From the notice.", sourceId: "source" },
     name,
@@ -108,7 +104,7 @@ const MOCK_STRUCTURE = {
     topics: [],
     weight: null,
   })),
-};
+});
 
 async function examSetup({
   areas = MOCK_AREAS,

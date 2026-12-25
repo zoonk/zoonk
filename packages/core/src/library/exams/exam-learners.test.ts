@@ -19,6 +19,7 @@ import {
   specialtyBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
 import { parsePlanSettings } from "../../plans/path/plan-state";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import {
   countActiveSourceGoals,
   linkGoalToExamBlueprint,
@@ -85,10 +86,7 @@ describe(linkGoalToExamBlueprint, () => {
     const original = await examBlueprintFixture({
       language: "en",
       name: "ENEM",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: ["English", "Spanish"].map((name) => ({
           choiceGroup: "Foreign language",
           citation: { passage: "English or Spanish", sourceId: "notice" },
@@ -97,7 +95,7 @@ describe(linkGoalToExamBlueprint, () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const blueprint = await choiceBlueprintFixture();
@@ -156,7 +154,7 @@ describe(linkGoalToExamBlueprint, () => {
     const [pte, other, goal, unread] = await Promise.all([
       examBlueprintFixture({
         name: "PTE Academic",
-        structure: { formats: [], mock: null, rules: [], subjects: [], testedLanguage },
+        structure: blueprintStructure({ testedLanguage }),
       }),
       examBlueprintFixture(),
       goalFixture({ kind: "exam", title: "PTE Academic 65", userId: user.id }),

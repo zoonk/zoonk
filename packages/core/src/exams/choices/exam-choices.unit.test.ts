@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import { listWrittenTasks } from "../../library/exams/written-tasks";
 import { getWritingScope } from "../essays/_utils/writing-scope";
@@ -347,21 +348,21 @@ describe("an exam whose general part changes by specialty", () => {
   const general = (only?: string[]) => ({ group: GENERAL, ...(only && { onlyFor: only }) });
   const specialty = { choiceGroup: SPECIALTY, group: SPECIFIC };
 
-  const tjpb = examStructureSchema.parse({
-    formats: enem.formats,
-    mock: null,
-    rules: [],
-    subjects: [
-      subject("Língua Portuguesa", 10, general()),
-      subject("Ética e Gestão no Serviço Público", 5, general(["Judiciária"])),
-      subject("Noções de Informática", 5, general(["Judiciária", "Contabilidade"])),
-      subject("Raciocínio Lógico", 5, general(["Contabilidade"])),
-      subject("Raciocínio Lógico e Matemático", 10, general(["Banco de Dados"])),
-      subject("Judiciária", 40, specialty),
-      subject("Contabilidade", 40, specialty),
-      subject("Banco de Dados", 40, specialty),
-    ],
-  });
+  const tjpb = examStructureSchema.parse(
+    blueprintStructure({
+      formats: enem.formats,
+      subjects: [
+        subject("Língua Portuguesa", 10, general()),
+        subject("Ética e Gestão no Serviço Público", 5, general(["Judiciária"])),
+        subject("Noções de Informática", 5, general(["Judiciária", "Contabilidade"])),
+        subject("Raciocínio Lógico", 5, general(["Contabilidade"])),
+        subject("Raciocínio Lógico e Matemático", 10, general(["Banco de Dados"])),
+        subject("Judiciária", 40, specialty),
+        subject("Contabilidade", 40, specialty),
+        subject("Banco de Dados", 40, specialty),
+      ],
+    }),
+  );
 
   const pick = (option: string) => ({
     examChoices: [{ group: SPECIALTY, subjects: [option] }],
@@ -458,7 +459,9 @@ describe(findPartAreas, () => {
   });
 });
 
-function paper(day: number, kind: string, name: string) {
+type Section = NonNullable<ExamStructure["mock"]>["sections"][number];
+
+function paper(day: number, kind: "objective" | "written", name: string) {
   return { day, kind, minutes: 210, name, questions: null };
 }
 
@@ -477,29 +480,26 @@ describe("an exam in phases with a language to pick", () => {
   const PAPERS = ["Língua Portuguesa", "História do Brasil", "Economia", "Direito"];
 
   function cacd(objective: { day: number; name: string }[]) {
-    return examStructureSchema.parse({
-      formats: enem.formats,
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "", method: "raw" },
-        sections: [
-          ...objective.map(({ day, name }) => paper(day, "objective", name)),
-          ...PAPERS.map((name, index) => paper(index + 2, "written", `Prova escrita de ${name}`)),
-          paper(5, "written", LANGUAGE_PAPER),
+    return examStructureSchema.parse(
+      blueprintStructure({
+        formats: enem.formats,
+        mock: {
+          scoring: { description: "", method: "raw" },
+          sections: [
+            ...objective.map(({ day, name }) => paper(day, "objective", name)),
+            ...PAPERS.map((name, index) => paper(index + 2, "written", `Prova escrita de ${name}`)),
+            paper(5, "written", LANGUAGE_PAPER),
+          ],
+          totalQuestions: 240,
+        },
+        subjects: [
+          ...PAPERS.map((name) => subject(name, null, phases)),
+          subject("História Mundial", null, { group: "Primeira Fase" }),
+          subject("Língua Espanhola", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
+          subject("Língua Francesa", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
         ],
-        timeLimitMinutes: null,
-        totalQuestions: 240,
-      },
-      rules: [],
-      subjects: [
-        ...PAPERS.map((name) => subject(name, null, phases)),
-        subject("História Mundial", null, { group: "Primeira Fase" }),
-        subject("Língua Espanhola", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
-        subject("Língua Francesa", null, { choiceGroup: LANGUAGE, group: "Segunda Fase" }),
-      ],
-    });
+      }),
+    );
   }
 
   it("offers Geografia immediately and names the language paper by its picked subject without changing its task", () => {
@@ -590,7 +590,7 @@ describe("an exam in phases with a language to pick", () => {
   });
 });
 
-function sitting(name: string, extra: object = {}) {
+function sitting(name: string, extra: Partial<Section> = {}): Section {
   return { day: 1, kind: "objective", minutes: 60, name, questions: 30, ...extra };
 }
 
@@ -603,27 +603,25 @@ function writes(structure: ExamStructure, examSubjects: string[]) {
 }
 
 describe("the writing of a learner who prepares part of an exam", () => {
-  const essay = { citation, description: "Composition", kind: "essay", options: null };
+  const essay: ExamStructure["formats"][number] = {
+    citation,
+    description: "Composition",
+    kind: "essay",
+    options: null,
+  };
 
-  const exam = (sections: object[], format: object = essay) =>
-    examStructureSchema.parse({
-      formats: [format],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "", method: "raw" },
-        sections,
-        timeLimitMinutes: null,
-        totalQuestions: null,
-      },
-      rules: [],
-      subjects: [subject("Mathematics", 30), subject("English", 30)],
-    });
+  const exam = (sections: Section[], format = essay) =>
+    examStructureSchema.parse(
+      blueprintStructure({
+        formats: [format],
+        mock: { scoring: { description: "", method: "raw" }, sections },
+        subjects: [subject("Mathematics", 30), subject("English", 30)],
+      }),
+    );
 
   const papers = [sitting("Mathematics"), sitting("English")];
   const english = { count: 1, description: "Composition", subjects: ["English"] };
-  const written = { kind: "written", questions: null, tasks: [english] };
+  const written: Partial<Section> = { kind: "written", questions: null, tasks: [english] };
 
   it.each([
     ["an essay stated only as a format", exam(papers, { ...essay, sections: ["English"] })],

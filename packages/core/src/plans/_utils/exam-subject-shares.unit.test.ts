@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type PlanGraph } from "../path/plan-state";
 import { getAreaShares, getExamSubjectShares, getSkillAreaShares } from "./exam-subject-shares";
@@ -22,10 +23,7 @@ function graphOf(areas: string[]): PlanGraph {
   };
 }
 
-const enem: ExamStructure = {
-  formats: [],
-  mock: null,
-  rules: [],
+const enem: ExamStructure = blueprintStructure({
   subjects: [
     subject("Linguagens", 45),
     subject("Ciências Humanas", 45),
@@ -33,7 +31,7 @@ const enem: ExamStructure = {
     subject("Matemática", 45),
     subject("Redação", null),
   ],
-};
+});
 
 describe(getExamSubjectShares, () => {
   it("gives a subject without a count (the essay) an average subject's share", () => {
@@ -92,10 +90,7 @@ describe(getAreaShares, () => {
   });
 
   it("gives an area named by a subject's short name that subject's share", () => {
-    const oab: ExamStructure = {
-      formats: [],
-      mock: null,
-      rules: [],
+    const oab: ExamStructure = blueprintStructure({
       subjects: [
         {
           ...subject("Estatuto da Advocacia e da OAB e Código de Ética e Disciplina da OAB", 8),
@@ -103,7 +98,7 @@ describe(getAreaShares, () => {
         },
         subject("Filosofia do Direito", 2),
       ],
-    };
+    });
 
     expect(
       getAreaShares({
@@ -163,12 +158,8 @@ describe(getAreaShares, () => {
 });
 
 describe("a qualifying test in the plan", () => {
-  const prelims: ExamStructure = {
-    formats: [],
+  const prelims: ExamStructure = blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "",
         marking: [
@@ -203,12 +194,9 @@ describe("a qualifying test in the plan", () => {
         ],
       },
       sections: [],
-      timeLimitMinutes: null,
-      totalQuestions: null,
     },
-    rules: [],
     subjects: [subject("General Studies", 100), subject("CSAT", 80)],
-  };
+  });
 
   const graph = graphOf(["General Studies", "CSAT"]);
 

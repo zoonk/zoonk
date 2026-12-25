@@ -21,6 +21,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { startOwedExamWords } from "../sweeps/exam-wording-sweep-workflow";
 import { followUpsWorkflow } from "./follow-ups-workflow";
 
@@ -183,10 +184,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
   it("sweeps a leftover on a documents-language plan once and skips the clean plan", async () => {
     const exam = await examBlueprintFixture({
       language: "en",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "", sourceId: "notice" },
@@ -197,7 +195,7 @@ describe("placing pre-existing exam plans after their first wording", () => {
             weight: null,
           },
         ],
-      },
+      }),
     });
 
     const user = await userFixture();

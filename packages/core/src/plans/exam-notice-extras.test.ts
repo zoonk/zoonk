@@ -3,6 +3,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { examEdition } from "./_test-utils/exam-edition";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
@@ -15,10 +16,7 @@ async function createExam() {
   const [blueprint, user, library] = await Promise.all([
     examBlueprintFixture({
       edition: examEdition({ days: [], noticeUrl: "https://example.org/official-guide" }),
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "", sourceId: "notice" },
@@ -28,7 +26,7 @@ async function createExam() {
             weight: 1,
           },
         ],
-      },
+      }),
     }),
     userFixture(),
     planLibraryFixture({

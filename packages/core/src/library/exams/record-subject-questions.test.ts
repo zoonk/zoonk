@@ -2,6 +2,7 @@ import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { examStructureSchema } from "./blueprint-contract";
 import { findSubjectQuestionsLookup, recordSubjectQuestions } from "./record-subject-questions";
 
@@ -19,20 +20,16 @@ function subject(name: string) {
   };
 }
 
-const structure = {
+const structure = blueprintStructure({
   formats: [{ citation, description: "Quatro opções", kind: "multipleChoice", options: 4 }],
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "Um ponto por questão", method: "raw" },
     sections: [],
     timeLimitMinutes: 300,
     totalQuestions: 80,
   },
-  rules: [],
   subjects: [subject("Direito Civil"), subject("Direito Penal"), subject("Ética Profissional")],
-};
+});
 
 describe(recordSubjectQuestions, () => {
   it("looks up a shared exam's subject counts once, and the subjects then carry them", async () => {

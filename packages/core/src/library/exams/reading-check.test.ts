@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
 import { findReadingProblems } from "./reading-check";
 
@@ -33,10 +34,7 @@ function reading(subjects: { name: string; questions?: number | null }[]): Bluep
       timeZone: null,
       year: null,
     },
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    structure: blueprintStructure({
       subjects: subjects.map((subject) => ({
         citation: { passage: subject.name, sourceId: "notice" },
         group: null,
@@ -46,7 +44,7 @@ function reading(subjects: { name: string; questions?: number | null }[]): Bluep
         topics: [],
         weight: null,
       })),
-    },
+    }),
     topicFrequency: [],
   };
 }

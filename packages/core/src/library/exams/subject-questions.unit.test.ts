@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type ExamStructure } from "./blueprint-contract";
 import {
   getPastQuestionsSource,
@@ -13,12 +14,10 @@ function subject(name: string, questions: number | null = null) {
   return { citation, group: null, name, questions, shortName: null, topics: [], weight: null };
 }
 
-const oab: ExamStructure = {
+const oab: ExamStructure = blueprintStructure({
   formats: [{ citation, description: "Quatro opções", kind: "multipleChoice", options: 4 }],
-  mock: null,
-  rules: [],
   subjects: [subject("Direito Civil"), subject("Direito Processual Civil"), subject("Ética")],
-};
+});
 
 const looked: ExamStructure = {
   ...oab,

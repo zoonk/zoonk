@@ -5,6 +5,7 @@ import { studySessionPlanFixture } from "@zoonk/testing/fixtures/study-sessions"
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { finishFightsFixture } from "../../plans/_test-utils/finish-fights";
 
 export const SESSION_NOW = new Date("2026-09-30T12:00:00Z");
@@ -104,20 +105,15 @@ export async function reachedFightFixture({ itemsPerSkill }: { itemsPerSkill?: n
   return { ...fixture, boss, user };
 }
 
-export const NET_SCORED_EXAM_STRUCTURE = {
-  formats: [],
+export const NET_SCORED_EXAM_STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
     citations: [{ passage: "Each wrong answer cancels a right one.", sourceId: "source" }],
-    order: null,
     scoring: { description: "Wrong answers cancel right ones", method: "wrongCancelsRight" },
     sections: [],
     timeLimitMinutes: 180,
     totalQuestions: 120,
   },
-  rules: [],
-  subjects: [],
-};
+});
 
 export function statementContent(isTrue: boolean) {
   return {

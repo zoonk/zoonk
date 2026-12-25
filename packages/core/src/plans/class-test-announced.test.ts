@@ -8,6 +8,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
@@ -17,7 +18,7 @@ const TODAY = new Date("2026-10-08T00:00:00Z");
 const ANNOUNCEMENT =
   "A prof disse: vai ter questão de completar a tabela das organelas e uma dissertativa sobre osmose!";
 
-const NOTES_STRUCTURE = {
+const NOTES_STRUCTURE = blueprintStructure({
   formats: [
     {
       citation: { passage: ANNOUNCEMENT, sourceId: "notes" },
@@ -32,10 +33,7 @@ const NOTES_STRUCTURE = {
       options: null,
     },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 const OSMOSIS = "Osmose em células animais e vegetais";
 

@@ -9,6 +9,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { pickItemInMock } from "../../../_test-utils/shown-choice";
+import { blueprintStructure } from "../../../library/exams/_test-utils/exam-structure";
 import { sessionGoalFixture } from "../../../sessions/_test-utils/session-goal";
 import { toBlockPayload } from "../../../sessions/block-payload";
 import { getMock } from "../get-mock";
@@ -21,20 +22,14 @@ function mockStructure(
   method: "itemResponseTheory" | "raw" | "wrongCancelsRight",
   minutes: number,
 ) {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "How it's scored", method },
       sections: [{ day: null, kind: "objective", minutes, name: "Math", questions: 9 }],
       timeLimitMinutes: minutes,
       totalQuestions: 9,
     },
-    rules: [],
-    subjects: [],
-  };
+  });
 }
 
 const PAPER_MINUTES = 15;

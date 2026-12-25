@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { mockCandidate } from "./_test-utils/mock-candidate";
 import { satBank, satStructure } from "./_test-utils/sat-structure";
@@ -14,21 +15,14 @@ import {
 const citation = { passage: "", sourceId: "notice" };
 
 function structure(mock: Partial<NonNullable<ExamStructure["mock"]>>): ExamStructure {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "", method: "itemResponseTheory" },
       sections: [],
-      timeLimitMinutes: null,
-      totalQuestions: null,
       ...mock,
     },
-    rules: [],
     subjects: [{ citation, name: "Math", questions: 45, topics: [], weight: null }],
-  };
+  });
 }
 
 const ENEM = structure({

@@ -51,6 +51,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { NoObjectGeneratedError } from "ai";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { followWithOutdatedSummary, readFollowerDetails } from "../_test-utils/focus-test-follower";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
 import { getStartMock } from "../_test-utils/start-mock";
@@ -960,7 +961,7 @@ describe(freshnessWorkflow, () => {
     }));
 
     const [blueprint, course, skill] = await Promise.all([
-      examBlueprintFixture({ structure: { formats: [], mock: null, rules: [], subjects } }),
+      examBlueprintFixture({ structure: blueprintStructure({ subjects }) }),
       courseFixture(),
       skillFixture(),
     ]);

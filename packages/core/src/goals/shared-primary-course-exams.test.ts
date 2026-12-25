@@ -12,6 +12,7 @@ import { getStartedCourseScope } from "../library/curriculum/course-start-graph"
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { toGoalPlanGraph } from "../library/curriculum/goal-plan-graph";
 import { findReusableCurriculum } from "../library/curriculum/reusable-curriculum";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
 import { examEdition } from "./_test-utils/exam-edition";
@@ -40,10 +41,7 @@ async function sharedCourse({
         edition: examEdition(date),
         examDate: new Date(date),
         name: `Public exam ${index}`,
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [
             {
               citation: { passage: "Exam subjects", sourceId: "notice" },
@@ -53,7 +51,7 @@ async function sharedCourse({
               weight: 1,
             },
           ],
-        },
+        }),
       });
 
       const graph = {

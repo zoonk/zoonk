@@ -11,6 +11,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { onTestFinished, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { runPlanSetupTask } from "../../plans/plan-setup";
@@ -55,7 +56,7 @@ export const PLAN_SHOWN = {
 function concursoBlueprintFixture(subjects: readonly Pick<TestSubject, "name" | "questions">[]) {
   return examBlueprintFixture({
     name: "Concurso",
-    structure: {
+    structure: blueprintStructure({
       formats: [
         {
           citation: CITATION,
@@ -64,14 +65,12 @@ function concursoBlueprintFixture(subjects: readonly Pick<TestSubject, "name" | 
           options: null,
         },
       ],
-      mock: null,
       pastQuestions: {
         checkedAt: new Date().toISOString(),
         edition: null,
         source: { title: null, url: "https://example.com/exam" },
         subjects: subjects.map(({ name, questions }) => ({ name, questions })),
       },
-      rules: [],
       subjects: subjects.map(({ name }) => ({
         citation: CITATION,
         name,
@@ -79,7 +78,7 @@ function concursoBlueprintFixture(subjects: readonly Pick<TestSubject, "name" | 
         topics: [],
         weight: null,
       })),
-    },
+    }),
   });
 }
 

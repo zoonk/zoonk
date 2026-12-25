@@ -1,5 +1,6 @@
 import { type PartNumbersFinding } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent, type ScoredPart } from "./blueprint-contract";
 import { applyPartNumbers, listPartPairs } from "./part-numbers";
 
@@ -72,20 +73,10 @@ function content({
       timeZone: null,
       year: null,
     },
-    structure: {
-      formats: [],
-      mock: {
-        adaptive: false,
-        citations: [],
-        order: null,
-        scoring: { description: "", method: "raw", parts },
-        sections: [],
-        timeLimitMinutes: null,
-        totalQuestions: null,
-      },
-      rules: [],
+    structure: blueprintStructure({
+      mock: { scoring: { description: "", method: "raw", parts }, sections: [] },
       subjects,
-    },
+    }),
     topicFrequency: [],
   };
 }

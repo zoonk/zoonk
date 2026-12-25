@@ -11,6 +11,7 @@ import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skil
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { blueprintStructure } from "../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { anytimeMockResponseSchema } from "../../src/lib/openapi/schemas/mocks";
 import { readBody } from "./response";
 
@@ -42,12 +43,8 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
     examBlueprintFixture({
       edition: examEdition(isoDayFromToday(EXAM_IN_DAYS)),
       name: "Concurso Test",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: {
             description: "A wrong answer cancels a right one.",
             method: "wrongCancelsRight",
@@ -56,9 +53,8 @@ export async function createExamGoal(userId: string, reserveQuestions = MOCK_QUE
           timeLimitMinutes: 24,
           totalQuestions: 12,
         },
-        rules: [],
         subjects: [{ citation, name: "Law", questions: 12, topics: ["Statutes"], weight: 1 }],
-      },
+      }),
     }),
     skillFixture({ name: "Statutes" }),
     libraryLessonFixture({ title: "Statutes" }),
@@ -92,12 +88,8 @@ export async function createBreakExamGoal(userId: string) {
   const [blueprint, skills] = await Promise.all([
     examBlueprintFixture({
       name: "Break Test",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: BREAK_AREAS.map((name, index) => ({
             breakAfterMinutes: index === 0 ? 10 : null,
@@ -111,7 +103,6 @@ export async function createBreakExamGoal(userId: string) {
           timeLimitMinutes: 24,
           totalQuestions: BREAK_SECTION_QUESTIONS * BREAK_AREAS.length,
         },
-        rules: [],
         subjects: BREAK_AREAS.map((name) => ({
           citation,
           name,
@@ -119,7 +110,7 @@ export async function createBreakExamGoal(userId: string) {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     }),
     Promise.all(BREAK_AREAS.map((area) => skillFixture({ name: `${area} ${randomUUID()}` }))),
     subscriptionFixture({ referenceId: userId }),

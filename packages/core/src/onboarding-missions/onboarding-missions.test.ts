@@ -16,6 +16,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { createPathGoals } from "../goals/create-goals";
 import { markPlanRevealed } from "../goals/mark-plan-revealed";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { type OnboardingAnswerInput } from "../view-models/onboarding/onboarding-contract";
 import { ONBOARDING_STEP_KEYS, type OnboardingStepKey, isOnboardingMissionKey } from "./catalog";
@@ -428,12 +429,8 @@ describe("onboarding missions", () => {
     const first = await settleLearnerOnboardingMissions({ userId: user.id });
 
     const written = await examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "How scored", method: "raw" },
           sections: [
             {
@@ -450,9 +447,7 @@ describe("onboarding missions", () => {
           timeLimitMinutes: 70,
           totalQuestions: 1,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     });
 
     const goal = await goalFixture({ examBlueprintId: written.id, kind: "exam", userId: user.id });

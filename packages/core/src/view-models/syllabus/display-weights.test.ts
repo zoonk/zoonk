@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { estimateNumbersFixture } from "../../catalog/_test-utils/estimate-numbers-fixture";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getPathSyllabusView } from "./get-syllabus-view";
 
 describe("complete displayed exam weights", () => {
@@ -57,18 +58,15 @@ describe("complete displayed exam weights", () => {
     const [user, blueprint, skills] = await Promise.all([
       userFixture(),
       examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: names.map((name, index) => ({
             citation: { passage: "Stated subject weight", sourceId: "notice" },
             name,
             questions: null,
             topics: [],
-            weight: shares[index],
+            weight: shares[index] ?? null,
           })),
-        },
+        }),
       }),
       Promise.all(names.map((name) => skillFixture({ name }))),
     ]);

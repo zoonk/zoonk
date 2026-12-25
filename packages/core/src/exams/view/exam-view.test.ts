@@ -4,6 +4,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { SESSION_NOW, sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
 import { getExamView } from "./get-exam-view";
@@ -39,10 +40,8 @@ async function examSetup({
       year: 2026,
     },
     name: "ENEM",
-    structure: {
-      formats: [],
+    structure: blueprintStructure({
       mock,
-      rules: [],
       subjects: [
         {
           citation,
@@ -61,7 +60,7 @@ async function examSetup({
           weight: null,
         },
       ],
-    },
+    }),
     topicFrequency: [frequency("Percentages", "high"), frequency("Functions", "medium")],
   });
 

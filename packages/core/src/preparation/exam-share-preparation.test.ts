@@ -11,6 +11,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
 describe(getPathGoalPreparation, () => {
@@ -18,10 +19,7 @@ describe(getPathGoalPreparation, () => {
     const [user, blueprint, math, ...languages] = await Promise.all([
       userFixture(),
       examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: ["Math", "Language"].map((name) => ({
             citation: { passage: "Exam subjects", sourceId: "notice" },
             name,
@@ -29,7 +27,7 @@ describe(getPathGoalPreparation, () => {
             topics: [],
             weight: 0.5,
           })),
-        },
+        }),
       }),
       skillFixture(),
       skillFixture(),

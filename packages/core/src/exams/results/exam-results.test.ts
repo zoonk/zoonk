@@ -5,6 +5,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { CGU } from "../mocks/_test-utils/cgu-written";
 import { getExamView } from "../view/get-exam-view";
@@ -25,22 +26,16 @@ const edition = {
   year: 2026,
 };
 
-const structure = {
-  formats: [],
+const structure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "Item response theory", method: "itemResponseTheory" },
     sections: [],
-    timeLimitMinutes: null,
     totalQuestions: 180,
   },
-  rules: [],
   subjects: [
     { citation, name: "Mathematics and its Technologies", questions: 45, topics: [], weight: null },
   ],
-};
+});
 
 async function examGoal(name = "ENEM") {
   const user = await userFixture();

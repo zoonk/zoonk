@@ -2,6 +2,7 @@ import { mockQuestionFixtures, skillFixture } from "@zoonk/testing/fixtures/skil
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type SectionNavigation } from "../../library/exams/blueprint-contract";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { pick } from "./_test-utils/practice-sitting";
@@ -22,12 +23,8 @@ async function navigationSetup(navigation: SectionNavigation) {
   const [user, blueprint, skill] = await Promise.all([
     userFixture(),
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -42,7 +39,6 @@ async function navigationSetup(navigation: SectionNavigation) {
           timeLimitMinutes: 12,
           totalQuestions: QUESTIONS,
         },
-        rules: [],
         subjects: [
           {
             citation: CITATION,
@@ -52,7 +48,7 @@ async function navigationSetup(navigation: SectionNavigation) {
             weight: null,
           },
         ],
-      },
+      }),
     }),
     skillFixture({ name: `Quantitative Reasoning ${crypto.randomUUID()}` }),
   ]);

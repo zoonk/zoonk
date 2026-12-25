@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listMockOptions } from "./mock-options";
 import { getMockSizeSource } from "./mock-size-source";
@@ -22,12 +23,10 @@ const MOCK = {
   totalQuestions: 80,
 };
 
-const STATED: ExamStructure = {
-  formats: [],
+const STATED: ExamStructure = blueprintStructure({
   mock: MOCK,
-  rules: [],
   subjects: [subject("Direito Civil", 40), subject("Direito Penal", 40)],
-};
+});
 
 const PAST = {
   checkedAt: "2026-10-01T00:00:00.000Z",

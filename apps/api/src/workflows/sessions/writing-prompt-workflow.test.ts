@@ -18,6 +18,7 @@ import { createHook, getWorkflowMetadata, sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { mockHookConflict, workflowWriteMock } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { ensureWritingPrompts, writingPromptWorkflow } from "./writing-prompt-workflow";
@@ -29,12 +30,8 @@ vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-ses
 async function setup() {
   const [blueprint, user] = await Promise.all([
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -49,9 +46,7 @@ async function setup() {
           timeLimitMinutes: 80,
           totalQuestions: 1,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     }),
     userFixture(),
   ]);
@@ -307,12 +302,8 @@ describe(writingPromptWorkflow, () => {
     });
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -334,9 +325,8 @@ describe(writingPromptWorkflow, () => {
           timeLimitMinutes: 80,
           totalQuestions: 1,
         },
-        rules: [],
         subjects: [specialty("Audit"), specialty("Systems")],
-      },
+      }),
     });
 
     const learner = async (option: string | null) => {

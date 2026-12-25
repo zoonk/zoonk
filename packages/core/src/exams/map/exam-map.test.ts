@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { listPlanShares, listSubjectShares } from "../../library/exams/subject-shares";
 import { buildExamMap } from "./exam-map";
@@ -13,17 +14,14 @@ function subject(name: string, questions: number, extra: object = {}) {
 
 const option = { choiceGroup: "Língua Estrangeira", partOf: LANGUAGES };
 
-const enem: ExamStructure = {
-  formats: [],
-  mock: null,
-  rules: [],
+const enem: ExamStructure = blueprintStructure({
   subjects: [
     subject(LANGUAGES, 45),
     subject("Língua Inglesa", 5, option),
     subject("Língua Espanhola", 5, option),
     subject("Matemática e suas Tecnologias", 45),
   ],
-};
+});
 
 describe(listSubjectShares, () => {
   it("shares the exam's questions counting each question once, a choice's options included", () => {
@@ -38,20 +36,10 @@ function scored({
   scoring: Partial<NonNullable<ExamStructure["mock"]>["scoring"]>;
   subjects: ExamStructure["subjects"];
 }): ExamStructure {
-  return {
-    formats: [],
-    mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
-      scoring: { description: "", method: "wrongCancelsRight", ...scoring },
-      sections: [],
-      timeLimitMinutes: null,
-      totalQuestions: null,
-    },
-    rules: [],
+  return blueprintStructure({
+    mock: { scoring: { description: "", method: "wrongCancelsRight", ...scoring }, sections: [] },
     subjects,
-  };
+  });
 }
 
 function row(name: string | null, points: number, questions: number | null = null) {

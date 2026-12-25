@@ -15,6 +15,7 @@ import {
   ESSAY_GRADE_COST_MICROS,
   GUEST_DAILY_SPEND_BUDGET_MICROS,
 } from "../../entitlements/limits";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { readEssayContent } from "./_utils/essay-content";
 import { claimEssayGrades, releaseEssayGradeClaims } from "./_utils/essay-grade-claims";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
@@ -34,12 +35,8 @@ const CRITERION = { id: "evidence", name: "Evidence", points: null };
 async function setup(localDate = LOCAL_DATE) {
   const [blueprint, user, skill] = await Promise.all([
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -54,9 +51,7 @@ async function setup(localDate = LOCAL_DATE) {
           timeLimitMinutes: TASK.minutes,
           totalQuestions: 1,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     }),
     userFixture(),
     skillFixture(),

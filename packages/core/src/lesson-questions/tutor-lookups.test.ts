@@ -16,6 +16,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
 import { type MockConditions, type MockResult } from "../exams/mocks/mock-contract";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -373,10 +374,7 @@ describe(lookUpTutorData, () => {
     const user = await userFixture();
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "Conteúdo programático", sourceId: "notice" },
@@ -395,7 +393,7 @@ describe(lookUpTutorData, () => {
             weight: null,
           },
         ],
-      },
+      }),
     });
 
     const goal = await goalFixture({
@@ -524,9 +522,7 @@ async function oabLearner() {
   const citation = { passage: "Conteúdo programático", sourceId: "notice" };
 
   const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: null,
+    structure: blueprintStructure({
       pastQuestions: {
         checkedAt: new Date().toISOString(),
         edition: "44º Exame",
@@ -536,7 +532,6 @@ async function oabLearner() {
           { name: "Direito Civil", questions: 7 },
         ],
       },
-      rules: [],
       subjects: [
         {
           citation,
@@ -548,7 +543,7 @@ async function oabLearner() {
         },
         { citation, group: null, name: "Direito Civil", questions: null, topics: [], weight: null },
       ],
-    },
+    }),
   });
 
   const [goal, ethics, civil] = await Promise.all([

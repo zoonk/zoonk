@@ -2,6 +2,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type PlanGraph } from "../path/plan-state";
 import { planClock } from "./plan-clock";
 import { planLibraryFixture, unplannedGoalFixture } from "./plan-library";
@@ -27,10 +28,7 @@ function frequency({ level, topic }: { level: "high" | "low"; topic: string }) {
 
 const ENEM_BIOLOGY = {
   name: "ENEM",
-  structure: {
-    formats: [],
-    mock: null,
-    rules: [],
+  structure: blueprintStructure({
     subjects: [
       {
         citation: { passage: "Biologia", sourceId: "notice" },
@@ -40,7 +38,7 @@ const ENEM_BIOLOGY = {
         weight: null,
       },
     ],
-  },
+  }),
   topicFrequency: [
     frequency({ level: "high", topic: "Células" }),
     frequency({ level: "low", topic: "Seres vivos" }),

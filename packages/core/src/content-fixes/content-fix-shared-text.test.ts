@@ -11,6 +11,7 @@ import {
 } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import {
   approve,
   proposeFix,
@@ -31,7 +32,7 @@ const scenario = {
   title: "Coffee",
 };
 
-const blueprint = { formats: [], mock: null, rules: [], subjects: [] };
+const blueprint = blueprintStructure();
 
 async function setup(model: string, privateRow = false) {
   const visibility = privateRow ? ("private" as const) : ("public" as const);

@@ -1,23 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { type MockResult } from "../mocks/mock-contract";
 import { getExamTotal, getMockScoring, getScoreNotes } from "./mock-scoring";
 
 function scoredBy(method: NonNullable<ExamStructure["mock"]>["scoring"]["method"]): ExamStructure {
-  return {
-    formats: [],
-    mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
-      scoring: { description: "", method },
-      sections: [],
-      timeLimitMinutes: null,
-      totalQuestions: null,
-    },
-    rules: [],
-    subjects: [],
-  };
+  return blueprintStructure({ mock: { scoring: { description: "", method }, sections: [] } });
 }
 
 function exam(name: string) {

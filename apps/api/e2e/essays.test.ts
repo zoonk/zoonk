@@ -18,6 +18,7 @@ import {
 } from "@zoonk/testing/fixtures/study-sessions";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { essayViewResponseSchema } from "../src/lib/openapi/schemas/essays";
 import { createBearerLearner } from "./helpers/bearer";
 import { readBody } from "./helpers/response";
@@ -53,12 +54,8 @@ async function createEssayBlock(userId: string) {
     examBlueprintFixture({
       identityKey: `enem-${randomUUID()}`,
       name: "ENEM",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "Evaluate the written argument", method: "other" },
           sections: [
             {
@@ -71,11 +68,8 @@ async function createEssayBlock(userId: string) {
             },
           ],
           timeLimitMinutes: MINUTES,
-          totalQuestions: null,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
       visibility: "public",
     }),
     skillFixture({ name: `Redação ${randomUUID()}`, visibility: "public" }),

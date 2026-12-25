@@ -64,6 +64,7 @@ import { getRun, start } from "workflow/api";
 import { z } from "zod";
 import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_utils/goal-skill-graph";
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { workflowWriteMock } from "../../../mocks/workflow";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
@@ -345,12 +346,10 @@ function runOutlinesInline() {
 const citation = { passage: "", sourceId: "notice" };
 
 function examStructure(topics: string[]) {
-  return {
+  return blueprintStructure({
     formats: [{ citation, description: "Multiple choice", kind: "multipleChoice", options: null }],
-    mock: null,
-    rules: [],
     subjects: [{ citation, name: "Immunology", questions: null, topics, weight: 1 }],
-  };
+  });
 }
 
 function missingAntibodies({ name, reference }: { name: string; reference: string }) {
@@ -1977,10 +1976,7 @@ describe(goalContentWorkflow, () => {
       language: "pt",
       name: "Prova de Imunologia",
       promptVersion: "older-instructions",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "Imunologia", sourceId: "notice" },
@@ -1990,7 +1986,7 @@ describe(goalContentWorkflow, () => {
             weight: 1,
           },
         ],
-      },
+      }),
     });
 
     const { goal } = await newGoal({ examBlueprintId: blueprint.id, kind: "exam" });
@@ -3394,7 +3390,7 @@ describe(goalContentWorkflow, () => {
 
     const blueprint = await examBlueprintFixture({
       name: "Enem",
-      structure: {
+      structure: blueprintStructure({
         formats: [
           {
             citation: { passage: "Duas alternativas.", sourceId: paper.id },
@@ -3403,10 +3399,7 @@ describe(goalContentWorkflow, () => {
             options: 2,
           },
         ],
-        mock: null,
-        rules: [],
-        subjects: [],
-      },
+      }),
       topicFrequency: [
         {
           appearances: 1,

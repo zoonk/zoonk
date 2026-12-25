@@ -1,5 +1,6 @@
 import { DISCIPLINE, FE_STRUCTURE, MECHANICAL } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure, examStructureSchema } from "../../library/exams/blueprint-contract";
 import reading from "./_test-utils/cgu-2026-structure.json";
 import { BIOLOGY, CHEMISTRY, EXANI_STRUCTURE, MODULES } from "./_test-utils/choice-blueprint";
@@ -17,16 +18,13 @@ function subject(name: string, extra: object = {}) {
   return { citation, name, questions: 5, topics: [], weight: null, ...extra };
 }
 
-const ENEM: ExamStructure = {
-  formats: [],
-  mock: null,
-  rules: [],
+const ENEM: ExamStructure = blueprintStructure({
   subjects: [
     subject("Linguagens, Códigos e suas Tecnologias"),
     subject("Língua Inglesa", { choiceGroup: FOREIGN, shortName: "Inglês" }),
     subject("Língua Espanhola", { choiceGroup: FOREIGN, shortName: "Espanhol" }),
   ],
-};
+});
 
 function named(details: object, structure: ExamStructure = CGU) {
   return findNamedChoices({

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type ExamStructure } from "./blueprint-contract";
 import { getPassMarks } from "./pass-marks";
 
@@ -8,7 +9,7 @@ const GROUPS = "Pass with at least 30 points in Group 1 and 30 points in Group 2
 const TOTAL = "Pass with 60 points out of 100.";
 
 function structure(rules: ExamStructure["rules"]): ExamStructure {
-  return { formats: [], mock: null, rules, subjects: [] };
+  return blueprintStructure({ rules });
 }
 
 describe(getPassMarks, () => {

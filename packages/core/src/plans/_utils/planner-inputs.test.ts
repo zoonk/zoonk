@@ -20,6 +20,7 @@ import {
   MATH,
   choiceBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { chooseExamOptionSkills } from "./exam-option-skills";
 import { loadGoalPlannerLessons, loadSkillLessons } from "./planner-lessons";
@@ -27,12 +28,9 @@ import { loadGoalPlannerLessons, loadSkillLessons } from "./planner-lessons";
 const citation = { passage: "passage", sourceId: "source" };
 
 function examStructure(kind: "multipleChoice" | "practical") {
-  return {
+  return blueprintStructure({
     formats: [{ citation, description: "The exam's questions", kind, options: null }],
-    mock: null,
-    rules: [],
-    subjects: [],
-  };
+  });
 }
 
 async function chapterOf({

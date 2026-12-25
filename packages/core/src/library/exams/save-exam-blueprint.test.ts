@@ -15,6 +15,7 @@ import { listExamChoiceViews } from "../../exams/choices/exam-choice-views";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { MAX_MATCHES_PER_TERM } from "../identity/_utils/text-search-sql";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import {
   type BlueprintContent,
   examEditionSchema,
@@ -90,12 +91,10 @@ function content({
       timeZone: "America/Sao_Paulo",
       year: 2026,
     },
-    structure: {
+    structure: blueprintStructure({
       formats: [{ citation, description: "Certo ou errado", kind: "trueFalse", options: null }],
       mock: {
-        adaptive: false,
         citations: [citation],
-        order: null,
         scoring: {
           description: "Um item errado anula um item certo.",
           method: "wrongCancelsRight",
@@ -114,7 +113,7 @@ function content({
           weight: null,
         },
       ],
-    },
+    }),
     topicFrequency: [],
   };
 }

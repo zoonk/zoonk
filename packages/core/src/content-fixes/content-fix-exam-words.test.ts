@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../_test-utils/generated-provenance";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { EGE_ROW, EGE_WORDS } from "../library/exams/words/_test-utils/ege-exam";
 import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";
 import { approve, proposeFix, signInProposer } from "./_test-utils/content-fix-steps";
@@ -217,7 +218,7 @@ describe("fixing an exam's words", () => {
   it("records the missing wording when staff approve an official exam fact", async () => {
     const blueprint = await examBlueprintFixture({
       language: "ru",
-      structure: { formats: [], mock: null, rules: [], subjects: [] },
+      structure: blueprintStructure(),
     });
 
     const key = { examBlueprintId: blueprint.id, language: "en" };

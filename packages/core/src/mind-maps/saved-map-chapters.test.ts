@@ -11,6 +11,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { courseGoalFixture, signedInCourseGoal } from "../view-models/_test-utils/course-goal";
 import { getChapterView } from "../view-models/chapter/get-chapter-view";
 import { getChapterMindMap } from "./get-chapter-mind-map";
@@ -48,15 +49,12 @@ async function examScheduledOutOfOrder() {
 
   const [blueprint, spelling, law, cohesion] = await Promise.all([
     examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           noticeSubject("Língua Portuguesa", "Ortografia", "Português"),
           noticeSubject("Direito Constitucional", "Princípios"),
         ],
-      },
+      }),
     }),
     skillFixture({ name: "Aplicar a ortografia" }),
     skillFixture({ name: "Aplicar os princípios" }),

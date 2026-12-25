@@ -4,6 +4,7 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
@@ -21,15 +22,11 @@ const AREAS = [
   { group: "P2", name: "Languages" },
 ] as const;
 
-const points = (value: number) => ({ unit: "points", value });
+const points = (value: number) => ({ unit: "points" as const, value });
 
 function scaledStructure() {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "Primary points convert to a 0–100 test score.",
         marking: [
@@ -58,18 +55,13 @@ function scaledStructure() {
       timeLimitMinutes: 24,
       totalQuestions: 16,
     },
-    rules: [],
     subjects: AREAS.map((area) => ({ citation, ...area, questions: 8, topics: [], weight: null })),
-  };
+  });
 }
 
 function structure({ p2Points }: { p2Points: number }) {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "",
         marking: [
@@ -104,9 +96,8 @@ function structure({ p2Points }: { p2Points: number }) {
       timeLimitMinutes: 24,
       totalQuestions: 16,
     },
-    rules: [],
     subjects: AREAS.map((area) => ({ citation, ...area, questions: 8, topics: [], weight: null })),
-  };
+  });
 }
 
 async function setup(examStructure: object = structure({ p2Points: 2 })) {

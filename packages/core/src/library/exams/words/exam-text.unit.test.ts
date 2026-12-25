@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../_test-utils/exam-structure";
 import { type BlueprintContent } from "../blueprint-contract";
 import { findSubjectPartNumbers } from "../subject-membership";
 import { type ExamText, mapExamText } from "./exam-text";
@@ -23,10 +24,7 @@ const content: BlueprintContent = {
     timeZone: null,
     year: null,
   },
-  structure: {
-    formats: [],
-    mock: null,
-    rules: [],
+  structure: blueprintStructure({
     subjects: [
       {
         citation: { passage: "Fizik", sourceId: "guide" },
@@ -52,7 +50,7 @@ const content: BlueprintContent = {
         weight: null,
       },
     ],
-  },
+  }),
   topicFrequency: [],
 };
 

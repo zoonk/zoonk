@@ -11,6 +11,7 @@ import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { SESSION_NOW, sessionGoalFixture } from "../../sessions/_test-utils/session-goal";
 import { getEssay } from "./get-essay";
 
@@ -21,7 +22,7 @@ describe("essay render reads", () => {
 
     const blueprint = await examBlueprintFixture({
       name: "ENEM",
-      structure: {
+      structure: blueprintStructure({
         formats: [
           {
             citation: { passage: "", sourceId: "n" },
@@ -30,10 +31,7 @@ describe("essay render reads", () => {
             options: null,
           },
         ],
-        mock: null,
-        rules: [],
-        subjects: [],
-      },
+      }),
     });
 
     const { goal, skills } = await sessionGoalFixture({

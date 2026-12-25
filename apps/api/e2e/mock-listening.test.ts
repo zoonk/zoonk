@@ -17,6 +17,7 @@ import {
 } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { mockViewResponseSchema } from "../src/lib/openapi/schemas/mock-exam";
 import { mockPlayResponseSchema } from "../src/lib/openapi/schemas/mock-parts";
 import { anytimeMockResponseSchema } from "../src/lib/openapi/schemas/mocks";
@@ -33,12 +34,8 @@ async function createListeningExamGoal(userId: string) {
     examBlueprintFixture({
       language: "en",
       name: `IELTS ${unique}`,
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "Bands", method: "scaled" },
           sections: [
             {
@@ -58,12 +55,9 @@ async function createListeningExamGoal(userId: string) {
               tasks: [],
             },
           ],
-          timeLimitMinutes: null,
           totalQuestions: 4 + READING_QUESTIONS,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     }),
     skillFixture({ name: `Note details heard ${unique}` }),
     skillFixture({ name: `Read for gist ${unique}` }),

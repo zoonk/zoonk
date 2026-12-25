@@ -1,3 +1,4 @@
+import { blueprintStructure } from "../../_test-utils/exam-structure";
 import { type ExamText } from "../exam-text";
 
 const citation = { passage: "", sourceId: "notice" };
@@ -20,13 +21,10 @@ export const EGE: ExamText = {
   },
   name: "ЕГЭ",
   role: "Профильная математика",
-  structure: {
+  structure: blueprintStructure({
     choiceGroups: [{ name: "Предмет по выбору", take: 2 }],
     formats: [{ citation, description: "Краткий ответ", kind: "shortAnswer", options: null }],
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: {
         description: "Первичные баллы переводятся в тестовые.",
         method: "scaled",
@@ -79,7 +77,7 @@ export const EGE: ExamText = {
         weight: null,
       },
     ],
-  },
+  }),
   topicFrequency: [
     {
       appearances: 5,

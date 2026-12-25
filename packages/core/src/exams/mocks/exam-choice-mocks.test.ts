@@ -11,6 +11,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getMock } from "./get-mock";
 import { startAnytimeMock } from "./start-anytime-mock";
 
@@ -18,12 +19,8 @@ const CITATION = { passage: "From the notice.", sourceId: "source" };
 const LANGUAGES = "Languages, Codes and their Technologies";
 const GROUP = "Foreign language";
 
-const STRUCTURE = {
-  formats: [],
+const STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [
       { day: 1, kind: "objective", minutes: 30, name: "Languages and Humanities", questions: 10 },
@@ -31,7 +28,6 @@ const STRUCTURE = {
     timeLimitMinutes: 30,
     totalQuestions: 10,
   },
-  rules: [],
   subjects: [
     {
       citation: CITATION,
@@ -52,7 +48,7 @@ const STRUCTURE = {
     })),
     { citation: CITATION, name: "Humanities", questions: 5, topics: [], weight: null },
   ],
-};
+});
 
 const AREAS = [
   { name: LANGUAGES, skills: 4 },

@@ -24,6 +24,7 @@ import { getSourceValidUntil } from "../sources/freshness-schedule";
 import { hashPreviousReading } from "../sources/parse-document";
 import { findStoredResearchSources } from "../sources/stored-research-sources";
 import { storeWebSource } from "../sources/web-sources";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { examEditionSchema } from "./blueprint-contract";
 import { checkFreshness } from "./check-freshness";
 
@@ -73,7 +74,7 @@ async function examWithLearner({
     examDate,
     registrationEndsAt,
     sourceId: source.id,
-    structure: { formats: [], mock: null, rules: [], subjects: [] },
+    structure: blueprintStructure(),
   });
 
   const user = await userFixture();

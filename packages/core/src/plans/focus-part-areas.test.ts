@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { findOwnedPlan } from "./_utils/owned-plan";
@@ -25,19 +26,18 @@ async function loadContext(focusAreas: string[]) {
 
   const [blueprint, library] = await Promise.all([
     examBlueprintFixture({
-      structure: examStructureSchema.parse({
-        formats: [],
-        mock: null,
-        rules: [],
-        subjects: areas.map((name) => ({
-          citation,
-          name,
-          partOf: name === ENGLISH ? LANGUAGES : null,
-          questions: 10,
-          topics: [`${name}: fundamentos`],
-          weight: null,
-        })),
-      }),
+      structure: examStructureSchema.parse(
+        blueprintStructure({
+          subjects: areas.map((name) => ({
+            citation,
+            name,
+            partOf: name === ENGLISH ? LANGUAGES : null,
+            questions: 10,
+            topics: [`${name}: fundamentos`],
+            weight: null,
+          })),
+        }),
+      ),
     }),
     planLibraryFixture({ skills: areas.map((area) => ({ area, lessons: 2 })) }),
   ]);

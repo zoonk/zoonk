@@ -12,6 +12,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
@@ -35,10 +36,7 @@ async function setup() {
   const user = await userFixture();
 
   const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    structure: blueprintStructure({
       subjects: AREAS.map((area) => ({
         citation,
         name: area,
@@ -46,7 +44,7 @@ async function setup() {
         topics: SKILLS.filter((skill) => skill.area === area).map((skill) => skill.topic),
         weight: null,
       })),
-    },
+    }),
   });
 
   const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });

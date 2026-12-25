@@ -7,6 +7,7 @@ import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sou
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
+import { blueprintStructure } from "../exams/_test-utils/exam-structure";
 import { parseItemContent } from "./item-content";
 import { type PastPaperTarget, listPastQuestionPapers, savePastQuestions } from "./past-questions";
 
@@ -19,7 +20,7 @@ C R$ 1.100,00
 D R$ 1.020,00
 E R$ 1.201,00`;
 
-const ENEM_STRUCTURE = {
+const ENEM_STRUCTURE = blueprintStructure({
   formats: [
     {
       citation: { passage: "Cada questão tem cinco alternativas.", sourceId: "notice" },
@@ -28,10 +29,7 @@ const ENEM_STRUCTURE = {
       options: 5,
     },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 function topicFrequency(paperIds: string[]) {
   return paperIds.map((sourceId) => ({

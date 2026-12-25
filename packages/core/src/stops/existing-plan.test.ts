@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getGoalPath } from "../plans/get-goal-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
@@ -300,15 +301,12 @@ describe("a plan an earlier release saved", () => {
 
     const blueprint = await examBlueprintFixture({
       language: "pt",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           { ...option, name: "Língua Inglesa", weight: null },
           { ...option, name: "Língua Espanhola", weight: null },
         ],
-      },
+      }),
     });
 
     const { goal } = await pathGoalFixture({

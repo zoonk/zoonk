@@ -16,6 +16,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import {
   mockDecision,
   mockSearchTerms,
@@ -556,15 +557,13 @@ describe("plan changes the buddy proposes", () => {
           year: 2020,
         },
         name: "Bar exam",
-        structure: {
-          formats: [],
-          mock: null,
+        structure: blueprintStructure({
           rules: [{ citation, text: "Passing takes 40 of the 80 questions." }],
           subjects: [
             { citation, name: "Ethics", questions: 8, topics: [], weight: null },
             { citation, name: "Constitutional law", questions: 6, topics: [], weight: null },
           ],
-        },
+        }),
       }),
       planLibraryFixture({
         skills: [
@@ -665,12 +664,9 @@ describe("plan changes the buddy proposes", () => {
         },
         name: "Biology test",
         ownerId: user.id,
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [{ citation, name: "Cells", questions: null, topics: [], weight: null }],
-        },
+        }),
         visibility: "private",
       }),
       planLibraryFixture({ skills: [{ area: "Cells", lessons: 4 }] }),
@@ -712,7 +708,7 @@ describe("plan changes the buddy proposes", () => {
       examBlueprintFixture({
         name: "Biology test",
         ownerId: user.id,
-        structure: { formats: [], mock: null, rules: [], subjects: [] },
+        structure: blueprintStructure(),
         visibility: "private",
       }),
       planLibraryFixture({
@@ -782,7 +778,7 @@ describe("plan changes the buddy proposes", () => {
         language: "pt",
         name: "Teste de biologia",
         ownerId: user.id,
-        structure: { formats: [], mock: null, rules: [], subjects: [] },
+        structure: blueprintStructure(),
         visibility: "private",
       }),
       planLibraryFixture({
@@ -993,10 +989,7 @@ describe("plan changes the buddy proposes", () => {
     const user = await userFixture();
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: ["Math", "Biology"].map((name) => ({
           citation: { passage: "Conteúdo programático", sourceId: "notice" },
           name,
@@ -1004,7 +997,7 @@ describe("plan changes the buddy proposes", () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const library = await planLibraryFixture({

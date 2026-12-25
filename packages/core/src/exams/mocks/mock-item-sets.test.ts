@@ -8,6 +8,7 @@ import {
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { mockLearnerFixture, startFullMock } from "./_test-utils/mock-learner";
 import { readMock } from "./_test-utils/scheduled-mock";
 import { submitMockSection } from "./submit-mock-section";
@@ -22,12 +23,8 @@ async function setsSetup() {
   const [user, blueprint, skill] = await Promise.all([
     userFixture(),
     examBlueprintFixture({
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             { day: null, kind: "objective", minutes: 12, name: SUBJECT, questions: QUESTIONS },
@@ -35,11 +32,10 @@ async function setsSetup() {
           timeLimitMinutes: 12,
           totalQuestions: QUESTIONS,
         },
-        rules: [],
         subjects: [
           { citation: CITATION, name: SUBJECT, questions: QUESTIONS, topics: [], weight: null },
         ],
-      },
+      }),
     }),
     skillFixture({ name: `${SUBJECT} ${crypto.randomUUID()}` }),
   ]);

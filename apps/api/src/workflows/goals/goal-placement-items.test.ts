@@ -33,6 +33,7 @@ import { start } from "workflow/api";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
 import { lowGuessTapItems } from "../../../../../packages/core/src/learner/_test-utils/placement-tap-items";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { solveAsKeyed } from "../_test-utils/solved-items";
@@ -48,16 +49,13 @@ vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-ses
 
 const CITATION = { passage: "Conforme o edital.", sourceId: "notice" };
 
-const CEBRASPE_STRUCTURE = {
+const CEBRASPE_STRUCTURE = blueprintStructure({
   formats: [
     { citation: CITATION, description: "Itens Certo ou Errado.", kind: "trueFalse", options: null },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
-const MULTIPLE_CHOICE_STRUCTURE = {
+const MULTIPLE_CHOICE_STRUCTURE = blueprintStructure({
   formats: [
     {
       citation: CITATION,
@@ -66,10 +64,7 @@ const MULTIPLE_CHOICE_STRUCTURE = {
       options: null,
     },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 const QUICK_ITEMS = {
   multipleChoice: {

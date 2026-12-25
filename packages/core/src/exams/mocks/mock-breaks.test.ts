@@ -10,6 +10,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pickItemInMock } from "../../_test-utils/shown-choice";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { SESSION_NOW } from "../../sessions/_test-utils/session-goal";
@@ -24,12 +25,8 @@ const CITATION = { passage: "From the notice.", sourceId: "source" };
 const UTC = "UTC";
 const AREAS = ["Physics", "Mathematics"] as const;
 
-const STRUCTURE = {
-  formats: [],
+const STRUCTURE = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: {
       description: "+4 for a right answer, -1 for a wrong one",
       method: "wrongCancelsRight",
@@ -57,7 +54,6 @@ const STRUCTURE = {
     timeLimitMinutes: 24,
     totalQuestions: 12,
   },
-  rules: [],
   subjects: AREAS.map((name) => ({
     citation: CITATION,
     name,
@@ -65,7 +61,7 @@ const STRUCTURE = {
     topics: [],
     weight: null,
   })),
-};
+});
 
 async function breakSetup() {
   const [user, blueprint, skills] = await Promise.all([

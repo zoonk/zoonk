@@ -8,6 +8,7 @@ import {
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { blueprintStructure } from "../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { citation } from "./exams";
 
 const FORMATS_QUICK_QUESTIONS = 3;
@@ -60,7 +61,7 @@ export async function createFormatsExamGoal(userId: string) {
   const [blueprint, skill] = await Promise.all([
     examBlueprintFixture({
       name: "Formats Test",
-      structure: {
+      structure: blueprintStructure({
         formats: [
           {
             citation,
@@ -95,9 +96,6 @@ export async function createFormatsExamGoal(userId: string) {
           },
         ],
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -111,11 +109,10 @@ export async function createFormatsExamGoal(userId: string) {
           timeLimitMinutes: 12,
           totalQuestions: FORMATS_QUESTIONS,
         },
-        rules: [],
         subjects: [
           { citation, name: "Paper 1", questions: FORMATS_QUESTIONS, topics: [], weight: null },
         ],
-      },
+      }),
     }),
     skillFixture({ name: `Paper 1 ${randomUUID()}` }),
     subscriptionFixture({ referenceId: userId }),

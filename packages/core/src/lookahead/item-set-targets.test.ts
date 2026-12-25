@@ -10,6 +10,7 @@ import {
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { pickItemSetTargets } from "./item-set-targets";
 
 const citation = { passage: "…", sourceId: "notice" };
@@ -21,7 +22,7 @@ function trueFalseContent(statement: string) {
 const STATEMENTS = {
   citation,
   description: "Itens certo ou errado.",
-  kind: "trueFalse",
+  kind: "trueFalse" as const,
   options: null,
 };
 
@@ -31,7 +32,7 @@ async function examGoal() {
     examBlueprintFixture({
       identityKey: `exam-${randomUUID()}`,
       name: "Cebraspe",
-      structure: { formats: [STATEMENTS], mock: null, rules: [], subjects: [] },
+      structure: blueprintStructure({ formats: [STATEMENTS] }),
     }),
     Promise.all(Array.from({ length: 8 }, (_, index) => skillFixture({ name: `Skill ${index}` }))),
   ]);

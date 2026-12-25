@@ -1,24 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { getExamFormat } from "./exam-format";
 
 const citation = { passage: "…", sourceId: "00000000-0000-4000-8000-000000000000" };
 
 function structureWith(sections: NonNullable<ExamStructure["mock"]>["sections"]): ExamStructure {
-  return {
+  return blueprintStructure({
     formats: [{ citation, description: "Redação", kind: "essay", options: null }],
-    mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
-      scoring: { description: "TRI", method: "itemResponseTheory" },
-      sections,
-      timeLimitMinutes: null,
-      totalQuestions: null,
-    },
-    rules: [],
-    subjects: [],
-  };
+    mock: { scoring: { description: "TRI", method: "itemResponseTheory" }, sections },
+  });
 }
 
 const days = [

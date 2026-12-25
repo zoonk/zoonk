@@ -1,10 +1,11 @@
 import { TWO_AREA_MOCK_STRUCTURE } from "@zoonk/testing/fixtures/sources";
+import { blueprintStructure } from "../../../packages/core/src/library/exams/_test-utils/exam-structure";
 
 const CITATION = { passage: "From the notice.", sourceId: "notice" };
 
 const WRITTEN_PASS_MARK = "Aprovado quem obtiver no mínimo 4 dos 8 pontos (50%).";
 
-const WRITTEN_STRUCTURE = {
+const WRITTEN_STRUCTURE = blueprintStructure({
   formats: [
     {
       citation: CITATION,
@@ -14,9 +15,6 @@ const WRITTEN_STRUCTURE = {
     },
   ],
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [
       { day: null, kind: "objective", minutes: 12, name: "Prova objetiva", questions: 8 },
@@ -37,7 +35,7 @@ const WRITTEN_STRUCTURE = {
     { citation: CITATION, name: "Mathematics", questions: 8, topics: [], weight: null },
     { citation: CITATION, name: "Prova discursiva", questions: null, topics: [], weight: null },
   ],
-};
+});
 
 export const WRITTEN_ESSAY = {
   context: "O controle externo da administração pública cabe ao Congresso Nacional.",

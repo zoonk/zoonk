@@ -6,6 +6,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut } from "../learner/_utils/known-skills";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { parsePlanChangePayload } from "./_utils/plan-change-payload";
@@ -27,18 +28,17 @@ async function setup() {
   const user = await userFixture();
 
   const blueprint = await examBlueprintFixture({
-    structure: examStructureSchema.parse({
-      formats: [],
-      mock: null,
-      rules: [],
-      subjects: AREAS.map((area) => ({
-        citation,
-        name: area,
-        questions: 10,
-        topics: SKILLS.filter((skill) => skill.area === area).map((skill) => skill.topic),
-        weight: null,
-      })),
-    }),
+    structure: examStructureSchema.parse(
+      blueprintStructure({
+        subjects: AREAS.map((area) => ({
+          citation,
+          name: area,
+          questions: 10,
+          topics: SKILLS.filter((skill) => skill.area === area).map((skill) => skill.topic),
+          weight: null,
+        })),
+      }),
+    ),
   });
 
   const library = await planLibraryFixture({ rounds: ["Basics", "Further"], skills: SKILLS });

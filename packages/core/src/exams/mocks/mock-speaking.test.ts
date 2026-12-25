@@ -16,6 +16,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { writeTestCall } from "../../language/conversations/_test-utils/write-test-call";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getMock } from "./get-mock";
 import { getMockOptions } from "./get-mock-options";
 import { mockConditionsSchema } from "./mock-contract";
@@ -32,12 +33,8 @@ async function speakingSetup() {
     examBlueprintFixture({
       language: "pt",
       name: "DELE B2",
-      structure: {
-        formats: [],
+      structure: blueprintStructure({
         mock: {
-          adaptive: false,
-          citations: [],
-          order: null,
           scoring: { description: "", method: "raw" },
           sections: [
             {
@@ -52,9 +49,7 @@ async function speakingSetup() {
           timeLimitMinutes: 32,
           totalQuestions: READING_QUESTIONS,
         },
-        rules: [],
-        subjects: [],
-      },
+      }),
     }),
     skillFixture({ name: `Lectura ${randomUUID()}` }),
   ]);

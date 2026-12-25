@@ -11,16 +11,14 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseRows } from "@zoonk/testing/statement-counter";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { examNoticePlansWorkflow } from "./exam-notice-plans-workflow";
 
 describe(examNoticePlansWorkflow, () => {
   it("prunes an old shared exam graph and its active plans, then offers the extra the graph gains", async () => {
     const [blueprint, user, required, outside] = await Promise.all([
       examBlueprintFixture({
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: [
             {
               citation: { passage: "", sourceId: "notice" },
@@ -30,7 +28,7 @@ describe(examNoticePlansWorkflow, () => {
               weight: 1,
             },
           ],
-        },
+        }),
       }),
       userFixture(),
       skillFixture({ name: "Read a budget" }),

@@ -6,6 +6,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { createPathGoals } from "./create-goals";
 import { type GoalDraft, goalCreateInputSchema } from "./goal-contract";
 import { listCurrentUserGoalPaths } from "./list-current-user-goals";
@@ -213,7 +214,7 @@ describe(createPathGoals, () => {
     const [pte, ielts] = await Promise.all([
       examBlueprintFixture({
         name: "PTE Academic",
-        structure: { formats: [], mock: null, rules: [], subjects: [], testedLanguage },
+        structure: blueprintStructure({ testedLanguage }),
       }),
       examBlueprintFixture({ name: "IELTS Academic" }),
     ]);

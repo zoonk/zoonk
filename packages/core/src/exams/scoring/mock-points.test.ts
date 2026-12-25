@@ -1,6 +1,7 @@
 import { type ItemFormat } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { CACD_SHARED, cacdStructure } from "../../library/exams/_test-utils/cacd-structure";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure, type MarkingRow } from "../../library/exams/blueprint-contract";
 import { markPlannedItems } from "../mocks/mock-marking";
 import { type MockMarking } from "../mocks/mock-points-contract";
@@ -24,20 +25,14 @@ function examStructure({
   subjects: ExamStructure["subjects"];
   totalQuestions?: number | null;
 }): ExamStructure {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock: {
-      adaptive: false,
-      citations: [],
-      order: null,
       scoring: { description: "", method: "wrongCancelsRight", ...scoring },
       sections: [],
-      timeLimitMinutes: null,
       totalQuestions,
     },
-    rules: [],
     subjects,
-  };
+  });
 }
 
 function row(

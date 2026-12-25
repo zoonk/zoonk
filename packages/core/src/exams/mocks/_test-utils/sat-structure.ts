@@ -1,3 +1,4 @@
+import { blueprintStructure } from "../../../library/exams/_test-utils/exam-structure";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
 import { type MockCandidate } from "../mock-plan";
 import { mockCandidate } from "./mock-candidate";
@@ -17,7 +18,7 @@ function format(described: Partial<ExamStructure["formats"][number]>) {
 
 /** The digital SAT: two sections, each two separately timed modules whose second adapts. */
 export function satStructure(): ExamStructure {
-  return {
+  return blueprintStructure({
     formats: [
       format({ sections: ["Reading and Writing"] }),
       format({ sections: ["Math"], share: 0.75 }),
@@ -25,8 +26,6 @@ export function satStructure(): ExamStructure {
     ],
     mock: {
       adaptive: true,
-      citations: [],
-      order: null,
       scoring: { description: "", method: "itemResponseTheory" },
       sections: [
         satModule("Reading and Writing, module 1", READING),
@@ -35,14 +34,12 @@ export function satStructure(): ExamStructure {
         satModule("Math, module 2", MATH),
       ],
       timeLimitMinutes: 134,
-      totalQuestions: null,
     },
-    rules: [],
     subjects: [
       { citation, name: "Reading and Writing", questions: 54, topics: [], weight: null },
       { citation, name: "Math", questions: 44, topics: [], weight: null },
     ],
-  };
+  });
 }
 
 export function satBank(area: string, key: string, count: number): MockCandidate[] {

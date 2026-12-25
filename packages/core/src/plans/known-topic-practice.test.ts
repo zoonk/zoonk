@@ -10,6 +10,7 @@ import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { lowGuessTapItems } from "../learner/_test-utils/placement-tap-items";
 import { loadPlacementPlan } from "../learner/_utils/goal-skill-graph";
 import { markPlanItemsTestedOut, markSkillsKnown } from "../learner/_utils/known-skills";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { getPathGoalPreparation } from "../preparation/get-goal-preparation";
 import { blockPracticeFixture } from "../sessions/_test-utils/block-questions";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
@@ -187,7 +188,7 @@ async function readCoverage(goalId: string) {
 const PEDRO: Shape = {
   blueprint: {
     name: "Prova de biologia",
-    structure: {
+    structure: blueprintStructure({
       formats: [
         {
           citation: { passage: ANNOUNCEMENT, sourceId: "notes" },
@@ -196,10 +197,8 @@ const PEDRO: Shape = {
           options: null,
         },
       ],
-      mock: null,
-      rules: [],
       subjects: [subject({ name: "Biologia", topics: ["Osmose", "Organelas", "Núcleo", "Vírus"] })],
-    },
+    }),
     topicFrequency: [frequency({ level: "high", topic: "Organelas" })],
   },
   days: 2,
@@ -210,14 +209,11 @@ const PEDRO: Shape = {
 const PUBLIC_EXAM: Shape = {
   blueprint: {
     name: "Vestibular de biologia",
-    structure: {
-      formats: [],
-      mock: null,
-      rules: [],
+    structure: blueprintStructure({
       subjects: [
         subject({ name: "Biologia", topics: ["Evolução", "Genética", "Ecologia", "Citologia"] }),
       ],
-    },
+    }),
     topicFrequency: [
       frequency({ level: "high", topic: "Genética" }),
       frequency({ level: "low", topic: "Ecologia" }),

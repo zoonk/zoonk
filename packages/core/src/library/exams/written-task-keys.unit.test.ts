@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type ExamStructure } from "./blueprint-contract";
 import { localizeExam } from "./words/exam-words";
 import { listWrittenTasks, preserveWrittenTaskKeys } from "./written-tasks";
@@ -16,29 +17,20 @@ const EDITION = {
   year: 2027,
 };
 
-const UNLISTED: ExamStructure = {
-  formats: [],
+const UNLISTED: ExamStructure = blueprintStructure({
   mock: {
-    adaptive: false,
-    citations: [],
-    order: null,
     scoring: { description: "", method: "raw" },
     sections: [{ day: null, kind: "written", minutes: 90, name: "Redação", questions: 1 }],
     timeLimitMinutes: 90,
     totalQuestions: 1,
   },
-  rules: [],
-  subjects: [],
-};
+});
 
-const ESSAY_FORMAT: ExamStructure = {
+const ESSAY_FORMAT: ExamStructure = blueprintStructure({
   formats: [
     { citation, description: "Texto dissertativo-argumentativo", kind: "essay", options: null },
   ],
-  mock: null,
-  rules: [],
-  subjects: [],
-};
+});
 
 const WORDS = {
   Redação: "Essay",

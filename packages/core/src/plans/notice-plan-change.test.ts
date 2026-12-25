@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { mockProgressDay } from "../_test-utils/progress-day";
 import { noticeSubjects } from "../library/curriculum/prune-notice-skills";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { examStructureSchema } from "../library/exams/blueprint-contract";
 import { examDay, examEdition } from "./_test-utils/exam-edition";
 import { followNoticeReading, noticeWaitFixture } from "./_test-utils/notice-landing";
@@ -119,12 +120,9 @@ function setSubjects({
   return db
     .update(tables.examBlueprints)
     .set({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: subjects.map((subject) => ({ citation, questions: 1, weight: 1, ...subject })),
-      },
+      }),
     })
     .where(eq(tables.examBlueprints.id, blueprintId))
     .returning()

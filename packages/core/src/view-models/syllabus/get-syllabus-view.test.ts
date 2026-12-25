@@ -22,6 +22,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { CGU } from "../../exams/mocks/_test-utils/cgu-written";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { placementItemBank } from "../../learner/_test-utils/placement-tap-items";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { EGE_ROW, EGE_WORDS } from "../../library/exams/words/_test-utils/ege-exam";
 import { planLibraryFixture, unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { changeGoalPath } from "../../plans/change-goal-plan";
@@ -59,10 +60,8 @@ const QUALIFYING_P2 = {
 };
 
 function noticeStructure(mock: typeof QUALIFYING_P2 | null = null) {
-  return {
-    formats: [],
+  return blueprintStructure({
     mock,
-    rules: [],
     subjects: [
       {
         citation,
@@ -81,7 +80,7 @@ function noticeStructure(mock: typeof QUALIFYING_P2 | null = null) {
         weight: null,
       },
     ],
-  };
+  });
 }
 
 async function signedInExamLearner({
@@ -209,10 +208,7 @@ describe(getPathSyllabusView, () => {
     const blueprint = await examBlueprintFixture({
       language: "pt",
       name: "CACD",
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: areas.map((name, index) => ({
           ...(index > 0 && { choiceGroup }),
           citation,
@@ -222,7 +218,7 @@ describe(getPathSyllabusView, () => {
           topics: [],
           weight: null,
         })),
-      },
+      }),
     });
 
     const goal = await goalFixture({
@@ -479,10 +475,7 @@ describe(getPathSyllabusView, () => {
     const [material, ...skills] = await Promise.all([
       examBlueprintFixture({
         ownerId: user.id,
-        structure: {
-          formats: [],
-          mock: null,
-          rules: [],
+        structure: blueprintStructure({
           subjects: headings.map((name) => ({
             citation,
             name,
@@ -490,7 +483,7 @@ describe(getPathSyllabusView, () => {
             topics: [],
             weight: null,
           })),
-        },
+        }),
         visibility: "private",
       }),
       ...headings.map((name) => skillFixture({ name: `Explain ${name}` })),

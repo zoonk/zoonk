@@ -22,6 +22,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { examTestGoalFixture } from "../../learner/_test-utils/exam-test-goal";
+import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
 import { proposeOnboardingMemory, rememberMemoryCandidate } from "../../memory/memory-follow-ups";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
@@ -435,12 +436,8 @@ describe("onboarding a new goal", () => {
           name: "Test exam",
           promptVersion: "test",
           runId: "test",
-          structure: {
-            formats: [],
+          structure: blueprintStructure({
             mock: {
-              adaptive: false,
-              citations: [],
-              order: null,
               scoring: { description: "", method: "raw" },
               sections: [
                 {
@@ -458,10 +455,7 @@ describe("onboarding a new goal", () => {
                   questions: null,
                 },
               ],
-              timeLimitMinutes: null,
-              totalQuestions: null,
             },
-            rules: [],
             subjects: [
               ...["Languages", "Mathematics and its Technologies"].map((name) => ({
                 citation,
@@ -481,7 +475,7 @@ describe("onboarding a new goal", () => {
               },
               { citation, name: "Essay", questions: null, topics: [], weight: null },
             ],
-          },
+          }),
         })
         .returning(),
     );
