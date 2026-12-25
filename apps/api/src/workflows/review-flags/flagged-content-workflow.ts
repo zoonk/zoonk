@@ -7,8 +7,7 @@ import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { pullLessonStep } from "../review-flags/steps/pull-lesson-step";
 import {
   prepareFlaggedContentStep,
-  recordFailedDrillRewriteStep,
-  recordFailedItemRewriteStep,
+  recordFailedRewriteStep,
   rewriteFlaggedDrills,
   rewriteFlaggedItems,
 } from "./steps/flagged-content-steps";
@@ -85,14 +84,14 @@ export async function flaggedContentWorkflow({
   await Promise.all(
     rewritten.flatMap((result, index) => {
       const group = drillGroups[index];
-      return result.status === "rejected" && group ? [recordFailedDrillRewriteStep(group)] : [];
+      return result.status === "rejected" && group ? [recordFailedRewriteStep(group)] : [];
     }),
   );
 
   await Promise.all(
     items.flatMap((result, index) => {
       const rewrite = itemRewrites[index];
-      return result.status === "rejected" && rewrite ? [recordFailedItemRewriteStep(rewrite)] : [];
+      return result.status === "rejected" && rewrite ? [recordFailedRewriteStep(rewrite)] : [];
     }),
   );
 
