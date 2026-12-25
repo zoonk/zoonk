@@ -116,6 +116,7 @@ export async function writeWritingPrompt({
           serviceTier: chooseServiceTier({ wait }),
           useFallback,
         }),
+        reasoning,
       }),
     libraryInput: shared,
     systemPrompt,

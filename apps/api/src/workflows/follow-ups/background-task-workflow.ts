@@ -1,6 +1,7 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { readOpenings } from "../brands/openings/start-openings";
 import { answerForCompany } from "../brands/problems/answer-for-company";
 import { judgeGoalAudience } from "../goals/goal-audience";
@@ -77,7 +78,10 @@ async function suggestProfileTools(
 ): Promise<void> {
   const result = await writeProfileToolSuggestionsStep(task).then(
     (tools) => ({ status: "generated" as const, tools }),
-    () => ({ status: "failed" as const }),
+    async (error: unknown) => {
+      await reportFromWorkflow("Suggesting tools for a learner's profile failed", { error });
+      return { status: "failed" as const };
+    },
   );
 
   await finishProfileToolSuggestionsStep({ result, task });

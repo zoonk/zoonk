@@ -39,6 +39,7 @@ import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
+import * as holds from "../brands/steps/hold-steps";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
@@ -94,16 +95,19 @@ describe(lessonContentWorkflow, () => {
     );
   });
 
-  it.each(["pictures", "completion"] as const)(
-    "releases its lesson claim when the %s tail throws",
+  it.each(["payment", "pictures", "completion"] as const)(
+    "releases its lesson claim and tells whoever waits when the %s step throws",
     async (stage) => {
       const lesson = await outlinedLesson();
-      const failure = new Error("Exhausted tail step retries");
+      const failure = new Error("Exhausted step retries");
 
-      const spy =
-        stage === "pictures"
-          ? vi.spyOn(pictures, "markAndDraw").mockRejectedValue(failure)
-          : vi.spyOn(finishing, "completeLessonContentStep").mockRejectedValue(failure);
+      const spies = {
+        completion: () => vi.spyOn(finishing, "completeLessonContentStep"),
+        payment: () => vi.spyOn(holds, "holdLessonWritingStep"),
+        pictures: () => vi.spyOn(pictures, "markAndDraw"),
+      };
+
+      const spy = spies[stage]().mockRejectedValue(failure);
 
       try {
         await expect(lessonContentWorkflow({ lessonId: lesson.id })).rejects.toThrow(failure);
@@ -111,6 +115,12 @@ describe(lessonContentWorkflow, () => {
         await expect(
           db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
         ).resolves.toMatchObject({ contentStatus: "failed" });
+
+        expect(getStreamedEvents().at(-1)).toMatchObject({
+          entityId: lesson.id,
+          status: "error",
+          step: "workflowError",
+        });
       } finally {
         spy.mockRestore();
       }
