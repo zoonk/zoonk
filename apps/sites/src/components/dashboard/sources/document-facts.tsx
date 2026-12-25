@@ -1,8 +1,8 @@
 "use client";
 
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted, useFormatter } from "next-intl";
+import { BeingReadSpinner } from "../../being-read-spinner";
 import { FactList } from "../fact-list";
 import { useViewerDay } from "../use-viewer-day";
 import { useDocumentUses, usePageCount } from "./document-words";
@@ -40,16 +40,7 @@ export function DocumentFacts({
               id: "beingRead",
               message: "Reading",
             })}
-          {document.reading && (
-            <Spinner
-              aria-label={t({
-                description: "[being-read] Our AI is reading the document or jobs page.",
-                id: "beingRead",
-                message: "Reading",
-              })}
-              className="size-3.5"
-            />
-          )}
+          {document.reading && <BeingReadSpinner className="size-3.5" />}
         </span>
       ),
     },

@@ -457,16 +457,6 @@ msgctxt "companySources"
 msgid "Sources"
 msgstr "Fuentes"
 
-#. [being-read] Our AI is reading the document or jobs page.
-#: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
-#: src/components/dashboard/jobs/jobs-options.tsx
-#: src/components/dashboard/sources/document-facts.tsx
-#: src/components/dashboard/sources/document-rows.tsx
-#: src/components/setup/material-list.tsx
-msgctxt "beingRead"
-msgid "Reading"
-msgstr "Leyendo"
-
 #. Title over the products we found on a company's other website, which its page doesn't have yet. {website} is an address such as shop.acme.com.
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
 msgctxt "8SoxaB"
@@ -564,6 +554,13 @@ msgstr "La dirección de tu página"
 msgctxt "g8lxJo"
 msgid "You can use this address"
 msgstr "Puedes usar esta dirección"
+
+#. [being-read] Our AI is reading the document or jobs page.
+#: src/components/being-read-spinner.tsx
+#: src/components/dashboard/sources/document-facts.tsx
+msgctxt "beingRead"
+msgid "Reading"
+msgstr "Leyendo"
 
 #. On a page we made for a company from its website, which opens only from its private link.
 #: src/components/claim-banner.tsx
