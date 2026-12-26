@@ -27,8 +27,9 @@ const PARALLEL_TOOL = "searchWeb";
 
 /**
  * The model may ask for more results than the tool's settings, so the buddy reads at most these.
+ * With 5, a law's text crowded out the court ruling that changed it; 10 cost the same.
  */
-const SEARCH_RESULTS = 5;
+const SEARCH_RESULTS = 10;
 const SEARCH_CHARACTERS_PER_RESULT = 1500;
 
 /** Past this, the buddy answers without the search. */
@@ -88,14 +89,14 @@ function toSearchResult(steps: readonly StepResult<typeof parallelTools>[]): Goa
     }),
   );
 
-  if (found.length === 0) {
-    return { status: "unavailable" };
-  }
-
   const results = uniqueBy(
     found.flat().map((source) => toSearchSource(source)),
     ({ url }) => url,
   );
+
+  if (results.length === 0) {
+    return { status: "unavailable" };
+  }
 
   return { results: results.slice(0, SEARCH_RESULTS), searched, status: "found" };
 }
