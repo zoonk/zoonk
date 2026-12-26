@@ -55,6 +55,15 @@ async function askToRedo({ lessonId, planId }: { lessonId: string; planId: strin
     .where(eq(tables.plans.id, planId));
 }
 
+async function listStarted(lessonId: string) {
+  const [active, claims] = await Promise.all([
+    db.query.studySessionBlocks.findMany({ where: { lessonId, status: "active" } }),
+    db.query.usageRecords.findMany({ where: { kind: "lessonStart", targetId: lessonId } }),
+  ]);
+
+  return { active, claims };
+}
+
 describe("a lesson the learner asked to redo", () => {
   it("is offered beside the block without taking its turn, and is done once it's studied again", async () => {
     const { goal, lessons, plan, rows } = await secondBlockFixture();
@@ -110,6 +119,13 @@ describe("a lesson the learner asked to redo", () => {
 
     await askToRedo({ lessonId: pick(lessons, 0).id, planId: plan.id });
     await skippedStop(start);
+
+    await expect(startStop(start)).resolves.toMatchObject({ status: "changed" });
+
+    await expect(listStarted(pick(lessons, 0).id)).resolves.toStrictEqual({
+      active: [],
+      claims: [],
+    });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ returning: null });
 

@@ -133,7 +133,7 @@ function toStop({
   };
 }
 
-/** What already came back in the goal's finished and skipped blocks, so nothing is offered twice. */
+/** What already came back in the learner's finished and skipped blocks, so nothing is offered twice. */
 async function loadReturned({
   client,
   userId,
@@ -149,6 +149,14 @@ async function loadReturned({
       AND (b.payload ->> 'returning' = 'anotherWay' OR b.payload ->> 'lessonRedoId' IS NOT NULL)
   `)
     .then(({ rows }) => rows);
+}
+
+export async function hasReturned({
+  returning,
+  ...input
+}: Pick<Input, "client" | "userId"> & { returning: ReturningLesson }): Promise<boolean> {
+  const returned = await loadReturned(input);
+  return returned.some((payload) => isReturningBlock({ payload, returning }));
 }
 
 /** The oldest lesson the learner asked to redo and hasn't yet, unless the path still holds it ahead. */
