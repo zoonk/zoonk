@@ -134,9 +134,8 @@ export async function getProofPageWords(locale: SupportedLocale) {
       ],
       [
         t({
-          description:
-            "[law-label] Beside the name of the law a training was for, such as “Labor Law 201-g”.",
-          message: "Law",
+          description: "Beside the name of the law a training was for, such as “Labor Law 201-g”.",
+          message: "The law",
         }),
         proof.law,
       ],

@@ -183,9 +183,11 @@ function useWhatRecordsShow(): string {
 /** Whoever was shown these words, where not everybody who took it was. */
 function listReaders(trainings: readonly Training[], hash: string): string[] {
   const isTheirs = ({ textHashes }: Training["records"][number]) => textHashes.includes(hash);
+
   const all = trainings.flatMap(({ records }) =>
     records.some((record) => isTheirs(record)) ? records : [],
   );
+
   const readers = all.filter((record) => isTheirs(record));
   return readers.length < all.length ? [...new Set(readers.map(({ name }) => name))] : [];
 }
