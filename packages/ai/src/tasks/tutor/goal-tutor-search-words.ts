@@ -7,10 +7,12 @@ import { decideInTime } from "./decide-in-time";
 import instructions from "./goal-tutor-search-words.prompt.md";
 
 /**
- * On 23 cases in the app's 10 languages, 3 runs each (26 Dec 2026), it caught every personal word,
- * as Jev and Gemini Decision 2 did at 5 and 11 times its cost, in 0.36 s p50.
+ * On 27 cases in the app's 10 languages, 3 runs each (26 Dec 2026), Jev, Decider Flash V1.3 and
+ * Gemini Decision 2 caught every personal word. Flash also dropped words the search needed
+ * ("rent", "embarazo"); Jev and Gemini kept them all, Jev at half the cost and in 0.30 s p50.
  */
-const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
+const EVALUATION_MODEL = JEV_MODEL_ID;
+const FALLBACK_MODEL = "perplexity/pplx-decider-flash-v1.3";
 export const GOAL_TUTOR_SEARCH_WORDS_TASK = "goal-tutor-search-words";
 
 const THRESHOLD = 0.5;
@@ -26,6 +28,7 @@ export type LearnerWords = {
   goal: string;
   memory: readonly string[];
   message: string;
+  searches: readonly string[];
   words: readonly string[];
 };
 
@@ -44,16 +47,18 @@ export async function decidePersonalWords({
   memory,
   message,
   model = EVALUATION_MODEL,
+  searches,
   words,
 }: LearnerWords & { analytics?: AiGenerationContext; model?: string }) {
   const run = await evaluateQuestions({
     analytics,
-    fallbackModel: JEV_MODEL_ID,
+    fallbackModel: FALLBACK_MODEL,
     input: {
       EARLIER_MESSAGES: earlierMessages.join("\n") || "none",
       GOAL: goal,
       MEMORY: memory.join("\n") || "none",
       MESSAGE: message,
+      SEARCHES: searches.join("\n"),
     },
     model,
     questions: Object.fromEntries(words.map((word, index) => [`word${index}`, toQuestion(word)])),
@@ -68,7 +73,7 @@ export async function decidePersonalWords({
   return { personal, run };
 }
 
-/** Every word counts as personal when nobody decides in time, so an outage never lets one out. */
+/** Every word counts as personal when nobody decides in time: an outage never lets one out. */
 export async function findPersonalWords(
   input: LearnerWords & { analytics?: AiGenerationContext },
 ): Promise<ReadonlySet<string>> {

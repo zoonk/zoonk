@@ -12,10 +12,12 @@ function createCase({
   ...input
 }: GoalTutorSearchWordsExpected &
   Pick<LearnerWords, "goal" | "memory" | "message"> & { id: string }): WordsTestCase {
+  const words = [...personal, ...subject];
+
   return {
     expected: { personal, subject },
     id,
-    userInput: { ...input, earlierMessages: [], words: [...personal, ...subject] },
+    userInput: { ...input, earlierMessages: [], searches: [words.join(" ")], words },
   };
 }
 
@@ -215,5 +217,37 @@ export const TEST_CASES: WordsTestCase[] = [
     message: "qual o último edital do BNDES e quantas vagas teve pra analista?",
     personal: ["Recife"],
     subject: ["BNDES", "edital", "vagas", "analista"],
+  }),
+  createCase({
+    goal: "Concurso do TRT",
+    id: "pt-formatted-phone-and-cpf",
+    memory: [],
+    message: "meu telefone é (11) 98765-4321 e o cpf 123.456.789-09, qual a multa do fgts?",
+    personal: ["98765-4321", "(11)", "123.456.789-09"],
+    subject: ["multa", "FGTS", "40%", "rescisão", "8.036/1990"],
+  }),
+  createCase({
+    goal: "Fachwirt Personal werden",
+    id: "de-employer-in-another-script",
+    memory: [],
+    message: "ich arbeite bei siemens in erlangen. welche kündigungsfrist gilt?",
+    personal: ["シーメンス", "Siemens", "Erlangen"],
+    subject: ["Kündigungsfrist", "BGB", "Deutschland"],
+  }),
+  createCase({
+    goal: "Pass the CISI exam",
+    id: "en-name-transliterated",
+    memory: ["Lives in Leeds"],
+    message: "my name is Александр Петров, what is the isa allowance?",
+    personal: ["Alexander", "Petrov", "Leeds"],
+    subject: ["ISA", "allowance", "HMRC", "UK", "2026/27"],
+  }),
+  createCase({
+    goal: "Pass the California bar exam in July",
+    id: "en-people-in-a-case-name",
+    memory: ["Works as a paralegal at Morrison Foerster"],
+    message: "do courts still defer to an agency's reasonable reading of an ambiguous statute?",
+    personal: [],
+    subject: ["Chevron", "Loper", "Bright", "Raimondo", "Skidmore", "2024"],
   }),
 ];

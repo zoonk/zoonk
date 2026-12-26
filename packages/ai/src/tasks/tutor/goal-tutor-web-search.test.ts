@@ -9,7 +9,7 @@ import type * as Ai from "ai";
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
 
 vi.mock("./goal-tutor-search-words", () => ({
-  findPersonalWords: vi.fn(async ({ words }: { words: string[] }) => new Set(words)),
+  findPersonalWords: vi.fn(async () => new Set(["Sofia", "BNDES", "1990"])),
 }));
 
 vi.mock("@zoonk/utils/logger", () => ({ logWarning: vi.fn() }));

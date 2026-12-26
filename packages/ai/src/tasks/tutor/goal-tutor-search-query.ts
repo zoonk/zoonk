@@ -1,5 +1,4 @@
 import "server-only";
-import { collectJsonStrings } from "@zoonk/utils/json";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
@@ -21,22 +20,16 @@ const MAX_QUERIES = 3;
 const MAX_QUERY_LENGTH = 200;
 
 /** A phone, an ID or an account; a law, a ruling or a year is shorter. */
-const LONG_NUMBER_DIGITS = 7;
-
-const SHARED_LETTERS = 4;
-const SHORTEST_PART = 3;
+const LONG_NUMBER = /\d{7}/u;
 
 const RUN = /[\p{L}\p{N}]+/gu;
-const THOUSANDS = /\b\d{1,3}(?:[.,]\d{3})+\b/gu;
 const FORMAT_CHARACTERS = /\p{Cf}/gu;
-const EDGE_PUNCTUATION = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 const WHITESPACE = /\s+/u;
-const STARTS_WITH_LETTER = /^\p{L}/u;
-const PLAIN_NUMBER = /^\d+$/u;
+const HAS_LETTER = /\p{L}/u;
 
-/** Scripts written with no space between words, or with particles joined to them. */
-const JOINED_SCRIPT_PAIR =
-  /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]{2}$/u;
+/** Two letters of a script written with no space between a first name, a last name and what follows. */
+const JOINED_PAIR =
+  /(?=(?<pair>[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]{2}))/gu;
 
 /** Case, accents, width and the Turkish dotless i never make another word. */
 function normalize(text: string): string {
@@ -51,96 +44,15 @@ function normalize(text: string): string {
 }
 
 function toRuns(text: string): string[] {
-  const plain = text.replaceAll(THOUSANDS, (number) => number.replaceAll(/[.,]/gu, ""));
-  return normalize(plain).match(RUN) ?? [];
+  return normalize(text).match(RUN) ?? [];
 }
 
-function sharesJoinedPair(run: string, other: string): boolean {
-  return Array.from({ length: Math.max(0, run.length - 1) }, (_, index) =>
-    run.slice(index, index + 2),
-  ).some((pair) => JOINED_SCRIPT_PAIR.test(pair) && other.includes(pair));
+function toJoinedPairs(name: string): string[] {
+  return [...name.matchAll(JOINED_PAIR)].map((match) => match.groups?.pair ?? "");
 }
 
-function isInside(run: string, other: string): boolean {
-  return run.length >= SHORTEST_PART && other.includes(run);
-}
-
-function sharesStart(run: string, other: string): boolean {
-  return (
-    STARTS_WITH_LETTER.test(run) &&
-    run.length >= SHARED_LETTERS &&
-    other.startsWith(run.slice(0, SHARED_LETTERS))
-  );
-}
-
-/** The same word, an inflection of it, a part of it or a compound with it. */
-function isRelated(run: string, other: string): boolean {
-  return (
-    run === other ||
-    isInside(run, other) ||
-    isInside(other, run) ||
-    sharesStart(run, other) ||
-    sharesJoinedPair(run, other)
-  );
-}
-
-type LearnerRuns = { names: string[]; public: ReadonlySet<string>; written: string[] };
-
-function collectLearnerRuns({
-  contextSnapshot,
-  earlierMessages,
-  learnerMemory = [],
-  learnerNames = [],
-  message,
-}: GoalTutorSearchSources): LearnerRuns {
-  const texts = [
-    message,
-    ...earlierMessages,
-    ...learnerMemory,
-    ...collectJsonStrings(contextSnapshot),
-  ];
-
-  const emails = texts.flatMap((text) =>
-    text.split(WHITESPACE).filter((word) => word.includes("@")),
-  );
-
-  return {
-    names: [...learnerNames, ...emails].flatMap((name) => toRuns(name)),
-    public: new Set(collectPublicText(contextSnapshot).flatMap((text) => toRuns(text))),
-    written: uniqueBy(
-      [...texts, ...learnerNames].flatMap((text) => toRuns(text)),
-      (run) => run,
-    ),
-  };
-}
-
-type WordOrigin = "account" | "learner" | "model";
-
-function getRunOrigin({ learner, run }: { learner: LearnerRuns; run: string }): WordOrigin {
-  if (learner.public.has(run)) {
-    return "model";
-  }
-
-  const written = learner.written.some((other) => isRelated(run, other));
-
-  if (!written) {
-    return "model";
-  }
-
-  const longNumber = PLAIN_NUMBER.test(run) && run.length >= LONG_NUMBER_DIGITS;
-  const named = learner.names.some((name) => run === name || sharesJoinedPair(run, name));
-
-  return longNumber || named ? "account" : "learner";
-}
-
-function getWordOrigin({ learner, word }: { learner: LearnerRuns; word: string }): WordOrigin {
-  const origins = new Set(toRuns(word).map((run) => getRunOrigin({ learner, run })));
-
-  if (origins.has("account")) {
-    return "account";
-  }
-
-  return origins.has("learner") ? "learner" : "model";
+function holdsName({ name, run }: { name: string; run: string }): boolean {
+  return run === name || toJoinedPairs(name).some((pair) => run.includes(pair));
 }
 
 function cutAtWord(query: string): string {
@@ -154,57 +66,55 @@ function cutAtWord(query: string): string {
   return end === -1 ? "" : cut.slice(0, end);
 }
 
-function toChecked(word: string): string {
-  return word.replaceAll(EDGE_PUNCTUATION, "");
-}
-
-function hasWords(query: string): boolean {
-  return toRuns(query).some((run) => STARTS_WITH_LETTER.test(run));
-}
-
 /**
- * A word the learner never wrote comes from what the model knows of the subject, so it goes out.
- * One they wrote, or one like it, goes out when the public text has it or a separate check finds
- * it isn't personal. The names on their account, their email and a long number never do.
+ * A word of the model's query goes out when the public text has it, or when a separate check finds
+ * it isn't personal. The names on the learner's account, an email and a long number never do,
+ * whatever the check says.
  */
 export async function buildSearchQueries({
   analytics,
+  contextSnapshot,
+  earlierMessages,
+  learnerMemory = [],
+  learnerNames = [],
+  message,
   queries,
-  ...sources
 }: GoalTutorSearchSources & {
   analytics?: AiGenerationContext;
   queries: readonly string[];
 }): Promise<string[]> {
-  const learner = collectLearnerRuns(sources);
-  const proposed = queries.map((query) => cutAtWord(query.trim()).split(WHITESPACE));
+  const publicRuns = new Set(collectPublicText(contextSnapshot).flatMap((text) => toRuns(text)));
+  const names = learnerNames.flatMap((name) => toRuns(name));
 
-  const origins = new Map(
-    proposed.flat().map((word) => [word, getWordOrigin({ learner, word })] as const),
-  );
+  const isPublic = (word: string) => toRuns(word).every((run) => publicRuns.has(run));
 
-  const written = [...origins].filter(([, origin]) => origin === "learner");
-  const { goal } = sources.contextSnapshot;
+  const isNeverSent = (word: string) =>
+    word.includes("@") ||
+    LONG_NUMBER.test(normalize(word)) ||
+    toRuns(word).some((run) => names.some((name) => holdsName({ name, run })));
+
+  const proposed = queries
+    .slice(0, MAX_QUERIES)
+    .map((query) => cutAtWord(query.trim()).split(WHITESPACE));
+
+  const words = uniqueBy(proposed.flat(), (word) => word);
+  const { goal } = contextSnapshot;
 
   const personal = await findPersonalWords({
     analytics,
-    earlierMessages: sources.earlierMessages,
+    earlierMessages,
     goal: [goal.title, goal.target, goal.cutoff?.target].filter(Boolean).join("\n"),
-    memory: sources.learnerMemory ?? [],
-    message: sources.message,
-    words: uniqueBy(
-      written.map(([word]) => toChecked(word)),
-      (word) => word,
-    ),
+    memory: learnerMemory,
+    message,
+    searches: proposed.map((query) => query.join(" ")),
+    words: words.filter((word) => !isPublic(word) && !isNeverSent(word)),
   });
 
-  const goesOut = (word: string) =>
-    origins.get(word) === "model" ||
-    (origins.get(word) === "learner" && !personal.has(toChecked(word)));
-
-  const built = proposed.map((words) => words.filter((word) => goesOut(word)).join(" "));
+  const goesOut = (word: string) => isPublic(word) || (!isNeverSent(word) && !personal.has(word));
+  const built = proposed.map((query) => query.filter((word) => goesOut(word)).join(" "));
 
   return uniqueBy(
-    built.filter((query) => hasWords(query)),
+    built.filter((query) => HAS_LETTER.test(query)),
     (query) => normalize(query),
-  ).slice(0, MAX_QUERIES);
+  );
 }
