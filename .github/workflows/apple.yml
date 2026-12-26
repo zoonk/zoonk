@@ -245,7 +245,7 @@ jobs:
             if: steps.last.outputs.save-build == 'true'
             uses: ./.github/actions/save-build
             with:
-              retention-days: 7
+              retention-days: 2
               path: apps/apple/DerivedData/Make
               exclude: Logs Index.noindex Build/ProfileData
               name: ${{ steps.last.outputs.build-key }}

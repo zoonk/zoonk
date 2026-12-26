@@ -156,7 +156,7 @@ jobs:
         if: always() && steps.build.outcome == 'success' && steps.api-cache.outputs.publish == 'true'
         uses: ./.github/actions/save-build
         with:
-          retention-days: 7
+          retention-days: 2
           path: apps/api/.next-e2e/cache
           name: ${{ steps.api-cache.outputs.name }}
           fingerprint: ${{ steps.api-cache.outputs.fingerprint }}
