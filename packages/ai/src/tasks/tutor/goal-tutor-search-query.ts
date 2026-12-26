@@ -1,4 +1,5 @@
 import "server-only";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type PlanScopeContext } from "../lessons/lesson-question-context";
@@ -73,10 +74,16 @@ function cutAtWord(query: string): string {
   return end === -1 ? "" : cut.slice(0, end);
 }
 
+/** What the model that writes the queries reads and not every learner sees. */
+function collectPrivateText(contextSnapshot: PlanScopeContext): string[] {
+  const publicTexts = new Set(collectPublicText(contextSnapshot));
+  return collectJsonStrings(contextSnapshot).filter((text) => !publicTexts.has(text));
+}
+
 /**
- * A word of the model's query goes out when the public text has it, or when a separate check finds
- * it isn't personal. The names on the learner's account, an email and a long number never do,
- * whatever the check says.
+ * A word of the model's query goes out when a separate check finds it isn't personal, or, when
+ * nobody decides in time, when the public text has it. The names on the learner's account, an email
+ * and a long number never do, whatever the check says.
  */
 export async function buildSearchQueries({
   analytics,
@@ -100,25 +107,26 @@ export async function buildSearchQueries({
     holdsLongNumber(word) ||
     toRuns(word).some((run) => names.some((name) => holdsName({ name, run })));
 
-  const proposed = queries
-    .slice(0, MAX_QUERIES)
-    .map((query) => cutAtWord(query.trim()).split(WHITESPACE));
+  const proposed = queries.slice(0, MAX_QUERIES).map((query) =>
+    cutAtWord(query.trim())
+      .split(WHITESPACE)
+      .filter((word) => !isNeverSent(word)),
+  );
 
   const words = uniqueBy(proposed.flat(), (word) => word);
-  const { goal } = contextSnapshot;
 
   const personal = await findPersonalWords({
     analytics,
+    context: collectPrivateText(contextSnapshot),
     earlierMessages,
-    goal: [goal.title, goal.target, goal.cutoff?.target].filter(Boolean).join("\n"),
     memory: learnerMemory,
     message,
     searches: proposed.map((query) => query.join(" ")),
-    words: words.filter((word) => !isPublic(word) && !isNeverSent(word)),
+    undecided: words.filter((word) => !isPublic(word)),
+    words,
   });
 
-  const goesOut = (word: string) => isPublic(word) || (!isNeverSent(word) && !personal.has(word));
-  const built = proposed.map((query) => query.filter((word) => goesOut(word)).join(" "));
+  const built = proposed.map((query) => query.filter((word) => !personal.has(word)).join(" "));
 
   return uniqueBy(
     built.filter((query) => HAS_LETTER.test(query)),

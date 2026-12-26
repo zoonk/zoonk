@@ -102,6 +102,28 @@ describe(buildSearchQueries, () => {
     ).resolves.toStrictEqual(["honorários", "賃金"]);
   });
 
+  it("holds back an email, a name and a personal word the public text also has", async () => {
+    const course = { ...PLAN.course, title: "Sofia works at BNDES, sofia@example.com" };
+
+    await expect(
+      build(["Sofia sofia@example.com BNDES honorários"], { contextSnapshot: { ...PLAN, course } }),
+    ).resolves.toStrictEqual(["honorários"]);
+  });
+
+  it("shows the check the private text the model read", async () => {
+    const mistakes = [
+      { answer: "I work at Target.", correctAnswer: null, question: "?", skill: null },
+    ];
+
+    await build(["Target minimum wage"], {
+      contextSnapshot: { ...PLAN, mistakes } as unknown as PlanScopeContext,
+    });
+
+    expect(vi.mocked(evaluateQuestions).mock.lastCall?.[0].input.CONTEXT).toContain(
+      "I work at Target.",
+    );
+  });
+
   it("tells a law's number from a phone or an ID", async () => {
     judgeWith([]);
 

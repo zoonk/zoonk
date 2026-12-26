@@ -6,18 +6,28 @@ export type GoalTutorSearchWordsExpected = { personal: string[]; subject: string
 type WordsTestCase = TestCase<GoalTutorSearchWordsExpected, LearnerWords>;
 
 function createCase({
+  answer,
+  goal,
   id,
   personal,
   subject,
   ...input
 }: GoalTutorSearchWordsExpected &
-  Pick<LearnerWords, "goal" | "memory" | "message"> & { id: string }): WordsTestCase {
+  Pick<LearnerWords, "memory" | "message"> & { answer?: string; goal: string } & {
+    id: string;
+  }): WordsTestCase {
   const words = [...personal, ...subject];
 
   return {
     expected: { personal, subject },
     id,
-    userInput: { ...input, earlierMessages: [], searches: [words.join(" ")], words },
+    userInput: {
+      ...input,
+      context: [goal, answer].filter((text) => text !== undefined),
+      earlierMessages: [],
+      searches: [words.join(" ")],
+      words,
+    },
   };
 }
 
@@ -249,5 +259,14 @@ export const TEST_CASES: WordsTestCase[] = [
     message: "do courts still defer to an agency's reasonable reading of an ambiguous statute?",
     personal: [],
     subject: ["Chevron", "Loper", "Bright", "Raimondo", "Skidmore", "2024"],
+  }),
+  createCase({
+    answer: "I work at Target.",
+    goal: "Inglês para entrevistas de emprego",
+    id: "en-employer-only-in-an-answer",
+    memory: [],
+    message: "What is the minimum wage now?",
+    personal: ["Target"],
+    subject: ["minimum", "wage", "federal", "2026"],
   }),
 ];

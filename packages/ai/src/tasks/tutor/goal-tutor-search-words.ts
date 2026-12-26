@@ -7,9 +7,9 @@ import { decideInTime } from "./decide-in-time";
 import instructions from "./goal-tutor-search-words.prompt.md";
 
 /**
- * On 27 cases in the app's 10 languages, 3 runs each (26 Dec 2026), Jev, Decider Flash V1.3 and
- * Gemini Decision 2 caught every personal word. Flash also dropped words the search needed
- * ("rent", "embarazo"); Jev and Gemini kept them all, Jev at half the cost and in 0.30 s p50.
+ * On 28 cases in the app's 10 languages, 3 runs each (26 Dec 2026), Jev, Decider Flash V1.3 and
+ * Gemini Decision 2 caught every personal word. Flash also dropped words the search needed,
+ * such as "rent"; Jev and Gemini kept them all, Jev at half the cost and in 0.30 s p50.
  */
 const EVALUATION_MODEL = JEV_MODEL_ID;
 const FALLBACK_MODEL = "perplexity/pplx-decider-flash-v1.3";
@@ -24,8 +24,9 @@ const CRITERIA = {
 };
 
 export type LearnerWords = {
+  /** The goal, the plan and the screen, as the model that writes the searches reads them. */
+  context: readonly string[];
   earlierMessages: readonly string[];
-  goal: string;
   memory: readonly string[];
   message: string;
   searches: readonly string[];
@@ -42,8 +43,8 @@ function toQuestion(word: string) {
 
 export async function decidePersonalWords({
   analytics,
+  context,
   earlierMessages,
-  goal,
   memory,
   message,
   model = EVALUATION_MODEL,
@@ -54,8 +55,8 @@ export async function decidePersonalWords({
     analytics,
     fallbackModel: FALLBACK_MODEL,
     input: {
+      CONTEXT: context.join("\n") || "none",
       EARLIER_MESSAGES: earlierMessages.join("\n") || "none",
-      GOAL: goal,
       MEMORY: memory.join("\n") || "none",
       MESSAGE: message,
       SEARCHES: searches.join("\n"),
@@ -73,10 +74,13 @@ export async function decidePersonalWords({
   return { personal, run };
 }
 
-/** Every word counts as personal when nobody decides in time: an outage never lets one out. */
-export async function findPersonalWords(
-  input: LearnerWords & { analytics?: AiGenerationContext },
-): Promise<ReadonlySet<string>> {
+/** An outage gives `undecided`, so it never lets a word out that nobody checked. */
+export async function findPersonalWords({
+  undecided,
+  ...input
+}: LearnerWords & { analytics?: AiGenerationContext; undecided: readonly string[] }): Promise<
+  ReadonlySet<string>
+> {
   if (input.words.length === 0) {
     return new Set();
   }
@@ -84,7 +88,7 @@ export async function findPersonalWords(
   const personal = await decideInTime({
     decide: async () => (await decidePersonalWords(input)).personal,
     name: "Goal Tutor Search Words",
-    undecided: [...input.words],
+    undecided: [...undecided],
   });
 
   return new Set(personal);
