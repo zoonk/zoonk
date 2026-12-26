@@ -6,6 +6,7 @@ import { cutPeopleHeader, matchColumns } from "./match-columns";
 import { normalizeName } from "./person-name";
 import { type ListedPerson, readPeople } from "./read-people";
 import { type ReadSheets, type Sheet } from "./read-rows";
+import { agree } from "./same-person";
 import { isTime, isUnnamedSheet } from "./sheet-name";
 
 type Asked = { country: string; teams?: readonly string[]; today: Date };
@@ -55,12 +56,17 @@ function pickSheets(sheets: readonly Sheet[], { country, teams = [], today }: As
 
 type Tab = ReturnType<typeof pickSheets>["kept"][number];
 
-const namesOn = ({ people }: Tab) => new Set(people.map(({ name }) => normalizeName(name)));
-
-/** One list, copied for something else than who works where. */
+/** One list, copied for something else than who works where: whoever is on one is on each, and is the same person. */
 function haveTheSamePeople(tabs: readonly Tab[]): boolean {
-  const [first, ...others] = tabs.map((tab) => namesOn(tab));
-  return first !== undefined && others.every((names) => isDeepStrictEqual(names, first));
+  const byName = tabs.map(({ people }) => Map.groupBy(people, ({ name }) => normalizeName(name)));
+
+  return tabs.every(({ people }) =>
+    people.every((person) =>
+      byName.every((named) =>
+        named.get(normalizeName(person.name))?.some((other) => agree(person, other)),
+      ),
+    ),
+  );
 }
 
 /**

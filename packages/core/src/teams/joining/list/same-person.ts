@@ -20,7 +20,7 @@ export function areApart(a: Named, b: Named): boolean {
   return (a.email !== null && b.email !== null && a.email !== b.email) || haveTwoNumbers(a, b);
 }
 
-function areTwo(a: string | null, b: string | null): boolean {
+export function areTwo(a: string | null, b: string | null): boolean {
   return a !== null && b !== null && a !== b;
 }
 
@@ -33,7 +33,8 @@ function haveTwoPhones(a: Said, b: Said): boolean {
   );
 }
 
-function agree(a: Said, b: Said): boolean {
+/** Nothing one says of somebody is against what the other does. */
+export function agree(a: Said, b: Said): boolean {
   return !areApart(a, b) && !areTwo(a.firstDay, b.firstDay) && !haveTwoPhones(a, b);
 }
 

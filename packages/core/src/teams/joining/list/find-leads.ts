@@ -3,17 +3,15 @@ import { type Led } from "./join-lines";
 import { normalizeName } from "./person-name";
 import { type Named } from "./same-person";
 
-/** Whoever leads a team already. */
-export type Leading = { email: string | null; name: string; team: string };
-
-type Who = Pick<Named, "email" | "name">;
+/** `leads` are the teams they lead already. */
+type Who = Pick<Named, "email" | "name"> & { leads: readonly string[] };
 
 function isThem({ email, name }: Who, lead: string): boolean {
   return email === lead.toLowerCase() || normalizeName(name) === normalizeName(lead);
 }
 
-function leadsAlready(one: Leading, { lead, team }: Led): boolean {
-  return normalizeHeader(one.team) === normalizeHeader(team) && isThem(one, lead);
+function isLeading({ leads }: Who, team: string): boolean {
+  return leads.some((led) => normalizeHeader(led) === normalizeHeader(team));
 }
 
 /** `lead` is how they're written, `name` who that is, and `lines` whoever they lead by it. */
@@ -25,7 +23,7 @@ export type NewLead = Led & { lines: string[]; name: string };
  */
 export function findLeads(
   people: readonly { leads: readonly Led[]; line: string; teams: readonly string[] }[],
-  { leading, who }: { leading: readonly Leading[]; who: readonly Who[] },
+  who: readonly Who[],
 ): NewLead[] {
   const written = Map.groupBy(
     people.flatMap(({ leads, line, teams }) =>
@@ -46,7 +44,7 @@ export function findLeads(
     const [first] = all;
     const one = first && findOne(first.lead);
 
-    if (!first || !one || leading.some((other) => leadsAlready(other, first))) {
+    if (!first || !one || isLeading(one, first.team)) {
       return [];
     }
 

@@ -54,6 +54,15 @@ const ledBy = (lead: string, people: string[]) => [
   ...people.map((person) => [person, lead]),
 ];
 
+const withEmail = (name: string, email: string) => ({
+  name,
+  rows: [
+    ["Nome", "Email"],
+    ["Bruna Reis", email],
+    ["Caio Melo", "caio@a.example"],
+  ],
+});
+
 async function teamsOf(tabs: Parameters<typeof makeWorkbook>[0]) {
   const { listed } = readDropped(await openTabs(tabs), { country: "BR", known: [], today: TODAY });
   return listed.map(({ name, teams: [team = null] }) => [name, team]);
@@ -647,6 +656,16 @@ describe("reading a list of people", () => {
       ["Caio Melo", null],
       ["Bruna Reis", null],
     ]);
+
+    // The same names, and another Bruna.
+    await expect(
+      teamsOf([withEmail("Boa Vista", "bruna@a.example"), withEmail("Olinda", "reis@a.example")]),
+    ).resolves.toStrictEqual([
+      ["Bruna Reis", "Boa Vista"],
+      ["Caio Melo", "Boa Vista"],
+      ["Bruna Reis", "Olinda"],
+      ["Caio Melo", "Olinda"],
+    ]);
   });
 
   it("knows a tab that says a time, in our ten languages, from one that says a team", () => {
@@ -832,11 +851,20 @@ function known(attrs: Partial<KnownPerson> & Pick<KnownPerson, "id" | "name">): 
     hasCome: true,
     isFixed: false,
     language: null,
+    leads: [],
     number: null,
     place: null,
     teams: [],
     ...attrs,
   };
+}
+
+/** With the answers its page starts with. */
+async function planOf(lines: string[], team: KnownPerson[]) {
+  const listed = await readList(["Name,Start date,Email,Team", ...lines].join("\n"));
+  const { doubts } = planList({ known: team, listed });
+  const answers = Object.fromEntries(doubts.map(({ id, isLikely }) => [id, isLikely]));
+  return planList({ answers, known: team, listed });
 }
 
 describe("what a list would do", () => {
@@ -1108,6 +1136,91 @@ describe("what a list would do", () => {
     const joined = planList({ answers: { [doubt?.id ?? ""]: true }, known: team, listed });
 
     expect(joined.added.map(({ email }) => email)).toStrictEqual(["maria2@finch.example"]);
+  });
+
+  it("tells two people of one name apart, whichever line comes first and however often the list comes", async () => {
+    const north = "Sam Lee,2025-02-01,,North";
+    const south = "Sam Lee,2025-06-01,sam@a.example,South";
+
+    const inNorth = known({
+      firstDay: "2025-02-01",
+      id: "north",
+      name: "Sam Lee",
+      teams: ["North"],
+    });
+
+    const inSouth = known({
+      firstDay: "2025-06-01",
+      id: "south",
+      name: "Sam Lee",
+      teams: ["South"],
+    });
+
+    const orders = [
+      [north, south],
+      [south, north],
+    ];
+
+    const [onlyNorth, both] = await Promise.all(
+      [[inNorth], [inSouth, inNorth]].map((team) =>
+        Promise.all(orders.map((lines) => planOf(lines, team))),
+      ),
+    );
+
+    const isNew = {
+      added: [{ email: "sam@a.example", firstDay: "2025-06-01", teams: ["South"] }],
+      changed: [],
+    };
+
+    const isKnown = {
+      added: [],
+      changed: [{ after: { email: "sam@a.example" }, id: "south", teams: [] }],
+    };
+
+    expect(onlyNorth).toMatchObject([isNew, isNew]);
+    expect(both).toMatchObject([isKnown, isKnown]);
+  });
+
+  it("asks which of two it is when a line could be either, and starts with neither", async () => {
+    const team = [
+      known({ id: "north", name: "Sam Lee", teams: ["North"] }),
+      known({ id: "south", name: "Sam Lee", teams: ["South"] }),
+    ];
+
+    const listed = await readList("Name,Email\nSam Lee,sam@a.example");
+
+    expect(planList({ known: team, listed }).doubts).toMatchObject([
+      { first: { team: "North" }, isLikely: false, knownId: "north" },
+      { first: { team: "South" }, isLikely: false, knownId: "south" },
+    ]);
+
+    expect(planList({ answers: { "south-0": true }, known: team, listed })).toMatchObject({
+      added: [],
+      changed: [{ after: { email: "sam@a.example" }, id: "south" }],
+    });
+  });
+
+  it("has somebody lead by what the same list changes of them", async () => {
+    const team = [
+      known({ id: "tom", leads: ["North"], name: "Tom Tan", teams: ["North"] }),
+      known({ email: "ada@a.example", id: "ada", name: "Ada Bell", teams: ["North"] }),
+    ];
+
+    const leadsOf = async (lead: string, itsTeam: string) =>
+      planList({
+        answers: { "tom-1": true },
+        known: team,
+        listed: await readList(
+          `Name,Email,Team,Manager\nAda Bell,ada@a.example,North,${lead}\nTom Tan,tom@a.example,${itsTeam},`,
+        ),
+      }).leads;
+
+    await expect(leadsOf("tom@a.example", "North")).resolves.toStrictEqual([]);
+
+    // He leaves the team he leads, and the list has him lead it still.
+    await expect(leadsOf("tom@a.example", "South")).resolves.toMatchObject([
+      { name: "Tom Tan", team: "North" },
+    ]);
   });
 
   it("reads names alone of 5,000 people against 5,000 more before the write that adds them gives up", () => {

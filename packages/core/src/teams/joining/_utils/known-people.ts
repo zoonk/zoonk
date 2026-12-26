@@ -9,6 +9,7 @@ import { droppedSchema } from "./list-contract";
 /** `isFixed`: an owner's own name, email and number change by an owner's hand alone, whoever brings the list. */
 async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Promise<KnownPerson[]> {
   const people = await db.query.teamsPeople.findMany({
+    orderBy: { id: "asc" },
     where: { approvedAt: { isNotNull: true }, leftOn: { isNull: true } },
     with: { groups: { with: { group: { columns: { name: true } } } } },
   });
@@ -22,6 +23,7 @@ async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Prom
     id: person.id,
     isFixed: person.role === "owns" && role !== "owns",
     language: person.language,
+    leads: groups.filter(({ leads }) => leads).map(({ group }) => group.name),
     name: person.name,
     number: person.number,
     place: person.place,
@@ -30,26 +32,15 @@ async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Prom
 }
 
 async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role">) {
-  const [known, groups, leading] = await Promise.all([
+  const [known, groups] = await Promise.all([
     readKnown(db, actor),
     db.query.teamsGroups.findMany({
       columns: { name: true },
       orderBy: (row) => [asc(row.name), asc(row.id)],
     }),
-    db.query.teamsGroupPeople.findMany({
-      where: { leads: true, person: { leftOn: { isNull: true } } },
-      with: {
-        group: { columns: { name: true } },
-        person: { columns: { email: true, name: true } },
-      },
-    }),
   ]);
 
-  return {
-    known,
-    leading: leading.map(({ group, person }) => ({ ...person, team: group.name })),
-    teams: groups.map(({ name }) => name),
-  };
+  return { known, teams: groups.map(({ name }) => name) };
 }
 
 /** One nobody has added yet, beside who's there already. */

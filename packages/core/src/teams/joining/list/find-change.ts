@@ -15,6 +15,8 @@ export type KnownPerson = {
   id: string;
   isFixed: boolean;
   language: string | null;
+  /** The teams they lead. */
+  leads: string[];
   name: string;
   number: string | null;
   place: string | null;
@@ -57,4 +59,14 @@ export function findChange(person: PlannedPerson, known: KnownPerson): PersonCha
   const isMoved = person.teams.some((team) => !had.has(normalizeHeader(team)));
 
   return { after, id: known.id, name: known.name, teams: isMoved ? person.teams : [] };
+}
+
+/** Who they are once it's saved. Whoever goes from their one team to another doesn't lead the one they left. */
+export function withChange(known: KnownPerson, change: PersonChange | undefined): KnownPerson {
+  if (!change) {
+    return known;
+  }
+
+  const isMove = change.teams.length === 1 && known.teams.length === 1;
+  return { ...known, ...change.after, leads: isMove ? [] : known.leads };
 }

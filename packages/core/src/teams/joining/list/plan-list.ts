@@ -1,6 +1,12 @@
 import { normalizeHeader } from "./column-words";
-import { type KnownPerson, type PersonChange, type PlannedPerson, findChange } from "./find-change";
-import { type Leading, type NewLead, findLeads } from "./find-leads";
+import {
+  type KnownPerson,
+  type PersonChange,
+  type PlannedPerson,
+  findChange,
+  withChange,
+} from "./find-change";
+import { type NewLead, findLeads } from "./find-leads";
 import {
   type Answers,
   type Doubt,
@@ -8,21 +14,11 @@ import {
   firstRowOf,
   joinLines,
   merge,
-  toSide,
   withoutIdsOf,
 } from "./join-lines";
+import { matchKnown } from "./match-known";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
-import { isWholeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
-import {
-  type Named,
-  hasOneName,
-  isSameName,
-  isSlipOf,
-  isSureSame,
-  mayBeSame,
-  nearKeysOf,
-} from "./same-person";
 
 export type ListPlan = {
   added: PlannedPerson[];
@@ -53,64 +49,6 @@ function keyOfLine(person: { id: string } | { rows: readonly number[] }): string
   return "id" in person ? person.id : String(firstRowOf(person));
 }
 
-function indexKnown(known: readonly KnownPerson[]): (person: Named) => KnownPerson[] {
-  const byKey = Map.groupBy(
-    known.flatMap((other, index) => nearKeysOf(other).map((key) => ({ index, key, other }))),
-    ({ key }) => key,
-  );
-
-  return (person) => {
-    const near = nearKeysOf(person).flatMap((key) => byKey.get(key) ?? []);
-    return near.toSorted((a, b) => a.index - b.index).map(({ other }) => other);
-  };
-}
-
-type Match = { doubt: Doubt | null; known: KnownPerson | null };
-
-function findSure(person: Named, known: readonly KnownPerson[]): KnownPerson | undefined {
-  return known.find((other) => isSureSame(person, other));
-}
-
-/** `known` is only whoever could be them, and `taken` whoever another line surely is. */
-function findKnown(
-  person: Line,
-  {
-    answers,
-    known,
-    taken,
-  }: { answers: Answers; known: readonly KnownPerson[]; taken: ReadonlySet<string> },
-): Match {
-  const sure = findSure(person, known);
-
-  if (sure) {
-    return { doubt: null, known: sure };
-  }
-
-  const maybe =
-    known.find((other) => mayBeSame(person, other)) ??
-    known.find((other) => !taken.has(other.id) && hasOneName(person, other)) ??
-    known.find((other) => !taken.has(other.id) && isSlipOf(person, other));
-
-  if (!maybe) {
-    return { doubt: null, known: null };
-  }
-
-  const id = `${maybe.id}-${firstRowOf(person)}`;
-
-  return {
-    doubt: {
-      first: toSide(maybe),
-      id,
-      into: null,
-      isLikely: isWholeName(person.name) && isSameName(person, maybe),
-      knownId: maybe.id,
-      row: firstRowOf(person),
-      second: toSide(person),
-    },
-    known: answers[id] === true ? maybe : null,
-  };
-}
-
 /** Somebody on two tabs has it on each, and it's said once. */
 function findNotDays(listed: readonly ListedPerson[]): { day: string; name: string }[] {
   const days = listed.flatMap(({ name, notDay }) => (notDay ? [{ day: notDay, name }] : []));
@@ -133,7 +71,6 @@ export function planList({
   isFile = true,
   isWhole = true,
   known,
-  leading = [],
   listed,
   out = [],
   seenIds = [],
@@ -147,8 +84,6 @@ export function planList({
   /** Only one we read all of can say that somebody isn't on it. */
   isWhole?: boolean;
   known: readonly KnownPerson[];
-  /** Who leads which team now. */
-  leading?: readonly Leading[];
   listed: readonly ListedPerson[];
   /** Lines and new teams somebody took out, as `keyOfLine` and the team's `id` say them. */
   out?: readonly string[];
@@ -167,14 +102,8 @@ export function planList({
   }));
 
   const { doubts, people } = joinLines(lines, answers);
-  const listNear = indexKnown(known);
-
-  const taken = new Set(people.flatMap((person) => findSure(person, listNear(person))?.id ?? []));
-
-  const matched = people.map((person) => ({
-    ...findKnown(person, { answers, known: listNear(person), taken }),
-    person,
-  }));
+  const { doubts: knownDoubts, knownOf } = matchKnown(people, { answers, known });
+  const matched = people.map((person) => ({ known: knownOf.get(person) ?? null, person }));
 
   const found = new Set(matched.flatMap((match) => (match.known ? [match.known.id] : [])));
 
@@ -202,12 +131,17 @@ export function planList({
     .filter((match) => !match.known && !isOut.has(keyOfLine(match.person)))
     .map(({ person: { leads: _leads, phone: _phone, ...person } }) => withoutIdsOf(person, known));
 
+  const changeOf = new Map(changed.map((change) => [change.id, change]));
+
+  // As they'll be once it's added, so whoever leads by an email it brings leads at once.
+  const knownAfter = known.map((person) => withChange(person, changeOf.get(person.id)));
+
   const leads = findLeads(
     matched
       .filter(({ known: match }) => !match?.isFixed)
       .map(({ known: match, person }) => ({ ...person, line: keyOfLine(match ?? person) }))
       .filter(({ line }) => !isOut.has(line)),
-    { leading, who: [...known, ...added] },
+    [...knownAfter, ...added.map((person) => ({ ...person, leads: [] }))],
   );
 
   const before = known.filter(({ fromList }) => fromList);
@@ -234,7 +168,7 @@ export function planList({
   return {
     added,
     changed,
-    doubts: [...doubts, ...matched.flatMap(({ doubt }) => (doubt ? [doubt] : []))],
+    doubts: [...doubts, ...knownDoubts],
     isFirst: known.length <= 1,
     leads,
     missing: isOfEverybody ? missing.map(({ id, name }) => ({ id, name })) : [],
