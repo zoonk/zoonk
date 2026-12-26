@@ -18,6 +18,7 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { getAllowance } from "../entitlements/get-allowance";
+import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../entitlements/limits";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { holdBackLessonDraft } from "../library/generation/hold-back-lesson";
 import {
@@ -37,6 +38,17 @@ async function learnerWithPlan() {
   ]);
 
   return { goal, plan, user };
+}
+
+async function failWriting(lessonId: string) {
+  const staleRunId = randomUUID();
+
+  await db
+    .update(tables.lessons)
+    .set({ contentRunId: staleRunId, contentStatus: "running" })
+    .where(eq(tables.lessons.id, lessonId));
+
+  await releaseStaleLessonClaims({ lessonId, staleRunId });
 }
 
 describe(releaseStaleLessonClaims, () => {
@@ -192,6 +204,137 @@ describe(requestLessonGeneration, () => {
         matching.usageRecords({ generated: true, kind: "lessonStart", targetId: lesson.id }),
       ),
     ).resolves.toBe(1);
+  });
+
+  it("asks each learner for their own admission once a shared lesson's run fails", async () => {
+    freezeClock();
+
+    const [lesson, writer, capped, joining] = await Promise.all([
+      libraryLessonFixture(),
+      userFixture(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    await Promise.all(
+      [writer, capped].map(({ id }, index) =>
+        usageRecordsFixture({ count: 19 + index, createdAt: new Date(), userId: id }),
+      ),
+    );
+
+    const ask = (userId: string) => {
+      mockSession(userId);
+      return requestLessonGeneration({ lessonId: lesson.id });
+    };
+
+    await expect(ask(writer.id)).resolves.toMatchObject({ status: "start" });
+    await expect(ask(capped.id)).resolves.toMatchObject({ status: "start" });
+
+    await failWriting(lesson.id);
+
+    await expect(ask(capped.id)).resolves.toMatchObject({
+      decision: { limit: { resource: "lessonStart" }, status: "limitReached" },
+      status: "refused",
+    });
+
+    await expect(ask(writer.id)).resolves.toMatchObject({ status: "start" });
+    await expect(ask(capped.id)).resolves.toMatchObject({ status: "start" });
+    await expect(ask(joining.id)).resolves.toMatchObject({ status: "start" });
+
+    const spent = await db.query.usageRecords.findMany({
+      columns: { releasedAt: true, userId: true },
+      orderBy: { id: "asc" },
+      where: { generated: true, userId: { in: [writer.id, capped.id, joining.id] } },
+    });
+
+    expect(spent).toStrictEqual([
+      { releasedAt: expect.any(Date), userId: writer.id },
+      { releasedAt: null, userId: writer.id },
+    ]);
+  });
+
+  it.each(["free", "guest"] as const)(
+    "bounds retries of a failing lesson by the day's spend, for %s",
+    async (tier) => {
+      freezeClock();
+
+      const [lesson, user] = await Promise.all([
+        libraryLessonFixture(),
+        signInLearner({ guest: tier === "guest" }),
+      ]);
+
+      const budget = getDailySpendBudgetMicros(tier);
+      const cost = getEstimatedCostMicros({ generated: true, kind: "lessonStart" });
+
+      await usageRecordsFixture({
+        costMicros: budget - 2 * cost,
+        count: 1,
+        createdAt: new Date(),
+        kind: "outline",
+        userId: user.id,
+      });
+
+      await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
+        status: "start",
+      });
+
+      await failWriting(lesson.id);
+
+      await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
+        status: "start",
+      });
+
+      await failWriting(lesson.id);
+
+      await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
+        decision: { limit: { period: "day", resource: "aiSpend" }, status: "limitReached" },
+        status: "refused",
+      });
+    },
+  );
+
+  it("spends again without a second start when a played lesson has to be written again", async () => {
+    freezeClock();
+
+    const [lesson, played, joining] = await Promise.all([
+      libraryLessonFixture(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    mockSession(played.id);
+    await requestLessonGeneration({ lessonId: lesson.id });
+
+    await learningEventFixture({
+      contentIds: { lessonId: lesson.id },
+      lessonKind: "library",
+      userId: played.id,
+    });
+
+    await failWriting(lesson.id);
+
+    await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "start",
+    });
+
+    mockSession(joining.id);
+
+    await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
+      status: "start",
+    });
+
+    const cost = getEstimatedCostMicros({ generated: true, kind: "lessonStart" });
+
+    await expect(
+      db.query.usageRecords.findMany({
+        columns: { costMicros: true, generated: true, releasedAt: true, userId: true },
+        orderBy: { id: "asc" },
+        where: { userId: { in: [played.id, joining.id] } },
+      }),
+    ).resolves.toStrictEqual([
+      { costMicros: cost, generated: true, releasedAt: null, userId: played.id },
+      { costMicros: cost, generated: true, releasedAt: expect.any(Date), userId: played.id },
+    ]);
   });
 
   it("counts a guest joining another writer only on play and leaves their own written lesson available", async () => {
