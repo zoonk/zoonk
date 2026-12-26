@@ -87,7 +87,10 @@ function toSaved(
       ({ lessonId, situationId: null, state: "open", why: placed.why } as const);
 }
 
-/** Internal workflow bridge, one model call. Whatever somebody settled meanwhile stays as they said. */
+/**
+ * Internal workflow bridge, one model call. Whatever somebody settled meanwhile stays as they said. Whether any of it
+ * was kept.
+ */
 export async function placePoints({
   analytics,
   course,
@@ -98,7 +101,7 @@ export async function placePoints({
   course: PointCourse;
   points: readonly Point[];
   workflowRunId: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const { organizationId } = course;
   const text = await readCourseText(course);
 
@@ -119,10 +122,10 @@ export async function placePoints({
     return placed ? [{ data: toSaved(placed, text), id, words }] : [];
   });
 
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const client = systemDb(tx, organizationId);
 
-    await Promise.all(
+    const written = await Promise.all(
       saved.map(({ data: place, id, words }) =>
         client
           .update(tables.teamsPoints)
@@ -130,6 +133,8 @@ export async function placePoints({
           .where(matching.teamsPoints({ id, settledById: { isNull: true }, words })),
       ),
     );
+
+    return written.some(({ rowCount }) => (rowCount ?? 0) > 0);
   });
 }
 

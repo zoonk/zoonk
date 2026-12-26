@@ -28,7 +28,7 @@ export async function prepareFixClipStep(input: Parameters<typeof prepareFixClip
 
 export async function saveFixClipStep(input: Parameters<typeof saveFixClip>[0]) {
   "use step";
-  await saveFixClip(input);
+  return saveFixClip(input);
 }
 
 export async function produceFixIdeaIconStep({
@@ -74,12 +74,12 @@ export async function checkFixPictureStep({
 export async function saveFixPictureStep(input: Parameters<typeof storeFixPicture>[0]) {
   "use step";
   const result = await storeFixPicture(input);
-  await recordFixMedia({ fixId: input.fixId, key: result.key, result });
+  return recordFixMedia({ fixId: input.fixId, key: result.key, result });
 }
 
 export async function recordFixMediaStep(input: Parameters<typeof recordFixMedia>[0]) {
   "use step";
-  await recordFixMedia(input);
+  return recordFixMedia(input);
 }
 
 export async function failFixMediaStep(input: Parameters<typeof failFixMedia>[0]) {

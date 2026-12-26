@@ -92,7 +92,8 @@ export async function askAboutPoints({ analytics, course }: PointsInput): Promis
   await askQuestionsStep({ analytics, course, workflowRunId });
 }
 
-async function placeCoursePoints({ analytics, course }: PointsInput): Promise<void> {
+/** Whether the course has anything new from it. */
+async function placeCoursePoints({ analytics, course }: PointsInput): Promise<boolean> {
   const { workflowRunId } = getWorkflowMetadata();
   const { lots, startedAt } = await listPointsToPlaceStep(course);
 
@@ -117,17 +118,21 @@ async function placeCoursePoints({ analytics, course }: PointsInput): Promise<vo
   }
 
   await endCheckStep({ ...course, startedAt, unjudged: failed.flatMap(({ points }) => points) });
+  return placed.some((result) => result.status === "fulfilled" && result.value);
 }
 
 /**
  * What every ask on a course ends with. One thing at a time, asking before each what's left: somebody can change a
- * lesson while a document is read. What fails here is still owed.
+ * lesson while a document is read. What fails here is still owed. Whether the course has anything new from it: somebody
+ * can settle each rule while it's looked for.
  */
 export async function lookAtCourse({
   analytics,
   by,
   course,
-}: PointsInput & { by: string }): Promise<void> {
+}: PointsInput & { by: string }): Promise<boolean> {
+  const kept: boolean[] = [];
+
   await repeatUntil({
     done: (look) => look === null,
     run: async () => {
@@ -135,14 +140,17 @@ export async function lookAtCourse({
 
       if (look === "reading") {
         await readCoursePoints({ analytics, course });
+        kept.push(true);
       }
 
       if (look === "check") {
-        await placeCoursePoints({ analytics, course });
+        kept.push(await placeCoursePoints({ analytics, course }));
       }
 
       return look;
     },
     times: MAX_LOOKS,
   });
+
+  return kept.includes(true);
 }

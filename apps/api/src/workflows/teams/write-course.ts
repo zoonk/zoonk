@@ -1,8 +1,7 @@
 import { type TeamsJob } from "@zoonk/core/teams/jobs";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { waitForRun } from "../_shared/run-token";
 import { settleEach } from "../_shared/workflow-report";
-import { startAnswer } from "../brands/problems/start-answer";
+import { startAnswer, waitForAnswer } from "../brands/problems/start-answer";
 import { settleHoldStep } from "../brands/steps/hold-steps";
 import { lookWithHold } from "./check-course";
 import { askAboutPoints, readCoursePoints } from "./course-points";
@@ -32,7 +31,7 @@ export async function writeCourse(job: CourseJob): Promise<void> {
     const { nameCourse: isNamed } = await settleEach({
       askAboutCourse: askAboutPoints({ analytics, course }),
       nameCourse: startAnswer({ analytics, target: { id: courseId, kind: "team" } }).then((runId) =>
-        waitForRun(runId),
+        waitForAnswer(runId),
       ),
     });
 

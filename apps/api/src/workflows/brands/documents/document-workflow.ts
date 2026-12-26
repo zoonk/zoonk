@@ -40,6 +40,7 @@ const FILE_READ: ReadingOutcome = { found: 1, gone: [], status: "read" };
 const UNREADABLE: ReadingOutcome = { problem: "empty", status: "failed" };
 const UNREAD_FILE: ReadingOutcome = { problem: "pagesUnread", status: "failed" };
 const NOT_FOUND: ReadingOutcome = { problem: "notFound", status: "failed" };
+const WAITING: ReadingOutcome = { status: "waiting" };
 
 type ScanReading = {
   pages: UploadPage[];
@@ -47,68 +48,51 @@ type ScanReading = {
   unreadPages: number[];
 };
 
-/** The words of a scan's pages, which the company pays to have read. Null while its limit is full. */
-async function readScan(file: DocumentFile): Promise<ScanReading | null> {
-  const { indices } = file.scan;
+const NOTHING_SCANNED: ScanReading = { pages: [], unreadPages: [] };
 
-  if (indices.length === 0) {
-    return { pages: [], unreadPages: [] };
+/** The words of a scan's pages, which only an eye can read. */
+async function readScan(scan: DocumentFile["scan"], holdId?: string): Promise<ScanReading> {
+  const { failure, pages } = sortPages(await readPages(scan, holdId));
+
+  if (failure) {
+    await reportFromWorkflow("Reading a company's file failed", failure);
   }
 
-  const work = await holdScanStep(file);
+  const whole = pages.filter((page) => !page.missingWriting);
+  const wholeIndexes = new Set(whole.map((page) => page.index));
 
-  if (work.status === "full") {
-    return null;
+  return {
+    pages: whole.map(({ index, text }) => ({ index, text })),
+    unreadPages: scan.indices.filter((index) => !wholeIndexes.has(index)).map((index) => index + 1),
+  };
+}
+
+async function finishReading({
+  document,
+  documentId,
+  outcome,
+  runId,
+}: Reading & { outcome: ReadingOutcome }): Promise<boolean> {
+  const isKept = await finishDocumentReadingStep({ documentId, outcome, runId });
+
+  if (outcome.status !== "read" && document.origin === "upload" && document.url) {
+    await discardUnreadFileStep({ documentId, pathname: document.url });
   }
 
-  const holdId = work.status === "held" ? work.holdId : undefined;
-
-  return underHold(holdId, async (onMade) => {
-    const { failure, pages } = sortPages(await readPages(file.scan, holdId));
-
-    if (failure) {
-      await reportFromWorkflow("Reading a company's file failed", failure);
-    }
-
-    const whole = pages.filter((page) => !page.missingWriting);
-    const wholeIndexes = new Set(whole.map((page) => page.index));
-
-    // What was read is kept, and never read again.
-    if (whole.length > 0) {
-      onMade();
-    }
-
-    return {
-      pages: whole.map(({ index, text }) => ({ index, text })),
-      unreadPages: indices.filter((index) => !wholeIndexes.has(index)).map((index) => index + 1),
-    };
-  });
+  return isKept;
 }
 
 /** Nothing of a file is kept until every page is read or its company goes on without the rest, so a
  * policy never goes missing from lessons unnoticed because its page was blurry. */
-async function readFile({
-  document,
+async function saveReading({
   documentId,
-}: DocumentReadingInput & { document: DocumentToRead }): Promise<ReadingOutcome> {
-  const opened = await openDocumentFileStep(document);
-
-  if (opened.status !== "opened") {
-    return opened;
-  }
-
-  const { file } = opened;
-
-  const scan = document.pagesRead
-    ? { pages: document.pagesRead, unreadPages: [] }
-    : await readScan(file);
-
-  if (!scan) {
-    return { status: "waiting" };
-  }
-
-  const { pages, unreadPages } = scan;
-
+  file,
+  scan: { pages, unreadPages },
+}: {
+  documentId: string;
+  file: DocumentFile;
+  scan: ScanReading;
+}): Promise<ReadingOutcome> {
   if (unreadPages.length > 0) {
     const hasOtherWords = [file.text, ...pages.map((page) => page.text)].some((text) =>
       hasWords(text),
@@ -120,6 +104,61 @@ async function readFile({
   const hasText = await saveDocumentFileStep({ documentId, file, readings: pages });
 
   return hasText ? FILE_READ : UNREADABLE;
+}
+
+async function readOpenedFile(reading: Reading, file: DocumentFile): Promise<ReadingOutcome> {
+  const { document, documentId } = reading;
+
+  const finish = async (scan: ScanReading) => {
+    const outcome = await saveReading({ documentId, file, scan });
+    const isKept = await finishReading({ ...reading, outcome });
+
+    return {
+      hasPages:
+        scan.pages.length > 0 &&
+        (outcome.status === "read" || (outcome.status === "partlyRead" && isKept)),
+      outcome,
+    };
+  };
+
+  if (document.pagesRead || file.scan.indices.length === 0) {
+    const { outcome } = await finish(
+      document.pagesRead ? { pages: document.pagesRead, unreadPages: [] } : NOTHING_SCANNED,
+    );
+
+    return outcome;
+  }
+
+  const work = await holdScanStep(file);
+
+  if (work.status === "full") {
+    await finishReading({ ...reading, outcome: WAITING });
+    return WAITING;
+  }
+
+  const holdId = work.status === "held" ? work.holdId : undefined;
+
+  // The company pays for its pages once it has them: what was read is kept, and never read again.
+  return underHold(holdId, async (onMade) => {
+    const { hasPages, outcome } = await finish(await readScan(file.scan, holdId));
+
+    if (hasPages) {
+      onMade();
+    }
+
+    return outcome;
+  });
+}
+
+async function readFile(reading: Reading): Promise<ReadingOutcome> {
+  const opened = await openDocumentFileStep(reading.document);
+
+  if (opened.status === "opened") {
+    return readOpenedFile(reading, opened.file);
+  }
+
+  await finishReading({ ...reading, outcome: opened });
+  return opened;
 }
 
 /** A website's first pages and the products they show, which a person who just added it waits for. */
@@ -141,12 +180,8 @@ async function startWebsite({ documentId, runId }: Reading): Promise<ReadingOutc
   return { status: "started" };
 }
 
-async function read(reading: Reading): Promise<ReadingOutcome> {
+async function readAddress(reading: Reading): Promise<ReadingOutcome> {
   const { document, documentId, isAsked, runId } = reading;
-
-  if (document.origin === "upload") {
-    return readFile({ document, documentId });
-  }
 
   const started =
     document.isWebsite && (isAsked || document.maxPages === 0) ? await startWebsite(reading) : null;
@@ -162,17 +197,14 @@ async function read(reading: Reading): Promise<ReadingOutcome> {
     : (started ?? NOT_FOUND);
 }
 
-async function finishReading({
-  document,
-  documentId,
-  outcome,
-  runId,
-}: Parameters<typeof finishDocumentReadingStep>[0] & { document: DocumentToRead }): Promise<void> {
-  await finishDocumentReadingStep({ documentId, outcome, runId });
-
-  if (outcome.status !== "read" && document.origin === "upload" && document.url) {
-    await discardUnreadFileStep({ documentId, pathname: document.url });
+async function read(reading: Reading): Promise<ReadingOutcome> {
+  if (reading.document.origin === "upload") {
+    return readFile(reading);
   }
+
+  const outcome = await readAddress(reading);
+  await finishReading({ ...reading, outcome });
+  return outcome;
 }
 
 /** A document has one run at a time, so no change is checked twice. */
@@ -218,7 +250,6 @@ export async function brandDocumentWorkflow({
 
   try {
     const outcome = await read({ document, documentId, isAsked, runId });
-    await finishReading({ document, documentId, outcome, runId });
 
     if (outcome.status === "read") {
       await checkChangedPages({ documentId, workflowRunId: runId });
