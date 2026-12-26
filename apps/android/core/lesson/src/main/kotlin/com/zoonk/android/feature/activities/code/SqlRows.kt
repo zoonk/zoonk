@@ -76,11 +76,11 @@ internal fun compareRows(
     return RowMatch(actualMatched, expectedFound)
 }
 
-/** Core's `gradeRows` column test: the same names in the same order, whatever their case. */
-internal fun sameColumns(
-    actual: List<String>,
-    expected: List<String>,
-): Boolean = actual.map(String::lowercase) == expected.map(String::lowercase)
+/** Core's `columnsByName`: headings in lowercase, each with its own cells. Columns that share a heading keep the order they came in. */
+internal fun QueryResult.columnsByName(): QueryResult {
+    val sorted = columns.map(String::lowercase).withIndex().sortedBy { it.value }
+    return QueryResult(sorted.map { it.value }, rows.map { row -> sorted.map { row.getOrElse(it.index) { JsonNull } } })
+}
 
 /** Core's `gradeRows`, to show the reference query only once it returns the expected rows here too. */
 internal fun returnsRows(
@@ -89,15 +89,25 @@ internal fun returnsRows(
     rows: SqlRows,
     orderMatters: Boolean,
 ): Boolean {
-    val sameColumns = sameColumns(result.columns, columns)
-    val (actualKeys, expectedKeys) = result.rows.keys() to rows.keys()
+    val (actual, target) = result.columnsByName() to QueryResult(columns, rows).columnsByName()
+    val (actualKeys, expectedKeys) = actual.rows.keys() to target.rows.keys()
     val sameRows =
         if (orderMatters) {
             actualKeys == expectedKeys
         } else {
             actualKeys.groupingBy { it }.eachCount() == expectedKeys.groupingBy { it }.eachCount()
         }
-    return sameColumns && sameRows
+    return actual.columns == target.columns && sameRows
+}
+
+/** Which rows each side has, wherever they sit: the label says when order counts. Null when their columns differ. */
+internal fun matchRows(
+    result: QueryResult,
+    columns: List<String>,
+    rows: SqlRows,
+): RowMatch? {
+    val (actual, target) = result.columnsByName() to QueryResult(columns, rows).columnsByName()
+    return if (actual.columns == target.columns) compareRows(actual.rows, target.rows, orderMatters = false) else null
 }
 
 private val SQL_KEYWORDS = listOf("SELECT", "FROM", "WHERE", "AND", "OR", "ORDER BY", "DESC", "GROUP BY", "COUNT(*)")

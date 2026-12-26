@@ -589,13 +589,8 @@ private fun SqlRows.columnDigits(column: Int): Int? {
     }
 }
 
-/** Which rows each side has, wherever they sit: the label says when order counts. Null when their columns differ. */
 private fun QueryResult.matching(expected: ActivityExpectedRows): RowMatch? =
-    if (sameColumns(columns, expected.columns)) {
-        compareRows(rows, expected.rows.map { row -> row.map { it.primitive() } }, orderMatters = false)
-    } else {
-        null
-    }
+    matchRows(this, expected.columns, expected.rows.map { row -> row.map { it.primitive() } })
 
 /**
  * Main's `SqlResult`: the learner's rows, once checked with each row the expected result lacks marked, wherever it sits; rows

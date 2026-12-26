@@ -538,6 +538,7 @@
     "./library/activities/map-regions": "./src/library/activities/map-regions.ts",
     "./library/activities/process-icons": "./src/library/activities/process-icons.ts",
     "./library/activities/programs/code-language-contract": "./src/library/activities/programs/code-language-contract.ts",
+    "./library/activities/programs/columns-by-name": "./src/library/activities/programs/columns-by-name.ts",
     "./library/activities/programs/console-values": "./src/library/activities/programs/console-values.ts",
     "./library/activities/programs/program-input": "./src/library/activities/programs/program-input.ts",
     "./library/activities/programs/program-languages": "./src/library/activities/programs/program-languages.ts",
