@@ -9,6 +9,11 @@ import { type Draft, type GiveFrom, type Thing, hasTargets, toTargets } from "./
 
 export type Preview = z.output<typeof previewGiving.output>;
 
+/** Whoever starts on a day ahead and gets it then because of this. */
+export function getStarting(preview: Preview | null): Preview["starting"] {
+  return preview?.starting.filter(({ hasIt }) => !hasIt) ?? [];
+}
+
 export function usePreview({
   company,
   draft,

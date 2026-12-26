@@ -1,8 +1,7 @@
 import { type AskedParts } from "@/components/required/use-ask-parts";
 import { type give } from "@zoonk/core/teams/giving/give";
 import { type listGiveable } from "@zoonk/core/teams/giving/list-giveable";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { addDays, daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type z } from "zod";
 
 export type Giving = z.input<typeof give.input>;
@@ -40,22 +39,24 @@ export type Draft = {
   everyone: boolean;
   groupIds: readonly string[];
   showOne: boolean;
-  when: When;
+  /** Null: the day we propose, which nobody changed. */
+  when: When | null;
   whoeverJoins: boolean;
 };
 
 const FRIDAY = 5;
 const WEEK = 7;
 
-/** On a weekend this week has none left. */
-export function getFridays(today: Date): { next: string; this: string | null } {
-  const until = (FRIDAY - today.getUTCDay() + WEEK) % WEEK;
-  const isWeekend = until > FRIDAY - 1;
-  const first = new Date(today.getTime() + until * MS_PER_DAY);
+/** Null once this week has none left for somebody who's told on that day. */
+export function getThisFriday({ today, toldOn }: { today: Date; toldOn: Date }): string | null {
+  const friday = addDays(today, (FRIDAY - today.getUTCDay() + WEEK) % WEEK);
+  const isWeekend = daysBetween(today, friday) > FRIDAY - 1;
+  return isWeekend || friday < toldOn ? null : toIsoDay(friday);
+}
 
-  return isWeekend
-    ? { next: toIsoDay(first), this: null }
-    : { next: toIsoDay(new Date(first.getTime() + WEEK * MS_PER_DAY)), this: toIsoDay(first) };
+/** A week from the day they're told. */
+export function getProposedDay(toldOn: Date): string {
+  return toIsoDay(addDays(toldOn, WEEK));
 }
 
 export function toTargets(draft: Draft, { group, people }: GiveFrom): Giving["to"] {
@@ -78,9 +79,12 @@ export function toBy(when: When): Giving["by"] {
     : { day: when.day, kind: "day" };
 }
 
-export function toGiving(draft: Draft, { from, thing }: { from: GiveFrom; thing: Thing }): Giving {
+export function toGiving(
+  draft: Draft,
+  { from, thing, when }: { from: GiveFrom; thing: Thing; when: When },
+): Giving {
   return {
-    by: toBy(draft.when),
+    by: toBy(when),
     everyMonths: draft.everyMonths,
     showOne: draft.showOne,
     to: toTargets(draft, from),

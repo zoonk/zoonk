@@ -1,6 +1,7 @@
 import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type TeamsEdition, type TeamsPerson, asc, db, eq, foundRow, tables } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
@@ -10,9 +11,18 @@ import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { findLanguagesOnTheirWay, findNotReadyYet } from "../languages/language-on-its-way";
 import { findWhoHears, hearsSchema } from "../messages/who-hears";
+import { getWorkingMoment, pickWorkingHours } from "../messages/working-hours";
+import { BY_NAME } from "../people/_utils/after-person";
 import { byName } from "../people/_utils/by-name";
+import { readToday } from "../people/_utils/read-today";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
-import { type GivenThing, givenThingSchema, givenToSchema } from "./_utils/give-contract";
+import { findWhatWaits } from "../work/give-missing";
+import {
+  type GivenThing,
+  type GivenTo,
+  givenThingSchema,
+  givenToSchema,
+} from "./_utils/give-contract";
 import { checkTargets, reachedWhere } from "./_utils/reach-people";
 
 const FACES = 3;
@@ -32,16 +42,18 @@ export const listTargets = defineTeamsRead({
   needs: "leads",
   output: z.object({
     everyone: z.int().nullable(),
+    /** The day an email about something given now leaves, by the company's own hours. */
+    toldOn: z.date(),
     groups: z.array(
       namedSchema.extend({ faces: z.array(namedSchema), people: z.int().nonnegative() }),
     ),
   }),
   reach: "people",
-  run: async ({ actor, db: client }) => {
+  run: async ({ actor, db: client, now }) => {
     const works = reachedWhere({ kind: "everyone" });
     const mayGiveToAll = holdsNeed(actor, "runs");
 
-    const [groups, counts, everyone] = await Promise.all([
+    const [groups, counts, everyone, company] = await Promise.all([
       client.query.teamsGroups.findMany({
         with: {
           people: {
@@ -59,7 +71,14 @@ export const listTargets = defineTeamsRead({
         matching.teamsGroupPeople({ person: works }),
       ),
       mayGiveToAll ? client.$count(tables.teamsPeople, matching.teamsPeople(works)) : null,
+      client.query.teamsCompanies
+        .findFirst({ columns: { timeZone: true, workingHours: true } })
+        .then(foundRow),
     ]);
+
+    const { timeZone, workingHours } = company;
+    const hours = pickWorkingHours([workingHours]);
+    const leavesAt = getWorkingMoment({ after: now, hours, timeZone });
 
     const peopleIn = new Map(counts.map(({ count, groupId }) => [groupId, count]));
 
@@ -73,6 +92,7 @@ export const listTargets = defineTeamsRead({
           name,
           people: peopleIn.get(id) ?? 0,
         })),
+      toldOn: getDateInTimeZone({ date: leavesAt, timeZone }),
     };
   },
   tool: false,
@@ -99,6 +119,54 @@ async function countHaving(
 
   const reached = new Set(people.map(({ id }) => id));
   return works.filter(({ personId }) => reached.has(personId)).length;
+}
+
+/** Whoever somebody picked by name who starts on a day ahead. They get it that day. */
+async function findStarting(
+  client: PeopleDb,
+  {
+    now,
+    organizationId,
+    to,
+    what,
+  }: { now: Date; organizationId: string; to: GivenTo; what: GivenThing },
+) {
+  const { today } = await readToday(client, now);
+
+  const people =
+    to.kind === "some" && to.personIds.length > 0
+      ? await client.query.teamsPeople.findMany({
+          columns: { firstDay: true, id: true, name: true },
+          orderBy: BY_NAME,
+          where: {
+            approvedAt: { isNotNull: true },
+            firstDay: { gt: today },
+            id: { in: [...to.personIds] },
+            leftOn: { isNull: true },
+          },
+        })
+      : [];
+
+  const waits = await findWhatWaits(db, {
+    now,
+    organizationId,
+    personIds: people.map(({ id }) => id),
+  });
+
+  const having = new Set(
+    waits
+      .filter(
+        ({ kind, situationId, trainingId }) =>
+          kind === what.kind &&
+          ((what.kind === "training" && what.trainingId === trainingId) ||
+            (what.kind === "situation" && what.situationId === situationId)),
+      )
+      .map(({ personId }) => personId),
+  );
+
+  return people.flatMap(({ firstDay, id, name }) =>
+    firstDay ? [{ firstDay, hasIt: having.has(id), id, name }] : [],
+  );
 }
 
 async function readChannels(client: PeopleDb, what: GivenThing) {
@@ -157,6 +225,8 @@ export const previewGiving = defineTeamsRead({
     lessonsToWrite: z.int().nullable(),
     people: z.int(),
     practice: z.enum(["chat", "phone"]).nullable(),
+    /** Whoever was picked by name and starts on a day ahead, which is when they get it. */
+    starting: z.array(namedSchema.extend({ firstDay: z.date(), hasIt: z.boolean() })),
     whoHaveIt: z.int(),
   }),
   reach: "people",
@@ -224,8 +294,9 @@ export const previewGiving = defineTeamsRead({
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
 
-    const [having, hears] = await Promise.all([
+    const [having, starting, hears] = await Promise.all([
       countHaving(client, { people, what }),
+      findStarting(client, { now, organizationId: actor.organizationId, to, what }),
       findWhoHears(client, {
         exceptId: actor.personId,
         kind: "given",
@@ -244,6 +315,7 @@ export const previewGiving = defineTeamsRead({
         : null,
       people: people.length - having,
       practice: pickChannel({ isByChat, isByPhone }),
+      starting,
       whoHaveIt: having,
     };
   },

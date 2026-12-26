@@ -1403,6 +1403,7 @@
     "./teams/try/try-lesson": "./src/teams/try/try-lesson.ts",
     "./teams/try/visitor": "./src/teams/try/visitor.ts",
     "./teams/what-company-sees": "./src/teams/what-company-sees.ts",
+    "./teams/work/due-for-there": "./src/teams/work/due-for-there.ts",
     "./teams/work/finish-waiting": "./src/teams/work/finish-waiting.ts",
     "./teams/work/work-facts": "./src/teams/work/work-facts.ts",
     "./teams/writing/course-work": "./src/teams/writing/course-work.ts",

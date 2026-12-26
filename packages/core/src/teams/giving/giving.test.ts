@@ -1,15 +1,18 @@
-import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { db as database, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { get } from "../_test-utils/ask-teams";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
-import { readToday } from "../people/_utils/read-today";
+import { openWaitingStays } from "../people/stays";
+import { seePerson } from "../results/see-person";
 import { retireTraining } from "../trainings/change-training";
 import { changeDay, changeTheirDay } from "./change-day";
 import { give } from "./give";
+import { listTargets, previewGiving } from "./preview-giving";
 import { seeGiving } from "./see-giving";
 import { stopGiving, takeBack } from "./stop-giving";
 
@@ -133,10 +136,10 @@ describe("giving", () => {
     const redate = (day: string) =>
       run("leo", changeDay, { assignmentId, by: { day, kind: "day" } });
 
-    // Two weeks from today, however long ago they got it.
+    // Two weeks from when they hear of it, however long ago they got it.
     await run("leo", changeDay, { assignmentId, by: { days: 14, kind: "daysIn" } });
-    const { today } = await readToday(db, new Date());
-    const inTwoWeeks = toIsoDay(addDays(today, 14));
+    const { toldOn } = await get(world, { capability: listTargets });
+    const inTwoWeeks = toIsoDay(addDays(toldOn, 14));
 
     await expect(daysOf()).resolves.toStrictEqual({ nina: inTwoWeeks, noah: inTwoWeeks });
 
@@ -367,5 +370,86 @@ describe("giving", () => {
     const refused = { reason: "notTested", status: "refused" };
 
     expect(answers).toStrictEqual([refused, refused]);
+  });
+});
+
+describe("somebody who starts on Monday, on the Saturday before", () => {
+  const SATURDAY = new Date("2026-12-26T15:00:00Z");
+  const MONDAY = new Date("2026-12-28");
+
+  beforeEach(() => {
+    vi.useFakeTimers({ now: SATURDAY, toFake: ["Date"] });
+  });
+
+  it("can be given a course now, has it from their first day, and never late", async () => {
+    const world = await makeTeamsWorld();
+    const { db, people, refunds } = world;
+    const { id: personId } = people.carla;
+
+    await db
+      .update(tables.teamsPeople)
+      .set({ firstDay: MONDAY })
+      .where(eq(tables.teamsPeople.id, personId));
+
+    await db.delete(tables.teamsStays).where(eq(tables.teamsStays.personId, personId));
+    await db.delete(tables.teamsWorks).where(eq(tables.teamsWorks.personId, personId));
+
+    const what = { kind: "training", trainingId: refunds.trainingId };
+    const to = some({ personIds: [personId] });
+    const preview = () => get(world, { capability: previewGiving, sent: { to, what } });
+    const page = () => get(world, { capability: seePerson, sent: { personId } });
+
+    await expect(preview()).resolves.toMatchObject({
+      people: 0,
+      starting: [{ firstDay: MONDAY, hasIt: false, name: "Carla Mendes" }],
+    });
+
+    await get(world, {
+      capability: give,
+      sent: { by: { day: "2027-01-04", kind: "day" }, to, what, whoeverJoins: false },
+    });
+
+    await expect(preview()).resolves.toMatchObject({ starting: [{ hasIt: true }] });
+
+    const before = await page();
+
+    expect(before.firstDay).toStrictEqual(MONDAY);
+    expect(before.waits.map(({ title }) => title)).toContain("Refunds after 30 days");
+    expect(before.works).toStrictEqual([]);
+
+    vi.setSystemTime(new Date("2026-12-28T15:00:00Z"));
+    await database.transaction((tx) =>
+      openWaitingStays(tx, { now: new Date(), organizationId: world.organizationId }),
+    );
+
+    const after = await page();
+    const [given] = after.works.filter(({ title }) => title === "Refunds after 30 days");
+
+    expect(after.waits).toStrictEqual([]);
+    expect(given?.dueOn).toStrictEqual(new Date("2027-01-04"));
+  });
+
+  it("isn't the day anybody is told, so whoever is there has a week from Monday", async () => {
+    const world = await makeTeamsWorld();
+    const what = { kind: "training", trainingId: world.refunds.trainingId };
+    const { toldOn } = await get(world, { capability: listTargets });
+
+    expect(toldOn).toStrictEqual(MONDAY);
+
+    await get(world, {
+      capability: give,
+      sent: {
+        by: { days: 0, kind: "daysIn" },
+        to: some({ groupIds: [world.groupId("Warehouse")] }),
+        what,
+        whoeverJoins: true,
+      },
+    });
+
+    const works = await world.db.query.teamsWorks.findMany({
+      where: { personId: world.people.carla.id, trainingId: world.refunds.trainingId },
+    });
+
+    expect(works.map(({ dueOn }) => dueOn)).toStrictEqual([new Date("2027-01-04")]);
   });
 });

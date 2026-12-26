@@ -220,14 +220,55 @@ function CertificateRow({
   );
 }
 
+/** What somebody gets the day they start. */
+function WaitRow({
+  firstDay,
+  hasSpace,
+  today,
+  wait,
+}: {
+  firstDay: Date | null;
+  hasSpace: boolean;
+  today: Date;
+  wait: SeenPerson["waits"][number];
+}) {
+  const t = useExtracted();
+  const titleOf = useGivenTitle();
+  const words = useDayWords(today);
+
+  return (
+    <ListRow className="items-center">
+      <ListRowIcon>
+        <GivenIcon isRequired={wait.isRequired} kind={wait.kind} />
+      </ListRowIcon>
+      <ListRowContent>
+        <ListRowTitle>{titleOf(wait)}</ListRowTitle>
+      </ListRowContent>
+      {firstDay && (
+        <ListRowTrailing>
+          {t({
+            description:
+              "At the end of a row: somebody who hasn't started yet gets this on their first day. {day} is a weekday or a date, such as Mon or Jan 4.",
+            message: "from {day}",
+            values: { day: words(firstDay) },
+          })}
+        </ListRowTrailing>
+      )}
+      {hasSpace && <GivenMenuSpace />}
+    </ListRow>
+  );
+}
+
 /** Only what was given and when it was done, never how it went. */
 export function Person({
   certificates,
   company,
+  firstDay,
   name,
   runs,
   shown,
   today,
+  waits,
   works,
 }: SeenPerson & { company: string; runs: boolean }) {
   const t = useExtracted();
@@ -243,8 +284,17 @@ export function Person({
             message: "Given",
           })}
         </PageSectionTitle>
-        {works.length > 0 ? (
+        {works.length + waits.length > 0 ? (
           <ListGroup>
+            {waits.map((wait) => (
+              <WaitRow
+                firstDay={firstDay}
+                hasSpace={otherEnd !== null}
+                key={wait.id}
+                wait={wait}
+                today={today}
+              />
+            ))}
             {works.map((work) => (
               <WorkRow
                 company={company}

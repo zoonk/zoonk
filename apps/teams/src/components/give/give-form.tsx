@@ -7,6 +7,8 @@ import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { latest } from "@zoonk/utils/calendar-day";
+import { toUTCMidnight } from "@zoonk/utils/date";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -21,12 +23,12 @@ import {
   type GiveFrom,
   type NamedThing,
   type When,
-  getFridays,
+  getProposedDay,
   hasTargets,
   toGiving,
 } from "./giving";
 import { useGiveIt } from "./use-give-it";
-import { usePreview } from "./use-preview";
+import { getStarting, usePreview } from "./use-preview";
 
 type What = Pick<NamedThing, "law" | "minutes" | "thing">;
 
@@ -167,24 +169,21 @@ function GiveMore({
 /** Nobody finishes more than this in a week beside their work. */
 const LONG_MINUTES = 120;
 
-function getFirstWhen({ law, minutes = 0, thing, today }: What & { today: Date }): When {
+/** Null for the day we propose, which follows when they hear of it. */
+function getFirstWhen({ law, minutes = 0, thing }: What): When | null {
   if (typeof law?.days === "number") {
     return { days: law.days, kind: "daysIn" };
   }
 
-  return thing.kind === "language" || minutes > LONG_MINUTES
-    ? { kind: "none" }
-    : { day: getFridays(today).next, kind: "day" };
+  return thing.kind === "language" || minutes > LONG_MINUTES ? { kind: "none" } : null;
 }
 
 /** Only whoever runs training gives to everybody. Somebody picked by name has no days counted from their first one. */
 function useDraft({
   from: { group, people },
-  today,
   what: { law, minutes, thing },
 }: {
   from: GiveFrom;
-  today: Date;
   what: What;
 }) {
   const mine = useCompany()?.current;
@@ -195,7 +194,7 @@ function useDraft({
       !group && !people && law?.everyone === true && mine !== undefined && runsCompany(mine),
     groupIds: [],
     showOne: false,
-    when: getFirstWhen({ law: people ? null : law, minutes, thing, today }),
+    when: getFirstWhen({ law: people ? null : law, minutes, thing }),
     whoeverJoins: true,
   }));
 }
@@ -219,7 +218,7 @@ export function GiveForm({
 }) {
   const t = useExtracted();
   const { law, minutes, thing } = what;
-  const [draft, setDraft] = useDraft({ from, today, what });
+  const [draft, setDraft] = useDraft({ from, what });
   const { preview, read } = usePreview({ company, draft, from, thing });
 
   const waiting = (preview?.languages ?? [])
@@ -228,7 +227,15 @@ export function GiveForm({
 
   const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone, preview, waiting });
 
-  const giving = toGiving(draft, { from, thing });
+  const leavesAt = preview?.hears.leavesAt;
+  const starting = getStarting(preview);
+
+  const toldOn = latest(
+    leavesAt ? toUTCMidnight(leavesAt) : (choices?.targets.toldOn ?? today),
+    ...starting.map(({ firstDay }) => firstDay),
+  );
+  const when = draft.when ?? { day: getProposedDay(toldOn), kind: "day" };
+  const giving = toGiving(draft, { from, thing, when });
   const { askFirst, left, question } = useQuestionsFirst(company, from.first);
   const isCourse = thing.kind === "training" || thing.kind === "situation";
 
@@ -236,8 +243,8 @@ export function GiveForm({
     const changed = { ...draft, ...next };
 
     // Days after somebody starts are only for whoever joins.
-    const isLost = !changed.whoeverJoins && changed.when.kind === "daysIn";
-    setDraft(isLost ? { ...changed, when: getFirstWhen({ minutes, thing, today }) } : changed);
+    const isLost = !changed.whoeverJoins && changed.when?.kind === "daysIn";
+    setDraft(isLost ? { ...changed, when: getFirstWhen({ minutes, thing }) } : changed);
 
     if ("everyone" in next || "groupIds" in next) {
       void read(changed);
@@ -275,9 +282,11 @@ export function GiveForm({
         />
         {thing.kind !== "language" && (
           <GiveWhen
-            onChange={(when) => update({ when })}
+            onChange={(picked) => update({ when: picked })}
+            there={preview?.people}
             today={today}
-            when={draft.when}
+            toldOn={toldOn}
+            when={when}
             lawDays={law?.days ?? null}
             withDaysIn={giving.whoeverJoins}
           />
@@ -288,7 +297,7 @@ export function GiveForm({
         <GiveNotes
           company={company}
           cost={choices?.cost ?? null}
-          hasDate={isCourse && draft.when.kind !== "none"}
+          hasDate={isCourse && when.kind !== "none"}
           onAsked={() => read(draft)}
           preview={preview}
           thing={thing}
@@ -300,7 +309,8 @@ export function GiveForm({
         left={left}
         onGive={() => (left > 0 ? askFirst() : giveIt(giving))}
         pending={pending}
-        people={preview?.people ?? 0}
+        people={(preview?.people ?? 0) + starting.length}
+        preview={preview}
         whoeverJoins={giving.whoeverJoins}
       />
       {question}

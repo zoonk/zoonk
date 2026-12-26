@@ -8,8 +8,10 @@ import { useChange } from "@/components/use-change";
 import { addLanguageAction } from "@/lib/actions/training-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { formatMoney } from "@zoonk/utils/math-answer";
 import {
@@ -193,6 +195,8 @@ export function GiveNotes({
 }: Asking & { hasDate: boolean; preview: Preview | null }) {
   const t = useExtracted();
   const toNames = useNames();
+  const formatDate = useFormatIsoDate();
+  const waiting = preview?.starting.filter(({ hasIt }) => hasIt) ?? [];
   const missing = preview?.languages.filter(({ state }) => state !== "ready") ?? [];
 
   return (
@@ -221,6 +225,16 @@ export function GiveNotes({
           language={language}
           lessons={preview?.lessonsToWrite ?? null}
         />
+      ))}
+      {waiting.map(({ firstDay, id, name }) => (
+        <Note icon={UserCheckIcon} key={id}>
+          {t({
+            description:
+              "Somebody who hasn't started yet was given a course already. {day} is their first day, a date such as January 4.",
+            message: "{name} gets it on {day} already",
+            values: { day: formatDate(toIsoDay(firstDay), "sentence"), name },
+          })}
+        </Note>
       ))}
       {preview && preview.whoHaveIt > 0 && (
         <Note icon={UserCheckIcon}>

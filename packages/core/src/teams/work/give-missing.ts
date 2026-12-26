@@ -12,7 +12,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
-import { pickWorkingHours } from "../messages/working-hours";
+import { getWorkingMoment, pickWorkingHours } from "../messages/working-hours";
 import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
@@ -165,6 +165,11 @@ async function planPeople(
       ? { createdAt: now, fromDay: latest(today, person.firstDay ?? today) }
       : person.stays.find(({ toDay }) => toDay === null);
 
+    const hours = pickWorkingHours([
+      ...person.groups.map(({ group }) => group.workingHours),
+      workingHours,
+    ]);
+
     const planned: PlannedPerson = {
       back: returned ?? null,
       firstDay: person.firstDay,
@@ -187,10 +192,11 @@ async function planPeople(
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
       stays: person.stays,
-      workingDays: pickWorkingHours([
-        ...person.groups.map(({ group }) => group.workingHours),
-        workingHours,
-      ]).days,
+      toldOn: getDateInTimeZone({
+        date: getWorkingMoment({ after: now, hours, timeZone }),
+        timeZone,
+      }),
+      workingDays: hours.days,
       works: person.works.map(({ assignment, ...work }) => ({
         ...work,
         language: assignment.language,
@@ -280,10 +286,17 @@ export async function giveMissing(
     : [];
 }
 
+/** What these people get the moment they're in, as if that were now: what waits for whoever isn't there yet. */
 export async function findWhatWaits(
   tx: TransactionClient,
-  { now, organizationId, personId }: { now: Date; organizationId: string; personId: string },
-): Promise<Pick<TeamsWork, "dueOn" | "kind" | "situationId" | "trainingId">[]> {
+  {
+    now,
+    organizationId,
+    personIds,
+  }: { now: Date; organizationId: string; personIds: readonly string[] },
+): Promise<
+  Pick<TeamsWork, "assignmentId" | "dueOn" | "kind" | "personId" | "situationId" | "trainingId">[]
+> {
   const db = systemDb(tx, organizationId);
 
   const { closedAt, timeZone, workingHours } = foundRow(
@@ -299,7 +312,7 @@ export async function findWhatWaits(
   const { people, plans } = await planPeople(db, {
     isArriving: true,
     now,
-    personIds: [personId],
+    personIds: [...personIds],
     timeZone,
     workingHours,
   });

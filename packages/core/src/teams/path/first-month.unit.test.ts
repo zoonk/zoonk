@@ -55,6 +55,7 @@ function noah(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
     since: WEDNESDAY,
     stay: { fromDay: WEDNESDAY, openedAt: WEDNESDAY },
     stays: [{ fromDay: WEDNESDAY, toDay: null }],
+    toldOn: WEDNESDAY,
     workingDays: OFFICE,
     works: [],
     ...attrs,

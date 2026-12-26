@@ -1,6 +1,7 @@
 "use client";
 
 import { useDateWords } from "@/components/given/day";
+import { getDueForThere } from "@zoonk/core/teams/work/due-for-there";
 import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -8,7 +9,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type When, getFridays } from "./giving";
+import { type When, getProposedDay, getThisFriday } from "./giving";
 
 const DAYS_IN: readonly number[] = [1, 7, 14, 30, 60, 90];
 const FIRST_MONTH = 30;
@@ -16,14 +17,20 @@ const FIRST_MONTH = 30;
 export function GiveWhen({
   lawDays,
   onChange,
+  there = 0,
   today,
+  toldOn = today,
   when,
   withDaysIn,
 }: {
   /** So many days as a law gives somebody new. 0 is before they start. */
   lawDays: number | null;
   onChange: (when: When) => void;
+  /** Of whoever gets it, how many are there already. */
+  there?: number;
   today: Date;
+  /** The day they hear of it. Nothing is due before. */
+  toldOn?: Date;
   when: When;
   withDaysIn: boolean;
 }) {
@@ -36,20 +43,20 @@ export function GiveWhen({
     message: "By when",
   });
 
-  const fridays = getFridays(today);
+  const thisFriday = getThisFriday({ today, toldOn });
 
   const daysIn = [...new Set([...DAYS_IN, ...(lawDays === null ? [] : [lawDays])])].toSorted(
     (a, b) => a - b,
   );
 
-  const day = when.kind === "day" ? when.day : fridays.next;
+  const day = when.kind === "day" ? when.day : getProposedDay(toldOn);
 
   const pick = (kind: When["kind"]) => {
     const picked: Record<When["kind"], When> = {
       day: { day, kind: "day" },
       daysIn: { days: lawDays ?? FIRST_MONTH, kind: "daysIn" },
       none: { kind: "none" },
-      week: { day: fridays.this ?? day, kind: "week" },
+      week: { day: thisFriday ?? day, kind: "week" },
     };
 
     onChange(picked[kind]);
@@ -63,7 +70,7 @@ export function GiveWhen({
         label={label}
         onPick={pick}
         options={[
-          ...(fridays.this
+          ...(thisFriday
             ? [
                 {
                   label: t({ description: "By the end of this week.", message: "This week" }),
@@ -103,7 +110,7 @@ export function GiveWhen({
         <Input
           aria-label={label}
           className="w-44"
-          min={toIsoDay(today)}
+          min={toIsoDay(toldOn)}
           onChange={(event) =>
             event.target.value && onChange({ day: event.target.value, kind: "day" })
           }
@@ -129,6 +136,20 @@ export function GiveWhen({
             </NativeSelectOption>
           ))}
         </NativeSelect>
+      )}
+      {when.kind === "daysIn" && there > 0 && (
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Under “The day they start”, for the people who started long ago and get the same course now. {day} is a date, such as Monday, January 4.",
+            message:
+              "{count, plural, one {# person is here already, and has until {day}} other {# people are here already, and have until {day}}}",
+            values: {
+              count: there,
+              day: words(toIsoDay(getDueForThere({ days: when.days, toldOn }))),
+            },
+          })}
+        </p>
       )}
     </fieldset>
   );

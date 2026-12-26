@@ -54,5 +54,7 @@ export type PlannedPerson = NewPerson & {
   since: Date;
   /** Every time they were there, for what was only for whoever was. */
   stays: readonly { fromDay: Date; toDay: Date | null }[];
+  /** The day a message about something given now leaves, by the company's clock. */
+  toldOn: Date;
   works: readonly PlannedWork[];
 };

@@ -1,14 +1,17 @@
 "use client";
 
+import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTellSent } from "../hears/use-tell-sent";
+import { useNames } from "../people/list-notes";
 import { useChange } from "../use-change";
 import { useRequestId } from "../use-request-id";
 import { giveAction, giveByLinkAction } from "./give-actions";
 import { type Giving } from "./giving";
-import { type Preview } from "./use-preview";
+import { type Preview, getStarting } from "./use-preview";
 
 function useRefusals(): Record<string, string> {
   const t = useExtracted();
@@ -63,8 +66,37 @@ export function useGiveIt({
   const { change, pending } = useChange();
   const { toRequestId } = useRequestId();
   const tellSent = useTellSent(company);
+  const toNames = useNames();
+  const formatDate = useFormatIsoDate();
   const [link, setLink] = useState<string | null>(null);
   const toInput = (giving: Giving): Giving => ({ ...giving, requestId: toRequestId(giving) });
+
+  /** Whoever starts on a day ahead has it that day. Null when that's nobody. */
+  const toStarting = (): string | null => {
+    const starting = getStarting(preview);
+    const days = new Set(starting.map(({ firstDay }) => toIsoDay(firstDay)));
+    const [day] = days;
+    const names = toNames(starting.map(({ name }) => name));
+
+    if (!day) {
+      return null;
+    }
+
+    return days.size === 1
+      ? t({
+          description:
+            "A course was just given to somebody who hasn't started yet. {names} is one name or more, and {day} a date, such as January 4.",
+          message:
+            "{count, plural, one {{names} gets it on {day}} other {{names} get it on {day}}}",
+          values: { count: starting.length, day: formatDate(day, "sentence"), names },
+        })
+      : t({
+          description:
+            "A course was just given to people who haven't started yet, each on another day. {names} is their names.",
+          message: "{names} get it on their first day",
+          values: { names },
+        });
+  };
 
   const toWords = ({ isGoing, people }: { isGoing: boolean; people: number }): string => {
     const all = preview?.people ?? people;
@@ -94,6 +126,14 @@ export function useGiveIt({
   const giveIt = (giving: Giving) =>
     change(() => giveAction({ company, input: toInput(giving) }), {
       onReady: (given) => {
+        const starting = toStarting();
+
+        if (starting && preview?.people === 0) {
+          showSuccessToast(starting);
+          onDone();
+          return;
+        }
+
         // Whoever gets it once it's there hears of it then.
         if (preview?.isReady && !given.isGoing) {
           tellSent(toWords(given), preview.hears);
