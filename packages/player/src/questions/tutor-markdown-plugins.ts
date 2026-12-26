@@ -31,7 +31,7 @@ const mathPlugin = createOnDemand(() =>
   ),
 );
 
-// Mermaid 12's own defaults make a phone download 1.6 MB of layout engine for its first flowchart.
+// Mermaid 12's own defaults download a second layout engine, larger than the rest of Mermaid, for a flowchart.
 const mermaidPlugin = createOnDemand(() =>
   import("@streamdown/mermaid").then(({ createMermaidPlugin }) =>
     createMermaidPlugin({ config: { layout: "dagre", look: "classic" } }),
