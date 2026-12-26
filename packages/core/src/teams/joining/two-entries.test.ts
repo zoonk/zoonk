@@ -5,6 +5,7 @@ import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { invitePerson } from "../_test-utils/invite-person";
+import { readPeopleText } from "../_test-utils/read-people-text";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeLastDay } from "../leaving/change-last-day";
@@ -370,6 +371,13 @@ async function makeBoth({ asked, listed }: { asked: string; listed: string }) {
   return { invited, mine, token, userId, world };
 }
 
+const bringList = ({ address: company, as }: TeamsWorld, text: string) =>
+  as("maya", async () => {
+    const listId = await readPeopleText({ company, text });
+    await addPeopleFromList({ answers: {}, company, left: [], listId });
+    return listId;
+  });
+
 describe("somebody let in who was on the list too", () => {
   afterEach(() => vi.useRealTimers());
 
@@ -695,12 +703,7 @@ describe("somebody let in who was on the list too", () => {
 
     const text = "Name,Employee number,Office\nNoah,555,Albany\nNoah Reyes,777,Albany";
 
-    const listId = await world.as("maya", async () => {
-      const read = await readPeopleFrom({ company, list: { fileName: null, text } });
-      const id = read.status === "ready" ? read.data.id : "";
-      await addPeopleFromList({ answers: {}, company, left: [], listId: id });
-      return id;
-    });
+    const listId = await bringList(world, text);
 
     await get(world, { capability: joinPeople, sent: { listedId: invited.id, personId: mine.id } });
 
@@ -716,13 +719,7 @@ describe("somebody let in who was on the list too", () => {
     const { mine, world } = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
     const { address: company, organizationId } = world;
 
-    const listId = await world.as("maya", async () => {
-      const text = "Name,Employee number,Team\nNoah Webb,888,Warehouse";
-      const read = await readPeopleFrom({ company, list: { fileName: null, text } });
-      const id = read.status === "ready" ? read.data.id : "";
-      await addPeopleFromList({ answers: {}, company, left: [], listId: id });
-      return id;
-    });
+    const listId = await bringList(world, "Name,Employee number,Team\nNoah Webb,888,Warehouse");
 
     const { id: listedId } = foundRow(
       await world.db.query.teamsPeople.findFirst({ where: { number: "888" } }),

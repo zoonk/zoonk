@@ -5,7 +5,6 @@ import {
   defineTeamsChange,
   defineTeamsRead,
 } from "../access/define-teams-capability";
-import { followMove } from "../required/_utils/follow-law";
 import { listWork } from "../required/law-reader";
 import { pickLawsAgain } from "../required/pick-laws-again";
 import { companyFactsSchema } from "./company-facts";
@@ -77,8 +76,7 @@ export const changeCompanySettings = defineTeamsChange({
 
     if (Object.keys(changes).length > 0) {
       await db.update(tables.teamsCompanies).set(changes);
-      await pickLawsAgain(tx, { before: company, organizationId });
-      await followMove(tx, { before: company, now, organizationId, userId });
+      await pickLawsAgain(tx, { before: company, now, organizationId, userId });
     }
 
     return {

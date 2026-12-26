@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import "server-only";
-import { type TeamsAssignment, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
+import { type TeamsAssignment, type TransactionClient, eq, tables } from "@zoonk/db";
 import { inTurn } from "../../../_utils/in-turn";
 import { getClock, listClocks } from "../../../requirements/clocks";
 import { systemDb } from "../../access/system-db";
@@ -66,19 +66,19 @@ export async function followMove(
   tx: TransactionClient,
   {
     before,
+    company,
     now,
     organizationId,
     userId,
-  }: { before: PlacedCompany; now: Date; organizationId: string; userId: string },
+  }: {
+    before: PlacedCompany;
+    company: PlacedCompany;
+    now: Date;
+    organizationId: string;
+    userId: string;
+  },
 ): Promise<void> {
-  const db = systemDb(tx, organizationId);
-  const company = await db.query.teamsCompanies.findFirst().then(foundRow);
-
-  if (company.country === before.country && company.region === before.region) {
-    return;
-  }
-
-  const trainings = await db.query.teamsTrainings.findMany({
+  const trainings = await systemDb(tx, organizationId).query.teamsTrainings.findMany({
     orderBy: { id: "asc" },
     where: { cardId: { isNotNull: true }, lawPlace: { isNull: true }, state: { ne: "retired" } },
   });

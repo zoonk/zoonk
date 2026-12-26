@@ -37,7 +37,6 @@ const MAX_COLUMNS = 60;
 const MAX_JSON_DEPTH = 4;
 const MAX_NESTED_TEXT = 200;
 
-/** @internal */
 export const OFFICE_TABLE_TYPES: Readonly<Record<string, SupportedFileType>> = {
   ...DATA_OFFICE_TYPES,
   [DOCX_CONTENT_TYPE]: "docx",

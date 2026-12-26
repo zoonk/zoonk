@@ -23,7 +23,7 @@ const factsShape = {
   place: z.string().nullable(),
 };
 
-export const listedSchema: z.ZodType<ListedPerson> = z.object({
+const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),

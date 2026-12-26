@@ -6,6 +6,7 @@ import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { type Place } from "../../requirements/where";
 import { systemDb } from "../access/system-db";
+import { followMove } from "./_utils/follow-law";
 import { type PlacedCompany, toPlace } from "./law-reader";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 import { toLawTraining } from "./to-law-training";
@@ -28,11 +29,17 @@ function findNext(
 /**
  * Once a company says where it is or moves, a law's course that was for its place becomes the one on the same
  * subject for the new one, with what was said for it. One somebody was given, or has a record of, is never
- * taken from them: its page says which one the law asks for here (`readNotForHere`).
+ * taken from them: its page says which one the law asks for here (`readNotForHere`). One that holds in both places goes
+ * by the dates it has in the new one.
  */
 export async function pickLawsAgain(
   tx: TransactionClient,
-  { before, organizationId }: { before: PlacedCompany; organizationId: string },
+  {
+    before,
+    now,
+    organizationId,
+    userId,
+  }: { before: PlacedCompany; now: Date; organizationId: string; userId: string },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
   const company = await db.query.teamsCompanies.findFirst().then(foundRow);
@@ -94,4 +101,6 @@ export async function pickLawsAgain(
         .where(eq(tables.teamsTrainings.id, training.id)),
     ),
   );
+
+  await followMove(tx, { before, company, now, organizationId, userId });
 }

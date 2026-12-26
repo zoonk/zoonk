@@ -28,7 +28,7 @@ function findEnd(
  * worked out by a law read another way, by a schedule or a state that wasn't the company's, is worked out by the one
  * that is. One somebody read off a paper stays, and so does one that came from the company's own round.
  */
-export function findGoodUntil(
+function findGoodUntil(
   proof: Ended,
   { company, training }: { company: PlacedCompany; training: TrackedLaw | null | undefined },
 ): Date | null {
