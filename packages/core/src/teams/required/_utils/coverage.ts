@@ -60,38 +60,39 @@ export async function readCoverage(
 ): Promise<(trainingId: string) => Coverage> {
   const ids = [...trainingIds];
 
-  const [people, inGroups, given, works, { company, laws, records }] = await Promise.all([
-    db.query.teamsPeople.findMany({
-      columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
-      where: WHO_IS_THERE,
-    }),
-    db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
-    db.query.teamsAssignments.findMany({
-      columns: { apart: true, forEveryone: true, lawGroup: true, trainingId: true },
-      where: {
-        kind: "training",
-        newsVersion: { isNull: true },
-        stoppedAt: { isNull: true },
-        trainingId: { in: [...ids] },
-      },
-      with: { targets: { columns: { groupId: true, personId: true } } },
-    }),
-    db.query.teamsWorks.findMany({
-      columns: {
-        dueOn: true,
-        excusedUntil: true,
-        excusedWhy: true,
-        id: true,
-        lawGroup: true,
-        personId: true,
-        startedOn: true,
-        trainingId: true,
-      },
-      where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
-      with: { assignment: { columns: { everyMonths: true, lawGroup: true } } },
-    }),
-    readRecords(db, ids),
-  ]);
+  const [people, inGroups, given, works, { company, earliestOf, laws, records }] =
+    await Promise.all([
+      db.query.teamsPeople.findMany({
+        columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
+        where: WHO_IS_THERE,
+      }),
+      db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
+      db.query.teamsAssignments.findMany({
+        columns: { apart: true, forEveryone: true, lawGroup: true, trainingId: true },
+        where: {
+          kind: "training",
+          newsVersion: { isNull: true },
+          stoppedAt: { isNull: true },
+          trainingId: { in: [...ids] },
+        },
+        with: { targets: { columns: { groupId: true, personId: true } } },
+      }),
+      db.query.teamsWorks.findMany({
+        columns: {
+          dueOn: true,
+          excusedUntil: true,
+          excusedWhy: true,
+          id: true,
+          lawGroup: true,
+          personId: true,
+          startedOn: true,
+          trainingId: true,
+        },
+        where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
+        with: { assignment: { columns: { everyMonths: true, lawGroup: true } } },
+      }),
+      readRecords(db, ids),
+    ]);
 
   const nowOf = await db.findEarlier(people);
 
@@ -108,6 +109,11 @@ export async function readCoverage(
   const recordsOf = Map.groupBy(
     records.map((row) => isNow(row)),
     ({ trainingId }) => trainingId,
+  );
+
+  const theirEarliest = Map.groupBy(
+    earliestOf.map((row) => isNow(row)),
+    ({ personId }) => personId,
   );
 
   type Open = (typeof works)[number] | undefined;
@@ -164,6 +170,7 @@ export async function readCoverage(
         company,
         groups: listGivings(record.personId, trainingId).map(({ lawGroup }) => lawGroup),
         law: laws.get(trainingId),
+        records: theirEarliest.get(record.personId) ?? [],
         round: openOf.get(record.personId)?.assignment,
       }),
     }));

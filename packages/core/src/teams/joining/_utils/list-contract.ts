@@ -112,8 +112,6 @@ export const madeSchema = z.object({
   leftCount: z.int().nonnegative(),
   promoted: z.array(memberSchema),
   state: z.enum(["adding", "added", "undoing", "undone"]),
-  /** Whoever had two entries that became one since. Undoing leaves them as they are. */
-  stays: z.array(z.object({ goneId: uuidSchema(), keptId: uuidSchema() })).default([]),
 });
 
 export type Made = z.infer<typeof madeSchema>;
@@ -129,7 +127,6 @@ export const NOTHING_MADE: Made = {
   leftCount: 0,
   promoted: [],
   state: "adding",
-  stays: [],
 };
 
 const sideSchema = z.object({

@@ -26,6 +26,8 @@ export type Place = {
   roleSince: string | null;
   stays: ModelStay[];
   /** By the count of all that happened, the last time somebody took them out or brought them back by hand. */
+  /** When two entries of theirs became this one, by the model's count. */
+  oneAt: number;
   touchedAt: number;
   /** The entries of theirs that became this one. */
   was: string[];
@@ -48,8 +50,6 @@ export type Listed = {
   /** What somebody said yes to, until our job moved it. */
   left: string[];
   people: Place[];
-  /** Whoever had two entries that became one since, whom undoing it leaves as they are. */
-  stays: string[];
 };
 
 const RANK = { learns: 0, owns: 3, runs: 2, writes: 1 } as const;
@@ -68,6 +68,7 @@ export const newPlace = (name: string, attrs: Partial<Place> = {}): Place => ({
   list: null,
   name,
   number: null,
+  oneAt: 0,
   past: [],
   role: "learns",
   roleSince: null,

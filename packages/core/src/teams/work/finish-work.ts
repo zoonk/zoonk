@@ -4,6 +4,7 @@ import { earliest } from "@zoonk/utils/calendar-day";
 import { systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
 import { findOurTrainings } from "../required/our-trainings";
+import { isFirstClass } from "./_utils/first-class";
 import { lockPeople, lockWork } from "./_utils/lock-people";
 import { type OpenWork, findLastDay, listWorkNeeds, readOpenWorks } from "./_utils/open-works";
 import { readFinished, writeProof } from "./_utils/write-proof";
@@ -129,7 +130,7 @@ async function saveFinished(
     saved,
   }: { now: Date; organizationId: string; read: OpenWork; saved: ReturnType<typeof toColumns> },
 ): Promise<string | null> {
-  const { card, channels, isFirstTime, parts, reader, today, work } = read;
+  const { card, channels, lawGroup, parts, reader, records, today, work } = read;
   const { id: workId, plannedMinutes, training } = work;
   const lastDay = findLastDay({ ...read, work: { ...work, ...saved } });
   const doneOn = (work.kind === "training" && lastDay) || today;
@@ -154,7 +155,7 @@ async function saveFinished(
     work.kind === "training"
       ? await writeProof(tx, {
           card,
-          isFirstTime,
+          isFirstTime: isFirstClass({ doneOn, lawGroup, trainingId: work.trainingId }, records),
           organizationId,
           parts,
           reader,

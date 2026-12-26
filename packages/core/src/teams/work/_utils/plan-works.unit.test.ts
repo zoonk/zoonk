@@ -72,6 +72,7 @@ function person(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
     groups: [],
     id: "nina",
     proofs: [],
+    records: [],
     since: JOINED,
     stay: { fromDay: JOINED, openedAt: JOINED },
     stays: [{ fromDay: JOINED, toDay: null }],

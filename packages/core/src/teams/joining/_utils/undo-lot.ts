@@ -9,11 +9,11 @@ import { readToday } from "../../people/_utils/read-today";
 import { bringBack, endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
-import { leaveOutOfUndo, withoutWhoStays } from "./leave-out-of-undo";
 import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
 import { removePeople } from "./remove-people";
+import { readWhoStays } from "./who-stays";
 
 type Lot = {
   made: Made;
@@ -168,10 +168,7 @@ async function splitWhoCame(
   }
 
   await openStays(tx, { now, organizationId, personIds: back.map(({ id }) => id) });
-  const split = new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
-
-  await inTurn([...split], ([from, to]) => leaveOutOfUndo(db, { goneId: from, keptId: to }));
-  return split;
+  return new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
 }
 
 async function restorePeople(
@@ -260,9 +257,10 @@ export async function undoLot(
   tx: TransactionClient,
   { made: saved, size, ...rest }: Lot & { size: number },
 ): Promise<Made> {
-  const made = withoutWhoStays(saved);
+  const { organizationId, since } = rest;
+  const db = systemDb(tx, organizationId);
+  const { made } = (await readWhoStays(db, since))({ made: saved, startedAt: since });
   const given = { ...rest, made };
-  const { organizationId } = given;
   const back = made.ended.slice(0, size);
 
   if (back.length > 0) {
@@ -293,7 +291,6 @@ export async function undoLot(
     return next;
   }
 
-  const db = systemDb(tx, organizationId);
   await setLeads(db, { leads: false, members: made.promoted });
 
   await db

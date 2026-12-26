@@ -1,4 +1,5 @@
 import { foundRow } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -12,8 +13,8 @@ import {
   startedListOutput,
 } from "./_utils/dropped-list";
 import { readListToAdd } from "./_utils/known-people";
-import { readWhoStays } from "./_utils/leave-out-of-undo";
-import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
+import { UNDO_DAYS, agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
+import { readWhoStays } from "./_utils/who-stays";
 import { firstRowOf, planList } from "./list/plan-list";
 import { readDropped } from "./list/read-people-sheets";
 
@@ -120,10 +121,7 @@ export const listPeopleLists = defineTeamsRead({
       made: madeSchema.safeParse(made).data,
     }));
 
-    const whoStays = await readWhoStays(
-      db,
-      read.flatMap(({ made }) => made ?? []),
-    );
+    const whoStays = await readWhoStays(db, addDays(now, -UNDO_DAYS));
 
     return read.flatMap(({ agreed, appliedAt, fileName, id, made }) => {
       if (!appliedAt || !made || !agreed || made.state === "undone") {
@@ -140,7 +138,7 @@ export const listPeopleLists = defineTeamsRead({
           fileName,
           id,
           state: made.state,
-          stays: whoStays(made),
+          stays: whoStays({ made, startedAt: appliedAt }).names,
           total: add.length + change.length + leave.length,
           undoUntil: getUndoEnd(appliedAt),
         },

@@ -199,6 +199,7 @@ async function planPeople(
       })),
       id: person.id,
       proofs: toPlannedProofs(proofs, { nowOf, personId: person.id }),
+      records: proofs.filter(({ personId }) => (nowOf.get(personId) ?? personId) === person.id),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
       stays: person.stays,

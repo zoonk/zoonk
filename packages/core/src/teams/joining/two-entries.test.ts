@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type TeamsPerson, asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { invitePerson } from "../_test-utils/invite-person";
@@ -28,6 +29,8 @@ const TODAY = new Date("2027-04-14");
 
 const goTo = (day: string) =>
   vi.useFakeTimers({ now: new Date(`${day}T15:00:00Z`), toFake: ["Date"] });
+
+const passMinute = () => vi.setSystemTime(Date.now() + MS_PER_MINUTE);
 
 async function makeLink(world: TeamsWorld) {
   const { path } = await get(world, {
@@ -502,6 +505,7 @@ describe("somebody let in who was on the list too", () => {
         });
 
       const add = async (text: string, move = true) => {
+        passMinute();
         const listId = await bring(text);
         const sent = { answers: {}, left: [], listId };
         await get(world, { capability: applyPeopleList, sent });
@@ -519,14 +523,21 @@ describe("somebody let in who was on the list too", () => {
       };
 
       const undo = async (listId: string) => {
+        passMinute();
         await get(world, { capability: undoPeopleList, sent: { listId } });
         await runList(listId);
       };
 
-      const join = (listedId = invited.id) =>
-        how === "by hand"
-          ? get(world, { capability: joinPeople, sent: { listedId, personId: mine.id } })
-          : press(userId, token);
+      const join = async () => {
+        passMinute();
+
+        await (how === "by hand"
+          ? get(world, {
+              capability: joinPeople,
+              sent: { listedId: invited.id, personId: mine.id },
+            })
+          : press(userId, token));
+      };
 
       const readTheirs = async () => {
         const works = await world.db.query.teamsWorks.findMany({
@@ -579,6 +590,59 @@ describe("somebody let in who was on the list too", () => {
       await undo(lists[order[1]]);
 
       await expect(read()).resolves.toStrictEqual(joined);
+    });
+
+    it.each([
+      { leads: false, stays: [], when: "before it was started" },
+      { leads: true, stays: ["Noah Reyes"], when: "while it was being added" },
+      { leads: true, stays: ["Noah Reyes"], when: "after it was added" },
+    ])("is left out of a list's undo by when they became one: $when", async (expected) => {
+      const { add, invited, join, mine, runList, undo, world } = await makeListed();
+      const { leads, stays, when } = expected;
+
+      if (when.startsWith("before")) {
+        await join();
+      }
+
+      // Its last lot is the one that finds out who the manager is.
+      const listId = await add(`Name,Team,Manager\nIvy Stone,Support,${invited.name}`, false);
+      await movePeople({ listId, organizationId: world.organizationId });
+
+      if (when.startsWith("while")) {
+        await join();
+      }
+
+      await runList(listId);
+
+      if (when.startsWith("after")) {
+        await join();
+      }
+
+      const readLead = () =>
+        world.db.query.teamsGroupPeople.findFirst({
+          columns: { leads: true },
+          where: { groupId: world.groupId("Support"), personId: mine.id },
+        });
+
+      await expect(readLead()).resolves.toStrictEqual({ leads: true });
+
+      const lists = await get(world, { capability: listPeopleLists });
+
+      expect(lists.find(({ id }) => id === listId)).toMatchObject({ stays });
+
+      await undo(listId);
+
+      await expect(readLead()).resolves.toStrictEqual({ leads });
+    });
+
+    it("isn't named by the undo of a list that never touched them", async () => {
+      const { add, join, world } = await makeListed();
+      const listId = await add("Name,Team\nIvy Stone,Shops");
+      await join();
+
+      const lists = await get(world, { capability: listPeopleLists });
+
+      expect(lists.find(({ id }) => id === listId)).toMatchObject({ stays: [] });
     });
 
     it("is named by the undo of a list from before, which puts back everybody else", async () => {

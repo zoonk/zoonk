@@ -9,6 +9,7 @@ import { getCompanyDay } from "../../required/_utils/today";
 import { findLaw, toPersonReader, toPlace } from "../../required/law-reader";
 import { findOurTrainings } from "../../required/our-trainings";
 import { type WorkNeed, signatureSchema } from "../work-facts";
+import { isFirstClass } from "./first-class";
 import { type FinishedWork, listNeeds } from "./list-needs";
 
 export const WITH_ITS_RULES = {
@@ -52,8 +53,9 @@ export async function addTheirs(
       where: { workId: { in: works.map(({ id }) => id) } },
     }),
     client.query.teamsProofs.findMany({
-      columns: { lawGroup: true, personId: true, trainingId: true, workId: true },
+      columns: { doneOn: true, lawGroup: true, personId: true, trainingId: true },
       where: {
+        correctedBy: false,
         personId: { in: [...works.map(({ personId }) => personId), ...nowOf.keys()] },
         trainingId: { in: works.flatMap(({ trainingId }) => trainingId ?? []) },
       },
@@ -111,26 +113,34 @@ export async function addTheirs(
       : { place: toPlace(company) };
   };
 
+  const groupOf = ({ assignment, lawGroup }: (typeof works)[number]) =>
+    lawGroup ?? assignment.lawGroup;
+
+  const recordsOf = (work: (typeof works)[number]) =>
+    proofs.filter(({ personId }) => (nowOf.get(personId) ?? personId) === work.personId);
+
+  const today = getCompanyDay(company, now);
+
   return works.map((work) => ({
     card: cardOf(work),
     channels: work.training?.situation?.channels ?? null,
     company,
-    isFirstTime: !proofs.some(
-      ({ lawGroup, personId, trainingId, workId }) =>
-        (lawGroup ?? work.lawGroup) === work.lawGroup &&
-        (nowOf.get(personId) ?? personId) === work.personId &&
-        trainingId === work.trainingId &&
-        workId !== work.id,
+    isFirstTime: isFirstClass(
+      { doneOn: work.doneOn ?? today, lawGroup: groupOf(work), trainingId: work.trainingId },
+      recordsOf(work),
     ),
     isWritten:
       !unopened.includes(work.training?.cardId ?? "") ||
       Boolean(ours?.has(work.training?.cardId ?? "")),
+    lawGroup: groupOf(work),
     parts: parts.filter(
       ({ doneAt, lessonId, workId }) =>
         workId === work.id && (doneAt !== null || !setAside.has(lessonId)),
     ),
     reader: readerOf(work),
-    today: getCompanyDay(company, now),
+    /** All of theirs that stand, by which a class is their first or not. */
+    records: recordsOf(work),
+    today,
     work: {
       ...work,
       assignment: { ...work.assignment, checkerId: checkerOf(work) },

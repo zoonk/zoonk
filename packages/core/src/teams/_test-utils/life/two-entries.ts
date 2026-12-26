@@ -22,8 +22,10 @@ export function joinEntries(
   // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
   const ownersLast = mine.role === "owns" ? mine.last : null;
 
-  for (const list of model.lists) {
-    leaveOut(list, { invited, kept, mine });
+  if (kept === mine) {
+    for (const list of model.lists) {
+      sayOfOne(list, { invited, mine });
+    }
   }
 
   Object.assign(kept, {
@@ -36,6 +38,7 @@ export function joinEntries(
     list: kept.list ?? gone.list,
     name: invited.name,
     number: kept.number ?? gone.number,
+    oneAt: model.count,
     was: [...kept.was, ...gone.was, gone.id],
   });
 
@@ -47,6 +50,7 @@ export function joinEntries(
     kept.last = ownersLast;
   }
 
+  model.count += 1;
   model.places = model.places.filter((place) => place !== gone);
 
   // Somebody who was in doesn't lose their place to a press of their own.
@@ -56,25 +60,15 @@ export function joinEntries(
   return entered;
 }
 
-/**
- * Undoing a list from before leaves them as they are. One that's still on its way says no more of the entry that's gone.
- */
-function leaveOut(
-  list: Listed,
-  { invited, kept, mine }: { invited: Place; kept: Place; mine: Place },
-): void {
+/** A list that's still on its way says no more of the entry that's gone, and theirs goes by the name they have now. */
+function sayOfOne(list: Listed, { invited, mine }: { invited: Place; mine: Place }): void {
   const nameNow = (name: string) => (name === mine.name ? invited.name : name);
 
-  if (kept === mine) {
-    list.known = list.known.filter(({ name }) => name !== invited.name);
-    list.left = list.left.filter((name) => name !== invited.name).map((name) => nameNow(name));
+  list.known = list.known
+    .filter(({ name }) => name !== invited.name)
+    .map((one) => ({ ...one, name: nameNow(one.name) }));
 
-    for (const one of list.known) {
-      one.name = nameNow(one.name);
-    }
-  }
-
-  list.stays.push(invited.name);
+  list.left = list.left.filter((name) => name !== invited.name).map((name) => nameNow(name));
 }
 
 /** The days of some stays without those of others, which only count since a day. */

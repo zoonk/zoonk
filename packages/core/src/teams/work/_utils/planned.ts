@@ -1,4 +1,4 @@
-import { type TeamsAssignment, type TeamsWork } from "@zoonk/db";
+import { type TeamsAssignment, type TeamsProof, type TeamsWork } from "@zoonk/db";
 import { type HeldRow, type MonthRow, type NewPerson } from "../../path/_utils/month-start";
 import { type LawRound } from "../../required/law-reader";
 
@@ -61,6 +61,8 @@ type PlannedProof = {
 
 export type PlannedPerson = NewPerson & {
   proofs: readonly PlannedProof[];
+  /** All of theirs that stand, what they did here since included. */
+  records: readonly Pick<TeamsProof, "doneOn" | "lawGroup" | "trainingId">[];
   since: Date;
   /** Every time they were there, for what was only for whoever was. */
   stays: readonly { fromDay: Date; toDay: Date | null }[];
