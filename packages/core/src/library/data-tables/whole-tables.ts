@@ -21,8 +21,6 @@ type WholeTable = {
 };
 
 export type WholeDocument = {
-  /** A page with nothing written on it, such as a scan among the others. */
-  hasEmptyPage: boolean;
   /** What stands outside the tables, a line each. Empty for a workbook, which has nothing there. */
   lines: string[];
   tables: WholeTable[];
@@ -81,10 +79,6 @@ function readLines(nodes: readonly OfficeContentNode[]): string[] {
   });
 }
 
-function isEmptyPage({ text, type }: OfficeContentNode): boolean {
-  return type === "page" && !text?.trim();
-}
-
 /**
  * Every table of a file somebody sent, and the lines around them. Nothing is left out without a word: past the limits
  * it throws. A table that only a PDF's layout shows is one too, and so is a single column, since somebody checks every
@@ -97,7 +91,7 @@ export async function readWholeTables(
   const fileType = OFFICE_TABLE_TYPES[normalizeContentType(contentType)];
 
   if (!fileType) {
-    return { hasEmptyPage: false, lines: [], tables: [] };
+    return { lines: [], tables: [] };
   }
 
   const { parseOffice } = await import("officeparser");
@@ -122,9 +116,5 @@ export async function readWholeTables(
     tables.push({ isHidden, name: sheet?.name ?? null, rows });
   }
 
-  return {
-    hasEmptyPage: content.some((node) => isEmptyPage(node)),
-    lines: readLines(content).filter((line) => line.trim() !== ""),
-    tables,
-  };
+  return { lines: readLines(content).filter((line) => line.trim() !== ""), tables };
 }

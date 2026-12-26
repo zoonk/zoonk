@@ -12,6 +12,7 @@ import {
   startedListOutput,
 } from "./_utils/dropped-list";
 import { readListToAdd } from "./_utils/known-people";
+import { readWhoStays } from "./_utils/leave-out-of-undo";
 import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
 import { firstRowOf, planList } from "./list/plan-list";
 import { readDropped } from "./list/read-people-sheets";
@@ -22,7 +23,7 @@ export const startPeopleList = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db, now }, { fileName, isPart, sheets }) => {
+  run: async ({ db, now }, { fileName, isWhole, sheets }) => {
     const [{ country }, teams, { today }, known] = await Promise.all([
       db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
       db.query.teamsGroups.findMany({ columns: { name: true } }),
@@ -35,7 +36,7 @@ export const startPeopleList = defineTeamsChange({
     ]);
 
     const rows = readDropped(
-      { isPart, sheets },
+      { isWhole, sheets },
       { country, known, teams: teams.map(({ name }) => name), today },
     );
 
@@ -103,6 +104,8 @@ export const listPeopleLists = defineTeamsRead({
       fileName: z.string().nullable(),
       id: uuidSchema(),
       state: z.enum(["adding", "added", "undoing"]),
+      /** By name, whoever undoing it leaves as they are. */
+      stays: z.array(z.string()),
       total: z.int().nonnegative(),
       undoUntil: z.date(),
     }),
@@ -111,10 +114,18 @@ export const listPeopleLists = defineTeamsRead({
   run: async ({ db, now }) => {
     const lists = await listRecent(db, { kind: "people", now });
 
-    return lists.flatMap(({ appliedAt, fileName, id, made: saved, rows }) => {
-      const made = madeSchema.safeParse(saved).data;
-      const agreed = agreedSchema.safeParse(rows).data;
+    const read = lists.map(({ made, rows, ...list }) => ({
+      ...list,
+      agreed: agreedSchema.safeParse(rows).data,
+      made: madeSchema.safeParse(made).data,
+    }));
 
+    const whoStays = await readWhoStays(
+      db,
+      read.flatMap(({ made }) => made ?? []),
+    );
+
+    return read.flatMap(({ agreed, appliedAt, fileName, id, made }) => {
       if (!appliedAt || !made || !agreed || made.state === "undone") {
         return [];
       }
@@ -129,6 +140,7 @@ export const listPeopleLists = defineTeamsRead({
           fileName,
           id,
           state: made.state,
+          stays: whoStays(made),
           total: add.length + change.length + leave.length,
           undoUntil: getUndoEnd(appliedAt),
         },

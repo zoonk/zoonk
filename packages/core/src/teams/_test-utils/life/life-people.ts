@@ -48,6 +48,8 @@ export type Listed = {
   /** What somebody said yes to, until our job moved it. */
   left: string[];
   people: Place[];
+  /** Whoever had two entries that became one since, whom undoing it leaves as they are. */
+  stays: string[];
 };
 
 const RANK = { learns: 0, owns: 3, runs: 2, writes: 1 } as const;
