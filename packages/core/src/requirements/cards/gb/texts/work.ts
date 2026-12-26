@@ -99,6 +99,8 @@ export const HEIGHTS: OfficialText = {
 
 export const HEIGHTS_NORTHERN_IRELAND: OfficialText = {
   articles: {
+    "2(1)":
+      "except by a staircase in a permanent workplace, where, if measures required by these Regulations were not taken, a person could fall a distance liable to cause personal injury",
     "5": "Every employer shall ensure that a person shall not engage in any activity, including organisation, planning and supervision, in relation to work at height or work equipment for use in such work unless he is competent to do so or, if being trained, is being supervised by a competent person.",
     "6(5)(b)":
       "provide such additional training and instruction or take other additional suitable and sufficient measures to prevent, so far as is reasonably practicable, any person falling a distance liable to cause personal injury",

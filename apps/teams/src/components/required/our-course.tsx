@@ -33,7 +33,7 @@ export async function OurCourse({
       <LawColumns
         aside={
           <LawFacts card={card} rules={rules}>
-            <LawLeavesOut card={card} textIds={rules.texts} />
+            <LawLeavesOut card={card} place={rules.place} />
           </LawFacts>
         }
       >

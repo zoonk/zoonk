@@ -6,7 +6,7 @@ import {
   getWayTaught,
   listLongerHours,
 } from "@zoonk/core/requirements/course-hours";
-import { type LawView } from "@zoonk/core/requirements/law-views";
+import { type LawView, listLeftOut, listOrdered } from "@zoonk/core/requirements/law-views";
 import { readWhom } from "@zoonk/core/requirements/laws-here";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
@@ -216,6 +216,11 @@ function useNews(card: LawCard, place: Place): Question[] {
     : [];
 }
 
+/** In this place, since another's line would open onto nothing. */
+function hasMoreOnWhom(card: LawCard, place: Place): boolean {
+  return listLeftOut(card, place).length > 0 || listOrdered(card, place).length > 0;
+}
+
 export function useLawQuestions({ card, course, view }: OfLaw): Question[] {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -228,7 +233,7 @@ export function useLawQuestions({ card, course, view }: OfLaw): Question[] {
   return [
     {
       answer: readWords(readWhom(card, place), locale),
-      more: (card.who.leavesOut ?? card.orderedFor) && <LawWhomMore card={card} rules={rules} />,
+      more: hasMoreOnWhom(card, place) && <LawWhomMore card={card} rules={rules} />,
       question: t({
         description: "Over whom a law on training is for, and whom it leaves out.",
         message: "Whom is it for?",

@@ -4,6 +4,7 @@ import {
   GERMANY_PREVENTION,
   GERMANY_PREVENTION_GUIDE,
   GERMANY_WORKPLACES,
+  GERMANY_YOUNG_PEOPLE,
 } from "../de/safety-texts";
 import { SPAIN_FINES, SPAIN_SAFETY, SPAIN_SCREENS } from "../es/safety-texts";
 import { FRANCE_SCREENS } from "../fr/danger-texts";
@@ -24,7 +25,15 @@ import {
   ITALY_TOURISM,
 } from "./italy-texts";
 import { JOB_SAFETY_COST, SAFETY_KEEPS, SAFETY_KEEP_FOR } from "./job-safety-claims";
-import { FRANCE_AFTER_ABSENCE, ITALY_FIRST, PORTUGAL_FIRST, SIX_HOURS } from "./job-safety-groups";
+import {
+  FRANCE_AFTER_ABSENCE,
+  GERMANY_UNDER_18,
+  ITALY_FIRST,
+  POLAND_LEADERS,
+  PORTUGAL_AGAIN,
+  PORTUGAL_FIRST,
+  SIX_HOURS,
+} from "./job-safety-groups";
 import { FRANCE, GERMANY, ITALY, POLAND, PORTUGAL, SPAIN } from "./places";
 import {
   POLAND_LABOR_CODE,
@@ -385,17 +394,18 @@ export const euOfficeSafety: Requirement = {
             cite(POLAND_LABOR_CODE, "art. 237³ § 2²"),
             cite(POLAND_LABOR_CODE, "art. 237³ § 2³ i 2⁴"),
             cite(POLAND_SAFETY, "§ 15 ust. 2"),
+            cite(POLAND_SAFETY, "§ 15 ust. 4"),
           ],
           kind: "says",
           months: "inWords",
           words: {
-            de: "Nur wenn euer Hauptgeschäft über der dritten Risikoklasse liegt oder eure eigene Bewertung es verlangt: mindestens alle 6 Jahre, und innerhalb von 6 Monaten, wenn das neu ist. Technisches Personal: alle 5 Jahre.",
-            en: "Only where your main business is above the third class of risk, or your own look at the risks calls for it: at least every 6 years, and within 6 months when that’s new. Technical staff: every 5 years.",
-            es: "Solo si tu actividad principal supera la tercera clase de riesgo, o si lo pide tu evaluación: al menos cada 6 años, y en 6 meses cuando eso es nuevo. Personal técnico: cada 5 años.",
-            fr: "Seulement si votre activité principale dépasse la troisième classe de risque, ou si votre évaluation le demande : au moins tous les 6 ans, et sous 6 mois quand c’est nouveau. Personnel technique : tous les 5 ans.",
-            it: "Solo se la vostra attività principale supera la terza classe di rischio, o se lo chiede la vostra valutazione: almeno ogni 6 anni, ed entro 6 mesi quando è una novità. Personale tecnico: ogni 5 anni.",
-            pl: "Tylko gdy główna działalność firmy ma kategorię ryzyka wyższą niż trzecia albo wymaga tego ocena ryzyka: co najmniej raz na 6 lat, a gdy to nowość, w ciągu 6 miesięcy. Pracownicy inżynieryjno-techniczni: raz na 5 lat.",
-            pt: "Só se a atividade principal estiver acima da terceira classe de risco, ou se a vossa avaliação o pedir: pelo menos a cada 6 anos, e em 6 meses quando isso é novo. Pessoal técnico: a cada 5 anos.",
+            de: "Technisches Personal: innerhalb von 12 Monaten nach dem Anfang, dann mindestens alle 5 Jahre. Alle anderen nur, wenn euer Hauptgeschäft über der dritten Risikoklasse liegt oder eure eigene Bewertung es verlangt: innerhalb von 12 Monaten, oder 6, wenn das neu ist, dann mindestens alle 6 Jahre.",
+            en: "Technical staff: within 12 months of starting, then at least every 5 years. The rest only where your main business is above the third class of risk, or your own look at the risks calls for it: within 12 months, or 6 when that’s new, then at least every 6 years.",
+            es: "Personal técnico: en los 12 meses desde que empieza y después al menos cada 5 años. El resto, solo si tu actividad principal supera la tercera clase de riesgo o si lo pide tu evaluación: en 12 meses, o en 6 si eso es nuevo, y después al menos cada 6 años.",
+            fr: "Personnel technique : dans les 12 mois qui suivent l’arrivée, puis au moins tous les 5 ans. Les autres, seulement si votre activité principale dépasse la troisième classe de risque ou si votre évaluation le demande : dans les 12 mois, ou 6 quand c’est nouveau, puis au moins tous les 6 ans.",
+            it: "Personale tecnico: entro 12 mesi dall’inizio, poi almeno ogni 5 anni. Gli altri solo se la vostra attività principale supera la terza classe di rischio o se lo chiede la vostra valutazione: entro 12 mesi, o 6 quando è una novità, poi almeno ogni 6 anni.",
+            pl: "Pracownicy inżynieryjno-techniczni: w ciągu 12 miesięcy od rozpoczęcia pracy, potem co najmniej raz na 5 lat. Pozostali tylko, gdy główna działalność firmy ma kategorię ryzyka wyższą niż trzecia albo wymaga tego ocena ryzyka: w ciągu 12 miesięcy, a gdy to nowość, 6, potem co najmniej raz na 6 lat.",
+            pt: "Pessoal técnico: nos 12 meses depois de começar, e depois pelo menos a cada 5 anos. Os restantes, só se a atividade principal estiver acima da terceira classe de risco ou se a vossa avaliação o pedir: em 12 meses, ou 6 quando isso é novo, e depois pelo menos a cada 6 anos.",
           },
         },
         SPAIN_WHEN_NEEDED,
@@ -406,7 +416,7 @@ export const euOfficeSafety: Requirement = {
           months: "inWords",
           words: WHEN_NEEDED,
         },
-        { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+        PORTUGAL_AGAIN,
         { from: [TRAINING], kind: "says", months: "inWords", words: WHEN_NEEDED },
       ],
       first: [
@@ -568,6 +578,7 @@ export const euOfficeSafety: Requirement = {
           },
         },
         {
+          for: { places: [{ country: "EU", except: ["PT"] }] },
           from: [
             screens("art. 6(2)"),
             cite(SPAIN_SCREENS, "art. 5.3"),
@@ -584,6 +595,7 @@ export const euOfficeSafety: Requirement = {
             pt: "O posto com ecrã muda bastante",
           },
         },
+        NOT_READ,
       ],
       who: {
         de: "Wer regelmäßig am Bildschirm arbeitet",
@@ -595,6 +607,8 @@ export const euOfficeSafety: Requirement = {
         pt: "Quem trabalha habitualmente com um ecrã",
       },
     },
+    GERMANY_UNDER_18,
+    POLAND_LEADERS,
   ],
   id: "eu-office-safety",
   languages: UNION_LANGUAGES,
@@ -767,6 +781,7 @@ export const euOfficeSafety: Requirement = {
     GERMANY_WORKPLACES,
     GERMANY_PREVENTION,
     GERMANY_PREVENTION_GUIDE,
+    GERMANY_YOUNG_PEOPLE,
     FRANCE_SAFETY,
     FRANCE_SAFETY_WHEN,
     FRANCE_SAFETY_ACCIDENTS,
@@ -795,13 +810,13 @@ export const euOfficeSafety: Requirement = {
       {
         from: [{ article: "art. 1(3)", text: SCREEN_DIRECTIVE.id }],
         words: {
-          de: "Kassen, Taschenrechner und in den meisten Ländern Laptops, die nicht lange am selben Platz benutzt werden",
-          en: "Cash registers, calculators and, in most countries, laptops not used for long in one place",
-          es: "Cajas registradoras, calculadoras y, en la mayoría de los países, portátiles que no se usan de forma continuada en un puesto",
-          fr: "Les caisses, les calculatrices et, dans la plupart des pays, les portables qui ne servent pas longtemps au même poste",
-          it: "Casse, calcolatrici e, nella maggior parte dei Paesi, portatili che non si usano a lungo nella stessa postazione",
-          pl: "Kasy, kalkulatory i, w większości krajów, laptopy, których nie używa się długo w jednym miejscu",
-          pt: "Caixas registadoras, calculadoras e, na maioria dos países, portáteis que não se usam muito tempo no mesmo posto",
+          de: "Kassen und Taschenrechner",
+          en: "Cash registers and calculators",
+          es: "Cajas registradoras y calculadoras",
+          fr: "Les caisses et les calculatrices",
+          it: "Casse e calcolatrici",
+          pl: "Kasy i kalkulatory",
+          pt: "Caixas registadoras e calculadoras",
         },
       },
     ],

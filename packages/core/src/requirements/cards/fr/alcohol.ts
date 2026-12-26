@@ -1,4 +1,4 @@
-import { type LawWithoutCourse } from "../../requirement-contract";
+import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
 import { FRANCE_ALCOHOL } from "./texts";
@@ -9,6 +9,23 @@ const PERMIT = page("Permis d’exploitation");
 const RENEWAL = page("Permis d’exploitation, renouvellement");
 const NIGHT = page("Vente à emporter la nuit");
 const GUEST_ROOMS = page("Chambres d'hôtes");
+
+/** A permit is handed in with the declaration, for a bar and for sales at night alike. */
+const BEFORE_DECLARING: LawGroup["first"] = [
+  {
+    countedFrom: "event",
+    from: [
+      page("Permis d’exploitation, avant l’ouverture"),
+      page("Vente à emporter la nuit, déclaration"),
+    ],
+    kind: "says",
+    limits: [],
+    words: {
+      en: "Before you declare the place, so at least 15 days before you open.",
+      fr: "Avant la déclaration d’ouverture, donc au moins 15 jours avant d’ouvrir.",
+    },
+  },
+];
 
 const RUNS_A_BAR = { groups: ["them"] };
 
@@ -38,7 +55,6 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: RUNS_A_BAR,
       from: [page("Permis d’exploitation, avant l’ouverture"), page("Déclaration, où et quand")],
       id: "declare",
       todo: {
@@ -64,18 +80,7 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
           words: { en: "Then a course of 6 hours.", fr: "Avec alors une formation de 6 heures." },
         },
       ],
-      first: [
-        {
-          countedFrom: "event",
-          from: [page("Permis d’exploitation, avant l’ouverture")],
-          kind: "says",
-          limits: [],
-          words: {
-            en: "Before you declare the place, so at least 15 days before you open.",
-            fr: "Avant la déclaration d’ouverture, donc au moins 15 jours avant d’ouvrir.",
-          },
-        },
-      ],
+      first: BEFORE_DECLARING,
       from: [PERMIT],
       holds: [{ from: [PERMIT], kind: "says", months: 120 }],
       id: "them",
@@ -98,7 +103,7 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
     },
     {
       again: [NOT_READ],
-      first: [{ countedFrom: "newRole", from: [NIGHT], kind: "says", limits: [{ days: 0 }] }],
+      first: BEFORE_DECLARING,
       from: [NIGHT],
       holds: [NOT_READ],
       id: "night",

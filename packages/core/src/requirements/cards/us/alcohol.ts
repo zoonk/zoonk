@@ -253,6 +253,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
     ],
     leavesOut: [
       {
+        for: { places: [DELAWARE] },
         from: [{ article: "§ 1202(d)", text: DE_ALCOHOL.id }],
         words: {
           en: "In Delaware, whoever has been there under 30 days or works under 10 hours a week",

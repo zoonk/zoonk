@@ -219,6 +219,7 @@ export const usHeat: LawWithoutCourse = describeLaw({
     ],
     leavesOut: [
       {
+        for: { places: [CALIFORNIA] },
         from: [{ article: "(a)(1)(C)", text: CA_HEAT_INDOORS.id }],
         words: {
           en: "In California, indoors, under 15 minutes an hour in the heat, while it stays below 95 °F",
@@ -226,6 +227,7 @@ export const usHeat: LawWithoutCourse = describeLaw({
         },
       },
       {
+        for: { places: [WASHINGTON_STATE] },
         from: [{ article: "(1) and (3)", text: WA_HEAT_SCOPE.id }],
         words: {
           en: "In Washington State, up to 15 minutes an hour outdoors",

@@ -54,7 +54,10 @@ export const gbHeights: LawWithoutCourse = describeLaw({
     from: [{ article: "2(1)", text: HEIGHTS.id }, ...regulation("5")],
     leavesOut: [
       {
-        from: [{ article: "2(1)", text: HEIGHTS.id }],
+        from: [
+          { article: "2(1)", text: HEIGHTS.id },
+          { article: "2(1)", text: HEIGHTS_NORTHERN_IRELAND.id },
+        ],
         words: { en: "Going up the building’s own stairs" },
       },
     ],
