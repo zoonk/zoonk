@@ -19,12 +19,12 @@ type Row = { id: string; userId: string | null };
 const toWhom = ({ id, userId }: Row) => userId ?? id;
 
 /** Whoever the company still has something of, by any row they had. */
-async function findRecorded(db: PeopleDb): Promise<Set<string>> {
+async function findRecorded(client: PeopleDb): Promise<Set<string>> {
   const by = { by: ["personId"] } as const;
 
   const found = await Promise.all([
-    db.$groups(tables.teamsProofs, by),
-    db.$groups(tables.teamsWorks, by, matching.teamsWorks({ doneOn: { isNotNull: true } })),
+    client.$groups(tables.teamsProofs, by),
+    client.$groups(tables.teamsWorks, by, matching.teamsWorks({ doneOn: { isNotNull: true } })),
   ]);
 
   return new Set(found.flat().map(({ personId }) => personId));

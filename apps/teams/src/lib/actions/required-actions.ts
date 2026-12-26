@@ -1,12 +1,9 @@
 "use server";
 
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
+import { keepPastList, startStrangers } from "@zoonk/core/teams/proof/keep-past-list";
 import { countLooseRecords } from "@zoonk/core/teams/proof/loose-records";
-import {
-  addPastTraining,
-  keepPastList,
-  startStrangers,
-} from "@zoonk/core/teams/proof/past-training";
+import { addPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { undoPastTraining } from "@zoonk/core/teams/proof/undo-past-training";
 import { changeLawCourse } from "@zoonk/core/teams/required/change-law-course";
 import { excusePerson } from "@zoonk/core/teams/required/excuse";

@@ -44,11 +44,11 @@ export const listTargets = defineTeamsRead({
   needs: "leads",
   output: z.object({
     everyone: z.int().nullable(),
-    /** The day an email about something given now leaves, by the company's own hours. */
-    toldOn: z.date(),
     groups: z.array(
       namedSchema.extend({ faces: z.array(namedSchema), people: z.int().nonnegative() }),
     ),
+    /** The day an email about something given now leaves, by the company's own hours. */
+    toldOn: z.date(),
   }),
   reach: "people",
   run: async ({ actor, db: client, now }) => {

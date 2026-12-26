@@ -418,12 +418,13 @@ describe("somebody who starts on Monday, on the Saturday before", () => {
     expect(before.works).toStrictEqual([]);
 
     vi.setSystemTime(new Date("2026-12-28T15:00:00Z"));
+
     await database.transaction((tx) =>
       openWaitingStays(tx, { now: new Date(), organizationId: world.organizationId }),
     );
 
     const after = await page();
-    const [given] = after.works.filter(({ title }) => title === "Refunds after 30 days");
+    const given = after.works.find(({ title }) => title === "Refunds after 30 days");
 
     expect(after.waits).toStrictEqual([]);
     expect(given?.dueOn).toStrictEqual(new Date("2027-01-04"));

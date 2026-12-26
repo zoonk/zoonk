@@ -200,6 +200,7 @@ describe("whoever joins later", () => {
     expect(due(30)).toStrictEqual(["2026-04-03"]);
 
     const today = { since: GIVEN, stay: { fromDay: GIVEN, openedAt: GIVEN }, toldOn: GIVEN };
+
     expect(due(0, today)).toStrictEqual(["2026-03-02"]);
     expect(due(30, today)).toStrictEqual(["2026-04-01"]);
   });

@@ -5,15 +5,11 @@ import { useGivenTitle } from "@/components/given/given-title";
 import { TheirGivenMenu } from "@/components/given/their-given-menu";
 import { QuietLine } from "@/components/practice/practice-parts";
 import { getGroupPath, getShownPath } from "@/lib/lead-paths";
-import { getCertificatePath, getProofPhotoPath } from "@/lib/required-paths";
 import { type seePerson } from "@zoonk/core/teams/results/see-person";
 import {
-  LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -21,11 +17,11 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { AwardIcon, EyeOffIcon, MessagesSquareIcon } from "lucide-react";
+import { EyeOffIcon, MessagesSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { CertificateRow } from "./certificate-row";
 import { StateMark } from "./state-mark";
 
 type SeenPerson = z.output<typeof seePerson.output>;
@@ -147,71 +143,6 @@ export function PersonFacts({
   );
 }
 
-function CertificateRow({
-  certificate: { code, hasFile, id, isFromBefore, title, validUntil },
-  company,
-  hasLinks,
-  today,
-}: {
-  certificate: SeenPerson["certificates"][number];
-  company: string;
-  hasLinks: boolean;
-  today: Date;
-}) {
-  const t = useExtracted();
-  const words = useDayWords(today);
-
-  const row = (
-    <>
-      <ListRowIcon>
-        <AwardIcon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-        {isFromBefore && (
-          <ListRowDescription>
-            {t({
-              description:
-                "What a record of training shows: it's from before the company used Zoonk.",
-              message: "From before Zoonk",
-            })}
-          </ListRowDescription>
-        )}
-      </ListRowContent>
-      {validUntil && (
-        <ListRowTrailing>
-          {t({
-            description: "At the end of a certificate's row. {day} is a date.",
-            message: "until {day}",
-            values: { day: words(validUntil) },
-          })}
-        </ListRowTrailing>
-      )}
-    </>
-  );
-
-  if (code) {
-    return <ListRowLink href={getCertificatePath(code)}>{row}</ListRowLink>;
-  }
-
-  return hasFile ? (
-    <a
-      className={LIST_ROW_INTERACTIVE_CLASS}
-      href={getProofPhotoPath({ company, proofId: id })}
-      rel="noreferrer"
-      target="_blank"
-    >
-      {row}
-      <RowChevron />
-    </a>
-  ) : (
-    <ListRow>
-      {row}
-      {hasLinks && <ListRowChevronSpace />}
-    </ListRow>
-  );
-}
-
 /** What somebody gets the day they start. */
 function WaitRow({
   firstDay,
@@ -251,6 +182,27 @@ function WaitRow({
   );
 }
 
+function useCertificateWords(today: Date) {
+  const t = useExtracted();
+  const words = useDayWords(today);
+
+  return ({ isFromBefore, validUntil }: SeenPerson["certificates"][number]) => ({
+    day:
+      validUntil &&
+      t({
+        description: "At the end of a certificate's row. {day} is a date.",
+        message: "until {day}",
+        values: { day: words(validUntil) },
+      }),
+    note: isFromBefore
+      ? t({
+          description: "What a record of training shows: it's from before the company used Zoonk.",
+          message: "From before Zoonk",
+        })
+      : null,
+  });
+}
+
 /** Only what was given and when it was done, never how it went. */
 export function Person({
   certificates,
@@ -265,6 +217,7 @@ export function Person({
 }: SeenPerson & { company: string; runs: boolean }) {
   const t = useExtracted();
   const firstName = getFirstName(name);
+  const toShown = useCertificateWords(today);
   const otherEnd = works.some((work) => canChange(work, runs)) ? "space" : null;
 
   return (
@@ -334,11 +287,10 @@ export function Person({
           <ListGroup>
             {certificates.map((certificate) => (
               <CertificateRow
-                certificate={certificate}
+                certificate={{ ...certificate, ...toShown(certificate) }}
                 company={company}
                 hasLinks={certificates.some(({ code, hasFile }) => code || hasFile)}
                 key={certificate.id}
-                today={today}
               />
             ))}
           </ListGroup>

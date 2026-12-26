@@ -6,7 +6,7 @@ import { type SystemDb, systemDb } from "../access/system-db";
 import { readToday } from "./_utils/read-today";
 
 /** A removal can be undone for this long from when it was made, and what's theirs waits for them until then. */
-export const KEPT_DAYS = 30;
+const KEPT_DAYS = 30;
 
 export async function findWhoIsGone(
   db: SystemDb,

@@ -5,8 +5,9 @@ import { seePlace } from "@zoonk/core/teams/leaving/change-last-day";
 import { seeWorkingHours } from "@zoonk/core/teams/messages/change-working-hours";
 import { seeWhoLeft } from "@zoonk/core/teams/people/see-who-left";
 import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
+import { listProgress } from "@zoonk/core/teams/results/list-progress";
 import { seePerson } from "@zoonk/core/teams/results/see-person";
-import { listProgress, seeProgress } from "@zoonk/core/teams/results/see-progress";
+import { seeProgress } from "@zoonk/core/teams/results/see-progress";
 import { seeResults } from "@zoonk/core/teams/results/see-results";
 
 export async function getPerson({ company, personId }: { company: string; personId: string }) {

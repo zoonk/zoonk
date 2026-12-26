@@ -5,8 +5,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { endContracts } from "../../_test-utils/contract-fixture";
 import { findLawCard } from "../../requirements/requirements";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { findReachedPeople } from "./find-reached-people";
 import { finishWork, startWork } from "./finish-work";
-import { findReachedPeople, giveMissing } from "./give-missing";
+import { giveMissing } from "./give-missing";
 import { type WorkFacts } from "./work-facts";
 
 const NOW = new Date("2026-04-08T15:00:00.000Z");

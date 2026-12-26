@@ -205,6 +205,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       }),
     declinePeople: ({ before }) =>
       t("said no to {names}", { names: format.list(toNames(before.names)) }),
+    deleteRecords: ({ about }) => t("deleted {name}’s training records", { name: about ?? "" }),
     dropPath: ({ before }) => t("deleted {title}", { title: toText(before.title) }),
     givePath: ({ after }) => {
       const names = toNames(after.to);
@@ -241,7 +242,6 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         : t("said {name} is back", { name: about ?? "" }),
     stopJoinLink: () => t("stopped a link"),
     stopPath: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
-    deleteRecords: ({ about }) => t("deleted {name}’s training records", { name: about ?? "" }),
     takeOutPerson: ({ about, after }) =>
       after.day
         ? t({

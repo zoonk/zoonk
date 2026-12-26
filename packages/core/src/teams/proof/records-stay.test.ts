@@ -67,6 +67,9 @@ async function listIds(persona: Persona): Promise<Set<string>> {
 
 const personId = (persona: Persona) => world.people[persona].id;
 
+const seeFormer = () =>
+  get(world, { capability: seeWhoLeft, sent: { personId: personId("former") } });
+
 const erase = (persona: Persona) =>
   ask(world, { as: "victor", capability: deleteRecords, sent: { personId: personId(persona) } });
 
@@ -120,6 +123,7 @@ describe("what a company knows of somebody's training", () => {
       await forgetOldPractice({ now: NOW });
 
       const after: typeof before = JSON.parse(await markRows(organizationId));
+
       const moved = before.filter(
         ({ mark, name }) => after.find((one) => one.name === name)?.mark !== mark,
       );
@@ -221,10 +225,7 @@ describe("deleting the records of somebody who left", () => {
     await prove("former", { keepUntil: YESTERDAY, validUntil: TOMORROW });
     await prove("former");
 
-    const see = () =>
-      get(world, { capability: seeWhoLeft, sent: { personId: personId("former") } });
-
-    const { records } = await see();
+    const { records } = await seeFormer();
     const until = new Map(records.map(({ askedUntil, id }) => [id, askedUntil]));
 
     expect(until.get(asked)).toStrictEqual(TOMORROW);
@@ -232,7 +233,7 @@ describe("deleting the records of somebody who left", () => {
 
     await expect(erase("former")).resolves.toMatchObject({ data: { deleted: 2, kept: 2 } });
     await expect(listIds("former")).resolves.toStrictEqual(new Set([asked, today]));
-    await expect(see()).resolves.toMatchObject({ records: [{}, {}] });
+    await expect(seeFormer()).resolves.toMatchObject({ records: [{}, {}] });
   });
 
   it("asks the law's card again, for all the company never said", async () => {
@@ -293,6 +294,7 @@ describe("deleting the records of somebody who left", () => {
     await prove("marcus", { fileUrl: shared });
 
     await get(world, { capability: takeOutPerson, sent: { personId: personId("nina") } });
+
     await expect(erase("nina")).resolves.toMatchObject({ data: { deleted: 2, kept: 0 } });
 
     await expect(

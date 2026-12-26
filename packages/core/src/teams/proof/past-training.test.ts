@@ -7,15 +7,12 @@ import { innerTeams } from "../_test-utils/capabilities";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readPeopleList } from "../joining/people-list";
 import { listRequired } from "../required/list-required";
-import { findReachedPeople, giveMissing } from "../work/give-missing";
+import { findReachedPeople } from "../work/find-reached-people";
+import { giveMissing } from "../work/give-missing";
 import { correctProof } from "./correct-proof";
-import {
-  addPastTraining,
-  keepPastList,
-  listPastLists,
-  readPastTraining,
-  startStrangers,
-} from "./past-training";
+import { keepPastList, startStrangers } from "./keep-past-list";
+import { listPastLists } from "./list-past-lists";
+import { addPastTraining, readPastTraining } from "./past-training";
 import { undoPastTraining } from "./undo-past-training";
 
 const START = innerTeams("startPastTraining");
@@ -64,10 +61,10 @@ async function giveForklifts(world: TeamsWorld) {
   return trainingId;
 }
 
-describe("records of people the company doesn't have", () => {
-  const readWaiting = async (world: TeamsWorld) =>
-    (await get(world, { capability: listPastLists })).waiting;
+const readWaiting = async (world: TeamsWorld) =>
+  (await get(world, { capability: listPastLists })).waiting;
 
+describe("records of people the company doesn't have", () => {
   it("wait by name when the others are added, and count once their people are there", async () => {
     const world = await makeTeamsWorld();
     const listId = await start(world);
@@ -75,6 +72,7 @@ describe("records of people the company doesn't have", () => {
     await get(world, { capability: addPastTraining, sent: { listId, places: {} } });
 
     const [waiting] = await readWaiting(world);
+
     expect(waiting).toMatchObject({ fileName: "Safety 2025.csv", people: 1 });
 
     const { id: peopleId } = await get(world, {
@@ -83,6 +81,7 @@ describe("records of people the company doesn't have", () => {
     });
 
     const people = await get(world, { capability: readPeopleList, sent: { listId: peopleId } });
+
     expect(people.added.map(({ name }) => name)).toStrictEqual(["Paula Nobody"]);
 
     await world.db.insert(tables.teamsPeople).values({ approvedAt: NOW, name: "Paula Nobody" });
@@ -90,6 +89,7 @@ describe("records of people the company doesn't have", () => {
     const later = await get(world, { capability: readPastTraining, sent: { listId: waiting?.id } });
 
     expect(later).toMatchObject({ isKept: true, strangers: [] });
+
     expect(later.kinds.flatMap(({ takers }) => takers.map(({ name }) => name))).toStrictEqual([
       "Paula Nobody",
     ]);
@@ -111,9 +111,11 @@ describe("records of people the company doesn't have", () => {
     await expect(readWaiting(world)).resolves.toStrictEqual([]);
 
     await get(world, { capability: keepPastList, sent: { isKept: true, listId } });
+
     await expect(readWaiting(world)).resolves.toMatchObject([{ id: listId, people: 1 }]);
 
     await get(world, { capability: keepPastList, sent: { isKept: false, listId } });
+
     await expect(readWaiting(world)).resolves.toStrictEqual([]);
   });
 });

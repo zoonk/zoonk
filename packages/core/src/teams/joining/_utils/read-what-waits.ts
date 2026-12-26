@@ -24,6 +24,7 @@ export async function readWhatWaits(
   person: Pick<TeamsPerson, "id" | "language" | "organizationId">,
 ): Promise<Waiting[]> {
   const { id: personId, language, organizationId } = person;
+
   const waiting = await findWhatWaits(db, {
     now: new Date(),
     organizationId,

@@ -28,7 +28,7 @@ import {
   toGiving,
 } from "./giving";
 import { useGiveIt } from "./use-give-it";
-import { getStarting, usePreview } from "./use-preview";
+import { type Preview, countPeople, countWaiting, getStarting, usePreview } from "./use-preview";
 
 type What = Pick<NamedThing, "law" | "minutes" | "thing">;
 
@@ -199,6 +199,24 @@ function useDraft({
   }));
 }
 
+/** The day the last of them hears of it: when the email leaves, or their first one. */
+function getToldOn({
+  choices,
+  preview,
+  today,
+}: {
+  choices: GiveChoices | null;
+  preview: Preview | null;
+  today: Date;
+}): Date {
+  const leavesAt = preview?.hears.leavesAt;
+
+  return latest(
+    leavesAt ? toUTCMidnight(leavesAt) : (choices?.targets.toldOn ?? today),
+    ...getStarting(preview).map(({ firstDay }) => firstDay),
+  );
+}
+
 export function GiveForm({
   choices,
   company,
@@ -221,19 +239,14 @@ export function GiveForm({
   const [draft, setDraft] = useDraft({ from, what });
   const { preview, read } = usePreview({ company, draft, from, thing });
 
-  const waiting = (preview?.languages ?? [])
-    .filter(({ state }) => state === "onItsWay")
-    .reduce((sum, { people }) => sum + people, 0);
+  const { giveByLink, giveIt, link, pending } = useGiveIt({
+    company,
+    onDone,
+    preview,
+    waiting: countWaiting(preview),
+  });
 
-  const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone, preview, waiting });
-
-  const leavesAt = preview?.hears.leavesAt;
-  const starting = getStarting(preview);
-
-  const toldOn = latest(
-    leavesAt ? toUTCMidnight(leavesAt) : (choices?.targets.toldOn ?? today),
-    ...starting.map(({ firstDay }) => firstDay),
-  );
+  const toldOn = getToldOn({ choices, preview, today });
   const when = draft.when ?? { day: getProposedDay(toldOn), kind: "day" };
   const giving = toGiving(draft, { from, thing, when });
   const { askFirst, left, question } = useQuestionsFirst(company, from.first);
@@ -309,7 +322,7 @@ export function GiveForm({
         left={left}
         onGive={() => (left > 0 ? askFirst() : giveIt(giving))}
         pending={pending}
-        people={(preview?.people ?? 0) + starting.length}
+        people={countPeople(preview)}
         preview={preview}
         whoeverJoins={giving.whoeverJoins}
       />

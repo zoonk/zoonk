@@ -4,8 +4,9 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { oweMessages } from "../messages/owe-message";
+import { findReachedPeople } from "../work/find-reached-people";
 import { GIVE_LOT } from "../work/give-lot";
-import { findReachedPeople, giveMissing } from "../work/give-missing";
+import { giveMissing } from "../work/give-missing";
 
 type OneLot = {
   assignmentId: string;

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { eq, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { keepPastList } from "../../proof/past-training";
+import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { keepPastList } from "../../proof/keep-past-list";
 import { get } from "../ask-teams";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
@@ -72,7 +73,7 @@ async function startLater({ db, people }: TeamsWorld): Promise<{ personId: strin
 
   await db
     .update(tables.teamsPeople)
-    .set({ firstDay: addDays(new Date(), 7) })
+    .set({ firstDay: addDays(new Date(), DAYS_PER_WEEK) })
     .where(eq(tables.teamsPeople.id, personId));
 
   await db.delete(tables.teamsStays).where(eq(tables.teamsStays.personId, personId));

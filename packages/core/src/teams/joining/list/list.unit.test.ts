@@ -292,6 +292,7 @@ describe("reading a list of people", () => {
     ["Jan Kowal, jan@a.example, poniedziałek", "2026-12-28"],
   ])("reads %s", async (line, day) => {
     const [person] = await readList(line, "BR");
+
     expect(person).toMatchObject({ firstDay: day, team: null });
   });
 

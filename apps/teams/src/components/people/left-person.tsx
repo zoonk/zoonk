@@ -4,9 +4,9 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
+import { CertificateRow } from "@/components/results/certificate-row";
 import { useChange } from "@/components/use-change";
 import { deleteRecordsAction } from "@/lib/actions/data-actions";
-import { getCertificatePath, getProofPhotoPath } from "@/lib/required-paths";
 import { type seeWhoLeft } from "@zoonk/core/teams/people/see-who-left";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -15,17 +15,14 @@ import {
   ListRowButton,
   ListRowChevronSpace,
   ListRowContent,
-  ListRowDescription,
   ListRowIcon,
-  ListRowLink,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { AwardIcon, DownloadIcon, Trash2Icon } from "lucide-react";
+import { DownloadIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
@@ -57,7 +54,7 @@ export function LetBackIn({
 function RecordRow({
   company,
   hasLinks,
-  record: { askedUntil, code, doneOn, hasFile, id, title },
+  record: { askedUntil, doneOn, ...record },
   today,
 }: {
   company: string;
@@ -68,47 +65,21 @@ function RecordRow({
   const t = useExtracted();
   const words = useDayWords(today);
 
-  const row = (
-    <>
-      <ListRowIcon>
-        <AwardIcon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-        {askedUntil && (
-          <ListRowDescription>
-            {t({
-              description:
-                "Under a record of somebody's training: a law asks the company to keep it. {day} is a date.",
-              message: "The law asks for it until {day}",
-              values: { day: words(askedUntil, "sentence") },
-            })}
-          </ListRowDescription>
-        )}
-      </ListRowContent>
-      <ListRowTrailing>{words(doneOn)}</ListRowTrailing>
-    </>
-  );
+  const note =
+    askedUntil &&
+    t({
+      description:
+        "Under a record of somebody's training: a law asks the company to keep it. {day} is a date.",
+      message: "The law asks for it until {day}",
+      values: { day: words(askedUntil, "sentence") },
+    });
 
-  if (code) {
-    return <ListRowLink href={getCertificatePath(code)}>{row}</ListRowLink>;
-  }
-
-  return hasFile ? (
-    <a
-      className={LIST_ROW_INTERACTIVE_CLASS}
-      href={getProofPhotoPath({ company, proofId: id })}
-      rel="noreferrer"
-      target="_blank"
-    >
-      {row}
-      <RowChevron />
-    </a>
-  ) : (
-    <ListRow>
-      {row}
-      {hasLinks && <ListRowChevronSpace />}
-    </ListRow>
+  return (
+    <CertificateRow
+      certificate={{ ...record, day: words(doneOn), note }}
+      company={company}
+      hasLinks={hasLinks}
+    />
   );
 }
 

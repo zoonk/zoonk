@@ -9,7 +9,7 @@ import { give } from "../giving/give";
 import { readInspectorFile } from "../proof/inspector";
 import { getCompanyDay } from "../required/_utils/today";
 import { seeWhatsLeft, signPolicy } from "../required/finish-mine";
-import { listProgress } from "../results/see-progress";
+import { listProgress } from "../results/list-progress";
 import { seeToday } from "../today/see-today";
 import { seeTraining } from "./see-training";
 import { askToSign, setCoursePolicy } from "./signing";

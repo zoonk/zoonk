@@ -95,7 +95,11 @@ function RequiredPlace({
         company={ADDRESS}
         loose={[]}
         laws={ready.map((card) => toReady(card))}
-        next={{ day: DAY, people: Math.max(...laws.map(({ all, done }) => all - done)) }}
+        next={{
+          day: DAY,
+          isLate: false,
+          people: Math.max(...laws.map(({ all, done }) => all - done)),
+        }}
         sent={0}
         today={TODAY}
         trainings={laws.map((law) => {

@@ -1,4 +1,4 @@
-import { type TeamsProof, asc, db, desc } from "@zoonk/db";
+import { type TeamsProof, asc, desc, db as everyCompany } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -76,7 +76,7 @@ async function readWaits(
     return [];
   }
 
-  const waits = await findWhatWaits(db, { now, organizationId, personIds: [person.id] });
+  const waits = await findWhatWaits(everyCompany, { now, organizationId, personIds: [person.id] });
 
   const assignments = await client.query.teamsAssignments.findMany({
     columns: { id: true, language: true, words: true },

@@ -14,6 +14,18 @@ export function getStarting(preview: Preview | null): Preview["starting"] {
   return preview?.starting.filter(({ hasIt }) => !hasIt) ?? [];
 }
 
+/** Whoever gets it now, and whoever does on their first day. */
+export function countPeople(preview: Preview | null): number {
+  return (preview?.people ?? 0) + getStarting(preview).length;
+}
+
+/** Whoever gets it once it's written in the language they read. */
+export function countWaiting(preview: Preview | null): number {
+  return (preview?.languages ?? [])
+    .filter(({ state }) => state === "onItsWay")
+    .reduce((sum, { people }) => sum + people, 0);
+}
+
 export function usePreview({
   company,
   draft,

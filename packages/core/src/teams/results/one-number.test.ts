@@ -4,8 +4,9 @@ import { get } from "../_test-utils/ask-teams";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { listPeople } from "../people/list-people";
 import { listRequired } from "../required/list-required";
+import { listProgress } from "./list-progress";
 import { seePerson } from "./see-person";
-import { listProgress, seeProgress } from "./see-progress";
+import { seeProgress } from "./see-progress";
 import { seeWritten } from "./see-written";
 import { writeToPeople } from "./write-to-people";
 

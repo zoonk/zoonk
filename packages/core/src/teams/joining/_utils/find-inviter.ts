@@ -1,3 +1,4 @@
+import { asc } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type SystemDb } from "../../access/system-db";
@@ -12,7 +13,7 @@ async function findWhoAdded(db: SystemDb, invitedId: string): Promise<string | n
   const added = invited?.importId
     ? await db.query.teamsHistories.findFirst({
         columns: { personId: true },
-        orderBy: { createdAt: "asc", id: "asc" },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: { aboutId: invited.importId, what: "applyPeopleList" },
       })
     : null;

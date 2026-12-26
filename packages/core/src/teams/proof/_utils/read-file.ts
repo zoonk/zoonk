@@ -219,8 +219,8 @@ async function pickTrainings(
 type Kept = Awaited<ReturnType<typeof readKept>>;
 
 /** Each by the name somebody typed, under its own, after the trainings. */
-function toLoose(proofs: Kept["proofs"], title: string | null): InspectorFile["trainings"] {
-  const only = title && normalizeString(title);
+function toLoose(proofs: Kept["proofs"], looseTitle: string | null): InspectorFile["trainings"] {
+  const only = looseTitle && normalizeString(looseTitle);
 
   const byName = Map.groupBy(
     proofs.filter(

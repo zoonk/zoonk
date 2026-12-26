@@ -22,12 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Found({ params, searchParams }: Props) {
-  const [company, { listId }, locale, { [PAST_PARAM]: past }] = await Promise.all([
+  const [company, { listId }, locale, query] = await Promise.all([
     getMyPlace({ params, place: "people" }),
     params,
     getAppLocale(),
     searchParams,
   ]);
+
+  const past = query[PAST_PARAM];
 
   const [answer, offer] = await Promise.all([
     getPeopleList({ company: company.address, listId }),

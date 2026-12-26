@@ -1,7 +1,7 @@
 "use client";
 
 import { getRequiredPath } from "@/lib/required-paths";
-import { type listPastLists } from "@zoonk/core/teams/proof/past-training";
+import { type listPastLists } from "@zoonk/core/teams/proof/list-past-lists";
 import {
   ListGroup,
   ListRowContent,
@@ -13,6 +13,27 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+
+function PastRow({
+  children,
+  company,
+  id,
+  title,
+}: {
+  children: React.ReactNode;
+  company: string;
+  id: string;
+  title: string;
+}) {
+  return (
+    <ListRowLink href={getRequiredPath(company, `/past/${id}`)}>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+        <ListRowDescription>{children}</ListRowDescription>
+      </ListRowContent>
+    </ListRowLink>
+  );
+}
 
 export function PastLists({
   company,
@@ -44,14 +65,9 @@ export function PastLists({
           </PageSectionTitle>
           <ListGroup>
             {waiting.map(({ fileName, id, people }) => (
-              <ListRowLink href={getRequiredPath(company, `/past/${id}`)} key={id}>
-                <ListRowContent>
-                  <ListRowTitle>{fileName ?? pasted}</ListRowTitle>
-                  <ListRowDescription>
-                    {t("{count, plural, one {# person} other {# people}}", { count: people })}
-                  </ListRowDescription>
-                </ListRowContent>
-              </ListRowLink>
+              <PastRow company={company} id={id} key={id} title={fileName ?? pasted}>
+                {t("{count, plural, one {# person} other {# people}}", { count: people })}
+              </PastRow>
             ))}
           </ListGroup>
         </PageSection>
@@ -66,17 +82,12 @@ export function PastLists({
           </PageSectionTitle>
           <ListGroup>
             {added.map(({ addedAt, fileName, id, records }) => (
-              <ListRowLink href={getRequiredPath(company, `/past/${id}`)} key={id}>
-                <ListRowContent>
-                  <ListRowTitle>{fileName ?? pasted}</ListRowTitle>
-                  <ListRowDescription>
-                    {[
-                      formatDate(addedAt),
-                      t("{count, plural, one {# record} other {# records}}", { count: records }),
-                    ].join(" · ")}
-                  </ListRowDescription>
-                </ListRowContent>
-              </ListRowLink>
+              <PastRow company={company} id={id} key={id} title={fileName ?? pasted}>
+                {[
+                  formatDate(addedAt),
+                  t("{count, plural, one {# record} other {# records}}", { count: records }),
+                ].join(" · ")}
+              </PastRow>
             ))}
           </ListGroup>
         </PageSection>

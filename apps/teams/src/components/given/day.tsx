@@ -57,7 +57,7 @@ export function Day({ day, today }: { day: Date; today: Date }) {
 }
 
 /** By when, or since when it's late, for whoever has it, their lead and whoever runs the training. */
-export function useDueWords(today: Date) {
+function useDueWords(today: Date) {
   const t = useExtracted();
   const words = useDayWords(today);
 

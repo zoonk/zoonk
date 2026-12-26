@@ -88,12 +88,14 @@ describe("records kept by their own name", () => {
     });
 
     expect(trainings).toHaveLength(1);
+
     expect(trainings[0]?.records.map(({ name }) => name)).toStrictEqual([
       "Nina Park",
       "Noah Fischer",
     ]);
 
     const missing = trainings[0]?.missing.map(({ name }) => name);
+
     expect(missing).toContain("Marcus Lee");
     expect(missing).not.toContain("Nina Park");
     expect(missing).not.toContain("Paula Reyes");

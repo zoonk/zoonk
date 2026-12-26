@@ -112,8 +112,6 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
   setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
-  // Nobody is on it.
-  startStrangers: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   startPastTraining: {
     can: RUN,
     input: () => ({
@@ -129,6 +127,8 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
       ],
     }),
   },
+  // Nobody is on it.
+  startStrangers: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   stopInspectorLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   // No course of ours teaches it, so there's nothing new, which whoever may tell it hears.
   tellLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
