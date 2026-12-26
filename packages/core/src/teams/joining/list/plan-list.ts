@@ -41,7 +41,7 @@ export type ListPlan = {
   same: number;
   teamDoubts: TeamDoubt[];
   /** What stood beside people and says nothing we know: the words of a line or two, or only that there was something. */
-  unread: { hasColumns: boolean; words: string[] };
+  unread: { hasColumns: boolean; hasPictures: boolean; words: string[] };
 };
 
 export function firstRowOf({ rows }: { rows: readonly number[] }): number {
@@ -230,18 +230,27 @@ function toNewTeamId(team: string): string {
 export function planList({
   answers = {},
   isFile = true,
+  isPart = false,
   known,
   listed,
   out = [],
+  seenIds = [],
   teams: hadTeams = [],
+  unused = [],
 }: {
   answers?: Answers;
   isFile?: boolean;
+  /** Some of its pages are pictures, so who isn't on it isn't known. */
+  isPart?: boolean;
   known: readonly KnownPerson[];
   listed: readonly ListedPerson[];
   /** Lines and new teams somebody took out, as `keyOfLine` and the team's `id` say them. */
   out?: readonly string[];
+  /** Whoever is written on it, and not as one of its people. */
+  seenIds?: readonly string[];
   teams?: readonly string[];
+  /** The sheets nobody was read from, and the names that stand elsewhere. */
+  unused?: readonly string[];
 }): ListPlan {
   const isOut = new Set(out);
   const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });
@@ -287,8 +296,9 @@ export function planList({
     .map(({ person }) => withoutIdsOf(person, known));
 
   const before = known.filter(({ fromList }) => fromList);
-  const missing = before.filter(({ id }) => !found.has(id));
-  const isOfEverybody = isFile || missing.length * 2 < before.length;
+  const seen = new Set(seenIds);
+  const missing = before.filter(({ id }) => !found.has(id) && !seen.has(id));
+  const isOfEverybody = !isPart && (isFile || missing.length * 2 < before.length);
 
   const slips = new Map(listed.flatMap(({ mistyped, row }) => (mistyped ? [[row, mistyped]] : [])));
 
@@ -323,7 +333,8 @@ export function planList({
     teamDoubts,
     unread: {
       hasColumns: listed.some(({ unread }) => unread === ""),
-      words: [...new Set(listed.flatMap(({ unread }) => unread || []))],
+      hasPictures: isPart,
+      words: [...new Set([...listed.flatMap(({ unread }) => unread || []), ...unused])],
     },
   };
 }

@@ -13,7 +13,13 @@ import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { findEveryRow } from "../people/_utils/every-row";
 import { getCompanyDay } from "../required/_utils/today";
-import { type PlacedCompany, findLaw, toPersonReader, toPlace } from "../required/law-reader";
+import {
+  type PlacedCompany,
+  findLaw,
+  fromLawRead,
+  toPersonReader,
+  toPlace,
+} from "../required/law-reader";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { getKeptFor } from "../work/_utils/kept-for";
 import { lockPeople, lockProof } from "../work/_utils/lock-people";
@@ -68,7 +74,7 @@ async function readDay(
     : { doneOn: day, taughtOn: proof.taughtOn };
 }
 
-/** The law's own year, where the one it was good for ends on a day of everybody's. */
+/** The law's own year, where the one it was good for ends on a day of everybody's, as it was read that day. */
 async function readRound(
   db: Reads<"teamsTrainings">,
   { company, proof }: { company: PlacedCompany; proof: TeamsProof },
@@ -79,8 +85,11 @@ async function readRound(
       : null;
 
   const law = findLaw(company, training);
+  const read = law && proof.lawRead ? { ...law, reader: fromLawRead(proof.lawRead) } : law;
 
-  return law && getClock(law.card, toPersonReader(law, { lawGroup: proof.lawGroup, leads: false }));
+  return (
+    read && getClock(read.card, toPersonReader(read, { lawGroup: proof.lawGroup, leads: false }))
+  );
 }
 
 /** One we worked out is as many months from the right day as it was from the wrong one, or ends with the law's year. */

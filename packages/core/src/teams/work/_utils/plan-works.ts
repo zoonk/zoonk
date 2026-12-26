@@ -1,37 +1,12 @@
-import { type TeamsWork } from "@zoonk/db";
 import { addDays, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
 import { type HeldRow, findMonthStart, findRowDay } from "../../path/_utils/month-start";
 import { addDueIn, getDueForThere, readDueIn } from "../due-for-there";
 import { findNextDay } from "./find-next-day";
 import { type Finish, finishesOf, isNews } from "./finishes";
+import { type Offer, type WorkPlan, nextRound, planOpen } from "./plan-open";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
 
 export const ROUND_AHEAD_DAYS = 30;
-
-type NewWork = Pick<
-  TeamsWork,
-  | "assignmentId"
-  | "dueOn"
-  | "kind"
-  | "lawGroup"
-  | "personId"
-  | "round"
-  | "situationId"
-  | "trainingId"
->;
-
-export type MovedWork = Pick<TeamsWork, "assignmentId" | "dueOn" | "id" | "round">;
-
-export type WorkPlan = { create: NewWork[]; drop: string[]; move: MovedWork[] };
-
-type Offer = {
-  assignment: PlannedAssignment;
-  dueOn: Date | null;
-  /** They took it before, and it comes around again. */
-  isAgain?: boolean;
-  /** Its day is the one somebody just picked for everybody who has it. */
-  isRedated?: boolean;
-};
 
 function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date | null {
   const { forEveryone, givenOn, groupIds, month, personIds, whoeverJoins } = assignment;
@@ -113,7 +88,7 @@ function nextOffer({
 
   const given = firstDue(assignment, { from, person });
   const late = given && given >= today ? given : addDays(today, ROUND_AHEAD_DAYS);
-  return { assignment, dueOn: next >= today ? next : late, isAgain: true };
+  return { assignment, dueOn: next >= today ? next : late, isAgain: true, isLate: next < today };
 }
 
 /**
@@ -172,7 +147,7 @@ function toOffer(
     const next = nextOffer({ assignment, finish: last, from, person, today });
     // A number of days counts from when they were given it, so another round keeps its own.
     return next && isRedated && assignment.dueOn
-      ? { ...next, dueOn: assignment.dueOn, isRedated }
+      ? { ...next, dueOn: assignment.dueOn, isLate: false, isRedated }
       : next;
   }
 
@@ -223,63 +198,6 @@ function byDue(a: Offer, b: Offer): number {
   );
 }
 
-/** Never the first of a first month for whoever took it before: that's the month itself. */
-function nextRound(
-  { works }: PlannedPerson,
-  { assignment: { id, month }, isAgain }: Offer,
-): number {
-  const rounds = works.filter(({ assignmentId }) => assignmentId === id);
-  return Math.max(month && isAgain ? 1 : 0, ...rounds.map(({ round }) => round)) + 1;
-}
-
-function isSooner(a: Date | null, b: Date | null): boolean {
-  return a !== null && (b === null || a < b);
-}
-
-function planOpen({
-  offers,
-  person,
-  reaching,
-  work,
-}: {
-  offers: readonly Offer[];
-  person: PlannedPerson;
-  reaching: ReadonlySet<string>;
-  work: PlannedWork;
-}): Partial<WorkPlan> {
-  const [best] = offers;
-  const isStillGiven = reaching.has(work.assignmentId);
-
-  const isRedated = offers.some(
-    (offer) => offer.isRedated && offer.assignment.id === work.assignmentId,
-  );
-
-  if (best && isRedated && best.assignment.id === work.assignmentId) {
-    const { dueOn } = best;
-    return { move: [{ assignmentId: work.assignmentId, dueOn, id: work.id, round: work.round }] };
-  }
-
-  // Only something given since, or given a new day, may bring its day closer: what was there already lost to this one.
-  const isSince = best && (best.assignment.createdAt > work.createdAt || best.isRedated);
-
-  const isBetter =
-    best &&
-    best.assignment.id !== work.assignmentId &&
-    (!isStillGiven || isRedated || (isSince && isSooner(best.dueOn, work.dueOn)));
-
-  if (isBetter) {
-    const { id: assignmentId, month } = best.assignment;
-    // Both teams give the same month, so it goes on where it was.
-    const isSameRow = month !== null && month.rowId === work.row?.rowId;
-    const dueOn = isSameRow ? work.dueOn : best.dueOn;
-
-    return { move: [{ assignmentId, dueOn, id: work.id, round: nextRound(person, best) }] };
-  }
-
-  // What nobody gives them anymore leaves their list, unless they started it.
-  return isStillGiven || work.startedOn ? {} : { drop: [work.id] };
-}
-
 function planNew(person: PlannedPerson, offers: readonly Offer[]): Partial<WorkPlan> {
   const [best] = offers;
 
@@ -318,11 +236,14 @@ export function planWorks({
   assignments,
   person,
   redatedId = null,
+  rescheduledId = null,
   today,
 }: {
   assignments: readonly PlannedAssignment[];
   person: PlannedPerson;
   redatedId?: string | null;
+  /** One whose law just changed its dates here. */
+  rescheduledId?: string | null;
   today: Date;
 }): WorkPlan {
   const reaching = new Set(
@@ -340,12 +261,23 @@ export function planWorks({
     thingOf({ ...assignment, assignmentId: id, lawGroup: groupOf(assignment), row: month }),
   );
 
+  const rescheduled = assignments.find(({ id }) => id === rescheduledId);
+
+  const isAgain =
+    rescheduled !== undefined && finishesOf(rescheduled, { missed, person }).length > 0;
+
   const open = person.works.filter(({ doneOn }) => !doneOn);
   const isOpen = new Set(open.map((work) => thingOf(work)));
 
   const plans = [
     ...open.map((work) =>
-      planOpen({ offers: offersOf.get(thingOf(work)) ?? [], person, reaching, work }),
+      planOpen({
+        isAgain: isAgain && work.assignmentId === rescheduledId,
+        offers: offersOf.get(thingOf(work)) ?? [],
+        person,
+        reaching,
+        work,
+      }),
     ),
     ...[...offersOf]
       .filter(([thing]) => !isOpen.has(thing) && !hasLanguage(person, thing))

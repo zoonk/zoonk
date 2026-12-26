@@ -5,11 +5,12 @@ import { type PersonChange, type PlannedPerson } from "../list/find-change";
 import { type ListedPerson } from "../list/read-people";
 
 export const UNDO_DAYS = 30;
+/** Of all its sheets together. */
 export const MAX_ROWS = 6000;
-/** As many tables as a file is read for. */
-export const MAX_SHEETS = 12;
-export const MAX_COLUMNS = 200;
-export const MAX_CELL = 2000;
+/** A year of days, with room for who each line is about. */
+export const MAX_COLUMNS = 400;
+/** As much as a cell of Excel holds. */
+export const MAX_CELL = 32_767;
 export const MAX_FILE_NAME = 200;
 
 const factsShape = {
@@ -22,7 +23,7 @@ const factsShape = {
   place: z.string().nullable(),
 };
 
-export const listedSchema: z.ZodType<ListedPerson> = z.object({
+const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),
@@ -31,6 +32,20 @@ export const listedSchema: z.ZodType<ListedPerson> = z.object({
   team: z.string().nullable(),
   unread: z.string().nullable().default(null),
 });
+
+/**
+ * What we read of a list nobody added yet. `isPart`: some of its pages are pictures, so who isn't on it isn't known.
+ * `seenIds`: people of the company who are somewhere on it, and not as one of its people. `unused`: what of it nobody
+ * was read from, by name.
+ */
+export const droppedSchema = z.object({
+  isPart: z.boolean(),
+  listed: z.array(listedSchema),
+  seenIds: z.array(uuidSchema()),
+  unused: z.array(z.string()),
+});
+
+export type Dropped = z.output<typeof droppedSchema>;
 
 const plannedSchema: z.ZodType<PlannedPerson> = z.object({
   ...factsShape,
@@ -163,5 +178,9 @@ export const planSchema = z.object({
   teamDoubts: z.array(
     z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),
   ),
-  unread: z.object({ hasColumns: z.boolean(), words: z.array(z.string()) }),
+  unread: z.object({
+    hasColumns: z.boolean(),
+    hasPictures: z.boolean(),
+    words: z.array(z.string()),
+  }),
 });

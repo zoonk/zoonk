@@ -8,6 +8,7 @@ import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { bringBack, endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
+import { carryListsToNew, renameInMade } from "./carry-lists";
 import { inviteNewEmails } from "./invite-new-email";
 import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
@@ -154,7 +155,12 @@ async function splitWhoCame(
     .returning();
 
   const rows = back.flatMap(({ id: personId }, index) =>
-    (came[index]?.groups ?? []).map(({ groupId, joinedOn }) => ({ groupId, joinedOn, personId })),
+    (came[index]?.groups ?? []).map(({ groupId, joinedOn, leads }) => ({
+      groupId,
+      joinedOn,
+      leads,
+      personId,
+    })),
   );
 
   if (rows.length > 0) {
@@ -162,7 +168,10 @@ async function splitWhoCame(
   }
 
   await openStays(tx, { now, organizationId, personIds: back.map(({ id }) => id) });
-  return new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
+  const split = new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
+
+  await inTurn([...split], ([from, to]) => carryListsToNew(db, { from, to }));
+  return split;
 }
 
 async function restorePeople(
@@ -194,17 +203,8 @@ async function restorePeople(
     personIds: lot.flatMap(({ before, id }) => ("email" in before && !split.has(id) ? [id] : [])),
   });
 
-  const toWho = (member: Member): Member => ({
-    ...member,
-    personId: split.get(member.personId) ?? member.personId,
-  });
-
-  return {
-    ...made,
-    changed: made.changed.slice(lot.length),
-    joined: made.joined.map((member) => toWho(member)),
-    left: made.left.map((member) => toWho(member)),
-  };
+  const rest = { ...made, changed: made.changed.slice(lot.length) };
+  return [...split].reduce((next, [from, to]) => renameInMade(next, { from, to }), rest);
 }
 
 async function restoreTeams(
@@ -221,7 +221,7 @@ async function restoreTeams(
     made.joined.filter((member) => isBack(member)),
   );
 
-  // One that became another of the same person's since is gone, and nobody goes back to its teams.
+  // Whoever never came in may be gone since, with another list that brought them.
   const there = await db.query.teamsPeople.findMany({
     columns: { id: true },
     where: { id: { in: [...personIds] } },

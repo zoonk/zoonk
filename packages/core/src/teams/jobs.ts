@@ -39,6 +39,7 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
   z.object({
     assignmentId: uuidSchema(),
     isRedated: z.boolean().optional(),
+    isRescheduled: z.boolean().optional(),
     job: z.literal("giveToAll"),
     organizationId: uuidSchema(),
   }),
@@ -85,7 +86,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "sendMessages":
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":
-      return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}`;
+      return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}${job.isRescheduled ? ":law" : ""}`;
     // One waiting for room on the bill never keeps the next ask from starting.
     case "checkCourse":
     case "writeCourse":

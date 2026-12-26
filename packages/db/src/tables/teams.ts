@@ -871,6 +871,8 @@ export const teamsWorks = pgTable(
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    /** The company chose this day or took it away, so no change of a law's dates moves it. */
+    isDayPicked: boolean("is_day_picked").default(false).notNull(),
     /** The assignment's kind, here so that only one course or practice is open for each person whoever gave it. */
     kind: teamsGivenKind().notNull(),
     language: varchar({ length: 10 }),
@@ -1015,6 +1017,11 @@ export const teamsProofs = pgTable(
     lawFields: jsonb("law_fields"),
     /** Of the people its law names, the ones this class was for. Null: for all it asks of them. */
     lawGroup: text("law_group"),
+    /**
+     * Where the law was read the day it was made, and by which of its schedules: `US-NY small`. The end we worked out
+     * by one the company turned out not to be under is worked out again wherever it dates something.
+     */
+    lawRead: text("law_read"),
     /** Whether the time a law fixes was reached. Null when none does. */
     minimumMet: boolean("minimum_met"),
     organizationId: uuid("organization_id").notNull(),

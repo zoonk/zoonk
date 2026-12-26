@@ -1,7 +1,7 @@
 import "server-only";
 import { type SystemDb } from "../../access/system-db";
 import { findLanguagesOnTheirWay, findNotReadyYet } from "../../languages/language-on-its-way";
-import { type WorkPlan } from "./plan-works";
+import { type WorkPlan } from "./plan-open";
 
 /**
  * Whoever reads a language the course is still being written in gets it once it's there, instead of beginning

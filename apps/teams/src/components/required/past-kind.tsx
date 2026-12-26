@@ -2,13 +2,7 @@
 
 import { PeopleChecks } from "@/components/people/people-checks";
 import { type readPastTraining } from "@zoonk/core/teams/proof/past-training";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListRow, ListRowContent, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
@@ -22,39 +16,19 @@ import { ITS_OWN_NAME, LEFT_OUT } from "./use-past-choices";
 
 type List = z.output<typeof readPastTraining.output>;
 type Kind = List["kinds"][number];
-type Taker = Kind["takers"][number];
 
-function useDay(): (isoDate: string) => string {
-  const locale = useAppLocale();
-  return (isoDate) => formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
-}
-
-/** Whoever the list says took it, ticked, each with the day we read. Once it's added, only who that was. */
-export function Takers({
-  day,
-  isAdded,
-  onChange,
-  out,
-  takers,
-}: {
-  day: string;
-  isAdded: boolean;
-  onChange: (line: number, isOut: boolean) => void;
-  out: ReadonlySet<number>;
-  takers: Kind["takers"];
-}) {
+/** When it was taken, and until when it's good. */
+export function useTakenWords(): (taken: {
+  doneOn: string | null;
+  validUntil: string | null;
+}) => string {
   const t = useExtracted();
   const toDay = useDay();
-  const count = takers.filter(({ line }) => !out.has(line)).length;
 
-  const label = t("{count, plural, one {# person} other {# people}}", { count });
-
-  const toFacts = ({ doneOn, validUntil }: Taker) => {
-    const takenOn = doneOn ?? day;
-
-    return [
-      takenOn
-        ? toDay(takenOn)
+  return ({ doneOn, validUntil }) =>
+    [
+      doneOn
+        ? toDay(doneOn)
         : t({
             description: "Beside somebody a list says took a training, without the day.",
             message: "No date",
@@ -65,46 +39,58 @@ export function Takers({
           message: "good until {day}",
           values: { day: toDay(validUntil) },
         }),
-    ];
-  };
+    ]
+      .filter(Boolean)
+      .join(", ");
+}
+
+function useDay(): (isoDate: string) => string {
+  const locale = useAppLocale();
+  return (isoDate) => formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
+}
+
+/** Whoever the list says took it, ticked, each with the day we read. */
+export function Takers({
+  day,
+  onChange,
+  out,
+  takers,
+}: {
+  day: string;
+  onChange: (line: number, isOut: boolean) => void;
+  out: ReadonlySet<number>;
+  takers: Kind["takers"];
+}) {
+  const t = useExtracted();
+  const toWords = useTakenWords();
+  const count = takers.filter(({ line }) => !out.has(line)).length;
+
+  const label = t("{count, plural, one {# person} other {# people}}", { count });
 
   const people = takers.map((taker) => ({
-    description: toFacts(taker).filter(Boolean).join(", "),
+    description: toWords({ ...taker, doneOn: taker.doneOn ?? (day || null) }),
     id: String(taker.line),
     name: taker.name,
   }));
 
   return (
     <QuietDisclosure label={label}>
-      {isAdded ? (
-        <ListGroup>
-          {people.map(({ description, id, name }) => (
-            <ListRow key={id}>
-              <ListRowContent>
-                <ListRowTitle>{name}</ListRowTitle>
-                <ListRowDescription>{description}</ListRowDescription>
-              </ListRowContent>
-            </ListRow>
-          ))}
-        </ListGroup>
-      ) : (
-        <div className="pt-2">
-          <PeopleChecks
-            label={label}
-            onChange={(ticked) => {
-              const changed = takers.find(
-                ({ line }) => ticked.includes(String(line)) === out.has(line),
-              );
+      <div className="pt-2">
+        <PeopleChecks
+          label={label}
+          onChange={(ticked) => {
+            const changed = takers.find(
+              ({ line }) => ticked.includes(String(line)) === out.has(line),
+            );
 
-              if (changed) {
-                onChange(changed.line, !out.has(changed.line));
-              }
-            }}
-            people={people}
-            value={takers.flatMap(({ line }) => (out.has(line) ? [] : [String(line)]))}
-          />
-        </div>
-      )}
+            if (changed) {
+              onChange(changed.line, !out.has(changed.line));
+            }
+          }}
+          people={people}
+          value={takers.flatMap(({ line }) => (out.has(line) ? [] : [String(line)]))}
+        />
+      </div>
     </QuietDisclosure>
   );
 }
@@ -149,14 +135,12 @@ export function DayField({
 
 export function KindRow({
   children,
-  isAdded,
   kind,
   onPick,
   place,
   trainings,
 }: {
   children: React.ReactNode;
-  isAdded: boolean;
   kind: Kind;
   onPick: (place: string) => void;
   place: string;
@@ -183,7 +167,6 @@ export function KindRow({
           values: { name },
         })}
         className="w-full sm:w-72"
-        disabled={isAdded}
         onChange={(event) => onPick(event.target.value)}
         value={place}
       >

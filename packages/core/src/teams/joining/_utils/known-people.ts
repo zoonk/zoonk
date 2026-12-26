@@ -1,11 +1,10 @@
 import { asc } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
 import { type KnownPerson } from "../list/find-change";
-import { listedSchema } from "./list-contract";
+import { droppedSchema } from "./list-contract";
 
 /** `isFixed`: an owner's own name, email and number change by an owner's hand alone, whoever brings the list. */
 async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Promise<KnownPerson[]> {
@@ -53,9 +52,9 @@ export async function readListToAdd(
     return refuse("alreadyAdded");
   }
 
-  const listed = z.array(listedSchema).safeParse(list?.rows);
+  const dropped = droppedSchema.safeParse(list?.rows);
 
-  return list && listed.success
-    ? { list, listed: listed.data, there: await readWhatsThere(db, actor) }
+  return list && dropped.success
+    ? { dropped: dropped.data, list, there: await readWhatsThere(db, actor) }
     : notThere();
 }

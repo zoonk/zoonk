@@ -9,14 +9,11 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { matching } from "../access/matching";
 import { changeTeams } from "../access/run-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
-import {
-  droppedListInput,
-  getUndoEnd,
-  startList,
-  startedListOutput,
-} from "../joining/_utils/dropped-list";
+import { droppedListInput, startList, startedListOutput } from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
 import { getCompanyDay } from "../required/_utils/today";
+import { addedRecordsSchema, readAddedRecords } from "./_utils/added-records";
+import { LIST_UNDO, findListUndo } from "./_utils/kept-records";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { findPastList, readListedPeople } from "./_utils/past-list";
 import { type NamedTraining } from "./past/find-likeliest";
@@ -51,7 +48,7 @@ const startPastTraining = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db, now }, { fileName, sheets }) => {
+  run: async ({ db, now }, { fileName, isPart, sheets }) => {
     const [{ country }, today] = await Promise.all([
       db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
       readToday(db, now),
@@ -73,7 +70,7 @@ const startPastTraining = defineTeamsChange({
       fileName,
       kind: "proofs",
       lines: lines.length,
-      rows: { kind: "list", ...read },
+      rows: { isPart, kind: "list", ...read },
     });
   },
   tool: false,
@@ -93,10 +90,7 @@ export async function readPastFrom({
   const rows = await readSentRows({ company, list });
 
   return rows.status === "ready"
-    ? changeTeams(startPastTraining, {
-        company,
-        input: { fileName: list.fileName, sheets: rows.data },
-      })
+    ? changeTeams(startPastTraining, { company, input: { fileName: list.fileName, ...rows.data } })
     : rows;
 }
 
@@ -132,16 +126,20 @@ export const readPastTraining = defineTeamsRead({
   name: "readPastTraining",
   needs: "runs",
   output: z.object({
-    canUndo: z.boolean(),
     doubts: z.array(doubtSchema),
     fileName: z.string().nullable(),
     id: uuidSchema(),
     isAdded: z.boolean(),
     isKept: z.boolean(),
+    isPart: z.boolean(),
     kinds: z.array(kindSchema),
+    /** What came of it, once it's added. */
+    records: z.array(addedRecordsSchema),
     strangers: z.array(z.string()),
     today: daySchema,
     trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
+    /** Whether it can still be taken back. */
+    undo: z.enum(LIST_UNDO),
     unread: z.array(z.string()),
     withoutDay: z.array(withoutDaySchema),
   }),
@@ -155,17 +153,19 @@ export const readPastTraining = defineTeamsRead({
 
     const [people, places] = await Promise.all([readListedPeople(db), readPlaces(db)]);
     const plan = planPast({ lines: found.lines, people, places });
-    const { appliedAt, fileName, undoneAt } = found.list;
+    const { appliedAt, fileName } = found.list;
 
     return {
       ...plan,
-      canUndo: appliedAt !== null && !undoneAt && getUndoEnd(appliedAt) > now,
       fileName,
       id: listId,
       isAdded: appliedAt !== null,
       isKept: found.isKept,
+      isPart: found.isPart,
+      records: appliedAt ? await readAddedRecords(db, listId) : [],
       today: await readToday(db, now),
       trainings: places.map(({ id, words }) => ({ id, title: words[0] ?? "" })),
+      undo: await findListUndo(db, { list: found.list, now }),
       unread: found.unread,
     };
   },
@@ -229,37 +229,17 @@ export const addPastTraining = defineTeamsChange({
         : [{ doneOn, line, personId: person.id, place, trainingId }];
     });
 
-    const addedOn = new Map(adding.map(({ doneOn, place }) => [place, doneOn]));
-
-    const asked = new Set(
-      planPast({ lines: found.lines, people, places: known }).kinds.flatMap(({ takers }) =>
-        takers.map(({ line }) => line),
-      ),
-    );
-
-    // The list's page goes on showing what came of it, and nothing somebody took out.
-    const isStranger = new Set(plan.strangerPlaces);
-
-    const lines = found.lines.flatMap((line, place) => {
-      const doneOn = addedOn.get(place);
-
-      if (isStranger.has(place)) {
-        return [];
-      }
-
-      if (doneOn) {
-        return [{ ...line, doneOn }];
-      }
-
-      return asked.has(place) ? [] : [line];
-    });
+    // What was added is in its records from here on, and nothing somebody took out is said again.
+    const lines = found.lines.filter(({ doneOn, isTaken }) => doneOn === null && !isTaken);
 
     await db
       .update(tables.teamsImports)
-      .set({ rows: { kind: "list", lines, unread: found.unread } })
+      .set({ rows: { isPart: found.isPart, kind: "list", lines, unread: found.unread } })
       .where(eq(tables.teamsImports.id, listId));
 
     // Nothing on it is lost: whoever isn't there yet waits on a list of their own.
+    const isStranger = new Set(plan.strangerPlaces);
+
     if (isStranger.size > 0) {
       const waiting = found.lines.filter((_, place) => isStranger.has(place));
 

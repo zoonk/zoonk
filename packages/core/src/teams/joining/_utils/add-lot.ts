@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, eq, tables } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { pickKeys } from "@zoonk/utils/records";
 import { type SystemDb, systemDb } from "../../access/system-db";
@@ -73,13 +73,10 @@ async function addPeople(
   };
 }
 
-async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<Made["changed"]> {
-  const before = await db.query.teamsPeople.findMany({
-    where: { id: { in: lot.map(({ id }) => id) }, leftOn: { isNull: true } },
-  });
-
-  const byId = new Map(before.map((person) => [person.id, person]));
-
+async function saveChanges(
+  db: SystemDb,
+  { byId, lot }: { byId: ReadonlyMap<string, TeamsPerson>; lot: readonly PersonChange[] },
+): Promise<Made["changed"]> {
   const isTaken = await findTaken(
     db,
     lot.map(({ after }) => after),
@@ -96,7 +93,7 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
       },
       id,
     }))
-    .filter(({ after, id }) => Object.keys(after).length > 0 && byId.has(id));
+    .filter(({ after }) => Object.keys(after).length > 0);
 
   await Promise.all(
     withFacts.map(({ after: { firstDay, ...after }, id }) =>
@@ -134,11 +131,21 @@ async function saveChanges(db: SystemDb, lot: readonly PersonChange[]): Promise<
 
 async function changePeople(
   tx: TransactionClient,
-  { listId, lot, made, now, organizationId }: Lot & { lot: readonly PersonChange[] },
+  { listId, lot: agreed, made, now, organizationId }: Lot & { lot: readonly PersonChange[] },
 ): Promise<Made> {
   const db = systemDb(tx, organizationId);
-  const { today } = await readToday(db, now);
-  const changed = await saveChanges(db, lot);
+
+  const [{ today }, people] = await Promise.all([
+    readToday(db, now),
+    db.query.teamsPeople.findMany({
+      where: { id: { in: agreed.map(({ id }) => id) }, leftOn: { isNull: true } },
+    }),
+  ]);
+
+  // Somebody may have left since the list was agreed to, or be gone with another list that's undone.
+  const byId = new Map(people.map((person) => [person.id, person]));
+  const lot = agreed.filter(({ id }) => byId.has(id));
+  const changed = await saveChanges(db, { byId, lot });
 
   await inviteNewEmails(tx, {
     about: `email:${listId}`,
@@ -161,7 +168,7 @@ async function changePeople(
   return {
     ...made,
     changed: [...made.changed, ...changed],
-    changedCount: made.changedCount + lot.length,
+    changedCount: made.changedCount + agreed.length,
     groups: [...made.groups, ...teams.groups],
     joined: [...made.joined, ...teams.joined],
     left: [...made.left, ...left],

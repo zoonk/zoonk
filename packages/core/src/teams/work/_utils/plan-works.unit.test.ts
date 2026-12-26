@@ -50,6 +50,7 @@ function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWo
     doneOn: null,
     dueOn: null,
     id: `work-${assignmentId}`,
+    isDayPicked: false,
     kind: "training",
     language: null,
     lawGroup: null,
@@ -87,11 +88,18 @@ function plan(
   assignments: PlannedAssignment[],
   {
     redatedId,
+    rescheduledId,
     today = GIVEN,
     ...attrs
-  }: Partial<PlannedPerson> & { redatedId?: string; today?: Date } = {},
+  }: Partial<PlannedPerson> & { redatedId?: string; rescheduledId?: string; today?: Date } = {},
 ) {
-  return planWorks({ assignments, person: person({ toldOn: today, ...attrs }), redatedId, today });
+  return planWorks({
+    assignments,
+    person: person({ toldOn: today, ...attrs }),
+    redatedId,
+    rescheduledId,
+    today,
+  });
 }
 
 function gets(...asked: Parameters<typeof plan>) {
@@ -116,12 +124,19 @@ function spanish(id: string): PlannedAssignment {
   return given(id, { kind: "language", language: "es", trainingId: null });
 }
 
+function every(everyMonths: number | null, season: string | null = null): PlannedAssignment[] {
+  return [given("yearly", { everyMonths, season })];
+}
+
 function joins(on: Date) {
   return { since: on, stays: [{ fromDay: on, toDay: null }], today: on };
 }
 
-function moveTo(dueOn: Date) {
-  return { ...NOTHING, move: [{ assignmentId: "yearly", dueOn, id: "open", round: 2 }] };
+function moveTo(dueOn: Date, isDayPicked = false) {
+  return {
+    ...NOTHING,
+    move: [{ assignmentId: "yearly", dueOn, id: "open", isDayPicked, round: 2 }],
+  };
 }
 
 describe("what somebody is given", () => {
@@ -141,7 +156,15 @@ describe("what somebody is given", () => {
 
     expect(plan([everyone], { ...SUPPORT, works })).toStrictEqual({
       ...NOTHING,
-      move: [{ assignmentId: "everyone", dueOn: day("2026-04-30"), id: "work-support", round: 1 }],
+      move: [
+        {
+          assignmentId: "everyone",
+          dueOn: day("2026-04-30"),
+          id: "work-support",
+          isDayPicked: false,
+          round: 1,
+        },
+      ],
     });
 
     expect(plan([], { works })).toStrictEqual({ ...NOTHING, drop: ["work-support"] });
@@ -436,11 +459,11 @@ describe("a day somebody picks for everybody who has it", () => {
   it("is theirs when it came around again, and when they joined since it was given", () => {
     const dated = pick({ dueOn: day("2027-04-20") });
 
-    expect(plan([dated], again)).toStrictEqual(moveTo(day("2027-04-20")));
+    expect(plan([dated], again)).toStrictEqual(moveTo(day("2027-04-20"), true));
 
     expect(
       plan([dated], { ...joins(day("2027-03-15")), redatedId: "yearly", works: [open] }),
-    ).toStrictEqual(moveTo(day("2027-04-20")));
+    ).toStrictEqual(moveTo(day("2027-04-20"), true));
   });
 
   it("counts from when it was picked, for whoever has it and for whoever joins later", () => {
@@ -458,6 +481,40 @@ describe("a day somebody picks for everybody who has it", () => {
   it("leaves what came around again on its own day when it's a number of days, or none", () => {
     expect(plan([pick({ dueInDays: 14 })], again)).toStrictEqual(NOTHING);
     expect(plan([pick({})], again)).toStrictEqual(NOTHING);
+  });
+});
+
+describe("another round, once its law's dates changed", () => {
+  const doneOn = day("2026-04-08");
+  const last = work("yearly", { doneOn, id: "last", startedOn: doneOn });
+  const open = work("yearly", { dueOn: day("2027-04-08"), id: "open", round: 2 });
+  const soon = { rescheduledId: "yearly", today: day("2027-03-20") };
+
+  it("has the new day, or leaves the list until it has one", () => {
+    const works = [last, open];
+    const isGone = { ...NOTHING, drop: ["open"] };
+
+    // The law's own year ends on March 31 for everybody.
+    expect(plan(every(12, "04-01"), { ...soon, today: day("2028-03-10"), works })).toStrictEqual(
+      moveTo(day("2028-03-31")),
+    );
+
+    expect(plan(every(24), { ...soon, works })).toStrictEqual(isGone);
+    expect(plan(every(null), { ...soon, works })).toStrictEqual(isGone);
+  });
+
+  it.each([{ isDayPicked: true }, { startedOn: day("2027-03-18") }])(
+    "stays on a day somebody picked, or once begun: %o",
+    (attrs) => {
+      const works = [last, { ...open, ...attrs }];
+
+      expect(plan(every(24), { ...soon, works })).toStrictEqual(NOTHING);
+    },
+  );
+
+  it("keeps the time it had when the new day passed, and is only of whoever took it before", () => {
+    expect(plan(every(6), { ...soon, works: [last, open] })).toStrictEqual(NOTHING);
+    expect(plan(every(24), { ...soon, works: [open] })).toStrictEqual(NOTHING);
   });
 });
 

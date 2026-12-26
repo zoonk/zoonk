@@ -5,12 +5,13 @@ import { giveOneLotStep, listLotsToGiveStep } from "./steps/giving-steps";
 export async function giveToAll({
   assignmentId,
   isRedated,
+  isRescheduled,
   organizationId,
 }: Extract<TeamsJob, { job: "giveToAll" }>): Promise<void> {
   const lots = await listLotsToGiveStep({ assignmentId, organizationId });
 
   await lots.reduce<Promise<void>>(async (earlier, personIds) => {
     await earlier;
-    await giveOneLotStep({ assignmentId, isRedated, organizationId, personIds });
+    await giveOneLotStep({ assignmentId, isRedated, isRescheduled, organizationId, personIds });
   }, Promise.resolve());
 }

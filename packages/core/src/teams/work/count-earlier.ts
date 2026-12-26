@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { readToday } from "../people/_utils/read-today";
+import { withGoodUntil } from "../required/_utils/good-until";
 import { dropUnbegun } from "./_utils/drop-unbegun";
 import { lockPeople } from "./_utils/lock-people";
 import { giveMissing } from "./give-missing";
@@ -26,15 +27,14 @@ export async function countEarlier(
   const { today } = await readToday(db, now);
 
   const taken = await db.query.teamsProofs.findMany({
-    columns: { trainingId: true },
-    where: {
-      OR: [{ validUntil: { isNull: true } }, { validUntil: { gte: today } }],
-      correctedBy: false,
-      personId: { in: [...nowOf.keys()] },
-    },
+    where: { correctedBy: false, personId: { in: [...nowOf.keys()] } },
   });
 
-  const trainingIds = [...new Set(taken.flatMap(({ trainingId }) => trainingId ?? []))];
+  const good = (await withGoodUntil(db, taken)).filter(
+    ({ validUntil }) => !validUntil || validUntil >= today,
+  );
+
+  const trainingIds = [...new Set(good.flatMap(({ trainingId }) => trainingId ?? []))];
 
   await Promise.all(
     trainingIds.map((trainingId) => dropUnbegun(db, { personIds: [personId], trainingId })),

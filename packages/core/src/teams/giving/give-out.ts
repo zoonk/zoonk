@@ -11,6 +11,8 @@ import { giveMissing } from "../work/give-missing";
 type OneLot = {
   assignmentId: string;
   isRedated?: boolean;
+  /** Its law's dates changed here. */
+  isRescheduled?: boolean;
   now: Date;
   organizationId: string;
   personIds: string[];
@@ -18,10 +20,23 @@ type OneLot = {
 
 export async function giveLot(
   tx: TransactionClient,
-  { assignmentId, isRedated = false, now, organizationId, personIds }: OneLot,
+  {
+    assignmentId,
+    isRedated = false,
+    isRescheduled = false,
+    now,
+    organizationId,
+    personIds,
+  }: OneLot,
 ): Promise<void> {
-  const redatedId = isRedated ? assignmentId : undefined;
-  const works = await giveMissing(tx, { now, organizationId, personIds, redatedId });
+  const works = await giveMissing(tx, {
+    now,
+    organizationId,
+    personIds,
+    redatedId: isRedated ? assignmentId : undefined,
+    rescheduledId: isRescheduled ? assignmentId : undefined,
+  });
+
   const got = works.filter((work) => work.assignmentId === assignmentId);
 
   await oweMessages(tx, {
@@ -51,6 +66,7 @@ export async function giveOut(
   {
     assignmentId,
     isRedated,
+    isRescheduled,
     now,
     organizationId,
     userId,
@@ -64,7 +80,7 @@ export async function giveOut(
       db: tx,
       followUps: [
         {
-          input: { assignmentId, isRedated, job: "giveToAll", organizationId },
+          input: { assignmentId, isRedated, isRescheduled, job: "giveToAll", organizationId },
           kind: "teams" as const,
         },
       ],
@@ -74,7 +90,15 @@ export async function giveOut(
     return { isGoing: true, people };
   }
 
-  await giveLot(tx, { assignmentId, isRedated, now, organizationId, personIds: lots.flat() });
+  await giveLot(tx, {
+    assignmentId,
+    isRedated,
+    isRescheduled,
+    now,
+    organizationId,
+    personIds: lots.flat(),
+  });
+
   return { isGoing: false, people };
 }
 

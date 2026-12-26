@@ -62,7 +62,7 @@ export const changeCompanySettings = defineTeamsChange({
   needs: "runs",
   output: z.object({ saved: z.literal(true) }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, tx }, sent) => {
+  run: async ({ actor: { organizationId, userId }, db, now, tx }, sent) => {
     const [company, look] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.organization.read(),
@@ -76,7 +76,7 @@ export const changeCompanySettings = defineTeamsChange({
 
     if (Object.keys(changes).length > 0) {
       await db.update(tables.teamsCompanies).set(changes);
-      await pickLawsAgain(tx, { before: company, organizationId });
+      await pickLawsAgain(tx, { before: company, now, organizationId, userId });
     }
 
     return {

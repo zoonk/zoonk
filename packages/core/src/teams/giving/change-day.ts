@@ -71,7 +71,7 @@ export const changeTheirDay = defineTeamsChange({
 
     await db
       .update(tables.teamsWorks)
-      .set({ dueOn })
+      .set({ dueOn, isDayPicked: true })
       .where(matching.teamsWorks({ doneOn: { isNull: true }, id: workId }));
 
     return {

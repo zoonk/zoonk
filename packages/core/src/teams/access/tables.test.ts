@@ -12,6 +12,7 @@ import {
 import { TEAMS_COMPANY_TABLES } from "@zoonk/db/teams-tables";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompany } from "../_test-utils/two-ninas";
@@ -20,8 +21,6 @@ const PRIVATE = "Everything a Teams company owns is private";
 const KEPT = "A proof of training is kept as it is";
 /** The database's own words are in the cause of what Drizzle throws. */
 const saysWhy = (words: string) => ({ cause: { message: expect.stringContaining(words) } });
-
-const MONTH_AGO = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
 
 function proof(personId: string, attrs: { importId?: string; keepUntil?: Date } = {}) {
   return {
@@ -179,9 +178,20 @@ describe("a company's tables", () => {
 });
 
 describe("a proof", () => {
-  it("never changes, and goes only once its day passed, when it has none or with a list being undone", async () => {
+  it("never changes, and goes only once its day passed, when it has none or with a list on the day it was added", async () => {
     const { db: client, people } = await makeTeamsWorld();
     const { id } = people.nina;
+    await client.update(tables.teamsCompanies).set({ timeZone: "Pacific/Auckland" });
+
+    const [today, yesterday] = await client
+      .insert(tables.teamsImports)
+      .values(
+        [new Date(), addDays(new Date(), -1)].map((appliedAt) => ({
+          appliedAt,
+          kind: "proofs" as const,
+        })),
+      )
+      .returning();
 
     const [kept, passed, withThem, fromList, fromOldList] = await client
       .insert(tables.teamsProofs)
@@ -189,11 +199,8 @@ describe("a proof", () => {
         proof(id, { keepUntil: new Date("2099-01-01") }),
         proof(id, { keepUntil: new Date("2026-01-01") }),
         proof(id),
-        proof(id, { importId: randomUUID(), keepUntil: new Date("2099-01-01") }),
-        {
-          ...proof(id, { importId: randomUUID(), keepUntil: new Date("2099-01-01") }),
-          createdAt: MONTH_AGO,
-        },
+        proof(id, { importId: today?.id, keepUntil: new Date("2099-01-01") }),
+        proof(id, { importId: yesterday?.id, keepUntil: new Date("2099-01-01") }),
       ])
       .returning();
 
@@ -220,12 +227,9 @@ describe("a proof", () => {
         }),
       );
 
-    const left = await client.query.teamsProofs.findMany({
-      orderBy: { createdAt: "desc" },
-      where: { personId: id },
-    });
+    const left = await client.query.teamsProofs.findMany({ where: { personId: id } });
 
-    expect(left.map((row) => row.id)).toStrictEqual([kept?.id, fromOldList?.id]);
+    expect(new Set(left.map((row) => row.id))).toStrictEqual(new Set([kept?.id, fromOldList?.id]));
   });
 });
 

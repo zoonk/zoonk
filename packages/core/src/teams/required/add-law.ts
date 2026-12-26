@@ -1,26 +1,16 @@
 import "server-only";
-import { type TeamsAssignment, eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { inTurn } from "../../_utils/in-turn";
-import { getClock } from "../../requirements/clocks";
 import { isLawIn } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { giveOut } from "../giving/give-out";
 import { lockKeptTraining } from "../trainings/lock-training";
+import { followLaw } from "./_utils/follow-law";
 import { getWayHere } from "./_utils/way-taught";
-import {
-  type ReadLaw,
-  findLaw,
-  readPlaceCode,
-  toPersonReader,
-  toPlace,
-  toPlaceCode,
-  toReader,
-} from "./law-reader";
+import { findLawHeld, readPlaceCode, toPlace, toPlaceCode, toReader } from "./law-reader";
 import { findOurTrainings } from "./our-trainings";
 import { toLawState, toLawTraining } from "./to-law-training";
 
@@ -102,12 +92,6 @@ export const addLaw = defineTeamsChange({
   tool: false,
 });
 
-/** How often a law asks it again of whoever got this giving. */
-function countMonths({ lawGroup }: Pick<TeamsAssignment, "lawGroup">, law: ReadLaw): number | null {
-  return getClock(law.card, toPersonReader(law, { lawGroup, leads: false })).everyMonths;
-}
-
-/** What follows the law moves to its new dates. A round the company set by itself stays, and so does every record. */
 export const changeLawSchedule = defineTeamsChange({
   input: z.strictObject({ schedule: scheduleSchema, trainingId: uuidSchema() }),
   name: "changeLawSchedule",
@@ -134,26 +118,12 @@ export const changeLawSchedule = defineTeamsChange({
       .set({ lawSchedule: schedule })
       .where(eq(tables.teamsTrainings.id, trainingId));
 
-    const [company, given] = await Promise.all([
-      db.query.teamsCompanies.findFirst().then(foundRow),
-      db.query.teamsAssignments.findMany({
-        where: { kind: "training", stoppedAt: { isNull: true }, trainingId },
-      }),
-    ]);
+    const company = await db.query.teamsCompanies.findFirst().then(foundRow);
+    const [before, after] = [training, changed].map((one) => findLawHeld(company, one));
 
-    const [before, after] = [training, changed].map((one) => findLaw(company, one));
-
-    const byLaw = given.filter((one) => before && one.everyMonths === countMonths(one, before));
-
-    // One after another, since two of them can hold the same people.
-    await inTurn(byLaw, async (one) => {
-      await db
-        .update(tables.teamsAssignments)
-        .set({ everyMonths: after ? countMonths(one, after) : null })
-        .where(eq(tables.teamsAssignments.id, one.id));
-
-      await giveOut(tx, { assignmentId: one.id, now, organizationId, userId });
-    });
+    if (before && after) {
+      await followLaw(tx, { after, before, now, organizationId, trainingId, userId });
+    }
 
     return {
       aboutId: trainingId,

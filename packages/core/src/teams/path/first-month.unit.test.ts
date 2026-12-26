@@ -88,6 +88,7 @@ const heldOn = (number: number, id: string, dueOn: string, kind: PathThing["kind
   doneOn: null,
   dueOn: day(dueOn),
   id,
+  isDayPicked: false,
   kind: "task" as const,
   language: null,
   lawGroup: null,
@@ -203,6 +204,7 @@ describe("who gets a first month", () => {
       doneOn: number === 1 ? WEDNESDAY : null,
       dueOn: day("2026-06-08"),
       id: `work-${number}`,
+      isDayPicked: false,
       kind: "task" as const,
       language: null,
       lawGroup: null,
@@ -228,7 +230,15 @@ describe("who gets a first month", () => {
     expect(plan).toStrictEqual({
       create: [],
       drop: [],
-      move: [{ assignmentId: "support-3", dueOn: day("2026-06-08"), id: "work-3", round: 1 }],
+      move: [
+        {
+          assignmentId: "support-3",
+          dueOn: day("2026-06-08"),
+          id: "work-3",
+          isDayPicked: false,
+          round: 1,
+        },
+      ],
     });
   });
 
@@ -245,6 +255,7 @@ describe("who gets a first month", () => {
       doneOn: null,
       dueOn: day("2026-06-18"),
       id: "work-10",
+      isDayPicked: false,
       kind: "task" as const,
       language: null,
       lawGroup: null,

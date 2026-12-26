@@ -5,6 +5,7 @@ import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { invitePerson } from "../_test-utils/invite-person";
+import { readPeopleText } from "../_test-utils/read-people-text";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeLastDay } from "../leaving/change-last-day";
@@ -14,11 +15,14 @@ import { listWhoLeft } from "../people/list-who-left";
 import { joinPeople, listSamePeople } from "../people/same-people";
 import { openStay } from "../people/stays";
 import { approvePeople, listWaitingPeople } from "./answer-people";
+import { applyPeopleList } from "./apply-people-list";
 import { joinWithLink } from "./ask-to-join";
 import { addPeopleFromList, readPeopleFrom, undoPeopleFromList } from "./import-people";
 import { acceptInvitation, readInvitation } from "./invitation";
 import { listJoinLinks, makeJoinLink } from "./join-links";
+import { movePeople } from "./move-people";
 import { digestToken, newToken } from "./tokens";
+import { undoPeopleList } from "./undo-people-list";
 
 const TODAY = new Date("2027-04-14");
 
@@ -367,6 +371,23 @@ async function makeBoth({ asked, listed }: { asked: string; listed: string }) {
   return { invited, mine, token, userId, world };
 }
 
+const bringList = ({ address: company, as }: TeamsWorld, text: string) =>
+  as("maya", async () => {
+    const listId = await readPeopleText({ company, text });
+    await addPeopleFromList({ answers: {}, company, left: [], listId });
+    return listId;
+  });
+
+async function joinAndUndo(
+  world: TeamsWorld,
+  { listId, ...pair }: { listId: string; listedId: string; personId: string },
+): Promise<void> {
+  const { address: company, organizationId } = world;
+  await get(world, { capability: joinPeople, sent: pair });
+  await world.as("maya", () => undoPeopleFromList({ company, listId }));
+  await movePeople({ listId, organizationId });
+}
+
 describe("somebody let in who was on the list too", () => {
   afterEach(() => vi.useRealTimers());
 
@@ -485,35 +506,243 @@ describe("somebody let in who was on the list too", () => {
     expect(noah?.leavesOn).toStrictEqual(new Date("2027-06-30"));
   });
 
-  it("leaves a list that moved the other entry one that can still be undone", async () => {
-    const { invited, mine, token, userId, world } = await makeBoth({
-      asked: "2027-04-09",
-      listed: "2027-04-05",
-    });
+  describe.each(["by hand", "by invitation"] as const)("joined %s after a list", (how) => {
+    async function makeListed() {
+      const both = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
+      const { invited, mine, token, userId, world } = both;
+      const { address: company, organizationId } = world;
 
-    const company = world.address;
+      const bring = (text: string) =>
+        world.as("maya", async () => {
+          const read = await readPeopleFrom({ company, list: { fileName: null, text } });
+          return read.status === "ready" ? read.data.id : "";
+        });
 
-    const listId = await world.as("maya", async () => {
-      const read = await readPeopleFrom({
-        company,
-        list: { fileName: null, text: `Name,Employee number,Team\n${invited.name},777,Shops` },
+      const add = async (text: string, move = true) => {
+        const listId = await bring(text);
+        const sent = { answers: {}, left: [], listId };
+        await get(world, { capability: applyPeopleList, sent });
+
+        if (move) {
+          await runList(listId);
+        }
+
+        return listId;
+      };
+
+      const runList = async (listId: string, left = 9): Promise<void> => {
+        const { isDone } = await movePeople({ listId, organizationId });
+        await (isDone || left === 0 ? null : runList(listId, left - 1));
+      };
+
+      const undo = async (listId: string) => {
+        await get(world, { capability: undoPeopleList, sent: { listId } });
+        await runList(listId);
+      };
+
+      const join = (listedId = invited.id) =>
+        how === "by hand"
+          ? get(world, { capability: joinPeople, sent: { listedId, personId: mine.id } })
+          : press(userId, token);
+
+      const readTheirs = async () => {
+        const works = await world.db.query.teamsWorks.findMany({
+          where: { doneOn: { isNull: true }, personId: mine.id },
+        });
+
+        const { number, place } = foundRow(
+          await world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+        );
+
+        return {
+          courses: new Set(works.map(({ trainingId }) => trainingId)),
+          number,
+          people: (await readNoahs(world)).people.map(({ groups }) => groups),
+          place,
+        };
+      };
+
+      return { ...both, add, join, readTheirs, runList, undo };
+    }
+
+    it("goes back to the teams and facts either had before it", async () => {
+      const { add, join, readTheirs, undo, world } = await makeListed();
+      const listId = await add("Name,Employee number,Team,Office\nNoah Reyes,777,Shops,Albany");
+
+      await join();
+
+      await expect(readTheirs()).resolves.toMatchObject({
+        people: [["Shops", "Support"]],
+        place: "Albany",
       });
 
-      const id = read.status === "ready" ? read.data.id : "";
-      await addPeopleFromList({ answers: {}, company, left: [], listId: id });
-      return id;
+      await undo(listId);
+
+      const { courses, ...theirs } = await readTheirs();
+
+      expect(theirs).toStrictEqual({
+        number: "777",
+        people: [["Support", "Warehouse"]],
+        place: null,
+      });
+
+      expect(courses).toContain(world.lifting.trainingId);
+      expect(courses).toContain(world.refunds.trainingId);
     });
 
-    await press(userId, token);
-    await world.as("maya", () => undoPeopleFromList({ company, listId }));
+    it("stays in a team they were in on their own", async () => {
+      const { add, join, mine, readTheirs, undo, world } = await makeListed();
 
-    await expect(
-      world.db.query.teamsImports.findFirst({ where: { id: listId } }),
-    ).resolves.toMatchObject({ made: null, rows: null });
+      const shops = foundRow(
+        await world.db.insert(tables.teamsGroups).values({ name: "Shops" }).returning(),
+      );
+
+      await get(world, {
+        capability: changeGroupPeople,
+        sent: { groups: [{ add: [mine.id], groupId: shops.id }] },
+      });
+
+      const listId = await add("Name,Employee number,Team\nNoah Reyes,777,Shops");
+      await join();
+      await undo(listId);
+
+      await expect(readTheirs()).resolves.toMatchObject({
+        people: [["Shops", "Support", "Warehouse"]],
+      });
+    });
+
+    it("stops leading a team of their own that a list had the other entry lead", async () => {
+      const { add, invited, join, mine, undo, world } = await makeListed();
+      const groupId = world.groupId("Support");
+
+      // Named as the lead of the team they came to by themselves.
+      const listId = await add(`Name,Team,Manager\nIvy Stone,Support,${invited.name}`);
+      await join();
+
+      const read = () =>
+        world.db.query.teamsGroupPeople.findFirst({ where: { groupId, personId: mine.id } });
+
+      await expect(read()).resolves.toMatchObject({ leads: true });
+
+      await undo(listId);
+
+      await expect(read()).resolves.toMatchObject({ leads: false });
+    });
+
+    it("stops leading with the list that said so, in a team another list gave them too", async () => {
+      const { add, invited, join, mine, undo, world } = await makeListed();
+
+      await world.db
+        .update(tables.teamsPeople)
+        .set({ number: "555" })
+        .where(eq(tables.teamsPeople.id, mine.id));
+
+      const leads = await add(`Name,Team,Manager\nIvy Stone,Shops,${invited.name}`);
+      await add("Name,Employee number,Team\nNoah,555,Shops");
+      await join();
+      await undo(leads);
+
+      const shops = foundRow(
+        await world.db.query.teamsGroups.findFirst({ where: { name: "Shops" } }),
+      );
+
+      await expect(
+        world.db.query.teamsGroupPeople.findFirst({
+          where: { groupId: shops.id, personId: mine.id },
+        }),
+      ).resolves.toMatchObject({ leads: false });
+    });
+
+    it("leaves a team that a list gave each entry once both lists are undone", async () => {
+      const { add, join, mine, readTheirs, undo, world } = await makeListed();
+
+      await world.db
+        .update(tables.teamsPeople)
+        .set({ number: "555" })
+        .where(eq(tables.teamsPeople.id, mine.id));
+
+      const first = await add("Name,Employee number,Team\nNoah Reyes,777,Shops");
+      const second = await add("Name,Employee number,Team\nNoah,555,Shops");
+      await join();
+      await undo(first);
+
+      await expect(readTheirs()).resolves.toMatchObject({ people: [["Shops", "Warehouse"]] });
+
+      await undo(second);
+
+      await expect(readTheirs()).resolves.toMatchObject({ people: [["Support", "Warehouse"]] });
+    });
+
+    it("never gets an email the other entry had before a list", async () => {
+      const { add, join, mine, undo, world } = await makeListed();
+      const listId = await add("Name,Employee number,Email\nNoah Reyes,777,new@finch.example");
+
+      await join();
+      await undo(listId);
+
+      await expect(
+        world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+      ).resolves.toMatchObject({ email: null, leftOn: null });
+    });
+
+    it("gets what a list that's still being added says of the entry that went", async () => {
+      const { add, join, readTheirs, runList, undo } = await makeListed();
+      const listId = await add("Name,Employee number,Team\nNoah Reyes,777,Shops", false);
+      await join();
+      await runList(listId);
+
+      await expect(readTheirs()).resolves.toMatchObject({
+        people: [["Shops", "Support", "Warehouse"]],
+      });
+
+      await undo(listId);
+
+      await expect(readTheirs()).resolves.toMatchObject({ people: [["Support", "Warehouse"]] });
+    });
+  });
+
+  it("goes back to the day either entry had when one list wrote the same in both", async () => {
+    const { invited, mine, world } = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
+
+    const setPerson = (id: string, attrs: Partial<TeamsPerson>) =>
+      world.db.update(tables.teamsPeople).set(attrs).where(eq(tables.teamsPeople.id, id));
+
+    await setPerson(mine.id, { number: "555", place: null });
+    await setPerson(invited.id, { place: "Troy" });
+
+    const text = "Name,Employee number,Office\nNoah,555,Albany\nNoah Reyes,777,Albany";
+
+    const listId = await bringList(world, text);
+
+    await joinAndUndo(world, { listId, listedId: invited.id, personId: mine.id });
 
     await expect(
       world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
-    ).resolves.toMatchObject({ leftOn: null });
+    ).resolves.toMatchObject({ number: "555", place: "Troy" });
+  });
+
+  it("stays as they came when the list that named them is undone", async () => {
+    const { mine, world } = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
+
+    const listId = await bringList(world, "Name,Employee number,Team\nNoah Webb,888,Warehouse");
+
+    const { id: listedId } = foundRow(
+      await world.db.query.teamsPeople.findFirst({ where: { number: "888" } }),
+    );
+
+    await joinAndUndo(world, { listId, listedId, personId: mine.id });
+
+    await expect(
+      world.db.query.teamsPeople.findFirst({
+        where: { id: mine.id },
+        with: { groups: { columns: { groupId: true } } },
+      }),
+    ).resolves.toMatchObject({
+      groups: [{ groupId: world.groupId("Support") }],
+      leftOn: null,
+      name: "Noah Webb",
+      number: null,
+    });
   });
 
   it("goes on owning the company when the invitation was for somebody who learns", async () => {
