@@ -61,8 +61,8 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
     });
 
   const words = query.trim();
-  const groups = usePaletteGroups({ company: current, found: results.found, words });
   const isAnswered = words === "" || results.query === words;
+  const groups = usePaletteGroups({ company: current, found: results.found, isAnswered, words });
   const hasFailed = results.query !== "" && results.found === null;
 
   return (

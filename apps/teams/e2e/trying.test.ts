@@ -116,6 +116,24 @@ test("a bot that opens every address and presses nothing spends nothing", async 
   await expect(countSpent(await findOurCompany())).resolves.toStrictEqual(before);
 });
 
+test("words nobody wrote on our side still open the course on a law, and no model is asked", async ({
+  page,
+}) => {
+  const ours = await findOurCompany();
+  const before = await countSpent(ours);
+
+  await page.setExtraHTTPHeaders({ "x-vercel-ip-country": "BR" });
+  await page.goto("/pt");
+  await page.locator(`input[name="need"]`).first().fill("higiene na padaria");
+  await page.keyboard.press("Enter");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Manipulação de alimentos" }),
+  ).toBeVisible();
+
+  await expect(countSpent(ours)).resolves.toStrictEqual(before);
+});
+
 test("a visitor with a sentence nobody can read by its words still sees a course", async ({
   page,
 }) => {
@@ -387,7 +405,7 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
   await expect(writer.getByRole("button", { name: "Give it" })).toBeHidden();
 });
 
-test("a subject on our shelf opens as if they had typed it, and one we don't have says so", async ({
+test("a subject nobody wrote says so and what it costs, and pressing it asks nothing again", async ({
   baseURL,
   context,
   page,
@@ -395,6 +413,10 @@ test("a subject on our shelf opens as if they had typed it, and one we don't hav
   const { address } = await openTheirs({ baseURL, context });
 
   await page.goto(`/c/${address}/courses`);
+
+  await expect(page.getByRole("heading", { name: "We can write these" })).toBeVisible();
+  await expect(page.getByText(/^About \$[\d.]+ a lesson$/u)).toBeVisible();
+
   await page.getByRole("link", { name: "Excel for everyday work" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "New course" })).toBeVisible();
@@ -402,6 +424,8 @@ test("a subject on our shelf opens as if they had typed it, and one we don't hav
   await expect(page.getByRole("textbox", { name: "Our team needs" })).toHaveValue(
     "Excel for everyday work",
   );
+
+  await expect(page.getByRole("button", { name: "Write it" })).toBeVisible();
 
   await page.goto(`/c/${address}/courses/library`);
   await page.getByRole("searchbox").fill("everyday zymurgy at work");

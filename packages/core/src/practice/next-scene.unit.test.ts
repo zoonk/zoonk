@@ -19,4 +19,21 @@ describe(pickNextScene, () => {
       expect(JSON.stringify([second, third])).not.toMatch(firstName);
     },
   );
+
+  it("leaves nothing of somebody who goes by a title", () => {
+    const [ready] = READY_SITUATIONS;
+    const page = structuredClone(ready?.page);
+
+    if (!page) {
+      throw new Error("No situation is ready");
+    }
+
+    page.person.name = "Dona Célia";
+    page.story = "Dona Célia ligou. Célia quer desmarcar.";
+
+    const { person, story } = pickNextScene({ language: "pt", page, timesBefore: 1 });
+
+    expect(story).not.toMatch(/Dona|Célia/u);
+    expect(story).toContain(person.name.split(" ")[0]);
+  });
 });

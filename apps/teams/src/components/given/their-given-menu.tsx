@@ -3,8 +3,8 @@
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useChange } from "@/components/use-change";
 import { changeTheirDayAction, takeBackAction } from "@/lib/actions/given-actions";
-import { getFirstName } from "@/lib/first-name";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DaySheet } from "./day-sheet";

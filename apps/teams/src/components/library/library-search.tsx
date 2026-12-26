@@ -1,24 +1,26 @@
 "use client";
 
+import { type WritingCost } from "@/components/courses/writing-price";
 import { useLanguageName } from "@/components/given/given-title";
-import { type ShelfCourse, useShelves } from "@/components/shelves";
-import { type FoundCourse, searchLibraryAction } from "@/lib/actions/library-actions";
+import { useShelfKinds } from "@/components/shelves";
+import { type FoundInLibrary, searchLibraryAction } from "@/lib/actions/library-actions";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { safeAsync } from "@zoonk/utils/error";
-import { SUPPORTED_LOCALES, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { CourseIdeas } from "./course-ideas";
 import { FoundCourses, FoundLanguage } from "./found-courses";
-import { ShelfLink } from "./shelf-link";
+import { LanguageTile } from "./shelf-link";
 import { SHELF_GRID_CLASS } from "./shelf-tile";
 
 const PAUSE_MS = 350;
 const LEAST_LETTERS = 2;
 
-type Found = { courses: FoundCourse[]; words: string };
+type Found = { library: FoundInLibrary; words: string };
 
 function useTypedLanguage(words: string): SupportedLocale | null {
   const nameOf = useLanguageName();
@@ -54,7 +56,7 @@ function useLibrarySearch(company: string) {
       }
 
       if (answer?.status === "ready") {
-        setFound({ courses: answer.data, words: asked });
+        setFound({ library: answer.data, words: asked });
       } else {
         failed();
       }
@@ -65,7 +67,7 @@ function useLibrarySearch(company: string) {
 
   return {
     asked: asked.length < LEAST_LETTERS ? null : asked,
-    found: found?.words === asked ? found.courses : null,
+    found: found?.words === asked ? found.library : null,
     search,
     words,
   };
@@ -73,26 +75,29 @@ function useLibrarySearch(company: string) {
 
 export function LibrarySearch({
   company,
+  cost,
   mayGive,
-  subject,
+  opensOn = null,
   today,
 }: {
   company: string;
+  cost: WritingCost;
   mayGive: boolean;
-  subject?: string;
+  opensOn?: SupportedLocale | null;
   today: Date;
 }) {
   const t = useExtracted();
-  const shelves = useShelves();
+  const nameOf = useLanguageName();
+  const { languages } = useShelfKinds();
   const input = useRef<HTMLInputElement>(null);
   const { asked, found, search, words } = useLibrarySearch(company);
   const [taken, setTaken] = useState<SupportedLocale | null>(null);
   const typedLanguage = useTypedLanguage(words);
   const language = taken ?? typedLanguage;
 
-  const pickLanguage = ({ art, name }: ShelfCourse) => {
-    setTaken("flag" in art && isValidLocale(art.flag) ? art.flag : null);
-    search(name, 0);
+  const pickLanguage = (picked: SupportedLocale) => {
+    setTaken(picked);
+    search(nameOf(picked), 0);
     globalThis.scrollTo({ top: 0 });
     input.current?.focus({ preventScroll: true });
   };
@@ -100,11 +105,9 @@ export function LibrarySearch({
   const isPicked = useRef(false);
 
   useEffect(() => {
-    const course = shelves.flatMap(({ courses }) => courses).find(({ name }) => name === subject);
-
-    if (course && !isPicked.current) {
+    if (opensOn && !isPicked.current) {
       isPicked.current = true;
-      pickLanguage(course);
+      pickLanguage(opensOn);
     }
   });
 
@@ -135,27 +138,35 @@ export function LibrarySearch({
           )}
           {!taken &&
             (found ? (
-              <FoundCourses courses={found} company={company} words={asked} />
+              <FoundCourses company={company} found={found} words={asked} />
             ) : (
               <RowsSkeleton />
             ))}
         </div>
       ) : (
-        shelves.map(({ courses, name }) => (
-          <PageSection key={name}>
-            <PageSectionTitle>{name}</PageSectionTitle>
+        <>
+          <PageSection>
+            <PageSectionTitle>
+              {t({
+                description:
+                  "[language-subject] Title over languages a company can give its people to learn, such as English for work.",
+                id: "languagesToLearn",
+                message: "Languages",
+              })}
+            </PageSectionTitle>
             <div className={SHELF_GRID_CLASS}>
-              {courses.map((course) => (
-                <ShelfLink
+              {languages.map((one) => (
+                <LanguageTile
                   company={company}
-                  course={course}
-                  key={course.name}
-                  onPickLanguage={() => pickLanguage(course)}
+                  key={one.language}
+                  language={one}
+                  onPick={pickLanguage}
                 />
               ))}
             </div>
           </PageSection>
-        ))
+          <CourseIdeas company={company} cost={cost} />
+        </>
       )}
     </>
   );

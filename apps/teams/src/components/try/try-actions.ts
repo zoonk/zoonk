@@ -2,6 +2,7 @@
 
 import { type PracticeAnswer } from "@/components/practice/use-practice-action";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getLanguagePath } from "@/lib/library-paths";
 import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { getTryRunPath } from "@/lib/try-paths";
@@ -87,6 +88,8 @@ function toPath(brought: Brought, getGivePath: typeof getThingPath): string {
       return brought.isReady
         ? getGivePath({ kind: "training", trainingId: brought.trainingId })
         : `/required/${brought.trainingId}`;
+    case "language":
+      return getLanguagePath(brought.language);
     case "need":
       return NEW_COURSE_PATH;
     case "practice":

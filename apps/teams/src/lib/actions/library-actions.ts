@@ -8,13 +8,13 @@ import { type Unchecked } from "@zoonk/utils/unchecked";
 import { type z } from "zod";
 import { type Input, NOT_FOUND, changeFor } from "./change-for";
 
-export type FoundCourse = z.output<typeof searchLibrary.output>[number];
+export type FoundInLibrary = z.output<typeof searchLibrary.output>;
 
 /** Asked by a press or a pause in typing, never through the address: what somebody types stays out of it. */
 export async function searchLibraryAction(
   company: Unchecked<string>,
   words: Unchecked<string>,
-): Promise<TeamsAnswer<FoundCourse[]>> {
+): Promise<TeamsAnswer<FoundInLibrary>> {
   if (typeof company !== "string") {
     return NOT_FOUND;
   }

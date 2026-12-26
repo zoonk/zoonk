@@ -48,14 +48,22 @@ function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sor
   const locale = useAppLocale();
   const nameOf = useLanguageName();
 
+  const zoonkHasIt = t({
+    description: "Under a course's name: Zoonk already has it.",
+    message: "Zoonk has it already",
+  });
+
   return function toWords(way: Way): { description: string | null; title: string } {
     switch (way) {
       case "law":
         return {
-          description: t({
-            description: "Under a course's name: it exists because a law asks companies for it.",
-            message: "A law asks for this one, and it’s ready",
-          }),
+          description: sorted.law?.isOrdered
+            ? t({
+                description:
+                  "Under a course's name: it exists because a law asks companies for it.",
+                message: "A law asks for this one, and it’s ready",
+              })
+            : zoonkHasIt,
           title: sorted.law?.title ?? "",
         };
       case "language":
@@ -75,13 +83,7 @@ function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sor
           title: sorted.title,
         };
       case "library":
-        return {
-          description: t({
-            description: "Under a course's name: Zoonk already has it.",
-            message: "Zoonk has it already",
-          }),
-          title: sorted.chapters[0]?.course.title ?? "",
-        };
+        return { description: zoonkHasIt, title: sorted.chapters[0]?.course.title ?? "" };
       case "own":
         return {
           description:

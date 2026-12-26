@@ -5,7 +5,6 @@ import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
 import { acceptInvitationAction } from "@/lib/actions/start-actions";
 import { FIRST_PATH, getCompanyPath, getWaitingPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
 import { type Invitation } from "@zoonk/core/teams/joining/invitation";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
@@ -24,6 +23,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 

@@ -28,6 +28,8 @@ describe(matchNeed, () => {
     ["prevenir assédio", BRAZIL, law("br-harassment")],
     ["cuidar dos dados de quem é paciente", BRAZIL, law("br-personal-data")],
     ["aprender a LGPD", BRAZIL, law("br-personal-data")],
+    ["higiene na padaria", BRAZIL, law("br-food")],
+    ["higiene na nossa padaria", BRAZIL, law("br-food")],
   ])("does it in Portuguese for “%s”", (need, place, opens) => {
     expect(matchNeed({ locale: "pt", need, place })).toStrictEqual(opens);
   });

@@ -9,9 +9,10 @@ import { countOnceToday } from "../../brands/_utils/daily-count";
 import { listCompanyLaws } from "../../requirements/company-laws";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { findCompanyId } from "../access/find-company";
-import { systemDb } from "../access/system-db";
+import { type SystemDb, systemDb } from "../access/system-db";
 import { type TeamsActor, getTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
+import { type LawCourse, findLawCourses } from "../library/find-law-courses";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 import { findOurTrainings } from "../required/our-trainings";
 import { type LibraryChapter, findLibraryChapters } from "./find-library-chapters";
@@ -28,24 +29,40 @@ const inputSchema = z.strictObject({
 export type Sorted = {
   chapters: LibraryChapter[];
   language: SupportedLocale | null;
-  law: { cardId: string; title: string } | null;
+  law: Pick<LawCourse, "cardId" | "isOrdered" | "title" | "trainingId"> | null;
   title: string;
   way: SortedNeed["way"];
 };
 
-async function listLaws(organizationId: string) {
-  const company = await readPlacedCompany(systemDb(db, organizationId));
+/** Whoever may not put one on the list only gets what's there, since the page that adds one isn't theirs. */
+async function listLaws(client: SystemDb, { mayAdd }: { mayAdd: boolean }) {
+  const [company, written, trainings] = await Promise.all([
+    readPlacedCompany(client),
+    findOurTrainings(),
+    client.query.teamsTrainings.findMany({
+      columns: { cardId: true, id: true },
+      where: { cardId: { isNotNull: true }, state: { ne: "retired" } },
+    }),
+  ]);
+
   const [main = DEFAULT_LOCALE] = company.languages;
   const language = isValidLocale(main) ? main : DEFAULT_LOCALE;
-  const written = await findOurTrainings();
-
   const facts = toRequirementFacts(company);
 
-  const laws = listCompanyLaws(facts).flatMap(({ card }) =>
-    isTaughtHere(card, facts) && written.has(card.id)
-      ? [{ cardId: card.id, title: card.name[language] ?? card.name.en }]
-      : [],
-  );
+  const laws = listCompanyLaws(facts).flatMap(({ card, isOrdered, isUnsure }) => {
+    const trainingId = trainings.find(({ cardId }) => cardId === card.id)?.id ?? null;
+
+    return isTaughtHere(card, facts) && written.has(card.id) && (mayAdd || trainingId)
+      ? [
+          {
+            cardId: card.id,
+            isOrdered: isOrdered && !isUnsure,
+            title: card.name[language] ?? card.name.en,
+            trainingId,
+          },
+        ]
+      : [];
+  });
 
   return { language, laws };
 }
@@ -59,8 +76,8 @@ function claimSentence({ userId }: TeamsActor): Promise<boolean> {
 }
 
 /**
- * It writes nothing: the page shows what it chose, the other ways, and what each costs. It answers somebody
- * who's waiting, so an action calls it, never a page.
+ * It writes nothing: the page shows what it chose, the other ways, and what each costs. Words that say a law's course
+ * by themselves ask no model. It answers somebody who's waiting, so an action calls it, never a page.
  */
 export async function sortNeed({
   company,
@@ -91,12 +108,23 @@ export async function sortNeed({
     return { message: z.prettifyError(parsed.error), status: "invalid" };
   }
 
+  const { hasDocuments, words } = parsed.data;
+  const client = systemDb(db, organizationId);
+  const mayAdd = holdsNeed(actor, "runs");
+  const [said] = hasDocuments ? [] : await findLawCourses(client, { isSure: true, mayAdd, words });
+
+  if (said) {
+    return {
+      data: { chapters: [], language: null, law: said, title: said.title, way: "law" },
+      status: "ready",
+    };
+  }
+
   if (!(await claimSentence(actor))) {
     return { reason: "tooMany", status: "refused" };
   }
 
-  const { hasDocuments, words } = parsed.data;
-  const { language, laws } = await listLaws(organizationId);
+  const { language, laws } = await listLaws(client, { mayAdd });
   const chapters = hasDocuments ? [] : await findLibraryChapters({ language, words });
 
   const { data } = await sortTeamNeed({

@@ -1,20 +1,12 @@
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { normalizeString } from "@zoonk/utils/string";
 import { decideReach } from "../../requirements/applies-to";
 import { type LawCard, type RequirementPlace } from "../../requirements/requirement-contract";
 import { hasLessons, lawCards } from "../../requirements/requirements";
+import { isTheirOwn, listLawSubjects, toPlainWords } from "../library/law-words";
 
 export type VisitorPlace = Pick<RequirementPlace, "city" | "country" | "region">;
 
 type Matched = { cardId: string; kind: "law" } | { kind: "practice"; readyId: string };
-type Subject = LawCard["subject"];
-
-/**
- * Words that name the company's own way, rule or product. Then nothing ready teaches it, and somebody has to
- * read the whole sentence.
- */
-const THEIR_OWN =
-  /\b(?:our|new|policy|procedure|noss[oa]s?|nov[oa]s?|politica|procedimento|nuestr[oa]s?|nuev[oa]s?)\b/u;
 
 const TALKS: readonly (readonly [readyId: string, said: RegExp])[] = [
   [
@@ -51,37 +43,6 @@ const TALKS: readonly (readonly [readyId: string, said: RegExp])[] = [
   ],
 ];
 
-const LAWS: readonly (readonly [Subject, RegExp])[] = [
-  ["harassment", /\b(?:harass\w*|assedio|acoso)\b/u],
-  ["phishing", /\b(?:phish\w*|passwords?|senhas?|contrasenas?|scam emails?|golpes?)\b/u],
-  [
-    "healthPrivacy",
-    /\b(?:hipaa|patients?.? (?:privacy|data|records?|information)|health (?:information|privacy|records?))\b/u,
-  ],
-  [
-    "customerData",
-    /\b(?:gdpr|lgpd|rgpd|ccpa|(?:personal|customers?.?|clients?.?|patients?.?) data|data (?:protection|privacy)|privacy|dados (?:pessoais|(?:d[eoa]s? )?(?:clientes?|pacientes?)|de quem e paciente)|privacidade|datos (?:personales|de (?:los )?clientes)|privacidad)\b/u,
-  ],
-  ["aiAtWork", /\b(?:ai (?:at work|safely|literacy|act)|ia no trabalho|ia en el trabajo)\b/u],
-  ["safetyCommittee", /\bcipa\b/u],
-  [
-    "protectiveEquipment",
-    /\b(?:ppe|protective equipment|epis?|nr-?6|equipamentos? de protecao)\b/u,
-  ],
-  ["machines", /\b(?:nr-?12|(?:machine|machinery) safety|seguranca (?:em|com|de|das) maquinas)\b/u],
-  [
-    "food",
-    /\b(?:food (?:safety|handling|hygiene)|handling food|manipul\w+ (?:de |os )?alimentos?|boas praticas (?:na|de) cozinha)\b/u,
-  ],
-  ["fire", /\bfire (?:safety|drills?|evacuation)\b/u],
-  ["corruption", /\b(?:brib\w+|corrup\w+|suborno|soborno)\b/u],
-  ["fraud", /\bfraud (?:prevention|awareness)\b/u],
-  [
-    "safetyBasics",
-    /\b(?:(?:office|workplace|work) safety|safety (?:basics|training)|seguranca (?:do|no) trabalho|nr-?1)\b/u,
-  ],
-];
-
 const REACHES = { maybe: 1, no: 2, yes: 0 } as const;
 
 /** In a country whose states have laws of their own, a visitor whose state we don't know may be in any. */
@@ -112,11 +73,11 @@ function pickCard(cards: readonly LawCard[], { locale, place }: Asked): LawCard 
 
 /** Somebody came from a law's own page, whose button sends the course's name. Wherever they are, that's the one. */
 function findNamed(asked: Asked): LawCard | null {
-  const need = normalizeString(asked.need);
+  const need = toPlainWords(asked.need);
 
   return pickCard(
     lawCards.filter(({ name }) =>
-      Object.values(name).some((words) => normalizeString(words) === need),
+      Object.values(name).some((words) => toPlainWords(words) === need),
     ),
     asked,
   );
@@ -133,11 +94,11 @@ export function matchNeed(asked: Asked): Matched | null {
     return { cardId: named.id, kind: "law" };
   }
 
-  const need = normalizeString(asked.need);
-
-  if (THEIR_OWN.test(need)) {
+  if (isTheirOwn(asked.need)) {
     return null;
   }
+
+  const need = toPlainWords(asked.need);
 
   const talk = TALKS.find(([, said]) => said.test(need));
 
@@ -145,8 +106,8 @@ export function matchNeed(asked: Asked): Matched | null {
     return { kind: "practice", readyId: talk[0] };
   }
 
-  const [card] = LAWS.filter(([, said]) => said.test(need)).flatMap(
-    ([subject]) =>
+  const [card] = listLawSubjects(asked.need).flatMap(
+    (subject) =>
       pickCard(
         lawCards.filter((one) => one.subject === subject && rankIn(asked.place, one) < REACHES.no),
         asked,

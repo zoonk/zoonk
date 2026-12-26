@@ -1,20 +1,27 @@
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getCompanyPath } from "./company-paths";
 
 export const LIBRARY_PATH = "/courses/library";
 export const OWN_COURSES_PATH = "/settings/own-courses";
 
-/** At the chapter somebody found, whose course opens. */
+export const PART_PARAM = "part";
+export const LANGUAGE_PARAM = "language";
+
+/** `isChapter`: what somebody looked for is that chapter, so the page opens on it and not on the whole course. */
 export function getLibraryCoursePath({
   chapterId,
   company,
+  isChapter,
 }: {
   chapterId: string;
   company: string;
+  isChapter: boolean;
 }): string {
-  return getCompanyPath(company, `${LIBRARY_PATH}/${chapterId}`);
+  const path = getCompanyPath(company, `${LIBRARY_PATH}/${chapterId}`);
+  return isChapter ? `${path}?${PART_PARAM}=chapter` : path;
 }
 
-export function getShelfLanguagePath({ company, name }: { company: string; name: string }): string {
-  const query = new URLSearchParams({ subject: name }).toString();
-  return `${getCompanyPath(company, LIBRARY_PATH)}?${query}`;
+/** Goes after a company's address. */
+export function getLanguagePath(language: SupportedLocale): string {
+  return `${LIBRARY_PATH}?${LANGUAGE_PARAM}=${language}`;
 }

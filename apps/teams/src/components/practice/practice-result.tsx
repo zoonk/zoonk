@@ -1,6 +1,5 @@
 "use client";
 
-import { getFirstName } from "@/lib/first-name";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
@@ -8,6 +7,7 @@ import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Goals, OtherWords } from "./practice-parts";

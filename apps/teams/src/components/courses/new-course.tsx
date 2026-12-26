@@ -7,6 +7,7 @@ import { useRequestId } from "@/components/use-request-id";
 import { sortNeedAction, startCourseAction } from "@/lib/actions/training-actions";
 import { getDraftPath } from "@/lib/training-paths";
 import { type Sorted } from "@zoonk/core/teams/trainings/sort-need";
+import { toTitle } from "@zoonk/core/teams/try/tried";
 import { CompanyBoxButton } from "@zoonk/learn/company/problem-box";
 import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
 import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
@@ -32,6 +33,22 @@ function fromDocument({ title }: Pick<Picked, "title">): Found {
   const name = title.replace(/\.[a-z0-9]{2,5}$/iu, "").slice(0, MAX_TITLE);
   const sorted: Sorted = { chapters: [], language: null, law: null, title: name, way: "own" };
   return { sorted, words: "" };
+}
+
+/**
+ * What they typed on the page before, or a subject they pressed there: we have no course on it, or they'd be on its
+ * page. So it isn't asked again, and nobody has to read it.
+ */
+function fromNeed(need: string): Found {
+  const sorted: Sorted = {
+    chapters: [],
+    language: null,
+    law: null,
+    title: toTitle(need),
+    way: "own",
+  };
+
+  return { sorted, words: need };
 }
 
 /** What it would make is shown, with its price, before a word is written. */
@@ -61,7 +78,13 @@ export function NewCourse({
       return fromDocument(picked);
     }
 
-    return planned && planned.need === readCarriedNeed() ? planned.found : null;
+    const need = readCarriedNeed();
+
+    if (planned && planned.need === need) {
+      return planned.found;
+    }
+
+    return need ? fromNeed(need) : null;
   });
 
   // The form resets to these as it sends, so words that don't go stay in the box.

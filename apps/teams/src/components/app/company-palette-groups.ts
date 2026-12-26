@@ -4,7 +4,7 @@ import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
 import { getGivenPath, getPracticePath } from "@/lib/learn-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
 import { leadsPeople, runsCompany } from "@/lib/places";
-import { getCertificatePath, getRequirementPath } from "@/lib/required-paths";
+import { getCertificatePath, getReadyLawPath, getRequirementPath } from "@/lib/required-paths";
 import { DOCUMENTS_PATH, getDocumentPath, getDraftPath } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { type CompanySearch } from "@zoonk/core/teams/search/search-company";
@@ -139,10 +139,10 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
       label: names.practice,
     },
     {
-      items: found.required.map(({ id, title }) => ({
-        href: getRequirementPath(address, id),
+      items: found.required.map(({ cardId, id, title }) => ({
+        href: id ? getRequirementPath(address, id) : getReadyLawPath(address, cardId ?? ""),
         icon: ShieldCheckIcon,
-        id,
+        id: id ?? cardId ?? title,
         label: title,
       })),
       label: names.required,
@@ -168,24 +168,32 @@ function useFound(company: MyCompany, found: CompanySearch): PaletteGroup[] {
   ];
 }
 
-/** An answer to earlier letters keeps only what still matches, until the next one is in. */
+/**
+ * The server finds a course by what it's about too, so its answer to these words stays whole. One to earlier letters
+ * keeps only the names that still match, until the next is in.
+ */
 export function usePaletteGroups({
   company,
   found,
+  isAnswered,
   words,
 }: {
   company: MyCompany;
   found: CompanySearch | null;
+  isAnswered: boolean;
   words: string;
 }): PaletteGroup[] {
   const t = useExtracted();
   const pages = usePages(company, words);
-  const groups = [...useFound(company, found ?? NOTHING), { items: pages, label: t("Pages") }];
+  const inCompany = useFound(company, found ?? NOTHING);
 
-  return groups
-    .map(({ items, label }) => ({
-      items: searchByWords(items, { search: words, toText: (item) => item.label }),
-      label,
-    }))
-    .filter(({ items }) => items.length > 0);
+  const keepNamed = ({ items, label }: PaletteGroup): PaletteGroup => ({
+    items: searchByWords(items, { search: words, toText: (item) => item.label }),
+    label,
+  });
+
+  return [
+    ...(isAnswered ? inCompany : inCompany.map((group) => keepNamed(group))),
+    keepNamed({ items: pages, label: t("Pages") }),
+  ].filter(({ items }) => items.length > 0);
 }

@@ -1,7 +1,7 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { CourseChoice } from "@/components/library/course-choice";
 import { getCompanyPath } from "@/lib/company-paths";
-import { LIBRARY_PATH } from "@/lib/library-paths";
+import { LIBRARY_PATH, PART_PARAM } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getLibraryCourse } from "@/lib/my-library";
 import { getWritingCost } from "@/lib/my-trainings";
@@ -54,13 +54,15 @@ async function getBack({ params }: Pick<Props, "params">) {
   };
 }
 
-async function Course({ params }: Pick<Props, "params">) {
-  const [{ chapter: chapterId }, back, { address, leads, role }, answers] = await Promise.all([
-    params,
-    getBack({ params }),
-    getMyPlace({ params, place: "courses" }),
-    readCourse({ params }),
-  ]);
+async function Course({ params, searchParams }: Props) {
+  const [{ chapter: chapterId }, back, { address, leads, role }, answers, asked] =
+    await Promise.all([
+      params,
+      getBack({ params }),
+      getMyPlace({ params, place: "courses" }),
+      readCourse({ params }),
+      searchParams,
+    ]);
 
   const cost = readyOrMissing(answers.cost);
   const seen = readyOrMissing(answers.seen);
@@ -72,6 +74,7 @@ async function Course({ params }: Pick<Props, "params">) {
           chapterId={chapterId}
           company={address}
           cost={cost}
+          isChapter={asked[PART_PARAM] === "chapter"}
           mayGive={leadsPeople({ leads, role })}
           seen={seen}
         />
@@ -80,10 +83,10 @@ async function Course({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function LibraryCoursePage({ params }: Props) {
+export default function LibraryCoursePage(props: Props) {
   return (
     <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <Course params={params} />
+      <Course {...props} />
     </Suspense>
   );
 }

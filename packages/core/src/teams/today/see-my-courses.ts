@@ -3,12 +3,15 @@ import { asc, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { PRACTICE_MINUTES } from "../../practice/practice-minutes";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { readTimeZone } from "../lessons/_utils/read-returns";
 import { type Given, countMinutes, getGivenId, listLeft, outlineCourses } from "../lessons/given";
+import { readNeeds } from "../lessons/read-needs";
 import { listSavedLessons, savedLessonSchema } from "../lessons/saved-lessons";
 import { isExcusedOn } from "../required/read-excuse";
+import { WORK_NEEDS } from "../work/work-facts";
 import { byDayThenLength } from "./see-today";
 
 const courseSchema = z.object({
@@ -20,6 +23,8 @@ const courseSchema = z.object({
   lessons: z.int(),
   minutes: z.int(),
   title: z.string(),
+  /** What's first of what's left of one they were given. */
+  waitsFor: z.enum(WORK_NEEDS).nullable(),
 });
 
 export type MyCourse = z.output<typeof courseSchema>;
@@ -93,6 +98,13 @@ export const seeMyCourses = defineOwnRead({
     ]);
 
     const today = getDateInTimeZone({ date: now, timeZone });
+
+    const needs = await readNeeds({
+      now,
+      organizationId,
+      works: courses.flatMap((course) => course?.work ?? []),
+    });
+
     const given = courses.flatMap((course) => course?.work?.assignmentId ?? []);
 
     const assignments = await database.query.teamsAssignments.findMany({
@@ -108,6 +120,7 @@ export const seeMyCourses = defineOwnRead({
       .map((course) => {
         const { lessons, title, training, work } = course;
         const left = work ? listLeft(course) : lessons;
+        const theirs = (work && needs.get(work.id)) ?? [];
 
         const isExcused = work !== null && isExcusedOn(today, work);
         const isAllDone = lessons.length > 0 && lessons.every(({ part }) => part?.doneAt);
@@ -122,8 +135,9 @@ export const seeMyCourses = defineOwnRead({
           isGiven: work !== null,
           isRequired: training.cardId !== null,
           lessons: left.length,
-          minutes: countMinutes(left),
+          minutes: countMinutes(left) + (theirs.includes("practice") ? PRACTICE_MINUTES : 0),
           title,
+          waitsFor: theirs[0] ?? null,
         };
       });
 

@@ -6,7 +6,7 @@ import { searchMade } from "./search-made";
 import { searchOwn } from "./search-own";
 import { searchPeople } from "./search-people";
 
-const NOTHING_MADE = { courses: [], documents: [], practices: [], required: [] };
+const NOTHING_MADE = { courses: [], documents: [], laws: [], practices: [], required: [] };
 
 type Found = { id: string; title: string };
 
@@ -20,7 +20,8 @@ export type CompanySearch = {
   documents: (Found & { isFile: boolean })[];
   people: { id: string; name: string }[];
   practices: FoundWork[];
-  required: Found[];
+  /** Its `id` is null while it's one of ours the company hasn't put on its list. */
+  required: { cardId: string | null; id: string | null; title: string }[];
 };
 
 function joinWork<Row extends FoundWork>(mine: readonly Row[], made: readonly Row[]): Row[] {
@@ -80,6 +81,9 @@ export async function searchCompany({
       })),
       made.practices.map((practice) => ({ ...practice, isMade: true, workId: null })),
     ),
-    required: made.required,
+    required: pickFew([
+      ...made.required.map(({ id, title }) => ({ cardId: null, id, title })),
+      ...made.laws.map(({ cardId, title }) => ({ cardId, id: null, title })),
+    ]),
   };
 }

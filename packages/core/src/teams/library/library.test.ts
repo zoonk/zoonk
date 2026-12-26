@@ -50,13 +50,18 @@ describe("zoonk's courses, for a company", () => {
       ),
     ]);
 
-    const found = await get(world, { capability: searchLibrary, sent: { words: subject } });
+    const search = (words: string) =>
+      get(world, { capability: searchLibrary, sent: { words } }).then(({ courses }) => courses);
 
-    expect(found).toMatchObject([
-      { chapter: `${subject} basics`, chapters: 2, id: ours.courseId, lessons: 3 },
+    // The chapter that's about it is what's found, with its own size, and not the whole course around it.
+    await expect(search(subject)).resolves.toMatchObject([
+      {
+        chapter: { lessons: 2, title: `${subject} basics` },
+        chapters: 2,
+        id: ours.courseId,
+        lessons: 3,
+      },
     ]);
-
-    const search = (words: string) => get(world, { capability: searchLibrary, sent: { words } });
 
     await expect(search(`the malt in ${subject}`)).resolves.toMatchObject([{ id: ours.courseId }]);
     await expect(search(`${subject} for everyday spreadsheets`)).resolves.toStrictEqual([]);

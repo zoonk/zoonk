@@ -2,7 +2,6 @@
 
 import { Goals, QuietLine } from "@/components/practice/practice-parts";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
-import { getFirstName } from "@/lib/first-name";
 import { getTogetherPath } from "@/lib/try-paths";
 import { type SeenTry } from "@zoonk/core/teams/try/see-tried";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -10,6 +9,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

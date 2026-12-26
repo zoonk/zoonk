@@ -2,9 +2,10 @@
 
 import { Give } from "@/components/give/give";
 import { useLanguageName } from "@/components/given/given-title";
-import { type FoundCourse } from "@/lib/actions/library-actions";
+import { type FoundInLibrary } from "@/lib/actions/library-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLibraryCoursePath } from "@/lib/library-paths";
+import { getLawCoursePath } from "@/lib/required-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import {
   ListGroup,
@@ -18,7 +19,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection } from "@zoonk/learn/_components/page";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { BookOpenIcon, LanguagesIcon, PenLineIcon } from "lucide-react";
+import { BookOpenIcon, LanguagesIcon, PenLineIcon, ShieldCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { carryNeed } from "./carried-need";
 
@@ -65,30 +66,49 @@ export function FoundLanguage({
 }
 
 export function FoundCourses({
-  courses,
   company,
+  found: { courses, laws },
   words,
 }: {
-  courses: readonly FoundCourse[];
   company: string;
+  found: FoundInLibrary;
   words: string;
 }) {
   const t = useExtracted();
 
+  const toLessons = (count: number) =>
+    t("{count, plural, one {# lesson} other {# lessons}}", { count });
+
   return (
     <PageSection>
       <ListGroup>
+        {laws.map((law) => (
+          <ListRowLink href={getLawCoursePath(company, law)} key={law.cardId}>
+            <ListRowIcon>
+              <ShieldCheckIcon />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{law.title}</ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>{toLessons(law.lessons)}</ListRowTrailing>
+          </ListRowLink>
+        ))}
         {courses.map(({ chapter, chapterId, chapters, id, title }) => (
-          <ListRowLink href={getLibraryCoursePath({ chapterId, company })} key={id}>
+          <ListRowLink
+            href={getLibraryCoursePath({ chapterId, company, isChapter: chapter !== null })}
+            key={id}
+          >
             <ListRowIcon>
               <BookOpenIcon />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{title}</ListRowTitle>
-              {chapter && <ListRowDescription>{chapter}</ListRowDescription>}
+              <ListRowTitle>{chapter?.title ?? title}</ListRowTitle>
+              {chapter && <ListRowDescription>{title}</ListRowDescription>}
             </ListRowContent>
             <ListRowTrailing>
-              {t("{count, plural, one {# chapter} other {# chapters}}", { count: chapters })}
+              {chapter
+                ? toLessons(chapter.lessons)
+                : t("{count, plural, one {# chapter} other {# chapters}}", { count: chapters })}
             </ListRowTrailing>
           </ListRowLink>
         ))}

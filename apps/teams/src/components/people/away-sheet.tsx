@@ -2,7 +2,6 @@
 
 import { useChange } from "@/components/use-change";
 import { sayAwayAction } from "@/lib/actions/path-actions";
-import { getFirstName } from "@/lib/first-name";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -17,6 +16,7 @@ import {
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { CalendarOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";

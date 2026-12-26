@@ -5,6 +5,7 @@ import { listCompanyLaws } from "../../requirements/company-laws";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
+import { findLawCourses } from "../library/find-law-courses";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
 
 const FACES = 5;
@@ -18,6 +19,10 @@ export const seeDayOne = defineTeamsRead({
     .object({
       course: z.object({ id: uuidSchema(), isReady: z.boolean(), title: z.string() }).nullable(),
       hasLaws: z.boolean(),
+      /** The course on a law that what they typed is about, on the company's list already or not. */
+      law: z
+        .object({ cardId: z.string(), title: z.string(), trainingId: uuidSchema().nullable() })
+        .nullable(),
       laws: z.int().nonnegative(),
       need: z.string().nullable(),
       others: z.object({ names: z.array(z.string()), total: z.int().nonnegative() }),
@@ -59,6 +64,9 @@ export const seeDayOne = defineTeamsRead({
     ]);
 
     const [course] = courses;
+    const need = openedSchema.safeParse(opened?.after).data?.need ?? null;
+
+    const [law] = need ? await findLawCourses(db, { isSure: true, mayAdd: true, words: need }) : [];
     const facts = toRequirementFacts(company);
 
     return {
@@ -66,8 +74,9 @@ export const seeDayOne = defineTeamsRead({
         ? { id: course.id, isReady: course.state === "ready", title: course.title }
         : null,
       hasLaws: lawCourses > 0,
+      law: law ?? null,
       laws: listCompanyLaws(facts).filter(({ card }) => isTaughtHere(card, facts)).length,
-      need: openedSchema.safeParse(opened?.after).data?.need ?? null,
+      need,
       others: { names: names.map(({ name }) => name), total },
       situation: situation ? { id: situation.id, title: situation.title } : null,
     };

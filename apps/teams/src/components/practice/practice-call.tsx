@@ -1,6 +1,5 @@
 "use client";
 
-import { getFirstName } from "@/lib/first-name";
 import { getLineAddress } from "@/lib/practice-call-contract";
 import { CALL_MINUTES } from "@zoonk/core/practice/call/call-minutes";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
@@ -16,6 +15,7 @@ import { useCallRuns, useLiveCallRun } from "@zoonk/learn/live-call/use-live-cal
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";

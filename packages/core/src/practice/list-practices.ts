@@ -6,6 +6,7 @@ import { getProvidersFor } from "../live-calls/_utils/live-call-providers";
 import { defineOwnRead } from "../teams/access/define-teams-capability";
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere } from "../teams/access/teams-answer";
+import { findGiven, getGivenId, listLeft, outlineCourses } from "../teams/lessons/given";
 import { findUnspoken } from "./_utils/find-unspoken";
 import { readWhoAsked } from "./asked-to-show";
 import { countTimes, pickNextScene } from "./next-scene";
@@ -112,12 +113,26 @@ export const listMyPractices = defineOwnRead({
 });
 
 /** Everything a good answer needs, and nothing of what the other person hides. */
+async function readItsCourse(
+  scope: Parameters<typeof outlineCourses>[0],
+  workId: string,
+): Promise<{ givenId: string; lessonsLeft: number; title: string } | null> {
+  const given = await findGiven(scope.db, workId);
+  const [course] = given ? await outlineCourses(scope, [given]) : [];
+
+  return course
+    ? { givenId: getGivenId(course), lessonsLeft: listLeft(course).length, title: course.title }
+    : null;
+}
+
 export const seeSituation = defineOwnRead({
   input: z.strictObject({ situationId: uuidSchema(), workId: uuidSchema().nullable() }),
   name: "seeSituation",
   output: z.object({
     canCall: z.boolean(),
     canChat: z.boolean(),
+    /** The course it's a part of, which goes on with these lessons. Null for a practice given on its own. */
+    course: z.object({ givenId: uuidSchema(), lessonsLeft: z.int(), title: z.string() }).nullable(),
     goals: z.array(z.string()),
     offer: z.string(),
     person: personSchema,
@@ -126,12 +141,13 @@ export const seeSituation = defineOwnRead({
     whoAsked: z.string().nullable(),
     withColleague: z.object({ name: z.string(), relation: z.string() }),
   }),
-  run: async ({ db: client }, { situationId, workId }) => {
-    const [company, situation, timesBefore, whoAsked] = await Promise.all([
+  run: async ({ actor: { organizationId }, db: client }, { situationId, workId }) => {
+    const [company, situation, timesBefore, whoAsked, course] = await Promise.all([
       client.query.teamsCompanies.findFirst(),
       client.query.teamsSituations.findFirst({ where: { id: situationId, state: "ready" } }),
       countTimes({ db: client, tx: db }, { situationId }),
       readWhoAsked(client, workId),
+      workId ? readItsCourse({ client: db, db: client, organizationId }, workId) : null,
     ]);
 
     if (!situation) {
@@ -147,6 +163,7 @@ export const seeSituation = defineOwnRead({
     return {
       canCall: isCallable && getProvidersFor("practice").some((voice) => voice.isAvailable()),
       canChat: company?.chatsOn ?? false,
+      course,
       goals,
       offer,
       person,

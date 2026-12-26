@@ -2,10 +2,10 @@
 
 import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { useChange } from "@/components/use-change";
-import { getFirstName } from "@/lib/first-name";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { MessageCircleIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { holdMicrophone, releaseMicrophone } from "./held-call";

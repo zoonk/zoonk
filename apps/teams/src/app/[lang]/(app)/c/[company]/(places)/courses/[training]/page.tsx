@@ -17,6 +17,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getProgress, getProgressNames } from "@/lib/lead-reads";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { missing } from "@/lib/ready-or-missing";
+import { getWritten } from "@/lib/team-reads";
 import { getDraftPath, getTaughtPath } from "@/lib/training-paths";
 import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -77,13 +78,17 @@ async function readWhoHasIt(company: string, seen: Seen) {
     return null;
   }
 
-  return {
+  const written = await getWritten({ company, id: trainingId, kind: "training" });
+
+  const thing = {
     ...findWhoseDay([...started.data.people, ...notYet.data.people], today),
     id: trainingId,
     kind: "training" as const,
     minutes: null,
     title,
   };
+
+  return { thing, wrote: written.status === "ready" ? written.data : [] };
 }
 
 const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const;
@@ -152,7 +157,7 @@ function Going({
     <>
       <Progress company={company} {...seen} />
       <News company={company} news={seen.news} trainingId={trainingId} />
-      {whoHasIt && <WriteTo company={company} thing={whoHasIt} today={today} />}
+      {whoHasIt && <WriteTo company={company} isOnItsPage today={today} {...whoHasIt} />}
       {team && <ProgressNames company={company} people={team} today={today} />}
       {canTeach && <RecordRow href={getTaughtPath({ company, trainingId })} />}
       <HardSubjects

@@ -1,8 +1,9 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
-import { getFirstName } from "@/lib/first-name";
+import { getGivenPath } from "@/lib/learn-paths";
 import { type seeSituation } from "@zoonk/core/practice/list-practices";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
   ListRowContent,
   ListRowIcon,
@@ -15,6 +16,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "@zoonk/learn/shell/task-frame";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { EyeOffIcon, FlameIcon, MessageCircleOffIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -74,7 +76,7 @@ function StartBar({
 
 export function SituationScreen({
   company,
-  situation: { canCall, canChat, goals, offer, person, story, title, whoAsked },
+  situation: { canCall, canChat, course, goals, offer, person, story, title, whoAsked },
   situationId,
   workId,
 }: {
@@ -91,7 +93,11 @@ export function SituationScreen({
 
   return (
     <TaskFrame
-      exitHref={getCompanyPath(company, "/practice")}
+      exitHref={
+        course ? getGivenPath(company, course.givenId) : getCompanyPath(company, "/practice")
+      }
+      // Whoever closes it is back where they opened it, such as Today.
+      exitToApp
       footer={
         <StartBar
           canCall={canCall}
@@ -100,11 +106,25 @@ export function SituationScreen({
           sent={{ company, isHard, situationId, workId }}
         />
       }
-      headerTitle={t({
-        description: "[noun] The page of calls and chats somebody practices before the real ones.",
-        message: "Practice",
-      })}
+      headerTitle={
+        course?.title ??
+        t({
+          description:
+            "[noun] The page of calls and chats somebody practices before the real ones.",
+          message: "Practice",
+        })
+      }
     >
+      {course && course.lessonsLeft > 0 && (
+        <Eyebrow>
+          {t({
+            description:
+              "Over a conversation somebody practices at the start of a course, to see what they need before its lessons.",
+            message: "{count, plural, one {Before the lesson} other {Before the # lessons}}",
+            values: { count: course.lessonsLeft },
+          })}
+        </Eyebrow>
+      )}
       <h1 className="text-title text-balance">{title}</h1>
       <OtherPerson name={person.name} relation={person.relation} />
       <p className="text-reading leading-relaxed">

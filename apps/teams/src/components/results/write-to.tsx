@@ -2,17 +2,22 @@
 
 import { Faces } from "@/components/app/faces";
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { useDayWords } from "@/components/given/day";
+import { ByDay, useDayWords } from "@/components/given/day";
 import { NowCard } from "@/components/given/now-card";
 import { useChange } from "@/components/use-change";
+import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { CheckIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { writeToPeopleAction } from "./lead-actions";
+import { useStillHas } from "./use-still-has";
 
 const FACES = 5;
+
+type Wrote = { isSent: boolean; on: Date; personId: string; words: string };
 
 type Thing = {
   dueOn: Date | null;
@@ -62,58 +67,7 @@ export function useWritten(
   return [hello, time, ask].filter(Boolean).join(" ");
 }
 
-function useToGo({ dueOn, people }: Thing, today: Date): string {
-  const t = useExtracted();
-  const words = useDayWords(today);
-  const [first] = people;
-  const count = people.length;
-  const isToday = dueOn?.getTime() === today.getTime();
-
-  if (first && count === 1) {
-    if (isToday) {
-      return t({
-        description: "One person still has a course on its last day. {name} is that person.",
-        message: "{name} has 1 to go today",
-        values: { name: first.name },
-      });
-    }
-
-    return dueOn && dueOn > today
-      ? t({
-          description:
-            "One person still has a course. {name} is that person, and {day} a weekday or a date.",
-          message: "{name} has 1 to go by {day}",
-          values: { day: words(dueOn, "sentence"), name: first.name },
-        })
-      : t({
-          description: "One person still has a course. {name} is that person.",
-          message: "{name} has 1 to go",
-          values: { name: first.name },
-        });
-  }
-
-  if (isToday) {
-    return t({
-      description: "How many people still have a course on its last day.",
-      message: "{count, number} to go today",
-      values: { count },
-    });
-  }
-
-  return dueOn && dueOn > today
-    ? t({
-        description: "How many people still have a course. {day} is a weekday or a date.",
-        message: "{count, number} to go by {day}",
-        values: { count, day: words(dueOn, "sentence") },
-      })
-    : t({
-        description: "How many people still have a course.",
-        message: "{count, number} to go",
-        values: { count },
-      });
-}
-
-/** Once it's sent it says so, until the page is opened again: the next message is a new one. */
+/** Once it's sent it says so, and when, for as long as another about the same thing wouldn't leave. */
 export function WriteTo(props: React.ComponentProps<typeof Message>) {
   return (
     <FreshVisit>
@@ -123,27 +77,48 @@ export function WriteTo(props: React.ComponentProps<typeof Message>) {
 }
 
 /** It goes to each of them alone. */
-function Message({ company, thing, today }: { company: string; thing: Thing; today: Date }) {
+function Message({
+  company,
+  isOnItsPage = false,
+  thing,
+  today,
+  wrote,
+}: {
+  company: string;
+  isOnItsPage?: boolean;
+  thing: Thing;
+  today: Date;
+  wrote: readonly Wrote[];
+}) {
   const t = useExtracted();
+  const dayWords = useDayWords(today);
   const written = useWritten(thing, today);
-  const toGo = useToGo(thing, today);
-  const [words, setWords] = useState(written);
+  const stillHas = useStillHas()({ ...thing, isOnItsPage });
+  const { dueOn, id, kind, people } = thing;
+  const theirs = wrote.filter(({ personId }) => people.some((person) => person.id === personId));
+  const sent = new Set(theirs.filter(({ isSent: is }) => is).map(({ personId }) => personId));
+  const toWrite = people.filter((person) => !sent.has(person.id));
+  // The latest is first.
+  const [last] = theirs;
+  const isAllSent = toWrite.length === 0;
+  const [words, setWords] = useState(isAllSent && last ? last.words : written);
   const [isWriting, setIsWriting] = useState(false);
-  const [isSent, setIsSent] = useState(false);
+  const [isJustSent, setIsJustSent] = useState(false);
+  const isSent = isJustSent || isAllSent;
+  const sentOn = isJustSent || !last ? today : last.on;
   const { change, pending } = useChange();
-  const { id, kind, people } = thing;
 
   const send = () =>
     change(
       () =>
         writeToPeopleAction({
           company,
-          input: { about: { id, kind }, personIds: people.map((person) => person.id), words },
+          input: { about: { id, kind }, personIds: toWrite.map((person) => person.id), words },
         }),
       {
         onReady: () => {
           setIsWriting(false);
-          setIsSent(true);
+          setIsJustSent(true);
         },
       },
     );
@@ -154,24 +129,47 @@ function Message({ company, thing, today }: { company: string; thing: Thing; tod
         isSent ? (
           <p className="flex h-11 items-center gap-2 text-sm font-medium" role="status">
             <CheckIcon aria-hidden="true" className="text-success size-4" />
-            {t({
-              description: "A message was sent. It arrives inside people's working hours.",
-              message: "They get it in their work hours",
-            })}
+            {daysBetween(sentOn, today) === 0
+              ? t({
+                  description:
+                    "A message was sent today. It arrives inside people's working hours.",
+                  message: "Sent today. They get it in their work hours",
+                })
+              : t({
+                  description:
+                    "A message was sent on an earlier day and arrives inside people's working hours. {day} is a date, such as January 5.",
+                  message: "Sent {day}. They get it in their work hours",
+                  values: { day: dayWords(sentOn, "sentence") },
+                })}
           </p>
         ) : (
           <Button busy={pending} disabled={words.trim() === ""} onClick={send} size="lg">
             {t({
               description: "A button. Sends a message to the people counted beside it.",
               message: "{count, plural, one {Send} other {Send to the #}}",
-              values: { count: people.length },
+              values: { count: toWrite.length },
             })}
           </Button>
         )
       }
     >
       <Faces more={people.length - FACES} people={people.slice(0, FACES)} size="lg" />
-      <h2 className="text-xl font-semibold tracking-[-0.02em] text-balance">{toGo}</h2>
+      {dueOn && dueOn >= today && (
+        <Eyebrow>
+          <ByDay day={dueOn} today={today} />
+        </Eyebrow>
+      )}
+      <h2 className="text-xl font-semibold tracking-[-0.02em] text-balance">{stillHas}</h2>
+      {!isSent && last && (
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Over a message to somebody who still has a course: when the reader last wrote about it. {day} is a date, such as January 5.",
+            message: "You wrote on {day}",
+            values: { day: dayWords(last.on, "sentence") },
+          })}
+        </p>
+      )}
       {isWriting ? (
         <Textarea
           aria-label={t({ description: "A field with a message to people.", message: "Message" })}

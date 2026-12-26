@@ -56,7 +56,7 @@ A company trains its own people on any subject. The public pages are static, in 
 - **`src/lib/places.ts` is the one list of whose sidebar has what.** A page it lists draws `CompanyRootPage` and reads its company with `getMyPlace`, which answers whoever has no such page like a page that doesn't exist. A page opened from one draws `PlaceChildPage` (`@zoonk/learn/shell/place-page`).
 - **The app is in the language somebody learns in** (`TeamsPerson.language`, picked in the account menu, on the list that brought them, or by the page they joined on). `CompanyGate` opens any page again in it, and a course's title comes in the language of its lessons.
 - **Nothing private wears a lock:** it reads as closed or paid. Where it matters, the row's small line says "Only you see it", and somebody's own Zoonk is "Learn anything you want".
-- **The search finds only what somebody can already open.** Each kind comes from the rule its own page reads by (`core/teams/search`), so a new kind joins there. A new page of Settings joins `settings-places.ts`, which its list and the search share.
+- **The search finds what somebody can open,** or a law's course they can add. Each kind follows its page's rule (`core/teams/search`), and new ones join there. A new page of Settings joins `settings-places.ts`, which its list and the search share.
 - **Read who is asking inside a `Suspense`,** never at a page's top. In the browser, `useCompany` has the company on screen and what this person is there.
 - **An action that changes something calls `showChange()`,** and one that opens Stripe ends with `leaveFromAction` ([why](../sites/AGENTS.md)).
 - **A menu decides nothing.** Each page shows what one capability of `core/teams` answered, and that capability checks again who is asking.

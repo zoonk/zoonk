@@ -30,6 +30,7 @@ async function findCourses(
   });
 
   const titled = courses.map((course, index) => ({
+    cardId: course.training.cardId,
     course,
     title: titles[index] ?? course.training.title,
   }));

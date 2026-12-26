@@ -1,4 +1,5 @@
 import { ByDay, useDayWords } from "@/components/given/day";
+import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import {
   ListGroup,
@@ -21,12 +22,15 @@ export function CourseFacts({
   excuse,
   givenBy,
   lessons,
+  practice,
   today,
-}: Pick<SeenCourse, "doneOn" | "dueOn" | "excuse" | "givenBy" | "lessons" | "today">) {
+}: Pick<SeenCourse, "doneOn" | "dueOn" | "excuse" | "givenBy" | "lessons" | "practice" | "today">) {
   const t = useExtracted();
   const words = useDayWords(today);
   const toLength = useFormatDuration();
-  const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
+
+  const minutes =
+    lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + (practice ? PRACTICE_MINUTES : 0);
 
   return (
     <>
@@ -57,7 +61,7 @@ export function CourseFacts({
           })}
         </span>
       )}
-      {lessons.length > 0 && <span>{toLength(minutes)}</span>}
+      {minutes > 0 && <span>{toLength(minutes)}</span>}
     </>
   );
 }

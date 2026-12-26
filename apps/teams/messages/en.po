@@ -1822,6 +1822,15 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "{course} is ready"
 
+#. Opens a course Zoonk already has.
+#. Opens the course on this law, before any account.
+#: src/components/company/day-one.tsx
+#: src/components/courses/way-action.tsx
+#: src/components/pages/law-page.tsx
+msgctxt "Ey2NAx"
+msgid "See the course"
+msgstr "See the course"
+
 #: src/components/company/day-one.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
@@ -2210,6 +2219,12 @@ msgctxt "Iu4qOA"
 msgid "Update it"
 msgstr "Update it"
 
+#. Under a course's name: Zoonk already has it.
+#: src/components/courses/chosen-way.tsx
+msgctxt "T79QW8"
+msgid "Zoonk has it already"
+msgstr "Zoonk has it already"
+
 #. Under a course's name: it exists because a law asks companies for it.
 #: src/components/courses/chosen-way.tsx
 msgctxt "AswRkm"
@@ -2228,12 +2243,6 @@ msgstr "Each person learns it on their own Zoonk"
 msgctxt "lVLo5x"
 msgid "A conversation to practice before the real one"
 msgstr "A conversation to practice before the real one"
-
-#. Under a course's name: Zoonk already has it.
-#: src/components/courses/chosen-way.tsx
-msgctxt "T79QW8"
-msgid "Zoonk has it already"
-msgstr "Zoonk has it already"
 
 #. Under a new course's name. {files} names what it's written from.
 #: src/components/courses/chosen-way.tsx
@@ -2260,6 +2269,7 @@ msgstr "This may be a checklist or a talk, more than a course"
 #: src/components/given/given-lessons.tsx
 #: src/components/given/my-courses.tsx
 #: src/components/library/course-choice.tsx
+#: src/components/library/found-courses.tsx
 #: src/components/pages/required-page.tsx
 #: src/components/path/path-row-words.tsx
 #: src/components/required/law-library.tsx
@@ -3120,11 +3130,6 @@ msgctxt "RkDHoy"
 msgid "Choose who learns it"
 msgstr "Choose who learns it"
 
-#: src/components/courses/way-action.tsx
-msgctxt "4aXyCt"
-msgid "See what’s required"
-msgstr "See what’s required"
-
 #. Adds one of Zoonk's courses to a company's own list.
 #: src/components/courses/way-action.tsx
 #: src/components/library/course-choice.tsx
@@ -3620,6 +3625,30 @@ msgctxt "RjhLmD"
 msgid "{count, plural, =0 {Whoever joins gets it} one {Given to # person} other {Given to # people}}"
 msgstr "{count, plural, =0 {Whoever joins gets it} one {Given to # person} other {Given to # people}}"
 
+#. Part of a course at work: somebody has to teach it in person.
+#: src/components/given/asked-words.ts
+msgctxt "DlAfNm"
+msgid "A part taught in person"
+msgstr "A part taught in person"
+
+#. Part of a course at work: reading a policy and signing it.
+#: src/components/given/asked-words.ts
+msgctxt "8eZQ3t"
+msgid "Read and sign the policy"
+msgstr "Read and sign the policy"
+
+#. Part of a course at work: a paper signed by hand.
+#: src/components/given/asked-words.ts
+msgctxt "7h2nSd"
+msgid "Sign the sheet on paper"
+msgstr "Sign the sheet on paper"
+
+#. Part of a course at work: the law asks for more minutes than somebody spent in its lessons.
+#: src/components/given/asked-words.ts
+msgctxt "CR-gNs"
+msgid "A few more minutes in the lessons"
+msgstr "A few more minutes in the lessons"
+
 #. A button. Makes a course somebody took by themselves count as done for their company.
 #: src/components/given/count-it.tsx
 msgctxt "3091EZ"
@@ -3674,30 +3703,6 @@ msgstr "By {day}"
 msgctxt "Tv-_2u"
 msgid "Excused"
 msgstr "Excused"
-
-#. Part of a course at work: somebody has to teach it in person.
-#: src/components/given/given-course.tsx
-msgctxt "DlAfNm"
-msgid "A part taught in person"
-msgstr "A part taught in person"
-
-#. Part of a course at work: reading a policy and signing it.
-#: src/components/given/given-course.tsx
-msgctxt "8eZQ3t"
-msgid "Read and sign the policy"
-msgstr "Read and sign the policy"
-
-#. Part of a course at work: a paper signed by hand.
-#: src/components/given/given-course.tsx
-msgctxt "7h2nSd"
-msgid "Sign the sheet on paper"
-msgstr "Sign the sheet on paper"
-
-#. Part of a course at work: the law asks for more minutes than somebody spent in its lessons.
-#: src/components/given/given-course.tsx
-msgctxt "CR-gNs"
-msgid "A few more minutes in the lessons"
-msgstr "A few more minutes in the lessons"
 
 #. [completion-status] Indicates that a learning item, task, or preparation step is finished.
 #. [completion-status] Somebody did this.
@@ -3769,13 +3774,6 @@ msgstr "What changed: {title}"
 msgctxt "pwDt1f"
 msgid "Everyone who still has it gets the new day."
 msgstr "Everyone who still has it gets the new day."
-
-#. What a course takes.
-#: src/components/given/my-courses.tsx
-#: src/components/today/today-list.tsx
-msgctxt "CHzxjj"
-msgid "{count, plural, one {# lesson} other {# lessons}}, {length}"
-msgstr "{count, plural, one {# lesson} other {# lessons}}, {length}"
 
 #: src/components/given/my-courses.tsx
 msgctxt "BwmLVN"
@@ -3879,6 +3877,24 @@ msgstr "{count, plural, one {# person started, and can finish it.} other {# peop
 msgctxt "4og6W0"
 msgid "Nobody new gets it."
 msgstr "Nobody new gets it."
+
+#. What a course has left: a conversation to practice, then lessons. {length} is all of it together, such as 17 min.
+#: src/components/given/use-whats-left.ts
+msgctxt "uqzyJL"
+msgid "1 conversation, {count, plural, one {# lesson} other {# lessons}}, {length}"
+msgstr "1 conversation, {count, plural, one {# lesson} other {# lessons}}, {length}"
+
+#. All a course has left, once its lessons are done: a conversation to practice. {length} is how long it takes, such as 5 min.
+#: src/components/given/use-whats-left.ts
+msgctxt "HvGCbw"
+msgid "1 conversation left, {length}"
+msgstr "1 conversation left, {length}"
+
+#. What a course takes.
+#: src/components/given/use-whats-left.ts
+msgctxt "CHzxjj"
+msgid "{count, plural, one {# lesson} other {# lessons}}, {length}"
+msgstr "{count, plural, one {# lesson} other {# lessons}}, {length}"
 
 #. On the teams' site: a company asks for training on any subject. <em> marks the part on its own line.
 #. On the page about courses: a company asks for training on any subject. <em> marks the part on its own line.
@@ -4790,6 +4806,12 @@ msgctxt "NMC2Vb"
 msgid "How much of it to give"
 msgstr "How much of it to give"
 
+#. Title over subjects Zoonk has no course on yet and writes one for whoever asks, such as Excel for everyday work.
+#: src/components/library/course-ideas.tsx
+msgctxt "Vo6EPn"
+msgid "We can write these"
+msgstr "We can write these"
+
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
 msgctxt "fETJy5"
@@ -4812,6 +4834,12 @@ msgstr "Search Zoonk’s courses"
 msgctxt "HngiDM"
 msgid "Any subject…"
 msgstr "Any subject…"
+
+#. [language-subject] Title over languages a company can give its people to learn, such as English for work.
+#: src/components/library/library-search.tsx
+msgctxt "languagesToLearn"
+msgid "Languages"
+msgstr "Languages"
 
 #: src/components/library/who-form.tsx
 msgctxt "NZ2-gI"
@@ -5196,12 +5224,6 @@ msgstr "{law} <em>{name}</em>"
 msgctxt "_24mYO"
 msgid "The training a company has to give, and how many people took each."
 msgstr "The training a company has to give, and how many people took each."
-
-#. Opens the course on this law, before any account.
-#: src/components/pages/law-page.tsx
-msgctxt "Ey2NAx"
-msgid "See the course"
-msgstr "See the course"
 
 #. Opens a law's official text, on the government's site.
 #: src/components/pages/law-page.tsx
@@ -6560,10 +6582,8 @@ msgstr "not in yet"
 
 #. At the end of a person's row: how many things they have left to do.
 #. Under a course: how many people still have it.
-#. How many people still have a course.
 #: src/components/people/person-rows.tsx
 #: src/components/results/decisions.tsx
-#: src/components/results/write-to.tsx
 msgctxt "nSETh9"
 msgid "{count, number} to go"
 msgstr "{count, number} to go"
@@ -6808,7 +6828,6 @@ msgstr "{count, plural, one {Send} other {Send to the #}}"
 
 #. A message was sent. It arrives inside people's working hours.
 #: src/components/people/write-sheet.tsx
-#: src/components/results/write-to.tsx
 msgctxt "Hrr0_-"
 msgid "They get it in their work hours"
 msgstr "They get it in their work hours"
@@ -7582,6 +7601,12 @@ msgstr "Start call"
 msgctxt "v8lolG"
 msgid "Start chat"
 msgstr "Start chat"
+
+#. Over a conversation somebody practices at the start of a course, to see what they need before its lessons.
+#: src/components/practice/situation-screen.tsx
+msgctxt "pPbvco"
+msgid "{count, plural, one {Before the lesson} other {Before the # lessons}}"
+msgstr "{count, plural, one {Before the lesson} other {Before the # lessons}}"
 
 #. A switch before a practice: the other person is angrier from the start.
 #: src/components/practice/situation-screen.tsx
@@ -9850,6 +9875,30 @@ msgctxt "2LopRr"
 msgid "{tool} suggests {count, plural, one {# thing} other {# things}}"
 msgstr "{tool} suggests {count, plural, one {# thing} other {# things}}"
 
+#. On a course's page: one person hasn't finished it. {name} is that person.
+#: src/components/results/use-still-has.ts
+msgctxt "ItBN8i"
+msgid "{name} still has it"
+msgstr "{name} still has it"
+
+#. One person hasn't finished a course. {name} is that person and {title} the course.
+#: src/components/results/use-still-has.ts
+msgctxt "p6SV-p"
+msgid "{name} still has “{title}”"
+msgstr "{name} still has “{title}”"
+
+#. On a course's page: how many people haven't finished it.
+#: src/components/results/use-still-has.ts
+msgctxt "bwY9r-"
+msgid "{count, plural, one {# person still has} other {# people still have}} it"
+msgstr "{count, plural, one {# person still has} other {# people still have}} it"
+
+#. How many people haven't finished a course. {title} is the course.
+#: src/components/results/use-still-has.ts
+msgctxt "JaH0iT"
+msgid "{count, plural, one {# person still has} other {# people still have}} “{title}”"
+msgstr "{count, plural, one {# person still has} other {# people still have}} “{title}”"
+
 #. Ends a short message from whoever leads somebody.
 #: src/components/results/write-to.tsx
 msgctxt "BVkKg6"
@@ -9874,35 +9923,23 @@ msgctxt "DW4XlT"
 msgid "Hi! You still have “{title}”."
 msgstr "Hi! You still have “{title}”."
 
-#. One person still has a course on its last day. {name} is that person.
+#. A message was sent today. It arrives inside people's working hours.
 #: src/components/results/write-to.tsx
-msgctxt "Zzqb3G"
-msgid "{name} has 1 to go today"
-msgstr "{name} has 1 to go today"
+msgctxt "JhWZsc"
+msgid "Sent today. They get it in their work hours"
+msgstr "Sent today. They get it in their work hours"
 
-#. One person still has a course. {name} is that person, and {day} a weekday or a date.
+#. A message was sent on an earlier day and arrives inside people's working hours. {day} is a date, such as January 5.
 #: src/components/results/write-to.tsx
-msgctxt "LTApNh"
-msgid "{name} has 1 to go by {day}"
-msgstr "{name} has 1 to go by {day}"
+msgctxt "K-IvaR"
+msgid "Sent {day}. They get it in their work hours"
+msgstr "Sent {day}. They get it in their work hours"
 
-#. One person still has a course. {name} is that person.
+#. Over a message to somebody who still has a course: when the reader last wrote about it. {day} is a date, such as January 5.
 #: src/components/results/write-to.tsx
-msgctxt "bcfo_E"
-msgid "{name} has 1 to go"
-msgstr "{name} has 1 to go"
-
-#. How many people still have a course on its last day.
-#: src/components/results/write-to.tsx
-msgctxt "CZ5gu6"
-msgid "{count, number} to go today"
-msgstr "{count, number} to go today"
-
-#. How many people still have a course. {day} is a weekday or a date.
-#: src/components/results/write-to.tsx
-msgctxt "JN7s11"
-msgid "{count, number} to go by {day}"
-msgstr "{count, number} to go by {day}"
+msgctxt "peYEdX"
+msgid "You wrote on {day}"
+msgstr "You wrote on {day}"
 
 #. A button. Lets somebody change the words of a message.
 #: src/components/results/write-to.tsx
