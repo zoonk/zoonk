@@ -42,6 +42,7 @@ async function Taught({ params, place }: Props) {
     <PlaceChildPage back={{ href: back, label: required.title }} title={title}>
       <FreshVisit>
         <RecordTaught
+          asked={required.lawGiving?.asked ?? []}
           back={back}
           company={company}
           groups={groups
@@ -51,6 +52,7 @@ async function Taught({ params, place }: Props) {
           people={required.missing
             .filter(({ excused, id }) => !excused && id !== required.selfId)
             .map(({ id, name }) => ({ id, name }))}
+          saidGroups={required.saidGroups}
           selfId={required.selfId}
           title={required.title}
           today={toIsoDay(required.today)}

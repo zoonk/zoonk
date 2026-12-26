@@ -51,6 +51,7 @@ const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefin
   ["minutes", ({ minutes }) => minutes?.toString()],
   ["passed", ({ passed }) => (passed === null ? null : toYes(passed))],
   ["valid_until", ({ validUntil }) => validUntil],
+  ["law", ({ law }) => law],
   ["law_asks_until", ({ keepUntil }) => keepUntil],
   ["source", ({ source }) => source],
   ["signed", ({ signed }) => signed?.how],

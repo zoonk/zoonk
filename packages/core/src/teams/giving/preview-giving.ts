@@ -15,6 +15,7 @@ import { getWorkingMoment, pickWorkingHours } from "../messages/working-hours";
 import { BY_NAME } from "../people/_utils/after-person";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { readSaidGroups, saidGroupsSchema } from "../required/_utils/said-groups";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { findWhatWaits } from "../work/give-missing";
 import {
@@ -23,6 +24,7 @@ import {
   givenThingSchema,
   givenToSchema,
 } from "./_utils/give-contract";
+import { findGivenLaw } from "./_utils/law-giving";
 import { checkTargets, reachedWhere } from "./_utils/reach-people";
 
 const FACES = 3;
@@ -231,6 +233,8 @@ export const previewGiving = defineTeamsRead({
     otherLanguages: z.array(z.string()),
     people: z.int(),
     practice: z.enum(["chat", "phone"]).nullable(),
+    /** Of the people it goes to, whom the company already said a law's question of. */
+    saidGroups: saidGroupsSchema,
     /** Whoever was picked by name and starts on a day ahead, which is when they get it. */
     starting: z.array(namedSchema.extend({ firstDay: z.date(), hasIt: z.boolean() })),
     whoHaveIt: z.int(),
@@ -304,7 +308,7 @@ export const previewGiving = defineTeamsRead({
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
 
-    const [having, starting, hears] = await Promise.all([
+    const [having, starting, hears, saidGroups] = await Promise.all([
       countHaving(client, { people, what }),
       findStarting(client, { now, organizationId: actor.organizationId, to, what }),
       findWhoHears(client, {
@@ -313,6 +317,9 @@ export const previewGiving = defineTeamsRead({
         now,
         personIds: people.map(({ id }) => id),
       }),
+      findGivenLaw(client, "trainingId" in what ? what : {}).then((law) =>
+        readSaidGroups(client, { law, where: reachedWhere(to) }),
+      ),
     ]);
 
     return {
@@ -328,6 +335,7 @@ export const previewGiving = defineTeamsRead({
         editions.length === 0 ? [] : company.languages.filter((language) => !known.has(language)),
       people: people.length - having,
       practice: pickChannel({ isByChat, isByPhone }),
+      saidGroups,
       starting,
       whoHaveIt: having,
     };

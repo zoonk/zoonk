@@ -1,6 +1,11 @@
 import { type TeamsCompany, type TeamsTraining } from "@zoonk/db";
 import { type Clock, findRoundEnd, getClock, listGroups } from "../../requirements/clocks";
-import { type Activity, type LawCard, isActivity } from "../../requirements/requirement-contract";
+import {
+  type Activity,
+  type LawCard,
+  type LawGroup,
+  isActivity,
+} from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { type LawReader, type Place, holdsIn, readAs } from "../../requirements/where";
 
@@ -62,32 +67,43 @@ function findLawHeld(
   return law && holdsIn(law.card.places, place) !== "no" ? law : null;
 }
 
+/** `said` is what the company said of them that a law asks about, such as being under 18. */
+type InLaw = { lawGroup: string | null; said: readonly string[] };
+
 /**
  * Of one person, in one law. `lawGroup` is what whoever gave it said they are. Without it they're one of the first
- * group, and leading a team is the only other thing we know of anybody.
+ * group, beside any the company said they are. Leading a team is the only other thing we know of
+ * anybody.
  */
 export function toPersonReader(
   { card, reader }: ReadLaw,
-  { lawGroup, leads }: { lawGroup: string | null; leads: boolean },
+  { lawGroup, leads, said }: InLaw & { leads: boolean },
 ): LawReader {
   const groups = listGroups(card, reader);
-  const main = groups.find(({ id }) => id === lawGroup) ?? groups.find((group) => !group.leads);
+  const listed = groups.filter(({ question }) => !question);
+  const first = listed.find((group) => !group.leads);
+  const given = listed.find(({ id }) => id === lawGroup) ?? first;
+  const isAsked = ({ id, question }: LawGroup) => question !== undefined && said.includes(id);
 
   return {
     ...reader,
-    groups: groups.filter((group) => group === main || (leads && group.leads)).map(({ id }) => id),
+    groups: groups
+      .filter(
+        (group) => group === given || (leads && group.leads) || (given === first && isAsked(group)),
+      )
+      .map(({ id }) => id),
   };
 }
 
 /** What a law says today of when somebody takes it again. Nothing, where the company isn't in any of its places. */
 export function readLawRound(
   company: PlacedCompany,
-  { lawGroup, training }: { lawGroup: string | null; training: TrackedLaw | null | undefined },
+  { lawGroup, said, training }: InLaw & { training: TrackedLaw | null | undefined },
 ): LawRound {
   const law = findLawHeld(company, training);
 
   return law
-    ? getClock(law.card, toPersonReader(law, { lawGroup, leads: false }))
+    ? getClock(law.card, toPersonReader(law, { lawGroup, leads: false, said }))
     : { everyMonths: null, monthsAtFirst: null, season: null };
 }
 

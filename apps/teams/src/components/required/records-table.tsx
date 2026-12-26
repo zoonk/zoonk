@@ -1,6 +1,6 @@
+import { isOnlySigned } from "@/lib/record-kind";
 import { type ProofRecord } from "@zoonk/core/teams/proof/inspector";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { useFormatRange } from "@zoonk/learn/_utils/range";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@zoonk/ui/components/table";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import {
   useLanguageName,
   useRecordDay,
@@ -21,68 +21,33 @@ import {
 
 type RenderAction = (record: ProofRecord) => React.ReactNode;
 
-type Column = { head: string; isDay?: boolean; read: (record: ProofRecord) => string };
+/** `isExtra`: what somebody who only asked who took it, when and by whom doesn't read. */
+type Column = {
+  head: string;
+  isDay?: boolean;
+  isExtra?: boolean;
+  read: (record: ProofRecord) => string;
+};
 
-/** By a text's hash, its place in the file that has them all. */
-export type TextNumbers = ReadonlyMap<string, number>;
+/** By whom, in a few words: the teacher in a room, or us. */
+function useTeacher(): (record: ProofRecord) => string {
+  const shows = useRecordShows();
 
-const NO_TEXTS: TextNumbers = new Map();
-
-/** Numbers that follow each other are one range. */
-function toRuns(numbers: readonly number[]): { from: number; to: number }[] {
-  const all = new Set(numbers);
-  const ends = numbers.filter((number) => !all.has(number + 1));
-
-  return numbers
-    .filter((number) => !all.has(number - 1))
-    .map((from, index) => ({ from, to: ends[index] ?? from }));
+  return (record) =>
+    record.taught?.by ||
+    (record.source === "here" && !isOnlySigned(record) ? "Zoonk" : shows(record));
 }
 
-function useSignedText(numberOf: TextNumbers): (record: ProofRecord) => string {
-  const t = useExtracted();
-  const signed = useSignedWords();
-
-  return (record) => {
-    const number = numberOf.get(record.signed?.textHash ?? "");
-
-    return number
-      ? t({
-          description:
-            "How and when somebody signed a policy, such as “June 1, 2026, with a tap”, and the number of the text they signed, which is further down.",
-          message: "{signed}, text {number, number}",
-          values: { number, signed: signed(record) },
-        })
-      : signed(record);
-  };
-}
-
-/** What they signed is named beside the signature. */
-function useTaughtTexts(numberOf: TextNumbers): (record: ProofRecord) => string {
-  const format = useFormatter();
-  const formatRange = useFormatRange();
-
-  return ({ signed, textHashes }) => {
-    const numbers = textHashes
-      .filter((hash) => hash !== signed?.textHash)
-      .flatMap((hash) => numberOf.get(hash) ?? [])
-      .toSorted((a, b) => a - b);
-
-    return toRuns(numbers)
-      .map(({ from, to }) => formatRange(format.number(from), format.number(to)))
-      .join(", ");
-  };
-}
-
-function useColumns(numberOf: TextNumbers): Column[] {
+function useColumns({ isShort }: { isShort: boolean }): Column[] {
   const t = useExtracted();
   const day = useRecordDay();
   const language = useLanguageName();
   const signIn = useSignInName();
-  const signed = useSignedText(numberOf);
-  const texts = useTaughtTexts(numberOf);
+  const signed = useSignedWords();
+  const teacher = useTeacher();
   const locale = useAppLocale();
 
-  return [
+  const columns: Column[] = [
     {
       head: t({
         description:
@@ -105,12 +70,24 @@ function useColumns(numberOf: TextNumbers): Column[] {
       isDay: true,
       read: ({ validUntil }) => day(validUntil),
     },
+    ...(isShort
+      ? [
+          {
+            head: t({
+              description: "Label of a field: the person who taught a training in a room.",
+              message: "Taught by",
+            }),
+            read: teacher,
+          },
+        ]
+      : []),
     {
       head: t({
         description: "[step-kind] Over whether people passed a training's test.",
         id: "trainingTest",
         message: "Test",
       }),
+      isExtra: true,
       read: ({ passed }) =>
         passed
           ? t({ description: "Beside somebody who passed a course's test.", message: "Passed" })
@@ -118,20 +95,15 @@ function useColumns(numberOf: TextNumbers): Column[] {
     },
     {
       head: t({ description: "Over how and when people signed a training.", message: "Signed" }),
+      isExtra: true,
       read: signed,
-    },
-    {
-      head: t({
-        description: "Over the numbers of the texts people were taught, which are further down.",
-        message: "Texts",
-      }),
-      read: texts,
     },
     {
       head: t({
         description: "[language-label] Over the language somebody took a training in.",
         message: "Language",
       }),
+      isExtra: true,
       read: (record) => language(record.language),
     },
     {
@@ -139,9 +111,12 @@ function useColumns(numberOf: TextNumbers): Column[] {
         description: "Over how people signed in to take a training, such as Google.",
         message: "Logged in with",
       }),
+      isExtra: true,
       read: ({ signedInWith }) => signIn(signedInWith),
     },
   ];
+
+  return columns.filter(({ isExtra }) => !isShort || !isExtra);
 }
 
 function Who({ record }: { record: ProofRecord }) {
@@ -175,14 +150,14 @@ function Corrected({ why }: { why: string }) {
  * is off the edge.
  */
 export function RecordsTable({
+  isShort = false,
   name,
-  numberOf = NO_TEXTS,
   records,
   renderAction,
 }: {
+  /** Who, when, until when and by whom, and nothing else that was kept. */
+  isShort?: boolean;
   name: string;
-  /** Only where the texts are there too. */
-  numberOf?: TextNumbers;
   records: readonly ProofRecord[];
   /** Only whoever runs training can do something with a record. */
   renderAction?: RenderAction;
@@ -190,7 +165,7 @@ export function RecordsTable({
   const t = useExtracted();
   const shows = useRecordShows();
 
-  const columns = useColumns(numberOf).filter(({ read }) =>
+  const columns = useColumns({ isShort }).filter(({ read }) =>
     records.some((record) => read(record) !== ""),
   );
 
@@ -217,7 +192,9 @@ export function RecordsTable({
           >
             <TableCell className="whitespace-normal max-sm:col-span-2 max-sm:p-0 max-sm:pe-10 sm:min-w-44 print:min-w-0">
               <Who record={record} />
-              <span className="text-muted-foreground block text-xs">{shows(record)}</span>
+              {!isShort && (
+                <span className="text-muted-foreground block text-xs">{shows(record)}</span>
+              )}
               {record.corrected && <Corrected why={record.corrected} />}
             </TableCell>
             {columns.map(({ head, isDay, read }) => (

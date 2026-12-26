@@ -5,7 +5,7 @@ import { chunk } from "@zoonk/utils/chunk";
 import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
-import { getClock, getSoonestClock } from "../../../requirements/clocks";
+import { getClock } from "../../../requirements/clocks";
 import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
@@ -13,9 +13,9 @@ import { findLaw, findLawEnd, toPersonReader, toPlace } from "../../required/law
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
 import { isFirstClass } from "../../work/_utils/first-class";
 import { getKeptFor } from "../../work/_utils/kept-for";
+import { keepLaw } from "../../work/_utils/kept-law";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
-import { keepCard } from "../../work/_utils/write-proof";
 import { giveMissing } from "../../work/give-missing";
 
 type OutsideProof = {
@@ -102,14 +102,18 @@ export async function addOutsideProofs(
     await Promise.all(
       trainings.map(async (training) => {
         const law = findLaw(company, training);
-        return [training.id, law && { ...law, hash: await keepCard(db, law.card) }] as const;
+
+        return [
+          training.id,
+          law && { ...law, hash: await keepLaw(db, { ...law, taught: [] }) },
+        ] as const;
       }),
     ),
   );
 
   type Law = NonNullable<ReturnType<(typeof laws)["get"]>>;
 
-  /** By the group somebody said they're in. With none said, by the soonest of them all. */
+  /** By the group somebody said they're in. With none said they're most people, whose interval is the first one's. */
   const findEnd = (
     law: Law,
     {
@@ -124,10 +128,9 @@ export async function addOutsideProofs(
 
     const leads = person.groups.some((group) => group.leads);
 
-    const clocks =
-      theirs.length > 0
-        ? theirs.map((lawGroup) => getClock(law.card, toPersonReader(law, { lawGroup, leads })))
-        : [getSoonestClock(law.card, law.reader)];
+    const clocks = (theirs.length > 0 ? theirs : [null]).map((lawGroup) =>
+      getClock(law.card, toPersonReader(law, { lawGroup, leads, said: person.lawGroups })),
+    );
 
     const isFirst = isFirstClass(
       { doneOn, lawGroup: null, trainingId },

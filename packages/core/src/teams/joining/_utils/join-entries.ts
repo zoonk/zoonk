@@ -78,6 +78,7 @@ async function joinFacts(
       inviteEndsAt: invited.inviteEndsAt,
       inviteUsedAt: invited.inviteUsedAt,
       language: kept.language ?? gone.language,
+      lawGroups: [...new Set([...kept.lawGroups, ...gone.lawGroups])],
       linkId: kept.linkId ?? gone.linkId,
       name: invited.name,
       number: kept.number ?? gone.number,

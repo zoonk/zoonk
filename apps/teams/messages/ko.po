@@ -3444,6 +3444,40 @@ msgctxt "PTotAi"
 msgid "A page for each person, or a spreadsheet"
 msgstr "구성원별 페이지 또는 스프레드시트"
 
+#. The answer so far to a question about a group of people, such as “Is anybody under 18?”.
+#. Who at a company may do something.
+#. A button. Unmarks every person of a list.
+#: src/components/give/asked-groups.tsx
+#: src/components/library/who-words.ts
+#: src/components/people/listed-people.tsx
+msgctxt "ZPunf4"
+msgid "Nobody"
+msgstr "아무도 없음"
+
+#. A switch: people take a course again every so many months.
+#: src/components/give/give-again.tsx
+msgctxt "KxZ2R-"
+msgid "Do it again"
+msgstr "주기적으로 반복"
+
+#. How often people take a course again.
+#. How often people take a training a law asks for.
+#: src/components/give/give-again.tsx
+#: src/components/laws/law-rules.tsx
+msgctxt "dJ-iiX"
+msgid "How often"
+msgstr "반복 주기"
+
+#: src/components/give/give-again.tsx
+msgctxt "dvuVNf"
+msgid "{count, plural, one {Every year} other {Every # years}}"
+msgstr "{count, plural, =1 {매년} other {#년마다}}"
+
+#: src/components/give/give-again.tsx
+msgctxt "1RMATr"
+msgid "{count, plural, one {Every month} other {Every # months}}"
+msgstr "{count, plural, =1 {매월} other {#개월마다}}"
+
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
 #: src/components/path/give-month.tsx
@@ -3480,30 +3514,6 @@ msgstr "{count, plural, other {#명에게 배정하기}}"
 msgctxt "LYPK0R"
 msgid "{count, plural, one {Next, # question} other {Next, # questions}}"
 msgstr "{count, plural, other {다음, 질문 #개}}"
-
-#. A switch: people take a course again every so many months.
-#: src/components/give/give-form.tsx
-msgctxt "KxZ2R-"
-msgid "Do it again"
-msgstr "주기적으로 반복"
-
-#. How often people take a course again.
-#. How often people take a training a law asks for.
-#: src/components/give/give-form.tsx
-#: src/components/laws/law-rules.tsx
-msgctxt "dJ-iiX"
-msgid "How often"
-msgstr "반복 주기"
-
-#: src/components/give/give-form.tsx
-msgctxt "dvuVNf"
-msgid "{count, plural, one {Every year} other {Every # years}}"
-msgstr "{count, plural, =1 {매년} other {#년마다}}"
-
-#: src/components/give/give-form.tsx
-msgctxt "1RMATr"
-msgid "{count, plural, one {Every month} other {Every # months}}"
-msgstr "{count, plural, =1 {매월} other {#개월마다}}"
 
 #. A switch: people who join a team later get it too. {name} is the team.
 #: src/components/give/give-form.tsx
@@ -5216,14 +5226,6 @@ msgstr "어떤 주제든…"
 msgctxt "NZ2-gI"
 msgid "Which teams"
 msgstr "팀 선택"
-
-#. Who at a company may do something.
-#. A button. Unmarks every person of a list.
-#: src/components/library/who-words.ts
-#: src/components/people/listed-people.tsx
-msgctxt "ZPunf4"
-msgid "Nobody"
-msgstr "아무도 없음"
 
 #. Who at a company may do something.
 #: src/components/library/who-words.ts
@@ -8748,6 +8750,7 @@ msgstr "교육 장소"
 #: src/components/required/certificate-view.tsx
 #: src/components/required/correct-record.tsx
 #: src/components/required/record-taught.tsx
+#: src/components/required/records-table.tsx
 #: src/components/required/sheet-to-sign.tsx
 #: src/lib/proof-pages.ts
 msgctxt "nSDl-2"
@@ -9820,6 +9823,12 @@ msgctxt "VbRnqJ"
 msgid "Each line says what was kept. How somebody was logged in shows that their account finished the course, not who was looking at the screen."
 msgstr "각 줄에는 보관된 기록이 표시돼요. 로그인 방식은 해당 구성원의 계정으로 코스를 완료했다는 것을 보여 줄 뿐, 실제로 누가 화면을 보고 있었는지는 보여 주지 않아요."
 
+#. Over the exact words of the courses and policies people were shown.
+#: src/components/required/proof-document.tsx
+msgctxt "uGPA9M"
+msgid "What they were taught, word for word"
+msgstr "교육 내용 원문"
+
 #. The day a file of training records was made.
 #: src/components/required/proof-document.tsx
 #: src/lib/proof-pages.ts
@@ -9832,19 +9841,6 @@ msgstr "작성일: {day}"
 msgctxt "-XbU74"
 msgid "from {from} to {to}"
 msgstr "{from}부터 {to}까지"
-
-#. Over the exact words of the courses and policies people were shown.
-#: src/components/required/proof-document.tsx
-msgctxt "uGPA9M"
-msgid "What they were taught, word for word"
-msgstr "교육 내용 원문"
-
-#. Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.
-#: src/components/required/proof-document.tsx
-#: src/lib/proof-pages.ts
-msgctxt "oex_Q_"
-msgid "Text {number, number}"
-msgstr "지문 {number, number}"
 
 #. Shows the records of every training people have to take, by law or by the company's own rule.
 #: src/components/required/proof-filters.tsx
@@ -9883,6 +9879,12 @@ msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "대면 교육 이수자 기록하기"
 
+#. A button. Records a training that a person taught in a room.
+#: src/components/required/record-taught.tsx
+msgctxt "aiKVsX"
+msgid "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
+msgstr "{count, plural, =0 {기록하기} other {#명 기록하기}}"
+
 #. Whoever leads a team recorded their own training.
 #: src/components/required/record-taught.tsx
 #: src/components/required/waiting-sheets.tsx
@@ -9895,12 +9897,6 @@ msgstr "본인의 교육은 다른 사람이 기록해야 해요."
 msgctxt "88_rsn"
 msgid "Photo of the signed sheet"
 msgstr "서명된 명단 사진"
-
-#. A button. Records a training that a person taught in a room.
-#: src/components/required/record-taught.tsx
-msgctxt "aiKVsX"
-msgid "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
-msgstr "{count, plural, =0 {기록하기} other {#명 기록하기}}"
 
 #. How somebody signed in: with a code sent to their email.
 #: src/components/required/record-words.ts
@@ -9983,12 +9979,6 @@ msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, 이름 입력으로 서명"
 
-#. How and when somebody signed a policy, such as “June 1, 2026, with a tap”, and the number of the text they signed, which is further down.
-#: src/components/required/records-table.tsx
-msgctxt "BcuWGY"
-msgid "{signed}, text {number, number}"
-msgstr "{signed}, 본문 {number, number}"
-
 #. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
 #: src/components/required/records-table.tsx
 msgctxt "PteTGh"
@@ -10008,12 +9998,6 @@ msgstr "유효 기한"
 msgctxt "oW2jG6"
 msgid "Signed"
 msgstr "서명"
-
-#. Over the numbers of the texts people were taught, which are further down.
-#: src/components/required/records-table.tsx
-msgctxt "hgINLF"
-msgid "Texts"
-msgstr "지문"
 
 #. Over how people signed in to take a training, such as Google.
 #: src/components/required/records-table.tsx
@@ -10252,6 +10236,12 @@ msgstr "인쇄하기"
 msgctxt "mH4G94"
 msgid "Who was there"
 msgstr "참석한 사람"
+
+#. A switch over a list of who took which training, before printing it. On, everything kept of each record comes with it, and the lessons word for word.
+#: src/components/required/with-everything.tsx
+msgctxt "tQSVyN"
+msgid "Add signatures, tests and every lesson"
+msgstr ""
 
 #. Label of a field: where in a workplace people find a paper, such as a safety plan in a binder.
 #: src/components/required/words-sheet.tsx
@@ -11193,6 +11183,18 @@ msgctxt "Z0-ij6"
 msgid "Only you see how it went. Your team’s stay theirs too"
 msgstr "결과는 나만 볼 수 있어요. 팀원들의 결과도 각자 본인만 볼 수 있어요"
 
+#. At the end of a row of American states, each with its own law on a training: every state that has none of its own.
+#: src/components/try/whose-law.tsx
+msgctxt "NK--AT"
+msgid "Another state"
+msgstr ""
+
+#. Name of a row of states, each with its own law on one training. The one picked is whose course is on the page.
+#: src/components/try/whose-law.tsx
+msgctxt "w5AiVr"
+msgid "Whose law"
+msgstr ""
+
 #: src/lib/history-words.ts
 msgctxt "history.0JtpUD"
 msgid "{tool}, for {name}"
@@ -12047,6 +12049,12 @@ msgctxt "GfxY0C"
 msgid "Train your team on anything."
 msgstr "우리 팀 교육, 어떤 주제든."
 
+#. Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.
+#: src/lib/proof-pages.ts
+msgctxt "oex_Q_"
+msgid "Text {number, number}"
+msgstr "지문 {number, number}"
+
 #: src/lib/proof-pages.ts
 msgctxt "hS4QN3"
 msgid "By hand on a screen"
@@ -12073,6 +12081,12 @@ msgstr "서명을 요청한 문구 원문"
 msgctxt "E2XS4z"
 msgid "Taught elsewhere"
 msgstr "다른 곳에서 받은 교육"
+
+#. Beside the name of the law a training was for, such as “Labor Law 201-g”.
+#: src/lib/proof-pages.ts
+msgctxt "7Bakic"
+msgid "The law"
+msgstr ""
 
 #: src/lib/proof-pages.ts
 msgctxt "oQ-Zj-"

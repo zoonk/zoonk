@@ -14,6 +14,7 @@ import { toLawPointKey } from "./_utils/law-lessons";
 import { readLaw } from "./_utils/read-law";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { rulesSchema } from "./_utils/rules-schema";
+import { readSaidGroups, saidGroupsSchema } from "./_utils/said-groups";
 import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
 import { wayHereSchema } from "./_utils/way-taught";
@@ -116,6 +117,7 @@ export const readRequired = defineTeamsRead({
           .nullable(),
       }),
     rules: rulesSchema.nullable(),
+    saidGroups: saidGroupsSchema,
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
     taught: wayHereSchema,
@@ -149,7 +151,7 @@ export const readRequired = defineTeamsRead({
     const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, named, left, notForHere, there, loose] = await Promise.all([
+    const [coverage, named, left, notForHere, there, loose, saidGroups] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
       readWhatsLeft(db, {
@@ -162,6 +164,7 @@ export const readRequired = defineTeamsRead({
         : null,
       db.countThere(),
       law && runs ? listLooseFor(db, { card: law.card, title: training.title }) : [],
+      readSaidGroups(db, { law, where: { leftOn: { isNull: true } } }),
     ]);
 
     const { all, done, missing } = coverage(trainingId);
@@ -196,6 +199,7 @@ export const readRequired = defineTeamsRead({
         otherAnswerer: nameOf(training.otherAnswererId),
         policy,
       },
+      saidGroups,
       selfId: runs ? null : actor.personId,
       takesClass:
         training.state === "ready" && takesClass({ law: law && { ...law, ours }, training }),

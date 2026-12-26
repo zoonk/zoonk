@@ -1,12 +1,5 @@
 import "server-only";
-import {
-  type TeamsCompany,
-  type TeamsWork,
-  type TransactionClient,
-  asc,
-  foundRow,
-  tables,
-} from "@zoonk/db";
+import { type TeamsWork, type TransactionClient, asc, foundRow, tables } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { inTurn } from "../../_utils/in-turn";
@@ -14,19 +7,16 @@ import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { getWorkingMoment, pickWorkingHours } from "../messages/working-hours";
 import { IN_A_MONTH } from "../path/_utils/in-a-month";
-import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
-import { type HeldRow } from "../path/_utils/month-start";
+import { readGivenRows } from "../path/_utils/month-rows";
 import { isAwayOn } from "../people/_utils/is-away";
-import { readLawRound } from "../required/law-reader";
 import { lockPeople } from "./_utils/lock-people";
 import { mayGive } from "./_utils/may-give";
 import { type MovedWork } from "./_utils/plan-open";
 import { planWorks } from "./_utils/plan-works";
-import { type PlannedAssignment, type PlannedPerson } from "./_utils/planned";
+import { type PlannedPerson } from "./_utils/planned";
+import { type PlannedCompany, listAssignments, toHeldRow } from "./_utils/planned-assignments";
 import { toPlannedProofs } from "./_utils/planned-proofs";
 import { withoutWaiting } from "./_utils/without-waiting";
-
-type PlannedCompany = Pick<TeamsCompany, "country" | "region" | "timeZone" | "workingHours">;
 
 const PLANNED_COMPANY = {
   country: true,
@@ -36,68 +26,6 @@ const PLANNED_COMPANY = {
 } as const;
 
 type Returned = { awayFrom: Date; on: Date };
-
-function toHeldRow(given: GivenRow): HeldRow;
-function toHeldRow(given: GivenRow | undefined): HeldRow | null;
-
-function toHeldRow(given: GivenRow | undefined): HeldRow | null {
-  return given
-    ? {
-        day: given.row.thing.day,
-        kind: given.row.thing.kind,
-        pathId: given.pathId,
-        rowId: given.row.id,
-      }
-    : null;
-}
-
-async function listAssignments(
-  db: SystemDb,
-  {
-    company,
-    groupIds,
-    personIds,
-  }: { company: PlannedCompany; groupIds: string[]; personIds: string[] },
-): Promise<PlannedAssignment[]> {
-  const live = await db.query.teamsAssignments.findMany({
-    where: {
-      OR: [
-        { forEveryone: true },
-        {
-          targets: {
-            OR: [{ groupId: { in: [...groupIds] } }, { personId: { in: [...personIds] } }],
-          },
-        },
-      ],
-      stoppedAt: { isNull: true },
-    },
-    with: {
-      targets: true,
-      training: { columns: { cardId: true, lawPlace: true, lawSchedule: true, state: true } },
-    },
-  });
-
-  const rows = await readGivenRows(db, live);
-
-  return live
-    .filter(({ training }) => !training || training.state === "ready")
-    .map(({ targets, training, ...assignment }) => {
-      const given = rows.get(assignment.id);
-      const givenOn = getDateInTimeZone({ date: assignment.createdAt, timeZone: company.timeZone });
-
-      return {
-        ...assignment,
-        datedOn: assignment.datedOn ?? givenOn,
-        givenOn,
-        groupIds: new Set(targets.flatMap(({ groupId }) => groupId ?? [])),
-        law: training?.cardId
-          ? readLawRound(company, { lawGroup: assignment.lawGroup, training })
-          : null,
-        month: given ? { ...toHeldRow(given), from: given.from } : null,
-        personIds: new Set(targets.flatMap(({ personId }) => personId ?? [])),
-      };
-    });
-}
 
 /** Whoever works there, and whoever starts on a day ahead, for what makes their place ready. */
 function listPeople(
@@ -156,7 +84,7 @@ async function planPeople(
   const today = getDateInTimeZone({ date: now, timeZone });
   const people = await listPeople(db, { isArriving, personIds, today });
 
-  const assignments = await listAssignments(db, {
+  const assignmentsFor = await listAssignments(db, {
     company,
     groupIds: [...new Set(people.flatMap(({ groups }) => groups.map(({ groupId }) => groupId)))],
     personIds: people.map(({ id }) => id),
@@ -216,7 +144,13 @@ async function planPeople(
       })),
     };
 
-    const plan = planWorks({ assignments, person: planned, redatedId, rescheduledId, today });
+    const plan = planWorks({
+      assignments: assignmentsFor(person.lawGroups),
+      person: planned,
+      redatedId,
+      rescheduledId,
+      today,
+    });
     // Whoever is away gets nothing new before they're back. What they have still changes, or goes.
     return isAwayOn(today, person) ? { ...plan, create: [] } : plan;
   });

@@ -2,7 +2,6 @@ import "server-only";
 import { db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { io } from "next/cache";
-import { z } from "zod";
 import { normalizeCertificateCode } from "../../certificates/certificate-contract";
 import {
   type PrintedField,
@@ -14,12 +13,12 @@ import { findLawCard } from "../../requirements/requirements";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
 import { companyPartSchema } from "../required/company-part";
-import { toPlace, toReader } from "../required/law-reader";
+import { toPlace } from "../required/law-reader";
+import { readKeptLaw } from "../work/_utils/kept-law";
 
 type Company = { color: string | null; logo: string | null; name: string };
 
 export type Certificate = {
-  cardId: string | null;
   code: string;
   company: Company;
   doneOn: string;
@@ -27,6 +26,8 @@ export type Certificate = {
   isCurrent: boolean;
   isOnPaper: boolean;
   language: string | null;
+  /** The law it was for, by the name its own page has there. */
+  law: string | null;
   minutes: number | null;
   name: string;
   passed: boolean;
@@ -40,18 +41,8 @@ export type Certificate = {
   version: number | null;
 };
 
-const topicsSchema = z.object({
-  asks: z.array(z.object({ by: z.string(), words: z.record(z.string(), z.string()) })),
-});
-
-/** The card as it was the day of the proof, never as it is now. */
-function readTopics(words: string | undefined): Record<string, string>[] {
-  const card = words ? topicsSchema.safeParse(JSON.parse(words)) : null;
-
-  return card?.success
-    ? card.data.asks.filter(({ by }) => by !== "company").map((ask) => ask.words)
-    : [];
-}
+/** Of a course of the company's own. */
+const NO_LAW = { law: null, place: null, taught: [] };
 
 /**
  * For anybody who types the code, for as long as the record is kept. It says what the paper says and whether
@@ -85,11 +76,11 @@ export async function readCertificate(typed: string): Promise<Certificate | null
   ]);
 
   const card: LawCard | null = proof.cardId ? findLawCard(proof.cardId) : null;
-  const reader = card ? toReader(company, { card, training: null }) : { place: toPlace(company) };
+  const { law, place, taught } = readKeptLaw(text?.words) ?? NO_LAW;
+  const reader = { place: place ?? toPlace(company) };
   const isGood = !proof.validUntil || proof.validUntil >= getCompanyDay(company, new Date());
 
   return {
-    cardId: proof.cardId,
     code: proof.code,
     company: { color: company.color, ...organization },
     doneOn: toIsoDay(proof.doneOn),
@@ -97,6 +88,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
     isCurrent: isGood && !correction,
     isOnPaper: isSignedOnPaper(card, reader),
     language: proof.language,
+    law: law?.name ?? null,
     minutes: proof.plannedMinutes,
     name: proof.personName,
     passed: proof.result === "passed",
@@ -105,7 +97,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
     taught: { at: proof.taughtAt, by: proof.taughtBy },
     technicalLead: companyPartSchema.safeParse(proof.lawFields).data?.technicalLead ?? null,
     title: proof.title,
-    topics: readTopics(text?.words),
+    topics: taught,
     validUntil: proof.validUntil && toIsoDay(proof.validUntil),
     version: proof.trainingVersion,
   };

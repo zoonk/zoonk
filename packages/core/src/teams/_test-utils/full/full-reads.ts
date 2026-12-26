@@ -18,6 +18,7 @@ import { MONEY_READS } from "./money-reads";
 import { MONTH_READS } from "./month-reads";
 import { OWN_READS } from "./own-reads";
 import { TEAM_READS } from "./team-reads";
+import { YOUNG_READS } from "./young-reads";
 
 const SHORT = 8;
 const PHISHING = "us-phishing-cards";
@@ -140,6 +141,7 @@ const ALL = [
   OTHER_READS,
   OWN_READS,
   TEAM_READS,
+  YOUNG_READS,
 ];
 
 /** What each read is asked besides its case, so every field it has is seen with something in it. */

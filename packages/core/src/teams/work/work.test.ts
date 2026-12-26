@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { endContracts } from "../../_test-utils/contract-fixture";
 import { findLawCard } from "../../requirements/requirements";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { readKeptLaw } from "./_utils/kept-law";
 import { findReachedPeople } from "./find-reached-people";
 import { finishWork, startWork } from "./finish-work";
 import { giveMissing } from "./give-missing";
@@ -518,7 +519,11 @@ describe("the law a training answers", () => {
       }),
     );
 
-    expect(kept.words).toBe(JSON.stringify(card));
+    // What Connecticut or Delaware ask is nobody's in Maine.
+    expect(readKeptLaw(kept.words)).toMatchObject({
+      law: { name: "Maine Statutes, title 26, 807" },
+      place: { country: "US", region: "ME" },
+    });
   });
 
   it("gives heights a proof of the day, the sheet and the two years, with no course", async () => {

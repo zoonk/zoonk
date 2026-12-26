@@ -7,6 +7,7 @@ import { readPeople } from "../../joining/list/read-people";
 import { type Sheet } from "../../joining/list/read-rows";
 import { keepTrueDays } from "../_utils/true-days";
 import { type TrainingColumns, findTrainings, turnSheet } from "./find-trainings";
+import { readNamed } from "./named-trainings";
 import { readPastHeader } from "./past-header";
 import { findDay, readEnd, readPastCell } from "./read-cell";
 
@@ -77,6 +78,27 @@ function readDays(
     isTaken: isPast,
     unclear: isPast ? null : written,
   };
+}
+
+/** One for each training a cell names. */
+function toNamedLines(
+  row: readonly string[],
+  { namedAt, order, today, who }: Pick<Reading, "order" | "today"> & { namedAt: number; who: Who },
+): PastLine[] {
+  return readNamed(row[namedAt] ?? "", order).map(({ doneOn, title, validUntil, isTaken }) => {
+    const isPast = isTaken && (doneOn === null || doneOn <= today);
+
+    return {
+      ...keepTrueDays({ doneOn, validUntil }, today),
+      email: who.email,
+      isTaken: isPast,
+      name: who.name,
+      number: who.number,
+      teacher: null,
+      training: clean(title),
+      unclear: isPast ? null : doneOn,
+    };
+  });
 }
 
 function toLine(
@@ -167,7 +189,13 @@ function readSheet(
   const used: Partial<Record<Column, number>> = cut.above.length > 0 ? matched.columns : who;
   const places = Object.values(who);
 
-  const { trainings, unread } = findTrainings(cut, { order, used: new Set(Object.values(used)) });
+  const isPerson = new Set(cut.people);
+
+  const { trainings, unread } = findTrainings(cut, {
+    order,
+    over: rows.filter((row) => !isPerson.has(row)),
+    used: new Set(Object.values(used)),
+  });
 
   if (trainings.length === 0) {
     return { lines: [], unread: [] };
@@ -179,10 +207,14 @@ function readSheet(
 
   const lines = readPeople({ columns: who, people }, { country, today: new Date(today) }).flatMap(
     (person) =>
-      trainings.flatMap(
-        (columns) =>
-          toLine(people[person.row] ?? [], { columns, order, taught, today, who: person }) ?? [],
-      ),
+      trainings.flatMap((columns) => {
+        const row = people[person.row] ?? [];
+        const { namedAt } = columns;
+
+        return namedAt === undefined
+          ? (toLine(row, { columns, order, taught, today, who: person }) ?? [])
+          : toNamedLines(row, { namedAt, order, today, who: person });
+      }),
   );
 
   return { lines, unread };

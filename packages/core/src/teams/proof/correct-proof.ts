@@ -79,7 +79,11 @@ async function readRound(
       : null;
 
   const law = findLaw(company, training);
-  return law && getClock(law.card, toPersonReader(law, { lawGroup: proof.lawGroup, leads: false }));
+
+  return (
+    law &&
+    getClock(law.card, toPersonReader(law, { lawGroup: proof.lawGroup, leads: false, said: [] }))
+  );
 }
 
 /** One we worked out is as many months from the right day as it was from the wrong one, or ends with the law's year. */

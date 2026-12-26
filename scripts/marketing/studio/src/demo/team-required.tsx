@@ -119,6 +119,7 @@ function useRequired(): Required {
     missingNeeds: [],
     notForHere: null,
     part: { answerer: null, otherAnswerer: null, policy: null, words: {} },
+    saidGroups: [],
     selfId: null,
     takesClass: false,
     title: readWords(card.name, locale),

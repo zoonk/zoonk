@@ -154,11 +154,6 @@ export function getClock(card: LawCard, reader: LawReader): Clock {
   return joinClocks(reader.groups ? clocks : clocks.slice(0, 1));
 }
 
-/** For somebody whose group nobody said, so nothing they may owe comes late. */
-export function getSoonestClock(card: LawCard, reader: LawReader): Clock {
-  return joinClocks(listClocks(card, reader));
-}
-
 /**
  * The last day something taken on `doneOn` is good. A law with a year of its own asks for it once in each, so it's
  * good until the next one ends, and never for twelve months from the day.

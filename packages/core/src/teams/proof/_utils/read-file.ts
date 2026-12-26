@@ -4,8 +4,6 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type LawCard } from "../../../requirements/requirement-contract";
-import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
 import { WORKS_THERE } from "../../people/_utils/find-by-name";
@@ -15,8 +13,10 @@ import { readWhatsLeft } from "../../required/_utils/read-whats-left";
 import { getCompanyDay } from "../../required/_utils/today";
 import { WHATS_LEFT } from "../../required/_utils/whats-left";
 import { readCompanyPart } from "../../required/company-part";
+import { type ReadLaw, findLaw } from "../../required/law-reader";
 import { REQUIRED_TRAININGS } from "../../required/list-required";
 import { dropMarks } from "../../trainings/points/plain-words";
+import { nameLaw } from "../../work/_utils/kept-law";
 import { LOOSE_RECORDS } from "../loose-records";
 import { proofRecordSchema, toProofRecord } from "./proof-record";
 
@@ -73,9 +73,8 @@ export const inspectorFileSchema = z.object({
 
 export type InspectorFile = z.output<typeof inspectorFileSchema>;
 
-function toLaw(card: LawCard | null): { name: string; url: string } | null {
-  const [text] = card?.texts ?? [];
-  return text ? { name: text.name, url: text.url } : null;
+function toLaw(law: ReadLaw | null): { name: string; url: string } | null {
+  return law && nameLaw(law.card, law.reader);
 }
 
 async function readKept(
@@ -124,7 +123,7 @@ async function readKept(
     },
   });
 
-  // One training's after another's, so the numbers a record names follow each other.
+  // One training's after another's.
   const placeOf = new Map(
     proofs
       .flatMap(({ textHashes, trainingId }) =>
@@ -134,6 +133,7 @@ async function readKept(
   );
 
   return {
+    company,
     coverage,
     name,
     proofs,
@@ -283,10 +283,11 @@ export async function readFile(
 ): Promise<InspectorFile> {
   const picked = await pickTrainings(db, shown);
 
-  const [{ coverage, name, proofs, texts, ticked, today, trainings }, left] = await Promise.all([
-    readKept(db, { now, picked, shown }),
-    readWhatsLeft(db, { now, organizationId, trainings: picked.where }),
-  ]);
+  const [{ company, coverage, name, proofs, texts, ticked, today, trainings }, left] =
+    await Promise.all([
+      readKept(db, { now, picked, shown }),
+      readWhatsLeft(db, { now, organizationId, trainings: picked.where }),
+    ]);
 
   const { from, to } = shown;
   const without = await listWithoutLoose(db, { proofs, title: shown.looseTitle });
@@ -297,12 +298,12 @@ export async function readFile(
     madeOn: toIsoDay(today),
     to,
     trainings: [
-      ...trainings.map(({ cardId, id, title }) => ({
+      ...trainings.map(({ cardId, id, title, ...training }) => ({
         cardId,
         duties: ticked.get(id) ?? [],
         id,
         isLoose: false,
-        law: toLaw(cardId ? findLawCard(cardId) : null),
+        law: toLaw(findLaw(company, { cardId, ...training })),
         missing: coverage(id).missing.map(({ excused, name: missing, workId }) => ({
           excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
           left: (workId && left.get(workId)) || null,
