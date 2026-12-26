@@ -4494,6 +4494,12 @@ msgctxt "PEBLJ1"
 msgid "As often as you decide"
 msgstr ""
 
+#. How often a training comes around, when a law's own twelve months start on one day for everybody: “every year, between July 1 and June 30”.
+#: src/components/laws/claim-words.ts
+msgctxt "ApIIpF"
+msgid "{often}, between {first} and {last}"
+msgstr ""
+
 #. How often a training comes around, when the first time is sooner: “every 3 years, but the first time every 2 years”.
 #: src/components/laws/claim-words.ts
 msgctxt "hx3eD-"
@@ -4551,11 +4557,11 @@ msgctxt "COoH3f"
 msgid "Read in {month}. This is what the European Union asks. {place} may ask for more."
 msgstr "{month}に確認した内容です。これは欧州連合（EU）が求めているものです。{place}では、さらに求められることがあります。"
 
-#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
+#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026, and {place} the company's state, such as Texas.
 #: src/components/laws/law-coverage.tsx
-msgctxt "a_IGXq"
-msgid "Read in {month}. Your state, city or trade may ask for more."
-msgstr "{month}に確認した内容です。州、市、業種によっては、さらに求められることがあります。"
+msgctxt "Nbshq1"
+msgid "Read in {month}, for {place}. Other states where your people work, your city or your trade may ask for more."
+msgstr ""
 
 #. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
 #: src/components/laws/law-coverage.tsx
@@ -5028,6 +5034,12 @@ msgstr "CQCに登録している事業者"
 #: src/components/laws/law-words.ts
 msgctxt "URkp6C"
 msgid "Real estate agencies"
+msgstr ""
+
+#. SESMT is a safety team Brazil asks of larger companies, and keeps its name.
+#: src/components/laws/law-words.ts
+msgctxt "4F8NEa"
+msgid "Places a SESMT looks after"
 msgstr ""
 
 #: src/components/laws/law-words.ts
@@ -9505,6 +9517,30 @@ msgctxt "kQupJk"
 msgid "Not sure about the rest"
 msgstr ""
 
+#. A button. Answers whether a company's people work in a city: every one of them.
+#: src/components/required/law-question.tsx
+msgctxt "55ozgi"
+msgid "All of them"
+msgstr ""
+
+#. A button. Answers whether a company's people work in a city: some of them.
+#: src/components/required/law-question.tsx
+msgctxt "9G1iDv"
+msgid "Some of them"
+msgstr ""
+
+#. A button. Answers a question about a company's workplaces with yes, at every one of them.
+#: src/components/required/law-question.tsx
+msgctxt "zEAisw"
+msgid "Yes, everywhere"
+msgstr ""
+
+#. A button. Answers a question about a company's workplaces: yes at some of them, and no at others.
+#: src/components/required/law-question.tsx
+msgctxt "C6O4Cq"
+msgid "In some places"
+msgstr ""
+
 #. A button. Answers which state or nation a company works in.
 #: src/components/required/law-question.tsx
 msgctxt "tyMZQz"
@@ -9992,17 +10028,11 @@ msgctxt "S4zHN1"
 msgid "Do you, or somebody for you, send bills to health insurers by computer?"
 msgstr ""
 
-#. Under a question on whether California's privacy law covers a company.
+#. A question to a company in the United States, whichever its state, about California's privacy law.
 #: src/components/required/question-words.ts
-msgctxt "fAyCjC"
-msgid "It covers you when you do business there and make over 28 million dollars a year, buy, sell or share the data of 100,000 people or homes there, or get half of your money or more from selling or sharing it."
+msgctxt "vWkqfy"
+msgid "Do you do business in California, and does its privacy law, the CCPA, cover you?"
 msgstr ""
-
-#. A question to a company in the United States, about California's privacy law.
-#: src/components/required/question-words.ts
-msgctxt "WiPqVy"
-msgid "Are you under California’s privacy law, the CCPA?"
-msgstr "カリフォルニア州のプライバシー法「CCPA」の対象ですか？"
 
 #. Under a question to a company in California about its written safety program.
 #: src/components/required/question-words.ts
@@ -10136,6 +10166,18 @@ msgctxt "nqIjCT"
 msgid "Do you sell homes, with more than 10 employees, R$ 1 million a year or 5 sales a month?"
 msgstr ""
 
+#. Under a question on whether a company in Brazil has a SESMT.
+#: src/components/required/question-words.ts
+msgctxt "Sp1FwV"
+msgid "It’s the team of safety engineers, technicians and doctors a larger company has."
+msgstr ""
+
+#. A question to a company in Brazil. SESMT is a safety team, and keeps its name.
+#: src/components/required/question-words.ts
+msgctxt "rv3mnB"
+msgid "Does a SESMT look after all your workplaces?"
+msgstr ""
+
 #. A question to a clinic, a dentist or a lab in Brazil.
 #: src/components/required/question-words.ts
 msgctxt "n-l0tb"
@@ -10201,6 +10243,12 @@ msgstr "Care Quality Commission（CQC）に登録していますか？"
 msgctxt "V9zFMJ"
 msgid "Do you use AI to pick or rank people when you hire?"
 msgstr "採用時に、応募者の選考や順位付けにAIを使っていますか？"
+
+#. Under a question on whether California's privacy law covers a company. Each of the three is enough. {amount} is in dollars, such as $26,625,000, and changes every two years.
+#: src/components/required/question-words.ts
+msgctxt "A5RMXK"
+msgid "Any one is enough: over {amount} in sales last year, the data of 100,000 people or homes there bought, sold or shared in a year, or half of your money or more from selling or sharing data."
+msgstr ""
 
 #. Row that opens the page where somebody records who took a training outside Zoonk.
 #: src/components/required/record-row.tsx
@@ -10320,6 +10368,12 @@ msgstr "{day}、名前を入力して署名"
 msgctxt "BcuWGY"
 msgid "{signed}, text {number, number}"
 msgstr "{signed}、文面{number, number}"
+
+#. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
+#: src/components/required/records-table.tsx
+msgctxt "PteTGh"
+msgid "Trained as"
+msgstr ""
 
 #. Over the days a training is good until.
 #: src/components/required/records-table.tsx
@@ -10495,8 +10549,8 @@ msgstr ""
 
 #. A question to a company in a state whose biggest city has a law of its own. {city} is such as New York City.
 #: src/components/required/use-question-words.ts
-msgctxt "bDuxvM"
-msgid "Do any of your people work in {city}?"
+msgctxt "5IBXcU"
+msgid "Do your people work in {city}?"
 msgstr ""
 
 #. Under a question to a company in Brazil about its grade of risk under the rule NR-4. The CNAE is the code of what a company does, on its CNPJ card.
@@ -10548,6 +10602,12 @@ msgstr "{count, plural, =1 {毎月} other {#か月ごと}}"
 msgctxt "ATFaQt"
 msgid "as often as you decide"
 msgstr "頻度は自由に設定"
+
+#. At the end of a line about a training, when the second time comes sooner than the ones after it. {often} is such as “every 3 years”.
+#: src/components/required/use-rule-words.ts
+msgctxt "hw9Tpl"
+msgid "again after {count, plural, one {# month} other {# months}}, then {often}"
+msgstr ""
 
 #. At the end of a line about a training a law asks for, when we haven't read how often it wants it again.
 #: src/components/required/use-rule-words.ts
