@@ -71,8 +71,8 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
           kind: "says",
           limits: [],
           words: {
-            en: "Before that declaration, so at least 15 days before you open.",
-            fr: "Avant cette déclaration, donc au moins 15 jours avant l’ouverture.",
+            en: "Before you declare the place, so at least 15 days before you open.",
+            fr: "Avant la déclaration d’ouverture, donc au moins 15 jours avant d’ouvrir.",
           },
         },
       ],
@@ -133,15 +133,13 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: [],
-        for: RUNS_A_BAR,
         from: [PERMIT, page("Déclaration, où et quand")],
         kind: "says",
         words: {
-          en: "The permit, good for 10 years, and the receipt of your declaration.",
-          fr: "Le permis, valable 10 ans, et le récépissé de votre déclaration.",
+          en: "The receipt of your declaration, and for a bar or restaurant its permit, good for 10 years.",
+          fr: "Le récépissé de votre déclaration et, pour un bar ou un restaurant, le permis, valable 10 ans.",
         },
       },
-      NOT_READ,
     ],
   },
   subject: "alcohol",
