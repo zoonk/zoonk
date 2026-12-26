@@ -378,6 +378,16 @@ const bringList = ({ address: company, as }: TeamsWorld, text: string) =>
     return listId;
   });
 
+async function joinAndUndo(
+  world: TeamsWorld,
+  { listId, ...pair }: { listId: string; listedId: string; personId: string },
+): Promise<void> {
+  const { address: company, organizationId } = world;
+  await get(world, { capability: joinPeople, sent: pair });
+  await world.as("maya", () => undoPeopleFromList({ company, listId }));
+  await movePeople({ listId, organizationId });
+}
+
 describe("somebody let in who was on the list too", () => {
   afterEach(() => vi.useRealTimers());
 
@@ -693,7 +703,6 @@ describe("somebody let in who was on the list too", () => {
 
   it("goes back to the day either entry had when one list wrote the same in both", async () => {
     const { invited, mine, world } = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
-    const { address: company, organizationId } = world;
 
     const setPerson = (id: string, attrs: Partial<TeamsPerson>) =>
       world.db.update(tables.teamsPeople).set(attrs).where(eq(tables.teamsPeople.id, id));
@@ -705,10 +714,7 @@ describe("somebody let in who was on the list too", () => {
 
     const listId = await bringList(world, text);
 
-    await get(world, { capability: joinPeople, sent: { listedId: invited.id, personId: mine.id } });
-
-    await world.as("maya", () => undoPeopleFromList({ company, listId }));
-    await movePeople({ listId, organizationId });
+    await joinAndUndo(world, { listId, listedId: invited.id, personId: mine.id });
 
     await expect(
       world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
@@ -717,7 +723,6 @@ describe("somebody let in who was on the list too", () => {
 
   it("stays as they came when the list that named them is undone", async () => {
     const { mine, world } = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
-    const { address: company, organizationId } = world;
 
     const listId = await bringList(world, "Name,Employee number,Team\nNoah Webb,888,Warehouse");
 
@@ -725,9 +730,7 @@ describe("somebody let in who was on the list too", () => {
       await world.db.query.teamsPeople.findFirst({ where: { number: "888" } }),
     );
 
-    await get(world, { capability: joinPeople, sent: { listedId, personId: mine.id } });
-    await world.as("maya", () => undoPeopleFromList({ company, listId }));
-    await movePeople({ listId, organizationId });
+    await joinAndUndo(world, { listId, listedId, personId: mine.id });
 
     await expect(
       world.db.query.teamsPeople.findFirst({
