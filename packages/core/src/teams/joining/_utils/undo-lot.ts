@@ -9,9 +9,10 @@ import { readToday } from "../../people/_utils/read-today";
 import { bringBack, endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
+import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
-import { leaveTeams, removePeople } from "./remove-people";
+import { removePeople } from "./remove-people";
 
 type Lot = {
   made: Made;

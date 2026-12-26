@@ -7,24 +7,10 @@ import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { readToday } from "../../people/_utils/read-today";
 import { endStays } from "../../people/stays";
-import { type Made, type Member } from "./list-contract";
+import { leaveTeams } from "./leave-teams";
+import { type Made } from "./list-contract";
 
 type Company = { now: Date; organizationId: string };
-
-export async function leaveTeams(db: SystemDb, joined: readonly Member[]): Promise<void> {
-  await Promise.all(
-    [...Map.groupBy(joined, ({ groupId }) => groupId)].map(([groupId, members]) =>
-      db
-        .delete(tables.teamsGroupPeople)
-        .where(
-          matching.teamsGroupPeople({
-            groupId,
-            personId: { in: members.map(({ personId }) => personId) },
-          }),
-        ),
-    ),
-  );
-}
 
 type Month = { startsAt: Date; subscriptionId: string };
 
