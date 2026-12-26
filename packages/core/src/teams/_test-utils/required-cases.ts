@@ -59,9 +59,9 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
       workId: refunds.workOf("priya"),
     }),
   },
-  listInspectorLinks: { can: RUN, input: () => ({}) },
   // Added already, so whoever may hears why.
   keepPastList: { can: RUN, input: ({ pastListId }) => ({ isKept: true, listId: pastListId }) },
+  listInspectorLinks: { can: RUN, input: () => ({}) },
   listPastLists: { can: RUN, input: () => ({}) },
   listRequired: { can: RUN, input: () => ({}) },
   listSentCertificates: { can: RUN, input: () => ({}) },

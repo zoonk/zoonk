@@ -48,6 +48,20 @@ export type Draft = {
 const FRIDAY = 5;
 const WEEK = 7;
 
+export type What = Pick<NamedThing, "law" | "minutes" | "thing">;
+
+/** Nobody finishes more than this in a week beside their work. */
+const LONG_MINUTES = 120;
+
+/** Null for the day we propose, which follows when they hear of it. */
+export function getFirstWhen({ law, minutes = 0, thing }: What): When | null {
+  if (typeof law?.days === "number") {
+    return { days: law.days, kind: "daysIn" };
+  }
+
+  return thing.kind === "language" || minutes > LONG_MINUTES ? { kind: "none" } : null;
+}
+
 /** Null once this week has none left for somebody who's told on that day. */
 export function getThisFriday({ today, toldOn }: { today: Date; toldOn: Date }): string | null {
   const friday = addDays(today, (FRIDAY - today.getUTCDay() + WEEK) % WEEK);

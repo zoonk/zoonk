@@ -193,9 +193,13 @@ test("somebody taken out by mistake is back in one press, with their course wher
 
   await expect(page.getByRole("searchbox", { name: "Search people" })).toHaveValue(worker);
 
-  await page.getByRole("button", { name: `Let back in: ${worker}` }).click();
+  await page.getByRole("link", { name: new RegExp(worker, "u") }).click();
 
-  await expect(page.getByRole("link", { name: new RegExp(worker, "u") })).toBeVisible();
+  await expect(page.getByText(/^Left on /u)).toBeVisible();
+
+  await page.getByRole("button", { name: "Let back in" }).click();
+
+  await expect(page.getByRole("button", { name: `More about ${worker}` })).toBeVisible();
 });
 
 test("a list with a misspelled team asks once, and one press puts them in the right one", async ({

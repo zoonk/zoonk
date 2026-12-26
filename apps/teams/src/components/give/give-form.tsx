@@ -22,15 +22,14 @@ import {
   type Draft,
   type GiveFrom,
   type NamedThing,
-  type When,
+  type What,
+  getFirstWhen,
   getProposedDay,
   hasTargets,
   toGiving,
 } from "./giving";
 import { useGiveIt } from "./use-give-it";
 import { type Preview, countPeople, countWaiting, getStarting, usePreview } from "./use-preview";
-
-type What = Pick<NamedThing, "law" | "minutes" | "thing">;
 
 const YEAR = 12;
 const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
@@ -164,18 +163,6 @@ function GiveMore({
       )}
     </div>
   );
-}
-
-/** Nobody finishes more than this in a week beside their work. */
-const LONG_MINUTES = 120;
-
-/** Null for the day we propose, which follows when they hear of it. */
-function getFirstWhen({ law, minutes = 0, thing }: What): When | null {
-  if (typeof law?.days === "number") {
-    return { days: law.days, kind: "daysIn" };
-  }
-
-  return thing.kind === "language" || minutes > LONG_MINUTES ? { kind: "none" } : null;
 }
 
 /** Only whoever runs training gives to everybody. Somebody picked by name has no days counted from their first one. */
