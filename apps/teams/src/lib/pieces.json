@@ -298,15 +298,15 @@
       "de": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/call/de-dark-91b5487a.webp",
+          "src": "/marketing/stills/call/de-dark-28cc988b.webp",
           "width": 1080
         },
         "gaps": [
-          47, 69, 139, 163, 184, 206, 227, 250, 319, 342, 453, 475, 521, 540, 570, 586, 604, 629
+          47, 69, 162, 186, 207, 229, 250, 273, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
         ],
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/call/de-light-74fff271.webp",
+          "src": "/marketing/stills/call/de-light-bf5ddf93.webp",
           "width": 1080
         }
       },
@@ -3169,15 +3169,16 @@
       "it": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/salesCall/it-dark-37a1c024.webp",
+          "src": "/marketing/stills/salesCall/it-dark-c5e67700.webp",
           "width": 1080
         },
         "gaps": [
-          47, 69, 145, 169, 214, 237, 280, 303, 348, 370, 459, 481, 502, 521, 551, 567, 585, 610
+          47, 69, 113, 129, 165, 189, 234, 257, 300, 323, 368, 390, 456, 479, 500, 521, 551, 567,
+          585, 610
         ],
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/salesCall/it-light-66d94ee3.webp",
+          "src": "/marketing/stills/salesCall/it-light-e70ad5f3.webp",
           "width": 1080
         }
       },

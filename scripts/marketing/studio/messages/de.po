@@ -2316,7 +2316,7 @@ msgstr "Samstag. Meine Mutter wird achtzig, und elf Leute kommen zu mir nach Hau
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.sexWcy"
 msgid "Then ten days is no use to you. The same sofa is on display in our shop. It could be with you on Friday."
-msgstr "Dann helfen Ihnen zehn Tage nicht weiter. Das gleiche Sofa steht bei uns im Laden in der Ausstellung. Es könnte am Freitag bei Ihnen sein."
+msgstr "Dann sind zehn Tage zu spät. Das gleiche Sofa steht in unserer Ausstellung. Es könnte am Freitag bei Ihnen sein."
 
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.KcNDMV"

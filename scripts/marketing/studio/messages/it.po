@@ -2346,7 +2346,7 @@ msgstr "Beh. Non possono consegnare prima di aprile, e noi apriamo il 1° marzo.
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.F-XO_O"
 msgid "We can have all forty in the rooms by February 20. I could do forty-four."
-msgstr "Possiamo farveli avere tutti e quaranta nelle camere entro il 20 febbraio. Potrei fare quarantaquattromila."
+msgstr "Possiamo portarveli tutti e quaranta entro il 20 febbraio. Potrei fare quarantaquattromila."
 
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.qDhta5"
