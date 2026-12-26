@@ -75,6 +75,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   changeWhoLearnsAlone: { can: RUN, input: () => ({ who: "nobody" }) },
   changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
+  countWhoNeedsLink: { can: RUN, input: () => ({}) },
   declinePeople: {
     can: LEAD,
     elsewhere: ({ people }) => ({ personIds: [people.carla.id] }),

@@ -7,7 +7,7 @@ import { byName } from "../../people/_utils/by-name";
 import { type SameEntry } from "./same-entry";
 
 /** On the company's list, and nobody logged in as them yet. */
-const LISTED = {
+export const LISTED = {
   approvedAt: { isNotNull: true },
   leftOn: { isNull: true },
   userId: { isNull: true },

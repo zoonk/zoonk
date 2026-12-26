@@ -1,11 +1,18 @@
 import "server-only";
+import { tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { type TeamsActor } from "../access/teams-actor";
 import { refuse } from "../access/teams-answer";
-import { findListed, listedEntrySchema, toListedEntry } from "../joining/_utils/find-listed";
+import {
+  LISTED,
+  findListed,
+  listedEntrySchema,
+  toListedEntry,
+} from "../joining/_utils/find-listed";
 import { joinEntries } from "../joining/_utils/join-entries";
 import { findSameEntries } from "../joining/_utils/same-entry";
 import { sayApart } from "../joining/_utils/say-apart";
@@ -93,6 +100,22 @@ export const findOtherEntries = defineTeamsRead({
       .slice(0, MOST_FOUND)
       .map(({ id, name }) => ({ id, name }));
   },
+  tool: false,
+});
+
+/** On the list and paid for already, and a link is their only way in. */
+export const countWhoNeedsLink = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "countWhoNeedsLink",
+  needs: "runs",
+  output: z.object({ people: z.int().nonnegative() }),
+  reach: "people",
+  run: async ({ db }) => ({
+    people: await db.$count(
+      tables.teamsPeople,
+      matching.teamsPeople({ ...LISTED, email: { isNull: true } }),
+    ),
+  }),
   tool: false,
 });
 
