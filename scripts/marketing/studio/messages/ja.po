@@ -2365,17 +2365,6 @@ msgctxt "teamDemo.m826WB"
 msgid "New course"
 msgstr "新しいコース"
 
-#. Ends the sentence “Our team needs …”.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.v4929t"
-msgid "to handle refunds after 30 days the new way"
-msgstr "30日を過ぎた返金に新しいルールで対応すること"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.24_L0E"
-msgid "Our team needs"
-msgstr "チームに必要なのは"
-
 #. A file's name.
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.43Ed0o"

@@ -2547,24 +2547,6 @@ msgctxt "dPENN4"
 msgid "Your courses"
 msgstr "Kursların"
 
-#. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
-#. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
-#. The page's title and its field's name at once. It starts the sentence somebody finishes in the field below, with what their team has to learn.
-#: src/components/courses/course-box.tsx
-#: src/components/courses/new-course.tsx
-#: src/components/team-box.tsx
-#: src/components/try/ask-need.tsx
-msgctxt "24_L0E"
-msgid "Our team needs"
-msgstr "Ekibimizin ihtiyacı"
-
-#. The empty box's example on a company's New course page, after “Our team needs”.
-#: src/components/courses/course-box.tsx
-#: src/components/courses/new-course.tsx
-msgctxt "GCsDgJ"
-msgid "to handle refunds after 30 days the new way…"
-msgstr "30 günden sonraki iadeleri yeni yönteme göre yapmak…"
-
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/place-link.tsx
 #: src/components/courses/settled-point.tsx
@@ -3051,6 +3033,22 @@ msgstr "Başka konularla ilgili"
 msgctxt "lJtdhA"
 msgid "Leave them all out"
 msgstr "Hepsini dışarıda bırak"
+
+#. The empty box's example on a company's New course page, after “Our team needs”.
+#: src/components/courses/need-words.ts
+msgctxt "GCsDgJ"
+msgid "to handle refunds after 30 days the new way…"
+msgstr "30 günden sonraki iadeleri yeni yönteme göre yapmak…"
+
+#. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
+#. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
+#. The page's title and its field's name at once. It starts the sentence somebody finishes in the field below, with what their team has to learn.
+#: src/components/courses/need-words.ts
+#: src/components/team-box.tsx
+#: src/components/try/ask-need.tsx
+msgctxt "24_L0E"
+msgid "Our team needs"
+msgstr "Ekibimizin ihtiyacı"
 
 #: src/components/courses/new-course.tsx
 msgctxt "f0Sf6g"
@@ -4195,13 +4193,13 @@ msgctxt "xoUwFi"
 msgid "Inside an Excel lesson: a formula somebody wrote, checked at once."
 msgstr "Bir Excel dersinin içi: birinin yazdığı formül anında kontrol ediliyor."
 
-#. On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.
+#. On the teams' site: we read the laws on training at work, so a company doesn't have to. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
-msgctxt "QXu5_I"
-msgid "What the law asks, <em>already written.</em>"
-msgstr "Yasanın istediği eğitim, <em>şimdiden hazır.</em>"
+msgctxt "kEizrx"
+msgid "Training laws, <em>already read.</em>"
+msgstr ""
 
-#. Under “What the law asks, already written.”
+#. Under “Training laws, already read.”
 #: src/components/home-ideas.tsx
 msgctxt "KeD3vL"
 msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it."
@@ -5191,12 +5189,6 @@ msgctxt "NMC2Vb"
 msgid "How much of it to give"
 msgstr "Kursun ne kadarı atanacak"
 
-#. Title over subjects Zoonk has no course on yet and writes one for whoever asks, such as Excel for everyday work.
-#: src/components/library/course-ideas.tsx
-msgctxt "Vo6EPn"
-msgid "We can write these"
-msgstr "Bunları hazırlayabiliriz"
-
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
 msgctxt "fETJy5"
@@ -5219,12 +5211,6 @@ msgstr "Zoonk kurslarında ara"
 msgctxt "HngiDM"
 msgid "Any subject…"
 msgstr "Herhangi bir konu…"
-
-#. [language-subject] Title over languages a company can give its people to learn, such as English for work.
-#: src/components/library/library-search.tsx
-msgctxt "languagesToLearn"
-msgid "Languages"
-msgstr "Diller"
 
 #: src/components/library/who-form.tsx
 msgctxt "NZ2-gI"
@@ -5476,9 +5462,9 @@ msgstr "daha iyi Excel bilgisi"
 
 #. The teams' site in search results: what it is and what a company gets.
 #: src/components/pages/home-page.tsx
-msgctxt "h3Kdq8"
-msgid "Training for your team on any subject, the courses the law asks for already written, and practice calls with an AI. See who finished. Start free."
-msgstr "Ekibin için her konuda eğitim, yasaların zorunlu kıldığı hazır kurslar ve yapay zekâyla sohbet pratiği. Kimlerin tamamladığını gör. Ücretsiz başla."
+msgctxt "lltMw4"
+msgid "Training for your team on any subject, courses on training laws, and practice calls with an AI. See who finished. Start free."
+msgstr ""
 
 #. The teams' site's title in search results and the browser tab.
 #: src/components/pages/home-page.tsx
@@ -10900,16 +10886,6 @@ msgid "{runs, number} run it, {leads, number} lead"
 msgstr "{runs, number} yönetici, {leads, number} ekip lideri"
 
 #: src/components/shelves.tsx
-msgctxt "LPU3U2"
-msgid "English for work"
-msgstr "İş için İngilizce"
-
-#: src/components/shelves.tsx
-msgctxt "bnGjlx"
-msgid "Spanish for work"
-msgstr "İş için İspanyolca"
-
-#: src/components/shelves.tsx
 msgctxt "-mUgUX"
 msgid "Emails people answer"
 msgstr "Cevap alan e-postalar"
@@ -10918,12 +10894,6 @@ msgstr "Cevap alan e-postalar"
 msgctxt "8nqeOY"
 msgid "Slides worth looking at"
 msgstr "İlgi çeken slaytlar"
-
-#. Over a shelf of courses for work: languages, emails and slides.
-#: src/components/shelves.tsx
-msgctxt "c9nD-y"
-msgid "Speak and write"
-msgstr "Konuşma ve yazma"
 
 #: src/components/shelves.tsx
 msgctxt "16LB-r"
@@ -10945,12 +10915,6 @@ msgctxt "l1kP6B"
 msgid "Data without fear"
 msgstr "Korkmadan veri"
 
-#. Over a shelf of courses for work: spreadsheets, reports and data.
-#: src/components/shelves.tsx
-msgctxt "CSlXrq"
-msgid "Numbers and tools"
-msgstr "Sayılar ve araçlar"
-
 #: src/components/shelves.tsx
 msgctxt "srbvx3"
 msgid "Your first month as a lead"
@@ -10971,11 +10935,27 @@ msgctxt "GiUFIT"
 msgid "Run a meeting people like"
 msgstr "Herkesin sevdiği toplantılar yapma"
 
-#. Over a shelf of courses for whoever leads a team.
 #: src/components/shelves.tsx
-msgctxt "bhfSJZ"
-msgid "Lead"
-msgstr "Liderlik"
+msgctxt "LPU3U2"
+msgid "English for work"
+msgstr "İş için İngilizce"
+
+#: src/components/shelves.tsx
+msgctxt "bnGjlx"
+msgid "Spanish for work"
+msgstr "İş için İspanyolca"
+
+#. Title over subjects Zoonk has no course on yet and writes one for whoever asks, such as Excel for everyday work.
+#: src/components/shelves.tsx
+msgctxt "Vo6EPn"
+msgid "We can write these"
+msgstr "Bunları hazırlayabiliriz"
+
+#. [language-subject] Title over languages a company can give its people to learn, such as English for work.
+#: src/components/shelves.tsx
+msgctxt "languagesToLearn"
+msgid "Languages"
+msgstr "Diller"
 
 #. The last question on every page of the teams' site, over the box where a visitor types what their team needs. <em> marks the part on its own line.
 #: src/components/site-closing.tsx
