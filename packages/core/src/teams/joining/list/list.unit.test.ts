@@ -1181,23 +1181,64 @@ describe("what a list would do", () => {
     expect(both).toMatchObject([isKnown, isKnown]);
   });
 
-  it("asks which of two it is when a line could be either, and starts with neither", async () => {
-    const team = [
-      known({ id: "north", name: "Sam Lee", teams: ["North"] }),
-      known({ id: "south", name: "Sam Lee", teams: ["South"] }),
+  it("asks which of two it is when nothing says so, whatever the order, and starts with neither", async () => {
+    const north = known({ id: "north", name: "Sam Lee", number: "1041", teams: ["North"] });
+    const south = known({ id: "south", name: "Sam Lee", number: "1042", teams: ["South"] });
+    const lines = ["Sam Lee,one@a.example", "Sam Lee,two@a.example"];
+
+    const asksOf = async (said: string[], team: KnownPerson[]) => {
+      const listed = await readList(["Name,Email", ...said].join("\n"));
+      const { doubts } = planList({ known: team, listed });
+      const ofThem = doubts.filter(({ knownId }) => knownId !== null);
+
+      return ofThem
+        .map(({ isLikely, knownId, second }) => `${knownId} ${second.email} ${isLikely}`)
+        .toSorted();
+    };
+
+    const all = [
+      "north one@a.example false",
+      "north two@a.example false",
+      "south one@a.example false",
+      "south two@a.example false",
     ];
 
-    const listed = await readList("Name,Email\nSam Lee,sam@a.example");
+    await expect(asksOf(lines, [north, south])).resolves.toStrictEqual(all);
+    await expect(asksOf(lines.toReversed(), [north, south])).resolves.toStrictEqual(all);
+    await expect(asksOf(lines.slice(0, 1), [north, south])).resolves.toHaveLength(2);
+    await expect(asksOf(lines, [north])).resolves.toStrictEqual(all.slice(0, 2));
 
-    expect(planList({ known: team, listed }).doubts).toMatchObject([
-      { first: { team: "North" }, isLikely: false, knownId: "north" },
-      { first: { team: "South" }, isLikely: false, knownId: "south" },
-    ]);
+    const listed = await readList(["Name,Email", ...lines].join("\n"));
 
-    expect(planList({ answers: { "south-0": true }, known: team, listed })).toMatchObject({
+    expect(
+      planList({ answers: { "north-1": true, "south-0": true }, known: [north, south], listed }),
+    ).toMatchObject({
       added: [],
-      changed: [{ after: { email: "sam@a.example" }, id: "south" }],
+      changed: [
+        { after: { email: "one@a.example" }, id: "south" },
+        { after: { email: "two@a.example" }, id: "north" },
+      ],
     });
+  });
+
+  it("keeps the address we have of somebody whose two lines are said to be one", async () => {
+    const team = [known({ email: "north@a.example", id: "sam", name: "Sam Lee" })];
+    const lines = ["Sam Lee,south@a.example", "Sam Lee,north@a.example"];
+
+    const plans = await Promise.all(
+      [lines, lines.toReversed()].map(async (said) =>
+        planList({
+          answers: { "0-1": true },
+          known: team,
+          listed: await readList(["Name,Email", ...said].join("\n")),
+        }),
+      ),
+    );
+
+    expect(plans).toMatchObject([
+      { added: [], changed: [], same: 1 },
+      { added: [], changed: [], same: 1 },
+    ]);
   });
 
   it("has somebody lead by what the same list changes of them", async () => {

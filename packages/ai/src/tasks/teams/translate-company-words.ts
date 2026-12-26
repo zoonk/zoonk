@@ -25,13 +25,23 @@ function listDigits(text: string): string[] {
   return text.match(/\d+/gu) ?? [];
 }
 
-/** A line that isn't there, or that lost a number: a day, a phone, an amount. */
-function countLost(lines: readonly string[], written: readonly string[]): number {
+/** Its own, as a policy's third rule has, which stays. The number we send beside it is nobody's to read. */
+function readOpening(text: string): string {
+  return /^\s*\d+\s*[.):-]/u.exec(text)?.[0].replaceAll(/\s/gu, "") ?? "";
+}
+
+/** The lines that aren't there, lost a number (a day, a phone, an amount), or open with one that isn't theirs. */
+export function findFlawedLines(lines: readonly string[], written: readonly string[]): string[] {
   return lines.filter((line, index) => {
     const text = written[index] ?? "";
     const kept = new Set(listDigits(text));
-    return text === "" || listDigits(line).some((number) => !kept.has(number));
-  }).length;
+
+    return (
+      text === "" ||
+      readOpening(text) !== readOpening(line) ||
+      listDigits(line).some((number) => !kept.has(number))
+    );
+  });
 }
 
 async function draftLines({
@@ -43,7 +53,7 @@ async function draftLines({
   const { output, ...run } = await runTeamsTask({
     chain: CHAIN,
     input: {
-      LINES: lines.map((line, index) => `${index + 1}. ${line}`).join("\n"),
+      LINES: JSON.stringify(lines.map((text, index) => ({ number: index + 1, text }))),
       ...toHouseWordsInput(houseWords),
     },
     options,
@@ -71,7 +81,7 @@ async function draftLines({
 export async function translateCompanyWords(params: TranslateCompanyWordsParams) {
   const written = await draftAgainWhenFlawed({
     countProblems: ({ data }: Awaited<ReturnType<typeof draftLines>>) =>
-      countLost(params.lines, data.lines),
+      findFlawedLines(params.lines, data.lines).length,
     draft: () => draftLines(params),
   });
 

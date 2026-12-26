@@ -224,4 +224,33 @@ describe("a picture an AI tool asks for", () => {
     await expect(countOwed(fix.id)).resolves.toBe(1);
     await expect(holdFixMedia(fix.id)).resolves.toMatchObject({ status: "ready" });
   });
+
+  it("says whether the change took it, since one taken back meanwhile takes nothing", async () => {
+    const { fix } = await proposeByTool(await payingWorld());
+    const asset = await mediaAssetFixture();
+
+    const [need] = fix.media as { need: { key: string } }[];
+    const key = need?.need.key ?? "";
+
+    const save = () =>
+      recordFixMedia({
+        fixId: fix.id,
+        key,
+        result: { key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
+      });
+
+    const setStatus = (status: "proposed" | "withdrawn") =>
+      db
+        .update(tables.contentFixes)
+        .set({ mediaOwedAt: new Date(), status })
+        .where(eq(tables.contentFixes.id, fix.id));
+
+    await setStatus("withdrawn");
+
+    await expect(save()).resolves.toBe(false);
+
+    await setStatus("proposed");
+
+    await expect(save()).resolves.toBe(true);
+  });
 });

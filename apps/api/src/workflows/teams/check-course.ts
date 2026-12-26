@@ -7,11 +7,14 @@ import { closeWorkStep, holdReadingStep } from "./steps/writing-steps";
 
 type Look = { course: PointCourse; holdId: string | null; requestId: string };
 
-/** Paid once every rule was looked for. */
+/** Paid once every rule was looked for, when that told the company anything. */
 const lookOnHold = ({ course, holdId, requestId }: Look): Promise<void> =>
   underHold(holdId, async (onMade) => {
-    await lookAtCourse({ analytics: holdId ? { holdId } : undefined, by: requestId, course });
-    onMade();
+    const analytics = holdId ? { holdId } : undefined;
+
+    if (await lookAtCourse({ analytics, by: requestId, course })) {
+      onMade();
+    }
   });
 
 /**

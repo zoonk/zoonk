@@ -22,22 +22,20 @@ type Side = {
   team: string | null;
 };
 
-const areTwo = (one: string | null, other: string | null) =>
-  one !== null && other !== null && one !== other;
-
-/** What tells them apart, or else their team. */
+/** All that isn't the same of both, as a yes writes it on whoever is there. */
 function useSideWords(): (side: Side, other: Side) => string {
   const toStart = useStartWords();
 
   return ({ email, firstDay, name, number, phone, team }, other) => {
-    const apart = [
-      areTwo(email, other.email) ? email : null,
-      areTwo(number, other.number) ? number : null,
-      areTwo(phone, other.phone) ? phone : null,
-      areTwo(firstDay, other.firstDay) ? toStart(firstDay) : null,
+    const own = [
+      team === other.team ? null : team,
+      email === other.email ? null : email,
+      number === other.number ? null : number,
+      phone === other.phone ? null : phone,
+      firstDay === other.firstDay ? null : toStart(firstDay),
     ].filter(Boolean);
 
-    return [name, ...(apart.length > 0 ? apart : [team])].filter(Boolean).join(", ");
+    return [name, ...(own.length > 0 ? own : [team])].filter(Boolean).join(", ");
   };
 }
 

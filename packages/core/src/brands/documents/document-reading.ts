@@ -179,10 +179,10 @@ export async function finishDocumentReading({
   documentId: string;
   outcome: ReadingOutcome;
   runId: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const now = new Date();
 
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const owned =
       (
         await tx
@@ -192,7 +192,7 @@ export async function finishDocumentReading({
       ).rowCount ?? 0;
 
     if (owned === 0) {
-      return;
+      return false;
     }
 
     if (outcome.status === "read" && outcome.gone.length > 0) {
@@ -204,7 +204,7 @@ export async function finishDocumentReading({
     }
 
     if (outcome.status === "waiting") {
-      return;
+      return true;
     }
 
     const { kept, origin } = foundRow(
@@ -227,6 +227,8 @@ export async function finishDocumentReading({
         .where(eq(tables.brandDocuments.id, documentId))
         .returning({ id: tables.brandDocuments.id }),
     );
+
+    return true;
   });
 }
 

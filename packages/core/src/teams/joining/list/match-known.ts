@@ -50,23 +50,33 @@ function readFit(line: Line, known: KnownPerson): number | null {
   return against.reduce((fit, isAgainst) => fit * 2 + Number(isAgainst), kind);
 }
 
-/** The closest two first, so whose line comes first on the list decides nothing. Nobody is two lines. */
-function pairUp(pairs: readonly Pair[]): Pair[] {
+type Asked = Pair & { isAlone: boolean };
+
+/**
+ * The closest first, and whoever is paired isn't paired again. When a line fits two people as well, or two lines fit
+ * one, nothing says which it is: each of those is asked about, whatever order the lines came in.
+ */
+function pairUp(pairs: readonly Pair[]): Asked[] {
   const isTaken = new Set<KnownPerson | Line>();
+  const levels = [...Map.groupBy(pairs, ({ fit }) => fit)].toSorted(([a], [b]) => a - b);
 
-  return pairs
-    .toSorted((a, b) => a.fit - b.fit)
-    .filter(({ known, line }) => {
-      if (isTaken.has(known) || isTaken.has(line)) {
-        return false;
-      }
+  return levels.flatMap(([, all]) => {
+    const open = all.filter(({ known, line }) => !isTaken.has(known) && !isTaken.has(line));
+    const ofKnown = Map.groupBy(open, ({ known }) => known);
+    const ofLine = Map.groupBy(open, ({ line }) => line);
 
+    for (const { known, line } of open) {
       isTaken.add(known).add(line);
-      return true;
-    });
+    }
+
+    return open.map((pair) => ({
+      ...pair,
+      isAlone: ofKnown.get(pair.known)?.length === 1 && ofLine.get(pair.line)?.length === 1,
+    }));
+  });
 }
 
-function toDoubt({ known, line }: Pair, { isAlone }: { isAlone: boolean }): Doubt {
+function toDoubt({ isAlone, known, line }: Asked): Doubt {
   const row = firstRowOf(line);
 
   return {
@@ -84,10 +94,14 @@ function toDoubt({ known, line }: Pair, { isAlone }: { isAlone: boolean }): Doub
   };
 }
 
-/**
- * Who of the company each line is: for sure, or once somebody said so. A line that could as well be somebody else, whom
- * no other line is, is asked about both and starts with a no.
- */
+/** Each address of a line that was two counts, so whoever has the second one is still them. */
+function isSure(line: Line, known: KnownPerson): boolean {
+  return (
+    isSureSame(line, known) || line.emails.some((email) => isSureSame({ ...line, email }, known))
+  );
+}
+
+/** Who of the company each line is: for sure, or once somebody said so. */
 export function matchKnown(
   lines: readonly Line[],
   { answers, known }: { answers: Answers; known: readonly KnownPerson[] },
@@ -96,7 +110,7 @@ export function matchKnown(
 
   const sure = new Map(
     lines.flatMap((line) => {
-      const them = listNear(line).find((other) => isSureSame(line, other));
+      const them = listNear(line).find((other) => isSure(line, other));
       return them ? [[line, them] as const] : [];
     }),
   );
@@ -111,8 +125,6 @@ export function matchKnown(
     }),
   );
 
-  const paired = pairUp(pairs);
-  const isPaired = new Set(paired.map((pair) => pair.known));
   const byLine = Map.groupBy(pairs, ({ line }) => line);
 
   const said = open.flatMap((line) => {
@@ -121,13 +133,10 @@ export function matchKnown(
     return them ? [[line, them.known] as const] : [];
   });
 
-  const doubts = paired.flatMap((pair) => {
-    const asWell = (byLine.get(pair.line) ?? []).filter(
-      (other) => other.fit === pair.fit && !isPaired.has(other.known),
-    );
-
-    return [pair, ...asWell].map((one) => toDoubt(one, { isAlone: asWell.length === 0 }));
-  });
-
-  return { doubts: doubts.toSorted((a, b) => a.row - b.row), knownOf: new Map([...sure, ...said]) };
+  return {
+    doubts: pairUp(pairs)
+      .map((pair) => toDoubt(pair))
+      .toSorted((a, b) => a.row - b.row),
+    knownOf: new Map([...sure, ...said]),
+  };
 }

@@ -1,9 +1,8 @@
 import { sleep } from "workflow";
 import { repeatUntil } from "../../_shared/repeat-until";
-import { waitForRun } from "../../_shared/run-token";
 import { holdAnswerWorkStep } from "../steps/hold-steps";
 import { underHold } from "../under-hold";
-import { startAnswer } from "./start-answer";
+import { startAnswer, waitForAnswer } from "./start-answer";
 import { countUnreadDocumentsStep, findCourseTargetStep } from "./steps/answer-steps";
 
 const READING_POLL = "5s";
@@ -41,7 +40,7 @@ export async function answerForCompany(courseId: string): Promise<void> {
 
     const runId = await startAnswer({ analytics: holdId ? { holdId } : undefined, target });
 
-    if (await waitForRun(runId)) {
+    if (await waitForAnswer(runId)) {
       onMade();
     }
   });

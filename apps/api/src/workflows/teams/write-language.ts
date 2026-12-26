@@ -26,9 +26,9 @@ export async function writeLanguage(
   }
 
   try {
-    await nameLanguageStep({ analytics, course, workflowRunId });
+    const isNamed = await nameLanguageStep({ analytics, course, workflowRunId });
 
-    if (holdId) {
+    if (holdId && isNamed) {
       await settleHoldStep(holdId, { isMade: true });
     }
 

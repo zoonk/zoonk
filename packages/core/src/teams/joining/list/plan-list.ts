@@ -120,7 +120,9 @@ export function planList({
 
   const changes = [...linesOf].map(([person, line]) => {
     const others = known.filter((other) => other !== person);
-    return findChange(withoutIdsOf(line, others), person);
+    // Of two addresses that are theirs, the one we have stays.
+    const email = line.emails.find((one) => one === person.email) ?? line.email;
+    return findChange(withoutIdsOf({ ...line, email }, others), person);
   });
 
   const changed = changes.filter(
@@ -129,7 +131,9 @@ export function planList({
 
   const added = matched
     .filter((match) => !match.known && !isOut.has(keyOfLine(match.person)))
-    .map(({ person: { leads: _leads, phone: _phone, ...person } }) => withoutIdsOf(person, known));
+    .map(({ person: { emails: _emails, leads: _leads, phone: _phone, ...person } }) =>
+      withoutIdsOf(person, known),
+    );
 
   const changeOf = new Map(changed.map((change) => [change.id, change]));
 

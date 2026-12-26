@@ -57,9 +57,13 @@ function findNaming() {
   return getStartMock().mock.calls.find(([workflow]) => workflow === answerProblemWorkflow);
 }
 
-function everyRunEnds(status: "completed" | "failed"): void {
+function everyRunEnds(
+  status: "completed" | "failed",
+  { named = "ready" }: { named?: "missing" | "ready" } = {},
+): void {
   vi.mocked(getRun).mockReturnValue({
     exists: Promise.resolve(true),
+    returnValue: Promise.resolve({ status: named }),
     status: Promise.resolve(status),
   } as unknown as ReturnType<typeof getRun>);
 }
@@ -422,6 +426,58 @@ describe(teamsJobWorkflow, () => {
     await expect(listCharges(organizationId)).resolves.toMatchObject([{ amountMicros: 30_000n }]);
   });
 
+  it("costs nothing when somebody settled every rule while it was looked for", async () => {
+    const { job, readTraining, trainingId } = await changedCourse();
+    const { organizationId } = job.payer;
+
+    await db
+      .update(tables.teamsTrainings)
+      .set({ brief: null })
+      .where(eq(tables.teamsTrainings.id, trainingId));
+
+    await db.transaction((tx) =>
+      changeBrief(tx, {
+        change: ({ owed }) => ({ owed: { ...owed, check: new Date().toISOString() } }),
+        organizationId,
+        trainingId,
+      }),
+    );
+
+    const { id: deciderId } = foundRow(
+      await db
+        .insert(tables.teamsPeople)
+        .values({ name: "Maya Torres", organizationId })
+        .returning(),
+    );
+
+    await db
+      .insert(tables.teamsPoints)
+      .values({
+        key: "rule",
+        organizationId,
+        state: "open",
+        textHash: "",
+        trainingId,
+        words: TYPED,
+      });
+
+    vi.mocked(placeDocumentPoints).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 30_000);
+
+      await db
+        .update(tables.teamsPoints)
+        .set({ settledById: deciderId, state: "companyPart" })
+        .where(eq(tables.teamsPoints.trainingId, trainingId));
+
+      return taught();
+    });
+
+    await teamsJobWorkflow(job);
+
+    await expect(readTraining()).resolves.toMatchObject({ states: ["companyPart"] });
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+  });
+
   it("says a free course is nobody's bill, even when the company has a plan by then", async () => {
     const { job, lessonIds, organizationId } = await askedCourse("free");
 
@@ -458,6 +514,28 @@ describe(teamsJobWorkflow, () => {
     expect(listWritings().every(({ payer }) => payer.holdId !== null)).toBe(true);
     expect(placeDocumentPoints).not.toHaveBeenCalled();
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+  });
+
+  it("costs nothing for the names of a language that was put away meanwhile", async () => {
+    const { job, organizationId } = await askedLanguage();
+    mockOutline();
+    const name = foundRow(vi.mocked(translateCourseOutline).getMockImplementation());
+
+    vi.mocked(translateCourseOutline).mockImplementation(async (input) => {
+      await spendOn(input.analytics?.holdId ?? "", 60_000);
+
+      await db
+        .update(tables.courses)
+        .set({ archivedAt: new Date() })
+        .where(eq(tables.courses.id, job.courseId));
+
+      return name(input);
+    });
+
+    await teamsJobWorkflow(job);
+
+    expect(listWritings()).toStrictEqual([]);
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
   });
 
   it("leaves a language to whoever wrote the rest of it while it waited for room", async () => {
@@ -574,10 +652,16 @@ describe(teamsJobWorkflow, () => {
     expect(getTeamsJobTurn({ ...giving, isRedated: true })).toBe(getTeamsJobTurn(giving));
   });
 
-  it("writes nothing when its lessons couldn't be named, and its plan costs nothing", async () => {
+  it.each([
+    ["couldn't be named", () => everyRunEnds("failed")],
+    [
+      "went with a course put away meanwhile",
+      () => everyRunEnds("completed", { named: "missing" }),
+    ],
+  ])("writes nothing when its lessons %s, and its plan costs nothing", async (_, end) => {
     const { job, organizationId } = await askedCourse("company");
     await spendOn(job.holdId ?? "", 60_000);
-    everyRunEnds("failed");
+    end();
 
     await teamsJobWorkflow(job);
 

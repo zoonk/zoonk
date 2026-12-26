@@ -15,7 +15,12 @@ type Side = Said & { team: string | null };
 export type Led = { lead: string; team: string };
 
 /** What a line says until the list is planned: a phone tells people apart, and a lead goes to the team. */
-export type Line = PlannedPerson & { leads: Led[]; phone: string | null };
+export type Line = PlannedPerson & {
+  /** Every one it says. More than one once two lines are one person, and `email` is the first. */
+  emails: string[];
+  leads: Led[];
+  phone: string | null;
+};
 
 /** Nobody's joined to somebody else on a name alone. */
 export type Doubt = {
@@ -51,6 +56,7 @@ export function withoutIdsOf<Person extends PlannedPerson>(
 export function merge(into: Line, person: Line): Line {
   return {
     email: into.email ?? person.email,
+    emails: [...into.emails, ...person.emails],
     firstDay: into.firstDay ?? person.firstDay,
     language: into.language ?? person.language,
     leads: [...into.leads, ...person.leads],
@@ -135,7 +141,7 @@ function toLine({
   unread: _unread,
   ...person
 }: ListedPerson): Line {
-  return { ...person, rows: [row] };
+  return { ...person, emails: person.email ? [person.email] : [], rows: [row] };
 }
 
 /** Many lines, so each is compared only with the ones that share an email, a number or a last name. */

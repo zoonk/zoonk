@@ -26,7 +26,7 @@ export function getAnswerToken(target: AnswerTarget): string {
 }
 
 export type AnswerProblemInput = { analytics?: ContentAnalytics; target: AnswerTarget };
-type AnswerProblemResult = { status: "missing" | "ready" };
+export type AnswerProblemResult = { status: "missing" | "ready" };
 
 type Course = NonNullable<Awaited<ReturnType<typeof ensureAnswerCourseStep>>>;
 

@@ -146,6 +146,7 @@ import { topicSkillNamesTask } from "./topic-skill-names/task";
 import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateAcademyTask } from "./translate-academy/task";
+import { translateCompanyWordsTask } from "./translate-company-words/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
@@ -242,6 +243,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       transcribeMaterialTask,
       sourceChangeNoticeTask,
       translateAcademyTask,
+      translateCompanyWordsTask,
       translateExamWordsTask,
       citeMaterialTask,
       answerFromMaterialTask,

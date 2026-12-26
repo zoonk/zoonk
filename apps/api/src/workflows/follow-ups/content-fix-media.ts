@@ -57,8 +57,7 @@ async function preparePicture({ fixId, holdId }: Work, need: PictureNeed): Promi
     return false;
   }
 
-  await saveFixPictureStep({ drawn, fixId, need, scene });
-  return true;
+  return saveFixPictureStep({ drawn, fixId, need, scene });
 }
 
 /** A clip no voice could read fails the fix's need, which staff see on the fix. */
@@ -79,11 +78,10 @@ async function prepareClip(
     return false;
   }
 
-  await saveFixClipStep({ candidate: voiced.candidate, fixId, need });
-  return true;
+  return saveFixClipStep({ candidate: voiced.candidate, fixId, need });
 }
 
-/** False when it couldn't be made. */
+/** False when it couldn't be made, or its change was withdrawn and took nothing. */
 async function prepareItem({
   need,
   work,
@@ -101,13 +99,11 @@ async function prepareItem({
         return await preparePicture(work, need);
       case "ideaIcon": {
         const result = await produceFixIdeaIconStep({ fixId, holdId, media: need });
-        await recordFixMediaStep({ fixId, key: need.key, result });
-        return true;
+        return await recordFixMediaStep({ fixId, key: need.key, result });
       }
       case "marks": {
         const result = await produceFixMarksStep(need, holdId);
-        await recordFixMediaStep({ fixId, key: need.key, result });
-        return true;
+        return await recordFixMediaStep({ fixId, key: need.key, result });
       }
       default:
         return need satisfies never;

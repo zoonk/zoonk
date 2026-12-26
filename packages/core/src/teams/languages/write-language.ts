@@ -53,16 +53,16 @@ function toRun({ analytics, workflowRunId }: Run, organizationId: string) {
 
 /**
  * Internal workflow bridge, one model call. When its lessons aren't the first one's anymore it's named whole again,
- * and whoever reads it gets the main language until it's written.
+ * and whoever reads it gets the main language until it's written. Whether it has its names.
  */
 export async function nameLanguage({
   course,
   ...run
-}: Run & { course: PointCourse }): Promise<void> {
+}: Run & { course: PointCourse }): Promise<boolean> {
   const pair = await findLanguagePair(db, course);
 
   if (!pair || !needsNaming(pair)) {
-    return;
+    return pair !== null;
   }
 
   const { courseId, organizationId } = course;
@@ -92,12 +92,12 @@ export async function nameLanguage({
     title: first.title,
   });
 
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT 1 FROM courses WHERE id = ${courseId}::uuid FOR NO KEY UPDATE`);
     const now = await findTeachableCourse(tx, { courseId, organizationId });
 
     if (!now || !needsNaming({ first, other: now })) {
-      return;
+      return false;
     }
 
     await dropCourseTest(tx, course);
@@ -144,6 +144,8 @@ export async function nameLanguage({
         .where(eq(tables.courses.id, courseId))
         .returning({ id: tables.courses.id }),
     );
+
+    return true;
   });
 }
 
