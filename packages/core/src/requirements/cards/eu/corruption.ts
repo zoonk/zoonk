@@ -13,16 +13,6 @@ const whistleblowers = (article: string) => ({ article, text: WHISTLEBLOWER_DIRE
 
 const PROGRAM = directive("art. 16(c)");
 
-const FROM_50_OR_FINANCE = {
-  de: "50 oder mehr Beschäftigte, oder im Finanzbereich",
-  en: "50 or more workers, or in finance",
-  es: "50 personas o más, o en las finanzas",
-  fr: "50 salariés ou plus, ou dans la finance",
-  it: "50 lavoratori o più, o nella finanza",
-  pl: "50 lub więcej pracowników albo finanse",
-  pt: "50 pessoas ou mais, ou nas finanças",
-};
-
 const FROM_50 = {
   de: "Ab 50 Beschäftigten",
   en: "From 50 workers",
@@ -140,30 +130,6 @@ export const euCorruption: Requirement = {
         it: "Regole e controlli contro la corruzione, applicati davvero",
         pl: "Zasady i kontrole przeciw łapówkom, które naprawdę działają",
         pt: "Regras e controlos contra o suborno que sejam mesmo usados",
-      },
-    },
-    {
-      by: "company",
-      from: [whistleblowers("art. 8(1) to (3)"), whistleblowers("art. 8(4)")],
-      id: "reporting",
-      todo: {
-        de: "Einen Weg zum Melden einrichten",
-        en: "Open a way to report",
-        es: "Abrir un canal de denuncias",
-        fr: "Ouvrir un moyen de signaler",
-        it: "Aprire un canale per segnalare",
-        pl: "Uruchomić sposób zgłaszania",
-        pt: "Abrir um canal de denúncia",
-      },
-      when: FROM_50_OR_FINANCE,
-      words: {
-        de: "Ein Weg, Verstöße zu melden. Auch einige andere Bereiche brauchen ihn in jeder Größe",
-        en: "A way to report wrongdoing. A few other fields need one at any size too",
-        es: "Un canal para denunciar infracciones. Algunos otros sectores también lo necesitan con cualquier tamaño",
-        fr: "Un moyen de signaler les infractions. Quelques autres domaines en ont aussi besoin, quelle que soit la taille",
-        it: "Un canale per segnalare le violazioni. Serve anche in pochi altri settori, con qualsiasi dimensione",
-        pl: "Sposób zgłaszania naruszeń. W kilku innych branżach też jest potrzebny, bez względu na wielkość",
-        pt: "Um canal para denunciar irregularidades. Alguns outros setores também precisam dele, com qualquer dimensão",
       },
     },
   ],

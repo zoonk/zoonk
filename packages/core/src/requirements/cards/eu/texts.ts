@@ -217,10 +217,6 @@ export const WHISTLEBLOWER_DIRECTIVE: OfficialText = {
   articles: {
     "art. 6(1), 7 and 19":
       "they had reasonable grounds to believe that the information on breaches reported was true at the time of reporting … information on breaches may be reported through the internal reporting channels … prohibit any form of retaliation against persons referred to in Article 4",
-    "art. 8(1) to (3)":
-      "establish channels and procedures for internal reporting and for follow-up … shall enable the entity's workers to report information on breaches. … Paragraph 1 shall apply to legal entities in the private sector with 50 or more workers.",
-    "art. 8(4)":
-      "The threshold laid down in paragraph 3 shall not apply to the entities falling within the scope of Union acts referred to in Parts I.B and II of the Annex.",
   },
   id: "whistleblower-directive",
   name: "Directive 2019/1937",
