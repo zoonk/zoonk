@@ -33,7 +33,10 @@ export function MovingList({
     <div className="flex flex-col gap-2" role="status">
       <span className="text-sm font-medium">
         {isAdding
-          ? t("{done, number} of {total, number} are in", { done, total })
+          ? t(
+              "{done, plural, one {# of {total, number} is in} other {# of {total, number} are in}}",
+              { done, total },
+            )
           : t("Undoing your list, {count, number} to go", { count: added })}
       </span>
       {isAdding && (

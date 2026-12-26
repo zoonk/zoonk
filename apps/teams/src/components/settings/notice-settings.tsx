@@ -37,7 +37,10 @@ export function NoticeSettings({
       {people > 1 && (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">
-            {t("{read, number} of {people, number} have read it", { people, read })}
+            {t(
+              "{read, plural, one {# of {people, number} has read it} other {# of {people, number} have read it}}",
+              { people, read },
+            )}
           </span>
           <Meter className="max-w-sm">
             <MeterFill className="bg-success" share={read / people} />

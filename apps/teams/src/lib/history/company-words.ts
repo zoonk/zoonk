@@ -97,6 +97,8 @@ export async function getCompanyWords(locale: SupportedLocale): Promise<Said<Kin
     ownerByDomain: ({ about, after }) =>
       t("made {name} the owner, by the company’s email", { name: about ?? toText(after.name) }),
     sendNotice: ({ after }) =>
-      t("sent what people are told to {count} people", { count: toText(after.people) }),
+      t("sent what people are told to {count, plural, one {# person} other {# people}}", {
+        count: Number(toText(after.people)),
+      }),
   };
 }

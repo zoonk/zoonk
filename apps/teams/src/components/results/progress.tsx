@@ -148,7 +148,8 @@ export function News({
               ? t({
                   description:
                     "How many people read what changed in a course they took, of everybody who was told: 7 of 9.",
-                  message: "{done, number} of {people, number} know what changed",
+                  message:
+                    "{done, plural, one {# of {people, number} knows what changed} other {# of {people, number} know what changed}}",
                   values: { done, people },
                 })
               : t({

@@ -18,8 +18,11 @@ export function LearnedWeeks({ weeks }: { weeks: readonly number[] }) {
         </BigQuantity>
         <span className="text-muted-foreground text-sm">
           {t({
-            description: "Under a count of people at a company, as in 71 people.",
-            message: "learned something this week",
+            description:
+              "Under a count of people at a company, as in 71 people. {count} is that count, for the verb to agree with, and isn't shown again.",
+            message:
+              "{count, plural, one {learned something this week} other {learned something this week}}",
+            values: { count: people },
           })}
         </span>
       </h2>

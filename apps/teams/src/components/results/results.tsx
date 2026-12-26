@@ -251,7 +251,7 @@ function Counts({
         >
           {t({
             description: "Beside how many people learned something at a company lately.",
-            message: "Learned in the last 30 days",
+            message: "Learners in the last 30 days",
           })}
         </CountRow>
       )}

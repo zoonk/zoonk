@@ -46,7 +46,7 @@ function useWhen(today: Date): (given: Given) => string {
         : t({
             description:
               "By when a new person has to do something: so many days after they start there.",
-            message: "{days, number} days after they start",
+            message: "{days, plural, one {# day after they start} other {# days after they start}}",
             values: { days: dueInDays },
           });
 

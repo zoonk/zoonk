@@ -215,7 +215,9 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
     makeGroup: ({ about, after }) =>
       t("made a team: {team}", { team: about ?? toText(after.name) }),
     makeJoinLink: ({ after }) =>
-      t("made a link for {count} people", { count: toText(after.maxPeople) }),
+      t("made a link for {count, plural, one {# person} other {# people}}", {
+        count: Number(toText(after.maxPeople)),
+      }),
     makePath: ({ after }) => t("made {title}", { title: toText(after.title) }),
     openPerson: ({ about }) => t("opened {name}’s page", { name: about ?? "" }),
     renameGroup: ({ after, before }) =>
