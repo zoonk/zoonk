@@ -36,22 +36,3 @@ export const PIECES = {
 } as const satisfies Record<string, string>;
 
 export type PieceName = keyof typeof PIECES;
-
-/**
- * The course pictures the pages use, copied to `/marketing/props/<name>.webp` by the same command.
- * @lintignore
- */
-export const PROPS = [
-  "creative-writing",
-  "data-science",
-  "digital-circuits",
-  "economics",
-  "graphic-design",
-  "history",
-  "laptop-chart",
-  "law",
-  "management",
-  "psychology",
-] as const;
-
-export type PropName = (typeof PROPS)[number];
