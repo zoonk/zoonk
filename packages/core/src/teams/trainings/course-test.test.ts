@@ -3,6 +3,7 @@ import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
+import { getLessonGenerationState } from "../../library/generation/lesson-generation-state";
 import { loadPublishedLessonInputs } from "../../library/lessons/_utils/lesson-writing-inputs";
 import { parseStoredLessonSpec } from "../../library/lessons/_utils/stored-lesson-spec";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -198,7 +199,7 @@ describe("the test at the end of a company's own course", () => {
     expect(ofNoah.waitsFor).toStrictEqual(["lessons"]);
   });
 
-  it("is written again after our checks set the old one aside", async () => {
+  it("is written again in its place after our checks set it aside", async () => {
     const { draft, organizationId } = world;
     const { courseId, trainingId } = draft;
     const write = () => get(world, { capability: writeCourseTest, sent: { trainingId } });
@@ -213,10 +214,16 @@ describe("the test at the end of a company's own course", () => {
 
     await expect(write()).resolves.toMatchObject({ lessons: 2 });
 
-    const second = await findCourseTest(db, { courseId, organizationId });
+    // The same one, which whoever began the course still has to pass.
+    await expect(findCourseTest(db, { courseId, organizationId })).resolves.toMatchObject({
+      id: first.id,
+      isPlaced: true,
+      isWritten: false,
+    });
 
-    expect(second).toMatchObject({ isPlaced: true, isWritten: false });
-    expect(second?.id).not.toBe(first.id);
+    await expect(getLessonGenerationState(first.id)).resolves.toStrictEqual({
+      status: "notStarted",
+    });
   });
 
   it("is nobody's to pass once it's taken out, and whoever waited only for it is done", async () => {

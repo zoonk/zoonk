@@ -22,7 +22,7 @@ export async function findSetAside(
       ? []
       : await tx.query.lessons.findMany({
           columns: { estimatedMinutes: true, id: true },
-          where: { id: { in: [...new Set(lessonIds)] }, NOT: OPENS },
+          where: { NOT: OPENS, id: { in: [...new Set(lessonIds)] } },
         });
 
   return new Map(lessons.map(({ estimatedMinutes, id }) => [id, estimatedMinutes]));

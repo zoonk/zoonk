@@ -14,6 +14,7 @@ import { getCourseTestKey } from "../../library/lessons/course-test/course-test-
 import { planCourseTest } from "../../library/lessons/course-test/course-test-spec";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
 import { systemDb } from "../access/system-db";
+import { OPENS } from "../lessons/_utils/set-aside";
 import { readTestWords } from "../required/_utils/law-lessons";
 import { type TeachableCourse, findTeachableCourse } from "./find-teachable-course";
 
@@ -47,6 +48,18 @@ export async function findCourseTest(
         title: test.title,
       }
     : null;
+}
+
+/** Nobody can take it, and whoever began the course still has to pass it, so it's written again in its place. */
+async function findSetAsideTest(tx: TransactionClient, { courseId, organizationId }: OfCourse) {
+  return tx.query.lessons.findFirst({
+    columns: { id: true },
+    where: {
+      NOT: OPENS,
+      identityKey: getCourseTestKey({ id: courseId, organizationId }),
+      organizationId,
+    },
+  });
 }
 
 /** Whoever began a course with an earlier test finishes it, so it only gives its name up. */
@@ -124,11 +137,21 @@ export async function makeCourseTest(
     return null;
   }
 
-  await renameTest(tx, { courseId, organizationId });
-
   const { about, title } = readTestWords(course.language);
 
   const spec = planCourseTest({ about, lessons: tested.map((one) => one.tested), title });
+  const setAside = await findSetAsideTest(tx, { courseId, organizationId });
+
+  if (setAside) {
+    await tx
+      .update(tables.lessons)
+      .set({ estimatedMinutes: spec.estimatedMinutes, spec, specStatus: "completed" })
+      .where(eq(tables.lessons.id, setAside.id));
+
+    return setAside.id;
+  }
+
+  await renameTest(tx, { courseId, organizationId });
 
   const { id } = foundRow(
     await tx

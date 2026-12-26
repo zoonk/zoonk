@@ -28,6 +28,7 @@ import { useExtracted } from "next-intl";
  * its turn. One that couldn't be written waits here for somebody to ask again.
  */
 export function LessonToCome({
+  canAsk,
   company,
   courseTitle,
   givenId,
@@ -35,6 +36,8 @@ export function LessonToCome({
   lessonId,
   title,
 }: {
+  /** A company's test is for whoever runs its courses to have written. */
+  canAsk: boolean;
   company: string;
   courseTitle: string;
   givenId: string;
@@ -91,7 +94,7 @@ export function LessonToCome({
           </MomentHeader>
         </TaskBody>
       </main>
-      {!isGoing && (
+      {!isGoing && canAsk && (
         <TaskActionBar>
           <TaskActions>
             <EnterButton

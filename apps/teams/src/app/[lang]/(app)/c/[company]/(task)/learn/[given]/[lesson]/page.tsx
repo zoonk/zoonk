@@ -36,6 +36,7 @@ async function ToCome({
 
   return (
     <LessonToCome
+      canAsk={!lesson.isCheck}
       company={company}
       courseTitle={course.data.title}
       givenId={givenId}

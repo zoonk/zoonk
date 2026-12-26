@@ -8,12 +8,15 @@ import { get } from "../_test-utils/ask-teams";
 import { takeLesson } from "../_test-utils/catalog-course";
 import { writeCourse } from "../_test-utils/given-course";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { setCourseMark } from "../trainings/set-course-test";
 import { finishWaiting } from "../work/finish-waiting";
 import { openSetAside } from "../writing/write-anew";
 import { seeCourse } from "./see-course";
 
 const MINUTES = 4;
 const THAT_DAY = new Date("2026-04-07T15:00:00Z");
+
+const ofTraining = (trainingId: string) => eq(tables.teamsProofs.trainingId, trainingId);
 
 describe("a lesson our checks set aside after a company gave its course", () => {
   let world: TeamsWorld;
@@ -40,7 +43,18 @@ describe("a lesson our checks set aside after a company gave its course", () => 
     const lessons = made.map(({ lesson }) => lesson);
     lessonIds = lessons.map(({ id }) => id);
     await writeCourse(world, { lessons, trainingId: world.refunds.trainingId });
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ mark: null })
+      .where(eq(tables.teamsTrainings.id, world.refunds.trainingId));
   });
+
+  /** The course the world comes with, whose third lesson is its test. */
+  const tested = async () => {
+    world = await makeTeamsWorld();
+    return world.refunds;
+  };
 
   const take = async (persona: Persona, ids: readonly string[]) => {
     for (const lessonId of ids) {
@@ -167,5 +181,25 @@ describe("a lesson our checks set aside after a company gave its course", () => 
 
     // Not the screens our checks took away.
     expect(part).toMatchObject({ doneAt: null, lessonVersion: null });
+  });
+
+  it("never ends a course for somebody who hasn't passed its test, until a person takes the test out", async () => {
+    const { lessons, trainingId } = await tested();
+    const [first = "", second = "", testId = ""] = lessons.map(({ id }) => id);
+    await take("nina", [first, second]);
+    await setAside(testId);
+
+    await expect(readWork("nina")).resolves.toMatchObject({ doneOn: null });
+    await expect(listTheirs("nina")).resolves.toStrictEqual([first, second, testId]);
+
+    await take("noah", [first, second]);
+
+    await expect(readWork("noah")).resolves.toMatchObject({ doneOn: null });
+    await expect(world.db.$count(tables.teamsProofs, ofTraining(trainingId))).resolves.toBe(0);
+
+    await get(world, { capability: setCourseMark, sent: { mark: null, trainingId } });
+    await finishWaiting({ organizationId: world.organizationId });
+
+    await expect(world.db.$count(tables.teamsProofs, ofTraining(trainingId))).resolves.toBe(2);
   });
 });

@@ -150,7 +150,7 @@ async function startCourse({
     lesson.id === onScreen.id ? { ...lesson, version } : lesson,
   );
 
-  if (!isCatalog && lessons.some((lesson) => lesson.version === null)) {
+  if (!isCatalog && lessons.some((lesson) => lesson.version === null && !lesson.isCheck)) {
     return refuse("notWritten");
   }
 
@@ -191,7 +191,9 @@ export async function startByPractice(starting: Starting, workId: string): Promi
   }
 
   const isStarted = course.lessons.some(({ part }) => part);
-  const isWritten = course.isCatalog || course.lessons.every(({ version }) => version !== null);
+
+  const isWritten =
+    course.isCatalog || course.lessons.every(({ isCheck, version }) => isCheck || version !== null);
 
   if (!isStarted && isWritten && course.lessons.length > 0) {
     await fixCourse(starting, course);

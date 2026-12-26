@@ -35,7 +35,9 @@ export async function readOpenWorks(
   return addTheirs(client, { now, tx, works: await findOpenWorks(client, workIds) });
 }
 
-/** How far each person is, which only our own code reads. A lesson our checks set aside isn't theirs to do. */
+/**
+ * How far each person is, which only our own code reads. A lesson our checks set aside isn't theirs
+ * to do. A test is, until it's written again or somebody at the company takes it out. */
 export async function addTheirs(
   client: SystemDb,
   { now, tx, works }: { now: Date; tx: TransactionClient; works: readonly WorkWithRules[] },
@@ -60,7 +62,7 @@ export async function addTheirs(
 
   const setAside = await findSetAside(
     tx,
-    parts.flatMap(({ doneAt, lessonId }) => (doneAt ? [] : [lessonId])),
+    parts.flatMap(({ doneAt, isCheck, lessonId }) => (doneAt || isCheck ? [] : [lessonId])),
   );
 
   /** Whoever says it's done in a first month may be another person for each. Either of two who meet says it. */

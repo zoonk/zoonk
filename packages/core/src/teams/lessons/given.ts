@@ -132,7 +132,8 @@ function toStarted(
     const inCourse = edition?.lessons.find(({ id }) => id === part.lessonId);
     const lesson = inCourse ?? left.get(part.lessonId);
 
-    return lesson && !inCourse?.isSetAside
+    // A test still has to be passed, so whoever waits for it sees that it isn't there yet.
+    return lesson && (part.isCheck || !inCourse?.isSetAside)
       ? [
           {
             chapterId: inCourse?.chapterId ?? null,
@@ -151,7 +152,7 @@ function toStarted(
 
 function toFresh(edition: Edition, { mark }: ShownTraining): OutlinedLesson[] {
   return edition.lessons
-    .filter((lesson) => !lesson.isSetAside)
+    .filter((lesson) => !lesson.isSetAside || (mark !== null && lesson.isTest))
     .map(({ chapterId, id, isTest, isWritten, minutes, title }) => ({
       chapterId,
       id,
@@ -244,7 +245,7 @@ export async function outlineCourses(
 
     const fresh = edition ? toFresh(edition, training) : [];
 
-    if (edition && fresh.length > 0) {
+    if (edition && fresh.some(({ isCheck, isWritten }) => isWritten || !isCheck)) {
       return { ...course, language: edition.language, lessons: fresh };
     }
 
