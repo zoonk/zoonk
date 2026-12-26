@@ -20,16 +20,22 @@ type PreparedStep = {
   }[];
 };
 
-type StepRules<ToolName> = { firstStep: Promise<FirstStep>; toolNames: readonly ToolName[] };
+type StepRules<ToolName> = {
+  firstStep: Promise<FirstStep>;
+  /** An eval's own level, which every step keeps. */
+  reasoning?: Reasoning;
+  toolNames: readonly ToolName[];
+};
 
 function calledAny({ names, steps }: { names: readonly string[]; steps: PreparedStep["steps"] }) {
   return steps.some((step) => step.toolCalls.some((call) => names.includes(call.toolName)));
 }
 
 /**
- * Once a search found sources, the answer is in them: at its own level the model took 6.9 s p50 to
- * start writing and asked for lookups it didn't need, at `low` 1.1 s with the facts as often right
- * (26 Dec 2026). Without sources it answers from memory, so it keeps its own level.
+ * Once a search found sources, the answer is in them: at its own level the model took 7.1 s p50 to
+ * start writing and asked for lookups it didn't need, at `low` 0.9 s (26 Dec 2026). `low` reads what
+ * a source states but often misses what one only implies, so it needs the search's ten sources.
+ * Without sources it answers from memory, so it keeps its own level.
  */
 const SOURCES_REASONING = "low" satisfies Reasoning;
 
@@ -76,6 +82,6 @@ export function createPrepareStep<ToolName extends string>(rules: StepRules<Tool
 
   return async (step: PreparedStep) => ({
     ...(await chooseTools(step)),
-    ...(foundSources(step.steps) ? { reasoning: SOURCES_REASONING } : {}),
+    ...(!rules.reasoning && foundSources(step.steps) ? { reasoning: SOURCES_REASONING } : {}),
   });
 }

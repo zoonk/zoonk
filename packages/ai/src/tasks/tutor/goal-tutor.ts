@@ -219,6 +219,7 @@ function createGenerationOptions({
     model,
     prepareStep: createPrepareStep({
       firstStep,
+      reasoning,
       toolNames: Object.keys(tools).filter((name): name is keyof typeof tools => name in tools),
     }),
     providerOptions: buildProviderOptions({ fallbackModels, model, serviceTier, useFallback }),

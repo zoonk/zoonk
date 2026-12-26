@@ -176,6 +176,14 @@ describe(createSearchWebTool, () => {
     await expect(search(["ADI 1194 STF"])).resolves.toStrictEqual({ status: "unavailable" });
   });
 
+  it("answers without the search when it returns no sources", async () => {
+    vi.mocked(generateText).mockResolvedValueOnce(
+      searchResult({ results: [], search_id: "search-1" }),
+    );
+
+    await expect(search(["ADI 1194 STF"])).resolves.toStrictEqual({ status: "unavailable" });
+  });
+
   it("answers without the search when it runs past its deadline", async () => {
     const deadline = new AbortController();
 

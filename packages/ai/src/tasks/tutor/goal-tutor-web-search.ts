@@ -89,14 +89,14 @@ function toSearchResult(steps: readonly StepResult<typeof parallelTools>[]): Goa
     }),
   );
 
-  if (found.length === 0) {
-    return { status: "unavailable" };
-  }
-
   const results = uniqueBy(
     found.flat().map((source) => toSearchSource(source)),
     ({ url }) => url,
   );
+
+  if (results.length === 0) {
+    return { status: "unavailable" };
+  }
 
   return { results: results.slice(0, SEARCH_RESULTS), searched, status: "found" };
 }
