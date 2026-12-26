@@ -5,6 +5,7 @@
  *
  * - `given`: what it gave, the day the person started and the day they finished.
  * - `excused`: why somebody was excused from a course, which an inspector may read too.
+ * - `askedByLaw`: what only the company can say of them and a law asks, such as being under 18.
  * - `tests`: "passed" or "not yet", on what it called a test.
  * - `minutes`: the course's paid minutes, the same for everyone who finishes.
  * - `proof`: signatures and certificates it asked for.
@@ -14,6 +15,7 @@
 export const COMPANY_SEES = [
   "given",
   "excused",
+  "askedByLaw",
   "tests",
   "minutes",
   "proof",

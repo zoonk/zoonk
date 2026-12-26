@@ -248,11 +248,11 @@ export async function startTypedList(world: TeamsWorld): Promise<{ listId: strin
   return { listId };
 }
 
-export async function startPast(world: TeamsWorld): Promise<string> {
+export async function startPast(world: TeamsWorld, rows = PAST_ROWS): Promise<string> {
   const { id } = startedListOutput.parse(
     await get(world, {
       capability: innerTeams("startPastTraining"),
-      sent: { fileName: "2025.csv", sheets: [{ name: null, rows: PAST_ROWS }] },
+      sent: { fileName: "2025.csv", sheets: [{ name: null, rows }] },
     }),
   );
 

@@ -3,6 +3,7 @@ import { type AnyPgColumn, asc, db } from "@zoonk/db";
 import { runPageSchema, runResultSchema } from "../../practice/practice-run";
 import { shownWordsSchema } from "../../practice/show-practice";
 import { everyCompanyDb } from "../access/system-db";
+import { nameLawGroups } from "../required/_utils/said-groups";
 
 const byCreation = (row: { createdAt: AnyPgColumn; id: AnyPgColumn }) => [
   asc(row.createdAt),
@@ -94,12 +95,13 @@ async function readPractices(userId: string) {
 /** By whoever they are on each company's list, since what they sent is the company's to read too. */
 async function readSent(userId: string) {
   const people = await everyCompanyDb(db).query.teamsPeople.findMany({
-    columns: { organizationId: true },
+    columns: { lawGroups: true, organizationId: true },
     where: { userId },
     with: { notes: { orderBy: byCreation }, shows: { orderBy: byCreation } },
   });
 
-  return people.map(({ notes, organizationId, shows }) => ({
+  return people.map(({ lawGroups, notes, organizationId, shows }) => ({
+    askedByLaw: nameLawGroups(lawGroups).map(({ en }) => en),
     notes: notes.map(({ createdAt, kind, photoUrl, showsName, words }) => ({
       createdAt,
       hasPhoto: photoUrl !== null,
@@ -120,7 +122,8 @@ function takeOf<Row extends { organizationId: string }>(company: string, rows: r
 }
 
 /**
- * Their answers, the lessons they saved, their practices while the words are kept, and what they sent. Never a lesson's words, what
+ * Their answers, the lessons they saved, their practices while the words are kept, what they sent, and what the
+ * company said of them that a law asks, such as being under 18. Never a lesson's words, what
  * the other person in a practice hid, a colleague's name or the company's records, which are the company's to
  * hand over.
  */

@@ -60,6 +60,7 @@ export const SHOWN = {
     "firstDay",
     "id",
     "language",
+    "lawGroups",
     "leavesOn",
     "name",
     "noticeHash",
