@@ -1,10 +1,12 @@
 import "server-only";
 import { type Chapter, and, asc, db, eq, matching, sql, tables } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
 import { canViewLibraryRow } from "../_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../lessons/lesson-minutes";
 import { findOutlineChapter } from "../routes/find-outline-route";
+import { getLibraryCourse } from "./get-library-course";
 
 type ChapterDetails = Pick<Chapter, "description" | "homeCourseId" | "level" | "objectives">;
 
@@ -15,6 +17,76 @@ function countPublicLessons({ id }: Pick<typeof tables.chapters, "id">) {
     tables.chapterLessons,
     and(eq(tables.chapterLessons.chapterId, id), matching.chapterLessons({ lesson: PUBLIC })),
   );
+}
+
+async function getCachedCourse(courseId: string) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(getCourseCacheTag(courseId));
+
+  return db.query.courses
+    .findFirst({
+      columns: {
+        format: true,
+        id: true,
+        instrument: true,
+        isPublished: true,
+        language: true,
+        listedAsId: true,
+        organizationId: true,
+        targetLanguage: true,
+        title: true,
+        userId: true,
+        visibility: true,
+      },
+      where: { id: courseId },
+    })
+    .then((row) => row ?? null);
+}
+
+/** What starting a course needs of it, for whoever may see it. */
+export async function getLibraryCourseSummary({ courseId }: { courseId: string }) {
+  const course = isUuid(courseId) ? await getCachedCourse(courseId) : null;
+
+  return course && (await canViewLibraryRow({ ...course, ownerId: course.userId }, "course"))
+    ? course
+    : null;
+}
+
+async function listPublicChapters(courseId: string) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
+
+  const placements = await db.query.courseChapters.findMany({
+    columns: {},
+    orderBy: (row) => [asc(row.level), asc(row.position)],
+    where: { chapter: PUBLIC, courseId },
+    with: {
+      chapter: { columns: { id: true, title: true }, extras: { lessonCount: countPublicLessons } },
+    },
+  });
+
+  return placements.map(({ chapter }) => chapter);
+}
+
+/** A course's chapters in order, by name: the ones, and as many lessons, as this person may see. */
+export async function listLibraryCourseChapters({ courseId }: { courseId: string }) {
+  const course = await getLibraryCourseSummary({ courseId });
+
+  if (!course) {
+    return [];
+  }
+
+  if (course.isPublished && course.visibility === "public") {
+    return listPublicChapters(courseId);
+  }
+
+  const outline = await getLibraryCourse({ courseId });
+
+  return (outline?.levels ?? [])
+    .flatMap((band) => band.chapters)
+    .map(({ id, lessons, title }) => ({ id, lessonCount: lessons.length, title }));
 }
 
 /**

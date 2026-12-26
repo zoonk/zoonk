@@ -10,7 +10,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { getPublicCourseChapter } from "./course-chapters";
+import { getPublicCourseChapter, listLibraryCourseChapters } from "./course-chapters";
 
 describe(getPublicCourseChapter, () => {
   it("never shows or counts a learner's private chapters and lessons", async () => {
@@ -46,5 +46,10 @@ describe(getPublicCourseChapter, () => {
     await expect(
       getPublicCourseChapter({ chapterSlug: privateChapter.slug, courseId: course.id }),
     ).resolves.toStrictEqual({ chapter: null });
+
+    await expect(listLibraryCourseChapters({ courseId: course.id })).resolves.toStrictEqual([
+      { id: chapter.id, lessonCount: 1, title: chapter.title },
+      { id: next.id, lessonCount: 1, title: next.title },
+    ]);
   });
 });

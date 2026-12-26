@@ -11,7 +11,10 @@ import { getCourseQuickTestMinutes } from "@zoonk/core/goals/course-quick-test";
 import { findInstrumentChoice } from "@zoonk/core/goals/match-instrument";
 import { resolveCourseStartLanguage } from "@zoonk/core/goals/resolve-course-start-language";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
-import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
+import {
+  getLibraryCourseSummary,
+  listLibraryCourseChapters,
+} from "@zoonk/core/library/courses/course-chapters";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import {
   GOAL_LIMIT_REASONS,
@@ -25,7 +28,6 @@ import {
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
@@ -47,6 +49,8 @@ import { OnboardingNotFound } from "./onboarding-not-found";
 
 type Props = RouteProps<"courseId">;
 
+const PREVIEW_CHAPTERS = 4;
+
 const LIMIT_REASONS = new Set<string>(GOAL_LIMIT_REASONS);
 
 function isLimitReason(value: string): value is GoalLimitReason {
@@ -66,7 +70,7 @@ function toFailure(error: string | null): CourseStartFailure | null {
 }
 
 async function loadStartableCourse(courseId: string) {
-  const course = isUuid(courseId) ? await getLibraryCourse({ courseId }) : null;
+  const course = await getLibraryCourseSummary({ courseId });
 
   const isStartable =
     course &&
@@ -97,8 +101,39 @@ function toLimitFailure(limit: AllowanceLimit | null): CourseStartFailure | null
   return limit ? { ...getGoalLimit(limit), status: "limitReached" } : null;
 }
 
+/** The picked chapter and the course from there, by the few names the page shows and its totals. */
+async function loadStartChapter({ chapterId, courseId }: { chapterId: string; courseId: string }) {
+  const chapters = await listLibraryCourseChapters({ courseId });
+  const at = chapters.findIndex((item) => item.id === chapterId && item.lessonCount > 0);
+  const chapter = chapters[at];
+
+  if (!chapter) {
+    return null;
+  }
+
+  const ahead = chapters.slice(at);
+
+  return {
+    id: chapter.id,
+    plan: {
+      chapterCount: ahead.length,
+      lessonCount: ahead.reduce((total, item) => total + item.lessonCount, 0),
+      shown: ahead.slice(0, PREVIEW_CHAPTERS).map(({ id, title }) => ({ id, title })),
+    },
+    title: chapter.title,
+  };
+}
+
 /** Kept for the browser so the page opens from its prefetch; starting checks both learner facts again. */
-async function loadCourseStart(courseId: string, language: string) {
+async function loadCourseStart({
+  chapterId,
+  courseId,
+  language,
+}: {
+  chapterId: string | null;
+  courseId: string;
+  language: string;
+}) {
   "use cache: private";
 
   const session = await getLearnerSession();
@@ -130,6 +165,8 @@ async function loadCourseStart(courseId: string, language: string) {
     : null;
 
   return {
+    chapter:
+      chapterId && start?.kind === "same" ? await loadStartChapter({ chapterId, courseId }) : null,
     course,
     existing,
     hasAccount: Boolean(session && !session.user.isAnonymous),
@@ -180,9 +217,8 @@ async function CourseStartContent({ params, searchParams }: Props) {
   const t = await getExtracted();
   const [{ courseId, lang }, query] = await Promise.all([params, searchParams]);
 
-  const { course, existing, hasAccount, hasSession, limit, start } = await loadCourseStart(
-    courseId,
-    lang,
+  const { chapter, course, existing, hasAccount, hasSession, limit, start } = await loadCourseStart(
+    { chapterId: readParam(query[CHAPTER_PARAM]), courseId, language: lang },
   );
 
   if (!course || !start) {
@@ -204,18 +240,8 @@ async function CourseStartContent({ params, searchParams }: Props) {
     redirect({ href: getCourseStartHref({ courseId: start.edition.id }), locale: lang });
   }
 
-  const chapterId = start.kind === "same" ? readParam(query[CHAPTER_PARAM]) : null;
-  const chapters = course.levels.flatMap((band) => band.chapters);
-  const chapter = chapters.find((item) => item.id === chapterId && item.lessons.length > 0);
-  const planned = chapter ? chapters.slice(chapters.indexOf(chapter)) : chapters;
-
   const screen: CourseStartViewProps["screen"] = {
-    chapter: chapter ? { id: chapter.id, title: chapter.title } : null,
-    chapters: planned.map((item) => ({
-      id: item.id,
-      lessons: item.lessons.length,
-      title: item.title,
-    })),
+    chapter,
     course: {
       id: course.id,
       instrument: course.instrument,
