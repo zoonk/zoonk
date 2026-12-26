@@ -38,7 +38,7 @@ function needs({
       isOptional: false,
       seconds: 1200,
     })),
-    training: { mark: 80, policyHash: null },
+    training: { companyFacts: null, mark: 80, policyHash: null },
     ...attrs,
     work: {
       confirmedById: null,
@@ -88,9 +88,9 @@ describe("what a course waits for", () => {
     expect(needs({ work })).toStrictEqual([]);
     expect(needs({ channels: ["chat"], work })).toStrictEqual(["practice"]);
 
-    expect(needs({ training: { mark: 80, policyHash: "how-we-refund" }, work })).toStrictEqual([
-      "signature",
-    ]);
+    expect(
+      needs({ training: { companyFacts: null, mark: 80, policyHash: "how-we-refund" }, work }),
+    ).toStrictEqual(["signature"]);
 
     expect(needs({ card: law({}), read: 1, work })).toContain("lessons");
   });
@@ -101,7 +101,7 @@ describe("what a course waits for", () => {
       facts: BRAZIL,
       hasEditions: false,
       parts: [],
-      training: { mark: null, policyHash: null },
+      training: { companyFacts: null, mark: null, policyHash: null },
     };
 
     expect(needs(heights)).toStrictEqual(["inPerson", "signedSheet"]);
@@ -152,7 +152,7 @@ describe("what a course waits for", () => {
       { doneAt: null, isCheck: false, isOptional: true, seconds: 0 },
     ];
 
-    const training = { mark: null, policyHash: null };
+    const training = { companyFacts: null, mark: null, policyHash: null };
 
     expect(needs({ parts, training })).toStrictEqual([]);
 

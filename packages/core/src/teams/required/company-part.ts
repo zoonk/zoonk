@@ -1,4 +1,5 @@
 import { type TeamsTraining } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LawCard, type LawNeed, NEEDS } from "../../requirements/requirement-contract";
@@ -38,6 +39,18 @@ export function readCompanyPart({
   companyFacts,
 }: Pick<TeamsTraining, "companyFacts">): CompanyPart {
   return companyPartSchema.parse(companyFacts ?? {});
+}
+
+/**
+ * What a company wrote for its people about a course, as they read it: theirs word for word, so its hash says which
+ * words somebody saw. Null with nothing written.
+ */
+export function readCompanyWords(
+  training: Pick<TeamsTraining, "companyFacts">,
+): { hash: string; words: CompanyPart["words"]; text: string } | null {
+  const { words } = readCompanyPart(training);
+  const text = writtenNeeds.flatMap((need) => words[need] ?? []).join("\n\n");
+  return text ? { hash: sha256(text), text, words } : null;
 }
 
 type Given = Pick<TeamsTraining, "answererId" | "companyFacts" | "otherAnswererId" | "policyHash">;

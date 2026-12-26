@@ -1,9 +1,16 @@
 import { type WorkNeed } from "@zoonk/core/teams/work/work-facts";
-import { ClockIcon, FileSignatureIcon, type LucideIcon, UsersIcon } from "lucide-react";
+import {
+  Building2Icon,
+  ClockIcon,
+  FileSignatureIcon,
+  type LucideIcon,
+  UsersIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** What a course may still wait for once its lessons and its conversation are done. */
+/** What a course may still wait for once its lessons and its conversation are done, in the order somebody meets it. */
 export const ASKED = [
+  "companyWords",
   "time",
   "signature",
   "inPerson",
@@ -14,6 +21,14 @@ export function useAsked(): Record<(typeof ASKED)[number], { icon: LucideIcon; t
   const t = useExtracted();
 
   return {
+    companyWords: {
+      icon: Building2Icon,
+      title: t({
+        description:
+          "Over what a company wrote for its people about a course, such as who to tell and where the exits are.",
+        message: "From your company",
+      }),
+    },
     inPerson: {
       icon: UsersIcon,
       title: t({
