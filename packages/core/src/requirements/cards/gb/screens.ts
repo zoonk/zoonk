@@ -61,6 +61,13 @@ export const gbScreens: Requirement = {
         en: "An eye test for whoever asks, and the glasses when the screen needs special ones",
       },
     },
+    {
+      by: "company",
+      from: [regulation("4")],
+      id: "planned-breaks",
+      todo: { en: "Plan breaks from the screen" },
+      words: { en: "Breaks from the screen, or a change of task, planned into the day" },
+    },
   ],
   asksMore: silent(SCREEN_REGULATIONS),
   basis: "law",
@@ -90,7 +97,7 @@ export const gbScreens: Requirement = {
           words: { en: "The person’s desk or setup changes a lot" },
         },
       ],
-      who: { en: "Whoever works on a screen every day for an hour or more at a time" },
+      who: { en: "Whoever uses a screen every day as a big part of their job" },
     },
   ],
   id: "gb-screens",
@@ -125,9 +132,9 @@ export const gbScreens: Requirement = {
   subject: "deskWork",
   texts: [SCREEN_REGULATIONS, HSE_SCREENS, HSE_SCREENS_OVERVIEW, SAFETY_ACT],
   who: {
-    from: [regulation("1(2)(d) and 6"), OVERVIEW],
+    from: [regulation("1(4)"), regulation("1(2)(d) and 6"), OVERVIEW],
     words: {
-      en: "Every employer in England, Wales and Scotland whose people use screens as a big part of their job, at a desk, on the move or at home. Northern Ireland has its own rules.",
+      en: "Every employer in England, Wales and Scotland whose people use screens as a big part of their job, at a desk or at home. A till doesn’t count, nor a laptop used now and then.",
     },
   },
 };

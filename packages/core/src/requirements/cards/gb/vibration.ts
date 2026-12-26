@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { NOT_READ, silent } from "../unsaid";
 import { inBoth } from "./in-both";
 import { UNITED_KINGDOM } from "./places";
 import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
@@ -24,10 +24,10 @@ export const gbVibration: LawWithoutCourse = describeLaw({
       from: regulation("8(2)"),
       id: "working",
       who: { en: "Somebody who knows the tools" },
-      words: { en: "Using each tool so it shakes you less, and for how long at most" },
+      words: { en: "What’s done about it there, and using each tool so it shakes you less" },
     },
   ],
-  asksMore: silent(...READ),
+  asksMore: NOT_READ,
   before: [
     {
       from: regulation("8(2)"),
@@ -49,10 +49,12 @@ export const gbVibration: LawWithoutCourse = describeLaw({
         {
           from: regulation("8(3)"),
           kind: "says",
-          words: { en: "The work or how it’s done changes" },
+          words: { en: "The work or how it’s done changes a lot" },
         },
       ],
-      who: { en: "Whoever uses tools or machines that shake" },
+      who: {
+        en: "Whoever vibration could hurt, from a tool or a seat, and their safety representatives",
+      },
     },
   ],
   id: "gb-vibration",
@@ -66,7 +68,7 @@ export const gbVibration: LawWithoutCourse = describeLaw({
   who: {
     from: [...regulation("8(1)"), { article: "How long is too long", text: HSE_VIBRATION.id }],
     words: {
-      en: "Every company where it could hurt somebody. The safety agency’s rough measure is 15 minutes a day with a hammer drill or a breaker, or an hour with a grinder, a sander or a mower. Driving on rough ground can count too.",
+      en: "Every company where it could hurt somebody, however short. Signs to look closer, says the safety agency: about 15 minutes a day with a hammer drill, or an hour with a grinder. Driving on rough ground can count too.",
     },
   },
 });

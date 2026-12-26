@@ -25,7 +25,6 @@ const act = (article: string) => ({ article, text: SAFETY_ACT.id });
 const agency = (article: string) => ({ article, text: HSE_TRAINING.id });
 
 const WHO_NEEDS_IT = agency("Who needs health and safety training?");
-const CHANGES = regulation("13(2)(b)");
 
 export const gbSafetyBasics: Requirement = {
   asks: [
@@ -93,7 +92,7 @@ export const gbSafetyBasics: Requirement = {
       from: regulation("3(6)", "10(1)(a)"),
       kind: "says",
       words: {
-        en: "Your look at the risks at work, since people have to be told what you found. With 5 people or more, it’s in writing",
+        en: "Your look at the risks at work, since people have to be told what you found. With 5 employees or more, it’s in writing",
       },
     },
   ],
@@ -125,14 +124,11 @@ export const gbSafetyBasics: Requirement = {
       reaches: [],
       starts: [
         {
-          from: CHANGES,
+          from: regulation("13(2)(b)"),
           kind: "says",
-          words: { en: "Somebody moves to another job or takes on more" },
-        },
-        {
-          from: CHANGES,
-          kind: "says",
-          words: { en: "New equipment, technology or ways of working bring new risks" },
+          words: {
+            en: "A new role, place, tool or way of working brings them new or bigger risks",
+          },
         },
       ],
       who: { en: "Every employee" },
@@ -186,7 +182,7 @@ export const gbSafetyBasics: Requirement = {
         ],
         kind: "says",
         words: {
-          en: "No law asks for a record. The safety agencies say one helps: who was trained, in what and when.",
+          en: "No law asks for a record of this training. The safety agencies say one helps: who was trained, in what and when.",
         },
       },
     ],
@@ -194,9 +190,13 @@ export const gbSafetyBasics: Requirement = {
   subject: "safetyBasics",
   texts: [...READ, ...SAFETY_COST_TEXTS, HSE_TRAINING, HSENI_TRAINING, NHS_BURNS, HSENI],
   who: {
-    from: [...regulation("13"), act("section 2(2)(c)")],
+    from: [
+      { article: "regulation 2(1)", text: SAFETY_REGULATIONS.id },
+      ...regulation("13"),
+      act("section 2(2)(c)"),
+    ],
     words: {
-      en: "Every employer in the United Kingdom. Northern Ireland has its own regulations, which ask for the same training.",
+      en: "Every employer in the United Kingdom. Northern Ireland has its own regulations, which ask for the same training. A ship’s crew has other rules.",
     },
   },
 };

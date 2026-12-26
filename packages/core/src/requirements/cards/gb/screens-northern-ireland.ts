@@ -41,7 +41,16 @@ export const gbScreensNorthernIreland: LawWithoutCourse = describeLaw({
       from: [agency("eye tests")],
       id: "eye-test-offer",
       todo: { en: "Pay for an eye test when asked" },
-      words: { en: "An eye test for whoever asks" },
+      words: {
+        en: "An eye test for whoever asks, and the glasses when the screen needs special ones",
+      },
+    },
+    {
+      by: "company",
+      from: [regulation("6")],
+      id: "planned-breaks",
+      todo: { en: "Plan breaks from the screen" },
+      words: { en: "Breaks from the screen, or a change of task, planned into the day" },
     },
   ],
   asksMore: silent(...READ),
@@ -71,7 +80,7 @@ export const gbScreensNorthernIreland: LawWithoutCourse = describeLaw({
           words: { en: "The person’s desk or setup changes a lot" },
         },
       ],
-      who: { en: "Whoever works on a screen every day for an hour or more at a time" },
+      who: { en: "Whoever uses a screen every day as a big part of their job" },
     },
   ],
   id: "gb-screens-northern-ireland",
@@ -90,7 +99,7 @@ export const gbScreensNorthernIreland: LawWithoutCourse = describeLaw({
   who: {
     from: [NOW, agency("What must I do as an employer?")],
     words: {
-      en: "Every company in Northern Ireland whose people work on a screen every day for an hour or more at a time, in an office, behind a reception desk or at home.",
+      en: "Every company in Northern Ireland whose people use screens as a big part of their job, at a desk or at home. A till doesn’t count, nor a laptop used now and then.",
     },
   },
 });

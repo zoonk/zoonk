@@ -2,7 +2,7 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
 import { ENGLAND_AND_WALES } from "./places";
-import { LICENSING_ACT, LICENSING_ACT_QUALIFICATION } from "./texts/food-and-alcohol";
+import { GOV_ALCOHOL, LICENSING_ACT, LICENSING_ACT_QUALIFICATION } from "./texts/food-and-alcohol";
 
 const act = (article: string) => ({ article, text: LICENSING_ACT.id });
 const QUALIFICATION = { article: "120(2)", text: LICENSING_ACT_QUALIFICATION.id };
@@ -12,10 +12,12 @@ export const gbAlcoholEnglandAndWales: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "person",
-      from: [QUALIFICATION],
+      from: [QUALIFICATION, { article: "120(8)", text: LICENSING_ACT_QUALIFICATION.id }],
       id: "qualification",
       who: { en: "A school that gives a licensing qualification" },
-      words: { en: "The qualification for a personal licence" },
+      words: {
+        en: "The qualification for a personal licence, or one from elsewhere that counts as the same",
+      },
     },
     {
       by: "company",
@@ -39,7 +41,7 @@ export const gbAlcoholEnglandAndWales: LawWithoutCourse = describeLaw({
           from: [act("19(2)")],
           kind: "says",
           limits: [],
-          words: { en: "Before you sell any: with nobody who has the licence, you can’t." },
+          words: { en: "Before you sell any." },
         },
       ],
       from: [act("19(2)"), QUALIFICATION],
@@ -58,11 +60,11 @@ export const gbAlcoholEnglandAndWales: LawWithoutCourse = describeLaw({
   places: ENGLAND_AND_WALES,
   proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "alcohol",
-  texts: [LICENSING_ACT, LICENSING_ACT_QUALIFICATION],
+  texts: [LICENSING_ACT, LICENSING_ACT_QUALIFICATION, GOV_ALCOHOL],
   who: {
-    from: [act("19(2)"), act("19(3)")],
+    from: [act("19(2)"), { article: "Designated premises supervisors", text: GOV_ALCOHOL.id }],
     words: {
-      en: "Places with a licence to sell alcohol. The parts of the Act we read ask for a trained person in charge, and say nothing of the others who serve. Your own licence may ask for more: read its conditions.",
+      en: "Places with a licence to sell alcohol, except members’ clubs and some community halls. The parts of the Act we read ask for a trained person in charge, and say nothing of the others who serve. Your own licence may ask for more: read its conditions.",
     },
   },
 });

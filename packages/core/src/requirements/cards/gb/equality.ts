@@ -39,7 +39,7 @@ export const gbEquality: Requirement = {
       from: [act("section 4"), acas("What discrimination means")],
       id: "who-is-protected",
       words: {
-        en: "What the law protects: age, disability, gender reassignment, marriage, pregnancy, race, religion, sex and sexual orientation",
+        en: "What the law protects: age, disability, gender reassignment, marriage and civil partnership, pregnancy and maternity, race, religion or belief, sex and sexual orientation",
       },
     },
     {
@@ -69,7 +69,7 @@ export const gbEquality: Requirement = {
       ],
       id: "complain",
       words: {
-        en: "How to complain, no punishing somebody who does, and the 6 months less a day to go to a tribunal",
+        en: "How to complain, and no punishing somebody who does. The first step to a tribunal: telling Acas within 6 months less a day, for what happened since 1 October 2026",
       },
     },
     {

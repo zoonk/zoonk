@@ -5,6 +5,8 @@ export const SCREEN_REGULATIONS: OfficialText = {
   articles: {
     "regulation 1(2)(d) and 6":
       "“user” means an employee who habitually uses display screen equipment as a significant part of his normal work … the employer who carries on the undertaking shall ensure that he is provided with adequate health and safety training in the use of any workstation upon which he may be required to work.",
+    "regulation 1(4)":
+      "drivers’ cabs or control cabs for vehicles or machinery … portable systems not in prolonged use; (e) calculators, cash registers",
     "regulation 2":
       "Every employer shall perform a suitable and sufficient analysis of those workstations",
     "regulation 2 and 7(1)":
@@ -58,6 +60,8 @@ export const HSE_SCREENS_OVERVIEW: OfficialText = {
 /** Only a scan as it was made in 1992. What changed since is in the next one. */
 export const SCREENS_NORTHERN_IRELAND: OfficialText = {
   articles: {
+    "regulation 6":
+      "Every employer shall so plan the activities of users at work in his undertaking that their daily work on display screen equipment is periodically interrupted by such breaks or changes of activity as reduce their workload at that equipment.",
     "regulation 8(2)":
       "Every employer shall ensure that each user at work in his undertaking is provided with adequate health and safety training whenever the organisation of any workstation therein upon which he may be required to work is substantially modified.",
     "regulation 9(1)":
@@ -91,7 +95,8 @@ export const HSENI_SCREENS: OfficialText = {
     "What must I do as an employer?":
       "The Regulations apply to workers who use DSE daily (for an hour or more at a time). … The Regulations can also apply to workers who work at home on a permanent or long-term basis",
     "analyse workstations": "analyse DSE user workstations to assess and reduce risks",
-    "eye tests": "provide DSE users with eye and eyesight tests on request",
+    "eye tests":
+      "provide DSE users with eye and eyesight tests on request, and appropriate safety spectacles where necessary … Should a worker require glasses for DSE use only, these must be provided by the employer.",
   },
   id: "hseni-screens",
   name: "HSENI on working with screens",

@@ -54,7 +54,7 @@ export const gbHeights: LawWithoutCourse = describeLaw({
   who: {
     from: [{ article: "2(1)", text: HEIGHTS.id }, ...regulation("5")],
     words: {
-      en: "Every company where somebody could fall and get hurt, however low it is: a stepladder counts. The regulations don’t name a course. They say each person has to know how to do it, or be watched by somebody who does while they learn.",
+      en: "Every company where somebody works where they could fall and get hurt, however low it is: a stepladder counts. Going up the building’s own stairs doesn’t. The regulations don’t name a course. They say each person has to know how to do it, or be watched by somebody who does while they learn.",
     },
   },
 });

@@ -5,7 +5,7 @@ const COSHH_WORDS = {
   "12(1)":
     "Every employer who undertakes work which is liable to expose an employee to a substance hazardous to health shall provide that employee with suitable and sufficient information, instruction and training.",
   "12(2)":
-    "the names of those substances and the risk which they present to health … access to any relevant safety data sheet … the significant findings of the risk assessment … the appropriate precautions and actions to be taken by the employee in order to safeguard himself and other employees at the workplace",
+    "the names of those substances and the risk which they present to health … access to any relevant safety data sheet … the significant findings of the risk assessment … the appropriate precautions and actions to be taken by the employee in order to safeguard himself and other employees at the workplace … the results of any monitoring of exposure",
   "12(3)(a)":
     "adapted to take account of significant changes in the type of work carried out or methods of work used by the employer",
 };
@@ -76,9 +76,11 @@ export const ASBESTOS_NORTHERN_IRELAND: OfficialText = {
 export const HSE_ASBESTOS_TRAINING: OfficialText = {
   articles: {
     "Asbestos awareness":
-      "It will not prepare workers, or self-employed contractors, to carry out work with asbestos-containing materials. … HSE recognises the use of e-learning as a viable delivery method, among others, for asbestos awareness training",
+      "It will not prepare workers, or self-employed contractors, to carry out work with asbestos-containing materials. … including the increased risk of developing lung cancer for asbestos workers who smoke … the general procedures to deal with an emergency, eg an uncontrolled release of asbestos dust into the workplace … HSE recognises the use of e-learning as a viable delivery method, among others, for asbestos awareness training",
     "Certificates of training":
       "There is no legal requirement for employees to hold a certificate of training before they can work with asbestos.",
+    "Licensable work":
+      "Most work with higher risk asbestos-containing materials must be carried out by licensed contractors.",
     "Record keeping":
       "A record of the information, instruction and training received by each individual should be kept",
     "Refreshing asbestos awareness":
@@ -111,10 +113,12 @@ const NOISE_WORDS = {
   "10(1)":
     "Where his employees are exposed to noise which is likely to be at or above a lower exposure action value, the employer shall provide those employees and their representatives with suitable and sufficient information, instruction and training.",
   "10(2)":
-    "the nature of risks from exposure to noise … the significant findings of the risk assessment … the availability and provision of personal hearing protectors under regulation 7 and their correct use … why and how to detect and report signs of hearing damage … the entitlement to health surveillance under regulation 9 and its purposes … safe working practices to minimise exposure to noise",
+    "the nature of risks from exposure to noise … the organisational and technical measures taken … the significant findings of the risk assessment … the availability and provision of personal hearing protectors under regulation 7 and their correct use … why and how to detect and report signs of hearing damage … the entitlement to health surveillance under regulation 9 and its purposes … safe working practices to minimise exposure to noise",
   "10(3)":
     "updated to take account of significant changes in the type of work carried out or the working methods used by the employer",
   "2(1)": "recorded music is played in a restaurant, bar, public house, discotheque or nightclub",
+  "4(1)":
+    "a daily or weekly personal noise exposure of 80 dB (A-weighted); and (b) a peak sound pressure",
 };
 
 export const NOISE: OfficialText = {
@@ -165,7 +169,7 @@ const VIBRATION_WORDS = {
   "8(1)":
     "the risk assessment indicates that there is a risk to the health of his employees who are, or who are liable to be, exposed to vibration; or (b) employees are likely to be exposed to vibration at or above an exposure action value, the employer shall provide those employees and their representatives with suitable and sufficient information, instruction and training.",
   "8(2)":
-    "the significant findings of the risk assessment … why and how to detect and report signs of injury; (e) entitlement to appropriate health surveillance under regulation 7 and its purposes; (f) safe working practices to minimise exposure to vibration",
+    "the organisational and technical measures taken … the significant findings of the risk assessment … why and how to detect and report signs of injury; (e) entitlement to appropriate health surveillance under regulation 7 and its purposes; (f) safe working practices to minimise exposure to vibration",
   "8(3)":
     "updated to take account of significant changes in the type of work carried out or the working methods used by the employer",
 };

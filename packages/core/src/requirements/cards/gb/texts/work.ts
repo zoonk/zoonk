@@ -84,7 +84,7 @@ export const HSE_LIFT_TRUCKS: OfficialText = {
 export const HEIGHTS: OfficialText = {
   articles: {
     "2(1)":
-      "a person could fall a distance liable to cause personal injury … “ ladder ” includes a fixed ladder and a stepladder",
+      "except by a staircase in a permanent workplace, where, if measures required by these Regulations were not taken, a person could fall a distance liable to cause personal injury … “ ladder ” includes a fixed ladder and a stepladder",
     "5": "Every employer shall ensure that no person engages in any activity, including organisation, planning and supervision, in relation to work at height or work equipment for use in such work unless he is competent to do so or, if being trained, is being supervised by a competent person.",
     "6(5)(b)":
       "provide such additional training and instruction or take other additional suitable and sufficient measures to prevent, so far as is reasonably practicable, any person falling a distance liable to cause personal injury",
@@ -113,6 +113,8 @@ export const HEIGHTS_NORTHERN_IRELAND: OfficialText = {
 
 export const PROTECTIVE_EQUIPMENT: OfficialText = {
   articles: {
+    "3(3)":
+      "shall not apply where any of the following Regulations apply … Hazardous to Health Regulations 2002",
     "9(1)":
       "the employer shall also ensure that … is provided with such information, instruction and training as is adequate and appropriate to enable … to know— (a) the risk or risks which the personal protective equipment will avoid or limit; (b) the purpose for which and the manner in which personal protective equipment is to be used; and (c) any action to be taken",
     "9(3)":
@@ -131,7 +133,7 @@ export const HSE_PROTECTIVE_EQUIPMENT: OfficialText = {
     "Duties unchanged but extended":
       "If PPE is required, employers must ensure their workers have sufficient information, instruction and training on the use of PPE.",
     "General duties of limb (b) workers":
-      "carry out casual or irregular work for one or more organisations",
+      "undertakes to do or perform personally any work or services … carry out casual or irregular work for one or more organisations",
   },
   id: "hse-protective-equipment",
   name: "HSE on who gets protective equipment",
