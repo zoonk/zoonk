@@ -1269,6 +1269,7 @@
     "./teams/money/owe-bill-notices": "./src/teams/money/owe-bill-notices.ts",
     "./teams/money/see-bill": "./src/teams/money/see-bill.ts",
     "./teams/money/see-offer": "./src/teams/money/see-offer.ts",
+    "./teams/money/see-people-bill": "./src/teams/money/see-people-bill.ts",
     "./teams/notes/answer-notes": "./src/teams/notes/answer-notes.ts",
     "./teams/notes/ask-colleague": "./src/teams/notes/ask-colleague.ts",
     "./teams/notes/read-note-photo": "./src/teams/notes/read-note-photo.ts",

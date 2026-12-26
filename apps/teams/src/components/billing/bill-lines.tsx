@@ -15,11 +15,17 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DownloadIcon, SparklesIcon, TriangleAlertIcon, UsersIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useMoney } from "./use-money";
+
+/** Who it's for, and what each one's days came to. */
+function getPeopleHref(company: string, { firstDay }: BillMonth) {
+  return getCompanyPath(company, `/settings/billing/${toIsoDay(firstDay)}`);
+}
 
 export function MonthLines({ company, month }: { company: string; month: BillMonth }) {
   const t = useExtracted();
@@ -29,7 +35,11 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
 
   return (
     <ListGroup>
-      <ListRowLink href={getCompanyPath(company, "/people")}>
+      <ListRowLink
+        href={
+          personCents === null ? getCompanyPath(company, "/people") : getPeopleHref(company, month)
+        }
+      >
         <ListRowIcon>
           <UsersIcon />
         </ListRowIcon>
@@ -72,7 +82,7 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
 
 type Days = { firstDay: Date; lastDay: Date };
 
-function useDays() {
+export function useDays() {
   const t = useExtracted();
   const day = useFormatIsoDate();
   const format = useFormatter();
@@ -95,22 +105,28 @@ function useDays() {
 }
 
 function PastBill({
+  company,
   hasAiColumn,
   month,
   pages,
 }: {
+  company: string;
   hasAiColumn: boolean;
   month: BillMonth;
   pages: readonly BillPage[];
 }) {
   const t = useExtracted();
   const money = useMoney(month.currency);
-  const { ai, closedDays, fixedCents, people, totalCents } = month;
+  const { ai, closedDays, fixedCents, people, personCents, totalCents } = month;
   const hasParts = fixedCents > 0 && totalCents > fixedCents;
 
   const { toDays, toList } = useDays();
   const name = toDays(month);
   const without = toList(closedDays);
+
+  const peopleWords = t("{count, plural, one {# person} other {# people}}", {
+    count: people.count,
+  });
 
   return (
     <ListRow className="items-center">
@@ -148,7 +164,16 @@ function PastBill({
         )}
       </ListRowContent>
       <ListRowTrailing>
-        {t("{count, plural, one {# person} other {# people}}", { count: people.count })}
+        {personCents === null ? (
+          peopleWords
+        ) : (
+          <LearnLink
+            className="hover:text-foreground hit-area relative underline underline-offset-4"
+            href={getPeopleHref(company, month)}
+          >
+            {peopleWords}
+          </LearnLink>
+        )}
       </ListRowTrailing>
       {/* A bill of an agreed price keeps the column's room, so everything lines up. */}
       {hasAiColumn && (
@@ -258,9 +283,11 @@ function Received({ payment }: { payment: Bill["received"][number] }) {
 
 export function PastBills({
   bills,
+  company,
   pages,
   received,
 }: {
+  company: string;
   bills: Bill["bills"];
   pages: ReadonlyMap<string, readonly BillPage[]>;
   received: Bill["received"];
@@ -279,6 +306,7 @@ export function PastBills({
           <Received key={payment.id} payment={payment} />
         ) : (
           <PastBill
+            company={company}
             hasAiColumn={hasAiColumn}
             key={month.id}
             month={month}

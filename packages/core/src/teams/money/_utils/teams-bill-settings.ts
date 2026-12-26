@@ -52,12 +52,15 @@ export async function openClosed(db: Changes<"teamsCompanies">, now: Date): Prom
 /** A moment is never further than this from the start of its own day, wherever the company is. */
 const DAYS_AWAY = 2;
 
-export type MonthStay = Pick<TeamsStay, "createdAt" | "fromDay" | "organizationId" | "toDay">;
+export type MonthStay = Pick<
+  TeamsStay,
+  "createdAt" | "fromDay" | "organizationId" | "personId" | "toDay"
+>;
 
-/** Nothing of who they are, and at least everybody there on a day of these months, wherever the company is. */
+/** Nothing of who they are but a plain id, and at least everybody there on a day of these months, wherever the company is. */
 export async function listStays(
   tx: TransactionClient,
-  periods: readonly BrandPeriod[],
+  periods: readonly Pick<BrandPeriod, "endsAt" | "organizationId" | "startsAt">[],
 ): Promise<MonthStay[]> {
   if (periods.length === 0) {
     return [];
@@ -95,6 +98,7 @@ export async function listStays(
   // Whoever's last day passed was there until then, before our job ends their stay too.
   return stays.map(({ person, personId, toDay, ...stay }) => ({
     ...stay,
+    personId,
     toDay: toDay ?? (isHere.has(personId) ? null : person.leavesOn),
   }));
 }

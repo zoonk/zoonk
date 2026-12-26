@@ -7,8 +7,10 @@ import { PlanActions } from "@/components/billing/plan-actions";
 import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
 import { AddCardButton, OfferLines } from "@/components/billing/start-paying";
 import { countOnPlan } from "@/components/billing/use-price";
+import { WhoSeesBills } from "@/components/billing/who-sees-bills";
 import { OpenAgainButton } from "@/components/data/closing";
 import { getBill, getBillPages, getOffer } from "@/lib/billing";
+import { getMyCompany } from "@/lib/my-company";
 import { getClosing } from "@/lib/reads";
 import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -59,7 +61,7 @@ async function Bills({
 }: Pick<Props, "params"> & Pick<Awaited<ReturnType<typeof getBill>>, "bills" | "received">) {
   const { company } = await params;
   const pages = await getBillPages(company);
-  return <PastBills bills={bills} pages={pages} received={received} />;
+  return <PastBills bills={bills} company={company} pages={pages} received={received} />;
 }
 
 /** Whoever agreed on a plan with us isn't sold another. On a card's last day the next one is, and starts tomorrow. */
@@ -67,6 +69,12 @@ const isForSale = (plan: Awaited<ReturnType<typeof getBill>>["plan"]) =>
   !plan.next && (plan.kind === "none" || (plan.kind === "card" && plan.isLastDay));
 
 async function Bill({ params, searchParams }: Props) {
+  const mine = await getMyCompany(params);
+
+  if (mine?.role === "runs") {
+    return <WhoSeesBills company={mine.address} />;
+  }
+
   const { company } = await params;
 
   const [t, bill, { closedAt }, search] = await Promise.all([
@@ -117,7 +125,11 @@ async function Bill({ params, searchParams }: Props) {
       {bills.length + received.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Bills")}</PageSectionTitle>
-          <Suspense fallback={<PastBills bills={bills} pages={new Map()} received={received} />}>
+          <Suspense
+            fallback={
+              <PastBills bills={bills} company={company} pages={new Map()} received={received} />
+            }
+          >
             <Bills bills={bills} params={params} received={received} />
           </Suspense>
         </PageSection>

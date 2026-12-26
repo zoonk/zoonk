@@ -3,6 +3,7 @@ import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { type BillPage, listBillPages } from "@zoonk/core/teams/money/change-plan";
 import { seeAi, seeBill } from "@zoonk/core/teams/money/see-bill";
 import { seeOffer } from "@zoonk/core/teams/money/see-offer";
+import { seePeopleBill } from "@zoonk/core/teams/money/see-people-bill";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { io } from "next/cache";
@@ -21,6 +22,17 @@ async function readAi(company: string) {
 async function readOffer(company: string) {
   "use cache: private";
   return askTeams(seeOffer, { company, input: {} });
+}
+
+async function readPeopleBill(company: string, firstDay: string) {
+  "use cache: private";
+  return askTeams(seePeopleBill, { company, input: { firstDay } });
+}
+
+/** `day` is the first one of a bill. */
+export async function getPeopleBill(params: Promise<{ company: string; day: string }>) {
+  const { company, day } = await params;
+  return readyOrMissing(await readPeopleBill(company, day));
 }
 
 /** Anybody but an owner gets the answer of a page that isn't there. */
@@ -56,5 +68,6 @@ export async function getBillPages(company: string): Promise<Map<string, BillPag
 
 export type Bill = Awaited<ReturnType<typeof getBill>>;
 export type BillMonth = Bill["bills"][number];
+export type PeopleBill = Awaited<ReturnType<typeof getPeopleBill>>;
 export type Ai = Awaited<ReturnType<typeof getAi>>;
 export type Offer = Awaited<ReturnType<typeof getOffer>>;
