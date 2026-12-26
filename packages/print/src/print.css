@@ -1,0 +1,1207 @@
+/*
+ * What our paper looks like, in the units a ruler reads. An app imports this file, and a set printed
+ * on the server gets it as text, so it holds everything a document needs and leans on no app style.
+ * Ink is black and nothing depends on a color: an office laser prints grays as dots.
+ */
+:root {
+  --print-font: var(--font-geist-sans), sans-serif;
+  --print-mono: var(--font-geist-mono), monospace;
+}
+
+[data-slot="print-document"] {
+  --rule: 1px solid black;
+  --text-2xs: 8pt;
+  break-before: page;
+  color: black;
+  font: 400 10.5pt/1.45 var(--print-font);
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  print-color-adjust: exact;
+  text-align: start;
+
+  &,
+  * {
+    box-sizing: border-box;
+  }
+
+  :is(h1, h2, p, ol, ul, li, table, th, td) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    list-style: none;
+    text-align: start;
+  }
+
+  /* Keeps the space where a line wraps, or a screen reader runs the two words together. */
+  :is(h1, h2, p, li, th, td) {
+    white-space: pre-wrap;
+  }
+
+  :is(h1, h2, strong, b) {
+    font-weight: 600;
+  }
+
+  h1 {
+    margin-bottom: 5mm;
+    font-size: 20pt;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  :is(h1, h2) {
+    break-after: avoid;
+  }
+
+  :is(li, tr, section) {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  code {
+    font-family: var(--print-mono);
+  }
+
+  math {
+    font-family: var(--print-font), math;
+    white-space: normal;
+  }
+
+  /* A child reads both numbers of a fraction as easily as the words around it, where a screen's math.css draws them small. */
+  mfrac:not(mfrac *, msub *, msup *, msubsup *) > * {
+    padding-block: 0.1em;
+    font-size: 1em !important;
+  }
+}
+
+[data-slot="school-header"] {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin-bottom: 7mm;
+  border-bottom: var(--rule) !important;
+  padding-bottom: 3mm;
+  line-height: 1.3;
+
+  img {
+    height: 12mm;
+    max-width: 24mm;
+    object-fit: contain;
+  }
+
+  strong {
+    display: block;
+    font-size: 11pt;
+  }
+
+  span + span::before {
+    content: " · ";
+  }
+}
+
+[data-slot="person"] {
+  margin-block: -3mm 6mm !important;
+  font-size: 13pt !important;
+}
+
+[data-slot="write-in"] {
+  display: flex;
+  gap: 6mm;
+  margin-bottom: 8mm !important;
+
+  span {
+    flex: 1;
+    border-bottom: var(--rule);
+    height: 8mm;
+  }
+
+  span:first-child {
+    flex: 2.5;
+  }
+}
+
+[data-slot="print-math"] {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+[data-slot="print-display-math"] {
+  display: block;
+  margin-block: 2mm;
+  font-size: 1.3em;
+}
+
+/* Questions, on worksheets and tests. */
+[data-kind="worksheet"],
+[data-kind="test-paper"],
+[data-kind="answer-key"],
+[data-kind="test-key"] {
+  font-size: 12pt;
+}
+
+[data-slot="test"][data-large] {
+  font-size: 18pt;
+
+  [data-slot="questions"] > li {
+    grid-template-columns: 13mm 1fr;
+  }
+}
+
+[data-slot="how-to"] {
+  margin-bottom: 7mm !important;
+  font-size: 11pt !important;
+}
+
+[data-slot="test"][data-large] :is([data-slot="how-to"], [data-slot="person"]) {
+  font-size: 18pt !important;
+}
+
+[data-slot="print-drawing"] {
+  margin-top: 3mm;
+  break-inside: avoid;
+}
+
+[data-slot="key-versions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10mm 16mm;
+
+  h2 {
+    margin-bottom: 3mm;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 9mm 1fr;
+    padding-block: 0.7mm;
+  }
+
+  b {
+    font-weight: 400;
+  }
+
+  span {
+    font-weight: 600;
+  }
+}
+
+[data-slot="questions"] {
+  > li {
+    display: grid;
+    grid-template-columns: 9mm 1fr;
+    margin-bottom: 6mm;
+  }
+
+  > li[data-after-line] {
+    border-top: var(--rule);
+    padding-top: 6mm;
+  }
+
+  img {
+    display: block;
+    margin-top: 3mm;
+  }
+}
+
+[data-kind="answer-key"] [data-slot="questions"] > li {
+  margin-bottom: 4mm;
+}
+
+[data-slot="writing-line"] {
+  border-bottom: var(--rule);
+  height: 9mm;
+}
+
+[data-slot="drawing-room"] {
+  margin-top: 3mm;
+  border: var(--rule);
+
+  &[data-squares] {
+    background-image:
+      linear-gradient(rgb(0 0 0 / 35%) 0.2mm, transparent 0.2mm),
+      linear-gradient(90deg, rgb(0 0 0 / 35%) 0.2mm, transparent 0.2mm);
+    background-size: 7mm 7mm;
+  }
+}
+
+[data-slot="choices"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2mm 4mm;
+  margin-top: 3mm !important;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 2.5mm;
+    min-width: 38mm;
+  }
+
+  /* Five short ones share a line, or the last of each question takes one of its own. */
+  &:has(li:nth-child(5)) li {
+    min-width: 29mm;
+  }
+}
+
+/* A class on one sheet: the front to glance at from arm's length, the back to read once. */
+[data-kind="class-plan"] {
+  /* What the front holds. The words come first, and the room that's left goes to each step by its minutes. */
+  --front: 262mm;
+
+  &[data-paper="letter"] {
+    --front: 244mm;
+  }
+
+  h1 {
+    margin-bottom: 1.5mm;
+  }
+
+  h2 {
+    font-size: 11.5pt;
+  }
+
+  b {
+    margin-inline-end: 1mm;
+  }
+
+  [data-slot="school-header"] {
+    margin-bottom: 3mm;
+    padding-bottom: 1.5mm;
+    font-size: 9pt;
+
+    strong {
+      display: inline;
+      margin-inline-end: 2mm;
+      font-size: inherit;
+    }
+  }
+
+  /* Who each thing is for, side by side, with its own things under it. */
+  [data-slot="plan-sets"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5mm 6mm;
+    margin-bottom: 3mm;
+    font-size: 9.5pt;
+    line-height: 1.3;
+
+    p {
+      margin-bottom: 0.6mm;
+      font-weight: 600;
+    }
+  }
+
+  [data-slot="tick-list"] {
+    display: grid;
+    gap: 0.8mm;
+    margin-block: 0 !important;
+
+    li {
+      align-items: baseline;
+    }
+
+    li::before {
+      flex: none;
+      width: 2.8mm;
+      height: 2.8mm;
+    }
+  }
+}
+
+[data-slot="plan-say"] {
+  margin-block: 0.8mm !important;
+  font-weight: 600;
+}
+
+[data-slot="tick-list"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 7mm;
+  margin-block: 1.5mm 6mm !important;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+  }
+
+  li::before {
+    content: "";
+    width: 3.6mm;
+    height: 3.6mm;
+    border: 0.3mm solid black;
+    border-radius: 0.6mm;
+  }
+}
+
+[data-slot="plan-front"] {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--front);
+}
+
+[data-slot="plan-steps"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border-bottom: var(--rule) !important;
+
+  > li {
+    display: grid;
+    grid-template-columns: 15mm 1fr 58mm;
+    column-gap: 4mm;
+    border-top: var(--rule);
+    padding-block: 1.4mm;
+    font-size: 10pt;
+    line-height: 1.34;
+  }
+}
+
+[data-slot="plan-time"] {
+  strong {
+    display: block;
+    font-size: 11.5pt;
+  }
+}
+
+[data-slot="plan-board"] {
+  align-self: start;
+  border: var(--rule);
+  border-radius: 1.5mm;
+  padding: 1mm 2.5mm;
+  font-size: 10pt;
+  line-height: 1.32;
+
+  > b {
+    display: block;
+    font-size: 8.5pt;
+  }
+}
+
+[data-slot="board-text"] {
+  :is(p, td) {
+    white-space: pre-wrap;
+  }
+
+  table {
+    font-size: 0.9em;
+  }
+
+  td {
+    padding-inline-end: 3mm;
+    vertical-align: top;
+  }
+}
+
+[data-slot="plan-back"] {
+  break-before: page;
+  columns: 2;
+  column-gap: 8mm;
+  font-size: 9.25pt;
+  line-height: 1.33;
+
+  section {
+    break-inside: auto;
+    margin-bottom: 4mm;
+  }
+
+  h2 {
+    margin-bottom: 1mm;
+  }
+}
+
+[data-slot="activity-steps"] {
+  counter-reset: step;
+  margin-block: 1.5mm !important;
+
+  li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 5mm 1fr;
+    margin-bottom: 1.2mm;
+  }
+
+  li::before {
+    content: counter(step);
+    font-weight: 600;
+  }
+}
+
+[data-slot="plan-mistake"] {
+  break-inside: avoid;
+  margin-bottom: 2.5mm;
+}
+
+[data-slot="plan-check"] {
+  > ol > li {
+    margin-bottom: 2.4mm;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5mm 4mm;
+  }
+
+  [data-right] {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.6mm;
+  }
+
+  [data-slot="class-figure"] {
+    max-height: 30mm;
+    margin-block: 1mm;
+  }
+
+  [data-slot="class-table"] {
+    margin-block: 1mm;
+  }
+
+  [data-slot="class-table"] :is(th, td) {
+    height: auto;
+    min-width: 0;
+    padding: 0.2mm 2mm !important;
+  }
+}
+
+/* What a question draws from its data. */
+[data-slot="class-figure"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60mm;
+  margin-block: 2.5mm;
+}
+
+[data-slot="class-table"] {
+  margin-block: 2.5mm;
+  border-collapse: collapse;
+
+  :is(th, td) {
+    border: var(--rule) !important;
+    min-width: 20mm;
+    height: 7.5mm;
+    padding: 1mm 3mm !important;
+    vertical-align: middle;
+  }
+
+  th {
+    font-weight: 600;
+  }
+}
+
+[data-slot="question-items"] {
+  counter-reset: item;
+  margin-top: 2mm !important;
+
+  [data-slot="tick-list"] {
+    margin-block: 1mm 0 !important;
+  }
+
+  > li {
+    margin-bottom: 3mm;
+  }
+
+  &[data-numbered] > li {
+    counter-increment: item;
+    display: grid;
+    grid-template-columns: 6mm 1fr;
+  }
+
+  &[data-numbered] > li > * {
+    grid-column: 2;
+  }
+
+  &[data-numbered] > li::before {
+    grid-row: 1;
+    content: counter(item, lower-alpha) ")";
+  }
+}
+
+/* A report card. */
+[data-kind="report-card"] {
+  h1 {
+    margin-bottom: 6mm;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  :is(th, td) {
+    border-bottom: var(--rule);
+    padding: 2.2mm 0 2.2mm 4mm;
+    text-align: end;
+    vertical-align: baseline;
+  }
+
+  :is(th, td):first-child {
+    padding-left: 0;
+    text-align: start;
+  }
+
+  thead th {
+    border-bottom: 0.4mm solid black;
+    font-size: 9.5pt;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  [data-result] {
+    font-weight: 600;
+  }
+
+  [data-slot="skills"] {
+    margin-top: 5mm;
+
+    :is(th, td) {
+      padding-block: 1.5mm;
+      font-size: 9.5pt;
+    }
+
+    th[scope="rowgroup"] {
+      padding-top: 4.5mm;
+      font-size: 11pt;
+      font-weight: 600;
+      break-after: avoid;
+    }
+
+    th[scope="row"] {
+      width: 58%;
+    }
+  }
+
+  section {
+    margin-top: 6mm;
+  }
+}
+
+/* What a class writes about, and what it reads first. The words of a line are few, so a slow reader keeps the place. */
+[data-kind="writing-sheet"] {
+  font-size: 12pt;
+
+  [data-slot="writing-request"] {
+    font-size: 13pt;
+  }
+
+  p {
+    max-width: 150mm;
+    white-space: pre-line;
+  }
+
+  [data-slot="writing-text"] {
+    margin-top: 7mm;
+    border-inline-start: 0.8mm solid black;
+    padding-inline-start: 5mm;
+  }
+
+  [data-slot="writing-author"] {
+    margin-top: 2mm;
+    font-size: 10pt;
+  }
+}
+
+[data-kind="minutes"] section,
+[data-kind="notice"] section {
+  margin-top: 6mm;
+}
+
+/* One page to sign and hang up: the school at the top, whose it is in the middle, and how to check it at the foot. */
+[data-kind="certificate"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 296mm;
+  border: 0;
+  padding: 26mm 24mm 24mm;
+
+  &[data-paper="letter"] {
+    height: 278mm;
+  }
+
+  /* A thick line and a thin one, clear of what an office printer can't reach. */
+  &::before,
+  &::after {
+    position: absolute;
+    inset: 9mm;
+    border: 0.8mm solid black;
+    content: "";
+  }
+
+  &::after {
+    inset: 11mm;
+    border-width: 0.2mm;
+  }
+
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5mm;
+
+    img {
+      height: 30mm;
+      max-width: 60mm;
+      object-fit: contain;
+    }
+
+    strong {
+      font-size: 15pt;
+    }
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9mm;
+
+    > * {
+      text-align: center;
+    }
+
+    > p {
+      font-size: 13pt;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 40pt;
+      line-height: 1.08;
+    }
+
+    h2 {
+      font-size: 22pt;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+  }
+
+  footer {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16mm;
+  }
+
+  [data-slot="signatures"] {
+    flex: 1;
+    margin-top: 0 !important;
+  }
+
+  [data-slot="check"] {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: 2mm;
+
+    svg {
+      width: 26mm;
+      height: 26mm;
+    }
+
+    p {
+      font-size: 9pt;
+      text-align: end;
+    }
+
+    strong {
+      display: block;
+    }
+  }
+}
+
+[data-slot="facts"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 8mm;
+  margin-top: 5mm !important;
+}
+
+[data-slot="note"] {
+  margin-top: 5mm !important;
+}
+
+[data-slot="signatures"] {
+  display: flex;
+  gap: 10mm;
+  break-inside: avoid;
+  margin-top: 22mm !important;
+
+  span {
+    flex: 1;
+    border-top: var(--rule);
+    padding-top: 1.5mm;
+    font-size: 9.5pt;
+  }
+}
+
+/* A class diary: tables a school keeps for years, as small as an office reads without effort. */
+[data-kind="class-diary"] {
+  h1 {
+    margin-bottom: 4mm;
+  }
+
+  h2 {
+    margin-block: 7mm 2.5mm;
+    font-size: 12pt;
+  }
+
+  h1 + h2 {
+    margin-top: 0;
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 5mm;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8pt;
+    line-height: 1.25;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  :is(th, td) {
+    border: 0.15mm solid black;
+    padding: 0.9mm 1mm;
+    vertical-align: middle;
+  }
+
+  thead th {
+    border-bottom-width: 0.4mm;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  small {
+    display: block;
+    font-size: 6.5pt;
+    font-weight: 400;
+  }
+
+  [data-total] {
+    font-weight: 600;
+  }
+
+  [data-slot="facts"] {
+    margin-top: 0 !important;
+    font-size: 8.5pt;
+  }
+
+  [data-slot="signatures"] {
+    margin-top: 16mm !important;
+  }
+}
+
+/* A name that takes two lines starts them both after its number. */
+[data-kind="class-diary"] th:has([data-slot="diary-number"]) {
+  padding-inline-start: 6mm;
+  text-indent: -5mm;
+}
+
+[data-slot="diary-number"] {
+  display: inline-block;
+  width: 5mm;
+  text-indent: 0;
+}
+
+[data-slot="diary-month"],
+[data-slot="diary-marks"] {
+  :is(th, td):not(:first-child) {
+    padding-inline: 0;
+    text-align: center;
+  }
+
+  :is(th, td):first-child {
+    width: 52mm;
+  }
+}
+
+[data-slot="diary-month"] {
+  /* A full month's days keep apart, and "Nieobecności", the longest word a total has, stays whole. */
+  thead th:not(:first-child) {
+    font-size: 7pt;
+  }
+
+  [data-total] {
+    width: 17mm;
+  }
+}
+
+[data-slot="diary-marks"] {
+  thead th {
+    padding-inline: 0.8mm !important;
+    vertical-align: bottom;
+  }
+}
+
+[data-slot="diary-taught"] {
+  :is(th, td) {
+    height: 7mm;
+  }
+
+  :is(th, td):first-child {
+    width: 28mm;
+  }
+
+  td:nth-child(2):not(:last-child),
+  th:nth-child(2):not(:last-child) {
+    width: 34mm;
+  }
+
+  b {
+    margin-inline-start: 2mm;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+[data-slot="diary-credit"] {
+  margin-top: 3mm !important;
+  font-size: 7.5pt !important;
+}
+
+[data-slot="diary-end"] {
+  break-inside: avoid;
+}
+
+[data-kind="week-plan"] {
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8.5pt;
+    line-height: 1.3;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  :is(th, td) {
+    border: 0.15mm solid black;
+    padding: 1.6mm;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-bottom-width: 0.4mm;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  :is(th, td):first-child {
+    width: 15mm;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  td {
+    height: 16mm;
+  }
+
+  td p + p {
+    margin-top: 2.5mm;
+  }
+
+  small {
+    display: block;
+    font-size: 7.5pt;
+    font-weight: 400;
+  }
+}
+
+/* Cards to cut out, ten to a page of either size: five rows of 52 mm leave Letter its two unprinted edges. */
+[data-kind="cut-cards"] {
+  section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 6mm;
+
+    &:not(:last-child) {
+      break-after: page;
+    }
+  }
+
+  :is(h1, h2) {
+    width: 170mm;
+    height: 6mm;
+    margin: 0;
+    overflow: hidden;
+    font-size: 9pt;
+    line-height: 5mm;
+    white-space: nowrap;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, 85mm);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    height: 52mm;
+    margin: 0 -1px -1px 0;
+    border: var(--rule);
+    padding: 5mm;
+  }
+
+  li > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    align-self: stretch;
+    min-width: 0;
+    padding-block: 3mm;
+    line-height: 1.2;
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    margin: 0;
+  }
+
+  span {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 7.5pt;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  strong {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15pt;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  em {
+    font-size: 11pt;
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  b {
+    flex: none;
+    margin-left: auto;
+    font-family: var(--print-mono);
+    font-size: 11pt;
+    font-weight: 400;
+    letter-spacing: 0.4mm;
+  }
+}
+
+[data-slot="card-crest"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 1.6mm;
+  color: white;
+  object-fit: contain;
+  font-size: 7pt;
+  font-style: normal;
+  font-weight: 600;
+  print-color-adjust: exact;
+}
+
+[data-slot="qr-code"] {
+  flex: none;
+  width: 32mm;
+  height: 32mm;
+}
+
+/* What a camera reads: black, or a gray fainter than a pencil. */
+[data-slot="print-document"] {
+  [data-ink="black"] {
+    fill: black;
+  }
+
+  [data-ink="gray"] {
+    fill: #8a8a8a;
+  }
+
+  [data-ink][stroke-width] {
+    fill: none;
+    stroke: black;
+  }
+
+  [data-ink="gray"][stroke-width] {
+    stroke: #8a8a8a;
+  }
+}
+
+/* Cards a class holds up: one a page, with its name under the cut. */
+[data-kind="answer-cards"] {
+  [data-slot="hidden-title"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  section {
+    height: 270mm;
+    padding-top: 12mm;
+    text-align: center;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  section:last-child {
+    break-after: auto;
+  }
+
+  svg {
+    display: block;
+    font-family: var(--print-font);
+  }
+
+  [data-slot="cut"] {
+    fill: none;
+    stroke: #b5b5b5;
+    stroke-dasharray: 2 2;
+  }
+
+  :is(h2, p) {
+    max-width: none;
+    text-align: center;
+  }
+
+  h2 {
+    margin-top: 9mm;
+    font-size: 26pt;
+  }
+
+  p {
+    margin-top: 2mm;
+    font-size: 13pt;
+  }
+}
+
+/* A page a camera reads. It stops short of the paper's end, or the rounding of a page's height adds an empty page. */
+[data-kind="answer-sheet"] {
+  position: relative;
+  height: 290mm;
+
+  &[data-paper="letter"] {
+    height: 272mm;
+  }
+
+  svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: var(--print-font);
+  }
+
+  h1 {
+    margin-bottom: 1mm;
+    font-size: 14pt;
+  }
+
+  p {
+    font-size: 9pt;
+  }
+}
+
+[data-slot="sheet-words"] {
+  position: absolute;
+  overflow: hidden;
+
+  /* A line ends between two facts, never inside one that fits. */
+  p > span {
+    display: inline-block;
+  }
+}
+
+/* In an app: hidden until it prints, or shown as sheets of paper. */
+[data-slot="print-area"][data-on-screen="hidden"] {
+  display: none;
+}
+
+@media screen {
+  [data-slot="print-area"][data-on-screen="paper"] {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8mm;
+
+    [data-slot="print-document"] {
+      --sheet: 210mm;
+      /* A length over a length, as a number: a narrow screen shows the whole sheet, smaller. */
+      zoom: min(1, tan(atan2(100cqw, var(--sheet))));
+      flex: none;
+      width: var(--sheet);
+      min-height: 297mm;
+      background: white;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 8%);
+
+      &[data-paper="letter"] {
+        --sheet: 215.9mm;
+        min-height: 279.4mm;
+      }
+
+      &:not([data-edge="paper"]) {
+        padding: 14mm 15mm 17mm;
+      }
+    }
+  }
+}
+
+/* Only what `PrintArea` marks prints: what holds it draws no box, and nothing beside it draws at all. */
+@media print {
+  :is(html, body):has([data-prints]) {
+    display: block !important;
+    margin: 0 !important;
+    background: white !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body:has([data-prints]) {
+    :has([data-prints]),
+    [data-prints] {
+      display: contents !important;
+    }
+
+    :not(:has([data-prints]), [data-prints], [data-prints] *) {
+      display: none !important;
+    }
+  }
+}

@@ -98,10 +98,10 @@ describe("the design site shows pieces as specimens (EXCEPTIONS: the design site
 describe("what a web capture says the page is", () => {
   const page = { activeSurface: "page", elements: [] };
 
-  const kind = (app: string, path: string) => {
+  const kind = (app: string, path: string, publicPage = false) => {
     const { marketing, specimen } = webCapture({
       app,
-      page,
+      page: { ...page, publicPage },
       path,
       scheme: "light",
       viewport: "phone",
@@ -132,6 +132,8 @@ describe("what a web capture says the page is", () => {
     assert.deepEqual(kind("main", "/pricing"), { marketing: true, specimen: false });
     assert.deepEqual(kind("blog", "/2026/zoonk-2"), { marketing: true, specimen: false });
     assert.deepEqual(kind("main", "/today"), { marketing: false, specimen: false });
+    assert.deepEqual(kind("schools", "/pt/features", true), { marketing: true, specimen: false });
+    assert.deepEqual(kind("schools", "/today"), { marketing: false, specimen: false });
     assert.deepEqual(kind("admin", "/"), { marketing: false, specimen: false });
   });
 

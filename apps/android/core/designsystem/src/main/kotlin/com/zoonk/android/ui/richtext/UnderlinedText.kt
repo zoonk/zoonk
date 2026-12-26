@@ -56,3 +56,9 @@ fun inLanguage(
     style: TextStyle,
     language: String?,
 ): TextStyle = if (language == null) style else style.copy(localeList = LocaleList(language), textDirection = TextDirection.Content)
+
+/** Words in the language the learner studies, so TalkBack reads them in that language. */
+fun inLanguage(
+    text: String,
+    language: String,
+) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(text) } }

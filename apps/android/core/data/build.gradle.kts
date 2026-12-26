@@ -2,6 +2,7 @@ import com.zoonk.buildlogic.fixturePath
 
 plugins {
     id("zoonk.android.library")
+    id("zoonk.android.compose")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -40,78 +41,41 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:resources"))
+    api(project(":core:runtime"))
     api(project(":core:navigation"))
-    api(project(":api"))
 
-    val composeBom = platform(libs.androidx.compose.bom)
-    implementation(composeBom)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.core)
-    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.lifecycle.process)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
 
-    // API runtime, session and private pictures.
+    // Session, private pictures and event streams.
     implementation(libs.androidx.credentials)
-    implementation(libs.androidx.datastore)
-    implementation(libs.androidx.datastore.tink)
     implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp.sse)
-    implementation(libs.tink.android)
     releaseImplementation(libs.sentry.okhttp)
 
     // Account and Plus.
     implementation(libs.billing.ktx)
     implementation(libs.play.integrity)
 
-    // Whether Play has a newer build for this device.
-    implementation(libs.play.app.update)
-
-    // Speech clips and recorded answers.
-    implementation(libs.androidx.media3.exoplayer)
-
     // Live calls.
     implementation(libs.webrtc)
-
-    // Code sandbox.
-    implementation(libs.androidx.webkit)
 
     // Study reminder pushes.
     implementation(libs.firebase.messaging)
 
-    testFixturesImplementation(composeBom)
-    testFixturesImplementation(libs.androidx.compose.runtime)
-    testFixturesImplementation(libs.androidx.compose.ui.test.junit4)
-    testFixturesImplementation(libs.kotlinx.coroutines.test)
-    testFixturesImplementation(libs.okhttp.mockwebserver3)
+    testFixturesApi(testFixtures(project(":core:runtime")))
 
-    testImplementation(composeBom)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.okhttp.mockwebserver3)
+    testImplementation(libs.androidx.datastore)
 }
 
 val rootDir = isolated.rootProject.projectDirectory
 val nativeProfileFixtures = rootDir.file("../../packages/core/src/profile/questions/profile-native-fixtures.json").asFile
 val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
 val todayFixtures = rootDir.file("../../packages/core/fixtures/today.json").asFile
-val playSets = rootDir.file("../../packages/core/fixtures/play-sets.json").asFile
-val codeRunEvents = rootDir.file("../../packages/core/src/library/activities/programs/code-run-events.json").asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.profileFixtures", nativeProfileFixtures)
-    fixturePath("zoonk.codeRunEvents", codeRunEvents)
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
     fixturePath("zoonk.todayFixtures", todayFixtures)
-    fixturePath("zoonk.playSets", playSets)
 }

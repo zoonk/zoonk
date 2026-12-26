@@ -2,7 +2,15 @@ import { type CurriculumAnalytics } from "../curriculum/curriculum-scope";
 import { type PrivateScope, isPrivateScope } from "../private-to";
 
 /** Steps run in the workflow runtime's request, so they can't read the client that started the work. */
-export type ContentAnalytics = { distinctId?: string; goalId?: string; holdId?: string };
+export type ContentAnalytics = {
+  distinctId?: string;
+  goalId?: string;
+  holdId?: string;
+  /** The school whose plan has it written. */
+  schoolId?: string;
+  /** The `ContentWriting` it's part of. */
+  writingId?: string;
+};
 
 export function toContentAnalytics({
   analytics,

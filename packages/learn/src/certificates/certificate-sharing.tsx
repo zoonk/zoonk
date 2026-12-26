@@ -10,7 +10,29 @@ import { useState } from "react";
 import { CertificateLinkedInDialog } from "./certificate-linkedin";
 import { CertificateShareDialog, useShareCertificate } from "./certificate-share";
 
-/** Share leads; print and download take the print picture, which stays light whatever the theme. */
+/** Both take the print picture, which stays light whatever the theme. */
+export function PrintAndDownload({ links }: { links: CertificateLinks }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      <Button onClick={() => globalThis.print()} size="lg" variant="outline">
+        <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+        {t("Print")}
+      </Button>
+      <a
+        className={buttonVariants({ size: "lg", variant: "outline" })}
+        download
+        href={`${links.imageUrls.print}&download=1`}
+      >
+        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+        {t("Download")}
+      </a>
+    </>
+  );
+}
+
+/** Share leads. */
 export function CertificateSharing({
   facts,
   links,
@@ -39,18 +61,7 @@ export function CertificateSharing({
           <ShareIcon aria-hidden="true" data-icon="inline-start" />
           {t("Share")}
         </Button>
-        <Button onClick={() => globalThis.print()} size="lg" variant="outline">
-          <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-          {t("Print")}
-        </Button>
-        <a
-          className={buttonVariants({ size: "lg", variant: "outline" })}
-          download
-          href={`${links.imageUrls.print}&download=1`}
-        >
-          <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-          {t("Download")}
-        </a>
+        <PrintAndDownload links={links} />
         <Button
           aria-haspopup="dialog"
           className="col-span-2"

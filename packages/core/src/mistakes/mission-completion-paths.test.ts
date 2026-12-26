@@ -1,5 +1,6 @@
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
-import { db, eq, foundRow, matching, sql, sum, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, sum, tables } from "@zoonk/db";
+import { executeTestDdl } from "@zoonk/db/test-database";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -98,8 +99,7 @@ async function interruptMissions({
   const identifier = `mission_write_test_${crypto.randomUUID().replaceAll("-", "")}`;
 
   // PostgreSQL DDL identifiers cannot be parameters; these interpolated UUIDs are test-owned.
-  await db.execute(
-    sql.raw(`
+  await executeTestDdl(`
     CREATE FUNCTION ${identifier}() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
       IF NEW.id = '${dayId}'::uuid AND NEW.missions IS DISTINCT FROM OLD.missions THEN
@@ -108,22 +108,19 @@ async function interruptMissions({
       RETURN NEW;
     END;
     $$
-  `),
-  );
+  `);
 
   try {
-    await db.execute(
-      sql.raw(
-        `CREATE TRIGGER ${identifier} BEFORE UPDATE ON study_sessions FOR EACH ROW EXECUTE FUNCTION ${identifier}()`,
-      ),
+    await executeTestDdl(
+      `CREATE TRIGGER ${identifier} BEFORE UPDATE ON study_sessions FOR EACH ROW EXECUTE FUNCTION ${identifier}()`,
     );
 
     await expect(finish()).rejects.toMatchObject({
       cause: { message: "mission write interrupted" },
     });
   } finally {
-    await db.execute(sql.raw(`DROP TRIGGER IF EXISTS ${identifier} ON study_sessions`));
-    await db.execute(sql.raw(`DROP FUNCTION ${identifier}()`));
+    await executeTestDdl(`DROP TRIGGER IF EXISTS ${identifier} ON study_sessions`);
+    await executeTestDdl(`DROP FUNCTION ${identifier}()`);
   }
 }
 

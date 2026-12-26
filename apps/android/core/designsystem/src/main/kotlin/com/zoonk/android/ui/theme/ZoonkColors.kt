@@ -22,6 +22,8 @@ data class ZoonkColors(
     /** Never a dot: an amber dot is review and practice. */
     val warning: Color,
     val warningText: Color,
+    /** On `inverseSurface`, whose light or dark is the other mode's. */
+    val inverseWarningText: Color,
     val energy: Color,
     val selectedTint: Color,
     val kindReview: Color,
@@ -79,7 +81,7 @@ data class PosterColors(
     val actionText: Color,
 )
 
-internal fun ZoonkPalette.zoonkColors() =
+internal fun ZoonkPalette.zoonkColors(inverse: ZoonkPalette) =
     ZoonkColors(
         faint = faint,
         secondary = secondary,
@@ -88,6 +90,7 @@ internal fun ZoonkPalette.zoonkColors() =
         brainText = brainText,
         warning = warning,
         warningText = warningText,
+        inverseWarningText = inverse.warningText,
         energy = energy,
         selectedTint = selectedTint,
         kindReview = kindReview,
@@ -135,7 +138,7 @@ internal fun ZoonkPalette.zoonkColors() =
         subjects = subjects,
     )
 
-internal val LocalZoonkColors = staticCompositionLocalOf { LightPalette.zoonkColors() }
+internal val LocalZoonkColors = staticCompositionLocalOf { LightPalette.zoonkColors(DarkPalette) }
 
 val MaterialTheme.zoonk: ZoonkColors
     @Composable

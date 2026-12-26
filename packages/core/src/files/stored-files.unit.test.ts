@@ -21,6 +21,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "brands/academy/draw-course-picture.ts": "a cover for a course on the company's public page",
   "brands/logo/save-brand-logo.ts": "the public logo of a company's own website",
   "brands/pages/change-brand-logo.ts": "the company's public logo",
+  "contracts/contract-file.ts": "always private: a customer's signed contract or invoice",
   "images/upload-image.ts": "a helper: its caller picks the access",
   "images/upload-optimized-image.ts": "a helper for pictures anyone may see",
   "language/exam-speaking/_utils/speaking-photos.ts": "a public exam's own photos",
@@ -33,6 +34,10 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "library/sources/public-file-copy.ts": "always private",
   "library/sources/upload-blob.ts": "always private",
   "mind-maps/_utils/save-mind-map-image.ts": "private when the chapter has a reader",
+  "schools/data/deletion-log.ts": "always private: ids of what a school deleted",
+  "schools/messages/voice-message.ts": "always private: a school's words to one family",
+  "schools/schools/change-crest.ts": "the school's own crest, and nobody in it",
+  "schools/work/keep-file.ts": "always private: what a student handed in or a family sent",
   "spoken-takes/share-disputed-take.ts": "always private",
   "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
 };

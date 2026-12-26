@@ -24,7 +24,8 @@ export function getCourseRouteWhere({
 
 /**
  * Courses for new people to find. A company's leave with its page, and one listed as another leaves
- * for it; whoever has a plan keeps theirs.
+ * for it; whoever has a plan keeps theirs. One written for a stage belongs to schools, so nobody
+ * finds it here.
  */
 export function getOpenCourseWhere(where: Filter<"courses"> = {}): Filter<"courses"> {
   return getPublishedCourseWhere({
@@ -32,6 +33,7 @@ export function getOpenCourseWhere(where: Filter<"courses"> = {}): Filter<"cours
     AND: [
       where,
       { listedAsId: { isNull: true } },
+      { stage: { isNull: true } },
       { NOT: { organization: { brandSite: { removedAt: { isNotNull: true } } } } },
     ],
   });
@@ -51,13 +53,14 @@ export function getListedCourseWhere(where: Filter<"courses"> = {}): Filter<"cou
 }
 
 export function isListedCourse(
-  course: Pick<Course, "description" | "isPublished" | "listedAsId" | "visibility"> & {
+  course: Pick<Course, "description" | "isPublished" | "listedAsId" | "stage" | "visibility"> & {
     organization: { brandSite: Pick<BrandSite, "removedAt"> | null } | null;
   },
 ): boolean {
   return (
     course.isPublished &&
     course.listedAsId === null &&
+    course.stage === null &&
     course.visibility === "public" &&
     course.description !== null &&
     !course.organization?.brandSite?.removedAt

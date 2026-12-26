@@ -1,6 +1,6 @@
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { PageTopRow } from "@zoonk/ui/components/page-top";
-import { StepFrame } from "./step-frame";
+import { StepFrame } from "@zoonk/ui/components/step-frame";
 
 /**
  * One step on a company's page, outside the app's frame: the company or the way back at the top, one

@@ -25,7 +25,7 @@ env:
 jobs:
   suites:
     name: vitest (${{ matrix.part }})
-    runs-on: ubuntu-26.04-arm
+    runs-on: ${{ matrix.runner || 'ubuntu-26.04-arm' }}
     timeout-minutes: 15
     # Each runner has 4 cores, which two suites at once keep busy.
     strategy:
@@ -56,8 +56,14 @@ jobs:
             player_shard: "2/2"
           - part: the rest
             task: test
-            filter: "--filter=!@zoonk/core --filter=!api --filter=!@zoonk/player"
+            filter: "--filter=!@zoonk/core --filter=!api --filter=!@zoonk/player --filter=!@zoonk/print"
             args: ""
+          # It prints with the browser production runs, which has no ARM build.
+          - part: print
+            task: test
+            filter: "--filter=@zoonk/print"
+            args: ""
+            runner: ubuntu-26.04
           - part: api workflows
             task: test:workflow
             filter: "--filter=api"

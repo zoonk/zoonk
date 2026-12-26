@@ -5,10 +5,13 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { fillStageRules } from "../_utils/stage";
 import {
+  type LessonProblem,
   type LessonWritingContext,
   formatLesson,
   formatLessonPlan,
+  formatLessonProblems,
 } from "../lesson-writer/format-lesson-plan";
 import { type LessonMap } from "../lesson-writer/written-lesson-schema";
 import { getLessonCheckModels } from "./lesson-check-models";
@@ -22,6 +25,8 @@ type ReviewedLesson = { screens: { kind: string; content: unknown }[]; summary: 
 export type CheckLessonQualityParams = LessonWritingContext & {
   /** A script's first letters, shown as letter cards instead of planned screens. */
   alphabet?: boolean;
+  /** What the last review of a school's lesson found, when this draft was fixed for it. */
+  earlier?: readonly LessonProblem[];
   lesson: ReviewedLesson;
   writerModel: string;
   model?: string;
@@ -39,7 +44,27 @@ const practiceReview = z.object({
   work: z.string().trim().min(1).nullable(),
 });
 
-const withPractices = lessonIssuesSchema.extend({ practices: z.array(practiceReview) });
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the evidence before the answer it leads to. */
+const partReview = z.object({
+  part: z.number().int(),
+  evidence: z.string(),
+  isTaught: z.boolean(),
+});
+/* oxlint-enable eslint/sort-keys */
+
+const practicesShape = { practices: z.array(practiceReview) };
+const partsShape = { parts: z.array(partReview) };
+
+const withPractices = lessonIssuesSchema.extend(practicesShape);
+const withParts = lessonIssuesSchema.extend(partsShape);
+
+function getReviewSchema({ curriculum, practice }: { curriculum: boolean; practice: boolean }) {
+  if (curriculum) {
+    return practice ? withParts.extend(practicesShape) : withParts;
+  }
+
+  return practice ? withPractices : lessonIssuesSchema;
+}
 
 function practiceIssues({
   lesson,
@@ -91,6 +116,7 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
 
   const model = params.model ?? models.model;
 
+  const { curriculum } = params.spec;
   const practice = lesson.screens.some((screen) => screen.kind === "activity");
 
   const hasTemplate = (template: string) =>
@@ -99,10 +125,12 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
         kind === "activity" && isJsonObject(content) && content.template === template,
     );
 
-  const systemPrompt = selectPromptVariants({
+  const selected = selectPromptVariants({
     template: promptTemplate,
     variants: {
+      again: Boolean(params.earlier),
       alphabet: Boolean(params.alphabet),
+      curriculum: Boolean(curriculum),
       data: Boolean(params.data?.length),
       drawnPractice: lesson.screens.some(
         ({ kind, content }) =>
@@ -118,13 +146,16 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
       practitioner: Boolean(params.practitioner),
       scene: hasTemplate("scene"),
       speak: hasTemplate("speak"),
+      stage: Boolean(params.stage),
     },
   });
+
+  const systemPrompt = fillStageRules({ stage: params.stage, template: selected });
 
   const userPrompt = `${formatLessonPlan(params)}
 LESSON:
 ${formatLesson(lesson)}
-`;
+${params.earlier ? `EARLIER:\n${formatLessonProblems(params.earlier)}\n` : ""}`;
 
   const { provenance, result } = await runObjectTask({
     analytics,
@@ -132,7 +163,7 @@ ${formatLesson(lesson)}
     libraryInput: !params.lens?.length && !params.material,
     model,
     reasoning,
-    schema: practice ? withPractices : lessonIssuesSchema,
+    schema: getReviewSchema({ curriculum: Boolean(curriculum), practice }),
     serviceTier,
     systemPrompt,
     task: "lesson-quality-check",
@@ -149,5 +180,41 @@ ${formatLesson(lesson)}
     issues.push(...practiceIssues({ lesson, practices }));
   }
 
-  return { data: { issues }, provenance, systemPrompt, usage: result.usage, userPrompt };
+  if (!curriculum) {
+    return { data: { issues }, provenance, systemPrompt, usage: result.usage, userPrompt };
+  }
+
+  const { parts } = withParts.parse(result.output);
+
+  const reviewed = curriculum.parts.map(({ asks }, index) => ({
+    asks,
+    review: parts.find(({ part }) => part === index + 1),
+  }));
+
+  // A part the reviewer said nothing about has no proof, so it counts as not taught.
+  const untaught = reviewed.flatMap(({ asks, review }) =>
+    review?.isTaught
+      ? []
+      : [
+          {
+            fix: "Teach it on a screen and have the learner do it on a question.",
+            problem: `The lesson doesn't teach "${asks}": ${review?.evidence ?? "no screen was named for it"}.`,
+            screen: null,
+          },
+        ],
+  );
+
+  const verdicts = reviewed.map(({ review }, part) => ({
+    isTaught: Boolean(review?.isTaught),
+    model: provenance.model,
+    part,
+  }));
+
+  return {
+    data: { issues: [...issues, ...untaught], verdicts },
+    provenance,
+    systemPrompt,
+    usage: result.usage,
+    userPrompt,
+  };
 }

@@ -1,6 +1,6 @@
 import { type TTSVoice } from "@zoonk/utils/languages";
 import { generateSpeech } from "ai";
-import { NO_PROMPT_TRAINING } from "../../data-protection";
+import { getVoiceProtection } from "../../data-protection";
 import { zoonkGateway } from "../../gateway";
 import { type ServiceTier, getOfferedServiceTier } from "../../provider-options";
 import { type SpeechModelName } from "./speech-models";
@@ -31,7 +31,9 @@ export async function generateSpeechWithProvider({
     ...getSpeechRequest({ instructions, language, model, voice }),
     model: zoonkGateway.speechModel(model),
     outputFormat: "wav",
-    providerOptions: { gateway: { ...NO_PROMPT_TRAINING, ...(tier ? { serviceTier: tier } : {}) } },
+    providerOptions: {
+      gateway: { ...getVoiceProtection(), ...(tier ? { serviceTier: tier } : {}) },
+    },
     text,
   });
 

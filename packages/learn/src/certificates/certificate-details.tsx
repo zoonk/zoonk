@@ -57,6 +57,17 @@ function useFactRows(facts: CertificateFacts) {
   const levelName = useLevelName();
 
   const rows = [
+    facts.school?.name
+      ? {
+          label: t({
+            description: "A certificate's fact: the school that gave it to its teacher or student.",
+            id: "certificateSchool",
+            message: "School",
+          }),
+          mono: false,
+          value: facts.school.name,
+        }
+      : null,
     facts.courseLevel && {
       label: t("Level"),
       mono: false,
@@ -85,7 +96,7 @@ function useFactRows(facts: CertificateFacts) {
             message: "Study time",
           }),
           mono: true,
-          value: studyTime(facts.minutes),
+          value: studyTime({ minutes: facts.minutes, school: facts.school }),
         }
       : null,
     { label: t("Certificate ID"), mono: true, value: formatCertificateCode(facts.code) },

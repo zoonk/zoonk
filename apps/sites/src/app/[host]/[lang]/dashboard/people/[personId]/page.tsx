@@ -1,9 +1,9 @@
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { PersonFacts } from "@/components/dashboard/person-facts";
 import { PersonLearningList } from "@/components/dashboard/person-learning";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandPerson } from "@zoonk/core/brands/people/get-brand-person";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { MailIcon } from "lucide-react";
@@ -21,7 +21,7 @@ async function Person({ params }: Pick<Props, "params">) {
   ]);
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={
         <a
           className={buttonVariants({ size: "bar", variant: "outline" })}
@@ -42,7 +42,7 @@ async function Person({ params }: Pick<Props, "params">) {
     >
       <PersonFacts person={person} />
       <PersonLearningList learning={person.learning} />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -50,13 +50,13 @@ async function PersonSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/people", label: t("People") }}
       measure="column"
       title={<PendingTitle />}
     >
       <RowsSkeleton />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 

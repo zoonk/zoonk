@@ -25,6 +25,18 @@ Staff (production data)
       --limit <n>, --offset <n>            Groups per page with --by: default and at most 1000
       --sum <field>                        Also add up a number field, in all or per group: "sum"
 
+Schools
+  staff schools [name...]                  What waits for our team, or the schools and networks
+                                           with that name: their plan, their students as a count,
+                                           and what each needs. Never a student.
+  staff give-plan <file.json>              Check what was agreed and print a link to Admin's form
+                                           filled in with it, to sign with your passkey. The file:
+      { "schoolId", "coveredIds"?: [ids], "orderNumber"?, "terms": { "plan": "school" or
+        "schoolAndLessons", "people", "startsOn", "endsOn" (YYYY-MM-DD), "price": null for a
+        trial, or { "amount" (smallest unit), "currency", "unit": "everyone",
+        "payHow": bankTransfer purchaseOrder check boleto pix other,
+        "payEveryMonths": 1, 3, 6 or null for all at once } } }
+
 Example mind maps
   staff seed-example-maps [--apply]        Preview adding the marketing pages' example mind maps
                                            as public map pages, one per language. --apply adds
@@ -62,6 +74,30 @@ Lessons to try
                                            Write the named openings, which the preview must list.
                                            One written or being written is skipped, so running it
                                            again writes nothing more.
+
+Official curricula
+  staff load-curricula bncc                List every curriculum schools can follow, with its items.
+  staff load-curricula bncc --apply        Load Brazil's, which comes with this release.
+  staff load-curricula saeb --apply        Load what Brazil's Saeb asks, after Brazil's own.
+  staff load-curricula learning-commons <release> --apply
+                                           Load the US states' from the publisher's own files, such
+                                           as v1.18.0. Running it again changes nothing, and a newer
+                                           release updates texts and names what replaced what. Free.
+  staff load-curricula reading-texts --apply
+                                           Load our texts to read aloud, each with its level. Free.
+
+Content for schools
+  staff school-content <itemId>            What every school gets for one official item: its short
+                                           title, its lessons and its newest classes, with the ids
+                                           a fix names. A teacher's report ends in the item's id.
+  staff write-school-content <curriculum> <grade> <subject> [code]
+                                           The next five official items nobody has written, or the
+                                           five from a code, with what writing them would cost and
+                                           what's left of this month's limit. Grades and subjects
+                                           are keys, such as bncc-2018 6 math.
+  staff write-school-content <curriculum> <grade> <subject> [code] --apply
+                                           Write them, on our own money. It refuses past the limit,
+                                           and what's written or being written is skipped.
 
 Lesson activities
   staff lesson-activities <lessonId>... --out <dir>

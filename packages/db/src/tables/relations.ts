@@ -2,6 +2,17 @@ import { defineRelations } from "drizzle-orm";
 import * as tables from "./index";
 
 export const relations = defineRelations(tables, (r) => ({
+  absences: {
+    messages: r.many.schoolMessages({
+      from: [r.absences.schoolId, r.absences.id],
+      to: [r.schoolMessages.schoolId, r.schoolMessages.absenceId],
+    }),
+    person: r.one.schoolPeople({
+      from: [r.absences.schoolId, r.absences.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
   academyCourses: {
     asked: r.one.brandProblems({ from: r.academyCourses.askedId, to: r.brandProblems.id }),
     course: r.one.courses({ from: r.academyCourses.courseId, optional: false, to: r.courses.id }),
@@ -68,6 +79,21 @@ export const relations = defineRelations(tables, (r) => ({
     item: r.one.items({ from: r.answerExplanations.itemId, to: r.items.id }),
     step: r.one.steps({ from: r.answerExplanations.stepId, to: r.steps.id }),
   },
+  assignments: {
+    classSubject: r.one.classSubjects({
+      from: [r.assignments.schoolId, r.assignments.classId, r.assignments.classSubjectId],
+      optional: false,
+      to: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+    }),
+    columns: r.many.markColumns({
+      from: [r.assignments.schoolId, r.assignments.id],
+      to: [r.markColumns.schoolId, r.markColumns.assignmentId],
+    }),
+    works: r.many.works({
+      from: [r.assignments.schoolId, r.assignments.classId, r.assignments.id],
+      to: [r.works.schoolId, r.works.classId, r.works.assignmentId],
+    }),
+  },
   attempts: {
     item: r.one.items({ from: r.attempts.itemId, to: r.items.id }),
     mistakes: r.many.mistakes({ from: r.attempts.id, to: r.mistakes.attemptId }),
@@ -76,6 +102,37 @@ export const relations = defineRelations(tables, (r) => ({
     step: r.one.steps({ from: r.attempts.stepId, to: r.steps.id }),
     studySession: r.one.studySessions({ from: r.attempts.studySessionId, to: r.studySessions.id }),
     user: r.one.users({ from: r.attempts.userId, optional: false, to: r.users.id }),
+  },
+  attendanceMarks: {
+    enrollment: r.one.enrollments({
+      from: [r.attendanceMarks.schoolId, r.attendanceMarks.classId, r.attendanceMarks.enrollmentId],
+      optional: false,
+      to: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+    }),
+    roll: r.one.attendanceRolls({
+      from: [r.attendanceMarks.schoolId, r.attendanceMarks.classId, r.attendanceMarks.rollId],
+      optional: false,
+      to: [r.attendanceRolls.schoolId, r.attendanceRolls.classId, r.attendanceRolls.id],
+    }),
+  },
+  attendanceRolls: {
+    classSubject: r.one.classSubjects({
+      from: [
+        r.attendanceRolls.schoolId,
+        r.attendanceRolls.classId,
+        r.attendanceRolls.classSubjectId,
+      ],
+      to: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+    }),
+    marks: r.many.attendanceMarks({
+      from: [r.attendanceRolls.schoolId, r.attendanceRolls.classId, r.attendanceRolls.id],
+      to: [r.attendanceMarks.schoolId, r.attendanceMarks.classId, r.attendanceMarks.rollId],
+    }),
+    schoolClass: r.one.schoolClasses({
+      from: [r.attendanceRolls.schoolId, r.attendanceRolls.classId],
+      optional: false,
+      to: [r.schoolClasses.schoolId, r.schoolClasses.id],
+    }),
   },
   brandBillNotices: {
     period: r.one.brandPeriods({
@@ -275,7 +332,7 @@ export const relations = defineRelations(tables, (r) => ({
   certificates: {
     course: r.one.courses({ from: r.certificates.courseId, to: r.courses.id }),
     goal: r.one.goals({ from: r.certificates.goalId, to: r.goals.id }),
-    user: r.one.users({ from: r.certificates.userId, optional: false, to: r.users.id }),
+    user: r.one.users({ from: r.certificates.userId, to: r.users.id }),
   },
   chapterLessons: {
     chapter: r.one.chapters({
@@ -332,7 +389,63 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     sources: r.many.chapterSources({ from: r.chapters.id, to: r.chapterSources.chapterId }),
   },
+  classSessions: {
+    classSubject: r.one.classSubjects({
+      from: [r.classSessions.schoolId, r.classSessions.classSubjectId],
+      optional: false,
+      to: [r.classSubjects.schoolId, r.classSubjects.id],
+    }),
+  },
+  classSubjects: {
+    assignments: r.many.assignments({
+      from: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+      to: [r.assignments.schoolId, r.assignments.classId, r.assignments.classSubjectId],
+    }),
+    columns: r.many.markColumns({
+      from: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+      to: [r.markColumns.schoolId, r.markColumns.classId, r.markColumns.classSubjectId],
+    }),
+    results: r.many.termResults({
+      from: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+      to: [r.termResults.schoolId, r.termResults.classId, r.termResults.classSubjectId],
+    }),
+    roles: r.many.schoolRoles({
+      from: [r.classSubjects.schoolId, r.classSubjects.id],
+      to: [r.schoolRoles.schoolId, r.schoolRoles.classSubjectId],
+    }),
+    rolls: r.many.attendanceRolls({
+      from: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+      to: [r.attendanceRolls.schoolId, r.attendanceRolls.classId, r.attendanceRolls.classSubjectId],
+    }),
+    schoolClass: r.one.schoolClasses({
+      from: [r.classSubjects.schoolId, r.classSubjects.classId],
+      optional: false,
+      to: [r.schoolClasses.schoolId, r.schoolClasses.id],
+    }),
+    sessions: r.many.classSessions({
+      from: [r.classSubjects.schoolId, r.classSubjects.id],
+      to: [r.classSessions.schoolId, r.classSessions.classSubjectId],
+    }),
+  },
   codeRuns: { user: r.one.users({ from: r.codeRuns.userId, optional: false, to: r.users.id }) },
+  concerns: {
+    person: r.one.schoolPeople({
+      from: [r.concerns.schoolId, r.concerns.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
+  contacts: {
+    person: r.one.schoolPeople({
+      from: [r.contacts.schoolId, r.contacts.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    sessions: r.many.schoolSessions({
+      from: [r.contacts.schoolId, r.contacts.id],
+      to: [r.schoolSessions.schoolId, r.schoolSessions.contactId],
+    }),
+  },
   contentFixes: {
     decider: r.one.users({ from: r.contentFixes.deciderId, to: r.users.id }),
     feedback: r.one.feedback({ from: r.contentFixes.feedbackId, to: r.feedback.id }),
@@ -347,6 +460,13 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.contentReviewFlags.noticeId,
       optional: false,
       to: r.sourceChangeNotices.id,
+    }),
+  },
+  contractPayments: {
+    contract: r.one.organizationContracts({
+      from: r.contractPayments.contractId,
+      optional: false,
+      to: r.organizationContracts.id,
     }),
   },
   conversationScenarios: {
@@ -400,12 +520,100 @@ export const relations = defineRelations(tables, (r) => ({
     starts: r.many.goals({ from: r.courses.id, to: r.goals.sourceCourseId }),
     user: r.one.users({ from: r.courses.userId, to: r.users.id }),
   },
+  curriculumFrameworks: {
+    items: r.many.curriculumItems({
+      from: [r.curriculumFrameworks.schoolId, r.curriculumFrameworks.id],
+      to: [r.curriculumItems.schoolId, r.curriculumItems.frameworkId],
+    }),
+  },
+  curriculumItemLessons: {
+    item: r.one.curriculumItems({
+      from: [r.curriculumItemLessons.schoolId, r.curriculumItemLessons.itemId],
+      optional: false,
+      to: [r.curriculumItems.schoolId, r.curriculumItems.id],
+    }),
+  },
+  curriculumItemSkills: {
+    item: r.one.curriculumItems({
+      from: [r.curriculumItemSkills.schoolId, r.curriculumItemSkills.itemId],
+      optional: false,
+      to: [r.curriculumItems.schoolId, r.curriculumItems.id],
+    }),
+  },
+  curriculumItems: {
+    children: r.many.curriculumItems({
+      from: [r.curriculumItems.schoolId, r.curriculumItems.id],
+      to: [r.curriculumItems.schoolId, r.curriculumItems.parentId],
+    }),
+    framework: r.one.curriculumFrameworks({
+      from: [r.curriculumItems.schoolId, r.curriculumItems.frameworkId],
+      optional: false,
+      to: [r.curriculumFrameworks.schoolId, r.curriculumFrameworks.id],
+    }),
+    lessons: r.many.curriculumItemLessons({
+      from: [r.curriculumItems.schoolId, r.curriculumItems.id],
+      to: [r.curriculumItemLessons.schoolId, r.curriculumItemLessons.itemId],
+    }),
+    parent: r.one.curriculumItems({
+      from: [r.curriculumItems.schoolId, r.curriculumItems.parentId],
+      to: [r.curriculumItems.schoolId, r.curriculumItems.id],
+    }),
+    skills: r.many.curriculumItemSkills({
+      from: [r.curriculumItems.schoolId, r.curriculumItems.id],
+      to: [r.curriculumItemSkills.schoolId, r.curriculumItemSkills.itemId],
+    }),
+  },
   dailyProgress: {
     user: r.one.users({ from: r.dailyProgress.userId, optional: false, to: r.users.id }),
   },
   dataTables: {
     lessons: r.many.lessonDataTables({ from: r.dataTables.id, to: r.lessonDataTables.dataTableId }),
     source: r.one.sources({ from: r.dataTables.sourceId, to: r.sources.id }),
+  },
+  enrollments: {
+    absentMarks: r.many.attendanceMarks({
+      from: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+      to: [r.attendanceMarks.schoolId, r.attendanceMarks.classId, r.attendanceMarks.enrollmentId],
+    }),
+    beside: r.one.enrollments({
+      from: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.besideId],
+      to: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+    }),
+    besides: r.many.enrollments({
+      from: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+      to: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.besideId],
+    }),
+    keys: r.many.schoolKeys({
+      from: [r.enrollments.schoolId, r.enrollments.id],
+      to: [r.schoolKeys.schoolId, r.schoolKeys.enrollmentId],
+    }),
+    marks: r.many.marks({
+      from: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+      to: [r.marks.schoolId, r.marks.classId, r.marks.enrollmentId],
+    }),
+    person: r.one.schoolPeople({
+      from: [r.enrollments.schoolId, r.enrollments.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    results: r.many.termResults({
+      from: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+      to: [r.termResults.schoolId, r.termResults.classId, r.termResults.enrollmentId],
+    }),
+    schoolClass: r.one.schoolClasses({
+      from: [r.enrollments.schoolId, r.enrollments.classId],
+      optional: false,
+      to: [r.schoolClasses.schoolId, r.schoolClasses.id],
+    }),
+    works: r.many.works({
+      from: [
+        r.enrollments.schoolId,
+        r.enrollments.classId,
+        r.enrollments.id,
+        r.enrollments.personId,
+      ],
+      to: [r.works.schoolId, r.works.classId, r.works.enrollmentId, r.works.personId],
+    }),
   },
   evaluationRuns: {
     goal: r.one.goals({ from: r.evaluationRuns.goalId, to: r.goals.id }),
@@ -551,6 +759,18 @@ export const relations = defineRelations(tables, (r) => ({
     testOuts: r.many.testOuts({ from: r.goals.id, to: r.testOuts.goalId }),
     tutorQuestions: r.many.lessonQuestions({ from: r.goals.id, to: r.lessonQuestions.goalId }),
     user: r.one.users({ from: r.goals.userId, optional: false, to: r.users.id }),
+  },
+  guardians: {
+    adult: r.one.schoolPeople({
+      from: [r.guardians.schoolId, r.guardians.adultId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    child: r.one.schoolPeople({
+      from: [r.guardians.schoolId, r.guardians.childId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
   },
   instrumentWaitlistEntries: {
     user: r.one.users({
@@ -768,6 +988,40 @@ export const relations = defineRelations(tables, (r) => ({
   liveCallConnections: {
     user: r.one.users({ from: r.liveCallConnections.userId, to: r.users.id }),
   },
+  markColumns: {
+    assignment: r.one.assignments({
+      from: [r.markColumns.schoolId, r.markColumns.assignmentId],
+      to: [r.assignments.schoolId, r.assignments.id],
+    }),
+    classSubject: r.one.classSubjects({
+      from: [r.markColumns.schoolId, r.markColumns.classId, r.markColumns.classSubjectId],
+      optional: false,
+      to: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+    }),
+    marks: r.many.marks({
+      from: [r.markColumns.schoolId, r.markColumns.classId, r.markColumns.id],
+      to: [r.marks.schoolId, r.marks.classId, r.marks.columnId],
+    }),
+  },
+  marks: {
+    column: r.one.markColumns({
+      from: [r.marks.schoolId, r.marks.classId, r.marks.columnId],
+      optional: false,
+      to: [r.markColumns.schoolId, r.markColumns.classId, r.markColumns.id],
+    }),
+    enrollment: r.one.enrollments({
+      from: [r.marks.schoolId, r.marks.classId, r.marks.enrollmentId],
+      optional: false,
+      to: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+    }),
+  },
+  masteries: {
+    person: r.one.schoolPeople({
+      from: [r.masteries.schoolId, r.masteries.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
   mediaAssets: {
     itemSets: r.many.itemSets({ from: r.mediaAssets.id, to: r.itemSets.mediaAssetId }),
     items: r.many.items({ from: r.mediaAssets.id, to: r.items.mediaAssetId }),
@@ -781,6 +1035,17 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.stepOptionPictures.mediaAssetId,
     }),
     steps: r.many.steps({ from: r.mediaAssets.id, to: r.steps.mediaAssetId }),
+  },
+  meetingSlots: {
+    child: r.one.schoolPeople({
+      from: [r.meetingSlots.schoolId, r.meetingSlots.childId],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    teacher: r.one.schoolPeople({
+      from: [r.meetingSlots.schoolId, r.meetingSlots.teacherId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
   },
   members: {
     organization: r.one.organizations({
@@ -798,6 +1063,18 @@ export const relations = defineRelations(tables, (r) => ({
     supersededBy: r.one.memoryFacts({ from: r.memoryFacts.supersededById, to: r.memoryFacts.id }),
     supersedes: r.many.memoryFacts({ from: r.memoryFacts.id, to: r.memoryFacts.supersededById }),
     user: r.one.users({ from: r.memoryFacts.userId, optional: false, to: r.users.id }),
+  },
+  messageDeliveries: {
+    message: r.one.schoolMessages({
+      from: [r.messageDeliveries.schoolId, r.messageDeliveries.messageId],
+      optional: false,
+      to: [r.schoolMessages.schoolId, r.schoolMessages.id],
+    }),
+    person: r.one.schoolPeople({
+      from: [r.messageDeliveries.schoolId, r.messageDeliveries.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
   },
   milestones: { user: r.one.users({ from: r.milestones.userId, optional: false, to: r.users.id }) },
   mindMaps: {
@@ -927,6 +1204,9 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.oauthClientResources.resourceId,
     }),
   },
+  officialSchools: {
+    schools: r.many.schools({ from: r.officialSchools.id, to: r.schools.officialSchoolId }),
+  },
   onboardingDrafts: {
     brandHold: r.one.brandHolds({ from: r.onboardingDrafts.brandHoldId, to: r.brandHolds.id }),
     brandProblem: r.one.brandProblems({
@@ -942,6 +1222,20 @@ export const relations = defineRelations(tables, (r) => ({
   },
   onboardingMissions: {
     user: r.one.users({ from: r.onboardingMissions.userId, optional: false, to: r.users.id }),
+  },
+  organizationContracts: {
+    organization: r.one.organizations({
+      from: r.organizationContracts.organizationId,
+      to: r.organizations.id,
+    }),
+    payments: r.many.contractPayments({
+      from: r.organizationContracts.id,
+      to: r.contractPayments.contractId,
+    }),
+    subscription: r.one.subscriptions({
+      from: r.organizationContracts.subscriptionId,
+      to: r.subscriptions.id,
+    }),
   },
   organizations: {
     academyShelves: r.many.academyShelves({
@@ -984,6 +1278,10 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     brandSite: r.one.brandSites({ from: r.organizations.id, to: r.brandSites.organizationId }),
     chapters: r.many.chapters({ from: r.organizations.id, to: r.chapters.organizationId }),
+    contracts: r.many.organizationContracts({
+      from: r.organizations.id,
+      to: r.organizationContracts.organizationId,
+    }),
     courses: r.many.courses({ from: r.organizations.id, to: r.courses.organizationId }),
     goals: r.many.goals({ from: r.organizations.id, to: r.goals.organizationId }),
     hiddenFrom: r.one.brandHandovers({ from: r.organizations.id, to: r.brandHandovers.hiddenId }),
@@ -1001,12 +1299,20 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandPastAddresses.organizationId,
     }),
     products: r.many.products({ from: r.organizations.id, to: r.products.organizationId }),
+    school: r.one.schools({ from: r.organizations.id, to: r.schools.id }),
     sentences: r.many.sentences({ from: r.organizations.id, to: r.sentences.organizationId }),
     skills: r.many.skills({ from: r.organizations.id, to: r.skills.organizationId }),
     sources: r.many.sources({ from: r.organizations.id, to: r.sources.organizationId }),
     words: r.many.words({ from: r.organizations.id, to: r.words.organizationId }),
   },
   passkeys: { user: r.one.users({ from: r.passkeys.userId, optional: false, to: r.users.id }) },
+  personNotes: {
+    person: r.one.schoolPeople({
+      from: [r.personNotes.schoolId, r.personNotes.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
   planChangeSnapshots: {
     change: r.one.planChanges({
       from: r.planChangeSnapshots.changeId,
@@ -1077,6 +1383,13 @@ export const relations = defineRelations(tables, (r) => ({
     user: r.one.users({ from: r.pronunciationReviews.userId, optional: false, to: r.users.id }),
     word: r.one.words({ from: r.pronunciationReviews.wordId, optional: false, to: r.words.id }),
   },
+  recordHolds: {
+    person: r.one.schoolPeople({
+      from: [r.recordHolds.schoolId, r.recordHolds.personId],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    school: r.one.schools({ from: r.recordHolds.schoolId, optional: false, to: r.schools.id }),
+  },
   restoreKeys: {
     session: r.one.sessions({ from: r.restoreKeys.sessionId, optional: false, to: r.sessions.id }),
   },
@@ -1085,6 +1398,279 @@ export const relations = defineRelations(tables, (r) => ({
   },
   savedMindMaps: {
     user: r.one.users({ from: r.savedMindMaps.userId, optional: false, to: r.users.id }),
+  },
+  schoolAgreements: {
+    school: r.one.schools({ from: r.schoolAgreements.schoolId, optional: false, to: r.schools.id }),
+  },
+  schoolClasses: {
+    enrollments: r.many.enrollments({
+      from: [r.schoolClasses.schoolId, r.schoolClasses.id],
+      to: [r.enrollments.schoolId, r.enrollments.classId],
+    }),
+    keys: r.many.schoolKeys({
+      from: [r.schoolClasses.schoolId, r.schoolClasses.id],
+      to: [r.schoolKeys.schoolId, r.schoolKeys.classId],
+    }),
+    roles: r.many.schoolRoles({
+      from: [r.schoolClasses.schoolId, r.schoolClasses.id],
+      to: [r.schoolRoles.schoolId, r.schoolRoles.classId],
+    }),
+    rolls: r.many.attendanceRolls({
+      from: [r.schoolClasses.schoolId, r.schoolClasses.id],
+      to: [r.attendanceRolls.schoolId, r.attendanceRolls.classId],
+    }),
+    subjects: r.many.classSubjects({
+      from: [r.schoolClasses.schoolId, r.schoolClasses.id],
+      to: [r.classSubjects.schoolId, r.classSubjects.classId],
+    }),
+    year: r.one.schoolYears({
+      from: [r.schoolClasses.schoolId, r.schoolClasses.yearId],
+      optional: false,
+      to: [r.schoolYears.schoolId, r.schoolYears.id],
+    }),
+  },
+  schoolConsents: {
+    person: r.one.schoolPeople({
+      from: [r.schoolConsents.schoolId, r.schoolConsents.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
+  schoolDues: {
+    school: r.one.schools({ from: r.schoolDues.schoolId, optional: false, to: r.schools.id }),
+  },
+  schoolImports: {
+    school: r.one.schools({ from: r.schoolImports.schoolId, optional: false, to: r.schools.id }),
+  },
+  schoolJoinAsks: {
+    school: r.one.schools({ from: r.schoolJoinAsks.schoolId, optional: false, to: r.schools.id }),
+  },
+  schoolKeys: {
+    enrollment: r.one.enrollments({
+      from: [r.schoolKeys.schoolId, r.schoolKeys.enrollmentId],
+      to: [r.enrollments.schoolId, r.enrollments.id],
+    }),
+    person: r.one.schoolPeople({
+      from: [r.schoolKeys.schoolId, r.schoolKeys.personId],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    school: r.one.schools({ from: r.schoolKeys.schoolId, optional: false, to: r.schools.id }),
+    schoolClass: r.one.schoolClasses({
+      from: [r.schoolKeys.schoolId, r.schoolKeys.classId],
+      to: [r.schoolClasses.schoolId, r.schoolClasses.id],
+    }),
+    sessions: r.many.schoolSessions({
+      from: [r.schoolKeys.schoolId, r.schoolKeys.id],
+      to: [r.schoolSessions.schoolId, r.schoolSessions.keyId],
+    }),
+  },
+  schoolLogins: {
+    person: r.one.schoolPeople({
+      from: [r.schoolLogins.schoolId, r.schoolLogins.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    school: r.one.schools({ from: r.schoolLogins.schoolId, optional: false, to: r.schools.id }),
+    user: r.one.users({ from: r.schoolLogins.userId, optional: false, to: r.users.id }),
+  },
+  schoolMessages: {
+    about: r.one.schoolPeople({
+      from: [r.schoolMessages.schoolId, r.schoolMessages.aboutId],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    absence: r.one.absences({
+      from: [r.schoolMessages.schoolId, r.schoolMessages.absenceId],
+      to: [r.absences.schoolId, r.absences.id],
+    }),
+    deliveries: r.many.messageDeliveries({
+      from: [r.schoolMessages.schoolId, r.schoolMessages.id],
+      to: [r.messageDeliveries.schoolId, r.messageDeliveries.messageId],
+    }),
+    replies: r.many.schoolMessages({
+      from: [r.schoolMessages.schoolId, r.schoolMessages.id],
+      to: [r.schoolMessages.schoolId, r.schoolMessages.threadId],
+    }),
+    school: r.one.schools({ from: r.schoolMessages.schoolId, optional: false, to: r.schools.id }),
+    sender: r.one.schoolPeople({
+      from: [r.schoolMessages.schoolId, r.schoolMessages.senderId],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    thread: r.one.schoolMessages({
+      from: [r.schoolMessages.schoolId, r.schoolMessages.threadId],
+      to: [r.schoolMessages.schoolId, r.schoolMessages.id],
+    }),
+  },
+  schoolPeople: {
+    absences: r.many.absences({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.absences.schoolId, r.absences.personId],
+    }),
+    adults: r.many.guardians({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.guardians.schoolId, r.guardians.childId],
+    }),
+    children: r.many.guardians({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.guardians.schoolId, r.guardians.adultId],
+    }),
+    concerns: r.many.concerns({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.concerns.schoolId, r.concerns.personId],
+    }),
+    consents: r.many.schoolConsents({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolConsents.schoolId, r.schoolConsents.personId],
+    }),
+    contacts: r.many.contacts({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.contacts.schoolId, r.contacts.personId],
+    }),
+    deliveries: r.many.messageDeliveries({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.messageDeliveries.schoolId, r.messageDeliveries.personId],
+    }),
+    enrollments: r.many.enrollments({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.enrollments.schoolId, r.enrollments.personId],
+    }),
+    holds: r.many.recordHolds({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.recordHolds.schoolId, r.recordHolds.personId],
+    }),
+    keys: r.many.schoolKeys({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolKeys.schoolId, r.schoolKeys.personId],
+    }),
+    logins: r.many.schoolLogins({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolLogins.schoolId, r.schoolLogins.personId],
+    }),
+    masteries: r.many.masteries({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.masteries.schoolId, r.masteries.personId],
+    }),
+    merged: r.many.schoolPeople({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.mergedIntoId],
+    }),
+    mergedInto: r.one.schoolPeople({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.mergedIntoId],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    messagesAbout: r.many.schoolMessages({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolMessages.schoolId, r.schoolMessages.aboutId],
+    }),
+    messagesSent: r.many.schoolMessages({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolMessages.schoolId, r.schoolMessages.senderId],
+    }),
+    notes: r.many.personNotes({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.personNotes.schoolId, r.personNotes.personId],
+    }),
+    offeredSlots: r.many.meetingSlots({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.meetingSlots.schoolId, r.meetingSlots.teacherId],
+    }),
+    receipts: r.many.schoolReceipts({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolReceipts.schoolId, r.schoolReceipts.personId],
+    }),
+    roles: r.many.schoolRoles({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolRoles.schoolId, r.schoolRoles.personId],
+    }),
+    rolesAbout: r.many.schoolRoles({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolRoles.schoolId, r.schoolRoles.studentId],
+    }),
+    school: r.one.schools({ from: r.schoolPeople.schoolId, optional: false, to: r.schools.id }),
+    sessions: r.many.schoolSessions({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.schoolSessions.schoolId, r.schoolSessions.personId],
+    }),
+    slotsAbout: r.many.meetingSlots({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.meetingSlots.schoolId, r.meetingSlots.childId],
+    }),
+    trainingLessons: r.many.trainingLessons({
+      from: [r.schoolPeople.schoolId, r.schoolPeople.id],
+      to: [r.trainingLessons.schoolId, r.trainingLessons.personId],
+    }),
+  },
+  schoolReceipts: {
+    person: r.one.schoolPeople({
+      from: [r.schoolReceipts.schoolId, r.schoolReceipts.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
+  schoolRoles: {
+    classSubject: r.one.classSubjects({
+      from: [r.schoolRoles.schoolId, r.schoolRoles.classSubjectId],
+      to: [r.classSubjects.schoolId, r.classSubjects.id],
+    }),
+    person: r.one.schoolPeople({
+      from: [r.schoolRoles.schoolId, r.schoolRoles.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    schoolClass: r.one.schoolClasses({
+      from: [r.schoolRoles.schoolId, r.schoolRoles.classId],
+      to: [r.schoolClasses.schoolId, r.schoolClasses.id],
+    }),
+    student: r.one.schoolPeople({
+      from: [r.schoolRoles.schoolId, r.schoolRoles.studentId],
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+  },
+  schoolSessions: {
+    contact: r.one.contacts({
+      from: [r.schoolSessions.schoolId, r.schoolSessions.contactId],
+      to: [r.contacts.schoolId, r.contacts.id],
+    }),
+    key: r.one.schoolKeys({
+      from: [r.schoolSessions.schoolId, r.schoolSessions.keyId],
+      to: [r.schoolKeys.schoolId, r.schoolKeys.id],
+    }),
+    person: r.one.schoolPeople({
+      from: [r.schoolSessions.schoolId, r.schoolSessions.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
+    school: r.one.schools({ from: r.schoolSessions.schoolId, optional: false, to: r.schools.id }),
+  },
+  schoolYears: {
+    classes: r.many.schoolClasses({
+      from: [r.schoolYears.schoolId, r.schoolYears.id],
+      to: [r.schoolClasses.schoolId, r.schoolClasses.yearId],
+    }),
+    school: r.one.schools({ from: r.schoolYears.schoolId, optional: false, to: r.schools.id }),
+  },
+  schools: {
+    agreements: r.many.schoolAgreements({ from: r.schools.id, to: r.schoolAgreements.schoolId }),
+    dues: r.many.schoolDues({ from: r.schools.id, to: r.schoolDues.schoolId }),
+    holds: r.many.recordHolds({ from: r.schools.id, to: r.recordHolds.schoolId }),
+    imports: r.many.schoolImports({ from: r.schools.id, to: r.schoolImports.schoolId }),
+    joinAsks: r.many.schoolJoinAsks({ from: r.schools.id, to: r.schoolJoinAsks.schoolId }),
+    keys: r.many.schoolKeys({ from: r.schools.id, to: r.schoolKeys.schoolId }),
+    logins: r.many.schoolLogins({ from: r.schools.id, to: r.schoolLogins.schoolId }),
+    messages: r.many.schoolMessages({ from: r.schools.id, to: r.schoolMessages.schoolId }),
+    officialSchool: r.one.officialSchools({
+      from: r.schools.officialSchoolId,
+      to: r.officialSchools.id,
+    }),
+    organization: r.one.organizations({
+      from: r.schools.id,
+      optional: false,
+      to: r.organizations.id,
+    }),
+    parent: r.one.schools({ from: r.schools.parentId, to: r.schools.id }),
+    people: r.many.schoolPeople({ from: r.schools.id, to: r.schoolPeople.schoolId }),
+    schools: r.many.schools({ from: r.schools.id, to: r.schools.parentId }),
+    sessions: r.many.schoolSessions({ from: r.schools.id, to: r.schoolSessions.schoolId }),
+    years: r.many.schoolYears({ from: r.schools.id, to: r.schoolYears.schoolId }),
   },
   sentences: {
     lessonSentences: r.many.lessonSentences({
@@ -1293,6 +1879,10 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.subscriptions.id,
       to: r.brandPeriods.subscriptionId,
     }),
+    contract: r.one.organizationContracts({
+      from: r.subscriptions.id,
+      to: r.organizationContracts.subscriptionId,
+    }),
     user: r.one.users({ from: r.subscriptions.userId, to: r.users.id }),
   },
   targetCutoffs: {
@@ -1313,9 +1903,27 @@ export const relations = defineRelations(tables, (r) => ({
     saying: r.one.learnerSayings({ from: r.teachingChanges.sayingId, to: r.learnerSayings.id }),
     user: r.one.users({ from: r.teachingChanges.userId, optional: false, to: r.users.id }),
   },
+  termResults: {
+    classSubject: r.one.classSubjects({
+      from: [r.termResults.schoolId, r.termResults.classId, r.termResults.classSubjectId],
+      to: [r.classSubjects.schoolId, r.classSubjects.classId, r.classSubjects.id],
+    }),
+    enrollment: r.one.enrollments({
+      from: [r.termResults.schoolId, r.termResults.classId, r.termResults.enrollmentId],
+      optional: false,
+      to: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id],
+    }),
+  },
   testOuts: {
     goal: r.one.goals({ from: r.testOuts.goalId, optional: false, to: r.goals.id }),
     user: r.one.users({ from: r.testOuts.userId, optional: false, to: r.users.id }),
+  },
+  trainingLessons: {
+    person: r.one.schoolPeople({
+      from: [r.trainingLessons.schoolId, r.trainingLessons.personId],
+      optional: false,
+      to: [r.schoolPeople.schoolId, r.schoolPeople.id],
+    }),
   },
   tutorFigures: {
     changes: r.many.teachingChanges({ from: r.tutorFigures.id, to: r.teachingChanges.figureId }),
@@ -1463,6 +2071,7 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     savedLessons: r.many.savedLessons({ from: r.users.id, to: r.savedLessons.userId }),
     savedMindMaps: r.many.savedMindMaps({ from: r.users.id, to: r.savedMindMaps.userId }),
+    schoolLogins: r.many.schoolLogins({ from: r.users.id, to: r.schoolLogins.userId }),
     sessions: r.many.sessions({ from: r.users.id, to: r.sessions.userId }),
     settledBrandClaims: r.many.brandClaimDisputes({
       from: r.users.id,
@@ -1511,7 +2120,40 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.wordPronunciations.wordId,
     }),
   },
+  workAnswers: {
+    work: r.one.works({
+      from: [
+        r.workAnswers.schoolId,
+        r.workAnswers.assignmentId,
+        r.workAnswers.workId,
+        r.workAnswers.personId,
+      ],
+      optional: false,
+      to: [r.works.schoolId, r.works.assignmentId, r.works.id, r.works.personId],
+    }),
+  },
   workClaims: { user: r.one.users({ from: r.workClaims.userId, optional: false, to: r.users.id }) },
+  works: {
+    answers: r.many.workAnswers({
+      from: [r.works.schoolId, r.works.assignmentId, r.works.id, r.works.personId],
+      to: [
+        r.workAnswers.schoolId,
+        r.workAnswers.assignmentId,
+        r.workAnswers.workId,
+        r.workAnswers.personId,
+      ],
+    }),
+    assignment: r.one.assignments({
+      from: [r.works.schoolId, r.works.classId, r.works.assignmentId],
+      optional: false,
+      to: [r.assignments.schoolId, r.assignments.classId, r.assignments.id],
+    }),
+    enrollment: r.one.enrollments({
+      from: [r.works.schoolId, r.works.classId, r.works.enrollmentId, r.works.personId],
+      optional: false,
+      to: [r.enrollments.schoolId, r.enrollments.classId, r.enrollments.id, r.enrollments.personId],
+    }),
+  },
   writingAdmissions: {
     user: r.one.users({ from: r.writingAdmissions.userId, optional: false, to: r.users.id }),
   },

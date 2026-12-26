@@ -1,6 +1,6 @@
 # The public site
 
-The homepage, Features and Solutions with their pages, Pricing, the course catalog's public pages ([catalog pages](catalog-pages.md)), the pages a shared link opens and the blog are one site: [marketing pages](marketing-pages.md) drawn as a stack of posters, in the look of our [store screenshots](../../zoonk-store-listing/references/pictures.md). `posters.css` in `packages/ui/src/styles` holds the look `site-frame.css` the header, the goal box and the footer, and `site-pages.css` a first screen, the questions and the phone's menu, scoped to the page's root (`.st`) so no app screen changes with it. The pieces every site of ours draws with are in `@zoonk/ui` (`poster-field`, `poster`, `poster-hero`, `idea-field`, `site-*`); Main's own, with its pictures and links, are in `apps/main/src/components/marketing/poster-art.tsx`. The companies' site (`apps/brands`) is drawn with the same kit. A new public page is built from them and reads as if it was always there; it never borrows the app's frame, bars, chips or bands.
+The homepage, Features and Solutions with their pages, Pricing, the course catalog's public pages ([catalog pages](catalog-pages.md)), the pages a shared link opens and the blog are one site: [marketing pages](marketing-pages.md) drawn as a stack of posters, in the look of our [store screenshots](../../zoonk-store-listing/references/pictures.md). `posters.css` in `packages/ui/src/styles` holds the look `site-frame.css` the header, the goal box and the footer, and `site-pages.css` a first screen, the questions and the phone's menu, scoped to the page's root (`.st`) so no app screen changes with it. The pieces every site of ours draws with are in `@zoonk/ui` (`poster-field`, `poster`, `poster-hero`, `idea-field`, `site-*`); Main's own, with its pictures and links, are in `apps/main/src/components/marketing/poster-art.tsx`. The companies' site (`apps/brands`) and the schools' (`apps/schools`) are drawn with the same kit. A new public page is built from them and reads as if it was always there; it never borrows the app's frame, bars, chips or bands.
 
 ## The system
 
@@ -27,7 +27,7 @@ Whatever is composed (headlines, scenes, cards, the room around them) is sized i
 - **It agrees with the page.** A picture's subject, course, language and exam are those of the words beside it, and it appears once on a page.
 - **A phone only where the page is about the phone.** The download page draws one around whole screens (`Piece`'s `device`); everywhere else a screen is a card.
 - **Clean edges.** A capture ends on a whole line (`through`, `part` or `cut` in `pieces.ts`), never on half a row or an orphan divider.
-- **One command.** `pnpm --filter studio marketing:stills --base http://127.0.0.1:5199`, against `pnpm --filter studio studio`, regenerates every piece, the lesson tools and the cast with no model call, and `marketing:brand-stills` the companies' site's pictures and share cards; `--piece` and `--locale` narrow it. Set `ZOONK_STILLS_ROOT` to an empty external directory to compare a fresh capture with the checked-in set. A new picture is an entry in `pieces.ts` and a run.
+- **One command.** `pnpm --filter studio marketing:stills --base http://127.0.0.1:5199`, against `pnpm --filter studio studio`, regenerates every piece, the lesson tools and the cast with no model call, and `marketing:site-stills --site <brands|schools>` those sites' pictures and share cards; `--piece` and `--locale` narrow it. Set `ZOONK_STILLS_ROOT` to an empty external directory to compare a fresh capture with the checked-in set. A new picture is an entry in `pieces.ts` and a run.
 
 ## Headlines
 
@@ -35,6 +35,7 @@ The message marks one line in `<em>`: the second, or the first in a language tha
 
 ## Shared parts
 
+- **The small sites (brands, schools) share one frame** in `packages/ui/src/components`: `SiteMenuBar`, `SitePageFrame`, `SiteLegalLine`, `SiteAnswers`, `SitePrices` and `SiteNotFound`. Each site passes its own words, links and pages, so a third one starts from these.
 - One header and footer on every public page; the footer offers every language by its own name. No email address on a public page: "Ask us" and "Write to us" open Help's form.
 - The header has four words: Solutions, Features, Pricing and Download, since the apps have to be seen without opening a menu. The phone's menu opens on the same four, its lists closed. Courses and Brands are chips under the Solutions menu's posters (`getSolutionsMenuPages`), and so is the next page a visitor may look for, never a fifth word.
 - The way to the apps is `/download`: the stores' own badges (`StoreBadges`), never redrawn or tilted, Apple's first, only the phone's own store on a phone, and a code to scan on a computer. Everything else that offers the app (the footer, the account menu, Settings, search) reads "Get the app" and opens it, except the header's "Download".

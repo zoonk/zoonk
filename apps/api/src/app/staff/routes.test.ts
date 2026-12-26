@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as loadCurricula } from "./curricula/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
@@ -14,6 +15,7 @@ import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
 import { POST as listRecords } from "./records/list/route";
 import { POST as previewSampleOpenings } from "./sample-openings/route";
+import { POST as writeSchoolContent } from "./school-content/route";
 import { POST as findUser } from "./users/find/route";
 import { POST as searchUsers } from "./users/search/route";
 
@@ -59,6 +61,20 @@ const routes = [
         staffRequest({ body: { maps: [exampleMap] }, path: "/staff/mind-map-examples" }),
       ),
     path: "/staff/mind-map-examples",
+  },
+  {
+    call: () => loadCurricula(staffRequest({ body: { source: "bncc" }, path: "/staff/curricula" })),
+    path: "/staff/curricula",
+  },
+  {
+    call: () =>
+      writeSchoolContent(
+        staffRequest({
+          body: { curriculum: "bncc-2018", grade: "6", subject: "math" },
+          path: "/staff/school-content",
+        }),
+      ),
+    path: "/staff/school-content",
   },
   {
     call: () => previewSampleOpenings(staffRequest({ body: {}, path: "/staff/sample-openings" })),

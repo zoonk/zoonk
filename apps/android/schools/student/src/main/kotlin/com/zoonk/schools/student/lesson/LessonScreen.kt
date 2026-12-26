@@ -1,0 +1,223 @@
+package com.zoonk.schools.student.lesson
+
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.activities.code.LocalCodeRuns
+import com.zoonk.android.feature.activities.code.LocalCodeSandbox
+import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.audio.rememberAnswerCues
+import com.zoonk.android.feature.player.LessonColumnBeforeFold
+import com.zoonk.android.feature.player.LessonMenu
+import com.zoonk.android.feature.player.LessonRunScreen
+import com.zoonk.android.feature.player.LessonSlots
+import com.zoonk.android.feature.player.LocalLessonSpeech
+import com.zoonk.android.feature.player.engine.LessonPhase
+import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.round
+import com.zoonk.android.feature.player.engine.showAttemptInView
+import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.steps.LessonMessage
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.LimitNavigator
+import com.zoonk.android.ui.components.LocalAnswerPick
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.schools.R
+import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.data.GivenLesson
+import com.zoonk.schools.navigation.CertificatePage
+import com.zoonk.schools.navigation.LessonPage
+import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.student.signing.SignButton
+import com.zoonk.schools.student.signing.Signed
+import com.zoonk.schools.student.signing.SigningItem
+import com.zoonk.schools.student.signing.rememberSigning
+import com.zoonk.schools.student.signing.signedWords
+import com.zoonk.schools.student.study.NotRead
+import com.zoonk.schools.student.study.StudyEnd
+import com.zoonk.schools.student.study.TalkItem
+import com.zoonk.schools.student.study.ToToday
+import com.zoonk.android.R as ZoonkR
+
+/** A lesson the student's class was given, in the player every app of ours has. */
+@Composable
+internal fun LessonScreen(
+    page: LessonPage,
+    app: SchoolsContainer,
+    navigator: SchoolNavigator,
+) {
+    val resource = remember(page.assignmentId) { app.lessons.lesson(page.assignmentId) }
+    val state by resource.collectShown()
+    val close: () -> Unit = { navigator.back() }
+
+    when (val shown = state) {
+        is LoadState.Loaded -> {
+            PlayedLesson(shown.value, app, navigator, close)
+        }
+
+        else -> {
+            NotRead(shown, resource, navigator, close, gone = stringResource(R.string.school_study_lesson_gone))
+        }
+    }
+}
+
+/** Nobody at a school signs up or subscribes to go on. */
+private object NoLimits : LimitNavigator {
+    override fun openSignIn() = Unit
+
+    override fun openSubscription() = Unit
+}
+
+@Composable
+private fun PlayedLesson(
+    given: GivenLesson,
+    app: SchoolsContainer,
+    navigator: SchoolNavigator,
+    onClose: () -> Unit,
+) {
+    val model =
+        viewModel(key = given.key) {
+            SchoolLessonViewModel(
+                given,
+                app.lessons,
+                app.students,
+                app.cache,
+                app.sessions,
+                app.todayChoices,
+                app.drafts,
+                createSavedStateHandle(),
+            )
+        }
+    VisitOf(model.visit)
+    ActOn(model.nextFailed) { app.snackbars.show(ZoonkR.string.suggestion_save_failed) }
+    ActOn(model.nextOpened) {
+        navigator.back()
+        navigator.open(LessonPage(it))
+    }
+    LaunchedEffect(given.lesson, app.sessions.current) { model.open(given.lesson) }
+
+    val played by model.state.collectAsStateWithLifecycle()
+    val state = remember(played) { played?.showAttemptInView() }
+    val active = state?.takeUnless { it.reviewing }
+    val stepId = active?.currentStep?.id
+    val result = active?.missedTry ?: stepId?.takeIf { active.phase == LessonPhase.Feedback }?.let(active.results::get)
+    // The Solution a student asked for is no miss to hear.
+    val isRevealed = (stepId?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
+    val pick =
+        rememberAnswerCues(
+            app.sounds,
+            silent = false,
+            isCorrect = result?.isCorrect?.takeUnless { isRevealed || !result.checked },
+            checkKey = result?.attemptId ?: stepId?.let { Triple(it, active.round(it), active.missedTry != null) },
+        )
+
+    val signing = rememberSigning(given.signing, app)
+    val words = active?.currentStep?.content?.let(::signedWords)
+
+    CompositionLocalProvider(
+        LocalLessonSpeech provides app.speech,
+        LocalCodeSandbox provides app.codeSandbox,
+        LocalCodeRuns provides app.codeRuns,
+        LocalAnswerPick provides pick,
+    ) {
+        Signed(signing, words) {
+            LessonRunScreen(
+                given.lesson,
+                state,
+                model,
+                onClose = onClose,
+                limits = NoLimits,
+                slots =
+                    LessonSlots(
+                        end = { _, _, unsaved -> LessonEnd(given, model, navigator, onClose, unsaved) },
+                        refused = { refusal -> Refused(refusal) },
+                        refusedBar = { refusal -> refusedBar(refusal, onClose, model::retryStart) },
+                        header = { SignButton(signing, words) },
+                        menu =
+                            LessonMenu(
+                                report = { close ->
+                                    signing?.let { SigningItem(it, close) }
+                                    TalkItem(navigator, close)
+                                },
+                            ),
+                        showsStreak = false,
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Refused(refusal: LessonRefusal) {
+    val words =
+        when (refusal) {
+            LessonRefusal.NotFound -> R.string.school_study_lesson_gone
+            else -> ZoonkR.string.player_start_failed_title
+        }
+    LessonColumnBeforeFold { LessonMessage(ZoonkR.drawable.ic_error, stringResource(words), description = null) }
+}
+
+private fun refusedBar(
+    refusal: LessonRefusal,
+    onClose: () -> Unit,
+    onRetry: () -> Unit,
+): @Composable () -> Unit =
+    if (refusal == LessonRefusal.NotFound) {
+        { TaskActionBar { TaskActions { main -> ToToday(onClose, main) } } }
+    } else {
+        {
+            TaskActionBar {
+                TaskActions { main -> Button(onClick = onRetry, modifier = main) { Text(stringResource(ZoonkR.string.player_try_again)) } }
+            }
+        }
+    }
+
+/** What was done and the subject's next lesson, or the course's certificate after its last. */
+@Composable
+private fun LessonEnd(
+    given: GivenLesson,
+    model: SchoolLessonViewModel,
+    navigator: SchoolNavigator,
+    onClose: () -> Unit,
+    unsaved: @Composable RowScope.() -> Unit,
+) {
+    val after = model.after ?: return PageLoading()
+    val certificate = after.certificate
+    val next = after.next
+    val done: @Composable () -> Unit = {
+        OutlinedButton(onClick = onClose) { Text(stringResource(ZoonkR.string.player_done)) }
+    }
+    when {
+        certificate != null -> {
+            CourseEnd(certificate, navigator, onClose, unsaved, done, onOpen = { navigator.open(CertificatePage(certificate.code)) })
+        }
+
+        next != null -> {
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, next = next.title) { main ->
+                done()
+                Button(onClick = model::openNext, modifier = main, busy = model.isOpeningNext) {
+                    Text(stringResource(ZoonkR.string.player_next_lesson))
+                }
+            }
+        }
+
+        else -> {
+            StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved)
+        }
+    }
+}

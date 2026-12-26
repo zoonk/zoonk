@@ -1,0 +1,229 @@
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { z } from "zod";
+import { toIdKey } from "../../library/_utils/shared-rows";
+import { defineSchoolList } from "../access/define-school-capability";
+import { letsStudentsIn } from "../access/grants";
+import { getSchoolDay } from "../access/school-day";
+import { listItemNames } from "../library/shared-items";
+import { localizedSchema } from "../places/place-schema";
+import { classStateSchema } from "../teaching/class-state";
+import { listFixedTests } from "../tests/list-fixed-tests";
+import { makeDayMeetings } from "./day-meetings";
+import { listNewcomers } from "./list-newcomers";
+import { listToCheck, toCheckSchema } from "./list-to-check";
+import { listTaughtSubjects } from "./taught-subjects";
+
+const meetingSchema = z.object({
+  classId: z.string(),
+  className: z.string(),
+  classSubjectId: z.string().nullable(),
+  day: z.iso.date(),
+  ends: z.string().nullable(),
+  /** The real moment, which two schools' clocks may write differently. */
+  endsAt: z.iso.datetime().nullable(),
+  languages: z.array(z.string()),
+  /** What's planned then, one for each grade that plans on its own. */
+  plans: z.array(z.object({ id: z.string(), itemId: z.string(), title: z.string().nullable() })),
+  schoolId: z.string(),
+  sessionSlot: z.int(),
+  starts: z.string().nullable(),
+  startsAt: z.iso.datetime().nullable(),
+  subjectKey: z.string().nullable(),
+  subjectName: localizedSchema.nullable(),
+});
+
+const todayMeetingSchema = meetingSchema.extend({
+  /** The attendance this class takes now. Null for someone who doesn't take it. */
+  roll: z
+    .object({
+      slot: z.int(),
+      /** Null until someone says "Done". */
+      taken: z.object({ here: z.int(), of: z.int() }).nullable(),
+    })
+    .nullable(),
+  /** What the class diary says so far. */
+  state: classStateSchema,
+});
+export type TodayMeeting = z.output<typeof todayMeetingSchema>;
+
+export const todaySchema = z.object({
+  asOf: z.iso.datetime(),
+  /** Tests they gave with a question whose key we found wrong, in the last few days. */
+  fixedTests: z.array(
+    z.object({
+      assignmentId: z.string(),
+      className: z.string(),
+      /** Its term is closed, so nothing changed until somebody decides. */
+      isWaiting: z.boolean(),
+      title: z.string(),
+    }),
+  ),
+  /** False for someone who teaches no class. */
+  hasClasses: z.boolean(),
+  meetings: z.array(todayMeetingSchema),
+  newcomers: z.array(
+    z.object({
+      classId: z.string(),
+      className: z.string(),
+      enrollmentId: z.string(),
+      name: z.string(),
+      startsOn: z.iso.date(),
+    }),
+  ),
+  /** The first class of the next day with any. */
+  next: meetingSchema.nullable(),
+  schools: z.array(
+    z.object({
+      color: z.string().nullable(),
+      crestUrl: z.string().nullable(),
+      id: z.string(),
+      /** Its students log in, so a photo of the board has somebody to see it. */
+      letsStudentsIn: z.boolean(),
+      name: z.string(),
+      timeZone: z.string(),
+    }),
+  ),
+  /** What students handed in and wait for them to read. */
+  toCheck: z.array(toCheckSchema),
+});
+export type Today = z.output<typeof todaySchema>;
+
+const PRESENT = new Set(["late", "present"]);
+
+/** Each planned class by what it's on. */
+async function namePlans(today: Today): Promise<Today> {
+  const { meetings, next } = today;
+  const planned = [...meetings, ...(next ? [next] : [])].flatMap(({ plans }) => plans);
+  const names = await listItemNames(toIdKey(planned.map(({ itemId }) => itemId)));
+
+  const named = <Meeting extends { plans: Today["meetings"][number]["plans"] }>(
+    meeting: Meeting,
+  ): Meeting => ({
+    ...meeting,
+    plans: meeting.plans.map((plan) => ({
+      ...plan,
+      title: names.find(({ id }) => id === plan.itemId)?.title ?? null,
+    })),
+  });
+
+  return {
+    ...today,
+    meetings: meetings.map((meeting) => named(meeting)),
+    next: next && named(next),
+  };
+}
+
+/** One teacher's day in every school they work at, each class by its own school's clock. */
+export const listToday = defineSchoolList({
+  area: "teaching",
+  complete: namePlans,
+  from: () => "everySchool",
+  input: z.strictObject({
+    /** The next day's classes too, for a phone that may have no signal then. Each says its day. */
+    bringsTomorrow: z.boolean().default(false),
+  }),
+  isOnPhone: true,
+  name: "listToday",
+  output: todaySchema,
+  run: async ({ now, personIds, reach, schools }, { bringsTomorrow }) => {
+    const taught = await listTaughtSubjects({ now, personIds, reach, schools });
+
+    const days = new Map(
+      schools.map(({ id, timeZone }) => [id, toIsoDay(getSchoolDay({ now, timeZone }))]),
+    );
+
+    const dayOf = (schoolId: string) => days.get(schoolId) ?? toIsoDay(now);
+    const { listNext, listOn } = makeDayMeetings(taught);
+    const ahead = bringsTomorrow ? [0, 1] : [0];
+
+    const meetings = ahead.flatMap((more) =>
+      listOn((schoolId) => addIsoDays({ day: dayOf(schoolId), days: more })),
+    );
+
+    const classIds = [...new Set(taught.map(({ subject }) => subject.classId))];
+
+    const onDays = {
+      in: [...new Set(meetings.map(({ day }) => day))].map((day) => parseIsoDay(day)),
+    };
+
+    const next = listNext(dayOf);
+
+    // None needs another, so they share a trip.
+    const [rolls, sessions, fixedTests, newcomers, toCheck] = await Promise.all([
+      meetings.length === 0
+        ? []
+        : reach.attendanceRolls.findMany({
+            where: { classId: { in: classIds }, day: onDays },
+            with: { marks: { columns: { meaning: true } } },
+          }),
+      taught.length === 0
+        ? []
+        : reach.classSessions.findMany({
+            columns: { board: false, ownPlan: false },
+            where: {
+              classSubjectId: { in: taught.map(({ subject }) => subject.id) },
+              day: { in: [...onDays.in, ...(next ? [parseIsoDay(next.day)] : [])] },
+            },
+          }),
+      listFixedTests({ classSubjectIds: taught.map(({ subject }) => subject.id), now, reach }),
+      listNewcomers({ classIds, now, reach, schools }),
+      listToCheck({ now, reach, schools, taught }),
+    ]);
+
+    const listSessions = (meeting: {
+      classSubjectId: string | null;
+      day: string;
+      sessionSlot: number;
+    }) =>
+      sessions.filter(
+        ({ classSubjectId, day, slot }) =>
+          classSubjectId === meeting.classSubjectId &&
+          slot === meeting.sessionSlot &&
+          toIsoDay(day) === meeting.day,
+      );
+
+    const listPlans = (meeting: Parameters<typeof listSessions>[0]) =>
+      listSessions(meeting).flatMap(({ id, itemIds: [itemId] }) =>
+        itemId ? [{ id, itemId, title: null }] : [],
+      );
+
+    const taughtSchools = new Set(taught.map(({ school }) => school.id));
+
+    return {
+      asOf: now.toISOString(),
+      fixedTests,
+      hasClasses: taught.length > 0,
+      meetings: meetings.map(({ rollSlot, ...meeting }) => {
+        const roll = rolls.find(
+          ({ classId, day, slot }) =>
+            classId === meeting.classId && slot === rollSlot && toIsoDay(day) === meeting.day,
+        );
+
+        const over = listSessions(meeting).find(({ state }) => state !== "planned");
+
+        const away = roll?.marks.filter(({ meaning }) => !PRESENT.has(meaning)).length ?? 0;
+
+        return {
+          ...meeting,
+          plans: listPlans(meeting),
+          roll:
+            rollSlot === null
+              ? null
+              : {
+                  slot: rollSlot,
+                  taken: roll
+                    ? { here: roll.expected.length - away, of: roll.expected.length }
+                    : null,
+                },
+          state: over?.state ?? ("planned" as const),
+        };
+      }),
+      newcomers,
+      next: next && { ...next, plans: listPlans(next) },
+      schools: schools
+        .filter(({ id }) => taughtSchools.has(id))
+        .map((school) => ({ ...school, letsStudentsIn: letsStudentsIn(school) })),
+      toCheck,
+    };
+  },
+});

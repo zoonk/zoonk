@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "The system asks for the camera with this reason. A teacher scans answer cards and paper tests. Anyone can photograph something for the school.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk reads the cards and tests you hold up, and takes the photos you send to your school."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "The system asks for the microphone with this reason. Only what someone chooses to send, such as a spoken answer, is recorded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoonk hears you play in lessons and read aloud, which it never keeps, and records what you send to your school."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

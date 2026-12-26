@@ -18,7 +18,7 @@ export const CERTIFICATE_FACTS_INCLUDE = {
 
 export type CertificateRow = Certificate & {
   course: Pick<Course, "audience" | "isPublished" | "visibility"> | null;
-  user: Pick<User, "isAnonymous" | "name">;
+  user: Pick<User, "isAnonymous" | "name"> | null;
 };
 
 const NO_DETAILS = {
@@ -31,8 +31,12 @@ const NO_DETAILS = {
   topics: [],
 } satisfies Partial<CertificateFacts>;
 
-/** A guest has no profile to name. */
-function getRecipientName(user: CertificateRow["user"]): string | null {
+/** A guest has no profile to name, and a school says itself what anyone may read of its people. */
+function getRecipientName({ publicName, user }: CertificateRow): string | null {
+  if (!user) {
+    return publicName;
+  }
+
   return user.isAnonymous ? null : user.name.trim() || null;
 }
 
@@ -42,9 +46,14 @@ function toCertifiedLevel(level: string | null): CefrLevel | null {
 
 function getKindDetails(row: CertificateRow) {
   if (row.kind === "course") {
-    const details = courseCertificateDetailsSchema.parse(row.details);
-    // The release before this one wrote certificates without it while the migration ran.
-    return { ...details, audience: details.audience ?? row.course?.audience ?? null };
+    const { isStudents, ...details } = courseCertificateDetailsSchema.parse(row.details);
+
+    return {
+      ...details,
+      // The release before this one wrote certificates without it while the migration ran.
+      audience: details.audience ?? row.course?.audience ?? null,
+      ...(row.issuerId && { school: { isStudents: isStudents === true, name: row.issuerName } }),
+    };
   }
 
   return languageLevelCertificateDetailsSchema.parse(row.details);
@@ -63,7 +72,7 @@ export function toCertificateFacts(row: CertificateRow): CertificateFacts {
     kind: row.kind,
     language: row.language,
     level: toCertifiedLevel(row.level),
-    recipientName: getRecipientName(row.user),
+    recipientName: getRecipientName(row),
     targetLanguage: row.targetLanguage,
     title: row.title,
   };

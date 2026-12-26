@@ -106,7 +106,7 @@ export async function readQuestionBank({
     return isDeepStrictEqual(all, [owner]) ? [] : [...ids].map((id) => [id, all] as const);
   });
 
-  return { owner, owners: new Map(owners), viewerId };
+  return { owner, owners: new Map(owners), stage: null, viewerId };
 }
 
 /** Internal: the goal must be the learner's. `graph` saves a read when the caller has the plan's. */

@@ -6,11 +6,11 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-internal object TrueLiteralSerializer : BooleanLiteralSerializer(true)
+object TrueLiteralSerializer : BooleanLiteralSerializer(true)
 
-internal object FalseLiteralSerializer : BooleanLiteralSerializer(false)
+object FalseLiteralSerializer : BooleanLiteralSerializer(false)
 
-internal abstract class BooleanLiteralSerializer(
+abstract class BooleanLiteralSerializer internal constructor(
     private val literal: Boolean,
 ) : KSerializer<Boolean> {
     override val descriptor = Boolean.serializer().descriptor

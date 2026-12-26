@@ -24,6 +24,7 @@ import noNetworkIdle from "./rules/no-network-idle.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
+import noPlainSchoolTables from "./rules/no-plain-school-tables.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
@@ -77,6 +78,7 @@ export default eslintCompatPlugin({
     "no-object-params-in-cache": noObjectParamsInCache,
     "no-official-exam-text": noOfficialExamText,
     "no-page-top-spacing": noPageTopSpacing,
+    "no-plain-school-tables": noPlainSchoolTables,
     "no-plus-badge": noPlusBadge,
     "no-prompt-wording": noPromptWording,
     "no-silent-catch": noSilentCatch,

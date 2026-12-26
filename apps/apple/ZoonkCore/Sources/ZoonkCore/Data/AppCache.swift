@@ -1,25 +1,42 @@
 import Foundation
 
+/// Whose session a cache reads and writes with: a learner's account, or a school's student.
 @MainActor
-public final class AppCache {
-  public static let defaultMaxAge = Duration.seconds(5 * 60)
+public protocol CacheSession: AnyObject, Observable {
+  var authenticatedSession: AuthenticatedSession? { get }
+  /// The server refused it, so it ends here too.
+  func expire(_ authenticatedSession: AuthenticatedSession) async
+  /// `reread` hears what to read again when something the session itself keeps changes.
+  func whenChanged(_ reread: @escaping @MainActor (Set<DataDomain>) -> Void)
+}
 
-  public let session: SessionStore
+extension SessionStore: CacheSession {
+  public func whenChanged(_ reread: @escaping @MainActor (Set<DataDomain>) -> Void) {
+    subscriptionChanged = { reread([.allowance, .userSubscription]) }
+    // Main expires the session's tag on a rename: certificates and the buddy say the name.
+    nameChanged = { reread([.userSession]) }
+  }
+}
+
+/// The learner's own.
+public typealias AppCache = SessionCache<SessionStore>
+
+@MainActor
+public final class SessionCache<Session: CacheSession> {
+  public static var defaultMaxAge: Duration { .seconds(5 * 60) }
+
+  public let session: Session
   private let now: () -> ContinuousClock.Instant
   private var resources: [WeakResource] = []
 
   public init(
-    session: SessionStore,
+    session: Session,
     now: @escaping () -> ContinuousClock.Instant = { ContinuousClock.now }
   ) {
     self.session = session
     self.now = now
-    session.subscriptionChanged = { [weak self] in
-      self?.invalidate([.allowance, .userSubscription])
-    }
-    // Main expires the session's tag on a rename: certificates and the buddy say the name.
-    session.nameChanged = { [weak self] in
-      self?.invalidate([.userSession])
+    session.whenChanged { [weak self] domains in
+      self?.invalidate(domains)
     }
   }
 

@@ -24,9 +24,11 @@ on:
       - apps/apple/Makefile
       - apps/apple/scripts/**
       - apps/apple/ZoonkCore/**
+      - apps/schools/src/components/signing/translator-page.ts
       - packages/core/fixtures/**
       - packages/core/src/library/activities/base-maps/generated/index.json
       - packages/learn/src/code/fixtures/syntax-golden.json
+      - packages/paper-scan/test/pictures/**
       - packages/player/src/activities/_utils/run-progress.ts
       - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
       - packages/player/src/listening/**
@@ -88,9 +90,11 @@ jobs:
             apps/apple/ZoonkCore
             apps/apple/Makefile
             apps/apple/scripts/xcode-digest.sh
+            apps/schools/src/components/signing/translator-page.ts
             packages/core/fixtures
             packages/core/src/library/activities/base-maps/generated/index.json
             packages/learn/src/code/fixtures/syntax-golden.json
+            packages/paper-scan/test/pictures
             packages/player/src/activities/_utils/run-progress.ts
             packages/player/src/lesson/lesson-scenarios-native-fixtures.json
             packages/player/src/listening
@@ -203,6 +207,29 @@ jobs:
           path: apps/apple/ZoonkCore/.build
           name: ${{ steps.core.outputs.name }}
           fingerprint: ${{ steps.core.outputs.fingerprint }}
+
+      # It compiles ZoonkShared too, so a change to a lesson is checked in both apps. The build restored above says what
+      # it was last built from.
+      - name: Build Zoonk School when its sources changed
+        env:
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+        run: |
+          built=apps/apple/DerivedData/Make/zoonk-school-sources
+          sources=$(git rev-parse HEAD:.github/workflows/apple.yml HEAD:apps/api/contract HEAD:packages/i18n \
+            HEAD:{apps/main,apps/api,apps/schools,packages/learn,packages/learner-web,packages/player}/messages HEAD:apps/apple/Zoonk/Resources/Localization \
+            HEAD:apps/apple/{Configuration,Makefile,Zoonk.xcodeproj,ZoonkAPI,ZoonkAPIGenerator,ZoonkCore,ZoonkSchool,ZoonkSchoolsAPI,ZoonkShared,scripts})
+          if [[ "$sources" == "$(cat "$built" 2>/dev/null)" ]]; then
+            echo "The last build of Zoonk School had the same sources."
+            exit 0
+          fi
+          make -C apps/apple build APP_SCHEME=ZoonkSchool
+          make -C apps/apple strings-check APP_SCHEME=ZoonkSchool
+          echo "$sources" > "$built"
 
       - &report-compiled
         name: Report what was compiled

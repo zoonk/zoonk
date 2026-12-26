@@ -72,12 +72,13 @@ import com.zoonk.android.feature.practice.NotSure
 import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.PracticeExplainSheet
-import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunMeter
+import com.zoonk.android.feature.practice.RunPages
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.practice.ideasHelp
+import com.zoonk.android.feature.practice.learnersRun
 import com.zoonk.android.feature.practice.notSureOffer
 import com.zoonk.android.feature.questions.AnswerFeedback
 import com.zoonk.android.feature.questions.DrillAnswerNotes
@@ -252,26 +253,23 @@ internal fun MistakeLessonQuestion(
             onContinue = actions::runPrimary,
             ask = ask,
         )
-    RunFrame(
+    val report =
+        task.step.id
+            .toUuidOrNull()
+            .takeUnless { ideas }
+            ?.let { FeedbackTarget("mistake-practice", FeedbackSubmissionContext.ContentKind.STEP, it) }
+
+    RunPages(
+        learnersRun(stringResource(R.string.mistakes_practice_title), app, report),
         help = ideasHelp(state.run, task.drill, app, navigator),
-        title = stringResource(R.string.mistakes_practice_title),
         question = null,
         hasPassage = !ideas && task.step.hasPassage,
         fillsPage = !ideas && task.step.fillsPage,
         place = state.place,
-        app = app,
         onClose = viewModel::leave,
         mainAction = actions::runPrimary,
         singlePage = !ideas && task.step.standaloneCheck,
         spreads = ideas || task.step.drawsTurn,
-        report =
-            if (ideas) {
-                null
-            } else {
-                task.step.id
-                    .toUuidOrNull()
-                    ?.let { FeedbackTarget("mistake-practice", FeedbackSubmissionContext.ContentKind.STEP, it) }
-            },
         progress = { MistakeSegments(state) },
         note =
             when {

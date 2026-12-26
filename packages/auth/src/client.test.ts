@@ -55,3 +55,52 @@ describe("logout", () => {
     expect(location.href).toBe("http://localhost:3000/today");
   });
 });
+
+describe("ending a session for whoever sits down next", () => {
+  type Host = { ends: boolean; isReachable?: boolean };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  /** Each address keeps a session of its own until it's asked to end it. */
+  async function endOnBoth(hosts: { api: Host; app: Host }): Promise<boolean> {
+    const signedIn = { api: true, app: true };
+    vi.stubGlobal("location", { href: "http://localhost:3302/today" });
+
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const host = url.includes("/v1/auth/") ? "api" : "app";
+
+      if (hosts[host].isReachable === false) {
+        throw new TypeError("Failed to fetch");
+      }
+
+      if (url.includes("/sign-out")) {
+        signedIn[host] = !hosts[host].ends;
+        return Response.json({ success: true });
+      }
+
+      return Response.json(signedIn[host] ? { session: { id: "1" }, user: { id: "1" } } : null);
+    });
+
+    vi.resetModules();
+    const { endSessionForNextPerson } = await import("./client");
+    return endSessionForNextPerson();
+  }
+
+  it("is done once both addresses say nobody is signed in", async () => {
+    await expect(endOnBoth({ api: { ends: true }, app: { ends: true } })).resolves.toBe(true);
+  });
+
+  it.each([
+    ["central auth keeps its session", { api: { ends: false }, app: { ends: true } }],
+    ["this app keeps its session", { api: { ends: true }, app: { ends: false } }],
+    [
+      "central auth can't be reached",
+      { api: { ends: true, isReachable: false }, app: { ends: true } },
+    ],
+  ])("isn't while %s", async (_, hosts) => {
+    await expect(endOnBoth(hosts)).resolves.toBe(false);
+  });
+});

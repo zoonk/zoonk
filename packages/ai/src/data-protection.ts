@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type GatewayProviderOptions } from "@ai-sdk/gateway";
 import { type ImageModelMiddleware, type LanguageModelMiddleware } from "ai";
+import { KEEPS_NOTHING } from "./_utils/ai-exit";
+import { getAiLock } from "./ai-lock";
 import { type AiGenerationContext } from "./provenance/ai-generation-event";
 
 type ProviderOptions = NonNullable<
@@ -15,6 +17,11 @@ type ProviderOptions = NonNullable<
  * our keys (https://vercel.com/docs/ai-gateway/security-and-compliance/disallow-prompt-training).
  */
 export const NO_PROMPT_TRAINING = { disallowPromptTraining: true } satisfies GatewayProviderOptions;
+
+/** For a voice or a transcription, which the middleware below doesn't reach. A school's go only where nothing is kept. */
+export function getVoiceProtection(): typeof KEEPS_NOTHING | typeof NO_PROMPT_TRAINING {
+  return getAiLock()?.allows === "student" ? KEEPS_NOTHING : NO_PROMPT_TRAINING;
+}
 
 export type PromptTrainingInput = {
   /**
@@ -54,6 +61,10 @@ export function runUnderPromptTrainingRule<T>({
 }
 
 function withPromptTrainingRule(options: ProviderOptions | undefined): ProviderOptions {
+  if (getAiLock()?.allows === "student") {
+    return { ...options, gateway: { ...options?.gateway, ...KEEPS_NOTHING } };
+  }
+
   if (promptTrainingAllowed.getStore() === true) {
     return { ...options };
   }

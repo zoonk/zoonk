@@ -1,0 +1,35 @@
+import { randomUUID } from "node:crypto";
+import { type CapabilityCase } from "./capability-cases";
+
+/** A student's own, and nobody else's: not a teacher, a parent or the principal. */
+const OWN = { can: ["student"], canElsewhere: [] } as const;
+
+const GIVES = ["coordinator", "homeroom", "mathTeacher", "principal"] as const;
+const LEADS = ["coordinator", "principal"] as const;
+
+/** Writing and reading aloud, asked about the world's lesson, which refuses what isn't for one. */
+export const WRITING_CASES: Partial<Record<string, CapabilityCase>> = {
+  finishReading: {
+    ...OWN,
+    input: ({ given: { workId } }) => ({ attemptId: randomUUID(), workId }),
+  },
+  heardInPerson: {
+    can: GIVES,
+    canElsewhere: LEADS,
+    input: ({ enrollmentId, given: { assignmentId } }) => ({ assignmentId, enrollmentId }),
+  },
+  seeClassReading: {
+    can: [...GIVES, "substitute"],
+    canElsewhere: LEADS,
+    input: ({ given: { assignmentId } }) => ({ assignmentId }),
+  },
+  seePhotoToRead: { ...OWN, input: ({ given: { workId } }) => ({ name: "page.webp", workId }) },
+  seeReadAloud: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+  seeReadingPlace: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
+  seeRubrics: {
+    can: GIVES,
+    canElsewhere: LEADS,
+    input: ({ classSubjectId }) => ({ classSubjectId }),
+  },
+  startReading: { ...OWN, input: ({ given: { assignmentId } }) => ({ assignmentId }) },
+};

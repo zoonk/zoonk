@@ -13,7 +13,7 @@ import java.security.MessageDigest
 
 /**
  * A certificate's public pictures as files in the app's cache, which the share sheet and printing
- * read through the app's file provider ([AUTHORITY_SUFFIX]). A renamed learner's pictures have new
+ * read through the app's file provider ([com.zoonk.android.app.sharedFile]). A renamed learner's pictures have new
  * URLs, so each URL keeps its own folder.
  */
 class CertificateFiles(
@@ -63,9 +63,4 @@ class CertificateFiles(
             .getInstance("SHA-256")
             .digest(url.toByteArray())
             .joinToString("") { "%02x".format(it) }
-
-    companion object {
-        /** Added to the app's id, as the manifest's file provider declares it. */
-        const val AUTHORITY_SUFFIX = ".files"
-    }
 }

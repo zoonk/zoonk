@@ -1,0 +1,207 @@
+import "server-only";
+import { matching, sql, tables } from "@zoonk/db";
+import { type SchoolsDb } from "../access/in-schools";
+import { openContent } from "../imports/import-content";
+import { forgetHeldStudents } from "../late/held-changes";
+import { toSchoolSearch } from "../official-schools/official-school";
+import { type NOT_RECORDS, type RecordTable } from "./record-tables";
+
+export type Forgotten = {
+  /** Adults the school knew only for these students. */
+  adultIds: string[];
+  /** Those of them with nothing left here about anybody else. */
+  goneIds: string[];
+  /** The students, by every record they have. */
+  ids: string[];
+  /** Adults who stay tied to them: one that's held, or whose words about somebody else go on a later night. */
+  tiedIds: string[];
+};
+
+type Forget = (db: SchoolsDb, who: Forgotten) => Promise<{ rowCount: number | null }>;
+
+type Place =
+  /** Deleted in batches with its files, by the name that starts with `forget`. */
+  | "history"
+  | "messages"
+  | "work"
+  /** Nothing in it is about one student. */
+  | "nobodys"
+  /** What a school has to prove: who they were, their classes, their grades and their attendance. */
+  | "stays"
+  | {
+      forget: Forget;
+      /** Also once they left so long ago that the place's time for notes is over, though no family asked. */
+      whenOld?: true;
+    };
+
+/** A list still here names whoever it brought, and what the school already knew too. */
+async function forgetLists(
+  db: SchoolsDb,
+  { ids }: Forgotten,
+): Promise<{ rowCount: number | null }> {
+  const people = await db.query.schoolPeople.findMany({ where: { id: { in: ids } } });
+
+  const names = people.map((one) =>
+    [one.givenName, one.familyName].map((name) => toSchoolSearch(name)),
+  );
+
+  const lists = await db.query.schoolImports.findMany({ columns: { content: true, id: true } });
+
+  const theirs = lists.filter(({ content }) => {
+    const rows = openContent(content).sheets.flatMap((sheet) => sheet.rows);
+    const searched = rows.map((row) => toSchoolSearch(row.join(" ")));
+    return searched.some((row) => names.some((name) => name.every((part) => row.includes(part))));
+  });
+
+  return db
+    .delete(tables.schoolImports)
+    .where(matching.schoolImports({ id: { in: theirs.map(({ id }) => id) } }));
+}
+
+/** What they sent themselves, and what of theirs came late and waits for the office. */
+async function forgetReceipts(
+  db: SchoolsDb,
+  { adultIds, ids }: Forgotten,
+): Promise<{ rowCount: number }> {
+  const places = await db.query.enrollments.findMany({ where: { personId: { in: ids } } });
+
+  const waiting = await forgetHeldStudents(
+    db,
+    places.map(({ id }) => id),
+  );
+
+  const own = await db
+    .delete(tables.schoolReceipts)
+    .where(matching.schoolReceipts({ personId: { in: [...ids, ...adultIds] } }));
+
+  return { rowCount: waiting.count + (own.rowCount ?? 0) };
+}
+
+/**
+ * What happens in each table when a student is forgotten, in the order it's done. A test writes in every one of
+ * them and looks for what's left.
+ */
+export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], Place> = {
+  // Whether they came is attendance, which stays: a case with no story is read from its columns and never changes.
+  absences: {
+    forget: (db, { ids }) =>
+      db
+        .update(tables.absences)
+        .set({ story: [] })
+        .where(matching.absences({ personId: { in: ids } })),
+  },
+  // A newcomer's own first test has their name in its title, and goes back to being called what the class's is.
+  assignments: {
+    forget: (db, { ids }) =>
+      db.execute<object>(sql`
+        UPDATE assignments own SET title = (
+          SELECT given.title FROM assignments given
+          WHERE given.class_subject_id = own.class_subject_id AND given.kind = 'test'
+            AND given.rules ->> 'isFirst' = 'true' AND given.enrollment_ids = '{}'
+          ORDER BY given.created_at DESC LIMIT 1
+        )
+        WHERE own.kind = 'test' AND own.rules ->> 'isFirst' = 'true' AND own.enrollment_ids <> '{}'
+          AND own.enrollment_ids <@ ARRAY(
+            SELECT id FROM enrollments WHERE person_id = ANY(${sql.param([...ids])}::uuid[])
+          )`),
+  },
+  attendance_marks: "stays",
+  attendance_rolls: "stays",
+  class_sessions: "nobodys",
+  class_subjects: "nobodys",
+  concerns: {
+    forget: (db, { ids }) =>
+      db.delete(tables.concerns).where(matching.concerns({ personId: { in: ids } })),
+    whenOld: true,
+  },
+  contacts: {
+    forget: (db, { adultIds, ids }) =>
+      db
+        .delete(tables.contacts)
+        .where(matching.contacts({ personId: { in: [...ids, ...adultIds] } })),
+    whenOld: true,
+  },
+  curriculum_frameworks: "nobodys",
+  curriculum_item_lessons: "nobodys",
+  curriculum_item_skills: "nobodys",
+  curriculum_items: "nobodys",
+  enrollments: "stays",
+  guardians: {
+    forget: (db, { ids, tiedIds }) =>
+      db
+        .delete(tables.guardians)
+        .where(matching.guardians({ adultId: { notIn: tiedIds }, childId: { in: ids } })),
+    whenOld: true,
+  },
+  mark_columns: "nobodys",
+  marks: "stays",
+  masteries: {
+    forget: (db, { ids }) =>
+      db.delete(tables.masteries).where(matching.masteries({ personId: { in: ids } })),
+    whenOld: true,
+  },
+  meeting_slots: {
+    forget: (db, { ids }) =>
+      db.delete(tables.meetingSlots).where(matching.meetingSlots({ childId: { in: ids } })),
+  },
+  message_deliveries: "messages",
+  own_lessons: "nobodys",
+  person_notes: {
+    forget: (db, { ids }) =>
+      db.delete(tables.personNotes).where(matching.personNotes({ personId: { in: ids } })),
+    whenOld: true,
+  },
+  reading_texts: "nobodys",
+  record_holds: {
+    forget: (db, { goneIds, ids }) =>
+      db
+        .delete(tables.recordHolds)
+        .where(matching.recordHolds({ personId: { in: [...ids, ...goneIds] } })),
+    whenOld: true,
+  },
+  school_classes: "nobodys",
+  school_consents: {
+    forget: (db, { ids }) =>
+      db.delete(tables.schoolConsents).where(matching.schoolConsents({ personId: { in: ids } })),
+  },
+  school_history: "history",
+  school_imports: { forget: forgetLists },
+  school_join_asks: "nobodys",
+  school_messages: "messages",
+  school_people: {
+    forget: async (db, { goneIds, ids }) => {
+      await db
+        .update(tables.schoolPeople)
+        .set({
+          buddyKind: null,
+          buddyName: null,
+          homeAddress: null,
+          photoUrl: null,
+          wantsSigning: false,
+        })
+        .where(matching.schoolPeople({ id: { in: ids } }));
+
+      return db.delete(tables.schoolPeople).where(matching.schoolPeople({ id: { in: goneIds } }));
+    },
+    whenOld: true,
+  },
+  school_receipts: { forget: forgetReceipts },
+  school_roles: {
+    forget: (db, { ids }) =>
+      db.delete(tables.schoolRoles).where(matching.schoolRoles({ studentId: { in: ids } })),
+  },
+  school_years: "nobodys",
+  teaching_plans: "nobodys",
+  term_results: {
+    // What was never sent isn't their report.
+    forget: (db, { ids }) =>
+      db
+        .update(tables.termResults)
+        .set({ commentDraft: null })
+        .where(matching.termResults({ enrollment: { personId: { in: ids } } })),
+  },
+  training_lessons: "nobodys",
+  work_answers: "work",
+  works: "work",
+  writing_tasks: "nobodys",
+};

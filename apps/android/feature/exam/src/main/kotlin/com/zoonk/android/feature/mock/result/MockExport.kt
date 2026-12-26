@@ -14,13 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.R
+import com.zoonk.android.app.sharedFile
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.certificates.CertificateFiles
 import com.zoonk.android.feature.mock.runner.MockRunStore
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -80,7 +79,7 @@ internal fun ExportButton(viewModel: MockExportViewModel) {
 }
 
 private fun Context.shareFile(file: File) {
-    val uri = FileProvider.getUriForFile(this, packageName + CertificateFiles.AUTHORITY_SUFFIX, file)
+    val uri = sharedFile(this, file)
     val send =
         Intent(Intent.ACTION_SEND).apply {
             // Plain text reaches every app that takes text; the file is Markdown, which reads as it is.

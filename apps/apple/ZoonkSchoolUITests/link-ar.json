@@ -1,0 +1,111 @@
+{
+  "now": "2026-12-24T20:21:40Z",
+  "link": "https://schools.zoonk.com/m#link-ar",
+  "answers": [
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "after": "answerMessage",
+      "body": {
+        "data": {
+          "answer": { "choice": "signed", "words": null, "papers": [] },
+          "calledBy": null,
+          "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
+          "id": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
+          "kind": "signature",
+          "language": "ar",
+          "lines": [],
+          "mayAnswer": true,
+          "original": {
+            "language": "en",
+            "words": "We visit the science museum on Friday. The bus leaves at 8:30, so please be here by 8:15 with lunch and a jacket."
+          },
+          "ours": {
+            "allChildren": "أطفالكم",
+            "calling": "المدرسة تتصل بكم الآن.",
+            "open": "فتح",
+            "stop": "إيقاف رسائل هذه المدرسة هنا",
+            "thanks": "شكرًا. المدرسة على علم الآن.",
+            "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
+            "write": "اكتبوا هنا",
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:28.294Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "بخصوص Ava",
+          "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
+          "writtenIn": "ar"
+        }
+      }
+    },
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "body": {
+        "data": {
+          "answer": null,
+          "calledBy": null,
+          "choices": [{ "key": "signed", "label": "أوافق وأوقّع" }],
+          "id": "01a2a9b7-3e6b-7fdf-a845-3c584c8a36b6",
+          "kind": "signature",
+          "language": "ar",
+          "lines": [],
+          "mayAnswer": true,
+          "original": {
+            "language": "en",
+            "words": "We visit the science museum on Friday. The bus leaves at 8:30, so please be here by 8:15 with lunch and a jacket."
+          },
+          "ours": {
+            "allChildren": "أطفالكم",
+            "calling": "المدرسة تتصل بكم الآن.",
+            "open": "فتح",
+            "stop": "إيقاف رسائل هذه المدرسة هنا",
+            "thanks": "شكرًا. المدرسة على علم الآن.",
+            "waitForCall": "وصل ردّكم إلى المدرسة. أبقوا هاتفكم قريبًا منكم.",
+            "write": "اكتبوا هنا",
+            "yourChild": "طفلكم",
+            "sent": "تم الإرسال",
+            "sendPaper": null
+          },
+          "reportOf": null,
+          "school": { "color": "#1d4ed8", "crestUrl": null, "name": "Riverbend School" },
+          "schoolId": "5680390f-76e5-7ea7-8993-a7aa5a60d937",
+          "sender": "Grace Lin",
+          "sentAt": "2026-12-24T20:21:28.294Z",
+          "state": null,
+          "timeZone": "America/Los_Angeles",
+          "title": "بخصوص Ava",
+          "words": "سنزور متحف العلوم يوم الجمعة. تغادر الحافلة الساعة 8:30، فنرجو الحضور قبل 8:15 مع الغداء وسترة.",
+          "writtenIn": "ar"
+        }
+      }
+    },
+    {
+      "operation": "openMessage",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "body": { "data": {} }
+    },
+    {
+      "operation": "answerMessage",
+      "sent": { "choice": "signed", "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "body": { "data": { "next": "known" } }
+    },
+    {
+      "operation": "stopMessages",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000", "stops": true },
+      "body": { "data": { "stopped": true } }
+    },
+    {
+      "operation": "stopMessages",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000", "stops": false },
+      "body": { "data": { "stopped": false } }
+    }
+  ]
+}

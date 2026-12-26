@@ -31,5 +31,5 @@ struct GeneratedClient: BuildToolPlugin {
 
 struct GeneratedClientMissing: Error, CustomStringConvertible {
   let description =
-    "The generated API client is missing. Run `make -C apps/apple api-client`, or build the Zoonk scheme, whose pre-action generates it."
+    "The generated API client is missing. Run `make -C apps/apple api-client`, or build the app's scheme, whose pre-action generates it."
 }

@@ -67,6 +67,12 @@ jobs:
     uses: ./.github/workflows/e2e-brands.yml
     secrets: inherit
 
+  schools-e2e:
+    needs: checks-needed
+    if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}
+    uses: ./.github/workflows/e2e-schools.yml
+    secrets: inherit
+
   vitest:
     needs: checks-needed
     if: ${{ !cancelled() && needs.checks-needed.outputs.required != 'false' }}

@@ -711,26 +711,6 @@ private struct Paperclip: View {
   }
 }
 
-/// A photo from the library, the camera or a drop, as the uploads route reads one.
-struct PickedImage: Transferable {
-  /// The library's own name for it, without its extension, where it gives one.
-  var name = ""
-  let image: UIImage
-
-  static var transferRepresentation: some TransferRepresentation {
-    FileRepresentation(importedContentType: .image) { received in
-      let data = try Data(contentsOf: received.file)
-
-      guard let image = UIImage(data: data) else {
-        throw CocoaError(.fileReadCorruptFile)
-      }
-
-      return PickedImage(
-        name: received.file.deletingPathExtension().lastPathComponent, image: image)
-    }
-  }
-}
-
 enum MaterialPhoto {
   /// The long side a photo is sent at: past it a page reads no better, and the upload takes longer.
   nonisolated static let longSide: CGFloat = 2_048
@@ -765,11 +745,8 @@ enum MaterialPhoto {
     file: URL, thumbnail: Data?
   ) {
     let size = image.size
-    let scale = min(1, longSide / max(size.width, size.height, 1))
 
-    guard
-      let data = redrawn(image, to: CGSize(width: size.width * scale, height: size.height * scale))
-        .jpegData(compressionQuality: 0.8)
+    guard let data = image.jpeg(longSide: longSide)
     else {
       throw CocoaError(.fileWriteUnknown)
     }
@@ -781,21 +758,10 @@ enum MaterialPhoto {
 
     let side: CGFloat = 96
     let thumbScale = side / max(min(size.width, size.height), 1)
-    let thumbnail = redrawn(
-      image, to: CGSize(width: size.width * thumbScale, height: size.height * thumbScale))
+    let thumbnail = image.redrawn(
+      to: CGSize(width: size.width * thumbScale, height: size.height * thumbScale))
 
     return (file, thumbnail.jpegData(compressionQuality: 0.7))
-  }
-
-  /// Drawn upright at `size` points, one pixel each.
-  nonisolated private static func redrawn(_ image: UIImage, to size: CGSize) -> UIImage {
-    let format = UIGraphicsImageRendererFormat()
-    format.scale = 1
-    format.opaque = true
-
-    return UIGraphicsImageRenderer(size: size, format: format).image { _ in
-      image.draw(in: CGRect(origin: .zero, size: size))
-    }
   }
 }
 
@@ -899,52 +865,6 @@ private enum MaterialDrop {
           }
         }
       }
-    }
-  }
-}
-
-struct CameraPicker: UIViewControllerRepresentable {
-  let onTaken: (UIImage) -> Void
-
-  @Environment(\.dismiss) private var dismiss
-
-  func makeUIViewController(context: Context) -> UIImagePickerController {
-    let picker = UIImagePickerController()
-    picker.sourceType = .camera
-    picker.delegate = context.coordinator
-    return picker
-  }
-
-  func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
-
-  func makeCoordinator() -> Coordinator {
-    Coordinator(onTaken: onTaken) { dismiss() }
-  }
-
-  final class Coordinator: NSObject, UIImagePickerControllerDelegate,
-    UINavigationControllerDelegate
-  {
-    let onTaken: (UIImage) -> Void
-    let close: () -> Void
-
-    init(onTaken: @escaping (UIImage) -> Void, close: @escaping () -> Void) {
-      self.onTaken = onTaken
-      self.close = close
-    }
-
-    func imagePickerController(
-      _ picker: UIImagePickerController,
-      didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
-    ) {
-      if let image = info[.originalImage] as? UIImage {
-        onTaken(image)
-      }
-
-      close()
-    }
-
-    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-      close()
     }
   }
 }

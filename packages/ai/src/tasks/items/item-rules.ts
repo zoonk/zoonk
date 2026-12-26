@@ -164,6 +164,10 @@ function buildItemRules({
 /** The task's own prompt may ask for the same lengths, so they're filled in both. */
 export function withItemRules(taskPrompt: string, scope: ItemRulesScope): string {
   return `${taskPrompt}\n${buildItemRules(scope)}`
-    .replaceAll("{{QUESTION_CHARACTERS}}", () => String(getScreenCharacterTarget(scope.language)))
-    .replaceAll("{{OPTION_CHARACTERS}}", () => String(getOptionCharacterTarget(scope.language)));
+    .replaceAll("{{QUESTION_CHARACTERS}}", () =>
+      String(getScreenCharacterTarget({ language: scope.language })),
+    )
+    .replaceAll("{{OPTION_CHARACTERS}}", () =>
+      String(getOptionCharacterTarget({ language: scope.language })),
+    );
 }

@@ -70,7 +70,7 @@ export function recordWrittenLibrary({
  */
 function analyzeDatabase({ url }: { url: URL }): Promise<string> {
   return run({
-    args: ["-w", "--analyze-only", "--quiet", "--jobs=4", databaseName({ url })],
+    args: ["-w", "--analyze-only", "--quiet", "--skip-locked", "--jobs=4", databaseName({ url })],
     command: "vacuumdb",
     env: postgresEnvironment(url),
   });

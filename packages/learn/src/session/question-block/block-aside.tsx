@@ -29,9 +29,12 @@ function useMaterialTitle() {
 }
 
 export function useBlockAside({
+  hasNoHelp,
   question,
   tutor,
 }: {
+  /** The host never has any, so nothing holds an empty panel open for it. */
+  hasNoHelp?: boolean;
   question: StudyQuestion | null;
   tutor?: QuestionTutor | null;
 }): TaskFrameAside | null {
@@ -42,7 +45,9 @@ export function useBlockAside({
   const help = { children: tutor?.aside, meta: tutor?.asideMeta(null) };
 
   if (!material) {
-    return tutor || question ? { ...help, label: t("Help with this question") } : null;
+    return !hasNoHelp && (tutor || question)
+      ? { ...help, label: t("Help with this question") }
+      : null;
   }
 
   return {

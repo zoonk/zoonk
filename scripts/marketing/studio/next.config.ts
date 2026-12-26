@@ -11,6 +11,7 @@ const withIntl = createNextIntlPlugin({
       path: [
         "./messages",
         "../../../apps/main/messages",
+        "../../../apps/schools/messages",
         "../../../packages/brand-prices/messages",
         "../../../packages/learner-web/messages",
         "../../../packages/player/messages",
@@ -19,7 +20,7 @@ const withIntl = createNextIntlPlugin({
       precompile: false,
       sourceLocale: "en",
     },
-    srcPath: ["./src", "../../../apps/main/src"],
+    srcPath: ["./src", "../../../apps/main/src", "../../../apps/schools/src"],
   },
   requestConfig: "./src/request.ts",
 });
@@ -29,5 +30,14 @@ export default withIntl({
   devIndicators: false,
   experimental: { agentUpgrade: false },
   images: { unoptimized: true },
-  turbopack: { rules: { ...tailwindRules } },
+  turbopack: {
+    rules: {
+      ...tailwindRules,
+      "*.ts": {
+        condition: { all: [{ path: /apps\/schools\/src\//u }, { content: /^"use server"/u }] },
+        loaders: ["./no-actions.mts"],
+        type: "ecmascript",
+      },
+    },
+  },
 });

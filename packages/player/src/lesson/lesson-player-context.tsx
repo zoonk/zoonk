@@ -92,6 +92,10 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
+  /** Beside the menu, for the step on screen: null between steps. */
+  renderHeaderItem?: (step: PlayableLibraryStep | null) => ReactNode;
+  /** In the menu, under Sounds. */
+  renderSettingItem?: () => ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
   seePlan?: (reveal: NonNullable<LibraryLessonCompletion["planReveal"]>) => ReactNode;
@@ -115,6 +119,8 @@ type LessonPlayerConfig = {
   routes: LessonPlayerRoutes;
   savingSounds?: boolean;
   setSoundsEnabled: (enabled: boolean) => void;
+  /** Right answers in a row, beside a verdict. A host that ranks nobody leaves it out. */
+  showsStreak?: boolean;
   slots: LessonPlayerSlots;
   soundsEnabled: boolean;
   track: TrackEvent;

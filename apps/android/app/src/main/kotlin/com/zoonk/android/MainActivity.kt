@@ -3,7 +3,6 @@ package com.zoonk.android
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
@@ -18,7 +17,7 @@ import androidx.compose.runtime.setValue
 import com.zoonk.android.app.ZoonkApp
 import com.zoonk.android.app.ZoonkApplication
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.data.shownLocale
+import com.zoonk.android.data.keepToShownLocale
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.accountFailure
@@ -37,11 +36,9 @@ class MainActivity : ComponentActivity() {
     // The camera, a photo, a file or a sign-in the learner went out for, which comes back to what they were doing.
     private var isAwaitingResult = false
 
-    // A device language Zoonk lacks stays first in Android's configuration while the strings fall back
-    // to English, so dates, language names and plurals would follow that language inside English copy.
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
-        applyOverrideConfiguration(Configuration().apply { setLocale(newBase.resources.configuration.shownLocale()) })
+        keepToShownLocale(newBase)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

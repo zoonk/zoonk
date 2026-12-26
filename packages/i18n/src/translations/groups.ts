@@ -1,3 +1,4 @@
+import { readCatalogName } from "../native/native-apps.ts";
 import { type Kinds, type Shape, comparable, shapeOf } from "./messages.ts";
 
 /** The web's packages that hold translations, in the order a recommended fix prefers. */
@@ -10,6 +11,7 @@ export const WEB_PACKAGES = [
   "editor",
   "player",
   "sites",
+  "schools",
   "api",
 ] as const;
 
@@ -118,6 +120,24 @@ export function groupsOf<CatalogType extends Catalog>(catalogs: CatalogType[]) {
     occurrences: members,
     sense: members[0] ? senseOf(members[0]) : "",
   }));
+}
+
+/** Where “you” is another word for an adult one isn't close to. A school's app says that one, and Zoonk's own never does. */
+const FORMAL_AT_SCHOOL = new Set(["de", "fr", "tr"]);
+
+function isSchools({ catalog: { name, packageName } }: Occurrence) {
+  const isNative = packageName === "android" || packageName === "apple";
+  return packageName === "schools" || (isNative && readCatalogName(name).app === "schools");
+}
+
+/** The copies of one string that owe each other the same words in this language. */
+export function alikeIn<CatalogType extends Catalog>(
+  occurrences: Occurrence<CatalogType>[],
+  locale: string,
+): Occurrence<CatalogType>[][] {
+  return FORMAL_AT_SCHOOL.has(locale)
+    ? [...Map.groupBy(occurrences, (occurrence) => isSchools(occurrence)).values()]
+    : [occurrences];
 }
 
 export function hasTranslation(occurrence: Occurrence, locale: string) {

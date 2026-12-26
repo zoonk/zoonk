@@ -1,22 +1,4 @@
-/* What only the companies' site has: its wordmark, a company's mark, and the two price cards. */
-
-.brands-home {
-  @apply hit-area;
-  position: relative;
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  gap: 12px;
-  border-radius: 12px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  outline: none;
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
+/* What only the companies' site has: a company's mark, the two price cards, the guide and the chat. */
 
 .brands-mark {
   display: grid;
@@ -123,18 +105,6 @@
       font-weight: 730;
       letter-spacing: -0.05em;
     }
-  }
-}
-
-.brands-foot {
-  padding-block: 40px 56px;
-  font-size: 14px;
-  line-height: 20px;
-
-  & .st-legal {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
   }
 }
 

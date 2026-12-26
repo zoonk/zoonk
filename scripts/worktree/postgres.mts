@@ -34,12 +34,15 @@ export async function run({
   cwd,
   env = process.env,
   input,
+  limitMs,
 }: {
   args: string[];
   command: string;
   cwd?: string;
   env?: NodeJS.ProcessEnv;
   input?: string;
+  /** For what may never answer. It fails then, and this process can end without it. */
+  limitMs?: number;
 }): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = execFile(
@@ -47,6 +50,8 @@ export async function run({
       args,
       { cwd, env, maxBuffer: MAX_OUTPUT_BYTES },
       (error, stdout) => {
+        clearTimeout(limit);
+
         if (error) {
           reject(new Error(error.message, { cause: error }));
           return;
@@ -55,6 +60,17 @@ export async function run({
         resolve(stdout.trim());
       },
     );
+
+    const limit =
+      limitMs &&
+      setTimeout(() => {
+        child.kill("SIGKILL");
+        // One stuck inside macOS outlives even that, and its pipes would keep us waiting.
+        child.stdout?.destroy();
+        child.stderr?.destroy();
+        child.unref();
+        reject(new Error(`${command} didn't answer in ${limitMs / 1000} s`));
+      }, limitMs);
 
     child.stdin?.end(input);
   });

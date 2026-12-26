@@ -4,21 +4,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import com.zoonk.android.app.openWebPage
+import com.zoonk.android.ui.components.LimitNavigator
 
 /**
  * One window's navigation, and the only way features navigate (Apple's `AppRouter`): a back stack
@@ -32,7 +29,7 @@ class AppNavigator(
     /** The tab whose pages were open before the active goal changed. */
     private val earlierGoalTab: MutableState<AppTab?> = mutableStateOf(null),
     private val openWebPage: (AppRoute.WebPage) -> Unit,
-) {
+) : LimitNavigator {
     private var tappedLesson: AppRoute.Lesson? = null
 
     fun takeLessonTap(route: AppRoute.Lesson): Boolean = (tappedLesson == route).also { tappedLesson = null }
@@ -99,6 +96,10 @@ class AppNavigator(
 
         isSwitchingTabs = false
     }
+
+    override fun openSignIn() = open(AppRoute.Login)
+
+    override fun openSubscription() = open(AppRoute.Subscription)
 
     /**
      * Opens the task `route` with the task `beneath` under it, in one step: closing `route` shows
@@ -271,48 +272,10 @@ fun rememberAppNavigator(): AppNavigator {
     }
 }
 
-/**
- * What the shell's display shows, decorated per stack so each entry keeps its saved state and
- * ViewModels while it's on its stack, shown or not: Today's stack, the selected tab's above it (so
- * back from another tab's root leads to Today), then the tasks.
- */
+/** What the shell's display shows: Today's stack, the selected tab's above it, then the tasks. */
 @Composable
-fun AppNavigator.rememberEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> {
-    val tabEntries = AppTab.entries.associateWith { tab -> key(tab) { rememberStackEntries(stack(tab), tab.name, entryProvider) } }
-    val taskEntries = key("tasks") { rememberStackEntries(tasks, "tasks", entryProvider) }
-    val selectedEntries = if (selectedTab == AppTab.Today) emptyList() else tabEntries.getValue(selectedTab)
-
-    return tabEntries.getValue(AppTab.Today) + selectedEntries + taskEntries
-}
-
-/**
- * One stack's entries, their content keys scoped to the stack: the same page can be open on two
- * tabs, and each keeps its own state.
- */
-@Composable
-private fun rememberStackEntries(
-    stack: NavBackStack<NavKey>,
-    scope: String,
-    entryProvider: (NavKey) -> NavEntry<NavKey>,
-): List<NavEntry<NavKey>> {
-    val scopedProvider =
-        remember(scope, entryProvider) {
-            { key: NavKey ->
-                val entry = entryProvider(key)
-                NavEntry(key, contentKey = "$scope/${entry.contentKey}", metadata = entry.metadata) { entry.Content() }
-            }
-        }
-
-    return rememberDecoratedNavEntries(
-        backStack = stack,
-        entryDecorators =
-            listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-        entryProvider = scopedProvider,
-    )
-}
+fun AppNavigator.rememberEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> =
+    rememberShellEntries(AppTab.entries, selectedTab, ::stack, tasks, entryProvider)
 
 private fun AppRoute.isSamePage(other: AppRoute): Boolean =
     this == other ||

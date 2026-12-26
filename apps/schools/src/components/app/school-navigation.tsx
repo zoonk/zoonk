@@ -1,0 +1,134 @@
+"use client";
+
+import { canSearch } from "@/lib/can-open";
+import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
+import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
+import { type FramePlace } from "@zoonk/learn/shell/places";
+import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
+import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
+import {
+  BookOpenIcon,
+  ChartColumnIcon,
+  MessageCircleIcon,
+  PresentationIcon,
+  SunIcon,
+  UsersIcon,
+} from "lucide-react";
+import { useExtracted } from "next-intl";
+
+export type SchoolMenu = {
+  areas?: SchoolAreas;
+  /** A family has them everywhere, and the staff where the school keeps families. */
+  hasMessages?: boolean;
+  hasResults?: boolean;
+  /** Our team offers teachers a course in this language. */
+  hasTraining?: boolean;
+  isStudent?: boolean;
+};
+
+const NOWHERE: SchoolAreas = {};
+
+/** Everyone has Today. The rest is what this person may open at the school the menu shows. */
+export function useSchoolPlaces({
+  areas = NOWHERE,
+  hasMessages = false,
+  hasResults = false,
+  isStudent = false,
+}: SchoolMenu): FramePlace[] {
+  const t = useExtracted();
+
+  // A phone fits five. Search is one of them, and finds a person or a topic sooner than their pages, so
+  // those are the ones that go behind More.
+  const isLong = hasResults || (areas.people === "change" && areas.teaching === "change");
+
+  const places: (FramePlace | undefined)[] = [
+    { href: "/today", icon: SunIcon, label: t("Today"), tab: true },
+    isStudent
+      ? {
+          covers: ["/my-marks"],
+          href: "/subjects",
+          icon: BookOpenIcon,
+          label: t("Subjects"),
+          tab: true,
+        }
+      : undefined,
+    areas.classes && {
+      href: "/classes",
+      icon: PresentationIcon,
+      label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+      tab: true,
+    },
+    areas.teaching === "change"
+      ? {
+          href: "/library",
+          icon: BookOpenIcon,
+          label: t({ description: "A school's official topics.", message: "Library" }),
+          tab: !isLong,
+        }
+      : undefined,
+    hasMessages
+      ? { href: "/messages", icon: MessageCircleIcon, label: t("Messages"), tab: true }
+      : undefined,
+    // A teacher finds their own students in their classes.
+    areas.people === "change"
+      ? {
+          href: "/people",
+          icon: UsersIcon,
+          label: t({
+            description: "[school] A school's students, families and staff.",
+            id: "schoolPeople",
+            message: "People",
+          }),
+          tab: !isLong,
+        }
+      : undefined,
+    hasResults
+      ? {
+          href: "/results",
+          icon: ChartColumnIcon,
+          label: t({ description: "How the whole school is doing.", message: "Results" }),
+          tab: false,
+        }
+      : undefined,
+  ];
+
+  return places.filter((place) => place !== undefined);
+}
+
+function useNavigationLabel() {
+  const t = useExtracted();
+
+  return t({
+    description: "Names the app's main navigation for screen readers.",
+    message: "Main menu",
+  });
+}
+
+export function SchoolSideNavigation(props: SchoolMenu) {
+  const label = useNavigationLabel();
+  const places = useSchoolPlaces(props);
+
+  return (
+    <WithPathname>
+      {(pathname) => <PlaceSideNavigation label={label} pathname={pathname} places={places} />}
+    </WithPathname>
+  );
+}
+
+export function SchoolTabBar(props: SchoolMenu) {
+  const label = useNavigationLabel();
+  const places = useSchoolPlaces(props);
+
+  return (
+    <WithPathname>
+      {(pathname) => (
+        <PlaceTabBar
+          label={label}
+          onSearch={canSearch(props) ? openCommandPalette : undefined}
+          pathname={pathname}
+          places={places}
+        />
+      )}
+    </WithPathname>
+  );
+}

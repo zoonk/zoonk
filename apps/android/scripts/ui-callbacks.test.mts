@@ -20,9 +20,6 @@ import { describe, it } from "vitest";
  * parameters, or a class that is neither.
  */
 const REASONS: Record<string, string> = {
-  "core/data DraftStore.follow(transition)":
-    "SessionStore's own transition, run under the drafts' lock and awaited by it; no screen passes one.",
-  "core/data DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
   "core/data MindMapStore.watchReads(arrived)":
     "MindMapViewModel's own listener on its maps' state, held by the view model, never a frame.",
   "core/data SessionStore.signIn(obtain)":
@@ -31,12 +28,19 @@ const REASONS: Record<string, string> = {
     "The Checkout view model's own window holder, asked for when Play's sheet opens; no frame passes it.",
   "core/data SubscriptionStore.change(host)":
     "The PlusChanges view model's own window holder, asked for when Play's dialog opens; no frame passes it.",
+  "core/runtime DraftStore.follow(transition)":
+    "SessionStore's own transition, run under the drafts' lock and awaited by it; no screen passes one.",
+  "core/runtime DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
   "feature/onboarding GoalSwitcherViewModel.pause(pause)":
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
   "feature/onboarding PlanLinkViewModel.makeRoom(pause)":
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
   "feature/onboarding StartGoalViewModel.settle(explanation)":
     "Called in the same frame, before anything suspends: it builds the goal's input.",
+  "schools/core OwnWorkStore.save(block)":
+    "HandInViewModel's own save, which goes on after its page is gone; it touches no frame.",
+  "schools/core RoomStore.change(change)":
+    "What a tap or a card does to the class being asked, applied at once and never kept.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");
@@ -205,7 +209,7 @@ export function sitesIn(source: string, module: string, aliases: Set<string>): s
 
 async function sites(): Promise<string[]> {
   const folders = await Promise.all(
-    ["core", "feature"].map((folder) => kotlinFiles(path.join(ROOT, folder))),
+    ["core", "feature", "schools"].map((folder) => kotlinFiles(path.join(ROOT, folder))),
   );
 
   const sources = await Promise.all(

@@ -20,6 +20,7 @@ const NOT_MOVED = new Set([
   "oauth_consents",
   "oauth_refresh_tokens",
   "passkeys",
+  "school_logins",
   "sessions",
   "subscriptions",
 ]);

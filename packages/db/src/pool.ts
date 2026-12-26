@@ -2,6 +2,7 @@ import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { logWarning } from "@zoonk/utils/logger";
 import { Client, DatabaseError, Pool, defaults, types } from "pg";
+import { addOpenTogether } from "./open-together";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
@@ -163,6 +164,8 @@ export function createDatabasePool(connectionString: string | undefined) {
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
     idleTimeoutMillis: IDLE_TIMEOUT_MS,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
+    // What a transaction asks for at once goes in one trip, and its answers come back in order.
+    pipeline: true,
     types: rawTypes,
   });
 
@@ -175,6 +178,8 @@ export function createDatabasePool(connectionString: string | undefined) {
   if (process.env.ZOONK_QUERY_LOG && !building) {
     logQueries(pool, process.env.ZOONK_QUERY_LOG);
   }
+
+  addOpenTogether(pool);
 
   return pool;
 }

@@ -39,15 +39,16 @@ import com.zoonk.android.feature.practice.Draft
 import com.zoonk.android.feature.practice.DrillStage
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
-import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
+import com.zoonk.android.feature.practice.RunPages
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunQuestion
 import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
 import com.zoonk.android.feature.practice.ideasHelp
+import com.zoonk.android.feature.practice.learnersRun
 import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.rememberOffline
@@ -201,15 +202,13 @@ internal fun PracticeRun(
     val checked = run.checked(question, state.read.words)
     val note = checked?.feedback?.takeIf { it.fixedCount > 1 || it.requiresLaterDay }
 
-    RunFrame(
+    RunPages(
+        learnersRun(stringResource(R.string.mistakes_practice_title), app, runReportTarget("mistake-practice", question, run)),
         help = ideasHelp(run, question?.drill, app, navigator),
-        title = stringResource(R.string.mistakes_practice_title),
         question = question.takeUnless { run.stage == DrillStage.Ideas },
         place = state.place,
-        app = app,
         onClose = viewModel::leave,
         mainAction = answerAction(questions, question, run, draft, viewModel),
-        report = runReportTarget("mistake-practice", question, run),
         progress = { MistakeSegments(state) },
         actions = {
             question?.let {
@@ -248,8 +247,8 @@ internal fun PracticeRun(
                 question = it,
                 controls = viewModel,
                 words = state.read.words,
-                app = app,
-                navigator = navigator,
+                speech = app.speech,
+                openLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) },
                 part = part,
                 inlineSet = inlineSet,
                 draft = draft,

@@ -1916,7 +1916,6 @@ msgid "Which company?"
 msgstr "Która firma?"
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
@@ -2398,18 +2397,6 @@ msgstr "Wróć do Zoonka"
 msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Twoja przeglądarka nie otworzyła aplikacji Zoonk. Zamknij tę stronę i ponownie zaloguj się w aplikacji przez Apple."
-
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Nie udało się cię zalogować."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Spróbuj ponownie"
 
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
@@ -3081,7 +3068,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "Pisanie służbowego e-maila"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -6668,7 +6655,7 @@ msgstr "Poczekaj minutę, a potem poproś o nowy kod."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Ponownie wysłaliśmy ci e-mail."
+msgstr "Wysłaliśmy kolejny e-mail."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -7209,6 +7196,11 @@ msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
 
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Spróbuj ponownie"
+
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"
 msgid "Couldn’t remove this map. Try again."
@@ -7441,11 +7433,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "Poziom: {level}"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a student.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "Omówione tematy"
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Przyznano za ukończenie wszystkich lekcji tego kursu w Zoonku."
+
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr "Przyznano za ukończenie wszystkich lekcji tego kursu w Zoonku. Czas nauki to czas spędzony na lekcjach tego kursu."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7458,6 +7456,12 @@ msgstr "Przyznany za ukończenie wszystkich lekcji i quizów na tym poziomie w�
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Przyznany za ukończenie wszystkich lekcji i quizów w planie nauki w Zoonku."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "Omówione tematy"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

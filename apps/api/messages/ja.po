@@ -199,6 +199,26 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "続けると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したことになります。"
 
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "Q9On5Y"
+msgid "Other ways in"
+msgstr "その他のログイン方法"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "D39lfg"
+msgid "I’m a student"
+msgstr "生徒です"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "保護者です"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "x3OaBC"
+msgid "I have an invitation"
+msgstr "招待されています"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -208,6 +228,11 @@ msgstr "Googleで続ける"
 msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Appleで続ける"
+
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "VgqSST"
+msgid "Continue with Microsoft"
+msgstr "Microsoftで続行"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"

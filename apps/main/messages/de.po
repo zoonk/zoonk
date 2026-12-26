@@ -465,7 +465,7 @@ msgstr "Dein Name"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Name auf deinen Zertifikaten"
+msgstr "Name auf den Zertifikaten"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -621,7 +621,7 @@ msgstr "Gespeichert."
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Gib höchstens 150 Zeichen ein."
+msgstr "Höchstens 150 Zeichen."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "jvo0vs"
@@ -918,7 +918,7 @@ msgstr "Deine letzte Zahlung für die Verlängerung ist fehlgeschlagen."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
+msgstr "Fragen, Probleme oder Ideen? Wir antworten per E-Mail."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -1916,7 +1916,6 @@ msgid "Which company?"
 msgstr "Um welches Unternehmen geht es?"
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
@@ -2362,7 +2361,7 @@ msgstr "Erinnerungen verwalten"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Das Speichern hat nicht geklappt. Versuch es noch einmal."
+msgstr "Das Speichern hat nicht geklappt. Bitte noch einmal versuchen."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"
@@ -2398,18 +2397,6 @@ msgstr "Zurück zu Zoonk"
 msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Dein Browser hat die Zoonk-App nicht geöffnet. Schließ diese Seite und melde dich in der App noch einmal mit Apple an."
-
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Wir konnten dich nicht anmelden."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Noch einmal versuchen"
 
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
@@ -3081,7 +3068,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "Eine berufliche E-Mail schreiben"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -6668,7 +6655,7 @@ msgstr "Warte eine Minute und forder dann einen neuen Code an."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Wir haben dir noch einmal eine E-Mail geschickt."
+msgstr "Wir haben noch eine E-Mail geschickt."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -6683,7 +6670,7 @@ msgstr "Dieser Code ist abgelaufen."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Zu viele Versuche. Versuch es in einer Minute noch einmal."
+msgstr "Zu viele Versuche. Bitte in einer Minute noch einmal versuchen."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.Ginhup"
@@ -6693,7 +6680,7 @@ msgstr "Zu viele Fehlversuche."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Der Code stimmt nicht. Versuch es noch einmal."
+msgstr "Der Code stimmt nicht. Bitte noch einmal versuchen."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"
@@ -7209,6 +7196,11 @@ msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Die Datei, aus der diese Mindmap erstellt wurde, ist nicht mehr in deiner Bibliothek. Füge sie erneut hinzu, um die Mindmap zu erstellen."
 
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Noch einmal versuchen"
+
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"
 msgid "Couldn’t remove this map. Try again."
@@ -7441,11 +7433,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "Level {level}"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a student.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "Behandelte Themen"
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Verliehen für den Abschluss aller Lektionen dieses Kurses auf Zoonk."
+
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr "Verliehen für den Abschluss aller Lektionen dieses Kurses auf Zoonk. Die Lernzeit entspricht der Zeit, die in den Lektionen verbracht wurde."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7458,6 +7456,12 @@ msgstr "Verliehen für den Abschluss jeder Lektion und jedes Quiz dieses Levels 
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Verliehen für den Abschluss jeder Lektion und jedes Quiz eines Lernplans auf Zoonk."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "Behandelte Themen"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

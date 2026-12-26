@@ -55,10 +55,15 @@ fun StandingBuddy(
     height: Dp,
     modifier: Modifier = Modifier,
     expression: BuddyExpression = look.everydayExpression,
+    reaction: ActReaction<BuddyAct>? = null,
 ) {
     val ink = look.bodyInk
     val frame = modifier.size(height * (ink.width / BODY_BOX_HEIGHT), height * (ink.height / BODY_BOX_HEIGHT))
-    Buddy(look, frame, expression, crop = BuddyCrop.Ink)
+    if (reaction == null) {
+        Buddy(look, frame, expression, crop = BuddyCrop.Ink)
+    } else {
+        BuddyActor(look, frame, expression, crop = BuddyCrop.Ink, reaction = reaction)
+    }
 }
 
 /**

@@ -1,0 +1,341 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { normalizeString } from "@zoonk/utils/string";
+import { z } from "zod";
+import { type TeachingPlan } from "../../library/official-units/school-unit-contract";
+import { changeSharedLibrary, readSharedLibrary } from "../access/shared-library";
+import { storeSchoolUnit } from "../library/store-unit";
+import { toJson } from "../work/to-json";
+import { seededId } from "./seeded-ids";
+
+const FOLDER = resolve(import.meta.dirname, "../../../fixtures/school-units");
+
+const proofsSchema = z.array(
+  z.object({
+    asks: z.string(),
+    code: z.string(),
+    isTaught: z.boolean(),
+    lessonId: z.null(),
+    model: z.string(),
+  }),
+);
+
+const stepSchema = z.object({
+  content: z.record(z.string(), z.unknown()),
+  contractVersion: z.int(),
+  kind: z.enum(["activity", "check", "explanation", "hook", "worked_example"]),
+  marks: z.record(z.string(), z.unknown()).nullable(),
+});
+
+const lessonSchema = z.object({
+  canDo: z.string(),
+  description: z.string(),
+  minutes: z.int(),
+  proofs: proofsSchema,
+  skills: z.array(z.int()),
+  status: z.enum(["ready", "stopped"]),
+  steps: z.array(stepSchema),
+  title: z.string(),
+});
+
+/** What the writer made once, kept as it came out. A lesson's pictures stayed behind, and the questions that need them. */
+const unitSchema = z.object({
+  itemSkills: z.array(z.object({ code: z.string(), skills: z.array(z.int()) })),
+  lessons: z.array(lessonSchema),
+  plans: z.array(z.custom<TeachingPlan>((value) => typeof value === "object")),
+  skills: z.array(z.string()),
+  unit: z.object({
+    description: z.string(),
+    model: z.string(),
+    promptVersion: z.string(),
+    runId: z.string(),
+    title: z.string(),
+  }),
+});
+
+type Unit = z.output<typeof unitSchema>;
+
+type SeededUnit = {
+  /** The course its lessons go in. */
+  course: { language: string; title: string };
+  curriculum: string;
+  file: string;
+  gradeKey: string;
+  subjectKey: string;
+};
+
+const toId = (...parts: string[]) => seededId("school-unit", ...parts);
+
+const toSlug = (words: string) => normalizeString(words).replaceAll(/[^a-z0-9]+/gu, "-");
+
+async function writeLessons({
+  course,
+  file,
+  unit,
+}: {
+  course: SeededUnit["course"];
+  file: string;
+  unit: Unit;
+}) {
+  const { language, title } = course;
+  const { model, promptVersion, runId } = unit.unit;
+  const provenance = { generatedAt: new Date(), model, promptVersion, runId };
+  const courseId = toId("course", title);
+  const chapterId = toId("chapter", file);
+  const skillId = (index: number) => toId("skill", unit.skills[index] ?? "");
+  const lessonId = (index: number) => toId("lesson", file, String(index));
+
+  const { id: organizationId } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
+  );
+
+  await db
+    .insert(tables.courses)
+    .values({
+      ...provenance,
+      id: courseId,
+      isPublished: false,
+      language,
+      normalizedTitle: normalizeString(title),
+      organizationId,
+      slug: toSlug(title),
+      stage: "youngTeens",
+      title,
+    })
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.skills)
+    .values(
+      unit.skills.map((name, index) => ({
+        ...provenance,
+        description: name,
+        id: skillId(index),
+        identityKey: skillId(index),
+        language,
+        level: "beginner" as const,
+        name,
+        normalizedName: normalizeString(name),
+      })),
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.chapters)
+    .values({
+      ...provenance,
+      description: unit.unit.description,
+      homeCourseId: courseId,
+      id: chapterId,
+      identityKey: chapterId,
+      language,
+      level: "beginner",
+      normalizedTitle: normalizeString(unit.unit.title),
+      outlineStatus: "completed",
+      slug: toSlug(unit.unit.title),
+      title: unit.unit.title,
+    })
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.courseChapters)
+    .values({
+      chapterId,
+      courseId,
+      level: "beginner",
+      position: await db.$count(
+        tables.courseChapters,
+        matching.courseChapters({ chapterId: { ne: chapterId }, courseId }),
+      ),
+    })
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.lessons)
+    .values(
+      unit.lessons.map((lesson, index) => ({
+        ...provenance,
+        canDo: lesson.canDo,
+        contentStatus: "completed" as const,
+        description: lesson.description,
+        estimatedMinutes: lesson.minutes,
+        homeChapterId: chapterId,
+        id: lessonId(index),
+        identityKey: lessonId(index),
+        language,
+        level: "beginner" as const,
+        normalizedTitle: normalizeString(lesson.title),
+        slug: toSlug(lesson.title),
+        specStatus: "completed" as const,
+        stage: "youngTeens" as const,
+        title: lesson.title,
+      })),
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.chapterLessons)
+    .values(
+      unit.lessons.map((_, position) => ({ chapterId, lessonId: lessonId(position), position })),
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.lessonSkills)
+    .values(
+      unit.lessons.flatMap(({ skills }, index) =>
+        skills.map((skill) => ({ lessonId: lessonId(index), skillId: skillId(skill) })),
+      ),
+    )
+    .onConflictDoNothing();
+
+  await db
+    .insert(tables.steps)
+    .values(
+      unit.lessons.flatMap(({ steps }, index) =>
+        steps.map(({ content, contractVersion, kind, marks }, position) => ({
+          ...provenance,
+          content: toJson(content),
+          contractVersion,
+          id: toId("step", file, String(index), String(position)),
+          kind: kind === "worked_example" ? ("workedExample" as const) : kind,
+          lessonId: lessonId(index),
+          position,
+          ...(marks && { marks: toJson(marks) }),
+        })),
+      ),
+    )
+    .onConflictDoNothing();
+
+  return { courseId, lessonId, skillId };
+}
+
+async function readUnit(file: string): Promise<Unit> {
+  return unitSchema.parse(JSON.parse(await readFile(resolve(FOLDER, `${file}.json`), "utf8")));
+}
+
+/** Says which curriculum's grade and subject a course is, as one the writer makes has from the start. */
+async function placeCourse({
+  courseId,
+  curriculum,
+  ...place
+}: {
+  courseId: string;
+  curriculum: string;
+  gradeKey: string;
+  subjectKey: string;
+}): Promise<void> {
+  const { id: curriculumId } = await readSharedLibrary((client) =>
+    client.query.curriculumFrameworks
+      .findFirst({ columns: { id: true }, where: { publisherId: curriculum } })
+      .then(foundRow),
+  );
+
+  await db
+    .update(tables.courses)
+    .set({ ...place, curriculumId })
+    .where(eq(tables.courses.id, courseId));
+}
+
+async function seedUnit({
+  course,
+  curriculum,
+  file,
+  gradeKey,
+  subjectKey,
+}: SeededUnit): Promise<string> {
+  const unit = await readUnit(file);
+  const { courseId, lessonId, skillId } = await writeLessons({ course, file, unit });
+  const place = { curriculum, gradeKey, subjectKey };
+  await placeCourse({ ...place, courseId });
+
+  await storeSchoolUnit({
+    itemSkills: unit.itemSkills.map(({ code, skills }) => ({
+      code,
+      skillIds: skills.map((skill) => skillId(skill)),
+    })),
+    items: place,
+    lessons: unit.lessons.map(({ proofs, status }, index) => ({
+      lessonId: lessonId(index),
+      proofs: proofs.map((proof) => ({ ...proof, lessonId: lessonId(index) })),
+      status,
+    })),
+    plans: unit.plans,
+    unit: unit.unit,
+  });
+
+  return courseId;
+}
+
+/** Our own names for items whose publisher has none. */
+const RATIOS: Record<string, string> = {
+  "6.RP.A.1": "What a ratio says",
+  "6.RP.A.2": "What one costs",
+  "6.RP.A.3.a": "Tables of equal ratios",
+  "6.RP.A.3.b": "Prices and speeds",
+  "6.RP.A.3.c": "Percent of a number",
+  "6.RP.A.3.d": "Change one unit into another",
+};
+
+async function nameRatios(): Promise<string> {
+  return changeSharedLibrary(async (client) => {
+    const items = await client.query.curriculumItems.findMany({
+      where: { code: { in: Object.keys(RATIOS) }, framework: { place: "US" } },
+      with: { framework: { columns: { publisherId: true } } },
+    });
+
+    for (const { code, id, shortTitle } of items) {
+      if (shortTitle === null) {
+        // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+        await client
+          .update(tables.curriculumItems)
+          .set({ shortTitle: RATIOS[code ?? ""] })
+          .where(eq(tables.curriculumItems.id, id));
+      }
+    }
+
+    return items[0]?.framework.publisherId ?? "";
+  });
+}
+
+const RATIO_TABLES = "6.RP.A.3.a";
+
+/** A class in English for the course our own sample class already follows, and its first lesson. */
+async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: string }) {
+  const { plans, unit } = await readUnit("6rpa3a");
+  const skills = await db.query.lessonSkills.findMany({ where: { lessonId } });
+  const proofs = plans.flatMap((plan) => plan.proofs.map((proof) => ({ ...proof, lessonId })));
+
+  const place = { curriculum: await nameRatios(), gradeKey: "6", subjectKey: "math" };
+  await placeCourse({ ...place, courseId });
+
+  await storeSchoolUnit({
+    itemSkills: [{ code: RATIO_TABLES, skillIds: skills.map(({ skillId }) => skillId) }],
+    items: place,
+    lessons: [{ lessonId, proofs, status: "ready" }],
+    plans,
+    unit,
+  });
+}
+
+/** Two units the writer made for Brazil's grade 6 math, and one class in English. */
+export async function seedUnits(ratios: {
+  courseId: string;
+  lessonId: string;
+}): Promise<{ courseId: string }> {
+  const brazil = {
+    course: { language: "pt", title: "Matemática, 6º ano" },
+    curriculum: "bncc-2018",
+    gradeKey: "6",
+    subjectKey: "math",
+  };
+
+  // Both go in one course, so they take turns.
+  const courseId = await seedUnit({ ...brazil, file: "ef06ma22" });
+  await seedUnit({ ...brazil, file: "ef06ma33" });
+  await seedRatios(ratios);
+  return { courseId };
+}

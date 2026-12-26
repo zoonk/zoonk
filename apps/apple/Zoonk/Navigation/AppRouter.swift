@@ -37,7 +37,7 @@ enum BuddyRequest: Equatable {
 
 @MainActor
 @Observable
-final class AppRouter {
+final class AppRouter: OpenSheets {
   var selectedTab = AppTab.today {
     didSet {
       if selectedTab != oldValue, stacks[oldValue]?.isFromEarlierGoal == true {
@@ -354,7 +354,7 @@ final class AppRouter {
     unsentWork.add(work)
   }
 
-  fileprivate func count(sheet id: UUID, isOpen: Bool) {
+  func count(sheet id: UUID, isOpen: Bool) {
     if isOpen {
       openSheets.insert(id)
     } else {
@@ -556,13 +556,6 @@ extension View {
 }
 
 extension View {
-  /// For a sheet's content: the window knows it's open (`AppRouter.hasSheet`).
-  func countsAsOpenSheet() -> some View {
-    modifier(CountsAsOpenSheet())
-  }
-}
-
-extension View {
   /// For a box on a page of the window: `isHeld` while it holds what the learner wrote or added and
   /// hasn't sent (`AppRouter.hasOpenWork`).
   func countsAsUnsentWork(_ isHeld: Bool) -> some View {
@@ -587,17 +580,6 @@ private struct CountsAsUnsentWork: ViewModifier {
       work.isHeld = isHeld
       router?.track(work)
     }
-  }
-}
-
-private struct CountsAsOpenSheet: ViewModifier {
-  @Environment(AppRouter.self) private var router: AppRouter?
-  @State private var id = UUID()
-
-  func body(content: Content) -> some View {
-    content
-      .onAppear { router?.count(sheet: id, isOpen: true) }
-      .onDisappear { router?.count(sheet: id, isOpen: false) }
   }
 }
 

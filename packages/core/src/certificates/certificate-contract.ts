@@ -26,6 +26,8 @@ export const courseCertificateDetailsSchema = z.object({
   /** Missing on certificates earned before it was kept, unless the course is for professionals. */
   audience: z.enum(ContentAudience).nullable().default(null),
   category: z.enum(COURSE_CATEGORIES).nullable(),
+  /** A school gave it to a student, whose page says the course, the school, the day and no more. */
+  isStudents: z.literal(true).optional(),
   lessonsStudied: countSchema,
   lessonsTestedOut: countSchema,
   minutes: countSchema.nullable(),
@@ -110,7 +112,13 @@ const certificateFactsShape = {
 };
 
 /** What a certificate certifies, as anyone may see it: nothing else about the learner leaves. */
-export type CertificateFacts = z.infer<z.ZodObject<typeof certificateFactsShape>>;
+export type CertificateFacts = z.infer<z.ZodObject<typeof certificateFactsShape>> & {
+  /**
+   * Only on one a school gave, which is in no learner's own list. Its `minutes` are then the time really
+   * spent, by our clock. The name is null while our team hasn't confirmed the school.
+   */
+  school?: { isStudents: boolean; name: string | null };
+};
 
 export const ownedCertificateShape = {
   ...certificateFactsShape,

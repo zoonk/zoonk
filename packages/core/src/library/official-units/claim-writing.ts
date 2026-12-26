@@ -1,0 +1,291 @@
+import "server-only";
+import {
+  type ContentPayer,
+  type ContentPiece,
+  type ContentStage,
+  type ContentWriting,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  sum,
+  tables,
+} from "@zoonk/db";
+import { sumOf } from "@zoonk/utils/number";
+
+/** What's written of an official item, which is everyone's. */
+export type ItemPiece = Exclude<ContentPiece, "ownLesson">;
+
+/**
+ * Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. Nobody has
+ * run `writingTask` yet, so its own is worked out from what the same models took for a class.
+ */
+const FORECAST_USD: Record<ContentPiece, number> = {
+  classPlan: 1,
+  lessons: 1.65,
+  ownLesson: 1,
+  writingTask: 0.35,
+};
+
+/** The most that may be spent on some of what's written, and which. Dollars. */
+export type ContentLimit = {
+  limitUsd: number;
+  /** When it has room again by itself. Null when that's not a day anybody can name. */
+  opensAt: Date | null;
+  /** Null counts everything since the first. */
+  since: Date | null;
+  where: { organizationIds?: readonly string[]; payer?: ContentPayer; subscriptionId?: string };
+};
+
+/** Who pays, and every limit a new piece has to fit in. */
+export type ContentPayment = {
+  limits: readonly ContentLimit[];
+  /** The school that asks. Null for our team. */
+  organizationId: string | null;
+  payer: ContentPayer;
+  subscriptionId: string | null;
+};
+
+/** One amount a month for all of a payer's together, or for some of them. */
+export function getPot({
+  limitUsd,
+  now,
+  organizationIds,
+  payer,
+}: {
+  limitUsd: number;
+  now: Date;
+  organizationIds?: readonly string[];
+  payer: ContentPayer;
+}): ContentLimit {
+  const startOf = (month: number) => new Date(Date.UTC(now.getUTCFullYear(), month, 1));
+
+  return {
+    limitUsd,
+    opensAt: startOf(now.getUTCMonth() + 1),
+    since: startOf(now.getUTCMonth()),
+    where: { organizationIds, payer },
+  };
+}
+
+/** What tells one piece of writing from another: whoever asks for the same shares it. */
+export type WritingKey = { itemId: string; language: string; stage: ContentStage | null };
+
+/** One item to write, with the pieces nobody has. */
+export type WantedItem = WritingKey & {
+  gradeKey: string;
+  /** Somebody asked again for what had stopped. */
+  isAgain?: boolean;
+  minutes: number;
+  pieces: ContentPiece[];
+  subjectKey: string;
+};
+
+type Claim =
+  | { runs: WritingKey[]; status: "claimed" }
+  /** Somebody else has all of it. */
+  | { status: "taken" }
+  /** What's left doesn't cover it. Nothing was claimed. */
+  | { full: ContentLimit[]; status: "full" };
+
+type WritingDb = TransactionClient;
+
+/** What the model calls of each of these came to, whenever each call was saved. */
+async function readCalls(ids: readonly string[], client: WritingDb): Promise<Map<string, number>> {
+  const sums = await client
+    .select({
+      costUsd: sum(tables.aiCalls.costUsd).mapWith(Number),
+      id: tables.aiCalls.contentWritingId,
+    })
+    .from(tables.aiCalls)
+    .where(matching.aiCalls({ contentWritingId: { in: [...ids] } }))
+    .groupBy(tables.aiCalls.contentWritingId);
+
+  return new Map(sums.flatMap(({ costUsd, id }) => (id ? [[id, costUsd ?? 0] as const] : [])));
+}
+
+type CostedRow = Pick<ContentWriting, "forecastUsd" | "id" | "state">;
+
+/**
+ * What each piece costs, by its id: its own calls once it's over, and what's set aside for it until then. Never
+ * written down, since a call is saved in its own time and one saved late still counts.
+ */
+export async function readCosts(
+  rows: readonly CostedRow[],
+  client: WritingDb = db,
+): Promise<Map<string, number>> {
+  const calls = await readCalls(
+    rows.map(({ id }) => id),
+    client,
+  );
+
+  return new Map(
+    rows.map(({ forecastUsd, id, state }) => {
+      const paid = calls.get(id) ?? 0;
+      return [id, state === "writing" ? Math.max(forecastUsd, paid) : paid];
+    }),
+  );
+}
+
+export async function readSpent(
+  {
+    since,
+    where: { organizationIds, payer, subscriptionId },
+  }: Pick<ContentLimit, "since" | "where">,
+  client: WritingDb = db,
+): Promise<number> {
+  const rows = await client.query.contentWritings.findMany({
+    columns: { forecastUsd: true, id: true, state: true },
+    where: {
+      ...(since && { createdAt: { gte: since } }),
+      ...(organizationIds && { organizationId: { in: [...organizationIds] } }),
+      ...(payer && { payer }),
+      ...(subscriptionId && { subscriptionId }),
+    },
+  });
+
+  const costs = await readCosts(rows, client);
+  return sumOf([...costs.values()]);
+}
+
+async function findFullLimits({
+  db: client,
+  forecast,
+  limits,
+}: {
+  db: WritingDb;
+  forecast: number;
+  limits: readonly ContentLimit[];
+}): Promise<ContentLimit[]> {
+  const spent = await Promise.all(limits.map((limit) => readSpent(limit, client)));
+  return limits.filter(({ limitUsd }, index) => (spent[index] ?? 0) + forecast > limitUsd);
+}
+
+export function forecastItems(items: readonly Pick<WantedItem, "pieces">[]): number {
+  return sumOf(items.flatMap(({ pieces }) => pieces.map((piece) => FORECAST_USD[piece])));
+}
+
+/** The limits these pieces don't fit in. A claim asks again, under the payer's lock. */
+export function listFullLimits({
+  payment: { limits },
+  pieces,
+}: {
+  payment: ContentPayment;
+  pieces: readonly ContentPiece[];
+}): Promise<ContentLimit[]> {
+  return findFullLimits({
+    db,
+    forecast: sumOf(pieces.map((piece) => FORECAST_USD[piece])),
+    limits,
+  });
+}
+
+/**
+ * Takes a whole unit for one payer, or none of it: what nobody has of it is set aside under the payer's lock
+ * before anything is spent. What somebody else is writing is left to them.
+ */
+export async function claimWriting({
+  canWait,
+  items,
+  payment: { limits, organizationId, payer, subscriptionId },
+}: {
+  canWait: boolean;
+  items: readonly WantedItem[];
+  payment: ContentPayment;
+}): Promise<Claim> {
+  // Everyone who spends from one pot takes its lock, so two never take the last of it.
+  const lock = payer === "contract" ? subscriptionId : payer;
+
+  return db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtextextended(${`content:${lock}`}, 0))::text`,
+    );
+
+    const taken = await tx.query.contentWritings.findMany({
+      columns: { id: true, itemId: true, language: true, piece: true, stage: true, state: true },
+      where: { itemId: { in: items.map(({ itemId }) => itemId) } },
+    });
+
+    const wanted = items.flatMap(({ isAgain, pieces, ...item }) =>
+      pieces.map((piece) => ({
+        before: taken.find(
+          (one) =>
+            one.itemId === item.itemId &&
+            one.language === item.language &&
+            one.piece === piece &&
+            one.stage === item.stage,
+        ),
+        isAgain,
+        row: { ...item, piece },
+      })),
+    );
+
+    const free = wanted.flatMap(({ before, row }) => (before ? [] : [row]));
+
+    const stopped = wanted.flatMap(({ before, isAgain }) =>
+      before && before.state !== "writing" && isAgain ? [before] : [],
+    );
+
+    if (free.length + stopped.length === 0) {
+      return { status: "taken" };
+    }
+
+    const forecast = sumOf([...free, ...stopped].map(({ piece }) => FORECAST_USD[piece]));
+
+    const full = await findFullLimits({ db: tx, forecast, limits });
+
+    if (full.length > 0) {
+      return { full, status: "full" };
+    }
+
+    // Another payer holds another lock, so two may still reach the same row. One of them gets it.
+    const claimed =
+      free.length > 0
+        ? await tx
+            .insert(tables.contentWritings)
+            .values(
+              free.map((row) => ({
+                ...row,
+                canWait,
+                forecastUsd: FORECAST_USD[row.piece],
+                organizationId,
+                payer,
+                subscriptionId,
+              })),
+            )
+            .onConflictDoNothing()
+            .returning({
+              itemId: tables.contentWritings.itemId,
+              language: tables.contentWritings.language,
+              stage: tables.contentWritings.stage,
+            })
+        : [];
+
+    // What the tries before it cost still counts, beside what this one may.
+    const paid = await readCalls(
+      stopped.map(({ id }) => id),
+      tx,
+    );
+
+    for (const { id, piece } of stopped) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await tx
+        .update(tables.contentWritings)
+        .set({
+          endedAt: null,
+          forecastUsd: (paid.get(id) ?? 0) + FORECAST_USD[piece],
+          state: "writing",
+          tries: 0,
+        })
+        .where(eq(tables.contentWritings.id, id))
+        .returning({ id: tables.contentWritings.id })
+        .then(foundRow);
+    }
+
+    const reopened = stopped.map(({ itemId, language, stage }) => ({ itemId, language, stage }));
+    const runs = new Map([...claimed, ...reopened].map((key) => [key.itemId, key]));
+    return runs.size === 0 ? { status: "taken" } : { runs: [...runs.values()], status: "claimed" };
+  });
+}

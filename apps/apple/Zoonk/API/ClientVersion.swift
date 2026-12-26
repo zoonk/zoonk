@@ -26,19 +26,29 @@ struct ClientVersion: Sendable {
     _ request: URLRequest, to apiURL: URL,
     with load: (URLRequest) async throws -> (Body, URLResponse)
   ) async throws -> (Body, URLResponse) {
-    guard let url = request.url, Self.isAPI(url, of: apiURL) else {
-      return try await load(request)
+    let request = naming(request, to: apiURL)
+    let answer = try await load(request)
+    heard(answer.1, of: request, to: apiURL)
+    return answer
+  }
+
+  /// The request with this version's name, when it goes to the API.
+  func naming(_ request: URLRequest, to apiURL: URL) -> URLRequest {
+    guard let name, let url = request.url, Self.isAPI(url, of: apiURL) else {
+      return request
     }
 
     var request = request
-    if let name { request.setValue(name, forHTTPHeaderField: Self.requestHeader.rawName) }
-    let answer = try await load(request)
+    request.setValue(name, forHTTPHeaderField: Self.requestHeader.rawName)
+    return request
+  }
 
-    if let response = answer.1 as? HTTPURLResponse {
+  func heard(_ response: URLResponse, of request: URLRequest, to apiURL: URL) {
+    if let url = request.url, Self.isAPI(url, of: apiURL),
+      let response = response as? HTTPURLResponse
+    {
       heard(response.value(forHTTPHeaderField: Self.updateHeader.rawName))
     }
-
-    return answer
   }
 
   static func isAPI(_ url: URL, of apiURL: URL) -> Bool {

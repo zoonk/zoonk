@@ -1,5 +1,5 @@
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { type TransactionClient, foundRow, tables } from "../index";
+import { type TransactionClient, foundRow, matching, tables } from "../index";
 import { type SeedLanguage } from "./_utils/localize";
 import { writeSeedCompany } from "./company/write-company";
 import { buildPersonaOn } from "./learners/persona-day";
@@ -14,9 +14,12 @@ import { writeEnemDataTables } from "./library/enem/enem-data-tables";
 import { getEnemEdition, getPlannedEnemEdition } from "./library/enem/enem-edition";
 import { englishCourse } from "./library/english/english-course";
 import { kanbanCourse } from "./library/kanban-course";
+import { libraryIds } from "./library/library-ids";
 import { physicsCourse } from "./library/physics/physics-course";
+import { ratiosCourse } from "./library/ratios-course";
 import { serbianCourse } from "./library/serbian/serbian-course";
 import { stockMarketCourse } from "./library/stock-market/stock-market-course";
+import { trainingCourses } from "./library/training-courses";
 import { writeLibraryCourse } from "./library/write-course";
 import { writeCourseFollowers } from "./library/write-course-followers";
 
@@ -61,6 +64,50 @@ export async function writeSeedLibrary(db: TransactionClient): Promise<Date> {
   await writeEnemDataTables({ db, now });
 
   return now;
+}
+
+/** What a school's classes study. It's written for their age, so nothing of the grown-ups' seed shows it. */
+export async function writeSeedSchoolLibrary(
+  db: TransactionClient,
+): Promise<{ courseId: string; itemIds: string[]; lessonId: string; skillName: string }> {
+  const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }));
+  await writeLibraryCourse({ course: ratiosCourse, db, organizationId: id });
+
+  return {
+    courseId: libraryIds.course(ratiosCourse.key, "en"),
+    itemIds: ratiosCourse.items.map(({ key }) => libraryIds.item(ratiosCourse.key, key, "en")),
+    lessonId: libraryIds.lesson(ratiosCourse.key, "matching-paint", "en"),
+    skillName: ratiosCourse.skills[0]?.name.in("en") ?? "",
+  };
+}
+
+/** The courses a school's teachers take, by key and in both languages. */
+export async function writeSeedTraining(
+  db: TransactionClient,
+): Promise<Map<string, { courseId: string; lessonIds: string[] }>> {
+  const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }));
+
+  for (const course of trainingCourses) {
+    // oxlint-disable-next-line no-await-in-loop -- A database has few connections, and the rest of the seed waits for them.
+    await writeLibraryCourse({ course, db, organizationId: id });
+  }
+
+  const written = trainingCourses.flatMap((course) =>
+    course.languages.map((language) => ({
+      courseId: libraryIds.course(course.key, language),
+      key: `${course.key}:${language}`,
+      lessonIds: course.chapters.flatMap(({ lessons }) =>
+        lessons.map((lesson) => libraryIds.lesson(course.key, lesson.key, language)),
+      ),
+    })),
+  );
+
+  await db
+    .update(tables.courses)
+    .set({ isTraining: true })
+    .where(matching.courses({ id: { in: written.map(({ courseId }) => courseId) } }));
+
+  return new Map(written.map(({ key, ...course }) => [key, course]));
 }
 
 /**

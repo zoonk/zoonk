@@ -1,6 +1,6 @@
 import { type Criterion, type Task, type TaskCodeChecks } from "@/lib/types";
 import { type ImageSceneInput, generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
-import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { getString } from "@zoonk/utils/json";
 import { type ImageSceneExpected, TEST_CASES } from "./test-cases";
 
@@ -56,7 +56,13 @@ function checkLayout({ layout, scene }: { layout: ImageScene["layout"]; scene: I
 function checkKind({ kind, scene }: { kind: ImageScene["kind"]; scene: ImageScene }) {
   return scene.kind === kind
     ? null
-    : `This picture needs to be drawn as ${kind === "diagram" ? "a diagram" : "an illustration"}.`;
+    : `This picture needs the ${String(kind)} kind, but the scene's kind is ${String(scene.kind)}.`;
+}
+
+/** Every square, since one thing in the wrong square makes its question unanswerable. */
+function checkBoard({ board, scene }: { board: string; scene: ImageScene }) {
+  const drawn = scene.board ? describeImageScene(scene) : "no board";
+  return drawn === board ? null : `The board should be "${board}", but it is "${drawn}".`;
 }
 
 function checkLabelNumbers({ given, scene }: { given: readonly string[]; scene: ImageScene }) {
@@ -93,10 +99,19 @@ const checkScene: TaskCodeChecks<ImageSceneExpected> = ({ output, testCase }) =>
   const layoutProblem = expected.layout ? checkLayout({ layout: expected.layout, scene }) : null;
   const kindProblem = expected.kind ? checkKind({ kind: expected.kind, scene }) : null;
 
-  const total =
-    2 + (expected.quotedTexts ? 1 : 0) + (expected.layout ? 1 : 0) + (expected.kind ? 1 : 0);
+  const boardProblem = expected.board ? checkBoard({ board: expected.board, scene }) : null;
 
-  const teachingProblems = [layoutProblem, kindProblem].filter((problem) => problem !== null);
+  const total =
+    2 +
+    (expected.board ? 1 : 0) +
+    (expected.quotedTexts ? 1 : 0) +
+    (expected.layout ? 1 : 0) +
+    (expected.kind ? 1 : 0);
+
+  const teachingProblems = [boardProblem, layoutProblem, kindProblem].filter(
+    (problem) => problem !== null,
+  );
+
   const problems = [...labelProblems, ...teachingProblems];
 
   return {

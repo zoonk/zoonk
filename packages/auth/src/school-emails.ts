@@ -1,0 +1,190 @@
+import { formatPrice } from "@zoonk/utils/currency";
+import { emailCode, emailNote, sendLetter, sendStyledEmail } from "./email-parts";
+import { getRequestTranslation, getTranslation } from "./translations/get-translations";
+
+/** Who hears about a school, in their language, and the page it's about. */
+type ToSchool = { email: string; language: string; school: string; url: string };
+
+const LONGEST_NAME = 60;
+const letters = new Intl.Segmenter();
+
+/** A name its owner typed. */
+function shortenName(name: string): string {
+  const [end] = [...letters.segment(name)].slice(LONGEST_NAME);
+  return end ? `${name.slice(0, end.index)}…` : name;
+}
+
+/** To whoever decides who works at a school, from someone who says they do. Replies go to that person. */
+export async function sendSchoolJoinRequest({
+  email,
+  person,
+  personEmail,
+  school,
+  url,
+}: Omit<ToSchool, "language"> & { person: string; personEmail: string }): Promise<void> {
+  const t = await getRequestTranslation();
+
+  await sendLetter({
+    action: { label: t.schoolJoinAction, url },
+    email,
+    intro: t.schoolJoinIntro,
+    note: t.schoolJoinIgnore,
+    replyTo: personEmail,
+    subject: t.schoolJoinSubject,
+    values: { email: personEmail, person: shortenName(person), school },
+  });
+}
+
+/** In the inviter's language, since the person invited may have no account yet, unless the caller knows theirs. */
+export async function sendSchoolInvitation({
+  email,
+  language,
+  person,
+  school,
+  url,
+}: Omit<ToSchool, "language"> & { language?: string; person: string }): Promise<void> {
+  const t = await (language ? getTranslation(language) : getRequestTranslation());
+
+  await sendLetter({
+    action: { label: t.schoolInvitationAction, url },
+    email,
+    intro: t.schoolInvitationIntro,
+    note: t.schoolInvitationExpiry,
+    subject: t.schoolInvitationSubject,
+    values: { person, school },
+  });
+}
+
+/** To whoever accepted to answer for a school's records, once our team checked it's them. */
+export async function sendSchoolConfirmed({
+  email,
+  language,
+  school,
+  url,
+}: ToSchool): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolConfirmedAction, url },
+    email,
+    intro: t.schoolConfirmedIntro,
+    subject: t.schoolConfirmedSubject,
+    values: { school },
+  });
+}
+
+/** Before someone who is already signed in opens or changes what few people may. */
+export async function sendSecondStepCode({
+  code,
+  email,
+}: {
+  code: string;
+  email: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  await sendStyledEmail({
+    parts: [emailCode(t.schoolCodeIntro, code), emailNote(t.schoolCodeDisclaimer)],
+    subject: t.schoolCodeSubject.replace("{code}", () => code),
+    to: email,
+  });
+}
+
+function toDay(date: Date, language: string): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" }).format(date);
+}
+
+/** A month before a school's card is charged for another year, with what it would be today. */
+export async function sendSchoolRenewal({
+  amount,
+  currency,
+  email,
+  language,
+  on,
+  school,
+  students,
+  url,
+}: ToSchool & {
+  /** In the currency's smallest unit. */
+  amount: number;
+  currency: string;
+  on: Date;
+  students: number;
+}): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolBillAction, url },
+    email,
+    intro: t.schoolRenewalIntro,
+    note: t.schoolRenewalCount,
+    subject: t.schoolRenewalSubject,
+    values: {
+      amount: formatPrice(amount, currency, language),
+      day: toDay(on, language),
+      school,
+      students: new Intl.NumberFormat(language).format(students),
+    },
+  });
+}
+
+/** Once for each bill that wasn't paid when it came. */
+export async function sendSchoolPaymentFailed({
+  email,
+  language,
+  school,
+  url,
+}: ToSchool): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolBillAction, url },
+    email,
+    intro: t.schoolPaymentFailedIntro,
+    subject: t.schoolPaymentFailedSubject,
+    values: { school },
+  });
+}
+
+/** The last word before a school's records go. */
+export async function sendSchoolDeletionNotice({
+  email,
+  language,
+  on,
+  school,
+  url,
+}: ToSchool & { on: Date }): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    action: { label: t.schoolDeletionAction, url },
+    email,
+    intro: t.schoolDeletionIntro,
+    subject: t.schoolDeletionSubject,
+    values: { day: toDay(on, language), school },
+  });
+}
+
+/** The certificate of a school's deletion. It's the only copy, so it says everything by itself. */
+export async function sendSchoolDeleted({
+  email,
+  language,
+  on,
+  people,
+  school,
+  schoolId,
+}: Omit<ToSchool, "url"> & { on: Date; people: number; schoolId: string }): Promise<void> {
+  const t = await getTranslation(language);
+
+  await sendLetter({
+    email,
+    intro: t.schoolDeletedBody,
+    note: t.schoolDeletedCode.replace("{code}", () => schoolId),
+    subject: t.schoolDeletedSubject,
+    values: {
+      day: toDay(on, language),
+      people: new Intl.NumberFormat(language).format(people),
+      school,
+    },
+  });
+}

@@ -4,7 +4,7 @@ Admin pages are designed too: each answers one question for a staff person and l
 
 ## Pages
 
-Staff come for five jobs, and the sidebar (`src/app/(private)/admin-navigation.ts`) is grouped by them: work a queue (Inbox), make a company's page (Companies), help a learner (Learners), look at content (Library), check the numbers (Numbers). A page is one of these kinds, built from the shared components in `src/components`; the users pages (`src/app/(private)/users`) are the model.
+Staff come for five jobs, and the sidebar (`src/app/(private)/admin-navigation.ts`) is grouped by them: work a queue (Inbox), look after a school or a company (Customers), help a learner (Learners), look at content (Library), check the numbers (Numbers). A page is one of these kinds, built from the shared components in `src/components`; the users pages (`src/app/(private)/users`) are the model.
 
 - **List** (find one): `AdminPage` with a title and no description, `AdminSearch` and filters in an `AdminToolbar`, one `AdminTableColumns` whose first column names the record and opens it. The table owns its empty sentence (`emptyListLabel`).
 - **Queue** (what waits): a list that opens on what's waiting, with the action on the row. Its sidebar item shows the count (`queue`, counted in `src/data/inbox/get-inbox.ts`) and Home lists it while it isn't empty.

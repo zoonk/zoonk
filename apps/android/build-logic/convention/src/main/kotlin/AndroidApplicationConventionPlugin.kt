@@ -1,6 +1,8 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.zoonk.buildlogic.TARGET_SDK
 import com.zoonk.buildlogic.configureAndroid
+import com.zoonk.buildlogic.keepModulesApart
+import com.zoonk.buildlogic.trackManifestMerge
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
@@ -14,6 +16,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 configureAndroid(this)
                 defaultConfig.targetSdk = TARGET_SDK
             }
+            keepModulesApart()
+            trackManifestMerge()
         }
     }
 }

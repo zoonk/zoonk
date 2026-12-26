@@ -1,0 +1,93 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ joins %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ joins %2$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "comment" : "How many students are at school today, of the whole class.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "A question in “%@” has a wrong answer key, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A question in “%1$@” has a wrong answer key, %2$@"
+          }
+        }
+      }
+    },
+    "Add a school" : {
+      "comment" : "Starts setting up the person's own school."
+    },
+    "All done" : {},
+    "At school" : {},
+    "Attendance" : {},
+    "Attendance not taken, %@" : {},
+    "Came in late" : {},
+    "For next class" : {},
+    "From your teacher" : {},
+    "Getting ready…" : {},
+    "How did it go?" : {},
+    "I have a code" : {},
+    "Later today" : {},
+    "Next lessons" : {},
+    "No class today" : {},
+    "No classes coming up" : {},
+    "No classes today" : {},
+    "No internet" : {},
+    "Not at school" : {},
+    "Not known yet" : {},
+    "Nothing to do today" : {},
+    "Open the class" : {
+      "comment" : "Opens the class's own page."
+    },
+    "Same time as another class" : {},
+    "Save" : {},
+    "Students’ work to read" : {},
+    "Take attendance" : {},
+    "Tests" : {},
+    "That didn’t save. Try again." : {},
+    "To do" : {},
+    "Tomorrow" : {},
+    "Try again" : {},
+    "Waiting for you" : {},
+    "We corrected a question in “%@”, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We corrected a question in “%1$@”, %2$@"
+          }
+        }
+      }
+    },
+    "We didn’t finish" : {
+      "comment" : "The class happened and there's more of its topic to teach."
+    },
+    "We had class" : {},
+    "With your teacher" : {},
+    "You’re not in a school yet" : {},
+    "Nothing waiting for you" : {},
+    "Open" : {
+      "comment" : "[open-action] Opens what waits for someone."
+    },
+    "That photo can’t be used. Take it again." : {}
+  },
+  "version" : "1.0"
+}

@@ -182,6 +182,7 @@ msgctxt "wudLpU"
 msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
 msgstr "{count, plural, other {#명 준비 중}}"
 
+#. [site] Everyone who learned on a company's site.
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
@@ -493,7 +494,6 @@ msgid "Try again"
 msgstr "다시 시도"
 
 #: src/app/[host]/[lang]/layout.tsx
-#: src/components/dashboard/more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "닫기"
@@ -1145,6 +1145,7 @@ msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "요청"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1534,41 +1535,6 @@ msgctxt "xLEKAC"
 msgid "Your companies"
 msgstr "내 기업"
 
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "로그아웃"
-
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "fU-RHj"
-msgid "{name}, account"
-msgstr "{name}님 계정"
-
-#: src/components/dashboard/dashboard-back.tsx
-msgctxt "KeiV4d"
-msgid "Back to {page}"
-msgstr "{page} 화면으로 돌아가기"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "본문으로 바로 가기"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "사이드바"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "사이드바 접기"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "사이드바 펼치기"
-
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "nhM4fA"
 msgid "Log in to manage {company}"
@@ -1938,12 +1904,6 @@ msgctxt "ZfsCPb"
 msgid "Also counts"
 msgstr "함께 집계하는 문제"
 
-#. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
-#: src/components/dashboard/more-tab.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "더 보기"
-
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
 msgctxt "f4IJfV"
@@ -2288,6 +2248,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "{name}님 변경"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"
@@ -2891,6 +2852,16 @@ msgid "Another color"
 msgstr "다른 색"
 
 #: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "로고 변경"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "로고 추가"
+
+#: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
@@ -2904,16 +2875,6 @@ msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "로고 변경"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "로고 추가"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"

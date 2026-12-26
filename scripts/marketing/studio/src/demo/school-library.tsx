@@ -1,0 +1,265 @@
+"use client";
+
+import { FoundItems } from "@/components/library/found-items";
+import { ItemView } from "@/components/library/item-view";
+import { PlanScreen } from "@/components/plan/plan-screen";
+import { type FoundItem } from "@zoonk/core/schools/library/find-in-library";
+import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
+import { SearchIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { SchoolApp, SchoolRoot } from "./school-app";
+import { CLASS_ID, CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
+import { useMixingClass } from "./school-mixing-class";
+
+const CLASS_DAY = "2027-03-18";
+
+/** A few codes of the reader's own curriculum, each under a title of ours. */
+function useCodes(): { found: { code: string; title: string }[]; typed: string } {
+  const t = useExtracted("schoolDemo");
+  const { place } = useSchoolPlace();
+
+  return place.code === "BR"
+    ? {
+        found: [
+          { code: "EF06MA07", title: t("Fractions of the same size") },
+          { code: "EF06MA08", title: t("Fractions and decimals on a line") },
+          { code: "EF06MA09", title: t("A fraction of an amount") },
+          { code: "EF06MA10", title: t("Add and subtract fractions") },
+        ],
+        typed: "EF06MA",
+      }
+    : {
+        found: [
+          { code: "6.RP.A.3a", title: t("Tables of equal ratios") },
+          { code: "6.RP.A.3b", title: t("Prices and speeds") },
+          { code: "6.RP.A.3c", title: t("Percent of a number") },
+          { code: "6.RP.A.3d", title: t("Change one unit into another") },
+        ],
+        typed: "6.RP.A.3",
+      };
+}
+
+/** A code typed in the library, and what it finds. */
+export function LibraryTyped() {
+  const t = useExtracted("schoolDemo");
+  const { found, typed } = useCodes();
+  const { teacher } = useCast();
+
+  const items = found.map(({ code, title }, index): FoundItem => ({
+    classes: [],
+    code,
+    credit: null,
+    gradeKey: null,
+    id: toId(index),
+    isWritten: true,
+    title,
+  }));
+
+  return (
+    <SchoolApp at="/library">
+      <SchoolRoot person={{ name: teacher }} title={t("Library")}>
+        <div className="flex flex-col gap-6">
+          <InputGroup className="bg-card h-14 rounded-2xl">
+            <InputGroupAddon>
+              <SearchIcon aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput aria-label={t("Library")} className="text-lg" defaultValue={typed} />
+          </InputGroup>
+          <FoundItems gradeNames={{}} items={items} />
+        </div>
+      </SchoolRoot>
+    </SchoolApp>
+  );
+}
+
+function useTrack(className: string): NonNullable<LibraryPage["track"]> {
+  return {
+    age: 11,
+    classId: CLASS_ID,
+    className,
+    classSubjectId: toId(1),
+    curriculum: null,
+    gradeKey: "6",
+    gradeName: {},
+    isOneOfSeveral: false,
+    planned: [],
+    room: [],
+    schoolId: toId(1),
+    subjectKey: "math",
+    subjectName: {},
+    taughtItemIds: [],
+    times: [],
+  };
+}
+
+const LESSON_MINUTES = 12;
+
+function CodeScreen({
+  className,
+  item,
+  lesson,
+}: {
+  className: string;
+  item: Pick<LibraryPage["item"], "code" | "language" | "text" | "title">;
+  lesson: string;
+}) {
+  const { language } = item;
+  const content = useMixingClass();
+
+  return (
+    <SchoolApp at="/library">
+      <ItemView
+        gradeNames={{}}
+        page={{
+          asksAbout: [],
+          item: {
+            credit: null,
+            curriculum: "",
+            framework: "",
+            gradeKeys: ["6"],
+            heading: null,
+            id: toId(1),
+            isExam: false,
+            isOffered: true,
+            isShared: false,
+            isWriting: false,
+            link: null,
+            subjectKeys: ["math"],
+            ...item,
+          },
+          lessons: [{ id: toId(1), minutes: LESSON_MINUTES, stage: null, title: lesson }],
+          moreLessons: false,
+          moreWriting: false,
+          others: [],
+          plan: {
+            content,
+            corrects: [],
+            id: toId(1),
+            itemIds: [],
+            language,
+            stage: null,
+            version: 1,
+          },
+          planned: null,
+          task: null,
+          time: null,
+          track: useTrack(className),
+          wait: null,
+        }}
+        standing={null}
+      />
+    </SchoolApp>
+  );
+}
+
+/** Everything ready for one code, under our own title: that curriculum's license keeps its words. */
+export function CodeUs() {
+  const t = useExtracted("schoolDemo");
+  const { language } = useSchoolPlace();
+
+  return (
+    <CodeScreen
+      className={CLASS_NAME}
+      item={{ code: "6.RP.A.3a", language, text: null, title: t("Tables of equal ratios") }}
+      lesson={t("Paint that matches")}
+    />
+  );
+}
+
+/** The same in Brazil, whose curriculum's words anyone may show. */
+export function CodeBrazil() {
+  const t = useExtracted("schoolDemo");
+
+  return (
+    <CodeScreen
+      className="6º A"
+      item={{
+        code: "EF06MA07",
+        language: "pt",
+        text: "Compreender, comparar e ordenar frações associadas às ideias de partes de inteiros e resultado de divisão, identificando frações equivalentes.",
+        title: t("Fractions of the same size"),
+      }}
+      lesson={t("Same slice, another name")}
+    />
+  );
+}
+
+/** One class, step by step, ready to print. */
+export function ClassPlan() {
+  const t = useExtracted("schoolDemo");
+  const { language } = useSchoolPlace();
+  const { schoolName, students } = useCast();
+  const content = useMixingClass();
+
+  const time = {
+    day: CLASS_DAY,
+    ends: "09:50",
+    isOver: false,
+    itemId: null,
+    slot: 1,
+    starts: "09:00",
+  };
+
+  return (
+    <SchoolApp at="/library">
+      <PlanScreen
+        back={{ href: "#", label: t("Tables of equal ratios") }}
+        draft={{ gradeKey: null, isAgain: false, itemId: toId(1), time }}
+        fit={null}
+        next={null}
+        page={{
+          changes: null,
+          content: { ...content, hasCheck: true, hasWorksheet: true, links: [] },
+          item: {
+            code: "6.RP.A.3a",
+            credit: null,
+            curriculum: "",
+            framework: "",
+            gradeKeys: ["6"],
+            heading: null,
+            id: toId(1),
+            isExam: false,
+            isOffered: true,
+            isShared: false,
+            isWriting: false,
+            language,
+            link: null,
+            subjectKeys: ["math"],
+            text: null,
+            title: t("Tables of equal ratios"),
+          },
+          lessons: [],
+          names: {},
+          newer: null,
+          otherLanguages: [],
+          own: null,
+          shared: null,
+          wait: null,
+        }}
+        schoolClass={{
+          age: 11,
+          asksAi: false,
+          classId: CLASS_ID,
+          className: CLASS_NAME,
+          classSubjectId: toId(1),
+          gradeKey: "6",
+          gradeName: {},
+          languages: [language],
+          place: "US",
+          readsPlans: false,
+          room: [],
+          school: { crestUrl: null, id: toId(1), name: schoolName },
+          students: students.length,
+          subjectKey: "math",
+          subjectName: {},
+          taughtItemIds: [],
+          times: [time],
+          today: TODAY,
+          writesFromFiles: false,
+        }}
+        seen={null}
+      />
+    </SchoolApp>
+  );
+}

@@ -130,7 +130,7 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
 
-#: src/_components/choice-picker.tsx
+#: src/_components/choice-chevron.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -1057,6 +1057,7 @@ msgstr "저장되지 않았어요. 다시 시도해 보세요."
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "닫기"
@@ -1307,11 +1308,13 @@ msgid "Leave"
 msgstr "나가기"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "사이드바 접기"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "사이드바 펼치기"
@@ -1458,6 +1461,12 @@ msgstr "미응답"
 msgctxt "xmF49T"
 msgid "Correct!"
 msgstr "정답이에요!"
+
+#. Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child.
+#: src/_components/verdict-bar.tsx
+msgctxt "yH6pV4"
+msgid "Your teacher will read this"
+msgstr "선생님이 이 답을 읽어 보실 거예요"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1870,7 +1879,7 @@ msgstr "{buddy}의 에너지"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "별 모양"
+msgstr "별"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -2262,6 +2271,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "링크 복사"
 
+#. A certificate's fact: the school that gave it to its teacher or student.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr "학교"
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2433,6 +2448,21 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "이 레벨의 레슨을 절반 이상 공부하고 레벨을 마쳤다는 뜻이에요."
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
+msgstr "학교에서 이 코스의 모든 레슨을 마쳐서 받았어요."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Zoonk에서 학습을 마쳤다는 기록이며, 학점으로 인정되지는 않아요."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "이 코스의 모든 레슨을 마쳐서 받았어요. 학습 시간은 레슨에서 실제로 보낸 시간만 계산하고, 페이지를 열어 둔 시간은 포함하지 않아요."
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "이 레벨의 모든 레슨과 퀴즈를 완료하면 받을 수 있어요."
@@ -2441,11 +2471,6 @@ msgstr "이 레벨의 모든 레슨과 퀴즈를 완료하면 받을 수 있어�
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "이 계획의 모든 레슨과 퀴즈를 완료하면 받을 수 있어요."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Zoonk에서 학습을 마쳤다는 기록이며, 학점으로 인정되지는 않아요."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -2486,6 +2511,7 @@ msgstr "인증서"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "{page} 화면으로 돌아가기"
@@ -2572,15 +2598,15 @@ msgid "Post on"
 msgstr "게시할 곳"
 
 #: src/certificates/certificate-sharing.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "인쇄"
+
+#: src/certificates/certificate-sharing.tsx
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "공유"
-
-#: src/certificates/certificate-sharing.tsx
-msgctxt "CXRlIo"
-msgid "Print"
-msgstr "인쇄"
 
 #: src/certificates/certificate-sharing.tsx
 msgctxt "L2bkq_"
@@ -3826,7 +3852,7 @@ msgstr "공식 시험 결과가 나오면 입력해 주세요."
 #: src/exam/exam-result-section.tsx
 msgctxt "yMXlRJ"
 msgid "How did it go?"
-msgstr "시험은 어땠어요?"
+msgstr "어땠어요?"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "JoUgIU"
@@ -4921,10 +4947,12 @@ msgid ", in progress"
 msgstr ", 진행 중"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] The tab for the pages a phone's tab bar has no room for.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "더 보기"
@@ -5349,7 +5377,7 @@ msgstr "내 말로 설명하기"
 #: src/onboarding/entry/clarification-step.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
-msgstr "다른 이유가 있어요"
+msgstr "기타"
 
 #: src/language-variety/country-field.tsx
 msgctxt "LTldLR"
@@ -8776,7 +8804,7 @@ msgstr "파트 제출하기"
 #: src/mock/mock-runner-view.tsx
 msgctxt "r5QD8t"
 msgid "Stay"
-msgstr "계속 풀기"
+msgstr "계속하기"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "c8fobb"
@@ -10615,7 +10643,7 @@ msgstr "많이"
 #: src/plan/study-rows.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "켜기"
+msgstr "켜짐"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx
@@ -12529,12 +12557,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "학습 탭"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "검색"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12572,6 +12594,32 @@ msgstr "또는 구독하면 목표를 더 많이 동시에 공부할 수 있어�
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "로그아웃"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}님 계정"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "본문으로 바로 가기"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "사이드바"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "검색"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

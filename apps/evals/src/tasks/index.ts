@@ -11,6 +11,7 @@ import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
+import { changeSchoolClassTask } from "./change-school-class/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkAcademyLinesTask } from "./check-academy-lines/task";
 import { checkBrandAddressTask } from "./check-brand-address/task";
@@ -47,6 +48,7 @@ import { findDataTableTask } from "./find-data-table/task";
 import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findExamDaysTask } from "./find-exam-days/task";
+import { findFileTopicsTask } from "./find-file-topics/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findOnBrandSiteTask } from "./find-on-brand-site/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
@@ -97,6 +99,8 @@ import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
+import { matchListColumnsTask } from "./match-list-columns/task";
+import { matchSpokenAnswerTask } from "./match-spoken-answer/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -115,15 +119,21 @@ import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
+import { planSchoolUnitTask } from "./plan-school-unit/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
+import { readAsStudentTask } from "./read-as-student/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
+import { readSchoolQuestionTask } from "./read-school-question/task";
+import { readStudentWritingTask } from "./read-student-writing/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
+import { reviewSchoolClassTask } from "./review-school-class/task";
+import { reviewWritingTaskTask } from "./review-writing-task/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
@@ -134,6 +144,7 @@ import { sourceResearchPlanTask } from "./source-research-plan/task";
 import { speakingMockScenarioTask } from "./speaking-mock-scenario/task";
 import { speakingScoreTask } from "./speaking-score/task";
 import { statuteDrillsTask } from "./statute-drills/task";
+import { studentDangerTask } from "./student-danger/task";
 import { suggestProfileToolsTask } from "./suggest-profile-tools/task";
 import { teachingChaptersTask } from "./teaching-chapters/task";
 import { topicSkillNamesTask } from "./topic-skill-names/task";
@@ -141,6 +152,7 @@ import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateAcademyTask } from "./translate-academy/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
+import { translateSchoolMessageTask } from "./translate-school-message/task";
 import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { unsafePromptTask } from "./unsafe-prompt/task";
@@ -150,15 +162,36 @@ import { workFieldTask } from "./work-field/task";
 import { writeAcademyLessonsTask } from "./write-academy-lessons/task";
 import { writeBrandAcademyTask } from "./write-brand-academy/task";
 import { writeBrandCultureTask } from "./write-brand-culture/task";
+import { writeClassQuestionsTask } from "./write-class-questions/task";
 import { writeFirstStopPracticeTask } from "./write-first-stop-practice/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
+import { writeReportCommentTask } from "./write-report-comment/task";
+import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
+import { writeTestQuestionTask } from "./write-test-question/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
+import { writeWritingTaskTask } from "./write-writing-task/task";
 import { writingFeedbackTask } from "./writing-feedback/task";
 
 export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTask[] }[] = [
+  {
+    name: "Schools",
+    tasks: [
+      planSchoolUnitTask,
+      writeSchoolClassTask,
+      writeClassQuestionsTask,
+      reviewSchoolClassTask,
+      writeWritingTaskTask,
+      reviewWritingTaskTask,
+      writeTestQuestionTask,
+      readAsStudentTask,
+      readStudentWritingTask,
+      translateSchoolMessageTask,
+      matchSpokenAnswerTask,
+    ],
+  },
   {
     name: "Goals and plans",
     tasks: [
@@ -176,10 +209,16 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkBrandAddressTask,
       describeBrandTask,
       groupBrandTicketsTask,
+      matchListColumnsTask,
+      readSchoolQuestionTask,
+      changeSchoolClassTask,
+      findFileTopicsTask,
       findChangedLessonsTask,
       findOnBrandSiteTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,
+      studentDangerTask,
+      writeReportCommentTask,
       writeAcademyLessonsTask,
       writeBrandAcademyTask,
       writeBrandCultureTask,

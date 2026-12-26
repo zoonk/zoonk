@@ -15,7 +15,7 @@ const androidFiles = [
   "core/resources/src/main/res/values-night/window_colors.xml",
 ];
 
-const applePalette = "Zoonk/Resources/Assets.xcassets/Palette";
+const applePalette = "ZoonkShared/Resources/Colors.xcassets/Palette";
 
 const componentsSchema = z.record(z.string(), z.coerce.number().min(0).max(1));
 
@@ -41,7 +41,7 @@ describe("native palette generation", () => {
     ...Object.keys(contents(join(repoRoot, "apps/apple", applePalette)))
       .filter((file) => file.endsWith(".colorset/Contents.json"))
       .map((file) => join(applePalette, file)),
-    "Zoonk/Resources/Assets.xcassets/AccentColor.colorset/Contents.json",
+    "ZoonkShared/Resources/Colors.xcassets/AccentColor.colorset/Contents.json",
   ];
 
   it.each(appleColorsets)("%s stays inside Display P3 in every appearance", (file) => {
@@ -74,8 +74,8 @@ describe("native palette generation", () => {
       }
 
       for (const file of [
-        "Zoonk/DesignSystem/Radius.swift",
-        "Zoonk/Resources/Assets.xcassets/AccentColor.colorset/Contents.json",
+        "ZoonkShared/DesignSystem/Radius.swift",
+        "ZoonkShared/Resources/Colors.xcassets/AccentColor.colorset/Contents.json",
       ]) {
         expect(readFileSync(join(apple, file), "utf8")).toBe(
           readFileSync(join(repoRoot, "apps/apple", file), "utf8"),
@@ -88,7 +88,7 @@ describe("native palette generation", () => {
 
       expect(
         readFileSync(
-          join(apple, "Zoonk/Resources/Assets.xcassets/AccentColor.colorset/Contents.json"),
+          join(apple, "ZoonkShared/Resources/Colors.xcassets/AccentColor.colorset/Contents.json"),
           "utf8",
         ),
       ).toBe(readFileSync(join(apple, applePalette, "primary.colorset/Contents.json"), "utf8"));

@@ -6,18 +6,30 @@ import { parseShardSpec, partitionWeightedItems } from "../../../scripts/e2e/sha
 const DEFAULT_MODULE_WEIGHT = 25;
 
 /** Modules whose tests run in `style`, that contain no unit tests, or that only run on a device. */
-const EXCLUDED_MODULES = new Set([":baselineprofile", ":lint-checks", ":core:resources"]);
+const EXCLUDED_MODULES = new Set([
+  ":baselineprofile",
+  ":lint-checks",
+  ":core:resources",
+  ":schools:api",
+  ":schools:app",
+  ":schools:resources",
+]);
+
+/** Plain Kotlin, with one build and not a debug and a release one. */
+const JVM_MODULES = new Set([":api", ":schools:paper"]);
 
 /** Each module's test task in seconds on a CI runner; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
 const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":api": 4,
   ":app": 30,
-  ":core:data": 17,
+  ":core:data": 12,
   ":core:designsystem": 30,
   ":core:lesson": 21,
   ":core:navigation": 3,
+  ":core:question": 12,
+  ":core:runtime": 12,
   ":core:tutor": 14,
-  ":core:ui": 40,
+  ":core:ui": 30,
   ":feature:account": 28,
   ":feature:catalog": 21,
   ":feature:conversation": 40,
@@ -27,6 +39,10 @@ const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":feature:player": 93,
   ":feature:practice": 24,
   ":feature:today": 19,
+  ":schools:core": 7,
+  ":schools:enter": 4,
+  ":schools:paper": 5,
+  ":schools:today": 4,
 };
 
 export function extractModules(settingsText: string): string[] {
@@ -44,7 +60,7 @@ export function extractModules(settingsText: string): string[] {
 }
 
 export function taskForModule(modulePath: string): string {
-  return modulePath === ":api" ? ":api:test" : `${modulePath}:testDebugUnitTest`;
+  return `${modulePath}:${JVM_MODULES.has(modulePath) ? "test" : "testDebugUnitTest"}`;
 }
 
 export function partitionModuleTasks({

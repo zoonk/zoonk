@@ -105,7 +105,9 @@ fun TitledSheet(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 content = content,
             )
-            footer?.let { Column(Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN)) { it() } }
+            footer?.let {
+                Column(Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN), Arrangement.spacedBy(12.dp)) { it() }
+            }
         }
     }
 }

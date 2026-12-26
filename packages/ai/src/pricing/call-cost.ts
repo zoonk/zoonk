@@ -181,17 +181,20 @@ export function addGatewayCharge<UsageUsd extends number | undefined>({
   return usageUsd === undefined ? usageUsd : usageUsd + charge.usd;
 }
 
-/** The gateway lists a model's fast price as its own `-fast` model. */
+/** The gateway lists a model's fast and batch prices as models of their own: `-fast` and `-batch`. */
 export function findServedPricing({
   findPricing,
   model,
+  serviceTier,
   speed,
 }: {
   findPricing: (model: string) => ModelPricing | undefined;
   model: string;
+  serviceTier?: string;
   speed?: "fast";
 }): ModelPricing | undefined {
-  return (speed && findPricing(`${model}-${speed}`)) || findPricing(model);
+  const own = serviceTier === "batch" ? serviceTier : speed;
+  return (own && findPricing(`${model}-${own}`)) || findPricing(model);
 }
 
 /**
@@ -216,6 +219,7 @@ export function computeCallCostUsd({
   const pricing = findServedPricing({
     findPricing: (candidate) => getModelPricing({ at, model: candidate }),
     model,
+    serviceTier,
     speed,
   });
 

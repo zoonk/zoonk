@@ -206,6 +206,11 @@ function checkedVersion(text: MathText): MathVersion {
   });
 }
 
+/** The numbers the question was written with, for a copy that never draws new ones. */
+export function withWrittenNumbers(text: MathText): MathVersion {
+  return checkedVersion(text);
+}
+
 export function withNewNumbers({
   entry = ANY_NUMBER,
   otherSolutions,

@@ -15,7 +15,6 @@ import okhttp3.Response
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
 import okhttp3.sse.EventSources
-import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 
@@ -120,14 +119,4 @@ private fun ApiClients.openGenerationEvents(
             }
         val source = EventSources.createFactory(client).newEventSource(Request.Builder().url(url).build(), listener)
         awaitClose { source.cancel() }
-    }
-
-internal fun streamFailure(
-    t: Throwable?,
-    response: Response?,
-): ApiException =
-    when {
-        response != null && !response.isSuccessful -> apiRefusal(response.code) { response.body.string() }
-        t is IOException -> ApiException(ApiError.Network)
-        else -> ApiException(ApiError.Unavailable)
     }

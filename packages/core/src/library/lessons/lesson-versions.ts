@@ -134,15 +134,21 @@ export async function retireUnaskedQuestions(
     .where(matching.items({ id: { in: [...ids] } }));
 }
 
+/** A pinned version stays until its pin ends, however long ago it was replaced. */
 export async function deleteRetiredSteps({
   now = new Date(),
 }: { now?: Date } = {}): Promise<number> {
-  const retired = {
-    retiredAt: { lt: new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS) },
-  } satisfies Filter<"steps">;
+  const before = new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS);
 
-  await db.transaction((tx) => retireUnaskedQuestions(tx, retired));
-  const { rowCount } = await db.delete(tables.steps).where(matching.steps(retired));
+  await db.transaction((tx) => retireUnaskedQuestions(tx, { retiredAt: { lt: before } }));
+  await db.delete(tables.lessonPins).where(matching.lessonPins({ until: { lt: now } }));
+
+  const { rowCount } = await db.execute<never>(sql`
+    DELETE FROM library_steps step
+    WHERE step.retired_at < ${before}::timestamp AND NOT EXISTS (
+      SELECT 1 FROM lesson_pins pin
+      WHERE pin.lesson_id = step.lesson_id AND pin.version = step.version
+    )`);
 
   return rowCount ?? 0;
 }

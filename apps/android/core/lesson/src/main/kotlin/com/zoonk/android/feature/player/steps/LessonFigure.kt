@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.player.model.LessonDrawing
-import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.richtext.RichTable
 import com.zoonk.android.ui.richtext.RichText
@@ -19,7 +19,7 @@ val LocalAppliedFigures = compositionLocalOf<List<AppliedFigure>> { emptyList() 
 fun LessonFigure(
     drawing: LessonDrawing,
     id: String,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
 ) {
     when (drawing) {
         is LessonDrawing.Activity -> {

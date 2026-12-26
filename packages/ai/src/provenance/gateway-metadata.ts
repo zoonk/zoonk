@@ -10,7 +10,7 @@ type GatewayGenerationMetadata = {
   credential?: string;
   servedModel?: string;
   servedProvider?: string;
-  /** `flex` or `priority`; unset for the standard tier. */
+  /** `batch` for an answer a batch gave; unset for the standard tier. */
   serviceTier?: string;
   /** `fast` only when the gateway served the call fast; unset at the standard speed. */
   speed?: "fast";
@@ -27,7 +27,7 @@ const successfulModelAttemptSchema = z.object({
   success: z.literal(true),
 });
 
-const servedTierSchema = z.enum(["flex", "priority"]);
+const servedTierSchema = z.enum(["batch", "flex", "priority"]);
 
 /** AI Gateway reports cost as a decimal string ("0.0045405"); a number is accepted too. */
 const usdSchema = z

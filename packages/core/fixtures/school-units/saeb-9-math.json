@@ -1,0 +1,274 @@
+[
+  {
+    "code": "EF06MA17",
+    "question": "Quantas faces tem um prisma de base hexagonal?",
+    "reason": "São 6 faces laterais e 2 bases.",
+    "right": "8",
+    "skill": "Contar faces de prismas e pirâmides",
+    "wrong": ["6", "7", "12"]
+  },
+  {
+    "code": "EF07MA24",
+    "question": "Dois ângulos de um triângulo medem 50° e 60°. Quanto mede o terceiro?",
+    "reason": "Os três somam 180°.",
+    "right": "70°",
+    "skill": "Usar a soma dos ângulos de um triângulo",
+    "wrong": ["60°", "80°", "110°"]
+  },
+  {
+    "code": "EF06MA20",
+    "question": "Qual quadrilátero tem sempre os quatro lados iguais, mas nem sempre tem ângulos retos?",
+    "reason": "Todo quadrado é um losango, e nem todo losango é um quadrado.",
+    "right": "Losango",
+    "skill": "Reconhecer quadriláteros",
+    "wrong": ["Quadrado", "Retângulo", "Trapézio"]
+  },
+  {
+    "code": "EF06MA29",
+    "question": "Os lados de um quadrado foram dobrados. O que acontece com a área?",
+    "reason": "Dobram a largura e a altura: 2 × 2 = 4.",
+    "right": "Fica 4 vezes maior",
+    "skill": "Ampliar figuras",
+    "wrong": ["Fica 2 vezes maior", "Fica 8 vezes maior", "Não muda"]
+  },
+  {
+    "code": "EF06MA25",
+    "question": "Um ponteiro deu um quarto de volta. De quantos graus foi o giro?",
+    "reason": "Uma volta inteira tem 360°.",
+    "right": "90°",
+    "skill": "Medir giros",
+    "wrong": ["45°", "180°", "25°"]
+  },
+  {
+    "code": "EF09MA12",
+    "question": "Dois triângulos são semelhantes. Os lados do menor medem 3 cm, 4 cm e 5 cm. O menor lado do maior mede 9 cm. Quanto mede o maior lado dele?",
+    "reason": "Cada lado fica 3 vezes maior.",
+    "right": "15 cm",
+    "skill": "Comparar triângulos semelhantes",
+    "wrong": ["11 cm", "12 cm", "20 cm"]
+  },
+  {
+    "code": "EF07MA27",
+    "question": "Quanto mede cada ângulo interno de um hexágono regular?",
+    "reason": "Os seis somam 720°.",
+    "right": "120°",
+    "skill": "Medir ângulos de polígonos regulares",
+    "wrong": ["60°", "108°", "135°"]
+  },
+  {
+    "code": "EF06MA16",
+    "question": "Um ponto fica 4 unidades à direita da origem e 2 acima dela. Quais são suas coordenadas?",
+    "reason": "Primeiro vem o quanto se anda na horizontal.",
+    "right": "(4, 2)",
+    "skill": "Ler coordenadas",
+    "wrong": ["(2, 4)", "(−4, 2)", "(4, −2)"]
+  },
+  {
+    "code": "EF09MA14",
+    "question": "Uma escada de 5 m está encostada numa parede, com o pé a 3 m dela. A que altura a escada chega?",
+    "reason": "5² = 3² + 4².",
+    "right": "4 m",
+    "skill": "Usar o teorema de Pitágoras",
+    "wrong": ["2 m", "3 m", "8 m"]
+  },
+  {
+    "code": "EF07MA22",
+    "question": "Uma circunferência tem 14 cm de diâmetro. Quanto mede o raio?",
+    "reason": "O raio é a metade do diâmetro.",
+    "right": "7 cm",
+    "skill": "Conhecer a circunferência",
+    "wrong": ["14 cm", "28 cm", "44 cm"]
+  },
+  {
+    "code": "EF06MA24",
+    "question": "Um terreno retangular tem 12 m por 8 m. Quantos metros de cerca são necessários para contorná-lo?",
+    "reason": "É a soma dos quatro lados.",
+    "right": "40 m",
+    "skill": "Resolver problemas de medidas",
+    "wrong": ["20 m", "28 m", "96 m"]
+  },
+  {
+    "code": "EF07MA31",
+    "question": "Um triângulo tem 10 cm de base e 6 cm de altura. Qual é sua área?",
+    "reason": "É a metade de 10 × 6.",
+    "right": "30 cm²",
+    "skill": "Calcular a área de triângulos",
+    "wrong": ["16 cm²", "32 cm²", "60 cm²"]
+  },
+  {
+    "code": "EF07MA30",
+    "question": "Uma caixa mede 5 cm por 4 cm por 3 cm. Qual é seu volume?",
+    "reason": "O volume é o produto das três medidas.",
+    "right": "60 cm³",
+    "skill": "Calcular o volume de blocos",
+    "wrong": ["12 cm³", "47 cm³", "94 cm³"]
+  },
+  {
+    "code": "EF08MA20",
+    "question": "Quantos litros cabem em uma caixa-d’água de 2 m³?",
+    "reason": "Em 1 m³ cabem 1.000 litros.",
+    "right": "2.000 L",
+    "skill": "Relacionar litros e metros cúbicos",
+    "wrong": ["20 L", "200 L", "20.000 L"]
+  },
+  {
+    "code": "EF07MA03",
+    "question": "Qual destes números fica mais à esquerda na reta numérica?",
+    "reason": "Na reta, o menor número fica mais à esquerda.",
+    "right": "−7",
+    "skill": "Localizar números inteiros",
+    "wrong": ["−2", "0", "5"]
+  },
+  {
+    "code": "EF07MA10",
+    "question": "Entre quais números inteiros fica −1,5 na reta numérica?",
+    "reason": "−1,5 é menor que −1 e maior que −2.",
+    "right": "−2 e −1",
+    "skill": "Localizar números racionais",
+    "wrong": ["−1 e 0", "1 e 2", "−3 e −2"]
+  },
+  {
+    "code": "EF07MA04",
+    "question": "De manhã a temperatura era de −3 °C, e depois subiu 8 °C. Qual passou a ser?",
+    "reason": "−3 + 8 = 5.",
+    "right": "5 °C",
+    "skill": "Somar números inteiros",
+    "wrong": ["−11 °C", "−5 °C", "11 °C"]
+  },
+  {
+    "code": "EF06MA03",
+    "question": "Uma sala tem 6 fileiras com 7 cadeiras, e 5 delas estão quebradas. Quantas cadeiras podem ser usadas?",
+    "reason": "6 × 7 − 5 = 37.",
+    "right": "37",
+    "skill": "Resolver problemas com números naturais",
+    "wrong": ["18", "42", "47"]
+  },
+  {
+    "code": "EF06MA08",
+    "question": "Qual número decimal é igual a 3/8?",
+    "reason": "3 ÷ 8 = 0,375.",
+    "right": "0,375",
+    "skill": "Passar de fração a decimal",
+    "wrong": ["0,38", "2,66", "3,8"]
+  },
+  {
+    "code": "EF07MA08",
+    "question": "Numa turma de 30 alunos, 12 vão a pé para a escola. Que fração da turma vai a pé?",
+    "reason": "12/30 é igual a 2/5.",
+    "right": "2/5",
+    "skill": "Usar frações como parte de um todo",
+    "wrong": ["1/3", "3/5", "12/18"]
+  },
+  {
+    "code": "EF06MA07",
+    "question": "Qual fração é equivalente a 6/9?",
+    "reason": "Divida os dois termos por 3.",
+    "right": "2/3",
+    "skill": "Reconhecer frações equivalentes",
+    "wrong": ["1/3", "3/6", "6/18"]
+  },
+  {
+    "code": "EF06MA02",
+    "question": "No número 4,736, qual algarismo está na ordem dos centésimos?",
+    "reason": "Depois da vírgula vêm os décimos e, então, os centésimos.",
+    "right": "3",
+    "skill": "Conhecer as ordens decimais",
+    "wrong": ["4", "6", "7"]
+  },
+  {
+    "code": "EF07MA11",
+    "question": "Quanto é 0,6 × 0,5?",
+    "reason": "6 × 5 = 30, com duas casas decimais.",
+    "right": "0,3",
+    "skill": "Multiplicar decimais",
+    "wrong": ["0,03", "1,1", "3"]
+  },
+  {
+    "code": "EF07MA12",
+    "question": "Com 2,5 litros de suco, quantos copos de 1/4 de litro dá para encher?",
+    "reason": "Cada litro enche 4 copos.",
+    "right": "10",
+    "skill": "Resolver problemas com números racionais",
+    "wrong": ["4", "6", "8"]
+  },
+  {
+    "code": "EF09MA03",
+    "question": "Qual destes números está mais perto de √50?",
+    "reason": "7² = 49, bem perto de 50.",
+    "right": "7,1",
+    "skill": "Estimar raízes",
+    "wrong": ["5", "10", "25"]
+  },
+  {
+    "code": "EF07MA02",
+    "question": "Uma camiseta de R$ 80 está com 25% de desconto. Quanto ela custa agora?",
+    "reason": "25% de 80 é 20.",
+    "right": "R$ 60",
+    "skill": "Calcular descontos",
+    "wrong": ["R$ 20", "R$ 55", "R$ 100"]
+  },
+  {
+    "code": "EF07MA17",
+    "question": "Três pintores pintam um muro em 8 horas. No mesmo ritmo, em quanto tempo seis pintores pintam o mesmo muro?",
+    "reason": "Com o dobro de pintores, leva a metade do tempo.",
+    "right": "4 horas",
+    "skill": "Usar grandezas inversamente proporcionais",
+    "wrong": ["2 horas", "5 horas", "16 horas"]
+  },
+  {
+    "code": "EF08MA06",
+    "question": "Qual é o valor de 2x² − 3 quando x = 4?",
+    "reason": "2 × 16 − 3 = 29.",
+    "right": "29",
+    "skill": "Calcular o valor de uma expressão",
+    "wrong": ["5", "13", "61"]
+  },
+  {
+    "code": "EF09MA09",
+    "question": "Quais são as soluções de x² − 5x + 6 = 0?",
+    "reason": "2 + 3 = 5 e 2 × 3 = 6.",
+    "right": "2 e 3",
+    "skill": "Resolver equações do 2º grau",
+    "wrong": ["−2 e −3", "1 e 6", "5 e 6"]
+  },
+  {
+    "code": "EF07MA15",
+    "question": "Uma sequência começa com 5, 8, 11, 14. Qual expressão dá o termo que está na posição n?",
+    "reason": "Ela cresce de 3 em 3, e o primeiro termo é 3 × 1 + 2.",
+    "right": "3n + 2",
+    "skill": "Descrever sequências com letras",
+    "wrong": ["n + 3", "3n + 5", "5n"]
+  },
+  {
+    "code": "EF07MA18",
+    "question": "O triplo de um número, mais 4, é 25. Qual equação diz isso?",
+    "reason": "O triplo é 3x, e só depois se soma 4.",
+    "right": "3x + 4 = 25",
+    "skill": "Escrever equações do 1º grau",
+    "wrong": ["3(x + 4) = 25", "3x − 4 = 25", "x + 4 = 25"]
+  },
+  {
+    "code": "EF08MA08",
+    "question": "Num estacionamento há x carros e y motos: são 10 veículos e 28 rodas. Qual sistema diz isso?",
+    "reason": "Cada carro tem 4 rodas e cada moto tem 2.",
+    "right": "x + y = 10 e 4x + 2y = 28",
+    "skill": "Escrever sistemas de equações",
+    "wrong": ["x + y = 28 e 4x + 2y = 10", "x + y = 10 e 2x + 4y = 28", "x + y = 10 e 2x + 2y = 28"]
+  },
+  {
+    "code": "EF06MA32",
+    "question": "Uma turma leu 12 livros no 1º bimestre, 18 no 2º, 15 no 3º e 20 no 4º. Quantos livros a mais ela leu na segunda metade do ano?",
+    "reason": "Foram 30 na primeira metade e 35 na segunda.",
+    "right": "5",
+    "skill": "Resolver problemas com dados",
+    "wrong": ["2", "8", "35"]
+  },
+  {
+    "code": "EF09MA22",
+    "question": "Qual gráfico mostra melhor que parte dos alunos usa cada meio de transporte?",
+    "reason": "Cada setor é uma parte do total.",
+    "right": "De setores",
+    "skill": "Escolher o gráfico certo",
+    "wrong": ["De dispersão", "De linhas", "De caixa"]
+  }
+]

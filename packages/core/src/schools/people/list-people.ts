@@ -1,0 +1,181 @@
+import { type Filter, asc, eq, tables } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolList } from "../access/define-school-capability";
+import { getSchoolDay } from "../access/school-day";
+import { digestSecret } from "../access/seal";
+import { NAME_PARTS } from "../day/shown-name";
+import { toNumberKey } from "../imports/compare-people";
+import { toSchoolSearch } from "../official-schools/official-school";
+import { liveRole } from "../roles/role-rules";
+
+const PAGE = 60;
+const MAX_QUERY = 80;
+const MAX_SKIP = 20_000;
+
+const NAMES = { columns: { ...NAME_PARTS.columns, id: true } } as const;
+
+type Named = { calledName: string | null; familyName: string | null; givenName: string };
+
+export function toShownName({ calledName, familyName, givenName }: Named): string {
+  const first = calledName ? `${givenName} (${calledName})` : givenName;
+  return [first, familyName].filter(Boolean).join(" ");
+}
+
+const personSchema = z.object({
+  /** A student's class, a parent's children, or what someone does here. */
+  about: z.array(z.string()),
+  /** A student's first adult. */
+  family: z.string().nullable(),
+  id: z.string(),
+  name: z.string(),
+  number: z.number().nullable(),
+});
+
+/** Whose name has every word. No word is asked of anybody when nothing was typed. */
+function hasWords(query: string): Filter<"schoolPeople"> {
+  const words = toSchoolSearch(query)
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => ({ searchName: { like: `%${word}%` } }));
+
+  return words.length > 0 ? { AND: words } : {};
+}
+
+/** Every person who may be found by a name, their family's name or an official number. */
+function matches(query: string): Filter<"schoolPeople"> {
+  if (!query) {
+    return {};
+  }
+
+  const words = hasWords(query);
+
+  return {
+    OR: [
+      ...(words.AND ? [words, { adults: { adult: words } }] : []),
+      { officialNumberDigest: digestSecret(toNumberKey(query)) },
+    ],
+  };
+}
+
+export const listPeople = defineSchoolList({
+  area: "people",
+  from: ({ schoolId }) => ({ school: schoolId }),
+  input: z.strictObject({
+    kind: z.enum(["families", "staff", "students"]),
+    query: z.string().trim().max(MAX_QUERY).default(""),
+    schoolId: uuidSchema(),
+    skip: z.int().min(0).max(MAX_SKIP).default(0),
+  }),
+  name: "listPeople",
+  output: z.object({
+    counts: z.object({ families: z.number(), staff: z.number(), students: z.number() }),
+    hasMore: z.boolean(),
+    people: z.array(personSchema),
+  }),
+  run: async ({ now, reach, schools }, { kind, query, skip }) => {
+    const [{ timeZone } = { timeZone: "UTC" }] = schools;
+
+    // From the day they're put in a class, which for next year is before its first day.
+    const enrolled = {
+      OR: [{ endsOn: { isNull: true } }, { endsOn: { gte: getSchoolDay({ now, timeZone }) } }],
+    } satisfies Filter<"enrollments">;
+
+    const isOne = { mergedIntoId: { isNull: true } } as const;
+    const found = { ...matches(query), ...isOne };
+
+    // Who left is found by name, and isn't in the list.
+    const students = { ...found, enrollments: query ? true : enrolled };
+
+    const staff = { ...found, roles: liveRole(now) };
+    const parents = { adult: { ...hasWords(query), ...isOne }, child: isOne };
+    const { guardians, schoolPeople } = tables;
+
+    // The page itself, unless it's of families: the counts don't need it, so they share its trip.
+    const [families, staffCount, studentCount, people] = await Promise.all([
+      reach.guardians.select({ adultId: guardians.adultId }, parents).groupBy(guardians.adultId),
+      reach.schoolPeople.count(staff),
+      reach.schoolPeople.count(students),
+      kind === "families"
+        ? []
+        : reach.schoolPeople.findMany({
+            ...NAMES,
+            limit: PAGE,
+            offset: skip,
+            orderBy: (row) => [asc(row.searchName), asc(row.id)],
+            where: kind === "staff" ? staff : students,
+            with: {
+              adults: {
+                columns: {},
+                limit: 1,
+                orderBy: { createdAt: "asc" },
+                with: { adult: NAMES },
+              },
+              enrollments: {
+                columns: { number: true },
+                orderBy: (row) => [asc(row.kind), asc(row.startsOn)],
+                where: enrolled,
+                with: { schoolClass: { columns: { name: true } } },
+              },
+              roles: { columns: { role: true }, where: liveRole(now) },
+            },
+          }),
+    ]);
+
+    const counts = { families: families.length, staff: staffCount, students: studentCount };
+    const hasMore = counts[kind] > skip + PAGE;
+
+    if (kind === "families") {
+      const adults = await reach.guardians
+        .select(
+          {
+            calledName: schoolPeople.calledName,
+            familyName: schoolPeople.familyName,
+            givenName: schoolPeople.givenName,
+            id: schoolPeople.id,
+          },
+          parents,
+        )
+        .innerJoin(schoolPeople, eq(schoolPeople.id, guardians.adultId))
+        .groupBy(schoolPeople.id)
+        .orderBy(asc(schoolPeople.searchName), asc(schoolPeople.id))
+        .limit(PAGE)
+        .offset(skip);
+
+      const links = await reach.guardians.findMany({
+        columns: { adultId: true },
+        where: { adultId: { in: adults.map(({ id }) => id) } },
+        with: { child: NAMES },
+      });
+
+      return {
+        counts,
+        hasMore,
+        people: adults.map((adult) => ({
+          about: links
+            .filter(({ adultId }) => adultId === adult.id)
+            .map(({ child }) => toShownName(child)),
+          family: null,
+          id: adult.id,
+          name: toShownName(adult),
+          number: null,
+        })),
+      };
+    }
+
+    return {
+      counts,
+      hasMore,
+      people: people.map(({ adults, enrollments, roles, ...person }) => ({
+        about:
+          kind === "staff"
+            ? [...new Set(roles.map(({ role }) => role))]
+            : enrollments.map(({ schoolClass }) => schoolClass.name),
+        family: adults[0] ? toShownName(adults[0].adult) : null,
+        id: person.id,
+        name: toShownName(person),
+        number: kind === "staff" ? null : (enrollments[0]?.number ?? null),
+      })),
+    };
+  },
+});

@@ -9,19 +9,13 @@ import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
 import { readNoticeAgainWorkflow } from "../../src/workflows/freshness/read-notice-again-workflow";
+import { spend } from "../_utils/model-spend";
 import { compareGraphs, copyGraphs, readProductionGraphs } from "./graph-copy";
 import { compareReading } from "./reading-changes";
 
 type BlueprintWords = typeof tables.examBlueprintWords.$inferSelect;
 
-const spend = vi.hoisted(() => ({ usd: 0 }));
-
-vi.mock("@zoonk/ai/provenance/ai-generation-sink", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  captureAiGeneration: async ({ provenance }: { provenance: { costUsd?: number } }) => {
-    spend.usd += provenance.costUsd ?? 0;
-  },
-}));
+vi.mock("@zoonk/ai/provenance/ai-generation-sink", () => import("../_utils/model-spend"));
 
 const dropped = vi.hoisted(() => [] as string[]);
 

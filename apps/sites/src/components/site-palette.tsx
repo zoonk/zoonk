@@ -31,7 +31,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { safeAsync } from "@zoonk/utils/error";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { BookOpenIcon, type LucideIcon, PackageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { usePathname } from "next/navigation";
@@ -91,8 +91,11 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
   }));
 
   const words = query.trim();
-  const wanted = normalizeString(words);
-  const pages = [...own, ...company].filter((page) => normalizeString(page.label).includes(wanted));
+  const wanted = normalizeForSearch(words);
+
+  const pages = [...own, ...company].filter((page) =>
+    normalizeForSearch(page.label).includes(wanted),
+  );
 
   const groups: Group[] = [
     { items: pages, label: t("Pages") },

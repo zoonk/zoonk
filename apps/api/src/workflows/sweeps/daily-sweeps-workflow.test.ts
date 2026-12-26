@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { recordSourceChangeNotice } from "@zoonk/core/library/sources/source-change-notices";
+import { workInSchool } from "@zoonk/core/schools/access/work-in-school";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { evaluationRunFixture } from "@zoonk/testing/fixtures/evaluation-runs";
@@ -271,6 +272,37 @@ describe(dailySweepsWorkflow, () => {
     );
 
     expect(result.checks).toBeGreaterThanOrEqual(1);
+  });
+
+  it("forgets a list a school brought once its month to undo it is over", async () => {
+    const { id } = await organizationFixture();
+    const old = new Date(Date.now() - 31 * MS_PER_DAY);
+
+    await db
+      .insert(tables.schools)
+      .values({ id, name: "Riverbend School", place: "US", timeZone: "UTC" });
+
+    await workInSchool(id, async ({ db: client }) => {
+      const list = foundRow(
+        await client
+          .insert(tables.schoolImports)
+          .values({ content: "", fileName: "list.csv", savedAt: old, state: "saved" })
+          .returning(),
+      );
+
+      await client
+        .insert(tables.schoolDues)
+        .values({ dueAt: old, kind: "forgetList", rowId: list.id });
+    });
+
+    await dailySweepsWorkflow(scheduledRun());
+
+    await expect(
+      workInSchool(id, async ({ db: client }) => [
+        await client.$count(tables.schoolImports),
+        await client.$count(tables.schoolDues),
+      ]),
+    ).resolves.toStrictEqual([0, 0]);
   });
 
   it("starts the follow-ups of learners whose owed work no run took", async () => {

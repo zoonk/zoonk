@@ -1,12 +1,10 @@
 "use client";
 
-import { BusyIcon } from "@zoonk/ui/components/button";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MapIcon, SearchIcon, SunIcon } from "lucide-react";
+import { MapIcon, SunIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../_utils/locale";
 import { BuddyArt } from "../buddies/buddy-art";
@@ -23,6 +21,7 @@ import {
   TabBarSlot,
   TabBarTitle,
 } from "./tab-bar";
+import { TabBarSearch } from "./tab-bar-search";
 
 /** Undefined until the learner’s own buddy is known. */
 type TabBuddy = LearnBuddy | null | undefined;
@@ -189,32 +188,6 @@ export function LearnSideNavigation(props: LearnNavigationProps) {
         ))}
       </ul>
     </nav>
-  );
-}
-
-function TabBarSearch({ onSearch }: { onSearch: () => void }) {
-  const t = useExtracted();
-
-  return (
-    <button
-      aria-haspopup="dialog"
-      aria-keyshortcuts={shortcutKeys("search")}
-      className={TAB_BAR_ITEM_CLASS}
-      onClick={onSearch}
-      type="button"
-    >
-      <TabBarIcon>
-        <BusyIcon>
-          <SearchIcon aria-hidden="true" className="size-5" />
-        </BusyIcon>
-      </TabBarIcon>
-      <TabBarTitle>
-        {t({
-          description: "The search item at the end of the phone's tab bar, after the tabs.",
-          message: "Search",
-        })}
-      </TabBarTitle>
-    </button>
   );
 }
 

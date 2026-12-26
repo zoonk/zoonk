@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type TransactionClient, asc, db } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, type tables } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import {
   CURRENT_STEPS,
@@ -20,12 +20,12 @@ export const playableStepInclude = {
   },
 } as const;
 
-export function ownExplanationItems(userId: string) {
+export function ownExplanationItems(userId: string | null) {
   return {
     columns: { id: true },
     limit: 1,
     orderBy: { id: "asc" as const },
-    where: { plan: { goal: { kind: "explain" as const, userId } } },
+    where: userId ? { plan: { goal: { kind: "explain" as const, userId } } } : { id: { in: [] } },
   };
 }
 
@@ -60,7 +60,8 @@ function lessonVersion({
   version,
 }: {
   lessonId: string;
-  userId: string;
+  /** Null when an organization gave the lesson, which is what lets its people read it. */
+  userId: string | null;
   version: number | null;
 }) {
   return {
@@ -68,7 +69,7 @@ function lessonVersion({
     where: {
       id: lessonId,
       ...(version === null && { contentStatus: "completed" as const }),
-      ...libraryRowsVisibleTo(userId),
+      ...(userId && libraryRowsVisibleTo(userId)),
     },
   };
 }
@@ -206,6 +207,30 @@ export function findSittingVersion({
   });
 }
 
+function stepRowInclude(userId: string | null) {
+  return {
+    with: {
+      ...playableStepInclude.with,
+      lesson: {
+        columns: {
+          id: true,
+          language: true,
+          level: true,
+          sentenceOrdersAttempts: true,
+          targetLanguage: true,
+        },
+        with: {
+          planItems: ownExplanationItems(userId),
+          skills: {
+            columns: { skillId: true },
+            orderBy: (row: typeof tables.lessonSkills) => [asc(row.createdAt), asc(row.skillId)],
+          },
+        },
+      },
+    },
+  } as const;
+}
+
 /** Recording still requires an open run of a published lesson. */
 export async function findPlayableStepRows({
   stepIds,
@@ -221,32 +246,21 @@ export async function findPlayableStepRows({
   }
 
   return tx.query.steps.findMany({
+    ...stepRowInclude(userId),
     where: { id: { in: [...stepIds] }, ...stepsPlayableBy(userId) },
-    with: {
-      ...playableStepInclude.with,
-      lesson: {
-        columns: {
-          id: true,
-          language: true,
-          level: true,
-          sentenceOrdersAttempts: true,
-          targetLanguage: true,
-        },
-        with: {
-          planItems: ownExplanationItems(userId),
-          skills: {
-            columns: { skillId: true },
-            orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
-          },
-        },
-      },
-    },
   });
 }
 
 export async function findPlayableStepRow({ stepId, userId }: { stepId: string; userId: string }) {
   const [row] = await findPlayableStepRows({ stepIds: [stepId], userId });
   return row ?? null;
+}
+
+/** For a lesson an organization gave: whoever calls checks that the person's own record is on this version. */
+export function findGivenStepRow(stepId: string) {
+  return db.query.steps
+    .findFirst({ ...stepRowInclude(null), where: { id: stepId, staged: false } })
+    .then((row) => row ?? null);
 }
 
 /** Untagged screens train the lesson's first skill, so misses remain schedulable in the notebook. */

@@ -90,17 +90,24 @@ test("the CLI fails for a violation and allows the shared module", () => {
 
   try {
     mkdirSync(path.join(temporary, "scripts"));
-    mkdirSync(path.join(temporary, "Zoonk/Features/Plan"), { recursive: true });
+    mkdirSync(path.join(temporary, "Zoonk"));
+    mkdirSync(path.join(temporary, "ZoonkShared/DesignSystem"), { recursive: true });
     const checker = path.join(temporary, "scripts/check-formatting.mts");
     const rules = path.join(temporary, "scripts/formatting-rules.mts");
     writeFileSync(checker, readFileSync(new URL("check-formatting.mts", import.meta.url)));
+
+    writeFileSync(
+      path.join(temporary, "scripts/app-sources.mts"),
+      readFileSync(new URL("app-sources.mts", import.meta.url)),
+    );
+
     writeFileSync(rules, readFileSync(new URL("formatting-rules.mts", import.meta.url)));
     writeFileSync(path.join(temporary, "Zoonk/Screen.swift"), "DateFormatter()");
 
     expect(spawnSync(process.execPath, [checker]).status).toBe(1);
 
     rmSync(path.join(temporary, "Zoonk/Screen.swift"));
-    writeFileSync(path.join(temporary, "Zoonk", FORMATTING_MODULE), "DateFormatter()");
+    writeFileSync(path.join(temporary, "ZoonkShared", FORMATTING_MODULE), "DateFormatter()");
 
     expect(spawnSync(process.execPath, [checker]).status).toBe(0);
   } finally {

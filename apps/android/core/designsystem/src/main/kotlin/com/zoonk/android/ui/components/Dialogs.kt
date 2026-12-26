@@ -101,6 +101,9 @@ fun DatePickerDialog(
 @Composable
 fun TimeOfDayDialog(
     initial: LocalTime,
+    title: String = stringResource(R.string.reminders_time_title),
+    done: String = stringResource(R.string.reminders_save),
+    cancel: String = stringResource(R.string.reminders_cancel),
     onPick: (LocalTime) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -116,10 +119,10 @@ fun TimeOfDayDialog(
                     onPick(LocalTime.of(state.hour, state.minute))
                     onDismiss()
                 },
-            ) { Text(stringResource(R.string.reminders_save)) }
+            ) { Text(done) }
         },
-        title = { BalancedTitle { Text(stringResource(R.string.reminders_time_title)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.reminders_cancel)) } },
+        title = { BalancedTitle { Text(title) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(cancel) } },
     ) {
         WindowAt(place)
         val colors = MaterialTheme.colorScheme

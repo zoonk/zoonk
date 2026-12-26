@@ -1,33 +1,13 @@
-import { sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import {
-  EMAIL_BUTTON_STYLE,
-  EMAIL_MONO_FONT,
-  EMAIL_MUTED_COLOR,
-  EMAIL_TEXT_STYLE,
-} from "./email-style";
+  emailButton,
+  emailCode,
+  emailNote,
+  emailText,
+  fillWords,
+  sendStyledEmail,
+} from "./email-parts";
 import { getRequestTranslation, getTranslation } from "./translations/get-translations";
-
-function fill(text: string, values: Record<string, string>): string {
-  return text.replaceAll(/\{(?<name>\w+)\}/gu, (slot, name: string) => values[name] ?? slot);
-}
-
-function quiet(text: string): string {
-  return `<p style="margin:0;font-size:12px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(text)}</p>`;
-}
-
-async function send(email: { html: string; replyTo?: string; subject: string; to: string }) {
-  const { error } = await sendEmail({
-    htmlBody: `<div style="${EMAIL_TEXT_STYLE}">${email.html}</div>`,
-    replyTo: email.replyTo,
-    subject: email.subject,
-    to: email.to,
-  });
-
-  if (error) {
-    throw error;
-  }
-}
 
 /** Replies go nowhere: a help desk that turns mail into tickets can't answer with the code in it. */
 export async function sendBrandClaimCode({
@@ -49,13 +29,16 @@ export async function sendBrandClaimCode({
 }): Promise<void> {
   const t = await getRequestTranslation();
   const words = proves === "page" ? t.brandClaimCodeIntro : t.brandWebsiteCodeIntro;
-  const intro = escapeHtml(fill(words, { domain }));
   const facts = [t.brandClaimCodeExpiry, ...(signsIn ? [t.brandClaimCodeSignsIn] : [])].join(" ");
 
-  await send({
-    html: `<p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${intro}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${code}</p><p style="margin:0 0 24px">${escapeHtml(facts)}</p>${quiet(t.brandClaimCodeDisclaimer)}`,
+  await sendStyledEmail({
+    parts: [
+      emailCode(fillWords(words, { domain }), code),
+      `<p style="margin:0 0 24px">${escapeHtml(facts)}</p>`,
+      emailNote(t.brandClaimCodeDisclaimer),
+    ],
     replyTo,
-    subject: fill(t.brandClaimCodeSubject, { code, domain }),
+    subject: fillWords(t.brandClaimCodeSubject, { code, domain }),
     to,
   });
 }
@@ -95,17 +78,15 @@ export async function sendBrandClaimNews({
 }): Promise<void> {
   const t = await getTranslation(language);
   const values = { company, domain, email };
-  const body = escapeHtml(fill(t[NEWS[news].body], values));
 
-  const plan = planEnded
-    ? `<p style="margin:0 0 20px">${escapeHtml(t.brandClaimLostPlan)}</p>`
-    : "";
-
-  const open = `<p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(t.brandClaimOpen)}</a></p>`;
-
-  await send({
-    html: `<p style="margin:0 0 20px">${body}</p>${plan}${open}${quiet(t.brandClaimQuestions)}`,
-    subject: fill(t[NEWS[news].subject], values),
+  await sendStyledEmail({
+    parts: [
+      emailText(fillWords(t[NEWS[news].body], values)),
+      ...(planEnded ? [emailText(t.brandClaimLostPlan)] : []),
+      emailButton(t.brandClaimOpen, url),
+      emailNote(t.brandClaimQuestions),
+    ],
+    subject: fillWords(t[NEWS[news].subject], values),
     to,
   });
 }

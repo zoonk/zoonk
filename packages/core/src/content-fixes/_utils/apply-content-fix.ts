@@ -3,6 +3,7 @@ import { type Filter, type TransactionClient, db, eq, foundRow, sql, tables } fr
 import { sitePageTags } from "../../brands/sites/get-site";
 import {
   COURSE_LIST_CACHE_TAG,
+  SCHOOL_LIBRARY_CACHE_TAG,
   getCourseCacheTag,
   getCourseCurriculumCacheTag,
   getCourseRouteCacheTag,
@@ -46,6 +47,8 @@ const UNIT_TABLES = {
   levelTest: "language_level_tests",
   mediaAsset: "media_assets",
   mindMap: "mind_maps",
+  // Its own table is closed to this connection, and its handlers take their locks.
+  officialItem: "content_writings",
   organization: "organizations",
   product: "products",
   sentence: "sentences",
@@ -274,6 +277,10 @@ export async function getFixCacheTags(unit: FixUnit): Promise<string[]> {
 
   if (company) {
     return companyOf(company, unit.id);
+  }
+
+  if (unit.kind === "officialItem") {
+    return [SCHOOL_LIBRARY_CACHE_TAG];
   }
 
   if (unit.kind === "source") {

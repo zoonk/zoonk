@@ -1,5 +1,4 @@
 import { BeingReadSpinner } from "@/components/being-read-spinner";
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { DocumentActions } from "@/components/dashboard/sources/document-actions";
@@ -17,6 +16,7 @@ import {
 } from "@zoonk/core/brands/documents/list-brand-documents";
 import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { getExtracted } from "next-intl/server";
@@ -25,11 +25,11 @@ import { Suspense } from "react";
 type Props = PageProps<"/[host]/[lang]/dashboard/sources/[sourceId]">;
 type Read = Extract<Awaited<ReturnType<typeof getBrandDocument>>, { status: "ready" }>;
 
-async function BackToSources(page: Omit<React.ComponentProps<typeof DashboardChildPage>, "back">) {
+async function BackToSources(page: Omit<React.ComponentProps<typeof PlaceChildPage>, "back">) {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/sources", label: t({ id: "companySources", message: "Sources" }) }}
       {...page}
     />

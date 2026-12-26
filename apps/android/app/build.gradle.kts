@@ -1,38 +1,12 @@
-import com.android.build.api.artifact.ScopedArtifact
-import com.android.build.api.variant.ScopedArtifacts
-import java.util.Properties
+import com.zoonk.buildlogic.packageLocalApi
 
 plugins {
     id("zoonk.android.application")
+    id("zoonk.android.compose")
     alias(libs.plugins.aboutlibraries.android)
     alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.sentry.android)
 }
-
-abstract class WriteLocalApiBaseUrlTask : DefaultTask() {
-    @get:Input
-    abstract val apiBaseUrl: Property<String>
-
-    @get:OutputDirectory
-    abstract val outputDirectory: DirectoryProperty
-
-    @TaskAction
-    fun write() {
-        val file = outputDirectory.file("zoonk-local-api.properties").get().asFile
-        file.parentFile.mkdirs()
-        file.writeText("apiBaseUrl=${apiBaseUrl.get()}\n")
-    }
-}
-
-// Written by `pnpm dev`; without it, `pnpm dev:direct`'s port.
-// Appended to debug APK Java resources only so per-worktree API URLs never invalidate
-// `:app:compileDebugKotlin` or `:app:testDebugUnitTest` build caches.
-val localApiBaseUrl =
-    providers
-        .fileContents(isolated.rootProject.projectDirectory.file("local-development.properties"))
-        .asText
-        .map { Properties().apply { load(it.reader()) }.getProperty("apiBaseUrl") }
-        .orElse("http://localhost:4000")
 
 // Firebase's config for study reminder pushes, from the project's console with com.zoonk and com.zoonk.debug
 // registered. Builds without it start no Firebase, and turning push on fails as offline would.
@@ -119,33 +93,7 @@ android {
     }
 }
 
-androidComponents {
-    onVariants { variant ->
-        val suffix = variant.name.replaceFirstChar { it.uppercase() }
-        val manifestMerge = tasks.named { it == "process${suffix}MainManifest" }
-
-        // AGP writes absolute source paths into the merge report and blame file (zoonk/zoonk#2318).
-        manifestMerge.configureEach {
-            inputs.property("manifestSourceRoot", layout.projectDirectory.asFile.absolutePath)
-        }
-
-        // AGP 9.5 tracks only the paths to the merged manifest and report. https://issuetracker.google.com/issues/582928429
-        tasks.named { it == "lintReport$suffix" || it == "lintVitalReport$suffix" }.configureEach {
-            inputs.files(manifestMerge).withPropertyName("manifestMergeOutputs")
-        }
-    }
-
-    onVariants(selector().withBuildType("debug")) { variant ->
-        val writeLocalApiBaseUrl =
-            tasks.register<WriteLocalApiBaseUrlTask>("write${variant.name.replaceFirstChar(Char::uppercase)}LocalApiBaseUrl") {
-                apiBaseUrl.set(localApiBaseUrl)
-            }
-        variant.artifacts
-            .forScope(ScopedArtifacts.Scope.PROJECT)
-            .use(writeLocalApiBaseUrl)
-            .toAppend(ScopedArtifact.JAVA_RES, WriteLocalApiBaseUrlTask::outputDirectory)
-    }
-}
+packageLocalApi()
 
 check(!file("src/main/resources").exists()) {
     "apps/android/app/src/main/resources is excluded from debug unit-test classpaths; move shared resources to res/ or assets/."
@@ -182,12 +130,12 @@ aboutLibraries {
 }
 
 dependencies {
-    // First, so our strings that replace a library's (close_sheet) win the resource merge.
-    implementation(project(":core:resources"))
     implementation(project(":core:navigation"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:lesson"))
+    implementation(project(":core:question"))
+    implementation(project(":core:runtime"))
     implementation(project(":core:tutor"))
     implementation(project(":core:ui"))
     implementation(project(":feature:account"))
@@ -200,24 +148,14 @@ dependencies {
     implementation(project(":feature:practice"))
     implementation(project(":feature:player"))
     implementation(project(":feature:today"))
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.annotation)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-
-    val composeBom = platform(libs.androidx.compose.bom)
-    implementation(composeBom)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-    implementation(libs.androidx.compose.ui.tooling.preview)
 
     // Navigation, routes and the adaptive shell.
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigationevent.compose)
-    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.play.review)
 
@@ -235,22 +173,13 @@ dependencies {
     // Product analytics.
     implementation(libs.posthog.android)
 
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.leakcanary.android)
 
     testImplementation(testFixtures(project(":core:data")))
     testImplementation(testFixtures(project(":core:designsystem")))
     testImplementation(testFixtures(project(":core:navigation")))
-    testImplementation(composeBom)
-    testImplementation(libs.androidx.compose.ui.test.junit4)
-    testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.okhttp.mockwebserver3)
 
-    androidTestImplementation(composeBom)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.test.ext.junit)

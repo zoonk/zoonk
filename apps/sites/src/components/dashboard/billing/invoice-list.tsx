@@ -11,9 +11,9 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { RowOutside } from "@zoonk/ui/components/row-chevron";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { ExternalLinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { usePrice } from "./use-price";
@@ -46,7 +46,7 @@ function InvoiceRow({ day, invoice }: { day: string; invoice: CompanyInvoice }) 
       target="_blank"
     >
       {content}
-      <ExternalLinkIcon aria-hidden="true" className="text-faint size-4 shrink-0 self-center" />
+      <RowOutside />
     </a>
   ) : (
     <ListRow>{content}</ListRow>

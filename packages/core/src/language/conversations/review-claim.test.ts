@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
-import { db, foundRow, sql } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
+import { executeTestDdl } from "@zoonk/db/test-database";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { taskResult } from "@zoonk/testing/task-result";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -69,29 +70,25 @@ async function failSettling({ failures, userId }: { failures: number; userId: st
   const trigger = `settle_fault_trigger_${suffix}`;
 
   onTestFinished(async () => {
-    await db.execute(sql.raw(`DROP TRIGGER IF EXISTS ${trigger} ON learning_events`));
-    await db.execute(sql.raw(`DROP FUNCTION IF EXISTS ${fault}()`));
-    await db.execute(sql.raw(`DROP SEQUENCE IF EXISTS ${sequence}`));
+    await executeTestDdl(`DROP TRIGGER IF EXISTS ${trigger} ON learning_events`);
+    await executeTestDdl(`DROP FUNCTION IF EXISTS ${fault}()`);
+    await executeTestDdl(`DROP SEQUENCE IF EXISTS ${sequence}`);
   });
 
   /** Names hold only a fixed prefix and UUID hex; DDL can't bind identifiers as values. */
-  await db.execute(sql.raw(`CREATE SEQUENCE ${sequence}`));
+  await executeTestDdl(`CREATE SEQUENCE ${sequence}`);
 
-  await db.execute(
-    sql.raw(`CREATE FUNCTION ${fault}() RETURNS trigger LANGUAGE plpgsql AS $fault$
+  await executeTestDdl(`CREATE FUNCTION ${fault}() RETURNS trigger LANGUAGE plpgsql AS $fault$
     BEGIN
       IF NEW.user_id = '${userId}'::uuid AND nextval('${sequence}') <= ${failures} THEN
         RAISE EXCEPTION 'Test-owned settlement failure';
       END IF;
       RETURN NEW;
     END
-  $fault$`),
-  );
+  $fault$`);
 
-  await db.execute(
-    sql.raw(
-      `CREATE TRIGGER ${trigger} BEFORE INSERT ON learning_events FOR EACH ROW EXECUTE FUNCTION ${fault}()`,
-    ),
+  await executeTestDdl(
+    `CREATE TRIGGER ${trigger} BEFORE INSERT ON learning_events FOR EACH ROW EXECUTE FUNCTION ${fault}()`,
   );
 }
 

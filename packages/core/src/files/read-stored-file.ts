@@ -7,7 +7,8 @@ export type StoredFile = { data: Uint8Array; mediaType: string };
 
 const DEFAULT_MEDIA_TYPE = "application/octet-stream";
 
-async function readPrivateFile(pathname: string): Promise<StoredFile> {
+/** Reads one by its path in the private store, which no address opens. */
+export async function readPrivateFile(pathname: string): Promise<StoredFile> {
   const result = await get(pathname, {
     access: "private",
     useCache: false,

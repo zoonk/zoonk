@@ -1,0 +1,351 @@
+import { type Filter, asc, eq, foundRow, matching, tables } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { type SchoolFacts } from "../access/school-facts";
+import { NAME_PARTS } from "../day/shown-name";
+import { readEmails, readPhones, showAddress } from "../imports/read-contacts";
+import { pickLanguage } from "../messages/read-message";
+import { liveRole } from "../roles/role-rules";
+import { readHomeAddress } from "./home-address";
+import { toShownName } from "./list-people";
+import { toNameFields } from "./person-fields";
+import { listPersonIds } from "./person-ids";
+
+const MAX_NAME = 120;
+const MAX_RELATION = 40;
+const NAMES = { columns: { ...NAME_PARTS.columns, id: true } } as const;
+const name = z.string().trim().min(1).max(MAX_NAME);
+const relation = z.string().trim().min(1).max(MAX_RELATION);
+const onChild = z.strictObject({ personId: uuidSchema() });
+const target = ({ personId }: { personId: string }) => ({ person: personId });
+
+const contactSchema = z.object({
+  address: z.string(),
+  channel: z.enum(["call", "email", "text", "whatsapp"]),
+  id: z.string(),
+  isStopped: z.boolean(),
+  language: z.string(),
+  /** The address as people write it: "(503) 555-0123". */
+  shown: z.string(),
+});
+
+const CONTACTS = {
+  columns: { address: true, channel: true, id: true, language: true, stoppedAt: true },
+  orderBy: { createdAt: "asc" },
+} as const;
+
+type ContactRow = Omit<z.output<typeof contactSchema>, "isStopped" | "language" | "shown"> & {
+  language: string | null;
+  stoppedAt: Date | null;
+};
+
+/** Each with the language we'd write to them in, so the office sees it before the first message. */
+function toContacts({
+  contacts,
+  person,
+  school,
+}: {
+  contacts: ContactRow[];
+  person: { languages: string[] };
+  school: SchoolFacts;
+}) {
+  const language = pickLanguage({ contacts, person, school });
+
+  return contacts.map(({ stoppedAt, ...contact }) => ({
+    ...contact,
+    isStopped: stoppedAt !== null,
+    language: contact.language ?? language,
+    shown: showAddress({ address: contact.address, place: school.place }),
+  }));
+}
+
+/** How to reach someone: a student's adults, or an adult's own phones. What each may do is `seeCustody`. */
+export const seeContacts = defineSchoolRead({
+  area: "contacts",
+  input: onChild,
+  name: "seeContacts",
+  output: z.object({
+    adults: z.array(
+      z.object({
+        contacts: z.array(contactSchema),
+        id: z.string(),
+        name: z.string(),
+        relation: z.string(),
+      }),
+    ),
+    /** Where a student lives. */
+    homeAddress: z.string().nullable(),
+    own: z.array(contactSchema),
+  }),
+  run: async ({ db, school }, { personId }) => {
+    const ids = await listPersonIds(db, personId);
+
+    const guardians = await db.query.guardians.findMany({
+      columns: { relation: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { childId: { in: ids } },
+      with: {
+        adult: { columns: { ...NAMES.columns, languages: true }, with: { contacts: CONTACTS } },
+      },
+    });
+
+    const own = await db.query.contacts.findMany({ ...CONTACTS, where: { personId: { in: ids } } });
+
+    const person = foundRow(
+      await db.query.schoolPeople.findFirst({
+        columns: { languages: true },
+        where: { id: personId },
+      }),
+    );
+
+    const adults = [...new Map(guardians.map((one) => [one.adult.id, one])).values()];
+
+    return {
+      adults: adults.map(({ adult, relation: said }) => ({
+        contacts: toContacts({ contacts: adult.contacts, person: adult, school }),
+        id: adult.id,
+        name: toShownName(adult),
+        relation: said,
+      })),
+      homeAddress: await readHomeAddress(db, personId),
+      own: toContacts({ contacts: own, person, school }),
+    };
+  },
+  target,
+});
+
+const custodySchema = z.object({
+  getsMessages: z.boolean(),
+  mayPickUp: z.boolean(),
+  maySee: z.boolean(),
+  relation: z.string(),
+});
+
+/** What each adult may do for this child. Few may open it, and each opening is in the history. */
+export const seeCustody = defineSchoolRead({
+  area: "custody",
+  input: onChild,
+  name: "seeCustody",
+  output: z.array(custodySchema.extend({ id: z.string(), name: z.string() })),
+  run: async ({ db }, { personId }) => {
+    const guardians = await db.query.guardians.findMany({
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { childId: { in: await listPersonIds(db, personId) } },
+      with: { adult: NAMES },
+    });
+
+    return guardians.map(({ adult, getsMessages, mayPickUp, maySee, relation: said }) => ({
+      getsMessages,
+      id: adult.id,
+      mayPickUp,
+      maySee,
+      name: toShownName(adult),
+      relation: said,
+    }));
+  },
+  target,
+});
+
+/**
+ * Changes what one adult may do for one child. It holds from this moment: every page they open and every
+ * message on its way reads it again.
+ */
+export const changeCustody = defineSchoolChange({
+  alsoChanges: ["contacts", "messages", "people"],
+  area: "custody",
+  input: onChild.extend({ adultId: uuidSchema(), ...custodySchema.shape, relation }),
+  name: "changeCustody",
+  output: z.object({}),
+  run: async ({ db }, { adultId, personId, ...custody }) => {
+    const ids = await listPersonIds(db, personId);
+    const links = await db.query.guardians.findMany({ where: { adultId, childId: { in: ids } } });
+    const [before] = links;
+
+    if (!before) {
+      return refuse("notFound");
+    }
+
+    await db
+      .update(tables.guardians)
+      .set(custody)
+      .where(matching.guardians({ id: { in: links.map(({ id }) => id) } }));
+
+    const { getsMessages, mayPickUp, maySee, relation: said } = before;
+
+    return {
+      after: { adultId, ...custody },
+      before: { adultId, getsMessages, mayPickUp, maySee, relation: said },
+      output: {},
+    };
+  },
+  target,
+});
+
+/** Another adult for a child: someone the school has, such as a brother's mother, or someone new. */
+export const addGuardian = defineSchoolChange({
+  alsoChanges: ["contacts", "people"],
+  area: "custody",
+  input: onChild.extend({
+    ...custodySchema.shape,
+    adult: z.union([
+      z.strictObject({ id: uuidSchema() }),
+      z.strictObject({ familyName: name.nullable().default(null), givenName: name }),
+    ]),
+    relation,
+  }),
+  name: "addGuardian",
+  output: z.object({ adultId: z.string() }),
+  run: async ({ db, reach }, { adult, personId, ...custody }) => {
+    const known =
+      "id" in adult
+        ? await reach.schoolPeople.findFirst({ where: { id: adult.id } })
+        : foundRow(
+            await db
+              .insert(tables.schoolPeople)
+              .values(toNameFields({ ...adult, calledName: null }))
+              .returning(),
+          );
+
+    if (!known || known.id === personId) {
+      return refuse("notFound");
+    }
+
+    const count =
+      (
+        await db
+          .insert(tables.guardians)
+          .values({ ...custody, adultId: known.id, childId: personId })
+          .onConflictDoNothing()
+      ).rowCount ?? 0;
+
+    return count === 1
+      ? { after: { ...custody, adultId: known.id }, before: null, output: { adultId: known.id } }
+      : refuse("alreadyThere");
+  },
+  target,
+});
+
+/** Takes an adult off a child. The adult stays, with their other children. */
+export const removeGuardian = defineSchoolChange({
+  alsoChanges: ["contacts", "messages", "people"],
+  area: "custody",
+  input: onChild.extend({ adultId: uuidSchema() }),
+  name: "removeGuardian",
+  output: z.object({}),
+  run: async ({ db }, { adultId, personId }) => {
+    const where = {
+      adultId,
+      childId: { in: await listPersonIds(db, personId) },
+    } satisfies Filter<"guardians">;
+
+    const before = await db.query.guardians.findFirst({ where });
+
+    if (!before) {
+      return refuse("notFound");
+    }
+
+    await db.delete(tables.guardians).where(matching.guardians(where));
+    const { getsMessages, mayPickUp, maySee, relation: said } = before;
+
+    return {
+      after: { adultId: null },
+      before: { adultId, getsMessages, mayPickUp, maySee, relation: said },
+      output: {},
+    };
+  },
+  target,
+});
+
+const MAX_ADDRESS = 200;
+
+/** A phone or an address, read as the school's country writes them. */
+export const addContact = defineSchoolChange({
+  alsoChanges: ["messages"],
+  area: "contacts",
+  input: onChild.extend({
+    address: z.string().trim().min(1).max(MAX_ADDRESS),
+    language: z.string().min(2).max(10).nullable().default(null),
+  }),
+  name: "addContact",
+  output: z.object({ contactId: z.string() }),
+  run: async ({ db, now, school }, { address, language, personId }) => {
+    const isStaff = await db.$count(
+      tables.schoolRoles,
+      matching.schoolRoles({ ...liveRole(now), personId }),
+    );
+
+    if (!school.keepsRecords && isStaff === 0) {
+      return refuse("practiceSpace");
+    }
+
+    const [found] = [
+      ...readEmails(address),
+      ...readPhones({ place: school.place, text: address }).contacts,
+    ];
+
+    if (!found) {
+      return refuse("unreadable");
+    }
+
+    const key = { ...found, personId };
+
+    await db
+      .insert(tables.contacts)
+      .values({ ...key, language })
+      .onConflictDoNothing();
+
+    const contact = foundRow(
+      await db
+        .update(tables.contacts)
+        .set({ returnedAt: null, stoppedAt: null, ...(language && { language }) })
+        .where(matching.contacts(key))
+        .returning(),
+    );
+
+    return {
+      after: { address: found.address, channel: found.channel, language },
+      before: null,
+      output: { contactId: contact.id },
+    };
+  },
+  target,
+});
+
+/**
+ * Nothing more goes there, and whatever device proved it was them with it is out. The row stays, so an import
+ * doesn't bring it back as new.
+ */
+export const stopContact = defineSchoolChange({
+  alsoChanges: ["messages"],
+  area: "contacts",
+  input: onChild.extend({ contactId: uuidSchema(), isStopped: z.boolean().default(true) }),
+  name: "stopContact",
+  output: z.object({}),
+  run: async ({ db, now }, { contactId, isStopped, personId }) => {
+    const contact = await db.query.contacts.findFirst({ where: { id: contactId, personId } });
+
+    if (!contact) {
+      return refuse("notFound");
+    }
+
+    foundRow(
+      await db
+        .update(tables.contacts)
+        .set({ stoppedAt: isStopped ? now : null })
+        .where(eq(tables.contacts.id, contactId))
+        .returning({ id: tables.contacts.id }),
+    );
+
+    if (isStopped) {
+      await db.delete(tables.schoolSessions).where(eq(tables.schoolSessions.contactId, contactId));
+    }
+
+    return {
+      after: { address: contact.address, isStopped },
+      before: { address: contact.address, isStopped: contact.stoppedAt !== null },
+      output: {},
+    };
+  },
+  target,
+});

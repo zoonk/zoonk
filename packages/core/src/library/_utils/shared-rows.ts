@@ -63,6 +63,53 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
   });
 }
 
+/** What these skills lean on that isn't one of them: what somebody should bring from before. */
+// copied-on-purpose: a cached read is a whole query of its own, and these two ask opposite things: the links inside the set, and the ones that come into it.
+export async function getSkillsBefore(skillIds: string[]) {
+  "use cache";
+
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  return db.query.skillPrerequisites.findMany({
+    columns: { prerequisiteId: true, skillId: true },
+    orderBy: (row) => [asc(row.createdAt), asc(row.prerequisiteId)],
+    where: {
+      prerequisite: { visibility: "public" },
+      prerequisiteId: { notIn: [...skillIds] },
+      skillId: { in: [...skillIds] },
+    },
+  });
+}
+
+/** What a lesson is called and how long it takes, for a list of them. */
+export async function getLessonNameRows(lessonIds: string[]) {
+  "use cache";
+
+  if (lessonIds.length === 0) {
+    return [];
+  }
+
+  return db.query.lessons.findMany({
+    columns: { estimatedMinutes: true, id: true, title: true },
+    where: { id: { in: [...lessonIds] } },
+  });
+}
+
+export async function getSkillNameRows(skillIds: string[]) {
+  "use cache";
+
+  if (skillIds.length === 0) {
+    return [];
+  }
+
+  return db.query.skills.findMany({
+    columns: { id: true, name: true },
+    where: { id: { in: [...skillIds] } },
+  });
+}
+
 export async function getSkillLevelRows(skillIds: string[]) {
   "use cache";
 

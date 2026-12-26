@@ -39,6 +39,7 @@ fun <T> encodeWithKnownEnums(
         null
     }
 
-internal fun Encoder.unknownApiEnum() {
+/** For the generated models, whichever contract they come from. */
+fun Encoder.unknownApiEnum() {
     if (this is JsonEncoder && json === knownEnumsJson) throw UnknownApiEnum()
 }

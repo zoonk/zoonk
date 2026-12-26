@@ -1,0 +1,48 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Alphabet" : {
+      "comment" : "[script-setting] Setting: the alphabet a language such as Serbian is shown in, Cyrillic or Latin"
+    },
+    "Asked a lot" : {
+      "comment" : "A topic past exams asked often"
+    },
+    "coverageKnown" : {
+      "comment" : "Legend of a progress bar's part: the lessons the learner already knew",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Already knew"
+          }
+        }
+      }
+    },
+    "coverageNew" : {
+      "comment" : "Legend of a progress bar's part: the lessons still new to the learner",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "New"
+          }
+        }
+      }
+    },
+    "coverageStudied" : {
+      "comment" : "[coverage-label] Legend of a progress bar's part: the lessons studied",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Studied"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

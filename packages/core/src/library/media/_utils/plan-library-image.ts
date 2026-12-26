@@ -12,7 +12,9 @@ type PlanInput = Pick<
   | "model"
   | "request"
   | "screenText"
+  | "stage"
   | "textAllowed"
+  | "things"
   | "useFallback"
 > & { numberedParts?: readonly string[] | null };
 
@@ -33,7 +35,9 @@ export async function planLibraryImageScene({
   numberedParts,
   request,
   screenText,
+  stage,
   textAllowed,
+  things,
   useFallback,
 }: PlanInput) {
   const parts = numberedParts ?? [];
@@ -50,7 +54,9 @@ export async function planLibraryImageScene({
         ? `${request}\nShow each of these parts clearly: ${parts.join("; ")}.`
         : request,
     screenText,
+    stage,
     textAllowed: textAllowed && parts.length === 0,
+    things,
     useFallback,
   });
 
@@ -81,6 +87,7 @@ export async function planSceneAgain({
     model,
     request: alt ?? describeImageScene(scene),
     textAllowed: scene.labels.length > 0,
+    things: scene.board?.things,
     useFallback,
   });
 

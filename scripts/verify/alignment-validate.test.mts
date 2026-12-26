@@ -47,12 +47,12 @@ const WRITERS = {
     ...[
       ...(
         /enum LayoutPart: String \{(?<body>[\s\S]*?)\n\}/u.exec(
-          source("apps/apple/Zoonk/DesignSystem/LayoutReport.swift"),
+          source("apps/apple/ZoonkShared/DesignSystem/LayoutReport.swift"),
         )?.groups?.body ?? ""
       ).matchAll(/^\s*case (?<name>\w+)/gmu),
     ].map((match) => match.groups?.name ?? ""),
     ...quoted(
-      source("apps/apple/Zoonk/Testing/LayoutCapture.swift"),
+      source("apps/apple/ZoonkShared/Testing/LayoutCapture.swift"),
       /"part": (?<value>[^,\]]+)/gu,
     ),
   ],

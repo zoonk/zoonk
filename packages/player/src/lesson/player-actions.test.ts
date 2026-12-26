@@ -27,7 +27,7 @@ const players = [
     platform: "Android",
     scope: /^(?:(?:private|internal|public) )?fun /gmu,
     sources: [
-      "apps/android/core/ui/src/main/**/feature/audio/VoiceAnswer.kt",
+      "apps/android/core/question/src/main/**/feature/audio/VoiceAnswer.kt",
       "apps/android/feature/{player,practice,exam}/src/main/**/*.kt",
       "apps/android/core/*/src/main/**/feature/{activities,player,practice,questions,exam,mock,placementtest,mistakes}/**/*.kt",
     ],
@@ -41,8 +41,8 @@ const players = [
     platform: "iPhone",
     scope: /^(?:(?:private|internal) )?struct /gmu,
     sources: [
-      "apps/apple/Zoonk/Features/Voice/Audio/VoiceAnswerRecorder.swift",
-      "apps/apple/Zoonk/Features/{Player,Activities,Practice,Mock,Exam,PlacementTest,FocusTest}/**/*.swift",
+      "apps/apple/{Zoonk,ZoonkShared}/Features/Voice/Audio/VoiceAnswerRecorder.swift",
+      "apps/apple/{Zoonk,ZoonkShared}/Features/{Player,Activities,Practice,Mock,Exam,PlacementTest,FocusTest}/**/*.swift",
     ],
   },
 ];
@@ -87,8 +87,8 @@ describe("Practice feedback", () => {
     {
       platform: "iPhone",
       sources: [
-        "apps/apple/Zoonk/Features/Activities/**/*.swift",
-        "apps/apple/Zoonk/Features/Player/Views/*Practice.swift",
+        "apps/apple/{Zoonk,ZoonkShared}/Features/Activities/**/*.swift",
+        "apps/apple/{Zoonk,ZoonkShared}/Features/Player/Views/*Practice.swift",
       ],
     },
   ])("keeps verdicts out of $platform practice canvases", ({ sources }) => {

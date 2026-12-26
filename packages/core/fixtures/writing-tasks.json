@@ -1,0 +1,44 @@
+[
+  {
+    "code": "EF67LP30",
+    "curriculum": "bncc-2018",
+    "language": "pt",
+    "stage": "youngTeens",
+    "written": {
+      "kind": "story",
+      "title": "Fora do lugar",
+      "request": "Uma coisa bem comum aparece onde não deveria estar: um chinelo no alto de uma árvore, uma panela no meio do campo de futebol. Ninguém sabe como ela foi parar ali.\n\nEscolha a coisa e o lugar e escreva a história de quem resolve descobrir. Faça a turma ver o lugar e ouvir as pessoas falando, e guarde o segredo para o fim. O 5º ano vai ouvir as histórias em voz alta. Escreva de 15 a 25 linhas.",
+      "texts": [
+        {
+          "from": "ours",
+          "title": "O barulho do armário",
+          "text": "O armário da sala 7 fazia barulho desde segunda-feira.\n\nEra um toque curto, três vezes, e depois nada. Tainá foi a primeira a ouvir. Na terça, a sala inteira parou de escrever para escutar.\n\n— É cano — disse o Caio.\n\n— Cano não para quando a gente chega perto — respondeu ela.\n\nNa quinta, Tainá ficou depois da aula. A escola vazia cheirava a pano molhado. Ela encostou a orelha na porta de metal. Toc, toc, toc. Devagar, girou a chave.\n\nLá dentro só havia mapas enrolados, uma bola murcha e um relógio de parede caído de lado. O ponteiro batia na porta, três vezes, sempre no mesmo minuto.\n\nTainá pôs o relógio de pé e riu sozinha. Já ia saindo quando ouviu o toque de novo.\n\nDesta vez, vinha do teto."
+        },
+        { "from": "shelf", "title": "A coruja e a águia" }
+      ]
+    }
+  },
+  {
+    "code": "W.6.1.a",
+    "curriculum": "cc9717cf-bbc8-5394-8075-dc51e7b83cdc",
+    "language": "en",
+    "stage": "youngTeens",
+    "written": {
+      "kind": "opinion",
+      "title": "One long recess or two?",
+      "request": "Next month, a middle school will change how its sixth graders use their 30 minutes outside. They could get one long recess after lunch, or two short ones, morning and afternoon. The principal, Ms. Adeyemi, wants to hear from students before she picks.\n\nWrite to her. Say which plan you’d choose in your first lines, so she knows where you stand. Then give each reason a paragraph of its own, with something from a real school day that shows it. Aim for three short paragraphs.",
+      "texts": [
+        {
+          "from": "ours",
+          "title": "What two classes tried",
+          "text": "Last spring, two sixth-grade classes at the school each tried one plan for three weeks.\n\nRoom 12 had one 30-minute recess after lunch. Long games got finished. The kickball game that used to stop in the second inning reached the fifth. But by two o’clock, their teacher wrote, “half the room is looking at the door.”\n\nRoom 14 went out twice, for 15 minutes each time. Their teacher counted fewer trips to the water fountain during class. But going out and coming back took about 4 minutes, so each recess was closer to 11 minutes of play."
+        },
+        {
+          "from": "ours",
+          "title": "Heard in the hallway",
+          "text": "“I need the long one,” said Mateo, who plays soccer. “In 15 minutes you pick teams and it’s over.”\n\nDana didn’t agree. “I can sit still if I know I’m going out soon. It’s the afternoon that’s long.”\n\nLu doesn’t play anything. “I read outside. One long recess is a whole chapter.”\n\nThen Amara asked about rain. “With one recess, if it rains at lunch, you lose all of it. With two, you might still get one.”\n\nNobody had an answer to that."
+        }
+      ]
+    }
+  }
+]

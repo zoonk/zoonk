@@ -20,12 +20,15 @@ export async function getFeedbackMessage(id: string) {
   }
 
   const context = parseFeedbackMessageContext(feedback.context);
-  const { contentId, contentKind } = context;
+  const { contentId, contentKind, schoolId } = context;
+  const schoolHref = schoolId ? `/schools/${schoolId}` : null;
 
   return {
     ...feedback,
     contentHref:
-      contentId && contentKind ? await findContentFeedbackHref({ contentId, contentKind }) : null,
+      contentId && contentKind
+        ? await findContentFeedbackHref({ contentId, contentKind })
+        : schoolHref,
     context,
   };
 }

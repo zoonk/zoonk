@@ -280,6 +280,10 @@ async function mergeInto(pair: SkillPair) {
     await movePointers(tx, pair);
     const lessonIds = await moveLinks(tx, pair);
 
+    await tx.execute(
+      sql`SELECT move_school_skill(${pair.duplicate.id}::uuid, ${pair.survivor.id}::uuid)`,
+    );
+
     await tx
       .update(tables.skills)
       .set({ mergedIntoId: pair.survivor.id })

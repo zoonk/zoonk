@@ -1,7 +1,7 @@
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type AppRoute } from "@zoonk/learner-web/i18n/navigation";
 import { type getMenu } from "@zoonk/learner-web/lib/menu";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import {
   ArrowLeftRightIcon,
   BookOpenIcon,
@@ -308,11 +308,11 @@ export function getPaletteItemSearchValue(item: PaletteItem) {
 
 /** Accent-insensitive, as the catalog search is. */
 export function matchesPaletteSearch({ query, value }: { query: string; value: string }) {
-  const normalizedQuery = normalizeString(query.trim());
+  const normalizedQuery = normalizeForSearch(query.trim());
 
   if (!normalizedQuery) {
     return true;
   }
 
-  return normalizeString(value).includes(normalizedQuery);
+  return normalizeForSearch(value).includes(normalizedQuery);
 }

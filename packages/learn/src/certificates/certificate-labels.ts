@@ -76,10 +76,12 @@ export function useCertificateRowName() {
       : { level: null, name: certificateName(facts) };
 }
 
-/** "~41 hr", "~45 min": the public certificate's way. */
+/** "~41 hr", "~45 min": the public certificate's way. One a school gave counted them, so it says them whole. */
 export function useStudyTime() {
   const formatDuration = useFormatDuration();
-  return (minutes: number): string => `~${formatDuration(roundStudyMinutes(minutes))}`;
+
+  return ({ minutes, school }: { minutes: number } & Pick<CertificateFacts, "school">): string =>
+    school ? formatDuration(minutes) : `~${formatDuration(roundStudyMinutes(minutes))}`;
 }
 
 export function useCertificateDate() {

@@ -82,18 +82,26 @@ async function holdsQuestion(tx: TransactionClient, question: AnsweredQuestion):
   return rows.length > 0;
 }
 
+type AskedGrade = { analytics: GradeTypedAnswerParams["analytics"]; grading: TypedGrading };
+
+async function askModel({ analytics, grading }: AskedGrade) {
+  const { gradeTypedAnswer } = await import("@zoonk/ai/tasks/grading/grade-typed-answer");
+  return gradeTypedAnswer({ ...grading, analytics });
+}
+
+/** Calls the model and keeps nothing, for words that aren't ours to keep. */
+export async function gradeForOne(asked: AskedGrade): Promise<TypedAnswerGrade> {
+  const { data } = await askModel(asked);
+  return data;
+}
+
 /** Calls the model, once the caller has claimed it, and keeps its grade for whoever types the same. */
 export async function gradeForEveryone({
-  analytics,
-  grading,
   question,
-}: {
-  analytics: GradeTypedAnswerParams["analytics"];
-  grading: TypedGrading;
-  question: AnsweredQuestion;
-}): Promise<TypedAnswerGrade> {
-  const { gradeTypedAnswer } = await import("@zoonk/ai/tasks/grading/grade-typed-answer");
-  const { data, provenance } = await gradeTypedAnswer({ ...grading, analytics });
+  ...asked
+}: AskedGrade & { question: AnsweredQuestion }): Promise<TypedAnswerGrade> {
+  const { grading } = asked;
+  const { data, provenance } = await askModel(asked);
   const answer = toSharedAnswer(grading);
 
   if (provenance && answer) {

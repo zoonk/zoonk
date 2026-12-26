@@ -51,7 +51,7 @@ export async function getStudyFacts({ facts, locale }: KindInput): Promise<Reado
         "[certificate-workload] A certificate's fact: about how long the studied lessons take. In Brazilian Portuguese: “Carga horária”.",
       message: "Study time",
     }),
-    value: formatStudyTime({ locale, minutes }),
+    value: formatStudyTime({ locale, minutes, school: facts.school }),
   };
 
   return [completed, studied, testedOut, studyTime].filter((fact) => fact !== false);
@@ -73,7 +73,7 @@ export async function getStudyStats({ facts, locale }: KindInput): Promise<Certi
   };
 
   const studyTime = minutes !== null && {
-    ...getStudyTimeStat({ locale, minutes }),
+    ...getStudyTimeStat({ locale, minutes, school: facts.school }),
     label: t({
       description:
         "Under a big number of hours on a certificate's social post, such as “~41 h” over “of study”.",

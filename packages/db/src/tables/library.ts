@@ -17,7 +17,14 @@ import {
 import { organizations, users } from "./accounts";
 import { appNow } from "./column-types";
 import { courses } from "./courses";
-import { courseLevel, generationStatus, libraryVisibility, mediaKind, stepKind } from "./enums";
+import {
+  contentStage,
+  courseLevel,
+  generationStatus,
+  libraryVisibility,
+  mediaKind,
+  stepKind,
+} from "./enums";
 import { items, skills } from "./skills";
 import { sources } from "./sources";
 import { sentences, words } from "./vocabulary";
@@ -247,6 +254,7 @@ export const lessons = pgTable(
     spec: jsonb(),
     specRunId: text("spec_run_id"),
     specStatus: generationStatus("spec_status").default("pending").notNull(),
+    stage: contentStage(),
     /** The map of the version staged on its steps (`Step.staged`), until it replaces `summary`. */
     stagedSummary: jsonb("staged_summary"),
     /** Public on SEO pages. */

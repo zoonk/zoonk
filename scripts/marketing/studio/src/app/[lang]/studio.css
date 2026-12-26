@@ -1,4 +1,6 @@
 @import "../../../../../../apps/main/src/app/utilities.css";
 @import "@zoonk/ui/styles/posters.css";
 @import "@zoonk/ui/styles/site-frame.css";
+@import "@zoonk/print/print.css" layer(components);
 @source "../../";
+@source "../../../../../../apps/schools/src/components";

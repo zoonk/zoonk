@@ -1,12 +1,16 @@
 #!/bin/sh
+# Each app's strings come from its own folder and the one both compile. Xcode names the target it builds.
 set -eu
 
+app="${TARGET_NAME:-Zoonk}"
+
 source_digests() {
-  digests=$(find Zoonk -type f -name '*.swift' -exec shasum -a 256 {} +)
+  digests=$(find "$app" ZoonkShared -type f -name '*.swift' -exec shasum -a 256 {} +)
   printf '%s\n' "$digests" | LC_ALL=C sort
 }
 
 if [ "${1:-}" = inputs ]; then
+  app="$2"
   source_digests
   exit 0
 fi

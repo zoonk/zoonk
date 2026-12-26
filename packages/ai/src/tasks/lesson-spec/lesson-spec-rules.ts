@@ -1,4 +1,5 @@
 import { normalizeIdentityText } from "@zoonk/utils/identity-key";
+import { type PlannedCurriculum } from "../_utils/lesson-curriculum";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type LessonVisualKind } from "./lesson-visuals";
 
@@ -64,6 +65,8 @@ export type LessonSpec = {
     limitation?: string;
     skill?: string;
   }[];
+  /** Only a school's lesson: what the official curriculum expects of it and where it's answered. */
+  curriculum?: PlannedCurriculum;
   /** Computed from the screen plan, never written by a model. */
   estimatedMinutes: number;
   /** A second take's opening wrong answer: its number in the list the plan was given, from 1. */

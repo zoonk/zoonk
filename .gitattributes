@@ -12,6 +12,7 @@ apps/evals/eval-results/**/*.md !filter !diff !merge !text !linguist-generated
 # The public sites' product pictures. Each redesign replaces most of them, so Git keeps pointers.
 apps/brands/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 apps/main/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
+apps/schools/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 
 # Web catalogs extracted by next-intl and translated by Eloqnt.
 apps/*/messages/*.po linguist-generated=true
@@ -19,12 +20,14 @@ packages/*/messages/*.po linguist-generated=true
 
 # Apple catalogs, English only, extracted by Xcode.
 apps/apple/Zoonk/Resources/Localization/*.xcstrings linguist-generated=true
+apps/apple/ZoonkSchool/Resources/Localization/*.xcstrings linguist-generated=true
 
 # Android baseline and startup profiles recorded on a device (apps/android/setup.md, Startup profiles).
 apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated=true
 
 # API contract exported by pnpm openapi:generate, which both native clients are generated from.
 apps/api/contract/openapi.json linguist-generated=true
+apps/api/contract/schools-openapi.json linguist-generated=true
 
 # Xcode's generated workspace metadata. The project and shared schemes are source configuration.
 apps/apple/Zoonk.xcodeproj/project.xcworkspace/contents.xcworkspacedata linguist-generated=true

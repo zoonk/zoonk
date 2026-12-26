@@ -87,9 +87,13 @@ function UnsavedAnswers() {
 
 /** What the lesson's header ends with on every screen, the story's header at its end included. */
 function LessonHeaderEnd({ saves }: { saves: LessonSaves | null }) {
+  const { slots } = useLessonPlayerConfig();
+  const { screen } = useLessonPlayer();
+
   return (
     <>
       <UnsavedAnswers />
+      {slots.renderHeaderItem?.(screen.step)}
       {saves && <LessonBookmark saves={saves} />}
       <LessonScreenMenu />
     </>

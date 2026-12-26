@@ -9,7 +9,7 @@ import {
   runForegroundCommand,
 } from "../../../scripts/dev/process.mts";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
-import { ensureApiClient } from "./api-client.mts";
+import { ensureApiClients } from "./api-client.mts";
 import { assertDeviceUnclaimed, deviceClaims } from "./device-claims.mts";
 import { type Lease, leaseSimulator, releaseLease } from "./leases.mts";
 import {
@@ -80,7 +80,7 @@ async function buildForTesting({
   derivedDataPath: string;
   testProductsPath: string;
 }): Promise<CommandResult> {
-  ensureApiClient();
+  ensureApiClients();
   const turn = await waitForTurn();
 
   try {
@@ -165,6 +165,9 @@ async function test({
 
     try {
       assertDeviceUnclaimed(lease.device.udid);
+
+      // On a simulator that's still booting, XCTest can lose the app 30 seconds into the first test.
+      spawnSync("xcrun", ["simctl", "bootstatus", lease.device.udid], { stdio: "ignore" });
 
       if (!hasResultBundlePath) {
         mkdirSync(path.join(derivedDataPath, "Logs", "Test"), { recursive: true });

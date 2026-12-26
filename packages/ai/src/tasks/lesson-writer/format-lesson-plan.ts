@@ -1,12 +1,14 @@
 import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { formatLocalContext, formatMoneyContext } from "../_utils/language-context";
+import { formatLessonCurriculum } from "../_utils/lesson-curriculum";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { type LessonLens, formatLessonLens } from "../_utils/lesson-lens";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { formatReadersKnow } from "../_utils/readers-know";
+import { type ContentStage } from "../_utils/stage";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import { formatUsedSituations } from "../items/used-situations";
@@ -24,6 +26,8 @@ type LessonActivityTemplate = { id: string; description: string; schema: string 
 export type LessonWritingContext = {
   lens?: LessonLens;
   practitioner?: boolean;
+  /** The age the lesson is for; without one, teens and adults. */
+  stage?: ContentStage | null;
   /** What everyone who takes the lesson already has and can do, when it isn't nothing. */
   readersKnow?: string;
   language: string;
@@ -162,7 +166,7 @@ export function formatLessonPlan(context: LessonWritingContext): string {
 
   return `
 LANGUAGE: ${getPromptLanguageName({ language: context.language, region: context.country })}
-${formatLocalContext({ country: context.country, language: context.language, shared: !context.material })}
+${formatLocalContext({ country: context.country, language: context.language, shared: !context.material, stage: context.stage })}
 ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}
 ${formatLessonLens(context.lens)}LEVEL: ${context.level}
@@ -171,7 +175,7 @@ ${context.team ? `TEAM (the company the learner works at): ${context.team}\n` : 
 LESSON_TITLE: ${spec.title}
 LESSON_DESCRIPTION: ${spec.description}
 CAN_DO: ${spec.canDo}
-${formatLessonExams(context.exams)}
+${formatLessonCurriculum(spec.curriculum)}${formatLessonExams(context.exams)}
 CHAPTER_LESSONS: ${formatChapterLessons(context.chapterLessons)}${formatUsedSituations({ indent: "", situations: context.usedSituations })}
 
 SKILLS:

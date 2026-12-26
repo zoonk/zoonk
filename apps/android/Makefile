@@ -10,10 +10,10 @@ DEFAULT_ANDROID_SDK := $(firstword $(wildcard $(HOME)/Library/Android/sdk $(HOME
 ANDROID_HOME ?= $(DEFAULT_ANDROID_SDK)
 export ANDROID_HOME
 
-# The app's lint report merges every module's cached analysis, so unused resources are judged across modules.
-LINT_TASKS := spotlessCheck :app:lintRelease :lint-checks:test
+# Each app's lint report merges its modules' cached analysis, so unused resources are judged across modules.
+LINT_TASKS := spotlessCheck :app:lintRelease :schools:app:lintRelease :lint-checks:test
 TEST_TASKS := testDebugUnitTest :api:test
-BUILD_TASKS := :app:assembleRelease
+BUILD_TASKS := :app:assembleRelease :schools:app:assembleRelease
 
 .PHONY: build release test ui-test lint format check
 

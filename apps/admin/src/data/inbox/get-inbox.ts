@@ -3,6 +3,7 @@ import { WAITING_STAFF_FIXES } from "@/data/content-fixes/_utils/staff-fixes";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { countClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
 import { OPEN_REVIEW_FLAG } from "@zoonk/core/library/review-flags/open-review-flag";
+import { countSchoolsToDo } from "@zoonk/core/schools/staff/list-customers";
 import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
 import { count, db, eq, foundRow, isNull, matching, min, tables } from "@zoonk/db";
 
@@ -23,6 +24,7 @@ export async function getInbox() {
     sourceChanges,
     accountDeletions,
     pageDisputes,
+    schools,
   ] = await Promise.all([
     db
       .select({ count: count(), oldest: min(tables.feedback.createdAt) })
@@ -46,6 +48,7 @@ export async function getInbox() {
       .where(isNull(tables.accountDeletions.analyticsRemovedAt))
       .then(foundRow),
     countClaimDisputes(),
+    countSchoolsToDo(),
   ]);
 
   return {
@@ -61,6 +64,7 @@ export async function getInbox() {
         : { count: 0, oldest: null },
     feedback,
     pageDisputes,
+    schools,
     sourceChanges,
   } satisfies Record<string, InboxQueue>;
 }

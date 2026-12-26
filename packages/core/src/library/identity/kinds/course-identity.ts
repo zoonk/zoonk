@@ -32,6 +32,7 @@ export async function findCourseByTitle(
         instrument: { isNull: true },
         language: request.language,
         normalizedTitle: normalizeString(request.title),
+        stage: { isNull: true },
         targetLanguage: sameAs(request.targetLanguage),
       },
     })
@@ -64,6 +65,7 @@ async function findCourseCandidateIds({
       AND c.language = ${request.language}
       AND c.visibility = 'public'
       AND c.instrument IS NULL
+      AND c.stage IS NULL
       AND (c.format = 'language') = ${request.format === "language"}
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`,
     search,

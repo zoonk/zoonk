@@ -1,7 +1,8 @@
 PROJECT := Zoonk.xcodeproj
+# `make build APP_SCHEME=ZoonkSchool` builds the schools' app, which compiles ZoonkShared too.
 APP_SCHEME := Zoonk
 UNIT_TEST_SCHEME := ZoonkUnitTests
-SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests
+SWIFT_SOURCES := Zoonk ZoonkSchool ZoonkShared ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkSchoolsAPI/Package.swift ZoonkSchoolsAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests ZoonkSchoolUITests
 CONFIGURATION ?= Debug
 XCODEBUILD_ARGUMENTS ?=
 # The WebRTC package is a binary download; with the default Keychain credential lookup, xcodebuild
@@ -55,9 +56,12 @@ test: SCHEME := $(UNIT_TEST_SCHEME)
 test: ONLY_TESTING ?= ZoonkTests
 test: TEST_LIMITS := $(UNIT_TEST_LIMITS)
 ui-test: SCHEME := $(APP_SCHEME)
-ui-test: ONLY_TESTING ?= ZoonkUITests
+ui-test: ONLY_TESTING ?= $(APP_SCHEME)UITests
+# An unsigned app can't open the simulator's Keychain, where Zoonk School's test reads back who was signed in.
+SIMULATOR_SIGNING := CODE_SIGNING_ALLOWED=NO
+ui-test: SIMULATOR_SIGNING = $(if $(filter ZoonkSchool,$(APP_SCHEME)),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=,CODE_SIGNING_ALLOWED=NO)
 test ui-test: api-client
-	node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+	node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" $(SIMULATOR_SIGNING) $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
 
 test-core:
 	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
@@ -86,10 +90,11 @@ format-check:
 	$(SWIFT_FORMAT) lint --recursive --parallel --strict $(SWIFT_SOURCES)
 
 strings-check:
-	node scripts/check-strings.mts
+	node scripts/check-strings.mts --app $(APP_SCHEME)
 
 formatting-check:
-	node scripts/check-swift-filenames.mts $(SWIFT_SOURCES)
+	node scripts/check-swift-filenames.mts $(filter-out ZoonkSchool%,$(SWIFT_SOURCES))
+	node scripts/check-swift-filenames.mts $(filter-out Zoonk ZoonkTests ZoonkUITests,$(SWIFT_SOURCES))
 	node scripts/check-formatting.mts
 
 check: format-check formatting-check test-core test-mac

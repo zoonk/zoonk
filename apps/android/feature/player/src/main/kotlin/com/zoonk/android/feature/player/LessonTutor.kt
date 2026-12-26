@@ -10,33 +10,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.IntState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.lessonStepIds
-import com.zoonk.android.feature.player.engine.strugglePauseMs
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.steps.splitQuestionData
+import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorOffer
@@ -44,16 +34,16 @@ import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.TutorSuggestion
 import com.zoonk.android.feature.tutor.askText
+import com.zoonk.android.feature.tutor.thread
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.api.models.LessonTutorSuggestion
-import kotlinx.coroutines.delay
 
 @Immutable
 class LessonTutor(
     val identity: TutorIdentity,
     val suggestions: List<TutorSuggestion> = emptyList(),
-    val canAsk: Boolean = true,
+    override val canAsk: Boolean = true,
     val conversation: @Composable (
         context: LessonTutorContext,
         suggestions: List<TutorSuggestion>,
@@ -61,7 +51,56 @@ class LessonTutor(
         onOfferTaken: () -> Unit,
         onDismiss: (() -> Unit)?,
     ) -> Unit,
-)
+) : LessonHelper {
+    private val simpler get() = suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
+
+    override val saysSimpler get() = simpler != null
+
+    override val look get() = identity.look
+
+    override fun about(
+        state: LessonPlayerState,
+        screen: LessonScreen,
+    ): LessonQuestion = Question(state.tutorContext(screen))
+
+    override fun about(
+        lessonId: String,
+        step: LessonStep,
+        number: Int,
+    ): LessonQuestion = Question(step.practiceTutorContext(lessonId, number))
+
+    @Composable
+    override fun Offer(
+        onAsk: () -> Unit,
+        onDismiss: () -> Unit,
+    ) = AskBuddyOffer(identity, onAsk, onDismiss)
+
+    private inner class Question(
+        private val context: LessonTutorContext,
+    ) : LessonQuestion {
+        override val thread get() = context.scope.thread
+
+        @Composable
+        override fun Button(
+            nudged: Boolean,
+            onClick: () -> Unit,
+        ) = TutorAskButton(context.scope, identity, nudged = nudged, onClick = onClick)
+
+        @Composable
+        override fun Conversation(
+            first: FirstAsk?,
+            onFirstTaken: () -> Unit,
+            asksSimplerBeside: Boolean,
+            onDismiss: (() -> Unit)?,
+        ) = conversation(
+            context,
+            if (asksSimplerBeside) suggestions.filterNot { it == simpler } else suggestions,
+            first?.let { ask -> simpler?.let { TutorOffer(it, asked = ask == FirstAsk.Simpler) } },
+            onFirstTaken,
+            onDismiss,
+        )
+    }
+}
 
 internal val SIMPLER_SUGGESTION = LessonTutorSuggestion.Id.SIMPLER.value
 
@@ -84,37 +123,6 @@ internal fun AskBuddyOffer(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.player_offer_no_thanks)) }
         }
     }
-}
-
-/** Text that teaches, which the buddy can explain another way: an explanation, a hook's fact, or the lesson's map. */
-internal val LessonStep.teachesInText: Boolean
-    get() = content is StepContent.Explanation || content is StepContent.Fact || content is StepContent.Map
-
-/** Main's struggle pause: no press, scroll or key on an explanation for its pause while the app shows. */
-@Composable
-internal fun StrugglePause(
-    step: LessonStep,
-    position: Int,
-    touches: IntState,
-    offer: @Composable () -> Unit,
-) {
-    val pause = remember(step) { step.strugglePauseMs() } ?: return
-    var stuck by rememberSaveable(step.id, position) { mutableStateOf(false) }
-    val shown =
-        LocalLifecycleOwner.current.lifecycle
-            .currentStateAsState()
-            .value
-            .isAtLeast(Lifecycle.State.STARTED)
-    val touched = touches.intValue
-
-    LaunchedEffect(step.id, position, touched, shown) {
-        if (shown && !stuck) {
-            delay(pause)
-            stuck = true
-        }
-    }
-
-    if (stuck) offer()
 }
 
 /** What the buddy is asked about on [screen]: the learner's checked answer, the screen, or the lesson before its first screen. */
@@ -177,11 +185,4 @@ private fun String.shortQuote(): String? {
     val cut = line.take(QUOTE_LENGTH)
     val space = cut.lastIndexOf(' ')
     return (if (space > QUOTE_LENGTH / 2) cut.take(space) else cut.dropLastWhile { it.isHighSurrogate() }) + "…"
-}
-
-/** Main's miss: a checked answer shown wrong, never a hook's guess. */
-internal fun LessonPlayerState.showsMiss(screen: LessonScreen): Boolean {
-    val step = screen.step ?: return false
-    val result = results[step.id]
-    return phase == LessonPhase.Feedback && result != null && result.checked && !result.isCorrect && step.content.kind != StepKind.Hook
 }

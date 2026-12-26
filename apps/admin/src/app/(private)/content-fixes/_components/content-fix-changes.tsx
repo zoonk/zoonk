@@ -7,6 +7,7 @@ import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
+import { type SchoolChange, SchoolChangeWords, isSchoolChange } from "./content-fix-school";
 import { ScreenListChange } from "./content-fix-screens";
 import { type FieldChange, FieldChanges, type Names } from "./content-fix-values";
 
@@ -26,6 +27,8 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   ChapterMindMap: "Chapter mind map",
   ConversationScenario: "Conversation scenario",
   Course: "Course",
+  CurriculumItem: "Official item",
+  CurriculumItemLesson: "Lesson of an official item",
   ExamBlueprint: "Exam blueprint",
   ExamBlueprintWords: "Exam words",
   ExamCourseWeights: "Exam course weights",
@@ -51,10 +54,12 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   Step: "Screen",
   StepSource: "Screen citations",
   TargetCutoff: "Target cutoff",
+  TeachingPlan: "School class",
   TutorFigure: "Tutor drawing",
   TutorSharedAnswer: "Shared tutor answer",
   Word: "Word",
   WordPronunciation: "Pronunciation guide",
+  WritingTask: "School writing task",
 };
 
 const ORDERED: ReadonlySet<string> = new Set(["setChapters", "setLessons"]);
@@ -93,6 +98,10 @@ function ChangeBody({
     return change.fields.map((field) => (
       <CollectionChange field={field} isOrdered key={field.field} names={names} />
     ));
+  }
+
+  if (isSchoolChange(change)) {
+    return <SchoolChangeWords change={change} />;
   }
 
   return change.model === "ItemSet" ? (
@@ -143,7 +152,10 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }>;
+  change: Exclude<
+    FieldsChange,
+    SchoolChange | { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }
+  >;
   compact: boolean;
   names: Names;
   pictures: ReviewPictures;

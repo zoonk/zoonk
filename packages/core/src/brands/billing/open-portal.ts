@@ -7,7 +7,7 @@ import { siteUrl } from "../sites/site-url";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 
 /** Cards, billing details and invoices only: canceling is on Billing, beside what it changes. */
-async function getConfigurationId(): Promise<string> {
+export async function getPortalConfigurationId(): Promise<string> {
   const { data } = await stripeClient.billingPortal.configurations.list({
     active: true,
     limit: 100,
@@ -58,7 +58,7 @@ export async function openPortal({
   }
 
   const session = await stripeClient.billingPortal.sessions.create({
-    configuration: await getConfigurationId(),
+    configuration: await getPortalConfigurationId(),
     customer,
     return_url: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
   });

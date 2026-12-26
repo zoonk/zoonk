@@ -15,7 +15,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.navigation.PlaceIcon
 import com.zoonk.android.ui.theme.zoonk
 
 /**
@@ -40,7 +39,7 @@ enum class LearnKind(
     /** lucide Network, SF flowchart. */
     MindMap(R.drawable.ic_lan),
 
-    Mistakes(PlaceIcon.Mistakes.icon),
+    Mistakes(R.drawable.ic_note_alt),
 
     /** lucide Timer, SF timer. */
     Mock(R.drawable.ic_timer),

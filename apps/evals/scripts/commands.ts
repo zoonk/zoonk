@@ -22,6 +22,7 @@ const COMMANDS = [
     "List model choices to recheck: chain models never run, missing families, cheaper code-checked matches",
   ],
   ["eval:languages", "Check every task has English and Portuguese cases"],
+  ["eval:reading-aloud", "How often a well-read word is called hard, on real voices"],
   ["eval:spoken-grading", "Grade the real-voice recordings the way lessons do"],
   ["eval:gate-rates", "How often each lesson writer passed its quality review in production"],
   ["sample:production", "Sample real inputs from a local database into datasets/"],

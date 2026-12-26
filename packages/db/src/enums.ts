@@ -181,8 +181,65 @@ export const ContentFixUnit = {
   brandDocument: "brandDocument",
   brandOpening: "brandOpening",
   brandProblem: "brandProblem",
+  officialItem: "officialItem",
 } as const;
 export type ContentFixUnit = (typeof ContentFixUnit)[keyof typeof ContentFixUnit];
+
+/** What's written for one official item. */
+export const ContentPiece = {
+  /** The class, its activity, its worksheet and its quick check. */
+  classPlan: "classPlan",
+  lessons: "lessons",
+  /** One lesson from a teacher's own file, only for their school. `itemId` is the lesson's. */
+  ownLesson: "ownLesson",
+  /** A text for students to write, for an item that's about writing. */
+  writingTask: "writingTask",
+} as const;
+export type ContentPiece = (typeof ContentPiece)[keyof typeof ContentPiece];
+
+/** Whose money it is. */
+export const ContentPayer = {
+  contract: "contract",
+  trial: "trial",
+  /** The one pot every teacher with no plan shares. */
+  alone: "alone",
+  /** Zoonk's, for what our team writes ahead. */
+  zoonk: "zoonk",
+} as const;
+export type ContentPayer = (typeof ContentPayer)[keyof typeof ContentPayer];
+
+export const ContentWritingState = {
+  writing: "writing",
+  written: "written",
+  /** Its readers wouldn't let it through, or it failed too many times. */
+  stopped: "stopped",
+} as const;
+export type ContentWritingState = (typeof ContentWritingState)[keyof typeof ContentWritingState];
+
+/** Which product they asked about. One company can have several, each with its own contract. */
+export const ContractProduct = { schools: "schools" } as const;
+export type ContractProduct = (typeof ContractProduct)[keyof typeof ContractProduct];
+
+/** Whether it's running, over or still to start is read from its days. */
+export const ContractState = { asked: "asked", agreed: "agreed", declined: "declined" } as const;
+export type ContractState = (typeof ContractState)[keyof typeof ContractState];
+
+export const ContractPriceUnit = {
+  /** One amount for everybody, from the first day to the last. */
+  everyone: "everyone",
+  /** For each person, each month. */
+  personMonth: "personMonth",
+} as const;
+export type ContractPriceUnit = (typeof ContractPriceUnit)[keyof typeof ContractPriceUnit];
+
+/** Who a lesson is written for, when it isn't today's readers. Compared as strictly as the audience. */
+export const ContentStage = {
+  /** About 8 to 10. */
+  children: "children",
+  /** About 11 to 14. */
+  youngTeens: "youngTeens",
+} as const;
+export type ContentStage = (typeof ContentStage)[keyof typeof ContentStage];
 
 /**
  * A private course is built from one learner's own material or for a private subject: `userId` is
@@ -265,6 +322,7 @@ export const FollowUpKind = {
   rewriteLessons: "rewriteLessons",
   readJobsPage: "readJobsPage",
   writeAcademy: "writeAcademy",
+  correctGivenQuestions: "correctGivenQuestions",
 } as const;
 export type FollowUpKind = (typeof FollowUpKind)[keyof typeof FollowUpKind];
 
@@ -594,6 +652,162 @@ export type LearnerConditionKind = (typeof LearnerConditionKind)[keyof typeof Le
 
 export const SavedMindMapKind = { chapter: "chapter", lesson: "lesson" } as const;
 export type SavedMindMapKind = (typeof SavedMindMapKind)[keyof typeof SavedMindMapKind];
+
+export const SchoolKind = {
+  school: "school",
+  network: "network",
+  /** A teacher alone. */
+  solo: "solo",
+} as const;
+export type SchoolKind = (typeof SchoolKind)[keyof typeof SchoolKind];
+
+export const SchoolKeyKind = {
+  /** Follows what a class has on its board, for one day. */
+  board: "board",
+  classCode: "classCode",
+  card: "card",
+  pictures: "pictures",
+  invitation: "invitation",
+  /** A phone or a sent message, so an answer that comes back finds its delivery. */
+  reply: "reply",
+} as const;
+export type SchoolKeyKind = (typeof SchoolKeyKind)[keyof typeof SchoolKeyKind];
+
+export const SchoolSessionKind = { student: "student", family: "family" } as const;
+export type SchoolSessionKind = (typeof SchoolSessionKind)[keyof typeof SchoolSessionKind];
+
+export const SchoolReach = {
+  school: "school",
+  /** Every school of the network, for the network's own people. */
+  network: "network",
+  schoolClass: "schoolClass",
+  classSubject: "classSubject",
+  student: "student",
+} as const;
+export type SchoolReach = (typeof SchoolReach)[keyof typeof SchoolReach];
+
+export const ContactChannel = {
+  email: "email",
+  text: "text",
+  whatsapp: "whatsapp",
+  /** A number to call by hand. */
+  call: "call",
+} as const;
+export type ContactChannel = (typeof ContactChannel)[keyof typeof ContactChannel];
+
+export const PersonNoteArea = { notes: "notes", health: "health" } as const;
+export type PersonNoteArea = (typeof PersonNoteArea)[keyof typeof PersonNoteArea];
+
+export const SchoolImportState = {
+  reading: "reading",
+  asking: "asking",
+  saved: "saved",
+  undone: "undone",
+} as const;
+export type SchoolImportState = (typeof SchoolImportState)[keyof typeof SchoolImportState];
+
+export const SchoolYearState = { draft: "draft", open: "open", closed: "closed" } as const;
+export type SchoolYearState = (typeof SchoolYearState)[keyof typeof SchoolYearState];
+
+export const EnrollmentKind = {
+  main: "main",
+  /** Another class besides their own, such as a support group. */
+  extra: "extra",
+} as const;
+export type EnrollmentKind = (typeof EnrollmentKind)[keyof typeof EnrollmentKind];
+
+export const ClassSessionState = {
+  planned: "planned",
+  taught: "taught",
+  skipped: "skipped",
+} as const;
+export type ClassSessionState = (typeof ClassSessionState)[keyof typeof ClassSessionState];
+
+export const AssignmentKind = {
+  lesson: "lesson",
+  practice: "practice",
+  quickCheck: "quickCheck",
+  test: "test",
+  writing: "writing",
+  readAloud: "readAloud",
+  file: "file",
+} as const;
+export type AssignmentKind = (typeof AssignmentKind)[keyof typeof AssignmentKind];
+
+export const WorkState = {
+  started: "started",
+  handedIn: "handedIn",
+  finished: "finished",
+} as const;
+export type WorkState = (typeof WorkState)[keyof typeof WorkState];
+
+export const AnswerVia = { screen: "screen", sheet: "sheet", card: "card", tap: "tap" } as const;
+export type AnswerVia = (typeof AnswerVia)[keyof typeof AnswerVia];
+
+export const AnswerVerdict = {
+  right: "right",
+  wrong: "wrong",
+  /** Code can't check it, so the teacher does. */
+  waiting: "waiting",
+  notAnAnswer: "notAnAnswer",
+  /** Done to learn, and nobody scores it. */
+  practice: "practice",
+} as const;
+export type AnswerVerdict = (typeof AnswerVerdict)[keyof typeof AnswerVerdict];
+
+export const AttendanceMeaning = {
+  excused: "excused",
+  late: "late",
+  notExpected: "notExpected",
+  present: "present",
+  unexcused: "unexcused",
+} as const;
+export type AttendanceMeaning = (typeof AttendanceMeaning)[keyof typeof AttendanceMeaning];
+
+export const AbsenceState = {
+  /** The family told us before. */
+  announced: "announced",
+  asked: "asked",
+  /** The family said something a person at school has to read. */
+  toRead: "toRead",
+  explained: "explained",
+  /** The family didn't know, and nobody has said where the child is. */
+  alarm: "alarm",
+  closed: "closed",
+} as const;
+export type AbsenceState = (typeof AbsenceState)[keyof typeof AbsenceState];
+
+export const DeliveryState = {
+  waiting: "waiting",
+  /** Claimed, with its try written, and no answer from the provider yet. */
+  sending: "sending",
+  sent: "sent",
+  /** No channel is left to try. */
+  unreached: "unreached",
+  /** Their right to it ended first. */
+  stopped: "stopped",
+} as const;
+export type DeliveryState = (typeof DeliveryState)[keyof typeof DeliveryState];
+
+export const ReceiptOutcome = {
+  done: "done",
+  refused: "refused",
+  /** They'd left by the time it arrived, so the office decides. */
+  held: "held",
+} as const;
+export type ReceiptOutcome = (typeof ReceiptOutcome)[keyof typeof ReceiptOutcome];
+
+export const SchoolAction = { see: "see", change: "change" } as const;
+export type SchoolAction = (typeof SchoolAction)[keyof typeof SchoolAction];
+
+export const CurriculumTextUse = {
+  /** Our short title, the code and a link. */
+  ownWords: "ownWords",
+  show: "show",
+  /** A school's own file. */
+  thisSchool: "thisSchool",
+} as const;
+export type CurriculumTextUse = (typeof CurriculumTextUse)[keyof typeof CurriculumTextUse];
 
 export const ItemFormat = {
   multipleChoice: "multipleChoice",

@@ -28,6 +28,7 @@ export type CompanyMonth = {
 export type CompanyInvoice = {
   amountCents: number;
   createdAt: string;
+  currency: string;
   id: string;
   status: "due" | "paid" | "void";
   url: string | null;

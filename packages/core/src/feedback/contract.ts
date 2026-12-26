@@ -45,11 +45,14 @@ export const feedbackMessageInputSchema = z.object({
 
 export type FeedbackTarget = Required<Pick<FeedbackContext, "contentId" | "contentKind">>;
 export type FeedbackContext = z.infer<typeof feedbackContextSchema>;
+export type FeedbackPlatform = z.infer<typeof feedbackPlatformSchema>;
 export type FeedbackReportType = z.infer<typeof feedbackReportTypeSchema>;
 export type FeedbackTopic = z.infer<typeof feedbackTopicSchema>;
 
 /** What a message keeps beside the context it was sent with. */
 export type StoredFeedbackContext = FeedbackContext & {
   provenance?: Record<string, string | null>;
+  /** Whose people wrote it, as the server found out. A sender can't say it. */
+  schoolId?: string;
 };
 export type FeedbackMessageInput = z.infer<typeof feedbackMessageInputSchema>;

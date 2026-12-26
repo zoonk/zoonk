@@ -5,6 +5,7 @@
     "**/.next/**/types/routes.d.ts": ["types"],
     "packages/ai/src/**/_test-utils/**": ["exports"],
     "packages/core/src/exams/mocks/_test-utils/cgu-written.ts": ["exports"],
+    "packages/core/src/schools/_test-utils/**": ["exports", "types"],
     "packages/db/src/test-{database,environment}.ts": ["exports"]
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
@@ -30,7 +31,7 @@
       "tailwind": false
     },
     "scripts/marketing/studio": {
-      "entry": [".eloqnt/config.ts"],
+      "entry": [".eloqnt/config.ts", "src/demo/camera/use-card-reader.ts!"],
       "project": ["src/**/*.{ts,tsx}!"]
     },
     "apps/android": {
@@ -47,10 +48,12 @@
         "e2e/gateway-fetch.ts",
         "scripts/*.ts",
         "scripts/exam-reread/*.ts!",
-        "scripts/exam-reread/run.mts"
+        "scripts/exam-reread/run.mts",
+        "scripts/school-unit/*.ts!",
+        "scripts/school-unit/run.mts"
       ],
       "ignoreDependencies": ["@tailwindcss/turbopack"],
-      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "scripts/**/*.ts", "!**/_test-utils/**!"]
     },
     "apps/blog": { "entry": ["src/lib/markdown-site.ts!"], "project": ["src/**/*.{ts,tsx,mdx}!"] },
     "apps/brands": {
@@ -75,6 +78,10 @@
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
+    "apps/schools": {
+      "entry": [".eloqnt/config.ts", "src/lib/markdown-site.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
+    },
     "apps/sites": {
       "ignoreBinaries": ["openssl"],
       "entry": [".eloqnt/config.ts"],
@@ -98,7 +105,11 @@
     "packages/brand-prices": { "entry": [".eloqnt/config.ts"] },
     "packages/core": {
       "entry": [
+        "scripts/build-bncc.ts!",
         "scripts/build-sandbox-bases.ts!",
+        "scripts/clean-restored-backup.ts!",
+        "scripts/load-official-schools.ts!",
+        "scripts/school-viewer.ts!",
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts"
       ],
@@ -126,9 +137,21 @@
       "entry": ["src/after-build.mts!", "src/next-config.ts!"],
       "includeEntryExports": false
     },
+    "packages/paper-scan": {
+      "entry": [
+        "src/{draw-card,draw-sheet,gray-image,layout-sheet,read-cards,read-sheet,track-cards}.ts!",
+        "test/bench/run.mts"
+      ],
+      "includeEntryExports": false,
+      "project": ["src/**/*.ts!", "test/**/*.mts", "!test/**!"]
+    },
     "packages/player": {
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]
+    },
+    "packages/print": {
+      "entry": ["scripts/samples.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "scripts/**/*.ts!", "!**/_test-utils/**!"]
     },
     "packages/ui": { "includeEntryExports": false },
     "packages/utils": { "project": ["src/**/*.ts!", "!**/_test-utils/**!"] }

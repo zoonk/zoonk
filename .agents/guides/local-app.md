@@ -16,6 +16,8 @@ Use an account from `packages/db/src/seed/users.ts`, such as `owner@zoonk.test`,
 
 The seed has one invented company, Marlowick, claimed and subscribed, with a page, a product, a problem its short course answers and a job. Open it at `http://marlowick.localhost:<port>`, with the port `sites` prints, and sign in as `company-owner@zoonk.test` or `company-member@zoonk.test`; the dashboard is at `/dashboard`. Its problem, plan and lessons open without AI. Subscribing and its invoices use Stripe's test mode, with `STRIPE_SECRET_KEY` in the `.env` of `apps/api`; Sites asks the API and needs none. Stripe's events reach the API only while `pnpm stripe:listen` runs; without it, Billing asks Stripe itself after a checkout.
 
+The seed has invented schools too, with a person of every kind: [signing in to a school](local-schools.md).
+
 A link our apps make to a company's page, such as the one after "Make my page" or a claim, names the shared proxy's port and answers 404, since the proxy knows only our own apps' names. Put the port `sites` prints in its place.
 
 ## Databases

@@ -5,6 +5,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { MAIN_SUBJECT } from "../../courses/_utils/saved-subjects";
+import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { toPreparedSteps } from "../lessons/lesson-versions";
 import { toPrivateTo } from "../private-to";
 import { type ImageAnalytics, type LibraryPicture } from "./_utils/draw-library-image";
@@ -28,6 +29,8 @@ function findStepForImage(stepId: string) {
           language: true,
           organizationId: true,
           ownerId: true,
+          spec: true,
+          stage: true,
           targetLanguage: true,
           title: true,
           visibility: true,
@@ -52,6 +55,8 @@ function getLessonPictureScope(lesson: StepForImage["lesson"]) {
     category: chapter?.homeCourse?.categories[0]?.category ?? null,
     context: [chapter?.homeCourse?.title, chapter?.title, lesson.title].filter(Boolean).join(" › "),
     language: lesson.language,
+    stage: lesson.stage,
+    things: parseStoredLessonSpec(lesson.spec)?.curriculum?.things,
     ...toPrivateTo(lesson),
   };
 }
@@ -81,6 +86,17 @@ export async function listLessonImageSteps({ lessonId }: { lessonId: string }): 
   return pending
     .filter((step) => findStepsSharingPicture({ step, steps: pending })[0]?.id === step.id)
     .map((step) => step.id);
+}
+
+/** The look of each thing the lesson's pictures share: none on a lesson that isn't a school's. */
+export async function listLessonLooks(lessonId: string): Promise<string[]> {
+  const lesson = await db.query.lessons.findFirst({
+    columns: { spec: true },
+    where: { id: lessonId, stage: { isNotNull: true } },
+  });
+
+  const things = parseStoredLessonSpec(lesson?.spec)?.curriculum?.things ?? [];
+  return things.map(({ look }) => look);
 }
 
 /**

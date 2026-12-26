@@ -1,0 +1,38 @@
+import SwiftUI
+
+/// A school's own mark, or its initials on its color. `isNamed` says whose it is where no name is
+/// beside it.
+struct SchoolCrest: View {
+  let name: String
+  let color: String?
+  let url: URL?
+  var size = 28.0
+  var isNamed = false
+
+  var body: some View {
+    let mark = CompanyMark(
+      Brand(
+        id: name, slug: "", name: name, kind: .company, logoURL: url,
+        color: color.flatMap(BrandColor.init)),
+      size: size)
+
+    if isNamed {
+      ZStack { mark }
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: name))
+    } else {
+      mark
+    }
+  }
+}
+
+extension SchoolCrest {
+  init(_ school: SchoolHere, size: Double = 28, isNamed: Bool = false) {
+    self.init(
+      name: school.name, color: school.color, url: school.crestURL, size: size, isNamed: isNamed)
+  }
+
+  init(_ school: ClassNumbers.School) {
+    self.init(name: school.name, color: school.color, url: school.crestURL)
+  }
+}

@@ -3,6 +3,7 @@ import { type User, db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture } from "../../_test-utils/brand-member";
+import { companyCustomerFixture } from "../../_test-utils/company-customer";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
@@ -33,15 +34,7 @@ vi.mock("../billing/ask-billing", () => import("../../_test-utils/ask-billing-he
 let fake: ReturnType<typeof createFakeStripe>;
 
 async function paidCompany() {
-  const { organization, owner } = await brandSiteFixture();
-  const organizationId = organization.id;
-  const customer = `cus_${organizationId}`;
-
-  await db
-    .update(tables.organizations)
-    .set({ stripeCustomerId: customer })
-    .where(eq(tables.organizations.id, organizationId));
-
+  const { customer, organizationId, owner } = await companyCustomerFixture();
   const plan = fake.addSubscription({ customer, organizationId, startsAt: new Date() });
   await handleCompanyEvent(companyEvent("checkout.session", plan.id));
 

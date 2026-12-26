@@ -60,7 +60,7 @@ msgstr "bug, problème, signalement, signaler, idée, suggestion, demande de fon
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "G5YSJR"
 msgid "Send feedback"
-msgstr "Donner ton avis"
+msgstr "Donner un avis"
 
 #. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
@@ -465,7 +465,7 @@ msgstr "Ton nom"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Nom sur tes certificats"
+msgstr "Nom sur les certificats"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -621,7 +621,7 @@ msgstr "Enregistré."
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Utilise au maximum 150 caractères."
+msgstr "150 caractères au maximum."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "jvo0vs"
@@ -918,7 +918,7 @@ msgstr "Le paiement de ton dernier renouvellement a échoué."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Pose une question, signale un problème ou partage une idée. Nous te répondons par e-mail."
+msgstr "Une question, un problème ou une idée ? Nous répondons par e-mail."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -1916,7 +1916,6 @@ msgid "Which company?"
 msgstr "Quelle entreprise ?"
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Page introuvable"
@@ -2362,7 +2361,7 @@ msgstr "Gérer les rappels"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Ça n’a pas été enregistré. Réessaie."
+msgstr "Ça n’a pas été enregistré. Il faut réessayer."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"
@@ -2398,18 +2397,6 @@ msgstr "Retourner sur Zoonk"
 msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Ton navigateur n’a pas ouvert l’application Zoonk. Ferme cette page et reconnecte-toi avec Apple dans l’application."
-
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Nous n’avons pas pu te connecter."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Réessayer"
 
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
@@ -3081,7 +3068,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "Rédiger un e-mail professionnel"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -6663,12 +6650,12 @@ msgstr "Impossible d’envoyer un code. Réessaie."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Attends une minute, puis demande un nouveau code."
+msgstr "Il faut attendre une minute avant de demander un nouveau code."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Nous t’avons renvoyé un e-mail."
+msgstr "Un nouvel e-mail est parti."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.IlMuZH"
@@ -6683,7 +6670,7 @@ msgstr "Ce code a expiré."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Trop de tentatives. Réessaie dans une minute."
+msgstr "Trop de tentatives. Il faut attendre une minute."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.Ginhup"
@@ -6693,12 +6680,12 @@ msgstr "Trop de tentatives incorrectes."
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Ce code n’est pas valide. Réessaie."
+msgstr "Ce n’est pas le bon code. Il faut réessayer."
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
-msgstr "Consulte tes e-mails"
+msgstr "Code envoyé par e-mail"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.kMLWBg"
@@ -7209,6 +7196,11 @@ msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Le fichier utilisé pour créer cette carte mentale n’est plus dans ta bibliothèque. Ajoute-le à nouveau pour créer la carte."
 
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Réessayer"
+
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"
 msgid "Couldn’t remove this map. Try again."
@@ -7441,11 +7433,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "Niveau {level}"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a student.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "Sujets abordés"
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Décerné pour avoir terminé toutes les leçons de ce cours sur Zoonk."
+
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr "Décerné pour avoir terminé toutes les leçons de ce cours sur Zoonk. Le temps d’étude correspond au temps passé dans les leçons de ce cours."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7458,6 +7456,12 @@ msgstr "Décerné pour avoir terminé toutes les leçons et tous les quiz de ce 
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Décerné pour avoir terminé toutes les leçons et tous les quiz d’un plan d’étude sur Zoonk."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "Sujets abordés"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

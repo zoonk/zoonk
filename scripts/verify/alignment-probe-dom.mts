@@ -61,6 +61,13 @@ export function setUpProbeDom(
       });
     }
 
+    Object.defineProperty(Element.prototype, "currentCSSZoom", {
+      configurable: true,
+      get(this: Element) {
+        return Number((this instanceof HTMLElement && this.dataset.zoom) || 1);
+      },
+    });
+
     // jsdom has no SVG geometry either: a glyph draws its box.
     Object.defineProperties(SVGElement.prototype, {
       getBBox: { configurable: true, value: () => ({ height: 1, width: 1, x: 0, y: 0 }) },

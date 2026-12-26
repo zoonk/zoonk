@@ -1,0 +1,176 @@
+import "server-only";
+import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
+import { type ContentStage, foundRow } from "@zoonk/db";
+import { SHARED_LIBRARY } from "@zoonk/db/school-models";
+import { type ItemPiece, type WritingKey } from "../../library/official-units/claim-writing";
+import { type CoursePlace } from "../../library/official-units/place-course";
+import { type SchoolUnitInput } from "../../library/official-units/school-unit-contract";
+import { takeWriting } from "../../library/official-units/writing-rows";
+import { type WritingTaskInput } from "../../library/official-units/writing-task";
+import { readSharedLibrary } from "../access/shared-library";
+import { readName } from "../places/read-name";
+import { listTextsFor } from "../reading/reading-texts";
+import { getStageAge } from "../work/old-enough";
+import { listRubricPoints } from "../writing/rubrics";
+import { nameCourse } from "./name-course";
+import { toCategory } from "./subject-category";
+
+/** A lesson from a teacher's own file, which the ordinary lesson writer writes from the file alone. */
+export type OwnLessonRun = PieceRun & { kind: "ownLesson"; lessonId: string };
+
+/** One piece this run writes: its row, and the school that pays for it, which may not be the other piece's. */
+export type PieceRun = { schoolId?: string; writingId: string };
+
+/** What's written of an official item, for everyone. */
+export type WritingRun = {
+  /** Whether what's written goes out at the cheaper price, hours later. */
+  canWait: boolean;
+  /** Null when somebody else has it, as `lessons`. */
+  classPlan: PieceRun | null;
+  /** The code its input names, with the item it stands for. */
+  code: string;
+  input: SchoolUnitInput;
+  itemId: string;
+  kind: "item";
+  lessons: PieceRun | null;
+  /** The course its lessons go in. */
+  place: CoursePlace;
+  /** What an earlier run paid for, whichever piece it was for. */
+  saved: Record<string, unknown>;
+  /** Null when the item isn't about writing, or somebody else has it. */
+  writingTask: (PieceRun & { input: Omit<WritingTaskInput, "unit"> }) | null;
+};
+
+async function readItem(itemId: string) {
+  return readSharedLibrary((db) =>
+    db.query.curriculumItems
+      .findFirst({
+        columns: { code: true, position: true, text: true },
+        where: { id: itemId, schoolId: SHARED_LIBRARY },
+        with: {
+          framework: { columns: { id: true, place: true } },
+          parent: { columns: { text: true }, with: { parent: { columns: { text: true } } } },
+        },
+      })
+      .then(foundRow),
+  );
+}
+
+type Claimed = {
+  gradeKey: string;
+  id: string;
+  minutes: number;
+  organizationId: string | null;
+  stage: ContentStage | null;
+  subjectKey: string;
+};
+
+function toPiece({ id, organizationId }: Pick<Claimed, "id" | "organizationId">): PieceRun {
+  return { schoolId: organizationId ?? undefined, writingId: id };
+}
+
+function toInput({
+  item,
+  language,
+  row,
+}: {
+  item: Awaited<ReturnType<typeof readItem>>;
+  language: string;
+  row: Claimed;
+}): SchoolUnitInput {
+  const { code, framework, position, text } = item;
+  const { gradeKey, minutes, stage, subjectKey } = row;
+  const [country = null] = framework.place?.split("-", 1) ?? [];
+
+  return {
+    analytics: toPiece(row),
+    category: toCategory(subjectKey),
+    country,
+    ...nameCourse({ gradeKey, language, placeCode: framework.place, subjectKey }),
+    items: [{ code: code ?? String(position), examples: null, explanation: null, text }],
+    language,
+    minutes,
+    stage,
+  };
+}
+
+/** What only something to write needs: what's above the item, what each kind is read for, and our own texts. */
+async function readTaskInput({
+  item: { parent },
+  language,
+  stage,
+}: {
+  item: Awaited<ReturnType<typeof readItem>>;
+  language: string;
+  stage: ContentStage | null;
+}): Promise<Omit<WritingTaskInput, "unit">> {
+  const age = getStageAge(stage);
+
+  const read = (name: Record<string, string>) =>
+    readName({ language, languages: [language], name });
+
+  const texts = await listTextsFor({ age, languages: [language] });
+
+  return {
+    readFor: WRITING_KINDS.map((kind) => ({
+      kind,
+      points: listRubricPoints({ age, kind }).map(({ criterion, description }) => ({
+        criterion: read(criterion),
+        description: read(description),
+      })),
+    })),
+    shelf: texts.map(({ author, id, source, text, title }) => ({
+      author,
+      id,
+      source,
+      text,
+      title,
+    })),
+    under: [parent?.text, parent?.parent?.text].filter((text) => text !== undefined),
+  };
+}
+
+/**
+ * Internal workflow bridge. What's left to write of an item, with everything an earlier run has of it. Null
+ * when nothing is left, or when it failed so many times that a person has to look.
+ */
+export async function beginWriting(key: WritingKey): Promise<OwnLessonRun | WritingRun | null> {
+  const rows = await takeWriting(key);
+  const open = (rows ?? []).filter(({ state }) => state === "writing");
+  const [first] = open;
+
+  if (!rows || !first) {
+    return null;
+  }
+
+  if (first.piece === "ownLesson") {
+    return { ...toPiece(first), kind: "ownLesson", lessonId: key.itemId };
+  }
+
+  const item = await readItem(key.itemId);
+
+  const find = (piece: ItemPiece) => {
+    const row = open.find((one) => one.piece === piece);
+    return row ? toPiece(row) : null;
+  };
+
+  const { language, stage } = key;
+  const task = find("writingTask");
+
+  return {
+    canWait: open.every((row) => row.canWait),
+    classPlan: find("classPlan"),
+    code: item.code ?? String(item.position),
+    input: toInput({ item, language, row: first }),
+    itemId: key.itemId,
+    kind: "item",
+    lessons: find("lessons"),
+    place: {
+      curriculumId: item.framework.id,
+      gradeKey: first.gradeKey,
+      subjectKey: first.subjectKey,
+    },
+    saved: Object.fromEntries(rows.flatMap(({ saved }) => Object.entries(saved ?? {}))),
+    writingTask: task && { ...task, input: await readTaskInput({ item, language, stage }) },
+  };
+}

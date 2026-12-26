@@ -1,5 +1,6 @@
 import { databaseSchema } from "@zoonk/db/database-schema";
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
+import { schoolModels } from "@zoonk/db/school-models";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -23,12 +24,33 @@ const ONE_LEARNERS = "One learner's own data or a snapshot of it, never shared c
 const SIGN_IN = "Sign-in, account or billing data.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
+const OFFICIAL_LIST = "A publisher's own list, loaded again when they change it.";
+const SCHOOL_OWN = "A school's own records, which no fix or staff command may reach.";
+
+/** Ours in the same tables, and fixed like the rest of what we write. */
+const SCHOOL_FIXED = new Set([
+  "CurriculumItem",
+  "CurriculumItemLesson",
+  "TeachingPlan",
+  "WritingTask",
+]);
+
+const SCHOOL_LIBRARY: Record<string, string> = {
+  CurriculumFramework: OFFICIAL_LIST,
+  CurriculumItemSkill: "Which skills an official item needs, linked again when one changes.",
+};
 
 /**
  * What no content fix changes, each with why. `Model: part` names a refused part of a model that
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  ...Object.fromEntries(
+    schoolModels
+      .filter(({ name }) => !SCHOOL_FIXED.has(name))
+      .map(({ name }) => [name, SCHOOL_OWN]),
+  ),
+  ...SCHOOL_LIBRARY,
   AcademyWrite: BOOKKEEPING,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
@@ -63,6 +85,8 @@ const NOT_FIXED: Record<string, string> = {
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
+  ContentWriting: BOOKKEEPING,
+  ContractPayment: SIGN_IN,
   "Course: merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
   DailyProgress: ONE_LEARNERS,
@@ -95,6 +119,7 @@ const NOT_FIXED: Record<string, string> = {
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
   LessonIcon: "Pixels lesson marks point at; marks are derived and a fix can't redraw.",
+  LessonPin: BOOKKEEPING,
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
   LessonQuestionThread: ONE_LEARNERS,
@@ -123,6 +148,7 @@ const NOT_FIXED: Record<string, string> = {
   OnboardingMissions: ONE_LEARNERS,
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
+  OrganizationContract: SIGN_IN,
   Passkey: SIGN_IN,
   Plan: ONE_LEARNERS,
   PlanChange: ONE_LEARNERS,

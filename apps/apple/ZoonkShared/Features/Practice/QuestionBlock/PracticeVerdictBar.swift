@@ -1,0 +1,177 @@
+import SwiftUI
+
+/// How an answer to a question went, as each app's API says it.
+protocol QuestionFeedback {
+  var blank: Bool { get }
+  var correctAnswer: PracticeAnswer? { get }
+  var explanation: String? { get }
+  var formattedAnswer: String? { get }
+  var isCorrect: Bool { get }
+  var workedSteps: [String] { get }
+}
+
+extension CheckedQuestion {
+  init(
+    answer: PracticeAnswer, question: PracticeQuestion, labels: PracticeTrueFalseLabels,
+    feedback: some QuestionFeedback
+  ) {
+    self.init(
+      answer: answer, question: question, labels: labels, isCorrect: feedback.isCorrect,
+      blank: feedback.blank,
+      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
+      explanation: feedback.explanation,
+      workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
+  }
+}
+
+struct CheckedQuestion {
+  let answer: PracticeAnswer
+  let question: PracticeQuestion
+  let labels: PracticeTrueFalseLabels
+  let isCorrect: Bool
+  var blank = false
+  let correctAnswer: PracticeAnswer?
+  let explanation: String?
+  /// Worked steps are for a miss: a right answer already took them.
+  var workedSteps: [String] = []
+
+  private static let language = Locale.appLanguage.language.languageCode?.identifier
+
+  var verdict: PracticeVerdict {
+    PracticeVerdict(isCorrect: isCorrect, blank: blank, notSure: answer.isDontKnow)
+  }
+
+  /// The right answer after a miss. A board checked pair by pair lays out its own pairs, so it has
+  /// none.
+  private var rightAnswer: PracticeAnswer? {
+    isCorrect || question.key != nil ? nil : correctAnswer
+  }
+
+  private var isListed: Bool {
+    switch rightAnswer {
+    case .order, .matches: true
+    default: false
+    }
+  }
+
+  private func line(_ answer: PracticeAnswer?) -> RichInline? {
+    guard let answer,
+      let line = PracticeAnswerText.text(for: answer, question: question, labels: labels),
+      !line.text.characters.isEmpty
+    else { return nil }
+
+    return line
+  }
+
+  var barAnswer: RichInline? {
+    isListed ? nil : line(rightAnswer)
+  }
+
+  var listedAnswer: RichInline? {
+    isListed ? line(rightAnswer) : nil
+  }
+
+  var reason: (reason: String?, more: Bool) {
+    VerdictReason.of(explanation, language: Self.language)
+  }
+
+  @MainActor
+  var misses: MatchMisses? {
+    PracticeAnswerText.misses(for: answer, question: question)
+  }
+
+  @MainActor
+  func explains(notes: Bool = false) -> Bool {
+    [
+      reason.more,
+      listedAnswer != nil,
+      question.isBankQuestion && misses?.said != nil,
+      !workedSteps.isEmpty,
+      question.citation != nil,
+      notes,
+    ].contains(true)
+  }
+
+  @MainActor
+  var announcement: String {
+    let answer = barAnswer.map { VerdictBarAnswer.spoken($0.said) }
+    let reason = reason.reason.map { LessonRichText.spoken($0) }
+
+    return [String(localized: verdict.label), answer, reason].compactMap { $0 }.joinedSentences()
+  }
+}
+
+struct PracticeBarVerdict<End: View>: View {
+  let checked: CheckedQuestion
+  var explain: (() -> Void)?
+  @ViewBuilder let end: End
+
+  var body: some View {
+    VerdictBar(tone: checked.verdict.tone) {
+      VerdictBarHeader(Text(checked.verdict.label)) { end }
+
+      if let line = checked.barAnswer {
+        VerdictBarAnswer(text: line.text, spoken: line.said)
+      }
+
+      if let reason = checked.reason.reason {
+        VerdictBarReason { LessonRichText(reason) }
+      }
+
+      if let explain {
+        VerdictExplainRow(action: explain)
+      }
+    }
+  }
+}
+
+extension BarBand {
+  @MainActor
+  init<End: View>(
+    _ checked: CheckedQuestion, explain: (() -> Void)?, @ViewBuilder end: () -> End
+  ) {
+    let end = end()
+    self.init(tone: checked.verdict.tone, arrives: true) {
+      PracticeBarVerdict(checked: checked, explain: explain) { end }
+    }
+  }
+}
+
+struct PracticeExplainView<Notes: View>: View {
+  let checked: CheckedQuestion
+  @ViewBuilder var notes: Notes
+
+  init(checked: CheckedQuestion, @ViewBuilder notes: () -> Notes = { EmptyView() }) {
+    self.checked = checked
+    self.notes = notes()
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      if let listed = checked.listedAnswer {
+        FeedbackLine(
+          message: PracticeAnswerText.rightAnswer, value: listed, labelStyle: .meta.weight(.medium)
+        )
+        .typeStyle(.passage)
+      }
+
+      checked.misses
+
+      if let explanation = checked.explanation {
+        LessonTextBlocks(explanation)
+          .typeStyle(.passage)
+      }
+
+      if !checked.workedSteps.isEmpty {
+        WorkedStepsView(steps: checked.workedSteps)
+      }
+
+      if let citation = checked.question.citation {
+        CitationNote(citation: citation)
+      }
+
+      notes
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}

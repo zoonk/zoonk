@@ -389,7 +389,10 @@ export const accountDeletions = pgTable(
 );
 export type AccountDeletion = typeof accountDeletions.$inferSelect;
 
-/** Marco Civil art. 15 requires six months of access records, including after account deletion. */
+/**
+ * Marco Civil art. 15 requires six months of access records, including after account deletion. A school's
+ * students and families have no account, so theirs names their person at the school in `userId`.
+ */
 export const accessRecords = pgTable(
   "access_records",
   {

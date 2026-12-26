@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, asc, db, desc } from "@zoonk/db";
+import { type Filter, asc, db, desc, sameAs } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getItemAudienceFilter, getPublicItemFilter } from "./item-field";
 import { type QuestionBank } from "./question-bank";
@@ -80,6 +80,7 @@ export async function loadUsedSituations({
     ...getPublicItemFilter(),
     mockOnly: true,
     retiredAt: { isNull: true },
+    stage: sameAs(bank.stage),
   } satisfies Filter<"items">;
 
   const items = await db.query.items.findMany({

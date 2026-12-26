@@ -176,35 +176,50 @@ export function getFormatMixSource(structure: ExamStructure | null): "even" | "n
 }
 
 export function getItemFormatKey({
-  item,
+  item: { content, format },
   mix,
 }: {
   item: { content: unknown; format: string };
   mix: readonly MockFormat[];
 }): string | null {
+  const { entry, select } = isJsonObject(content) ? content : {};
+
+  return getShapeFormatKey({
+    mix,
+    shape: { entry, format, options: countOptions(content), select },
+  });
+}
+
+/** The same for a question read without its words. */
+export function getShapeFormatKey({
+  mix,
+  shape,
+}: {
+  mix: readonly MockFormat[];
+  shape: { entry?: unknown; format: string; options: number | null; select?: unknown };
+}): string | null {
   const keys = mix.map((format) => format.key);
-  const content = isJsonObject(item.content) ? item.content : {};
   const firstOf = (prefix: string) => keys.find((key) => key.startsWith(prefix)) ?? null;
 
-  if (item.format === "typed") {
+  if (shape.format === "typed") {
     return keys.includes(TYPED_KEY) ? TYPED_KEY : null;
   }
 
-  if (item.format === "numeric") {
-    const own = toNumericKey(numericEntrySchema.safeParse(content.entry).data ?? ANY_NUMBER);
+  if (shape.format === "numeric") {
+    const own = toNumericKey(numericEntrySchema.safeParse(shape.entry).data ?? ANY_NUMBER);
     return keys.includes(own) ? own : firstOf("numeric:");
   }
 
-  const select = optionSelectSchema.safeParse(content.select).data ?? 1;
+  const select = optionSelectSchema.safeParse(shape.select).data ?? 1;
 
-  if (item.format === "multipleChoice" && select !== 1) {
+  if (shape.format === "multipleChoice" && select !== 1) {
     const own = getChoiceFormatKey(select);
     return keys.includes(own) ? own : firstOf("picks:");
   }
 
   const own = toChoiceKey({
-    kind: item.format === "trueFalse" ? "trueFalse" : "multipleChoice",
-    options: countOptions(item.content),
+    kind: shape.format === "trueFalse" ? "trueFalse" : "multipleChoice",
+    options: shape.options,
   });
 
   if (keys.includes(own)) {

@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Classes" : {
+      "comment" : "The groups of students a school teaches."
+    },
+    "Coordinator" : {},
+    "Counselor" : {},
+    "Education office" : {},
+    "Finance" : {},
+    "Log out" : {},
+    "Messages" : {},
+    "Not everything is sent yet" : {},
+    "Office" : {},
+    "Open another school" : {
+      "comment" : "VoiceOver: what pressing the school's name does."
+    },
+    "Parent or guardian" : {},
+    "Principal" : {},
+    "Stay" : {},
+    "Subjects" : {},
+    "Substitute" : {},
+    "Teacher" : {},
+    "Today" : {},
+    "What you did with %@ is only on this device. Log in here again within two days and it’s sent." : {
+      "comment" : "The variable is one class or more, such as 3A and 4B."
+    },
+    "Your account, %@" : {
+      "comment" : "The menu with who is signed in"
+    },
+    "Cancel" : {},
+    "Delete account" : {},
+    "Help" : {
+      "comment" : "[support] Writes to Zoonk's team."
+    },
+    "Log out everywhere" : {},
+    "Log out everywhere?" : {},
+    "On every phone and computer, this one too." : {},
+    "We couldn’t log you out. Check your connection and try again." : {}
+  },
+  "version" : "1.0"
+}

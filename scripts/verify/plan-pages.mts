@@ -32,7 +32,7 @@ const PUBLIC_SITE =
   /^apps\/main\/(?:messages\/[\w-]+\.po$|src\/(?:components\/(?:catalog-site|marketing|pricing|public|tools)|lib\/public|app\/\[lang\]\/(?:\(home\)|\(courses\)|features|solutions|pricing))\/(?!.*\.test\.).*\.(?:tsx?|css)$)/u;
 
 const NATIVE_SCREEN =
-  /^apps\/(?:apple\/Zoonk|android\/(?:app|core|feature))\/.*\.(?:swift|kt|xml|xcstrings)$/u;
+  /^apps\/(?:apple\/Zoonk(?:Shared|School)?|android\/(?:app|core|feature))\/.*\.(?:swift|kt|xml|xcstrings)$/u;
 
 const SPEED = new Set(
   [

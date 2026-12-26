@@ -1,0 +1,244 @@
+import "server-only";
+import { stripeClient } from "@zoonk/auth/stripe/client";
+import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
+import {
+  type Subscription,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  matching,
+  sameAs,
+  tables,
+} from "@zoonk/db";
+import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { reportFailure } from "@zoonk/utils/logger";
+import { lockPlan } from "../../brands/billing/_utils/lock-bill";
+import { claimPlanDays } from "../../contracts/claim-plan-days";
+import { type HeldPlan, isNeverPaid } from "../../contracts/plan-days";
+import { findSigner } from "../staff/give-school-plan";
+import { type CardPlan, readCardPlan } from "./card-plan";
+import type Stripe from "stripe";
+
+/** Stripe is read inside the write, so it gets longer than a query alone. */
+const READ_STRIPE = { timeoutMs: 30_000 };
+
+export function getId(object: string | { id: string } | null | undefined): string | null {
+  return typeof object === "string" ? object : (object?.id ?? null);
+}
+
+/** The one line a school's subscription has: students, or the smallest bill. */
+export function getItem(subscription: Stripe.Subscription): Stripe.SubscriptionItem {
+  const [item] = subscription.items.data;
+
+  if (!item) {
+    throw new Error(`Subscription ${subscription.id} has no items`);
+  }
+
+  return item;
+}
+
+function toRow(subscription: Stripe.Subscription, plan: CardPlan) {
+  const { current_period_end: end, current_period_start: start } = getItem(subscription);
+
+  return {
+    billingInterval: "year",
+    cancelAt: subscription.cancel_at ? toDate(subscription.cancel_at) : null,
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    canceledAt: subscription.canceled_at ? toDate(subscription.canceled_at) : null,
+    endedAt: subscription.ended_at ? toDate(subscription.ended_at) : null,
+    periodEnd: toDate(end),
+    periodStart: toDate(start),
+    plan: plan.plan,
+    seats: plan.students,
+    status: subscription.status,
+    stripeCustomerId: getId(subscription.customer),
+  };
+}
+
+/** Paying ends a trial that costs nothing, on the same moment the paid plan starts. */
+async function endTrials({
+  now,
+  plans,
+  timeZone,
+  tx,
+}: {
+  now: Date;
+  plans: readonly HeldPlan[];
+  timeZone: string;
+  tx: TransactionClient;
+}): Promise<void> {
+  const ids = plans.map(({ id }) => id);
+
+  await tx
+    .update(tables.subscriptions)
+    .set({ periodEnd: now })
+    .where(matching.subscriptions({ id: { in: [...ids] } }));
+
+  await tx
+    .update(tables.organizationContracts)
+    .set({
+      endedAt: now,
+      endedWhy: "Pays by card",
+      endsOn: parseIsoDay(getIsoDay({ now, timeZone })),
+    })
+    .where(matching.organizationContracts({ subscriptionId: { in: [...ids] } }));
+}
+
+/**
+ * Every day from this one on, once its trials are out of the way: a card renews until it's stopped. `ownId` is
+ * a plan that has some of them already.
+ */
+async function claimDays({
+  ownId = null,
+  schoolId,
+  startsAt,
+  tx,
+}: {
+  ownId?: string | null;
+  schoolId: string;
+  startsAt: Date;
+  tx: TransactionClient;
+}): Promise<"free" | "taken"> {
+  const family = await findSigner(schoolId, tx);
+
+  if (!family) {
+    return "taken";
+  }
+
+  const onDays = await claimPlanDays({
+    asked: { coveredIds: [], endsAt: null, referenceId: schoolId, startsAt },
+    family,
+    product: "schools",
+    tx,
+  });
+
+  const plans = onDays.filter(({ id }) => id !== ownId);
+
+  const isOwnTrial = (plan: HeldPlan) =>
+    plan.isTrial && plan.provider === "zoonk" && plan.referenceId === schoolId;
+
+  if (!plans.every((plan) => isOwnTrial(plan))) {
+    return "taken";
+  }
+
+  await endTrials({ now: startsAt, plans, timeZone: family.timeZone, tx });
+  return "free";
+}
+
+export type SavedCardPlan = {
+  /** The school has a plan on those days already, so this one gives its money back. */
+  isExtra: boolean;
+  plan: CardPlan;
+  schoolId: string;
+  subscription: Stripe.Subscription;
+};
+
+function isPlan(row: Pick<Subscription, "status">): boolean {
+  return !isNeverPaid(row.status);
+}
+
+async function saveRead(
+  tx: TransactionClient,
+  subscription: Stripe.Subscription,
+): Promise<SavedCardPlan | null> {
+  const plan = readCardPlan(subscription);
+
+  if (!plan) {
+    return null;
+  }
+
+  const row = toRow(subscription, plan);
+
+  // Metadata is only a claim. The customer is the one we made for this school.
+  const owner = await tx.query.organizations.findFirst({
+    columns: { id: true },
+    where: { stripeCustomerId: sameAs(row.stripeCustomerId) },
+    with: { school: { columns: { id: true } } },
+  });
+
+  if (!owner?.school || owner.id !== plan.organizationId) {
+    reportFailure("A subscription named a school it doesn't belong to", {
+      tags: { "stripe.subscription": subscription.id },
+    });
+
+    return null;
+  }
+
+  const schoolId = owner.id;
+  const saved = { plan, schoolId, subscription };
+
+  const known = await tx.query.subscriptions.findFirst({
+    where: { provider: "stripe", stripeSubscriptionId: subscription.id },
+  });
+
+  const becomesPlan = isPlan(row) && !row.endedAt && !(known && isPlan(known));
+
+  if (becomesPlan && (await claimDays({ schoolId, startsAt: row.periodStart, tx })) === "taken") {
+    return { ...saved, isExtra: true };
+  }
+
+  await (known
+    ? tx
+        .update(tables.subscriptions)
+        .set(row)
+        .where(eq(tables.subscriptions.id, known.id))
+        .returning()
+        .then(foundRow)
+    : tx
+        .insert(tables.subscriptions)
+        .values({
+          ...row,
+          provider: "stripe",
+          referenceId: schoolId,
+          stripeSubscriptionId: subscription.id,
+        })
+        .returning()
+        .then(foundRow));
+
+  return { ...saved, isExtra: false };
+}
+
+function readSubscription(subscriptionId: string): Promise<Stripe.Subscription> {
+  return stripeClient.subscriptions.retrieve(subscriptionId, {
+    expand: ["latest_invoice.payments"],
+  });
+}
+
+/**
+ * Makes our copy of a school's subscription match Stripe's, as it is now and not as an event saw it. Null for
+ * one that isn't a school's.
+ */
+export function saveCardPlan(subscriptionId: string): Promise<SavedCardPlan | null> {
+  return db.transaction(async (tx) => {
+    await lockPlan(tx, subscriptionId);
+    return saveRead(tx, await readSubscription(subscriptionId));
+  }, READ_STRIPE);
+}
+
+/** Takes back stopping one, once the days after it are claimed like any new plan's. */
+export function keepCardPlan({
+  schoolId,
+  subscriptionId,
+}: {
+  schoolId: string;
+  subscriptionId: string;
+}): Promise<"done" | "hasPlan"> {
+  return db.transaction(async (tx) => {
+    await lockPlan(tx, subscriptionId);
+
+    const { id } = foundRow(
+      await tx.query.subscriptions.findFirst({
+        where: { provider: "stripe", referenceId: schoolId, stripeSubscriptionId: subscriptionId },
+      }),
+    );
+
+    if ((await claimDays({ ownId: id, schoolId, startsAt: new Date(), tx })) === "taken") {
+      return "hasPlan";
+    }
+
+    await stripeClient.subscriptions.update(subscriptionId, { cancel_at_period_end: false });
+    await saveRead(tx, await readSubscription(subscriptionId));
+    return "done";
+  }, READ_STRIPE);
+}

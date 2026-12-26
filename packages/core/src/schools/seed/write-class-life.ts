@@ -1,0 +1,214 @@
+import "server-only";
+import { tables } from "@zoonk/db";
+import { addIsoDays, getWeekday } from "@zoonk/utils/calendar-day";
+import { type SchoolsDb } from "../access/in-schools";
+import { seal } from "../access/seal";
+import { type YearRules } from "../places/year-schema";
+import {
+  type SeededClass,
+  type SeededName,
+  seededClassId,
+  seededEnrollmentId,
+  seededId,
+  seededPersonId,
+  seededSubjectId,
+} from "./seeded-ids";
+
+const DAYS = 15;
+const SPREAD = 7;
+const TASKS = ["Quiz", "Project"];
+/** One in so many is away, late, or owes a mark. Which ones never changes between two seeds. */
+const AWAY_EVERY = 19;
+const LATE_EVERY = 23;
+const OWES_EVERY = 13;
+const LOWEST_SHARE = 0.55;
+const SHARES = 9;
+
+/** The last class days up to today, or up to the end of a year that's over. */
+function listLastDays({ rules, today }: { rules: YearRules; today: string }): string[] {
+  const last = today < rules.ends ? today : rules.ends;
+  const off = new Set(rules.holidays.map(({ date }) => date));
+
+  return Array.from({ length: DAYS * 3 }, (_, index) => addIsoDays({ day: last, days: -index }))
+    .filter((day) => day >= rules.starts && !off.has(day))
+    .filter((day) => rules.week.includes(getWeekday(day)))
+    .slice(0, DAYS);
+}
+
+async function writeAttendance({
+  db,
+  key,
+  name,
+  rules,
+  students,
+  today,
+}: Pick<SeededClass, "name" | "students"> & {
+  db: SchoolsDb;
+  key: string;
+  rules: YearRules;
+  today: string;
+}) {
+  const classId = seededClassId(key, name);
+  const expected = students.map((student) => seededEnrollmentId(key, student));
+  const days = listLastDays({ rules, today });
+  const rollId = (day: string) => seededId(key, "roll", name, day);
+
+  const codeFor = (meaning: string) =>
+    rules.attendance.codes.find((code) => code.meaning === meaning)?.key;
+
+  if (days.length > 0) {
+    await db
+      .insert(tables.attendanceRolls)
+      .values(
+        days.map((day) => ({
+          classId,
+          day: new Date(day),
+          expected,
+          id: rollId(day),
+          takenAt: new Date(`${day}T14:10:00Z`),
+        })),
+      )
+      .onConflictDoNothing();
+  }
+
+  const marks = days.flatMap((day, dayIndex) =>
+    expected.flatMap((enrollmentId, index) => {
+      const turn = dayIndex * expected.length + index + 1;
+      const isAway = turn % AWAY_EVERY === 0;
+      const meaning = isAway ? ("unexcused" as const) : ("late" as const);
+      const code = codeFor(meaning);
+
+      return code && (isAway || turn % LATE_EVERY === 0)
+        ? [{ classId, code, enrollmentId, meaning, rollId: rollId(day) }]
+        : [];
+    }),
+  );
+
+  if (marks.length > 0) {
+    await db.insert(tables.attendanceMarks).values(marks).onConflictDoNothing();
+  }
+}
+
+async function writeMarks({
+  db,
+  key,
+  name,
+  rules,
+  students,
+  subject,
+  today,
+}: Pick<SeededClass, "name" | "students"> & {
+  db: SchoolsDb;
+  key: string;
+  rules: YearRules;
+  subject: string;
+  today: string;
+}) {
+  const classId = seededClassId(key, name);
+  const classSubjectId = seededSubjectId(key, { name, subject });
+  const term = rules.terms.findLast(({ starts }) => starts <= today) ?? rules.terms[0];
+  const scale = rules.scales.find(({ kind }) => kind === "number");
+
+  if (!term || scale?.kind !== "number") {
+    return;
+  }
+
+  const columns = TASKS.map((title) => ({
+    id: seededId(key, "column", name, subject, title),
+    key: title,
+    title,
+  }));
+
+  if (columns.length > 0) {
+    await db
+      .insert(tables.markColumns)
+      .values(
+        columns.map((column) => ({
+          ...column,
+          classId,
+          classSubjectId,
+          createdAt: new Date(`${term.starts}T18:00:00Z`),
+          termKey: term.key,
+        })),
+      )
+      .onConflictDoNothing();
+  }
+
+  const given = columns.flatMap((column, columnIndex) =>
+    students.flatMap((student, index) => {
+      const turn = columnIndex * students.length + index + 1;
+      const share = LOWEST_SHARE + ((turn * SPREAD) % SHARES) / (SHARES * 2);
+      const steps = Math.round((scale.min + share * (scale.max - scale.min)) / scale.step);
+
+      // Everyone took the quiz, and two of a class still owe the project.
+      return columnIndex > 0 && turn % OWES_EVERY === 0
+        ? []
+        : [
+            {
+              classId,
+              columnId: column.id,
+              enrollmentId: seededEnrollmentId(key, student),
+              number: steps * scale.step,
+            },
+          ];
+    }),
+  );
+
+  if (given.length > 0) {
+    await db.insert(tables.marks).values(given).onConflictDoNothing();
+  }
+}
+
+export type ClassLife = {
+  /** What everyone with this child must know. */
+  alert?: { kind: string; name: SeededName; words: string };
+  className: string;
+  /** Left out for a class whose marks are written another way. */
+  hasMarks?: false;
+  subject: string;
+};
+
+/** Three weeks of an ordinary class: who came, what they got, and one allergy. */
+export async function writeClassLife({
+  classes,
+  db,
+  key,
+  life: { alert, className, hasMarks, subject },
+  rules,
+  today,
+}: {
+  classes: readonly SeededClass[];
+  db: SchoolsDb;
+  key: string;
+  life: ClassLife;
+  rules: YearRules;
+  today: string;
+}): Promise<void> {
+  const found = classes.find(({ name }) => name === className);
+
+  if (!found) {
+    throw new Error(`There's no class ${className} to fill`);
+  }
+
+  const { name, students } = found;
+  await writeAttendance({ db, key, name, rules, students, today });
+
+  if (hasMarks !== false) {
+    await writeMarks({ db, key, name, rules, students, subject, today });
+  }
+
+  if (alert) {
+    await db
+      .insert(tables.personNotes)
+      .values({
+        area: "health",
+        happenedOn: new Date(rules.starts),
+        id: seededId(key, "alert", ...alert.name),
+        isAlert: true,
+        kind: alert.kind,
+        personId: seededPersonId(key, alert.name),
+        words: seal(alert.words),
+      })
+      .onConflictDoNothing();
+  }
+}

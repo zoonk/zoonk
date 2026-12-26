@@ -130,7 +130,7 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} z {total}"
 
-#: src/_components/choice-picker.tsx
+#: src/_components/choice-chevron.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -906,7 +906,7 @@ msgstr "{correct, plural, =0 {<number>#</number> z {answered} odpowiedzi było 
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
-msgstr "Twój kumpel zwraca się do ciebie tym imieniem. Widnieje ono też na wszystkich twoich certyfikatach."
+msgstr "Tego imienia używa kumpel i widnieje ono na wszystkich certyfikatach."
 
 #: src/_components/name-hint.tsx
 msgctxt "D4cYHr"
@@ -1057,6 +1057,7 @@ msgstr "Nie udało się zapisać. Spróbuj ponownie."
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Zamknij"
@@ -1307,11 +1308,13 @@ msgid "Leave"
 msgstr "Wyjdź"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "Zwiń panel boczny"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "Rozwiń panel boczny"
@@ -1458,6 +1461,12 @@ msgstr "Bez odpowiedzi"
 msgctxt "xmF49T"
 msgid "Correct!"
 msgstr "Dobrze!"
+
+#. Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child.
+#: src/_components/verdict-bar.tsx
+msgctxt "yH6pV4"
+msgid "Your teacher will read this"
+msgstr "Nauczyciel przeczyta tę odpowiedź"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1870,7 +1879,7 @@ msgstr "Energia: {buddy}"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "Gwiazdki"
+msgstr "Gwiazdka"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -2262,6 +2271,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Skopiuj link"
 
+#. A certificate's fact: the school that gave it to its teacher or student.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr "Szkoła"
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2433,6 +2448,21 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "Za ukończenie tego poziomu i przerobienie co najmniej połowy jego lekcji."
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
+msgstr "Za ukończenie wszystkich lekcji tego kursu w szkole."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "Za ukończenie wszystkich lekcji tego kursu. Czas nauki to czas spędzony na lekcjach. Sama otwarta strona się nie liczy."
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "Za ukończenie wszystkich lekcji i quizów na tym poziomie."
@@ -2441,11 +2471,6 @@ msgstr "Za ukończenie wszystkich lekcji i quizów na tym poziomie."
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "Za ukończenie wszystkich lekcji i quizów w tym planie."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Potwierdzenie ukończenia nauki w Zoonku, a nie zaliczenie na uczelni."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -2470,7 +2495,7 @@ msgstr "Imię i nazwisko, które mają widnieć na certyfikacie"
 #: src/certificates/certificate-name.tsx
 msgctxt "m4c_De"
 msgid "Your full name"
-msgstr "Twoje imię i nazwisko"
+msgstr "Imię i nazwisko"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
@@ -2486,6 +2511,7 @@ msgstr "Certyfikaty"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "Wróć do: {page}"
@@ -2572,15 +2598,15 @@ msgid "Post on"
 msgstr "Opublikuj na"
 
 #: src/certificates/certificate-sharing.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "Drukuj"
+
+#: src/certificates/certificate-sharing.tsx
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Udostępnij"
-
-#: src/certificates/certificate-sharing.tsx
-msgctxt "CXRlIo"
-msgid "Print"
-msgstr "Drukuj"
 
 #: src/certificates/certificate-sharing.tsx
 msgctxt "L2bkq_"
@@ -4276,7 +4302,7 @@ msgstr "Co sprawiłoby, że Zoonk byłby dla ciebie lepszy?"
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.BfWdVh"
 msgid "What went wrong, and what were you doing?"
-msgstr "Co poszło nie tak i co wtedy robiłeś?"
+msgstr "Co poszło nie tak i co działo się wcześniej?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.M6PcEI"
@@ -4921,10 +4947,12 @@ msgid ", in progress"
 msgstr ", w trakcie nauki"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] The tab for the pages a phone's tab bar has no room for.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Więcej"
@@ -12529,12 +12557,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "Zakładki nauki"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Szukaj"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12572,6 +12594,32 @@ msgstr "Albo zasubskrybuj, aby uczyć się więcej celów naraz."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Subskrybuj"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Wyloguj się"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "Konto: {name}"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "Przejdź do treści"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "Panel boczny"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Szukaj"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

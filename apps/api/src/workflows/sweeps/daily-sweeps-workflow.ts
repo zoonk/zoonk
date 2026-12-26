@@ -14,7 +14,6 @@ import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-w
 import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-steps";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { listDueMockGoalsStep } from "../goals/steps/mock-question-steps";
-import { listNoticeRepairBlueprintsStep } from "../goals/steps/notice-steps";
 import { redrawRemovedPicturesWorkflow } from "../images/redraw-removed-pictures-workflow";
 import { startPictureChecks } from "../images/start-picture-checks";
 import {
@@ -38,13 +37,11 @@ import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraw
 import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
-import {
-  examNoticePlansWorkflow,
-  getExamNoticePlansToken,
-} from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
+import { startExamNoticeRepairs } from "./exam-notice-repairs";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
+import { sweepSchools } from "./school-sweep";
 import {
   checkLevelTestAnswersStep,
   countOpenReviewFlagsStep,
@@ -205,29 +202,6 @@ async function rewriteFlaggedContent(): Promise<boolean> {
   return true;
 }
 
-/** A notice's reading repairs its plans as it lands; this catches the ones that repair missed. */
-async function startExamNoticeRepairs(): Promise<void> {
-  let after: string | null = null;
-
-  do {
-    // oxlint-disable-next-line no-await-in-loop -- Each page starts after the last blueprint.
-    const ids = await listNoticeRepairBlueprintsStep(after);
-
-    // oxlint-disable-next-line no-await-in-loop -- Start the page before loading more work.
-    await Promise.all(
-      ids.map((examBlueprintId) =>
-        startOnce(
-          examNoticePlansWorkflow,
-          [{ examBlueprintId }],
-          getExamNoticePlansToken(examBlueprintId),
-        ),
-      ),
-    );
-
-    after = ids.at(-1) ?? null;
-  } while (after);
-}
-
 function sweep() {
   return settleEach({
     abandonedAiCalls: failAbandonedCallsStep(),
@@ -263,6 +237,7 @@ function sweep() {
     pictures: checkOwedPictures(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
+    schools: sweepSchools(),
     sentenceOrders: writeOwedSentenceOrders(),
     silentAudio: voiceSilentAudio(),
     skillLevels: tagOwedSkillLevels(),

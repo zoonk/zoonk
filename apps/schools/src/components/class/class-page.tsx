@@ -1,0 +1,113 @@
+import {
+  getAskPath,
+  getClassPath,
+  getClassPlanPath,
+  getClassWorkPath,
+  getGivePath,
+  getGradesPath,
+} from "@/lib/school-paths";
+import { type SeenClass } from "@zoonk/core/schools/day/see-class";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
+import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { HandIcon, PlusIcon } from "lucide-react";
+import { getExtracted } from "next-intl/server";
+import { ClassMenu } from "./class-menu";
+
+/** The top of every page about one class. */
+export async function ClassPage({
+  askedSubjectId,
+  action,
+  bar,
+  children,
+  seen: { id, may, name, schoolId, subjects },
+  subjectId,
+  tab,
+}: {
+  /** The subject this person picked themselves, when they did. */
+  askedSubjectId?: string;
+  /** What ends the title's row, in place of attendance and giving work. */
+  action?: React.ReactNode;
+  /** The page's main action, in a `BottomBar`. */
+  bar?: React.ReactNode;
+  children: React.ReactNode;
+  /** The subject on screen, which giving work starts from. */
+  subjectId?: string;
+  tab: "grades" | "plan" | "students" | "work";
+  seen: Pick<SeenClass, "id" | "may" | "name" | "schoolId" | "subjects">;
+}) {
+  const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
+  const words = await getSchoolWords({ language, schoolId });
+
+  const actions = (may.askRoom || may.giveWork) && (
+    <>
+      {may.askRoom && (
+        <LearnLink
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+          href={getAskPath({ classId: id, subjectId: askedSubjectId })}
+        >
+          <HandIcon aria-hidden="true" data-icon="inline-start" />
+          {t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" })}
+        </LearnLink>
+      )}
+      {may.giveWork && (
+        <LearnLink
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+          href={getGivePath({ classId: id, subjectId })}
+        >
+          <PlusIcon aria-hidden="true" data-icon="inline-start" />
+          {t({
+            description: "[button] A teacher gives a class something to do.",
+            message: "Give work",
+          })}
+        </LearnLink>
+      )}
+    </>
+  );
+
+  return (
+    <PlaceChildPage
+      actions={<ClassMenu id={id} may={may} />}
+      back={{
+        href: "/classes",
+        label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+      }}
+      bar={bar}
+      action={
+        action ?? (actions && <div className="flex shrink-0 gap-2 max-sm:hidden">{actions}</div>)
+      }
+      title={name}
+    >
+      {actions && !action && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
+      {(may.plan || may.seeWork || may.seeMarks) && (
+        <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
+          <PageTab current={tab === "students"} href={getClassPath(id)}>
+            {t("Students")}
+          </PageTab>
+          {may.plan && (
+            <PageTab current={tab === "plan"} href={getClassPlanPath(id)}>
+              {t({ description: "What a class is going to be taught.", message: "Planning" })}
+            </PageTab>
+          )}
+          {may.seeWork && (
+            <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
+              {t({ description: "What a class was given to do.", message: "Work" })}
+            </PageTab>
+          )}
+          {may.seeMarks && words && (
+            <PageTab
+              current={tab === "grades"}
+              href={getGradesPath({ classId: id, subjectId: subjects[0]?.id })}
+            >
+              {words.marks}
+            </PageTab>
+          )}
+        </PageTabs>
+      )}
+      {children}
+    </PlaceChildPage>
+  );
+}

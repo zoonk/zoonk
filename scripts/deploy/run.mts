@@ -1,3 +1,4 @@
+import { asAppRole, giveDatabaseToAppRole } from "../../packages/db/src/app-role.ts";
 import { deployBlog } from "./blog.mts";
 import { requiredEnv } from "./config.mts";
 import { assertPullRequestOpen, cancelBuilds, deploy } from "./deployment.mts";
@@ -28,9 +29,19 @@ switch (command) {
     break;
   case "preview":
   case "staging":
-  case "production":
+  case "production": {
+    const owner = requiredEnv("DATABASE_URL_UNPOOLED");
+
+    for (const key of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]) {
+      const url = asAppRole(requiredEnv(key));
+      process.stdout.write(`::add-mask::${new URL(url).password}\n::add-mask::${url}\n`);
+      process.env[key] = url;
+    }
+
+    await giveDatabaseToAppRole({ test: false, url: owner });
     await deploy(command);
     break;
+  }
   case "check-settings": {
     const target = requiredEnv("DEPLOY_TARGET");
 

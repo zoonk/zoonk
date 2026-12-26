@@ -37,7 +37,7 @@ Run commands from this directory:
 
 From the repository root, add `-C apps/apple`, for example `make -C apps/apple check`. The local command `pnpm apple:check` also validates translations.
 
-To check a Release build, run `make build CONFIGURATION=Release`.
+To check a Release build, run `make build CONFIGURATION=Release`. For the schools' app add `APP_SCHEME=ZoonkSchool`, which `make build`, `ui-test` and `strings-check` take.
 
 `make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize), disable CLI index-store writes, and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable 164 non-essential background daemons while keeping StoreKit, Sign in with Apple, push notifications, Universal Links, accessibility, Photos, and Keychain intact (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
@@ -63,13 +63,13 @@ Each job's summary says how many files Xcode compiled on top of the restored bui
 
 ## Design tokens
 
-Run `pnpm palette` from the repository root to regenerate both apps from `globals.css`, since they read the same values: here the Display P3 colorsets, `AccentColor` tint and `Zoonk/DesignSystem/Radius.swift`. This app's writer is `scripts/generate-palette.mts` (`pnpm --filter apple palette` runs it alone); it shares the parser and color and radius math in [`scripts/theme/`](../../scripts/theme) with Android. Run `pnpm test:deploy scripts/theme/` to check generation drift and text contrast.
+Run `pnpm palette` from the repository root to regenerate both apps from `globals.css`, since they read the same values: here the Display P3 colorsets, `AccentColor` tint and `ZoonkShared/DesignSystem/Radius.swift`. This app's writer is `scripts/generate-palette.mts` (`pnpm --filter apple palette` runs it alone); it shares the parser and color and radius math in [`scripts/theme/`](../../scripts/theme) with Android. Run `pnpm test:deploy scripts/theme/` to check generation drift and text contrast.
 
-The type roles live in `Zoonk/DesignSystem/Typography.swift` (Geist and Geist Mono from `Zoonk/Resources/Fonts`). What each of main's roles and pieces maps to is in the [design-system mapping](../../.agents/skills/apple-human-interface-guidelines/references/design-system.md); a Debug build launched with `ZOONK_DEBUG_GALLERY=1` shows them all.
+The type roles live in `ZoonkShared/DesignSystem/Typography.swift` (Geist and Geist Mono from `ZoonkShared/Resources/Fonts`). What each of main's roles and pieces maps to is in the [design-system mapping](../../.agents/skills/apple-human-interface-guidelines/references/design-system.md); a Debug build launched with `ZOONK_DEBUG_GALLERY=1` shows them all.
 
 ## API client
 
-The local `ZoonkCore` Swift package holds the hand-written wire models (`ZoonkWire`, including `code-languages.json`) and framework-independent domain logic, parsers, lesson engine, session/data cache, and pure stores (`ZoonkCore`) with zero external dependencies, so `make test-core` runs `ZoonkCoreTests` natively via `swift test`. The local `ZoonkAPI` Swift package contains the generated public Swift API client against `ZoonkWire`'s type overrides, isolating it from app recompilation. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
+The local `ZoonkCore` Swift package holds the hand-written wire models (`ZoonkWire`, including `code-languages.json`) and framework-independent domain logic, parsers, lesson engine, session/data cache, and pure stores (`ZoonkCore`) with zero external dependencies, so `make test-core` runs `ZoonkCoreTests` natively via `swift test`. The local `ZoonkAPI` Swift package contains the generated public Swift API client against `ZoonkWire`'s type overrides, isolating it from app recompilation. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed. `ZoonkSchoolsAPI` is the same for the schools' contract, and only the schools' app links it, beside `ZoonkAPI`: its `typeOverrides` point every type a lesson reads or sends at the learners' one, so the shared player has one type for each. In a file that imports both, write `ZoonkSchoolsAPI.Client` in full.
 
 `scripts/api-client.mts` builds the standalone `ZoonkAPIGenerator` package once per toolchain in release mode (`~/.cache/zoonk/api-client-tool`) and caches the generated Swift sources by content hash of the API contract, `openapi-generator-config.yaml`, and `ZoonkAPIGenerator` (`~/.cache/zoonk/api-client`). `make`, `pnpm iphone`, `pnpm ipad`, worktree setup, and the Xcode schemes run it automatically, so fresh worktrees copy the cached Swift files in milliseconds without compiling or running `swift-openapi-generator` during `xcodebuild`. Run `make -C apps/apple api-client` to populate or refresh them directly.
 
@@ -122,7 +122,7 @@ LocalizedStringResource(
   comment: "Navigation title for the app's primary home section.")
 ```
 
-Build the Debug app after changing Swift copy so Xcode extracts the source strings, then run `pnpm --filter apple i18n:sync` from the repository root to write them and their comments to the catalogs, and `pnpm --filter @zoonk/i18n i18n` to translate what is missing.
+Build the Debug app after changing Swift copy so Xcode extracts the source strings, then run `pnpm --filter apple i18n:sync` from the repository root to write them and their comments to the catalogs (`node scripts/check-strings.mts --app ZoonkSchool --write` here for the schools' app), and `pnpm --filter @zoonk/i18n i18n` to translate what is missing.
 
 Keep catalogs together in `Zoonk/Resources/Localization`, named by feature or app surface. Xcode resolves each one from its table basename. The "Add Translations" build phase (`scripts/add-translations.mts`) compiles the other languages' tables into the app before Xcode signs it, so a fresh checkout needs `pnpm install` before building. Fix translations through the [translation rules](../../.agents/guides/translations.md), and don't add manual extraction state for ordinary source-driven strings.
 

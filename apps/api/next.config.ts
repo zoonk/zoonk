@@ -10,6 +10,7 @@ import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type AuthLoginError } from "@zoonk/utils/origin";
+import { PDF_RENDER_FILES } from "@zoonk/utils/pdf-render-files";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withWorkflow } from "workflow/next";
@@ -131,6 +132,16 @@ const PROGRAM_RUNTIMES = [
   "../../node_modules/.pnpm/sql.js@*/node_modules/sql.js/{package.json,dist/sql-wasm.*}",
 ];
 
+/** What prints a school's papers: a browser, its fonts and the paper's styles. */
+const PAPER_FILES = [
+  "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
+  "../../node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json",
+  "../../packages/core/src/images/fonts/**/*",
+  "../../packages/print/fonts/**/*",
+  "../../packages/print/src/print.css",
+  "../../packages/ui/src/styles/math.css",
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
@@ -163,14 +174,13 @@ const nextConfig: NextConfig = {
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [
-      "../../packages/core/node_modules/pdfjs-dist/package.json",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/@napi-rs/canvas",
-      "../../node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs/**",
-      "../../node_modules/.pnpm/@napi-rs+canvas-*@*/node_modules/@napi-rs/**",
+      ...PDF_RENDER_FILES,
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
+    // Report cards and class diaries are printed by a browser of our own.
+    "/internal/school-diaries": PAPER_FILES,
+    "/internal/school-papers": PAPER_FILES,
   },
   partialPrefetching: true,
   reactCompiler: true,

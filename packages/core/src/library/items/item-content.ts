@@ -38,13 +38,23 @@ const ITEM_CONTENT_SCHEMAS = {
   typed: GENERATED_ITEM_SCHEMAS.typed.omit({ difficulty: true, format: true }).extend(storedVisual),
 } as const satisfies Record<ItemFormat, z.ZodType>;
 
-type ItemContentByFormat = {
-  [FORMAT in ItemFormat]: z.infer<(typeof ITEM_CONTENT_SCHEMAS)[FORMAT]>;
-};
+function storedAs<Format extends ItemFormat>(format: Format) {
+  return z.object({ content: ITEM_CONTENT_SCHEMAS[format], format: z.literal(format) });
+}
 
-export type ParsedItemContent = {
-  [FORMAT in ItemFormat]: { format: FORMAT; content: ItemContentByFormat[FORMAT] };
-}[ItemFormat];
+/** A question as it's kept, whatever its format. */
+export const storedItemSchema = z.discriminatedUnion("format", [
+  storedAs("essay"),
+  storedAs("matchPairs"),
+  storedAs("multipleChoice"),
+  storedAs("numeric"),
+  storedAs("order"),
+  storedAs("spoken"),
+  storedAs("trueFalse"),
+  storedAs("typed"),
+]);
+
+export type ParsedItemContent = z.infer<typeof storedItemSchema>;
 
 export function isQuotedItem(content: unknown): boolean {
   return isJsonObject(content) && content.quoted === true;

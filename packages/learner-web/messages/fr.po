@@ -6,6 +6,21 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. Signing the learner in failed.
+#: src/api/auth-callback-route.ts
+msgctxt "XYaSLa"
+msgid "We couldn’t sign you in."
+msgstr "La connexion n’a pas marché."
+
+#: src/api/auth-callback-route.ts
+#: src/company/request-actions.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-stage.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Réessayer"
+
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #: src/brands/brand-row.tsx
 #: src/brands/review-words.ts
@@ -873,14 +888,6 @@ msgctxt "ejW4yn"
 msgid "Learn it on Zoonk"
 msgstr "L’apprendre sur Zoonk"
 
-#: src/company/request-actions.tsx
-#: src/components/course-start/course-start-failure.tsx
-#: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-stage.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Réessayer"
-
 #. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
@@ -1057,7 +1064,7 @@ msgstr "Cette page ne s’est pas chargée"
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Vérifie ta connexion et réessaie."
+msgstr "Il faut vérifier la connexion et réessayer."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"
@@ -1259,7 +1266,7 @@ msgstr "Rechercher"
 #: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
 msgid "Send feedback"
-msgstr "Donner ton avis"
+msgstr "Donner un avis"
 
 #: src/frame/learn-sidebar.tsx
 msgctxt "JZy6jo"

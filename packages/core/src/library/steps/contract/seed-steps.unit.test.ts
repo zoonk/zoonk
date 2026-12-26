@@ -5,6 +5,7 @@ import { censoLiteracyTable } from "../../../../../db/src/seed/library/enem/enem
 import { englishCourse } from "../../../../../db/src/seed/library/english/english-course";
 import { kanbanCourse } from "../../../../../db/src/seed/library/kanban-course";
 import { physicsCourse } from "../../../../../db/src/seed/library/physics/physics-course";
+import { ratiosCourse } from "../../../../../db/src/seed/library/ratios-course";
 import { serbianCourse } from "../../../../../db/src/seed/library/serbian/serbian-course";
 import { stockMarketCourse } from "../../../../../db/src/seed/library/stock-market/stock-market-course";
 import { checkDrawnActivityData } from "../../activities/activity-data";
@@ -15,6 +16,7 @@ const courses = [
   englishCourse,
   kanbanCourse,
   physicsCourse,
+  ratiosCourse,
   serbianCourse,
   stockMarketCourse,
 ];

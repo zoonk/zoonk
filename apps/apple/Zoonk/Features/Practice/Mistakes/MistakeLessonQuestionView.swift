@@ -344,16 +344,20 @@ struct MistakeLessonQuestionView: View {
       step: replay.step, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
       waitForRun: waitForAnswer,
-      mistake: SpokenMistakeTarget(
-        mistakeId: entry.mistakeId, attemptId: attemptId,
-        run: run, onStale: onStale, questionStartedAt: shownAt),
-      onPracticeGraded: { show(MistakePracticeGrade($0)) },
       onCheckingChanged: { busy in
         speechChecking = busy
         if busy { checking() } else if grade == nil { failed() }
       }
     )
     .id(state.rounds[replay.step.id])
+    .environment(
+      \.spokenMistake,
+      SpokenMistake(
+        target: SpokenMistakeTarget(
+          mistakeId: entry.mistakeId, attemptId: attemptId,
+          run: run, onStale: onStale, questionStartedAt: shownAt)
+      ) { show(MistakePracticeGrade($0)) }
+    )
     .environment(\.lessonLanguage, replay.targetLanguage)
     .environment(\.contentLocale, formattingLocale(replay.language))
   }

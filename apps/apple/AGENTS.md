@@ -1,11 +1,11 @@
 # Apple App Instructions
 
-Rules for the native iPhone and iPad app. The commands, local setup, the API client, StoreKit, crash reports and usage analytics setup are in [setup and commands](setup.md).
+Rules for the native iPhone and iPad apps, Zoonk and Zoonk School. The commands, local setup, the API client, StoreKit, crash reports and usage analytics setup are in [setup and commands](setup.md).
 
 ## Apple UI guidance
 
 - For UI and interaction decisions, use [Zoonk design](../../.agents/skills/zoonk-design/SKILL.md) for the product's look and experience and [Apple Human Interface Guidelines](../../.agents/skills/apple-human-interface-guidelines/SKILL.md) for native controls and platform behavior, and consult the relevant official platform documentation. Framework-independent logic and documentation edits do not require a UI-guidance pass.
-- **Zoonk's design inside native components.** The content layer (colors, type, shapes, rows and page structure) is main's, through the generated roles and shared pieces in `Zoonk/DesignSystem/`; the chrome (bars, tab bar, toolbars, sheets, alerts, menus, pickers, Liquid Glass) stays Apple's, as the Apple skill and [the design-system mapping](../../.agents/skills/apple-human-interface-guidelines/references/design-system.md) say. Screens use those roles and pieces, never a color, font size or radius of their own. Prefer native SwiftUI containers and semantic APIs before custom view hierarchies, state synchronization, platform branches or animation workarounds, and validate a small equivalent when platform behavior is uncertain.
+- **Zoonk's design inside native components.** The content layer (colors, type, shapes, rows and page structure) is main's, through the generated roles and shared pieces in `ZoonkShared/DesignSystem/`; the chrome (bars, tab bar, toolbars, sheets, alerts, menus, pickers, Liquid Glass) stays Apple's, as the Apple skill and [the design-system mapping](../../.agents/skills/apple-human-interface-guidelines/references/design-system.md) say. Screens use those roles and pieces, never a color, font size or radius of their own. Prefer native SwiftUI containers and semantic APIs before custom view hierarchies, state synchronization, platform branches or animation workarounds, and validate a small equivalent when platform behavior is uncertain.
 - **One role, one piece.** A page's top and way back, a screen's main action, what opens over a page, a button's one symbol, the chip over a title, and the one subscription gate with "Subscribe" are each drawn one way on every screen: [roles](../../.agents/skills/apple-human-interface-guidelines/SKILL.md#roles). A screen never draws its own ([when a rule looks wrong](../../.agents/guides/exceptions.md)).
 - Main defines the product: intent, copy, behavior, API contracts, information hierarchy, screen structure and icons (as the closest SF Symbol to the one `main` uses, so icons match across platforms). The design system defines the look, through `DesignSystem/`. Apple defines controls, navigation, gestures, input and accessibility.
 - One binary runs on compact iPhones, iPhone Duo's outer and inner displays (folded too), iPad at every window size and in multitasking, and the Designed for iPad destinations on Mac and Vision Pro. Adapt with size classes, safe areas, measured width and adaptive containers, never device checks.
@@ -17,18 +17,18 @@ Rules for the native iPhone and iPad app. The commands, local setup, the API cli
 ## Platform Architecture
 
 - The deployment target is iOS 26: use iOS 26 APIs (Liquid Glass, the current `TabView` and toolbar APIs) directly, and guard only newer APIs with `if #available(iOS 27, *)` or `27.1`. The app never shipped for an older system, so don't add fallbacks for one.
-- Keep one `Zoonk` application target with the same feature code for iPhone and iPad, and keep the Designed for iPad destinations on Mac and Vision Pro enabled; they run the iPad app and aren't separate targets.
+- **Two apps, one lesson code:** both compile `ZoonkShared`, which names none of an app's stores ([shared code](shared-code.md)).
+- Keep one target per app for iPhone and iPad, and keep the Designed for iPad destinations on Mac and Vision Pro enabled; they run the iPad app.
 - Keep application lifecycle and dependency composition in the `App` folder. Organize product code vertically by feature rather than creating global `Views`, `Models`, or `ViewModels` buckets.
 - Local packages: `ZoonkCore` owns pure logic and wire models (`ZoonkWire`) with zero external deps for fast `make test-core`; `ZoonkAPI` owns the generated client ([packages](setup.md#api-client)). Keep UI, localization, ambient globals and API glue in `Zoonk`.
 - Keep UI-test fixtures in `ZoonkUITests` and limit app-side launch decoding to the Debug-only `Zoonk/Testing` boundary. Inject ordinary initial state through the app composition root; never parse test arguments or embed fixture data in product views, stores, or clients.
-- Extract stable, independently owned domains or large features into local Swift packages when real module boundaries emerge.
 - Use Swift concurrency and value types by default. Keep observable state at the narrowest owning feature boundary and avoid introducing view models that only relay data without adding domain behavior.
 - Scope every asynchronous result and credential mutation to the full session identity that started it. Before publishing or deleting state, confirm that identity is still current.
 - Fire usage analytics with `UsageAnalytics.track(_:)` where main fires the same browser event, adding its case to `AnalyticsEvent` with main's name and properties. Never track an outcome a write makes, which core already sends, and don't gate an event yourself: `UsageAnalytics` decides what reaches PostHog.
 
 ## Data loading and caching
 
-Every read a screen shows and every write goes through `ZoonkCore`'s `Data` layer (and `Zoonk/Data` modifiers), so screens are instant on return, a refresh keeps valid content, and losing the session leads to a recoverable screen. Don't reimplement any of it in a store.
+Every read a screen shows and every write goes through `ZoonkCore`'s `Data` layer (and `ZoonkShared/Data` modifiers), so screens are instant on return, a refresh keeps valid content, and losing the session leads to a recoverable screen. Don't reimplement any of it in a store.
 
 - Stores create their reads with `cache.resource(audience:domains:maxAge:isEmpty:fetch:)` on the `AppCache` from `App/AppDependencies.swift` and own the returned `Resource`. Stores live for the app's lifetime and are injected with `.environment`, so data survives tab switches and navigation. Pick the `audience` by whose data it is (`ResourceAudience`).
 - A screen shows a resource with `.loads(store.thing)` (several: `.loads(a, b)`) and switches on `store.thing.state`; retry buttons call `refresh()`. Never start requests in `onAppear` or a bare `.task`, and never keep a second copy of a resource's value in view state.

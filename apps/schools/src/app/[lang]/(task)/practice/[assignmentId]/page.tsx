@@ -1,0 +1,49 @@
+import { WithOwnBuddy } from "@/components/buddy/with-own-buddy";
+import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
+import { LazyPractice } from "@/components/practice/lazy-practice";
+import { getPractice } from "@zoonk/core/schools/work/get-own-work";
+import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/practice/[assignmentId]">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+
+  return {
+    title: t({
+      description: "[class-exercises] A few questions a teacher gives a class.",
+      id: "schoolPractice",
+      message: "Practice",
+    }),
+  };
+}
+
+async function OwnPractice({ params }: Props) {
+  const { assignmentId } = await params;
+  const answer = await getPractice({ assignmentId });
+
+  if (answer.status === "signedOut") {
+    return <LessonSignIn next={null} />;
+  }
+
+  return answer.status === "ready" && answer.data ? (
+    <WithOwnBuddy>
+      <LazyPractice assignmentId={assignmentId} key={assignmentId} practice={answer.data} />
+    </WithOwnBuddy>
+  ) : (
+    <LessonNotFound />
+  );
+}
+
+export default function PracticePage(props: Props) {
+  return (
+    <Suspense fallback={<LessonPlayerSkeleton />}>
+      <main className="bg-background flex min-h-dvh flex-col">
+        <OwnPractice {...props} />
+      </main>
+    </Suspense>
+  );
+}

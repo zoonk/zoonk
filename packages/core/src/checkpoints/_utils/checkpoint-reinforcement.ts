@@ -39,7 +39,11 @@ export async function loadCheckpointReinforcement({
     columns: { id: true },
     limit: REINFORCEMENT_LESSONS,
     orderBy: { id: "asc" },
-    where: { ...startableLessonWhere(userId), skills: { skillId: { in: [...skillIds] } } },
+    where: {
+      ...startableLessonWhere(userId),
+      skills: { skillId: { in: [...skillIds] } },
+      stage: { isNull: true },
+    },
   });
 }
 

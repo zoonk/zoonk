@@ -1,5 +1,4 @@
 import { LessonActions } from "@/components/dashboard/courses/lesson-actions";
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
@@ -8,6 +7,7 @@ import { getBrandLesson } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { BeingWritten } from "@zoonk/editor/lesson/being-written";
 import { LessonEditor } from "@zoonk/editor/lesson/lesson-editor";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -27,7 +27,7 @@ async function Lesson({ params }: Props) {
   const isBeingWritten = isUnwritten && lesson.writing === "running";
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={
         <LessonActions
           canEdit={subscribed}
@@ -55,7 +55,7 @@ async function Lesson({ params }: Props) {
           lesson={lesson}
         />
       )}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -63,12 +63,12 @@ async function LessonSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/courses", label: t("Courses") }}
       title={<PendingTitle />}
     >
       <RowsSkeleton />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 

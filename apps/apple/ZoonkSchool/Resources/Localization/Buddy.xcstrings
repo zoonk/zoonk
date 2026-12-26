@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Name" : {
+      "comment" : "[profile-or-buddy-name] The buddy's custom name"
+    },
+    "Your buddy" : {
+      "comment" : "Title of the Buddy tab\nTitle of the buddy editor"
+    }
+  },
+  "version" : "1.0"
+}

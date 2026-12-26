@@ -4,6 +4,7 @@ import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contr
 import { type InstrumentId } from "@zoonk/core/library/instruments/play-contract";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useExtracted } from "next-intl";
+import { ChoiceChevron } from "../../_components/choice-chevron";
 import { ChoicePicker } from "../../_components/choice-picker";
 import { type Choice, SettingChoiceList } from "../choice-list";
 import { InstrumentMark } from "../instrument-mark";
@@ -55,7 +56,7 @@ export function InstrumentRowPicker({
   return (
     <ChoicePicker<InstrumentId>
       current={picked.id}
-      label={label}
+      trigger={<ChoiceChevron label={label} />}
       onPick={onSave}
       renderChoices={({ pending, pick }) => (
         <SettingChoiceList

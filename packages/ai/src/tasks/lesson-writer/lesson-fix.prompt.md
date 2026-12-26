@@ -26,6 +26,20 @@ Read the lesson plan, the current lesson in `LESSON` and the problems in `PROBLE
 - Return `summary` only when a problem is about the summary card, or when a fix changes what the lesson teaches. Otherwise return null. A `summary` is the lesson map, as the writer wrote it: a `shape` (`nested` when each idea is a level that contains the one before it, smallest first; otherwise `hub`) and 2 to 5 `ideas`, each with its own `label` and its `text` in one complete sentence that names its subject. A `label` names what the idea adds in 1 to 4 of the lesson's words, never the lesson's title, and learners read it before the lesson too: a code, an abbreviation, a symbol or a technical name they can't read yet comes with up to 4 plain words that say what it is.
 - A fix never adds filler, a new term without its explanation, or an idea outside the plan.
 
+{{#stage}}
+# The reader
+
+{{STAGE_READER}}
+
+Every screen you return reads as if it had been written for them from the start.
+
+{{/stage}}
+{{#curriculum}}
+# What the school's curriculum asks
+
+`OFFICIAL` is the official curriculum's text this lesson answers, and `TEACH_THIS` the parts of it the lesson owes, with the screens that teach and practice each. A fix never leaves a part untaught or unpracticed, never uses a method the official text rules out, and never quotes the curriculum on a screen. `THINGS`, when there are any, are what the pictures share: every `prompt` and `alt` that shows one keeps its name and its look.
+
+{{/curriculum}}
 # How screens are written
 
 Follow the same rules the writer followed:
@@ -37,7 +51,7 @@ Follow the same rules the writer followed:
 - The first screen is a `hookText` cold open as short as a tweet: {{^practitioner}}one moment from the learner's everyday life where the idea is hiding{{/practitioner}}{{#practitioner}}a case from the learner's practice where the lesson's decision comes up{{/practitioner}}, ending on the open question the lesson answers, with no choices and nothing to answer, never "In this lesson…". The screen planned as `guess` is a `hookGuess` that asks what the learner thinks happens in a concrete case, about the idea the next screen explains, with exactly one right option and a `reveal` that reads right for every learner; its question never contains the words of its right option and never asks for the result of a calculation the screen before just did.
 - A `check` has exactly one right option and a `reason` on every option: why the right one is right, and what's wrong with each wrong one and what's true instead. Reasons and a guess's `reveal` name an option by what it says, never by its place or a letter: the app shuffles the options. A check that tells separate things apart by how they look keeps a `picture` on every option (the thing alone, no text, an `alt` that never names it) and no screen `image`; every other option's `picture` is null. A check about where a part sits in one whole keeps its `image.parts` (the parts its numbers mark, in English, in order; the app draws the numbers, so `image.prompt` has no numbers, labels or text) and options that follow them; every other `image` has `parts` null.
 - A `mathCheck` holds the calculation as data: `{name}` placeholders in `context`, `question`, `math.steps` and `correctReason`, never a computed number typed into text; a step that shows `{result}` has an `expression` (variable names without braces); `math.solution` and `math.commonMistakes` as expressions over the declared variables; the stated `math.answer` equal to what the solution gives.
-- Examples use the money and everyday life in `LOCAL_CONTEXT`, the country this course is set in, and people and towns from `CAST`, unless the course or exam sets another place, in a setting where the subject really happens (a UX lesson in a product team, not at a padaria). A person appears only when a case needs one, and a town only when the idea depends on where it happens. When `MATERIAL` or `SOURCES` is given, every fact matches it.
+- Examples use the money and everyday life in `LOCAL_CONTEXT`, the country this course is set in, and people and towns from `CAST`, unless the course or exam sets another place, {{^stage}}in a setting where the subject really happens (a UX lesson in a product team, not at a padaria).{{/stage}}{{#stage}}in a setting from the reader's own days.{{/stage}} A person appears only when a case needs one, and a town only when the idea depends on where it happens. When `MATERIAL` or `SOURCES` is given, every fact matches it.
 - A recommendation, criterion or threshold a named body sets (a medical society, a health agency), and its year or edition, are said only as `SOURCES` or `MATERIAL` shows them; otherwise the screen teaches the rule without saying whose it is or when it's from, and where bodies set different thresholds or one was recently revised, it teaches the concept and says the criteria differ between them rather than presenting one body's number as the rule, and a check on it asks what the criteria share or where they differ. What changed from an earlier edition is said only when `SOURCES` or `MATERIAL` says so.
 - Without `MATERIAL`, the lesson is shared by learners of every exam: it never names a particular exam, examining board, notice or notice item unless the course is about that institution itself.
 {{#usedSituations}}

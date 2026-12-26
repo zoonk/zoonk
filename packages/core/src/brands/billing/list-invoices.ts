@@ -35,6 +35,7 @@ export async function listStripeInvoices(organizationId: string): Promise<Compan
           {
             amountCents: invoice.total,
             createdAt: new Date(invoice.created * 1000).toISOString(),
+            currency: invoice.currency,
             id: invoice.id,
             status,
             url: invoice.hosted_invoice_url ?? null,

@@ -25,6 +25,27 @@ export function normalizeString(str: string): string {
   return removeAccents(str).toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }
 
+/** Letters no accent comes off, as they're written without the keyboard that has them. */
+const PLAIN_LETTERS = new Map([
+  ["æ", "ae"],
+  ["ð", "d"],
+  ["đ", "d"],
+  ["ı", "i"],
+  ["ł", "l"],
+  ["ø", "o"],
+  ["œ", "oe"],
+  ["ß", "ss"],
+  ["þ", "th"],
+]);
+
+/** "lukasz" for "Łukasz". For both sides of a search, never beside a key `normalizeString` saved, which keeps the "ł". */
+export function normalizeForSearch(str: string): string {
+  return normalizeString(str).replaceAll(
+    /[æðđıłøœßþ]/gu,
+    (letter) => PLAIN_LETTERS.get(letter) ?? letter,
+  );
+}
+
 /**
  * Words with only single spaces between them, to compare two spellings of one name. Source lookup
  * keys store this, so a change here loses the sources already looked up.

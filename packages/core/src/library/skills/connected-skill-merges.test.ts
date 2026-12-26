@@ -1,4 +1,5 @@
 import { db, foundRow, matching, sql, tables } from "@zoonk/db";
+import { executeTestDdl } from "@zoonk/db/test-database";
 import { skillFixture, skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
@@ -36,17 +37,13 @@ describe("concurrent merges joined by a prerequisite", () => {
       const key = crypto.randomUUID();
       const trigger = `merge_gate_${key.replaceAll("-", "")}`;
 
-      await db.execute(
-        sql.raw(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
-      BEGIN PERFORM pg_advisory_xact_lock(${GATE_NAMESPACE}, hashtext('${key}')); RETURN NEW; END; $$`),
-      );
+      await executeTestDdl(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN PERFORM pg_advisory_xact_lock(${GATE_NAMESPACE}, hashtext('${key}')); RETURN NEW; END; $$`);
 
-      await db.execute(
-        sql.raw(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
+      await executeTestDdl(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
       FOR EACH ROW WHEN ((NEW.skill_id = '${firstSurvivor.id}' AND NEW.prerequisite_id = '${second.id}')
         OR (NEW.skill_id = '${first.id}' AND NEW.prerequisite_id = '${secondSurvivor.id}'))
-      EXECUTE FUNCTION ${trigger}()`),
-      );
+      EXECUTE FUNCTION ${trigger}()`);
 
       const gate = holdLock({
         lock: (tx) =>
@@ -117,17 +114,13 @@ describe("concurrent prerequisite writes with new endpoints", () => {
       const key = crypto.randomUUID();
       const trigger = `prerequisite_gate_${key.replaceAll("-", "")}`;
 
-      await db.execute(
-        sql.raw(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
-        BEGIN PERFORM pg_advisory_xact_lock_shared(${GATE_NAMESPACE}, hashtext('${key}')); RETURN NEW; END; $$`),
-      );
+      await executeTestDdl(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN PERFORM pg_advisory_xact_lock_shared(${GATE_NAMESPACE}, hashtext('${key}')); RETURN NEW; END; $$`);
 
-      await db.execute(
-        sql.raw(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
+      await executeTestDdl(`CREATE TRIGGER ${trigger} BEFORE INSERT ON skill_prerequisites
         FOR EACH ROW WHEN ((NEW.skill_id = '${a!.id}' AND NEW.prerequisite_id = '${b!.id}')
           OR (NEW.skill_id = '${b!.id}' AND NEW.prerequisite_id = '${x!.id}'))
-        EXECUTE FUNCTION ${trigger}()`),
-      );
+        EXECUTE FUNCTION ${trigger}()`);
 
       const gate = holdLock({
         lock: (tx) =>

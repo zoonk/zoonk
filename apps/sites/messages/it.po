@@ -182,6 +182,7 @@ msgctxt "wudLpU"
 msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
 msgstr "{count, plural, one {# persona si sta preparando} other {# persone si stanno preparando}}"
 
+#. [site] Everyone who learned on a company's site.
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
@@ -493,7 +494,6 @@ msgid "Try again"
 msgstr "Riprova"
 
 #: src/app/[host]/[lang]/layout.tsx
-#: src/components/dashboard/more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Chiudi"
@@ -1145,6 +1145,7 @@ msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "la richiesta"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1534,41 +1535,6 @@ msgctxt "xLEKAC"
 msgid "Your companies"
 msgstr "Le tue aziende"
 
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "Esci"
-
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "fU-RHj"
-msgid "{name}, account"
-msgstr "Account di {name}"
-
-#: src/components/dashboard/dashboard-back.tsx
-msgctxt "KeiV4d"
-msgid "Back to {page}"
-msgstr "Torna a {page}"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "Vai al contenuto"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "Barra laterale"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "Comprimi la barra laterale"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "Espandi la barra laterale"
-
 #: src/components/dashboard/dashboard-gate.tsx
 msgctxt "nhM4fA"
 msgid "Log in to manage {company}"
@@ -1938,12 +1904,6 @@ msgctxt "ZfsCPb"
 msgid "Also counts"
 msgstr "Conta anche"
 
-#. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
-#: src/components/dashboard/more-tab.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "Altro"
-
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
 msgctxt "f4IJfV"
@@ -2288,6 +2248,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "Modifica {name}"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"
@@ -2891,6 +2852,16 @@ msgid "Another color"
 msgstr "Un altro colore"
 
 #: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Cambia logo"
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Aggiungi logo"
+
+#: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "Questa immagine supera i 4 MB. Scegline una più piccola."
@@ -2904,16 +2875,6 @@ msgstr "Questa immagine è troppo piccola per risultare nitida. Scegline una pi�
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "Non siamo riusciti ad aprire l’immagine. Prova con un PNG o un JPEG."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "Cambia logo"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "Aggiungi logo"
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"

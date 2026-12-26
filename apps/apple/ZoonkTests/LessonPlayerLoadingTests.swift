@@ -392,7 +392,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNil(store.state?.runId)
     await transport.release()
     await loading.value
-    XCTAssertEqual(store.studySessionId, "canonical")
+    XCTAssertEqual(visit(of: store).studySessionID, "canonical")
     let inputs = await transport.inputs
     XCTAssertFalse(inputs[0].contains("opening"))
   }
@@ -422,7 +422,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     stopStarted.open()
     await loading.value
 
-    XCTAssertEqual(store.blockId, "block")
+    XCTAssertEqual(visit(of: store).blockID, "block")
     let inputs = await transport.inputs
     XCTAssertTrue(inputs[0].contains("stop-session"))
   }
@@ -1515,11 +1515,12 @@ final class LessonPlayerLoadingTests: XCTestCase {
       .notGenerated(outline)
     }
     let store = player(cache: cache, content: content, transport: FirstLessonWritingTransport())
-    store.holdsWritten = true
+    visit(of: store).holdsWritten = true
 
     await store.load()
 
-    XCTAssertEqual(store.screen, .waiting(outline, .written))
+    XCTAssertEqual(store.screen, .notWritten(outline))
+    XCTAssertEqual(visit(of: store).writing, .written)
   }
 
   func testAVisitorsStartWritesTheLessonOnceTheirGuestSessionOpensIt() async {
@@ -1534,15 +1535,18 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let store = player(
       cache: cache, content: content,
       transport: JSONTransport(body: limit, status: .init(code: 402)))
+    let learner = visit(of: store)
     await store.load()
-    XCTAssertEqual(store.screen, .waiting(outline, .notStarted))
+    XCTAssertEqual(store.screen, .notWritten(outline))
+    XCTAssertEqual(learner.writing, .notStarted)
 
-    await store.writeLesson()
+    await store.follow(learner.writeLesson())
     // As the screen does when the session changes.
     await store.load()
 
-    guard case .waiting(outline, .refused) = store.screen else {
-      return XCTFail("The start never reached the server: \(store.screen)")
+    XCTAssertEqual(store.screen, .notWritten(outline))
+    guard case .refused = learner.writing else {
+      return XCTFail("The start never reached the server: \(learner.writing)")
     }
   }
 
@@ -1556,7 +1560,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
     await store.load()
 
-    XCTAssertEqual(store.screen, .waiting(outline, .setAside))
+    XCTAssertEqual(store.screen, .notWritten(outline))
+    XCTAssertEqual(visit(of: store).writing, .setAside)
   }
 
   /// The first screen's miss reached the server but its reply didn't; the second screen's miss and
@@ -2024,6 +2029,10 @@ final class LessonPlayerLoadingTests: XCTestCase {
         write: { _, _ in }))
   }
 
+  private func visit(of store: LessonPlayerStore) -> LearnerLessonVisit {
+    store.services as! LearnerLessonVisit
+  }
+
   private func player(
     cache: AppCache, content: Resource<LessonLoad>,
     transport: any ClientTransport = UnexpectedLessonTransport(),
@@ -2039,13 +2048,17 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let preferences: Resource<LearningPreferences> = cache.resource(audience: .signedIn) { _ in nil
     }
     return LessonPlayerStore(
-      lessonId: "lesson", studySessionId: nil, fromCatalog: firstAnswer != nil,
-      firstAnswer: firstAnswer, activated: activated,
-      api: LessonPlayerAPI(clients: .test(transport)),
-      cache: cache, preferences: preferences, saveReadingScript: saveReadingScript,
-      lessonResource: content, choices: choices, canRecord: canRecord,
-      defaults: defaults ?? ownDefaults(),
-      opensStop: opensStop, opensElsewhere: opensElsewhere)
+      lessonId: "lesson",
+      services: LearnerLessonVisit(
+        lessonID: "lesson", studySessionID: nil, fromCatalog: firstAnswer != nil,
+        dependencies: LessonPlayerDependencies(
+          api: LessonPlayerAPI(clients: .test(transport)),
+          cache: cache, preferences: preferences, saveSounds: { _ in false },
+          saveReadingScript: saveReadingScript, blockFinished: { _, _ in },
+          runStarting: { _ in { _ in } }, startStop: { _ in .obsolete }),
+        opensStop: opensStop, opensElsewhere: opensElsewhere),
+      lessonResource: content, firstAnswer: firstAnswer, activated: activated, choices: choices,
+      canRecord: canRecord, defaults: defaults ?? ownDefaults())
   }
 }
 

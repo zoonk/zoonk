@@ -106,9 +106,9 @@ import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberPressGuard
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.unitBeforeNumber
@@ -205,7 +205,7 @@ internal fun ActivityView(
     result: StepResult?,
     state: LessonPlayerState,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
     part: StepPart,
 ) {
     val frame = content.frame
@@ -506,7 +506,7 @@ internal fun ExploredActivityCanvas(
     explore: ExploredActivity,
     cantListen: Boolean,
     stepId: String,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
 ) {
     val renderer = explore.frame.renderer ?: return
 

@@ -25,12 +25,13 @@ import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
 import com.zoonk.android.feature.practice.DrillStage
+import com.zoonk.android.feature.practice.FinishReady
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunAskButton
 import com.zoonk.android.feature.practice.RunFinished
-import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
+import com.zoonk.android.feature.practice.RunPages
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunQuestion
 import com.zoonk.android.feature.practice.SaveErrorText
@@ -38,6 +39,7 @@ import com.zoonk.android.feature.practice.answerAction
 import com.zoonk.android.feature.practice.answerFor
 import com.zoonk.android.feature.practice.checked
 import com.zoonk.android.feature.practice.ideasHelp
+import com.zoonk.android.feature.practice.learnersRun
 import com.zoonk.android.feature.practice.netTally
 import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
@@ -246,15 +248,13 @@ internal fun Runner(
     val blockId = detail.block.id.toString()
     val ask: @Composable () -> Unit = { question?.let { RunAskButton(it, run, blockId, app, navigator) } }
 
-    RunFrame(
+    RunPages(
+        learnersRun(blockTitle(detail.block), app, runReportTarget("question-block", question, run)),
         help = ideasHelp(run, question?.drill, app, navigator),
-        title = blockTitle(detail.block),
         question = question.takeUnless { run.stage == DrillStage.Ideas },
         place = run.index,
-        app = app,
         onClose = onClose,
         mainAction = mainAction,
-        report = runReportTarget("question-block", question, run),
         progress = { BlockSegments(read, run, sayIt) },
         actions = {
             BlockActions(read, run, question, draft, viewModel, ask, openLesson = { navigator.open(AppRoute.Lesson(it)) }, saveReport::open)
@@ -271,8 +271,8 @@ internal fun Runner(
                 question = question,
                 controls = viewModel,
                 words = detail.trueFalseWords,
-                app = app,
-                navigator = navigator,
+                speech = app.speech,
+                openLesson = { lessonId -> navigator.open(AppRoute.Lesson(lessonId)) },
                 part = part,
                 inlineSet = inlineSet,
                 draft = draft,

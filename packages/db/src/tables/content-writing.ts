@@ -1,0 +1,70 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  doublePrecision,
+  index,
+  jsonb,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+import { appNow } from "./column-types";
+import { contentPayer, contentPiece, contentStage, contentWritingState } from "./enums";
+
+/**
+ * One piece of one official item, claimed before anything is paid. There's only one for each language and
+ * age, so whoever asks second gets the same. It holds no person and no school's record.
+ */
+export const contentWritings = pgTable(
+  "content_writings",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** The official item, which belongs to one version of one curriculum, or a school's own lesson. A plain id. */
+    itemId: uuid("item_id").notNull(),
+    piece: contentPiece().notNull(),
+    language: varchar({ length: 10 }).notNull(),
+    /** Null for the ages today's lessons are for. */
+    stage: contentStage(),
+    /** The course it goes in. */
+    gradeKey: text("grade_key").notNull(),
+    subjectKey: text("subject_key").notNull(),
+    /** How long the class that asked first lasts. */
+    minutes: smallint().notNull(),
+    state: contentWritingState().default("writing").notNull(),
+    /** Nobody needs it this week, so it may wait for the cheaper price. */
+    canWait: boolean("can_wait").default(false).notNull(),
+    /** Runs that were started for it, the first one too. */
+    tries: smallint().default(0).notNull(),
+    payer: contentPayer().notNull(),
+    /** The school that asked first. A plain id. */
+    organizationId: uuid("organization_id"),
+    /** The plan it counts against. A plain id. */
+    subscriptionId: uuid("subscription_id"),
+    /** Set aside until it ends. */
+    forecastUsd: doublePrecision("forecast_usd").notNull(),
+    /** What a run already has, so one that takes over pays for none of it again. */
+    saved: jsonb().default({}).notNull(),
+    endedAt: timestamp("ended_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull()
+      .$onUpdate(appNow),
+  },
+  (t) => [
+    // `NULLS NOT DISTINCT`, which Drizzle can't say: its migration does.
+    uniqueIndex("content_writings_piece_key").on(t.itemId, t.piece, t.language, t.stage),
+    index("content_writings_running_idx")
+      .on(t.updatedAt)
+      .where(sql`(state = 'writing'::"ContentWritingState")`),
+    index("content_writings_subscription_id_idx").on(t.subscriptionId),
+  ],
+);
+export type ContentWriting = typeof contentWritings.$inferSelect;

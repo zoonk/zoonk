@@ -1,0 +1,26 @@
+generate:
+  - types
+  - client
+accessModifier: public
+additionalImports:
+  - ZoonkAPI
+  - ZoonkWire
+namingStrategy: idiomatic
+nameOverrides:
+  __unknown_api_value__: unrecognized
+# A lesson is one code in both apps, so what it reads and sends is one type: the learners' client's,
+# or the one the player decodes by hand. The two contracts say the same by each of these names
+# (apps/api/scripts/schools-contract/schools-document.unit.test.ts).
+typeOverrides:
+  schemas:
+    AppliedFigure: ZoonkAPI.Components.Schemas.AppliedFigure
+    LessonClockInput: ZoonkAPI.Components.Schemas.LessonClockInput
+    LessonMap: ZoonkWire.LessonSummary
+    LessonPlace: ZoonkWire.LessonPlace
+    LessonStepAnswer: ZoonkWire.LessonAnswer
+    LessonStepCheckResult: ZoonkAPI.Components.Schemas.LessonStepCheckResult
+    LessonVisual: ZoonkWire.LessonVisual
+    LibraryLessonRunAnswer: ZoonkAPI.Components.Schemas.LibraryLessonRunAnswer
+    PlayableLibraryStep: ZoonkWire.LessonStep
+    PlayScore: ZoonkWire.PlayScore
+    TutorFigureContent: ZoonkWire.ActivityExploreContent

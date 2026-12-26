@@ -1,4 +1,5 @@
 import path from "node:path";
+import { SOURCE_FOLDERS } from "./app-sources.mts";
 import {
   FORMATTING_MODULE,
   corePurityViolations,
@@ -9,14 +10,15 @@ import {
 const root = path.join(import.meta.dirname, "..");
 
 const coreSources = path.join(root, "ZoonkCore/Sources");
-const appViolations = scanSwift(path.join(root, "Zoonk"), formattingViolations);
-const coreFormattingViolations = scanSwift(coreSources, formattingViolations);
-const purityViolations = scanSwift(coreSources, corePurityViolations);
 
-const violations = [
-  ...appViolations.map((violation) => ({ ...violation, prefix: "Zoonk" })),
-  ...coreFormattingViolations.map((violation) => ({ ...violation, prefix: "ZoonkCore/Sources" })),
-];
+const violations = [...SOURCE_FOLDERS, "ZoonkCore/Sources"].flatMap((prefix) =>
+  scanSwift(path.join(root, prefix), formattingViolations).map((violation) => ({
+    ...violation,
+    prefix,
+  })),
+);
+
+const purityViolations = scanSwift(coreSources, corePurityViolations);
 
 for (const violation of violations) {
   process.stderr.write(

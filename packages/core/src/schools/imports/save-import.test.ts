@@ -1,0 +1,929 @@
+import { randomUUID } from "node:crypto";
+import { type User, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { beforeEach, describe, expect, it } from "vitest";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { inSchools } from "../access/in-schools";
+import { askSchool, changeSchool } from "../access/run-school-capability";
+import { unseal } from "../access/seal";
+import { recordSecondStep } from "../access/second-step";
+import { workInSchool } from "../access/work-in-school";
+import { changePerson } from "../people/change-person";
+import { seeContacts } from "../people/family";
+import { saveHomeAddress } from "../people/home-address";
+import { seePerson } from "../people/see-person";
+import { findPlace } from "../places/find-place";
+import { openSchool } from "../schools/open-school";
+import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
+import { forgetDueLists } from "./forget-list";
+import {
+  answerImport,
+  fillImport,
+  saveImport,
+  startImport,
+  undoImport,
+} from "./import-capabilities";
+import { keepNeeded } from "./keep-needed";
+import { type ListAnswers } from "./list-contract";
+import { readList, readListText } from "./read-list";
+import { seeImport } from "./see-import";
+
+type UglyFile = typeof BRAZIL;
+
+async function open(place: string, { confirmed = true } = {}) {
+  const principal = await userFixture({ name: "Dana Cole" });
+  const sessionId = await signInToSchool(principal);
+
+  const opened = await openSchool({
+    from: "typed",
+    key: randomUUID(),
+    name: "Riverbend School",
+    place,
+    timeZone: "UTC",
+    town: "Alder",
+  });
+
+  if (opened.status !== "opened") {
+    throw new Error(`The school is ${opened.status}`);
+  }
+
+  if (confirmed) {
+    await recordSecondStep({ sessionId, userId: principal.id });
+
+    await db
+      .update(tables.schools)
+      .set({ confirmedAt: new Date() })
+      .where(eq(tables.schools.id, opened.schoolId));
+  }
+
+  return { principal, schoolId: opened.schoolId, sessionId };
+}
+
+async function bring(schoolId: string, file: UglyFile | string): Promise<string> {
+  const read = typeof file === "string" ? readListText(file) : await readList(file);
+  const started = await changeSchool(startImport, { fileName: "list", schoolId });
+
+  if (started.status !== "ready" || read.status !== "read") {
+    throw new Error(`${started.status} ${read.status}`);
+  }
+
+  const { importId, keepsRecords, place: code, settings } = started.data;
+  const place = findPlace({ changes: settings, code });
+
+  await changeSchool(fillImport, {
+    chosen: {},
+    importId,
+    schoolId,
+    ...keepNeeded({ chosen: {}, keepsRecords, place, sheets: read.sheets }),
+  });
+
+  return importId;
+}
+
+async function look(schoolId: string, importId: string) {
+  const seen = await askSchool(seeImport, { importId, schoolId });
+
+  if (seen.status !== "ready" || !seen.data) {
+    throw new Error(seen.status);
+  }
+
+  return seen.data;
+}
+
+async function readSchool(schoolId: string) {
+  return inSchools({ read: [schoolId] }, async (client) => ({
+    classes: await client.query.schoolClasses.findMany({
+      columns: { gradeKeys: true, name: true, shift: true },
+      orderBy: { name: "asc" },
+    }),
+    contacts: await client.$count(tables.contacts),
+    guardians: await client.query.guardians.findMany({
+      columns: { getsMessages: true, mayPickUp: true, maySee: true, relation: true },
+    }),
+    people: await client.query.schoolPeople.findMany({
+      columns: {
+        birthDate: true,
+        familyName: true,
+        givenName: true,
+        id: true,
+        officialNumbers: true,
+      },
+      orderBy: { searchName: "asc" },
+      with: {
+        enrollments: {
+          columns: { number: true },
+          with: { schoolClass: { columns: { name: true } } },
+        },
+        roles: {
+          columns: { reach: true, role: true },
+          with: {
+            classSubject: {
+              columns: { subjectKey: true },
+              with: { schoolClass: { columns: { name: true } } },
+            },
+          },
+        },
+      },
+    }),
+  }));
+}
+
+type School = Awaited<ReturnType<typeof readSchool>>;
+
+function listStudents({ people }: School) {
+  return people
+    .filter(({ enrollments }) => enrollments.length > 0)
+    .map(({ enrollments, familyName, givenName }) =>
+      [givenName, familyName, enrollments[0]?.schoolClass.name, enrollments[0]?.number]
+        .filter(Boolean)
+        .join(" "),
+    )
+    .toSorted((a, b) => a.localeCompare(b));
+}
+
+const FIXED: Partial<ListAnswers> = {
+  classes: { girassol: ["pequenas"] },
+  rows: { "1.6": { name: "Luís Carvalho" } },
+};
+
+describe("bringing a school's people", () => {
+  let principal: User;
+  let schoolId: string;
+
+  beforeEach(async () => {
+    ({ principal, schoolId } = await open("BR"));
+  });
+
+  it("asks only the doubts, saves everyone in one go, and once", async () => {
+    const importId = await bring(schoolId, BRAZIL);
+    const seen = await look(schoolId, importId);
+
+    expect(seen).toMatchObject({
+      counts: { classes: 2, families: 3, known: 0, staff: 3, students: 4 },
+      doubts: {
+        classes: [{ name: "Girassol", students: 1 }],
+        noClass: 0,
+        rows: [{ problem: "letter", row: 6 }],
+        samePerson: [],
+      },
+      left: 1,
+      leftOut: ["Religião"],
+    });
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual({
+      reason: "classWithoutGrade",
+      status: "refused",
+    });
+
+    await changeSchool(answerImport, { answers: FIXED, importId, schoolId });
+
+    const saves = await Promise.all([
+      changeSchool(saveImport, { importId, schoolId }),
+      changeSchool(saveImport, { importId, schoolId }),
+    ]);
+
+    expect(saves.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+
+    const school = await readSchool(schoolId);
+
+    expect(listStudents(school)).toStrictEqual([
+      "Eduarda Lima 6º Ano A 3",
+      "João dos Santos Albuquerque Girassol 1",
+      "José Conceição de Lima 6º Ano A 2",
+      "Luís Carvalho Girassol 2",
+      "Maria Eduarda dos Santos Albuquerque 6º Ano A 1",
+    ]);
+
+    expect(school.classes).toStrictEqual([
+      { gradeKeys: ["6"], name: "6º Ano A", shift: "morning" },
+      { gradeKeys: ["pequenas"], name: "Girassol", shift: "afternoon" },
+    ]);
+
+    // One mother of two, who hears from the school, and nobody said who picks the children up.
+    expect(school.guardians).toHaveLength(5);
+
+    expect(new Set(school.guardians.map((one) => JSON.stringify(one)))).toStrictEqual(
+      new Set([
+        JSON.stringify({ getsMessages: true, mayPickUp: false, maySee: true, relation: "mother" }),
+      ]),
+    );
+
+    expect(
+      school.people
+        .filter(({ roles }) => roles.length > 0)
+        .map(({ givenName, roles }) => [
+          givenName,
+          roles
+            .map(({ classSubject, reach, role }) =>
+              classSubject
+                ? `${role} ${classSubject.subjectKey} ${classSubject.schoolClass.name}`
+                : `${role} ${reach}`,
+            )
+            .toSorted(),
+        ]),
+    ).toStrictEqual([
+      ["Caio", ["Merendeiro school"]],
+      ["Dana", ["principal school"]],
+      [
+        "Marina",
+        [
+          // Math is only on 6A's line, so nobody gave her the other class's.
+          "teacher math 6º Ano A",
+          "teacher science 6º Ano A",
+          "teacher science Girassol",
+        ],
+      ],
+      ["Rita", ["office school"]],
+    ]);
+  });
+
+  it("is undone whole, and goes in again", async () => {
+    const before = await readSchool(schoolId);
+    const first = await bring(schoolId, BRAZIL);
+    await changeSchool(answerImport, { answers: FIXED, importId: first, schoolId });
+    await changeSchool(saveImport, { importId: first, schoolId });
+    const saved = await readSchool(schoolId);
+
+    await expect(changeSchool(undoImport, { importId: first, schoolId })).resolves.toMatchObject({
+      data: { kept: 0 },
+      status: "ready",
+    });
+
+    await expect(readSchool(schoolId)).resolves.toStrictEqual(before);
+
+    const second = await bring(schoolId, BRAZIL);
+    await changeSchool(answerImport, { answers: FIXED, importId: second, schoolId });
+    await changeSchool(saveImport, { importId: second, schoolId });
+
+    expect(listStudents(await readSchool(schoolId))).toStrictEqual(listStudents(saved));
+
+    const third = await bring(schoolId, BRAZIL);
+    await changeSchool(answerImport, { answers: FIXED, importId: third, schoolId });
+
+    await expect(look(schoolId, third)).resolves.toMatchObject({
+      counts: { known: 5, students: 5 },
+      // Nothing but his name says who he is.
+      doubts: { rows: [], samePerson: [{ people: [{ isHere: true, name: "Caio Prado" }, {}] }] },
+    });
+
+    await expect(changeSchool(saveImport, { importId: third, schoolId })).resolves.toMatchObject({
+      // Caio again, since nobody said the two are one.
+      data: { classes: 0, people: 1 },
+    });
+  });
+
+  it("brings a home address from one column or several, and takes back only what it wrote", async () => {
+    const readHomes = async () => {
+      const rows = await workInSchool(schoolId, ({ db: client }) =>
+        client.query.schoolPeople.findMany({
+          columns: { givenName: true, homeAddress: true, id: true },
+          orderBy: { givenName: "asc" },
+          where: { enrollments: true },
+        }),
+      );
+
+      return (rows ?? []).map(({ givenName, homeAddress, id }) => ({
+        address: homeAddress && unseal(homeAddress),
+        givenName,
+        id,
+      }));
+    };
+
+    const first = await bring(schoolId, "Matrícula,Nome,Turma\n1077,Ana Lima,6A\n1078,Bia Reis,6A");
+    await changeSchool(saveImport, { importId: first, schoolId });
+
+    const second = await bring(
+      schoolId,
+      "Matrícula,Nº,Nome,Turma,Rua,Nº,Bairro,CEP\n1077,4,Ana Lima,6A,Rua das Flores,12,Centro,40000-000\n1078,5,Bia Reis,6A,Rua do Sol,9,Centro,",
+    );
+
+    await changeSchool(saveImport, { importId: second, schoolId });
+    const [ana, bia] = await readHomes();
+
+    expect([ana, bia]).toMatchObject([
+      { address: "Rua das Flores, 12, Centro, 40000-000", givenName: "Ana" },
+      { address: "Rua do Sol, 9, Centro", givenName: "Bia" },
+    ]);
+
+    const moved = { address: "Rua Nova, 3", personId: bia?.id ?? "" };
+
+    await expect(changeSchool(saveHomeAddress, moved)).resolves.toMatchObject({ status: "ready" });
+
+    await changeSchool(undoImport, { importId: second, schoolId });
+
+    await expect(readHomes()).resolves.toMatchObject([
+      { address: null },
+      { address: "Rua Nova, 3" },
+    ]);
+
+    await expect(askSchool(seeContacts, { personId: bia?.id ?? "" })).resolves.toMatchObject({
+      data: { homeAddress: "Rua Nova, 3" },
+    });
+  });
+
+  it("keeps whoever something was added to since, with their class and their family", async () => {
+    const importId = await bring(schoolId, BRAZIL);
+    await changeSchool(answerImport, { answers: FIXED, importId, schoolId });
+    await changeSchool(saveImport, { importId, schoolId });
+
+    await workInSchool(schoolId, async ({ db: client }) => {
+      const maria = foundRow(
+        await client.query.schoolPeople.findFirst({ where: { givenName: "Maria Eduarda" } }),
+      );
+
+      await client
+        .insert(tables.personNotes)
+        .values({
+          area: "notes",
+          happenedOn: new Date("2026-12-20"),
+          kind: "good",
+          personId: maria.id,
+        });
+    });
+
+    await changeSchool(undoImport, { importId, schoolId });
+    const school = await readSchool(schoolId);
+
+    expect(listStudents(school)).toStrictEqual(["Maria Eduarda dos Santos Albuquerque 6º Ano A 1"]);
+    expect(school.guardians).toHaveLength(1);
+    expect(school.contacts).toBe(2);
+    expect(school.classes.map(({ name }) => name)).toStrictEqual(["6º Ano A"]);
+  });
+
+  it("puts whoever has a class into the groups a second list says, and leaves their own", async () => {
+    const save = async (list: string) => {
+      const importId = await bring(schoolId, list);
+      await changeSchool(saveImport, { importId, schoolId });
+    };
+
+    await save(
+      "Nome,Nascimento,Turma\nAna Lima,2014-03-02,6A\nBia Reis,2014-05-09,6A\nCaio Dias,2014-08-21,6B",
+    );
+
+    await save(
+      "Nome,Nascimento,Turma\nAna Lima,2014-03-02,6C\nCaio Dias,2014-08-21,6C\nBia Reis,2014-05-09,6B",
+    );
+
+    const places = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.enrollments.findMany({
+        columns: { kind: true },
+        with: {
+          person: { columns: { givenName: true } },
+          schoolClass: { columns: { name: true } },
+        },
+      }),
+    );
+
+    // 6B is somebody's own class, so whether Bia moves there is a person's to say.
+    expect(
+      places
+        .map(({ kind, person, schoolClass }) => `${person.givenName} ${schoolClass.name} ${kind}`)
+        .toSorted(),
+    ).toStrictEqual([
+      "Ana 6A main",
+      "Ana 6C extra",
+      "Bia 6A main",
+      "Caio 6B main",
+      "Caio 6C extra",
+    ]);
+  });
+
+  it("gives a new child to the record a parent signs in with, when they once had two", async () => {
+    const save = async (list: string) => {
+      const importId = await bring(schoolId, list);
+      await changeSchool(saveImport, { importId, schoolId });
+    };
+
+    const contact = { address: "+5511987654321", channel: "text" as const };
+
+    const keptId = await workInSchool(schoolId, async ({ db: client }) => {
+      const kept = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ familyName: "Lima", givenName: "Rosa", searchName: "rosa lima" })
+          .returning(),
+      );
+
+      const other = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({
+            familyName: "Lima",
+            givenName: "Rosa",
+            mergedIntoId: kept.id,
+            searchName: "rosa lima",
+          })
+          .returning(),
+      );
+
+      await client.insert(tables.contacts).values({ ...contact, personId: kept.id });
+      await client.insert(tables.contacts).values({ ...contact, personId: other.id });
+      return kept.id;
+    });
+
+    await save("Nome,Turma,Mãe,Telefone da mãe\nBia Lima,6A,Rosa Lima,11 98765-4321");
+
+    const adultIds = await inSchools({ read: [schoolId] }, async (client) => {
+      const links = await client.query.guardians.findMany({
+        where: { child: { givenName: "Bia" } },
+      });
+
+      return links.map(({ adultId }) => adultId);
+    });
+
+    expect(adultIds).toStrictEqual([keptId]);
+  });
+
+  it("is closed to a teacher of the school", async () => {
+    const importId = await bring(schoolId, "Nome,Turma\nAna Lima,6A");
+    const teacher = await userFixture({ name: "Marina Alves" });
+
+    const personId = await workInSchool(schoolId, async ({ db: client }) => {
+      const person = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ givenName: "Marina", searchName: "marina" })
+          .returning(),
+      );
+
+      await client
+        .insert(tables.schoolRoles)
+        .values({ personId: person.id, reach: "school", role: "coordinator" });
+
+      return person.id;
+    });
+
+    await db
+      .insert(tables.schoolLogins)
+      .values({ personId: personId ?? "", schoolId, userId: teacher.id });
+
+    await signInToSchool(teacher);
+
+    await expect(askSchool(seeImport, { importId, schoolId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await signInToSchool(principal);
+
+    await expect(look(schoolId, importId)).resolves.toMatchObject({ state: "asking" });
+  });
+});
+
+describe("who may bring what", () => {
+  it("asks for the second step before children, families and roles are saved or taken back", async () => {
+    const { principal, schoolId } = await open("BR");
+    const importId = await bring(schoolId, "Nome,Turma,Mãe\nAna Lima,6A,Rosa Lima");
+    await signInToSchool(principal);
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual({
+      status: "secondStepNeeded",
+    });
+
+    const sessionId = await signInToSchool(principal);
+    await recordSecondStep({ sessionId, userId: principal.id });
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await signInToSchool(principal);
+
+    await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toStrictEqual({
+      status: "secondStepNeeded",
+    });
+  });
+
+  it("leaves out what someone's own role can't change", async () => {
+    const { schoolId } = await open("BR");
+    const clerk = await userFixture({ name: "Rita Nunes" });
+
+    await db
+      .update(tables.schools)
+      .set({ settings: { roles: { clerk: { access: { people: "change" } } } } })
+      .where(eq(tables.schools.id, schoolId));
+
+    const personId = await workInSchool(schoolId, async ({ db: client }) => {
+      const person = foundRow(
+        await client
+          .insert(tables.schoolPeople)
+          .values({ givenName: "Rita", searchName: "rita" })
+          .returning(),
+      );
+
+      await client
+        .insert(tables.schoolRoles)
+        .values({ personId: person.id, reach: "school", role: "clerk" });
+
+      return person.id;
+    });
+
+    await db
+      .insert(tables.schoolLogins)
+      .values({ personId: personId ?? "", schoolId, userId: clerk.id });
+
+    const sessionId = await signInToSchool(clerk);
+    await recordSecondStep({ sessionId, userId: clerk.id });
+
+    const importId = await bring(
+      schoolId,
+      'Nome,Turma,Cargo,E-mail,Mãe,Endereço\nAna Lima,6A,Aluno,,Rosa Lima,"Rua do Sol, 9"\nCaio Prado,,Diretor,caio@example.com,,',
+    );
+
+    await changeSchool(saveImport, { importId, schoolId });
+    const school = await readSchool(schoolId);
+    const caio = school.people.find(({ givenName }) => givenName === "Caio");
+
+    expect(listStudents(school)).toStrictEqual(["Ana Lima 6A 1"]);
+    expect(school.guardians).toStrictEqual([]);
+    expect(school.contacts).toBe(0);
+
+    await expect(
+      workInSchool(schoolId, ({ db: client }) =>
+        client.$count(
+          tables.schoolPeople,
+          matching.schoolPeople({ homeAddress: { isNotNull: true } }),
+        ),
+      ),
+    ).resolves.toBe(0);
+
+    // His job has a name and reaches nothing until someone who may give it does.
+    expect(caio?.roles).toStrictEqual([
+      { classSubject: null, reach: "schoolClass", role: "principal" },
+    ]);
+  });
+});
+
+describe("a school nobody confirmed", () => {
+  it("keeps first names only, even of a list sent past the screen that trims it", async () => {
+    const { schoolId } = await open("US", { confirmed: false });
+    const started = await changeSchool(startImport, { fileName: "list", schoolId });
+    const importId = started.status === "ready" ? started.data.importId : "";
+
+    await changeSchool(fillImport, {
+      chosen: {},
+      importId,
+      leftOut: [],
+      schoolId,
+      sheets: [
+        {
+          name: null,
+          rows: [
+            ["Name", "Class", "DOB", "Mother", "Mother phone"],
+            ["Ana Lima", "6A", "3/9/2015", "Rosa Lima", "(503) 555-0123"],
+            ["Be?n Ito", "6A", "4/9/2015", "", ""],
+          ],
+        },
+      ],
+    });
+
+    await changeSchool(answerImport, {
+      answers: { rows: { "0.3": { birthDate: "2015-04-09", name: "Ben Itoyama" } } },
+      importId,
+      schoolId,
+    });
+
+    const content = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolImports.findFirst({ where: { id: importId } }).then(foundRow),
+    );
+
+    expect(unseal(content.content)).not.toMatch(/Lima|Ito|2015|555|Rosa/u);
+
+    await changeSchool(saveImport, { importId, schoolId });
+
+    expect(listStudents(await readSchool(schoolId))).toStrictEqual(["Ana 6A 2", "Ben 6A 1"]);
+  });
+
+  it("saves first names and classes, and the whole list completes them once it is", async () => {
+    const { principal, schoolId, sessionId } = await open("US", { confirmed: false });
+    const first = await bring(schoolId, UNITED_STATES);
+    await changeSchool(saveImport, { importId: first, schoolId });
+    const practice = await readSchool(schoolId);
+
+    expect(listStudents(practice)).toStrictEqual([
+      "Arjun 6A 2",
+      "Chidi K-1 1",
+      "Ella 6A 1",
+      "Leonard 8B 1",
+      "Maya 3A 1",
+      "Maya J. 3A 2",
+    ]);
+
+    expect(practice.guardians).toStrictEqual([]);
+    expect(practice.contacts).toBe(0);
+
+    expect(
+      practice.people.every(({ birthDate, officialNumbers }) => !birthDate && !officialNumbers),
+    ).toBe(true);
+
+    await db
+      .update(tables.schools)
+      .set({ confirmedAt: new Date() })
+      .where(eq(tables.schools.id, schoolId));
+
+    // What's in the list is no longer harmless, so saving it asks for the second step first.
+    await recordSecondStep({ sessionId, userId: principal.id });
+
+    const second = await bring(schoolId, UNITED_STATES);
+    const seen = await look(schoolId, second);
+
+    // Two Mayas in one class, so somebody says which is which.
+    expect(seen.counts).toMatchObject({ known: 3, students: 5 });
+
+    const named = (one: string, other: string) =>
+      seen.doubts.samePerson.find(
+        ({ people }) => people[0]?.name === one && people[1]?.name === other,
+      )?.id ?? "";
+
+    await changeSchool(answerImport, {
+      answers: {
+        samePerson: {
+          [named("Maya J.", "Maya J. Singh")]: true,
+          [named("Maya", "Maya J. Singh")]: false,
+          [named("Maya", "Maya Singh")]: true,
+        },
+      },
+      importId: second,
+      schoolId,
+    });
+
+    await expect(look(schoolId, second)).resolves.toMatchObject({
+      counts: { known: 5, students: 5 },
+      doubts: { samePerson: [] },
+    });
+
+    await changeSchool(saveImport, { importId: second, schoolId });
+
+    const whole = await readSchool(schoolId);
+
+    expect(listStudents(whole)).toStrictEqual([
+      "Arjun Singh 6A 2",
+      "Chidi Okafor K-1 1",
+      "Ella 6A 1",
+      "Leonard Vance 8B 1",
+      "Maya J. Singh 3A 2",
+      "Maya Singh 3A 1",
+    ]);
+
+    expect(whole.guardians).toHaveLength(5);
+
+    await changeSchool(undoImport, { importId: second, schoolId });
+
+    expect(listStudents(await readSchool(schoolId))).toStrictEqual(listStudents(practice));
+  });
+});
+
+const IDS = "Student Name,Student ID,Homeroom,DOB";
+
+async function openWith(list: string) {
+  const { schoolId } = await open("US");
+  await changeSchool(saveImport, { importId: await bring(schoolId, list), schoolId });
+  return schoolId;
+}
+
+describe("a year that closed", () => {
+  it("gets nobody from a list, and loses nobody one had brought", async () => {
+    const schoolId = await openWith("Name,Class\nAva Lind,3A\nBen Ito,3A");
+
+    const [saved] = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolImports.findMany(),
+    );
+
+    const before = await readSchool(schoolId);
+
+    const importId = await bring(schoolId, "Name,Class\nClara Costa,7A\nMaria Cruz,7A");
+
+    await workInSchool(schoolId, ({ db: client }) =>
+      client.update(tables.schoolYears).set({ state: "closed" }),
+    );
+
+    const refused = { reason: "yearClosed", status: "refused" };
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual(refused);
+
+    await expect(
+      changeSchool(undoImport, { importId: saved?.id ?? "", schoolId }),
+    ).resolves.toStrictEqual(refused);
+
+    await expect(readSchool(schoolId)).resolves.toStrictEqual(before);
+  });
+});
+
+describe("a child another list names", () => {
+  it("never gets another child's name or mother", async () => {
+    const schoolId = await openWith(`${IDS}\nAna,11111,6A,4/9/2014\nJill Ray,22222,6A,11/30/2014`);
+
+    const importId = await bring(
+      schoolId,
+      `${IDS},Parent/Guardian 1\nAna Green,99999,6A,11/30/2015,Sally Green\nEve Moss,88888,6A,11/29/2015,Fred Moss`,
+    );
+
+    await expect(look(schoolId, importId)).resolves.toMatchObject({ counts: { known: 0 } });
+
+    await changeSchool(saveImport, { importId, schoolId });
+
+    const children = await inSchools({ read: [schoolId] }, (client) =>
+      client.query.schoolPeople.findMany({
+        columns: { familyName: true },
+        orderBy: { searchName: "asc" },
+        where: { givenName: "Ana" },
+        with: { adults: { columns: {}, with: { adult: { columns: { givenName: true } } } } },
+      }),
+    );
+
+    expect(children).toStrictEqual([
+      { adults: [], familyName: null },
+      { adults: [{ adult: { givenName: "Sally" } }], familyName: "Green" },
+    ]);
+  });
+
+  it("goes in beside a brother or a sister who carries the same number", async () => {
+    const schoolId = await openWith(
+      "Student Name,Student ID,Homeroom\nAna Green,500,6A\nTom Green,500,7A\nEve Moss,600,7A",
+    );
+
+    expect(listStudents(await readSchool(schoolId))).toStrictEqual([
+      "Ana Green 6A 1",
+      "Eve Moss 7A 2",
+      "Tom Green 7A 1",
+    ]);
+  });
+
+  it("keeps what the office corrected when the list is undone", async () => {
+    const schoolId = await openWith(`${IDS}\nAna,11111,6A,4/9/2014\nJill,22222,6A,11/30/2014`);
+
+    const importId = await bring(
+      schoolId,
+      `${IDS}\nAna Green,11111,6A,4/9/2014\nJill Ray,22222,6A,11/30/2014`,
+    );
+
+    await changeSchool(saveImport, { importId, schoolId });
+
+    const completed = await readSchool(schoolId);
+    const ana = completed.people.find(({ givenName }) => givenName === "Ana");
+
+    expect(ana?.familyName).toBe("Green");
+
+    await changeSchool(changePerson, {
+      facts: {
+        birthDate: "2014-04-09",
+        familyName: "Garcia",
+        givenName: "Ana",
+        numbers: [{ label: "Student ID", value: "11111" }],
+      },
+      personId: ana?.id ?? "",
+    });
+
+    await changeSchool(undoImport, { importId, schoolId });
+
+    expect(listStudents(await readSchool(schoolId))).toStrictEqual([
+      "Ana Garcia 6A 1",
+      "Jill 6A 2",
+    ]);
+  });
+});
+
+describe("a class of several grades", () => {
+  it("is saved only once everybody has theirs, and grows with a child of another", async () => {
+    const { schoolId } = await open("US");
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,5/6 Oak\nBen Ito,5/6 Oak");
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toStrictEqual({
+      reason: "whichGrade",
+      status: "refused",
+    });
+
+    const rows = { "0.2": { gradeKey: "6" }, "0.3": { gradeKey: "5" } };
+    await changeSchool(answerImport, { answers: { rows }, importId, schoolId });
+    await changeSchool(saveImport, { importId, schoolId });
+
+    const more = await bring(schoolId, "Name,Class,Grade\nCal Reid,5/6 Oak,7");
+    await changeSchool(saveImport, { importId: more, schoolId });
+
+    const [classes, places] = await inSchools({ read: [schoolId] }, async (client) => [
+      await client.query.schoolClasses.findMany({ columns: { gradeKeys: true, name: true } }),
+      await client.query.enrollments.findMany({
+        columns: { gradeKey: true },
+        orderBy: { person: { givenName: "asc" } },
+      }),
+    ]);
+
+    expect(classes).toStrictEqual([{ gradeKeys: ["5", "6", "7"], name: "5/6 Oak" }]);
+    expect(places.map(({ gradeKey }) => gradeKey)).toStrictEqual(["6", "5", "7"]);
+  });
+});
+
+describe("the language a family is written to in", () => {
+  it("is the one the list says when we know it, and the school's own when we don't", async () => {
+    const schoolId = await openWith(
+      [
+        "Student Name,Home Language,Homeroom,Mother,Mother phone",
+        "Eve Moss,Português,6A,Rosa Moss,(503) 555-0123",
+        "Sarah Fox,Spanish and English,6A,Lena Fox,(503) 555-0147",
+      ].join("\n"),
+    );
+
+    const { people } = await readSchool(schoolId);
+
+    const see = async (givenName: string) => {
+      const personId = people.find((person) => person.givenName === givenName)?.id ?? "";
+      const person = await askSchool(seePerson, { personId });
+      const contacts = await askSchool(seeContacts, { personId });
+
+      return [
+        person.status === "ready" && person.data.languages,
+        contacts.status === "ready" && contacts.data.adults[0]?.contacts[0]?.language,
+      ];
+    };
+
+    await expect(see("Eve")).resolves.toStrictEqual([["Português"], "pt"]);
+    await expect(see("Sarah")).resolves.toStrictEqual([["Spanish and English"], "en"]);
+  });
+});
+
+describe("each country's own list", () => {
+  it.each([
+    { file: UNITED_STATES, place: "US" },
+    { file: MEXICO, place: "MX" },
+    { file: ENGLAND, place: "GB" },
+    { file: TURKEY, place: "TR" },
+  ])("goes in, is undone and goes in again in $place", async ({ file, place }) => {
+    const { schoolId } = await open(place);
+    const before = await readSchool(schoolId);
+
+    async function save() {
+      const importId = await bring(schoolId, file);
+      const { doubts, grades } = await look(schoolId, importId);
+
+      const classes = Object.fromEntries(
+        doubts.classes.map(({ key }) => [key, grades.slice(0, 1).map((grade) => grade.key)]),
+      );
+
+      await changeSchool(answerImport, { answers: { classes }, importId, schoolId });
+
+      await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toMatchObject({
+        status: "ready",
+      });
+
+      return { importId, students: listStudents(await readSchool(schoolId)) };
+    }
+
+    const first = await save();
+
+    expect(first.students.length).toBeGreaterThan(1);
+
+    await changeSchool(undoImport, { importId: first.importId, schoolId });
+
+    await expect(readSchool(schoolId)).resolves.toStrictEqual(before);
+
+    const second = await save();
+
+    expect(second.students).toStrictEqual(first.students);
+  });
+});
+
+describe("a list, later", () => {
+  it("is forgotten once it can't be undone, and the people it brought stay", async () => {
+    const { schoolId } = await open("US");
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");
+    await changeSchool(saveImport, { importId, schoolId });
+
+    // Everybody else's lists here are due in the real month, so this one's month is long gone.
+    const saved = new Date("2001-03-01T12:00:00Z");
+    const after = (days: number) => new Date(saved.getTime() + days * MS_PER_DAY);
+
+    await workInSchool(schoolId, async ({ db: client }) => {
+      await client
+        .update(tables.schoolImports)
+        .set({ savedAt: saved })
+        .where(eq(tables.schoolImports.id, importId));
+      // It was started two days before somebody saved it.
+      await client
+        .update(tables.schoolDues)
+        .set({ dueAt: after(28) })
+        .where(eq(tables.schoolDues.rowId, importId));
+    });
+
+    const count = () =>
+      workInSchool(schoolId, async ({ db: client }) => ({
+        due: await client.$count(
+          tables.schoolDues,
+          matching.schoolDues({ kind: "forgetList", rowId: importId }),
+        ),
+        lists: await client.$count(tables.schoolImports),
+        students: await client.$count(tables.enrollments),
+      }));
+
+    await forgetDueLists({ now: after(29) });
+
+    await expect(count()).resolves.toStrictEqual({ due: 1, lists: 1, students: 1 });
+
+    await forgetDueLists({ now: after(31) });
+
+    await expect(count()).resolves.toStrictEqual({ due: 0, lists: 0, students: 1 });
+  });
+});

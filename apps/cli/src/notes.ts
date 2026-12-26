@@ -42,6 +42,9 @@ export const withdrawalNote: Note = (body) => {
     .join(" ");
 };
 
+export const planNote: Note = (body) =>
+  `Nothing changed yet. The form is filled in, and it needs your passkey: ${String(body.approveUrl)}`;
+
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [];
 }

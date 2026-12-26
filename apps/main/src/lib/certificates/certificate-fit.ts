@@ -198,14 +198,23 @@ export async function fitSheet({
       titleHeight: parts.title.blockHeight / shaping.scale,
     });
 
+  const keptName = view.keepsTopics
+    ? await shapeText({
+        ...name,
+        fits: (shaped) =>
+          overflow({ covered: view.covered, name: shaped, title: titleShaped }) <= 0,
+        sizes: getSizes({ largest: SHEET.name.largest, scale, smallest: SHEET.name.smallest }),
+      })
+    : nameShaped;
+
   const covered =
     getCoveredFallbacks(view.covered).find(
-      (option) => overflow({ covered: option, name: nameShaped, title: titleShaped }) <= 0,
+      (option) => overflow({ covered: option, name: keptName, title: titleShaped }) <= 0,
     ) ?? null;
 
   const fittedTitle = await shrinkUntil({
     ...title,
-    fits: (shaped) => overflow({ covered, name: nameShaped, title: shaped }) <= 0,
+    fits: (shaped) => overflow({ covered, name: keptName, title: shaped }) <= 0,
     scale: shaping.scale,
     shaped: titleShaped,
   });
@@ -214,7 +223,7 @@ export async function fitSheet({
     ...name,
     fits: (shaped) => overflow({ covered, name: shaped, title: fittedTitle }) <= 0,
     scale: shaping.scale,
-    shaped: nameShaped,
+    shaped: keptName,
   });
 
   return {

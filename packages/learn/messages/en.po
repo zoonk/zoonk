@@ -130,7 +130,7 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} of {total}"
 
-#: src/_components/choice-picker.tsx
+#: src/_components/choice-chevron.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -1057,6 +1057,7 @@ msgstr "That didn’t save. Try again."
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Close"
@@ -1307,11 +1308,13 @@ msgid "Leave"
 msgstr "Leave"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "Collapse sidebar"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "Expand sidebar"
@@ -1458,6 +1461,12 @@ msgstr "Left blank"
 msgctxt "xmF49T"
 msgid "Correct!"
 msgstr "Correct!"
+
+#. Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child.
+#: src/_components/verdict-bar.tsx
+msgctxt "yH6pV4"
+msgid "Your teacher will read this"
+msgstr "Your teacher will read this"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -2262,6 +2271,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copy link"
 
+#. A certificate's fact: the school that gave it to its teacher or student.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr "School"
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2433,6 +2448,21 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "For finishing this level, studying at least half of its lessons."
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
+msgstr "For finishing every lesson of this course at school."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "A record of completion on Zoonk, not academic credit."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "For finishing every lesson and quiz of this level."
@@ -2441,11 +2471,6 @@ msgstr "For finishing every lesson and quiz of this level."
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "For finishing every lesson and quiz of this plan."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "A record of completion on Zoonk, not academic credit."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -2486,6 +2511,7 @@ msgstr "Certificates"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "Back to {page}"
@@ -2572,15 +2598,15 @@ msgid "Post on"
 msgstr "Post on"
 
 #: src/certificates/certificate-sharing.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "Print"
+
+#: src/certificates/certificate-sharing.tsx
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Share"
-
-#: src/certificates/certificate-sharing.tsx
-msgctxt "CXRlIo"
-msgid "Print"
-msgstr "Print"
 
 #: src/certificates/certificate-sharing.tsx
 msgctxt "L2bkq_"
@@ -4921,10 +4947,12 @@ msgid ", in progress"
 msgstr ", in progress"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] The tab for the pages a phone's tab bar has no room for.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "More"
@@ -12529,12 +12557,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "Learning tabs"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Search"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12572,6 +12594,32 @@ msgstr "Or subscribe to study more goals at once."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Subscribe"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Log out"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}, account"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "Skip to content"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "Sidebar"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Search"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

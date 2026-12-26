@@ -71,7 +71,8 @@ fun LessonExplain(
     shown: ShownVerdict,
     boardMisses: (@Composable () -> Unit)?,
     recap: @Composable () -> Unit,
-    explainAnswer: @Composable () -> Unit,
+    /** Null for a learner whose answers no model explains. */
+    explainAnswer: (@Composable () -> Unit)?,
     targetLanguage: String,
 ) {
     val result = shown.result
@@ -137,7 +138,7 @@ fun LessonExplain(
         ActivityExplainParts(step, shown.answer, result)
         (step.content as? StepContent.Language)?.wordHints?.let { WordHintsView(it) }
         if (shown.conversation.isNotEmpty()) ReplyConversation(shown.conversation, targetLanguage)
-        if (shown.canAskWhy()) explainAnswer()
+        if (shown.canAskWhy()) explainAnswer?.invoke()
         recap()
         step.citation?.takeIf { !step.isLanguageStep }?.let { LessonCitation(it) }
     }

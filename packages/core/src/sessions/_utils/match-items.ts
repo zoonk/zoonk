@@ -40,8 +40,20 @@ function getMatchKey(order: readonly number[]): number[] {
 }
 
 export function toMatchQuestion(shown: ShownMatch & { revealMatchKey?: boolean }) {
-  const order = getRightOrder(shown);
-  const { item } = shown;
+  return toOrderedMatchQuestion({ ...shown, order: getRightOrder(shown) });
+}
+
+type OrderedMatch = {
+  item: MatchItem;
+  /** The right column as it's shown, each place naming the stored pair it holds. */
+  order: readonly number[];
+};
+
+export function toOrderedMatchQuestion({
+  item,
+  order,
+  revealMatchKey,
+}: OrderedMatch & { revealMatchKey?: boolean }) {
   const pairs = item.content.pairs;
 
   return {
@@ -49,7 +61,7 @@ export function toMatchQuestion(shown: ShownMatch & { revealMatchKey?: boolean }
     format: item.format,
     image: null,
     itemId: item.id,
-    key: shown.revealMatchKey ? getMatchKey(order) : null,
+    key: revealMatchKey ? getMatchKey(order) : null,
     left: pairs.map((pair) => pair.left),
     options: null,
     question: item.content.question,
@@ -84,8 +96,14 @@ function matchTries({
 
 /** Grade indexes against the displayed column order. Only a board that checked each pair can use the correction. */
 export function gradeMatch({ answer, ...shown }: ShownMatch & { answer: QuestionAnswer }) {
-  const { item } = shown;
-  const order = getRightOrder(shown);
+  return gradeOrderedMatch({ answer, item: shown.item, order: getRightOrder(shown) });
+}
+
+export function gradeOrderedMatch({
+  answer,
+  item,
+  order,
+}: OrderedMatch & { answer: QuestionAnswer }) {
   const picks = "matches" in answer ? answer.matches.map((index) => order[index] ?? -1) : [];
 
   const complete =

@@ -1,0 +1,272 @@
+import { foundRow } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { letsStudentsIn } from "../access/grants";
+import { type SchoolFacts } from "../access/school-facts";
+import { getFirstName, getFullName } from "../day/shown-name";
+import { deriveCode, derivePictures, makeKeyLink } from "./derive-key";
+import { getSignInWay } from "./grade-way";
+import { KEY_PICTURES } from "./key-pictures";
+import { MOST_WRONG_TRIES, listKeyStudents, numberStudents } from "./key-students";
+import { ensureKeys, letBackIn, listLiveKeys, stopKeys } from "./live-keys";
+
+/** A practice space keeps no student, and nobody signs in until two people answer when one asks for help. */
+function mustLetStudentsIn(school: SchoolFacts): void {
+  if (!school.keepsRecords) {
+    refuse("practiceSpace");
+  }
+
+  if (!letsStudentsIn(school)) {
+    refuse("needsHelpers");
+  }
+}
+
+/** Everyone in a class whose students may sign in, each with a number. */
+function numberWhoGetsIn(asked: Parameters<typeof numberStudents>[0]) {
+  mustLetStudentsIn(asked.school);
+  return numberStudents(asked);
+}
+
+/** What has to happen before this class's students can sign in, or `year` when theirs is over for good. */
+function findMissing({ isClosed, school }: { isClosed: boolean; school: SchoolFacts }) {
+  if (isClosed) {
+    return "year" as const;
+  }
+
+  if (!school.keepsRecords) {
+    return "records" as const;
+  }
+
+  return letsStudentsIn(school) ? null : ("helpers" as const);
+}
+
+/** How a class gets in, and who can't. Its code is here because the teacher writes it on the board. */
+export const seeClassKeys = defineSchoolRead({
+  area: "keys",
+  input: z.strictObject({ classId: uuidSchema() }),
+  name: "seeClassKeys",
+  output: z.object({
+    className: z.string(),
+    code: z.string().nullable(),
+    /** Null when nothing is missing for students to sign in. */
+    missing: z.enum(["helpers", "records", "year"]).nullable(),
+    school: z.object({
+      color: z.string().nullable(),
+      crestUrl: z.string().nullable(),
+      id: z.string(),
+      name: z.string(),
+      place: z.string(),
+    }),
+    students: z.array(
+      z.object({
+        enrollmentId: z.string(),
+        isLockedOut: z.boolean(),
+        name: z.string(),
+        number: z.number().nullable(),
+        way: z.enum(["card", "pictures"]),
+      }),
+    ),
+  }),
+  run: async ({ db, now, school }, { classId }) => {
+    const [schoolClass, codes, students] = [
+      foundRow(
+        await db.query.schoolClasses.findFirst({
+          columns: { name: true },
+          where: { id: classId },
+          with: { year: { columns: { state: true } } },
+        }),
+      ),
+      await listLiveKeys({ db, kind: "classCode", now, owners: [{ classId }] }),
+      await listKeyStudents({ classId, db, now, school }),
+    ];
+
+    const keys = await db.query.schoolKeys.findMany({
+      columns: { enrollmentId: true, kind: true, stoppedAt: true, wrongTries: true },
+      where: { enrollment: { classId }, kind: { in: ["card", "pictures"] } },
+    });
+
+    const [code] = codes;
+
+    return {
+      className: schoolClass.name,
+      code: code ? deriveCode(code) : null,
+      missing: findMissing({ isClosed: schoolClass.year.state === "closed", school }),
+      school,
+      students: students.map(({ gradeKey, id, number, person }) => {
+        const way = getSignInWay({ gradeKey, school });
+        const own = keys.filter(({ enrollmentId, kind }) => enrollmentId === id && kind === way);
+
+        return {
+          enrollmentId: id,
+          isLockedOut:
+            own.some(({ wrongTries }) => wrongTries >= MOST_WRONG_TRIES) &&
+            own.every(({ stoppedAt }) => stoppedAt !== null),
+          name: getFullName(person),
+          number,
+          way,
+        };
+      }),
+    };
+  },
+  target: ({ classId }) => ({ class: classId }),
+});
+
+/**
+ * The class's code, made the first time, or a new one when the old one got out. Whoever guessed with the old
+ * one can't with this one, so everyone they kept out is back in.
+ */
+export const openClassCode = defineSchoolChange({
+  area: "keys",
+  input: z.strictObject({ classId: uuidSchema(), isNew: z.boolean() }),
+  name: "openClassCode",
+  output: z.object({ code: z.string() }),
+  run: async ({ db, now, school }, { classId, isNew }) => {
+    await numberWhoGetsIn({ classId, db, now, school });
+
+    const owner = { classId };
+    const live = await listLiveKeys({ db, kind: "classCode", now, owners: [owner] });
+
+    if (isNew || live.length === 0) {
+      await stopKeys({ db, kind: "classCode", now, owner });
+      await letBackIn({ db, enrollment: { classId } });
+    }
+
+    const [key] = await ensureKeys({ db, kind: "classCode", now, owners: [owner] });
+
+    return key
+      ? {
+          after: { isNew },
+          before: null,
+          output: { code: deriveCode({ ...key, kind: "classCode" }) },
+        }
+      : refuse("notFound");
+  },
+  target: ({ classId }) => ({ class: classId }),
+});
+
+const cardSchema = z
+  .object({
+    code: z.string(),
+    enrollmentId: z.string(),
+    link: z.string(),
+    name: z.string(),
+    number: z.number().nullable(),
+  })
+  .meta({ id: "StudentCard" });
+
+type CardStudent = Awaited<ReturnType<typeof listKeyStudents>>[number];
+
+function toCard(
+  { id, number, person }: Pick<CardStudent, "id" | "number" | "person">,
+  key: { id: string },
+): z.infer<typeof cardSchema> {
+  const card = { id: key.id, kind: "card" as const };
+
+  return {
+    code: deriveCode(card),
+    enrollmentId: id,
+    link: makeKeyLink(card),
+    name: getFirstName(person),
+    number,
+  };
+}
+
+/** A card for everyone in the class. The ones they have go on working, and come out the same. */
+export const makeClassCards = defineSchoolChange({
+  area: "keys",
+  input: z.strictObject({ classId: uuidSchema() }),
+  name: "makeClassCards",
+  output: z.object({ cards: z.array(cardSchema) }),
+  run: async ({ db, now, school }, { classId }) => {
+    const students = await numberWhoGetsIn({ classId, db, now, school });
+    const owners = students.map(({ id }) => ({ enrollmentId: id }));
+    const keys = await ensureKeys({ db, kind: "card", now, owners });
+
+    const cards = students.flatMap((student) => {
+      const key = keys.find(({ owner }) => owner.enrollmentId === student.id);
+      return key ? [toCard(student, key)] : [];
+    });
+
+    return { after: { cards: cards.length }, before: null, output: { cards } };
+  },
+  target: ({ classId }) => ({ class: classId }),
+});
+
+/** One child's card. Lost, the old one stops, and whoever holds it is out. */
+export const openStudentCard = defineSchoolChange({
+  area: "keys",
+  input: z.strictObject({ enrollmentId: uuidSchema(), isLost: z.boolean() }),
+  name: "openStudentCard",
+  output: z.object({ card: cardSchema }),
+  run: async ({ db, now, school, target }, { enrollmentId, isLost }) => {
+    mustLetStudentsIn(school);
+
+    if (isLost) {
+      await stopKeys({ db, kind: "card", now, owner: { enrollmentId } });
+    }
+
+    const students = await numberStudents({ classId: target.classId ?? "", db, now, school });
+    const student = students.find(({ id }) => id === enrollmentId);
+    const [key] = await ensureKeys({ db, kind: "card", now, owners: [{ enrollmentId }] });
+
+    return student && key
+      ? { after: { isLost }, before: null, output: { card: toCard(student, key) } }
+      : refuse("notFound");
+  },
+  target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
+});
+
+/** A child's pictures, for a teacher to show them. New ones take the old ones out. */
+export const openStudentPictures = defineSchoolChange({
+  area: "keys",
+  input: z.strictObject({ enrollmentId: uuidSchema(), isNew: z.boolean() }),
+  name: "openStudentPictures",
+  output: z.object({ pictures: z.array(z.enum(KEY_PICTURES)) }),
+  run: async ({ db, now, school }, { enrollmentId, isNew }) => {
+    mustLetStudentsIn(school);
+
+    if (isNew) {
+      await stopKeys({ db, kind: "pictures", now, owner: { enrollmentId } });
+    }
+
+    const [key] = await ensureKeys({ db, kind: "pictures", now, owners: [{ enrollmentId }] });
+
+    return key
+      ? { after: { isNew }, before: null, output: { pictures: derivePictures(key.id) } }
+      : refuse("notFound");
+  },
+  target: ({ enrollmentId }) => ({ enrollment: enrollmentId }),
+});
+
+const picturesSchema = z.array(z.enum(KEY_PICTURES));
+const studentPicturesSchema = z.object({ enrollmentId: z.string(), pictures: picturesSchema });
+
+/** Everyone's pictures at once, for the first day. Those who type their card's code aren't here. */
+export const openClassPictures = defineSchoolChange({
+  area: "keys",
+  input: z.strictObject({ classId: uuidSchema() }),
+  name: "openClassPictures",
+  output: z.object({ students: z.array(studentPicturesSchema) }),
+  run: async ({ db, now, school }, { classId }) => {
+    const students = await numberWhoGetsIn({ classId, db, now, school });
+
+    const owners = students
+      .filter(({ gradeKey }) => getSignInWay({ gradeKey, school }) === "pictures")
+      .map(({ id }) => ({ enrollmentId: id }));
+
+    const keys = await ensureKeys({ db, kind: "pictures", now, owners });
+
+    return {
+      after: { students: keys.length },
+      before: null,
+      output: {
+        students: keys.map(({ id, owner }) => ({
+          enrollmentId: owner.enrollmentId ?? "",
+          pictures: derivePictures(id),
+        })),
+      },
+    };
+  },
+  target: ({ classId }) => ({ class: classId }),
+});

@@ -16,13 +16,22 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function Field({ className, ...props }: React.ComponentProps<"div">) {
+/** `horizontal` puts a checkbox beside its words. */
+function Field({
+  className,
+  orientation = "vertical",
+  ...props
+}: React.ComponentProps<"div"> & { orientation?: "horizontal" | "vertical" }) {
   return (
     <div
       className={cn(
-        "group/field data-[invalid=true]:text-destructive-text flex w-full flex-col gap-3 *:w-full [&>.sr-only]:w-auto",
+        "group/field data-[invalid=true]:text-destructive-text flex w-full gap-3",
+        orientation === "horizontal"
+          ? "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px"
+          : "flex-col *:w-full [&>.sr-only]:w-auto",
         className,
       )}
+      data-orientation={orientation}
       data-slot="field"
       role="group"
       {...props}
@@ -58,7 +67,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       className={cn(
-        "text-muted-foreground text-left text-sm leading-normal font-normal [[data-variant=legend]+&]:-mt-1.5",
+        "text-muted-foreground text-left text-sm leading-normal font-normal group-has-data-[orientation=horizontal]/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
         "last:mt-0 nth-last-2:-mt-1",
         "[&>a:hover]:text-primary [&>a]:soft-link",
         className,

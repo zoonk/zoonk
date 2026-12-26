@@ -130,7 +130,7 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done}/{total}"
 
-#: src/_components/choice-picker.tsx
+#: src/_components/choice-chevron.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -1057,6 +1057,7 @@ msgstr "保存できませんでした。もう一度お試しください。"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "閉じる"
@@ -1307,11 +1308,13 @@ msgid "Leave"
 msgstr "中断する"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "サイドバーを折りたたむ"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "サイドバーを展開する"
@@ -1458,6 +1461,12 @@ msgstr "未回答"
 msgctxt "xmF49T"
 msgid "Correct!"
 msgstr "正解です！"
+
+#. Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child.
+#: src/_components/verdict-bar.tsx
+msgctxt "yH6pV4"
+msgid "Your teacher will read this"
+msgstr "先生がこの答えを読んでくれます"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1870,7 +1879,7 @@ msgstr "{buddy}のエネルギー"
 #: src/buddies/buddy-labels.tsx
 msgctxt "Vwapsm"
 msgid "Star"
-msgstr "星型"
+msgstr "星"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "JTLdRa"
@@ -2262,6 +2271,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "リンクをコピーする"
 
+#. A certificate's fact: the school that gave it to its teacher or student.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr "学校"
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2433,6 +2448,21 @@ msgid "For finishing this level, studying at least half of its lessons."
 msgstr "このレベルのレッスンを半分以上学習し、レベルを終えたことを示します。"
 
 #: src/certificates/certificate-meaning.tsx
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
+msgstr "このコースのすべてのレッスンを学校で完了したことを示します。"
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Zoonkで学習を終えた記録で、学校などの単位にはなりません。"
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "このコースのすべてのレッスンを完了したことを示します。学習時間はレッスンに費やした時間で、ページを開いたままにしても時間には含まれません。"
+
+#: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
 msgid "For finishing every lesson and quiz of this level."
 msgstr "このレベルのすべてのレッスンとクイズを完了した証明です。"
@@ -2441,11 +2471,6 @@ msgstr "このレベルのすべてのレッスンとクイズを完了した証
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "この学習計画のすべてのレッスンとクイズを完了した証明です。"
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Zoonkで学習を終えた記録で、学校などの単位にはなりません。"
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -2486,6 +2511,7 @@ msgstr "証明書"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "{page}に戻る"
@@ -2572,15 +2598,15 @@ msgid "Post on"
 msgstr "投稿先"
 
 #: src/certificates/certificate-sharing.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "印刷する"
+
+#: src/certificates/certificate-sharing.tsx
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "共有する"
-
-#: src/certificates/certificate-sharing.tsx
-msgctxt "CXRlIo"
-msgid "Print"
-msgstr "印刷する"
 
 #: src/certificates/certificate-sharing.tsx
 msgctxt "L2bkq_"
@@ -3826,7 +3852,7 @@ msgstr "正式な結果が出たら追加してください。"
 #: src/exam/exam-result-section.tsx
 msgctxt "yMXlRJ"
 msgid "How did it go?"
-msgstr "試験はどうでしたか？"
+msgstr "どうでしたか？"
 
 #: src/exam/exam-result-section.tsx
 msgctxt "JoUgIU"
@@ -4921,10 +4947,12 @@ msgid ", in progress"
 msgstr "、学習中"
 
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
+#. [other-options] The tab for the pages a phone's tab bar has no room for.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "その他"
@@ -8776,7 +8804,7 @@ msgstr "セクションを提出する"
 #: src/mock/mock-runner-view.tsx
 msgctxt "r5QD8t"
 msgid "Stay"
-msgstr "模試を続ける"
+msgstr "このまま続ける"
 
 #: src/mock/mock-runner-view.tsx
 msgctxt "c8fobb"
@@ -10111,7 +10139,7 @@ msgstr "内容を修正する"
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "pWjhwg"
 msgid "Looks right"
-msgstr "この内容で進む"
+msgstr "この内容でOK"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "z0Gr_R"
@@ -10126,7 +10154,7 @@ msgstr "入力した内容"
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
 msgid "Read it again"
-msgstr "もう一度読み取る"
+msgstr "もう一度読む"
 
 #: src/onboarding/understood/use-content-country-row.ts
 msgctxt "countryFromHomeBadge"
@@ -12529,12 +12557,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "学習タブ"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "検索"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -12572,6 +12594,32 @@ msgstr "または、登録して一度にもっと多くの目標を学べます
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "ログアウト"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}さんのアカウント"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "本文に移動する"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "サイドバー"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "検索"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

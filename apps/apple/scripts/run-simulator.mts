@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { runForegroundCommand } from "../../../scripts/dev/process.mts";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
-import { ensureApiClient } from "./api-client.mts";
+import { ensureApiClients } from "./api-client.mts";
 import { assertDeviceUnclaimed } from "./device-claims.mts";
 import { leaseSimulator, releaseLease } from "./leases.mts";
 import {
@@ -43,7 +43,7 @@ function waitUntilBooted(device: Simulator) {
 
 /** Signed so it carries its entitlements: an unsigned build can't use the Keychain to save sign-in. */
 async function buildApp() {
-  ensureApiClient();
+  ensureApiClients();
   const turn = await waitForTurn();
 
   try {

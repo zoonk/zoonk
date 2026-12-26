@@ -6,6 +6,21 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Signing the learner in failed.
+#: src/api/auth-callback-route.ts
+msgctxt "XYaSLa"
+msgid "We couldn’t sign you in."
+msgstr "Giriş yapılamadı."
+
+#: src/api/auth-callback-route.ts
+#: src/company/request-actions.tsx
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-stage.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Tekrar dene"
+
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #: src/brands/brand-row.tsx
 #: src/brands/review-words.ts
@@ -873,14 +888,6 @@ msgctxt "ejW4yn"
 msgid "Learn it on Zoonk"
 msgstr "Zoonk’ta öğren"
 
-#: src/company/request-actions.tsx
-#: src/components/course-start/course-start-failure.tsx
-#: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-stage.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Tekrar dene"
-
 #. Title when nothing a company makes helps with what a person wants. {company} is its name, like “Halden Bikes”.
 #: src/company/request-client.tsx
 msgctxt "9tnhuB"
@@ -1057,7 +1064,7 @@ msgstr "Bu sayfa yüklenemedi"
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Bağlantını kontrol edip tekrar dene."
+msgstr "Bağlantıyı kontrol edip tekrar denemek gerekiyor."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"

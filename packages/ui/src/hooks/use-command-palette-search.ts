@@ -8,9 +8,11 @@ export const MIN_QUERY_LENGTH = 2;
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function useCommandPaletteSearch<TResults>({
+  debounceMs = SEARCH_DEBOUNCE_MS,
   emptyResults,
   onSearch,
 }: {
+  debounceMs?: number;
   emptyResults: TResults;
   onSearch: (query: string) => Promise<TResults>;
 }): {
@@ -35,8 +37,11 @@ export function useCommandPaletteSearch<TResults>({
       return;
     }
 
+    const focused = document.activeElement;
+
+    // Given the whole page, closing would focus its first link, "Skip to content".
     returnFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      focused instanceof HTMLElement && focused !== document.body ? focused : null;
 
     setIsOpen(true);
   }, [isOpen]);
@@ -99,10 +104,10 @@ export function useCommandPaletteSearch<TResults>({
           }
         }
       });
-    }, SEARCH_DEBOUNCE_MS);
+    }, debounceMs);
 
     return () => globalThis.clearTimeout(timeoutId);
-  }, [query, onSearch, emptyResults]);
+  }, [query, debounceMs, onSearch, emptyResults]);
 
   return {
     closePalette,

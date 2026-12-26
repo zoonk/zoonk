@@ -1,0 +1,454 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ →" : {
+      "comment" : "A variable's value before it changed"
+    },
+    "%@ didn’t load. Check your connection and try again." : {},
+    "%@, %@" : {
+      "comment" : "VoiceOver: a SQL table's name, then how many rows it has",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, missing from your result" : {
+      "comment" : "VoiceOver: an expected row the learner's result doesn't have"
+    },
+    "%@, not expected" : {
+      "comment" : "VoiceOver: a result row the answer shouldn't have"
+    },
+    "%lld of %lld input lines read." : {
+      "comment" : "VoiceOver: how many of its input lines a traced program has read so far",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld input lines read."
+          }
+        }
+      }
+    },
+    "%lld rows" : {
+      "comment" : "How many rows a SQL table has",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A %@ program of %lld lines. Edit your lines, run it, and compare its output with the expected output: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %1$@ program of %#@lines@. Edit your lines, run it, and compare its output with the expected output: %3$@"
+          },
+          "substitutions" : {
+            "lines" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg line"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg lines"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A %@ program of %lld lines. Run it to see what it prints." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %1$@ program of %#@lines@. Run it to see what it prints."
+          },
+          "substitutions" : {
+            "lines" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg line"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg lines"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A query that works" : {},
+    "Before the first line" : {},
+    "Compiling…" : {
+      "comment" : "In a code exercise's output box while the program is being compiled."
+    },
+    "Doesn’t match the expected output" : {
+      "comment" : "VoiceOver: the program printed something else"
+    },
+    "Edit line %@" : {},
+    "Edit lines %@" : {},
+    "Empty line" : {
+      "comment" : "VoiceOver: an input line with nothing typed on it"
+    },
+    "Expected" : {},
+    "Expected result" : {},
+    "Expected result, in this order" : {},
+    "Hint" : {
+      "comment" : "Ask for a hint on this program\nAsk for a hint on this task"
+    },
+    "Input" : {
+      "comment" : "Label over the lines a program reads"
+    },
+    "Input, %lld of %lld lines read" : {
+      "comment" : "VoiceOver: a trace's input box and how many of its lines the program has read",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Input, %1$lld of %2$lld lines read"
+          }
+        }
+      }
+    },
+    "Line %lld, yours to edit" : {},
+    "Line %lld: %@" : {
+      "comment" : "A program's error and the line it happened on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Line %lld. Check the punctuation and matching quotes on this line. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Line %1$lld. Check the punctuation and matching quotes on this line. %2$@"
+          }
+        }
+      }
+    },
+    "Matches the expected output" : {
+      "comment" : "VoiceOver: the program printed what it should"
+    },
+    "not set" : {},
+    "Nothing printed" : {},
+    "Output" : {},
+    "Output line %lld is `%@`, but `%@` is expected." : {
+      "comment" : "Hint: the first printed line that differs from the expected one",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Only capital letters differ." : {
+      "comment" : "Hint: the printed line differs from the expected one only in capital letters",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Only capital letters differ."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Only the spaces differ." : {
+      "comment" : "Hint: the printed line differs from the expected one only in spaces",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Only the spaces differ."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Same number with a decimal point: print it as a whole number." : {
+      "comment" : "Hint: the program printed a whole number with a decimal point",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Same number with a decimal point: print it as a whole number."
+          }
+        }
+      }
+    },
+    "Output line %lld is `%@`, but `%@` is expected. Same number, written another way." : {
+      "comment" : "Hint: the program printed the expected number in another form",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is `%2$@`, but `%3$@` is expected. Same number, written another way."
+          }
+        }
+      }
+    },
+    "Output line %lld is a blank line more than expected." : {
+      "comment" : "Hint: the program printed one more line than expected, and it's blank"
+    },
+    "Output line %lld is blank, but `%@` is expected." : {
+      "comment" : "Hint: the program printed an empty line where text was expected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is blank, but `%2$@` is expected."
+          }
+        }
+      }
+    },
+    "Output line %lld is missing. `%@` is expected there." : {
+      "comment" : "Hint: the program printed fewer lines than expected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld is missing. `%2$@` is expected there."
+          }
+        }
+      }
+    },
+    "Output line %lld is missing. A blank line is expected there." : {
+      "comment" : "Hint: the program stopped printing where a blank line was expected"
+    },
+    "Output line %lld should be blank, but it’s `%@`." : {
+      "comment" : "Hint: the program printed text where an empty line was expected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld should be blank, but it’s `%2$@`."
+          }
+        }
+      }
+    },
+    "Output line %lld, `%@`, is one line more than expected." : {
+      "comment" : "Hint: the program printed more lines than expected",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Output line %1$lld, `%2$@`, is one line more than expected."
+          }
+        }
+      }
+    },
+    "Query" : {},
+    "Read" : {
+      "comment" : "VoiceOver: the program read this line"
+    },
+    "Read on this step" : {
+      "comment" : "VoiceOver: the trace's current line read this input line"
+    },
+    "Reset input" : {},
+    "Run" : {},
+    "Run again" : {},
+    "Run the code to see it" : {},
+    "Running %@ code needs a connection." : {},
+    "Running…" : {
+      "comment" : "In a code exercise's output box while the program runs."
+    },
+    "Select fewer columns or give them shorter names." : {},
+    "Show working code" : {},
+    "Show your code" : {},
+    "Solution" : {
+      "comment" : "Reveal the working code\nWorked solution to a practice"
+    },
+    "SQL words, tables and columns" : {},
+    "Start over" : {},
+    "Starting…" : {
+      "comment" : "In a code exercise's output box while the program is being started."
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld. Line %lld ran." : {
+      "comment" : "VoiceOver: where a code trace is after a step",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld. Line %3$lld ran."
+          }
+        }
+      }
+    },
+    "Step back" : {},
+    "Step forward" : {},
+    "Stopped after %lld seconds. Is there a loop that never ends?" : {
+      "comment" : "A program ran out of time",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stopped after %lld second. Is there a loop that never ends?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stopped after %lld seconds. Is there a loop that never ends?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Stopped because it printed too much. Is there a loop that never ends?" : {},
+    "Stopped because it took too long. Is there a loop that never ends?" : {},
+    "Table %@" : {},
+    "The query ran but didn’t return a table. Use SELECT to get rows." : {},
+    "The query returned too many rows. Is a join missing its condition?" : {},
+    "The query took more than %lld seconds and was stopped." : {
+      "comment" : "A SQL query ran out of time",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The query took more than %lld second and was stopped."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The query took more than %lld seconds and was stopped."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "This output is for your input. Reset the input to check your answer." : {},
+    "This program is too long to run. Shorten it and try again." : {},
+    "Try again" : {},
+    "Variables" : {},
+    "We couldn’t get a hint. Try again in a moment." : {
+      "comment" : "The hint request failed or was already sent"
+    },
+    "We couldn’t run your code." : {},
+    "You changed the code. Run it again to see the new output." : {},
+    "You changed the input. Run it again to see the new output." : {},
+    "You changed the query. Run it again to see the new result." : {},
+    "You said %@, and it was." : {},
+    "You said %@; it was %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You said %1$@; it was %2$@."
+          }
+        }
+      }
+    },
+    "Your program never read the Input. Read it in your code instead of typing the value yourself." : {
+      "comment" : "Hint after a run that ignored the activity's Input"
+    },
+    "Your program read %lld of the %lld Input lines." : {
+      "comment" : "Hint after a run that read only some of the Input's lines",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your program read %1$lld of the %2$lld Input lines."
+          }
+        }
+      }
+    },
+    "Your result" : {},
+    "Your result has no rows" : {
+      "comment" : "A query returned no rows"
+    },
+    "Your result: %lld rows" : {
+      "comment" : "How many rows a query returned",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your result: %lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your result: %lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

@@ -34,6 +34,7 @@ import com.zoonk.android.feature.catalog.CatalogStore
 import com.zoonk.android.feature.catalog.FakeCatalogApi
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
+import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.maps.FixtureBaseMaps
 import com.zoonk.android.feature.maps.LocalBaseMaps
 import com.zoonk.android.feature.plan.learnerSummary
@@ -43,6 +44,7 @@ import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.tutor.FakeTutorApi
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorSuggestion
@@ -57,8 +59,12 @@ import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import org.junit.rules.TemporaryFolder
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.util.ReflectionHelpers
 import java.io.File
@@ -225,3 +231,30 @@ private val LESSON_SUGGESTIONS =
         TutorSuggestion("Explain in more detail", "deeper"),
         TutorSuggestion("Give me another example", "example"),
     )
+
+/** The player with [lesson] open, for a test that reads its state rather than its screens. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal suspend fun TestScope.openPlayer(
+    api: FakeLessonPlayerApi,
+    lesson: PlayableLesson,
+    session: FakeSession,
+    folder: TemporaryFolder,
+    cache: AppCache = AppCache(session, backgroundScope),
+    readingScripts: ReadingScriptStore? = null,
+): LessonPlayerViewModel {
+    val drafts = DraftStore(folder.newFolder(), backgroundScope, StandardTestDispatcher(testScheduler))
+    drafts.follow { DraftsChange("ana") }
+    return LessonPlayerViewModel(
+        lessonId = LESSON_ID,
+        studySessionId = null,
+        firstAnswer = null,
+        tapped = true,
+        store = LessonPlayerStore(api, cache),
+        cache = cache,
+        sessions = session,
+        choices = TodayChoices(drafts),
+        drafts = drafts,
+        saved = SavedStateHandle(),
+        readingScripts = readingScripts,
+    ).also { it.open(lesson) }
+}

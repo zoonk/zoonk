@@ -1,0 +1,9 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "An answer wasn’t saved." : {
+      "comment" : "During a mock exam: one of the learner's answers couldn't be saved."
+    }
+  },
+  "version" : "1.0"
+}

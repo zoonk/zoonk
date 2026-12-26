@@ -253,14 +253,10 @@ struct QuestionBlockView: View {
 
   private func checked(_ phase: QuestionBlockPhase) -> CheckedQuestion? {
     guard let graded = graded(phase), let question = run.question else { return nil }
-    let feedback = graded.feedback
 
     return CheckedQuestion(
       answer: graded.answer, question: question, labels: run.detail.trueFalseLabels,
-      isCorrect: feedback.isCorrect, blank: feedback.blank,
-      correctAnswer: feedback.formattedAnswer.map(PracticeAnswer.text) ?? feedback.correctAnswer,
-      explanation: feedback.explanation,
-      workedSteps: feedback.isCorrect ? [] : feedback.workedSteps)
+      feedback: graded.feedback)
   }
 
   private func band(_ phase: QuestionBlockPhase) -> BarBand? {
@@ -285,9 +281,7 @@ struct QuestionBlockView: View {
     -> PracticeQuestionView
   {
     let result = graded(phase).map {
-      PracticeItemResult(
-        answer: $0.answer, correctAnswer: $0.feedback.correctAnswer,
-        isCorrect: $0.feedback.isCorrect)
+      PracticeItemResult(answer: $0.answer, feedback: $0.feedback)
     }
 
     return PracticeQuestionView(
