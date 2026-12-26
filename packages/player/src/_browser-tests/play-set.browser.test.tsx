@@ -18,9 +18,9 @@ import { PlayBlock } from "../activities/play/play-block";
 import { readPlayWork } from "../activities/play/play-progress";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { buildLesson } from "../preview/preview-lesson";
-import { activityStep } from "../preview/preview-steps";
+import { activityStep, explanationStep } from "../preview/preview-steps";
 
-const voice = { start() {}, stop() {} };
+const voice = { start: vi.fn(), stop() {} };
 const sounds = vi.hoisted(() => ({ loading: Promise.resolve(null) }));
 
 vi.mock("../activities/_utils/instrument-voice", () => ({
@@ -158,6 +158,38 @@ describe("a set on a real instrument", () => {
     screen.unmount();
 
     await expect.poll(() => session.type).toBe("auto");
+  });
+
+  it("never sounds a note after its screen was left", async () => {
+    const { promise, resolve } = Promise.withResolvers<null>();
+    sounds.loading = promise;
+    voice.start.mockClear();
+    const { fields, prompt, template } = play;
+
+    const explored = buildLesson([
+      explanationStep({ explore: { fields, template }, text: prompt, title: "New note" }),
+      activityStep({ content: oneNote }),
+    ]);
+
+    renderLessonPlayer({
+      adapters: buildAdapters(explored),
+      children: <LessonPlayerShell />,
+      lesson: explored,
+    });
+
+    await press("Hear it");
+    await press("Continue");
+
+    await expect.element(page.getByRole("button", { exact: true, name: "Start" })).toBeVisible();
+
+    resolve(null);
+    await promise;
+
+    await new Promise((settle) => {
+      setTimeout(settle, 50);
+    });
+
+    expect(voice.start).not.toHaveBeenCalled();
   });
 
   it("pauses when the device takes the microphone away", async () => {

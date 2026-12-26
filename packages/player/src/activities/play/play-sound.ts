@@ -9,8 +9,11 @@ const SCHEDULE_AHEAD = 0.03;
 const STRUM_SECONDS = 0.02;
 
 export type InstrumentSound = PlaySound & {
-  /** Call it from the tap that starts the set: a browser only sounds after one. */
-  open: () => Promise<void>;
+  /**
+   * Call it from the tap that starts the set: a browser only sounds after one. False when the sound
+   * was stopped before it opened.
+   */
+  open: () => Promise<boolean>;
 };
 
 /** Bluetooth speakers sound late, so what's asked for `inMs` from now is sent that much earlier. */
@@ -30,6 +33,7 @@ export function createInstrumentSound({
 }): InstrumentSound {
   const stopId = crypto.randomUUID();
   let clicks: OscillatorNode[] = [];
+  let stops = 0;
   let voice: Voice | null = null;
 
   function playNote({ inMs, lastsMs, midis }: PlayNote) {
@@ -50,14 +54,18 @@ export function createInstrumentSound({
     },
 
     async open() {
+      const stopsBefore = stops;
+
       const [loaded] = await Promise.all([getVoice(instrument).catch(() => null), startAudio()]);
 
       voice = loaded;
+      return stops === stopsBefore;
     },
 
     play: (notes) => notes.forEach((note) => playNote(note)),
 
     stop() {
+      stops += 1;
       silenceClicks(clicks);
       clicks = [];
       voice?.stop({ stopId });
