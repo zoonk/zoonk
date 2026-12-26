@@ -53,7 +53,7 @@ export const seeGroup = defineTeamsRead({
         },
       }),
       db.query.teamsAssignments.findMany({
-        orderBy: (row) => [asc(row.dueInDays), asc(row.createdAt)],
+        orderBy: (row) => [asc(row.dueInDays), asc(row.createdAt), asc(row.id)],
         where: {
           OR: [{ forEveryone: true }, { targets: { groupId } }],
           kind: { ne: "news" },
