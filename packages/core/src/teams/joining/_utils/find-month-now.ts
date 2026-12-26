@@ -26,11 +26,17 @@ async function findPlanMonth(tx: TransactionClient, { now, organizationId }: Com
     product: "teams",
   });
 
-  const { id, periodEnd, periodStart } = findCard(cards) ?? {};
+  const card = findCard(cards);
 
-  return id && periodEnd && periodStart
-    ? { endsAt: periodEnd, startsAt: periodStart, subscriptionId: id }
+  // Ours, since Stripe cuts a month short at the moment our team pauses it.
+  const month = card?.periodStart
+    ? await tx.query.brandPeriods.findFirst({
+        columns: { endsAt: true, startsAt: true, subscriptionId: true },
+        where: { startsAt: { eq: card.periodStart }, subscriptionId: card.id },
+      })
     : null;
+
+  return month ?? null;
 }
 
 /**
