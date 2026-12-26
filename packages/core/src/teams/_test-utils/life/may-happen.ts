@@ -4,6 +4,9 @@ import { type Step } from "./make-life";
 import { mayPause } from "./pause-moves";
 import { mayPay } from "./plan-moves";
 
+/** Each sets money aside, and a company that never paid has only so much. */
+const MOST_MAKING = 2;
+
 const always = () => true;
 const isOpen = ({ model }: Life) => !model.plan.isClosed;
 const hasFailed = ({ model }: Life) => Boolean(model.plan.card?.failedOn);
@@ -18,6 +21,8 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
     world.listLastBills().some(({ id }) => !owed.has(id)),
   "Stripe stops trying": hasFailed,
   "a last bill is paid": ({ owed }) => [...owed.values()].some(({ months }) => months.length > 0),
+  "a lesson is being written": ({ making, model }) =>
+    model.plan.findPayer() !== null && making.size < MOST_MAKING,
   "accept an invitation": ({ model }) =>
     model.places.some(
       (place) => model.isHere(place) && place.isYes && !place.account && place.email,
@@ -48,6 +53,7 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
     Boolean(model.plan.card?.pausedOn ?? unheardPause),
   "say their last day": always,
   "take out": always,
+  "that lesson ends": ({ making }) => making.size > 0,
   "the card fails from its next month": (life) => hasCard(life) && !life.model.plan.card?.failsNext,
   "undo a list": ({ model }) => model.lists.some(({ isUndone }) => !isUndone),
   "use AI": ({ model }) => model.plan.isOpen(),

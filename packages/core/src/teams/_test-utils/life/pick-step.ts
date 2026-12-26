@@ -28,7 +28,14 @@ const SUBJECTS: readonly [Subject, ...Subject[]] = [
     "say their last day",
   ],
   // What our team agreed on.
-  ["agree on a contract", "end a contract", "use AI", "write down a payment"],
+  [
+    "a lesson is being written",
+    "agree on a contract",
+    "end a contract",
+    "that lesson ends",
+    "use AI",
+    "write down a payment",
+  ],
   // Its card.
   [
     "Stripe can't charge a last bill",
@@ -64,6 +71,7 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "Stripe can't charge a last bill": 8,
   "Stripe stops trying": 5,
   "a last bill is paid": 12,
+  "a lesson is being written": 3,
   "accept an invitation": 2,
   "add a card": 8,
   "agree on a contract": 3,
@@ -82,6 +90,7 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "resume the card in Stripe": 6,
   "say their last day": 4,
   "take out": 3,
+  "that lesson ends": 5,
   "the card fails from its next month": 3,
   "undo a list": 2,
   "use AI": 2,

@@ -19,8 +19,12 @@ import { deleteAccount } from "../delete-account";
 import { type OwnerCase } from "../owner-cases";
 import { makePlanWorld } from "../plan-world";
 import { provenUser, signedInAs } from "../sign-in";
+import { makeLessons } from "./lesson-world";
 
 const INVITED_DAYS = 14;
+
+const setBan = (userId: string, isBanned: boolean) =>
+  db.update(tables.users).set({ banned: isBanned }).where(eq(tables.users.id, userId));
 
 /** A company moved only through what a person, our team, Stripe or our jobs really call. */
 export async function makeLifeWorld(attrs: { since: string; timeZone: string }) {
@@ -73,6 +77,7 @@ export async function makeLifeWorld(attrs: { since: string; timeZone: string }) 
 
   return {
     ...plan,
+    ...makeLessons(organizationId),
     as,
     closeAs: (name: string) => as(name, () => closeCompany(address)),
     deleteAccount: async (name: string, how: OwnerCase["deletion"]) =>
@@ -175,11 +180,7 @@ export async function makeLifeWorld(attrs: { since: string; timeZone: string }) 
         ({ isDone } = await movePeople({ listId, organizationId }));
       }
     },
-    setBan: async (name: string, isBanned: boolean) =>
-      db
-        .update(tables.users)
-        .set({ banned: isBanned })
-        .where(eq(tables.users.id, await getUser(name))),
+    setBan: async (name: string, isBanned: boolean) => setBan(await getUser(name), isBanned),
     setBill: async (
       id: string,
       { isHeard, state }: { isHeard: boolean; state: Record<string, unknown> },

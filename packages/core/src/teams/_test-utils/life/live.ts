@@ -8,6 +8,7 @@ import { LifeModel } from "./life-model";
 import { type LifeWorld, makeLifeWorld } from "./life-world";
 import { bringList, moveList, undoList } from "./list-moves";
 import { type Step, nameStep } from "./make-life";
+import { beginLesson, endLesson, forgetDead } from "./make-moves";
 import { nameFailure } from "./name-failure";
 import { hearPauses, pauseCard, resumeCard } from "./pause-moves";
 import { beginMade, makeStep } from "./pick-step";
@@ -70,6 +71,7 @@ const ACTS: Acts = {
   "Stripe can't charge a last bill": refuseBill,
   "Stripe stops trying": changeCard,
   "a last bill is paid": payBill,
+  "a lesson is being written": beginLesson,
   "accept an invitation": accept,
   "add a card": addCard,
   "agree on a contract": agree,
@@ -95,6 +97,7 @@ const ACTS: Acts = {
   "resume the card in Stripe": resumeCard,
   "say their last day": sayLastDay,
   "take out": takeOut,
+  "that lesson ends": endLesson,
   "the card fails from its next month": changeCard,
   "undo a list": undoList,
   "use AI": spendAi,
@@ -115,7 +118,7 @@ const PAYS = new Set<Step["what"]>(["add a card", "pay in vain", "pay on the ope
 /** How often each kind of step changed anything, since a life in which nothing happens is always as promised. */
 export const happened = new Map<Step["what"], number>();
 
-const stateOf = ({ lists, model, owed, page, unheardPause }: Life) =>
+const stateOf = ({ lists, making, model, owed, page, unheardPause }: Life) =>
   JSON.stringify([
     model.places,
     model.lists,
@@ -126,6 +129,7 @@ const stateOf = ({ lists, model, owed, page, unheardPause }: Life) =>
     model.plan.isClosed,
     [...model.accounts],
     [...lists],
+    [...making],
     [...owed],
     page,
     unheardPause,
@@ -139,6 +143,7 @@ function beginLife(world: LifeWorld, since: string): Life {
     },
     isDirty: false,
     lists: new Map(),
+    making: new Map(),
     model: new LifeModel(since),
     moveList: (name) => moveList(life, name),
     owed: new Map(),
@@ -175,8 +180,10 @@ const through = (life: Life, step: Step) =>
       }
     }
 
+    forgetDead(life);
     const before = stateOf(life);
     await act(life, step);
+    forgetDead(life);
 
     if (stateOf(life) !== before) {
       happened.set(step.what, (happened.get(step.what) ?? 0) + 1);

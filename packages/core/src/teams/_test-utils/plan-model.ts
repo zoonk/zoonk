@@ -4,6 +4,7 @@ import {
   type ModelContract,
   type ModelStay,
   failsIn,
+  findMonthOf,
   getClosedOn,
   getLastTurned,
   getNextMonth,
@@ -184,33 +185,35 @@ export class PlanModel {
     }
   }
 
-  /** The month new AI goes on: of the plan that's on, unless a payment that failed closed it. */
-  private findUse(): { index: number; used: Map<number, number> } | null {
-    const contract = this.getRunning();
-
-    if (contract) {
-      return { index: findMonth(contract.from, this.today).index, used: contract.aiUsed };
-    }
-
-    // A card's month goes on until Stripe says that the next one began.
-    const card = this.isOpen() ? this.getHolder() : null;
-
-    return card?.knownFrom
-      ? { index: findMonth(card.from, card.knownFrom, card.shift).index, used: card.aiUsed }
-      : null;
+  /** The plan new AI goes on: the one that's on, unless a payment that failed closed it. */
+  findPayer(): ModelCard | ModelContract | null {
+    return this.getRunning() ?? (this.isOpen() ? this.getHolder() : null);
   }
 
   getAiUsed(): number {
-    const use = this.findUse();
-    return use?.used.get(use.index) ?? 0;
+    const plan = this.findPayer();
+    const index = plan && findMonthOf(plan, this.today);
+    return plan && index !== null ? (plan.aiUsed.get(index) ?? 0) : 0;
   }
 
-  spend(cents: number): void {
-    const use = this.findUse();
+  /** On this plan's month, or nobody's once it's over. */
+  spend(cents: number, plan = this.findPayer()): void {
+    const index = plan && findMonthOf(plan, this.today);
 
-    if (use) {
-      use.used.set(use.index, (use.used.get(use.index) ?? 0) + cents);
+    if (plan && index !== null) {
+      plan.aiUsed.set(index, (plan.aiUsed.get(index) ?? 0) + cents);
     }
+  }
+
+  /** What began on a plan goes on with it: a card that isn't paid has its month still, and one resumed is the same. */
+  findStill(key: string): ModelCard | ModelContract | null {
+    return (
+      this.contracts.find(
+        (one) => one.name === key && one.closedAt === undefined && this.hasDay(one, this.today),
+      ) ??
+      this.cards.findLast((one) => one.method === key && !isCardOver(one, this.today)) ??
+      null
+    );
   }
 
   come(name: string): void {

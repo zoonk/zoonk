@@ -162,3 +162,12 @@ export function listNews(cards: readonly ModelCard[], stripeDay: string): ModelC
 
   return cards.filter(({ isHeard }) => isHeard || isUnknown);
 }
+
+/** The month of it that AI goes on. A card's goes on until Stripe says that the next one began. */
+export function findMonthOf(plan: ModelCard | ModelContract, today: string): number | null {
+  if ("name" in plan) {
+    return findMonth(plan.from, today).index;
+  }
+
+  return plan.knownFrom ? findMonth(plan.from, plan.knownFrom, plan.shift).index : null;
+}

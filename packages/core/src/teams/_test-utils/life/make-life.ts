@@ -5,6 +5,7 @@ import { type BillStep } from "./bill-moves";
 import { type Life } from "./life";
 import { type LifeModel } from "./life-model";
 import { type Place, type Role } from "./life-people";
+import { type MakeStep } from "./make-moves";
 import { type PeopleStep } from "./people-steps";
 import {
   AI_INSIDE,
@@ -31,7 +32,7 @@ import {
 import { type PlanStep } from "./plan-moves";
 import { type TimeStep } from "./time-moves";
 
-export type Step = BillStep | PeopleStep | PlanStep | TimeStep;
+export type Step = BillStep | MakeStep | PeopleStep | PlanStep | TimeStep;
 
 export type Made = {
   life: Life;
@@ -138,6 +139,13 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
   "a last bill is paid": ({ random }) => ({
     isHeard: random.pick([true, false]),
     what: "a last bill is paid",
+  }),
+  "a lesson is being written": ({ random, steps }) => ({
+    cents: Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () =>
+      random.between(CENTS_OF_AI),
+    ),
+    name: `m${steps}`,
+    what: "a lesson is being written",
   }),
   "accept an invitation": (made) => ({
     name: oneOf(
@@ -281,6 +289,12 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     day: made.random.pick([null, null, DAY.daysAgo, 0] as const),
     what: "take out",
     who: whoIsHere(made),
+  }),
+  "that lesson ends": ({ life, random }) => ({
+    isMade: random.pick([true, true, false]),
+    isTwice: random.pick([true, false]),
+    name: random.pick(["none", ...life.making.keys(), ...life.making.keys()]),
+    what: "that lesson ends",
   }),
   "the card fails from its next month": () => ({ what: "the card fails from its next month" }),
   "undo a list": (made) => {

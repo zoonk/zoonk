@@ -9,6 +9,11 @@ export type Life = {
   isDirty: boolean;
   /** Lists somebody agreed to that our job still has to move, by the name of the step that brought each. */
   lists: Map<string, { id: string; isMoving: boolean }>;
+  /** Lessons somebody asked for that are still written, by the name of the step, each with what pays for it. */
+  making: Map<
+    string,
+    { began: { day: string; minute: number }; cents: number; holdId: string; plan: string }
+  >;
   model: LifeModel;
   /** A payment page its owner left open, and when. */
   page: { at: Date; count: number } | null;

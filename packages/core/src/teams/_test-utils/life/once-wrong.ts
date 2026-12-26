@@ -1,5 +1,8 @@
 import { type Script } from "./live";
 
+/** What two calls of a lesson's run cost. */
+const CALLS = [40, 80];
+
 /** What a life at random found, at its shortest. Its seed lives another one as soon as a kind of step is added. */
 export const ONCE_WRONG: { name: string; script: Script }[] = [
   {
@@ -160,6 +163,52 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
         { by: "Ada", what: "bring back", who: "Bo Qaa" },
       ],
       timeZone: "Pacific/Kiritimati",
+    },
+  },
+  {
+    name: "a lesson that's there just after its contract ended",
+    script: {
+      since: "2027-03-10",
+      steps: [
+        {
+          aiInside: 100,
+          every: 1,
+          from: 0,
+          long: 3,
+          name: "c1",
+          price: 400,
+          unit: "personMonth",
+          what: "agree on a contract",
+        },
+        { isNext: false, lastDay: 0, what: "end a contract" },
+        { cents: CALLS, name: "m1", what: "a lesson is being written" },
+        { days: 1, jobs: "late", minute: 5, what: "wait" },
+        { isMade: true, isTwice: true, name: "m1", what: "that lesson ends" },
+      ],
+      timeZone: "America/Phoenix",
+    },
+  },
+  {
+    name: "a lesson that's there just after its month ended",
+    script: {
+      since: "2027-03-10",
+      steps: [
+        {
+          aiInside: 100,
+          every: 1,
+          from: 0,
+          long: 100,
+          name: "c1",
+          price: 400,
+          unit: "personMonth",
+          what: "agree on a contract",
+        },
+        { days: 30, jobs: "on time", minute: 1000, what: "wait" },
+        { cents: CALLS, name: "m1", what: "a lesson is being written" },
+        { days: 1, jobs: "late", minute: 5, what: "wait" },
+        { isMade: true, isTwice: true, name: "m1", what: "that lesson ends" },
+      ],
+      timeZone: "America/Phoenix",
     },
   },
 ];
