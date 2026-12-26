@@ -77,7 +77,7 @@ export function RequiredIdea() {
               message: "The training laws of a place, with a button to add each.",
             })}
             at={[0, 70, 330, -5]}
-            cut={655}
+            cut={640}
             name="library"
             phone={[14, 20, 220, -5]}
           />

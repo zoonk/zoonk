@@ -59,7 +59,7 @@ function HeroPieces() {
         name="zoonkCourses"
         phone={[-70, 40, 190, -9]}
       />
-      <Piece at={[-46, 520, 300, 6]} cut={655} eager layer={3} name="library" phone={null} />
+      <Piece at={[-46, 520, 300, 6]} cut={640} eager layer={3} name="library" phone={null} />
       <Piece at={[1222, 112, 300, 9]} eager name="call" phone={[270, 30, 190, 9]} />
       <Piece at={[1190, 530, 300, -6]} cut={490} eager layer={3} name="firstDay" phone={null} />
     </Scene>
