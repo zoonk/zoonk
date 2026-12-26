@@ -8,7 +8,10 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { KnownCompany } from "./known-company";
 
-type Known = Pick<React.ComponentProps<typeof KnownCompany>, "companies" | "onOpenAnother">;
+type Known = Pick<
+  React.ComponentProps<typeof KnownCompany>,
+  "companies" | "next" | "onOpenAnother"
+>;
 
 /** Somebody at their email's domain opened it already, so asking them comes before opening another. */
 export function AlreadyOpen({

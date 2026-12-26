@@ -1,4 +1,4 @@
-import { asc, tables } from "@zoonk/db";
+import { type TeamsWork, asc, desc, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
@@ -22,7 +22,8 @@ export type GivenFacts = {
 
 export type DueSoonFacts = { dueOn: Date; titles: string[] };
 
-export type NudgeFacts = { from: string; title: string | null };
+/** `path`: the course, while they still have it. */
+export type NudgeFacts = { from: string; path: string; title: string | null };
 
 export type StillRightFacts = { path: string; title: string };
 
@@ -44,6 +45,34 @@ export async function readStillRight({
   return training ? { path: `/courses/${training.id}/still-right`, title: training.title } : null;
 }
 
+/** Where somebody opens a course they were given. Empty once they don't have it: Today says what they do have. */
+export async function findCoursePath(
+  db: SystemDb,
+  { personId, trainingId }: { personId: string; trainingId: string | null },
+): Promise<string> {
+  const work = trainingId
+    ? await db.query.teamsWorks.findFirst({
+        columns: { id: true },
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        where: { kind: "training", personId, trainingId },
+      })
+    : null;
+
+  return work ? `/learn/${work.id}` : "";
+}
+
+function getGivenPath({
+  id,
+  kind,
+  situationId,
+}: Pick<TeamsWork, "id" | "kind" | "situationId">): string {
+  if (kind === "training") {
+    return `/learn/${id}`;
+  }
+
+  return kind === "situation" && situationId ? `/practice/${situationId}?work=${id}` : "";
+}
+
 export async function readGiven({
   db,
   message: { about: assignmentId },
@@ -58,14 +87,14 @@ export async function readGiven({
     return null;
   }
 
-  const { assignment, dueOn, id, kind, situation, training } = work;
+  const { assignment, dueOn, kind, situation, training } = work;
 
   return {
     by: assignment.givenBy?.name ?? null,
     dueOn,
     kind,
     language: assignment.language,
-    path: kind === "training" ? `/learn/${id}` : "",
+    path: getGivenPath(work),
     title: training?.title ?? situation?.title ?? assignment.words,
   };
 }
@@ -121,6 +150,7 @@ export function toNudgeAbout({
 export async function readNudge({
   db,
   message: { about },
+  person,
 }: MessageGiven<SystemDb>): Promise<NudgeFacts | null> {
   const { from, kind, thing } = NUDGE.exec(about)?.groups ?? {};
 
@@ -133,14 +163,21 @@ export async function readNudge({
   });
 
   if (kind === "words") {
-    return sender ? { from: sender.name, title: null } : null;
+    return sender ? { from: sender.name, path: "", title: null } : null;
   }
 
   const found = await (kind === "training"
     ? db.query.teamsTrainings.findFirst({ where: { id: thing } })
     : db.query.teamsSituations.findFirst({ where: { id: thing } }));
 
-  return sender && found ? { from: sender.name, title: found.title } : null;
+  if (!sender || !found) {
+    return null;
+  }
+
+  const path =
+    kind === "training" ? await findCoursePath(db, { personId: person.id, trainingId: thing }) : "";
+
+  return { from: sender.name, path, title: found.title };
 }
 
 async function listLedPeople(

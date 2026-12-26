@@ -19,6 +19,7 @@ import { type SystemDb, everyCompanyDb, systemDb } from "../access/system-db";
 import { findReach, findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { MESSAGE_READERS, type TeamsMessageFacts, type TeamsMessageKind } from "./message-facts";
 import { CLOCK, getMessageMoment } from "./owe-message";
+import { type Turn, findTurnBeforeIn, makeWayIn } from "./way-in";
 
 const MOST_AT_ONCE = 5000;
 const RETRY_MINUTES = 15;
@@ -33,6 +34,8 @@ export type TeamsEmail = {
     locale: string;
     personName: string;
     to: string;
+    /** In place of the page it names, for whoever isn't in yet: a press lets them in, and that page is next. */
+    wayIn: string | null;
     words: string | null;
   };
 }[TeamsMessageKind];
@@ -133,6 +136,32 @@ async function readFacts(
   });
 }
 
+/** Inside their hours, and nothing beside the one message that brings somebody in. */
+async function findTurn(
+  client: SystemDb,
+  {
+    kind,
+    message,
+    now,
+    person,
+  }: {
+    kind: TeamsMessageKind;
+    message: TeamsMessage;
+    now: Date;
+    person: Parameters<typeof getMessageMoment>[0] & TeamsPerson;
+  },
+): Promise<Turn> {
+  const moment = getMessageMoment(person, { about: message.about, after: now, kind });
+
+  if (!moment || moment > now) {
+    return { notBefore: moment ?? new Date(now.getTime() + MS_PER_DAY), status: "wait" };
+  }
+
+  return kind === "invite" || MESSAGE_READERS[kind].to !== "themselves"
+    ? { status: "send" }
+    : findTurnBeforeIn(client, { message, now, person });
+}
+
 /**
  * Marks it sent before it leaves, so two runs never send it twice. Null when there's nothing to send: it
  * waits for their hours, or it isn't true anymore and goes.
@@ -164,10 +193,10 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
       return drop(client, id);
     }
 
-    const moment = getMessageMoment(person, { about: message.about, after: now, kind });
+    const turn = await findTurn(client, { kind, message, now, person });
 
-    if (!moment || moment > now) {
-      return postpone(client, id, moment ?? new Date(now.getTime() + MS_PER_DAY));
+    if (turn.status !== "send") {
+      return turn.status === "drop" ? drop(client, id) : postpone(client, id, turn.notBefore);
     }
 
     const count =
@@ -190,7 +219,9 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
         .then(foundRow),
     ]);
 
-    if (!facts) {
+    const wayIn = facts && !person.userId ? await makeWayIn(client, { now, person }) : null;
+
+    if (!facts || (!person.userId && !wayIn)) {
       await client.delete(tables.teamsMessages).where(eq(tables.teamsMessages.id, id));
       return null;
     }
@@ -208,6 +239,7 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
       locale: locale ?? DEFAULT_LOCALE,
       personName: person.name,
       to,
+      wayIn,
       words: message.words,
     } as TeamsEmail;
   });

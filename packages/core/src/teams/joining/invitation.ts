@@ -18,6 +18,8 @@ import { type Waiting, readWhatWaits } from "./_utils/read-what-waits";
 import { type Joined, toJoined } from "./ask-to-join";
 import { digestToken } from "./tokens";
 
+const MOST_SHOWN = 3;
+
 type Accepted = Extract<Joined, { status: "in" | "waits" }>;
 
 /** A mail scanner opens links too, so opening it changes nothing. */
@@ -114,7 +116,7 @@ export async function readInvitation(token: string): Promise<Invitation> {
 
   const [account, waits, { logo, name }] = await Promise.all([
     readAccount(),
-    readWhatWaits(systemDb(db, person.organizationId), person),
+    readWhatWaits({ client: systemDb(db, person.organizationId), tx: db }, person),
     db.query.organizations
       .findFirst({ columns: { logo: true, name: true }, where: { id: person.organizationId } })
       .then(foundRow),
@@ -125,7 +127,7 @@ export async function readInvitation(token: string): Promise<Invitation> {
     name: person.name,
     signedInAs: account && account.email !== person.email?.toLowerCase() ? account.email : null,
     status: "ready",
-    waits,
+    waits: waits.slice(0, MOST_SHOWN),
     who: waits.length > 0 ? null : await findWho(person),
   };
 }
