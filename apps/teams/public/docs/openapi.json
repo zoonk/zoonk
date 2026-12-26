@@ -4986,12 +4986,22 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "isGiven": {
+                            "type": "boolean",
+                            "description": "False: nobody was asked, and it only has the records there are"
+                          },
                           "isLaw": {
                             "type": "boolean",
                             "description": "A law orders it of somebody, whether or not of this company"
                           },
                           "isWaiting": {
                             "type": "boolean"
+                          },
+                          "recorded": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991,
+                            "description": "People with a record of it, good or not anymore"
                           },
                           "taught": {
                             "type": "string",
@@ -5016,8 +5026,10 @@
                           "changesOn",
                           "done",
                           "id",
+                          "isGiven",
                           "isLaw",
                           "isWaiting",
+                          "recorded",
                           "taught",
                           "title"
                         ],
