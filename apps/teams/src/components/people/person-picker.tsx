@@ -9,6 +9,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
@@ -19,6 +20,7 @@ import {
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { PeopleChecks } from "./people-checks";
 import { PeopleInput } from "./people-input";
 import { SearchFailed } from "./search-failed";
 import { useFoundPeople } from "./use-found-people";
@@ -29,9 +31,9 @@ function FoundPeople({
   busy,
   onPick,
   people,
-}: {
-  busy: boolean;
-  onPick: (person: Person) => void;
+  picked,
+  title,
+}: Pick<React.ComponentProps<typeof PersonPicker>, "busy" | "onPick" | "picked" | "title"> & {
   /** Null while they're looked for. */
   people: readonly Person[] | null;
 }) {
@@ -39,6 +41,23 @@ function FoundPeople({
 
   if (people?.length === 0) {
     return <p className="text-muted-foreground py-3 text-sm">{t("Nobody by that name")}</p>;
+  }
+
+  if (people && picked) {
+    return (
+      <PeopleChecks
+        label={title}
+        onChange={(ids) => {
+          const pressed = people.find(({ id }) => ids.includes(id) !== picked.has(id));
+
+          if (pressed) {
+            onPick(pressed);
+          }
+        }}
+        people={people}
+        value={people.flatMap(({ id }) => (picked.has(id) ? [id] : []))}
+      />
+    );
   }
 
   return (
@@ -70,6 +89,7 @@ export function PersonPicker({
   later,
   onClose,
   onPick,
+  picked,
   title,
   withoutId,
 }: {
@@ -82,10 +102,13 @@ export function PersonPicker({
   later?: React.ReactNode;
   onClose: () => void;
   onPick: (person: Person) => void;
+  /** For several people: who's ticked. Picking one again unticks them, and the sheet stays until it's closed. */
+  picked?: ReadonlySet<string>;
   title: string;
   /** Somebody already picked for something only another person can do. */
   withoutId?: string;
 }) {
+  const t = useExtracted();
   const [search, setSearch] = useState("");
 
   const { failures, people, retry } = useFoundPeople({
@@ -111,7 +134,7 @@ export function PersonPicker({
           <PeopleInput onSearch={setSearch} value={search} />
           <div
             aria-busy={(people === null && failures === 0) || busy}
-            className="sm:h-80 sm:overflow-y-auto"
+            className="sm:-mx-bleed sm:px-bleed sm:h-80 sm:overflow-y-auto"
           >
             {failures > 0 ? (
               <SearchFailed failures={failures} onRetry={retry} />
@@ -119,12 +142,22 @@ export function PersonPicker({
               <FoundPeople
                 busy={busy}
                 onPick={onPick}
+                picked={picked}
+                title={title}
                 people={people && people.filter(({ id }) => id !== withoutId)}
               />
             )}
           </div>
         </DrawerContent>
-        {later && <DrawerFooter>{later}</DrawerFooter>}
+        {(later || picked) && (
+          <DrawerFooter>
+            {later ?? (
+              <Button onClick={onClose} size="lg">
+                {t({ description: "[button] Leaves a finished screen.", message: "Done" })}
+              </Button>
+            )}
+          </DrawerFooter>
+        )}
       </DrawerPopup>
     </Drawer>
   );

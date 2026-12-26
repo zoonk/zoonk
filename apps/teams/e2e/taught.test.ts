@@ -1,6 +1,7 @@
 import { type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
+import { listTeam } from "./_test-utils/list-team";
 import { openShop } from "./_test-utils/shop";
 
 async function openClass({
@@ -47,9 +48,9 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   await page.unroute(actions);
   await page.getByRole("dialog").getByRole("button", { name: "Try again" }).click();
 
-  await expect(page.getByRole("dialog").getByRole("button", { name: worker })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("checkbox", { name: worker })).toBeVisible();
 
-  await page.getByRole("dialog").getByRole("button", { name: group }).click();
+  await listTeam(page, group);
 
   // A team is only listed: nobody was there until somebody says so. The lead can't record their own.
   await expect(page.getByRole("button", { name: "Record it" })).toBeDisabled();
@@ -95,7 +96,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await page.getByRole("button", { name: "Add people" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: group }).click();
+  await listTeam(page, group);
   await recordOne(page, worker);
 
   await expect(page.getByRole("heading", { name: "1 person still has to sign" })).toBeVisible();

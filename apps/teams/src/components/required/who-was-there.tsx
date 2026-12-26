@@ -1,5 +1,6 @@
 "use client";
 
+import { EverybodyButton } from "@/components/people/listed-people";
 import { PeopleChecks } from "@/components/people/people-checks";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
@@ -13,8 +14,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { Button } from "@zoonk/ui/components/button";
-import { PlusIcon, UsersIcon } from "lucide-react";
+import { CheckIcon, PlusIcon, UsersIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 
@@ -34,12 +34,14 @@ function useWhoWasThere(): string {
 function AddPeople({
   company,
   groups,
+  here,
   onClose,
   onPerson,
   onTeam,
 }: {
   company: string;
   groups: readonly Room[];
+  here: ReadonlySet<string>;
   onClose: () => void;
   onPerson: (person: Person) => void;
   onTeam: (people: Person[]) => void;
@@ -47,6 +49,15 @@ function AddPeople({
   const title = useWhoWasThere();
   const format = useFormatter();
   const { change, pending } = useChange();
+  const [listed, setListed] = useState<ReadonlySet<string>>(new Set());
+
+  const addTeam = (groupId: string) =>
+    change(() => findGroupPeopleAction({ company, groupId }), {
+      onReady: (people) => {
+        onTeam(people);
+        setListed(new Set([...listed, groupId]));
+      },
+    });
 
   return (
     <PersonPicker
@@ -54,6 +65,7 @@ function AddPeople({
       company={company}
       onClose={onClose}
       onPick={onPerson}
+      picked={here}
       title={title}
     >
       {groups.length > 0 && (
@@ -61,11 +73,9 @@ function AddPeople({
           {groups.map(({ id: groupId, name, people }) => (
             <ListRowButton
               chevron={false}
-              disabled={pending}
+              disabled={pending || listed.has(groupId)}
               key={groupId}
-              onClick={() =>
-                change(() => findGroupPeopleAction({ company, groupId }), { onReady: onTeam })
-              }
+              onClick={() => addTeam(groupId)}
             >
               <ListRowIcon>
                 <UsersIcon aria-hidden="true" />
@@ -73,7 +83,13 @@ function AddPeople({
               <ListRowContent>
                 <ListRowTitle>{name}</ListRowTitle>
               </ListRowContent>
-              <ListRowTrailing>{format.number(people)}</ListRowTrailing>
+              <ListRowTrailing>
+                {listed.has(groupId) ? (
+                  <CheckIcon aria-hidden="true" className="size-4" />
+                ) : (
+                  format.number(people)
+                )}
+              </ListRowTrailing>
             </ListRowButton>
           ))}
         </ListGroup>
@@ -114,16 +130,10 @@ export function WhoWasThere({
       <PageSectionHeader>
         <PageSectionTitle>{title}</PageSectionTitle>
         {people.length > 1 && (
-          <Button
-            edge="end"
-            onClick={() => onChange(isEverybody ? new Set() : new Set(people.map(({ id }) => id)))}
-            size="sm"
-            variant="ghost"
-          >
-            {isEverybody
-              ? t({ description: "A button. Unmarks every person of a list.", message: "Nobody" })
-              : t({ description: "A button. Marks every person of a list.", message: "Everybody" })}
-          </Button>
+          <EverybodyButton
+            isEverybody={isEverybody}
+            onPick={(isAll) => onChange(new Set(isAll ? people.map(({ id }) => id) : []))}
+          />
         )}
       </PageSectionHeader>
       <ListGroup>
@@ -154,16 +164,14 @@ export function WhoWasThere({
         <AddPeople
           company={company}
           groups={groups}
+          here={here}
           onClose={() => setIsAdding(false)}
           onPerson={(person) => {
+            const others = [...here].filter((id) => id !== person.id);
             onAdd([person]);
-            onChange(new Set([...here, person.id]));
-            setIsAdding(false);
+            onChange(new Set(here.has(person.id) ? others : [...others, person.id]));
           }}
-          onTeam={(team) => {
-            onAdd(team.filter(({ id }) => id !== selfId));
-            setIsAdding(false);
-          }}
+          onTeam={(team) => onAdd(team.filter(({ id }) => id !== selfId))}
         />
       )}
     </PageSection>

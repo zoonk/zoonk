@@ -2,6 +2,7 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
+import { listTeam } from "./_test-utils/list-team";
 import { openShop } from "./_test-utils/shop";
 
 async function addColleagues(company: string, names: readonly string[]): Promise<void> {
@@ -37,7 +38,7 @@ async function addColleagues(company: string, names: readonly string[]): Promise
 
 async function addTeam(page: Page, group: string): Promise<void> {
   await page.getByRole("button", { name: "Add people" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: group }).click();
+  await listTeam(page, group);
 
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
