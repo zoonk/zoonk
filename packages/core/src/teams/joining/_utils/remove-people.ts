@@ -12,15 +12,29 @@ import { type Made } from "./list-contract";
 
 type Company = { now: Date; organizationId: string };
 
-type Month = { startsAt: Date; subscriptionId: string };
+type Month = { firstDay: Date; startsAt: Date; subscriptionId: string };
 
-/** The month its plan is in. */
+/**
+ * The month of its plan that today is in. A card's goes on in Stripe until the hour it was bought at, or until we hear
+ * that another one began, and by then all of its days are over.
+ */
 async function findMonth(
   tx: TransactionClient,
   { now, organizationId }: Company,
 ): Promise<Month | null> {
-  const plan = await findLivePlan(tx, { now, organizationId, product: "teams" });
-  return plan && { startsAt: getPlanMonth(plan, now).startsAt, subscriptionId: plan.id };
+  const [plan, { timeZone, today }] = await Promise.all([
+    findLivePlan(tx, { now, organizationId, product: "teams" }),
+    readToday(systemDb(tx, organizationId), now),
+  ]);
+
+  if (!plan) {
+    return null;
+  }
+
+  const { endsAt, startsAt } = getPlanMonth(plan, now);
+  const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
+  const began = toDay(endsAt) <= today ? endsAt : startsAt;
+  return { firstDay: toDay(began), startsAt: began, subscriptionId: plan.id };
 }
 
 /** One that's over and not billed yet: whoever was there is on it, so their record has to stay until then. */
@@ -45,10 +59,8 @@ async function hasMonthToBill(
 /** They never were in the month that's going on, whether or not the one before it is on a bill by now. */
 async function leaveMonth(
   db: SystemDb,
-  { month, now, personIds }: { month: Month; now: Date; personIds: readonly string[] },
+  { firstDay, personIds }: { firstDay: Date; personIds: readonly string[] },
 ): Promise<void> {
-  const { timeZone } = await readToday(db, now);
-  const firstDay = getDateInTimeZone({ date: month.startsAt, timeZone });
   const personId = { in: [...personIds] };
 
   await db
@@ -91,7 +103,7 @@ export async function removePeople(
   const month = await findMonth(tx, { now, organizationId });
 
   if (month) {
-    await leaveMonth(db, { month, now, personIds });
+    await leaveMonth(db, { firstDay: month.firstDay, personIds });
   }
 
   const isOwed = await hasMonthToBill(tx, { month, organizationId });
