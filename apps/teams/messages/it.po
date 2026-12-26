@@ -6671,12 +6671,6 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "Persone del team {team}"
 
-#. A button. Puts somebody who left a company back in it.
-#: src/components/people/left-person.tsx
-msgctxt "vG3Vp9"
-msgid "Let back in"
-msgstr "Fai rientrare"
-
 #. Under a record of somebody's training: a law asks the company to keep it. {day} is a date.
 #: src/components/people/left-person.tsx
 msgctxt "tO8khe"
@@ -6733,6 +6727,18 @@ msgstr ""
 msgctxt "3EanJ2"
 msgid "Download their records"
 msgstr ""
+
+#. Names the button “Let back in”. {name} is somebody who left the company.
+#: src/components/people/let-back-in.tsx
+msgctxt "v8Clof"
+msgid "Let back in: {name}"
+msgstr ""
+
+#. A button. Puts somebody who left a company back in it.
+#: src/components/people/let-back-in.tsx
+msgctxt "vG3Vp9"
+msgid "Let back in"
+msgstr "Fai rientrare"
 
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
