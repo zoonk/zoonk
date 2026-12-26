@@ -46,17 +46,19 @@ export const gbDataProtection: Requirement = {
     },
     {
       by: "company",
-      from: [gdpr("article 33(1)")],
+      from: [gdpr("article 33(1)"), gdpr("article 33(2)")],
       id: "report-breaches",
       todo: { en: "Know who to tell about a leak" },
-      words: { en: "Telling the regulator within 72 hours when a leak can harm people" },
+      words: {
+        en: "When a leak can harm people, telling the regulator within 72 hours of finding out. When the data is a client’s, telling the client at once",
+      },
     },
     {
       by: "company",
-      from: [gdpr("article 24"), government("What you have to do")],
+      from: [gdpr("article 24")],
       id: "data-rules",
       todo: { en: "Write your rules on data" },
-      words: { en: "Your rules on data, and telling the regulator how you use it" },
+      words: { en: "Your rules on data" },
     },
     {
       by: "company",
@@ -64,7 +66,7 @@ export const gbDataProtection: Requirement = {
       id: "data-complaints",
       todo: { en: "Open a way to complain" },
       words: {
-        en: "A way to complain about how you use people’s data, and telling them what came of it",
+        en: "A way to complain about how you use people’s data. Say within 30 days that you got it, and then what came of it",
       },
     },
     {
@@ -86,7 +88,7 @@ export const gbDataProtection: Requirement = {
       from: [gdpr("article 83(4)"), gdpr("article 83(5)")],
       kind: "says",
       words: {
-        en: "A fine. For data that wasn’t kept safe: up to £8,700,000, or 2% of what the company sells in a year worldwide if that’s more. For breaking the main rules: up to £17,500,000, or 4%",
+        en: "A fine. For data that wasn’t kept safe: up to £8,700,000, or 2% of what the company sells in a year worldwide if that’s more. For breaking the main rules: up to £17,500,000, or 4% if that’s more",
       },
     },
   ],

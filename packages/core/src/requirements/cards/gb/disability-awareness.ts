@@ -34,7 +34,7 @@ export const gbDisabilityAwareness: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [code("Standard 1"), code("Standard 2")],
+      from: [code("Standard 1"), code("Standard 3")],
       id: "basics",
       words: {
         en: "What learning disability and autism are, and how to talk with and help each person",
@@ -43,7 +43,7 @@ export const gbDisabilityAwareness: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { groups: ["others"] },
-      from: [code("Standard 2"), code("Standard 2, guidance")],
+      from: [code("Standard 3"), code("Standard 3, guidance")],
       id: "live",
       who: { en: "A person with a learning disability and an autistic person" },
       words: { en: "At least 1 hour live, which can be online" },
@@ -51,10 +51,17 @@ export const gbDisabilityAwareness: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { groups: ["carers"] },
-      from: [code("Standard 2"), code("Standard 2, guidance")],
+      from: [code("Standard 3"), code("Standard 3, guidance")],
       id: "day",
       who: { en: "People with a learning disability and autistic people" },
       words: { en: "At least 1 day, in person" },
+    },
+    {
+      by: "company",
+      from: [code("The 4 standards")],
+      id: "standards",
+      todo: { en: "Check that the course meets the code" },
+      words: { en: "A course that meets the code’s 4 standards" },
     },
     {
       by: "company",
@@ -79,33 +86,31 @@ export const gbDisabilityAwareness: LawWithoutCourse = describeLaw({
   groups: [
     {
       ...shared,
-      from: [act("181(2)"), code("Standard 2"), code("annex A")],
+      from: [act("181(2)"), code("Standard 3"), code("annex A, care homes")],
       id: "carers",
       lasts: [
         {
-          from: [code("Standard 2")],
+          from: [code("Standard 3")],
           kind: "says",
           minutes: 90,
           words: { en: "At least 90 minutes on a screen, and then at least 1 day in person." },
         },
       ],
-      who: { en: "Whoever gives care or meets the people you care for, reception too" },
+      who: { en: "Whoever gives care, meets the people you care for or decides about their care" },
     },
     {
       ...shared,
-      from: [act("181(2)"), code("Standard 2"), code("annex A, others")],
+      from: [act("181(2)"), code("Standard 3"), code("annex A, care homes")],
       id: "others",
       lasts: [
         {
-          from: [code("Standard 2")],
+          from: [code("Standard 3")],
           kind: "says",
           minutes: 90,
           words: { en: "At least 90 minutes on a screen, and then at least 1 hour live." },
         },
       ],
-      who: {
-        en: "Everybody else who works there, such as whoever only does the accounts or the repairs",
-      },
+      who: { en: "Everybody else who works there, such as whoever does the laundry or the garden" },
     },
   ],
   id: "gb-disability-awareness",
@@ -113,7 +118,7 @@ export const gbDisabilityAwareness: LawWithoutCourse = describeLaw({
   name: { en: "Learning disability and autism" },
   online: [
     {
-      from: [code("Standard 2"), code("Standard 2, guidance")],
+      from: [code("Standard 3"), code("Standard 3, guidance")],
       kind: "says",
       words: {
         en: "In part. The first 90 minutes are on a screen, and the live hour can be online. The day for whoever gives care is in person.",

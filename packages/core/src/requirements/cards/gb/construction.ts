@@ -15,7 +15,7 @@ export const gbConstruction: LawWithoutCourse = describeLaw({
       by: "person",
       from: regulation("15(9)"),
       id: "induction",
-      who: { en: "Whoever runs the site" },
+      who: { en: "Whoever runs the site, or you when they don’t" },
       words: { en: "The site itself: its dangers, its rules, and what to do in an emergency" },
     },
     {
@@ -24,7 +24,7 @@ export const gbConstruction: LawWithoutCourse = describeLaw({
       id: "skills",
       todo: { en: "Check that each person knows the job" },
       words: {
-        en: "Checking that each person has the skills and training for the job, or is getting them",
+        en: "Checking that each person has the skills, knowledge, training and experience for the job, or is getting them",
       },
     },
   ],
@@ -61,9 +61,9 @@ export const gbConstruction: LawWithoutCourse = describeLaw({
   subject: "construction",
   texts: [...READ, ...SAFETY_COST_TEXTS],
   who: {
-    from: regulation("15(8)"),
+    from: regulation("2(1)", "15(8)"),
     words: {
-      en: "Every company that builds, repairs, decorates or knocks down. The regulations name no card and no course, though a site may ask for one.",
+      en: "Every company that builds, alters, repairs, decorates or knocks down buildings and other structures. The regulations name no card and no course, though a site may ask for one.",
     },
   },
 });

@@ -6,13 +6,13 @@ export const EQUALITY_ACT: OfficialText = {
       "Anything done by a person (A) in the course of A's employment must be treated as also done by the employer. … it is a defence for B to show that B took all reasonable steps to prevent A— (a) from doing that thing",
     "section 119(4)": "An award of damages may include compensation for injured feelings",
     "section 124A":
-      "it may order the respondent to pay an amount to the complainant (a “compensation uplift”) … may be no more than 25% of the amount awarded",
+      "an employment tribunal has found that there has been a contravention of section 40 (harassment of employees) which involved, to any extent, harassment of the kind described in section 26(2) (sexual harassment) … it may order the respondent to pay an amount to the complainant (a “compensation uplift”) … may be no more than 25% of the amount awarded",
     "section 20":
       "to take such steps as it is reasonable to have to take to avoid the disadvantage",
     "section 217":
       "This Act forms part of the law of England and Wales. … forms part of the law of Scotland.",
     "section 26":
-      "A engages in unwanted conduct related to a relevant protected characteristic, and (b) the conduct has the purpose or effect of— (i) violating B's dignity, or (ii) creating an intimidating, hostile, degrading, humiliating or offensive environment for B.",
+      "A engages in unwanted conduct related to a relevant protected characteristic, and (b) the conduct has the purpose or effect of— (i) violating B's dignity, or (ii) creating an intimidating, hostile, degrading, humiliating or offensive environment for B. … age; disability; gender reassignment; race; religion or belief; sex; sexual orientation.",
     "section 27":
       "A person (A) victimises another person (B) if A subjects B to a detriment because— (a) B does a protected act",
     "section 4":
@@ -102,7 +102,10 @@ export const ACAS_PREVENTING_DISCRIMINATION: OfficialText = {
 };
 
 export const ACAS_TIME_LIMITS: OfficialText = {
-  articles: { "after 1 October 2026": "You have 6 months minus 1 day for most claims." },
+  articles: {
+    "after 1 October 2026":
+      "the first step is to notify Acas . You should do this within your time limit. … If your problem happened on or after 1 October 2026 You have 6 months minus 1 day for most claims.",
+  },
   id: "acas-time-limits",
   name: "Acas on tribunal time limits",
   readOn: "2026-12-26",

@@ -1,5 +1,12 @@
 import { type OfficialText } from "../../../requirement-contract";
-import { ENGLAND, GREAT_BRITAIN, NORTHERN_IRELAND, SCOTLAND, WALES } from "../places";
+import {
+  ENGLAND,
+  ENGLAND_AND_WALES,
+  GREAT_BRITAIN,
+  NORTHERN_IRELAND,
+  SCOTLAND,
+  WALES,
+} from "../places";
 
 const HYGIENE_WORDS = {
   "chapter XII, point 1":
@@ -128,7 +135,7 @@ export const SCOTLAND_ALCOHOL_TRAINING: OfficialText = {
 export const SCOTLAND_LICENCE_HOLDERS: OfficialText = {
   articles: {
     "87(1)":
-      "The holder of a personal licence must, no later than 3 months after the expiry of— (a) the period of 5 years beginning with the date on which the licence holder's licence was issued, and (b) each subsequent period of 5 years during which the licence has effect, produce to the Licensing Board which issued the licence evidence in the prescribed form",
+      "The holder of a personal licence must, no later than 3 months after the expiry of— (a) the period of 5 years beginning with the date on which the licence holder's licence was issued, and (b) each subsequent period of 5 years during which the licence has effect, produce to the Licensing Board which issued the licence evidence in the prescribed form of the licence holder's having complied, during that period, with such requirements as to the training",
     "87(3)":
       "If a personal licence holder fails to comply with subsection (1), the Licensing Board which issued the licence held by the licence holder must revoke the licence.",
   },
@@ -157,10 +164,38 @@ export const LICENSING_ACT: OfficialText = {
 export const LICENSING_ACT_QUALIFICATION: OfficialText = {
   articles: {
     "120(2)": "he possesses a licensing qualification or is a person of a prescribed description",
+    "120(8)":
+      "a qualification obtained in Scotland or Northern Ireland or in an EEA State … which is equivalent",
   },
   id: "licensing-act-2003-qualification",
   name: "Licensing Act 2003, personal licences",
   readOn: "2026-12-26",
   title: "Licensing Act 2003, section 120, Determination of application for grant",
   url: "https://www.legislation.gov.uk/ukpga/2003/17/section/120",
+};
+
+export const GOV_ALCOHOL: OfficialText = {
+  articles: {
+    "Designated premises supervisors":
+      "All businesses and organisations selling or supplying alcohol, except members clubs and certain community premises must have a designated premises supervisor.",
+  },
+  id: "gov-uk-alcohol",
+  name: "GOV.UK on licences to sell alcohol",
+  place: ENGLAND_AND_WALES,
+  readOn: "2026-12-26",
+  title: "Alcohol licensing",
+  url: "https://www.gov.uk/guidance/alcohol-licensing",
+};
+
+export const UK_FOOD_FARMS: OfficialText = {
+  articles: {
+    "annex I, part A":
+      "the transport, storage and handling of primary products at the place of production, provided that this does not substantially alter their nature … to ensure that staff handling foodstuffs are in good health and undergo training on health risks",
+  },
+  id: "uk-food-regulation-farms",
+  name: "Food hygiene Regulation 852/2004, farms",
+  place: GREAT_BRITAIN,
+  readOn: "2026-12-26",
+  title: "Regulation (EC) No 852/2004 on the hygiene of foodstuffs, as kept in UK law, annex I",
+  url: "https://www.legislation.gov.uk/eur/2004/852/annex/I",
 };

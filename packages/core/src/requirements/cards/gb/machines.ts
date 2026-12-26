@@ -39,7 +39,7 @@ export const gbMachines: LawWithoutCourse = describeLaw({
       from: regulation("9(1)"),
       id: "use",
       who: { en: "Somebody who knows the equipment" },
-      words: { en: "How to use each one, what can go wrong, and what to do so it doesn’t" },
+      words: { en: "How to use each one, what can go wrong, and what to do then" },
     },
   ],
   asksMore: silent(...READ),

@@ -14,6 +14,8 @@ export const SECURITY_ACT: OfficialText = {
 
 export const SECURITY_LICENCES: OfficialText = {
   articles: {
+    "Door supervision":
+      "You need a door supervisor licence if you guard licensed premises against damage, theft, unauthorised access or disorderly behaviour. … sell alcohol for consumption on the premises … provide regulated entertainment",
     "If you will be working ‘in-house’":
       "You do not usually need an SIA licence if you will be working ‘in-house’. … There are 2 licensable activities where you must have an SIA licence whether you work in-house or as part of a contract for services. … door supervision at a licensed premises",
     "When you need an SIA licence":
@@ -32,6 +34,8 @@ export const SECURITY_TRAINING: OfficialText = {
       "Before you apply for a front line SIA licence , you need to train for a ‘licence-linked’ qualification. … You must get your training from an approved training provider.",
     "First aid":
       "You must have a first aid qualification before you can take the training required for a full qualification or the refresher qualification. Your first aid qualification must be valid for at least another 12 months.",
+    "Out of date":
+      "you need to get a new qualification if it is longer than 3 years since your old licence was active.",
     Renewing:
       "If you are renewing your security guard licence or you held a security guard licence within the last 3 years, then you must hold both of the following: a full licence-linked qualification the ‘Level 2 Award for Security Officers in the Private Security Industry (Refresher)’ qualification",
   },
@@ -52,4 +56,16 @@ export const SECURITY_APPLY: OfficialText = {
   readOn: "2026-12-26",
   title: "Apply for an SIA licence",
   url: "https://www.gov.uk/guidance/apply-for-an-sia-licence",
+};
+
+export const SECURITY_RENEWAL: OfficialText = {
+  articles: {
+    "First aid":
+      "You must hold an Emergency First Aid at Work qualification, or equivalent, before you can take the refresher training. This qualification must be valid for at least another 12 months.",
+  },
+  id: "sia-renewal",
+  name: "The SIA on renewing",
+  readOn: "2026-12-26",
+  title: "Renew your SIA licence",
+  url: "https://www.gov.uk/guidance/renew-your-sia-licence",
 };

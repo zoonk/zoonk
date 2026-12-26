@@ -8,7 +8,7 @@ export const CARE_ENGLAND: OfficialText = {
     "18(2)(a)":
       "receive such appropriate support, training, professional development, supervision and appraisal as is necessary to enable them to carry out the duties they are employed to perform",
     "22(2)":
-      "A registered person commits an offence if the registered person fails to comply with a requirement of regulation 12, 13(1) to (4) or 14 … and such failure results in— (a) avoidable harm",
+      "A registered person commits an offence if the registered person fails to comply with a requirement of regulation 12, 13(1) to (4) or 14 … and such failure results in— (a) avoidable harm … (b) a service user being exposed to a significant risk of such harm occurring",
   },
   id: "care-england-2014",
   name: "Health and Social Care Regulations 2014",
@@ -84,7 +84,7 @@ export const CARE_SCOTLAND: OfficialText = {
 export const CARE_WALES: OfficialText = {
   articles: {
     "36(2)":
-      "receives an induction appropriate to their role; … receives core training appropriate to the work to be performed by them; (e) receives specialist training as appropriate",
+      "any person working at the service (including a person allowed to work as a volunteer)— (a) receives an induction appropriate to their role; … receives core training appropriate to the work to be performed by them; (e) receives specialist training as appropriate",
   },
   id: "care-wales-2017",
   name: "Regulated Services (Wales) Regulations 2017",
@@ -97,6 +97,8 @@ export const CARE_WALES: OfficialText = {
 
 export const CARE_HOMES_NORTHERN_IRELAND: OfficialText = {
   articles: {
+    "10(3)":
+      "The registered manager shall undertake from time to time such training as is appropriate to ensure that he has the experience and skills necessary for managing the home.",
     "14(2)(d)":
       "shall make suitable arrangements for the training of persons employed in first aid",
     "14(3)":
@@ -125,14 +127,24 @@ export const CARE_HOMES_NORTHERN_IRELAND: OfficialText = {
 
 export const HOME_CARE_NORTHERN_IRELAND: OfficialText = {
   articles: {
+    "11(3)":
+      "The registered manager shall undertake from time to time such training as is appropriate to ensure that he has the experience and skills necessary for managing the agency.",
     "15(8)":
       "The registered person shall make suitable arrangements, including training, to ensure that domiciliary care workers operate a safe system of working, including in relation to lifting and moving service users and the operation of any special equipment.",
+    "15(9)":
+      "The registered person shall make arrangements, by training or by other measures, to prevent service users being harmed or suffering abuse or neglect",
     "16(2)(a)":
       "receives training and appraisal which are appropriate to the work he is to perform",
     "16(5)":
-      "is provided with appropriately structured induction training lasting a minimum of three full working days … the new worker is not supplied to a service user unless accompanied by another domiciliary care worker who is a suitably qualified and competent person",
+      "Where an agency is acting otherwise than as an employment agency … is provided with appropriately structured induction training lasting a minimum of three full working days … the new worker is not supplied to a service user unless accompanied by another domiciliary care worker who is a suitably qualified and competent person",
+    "21(1)":
+      "retained for a period of not less than eight years beginning on the date of the last entry",
     "32(1)":
       "A contravention of any of the provisions of regulations 5 to 7 and 12 to 28 shall be an offence.",
+    "32(2)":
+      "shall not bring proceedings against a person in respect of any contravention of those regulations unless— … notice has been given to him",
+    "schedule 4":
+      "details of the training undertaken by all employees including, where applicable, induction training",
   },
   id: "home-care-northern-ireland",
   name: "Domiciliary Care Agencies Regulations (Northern Ireland) 2007",
@@ -167,16 +179,16 @@ export const DISABILITY_CODE: OfficialText = {
     "Record keeping":
       "Registered providers should continue to use their existing staff record management systems to record and monitor their staff’s completion of learning disability and autism training",
     "Standard 1": "All staff receive training that covers a minimum curriculum of capabilities",
-    "Standard 2":
+    "Standard 3":
       "For staff who require a general awareness of learning disability and autism, this is a minimum of one hour of live and interactive training with a person with a learning disability and an autistic person. For staff with responsibility for providing care and support … this is a minimum of one day of in-person training. This is in addition to a compulsory e-learning module of at least 90 minutes",
-    "Standard 2, guidance":
+    "Standard 3, guidance":
       "The one-hour training can be delivered online, but both the trainees and the trainers must attend in person for the one-day training.",
+    "The 4 standards":
+      "All health and social care staff must receive training that meets the 4 standards set out in the code.",
     "Who the code is for":
       "If a registered provider has not followed the relevant guidance contained in the code then they will be expected to give good reasons to CQC",
-    "annex A":
-      "In a domiciliary care agency, which is frequently asked to provide support for people at short notice, all staff who have contact with the public are likely to need tier 2 capabilities … Staff that work on reception or speak with patients on the phone are also likely to need tier 2 capabilities",
-    "annex A, others":
-      "Members of the team who are not involved in direct patient contact or making decisions that affect them may only need tier 1 capabilities.",
+    "annex A, care homes":
+      "Care home staff are likely to need tier 2 capabilities … Staff who do not meet the public, such as a person employed to do laundry or maintain gardens, may only need tier 1 capabilities. People responsible for making service decisions about the home are likely to need tier 2 capabilities",
   },
   id: "disability-code",
   name: "The government’s code of practice",
@@ -197,17 +209,17 @@ export const EARLY_YEARS: OfficialText = {
     "3.37":
       "At least one person who has a current paediatric first aid (PFA) certificate must be on the premises and available at all times when children are present and must accompany children on outings. … must be renewed every three years",
     "3.39":
-      "All staff who obtained a level 2 and/or level 3 qualification since 30 June 2016 must obtain a PFA qualification within three months of starting work in order to be included in the required staff:child ratios … To continue to be included in the ratio requirement the certificate must be renewed every 3 years",
+      "All staff who obtained a level 2 and/or level 3 qualification since 30 June 2016 must obtain a PFA qualification within three months of starting work in order to be included in the required staff:child ratios … is unable to gain a PFA certificate due to a disability. Such a member of staff can still be included in the staff:child ratios … All staff who have completed … the experience-based route must obtain a PFA qualification before they can be included … the certificate must be renewed every 3 years",
     "3.40":
       "Providers should display (or make available to parents and/or carers) staff PFA certificates or a list of staff who have a current PFA certificate.",
     "annex A":
-      "The full PFA course should last for a minimum of 12 hours (excluding breaks) … the emergency PFA training elements outlined in paragraph 5 should be delivered face-to-face",
+      "The emergency PFA course should be undertaken face-to-face … and last for a minimum of 6 hours (excluding breaks) … The full PFA course should last for a minimum of 12 hours (excluding breaks) … the emergency PFA training elements outlined in paragraph 5 should be delivered face-to-face",
     "annex C":
       "The main categories of abuse, harm and neglect. … How to identify signs of possible abuse, harm and neglect at the earliest opportunity. … How to respond, record and effectively refer concerns or allegations related to safeguarding",
     "food hygiene":
       "All staff involved in preparing and handling food must receive training in food hygiene.",
     introduction:
-      "learn and develop at a faster rate from birth to five years old … All persons registered in England with Ofsted on the early years register … All schools and independent educational institutions in England who provide early years provision … This framework uses the word “must” where the requirement is mandatory.",
+      "children (aged from 0 until the 31 August after their 5th birthday … All persons registered in England with Ofsted on the early years register … All schools and independent educational institutions in England who provide early years provision … This framework uses the word “must” where the requirement is mandatory.",
   },
   id: "early-years-framework",
   name: "Early years framework",
@@ -223,7 +235,8 @@ export const DAY_CARE_WALES: OfficialText = {
     "24(2)(b)":
       "at all times, at least one person caring for relevant children has a suitable first aid qualification.",
     "29(3)(a)": "receive appropriate training, supervision and appraisal",
-    "38": "make arrangements for persons working with relevant children on relevant premises to receive suitable training in fire prevention",
+    "9(3)":
+      "Where a registered person acts as a child minder or is an individual providing day care, the registered person must undertake from time to time such training as is appropriate",
   },
   id: "day-care-wales-2010",
   name: "Child Minding and Day Care (Wales) Regulations 2010",
@@ -243,4 +256,34 @@ export const CARE_SERVICES_SCOTLAND: OfficialText = {
   readOn: "2026-12-26",
   title: "Public Services Reform (Scotland) Act 2010, section 47, Care services",
   url: "https://www.legislation.gov.uk/asp/2010/8/section/47",
+};
+
+export const SCHOOLS_FIRST_AID: OfficialText = {
+  articles: {
+    "Early years":
+      "All staff who obtained a level 2 or level 3 qualification on or after 30 June 2016 must also have either a full PFA or an emergency PFA certificate within 3 months of starting work in order to be included in the required staff to child ratios at level 2 or level 3 in an early years setting.",
+  },
+  id: "schools-first-aid",
+  name: "The government on first aid for young children",
+  readOn: "2026-12-26",
+  title: "First aid in schools, early years and further education",
+  url: "https://www.gov.uk/government/publications/first-aid-in-schools/first-aid-in-schools-early-years-and-further-education",
+};
+
+export const DAY_CARE_NORTHERN_IRELAND: OfficialText = {
+  articles: {
+    "first aid":
+      "There is at least one member of staff with up to date paediatric first aid training present at all times.",
+    induction:
+      "The Registered Person ensures that within 1 month all newly appointed staff have induction training",
+    records: "A record is kept of all training, including dates and attending staff.",
+    safeguarding:
+      "ensures there is access to training in respect of safeguarding children. Such training is updated every three years.",
+    who: "There are three categories of childcare setting that are required to register with HSC Trusts – childminders, full day care and sessional day care.",
+  },
+  id: "day-care-northern-ireland",
+  name: "Northern Ireland’s standards for day care",
+  readOn: "2026-12-26",
+  title: "Childminding and Day Care for Children Under Age 12: Minimum Standards",
+  url: "https://www.health-ni.gov.uk/sites/default/files/publications/dhssps/early-years-standards-full-version.pdf",
 };

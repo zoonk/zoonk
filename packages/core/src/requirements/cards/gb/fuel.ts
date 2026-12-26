@@ -1,10 +1,10 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { NOT_READ, silent } from "../unsaid";
 import { inBoth } from "./in-both";
 import { UNITED_KINGDOM } from "./places";
 import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
-import { FUEL, FUEL_NORTHERN_IRELAND } from "./texts/dangerous-work";
+import { FUEL, FUEL_NORTHERN_IRELAND, HSE_FUEL } from "./texts/dangerous-work";
 
 const regulation = inBoth(FUEL, FUEL_NORTHERN_IRELAND);
 const READ = [FUEL, FUEL_NORTHERN_IRELAND];
@@ -15,17 +15,19 @@ export const gbFuel: LawWithoutCourse = describeLaw({
       by: "lesson",
       from: regulation("9(1)(b)"),
       id: "dangers",
-      words: { en: "What can catch fire or explode there, and what sets it off" },
+      words: { en: "What can catch fire or explode there, by name, and what sets it off" },
     },
     {
       by: "person",
-      from: regulation("9(1)(a)"),
+      from: regulation("9(1)(a)", "9(1)(b)"),
       id: "precautions",
       who: { en: "Somebody who knows the place" },
-      words: { en: "What to do to keep it from happening, and if it does" },
+      words: {
+        en: "What to do to keep it from happening, and if it does, and where the safety sheets are",
+      },
     },
   ],
-  asksMore: silent(...READ),
+  asksMore: NOT_READ,
   before: [
     {
       from: regulation("9(1)(c)"),
@@ -47,10 +49,10 @@ export const gbFuel: LawWithoutCourse = describeLaw({
         {
           from: regulation("9(2)(a)"),
           kind: "says",
-          words: { en: "The work or how it’s done changes" },
+          words: { en: "The work or how it’s done changes a lot" },
         },
       ],
-      who: { en: "Whoever works where fuel, gas or something else that burns is kept" },
+      who: { en: "Whoever works where fuel, gas or dust could catch fire or explode" },
     },
   ],
   id: "gb-fuel",
@@ -60,11 +62,11 @@ export const gbFuel: LawWithoutCourse = describeLaw({
   places: UNITED_KINGDOM,
   proof: { keepFor: [silent(...READ)], keeps: [silent(...READ)] },
   subject: "fuel",
-  texts: [...READ, ...SAFETY_COST_TEXTS],
+  texts: [...READ, HSE_FUEL, ...SAFETY_COST_TEXTS],
   who: {
-    from: regulation("9(1)(a)"),
+    from: [...regulation("9(1)(a)"), { article: "What counts", text: HSE_FUEL.id }],
     words: {
-      en: "Every company with fuel, gas or something else at work that can catch fire or explode.",
+      en: "Every company with something at work that can catch fire or explode: fuel, gas, solvents, or dust from flour or wood.",
     },
   },
 });

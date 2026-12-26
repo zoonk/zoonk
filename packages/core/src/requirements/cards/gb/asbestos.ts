@@ -1,6 +1,6 @@
 import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { NOT_READ, silent } from "../unsaid";
 import { inBoth } from "./in-both";
 import { UNITED_KINGDOM } from "./places";
 import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
@@ -25,7 +25,7 @@ const shared = {
     {
       from: regulation("10(2)(b)"),
       kind: "says",
-      words: { en: "The work or how it’s done changes" },
+      words: { en: "The work or how it’s done changes a lot" },
     },
   ],
 } satisfies Partial<LawGroup>;
@@ -36,18 +36,26 @@ export const gbAsbestos: LawWithoutCourse = describeLaw({
       by: "lesson",
       from: [...regulation("10(1)"), agency("Asbestos awareness")],
       id: "aware",
-      words: { en: "Where asbestos hides, why it’s dangerous, and stopping before touching it" },
+      words: {
+        en: "Where asbestos hides, why it’s dangerous, above all to smokers, stopping before touching it, and what to do if some gets loose",
+      },
     },
     {
       by: "person",
       for: { groups: ["works-with-it"] },
-      from: [...regulation("10(1)"), agency("Selecting a competent trainer")],
+      from: [
+        ...regulation("10(1)"),
+        agency("Selecting a competent trainer"),
+        agency("Licensable work"),
+      ],
       id: "work",
       who: { en: "A trainer who has worked with asbestos" },
-      words: { en: "Working with it safely, for whoever has to" },
+      words: {
+        en: "Working with it safely, as far as that work needs. The riskiest kind needs a licence",
+      },
     },
   ],
-  asksMore: silent(...READ),
+  asksMore: NOT_READ,
   before: [
     {
       from: regulation("10(2)(c)"),
@@ -65,14 +73,12 @@ export const gbAsbestos: LawWithoutCourse = describeLaw({
           kind: "says",
           months: "companySets",
           words: {
-            en: "Regularly, says the law, with no number. The safety agency says a short reminder is enough, and that no law asks for the whole course every year.",
+            en: "Regularly, says the law, with no number. A short reminder is enough, says the safety agency.",
           },
         },
       ],
       id: "could-disturb",
-      who: {
-        en: "Whoever could disturb it by drilling, cutting or repairing, and whoever supervises them",
-      },
+      who: { en: "Whoever could disturb it, and whoever supervises them" },
     },
     {
       ...shared,
@@ -120,7 +126,7 @@ export const gbAsbestos: LawWithoutCourse = describeLaw({
       { article: "Buildings from before 2000", text: HSE_ASBESTOS.id },
     ],
     words: {
-      en: "Every company where somebody drills, cuts or repairs the fabric of a building from before 2000: a caretaker or a shop fitter as much as a builder.",
+      en: "Every company where somebody could disturb asbestos, mostly by drilling, cutting or repairing a building from before 2000: a caretaker as much as a builder.",
     },
   },
 });
