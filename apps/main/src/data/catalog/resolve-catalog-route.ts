@@ -1,11 +1,15 @@
 import "server-only";
 import { type CourseWithDetails, getCourse } from "@zoonk/core/courses/get-course-by-slug";
 import { getPublicCourseChapter } from "@zoonk/core/library/courses/course-chapters";
-import { getLibraryCourse } from "@zoonk/core/library/courses/get-library-course";
+import {
+  getLibraryCourse,
+  getPublicLibraryCourse,
+} from "@zoonk/core/library/courses/get-library-course";
 import { findOutlineLesson } from "@zoonk/core/library/routes/find-outline-route";
 import { decodeRouteParam } from "@zoonk/core/navigation/decode-route-param";
 import { isListedCourse } from "@zoonk/db";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 
 export type LibraryOutline = NonNullable<Awaited<ReturnType<typeof getLibraryCourse>>>;
 
@@ -44,7 +48,11 @@ export async function resolveCourseRoute(params: CourseParams): Promise<CourseRo
     return { kind: "notFound" };
   }
 
-  const outline = await getLibraryCourse({ courseId: course.id });
+  // Only a company's academy can close after its outline was kept; Zoonk's own library never does.
+  const outline =
+    course.organization?.slug === AI_ORG_SLUG
+      ? await getPublicLibraryCourse({ courseId: course.id })
+      : await getLibraryCourse({ courseId: course.id });
 
   if (!outline) {
     return { kind: "notFound" };

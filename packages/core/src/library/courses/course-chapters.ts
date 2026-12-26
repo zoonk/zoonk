@@ -1,5 +1,6 @@
 import "server-only";
 import { type Chapter, and, asc, db, eq, matching, sql, tables } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../cache/tags";
@@ -144,6 +145,7 @@ async function getCachedPublicChapters({
             },
           },
         },
+        organization: { columns: { slug: true } },
       },
     })
     .then((row) => row ?? null);
@@ -159,7 +161,14 @@ export async function getPublicCourseChapter({
 }) {
   const course = await getCachedPublicChapters({ chapterSlug, courseId });
 
-  if (!course || !(await canViewLibraryRow({ ...course, ownerId: course.userId }, "course"))) {
+  if (!course) {
+    return null;
+  }
+
+  // Only a company's academy can close after this read was kept; Zoonk's own library never does.
+  const canClose = course.organization?.slug !== AI_ORG_SLUG;
+
+  if (canClose && !(await canViewLibraryRow({ ...course, ownerId: course.userId }, "course"))) {
     return null;
   }
 
