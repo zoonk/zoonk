@@ -4450,6 +4450,12 @@ msgctxt "PPhT2G"
 msgid "We haven’t read this yet."
 msgstr ""
 
+#. Over what a law asks in every place not named above it, such as after “Germany” and “Italy”.
+#: src/components/laws/claim-words.ts
+msgctxt "6yXL7e"
+msgid "Everywhere else"
+msgstr ""
+
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
 msgctxt "xcWsw2"
@@ -4518,6 +4524,11 @@ msgctxt "QCLh21"
 msgid "{time}, up to {most} a day"
 msgstr ""
 
+#: src/components/laws/claim-words.ts
+msgctxt "h3FNGb"
+msgid "{count, plural, one {# year} other {# years}}"
+msgstr "{count, plural, one {# ano} other {# anos}}"
+
 #. How often a training comes around, where a law leaves it to the company.
 #: src/components/laws/claim-words.ts
 msgctxt "PEBLJ1"
@@ -4530,16 +4541,11 @@ msgctxt "ApIIpF"
 msgid "{often}, between {first} and {last}"
 msgstr ""
 
-#. How often a training comes around, when the first time is sooner: “every 3 years, but the first time every 2 years”.
+#. How often a training comes around, when the second time is sooner: “every 3 years. The second one comes 2 years after the first”.
 #: src/components/laws/claim-words.ts
-msgctxt "hx3eD-"
-msgid "{often}, but the first time {first}"
+msgctxt "edcWED"
+msgid "{often}. The second one comes {first} after the first"
 msgstr ""
-
-#: src/components/laws/claim-words.ts
-msgctxt "h3FNGb"
-msgid "{count, plural, one {# year} other {# years}}"
-msgstr "{count, plural, one {# ano} other {# anos}}"
 
 #. How long a company keeps the record of a training: “2 years”, “1 year after they leave” or “2 years after it runs out”.
 #: src/components/laws/claim-words.ts
