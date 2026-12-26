@@ -10241,7 +10241,7 @@ msgstr "참석한 사람"
 #: src/components/required/with-everything.tsx
 msgctxt "tQSVyN"
 msgid "Add signatures, tests and every lesson"
-msgstr ""
+msgstr "서명, 테스트, 모든 레슨 포함"
 
 #. Label of a field: where in a workplace people find a paper, such as a safety plan in a binder.
 #: src/components/required/words-sheet.tsx
@@ -11187,13 +11187,13 @@ msgstr "결과는 나만 볼 수 있어요. 팀원들의 결과도 각자 본인
 #: src/components/try/whose-law.tsx
 msgctxt "NK--AT"
 msgid "Another state"
-msgstr ""
+msgstr "다른 주"
 
 #. Name of a row of states, each with its own law on one training. The one picked is whose course is on the page.
 #: src/components/try/whose-law.tsx
 msgctxt "w5AiVr"
 msgid "Whose law"
-msgstr ""
+msgstr "어느 주의 법"
 
 #: src/lib/history-words.ts
 msgctxt "history.0JtpUD"
@@ -12086,7 +12086,7 @@ msgstr "다른 곳에서 받은 교육"
 #: src/lib/proof-pages.ts
 msgctxt "7Bakic"
 msgid "The law"
-msgstr ""
+msgstr "관련 법"
 
 #: src/lib/proof-pages.ts
 msgctxt "oQ-Zj-"

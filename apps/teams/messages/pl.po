@@ -10241,7 +10241,7 @@ msgstr "Kto był na szkoleniu"
 #: src/components/required/with-everything.tsx
 msgctxt "tQSVyN"
 msgid "Add signatures, tests and every lesson"
-msgstr ""
+msgstr "Dołącz podpisy, testy i wszystkie lekcje"
 
 #. Label of a field: where in a workplace people find a paper, such as a safety plan in a binder.
 #: src/components/required/words-sheet.tsx
@@ -11187,13 +11187,13 @@ msgstr "Tylko ty widzisz, jak ci poszło. Wyniki osób z twojego zespołu też 
 #: src/components/try/whose-law.tsx
 msgctxt "NK--AT"
 msgid "Another state"
-msgstr ""
+msgstr "Inny stan"
 
 #. Name of a row of states, each with its own law on one training. The one picked is whose course is on the page.
 #: src/components/try/whose-law.tsx
 msgctxt "w5AiVr"
 msgid "Whose law"
-msgstr ""
+msgstr "Prawo stanowe"
 
 #: src/lib/history-words.ts
 msgctxt "history.0JtpUD"
@@ -12086,7 +12086,7 @@ msgstr "Szkolenie odbyte gdzie indziej"
 #: src/lib/proof-pages.ts
 msgctxt "7Bakic"
 msgid "The law"
-msgstr ""
+msgstr "Podstawa prawna"
 
 #: src/lib/proof-pages.ts
 msgctxt "oQ-Zj-"
