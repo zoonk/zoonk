@@ -18,6 +18,8 @@ The seed has one invented company, Marlowick, claimed and subscribed, with a pag
 
 It also has two that train their people. Finch Home, at `/c/finch-home/`, has one of every role: `finch-victor@zoonk.test` owns it, `finch-maya@zoonk.test` runs it, `finch-leo@zoonk.test` leads Support, `finch-aisha@zoonk.test` writes courses and `finch-nina@zoonk.test` only learns. Clínica Ipê, at `/c/clinica-ipe/`, is eight people in Brazil: `ipe-paula@zoonk.test` owns it, and `finch-carla@zoonk.test` works at both.
 
+A course on a law has no lessons on a machine until somebody puts them there, since they aren't in the repository, and until then its page says it's on its way. With their files, one JSON for each course and language (`<card id>/<language>.json`), run `pnpm --filter @zoonk/core law-lessons try <file or folder>`: it checks each and writes it to this checkout's own database as production has it, so every question opens. Never write a lesson's steps by hand: the player needs the ids it gives their answers. When the sample companies are missing, `pnpm --filter @zoonk/core seed` puts them back.
+
 A link our apps make to a company's page, such as the one after "Make my page" or a claim, names the shared proxy's port and answers 404, since the proxy knows only our own apps' names. Put the port `sites` prints in its place.
 
 ## Databases
