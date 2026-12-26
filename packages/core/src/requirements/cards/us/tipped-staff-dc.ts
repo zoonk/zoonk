@@ -24,8 +24,8 @@ export const usTippedStaffDc: LawWithoutCourse = describeLaw({
         es: "Avisar a la oficina de D.C. quién la terminó",
       },
       words: {
-        en: "Telling D.C.’s office who finished it, within 30 working days",
-        es: "Avisar a la oficina de D.C. quién la terminó, en 30 días hábiles",
+        en: "Telling D.C.’s office who finished it with a school it certified, within 30 working days",
+        es: "Avisar a la oficina de D.C. quién la terminó con una escuela que ella certificó, en 30 días hábiles",
       },
     },
   ],
@@ -64,6 +64,10 @@ export const usTippedStaffDc: LawWithoutCourse = describeLaw({
           from: [{ article: "(b)(1)", text: DC_TIPPED.id }],
           kind: "says",
           limits: [{ days: 90 }],
+          words: {
+            en: "Not whoever took it in the last 2 years.",
+            es: "No quien la tomó en los últimos 2 años.",
+          },
         },
       ],
       from: [{ article: "(b)(3)", text: DC_TIPPED.id }],

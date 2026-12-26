@@ -122,8 +122,8 @@ export const usHarassmentNewYork: Requirement = {
         es: "Guardar también un recibo firmado de la capacitación",
       },
       words: {
-        en: "From each person, a signed and dated receipt for the policy and what the training says, on paper or on a screen, that confirms it came in their language",
-        es: "De cada persona, un recibo firmado y con fecha de la política y de lo que dice la capacitación, en papel o en pantalla, que confirme que llegó en su idioma",
+        en: "From each person, a signed and dated receipt for the policy and what the training says, on paper or on a screen. It says their main language, and that it came in it, or in English when the state has none",
+        es: "De cada persona, un recibo firmado y con fecha de la política y de lo que dice la capacitación, en papel o en pantalla. Dice cuál es su idioma principal, y que llegó en él, o en inglés cuando el estado no lo tiene",
       },
     },
     {
@@ -239,12 +239,20 @@ export const usHarassmentNewYork: Requirement = {
   places: [NEW_YORK],
   proof: {
     keepFor: [
-      { after: "training", for: inTheCity, from: [city("question 12")], kind: "says", years: 3 },
+      {
+        after: "training",
+        for: inTheCity,
+        from: [city("question 12")],
+        kind: "says",
+        words: { en: "The record of the training", es: "El registro de la capacitación" },
+        years: 3,
+      },
       {
         after: "training",
         from: [law("3(a), from February 18, 2027")],
         kind: "says",
         since: RECEIPTS_START,
+        words: { en: "The receipt", es: "El recibo" },
         years: 6,
       },
     ],
@@ -255,8 +263,8 @@ export const usHarassmentNewYork: Requirement = {
         kind: "says",
         since: RECEIPTS_START,
         words: {
-          en: "From February 18, 2027, a signed and dated receipt of the written notice, kept for 6 years. New York City asks for a record of every training, a certificate or a signed receipt, kept for 3 years.",
-          es: "Desde el 18 de febrero de 2027, un recibo del aviso escrito, firmado y con fecha, guardado 6 años. La ciudad de Nueva York pide un registro de cada capacitación, un certificado o un recibo firmado, guardado 3 años.",
+          en: "From February 18, 2027, a signed and dated receipt of the written notice. New York City asks for a record of every training: a certificate or a signed receipt.",
+          es: "Desde el 18 de febrero de 2027, un recibo del aviso escrito, firmado y con fecha. La ciudad de Nueva York pide un registro de cada capacitación: un certificado o un recibo firmado.",
         },
       },
     ],
@@ -274,8 +282,8 @@ export const usHarassmentNewYork: Requirement = {
   who: {
     from: [law("2(c)"), state("Training, questions 1 and 6"), city("questions 1, 3 and 4")],
     words: {
-      en: "Every employer in New York State, of any size. In New York City, with 15 or more people, contractors count too, and whoever works more than 80 hours in the year and at least 90 days takes it.",
-      es: "Todas las empresas del estado de Nueva York, de cualquier tamaño. En la ciudad de Nueva York, con 15 personas o más, también cuentan los contratistas, y la toma quien trabaja más de 80 horas en el año y al menos 90 días.",
+      en: "Every employer in New York State, of any size. New York City asks for more from whoever had 15 people or more at any time last year, contractors too, and trains whoever works more than 80 hours in the year and at least 90 days.",
+      es: "Todas las empresas del estado de Nueva York, de cualquier tamaño. La ciudad de Nueva York pide más a quien tuvo 15 personas o más en algún momento del año pasado, contratistas incluidos, y capacita a quien trabaja más de 80 horas en el año y al menos 90 días.",
     },
   },
 };

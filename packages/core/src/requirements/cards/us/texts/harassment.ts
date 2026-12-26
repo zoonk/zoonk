@@ -18,6 +18,8 @@ export const CFR_1604_11: OfficialText = {
 
 export const EEOC_HARASSMENT: OfficialText = {
   articles: {
+    "Employer Coverage":
+      "15 or more employees under Title VII and the ADA, 20 or more employees under the ADEA",
     Harassment:
       "The harasser can be the victim's supervisor, a supervisor in another area, an agent of the employer, a co-worker, or a non-employee.",
     "Harassment; Offensive conduct":
