@@ -205,7 +205,7 @@ export const listSentCertificates = defineTeamsRead({
 
     const people = await client.query.teamsPeople.findMany({
       columns: { id: true, name: true },
-      where: { id: { in: sent.map(({ personId }) => personId) }, leftOn: { isNull: true } },
+      where: { id: { in: sent.map(({ personId }) => personId) } },
     });
 
     return sent.flatMap(({ file, id, personId, said }) => {
@@ -259,7 +259,7 @@ export const answerCertificate = defineTeamsChange({
     const { file, personId } = read.data;
 
     const [person, training] = await Promise.all([
-      client.query.teamsPeople.findFirst({ where: { id: personId, leftOn: { isNull: true } } }),
+      client.query.teamsPeople.findFirst({ where: { id: personId } }),
       counts?.trainingId
         ? client.query.teamsTrainings.findFirst({
             where: { id: counts.trainingId, state: { ne: "retired" } },

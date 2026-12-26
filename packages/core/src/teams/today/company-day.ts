@@ -13,7 +13,6 @@ import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
 import { forgetWhoLeft } from "../people/forget-who-left";
 import { keepOwned } from "../people/keep-owned";
-import { forgetProofs } from "../proof/forget-proofs";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
@@ -31,7 +30,7 @@ const BACK_AT_ONCE = 5;
 type OneCompany = { now: Date; organizationId: string };
 
 /**
- * A closed company only has whoever leaves it: last days still end there, and what people did there still
+ * A closed company only has whoever leaves it: last days still end there, and what people answered there still
  * goes.
  */
 export async function listCompaniesAtDawn(
@@ -48,13 +47,12 @@ export async function listCompaniesAtDawn(
 }
 
 /**
- * Whoever's last day passed is out, what people did there goes 30 days after they left, and so does each proof no law
- * may still ask for.
+ * Whoever's last day passed is out, and what was their own goes 30 days after they left. What the company knows of them
+ * stays.
  */
 export async function closeLastDays(company: OneCompany): Promise<void> {
   await keepOwned(company.organizationId);
   await db.transaction((tx) => forgetWhoLeft(tx, company));
-  await db.transaction((tx) => forgetProofs(tx, company));
 }
 
 export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Promise<void> {

@@ -50,6 +50,7 @@ const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefin
   ["minutes", ({ minutes }) => minutes?.toString()],
   ["passed", ({ passed }) => (passed === null ? null : toYes(passed))],
   ["valid_until", ({ validUntil }) => validUntil],
+  ["law_asks_until", ({ keepUntil }) => keepUntil],
   ["source", ({ source }) => source],
   ["signed", ({ signed }) => signed?.how],
   ["signed_text", ({ signedText }) => signedText?.toString()],
@@ -70,20 +71,24 @@ function toYes(is: boolean): string {
   return is ? "yes" : "no";
 }
 
+type ProofsAsked = { company: string; first: Proofs; personId?: string };
+
 /** A page at a time, so years of them never sit whole in memory. */
-async function* readProofs(company: string, first: Proofs) {
+async function* readProofs({ company, first, personId }: ProofsAsked) {
   for (let page: Proofs | null = first; page;) {
     yield page.proofs;
 
+    const { next }: Proofs = page;
+
     // oxlint-disable-next-line no-await-in-loop -- Each page starts where the one before it ended.
-    page = page.next ? await read(listEveryProof, { company, sent: { after: page.next } }) : null;
+    page = next ? await read(listEveryProof, { company, sent: { after: next, personId } }) : null;
   }
 }
 
-async function* writeProofs(company: string, first: Proofs) {
+async function* writeProofs(asked: ProofsAsked) {
   yield toCsvLine(PROOF_COLUMNS.map(([name]) => name));
 
-  for await (const proofs of readProofs(company, first)) {
+  for await (const proofs of readProofs(asked)) {
     yield proofs
       .map((proof) => toCsvLine(PROOF_COLUMNS.map(([, column]) => column(proof) ?? "")))
       .join("");
@@ -91,10 +96,10 @@ async function* writeProofs(company: string, first: Proofs) {
 }
 
 /** Whoever's records go on in the next page is written once they're all there. */
-async function* readPeople(company: string, first: Proofs) {
+async function* readPeople(asked: ProofsAsked) {
   let person: Proof[] = [];
 
-  for await (const proofs of readProofs(company, first)) {
+  for await (const proofs of readProofs(asked)) {
     // What was wrong is in the spreadsheet. Here its place is taken by the record that says why.
     for (const proof of proofs.filter(({ isReplaced }) => !isReplaced)) {
       const [last] = person;
@@ -134,20 +139,13 @@ async function* writeSigned(
   yield SIGNED_WORDS_END;
 }
 
-async function* writePeople({
-  company,
-  first,
-  locale,
-}: {
-  company: string;
-  first: Proofs;
-  locale: SupportedLocale;
-}) {
+async function* writePeople({ locale, ...asked }: ProofsAsked & { locale: SupportedLocale }) {
+  const { company, first } = asked;
   const words = await getProofPageWords(locale);
   const title = words.title(first.company);
   yield startProofPages({ locale, title });
 
-  for await (const proofs of readPeople(company, first)) {
+  for await (const proofs of readPeople(asked)) {
     yield writePersonPage(proofs, { madeOn: first.madeOn, title, words });
   }
 
@@ -155,12 +153,17 @@ async function* writePeople({
   yield PROOF_PAGES_END;
 }
 
-export async function readProofPages(
-  company: string,
-  locale: SupportedLocale,
-): Promise<AsyncGenerator<string, void> | null> {
-  const first = await read(listEveryProof, { company });
-  return first && writePeople({ company, first, locale });
+export async function readProofPages({
+  personId,
+  ...asked
+}: {
+  company: string;
+  locale: SupportedLocale;
+  /** One person's alone. */
+  personId?: string;
+}): Promise<AsyncGenerator<string, void> | null> {
+  const first = await read(listEveryProof, { company: asked.company, sent: { personId } });
+  return first && writePeople({ ...asked, first, personId });
 }
 
 type Written = {
@@ -180,7 +183,7 @@ export const COMPANY_FILES = {
   },
   proof: async (company: string): Promise<Written | null> => {
     const first = await read(listEveryProof, { company });
-    return first && { name: "proof.csv", parts: writeProofs(company, first), type: "text/csv" };
+    return first && { name: "proof.csv", parts: writeProofs({ company, first }), type: "text/csv" };
   },
 };
 

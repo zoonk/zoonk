@@ -75,8 +75,6 @@ export const teamsCompanies = pgTable(
     currency: varchar({ length: 3 }),
     /** Once somebody proved theirs. Whoever has the domain next is offered this company. */
     emailDomain: text("email_domain"),
-    /** What no record names anymore, until our storage has deleted it. */
-    filesToRemove: text("files_to_remove").array().notNull().default([]),
     /**
      * The account whose one free course this was, and the one whose free practice. A plain id each, claimed
      * before the work, so neither a company nor an account gets a second.
@@ -999,8 +997,8 @@ export const teamsProofs = pgTable(
     isEndGiven: boolean("is_end_given").default(false).notNull(),
     /**
      * The last day a law might want it kept, as far as we knew the day it was made. Null: none that we knew.
-     * It's never deleted before it, and the company's morning asks the law's card again, as it and the company
-     * are that day, before it deletes one.
+     * It's never deleted before it, and whoever deletes one after somebody left has the law's card asked again, as it
+     * and the company are that day.
      */
     keepUntil: date("keep_until", { mode: "date" }),
     language: varchar({ length: 10 }),
@@ -1045,7 +1043,6 @@ export const teamsProofs = pgTable(
       .onUpdate("cascade")
       .onDelete("cascade"),
     uniqueIndex("teams_proofs_code_key").on(t.code),
-    index("teams_proofs_keep_until_idx").on(t.keepUntil),
     index("teams_proofs_organization_id_card_id_idx").on(t.organizationId, t.cardId),
     index("teams_proofs_organization_id_corrects_id_idx").on(t.organizationId, t.correctsId),
     uniqueIndex("teams_proofs_organization_id_id_key").on(t.organizationId, t.id),

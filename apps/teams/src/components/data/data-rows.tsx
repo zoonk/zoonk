@@ -77,7 +77,7 @@ export async function KeptRows() {
       label: t("Proof of training"),
       long: t({
         description: "How long proof of training is kept.",
-        message: "While its law asks",
+        message: "Until you delete it",
       }),
     },
     {

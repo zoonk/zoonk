@@ -67,10 +67,7 @@ describe("somebody who leaves", () => {
     });
 
     await expect(get(world, { as: "nina", capability: seeLeaving })).resolves.toStrictEqual({
-      certificates: expect.arrayContaining([
-        { code, opensUntil: new Date("2026-07-12") },
-        { code: asked.code, opensUntil: new Date("2029-05-20") },
-      ]),
+      codes: expect.arrayContaining([code, asked.code]),
       leavesOn: new Date(LAST_DAY),
     });
 
@@ -88,18 +85,11 @@ describe("somebody who leaves", () => {
 
     await expect(readCertificate(code)).resolves.toMatchObject({ code, title: "Refunds" });
 
-    const closeOn = (now: Date) => {
-      vi.setSystemTime(now);
-      return closeLastDays({ now, organizationId: world.organizationId });
-    };
-
-    await closeOn(new Date("2026-07-12T12:00:00Z"));
+    const longAfter = new Date("2029-07-13T12:00:00Z");
+    vi.setSystemTime(longAfter);
+    await closeLastDays({ now: longAfter, organizationId: world.organizationId });
 
     await expect(readCertificate(code)).resolves.not.toBeNull();
-
-    await closeOn(new Date("2026-07-13T12:00:00Z"));
-
-    await expect(readCertificate(code)).resolves.toBeNull();
     await expect(readCertificate(asked.code)).resolves.not.toBeNull();
   });
 

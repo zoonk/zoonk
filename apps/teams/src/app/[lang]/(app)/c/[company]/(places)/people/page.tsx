@@ -109,7 +109,7 @@ async function People({ params, searchParams }: Props) {
                 })}
               </LearnLink>
             )}
-            {!after && <WhoLeft company={address} {...left} />}
+            {!after && <WhoLeft company={address} search={search} {...left} />}
             {latest && !search && <UndoList company={address} list={latest} />}
           </div>
         </PageTabsGroup>

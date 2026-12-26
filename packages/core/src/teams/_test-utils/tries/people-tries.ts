@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { startedListOutput } from "../../joining/_utils/dropped-list";
 import { makeJoinLink } from "../../joining/join-links";
@@ -70,6 +71,22 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
     }),
   },
   declinePeople: { as: "maya", input: askedToJoin },
+  deleteRecords: {
+    input: async ({ db, people }) => {
+      await db
+        .insert(tables.teamsProofs)
+        .values({
+          code: randomUUID(),
+          doneOn: new Date("2026-04-08"),
+          personId: people.former.id,
+          personName: "Paula Reyes",
+          source: "here",
+          title: "Safe lifting",
+        });
+
+      return { personId: people.former.id };
+    },
+  },
   dropPath: {
     input: (world) =>
       get(world, { capability: makePath, sent: { from: { kind: "ready", readyId: "shop" } } }),

@@ -7,6 +7,7 @@ import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-librar
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Reads } from "../access/open-door";
 import { toLessonWords } from "../lessons/_utils/lesson-words";
+import { findEveryRow } from "../people/_utils/every-row";
 import { proofRecordSchema, toProofRecord } from "../proof/_utils/proof-record";
 import { getCompanyDay } from "../required/_utils/today";
 import { drawingSchema, signatureSchema } from "../work/work-facts";
@@ -114,9 +115,9 @@ export const listSignedWords = defineTeamsRead({
   tool: false,
 });
 
-/** Corrected ones and whoever left included, since it all goes when the company does. */
+/** Corrected ones and whoever left included, since it all goes when the company does. `personId`: one person's alone. */
 export const listEveryProof = defineTeamsRead({
-  input: pageSchema,
+  input: pageSchema.extend({ personId: uuidSchema().optional() }),
   name: "listEveryProof",
   needs: "runs",
   output: z.object({
@@ -128,6 +129,8 @@ export const listEveryProof = defineTeamsRead({
         /** As the path of an SVG 360 wide and 120 tall. */
         drawing: drawingSchema.nullable(),
         isReplaced: z.boolean(),
+        /** As we knew the day it was made: the last day its law may ask for it. */
+        keepUntil: z.iso.date().nullable(),
         personId: uuidSchema(),
         /** The number `listSignedWords` gives the words they signed. */
         signedText: z.int().positive().nullable(),
@@ -136,11 +139,12 @@ export const listEveryProof = defineTeamsRead({
     ),
   }),
   reach: "people",
-  run: async ({ db: client, now }, { after }) => {
-    const [company, { name }, numbers] = await Promise.all([
+  run: async ({ db: client, now }, { after, personId }) => {
+    const [company, { name }, numbers, personIds] = await Promise.all([
       client.query.teamsCompanies.findFirst().then(foundRow),
       client.organization.read(),
       numberPolicies(client),
+      personId ? findEveryRow(client, [personId]) : null,
     ]);
 
     const last = after
@@ -150,7 +154,9 @@ export const listEveryProof = defineTeamsRead({
     const found = await client.query.teamsProofs.findMany({
       limit: PROOFS_AT_ONCE + 1,
       orderBy: (row) => [asc(row.personName), asc(row.personId), asc(row.doneOn), asc(row.id)],
-      where: last ? comesAfter(last) : {},
+      where: {
+        AND: [last ? comesAfter(last) : {}, personIds ? { personId: { in: personIds } } : {}],
+      },
       with: { correctedBy: { columns: { id: true } } },
     });
 
@@ -167,6 +173,7 @@ export const listEveryProof = defineTeamsRead({
           ...toProofRecord(proof),
           drawing: policy?.drawing ?? null,
           isReplaced: proof.correctedBy.length > 0,
+          keepUntil: proof.keepUntil && toIsoDay(proof.keepUntil),
           personId: proof.personId,
           signedText: numbers.get(policy?.textHash ?? "") ?? null,
           title: proof.title,

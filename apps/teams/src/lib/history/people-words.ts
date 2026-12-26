@@ -15,6 +15,7 @@ type Kind =
   | "changePath"
   | "changeRole"
   | "declinePeople"
+  | "deleteRecords"
   | "dropPath"
   | "givePath"
   | "inviteAgain"
@@ -240,6 +241,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         : t("said {name} is back", { name: about ?? "" }),
     stopJoinLink: () => t("stopped a link"),
     stopPath: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
+    deleteRecords: ({ about }) => t("deleted {name}’s training records", { name: about ?? "" }),
     takeOutPerson: ({ about, after }) =>
       after.day
         ? t({

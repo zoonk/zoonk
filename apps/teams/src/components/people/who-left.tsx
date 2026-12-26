@@ -1,109 +1,74 @@
 "use client";
 
 import { useDayWords } from "@/components/given/day";
+import { PersonLink } from "@/components/results/person-link";
+import { getCompanyPath } from "@/lib/company-paths";
 import { type listWhoLeft } from "@zoonk/core/teams/people/list-who-left";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRowTrailing } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
-import { Button } from "@zoonk/ui/components/button";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { usePicking } from "./picking";
-import { useBringBack } from "./use-bring-back";
 
 type Left = z.output<typeof listWhoLeft.output>;
 
-/** The last ones to leave, where a mistake would be. The rest fold. */
+/** The last ones to leave, where a mistake would be. The others have a page. */
 const SHOWN = 3;
 
-function LeftRow({
+export function LeftRows({
   company,
-  person,
+  people,
   today,
-}: {
-  company: string;
-  person: Left["people"][number];
-  today: Date;
-}) {
-  const t = useExtracted();
+}: Pick<Left, "people" | "today"> & { company: string }) {
   const words = useDayWords(today);
-  const { bringBack, pending } = useBringBack(company);
 
   return (
-    <ListRow className="items-center">
-      <ListRowLeading>
-        <PersonAvatar person={person} size="default" />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle className="text-muted-foreground">{person.name}</ListRowTitle>
-        <ListRowDescription>{words(person.leftOn)}</ListRowDescription>
-      </ListRowContent>
-      <Button
-        aria-label={t({
-          description: "Names the button “Let back in”. {name} is somebody who left the company.",
-          message: "Let back in: {name}",
-          values: { name: person.name },
-        })}
-        busy={pending}
-        className="self-center"
-        onClick={() => bringBack(person)}
-        variant="outline"
-      >
-        {t({
-          description: "A button. Puts somebody who left a company back in it.",
-          message: "Let back in",
-        })}
-      </Button>
-    </ListRow>
+    <ListGroup>
+      {people.map((person) => (
+        <PersonLink company={company} key={person.id} person={person}>
+          <ListRowTrailing>{words(person.leftOn)}</ListRowTrailing>
+        </PersonLink>
+      ))}
+    </ListGroup>
   );
 }
 
-export function WhoLeft({ company, people, today }: Left & { company: string }) {
+export function WhoLeft({
+  company,
+  people,
+  search,
+  today,
+  total,
+}: Left & { company: string; search?: string }) {
   const t = useExtracted();
   const { isPicking } = usePicking();
-  const more = people.slice(SHOWN);
 
   if (people.length === 0 || isPicking) {
     return null;
   }
 
-  const toRows = (some: Left["people"]) => (
-    <ListGroup>
-      {some.map((person) => (
-        <LeftRow company={company} key={person.id} person={person} today={today} />
-      ))}
-    </ListGroup>
-  );
+  const query = search ? `?${new URLSearchParams({ search })}` : "";
 
   return (
     <PageSection>
       <PageSectionTitle className="text-muted-foreground">
-        {t({
-          description:
-            "Title over whoever left a company not long ago, who can still be brought back.",
-          message: "Left in the last 30 days",
-        })}
+        {t({ description: "Title over whoever left a company.", message: "Left" })}
       </PageSectionTitle>
-      {toRows(people.slice(0, SHOWN))}
-      {more.length > 0 && (
-        <QuietDisclosure
-          label={t({
+      <LeftRows company={company} people={people.slice(0, SHOWN)} today={today} />
+      {total > SHOWN && (
+        <LearnLink
+          className={buttonVariants({ className: "self-start", variant: "outline" })}
+          href={`${getCompanyPath(company, "/people/left")}${query}`}
+        >
+          {t({
             description: "[more-people] Opens the rest of a list of people who left a company.",
             id: "morePeople",
             message: "{count, number} more",
-            values: { count: more.length },
+            values: { count: total - SHOWN },
           })}
-        >
-          {toRows(more)}
-        </QuietDisclosure>
+        </LearnLink>
       )}
     </PageSection>
   );
