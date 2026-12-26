@@ -254,6 +254,10 @@ export async function bringList(
       const same = lines.flatMap(({ line, place }) => (place ? [{ line, place }] : []));
       const isSame = new Set(same.map(({ place }) => place.id));
 
+      // Whoever's email is on it isn't missing, also under another name.
+      const isWritten = ({ email }: Place) =>
+        email !== null && people.some((line) => line.email === email);
+
       Object.assign(record, {
         known: [
           ...same.flatMap((one) => listNews(actor, one)),
@@ -268,7 +272,8 @@ export async function bringList(
               model.isHere(place) &&
               place.isYes &&
               !holds(place.role, "runs") &&
-              !isSame.has(place.id),
+              !isSame.has(place.id) &&
+              !isWritten(place),
           )
           .map((place) => place.id),
         people: lines.flatMap(({ line, place }) => (place ? [] : [line])),
