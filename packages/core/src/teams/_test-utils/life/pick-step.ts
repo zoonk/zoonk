@@ -7,6 +7,47 @@ import { FIFTHS, ONE_IN_SEVEN, ONE_IN_THREE } from "./picks";
 
 const KINDS = toKinds(MAKERS);
 
+type Subject = readonly Step["what"][];
+
+const EVERYTHING: Subject = [];
+
+/** What most of a life is about. */
+const SUBJECTS: readonly [Subject, ...Subject[]] = [
+  EVERYTHING,
+  // Who's there.
+  ["bring a list", "bring back", "say their last day", "take out", "undo a list"],
+  // Who runs it.
+  [
+    "accept an invitation",
+    "answer who asked",
+    "ban",
+    "change a role",
+    "delete an account",
+    "join by a link",
+    "join by their email",
+    "say their last day",
+  ],
+  // What our team agreed on.
+  ["agree on a contract", "end a contract", "use AI", "write down a payment"],
+  // Its card.
+  [
+    "Stripe can't charge a last bill",
+    "Stripe stops trying",
+    "a last bill is paid",
+    "add a card",
+    "cancel the card",
+    "close",
+    "open a payment page",
+    "open again",
+    "pause the card in Stripe",
+    "pay on the open page",
+    "resume the card in Stripe",
+    "the card fails from its next month",
+  ],
+];
+
+const MOSTLY = 4;
+
 export const beginMade = ({ life, random }: { life: Life; random: Random }): Made => ({
   last: "Ada",
   life,
@@ -14,6 +55,7 @@ export const beginMade = ({ life, random }: { life: Life; random: Random }): Mad
   names: [],
   random,
   steps: 0,
+  subject: random.pick(SUBJECTS),
   toUndo: [],
 });
 
@@ -29,11 +71,12 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "bring a list": 3,
   "bring back": 3,
   "change a role": 3,
-  "end a contract": 2,
+  "end a contract": 4,
   "join by a link": 2,
   "keep the card": 6,
   "open a payment page": 2,
   "open again": 6,
+  "our jobs run": 4,
   "pay on the open page": 3,
   "pay the month that failed": 8,
   "resume the card in Stripe": 6,
@@ -61,7 +104,7 @@ const UNDOES: Partial<Record<Step["what"], readonly Step["what"][]>> = {
 };
 
 /** The kind of step that comes next: time passes two times in five, and mostly it's something that can happen now. */
-function pickKind({ life, random, toUndo }: Made): Step["what"] {
+function pickKind({ life, random, subject, toUndo }: Made): Step["what"] {
   if (random.between(FIFTHS) < 2) {
     return "wait";
   }
@@ -76,7 +119,9 @@ function pickKind({ life, random, toUndo }: Made): Step["what"] {
 
   const [first = "wait", ...others] = KINDS.filter(
     (what) => isOdd || mayHappen(life, what),
-  ).flatMap((what) => Array.from({ length: OFTEN[what] ?? 1 }, () => what));
+  ).flatMap((what) =>
+    Array.from({ length: (OFTEN[what] ?? 1) * (subject.includes(what) ? MOSTLY : 1) }, () => what),
+  );
 
   return random.pick([first, ...others]);
 }

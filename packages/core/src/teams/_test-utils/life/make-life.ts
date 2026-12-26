@@ -44,6 +44,8 @@ export type Made = {
   toUndo: readonly Step["what"][];
   random: Random;
   steps: number;
+  /** What most of this life is about, since what goes wrong often takes many steps of one kind. */
+  subject: readonly Step["what"][];
 };
 
 /** Two people never sound alike, or a list would rightly ask whether they're one. */
@@ -267,14 +269,16 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     who: whoIsHere(made),
   }),
   "the card fails from its next month": () => ({ what: "the card fails from its next month" }),
-  "undo a list": (made) => ({
-    by: whoMay(made),
-    list: made.random.pick([
-      "none",
-      ...made.life.model.lists.flatMap(({ id, isUndone }) => (isUndone ? [] : [id])),
-    ]),
-    what: "undo a list",
-  }),
+  "undo a list": (made) => {
+    const lists = made.life.model.lists.flatMap(({ id, isUndone }) => (isUndone ? [] : [id]));
+
+    return {
+      by: whoMay(made),
+      // Mostly the one somebody just brought.
+      list: made.random.pick(["none", ...lists, ...lists.slice(-1), ...lists.slice(-1)]),
+      what: "undo a list",
+    };
+  },
   "use AI": ({ random }) => ({ cents: random.between(CENTS_OF_AI), what: "use AI" }),
   wait: ({ life, random }) => ({
     // A card that fails does so once its month turns, which few lives would get to.
