@@ -1074,13 +1074,13 @@ msgstr "열기"
 #: src/lib/teams/invite-words.ts
 msgctxt "cjB6cW"
 msgid "You start on {day}."
-msgstr ""
+msgstr "첫 출근일은 {day}이에요."
 
 #. Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.
 #: src/lib/teams/invite-words.ts
 msgctxt "NwJdkA"
 msgid "Waiting for you: {titles}."
-msgstr ""
+msgstr "기다리고 있는 코스: {titles}."
 
 #. Email to somebody new at a company. {names} is one or two people they can turn to.
 #: src/lib/teams/invite-words.ts
@@ -1111,7 +1111,7 @@ msgstr "{company}에 오신 것을 환영해요"
 #: src/lib/teams/invite-words.ts
 msgctxt "Ky0eBn"
 msgid "Your training at {company}"
-msgstr ""
+msgstr "{company}에서 받는 교육"
 
 #. Title of an email. {name} is the first name of somebody new at a company.
 #: src/lib/teams/invite-words.ts
@@ -1123,7 +1123,7 @@ msgstr "{name}님, 환영해요"
 #: src/lib/teams/invite-words.ts
 msgctxt "3o4LMv"
 msgid "Hi, {name}"
-msgstr ""
+msgstr "안녕하세요, {name}님"
 
 #. Email. {name} is whoever said yes to somebody joining a company.
 #: src/lib/teams/message-words.ts
