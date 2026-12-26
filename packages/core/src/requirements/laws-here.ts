@@ -76,12 +76,24 @@ export function readWhoLine({ groups, who }: LawCard, place: Place): LawCard["na
   return said?.words ?? group?.who ?? who.words;
 }
 
-/** Whether a law orders it of anybody here. The rest is good advice, or counts for a company in court. */
+/**
+ * What it's called there: the company's place alone, whichever others the card is for. `city` is the one whose part
+ * of the law a list shows.
+ */
+export function readLawName({ name, nameIn, who }: LawCard, place: Place, city?: string) {
+  return (
+    who.cities?.find((own) => own.place.city === city)?.name ??
+    nameIn?.find((own) => holdsIn([own.place], place) === "yes")?.words ??
+    name
+  );
+}
+
+/** Whether a law orders it here. The rest is good advice, or a law only orders it of a few, as its line says. */
 function isOrdered({ basis, orderedFor = [] }: LawCard, place: Place): boolean {
   return (
     basis === "law" ||
     basis === "maybe" ||
-    orderedFor.some((clause) => holdsFor(clause, { place }) !== "no")
+    orderedFor.some((clause) => clause.for && holdsFor(clause, { place }) === "yes")
   );
 }
 

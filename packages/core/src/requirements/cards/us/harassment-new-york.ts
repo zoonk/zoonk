@@ -283,6 +283,10 @@ export const usHarassmentNewYork: Requirement = {
     cities: [
       {
         from: [city("questions 1, 3 and 4")],
+        name: {
+          en: "Sexual harassment at work, New York City",
+          es: "Acoso sexual en el trabajo, ciudad de Nueva York",
+        },
         place: NEW_YORK_CITY,
         words: {
           en: "With 15 people at any time last year, contractors too",

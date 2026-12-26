@@ -158,6 +158,26 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     en: "Sexual harassment at work, Connecticut, Delaware and Maine",
     es: "Acoso sexual en el trabajo, Connecticut, Delaware y Maine",
   },
+  nameIn: [
+    {
+      place: CONNECTICUT,
+      words: {
+        en: "Sexual harassment at work, Connecticut",
+        es: "Acoso sexual en el trabajo, Connecticut",
+      },
+    },
+    {
+      place: DELAWARE,
+      words: {
+        en: "Sexual harassment at work, Delaware",
+        es: "Acoso sexual en el trabajo, Delaware",
+      },
+    },
+    {
+      place: MAINE,
+      words: { en: "Sexual harassment at work, Maine", es: "Acoso sexual en el trabajo, Maine" },
+    },
+  ],
   needs: [
     COMPLAINTS_POLICY,
     HOW_TO_COMPLAIN,

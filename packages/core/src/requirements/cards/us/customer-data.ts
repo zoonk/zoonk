@@ -229,8 +229,8 @@ export const usCustomerData: Requirement = {
     line: [
       {
         words: {
-          en: "By law, whoever lends, prepares taxes, keeps card or ID numbers of people in Massachusetts, or is under California’s privacy law",
-          es: "Por ley, quien presta dinero, prepara impuestos, guarda números de tarjeta o de identidad de gente de Massachusetts o está bajo la ley de privacidad de California",
+          en: "By law, whoever lends or prepares taxes, and some with data on people in Massachusetts or California",
+          es: "Por ley, quien presta dinero o prepara impuestos, y a veces quien guarda datos de gente de Massachusetts o California",
         },
       },
     ],

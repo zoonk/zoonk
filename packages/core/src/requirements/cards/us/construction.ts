@@ -164,6 +164,10 @@ export const usConstruction: LawWithoutCourse = describeLaw({
     cities: [
       {
         from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+        name: {
+          en: "Safety on a building site, New York City",
+          es: "Seguridad en la obra, ciudad de Nueva York",
+        },
         place: NEW_YORK_CITY,
         words: {
           en: "On sites with a safety plan and somebody in charge of safety",

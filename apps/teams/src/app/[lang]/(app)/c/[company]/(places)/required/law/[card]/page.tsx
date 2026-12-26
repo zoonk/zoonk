@@ -34,11 +34,6 @@ async function getCard(params: Props["params"]): Promise<LawCard> {
   return findLawCard(card) ?? (await missing());
 }
 
-async function getName(params: Props["params"]): Promise<string> {
-  const [card, locale] = await Promise.all([getCard(params), getAppLocale()]);
-  return readWords(card.name, locale);
-}
-
 /** One read for the page and the tab's name: whichever came first would hold back the other. */
 async function readLaw({ params, searchParams }: Props) {
   const [locale, { address }, card, query] = await Promise.all([
@@ -56,13 +51,18 @@ async function readLaw({ params, searchParams }: Props) {
   return { address, card, law, lessons, locale, place: place ?? null, query };
 }
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const [title] = await Promise.all([getName(props.params), readLaw(props)]);
-  return { title };
+/** Named for the company's place alone, whichever others the law is for. */
+async function readTitle(props: Props): Promise<string> {
+  const { law, locale } = await readLaw(props);
+  return readWords(law.name, locale);
 }
 
-async function Title({ params }: Pick<Props, "params">) {
-  return getName(params);
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  return { title: await readTitle(props) };
+}
+
+async function Title(props: Props) {
+  return readTitle(props);
 }
 
 async function ReadyLaw(props: Props) {
@@ -117,7 +117,7 @@ async function ReadyLawFrame({ params, searchParams }: Props) {
   return (
     <PlaceChildPage
       back={await getRequiredBack({ company, query, usual: "laws" })}
-      title={<Title params={params} />}
+      title={<Title params={params} searchParams={searchParams} />}
     >
       <ReadyLaw params={params} searchParams={searchParams} />
     </PlaceChildPage>

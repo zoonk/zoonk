@@ -2,7 +2,7 @@ import "server-only";
 import { foundRow } from "@zoonk/db";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { searchByWords } from "@zoonk/utils/word-search";
-import { isLawIn, listNearSubjects } from "../../requirements/laws-here";
+import { isLawIn, listNearSubjects, readLawName } from "../../requirements/laws-here";
 import { hasLessons, lawCards } from "../../requirements/requirements";
 import { type Reads } from "../access/open-door";
 import { type WayHere, getWayHere } from "../required/_utils/way-taught";
@@ -55,7 +55,10 @@ export async function findLawCourses(
 
   const here = lawCards
     .filter((card) => isLawIn(card, place))
-    .map((card) => ({ card, title: card.name[language] ?? card.name.en }));
+    .map((card) => {
+      const name = readLawName(card, place);
+      return { card, title: name[language] ?? name.en };
+    });
 
   const meant = listLawSubjects(words, { isSure }).flatMap((subject) => {
     const near = listNearSubjects(subject).map((one) =>

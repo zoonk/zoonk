@@ -1,7 +1,7 @@
 import { type Filter, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { findLawHere, isLawIn } from "../../requirements/laws-here";
+import { findLawHere, isLawIn, readLawName } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { wordsSchema } from "../../requirements/requirement-schema";
 import { findLawCard } from "../../requirements/requirements";
@@ -55,7 +55,11 @@ export async function readNotForHere(
   return {
     country,
     region,
-    right: { cardId: here.card.id, name: here.card.name, trainingId: training?.id ?? null },
+    right: {
+      cardId: here.card.id,
+      name: readLawName(here.card, place),
+      trainingId: training?.id ?? null,
+    },
   };
 }
 
@@ -66,6 +70,7 @@ export const seeLaw = defineTeamsRead({
   output: lawSchema.extend({
     /** Its country, while the state it's in could change which law this is. */
     asksRegionOf: z.string().nullable(),
+    name: wordsSchema,
     notForHere: notForHereSchema,
     trainingId: uuidSchema().nullable(),
   }),
@@ -92,6 +97,7 @@ export const seeLaw = defineTeamsRead({
     return {
       ...readLaw(card, { ours, reader: readAs(card, { place }) }),
       asksRegionOf: law.kind === "askRegion" ? law.country : null,
+      name: readLawName(card, place),
       notForHere: await readNotForHere(db, { card, place }),
       trainingId: training?.id ?? null,
     };

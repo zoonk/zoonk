@@ -79,7 +79,7 @@ export const addLaw = defineTeamsChange({
     // Pressed twice, the second one finds the first's.
     const made = await db
       .insert(tables.teamsTrainings)
-      .values([{ ...toLawTraining(card, { company, ours: ours.get(cardId) }), ...picked }])
+      .values([{ ...toLawTraining(card, { company, ours: ours.get(cardId), place }), ...picked }])
       .onConflictDoNothing()
       .returning();
 

@@ -3,7 +3,13 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getClock } from "../../requirements/clocks";
-import { asksRegion, listLawsHere, listWorkHere, readWhoLine } from "../../requirements/laws-here";
+import {
+  asksRegion,
+  listLawsHere,
+  listWorkHere,
+  readLawName,
+  readWhoLine,
+} from "../../requirements/laws-here";
 import { ACTIVITIES, type LawCard } from "../../requirements/requirement-contract";
 import { wordsSchema } from "../../requirements/requirement-schema";
 import { hasLessons } from "../../requirements/requirements";
@@ -122,9 +128,13 @@ export const readLawList = defineTeamsRead({
                   hasLessons(card) && getWayHere(card, { ours, reader: { place } }) === "here"
                     ? card.lessons.length
                     : null,
-                name: card.name,
-                // A city's part of a state's law has dates of its own, which its page says.
-                rounds: inCity ? [] : listRounds(card, place),
+                name: readLawName(
+                  card,
+                  place,
+                  about.kind === "city" ? about.place.city : undefined,
+                ),
+                // A city's part of a state's law has dates of its own, which its page says. What no law asks for has none.
+                rounds: inCity || about.kind === "noLaw" ? [] : listRounds(card, place),
                 startsOn: findStart(card, today),
                 trainingId: idOf.get(card.id) ?? null,
                 who: inCity ?? readWhoLine(card, place),

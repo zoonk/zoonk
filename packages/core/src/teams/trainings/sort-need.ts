@@ -7,7 +7,7 @@ import { dropNullCharacters } from "@zoonk/utils/string";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
 import { isTaughtHere } from "../../requirements/course-hours";
-import { isLawIn } from "../../requirements/laws-here";
+import { isLawIn, readLawName } from "../../requirements/laws-here";
 import { lawCards } from "../../requirements/requirements";
 import { findCompanyId } from "../access/find-company";
 import { type SystemDb, systemDb } from "../access/system-db";
@@ -68,15 +68,13 @@ async function listLaws(client: SystemDb, { mayAdd }: { mayAdd: boolean }) {
         b.card.places.length - a.card.places.length,
     );
 
-    return first
-      ? [
-          {
-            cardId: first.card.id,
-            title: first.card.name[language] ?? first.card.name.en,
-            trainingId: first.trainingId,
-          },
-        ]
-      : [];
+    if (!first) {
+      return [];
+    }
+
+    const { card, trainingId } = first;
+    const name = readLawName(card, place);
+    return [{ cardId: card.id, title: name[language] ?? name.en, trainingId }];
   });
 
   return { language, laws };

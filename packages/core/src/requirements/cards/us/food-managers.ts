@@ -148,6 +148,26 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     en: "Food safety: Massachusetts, New York City and Washington, D.C.",
     es: "Seguridad de los alimentos: Massachusetts, ciudad de Nueva York y Washington, D. C.",
   },
+  nameIn: [
+    {
+      place: MASSACHUSETTS,
+      words: { en: "Food safety, Massachusetts", es: "Seguridad de los alimentos, Massachusetts" },
+    },
+    {
+      place: NEW_YORK,
+      words: {
+        en: "Food safety, New York City",
+        es: "Seguridad de los alimentos, ciudad de Nueva York",
+      },
+    },
+    {
+      place: WASHINGTON_DC,
+      words: {
+        en: "Food safety, Washington, D.C.",
+        es: "Seguridad de los alimentos, Washington, D. C.",
+      },
+    },
+  ],
   online: [NOT_READ],
   places: [MASSACHUSETTS, NEW_YORK_CITY, WASHINGTON_DC],
   proof: {

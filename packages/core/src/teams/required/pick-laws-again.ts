@@ -83,7 +83,14 @@ export async function pickLawsAgain(
     [...byCard.values()].map(({ next, training }) =>
       db
         .update(tables.teamsTrainings)
-        .set(toLawTraining(next, { company, ours: ours.get(next.id), said: training }))
+        .set(
+          toLawTraining(next, {
+            company,
+            ours: ours.get(next.id),
+            place: toPlace(company),
+            said: training,
+          }),
+        )
         .where(eq(tables.teamsTrainings.id, training.id)),
     ),
   );

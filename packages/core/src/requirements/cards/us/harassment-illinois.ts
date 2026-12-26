@@ -212,10 +212,7 @@ export const usHarassmentIllinois: Requirement = {
     { covers: ["bystanders"], title: { en: "When you see it happen", es: "Cuando ves que pasa" } },
     { covers: ["managers"], title: { en: "If you lead people", es: "Si tienes gente a cargo" } },
   ],
-  name: {
-    en: "Sexual harassment at work, Illinois and Chicago",
-    es: "Acoso sexual en el trabajo, Illinois y Chicago",
-  },
+  name: { en: "Sexual harassment at work, Illinois", es: "Acoso sexual en el trabajo, Illinois" },
   needs: [
     COMPLAINTS_POLICY,
     HOW_TO_COMPLAIN,
@@ -282,6 +279,10 @@ export const usHarassmentIllinois: Requirement = {
     cities: [
       {
         from: [city("Frequently Asked Questions")],
+        name: {
+          en: "Sexual harassment at work, Chicago",
+          es: "Acoso sexual en el trabajo, Chicago",
+        },
         place: CHICAGO,
         words: {
           en: "Whoever works there, and their managers anywhere",

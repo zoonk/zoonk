@@ -135,6 +135,19 @@ export const usJobSafety: LawWithoutCourse = describeLaw({
     en: "Safety in each job, California and Washington State",
     es: "Seguridad en cada puesto, California y estado de Washington",
   },
+  nameIn: [
+    {
+      place: CALIFORNIA,
+      words: { en: "Safety in each job, California", es: "Seguridad en cada puesto, California" },
+    },
+    {
+      place: WASHINGTON_STATE,
+      words: {
+        en: "Safety in each job, Washington State",
+        es: "Seguridad en cada puesto, estado de Washington",
+      },
+    },
+  ],
   online: [silent(CA_SAFETY, WA_SAFETY)],
   places: [CALIFORNIA, WASHINGTON_STATE],
   proof: {

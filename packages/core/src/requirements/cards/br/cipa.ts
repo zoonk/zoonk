@@ -173,6 +173,13 @@ export const brCipa: Requirement = {
           pt: "Onde um SESMT atende o local, ninguém é nomeado: é ele que faz o papel do representante.",
         },
       },
+      {
+        from: [source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I")],
+        words: {
+          en: "An owner registered as MEI doesn’t name anybody.",
+          pt: "MEI não precisa nomear ninguém.",
+        },
+      },
     ],
     line: [
       {

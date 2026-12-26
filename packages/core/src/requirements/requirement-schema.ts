@@ -2,73 +2,7 @@ import { isCountryCode } from "@zoonk/utils/countries";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { ACTIVITIES, NEEDS } from "./requirement-contract";
-
-const SUBJECTS = [
-  "aiAtWork",
-  "aiOversight",
-  "airborneInfections",
-  "alcohol",
-  "asbestos",
-  "bloodAndNeedles",
-  "callCenter",
-  "cardPayments",
-  "careWork",
-  "checkout",
-  "chemicals",
-  "childcare",
-  "childProtection",
-  "childrensFirstAid",
-  "cleanersHarassment",
-  "committeeTimeOff",
-  "confinedSpaces",
-  "construction",
-  "corruption",
-  "customerData",
-  "cyberDirectors",
-  "dangerousGoods",
-  "deskWork",
-  "disabilityAwareness",
-  "electricity",
-  "equalPay",
-  "equalTreatment",
-  "fairHiring",
-  "fire",
-  "firstAid",
-  "food",
-  "forklifts",
-  "fraud",
-  "fuel",
-  "guarding",
-  "harassment",
-  "healthPrivacy",
-  "healthPrivacyTexas",
-  "healthViolence",
-  "heat",
-  "heights",
-  "hotelTrafficking",
-  "jobSafety",
-  "lgbtiEquality",
-  "lifting",
-  "loneWorkers",
-  "machines",
-  "moneyLaundering",
-  "motorcycleCouriers",
-  "noise",
-  "phishing",
-  "preventiveHealth",
-  "protectiveEquipment",
-  "safetyBasics",
-  "safetyCommittee",
-  "sexualViolence",
-  "shopViolence",
-  "staffRepresentatives",
-  "switchingOff",
-  "tippedStaff",
-  "vibration",
-  "womenAtRisk",
-  "workViolence",
-  "yearlyTraining",
-] as const;
+import { SUBJECTS } from "./subjects";
 
 const PROOF_FIELDS = [
   "accessLog",
@@ -321,6 +255,8 @@ const whoSchema = z.strictObject({
     .array(
       z.strictObject({
         from: z.array(sourceSchema).min(1),
+        /** So the city's rule and its state's don't stand on one list under one name. */
+        name: wordsSchema,
         place: placeSchema.extend({ city: textSchema }),
         words: wordsSchema,
       }),
@@ -382,6 +318,11 @@ export const requirementSchema = z.strictObject({
   languages: z.array(localeSchema).min(1),
   lessons: z.array(lessonSchema).min(MIN_LESSONS).max(MAX_LESSONS),
   name: wordsSchema,
+  /** What it's called in one of its states, when its name says several. */
+  nameIn: z
+    .array(z.strictObject({ place: placeSchema.omit({ city: true }), words: wordsSchema }))
+    .min(1)
+    .optional(),
   needs: z.array(
     z.strictObject({
       id: z.enum(NEEDS),

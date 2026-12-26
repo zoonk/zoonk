@@ -212,8 +212,8 @@ export const usPhishingCards: Requirement = {
     line: [
       {
         words: {
-          en: "By law, whoever lends, prepares taxes, or keeps card or ID numbers of people in Massachusetts",
-          es: "Por ley, quien presta dinero, prepara impuestos o guarda números de tarjeta o de identidad de gente de Massachusetts",
+          en: "By law, whoever lends or prepares taxes, and some with data on people in Massachusetts",
+          es: "Por ley, quien presta dinero o prepara impuestos, y a veces quien guarda datos de gente de Massachusetts",
         },
       },
     ],

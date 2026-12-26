@@ -180,6 +180,19 @@ export const usHeat: LawWithoutCourse = describeLaw({
     en: "Working in the heat, California and Washington State",
     es: "Trabajar con calor, California y estado de Washington",
   },
+  nameIn: [
+    {
+      place: CALIFORNIA,
+      words: { en: "Working in the heat, California", es: "Trabajar con calor, California" },
+    },
+    {
+      place: WASHINGTON_STATE,
+      words: {
+        en: "Working in the heat, Washington State",
+        es: "Trabajar con calor, estado de Washington",
+      },
+    },
+  ],
   online: [silent(CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT)],
   places: [CALIFORNIA, WASHINGTON_STATE],
   proof: {
