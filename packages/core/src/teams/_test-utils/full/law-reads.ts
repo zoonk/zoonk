@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { changeLawCourse } from "../../required/change-law-course";
@@ -154,7 +155,7 @@ async function keepByName({ db, people }: TeamsWorld): Promise<void> {
   await db
     .insert(tables.teamsProofs)
     .values({
-      code: "harassment-2025",
+      code: `harassment-2025-${randomUUID()}`,
       doneOn: new Date("2025-10-04"),
       personId: people.noah.id,
       personName: "Noah Fischer",
