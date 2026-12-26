@@ -1,7 +1,8 @@
 import { type Script } from "./live";
 
 /** What two calls of a lesson's run cost. */
-const CALLS = [40, 80];
+const COST = { check: 80, draft: 40 };
+const CALLS = [COST.draft, COST.check];
 
 /** What a life at random found, at its shortest. Its seed lives another one as soon as a kind of step is added. */
 export const ONCE_WRONG: { name: string; script: Script }[] = [
