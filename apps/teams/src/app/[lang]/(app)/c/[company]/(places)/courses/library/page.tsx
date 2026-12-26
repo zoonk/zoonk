@@ -34,6 +34,7 @@ async function Library({ params, searchParams }: Props) {
   ]);
 
   const language = asked[LANGUAGE_PARAM];
+
   const [{ today }, cost] = await Promise.all([
     getWhoLearnsAlone(address).then(readyOrMissing),
     getWritingCost(address).then(readyOrMissing),

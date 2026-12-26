@@ -146,7 +146,14 @@ export function LibrarySearch({
       ) : (
         <>
           <PageSection>
-            <PageSectionTitle>{t("Languages")}</PageSectionTitle>
+            <PageSectionTitle>
+              {t({
+                description:
+                  "[language-subject] Title over languages a company can give its people to learn, such as English for work.",
+                id: "languagesToLearn",
+                message: "Languages",
+              })}
+            </PageSectionTitle>
             <div className={SHELF_GRID_CLASS}>
               {languages.map((one) => (
                 <LanguageTile

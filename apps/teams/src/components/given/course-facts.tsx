@@ -28,6 +28,7 @@ export function CourseFacts({
   const t = useExtracted();
   const words = useDayWords(today);
   const toLength = useFormatDuration();
+
   const minutes =
     lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + (practice ? PRACTICE_MINUTES : 0);
 
