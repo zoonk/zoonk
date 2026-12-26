@@ -34,7 +34,7 @@ export const FRAUD_ACT_SIZE: OfficialText = {
 export const FRAUD_ACT_GROUPS: OfficialText = {
   articles: {
     "section 202(1)":
-      "a relevant body which is a parent undertaking is a “large organisation” only if the group headed by it satisfied two or more of the following conditions",
+      "a relevant body which is a parent undertaking is a “large organisation” only if the group headed by it satisfied two or more of the following conditions in the financial year of the body that precedes the year of the fraud offence— Aggregate turnover More than £36 million net (or £43.2 million gross) Aggregate balance sheet total More than £18 million net (or £21.6 million gross)",
   },
   id: "economic-crime-act-2023-groups",
   name: "Economic Crime Act 2023, groups of companies",

@@ -4,7 +4,6 @@ import { NOT_READ } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
 import {
   SECURITY_ACT,
-  SECURITY_APPLY,
   SECURITY_LICENCES,
   SECURITY_RENEWAL,
   SECURITY_TRAINING,
@@ -70,12 +69,9 @@ export const gbGuards: LawWithoutCourse = describeLaw({
 
       starts: [
         {
-          from: [
-            training("Renewing"),
-            { article: "How long a licence lasts", text: SECURITY_APPLY.id },
-          ],
+          from: [training("Renewing")],
           kind: "says",
-          words: { en: "Their licence is about to run out, 3 years after it started: a refresher" },
+          words: { en: "Their licence is about to run out: a refresher" },
         },
         {
           from: [training("Out of date")],
@@ -93,7 +89,7 @@ export const gbGuards: LawWithoutCourse = describeLaw({
   places: UNITED_KINGDOM,
   proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "guarding",
-  texts: [SECURITY_LICENCES, SECURITY_TRAINING, SECURITY_RENEWAL, SECURITY_APPLY, SECURITY_ACT],
+  texts: [SECURITY_LICENCES, SECURITY_TRAINING, SECURITY_RENEWAL, SECURITY_ACT],
   who: {
     from: [
       licences("When you need an SIA licence"),

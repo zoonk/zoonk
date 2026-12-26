@@ -50,7 +50,7 @@ export const gbDataProtection: Requirement = {
       id: "report-breaches",
       todo: { en: "Know who to tell about a leak" },
       words: {
-        en: "When a leak can harm people, telling the regulator within 72 hours of finding out. When the data is a client’s, telling the client at once",
+        en: "When a leak of your own customers’ or staff’s data can harm people: telling the regulator within 72 hours of finding out. When it’s data you handle for a client: telling the client at once instead",
       },
     },
     {

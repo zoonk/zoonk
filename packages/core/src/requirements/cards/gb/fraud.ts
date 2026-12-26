@@ -85,10 +85,15 @@ export const gbFraud: Requirement = {
   check: [],
   cost: [
     {
-      from: [act("section 199(1)"), act("section 199(12)"), act("section 199(4)")],
+      from: [
+        act("section 199(1)"),
+        act("section 199(2)"),
+        act("section 199(12)"),
+        act("section 199(4)"),
+      ],
       kind: "says",
       words: {
-        en: "A fine, when somebody working for the company commits fraud to benefit it or its clients, and it can’t show it did what was reasonable to prevent it",
+        en: "A fine, when an employee commits fraud to benefit the company, and it can’t show it did what was reasonable to prevent it",
       },
     },
   ],
@@ -149,12 +154,12 @@ export const gbFraud: Requirement = {
     line: [
       {
         words: {
-          en: "Companies with two of these: over 250 employees, £36 million in sales, £18 million in assets",
+          en: "Companies, or groups, with two of these: over 250 employees, £36 million in sales, £18 million in assets",
         },
       },
     ],
     words: {
-      en: "Large companies: in the financial year before the fraud, two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. A parent company counts its whole group, and a small company in a large group is in too. Since 1 September 2025, they answer for fraud by their people unless they did what was reasonable to prevent it.",
+      en: "Large companies: in the financial year before the fraud, two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. A group adds up all its companies, less what they sell or owe each other, and a small company in a large group is in too. Since 1 September 2025, they answer when their people commit fraud to benefit them, unless they did what was reasonable to prevent it.",
     },
   },
 };

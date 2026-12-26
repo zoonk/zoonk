@@ -97,6 +97,8 @@ export const CARE_WALES: OfficialText = {
 
 export const CARE_HOMES_NORTHERN_IRELAND: OfficialText = {
   articles: {
+    "10(2)":
+      "(a) an individual, he shall undertake; (b) an organisation, it shall ensure that the responsible individual undertakes … from time to time such training as is appropriate to ensure that he has the experience and skills necessary for carrying on the home.",
     "10(3)":
       "The registered manager shall undertake from time to time such training as is appropriate to ensure that he has the experience and skills necessary for managing the home.",
     "14(2)(d)":
@@ -127,6 +129,8 @@ export const CARE_HOMES_NORTHERN_IRELAND: OfficialText = {
 
 export const HOME_CARE_NORTHERN_IRELAND: OfficialText = {
   articles: {
+    "11(2)":
+      "(a) an individual, he shall undertake; (b) an organisation, it shall ensure that the responsible individual undertakes … from time to time such training as is appropriate to ensure that he has the experience and skills necessary for carrying on the agency.",
     "11(3)":
       "The registered manager shall undertake from time to time such training as is appropriate to ensure that he has the experience and skills necessary for managing the agency.",
     "15(8)":

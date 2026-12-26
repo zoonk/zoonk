@@ -93,8 +93,8 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: { places: [ENGLAND, WALES, NORTHERN_IRELAND] },
-      from: [cqc("18(2)(a)"), WELSH, atHome("16(5)")],
+      for: { places: [ENGLAND, WALES] },
+      from: [cqc("18(2)(a)"), WELSH],
       id: "induction",
       todo: { en: "Plan the first days of new staff" },
       words: { en: "An induction that gets each new person ready for their job" },
@@ -106,7 +106,7 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       id: "first-days",
       todo: { en: "Give new home care staff 3 days of induction" },
       words: {
-        en: "For somebody new in care at home: at least 3 full working days of induction, with a qualified colleague on every visit meanwhile. The rule asks for more",
+        en: "For somebody new in care at home, unless you only act as an employment agency: at least 3 full working days of induction, with a qualified colleague on every visit meanwhile. The rule asks for more",
       },
     },
   ],
@@ -126,7 +126,7 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       from: [homes("36(1)"), homes("36(2)"), atHome("32(1)"), atHome("32(2)")],
       kind: "says",
       words: {
-        en: "It’s an offence. It goes to court only after the regulator has given you notice",
+        en: "It’s an offence, except for the provider’s and manager’s own training. It goes to court only after the regulator has given you notice",
       },
     },
     NOT_READ,
@@ -143,11 +143,11 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
         },
         {
           for: IN_NORTHERN_IRELAND,
-          from: [homes("10(3)"), atHome("11(3)")],
+          from: [homes("10(2)"), homes("10(3)"), atHome("11(2)"), atHome("11(3)")],
           kind: "says",
           months: "companySets",
           words: {
-            en: "“From time to time”, for the registered manager. For the others, the law doesn’t say.",
+            en: "“From time to time”, for the registered provider and manager. For the others, the law doesn’t say.",
           },
         },
         silent(CARE_WALES, CARE_SCOTLAND),
@@ -169,7 +169,9 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
           from: [atHome("16(5)")],
           kind: "says",
           limits: [],
-          words: { en: "In care at home: before they visit anybody without a trained colleague." },
+          words: {
+            en: "In care at home, unless you only act as an employment agency: before they visit anybody without a trained colleague.",
+          },
         },
         {
           countedFrom: "firstDay",
