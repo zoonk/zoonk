@@ -53,6 +53,18 @@ function inEurope(country: string): Laws {
   };
 }
 
+const EUROPEAN_COUNTRY: Partial<Record<SupportedLocale, string>> = {
+  es: "ES",
+  fr: "FR",
+  it: "IT",
+  pl: "PL",
+  pt: "PT",
+};
+
+export function useEuropeanPlace(): Place {
+  return { country: EUROPEAN_COUNTRY[useAppLocale()] ?? "DE" };
+}
+
 /** A law's words come only in the languages of where it applies, so each picture has the laws its reader can read. */
 const LAWS: Partial<Record<SupportedLocale, Laws>> = {
   de: inEurope("DE"),

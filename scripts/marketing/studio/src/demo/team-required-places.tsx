@@ -11,7 +11,7 @@ import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ADDRESS, TODAY } from "./team-day";
 import { TeamPage } from "./team-frame";
-import { listSections } from "./team-local";
+import { listSections, useEuropeanPlace } from "./team-local";
 import { FINCH_HOME, MAYA } from "./team-people";
 
 const DAY = "2027-01-15";
@@ -144,7 +144,7 @@ export function RequiredEurope() {
         { all: 64, card: "eu-office-safety", done: 61 },
       ]}
       person="Greta Vogel"
-      place={{ country: "DE" }}
+      place={useEuropeanPlace()}
     />
   );
 }
