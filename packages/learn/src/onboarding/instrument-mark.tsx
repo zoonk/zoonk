@@ -54,7 +54,6 @@ function WoodwindIcon({ className }: { className?: string }) {
 
 const SAXES: ReadonlySet<InstrumentChoice["id"]> = new Set(["altoSax", "sopranoSax", "tenorSax"]);
 
-/** The instrument drawn small, beside its name. */
 export function InstrumentMark({
   className,
   instrument: { family, id },

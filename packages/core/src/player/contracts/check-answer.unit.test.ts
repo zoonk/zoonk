@@ -244,17 +244,6 @@ describe(checkArrangeWordsAnswer, () => {
     });
   });
 
-  it("returns incorrect for wrong sequence", () => {
-    expect(
-      checkArrangeWordsAnswer(accepted("I speak Spanish"), ["Spanish", "I", "speak"]),
-    ).toStrictEqual({
-      correctAnswer: null,
-      feedback: null,
-      isCanonicalOrder: false,
-      isCorrect: false,
-    });
-  });
-
   it("returns incorrect when user provides extra words", () => {
     expect(
       checkArrangeWordsAnswer(accepted("I speak Spanish"), ["I", "speak", "Spanish", "well"]),

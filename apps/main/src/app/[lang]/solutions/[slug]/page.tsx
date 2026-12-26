@@ -13,11 +13,7 @@ type Props = PageProps<"/[lang]/solutions/[slug]">;
 /** Written whole before it's served, one page per slug, so an unknown one answers a real 404. */
 export const ensureStatic = "navigation";
 
-/**
- * The page is all one static answer, so it reads its address outside any boundary: inside one, its
- * skeleton would ship in the HTML, and a slow first visit would show it. Links prefetch it in full,
- * so a tap is still instant without the check.
- */
+/** Reads its address outside any boundary: inside one, its skeleton would ship in the HTML. */
 export const instant = { unstable_disableValidation: true };
 
 export function generateStaticParams() {

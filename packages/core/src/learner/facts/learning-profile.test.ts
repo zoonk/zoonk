@@ -4,8 +4,9 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockGuestSession, mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
+import { describe, expect, it, vi } from "vitest";
+import { mockSession, mockSessionFailure } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { getActiveGoalId, getTestGoal } from "../../goals/get-active-goal-id";
 import { getActiveGoalPractice, getActiveGoalSettings } from "../../goals/get-active-goal-settings";
@@ -19,15 +20,6 @@ import { readActiveGoal, readLearningProfile } from "./learning-profile";
 import * as requestClock from "./request-instant";
 
 describe("learning profile request facts", () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
   it("returns one complete actor-owned profile", async () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
 
@@ -155,8 +147,7 @@ describe("learning profile request facts", () => {
 
     expect(visitor).toStrictEqual({ result: [null, null, null], statements: 0, writes: 0 });
 
-    const guest = await userFixture();
-    mockGuestSession(guest.id);
+    const guest = await signInLearner({ guest: true });
 
     await expect(getActiveGoalId()).resolves.toBeNull();
 

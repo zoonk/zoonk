@@ -1,38 +1,40 @@
 import { type ReviewPicture } from "./review-names";
 import { type ReviewLine } from "./screen-lines";
 
+export const FIELD_PARTS = [
+  "applicantsKnow",
+  "applyUrl",
+  "audience",
+  "canDo",
+  "chapter",
+  "color",
+  "course",
+  "customersKnow",
+  "description",
+  "example",
+  "explorer",
+  "highlight",
+  "language",
+  "lesson",
+  "line",
+  "name",
+  "origin",
+  "place",
+  "problem",
+  "product",
+  "question",
+  "shelf",
+  "source",
+  "status",
+  "suggestion",
+  "team",
+  "title",
+  "topic",
+  "website",
+] as const;
+
 /** What a changed text is, for a screen to name in the reader's language. */
-export type ReviewPart =
-  | "applicantsKnow"
-  | "applyUrl"
-  | "audience"
-  | "canDo"
-  | "chapter"
-  | "color"
-  | "course"
-  | "customersKnow"
-  | "description"
-  | "drawing"
-  | "example"
-  | "explorer"
-  | "highlight"
-  | "language"
-  | "lesson"
-  | "line"
-  | "name"
-  | "origin"
-  | "place"
-  | "problem"
-  | "product"
-  | "question"
-  | "shelf"
-  | "source"
-  | "status"
-  | "suggestion"
-  | "team"
-  | "title"
-  | "topic"
-  | "website";
+export type ReviewPart = (typeof FIELD_PARTS)[number] | "drawing";
 
 /** What one lesson's screens say, with its map of ideas. */
 export type LessonItem = Extract<ReviewItem, { kind: "lesson" | "screen" }>;

@@ -15,9 +15,9 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.data.generationSource
 import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.onboarding.setup.LevelChoice
-import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.questions.requireAskable
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
@@ -65,7 +65,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
@@ -299,12 +298,7 @@ class OnboardingStore(
     fun takeHandedOver(): PastedMaterial? = handed.also { handed = null }
 
     /** Reads as whoever is signed in at each read: a visitor's first send signs in a guest while its run is followed. */
-    val generations: GenerationSource =
-        object : GenerationSource {
-            override fun events(id: String) = api.generations(sessions.current).events(id)
-
-            override suspend fun status(id: String) = api.generations(sessions.current).status(id)
-        }
+    val generations: GenerationSource = generationSource { api.generations(sessions.current) }
 
     suspend fun sendGoal(
         goal: String,
@@ -525,14 +519,10 @@ class OnboardingStore(
             Unit
         }
 
-    /**
-     * With a [goalId], the upload is that goal's source; without one, onboarding attaches it before the goal exists. A
-     * pasted text's [title] names it wherever it shows again.
-     */
+    /** A pasted text's [title] names it wherever it shows again. */
     suspend fun attachText(
         text: String,
         language: String,
-        goalId: UUID? = null,
         title: String? = null,
     ) = attach(
         CreateUploadRequest.CreateUploadRequestTextValue(
@@ -540,7 +530,6 @@ class OnboardingStore(
                 language = language,
                 kind = CreateUploadRequestText.Kind.TEXT,
                 text = text,
-                goalId = goalId,
                 title = title,
             ),
         ),
@@ -549,18 +538,17 @@ class OnboardingStore(
     suspend fun attachLink(
         url: String,
         language: String,
-        goalId: UUID? = null,
     ): WriteOutcome<AttachedSource> {
         val uri =
             try {
-                URI(url).takeIf { it.scheme == "http" || it.scheme == "https" }
+                URI(url)
             } catch (e: URISyntaxException) {
-                null
-            } ?: return WriteOutcome.Refused(Refusal.UnreadableLink)
+                return WriteOutcome.Refused(Refusal.UnreadableLink)
+            }
         val outcome =
             attach(
                 CreateUploadRequest.CreateUploadRequestLinkValue(
-                    CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri, goalId = goalId),
+                    CreateUploadRequestLink(language = language, kind = CreateUploadRequestLink.Kind.LINK, url = uri),
                 ),
             )
         return if (outcome == WriteOutcome.Refused(Refusal.Unsupported)) WriteOutcome.Refused(Refusal.UnreadableLink) else outcome
@@ -573,7 +561,6 @@ class OnboardingStore(
     suspend fun attachFile(
         file: PickedFile,
         language: String,
-        goalId: UUID? = null,
         guest: Boolean = false,
     ): WriteOutcome<AttachedSource> {
         val sent = if (file.isPhoto) withContext(Dispatchers.IO) { file.shrunkPhoto() } else file
@@ -598,7 +585,6 @@ class OnboardingStore(
                         language = language,
                         kind = CreateUploadRequestFile.Kind.FILE,
                         pathname = pathname,
-                        goalId = goalId,
                         fileName = sent.name,
                     ),
                 ),
@@ -723,14 +709,7 @@ class OnboardingStore(
         api.finishPlacement(it, goalId, fromScratch, attemptId, answered)
     }
 
-    /** A language goal's onboarding level test; each answer replies with its next step. */
-    val levelTests =
-        cache.keyed<String, LanguageLevelTest>(Audience.SignedIn, setOf(DataDomain.Goals)) { session, goalId ->
-            session?.let { api.levelTest(it, goalId) }
-        }
-
-    /** A level test taken from the plan, by its attempt. */
-    val levelTestAttempts =
+    private val levelTests =
         cache.keyed<LevelTestAttempt, LanguageLevelTest>(Audience.SignedIn, setOf(DataDomain.Goals)) { session, key ->
             session?.let { api.levelTest(it, key.goalId, key.attemptId) }
         }
@@ -739,7 +718,7 @@ class OnboardingStore(
     fun levelTest(
         goalId: String,
         attemptId: UUID?,
-    ) = attemptId?.let { levelTestAttempts[LevelTestAttempt(goalId, it)] } ?: levelTests[goalId]
+    ) = levelTests[LevelTestAttempt(goalId, attemptId)]
 
     suspend fun prepareLevelTest(goalId: String) = request { api.prepareLevelTest(it, goalId) }
 
@@ -837,10 +816,10 @@ val LanguageLevelTest.attemptId: UUID?
             is LanguageLevelTest.LanguageLevelTestReadyValue -> value.attemptId
         }
 
-/** A language goal's level test taken from the plan. */
+/** A language goal's level test: one taken from the plan by its [attemptId], or onboarding's without one. */
 data class LevelTestAttempt(
     val goalId: String,
-    val attemptId: UUID,
+    val attemptId: UUID?,
 )
 
 /**
@@ -953,8 +932,6 @@ private const val TOO_MANY_REQUESTS = 429
 private inline fun <reified T> JsonElement.decode(): T? =
     try {
         ApiJson.decodeFromJsonElement<T>(jsonObject)
-    } catch (e: SerializationException) {
-        null
     } catch (e: IllegalArgumentException) {
         null
     }

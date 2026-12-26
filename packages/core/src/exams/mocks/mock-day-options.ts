@@ -15,7 +15,6 @@ import {
   planWrittenTest,
 } from "./written-test-plan";
 
-type MockOption = MockOptionView;
 type Subject = ExamStructure["subjects"][number];
 
 function getDayObjectiveSections({
@@ -66,7 +65,7 @@ function listOptionSections({
 }: {
   outline: MockPlan;
   structure: ExamStructure | null;
-}): MockOption["sections"] {
+}): MockOptionView["sections"] {
   const sections = (structure?.mock?.sections ?? []).filter(
     (section) => section.day === outline.day,
   );
@@ -127,7 +126,7 @@ export function getFullDayOption({
   structure: ExamStructure | null;
   typed: readonly MockTypedPart[];
   unpicked: readonly UnpickedChoice[];
-}): MockOption {
+}): MockOptionView {
   const outline = outlineMock({
     day,
     essays: outlineWrittenPrompts({ day, structure }),
@@ -169,7 +168,7 @@ export function getFullDayOption({
   };
 }
 
-export function isWrittenDay(option: MockOption): boolean {
+export function isWrittenDay(option: MockOptionView): boolean {
   return (
     option.kind === "full" &&
     option.questions === 0 &&
@@ -186,12 +185,12 @@ export function listDayOptions({
   subjects,
   typed,
   unpicked,
-}: Omit<Parameters<typeof getFullDayOption>[0], "day">): MockOption[] {
+}: Omit<Parameters<typeof getFullDayOption>[0], "day">): MockOptionView[] {
   const days = getMockDays(structure);
   const shared = { listening, pace, speaking, structure, subjects, typed, unpicked };
 
   // A day's whole sitting is the only length a mock has: no paper is cut in half.
-  return days.flatMap<MockOption>((day) => {
+  return days.flatMap<MockOptionView>((day) => {
     const both = getFullDayOption({ ...shared, day });
     const parts = getDayWrittenParts({ day, structure });
 
@@ -205,7 +204,7 @@ export function listDayOptions({
       structure,
     });
 
-    const written: MockOption = {
+    const written: MockOptionView = {
       ...both,
       areas: [],
       covers: null,

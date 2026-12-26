@@ -10,6 +10,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.Dp
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.activities.LocalContentLocale
 import com.zoonk.android.feature.activities.choiceAnswer
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -35,6 +36,7 @@ import com.zoonk.android.feature.questions.isLongReading
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.rememberMoveFocus
+import com.zoonk.android.ui.format.formattingLocale
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 
 /** The action bar's main button, for a screen that hands it keyboard focus once its answer is complete. */
@@ -150,7 +152,10 @@ fun StepView(
     val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map)
 
     val checked = state.phase == LessonPhase.Feedback
-    CompositionLocalProvider(LocalStepChecked provides (checked && step.practice == null)) {
+    CompositionLocalProvider(
+        LocalStepChecked provides (checked && step.practice == null),
+        LocalContentLocale provides formattingLocale(language.languages.learner),
+    ) {
         when (val content = step.content) {
             is StepContent.Guess -> {
                 GuessHookView(step, content, answer, result, locked, actions, part, marking)

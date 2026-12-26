@@ -61,11 +61,10 @@ internal fun goalMindMaps(
     lessonGroups: List<String> = emptyList(),
     saved: List<String> = emptyList(),
     offer: String = """{"eligible":0,"needLessons":0,"startable":0,"stop":null}""",
-    firstTab: String = "chapters",
 ): GoalMindMaps =
     ApiJson.decodeFromString(
         """{"chapters":[${chapters.joinToString(",")}],"goal":{"id":"$GOAL","title":"Pass ENEM","displayName":"Pass ENEM"},
-           "createOffer":$offer,"firstTab":"$firstTab","lessonGroups":[${lessonGroups.joinToString(
+           "createOffer":$offer,"firstTab":"chapters","lessonGroups":[${lessonGroups.joinToString(
             ",",
         )}],"saved":[${saved.joinToString(",")}]}""",
     )
@@ -94,28 +93,21 @@ internal fun savedJson(
 internal fun lessonMindMapJson(
     number: Int,
     title: String,
-    saved: Boolean = false,
 ) = """
-    {"lessonId":"${mapLesson(number)}","position":$number,"saved":$saved,"title":"$title",
+    {"lessonId":"${mapLesson(number)}","position":$number,"saved":false,"title":"$title",
      "map":{"shape":"hub","ideas":[{"label":"Waves carry energy","text":"A wave moves energy from place to place, not matter."},
        {"label":"Pitch","text":"How often a wave repeats sets the pitch you hear."},{"label":"Loudness","text":"A taller wave sounds louder."}]}}
     """.trimIndent()
 
 internal fun chapterLessonMaps(
-    chapter: Int = 3,
     lessons: List<String> = listOf(lessonMindMapJson(1, "What a wave is"), lessonMindMapJson(2, "Pitch and frequency")),
 ): ChapterLessonMaps =
     ApiJson.decodeFromString(
-        """{"chapter":{"id":"${mapChapter(
-            chapter,
-        )}","position":$chapter,"title":"Waves and sound"},"lessons":[${lessons.joinToString(",")}]}""",
+        """{"chapter":{"id":"${mapChapter(3)}","position":3,"title":"Waves and sound"},"lessons":[${lessons.joinToString(",")}]}""",
     )
 
-internal fun chapterMindMap(
-    status: String,
-    image: Boolean = status == "ready",
-    lessonsToWrite: Int = 0,
-): ChapterMindMap = ApiJson.decodeFromString(mapJson(3, "Waves and sound", status, image, subject = null, lessonsToWrite = lessonsToWrite))
+internal fun chapterMindMap(status: String): ChapterMindMap =
+    ApiJson.decodeFromString(mapJson(3, "Waves and sound", status, subject = null))
 
 internal class FakeMindMapApi : MindMapApi {
     var lists = 0

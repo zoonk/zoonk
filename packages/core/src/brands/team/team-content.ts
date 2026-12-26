@@ -1,5 +1,13 @@
 import "server-only";
-import { type Filter, type TransactionClient, eq, matching, sql, tables } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type TransactionClient,
+  eq,
+  matching,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import {
@@ -9,22 +17,13 @@ import {
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
-import { TEAM_COURSE, endTeamStudy } from "./_utils/end-team-study";
+import { TEAM_COURSE, endTeamStudy, ownedByTeam } from "./_utils/end-team-study";
 
 const onlyId = { columns: { id: true } } as const;
 
-/** What only one company's team may open, by the columns every kind of content shares. */
-function ownedBy(organizationId: string) {
-  return {
-    organizationId,
-    ownerId: { isNull: true },
-    visibility: "private",
-  } satisfies Filter<"skills">;
-}
-
 function questionsOf(organizationId: string) {
   return {
-    OR: [{ teamOnly: true }, { skill: ownedBy(organizationId) }],
+    OR: [{ teamOnly: true }, { skill: ownedByTeam(organizationId) }],
     organizationId,
   } satisfies Filter<"items">;
 }
@@ -33,8 +32,8 @@ function questionsOf(organizationId: string) {
 async function listCacheTags(tx: TransactionClient, organizationId: string): Promise<string[]> {
   const [courses, chapters, lessons] = await Promise.all([
     tx.query.courses.findMany({ ...onlyId, where: { ...TEAM_COURSE, organizationId } }),
-    tx.query.chapters.findMany({ ...onlyId, where: ownedBy(organizationId) }),
-    tx.query.lessons.findMany({ ...onlyId, where: ownedBy(organizationId) }),
+    tx.query.chapters.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
+    tx.query.lessons.findMany({ ...onlyId, where: ownedByTeam(organizationId) }),
   ]);
 
   return [
@@ -78,7 +77,8 @@ async function moveKeyedRows(tx: TransactionClient, { from, to }: Move): Promise
 }
 
 /**
- * Plans nobody can open are put away, and come back paused, so nobody has more than they may study.
+ * Plans nobody can open are put away. The ones their learners had archived or completed come back so,
+ * and the others paused, so nobody has more than they may study.
  * Returns whose they are.
  */
 async function movePlans(
@@ -86,9 +86,12 @@ async function movePlans(
   { from, hides, to }: Move & { hides: boolean },
 ): Promise<string[]> {
   const goals = await tx.query.goals.findMany({
-    columns: { id: true, userId: true },
+    columns: { id: true, status: true, userId: true },
     where: { organizationId: from, primaryCourse: TEAM_COURSE },
   });
+
+  const idsWith = (status: Goal["status"]) =>
+    goals.flatMap((goal) => (goal.status === status ? [goal.id] : []));
 
   const goalIds = { in: goals.map((goal) => goal.id) };
 
@@ -102,10 +105,33 @@ async function movePlans(
     .set({ activeGoalId: null })
     .where(matching.userLearningProfiles({ activeGoalId: goalIds }));
 
+  if (hides) {
+    await tx
+      .update(tables.brandHandovers)
+      .set({ archivedGoalIds: idsWith("archived"), completedGoalIds: idsWith("completed") })
+      .where(eq(tables.brandHandovers.hiddenId, to));
+  }
+
   await tx
     .update(tables.goals)
     .set({ organizationId: to, status: hides ? "archived" : "paused" })
     .where(matching.goals({ id: goalIds }));
+
+  const handover = hides
+    ? null
+    : await tx.query.brandHandovers.findFirst({ where: { hiddenId: from } });
+
+  if (handover) {
+    await tx
+      .update(tables.goals)
+      .set({ status: "archived" })
+      .where(matching.goals({ id: { in: handover.archivedGoalIds }, organizationId: to }));
+
+    await tx
+      .update(tables.goals)
+      .set({ status: "completed" })
+      .where(matching.goals({ id: { in: handover.completedGoalIds }, organizationId: to }));
+  }
 
   return [...new Set(goals.map((goal) => goal.userId))];
 }
@@ -189,7 +215,7 @@ export async function deleteTeamContent(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<{ files: string[]; tags: string[] }> {
-  const own = ownedBy(organizationId);
+  const own = ownedByTeam(organizationId);
   const ofTeam = { ...TEAM_COURSE, organizationId } satisfies Filter<"courses">;
   const tags = await listCacheTags(tx, organizationId);
 

@@ -207,6 +207,8 @@ export async function resetBoundaries(): Promise<void> {
     sessionId: `gpt-${crypto.randomUUID()}`,
   }));
 
+  session.getSession.mockResolvedValue(null);
+
   nextHeaders.cookies.mockImplementation(async () => new Map());
   nextHeaders.headers.mockImplementation(async () => new Headers());
 

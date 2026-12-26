@@ -6,6 +6,7 @@ import {
   recordGoalRebuildSaved,
 } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { prepareCourseGoalPlan } from "@zoonk/core/goals/prepare-course-goal-plan";
+import { toProvenanceData } from "@zoonk/core/library/_utils/library-rows";
 import { orderGoalCourses } from "@zoonk/core/library/curriculum/goal-course-bands";
 import { toGoalPlanGraph } from "@zoonk/core/library/curriculum/goal-plan-graph";
 import { linkResolvedCourseEdition } from "@zoonk/core/library/curriculum/link-resolved-course-edition";
@@ -58,12 +59,7 @@ function toGraphPlan({
     graph: toGoalPlanGraph({ courseIdsByKey, graph, idsByKey }),
     platform,
     primaryCourseId: primary ? courseIdsByKey[primary.key] : undefined,
-    provenance: {
-      generatedAt: new Date(provenance.generatedAt),
-      model: provenance.model,
-      promptVersion: provenance.promptVersion,
-      runId: provenance.runId,
-    },
+    provenance: toProvenanceData(provenance),
   };
 }
 

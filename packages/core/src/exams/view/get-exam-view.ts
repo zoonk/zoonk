@@ -2,7 +2,7 @@ import "server-only";
 import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getAllowance } from "../../entitlements/get-allowance";
+import { readOwnExamPrep } from "../../entitlements/_utils/own-exam-prep";
 import { areLiveCallsAvailable } from "../../language/conversations/_utils/live-call-providers";
 import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -12,7 +12,7 @@ import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { readStudyDayCount } from "../../learner/facts/study-days";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPassMarks } from "../../library/exams/pass-marks";
-import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
+import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
@@ -126,29 +126,18 @@ function readTargetScore(details: unknown): string | null {
   return typeof target === "string" && target.trim() ? target.trim() : null;
 }
 
-const STATED_SCORINGS: ReadonlySet<string> = new Set([
-  "itemResponseTheory",
-  "raw",
-  "wrongCancelsRight",
-]);
-
-function isScoringStated(structure: ExamStructure | null): boolean {
-  const method = structure?.mock?.scoring.method;
-  return method !== undefined && STATED_SCORINGS.has(method);
-}
-
 function getScoringRule(structure: ExamStructure | null): ExamView["scoring"]["rule"] {
-  if (!isScoringStated(structure)) {
-    return null;
-  }
-
   const method = structure?.mock?.scoring.method;
 
   if (method === "itemResponseTheory") {
     return "irt";
   }
 
-  return getWrongPenalty(structure) > 0 ? "net" : "raw";
+  if (method === "raw" || method === "wrongCancelsRight") {
+    return getWrongPenalty(structure) > 0 ? "net" : "raw";
+  }
+
+  return null;
 }
 
 function toNoticeScale(structure: ExamStructure | null): ExamView["scoring"]["noticeScale"] {
@@ -182,9 +171,7 @@ export async function getExamView({
   }
 
   const [blueprint, now, plan] = await Promise.all([
-    goal.examBlueprintId
-      ? readLearnerExamBlueprint({ blueprintId: goal.examBlueprintId, language: goal.language })
-      : null,
+    readGoalBlueprint(goal),
     getRequestInstant(),
     readSavedPlan(userId, goalId),
   ]);
@@ -205,12 +192,12 @@ export async function getExamView({
 
   const scale = getExamScale({ blueprint, goal });
 
-  const [inputs, allowance] = await Promise.all([
+  const [inputs, examPrep] = await Promise.all([
     readPreparationInputs(userId, goalId),
-    getAllowance(),
+    readOwnExamPrep(),
   ]);
 
-  const { includesMockExams } = getExamPrepAccess({ examPrep: allowance?.examPrep ?? null, goal });
+  const { includesMockExams } = getExamPrepAccess({ examPrep, goal });
 
   const [
     map,
@@ -249,6 +236,8 @@ export async function getExamView({
     readStudyDayCount(userId, goalId),
   ]);
 
+  const rule = getScoringRule(structure);
+
   return {
     exam: {
       ...colorExamViewAreas({
@@ -282,9 +271,9 @@ export async function getExamView({
         method: getMockScoring({ blueprint, goal, structure }),
         note: structure?.mock?.scoring.description ?? null,
         noticeScale: toNoticeScale(structure),
-        rule: getScoringRule(structure),
+        rule,
         scale,
-        stated: isScoringStated(structure),
+        stated: rule !== null,
         wrongPenalty: getWrongPenalty(structure),
       },
       sessionsDone,

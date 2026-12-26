@@ -1,6 +1,8 @@
 import { type Task, type TaskCodeChecks } from "@/lib/types";
+import { usesAny } from "@/lib/words";
 import { type BrandAnswer, findPathFlaws } from "@zoonk/ai/tasks/brands/brand-answer-rules";
 import { type WriteTeamPathParams, writeTeamPath } from "@zoonk/ai/tasks/brands/write-team-path";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { checkBrandPath } from "../_fixtures/check-brand-path";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 import { TEST_CASES, type TeamPathExpected } from "./test-cases";
@@ -11,10 +13,10 @@ const checkPath: TaskCodeChecks<TeamPathExpected> = (run) => {
     findFlaws: ({ lessons }) => findPathFlaws({ lessons, max: 10, min: 2 }),
   });
 
-  const text = run.output.toLowerCase();
+  const text = collectJsonStrings(JSON.parse(run.output)).join("\n");
   const says = run.testCase.expected?.says ?? [];
 
-  const missing = says.filter((words) => words.every((word) => !text.includes(word.toLowerCase())));
+  const missing = says.filter((words) => !usesAny(text, words));
 
   return {
     ...checked,

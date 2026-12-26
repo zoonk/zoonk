@@ -20,7 +20,7 @@ export default async function Store() {
     getExtracted("marketing"),
     getAppLocale(),
     getCallStory({ completed: false }),
-    getMockReviewStory("percent"),
+    getMockReviewStory(),
     getDuelStory({ won: false }),
   ]);
 
@@ -128,7 +128,7 @@ export default async function Store() {
       },
       following: { lessons: 3, title: lessons[2] },
       lessonsTotal: 9,
-    }).next,
+    }),
     title,
   }));
 

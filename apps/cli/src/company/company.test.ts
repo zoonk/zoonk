@@ -107,4 +107,33 @@ describe("zoonk brand", () => {
 
     expect(sent).toHaveLength(before);
   });
+
+  it("sends a monthly limit as a number, and never reads a blank one as no limit", async () => {
+    const { run, sent } = await companyLine(["halden-bikes"]);
+
+    await run("brand", "limit", "--limit-cents", "7500");
+
+    expect(sent.at(-1)).toStrictEqual({
+      body: '{"limitCents":7500}',
+      method: "POST",
+      url: "/v1/companies/halden-bikes/monthly-limit",
+    });
+
+    await run("brand", "limit", "--limit-cents", "0");
+
+    expect(sent.at(-1)?.body).toBe('{"limitCents":0}');
+
+    const before = sent.length;
+
+    await expect(run("brand", "limit", "--limit-cents", "")).resolves.toMatchObject({
+      code: 2,
+      error: expect.stringContaining("--limit-cents takes a whole number"),
+    });
+
+    await expect(run("brand", "limit", "--limit-cents", "75.50")).resolves.toMatchObject({
+      code: 2,
+    });
+
+    expect(sent).toHaveLength(before);
+  });
 });

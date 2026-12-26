@@ -16,10 +16,10 @@ export function getNotPlannedReason({
   hasSkills: boolean;
   /** Every skill that teaches it is one the learner showed they know: practice keeps it in. */
   known?: boolean;
-  /** Every skill that teaches it is one of a subject's basics the plan starts past. */
+  /** Every skill they have yet to learn is one of a subject's basics the plan starts past. */
   pastBasics?: boolean;
   skipped: boolean;
-  /** Every skill that teaches it is a base the learner chose to skip. */
+  /** Every skill they have yet to learn is a base they chose to skip. */
   skippedBase?: boolean;
 }): NotPlannedReason | null {
   if (skipped) {
@@ -38,19 +38,17 @@ export function getNotPlannedReason({
     return "skippedBase";
   }
 
-  const absent = "missing";
-  return pastBasics ? "pastBasics" : absent;
+  return pastBasics ? "pastBasics" : "missing";
 }
 
-/** Set-aside lessons count as neither studied nor known. */
-function getTopicStatus(items: readonly SyllabusItem[], deferred = false): SyllabusTopic["status"] {
+function getTopicStatus(items: readonly SyllabusItem[]): SyllabusTopic["status"] {
   const done = items.filter((item) => isWorkFinished(item.status)).length;
 
-  if (!deferred && items.every((item) => getWorkProgress(item.status) === "testedOut")) {
+  if (items.every((item) => getWorkProgress(item.status) === "testedOut")) {
     return "known";
   }
 
-  if (!deferred && done === items.length) {
+  if (done === items.length) {
     return "studied";
   }
 
@@ -121,15 +119,15 @@ export function buildTopic({
   const lessons = own.length > 0 ? items.own : items.all;
   const taught = lessons.filter((item) => item.skillId && skillIds.has(item.skillId));
 
-  const known = teaching.every((skill) => knownSkillIds.has(skill.skillId));
+  const toLearn = teaching.filter((skill) => !knownSkillIds.has(skill.skillId));
 
   const reason = getNotPlannedReason({
     hasItems: taught.length > 0,
     hasSkills: teaching.length > 0,
-    known,
-    pastBasics: teaching.every((skill) => pastBasicsSkillIds.has(skill.skillId)),
+    known: toLearn.length === 0,
+    pastBasics: toLearn.every((skill) => pastBasicsSkillIds.has(skill.skillId)),
     skipped,
-    skippedBase: teaching.every((skill) => skippedBaseIds.has(skill.skillId)),
+    skippedBase: toLearn.every((skill) => skippedBaseIds.has(skill.skillId)),
   });
 
   const studied = taught.filter((item) => isWorkFinished(item.status));

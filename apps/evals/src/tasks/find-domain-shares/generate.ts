@@ -10,6 +10,7 @@ import {
   type ExamStructure,
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { applyDomainShares, listShareSubjects } from "@zoonk/core/library/exams/domain-shares";
+import { EMPTY_BLUEPRINT_CONTENT } from "@zoonk/core/library/exams/empty-blueprint-content";
 import { normalizeString } from "@zoonk/utils/string";
 import { type EvalDocument, loadDocument } from "../extract-exam-blueprint/generate";
 
@@ -54,18 +55,9 @@ function toStructure(subjects: readonly ShareSubject[]): ExamStructure {
 
 function toContent(input: DomainSharesEvalInput): BlueprintContent {
   return {
-    edition: {
-      check: null,
-      citations: [],
-      dates: [],
-      noticeUrl: null,
-      questionCount: null,
-      sourceHash: "eval",
-      timeZone: null,
-      year: null,
-    },
+    ...EMPTY_BLUEPRINT_CONTENT,
+    edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, sourceHash: "eval" },
     structure: "reading" in input ? input.reading : toStructure(input.subjects),
-    topicFrequency: [],
   };
 }
 

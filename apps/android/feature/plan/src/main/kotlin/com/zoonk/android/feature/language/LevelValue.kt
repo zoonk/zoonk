@@ -23,7 +23,6 @@ import com.zoonk.api.models.LanguageProgress
 fun LevelValue(
     progress: LanguageProgress,
     style: TextStyle,
-    modifier: Modifier = Modifier,
 ) {
     val label = progress.level?.label ?: stringResource(R.string.stats_not_yet)
     val goal = progress.target?.let { stringResource(R.string.language_level_goal, it.label) }
@@ -36,7 +35,7 @@ fun LevelValue(
                 append(label)
                 progress.target?.let { withStyle(quiet) { append(" → ${it.label}") } }
             },
-        modifier = modifier.clearAndSetSemantics { text = spoken },
+        modifier = Modifier.clearAndSetSemantics { text = spoken },
         style = if (progress.level == null) MaterialTheme.typography.titleMedium else style,
     )
 }

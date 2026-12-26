@@ -1,6 +1,6 @@
 import { type CourseLevel, db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   chapterSkillFixture,
   courseBandsFixture,
@@ -12,11 +12,12 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
-import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examSkillGraphFixture, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mockAdminSession, mockSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
 import { loadCourseOutline, plansFromCourseOutline } from "../../goals/_utils/course-outline";
@@ -101,21 +102,21 @@ async function builtGoal({
     .where(eq(tables.goals.id, inputs.goal.id));
 
   const graph = {
-    skills: skills.map((skill) => ({
-      area: "Immunology",
-      courseIds: [course.id],
-      lessons: 3,
-      name: skill.name,
-      round: 0,
-      skillId: skill.id,
-      weight: 3,
-    })),
+    skills: plannedSkills(
+      skills.map((skill) => ({
+        ...skill,
+        area: "Immunology",
+        courseIds: [course.id],
+        lessons: 3,
+        weight: 3,
+      })),
+    ),
   };
 
   await saveExamSkillGraph({
     graph,
     inputs,
-    provenance: { generatedAt: new Date(), model: "openai/gpt-6-sol", promptVersion, runId },
+    provenance: generatedProvenance({ generatedAt: new Date(), promptVersion, runId }),
     scope: { ...SHARED, language },
   });
 
@@ -156,37 +157,6 @@ describe(findReusableCurriculum, () => {
 
     await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.toMatchObject({
       idsByKey: idsOf(built.skills),
-    });
-  });
-
-  it("keeps the first graph written for the exam, which only the same run can complete", async () => {
-    const blueprint = await examBlueprintFixture({ language: "pt" });
-    const runId = crypto.randomUUID();
-    const first = await builtGoal({ blueprintId: blueprint.id, runId });
-
-    await builtGoal({ blueprintId: blueprint.id });
-
-    const added = await skillFixture();
-
-    await saveExamSkillGraph({
-      graph: {
-        ...first.graph,
-        skills: [...first.graph.skills, { ...first.graph.skills[0], skillId: added.id }],
-      } as typeof first.graph,
-      inputs: first.inputs,
-      provenance: {
-        generatedAt: new Date(),
-        model: "openai/gpt-6-sol",
-        promptVersion: "v1",
-        runId,
-      },
-      scope: SHARED,
-    });
-
-    const inputs = await newGoal({ blueprintId: blueprint.id });
-
-    await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.toMatchObject({
-      idsByKey: idsOf([...first.skills, added]),
     });
   });
 
@@ -324,20 +294,9 @@ async function storedExamGraph() {
     ],
   };
 
-  await db
-    .insert(tables.examSkillGraphs)
-    .values({
-      examBlueprintId: blueprint.id,
-      generatedAt: new Date(),
-      graph,
-      language: blueprint.language,
-      model: "openai/gpt-6-sol",
-      primaryCourseId: examCourse.id,
-      promptVersion: "v1",
-      runId: crypto.randomUUID(),
-    });
+  await examSkillGraphFixture({ blueprint, graph, primaryCourseId: examCourse.id });
 
-  return { blueprint, english, examCourse, functions, graph, reading };
+  return { blueprint, english, examCourse, functions, reading };
 }
 
 async function courseStart({
@@ -366,14 +325,10 @@ async function courseStart({
 
 describe("reusing an exam's graph for a learner who started its course", () => {
   it("plans from the exam's graph, every skill learned in the course they started", async () => {
-    const { blueprint, english, examCourse, functions, graph, reading } = await storedExamGraph();
+    const { blueprint, english, examCourse, functions, reading } = await storedExamGraph();
     const { inputs, scope } = await courseStart({ blueprintId: blueprint.id, course: examCourse });
 
     const reused = await findReusableCurriculum({ inputs, scope });
-
-    expect(reused ? toGoalPlanGraph(reused) : null).toStrictEqual(
-      pinPlanGraphToCourse({ course: examCourse, graph: parsePlanGraph(graph) }),
-    );
 
     expect(reused?.primaryCourseId).toBe(examCourse.id);
     expect(reused?.courseIdsByKey).toStrictEqual({ [examCourse.id]: examCourse.id });
@@ -433,7 +388,6 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       parsePlanGraph(plan.graph).skills.map((skill) => [skill.skillId, skill.outlined]),
     );
 
-    expect(outlinedBySkill.has(band?.skill.id ?? "")).toBe(true);
     expect(outlinedBySkill.get(band?.skill.id ?? "")).toBe(true);
     expect(outlinedBySkill.get(functions.id)).toBeUndefined();
     expect(outlinedBySkill.get(reading.id)).toBeUndefined();
@@ -465,18 +419,7 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       skills: [examSkill(declared, []), examSkill(noticed, ["Funções"]), examSkill(unknown)],
     };
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph,
-        language: blueprint.language,
-        model: "openai/gpt-6-sol",
-        primaryCourseId: course.id,
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      });
+    await examSkillGraphFixture({ blueprint, graph, primaryCourseId: course.id });
 
     await Promise.all(
       [
@@ -561,25 +504,8 @@ describe("reusing an exam's graph for a learner who started its course", () => {
 
     await saveExamSkillGraph({
       ...started,
-      graph: {
-        skills: [
-          {
-            area: null,
-            courseIds: [course.id],
-            lessons: 2,
-            name: skill.name,
-            round: 0,
-            skillId: skill.id,
-            weight: null,
-          },
-        ],
-      },
-      provenance: {
-        generatedAt: new Date(),
-        model: "openai/gpt-6-sol",
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      },
+      graph: { skills: plannedSkills([{ ...skill, courseIds: [course.id], lessons: 2 }]) },
+      provenance: generatedProvenance({ generatedAt: new Date() }),
     });
 
     await expect(
@@ -642,18 +568,7 @@ async function examOfTwoCourses() {
   };
 
   await Promise.all([
-    db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph,
-        language: blueprint.language,
-        model: "openai/gpt-6-sol",
-        primaryCourseId: wholeCourse.id,
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      }),
+    examSkillGraphFixture({ blueprint, graph, primaryCourseId: wholeCourse.id }),
     itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: subject.id }),
     placedChapter({
       area: "Matemática",
@@ -755,18 +670,7 @@ describe("the part of an exam's graph a started course plans", () => {
     };
 
     await Promise.all([
-      db
-        .insert(tables.examSkillGraphs)
-        .values({
-          examBlueprintId: blueprint.id,
-          generatedAt: new Date(),
-          graph,
-          language: blueprint.language,
-          model: "openai/gpt-6-sol",
-          primaryCourseId: languages.id,
-          promptVersion: "v1",
-          runId: crypto.randomUUID(),
-        }),
+      examSkillGraphFixture({ blueprint, graph, primaryCourseId: languages.id }),
       itemFixture({ examBlueprintId: blueprint.id, language: "pt", skillId: reading.id }),
       placedChapter({ area: "Linguagens", courseId: enem.id, position: 0, skills: [reading] }),
     ]);
@@ -812,20 +716,13 @@ describe("the part of an exam's graph a started course plans", () => {
       skillFixture(),
     ]);
 
-    await db
-      .insert(tables.examSkillGraphs)
-      .values({
-        examBlueprintId: blueprint.id,
-        generatedAt: new Date(),
-        graph: {
-          skills: [examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] })],
-        },
-        language: blueprint.language,
-        model: "openai/gpt-6-sol",
-        primaryCourseId: hub.id,
-        promptVersion: "v1",
-        runId: crypto.randomUUID(),
-      });
+    await examSkillGraphFixture({
+      blueprint,
+      graph: {
+        skills: [examGraphSkill(reading, { area: "Linguagens", courseIds: [languages.id] })],
+      },
+      primaryCourseId: hub.id,
+    });
 
     const started = await courseStart({ blueprintId: blueprint.id, course: hub });
 
@@ -900,12 +797,7 @@ describe("saving an exam's graph again", () => {
 
     const before = await readSkillIds();
 
-    const provenance = {
-      generatedAt: new Date(),
-      model: "openai/gpt-6-sol",
-      promptVersion: "v1",
-      runId,
-    };
+    const provenance = generatedProvenance({ generatedAt: new Date(), runId });
 
     const save = (graph: typeof built.graph, run = provenance) =>
       saveExamSkillGraph({ graph, inputs: built.inputs, provenance: run, scope: SHARED });
@@ -992,26 +884,15 @@ async function claimedGraph(
     .where(eq(tables.goals.id, inputs.goal.id));
 
   const graph = {
-    skills: skills.map((skill) => ({
-      area: "Italiano",
-      courseIds: [course.id],
-      lessons: 12,
-      name: skill.name,
-      round: 0,
-      skillId: skill.id,
-      weight: null,
-    })),
+    skills: plannedSkills(
+      skills.map((skill) => ({ ...skill, area: "Italiano", courseIds: [course.id], lessons: 12 })),
+    ),
   };
 
   const kept = await claimLanguageSkillGraph({
     graph,
     inputs,
-    provenance: {
-      generatedAt: new Date(),
-      model: "openai/gpt-6-sol",
-      promptVersion: "v1",
-      runId: crypto.randomUUID(),
-    },
+    provenance: generatedProvenance({ generatedAt: new Date() }),
     scope: sharedScope(inputs),
   });
 

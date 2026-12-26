@@ -1,8 +1,9 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { Page, PageHeader, PageHeaderContent, PageTitle } from "../_components/page";
+import { Page } from "../_components/page";
 import { PageWithAside } from "../shell/learn-shell";
+import { TodayPageHeader } from "./today-at-rest";
 import { TODAY_ASIDE_CLASS, TODAY_MAIN_CLASS } from "./today-layout";
 
 /**
@@ -20,11 +21,7 @@ export function TodayShell() {
     >
       <Page>
         <div className={TODAY_MAIN_CLASS}>
-          <PageHeader>
-            <PageHeaderContent className="w-full">
-              <PageTitle>{t("Today")}</PageTitle>
-            </PageHeaderContent>
-          </PageHeader>
+          <TodayPageHeader title={t("Today")} />
         </div>
       </Page>
     </PageWithAside>

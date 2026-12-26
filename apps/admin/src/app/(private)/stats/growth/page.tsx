@@ -1,24 +1,11 @@
 import { type Metadata } from "next";
-import { Suspense } from "react";
-import {
-  StatsExplorerPageSkeleton,
-  StatsExplorerSkeleton,
-} from "../_components/stats-explorer-layout";
-import { StatsExplorerRoute } from "../_components/stats-explorer-route";
+import { StatsMetricsPage } from "../_components/stats-metrics-page";
 import { GrowthMetrics } from "./growth-metrics";
 
 export const metadata: Metadata = { title: "Growth Stats" };
 
 export default function GrowthPage({ searchParams }: PageProps<"/stats/growth">) {
   return (
-    <Suspense fallback={<StatsExplorerPageSkeleton />}>
-      <StatsExplorerRoute path="/stats/growth" searchParams={searchParams}>
-        {({ periodQuery, selectedView, statsPeriod }) => (
-          <Suspense fallback={<StatsExplorerSkeleton />} key={`${selectedView.id}-${periodQuery}`}>
-            <GrowthMetrics statsPeriod={statsPeriod} view={selectedView} />
-          </Suspense>
-        )}
-      </StatsExplorerRoute>
-    </Suspense>
+    <StatsMetricsPage metrics={GrowthMetrics} path="/stats/growth" searchParams={searchParams} />
   );
 }

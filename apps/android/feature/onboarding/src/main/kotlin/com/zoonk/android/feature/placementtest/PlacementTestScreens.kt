@@ -42,7 +42,6 @@ import com.zoonk.android.feature.onboarding.setup.LocalSetupLayout
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
-import com.zoonk.android.feature.onboarding.start.OnboardingSubject
 import com.zoonk.android.feature.plan.PathStageRowContent
 import com.zoonk.android.feature.plan.lessonsSkippedLine
 import com.zoonk.android.feature.plan.nestedRowsIndent
@@ -51,6 +50,7 @@ import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -87,7 +87,6 @@ internal data class OfferCard(
     val minutes: Int? = null,
 )
 
-/** "First lesson": the other way to start, by the lesson's name where onboarding knows it. */
 @Composable
 internal fun firstLessonCard(title: String?) =
     OfferCard(TestRow.FirstLesson, stringResource(R.string.placementtest_first_lesson), LearnKind.Lesson, line = title)
@@ -254,8 +253,8 @@ private fun CourseLine(course: PlacementTestPhase.Course) {
 /**
  * Main's `PlacementResult`: where the course's test starts the learner. The chapter of the next lesson, or
  * its stage while that has no name yet, is the title under "You start here", over the course's bar, how much of it was skipped and the lesson that's next. A result that exists before the plan does has no line to draw
- * and says only where they start. A sentence shows only for what the picture can't: lessons Undo put back, or skips
- * held until tomorrow. A saved result opened again from the plan offers a new test ([onRetake]) while one can start.
+ * and says only where they start. A sentence shows only for what the picture can't: lessons Undo put back.
+ * A saved result opened again from the plan offers a new test ([onRetake]) while one can start.
  */
 @Composable
 internal fun ColumnScope.PlacementResult(
@@ -264,8 +263,6 @@ internal fun ColumnScope.PlacementResult(
     onAction: () -> Unit,
     undo: PlacementUndoViewModel? = null,
     busy: Boolean = false,
-    pressed: Pressed? = null,
-    failed: Boolean = false,
     onRetake: (() -> Unit)? = null,
 ) {
     val restored = undo?.restoredLessons
@@ -276,15 +273,10 @@ internal fun ColumnScope.PlacementResult(
         // Where the learner starts, with its line and what was skipped, reads as one group; the next lesson is a step apart.
         Column(verticalArrangement = Arrangement.spacedBy(PLACE_GAP)) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                place?.let { OnboardingSubject(stringResource(R.string.placementtest_you_start_here)) }
+                place?.let { Eyebrow(stringResource(R.string.placementtest_you_start_here)) }
                 OnboardingHeading(
                     title = place ?: lessonsSkippedLine(if (undone) 0 else result.lessonsSkipped),
-                    description =
-                        when {
-                            restored != null -> restoredLessonsLine(restored)
-                            result.heldUntilTomorrow && result.lessonsSkipped == 0 -> stringResource(R.string.placementtest_retake_tomorrow)
-                            else -> null
-                        },
+                    description = restored?.let { restoredLessonsLine(it) },
                     announceDescription = undone,
                 )
             }
@@ -296,10 +288,10 @@ internal fun ColumnScope.PlacementResult(
             LinkButton(
                 stringResource(R.string.placementtest_take_test_again),
                 onClick = it,
-                enabled = !busy && pressed == null && undo?.saving != true,
+                enabled = !busy && undo?.saving != true,
             )
         }
-        TestActions(action, onAction, busy = busy || pressed == Pressed.Main, enabled = !busy && pressed == null, failed, undo)
+        TestActions(action, onAction, busy, undo)
     }
 }
 
@@ -325,12 +317,9 @@ private val PLACE_GAP = 16.dp
 @Composable
 internal fun ColumnScope.TestOutcome(
     title: String,
-    lead: String?,
     action: String,
     onAction: () -> Unit,
     busy: Boolean = false,
-    enabled: Boolean = true,
-    failed: Boolean = false,
     undo: PlacementUndoViewModel? = null,
     spokenTitle: String? = null,
     content: @Composable ColumnScope.() -> Unit = {},
@@ -339,12 +328,12 @@ internal fun ColumnScope.TestOutcome(
         val restored = undo?.restoredLessons
         OnboardingHeading(
             if (restored != null) lessonsSkippedLine(0) else title,
-            if (restored != null) restoredLessonsLine(restored) else lead,
+            restored?.let { restoredLessonsLine(it) },
             announceDescription = restored != null,
             spokenTitle = spokenTitle.takeIf { restored == null },
         )
         content()
-        TestActions(action, onAction, busy, enabled, failed, undo)
+        TestActions(action, onAction, busy, undo)
     }
 }
 
@@ -353,16 +342,13 @@ private fun TestActions(
     action: String,
     onAction: () -> Unit,
     busy: Boolean,
-    enabled: Boolean,
-    failed: Boolean,
-    undo: PlacementUndoViewModel? = null,
+    undo: PlacementUndoViewModel?,
 ) {
     val undoFailure = if (undo?.failed == true) stringResource(R.string.plan_undo_failed) else null
     OnboardingActions(note = undoFailure?.let { { BarError(it) } }) {
-        FinishFailed(failed)
         TaskActions { main ->
-            PlacementUndoButton(undo, enabled = enabled && !busy)
-            Button(busy = busy, onClick = onAction, modifier = main, enabled = enabled && undo?.saving != true) { Text(action) }
+            PlacementUndoButton(undo, enabled = !busy)
+            Button(busy = busy, onClick = onAction, modifier = main, enabled = !busy && undo?.saving != true) { Text(action) }
         }
     }
 }

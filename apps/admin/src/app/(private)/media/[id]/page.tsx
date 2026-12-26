@@ -7,18 +7,17 @@ import {
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
+import { WrittenBySection } from "@/components/provenance";
 import { type AdminMediaAsset, getMedia } from "@/data/media/get-media";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
+import { readRecord } from "@/lib/read-record";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { formatMediaUsage } from "../_utils/media-format";
 import { MediaPreview } from "../media-preview";
-import { MediaDetails, MediaPrompt, MediaWrittenBy } from "./media-overview";
+import { MediaDetails, MediaPrompt } from "./media-overview";
 import { MediaUsage } from "./media-usage";
 
 /** A picture has no name of its own: it is named by the first lesson that shows it. */
@@ -41,10 +40,8 @@ const MEDIA_TABS = [
 
 export default function MediaDetailPage({ params, searchParams }: PageProps<"/media/[id]">) {
   return (
-    <AdminDetailPage>
-      <Suspense fallback={<MediaDetailSkeleton />}>
-        <MediaDetailContent params={params} searchParams={searchParams} />
-      </Suspense>
+    <AdminDetailPage fallback={<MediaDetailSkeleton />}>
+      <MediaDetailContent params={params} searchParams={searchParams} />
     </AdminDetailPage>
   );
 }
@@ -53,15 +50,7 @@ async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[i
   const timeZone = await getAdminTimeZone();
   const [{ id }, query] = await Promise.all([params, searchParams]);
 
-  if (!isUuid(id)) {
-    notFound();
-  }
-
-  const asset = await getMedia(id);
-
-  if (!asset) {
-    notFound();
-  }
+  const asset = await readRecord({ id, load: getMedia });
 
   const tab = readAdminTab({ tabs: MEDIA_TABS, value: query.tab });
 
@@ -99,7 +88,7 @@ async function MediaDetailContent({ params, searchParams }: PageProps<"/media/[i
         ) : null}
 
         {tab === "made" ? (
-          <AdminDetailColumns aside={<MediaWrittenBy asset={asset} />}>
+          <AdminDetailColumns aside={<WrittenBySection provenance={asset} title="Made by" />}>
             <MediaPrompt asset={asset} />
           </AdminDetailColumns>
         ) : null}

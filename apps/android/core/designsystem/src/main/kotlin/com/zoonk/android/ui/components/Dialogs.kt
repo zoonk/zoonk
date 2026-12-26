@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -27,6 +28,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import com.zoonk.android.R
 import com.zoonk.android.app.HoldsWork
 import com.zoonk.android.ui.scaffold.HoldUntilFoldsRead
 import com.zoonk.android.ui.scaffold.pageFold
@@ -99,9 +101,6 @@ fun DatePickerDialog(
 @Composable
 fun TimeOfDayDialog(
     initial: LocalTime,
-    title: String,
-    confirmLabel: String,
-    dismissLabel: String,
     onPick: (LocalTime) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -117,10 +116,10 @@ fun TimeOfDayDialog(
                     onPick(LocalTime.of(state.hour, state.minute))
                     onDismiss()
                 },
-            ) { Text(confirmLabel) }
+            ) { Text(stringResource(R.string.reminders_save)) }
         },
-        title = { BalancedTitle { Text(title) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
+        title = { BalancedTitle { Text(stringResource(R.string.reminders_time_title)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.reminders_cancel)) } },
     ) {
         WindowAt(place)
         val colors = MaterialTheme.colorScheme

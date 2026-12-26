@@ -2,11 +2,9 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
-import { type Page, expect, test } from "./fixtures";
+import { expect, test } from "./fixtures";
 import { stopRuns } from "./generation-run";
-import { personalizeGoal, reachGoalOverview } from "./onboarding-fixtures";
-
-type Understanding = Parameters<typeof goalUnderstandingFixture>[0]["result"];
+import { QUANTUM, personalizeGoal, reachGoalOverview, sendGoal } from "./onboarding-fixtures";
 
 const DRAFT_URL = /\/start\?draft=[0-9a-f-]{36}$/u;
 
@@ -16,28 +14,9 @@ function uniqueWords(words: string) {
   return `${words} ${uniqueTag()}`;
 }
 
-async function sendGoal(page: Page, goal: string) {
-  await page.goto("/start");
-  await page.getByRole("textbox", { name: "I want to" }).fill(goal);
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
-}
-
 async function findDraft(prompt: string) {
   return db.query.onboardingDrafts.findFirst({ where: { prompt } }).then(foundRow);
 }
-
-const QUANTUM: Understanding = {
-  goals: [
-    {
-      countryDependent: false,
-      kind: "learn",
-      subject: "quantum physics",
-      subjectIsDiscipline: true,
-      title: "Understand quantum physics",
-    },
-  ],
-  route: "goals",
-};
 
 test.describe("Sending a goal", () => {
   test("a link with a goal only fills the box: nothing is read until the learner sends it", async ({

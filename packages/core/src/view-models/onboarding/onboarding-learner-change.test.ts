@@ -1,31 +1,26 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { goalUnderstandingFixture } from "@zoonk/testing/fixtures/goal-understandings";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
   LEARNER_LOCK,
   holdLearnerLock,
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
-import { mockSession } from "../../_test-utils/mock-session";
+import { signInLearner } from "../../_test-utils/sign-in-learner";
 import {
   completeUnderstandingDraft,
   failUnderstandingDraft,
   recordUnderstandingRun,
 } from "./goal-understanding-run";
 import { prepareGoalUnderstandingRun } from "./prepare-goal-understanding-run";
-import { revisePathOnboardingDraft } from "./revise-onboarding-draft";
+import { reviseOnboardingDraft } from "./revise-onboarding-draft";
 import { startGoalUnderstanding } from "./start-goal-understanding";
 
 async function setup() {
-  const user = await userFixture();
-  const goal = await goalFixture({ userId: user.id });
-  const plan = await planFixture({ goalId: goal.id });
-  mockSession(user.id);
-  return { plan, user };
+  const user = await signInLearner();
+  return { user };
 }
 
 describe("onboarding writes", () => {
@@ -63,7 +58,7 @@ describe("onboarding writes", () => {
               understanding: { route: "unsafe" },
             });
           case "revise":
-            return revisePathOnboardingDraft({
+            return reviseOnboardingDraft({
               draftId: draft.id,
               edit: { field: "displayName", goal: 0, value: "Physics" },
             });
@@ -119,11 +114,11 @@ describe("onboarding writes", () => {
     const pid = await holder.pid;
 
     const edits = Promise.all([
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "displayName", goal: 0, value: "Physics" },
       }),
-      revisePathOnboardingDraft({
+      reviseOnboardingDraft({
         draftId: draft.id,
         edit: { field: "title", goal: 0, value: "Physics at work" },
       }),

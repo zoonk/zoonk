@@ -43,8 +43,6 @@ export function withOnboardingMissions(
     : [...beats.slice(0, index), ...moments, ...beats.slice(index)];
 }
 
-type DoneBeat = Extract<StoryBeat, { kind: "done" }>;
-
 /** What a result earned, as the fields a result with no story of its own carries. */
 type EarnedResult = {
   ceremony: { id: string; key: string; kind: string; shownAt?: string | null } | null;
@@ -63,22 +61,13 @@ type EarnedResult = {
   week?: Extract<StoryBeat, { kind: "week" }> | null;
 };
 
-/** What a result said before it carried a story, which a response from an older server still says. */
-type LegacyResult = EarnedResult & {
-  brainPower: number;
-  correct: number;
-  netScore: number | null;
-  taskKind: DoneBeat["taskKind"];
-  total: number;
-};
-
 type MilestoneBeat = Extract<StoryBeat, { kind: "milestone" }>;
 
 function toMilestoneKind(kind: string): MilestoneBeat["milestoneKind"] | null {
   return kind === "belt" || kind === "buddyStage" || kind === "glasses" ? kind : null;
 }
 
-function getLegacyMilestone(ceremony: EarnedResult["ceremony"]): MilestoneBeat[] {
+function getMilestoneBeats(ceremony: EarnedResult["ceremony"]): MilestoneBeat[] {
   const milestoneKind = ceremony ? toMilestoneKind(ceremony.kind) : null;
 
   if (!ceremony || !milestoneKind) {
@@ -97,7 +86,7 @@ function getLegacyMilestone(ceremony: EarnedResult["ceremony"]): MilestoneBeat[]
   ];
 }
 
-function getLegacyMissions({ id, missions }: Pick<EarnedResult, "id" | "missions">): StoryBeat[] {
+function getMissionsBeats({ id, missions }: Pick<EarnedResult, "id" | "missions">): StoryBeat[] {
   if (!missions || missions.completed.length === 0) {
     return [];
   }
@@ -123,8 +112,8 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
     ...(reached.energy === null
       ? []
       : [{ id: `energy:${id}`, kind: "energy" as const, reached: reached.energy }]),
-    ...getLegacyMissions(result),
-    ...getLegacyMilestone(result.ceremony),
+    ...getMissionsBeats(result),
+    ...getMilestoneBeats(result.ceremony),
     ...result.certificates.map((certificate) => ({
       certificate,
       code: certificate.code,
@@ -142,23 +131,6 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
         ]
       : []),
     ...(ending ? [ending] : []),
-  ];
-}
-
-/** The story an older response's fields tell, in the story's order. */
-function getLegacyBeats(result: LegacyResult): StoryBeat[] {
-  return [
-    {
-      brainPower: result.brainPower,
-      correct: result.correct,
-      id: `done:${result.id}`,
-      kind: "done",
-      netScore: result.netScore,
-      stage: null,
-      taskKind: result.taskKind,
-      total: result.total,
-    },
-    ...getAwardBeats(result),
   ];
 }
 
@@ -184,20 +156,6 @@ export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
  */
 export function getEarnedBeats(result: EarnedResult): StoryBeat[] {
   return withOnboardingMissions(getShownBeats(getAwardBeats(result)), result.onboardingMissions);
-}
-
-/**
- * A result's screens in the order they show: core's story as it sent it, or the same story read
- * from the fields an older response has.
- */
-function getStoryBeats({
-  legacy,
-  story,
-}: {
-  legacy: LegacyResult;
-  story: CompletionStory | undefined;
-}): StoryBeat[] {
-  return getShownBeats(story?.beats ?? getLegacyBeats(legacy));
 }
 
 /** The one sound a story screen plays when Continue first opens it. */
@@ -226,56 +184,23 @@ export function getBeatSound(beat: StoryBeat): SoundName {
   }
 }
 
-type BlockResult = {
-  blockId: string;
-  brainPower: number;
-  ceremony: LegacyResult["ceremony"];
-  certificates: readonly OwnedCertificateFacts[];
-  completedMissions: Mission["kind"][];
-  correct: number;
-  finishedChapter: LegacyResult["finishedChapter"];
-  missions: Mission[];
-  netScore: number | null;
-  /** What the block's completion settled: a mission it finished plays its moment. */
+type StoryResult = {
+  /** What the completion settled: a mission it finished plays its moment. */
   onboardingMissions?: OnboardingMissionsView | null;
-  reached: Reached;
   story?: CompletionStory;
-  total: number;
 };
 
-/** A session block's story. */
-export function getBlockStoryBeats({
-  result,
-  taskKind,
-}: {
-  result: BlockResult;
-  taskKind: DoneBeat["taskKind"];
-}): StoryBeat[] {
-  const beats = getStoryBeats({
-    legacy: {
-      ...result,
-      id: result.blockId,
-      missions: { completed: result.completedMissions, missions: result.missions },
-      taskKind,
-    },
-    story: result.story,
-  });
-
-  return withOnboardingMissions(beats, result.onboardingMissions);
+/** A session block's story, as core sent it. */
+export function getBlockStoryBeats({ onboardingMissions, story }: StoryResult): StoryBeat[] {
+  return withOnboardingMissions(getShownBeats(story?.beats ?? []), onboardingMissions);
 }
 
-type LessonResult = {
-  brainPower: number;
-  ceremony: LegacyResult["ceremony"];
-  certificates: readonly OwnedCertificateFacts[];
-  finishedChapter: LegacyResult["finishedChapter"];
-  onboardingMissions?: OnboardingMissionsView | null;
-  reached: Reached;
-  story?: CompletionStory;
-  studyBlock: BlockResult | null;
-};
+export type LessonResult = StoryResult & { brainPower: number; studyBlock: StoryResult | null };
 
-/** A lesson's story: its session block's when it has one, else the lesson's own. */
+/**
+ * A lesson's story: its session block's when it has one, else the lesson's own. A preview saves
+ * nothing, so it has no story and ends on the answers the player counted.
+ */
 export function getLessonStoryBeats({
   answers,
   lessonId,
@@ -286,37 +211,23 @@ export function getLessonStoryBeats({
   result: LessonResult;
 }): StoryBeat[] {
   const block = result.studyBlock;
+  const story = block?.story ?? result.story;
 
-  if (block) {
-    return getBlockStoryBeats({
-      result: {
-        ...block,
-        correct: answers.correct,
-        finishedChapter: block.finishedChapter ?? result.finishedChapter,
-        onboardingMissions: block.onboardingMissions ?? result.onboardingMissions,
-        story: block.story ?? result.story,
-        total: answers.total,
-      },
-      taskKind: "learn",
-    });
-  }
-
-  const beats = getStoryBeats({
-    legacy: {
+  const beats: readonly StoryBeat[] = story?.beats ?? [
+    {
       brainPower: result.brainPower,
-      ceremony: result.ceremony,
-      certificates: result.certificates,
       correct: answers.correct,
-      finishedChapter: result.finishedChapter,
-      id: lessonId,
-      missions: null,
+      id: `done:${lessonId}`,
+      kind: "done",
       netScore: null,
-      reached: result.reached,
+      stage: null,
       taskKind: "learn",
       total: answers.total,
     },
-    story: result.story,
-  });
+  ];
 
-  return withOnboardingMissions(beats, result.onboardingMissions);
+  return withOnboardingMissions(
+    getShownBeats(beats),
+    block?.onboardingMissions ?? result.onboardingMissions,
+  );
 }

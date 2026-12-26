@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-import { type GoalTutorLookUpRequest } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -8,23 +6,26 @@ import {
   playableMistakeFixture,
 } from "@zoonk/testing/fixtures/learner";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mergeSkills } from "../_test-utils/merge-skills";
 import { mockSession } from "../_test-utils/mock-session";
 import { type MockConditions, type MockResult } from "../exams/mocks/mock-contract";
+import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { changeGoalPath } from "../plans/change-goal-plan";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
+import { askBuddy, lookUp } from "./_test-utils/ask-buddy";
+import { askQuestion } from "./_test-utils/ask-question";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { claimLessonQuestionAnswer, completeLessonQuestionAnswer } from "./answer-lifecycle";
-import { createLessonQuestion } from "./create-lesson-question";
 import { lookUpTutorData } from "./look-up-tutor-data";
 
 const MODEL = "openai/gpt-6-luna";
@@ -56,45 +57,10 @@ async function learnerWithEmptyPlan() {
   return { goal, user };
 }
 
-async function answering(goalId: string) {
-  const created = await createLessonQuestion({
-    input: { context: { kind: "plan" }, question: "How am I doing?", requestId: randomUUID() },
-    target: buddyTarget(goalId),
-  });
-
-  if (created.status !== "created") {
-    throw new Error(`Expected a created question, received ${created.status}`);
-  }
-
-  const claimed = await claimLessonQuestionAnswer({ questionId: created.question.id });
-
-  if (claimed.status !== "ready") {
-    throw new Error(`Expected a claimed answer, received ${claimed.status}`);
-  }
-
-  return { questionId: created.question.id, revision: claimed.claim.revision };
-}
-
-function lookUp(
-  asked: { questionId: string; revision: number },
-  request: Partial<GoalTutorLookUpRequest> & Pick<GoalTutorLookUpRequest, "what">,
-) {
-  return lookUpTutorData({ area: null, query: null, ...asked, ...request });
-}
-
-const MOCK_CONDITIONS: MockConditions = {
-  day: null,
-  examQuestions: null,
-  fullLength: true,
-  partialCredit: "allOrNothing",
-  purpose: "practice",
-  reused: 0,
-  scoring: "raw",
+const FULL_MOCK_CONDITIONS: MockConditions = {
+  ...MOCK_CONDITIONS,
   sections: [{ essays: [], itemIds: [], minutes: 20, name: null, questions: 10, routing: null }],
   shape: { area: null, day: null, kind: "full" },
-  startTime: null,
-  timeZone: null,
-  timedOutSections: [],
   wrongPenalty: 1,
 };
 
@@ -128,10 +94,6 @@ function mockResult(): MockResult {
 }
 
 describe(lookUpTutorData, () => {
-  beforeEach(() => {
-    mockSession(null);
-  });
-
   it("leaves a removed subject's mistakes out of its progress and the mistakes the buddy finds", async () => {
     const { goal, library, user } = await plannedLearner();
     const biology = library.skills[1]?.id ?? "";
@@ -146,7 +108,7 @@ describe(lookUpTutorData, () => {
       }),
     ).resolves.toMatchObject({ status: "applied" });
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(
       lookUp(asked, { area: "Biology", what: "subjectProgress" }),
@@ -179,7 +141,7 @@ describe(lookUpTutorData, () => {
       mistakeFixture({ skillId: math, status: "fixed", userId: user.id }),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "math", what: "subjectProgress" })).resolves.toMatchObject({
       status: "found",
@@ -211,7 +173,7 @@ describe(lookUpTutorData, () => {
       .set({ summary: { ideas: [{ text: "Fractions are parts of a whole." }] } })
       .where(eq(tables.lessons.id, lesson.id));
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { query: lesson.title, what: "lesson" })).resolves.toMatchObject({
       lessons: [{ ideas: ["Fractions are parts of a whole."], studied: false, testedOut: false }],
@@ -248,7 +210,7 @@ describe(lookUpTutorData, () => {
       }),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { query: "concordancia", what: "mistakes" })).resolves.toMatchObject(
       {
@@ -290,7 +252,7 @@ describe(lookUpTutorData, () => {
       }),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "mistakes" })).resolves.toMatchObject({
       mistakes: [{ answer: "3/4", question: "Add 1/2 and 1/4", status: "fixed" }],
@@ -325,7 +287,7 @@ describe(lookUpTutorData, () => {
     await mergeSkills({ duplicateId: math, survivorId: survivor.id });
     mockSession(user.id);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "mistakes" })).resolves.toMatchObject({
       mistakes: [{ question: "What is 3 × 5?" }],
@@ -351,7 +313,7 @@ describe(lookUpTutorData, () => {
     await mergeSkills({ duplicateId: math, survivorId: biology });
     await refreshGoalPath({ goalId: goal.id });
     mockSession(user.id);
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "mistakes" })).resolves.toMatchObject({
       status: "found",
@@ -368,7 +330,7 @@ describe(lookUpTutorData, () => {
       userFixture().then((other) => goalFixture({ userId: other.id })),
     ]);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { what: "mocks" })).resolves.toStrictEqual({
       status: "notFound",
@@ -376,7 +338,7 @@ describe(lookUpTutorData, () => {
     });
 
     const finished = {
-      conditions: MOCK_CONDITIONS,
+      conditions: FULL_MOCK_CONDITIONS,
       finishedAt: new Date(),
       result: mockResult(),
       sectionStartedAt: new Date(),
@@ -407,10 +369,7 @@ describe(lookUpTutorData, () => {
     const user = await userFixture();
 
     const blueprint = await examBlueprintFixture({
-      structure: {
-        formats: [],
-        mock: null,
-        rules: [],
+      structure: blueprintStructure({
         subjects: [
           {
             citation: { passage: "Conteúdo programático", sourceId: "notice" },
@@ -429,7 +388,7 @@ describe(lookUpTutorData, () => {
             weight: null,
           },
         ],
-      },
+      }),
     });
 
     const goal = await goalFixture({
@@ -443,7 +402,7 @@ describe(lookUpTutorData, () => {
     await planItemFixture({ planId: plan.id, position: 0 });
     mockSession(user.id);
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { query: "lei 8112", what: "noticeTopics" })).resolves.toMatchObject(
       {
@@ -469,7 +428,7 @@ describe(lookUpTutorData, () => {
 
   it("looks up only for the answer being written, in its learner's own goal", async () => {
     const [{ goal }, other] = await Promise.all([learnerWithEmptyPlan(), userFixture()]);
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { what: "noticeTopics" })).resolves.toStrictEqual({
       reason: "notExam",
@@ -493,7 +452,7 @@ describe(lookUpTutorData, () => {
 
   it("stops looking up once the answer is saved", async () => {
     const { goal } = await learnerWithEmptyPlan();
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await completeLessonQuestionAnswer({
       ...asked,
@@ -526,7 +485,7 @@ describe(lookUpTutorData, () => {
         }),
       );
 
-    const asked = await answering(goal.id);
+    const asked = await askBuddy({ goalId: goal.id });
 
     await expect(lookUp(asked, { area: "Math", what: "subjectProgress" })).resolves.toMatchObject({
       subjects: [
@@ -558,9 +517,7 @@ async function oabLearner() {
   const citation = { passage: "Conteúdo programático", sourceId: "notice" };
 
   const blueprint = await examBlueprintFixture({
-    structure: {
-      formats: [],
-      mock: null,
+    structure: blueprintStructure({
       pastQuestions: {
         checkedAt: new Date().toISOString(),
         edition: "44º Exame",
@@ -570,7 +527,6 @@ async function oabLearner() {
           { name: "Direito Civil", questions: 7 },
         ],
       },
-      rules: [],
       subjects: [
         {
           citation,
@@ -582,7 +538,7 @@ async function oabLearner() {
         },
         { citation, group: null, name: "Direito Civil", questions: null, topics: [], weight: null },
       ],
-    },
+    }),
   });
 
   const [goal, ethics, civil] = await Promise.all([
@@ -608,21 +564,14 @@ describe("the exam's question counts the buddy reads", () => {
   it("are the ones the app shows: the latest edition's when the notice gives none, with their source", async () => {
     const goal = await oabLearner();
 
-    const created = await createLessonQuestion({
-      input: {
-        context: { kind: "plan" },
-        question: "A Ética cai quanto?",
-        requestId: randomUUID(),
-      },
+    const created = await askQuestion({
+      context: { kind: "plan" },
+      question: "A Ética cai quanto?",
       target: buddyTarget(goal.id),
     });
 
-    if (created.status !== "created") {
-      throw new Error(`Expected a created question, received ${created.status}`);
-    }
-
     const [claimed, syllabus] = await Promise.all([
-      claimLessonQuestionAnswer({ questionId: created.question.id }),
+      claimLessonQuestionAnswer({ questionId: created.id }),
       getPathSyllabusView({ goalId: goal.id }),
     ]);
 

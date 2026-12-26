@@ -67,17 +67,22 @@ export type CharacterMoment = { act: string; beat: string; character: string; mo
 
 export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
   {
-    act: "Smile",
-    beat: "As the mission's check stamps in, a beat in",
-    character: "The buddy's face",
-    moment:
-      "A mission done, at the end of the work that did it (a lesson, a block, a practice, a drill, a round, a call, a test, a mock, a duel)",
+    act: "Cheer",
+    beat: "As Done opens. A lesson that moves its stage on fills the stage's bar instead, unless the learner tested out of it",
+    character: "The buddy, large on its stage",
+    moment: "A task's Done, whatever the score",
   },
   {
     act: "Cheer",
-    beat: "As Done opens",
+    beat: "As the screen opens",
     character: "The buddy, large on its stage",
-    moment: "Every task's Done, whatever the score",
+    moment: "A stage finished by a lesson, a practice or a call",
+  },
+  {
+    act: "Cheer",
+    beat: "A beat in, on the mission's own screen. A daily mission, or one finished in the chat, has no reaction",
+    character: "The buddy, large inside the mission's closed ring",
+    moment: "A whole onboarding mission done",
   },
   {
     act: "Cheer",
@@ -87,7 +92,7 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
   },
   {
     act: "Proud",
-    beat: "A beat in: it shows them off",
+    beat: "A beat after the learner puts them on. Until then the glasses show alone",
     character: "The buddy, large on its stage",
     moment: "New glasses",
   },
@@ -98,28 +103,48 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
     moment: "The buddy's chat",
   },
   {
-    act: "Smug",
-    beat: "A beat in",
+    act: "Glance",
+    beat: "As the buddy offers another explanation",
+    character: "The buddy's face on the Ask button",
+    moment: "Two misses on the same idea in a lesson",
+  },
+  {
+    act: "Back to sly",
+    beat: "As it opens: he blinks and his shield springs out. Once the challenge is won he's drawn beaten, still",
     character: "The Trickster behind his shield",
     moment: "A challenge's intro",
   },
   {
-    act: "Smug, or Back to sly",
-    beat: "As each verdict comes in",
-    character: "The Trickster beside the question, on wide screens",
-    moment: "A duel: a miss bounces off his shield, or a right answer cracks it",
+    act: "Flinch",
+    beat: "As the verdict comes in and his shield cracks, unless the answer decides the duel",
+    character:
+      "The Trickster, beside the question where the side panel shows, in the verdict elsewhere",
+    moment: "A duel's right answer",
+  },
+  {
+    act: "Smug",
+    beat: "As the verdict comes in and his shield holds, unless the answer decides the duel",
+    character:
+      "The Trickster, beside the question where the side panel shows, in the verdict elsewhere",
+    moment: "A duel's miss",
   },
   {
     act: "Defeated",
-    beat: "As the deciding answer's verdict comes in",
-    character: "The Trickster, in the verdict on a phone and beside the question on wide screens",
-    moment: "A challenge won: his shield breaks in two",
+    beat: "As the showdown opens and his shield breaks in two",
+    character: "The Trickster, large on his own screen",
+    moment: "A challenge won",
+  },
+  {
+    act: "Cheer",
+    beat: "Two beats in, after his shield breaks. A win that finishes a stage shows him alone",
+    character: "The buddy beside him",
+    moment: "A challenge won",
   },
   {
     act: "Triumph",
-    beat: "As the deciding answer's verdict comes in",
-    character: "The Trickster, in the verdict on a phone and beside the question on wide screens",
-    moment: "A challenge lost: his shield holds",
+    beat: "As the showdown opens and his shield holds",
+    character: "The Trickster, large on his own screen",
+    moment: "A challenge lost",
   },
 ];
 
@@ -172,8 +197,8 @@ export type CharacterExpression<Name extends string> = { label: string; name: Na
 export const BUDDY_EXPRESSIONS: readonly CharacterExpression<BuddyExpression>[] = [
   { label: "Neutral", name: "neutral", says: "Calm, listening." },
   { label: "Happy", name: "happy", says: "Its everyday face, awake." },
-  { label: "Cheering", name: "cheer", says: "Joy: today's missions, a belt." },
-  { label: "Proud", name: "proud", says: "Pleased with you: a level, a fight won." },
+  { label: "Cheering", name: "cheer", says: "Joy: something finished or won." },
+  { label: "Proud", name: "proud", says: "Pleased with itself: new glasses on." },
   { label: "Surprised", name: "wow", says: "A reveal." },
   { label: "Thinking", name: "think", says: "Working something out, while a reply waits." },
   { label: "Kind", name: "kind", says: "Gentle, after a mistake." },
@@ -190,7 +215,7 @@ export const TRICKSTER_EXPRESSIONS: readonly CharacterExpression<TricksterExpres
   },
 ];
 
-export type CharacterAct = { does: string; name: string; when: string } & (
+export type CharacterAct = { does: string; name: string } & (
   | { act: BuddyActName; character: "buddy" }
   | { act: TricksterActName; character: "trickster" }
 );
@@ -201,84 +226,72 @@ export const CHARACTER_ACTS: readonly CharacterAct[] = [
     character: "buddy",
     does: "The lids close in 2 frames, stay shut for 1 and open in 3, all the way, as people blink.",
     name: "Blink",
-    when: "About 2s after a reaction lands in a face with open eyes, and inside other acts with a change of gaze. Never on a timer.",
   },
   {
     act: "glance",
     character: "buddy",
     does: "The pupils dart in 2 frames; the face slides and the head turns after them, the antennae lag, and a blink comes with the return.",
     name: "Glance",
-    when: "The buddy's chat: at the message the learner sends.",
   },
   {
     act: "smile",
     character: "buddy",
     does: "Neutral to happy: a squint first, the mouth stretches into the smile, the head tips and the body lifts.",
     name: "Smile",
-    when: "A mission done, beside its face; the buddy's chat, as its answer comes in.",
   },
   {
     act: "cheer",
     character: "buddy",
     does: "Anticipation (a dip, eyes squeezed shut), then the grin as the body stretches and the arms swing out a frame apart; the antennae drag behind and wobble last.",
     name: "Cheer",
-    when: "Today's missions all done; a new belt or the buddy's next stage.",
   },
   {
     act: "surprise",
     character: "buddy",
     does: "A take: a quick dip, the eyes pop wide and the mouth opens, the body stretches, the arms lift, and a blink as it sinks in.",
     name: "Surprise",
-    when: "No moment yet: kept for a reveal.",
   },
   {
     act: "proud",
     character: "buddy",
     does: "The eyes close into a content arc, the chin lifts as the head tips back and the face slides up, the chest fills, the brows rise last.",
     name: "Proud",
-    when: "The session's summary; new glasses.",
   },
   {
     act: "blink",
     character: "trickster",
     does: "Under his mask the eyes squash to a sliver in 2 frames, stay shut for 1 and open in 3.",
     name: "Blink",
-    when: "About 2s after a reaction lands.",
   },
   {
     act: "smug",
     character: "trickster",
     does: "A squint lowers his lids, the far brow climbs, the grin widens, a two-beat chuckle runs through his body and arms, the crown cocks and the tail swishes.",
     name: "Smug",
-    when: "A challenge's intro, and a duel's miss with the `knock` sound.",
   },
   {
     act: "flinch",
     character: "trickster",
     does: "His eyes dart to the new crack, a wince shuts them as the shield arm jolts a beat later, his brows jump, the crown hops and the tail curls last, while three sparks flare at the crack and fade. He lands sly.",
     name: "Flinch",
-    when: "A duel's right answer, with the `crack` sound.",
   },
   {
     act: "sly",
     character: "trickster",
-    does: "A blink, his face swapping while his eyes are shut (the grin drops, the lids lift), the crown and the tail easing back after it. From sly it's only a blink.",
+    does: "A blink, his face swapping while his eyes are shut (the grin drops, the lids lift), the crown and the tail easing back after it, as the shield draws in and springs out. From sly the face only blinks.",
     name: "Back to sly",
-    when: "From smug back to his running face, where no flinch plays.",
   },
   {
     act: "defeat",
     character: "trickster",
     does: "A take (eyes wide, brows high, the crown hopping), a held beat, eyes shut through the swap, then the slump: the arms drop a frame apart, the tail wilts, the crown slides over his brow last, a sigh, a drop of sweat.",
     name: "Defeated",
-    when: "A challenge won, with the `shatter` sound.",
   },
   {
     act: "triumph",
     character: "trickster",
     does: "A squint and a widening grin, the shield pushes out and comes back whole, lifts toward the learner while a glint crosses it, and a chuckle runs through his body.",
     name: "Triumph",
-    when: "A challenge lost, with the `encore` sound.",
   },
 ];
 

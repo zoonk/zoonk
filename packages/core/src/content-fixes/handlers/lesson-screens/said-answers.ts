@@ -1,4 +1,4 @@
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type Filter, type TransactionClient, matching, tables } from "@zoonk/db";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type FixScope } from "../../_utils/fix-scope";
@@ -11,7 +11,7 @@ type Asked = Said["asked"];
 export function keyOf(screenId: string, asked: Asked): string {
   return asked.kind === "buddy"
     ? `${screenId}|buddy|${asked.suggestion}`
-    : `${screenId}|answer|${normalizeTypedAnswer(asked.words)}`;
+    : `${screenId}|answer|${toTypedAnswerKey(asked.words)}`;
 }
 
 /**
@@ -141,7 +141,7 @@ export async function writeSaidAnswers(
         return;
       }
 
-      const normalizedAnswer = normalizeTypedAnswer(asked.words);
+      const normalizedAnswer = toTypedAnswerKey(asked.words);
 
       await tx
         .delete(tables.answerExplanations)

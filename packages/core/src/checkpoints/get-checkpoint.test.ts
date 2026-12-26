@@ -1,14 +1,14 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { studySessionBlockFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getTrapHunterBadge } from "../milestones/milestone-rules";
 import { answerBlockInOrder } from "../sessions/_test-utils/answer-block";
 import {
   SESSION_NOW,
   checkpointItemFixture,
-  sessionGoalFixture,
+  reachedFightFixture,
 } from "../sessions/_test-utils/session-goal";
 import { settleQuestionBlock } from "../sessions/_utils/settle-question-block";
 import { getBlockItemIds, readBlockPayload } from "../sessions/block-payload";
@@ -20,32 +20,12 @@ import { getCheckpoint } from "./get-checkpoint";
 import { startChallenge } from "./start-challenge";
 
 async function reachedBoss() {
-  const user = await userFixture();
-  const fixture = await sessionGoalFixture({ lessons: 3, userId: user.id });
-  const [first, second, third] = fixture.planItems;
+  const { boss, plan, user } = await reachedFightFixture();
 
   await Promise.all([
-    db
-      .update(tables.planItems)
-      .set({ position: 5, stage: 2 })
-      .where(eq(tables.planItems.id, foundRow(third).id)),
-    db
-      .update(tables.planItems)
-      .set({ status: "done" })
-      .where(matching.planItems({ id: { in: [first?.id ?? "", second?.id ?? ""] } })),
+    checkpointItemFixture({ kind: "boss", planId: plan.id, position: 6, stage: 2 }),
+    db.update(tables.plans).set({ inputsKey: "stages:test" }).where(eq(tables.plans.id, plan.id)),
   ]);
-
-  const [boss] = await Promise.all([
-    checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 2 }),
-    checkpointItemFixture({ kind: "boss", planId: fixture.plan.id, position: 6, stage: 2 }),
-  ]);
-
-  await db
-    .update(tables.plans)
-    .set({ inputsKey: "stages:test" })
-    .where(eq(tables.plans.id, fixture.plan.id));
-
-  mockSession(user.id);
 
   const started = await startChallenge({ input: { afterWriting: true }, planItemId: boss.id });
 
@@ -62,10 +42,6 @@ describe(getCheckpoint, () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("says upfront what the boss asks and what winning is worth, without the answers", async () => {

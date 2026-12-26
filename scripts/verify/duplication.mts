@@ -136,8 +136,7 @@ export function auditDuplicatedDefinitions(
     return [];
   }
 
-  const modified = new Map(changed.map((definition) => [definition.name, definition]));
-  const names = new Set(modified.keys());
+  const names = new Set(changed.map((definition) => definition.name));
 
   const matches = [...new Set(paths)]
     .filter((path) => isSource(path))
@@ -149,38 +148,44 @@ export function auditDuplicatedDefinitions(
         : [];
     });
 
-  return [...modified.values()].flatMap((definition): Flag[] => {
-    const copies = matches.filter(
-      (match) =>
-        match.name === definition.name &&
-        (match.path === definition.path || alike(definition.tokens, match.tokens)),
-    );
+  const repeated = changed
+    .map((definition) => ({
+      copies: matches.filter(
+        (match) =>
+          match.name === definition.name &&
+          (match.path === definition.path || alike(definition.tokens, match.tokens)),
+      ),
+      definition,
+    }))
+    .filter(({ copies }) => copies.length > 1);
 
-    return copies.length > 1
-      ? [
-          {
-            lines: [definition.line],
-            path: definition.path,
-            rule: {
-              name: "Repeated definition",
-              question: `${copies.length} definitions of \`${definition.name}\`: ${copies.map((copy) => `${copy.path}:${copy.line} \`${copy.sample}\``).join("; ")}. Compare the complete rules and their consumers for drift. If they share semantics, keep one definition in its owning module and migrate every consumer without reversing dependencies; otherwise explain the distinct domains. Same-name definitions that read differently elsewhere are left out; search other names and equivalent expressions too.`,
-              role: "engineering",
-            },
-            sample: definition.sample,
-          },
-        ]
-      : [];
-  });
+  const flagged = repeated.filter(
+    ({ copies }, index) =>
+      !repeated
+        .slice(0, index)
+        .some((earlier) => copies.every((copy) => earlier.copies.includes(copy))),
+  );
+
+  return flagged.map(({ copies, definition }) => ({
+    lines: [definition.line],
+    path: definition.path,
+    rule: {
+      name: "Repeated definition",
+      question: `${copies.length} definitions of \`${definition.name}\`: ${copies.map((copy) => `${copy.path}:${copy.line} \`${copy.sample}\``).join("; ")}. Compare the complete rules and their consumers for drift. If they share semantics, keep one definition in its owning module and migrate every consumer without reversing dependencies; otherwise explain the distinct domains. Same-name definitions that read differently elsewhere are left out; search other names and equivalent expressions too.`,
+      role: "engineering",
+    },
+    sample: definition.sample,
+  }));
 }
 
 export function auditDuplication(
   files: ChangedFile[],
   paths: string[],
-  read: (path: string) => string,
+  { before, read }: { before: ReadonlyMap<string, string>; read: (path: string) => string },
 ): Flag[] {
   return [
     ...auditDuplicatedDefinitions(files, paths, read),
-    ...auditClones(files, paths, read),
+    ...auditClones(files, paths, { before, read }),
     ...auditRestatedClasses(files, paths, read),
     ...auditRepeatedWords(files, paths, read),
   ];

@@ -2,8 +2,6 @@ import { type GoalKind } from "@zoonk/db";
 import { type PathOperation } from "../path-plan-contract";
 import { type PlanOperation } from "../plan-contract";
 
-export { type PathOperation } from "../path-plan-contract";
-
 export function isPathOperation(
   operation: PlanOperation,
   goalKind: GoalKind,

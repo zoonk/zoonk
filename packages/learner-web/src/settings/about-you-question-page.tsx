@@ -51,9 +51,7 @@ async function QuestionContent({ params }: Props) {
   return (
     <Page>
       <ProtectedSection allowGuests next={`/settings/about-you/${id}`}>
-        {view && question && (
-          <AboutYouQuestion key={id} memoryEnabled={view.memoryEnabled} question={question} />
-        )}
+        {view && question && <AboutYouQuestion key={id} question={question} />}
       </ProtectedSection>
     </Page>
   );

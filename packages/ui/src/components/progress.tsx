@@ -33,16 +33,6 @@ function ProgressIndicator({ className, ...props }: ProgressPrimitive.Indicator.
   );
 }
 
-function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
-  return (
-    <ProgressPrimitive.Value
-      className={cn("text-muted-foreground ml-auto text-sm tabular-nums", className)}
-      data-slot="progress-value"
-      {...props}
-    />
-  );
-}
-
 function ProgressRoot({ className, locale, ...props }: ProgressRootProps) {
   return (
     <ProgressPrimitive.Root
@@ -54,4 +44,4 @@ function ProgressRoot({ className, locale, ...props }: ProgressRootProps) {
   );
 }
 
-export { ProgressIndicator, ProgressRoot, ProgressTrack, ProgressValue, type ProgressRootProps };
+export { ProgressIndicator, ProgressRoot, ProgressTrack, type ProgressRootProps };

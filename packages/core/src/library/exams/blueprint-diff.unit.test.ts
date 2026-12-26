@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toExamDays } from "../../exams/_utils/exam-edition-days";
 import { findChosenOptions } from "../../exams/choices/choice-groups";
+import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
 import { mergeBlueprintContent } from "./blueprint-diff";
 
@@ -197,7 +198,7 @@ describe(mergeBlueprintContent, () => {
 
     const next = content({
       edition: { ...current.edition, dates: [], questionCount: null },
-      structure: { formats: [], mock: null, rules: [], subjects: [] },
+      structure: blueprintStructure(),
     });
 
     const merged = mergeBlueprintContent({ current, next });

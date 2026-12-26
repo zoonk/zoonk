@@ -1,12 +1,11 @@
 "use client";
 
 import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
-import { START_FAILURE_SLOT } from "@zoonk/learner-web/components/course-start/start-failure-slot";
 import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import { withOrigin } from "@zoonk/learner-web/lib/lessons/lesson-origin";
-import { getLessonWritingHref } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
+import { handOverLessonWriting } from "@zoonk/learner-web/lib/lessons/lesson-writing-handoff";
 import { askToWriteLesson } from "@zoonk/learner-web/lib/lessons/lesson-writing-request";
 import { answerHere, openingAsGuest } from "@zoonk/learner-web/lib/session/tap-answer";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -49,7 +48,7 @@ function useLessonStart({ lessonId, origin }: { lessonId: string; origin: string
       }
 
       startTransition(() =>
-        router.push(withOrigin(getLessonWritingHref({ answer, lessonId }), origin)),
+        router.push(withOrigin(handOverLessonWriting({ answer, lessonId }), origin)),
       );
     } finally {
       opening.current = false;
@@ -67,11 +66,7 @@ function StartFailure() {
   useReportShownFailure("a lesson that didn't open");
 
   return (
-    <div
-      className="flex max-w-md flex-col items-start gap-3"
-      data-slot={START_FAILURE_SLOT}
-      role="alert"
-    >
+    <div className="flex max-w-md flex-col items-start gap-3" role="alert">
       <p className="text-muted-foreground text-sm">
         {t("We couldn’t open the lesson. Try again, or log in to keep going.")}
       </p>

@@ -74,18 +74,6 @@ function nextEdit(draft: PendingMockDraft): PendingMockDraft {
   };
 }
 
-function readKept({ blockId, view }: { blockId: string; view: MockView }): PendingMockDraft[] {
-  return restoreUnsentMockDrafts({ blockId, view }).map((draft) => {
-    if (draft.edit) {
-      return draft;
-    }
-
-    const stamped = nextEdit(draft);
-    keepUnsentMockDraft({ blockId, draft: stamped, keepPlace: true });
-    return stamped;
-  });
-}
-
 function useQueueLifecycle({
   enter,
   queue,
@@ -182,7 +170,7 @@ export function useMockDrafts({
   }
 
   function enter(next: MockView) {
-    const kept = readKept({ blockId, view: next });
+    const kept = restoreUnsentMockDrafts({ blockId, view: next });
     const stored = toDrafts(next);
 
     const unsent = Object.fromEntries(kept.map((draft) => [draft.itemId, draft]));
@@ -197,11 +185,16 @@ export function useMockDrafts({
   useQueueLifecycle({
     enter: () => enter(view),
     queue,
-    replay: () => readKept({ blockId, view }).forEach((draft) => queue.add(draft)),
+    replay: () => restoreUnsentMockDrafts({ blockId, view }).forEach((draft) => queue.add(draft)),
     stopText: () => clearTimeout(textTimer.current ?? undefined),
   });
 
+  /** A draft holds the text typed so far, so the save typing left waiting is dropped, not sent after it. */
   function persist(draft: PendingMockDraft) {
+    if (unsavedText.current?.itemId === draft.itemId) {
+      unsavedText.current = null;
+    }
+
     setAllDrafts({ ...latestDrafts.current, [draft.itemId]: draft });
     keepUnsentMockDraft({ blockId, draft, keepPlace: queue.isWaiting(draft.itemId) });
     queue.add(draft);
@@ -282,7 +275,6 @@ export function useMockDrafts({
     },
     shown: shownQuestion,
     toggleUnsure: (itemId: string) => {
-      unsavedText.current = null;
       const draft = withTimeSpent(itemId);
       persist(nextEdit({ ...draft, flagged: !draft.flagged }));
     },

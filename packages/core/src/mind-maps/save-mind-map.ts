@@ -3,7 +3,9 @@ import { type Goal, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getSavedMindMapsCacheTag } from "../cache/tags";
+import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { findCountedGoals } from "../lesson-player/_utils/lesson-runs";
 import { grantGlasses } from "../milestones/grant-glasses";
 import { loadMindMapChapters } from "./_utils/load-mind-map-chapters";
 import { getMindMapStatus } from "./_utils/mind-map-view";
@@ -88,8 +90,21 @@ export async function saveMindMap({
 
   const { goal, userId } = owned;
 
+  const learner = await getLearnerScope();
+  const goalIds = await findCountedGoals(db, { ...learner, userId });
+
   if (!saved) {
-    await db.delete(tables.savedMindMaps).where(matching.savedMindMaps({ kind, targetId, userId }));
+    await db
+      .delete(tables.savedMindMaps)
+      .where(
+        matching.savedMindMaps({
+          ...(goalIds && { goalId: { in: goalIds } }),
+          kind,
+          targetId,
+          userId,
+        }),
+      );
+
     revalidateCacheTags([getSavedMindMapsCacheTag(userId)]);
     return { saved: false, status: "ready" };
   }
@@ -108,6 +123,14 @@ export async function saveMindMap({
       .insert(tables.savedMindMaps)
       .values([{ goalId: goal.id, kind, targetId, title: target.title, userId }])
       .onConflictDoNothing();
+
+    // A map is saved once per person, so saving it on a company's site brings a save made elsewhere there.
+    if (goalIds) {
+      await tx
+        .update(tables.savedMindMaps)
+        .set({ goalId: goal.id })
+        .where(matching.savedMindMaps({ goalId: { notIn: [...goalIds] }, kind, targetId, userId }));
+    }
 
     await grantGlasses(tx, { glasses: "hexagon", userId });
   });

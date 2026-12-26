@@ -4,13 +4,13 @@ import com.zoonk.android.feature.activities.code.withinTolerance
 import com.zoonk.android.feature.player.model.ActivityTolerance
 import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.ui.format.exactFractionDigitsFor
+import com.zoonk.android.ui.format.isRoundedAnswer
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
 import com.zoonk.api.models.PlayableLibraryStepActivityMinTolerance
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs
-import kotlin.math.pow
 
 /**
  * Core's `getCheckedAnswerDigits`: a checked learner's number is written to the hint's places when the rounded number
@@ -48,16 +48,6 @@ private fun NumericCheck.accepts(
 private fun PlayableLibraryStepActivityMinTolerance.Kind.toFormulaKind() =
     if (value == "absolute") ActivityExpectedFormulaTolerance.Kind.ABSOLUTE else ActivityExpectedFormulaTolerance.Kind.RELATIVE
 
-/** Utils' `isRoundedAnswer`: a number rounded no further than half its last place from [expected], and not so far it loses the value. */
-private fun isRoundedAnswer(
-    expected: Double,
-    value: Double,
-): Boolean {
-    if (BigDecimal.valueOf(value).stripTrailingZeros().precision() < MIN_SIGNIFICANT_DIGITS) return false
-    val halfPlace = HALF_A_PLACE * 10.0.pow(-decimalPlaces(value))
-    return abs(value - expected) <= halfPlace * (1 + FLOAT_SLACK)
-}
-
 /** Rounds half away from zero, as core's number formatting does. */
 private fun roundToPlaces(
     value: Double,
@@ -70,7 +60,3 @@ private fun decimalPlaces(value: Double): Int =
         .stripTrailingZeros()
         .scale()
         .coerceAtLeast(0)
-
-private const val MIN_SIGNIFICANT_DIGITS = 2
-private const val HALF_A_PLACE = 0.5
-private const val FLOAT_SLACK = 1e-9

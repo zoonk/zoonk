@@ -3,7 +3,6 @@ package com.zoonk.android.feature.onboarding.setup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -222,7 +221,6 @@ internal fun leadToRevealed(
     navigator.celebrate(revealed.missions)
 }
 
-/** The first set with the stop Start opens. */
 class FirstSet(
     val next: GoalNextView.Study,
     val stop: PathStop,
@@ -274,7 +272,6 @@ fun rememberRevealShown(
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
-    navigator: AppNavigator,
     onTailor: (() -> Unit)? = null,
 ): RevealShown {
     FollowRevealRebuild(goal, plans, stops)
@@ -429,7 +426,6 @@ private fun RevealPathRow(shown: RevealShown) {
     }
 }
 
-/** How many stages the plan holds; none while it has none yet. */
 @Composable
 private fun pathCount(shown: RevealShown): String? =
     shown.plan.stages.size
@@ -468,7 +464,6 @@ fun RevealShown.barNote(): (@Composable () -> Unit)? =
         }
     }
 
-/** Whether the plan didn't save or its first stop didn't open, over the bar. */
 @Composable
 private fun RevealFailureLine(failure: RevealFailure) {
     Text(
@@ -511,36 +506,9 @@ fun rememberTabReveal(
  */
 @Composable
 fun TabPlanReveal(
-    app: AppContainer,
-    navigator: AppNavigator,
-    reveal: RevealViewModel,
-    goal: PathGoal,
-    buddy: BuddyLook,
-    frame: RevealFrame,
-    fallback: @Composable () -> Unit,
-    onTailor: (() -> Unit)? = null,
-    titled: Boolean = false,
-) {
-    TabPlanReveal(
-        app.plans,
-        app.goalStops,
-        reveal,
-        navigator,
-        goal,
-        buddy,
-        frame,
-        fallback,
-        onTailor,
-        titled,
-    )
-}
-
-@Composable
-fun TabPlanReveal(
     plans: PlanStore,
     stops: GoalStopStore?,
     reveal: RevealViewModel,
-    navigator: AppNavigator,
     goal: PathGoal,
     buddy: BuddyLook,
     frame: RevealFrame,
@@ -554,7 +522,7 @@ fun TabPlanReveal(
         fallback()
         return
     }
-    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, navigator, onTailor)
+    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, onTailor)
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
         frame(
             shown.barNote(),

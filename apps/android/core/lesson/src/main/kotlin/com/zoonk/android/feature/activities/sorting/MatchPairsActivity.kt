@@ -137,7 +137,7 @@ private fun MatchPairsActivity(props: ActivityProps) {
 
     Box {
         ActivityCanvas(gap = 16.dp) {
-            val label = cardsLabel()
+            val label = stringResource(R.string.activities_sorting_cards_to_match)
             val group = Modifier.semantics { contentDescription = label }
             MatchBoard(left.indices.toList(), right.indices.toList(), group, solved, card)
 
@@ -146,9 +146,6 @@ private fun MatchPairsActivity(props: ActivityProps) {
         board.Announcement()
     }
 }
-
-@Composable
-private fun cardsLabel(): String = stringResource(R.string.activities_sorting_cards_to_match)
 
 /** Why a [miss] doesn't go together, brought into view above the bar for each new miss. */
 @Composable

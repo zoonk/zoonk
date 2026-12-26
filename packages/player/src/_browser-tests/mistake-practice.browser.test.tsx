@@ -15,6 +15,7 @@ import {
   practiceEntries,
 } from "../_test-utils/mistake-practice";
 import { chooseScreenOption } from "../_test-utils/screen-options";
+import { verdict } from "../_test-utils/verdict-band";
 import {
   activityStep,
   languageStep,
@@ -27,9 +28,16 @@ function matchCard(name: string) {
   return page.getByRole("button", { exact: true, name });
 }
 
-function verdict() {
-  return page.getByRole("region", { name: "Answer feedback" });
-}
+const GRADE = {
+  attemptId: crypto.randomUUID(),
+  disputeId: null,
+  explanation: null,
+  isCorrect: true,
+  score: 1,
+  transcript: "How much is the rent?",
+  words: [],
+  wordsToPractice: [],
+};
 
 function missedPractice(explanation: string): ReturnType<typeof feedback> {
   const graded = feedback();
@@ -385,22 +393,11 @@ describe("exact lesson mistake practice", () => {
   it("keeps a throttled recording for retry, but starts a fresh attempt when no speech was heard", async () => {
     allowMicrophone();
 
-    const grade = {
-      attemptId: crypto.randomUUID(),
-      disputeId: null,
-      explanation: null,
-      isCorrect: true,
-      score: 1,
-      transcript: "How much is the rent?",
-      words: [],
-      wordsToPractice: [],
-    };
-
     const record = vi
       .fn<NonNullable<Actions["record"]>>()
       .mockResolvedValueOnce({ retryAfterSeconds: 1, status: "slowDown" })
       .mockResolvedValueOnce({ status: "noSpeech" })
-      .mockResolvedValue({ feedback: feedback(), grade, status: "graded" });
+      .mockResolvedValue({ feedback: feedback(), grade: GRADE, status: "graded" });
 
     openPractice(spokenAnswerStep(), { record });
     await page.getByRole("button", { exact: true, name: "Record" }).click();
@@ -421,22 +418,11 @@ describe("exact lesson mistake practice", () => {
   it("asks again after a missed start, sending every later take without its startup time", async () => {
     allowMicrophone();
 
-    const grade = {
-      attemptId: crypto.randomUUID(),
-      disputeId: null,
-      explanation: null,
-      isCorrect: true,
-      score: 1,
-      transcript: "How much is the rent?",
-      words: [],
-      wordsToPractice: [],
-    };
-
     const record = vi
       .fn<NonNullable<Actions["record"]>>()
       .mockResolvedValueOnce({ status: "missedStart" })
       .mockResolvedValueOnce({ status: "noSpeech" })
-      .mockResolvedValue({ feedback: feedback(), grade, status: "graded" });
+      .mockResolvedValue({ feedback: feedback(), grade: GRADE, status: "graded" });
 
     openPractice(spokenAnswerStep(), { record });
     await page.getByRole("button", { exact: true, name: "Record" }).click();
@@ -520,21 +506,10 @@ describe("exact lesson mistake practice", () => {
   it("keeps a spoken recording for a network retry, still offering Record in the bar, and sends its original step", async () => {
     allowMicrophone();
 
-    const grade = {
-      attemptId: crypto.randomUUID(),
-      disputeId: null,
-      explanation: null,
-      isCorrect: true,
-      score: 1,
-      transcript: "How much is the rent?",
-      words: [],
-      wordsToPractice: [],
-    };
-
     const record = vi
       .fn<NonNullable<Actions["record"]>>()
       .mockRejectedValueOnce(new Error("Network lost"))
-      .mockResolvedValue({ feedback: feedback(), grade, status: "graded" });
+      .mockResolvedValue({ feedback: feedback(), grade: GRADE, status: "graded" });
 
     const step = spokenAnswerStep();
     openPractice(step, { record });

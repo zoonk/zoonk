@@ -53,7 +53,7 @@ function ExamDateForm({ examDate, onSaved }: { examDate: ExamDate; onSaved: () =
   const canSave = value !== "" && (namedMonth || value !== date) && value >= bounds.min;
 
   const save = (targetDate: string) =>
-    void change([{ kind: "setTargetDate", targetDate }], (outcome) => {
+    change([{ kind: "setTargetDate", targetDate }], (outcome) => {
       if (outcome) {
         onSaved();
       }

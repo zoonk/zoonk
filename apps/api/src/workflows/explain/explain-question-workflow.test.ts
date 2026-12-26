@@ -12,61 +12,26 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { linkGuestAccount } from "../../../../../packages/auth/src/guests/link-guest-account";
+import { marketExplanation } from "../../../../../packages/core/src/library/explanations/_test-utils/market-explanation";
+import { workflowWriteMock } from "../../../mocks/workflow";
 import { ExpectedRunFailureError } from "../_shared/expected-run-failure";
 import { StreamedRunFailureError } from "../_shared/streamed-run-failure";
-import { getStreamedEvents } from "../_test-utils/parse-stream-events";
-import { taskResult } from "../_test-utils/recorded-outputs";
-import { getWorkflowWriteMock } from "../_test-utils/workflow-mock";
+import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-events";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { explainQuestionWorkflow } from "./explain-question-workflow";
 
 function explanation(courseTitle: string): QuickExplanation {
+  const market = marketExplanation();
+
   return {
-    check: {
-      options: [
-        {
-          feedback: "Yes: the index is a basket of stocks.",
-          isCorrect: true,
-          text: "The basket is worth 2% more",
-        },
-        {
-          feedback: "No: most stocks can fall on an up day.",
-          isCorrect: false,
-          text: "Every stock rose 2%",
-        },
-        {
-          feedback: "No: points are only the index's unit.",
-          isCorrect: false,
-          text: "It gained 2 points",
-        },
-      ],
-      question: "The market is up 2% today. What happened?",
-    },
-    description: "What a market index measures and what a 2% rise compares with.",
-    goFurther: {
-      overviewCourse: courseTitle,
-      relatedQuestions: ["What is an index fund?", "Why do stocks fall?"],
-    },
-    recap: [
-      "The market is an index.",
-      "Big companies weigh more.",
-      "Up 2% compares with yesterday.",
-    ],
-    screens: [
-      { image: null, text: "“The market” is an **index**.", title: "The market isn't one price" },
-      {
-        image: null,
-        text: "Each company counts by its size.",
-        title: "Bigger companies weigh more",
-      },
-      { image: null, text: "It compares now with yesterday's close.", title: "Up 2% since when?" },
-      { image: null, text: "An index fund follows the basket.", title: "Why it matters to you" },
-    ],
-    title: "What “the market is up 2%” means",
+    ...market,
+    goFurther: { ...market.goFurther, overviewCourse: courseTitle },
+    screens: market.screens.map((screen) => ({ ...screen, image: null })),
   };
 }
 
@@ -125,10 +90,9 @@ describe(explainQuestionWorkflow, () => {
     await learnerSourceFixture({ goalId: goal.id, sourceId: source.id, userId: user.id });
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(
-        explanation(`Travel time ${crypto.randomUUID().slice(0, 8)}`),
-        "openai/gpt-6-luna",
-      ),
+      taskResult(explanation(`Travel time ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     const result = await explainQuestionWorkflow({ goalId: goal.id });
@@ -165,7 +129,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     const result = await explainQuestionWorkflow({ goalId: goal.id });
@@ -208,9 +172,7 @@ describe(explainQuestionWorkflow, () => {
       }),
     ]);
 
-    const events = getStreamedEvents().map(
-      (event) => `${String(event.step)}:${String(event.status)}`,
-    );
+    const events = streamedSteps();
 
     expect(events.slice(0, 2)).toStrictEqual([
       "classifyQuestion:started",
@@ -238,10 +200,9 @@ describe(explainQuestionWorkflow, () => {
     vi.mocked(generateQuickExplanation).mockImplementation(async () => {
       writing.resolve(null);
 
-      return taskResult(
-        explanation(`Cats ${crypto.randomUUID().slice(0, 8)}`),
-        "openai/gpt-6-luna",
-      );
+      return taskResult(explanation(`Cats ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      });
     });
 
     vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) => {
@@ -264,7 +225,7 @@ describe(explainQuestionWorkflow, () => {
     const courseSearch = Promise.withResolvers<null>();
     const releaseCourse = Promise.withResolvers<null>();
 
-    getWorkflowWriteMock().mockImplementation(async () => {
+    workflowWriteMock.mockImplementation(async () => {
       const event = getStreamedEvents().at(-1);
 
       if (event?.step === "writeExplanation" && event.status === "completed") {
@@ -277,7 +238,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) => {
@@ -333,7 +294,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     const written = await explainQuestionWorkflow({ goalId: first.goal.id });
@@ -390,7 +351,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(courseTitle), "openai/gpt-6-luna"),
+      taskResult(explanation(courseTitle), { model: "openai/gpt-6-luna" }),
     );
 
     const written = await explainQuestionWorkflow({ goalId: guest.goal.id });
@@ -426,7 +387,9 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValueOnce(
-      taskResult(explanation(`Trees ${crypto.randomUUID().slice(0, 8)}`), "openai/gpt-6-luna"),
+      taskResult(explanation(`Trees ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     const written = await explainQuestionWorkflow({ goalId: first.goal.id });
@@ -448,7 +411,9 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(false);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(`Investing ${crypto.randomUUID().slice(0, 8)}`), "openai/gpt-6-luna"),
+      taskResult(explanation(`Investing ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     const result = await explainQuestionWorkflow({ goalId: goal.id });
@@ -506,7 +471,7 @@ describe(explainQuestionWorkflow, () => {
             image: { alt: "Light splitting into colors through a glass prism", prompt: "A prism" },
           })),
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -545,7 +510,7 @@ describe(explainQuestionWorkflow, () => {
             image: { alt: "A red maple leaf with five pointed lobes", prompt: "A maple leaf" },
           })),
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -586,7 +551,7 @@ describe(explainQuestionWorkflow, () => {
             image: { alt: "A share price chart falling", prompt: "A falling chart" },
           })),
         },
-        "openai/gpt-6-luna",
+        { model: "openai/gpt-6-luna" },
       ),
     );
 
@@ -604,7 +569,7 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult({ ...broken, description: "" }, "openai/gpt-6-luna"),
+      taskResult({ ...broken, description: "" }, { model: "openai/gpt-6-luna" }),
     );
 
     await expect(explainQuestionWorkflow({ goalId: goal.id, platform: "android" })).rejects.toThrow(
@@ -669,7 +634,9 @@ describe(explainQuestionWorkflow, () => {
     mockGenerality(true);
 
     vi.mocked(generateQuickExplanation).mockResolvedValue(
-      taskResult(explanation(`Money ${crypto.randomUUID().slice(0, 8)}`), "openai/gpt-6-luna"),
+      taskResult(explanation(`Money ${crypto.randomUUID().slice(0, 8)}`), {
+        model: "openai/gpt-6-luna",
+      }),
     );
 
     await expect(explainQuestionWorkflow({ goalId: goal.id })).resolves.toMatchObject({

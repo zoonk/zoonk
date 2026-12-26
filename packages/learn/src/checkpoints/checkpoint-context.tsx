@@ -19,17 +19,7 @@ type CheckpointScreenValue = {
   soundsEnabled: boolean;
 };
 
-const CheckpointContext = createContext<CheckpointScreenValue | null>(null);
-
-export function CheckpointProvider({
-  children,
-  value,
-}: {
-  children: React.ReactNode;
-  value: CheckpointScreenValue;
-}) {
-  return <CheckpointContext value={value}>{children}</CheckpointContext>;
-}
+export const CheckpointContext = createContext<CheckpointScreenValue | null>(null);
 
 export function useCheckpointScreen(): CheckpointScreenValue {
   const value = use(CheckpointContext);

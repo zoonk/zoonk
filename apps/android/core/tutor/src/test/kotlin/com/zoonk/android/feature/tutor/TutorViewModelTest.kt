@@ -11,6 +11,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.CountryChoice
@@ -34,7 +35,6 @@ import com.zoonk.api.models.TutorFigure
 import com.zoonk.api.models.TutorToolOffer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
@@ -43,22 +43,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
 import kotlin.time.Instant
 
-@OptIn(ExperimentalCoroutinesApi::class)
 internal abstract class TutorFixture {
     protected val dispatcher = StandardTestDispatcher()
     protected val ana = AuthenticatedSession("ana", "token-a", "local-a")
@@ -70,11 +66,8 @@ internal abstract class TutorFixture {
         MutationResult.Done(planChange(status = it.value).copy(id = UUID.fromString(OTHER_CHANGE)))
     }
 
-    @Before
-    fun main() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun reset() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     protected suspend fun conversation(
         scope: TutorScope = this.scope,
@@ -391,7 +384,6 @@ internal class TutorViewModelTest : TutorFixture() {
             assertEquals(listOf("simpler", null), api.asked.map { it.suggestion })
         }
 
-    /** Android closing the app in the background keeps the question being written and the suggestion it started from. */
     @Test
     fun anAnswerMarksTheAllowanceItSpentStaleOnceItEnds() =
         runTest(dispatcher) {
@@ -563,12 +555,7 @@ internal class TutorViewModelTest : TutorFixture() {
             val asked = BuddyConversation(fresh, "Why osmosis?", Instant.parse("2026-11-26T09:00:00Z"))
             api.conversationPages = mapOf(null to BuddyConversationList(listOf(asked, earlier), currentId = fresh, nextCursor = null))
             val asking =
-                TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle(), openMission = {
-                    _,
-                    _,
-                    ->
-                    MutationResult.Obsolete
-                })
+                TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
             asking.thread.load()
             asking.draft.setTextAndPlaceCursorAtEnd("Why osmosis?")
             asking.send()
@@ -601,19 +588,9 @@ internal class TutorViewModelTest : TutorFixture() {
                 }
             }
             val asking =
-                TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle(), openMission = {
-                    _,
-                    _,
-                    ->
-                    MutationResult.Obsolete
-                })
+                TutorViewModel(TutorScope.Plan(GOAL, fresh), store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
             val other =
-                TutorViewModel(TutorScope.Plan(GOAL, CONVERSATION), store, SavedStateHandle(), openMission = {
-                    _,
-                    _,
-                    ->
-                    MutationResult.Obsolete
-                })
+                TutorViewModel(TutorScope.Plan(GOAL, CONVERSATION), store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
             asking.thread.load()
             api.thread = TutorThread(listOf(turn("old", TutorTurn.Status.Completed, "Yes.")), hasMore = false, nextCursor = null)
             other.thread.load()
@@ -659,16 +636,7 @@ internal class TutorViewModelTest : TutorFixture() {
     fun aScreensAskDropsWhenTheLearnerLeavesBeforeTheConversationLoads() =
         runTest(dispatcher) {
             val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
-            val store =
-                TutorStore(
-                    api,
-                    cache,
-                    session,
-                    { MutationResult.Done(Unit) },
-                    { _, _ -> MutationResult.Done(Unit) },
-                    { _, _ -> MutationResult.Done(Unit) },
-                    { true },
-                ) { _, _, status -> decision(status) }
+            val store = tutorStore(api, cache, session)
             val vm = TutorViewModel(scope, store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
 
             vm.ask(TutorSuggestion("Explain it more simply", "simpler"))
@@ -685,16 +653,7 @@ internal class TutorViewModelTest : TutorFixture() {
         runTest(dispatcher) {
             api.thread = TutorThread(listOf(turn("q1", TutorTurn.Status.Running, null)), hasMore = false, nextCursor = null)
             val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
-            val store =
-                TutorStore(
-                    api,
-                    cache,
-                    session,
-                    { MutationResult.Done(Unit) },
-                    { _, _ -> MutationResult.Done(Unit) },
-                    { _, _ -> MutationResult.Done(Unit) },
-                    { true },
-                ) { _, _, status -> decision(status) }
+            val store = tutorStore(api, cache, session)
             val vm = TutorViewModel(scope, store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
 
             vm.ask(TutorSuggestion("Explain it more simply", "simpler"))
@@ -712,16 +671,7 @@ internal class TutorViewModelTest : TutorFixture() {
         runTest(dispatcher) {
             api.threadFailure = ApiException(ApiError.Network)
             val cache = AppCache(session, CoroutineScope(SupervisorJob() + dispatcher))
-            val store =
-                TutorStore(
-                    api,
-                    cache,
-                    session,
-                    { MutationResult.Done(Unit) },
-                    { _, _ -> MutationResult.Done(Unit) },
-                    { _, _ -> MutationResult.Done(Unit) },
-                    { true },
-                ) { _, _, status -> decision(status) }
+            val store = tutorStore(api, cache, session)
             val vm = TutorViewModel(scope, store, SavedStateHandle()) { _, _ -> MutationResult.Obsolete }
 
             vm.ask(TutorSuggestion("Explain it more simply", "simpler"))

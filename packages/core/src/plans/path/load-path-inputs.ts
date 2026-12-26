@@ -183,6 +183,7 @@ export async function loadPathInputs({
       mockReplan: state.settings.mockReplan,
       now,
       sources: known?.sources,
+      timeZone: context.timeZone,
       userId: goal.userId,
     }),
     goal.kind === "language" && targetLanguage

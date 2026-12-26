@@ -1,10 +1,9 @@
 import { getEnvironment } from "@zoonk/utils/environment";
 import { type SafeReturn, toError } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { getLocalInboxUrl } from "./local-inbox";
 
 const apiUrl = "https://api.zeptomail.com/v1.1/email";
-const localInboxUrl = getLocalInboxUrl();
+const localInboxUrl = process.env.MAILBOX_URL || "http://127.0.0.1:3202/api/emails";
 
 /** Study reminders go through their own ZeptoMail mail agent, so their reputation stays apart from sign-in codes. */
 const SENDERS = {

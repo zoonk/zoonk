@@ -80,24 +80,7 @@ struct CheckedQuestion {
 struct PracticeBarVerdict<End: View>: View {
   let checked: CheckedQuestion
   var explain: (() -> Void)?
-  /// A drill's explanation is one sentence: it shows whole, with no Explain row.
-  var wholeReason = false
-  @ViewBuilder var end: End
-
-  init(
-    checked: CheckedQuestion, explain: (() -> Void)?, wholeReason: Bool = false,
-    @ViewBuilder end: () -> End = { EmptyView() }
-  ) {
-    self.checked = checked
-    self.explain = explain
-    self.wholeReason = wholeReason
-    self.end = end()
-  }
-
-  private var reason: String? {
-    guard wholeReason else { return checked.reason.reason }
-    return checked.explanation.flatMap { $0.isEmpty ? nil : $0 }
-  }
+  @ViewBuilder let end: End
 
   var body: some View {
     VerdictBar(tone: checked.verdict.tone) {
@@ -107,7 +90,7 @@ struct PracticeBarVerdict<End: View>: View {
         VerdictBarAnswer(text: line.text, spoken: line.said)
       }
 
-      if let reason {
+      if let reason = checked.reason.reason {
         VerdictBarReason { LessonRichText(reason) }
       }
 
@@ -121,12 +104,11 @@ struct PracticeBarVerdict<End: View>: View {
 extension BarBand {
   @MainActor
   init<End: View>(
-    _ checked: CheckedQuestion, explain: (() -> Void)?, wholeReason: Bool = false,
-    @ViewBuilder end: () -> End
+    _ checked: CheckedQuestion, explain: (() -> Void)?, @ViewBuilder end: () -> End
   ) {
     let end = end()
     self.init(tone: checked.verdict.tone, arrives: true) {
-      PracticeBarVerdict(checked: checked, explain: explain, wholeReason: wholeReason) { end }
+      PracticeBarVerdict(checked: checked, explain: explain) { end }
     }
   }
 }

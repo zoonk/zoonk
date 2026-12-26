@@ -265,9 +265,9 @@ struct MistakePracticeScreen: View {
     }
   }
 
-  private var graded: (answer: PracticeAnswer, grade: MistakePracticeGrade, sender: AnswerSender)? {
-    if case .feedback(let answer, let grade, let sender) = state.phase {
-      (answer, grade, sender)
+  private var graded: (answer: PracticeAnswer, grade: MistakePracticeGrade)? {
+    if case .feedback(let answer, let grade) = state.phase {
+      (answer, grade)
     } else {
       nil
     }
@@ -288,7 +288,7 @@ struct MistakePracticeScreen: View {
           answer: $0.answer, correctAnswer: $0.grade.correctAnswer, isCorrect: $0.grade.isCorrect)
       },
       isLocked: !state.acceptsAnswer,
-      askedIn: "mistake:\(step.entry.mistakeId)",
+      askedIn: "\(currentRun?.roundId ?? ""):\(question.itemId)",
       draft: $draft,
       onSubmit: { answer in
         Task { await check(answer, by: .check) }

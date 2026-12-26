@@ -3,13 +3,22 @@ import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { LEI_12813_ARTICLES, WRONG_PARAGRAPH_PLAN } from "../lesson-fix/wrong-paragraph-plan";
 import { BUDGET_LESSON_SPECS } from "../lesson-writer/budget-lesson-specs";
+import { ACCOUNTING_EQUATION_CHAPTER_LESSONS } from "../lesson-writer/chapter-lesson-specs";
 import { MOBILITY_LESSON } from "../lesson-writer/mobility-lesson-spec";
 import { SOURCED_LESSONS } from "../lesson-writer/sourced-lesson-specs";
 import { BROAD_SAMPLE_CASES } from "./broad-sample-cases";
 import { FIRST_READ_CASES } from "./first-read-cases";
 import { PRACTICE_TEST_CASES } from "./practice-test-cases";
-import { SECOND_TAKE_TEST_CASES } from "./second-take-test-cases";
+import { OAB_EXAMS, SECOND_TAKE_TEST_CASES } from "./second-take-test-cases";
 import { type LessonSpecExpected, VISUAL_TEST_CASES } from "./visual-test-cases";
+
+const ENEM_NATURE_EXAMS = [
+  {
+    name: "ENEM, Ciências da Natureza e suas Tecnologias",
+    style:
+      "multipleChoice (5 options): Questões de múltipla escolha contextualizadas, com 5 alternativas (A a E) e uma única resposta correta.",
+  },
+];
 
 const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTemplates();
 
@@ -222,7 +231,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       ${SHARED_EXPECTATIONS}
     `,
     id: "es-job-press-lead-color-drift",
-    language: "es",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
       chapterTitle: "Al frente del taller de offset",
@@ -808,13 +816,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       chapterTitle: "Estrutura e competências da OAB",
       courseTitle:
         "Estatuto da Advocacia e da OAB, Regulamento Geral e Código de Ética e Disciplina da OAB",
-      exams: [
-        {
-          name: "OAB Exame de Ordem Unificado, 1ª fase",
-          style:
-            "multipleChoice (4 options): Questões de múltipla escolha com 4 opções (A, B, C e D) e uma única resposta correta.",
-        },
-      ],
+      exams: OAB_EXAMS,
       language: "pt",
       lessonCanDo: "Distinguir as finalidades institucionais das corporativas da OAB",
       lessonDescription:
@@ -860,7 +862,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in Brazilian Portuguese
       - Written for candidates of the exam in EXAMS, finishing secondary school: checks are planned like that exam's contextualized multiple-choice questions on proteins and enzymes
-      - "Mesmo em causa própria" belongs to incompatibilidade (art. 28); no brief ties it to impedimento or to art. 27, which only says incompatibilidade forbids all advocacy and impedimento part of it (a regression: an earlier plan cited it as art. 27)
       - The scene comes first and asks nothing, an explanation comes next, and the guess right after it; no check comes before that explanation
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - The explanation of how an enzyme works in steps (the substrate fits the active site, the reaction, the products leave and the enzyme is free again) shows them with a template to explore, such as the steps of a process in order, rather than a strip of drawings or text alone; a picture plans only what no template draws (a protein's folded shape, the active site's fit)
@@ -878,13 +879,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       }),
       chapterTitle: "Biomoléculas e funções celulares",
       courseTitle: "Biologia",
-      exams: [
-        {
-          name: "ENEM, Ciências da Natureza e suas Tecnologias",
-          style:
-            "multipleChoice (5 options): Questões de múltipla escolha contextualizadas, com 5 alternativas (A a E) e uma única resposta correta.",
-        },
-      ],
+      exams: ENEM_NATURE_EXAMS,
       language: "pt",
       lessonCanDo: "Explicar como a forma de uma enzima define a reação que ela acelera",
       lessonDescription:
@@ -898,6 +893,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
     expectations: `
       - MUST be in Brazilian Portuguese
       - Written for candidates of the exam in EXAMS (law students and graduates): the briefs plan the rules as the Estatuto da Advocacia states them (art. 27: incompatibilidade forbids all advocacy, impedimento only part of it; arts. 28 and 30 for the cases), with the provision named only when the plan is sure of it
+      - "Mesmo em causa própria" belongs to incompatibilidade (art. 28); no brief ties it to impedimento or to art. 27, which only says incompatibilidade forbids all advocacy and impedimento part of it (a regression: an earlier plan cited it as art. 27)
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - An activity, if any, has the learner do what the skill asks, such as sorting situations into incompatibilidade or impedimento, or walking a case through the questions that decide which one applies; checks read like that exam's questions with confusions candidates make
       - No screen names the exam, its board or its notice
@@ -915,13 +911,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       chapterTitle: "Atividade da advocacia e suas restrições",
       courseTitle:
         "Estatuto da Advocacia e da OAB, Regulamento Geral e Código de Ética e Disciplina da OAB",
-      exams: [
-        {
-          name: "OAB Exame de Ordem Unificado, 1ª fase",
-          style:
-            "multipleChoice (4 options): Questões de múltipla escolha com 4 opções (A, B, C e D) e uma única resposta correta.",
-        },
-      ],
+      exams: OAB_EXAMS,
       language: "pt",
       lessonCanDo: "Distinguir incompatibilidade de impedimento no exercício da advocacia",
       lessonDescription:
@@ -951,13 +941,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       }),
       chapterTitle: "Grandezas físicas e representações",
       courseTitle: "Física",
-      exams: [
-        {
-          name: "ENEM, Ciências da Natureza e suas Tecnologias",
-          style:
-            "multipleChoice (5 options): Questões de múltipla escolha contextualizadas, com 5 alternativas (A a E) e uma única resposta correta.",
-        },
-      ],
+      exams: ENEM_NATURE_EXAMS,
       language: "pt",
       lessonCanDo: "Reconhecer relações direta, inversa e quadrática em tabelas e gráficos",
       lessonDescription:
@@ -985,13 +969,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       activityTemplates: ACTIVITY_TEMPLATES,
       chapterTitle: "Biomoléculas e funções celulares",
       courseTitle: "Biologia",
-      exams: [
-        {
-          name: "ENEM, Ciências da Natureza e suas Tecnologias",
-          style:
-            "multipleChoice (5 options): Questões de múltipla escolha contextualizadas, com 5 alternativas (A a E) e uma única resposta correta.",
-        },
-      ],
+      exams: ENEM_NATURE_EXAMS,
       language: "pt",
       lessonCanDo: "Relacionar estrutura proteica e função",
       lessonDescription:
@@ -1018,13 +996,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       activityTemplates: ACTIVITY_TEMPLATES,
       chapterTitle: "Fundamentos do Direito Constitucional",
       courseTitle: "Direito Constitucional",
-      exams: [
-        {
-          name: "OAB Exame de Ordem Unificado, 1ª fase",
-          style:
-            "multipleChoice (4 options): Questões de múltipla escolha com 4 opções (A, B, C e D) e uma única resposta correta.",
-        },
-      ],
+      exams: OAB_EXAMS,
       language: "pt",
       lessonCanDo: "Classificar normas constitucionais quanto à eficácia",
       lessonDescription:
@@ -1262,7 +1234,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { pictures: "any" },
     id: "pt-usuarios-contabilidade-cold-start",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
@@ -1313,7 +1284,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { pictures: "any" },
     id: "pt-entidade-contabil-cold-start",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
@@ -1364,7 +1334,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { pictures: "any" },
     id: "pt-bens-direitos-cold-start",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
@@ -1405,27 +1374,10 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { pictures: "any" },
     id: "pt-equacao-patrimonial-cold-start",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
-      chapterLessons: [
-        {
-          canDo: "Identificar bens e direitos controlados por uma entidade",
-          order: "before",
-          title: "Bens, direitos e ativos",
-        },
-        {
-          canDo: "Identificar obrigações presentes de uma entidade",
-          order: "before",
-          title: "Obrigações e passivos",
-        },
-        {
-          canDo: "Calcular a participação residual dos proprietários",
-          order: "before",
-          title: "Patrimônio líquido",
-        },
-      ],
+      chapterLessons: ACCOUNTING_EQUATION_CHAPTER_LESSONS,
       chapterTitle: "Patrimônio e equação patrimonial",
       courseTitle: "Contabilidade geral",
       language: "pt",
@@ -1662,7 +1614,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { pictures: "any" },
     id: "pt-categorias-despesas-visual-mix",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,

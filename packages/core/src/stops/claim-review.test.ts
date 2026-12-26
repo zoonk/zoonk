@@ -2,7 +2,7 @@ import { type Skill, db, matching, tables } from "@zoonk/db";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickInBlock } from "../_test-utils/shown-choice";
@@ -23,8 +23,7 @@ const ZONE = "UTC";
  * foundation topics, still to confirm, and teaches only what builds on them.
  */
 async function passedOverBasics() {
-  freezeClock();
-  vi.setSystemTime(NOW);
+  freezeClock(NOW);
 
   const user = await userFixture();
 

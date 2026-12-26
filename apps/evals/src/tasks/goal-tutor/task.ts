@@ -35,6 +35,7 @@ type ProposedResult = Extract<GoalTutorPlanChangeResult, { status: "proposed" }>
 export type GoalTutorPlanChangeStandIn =
   | "unchanged"
   | Extract<GoalTutorPlanChangeResult, { status: "deepening" | "unchanged" }>
+  | { entries: ProposedResult["entries"]; status: "notUnderstood" }
   | {
       cautions?: ProposedResult["cautions"];
       changes?: string;
@@ -47,7 +48,7 @@ type OfferedStandIn = Extract<GoalTutorAppToolResult, { status: "offered" }>["of
   plusRequired?: true;
 };
 
-export type GoalTutorAppToolStandIn = Partial<
+type GoalTutorAppToolStandIn = Partial<
   Record<
     GoalTutorAppTool,
     OfferedStandIn | Extract<GoalTutorAppToolResult, { status: "unavailable" }>["reason"]
@@ -57,7 +58,7 @@ export type GoalTutorAppToolStandIn = Partial<
 /** A lookup kind omitted by the case finds nothing. */
 export type GoalTutorLookUpStandIn = Partial<Record<GoalTutorLookUp, GoalTutorLookUpResult>>;
 
-type GoalTutorInput = Omit<
+export type GoalTutorInput = Omit<
   GenerateGoalTutorAnswerParams,
   "links" | "lookUp" | "offerAppTool" | "proposePlanChange"
 > & {

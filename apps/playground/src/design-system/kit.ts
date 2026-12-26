@@ -48,30 +48,6 @@ export const KIT_PIECES = [
     title: "Explain's shell",
   },
   {
-    file: "packages/learn/src/_components/stage.tsx",
-    id: "stage",
-    states: [
-      { id: "story", label: "Try it" },
-      { id: "done-lesson", label: "Lesson done" },
-      { id: "done-review", label: "Review done" },
-      { id: "done-practice", label: "Practice done" },
-      { id: "three", label: "Three readouts" },
-      { id: "long", label: "Many answers" },
-      { id: "mission", label: "One label" },
-      { id: "level", label: "Level" },
-      { id: "belt", label: "New belt" },
-      { id: "energy", label: "Energy" },
-      { id: "week", label: "Week" },
-      { id: "goal", label: "Goal" },
-      { id: "win", label: "Duel won" },
-      { id: "loss", label: "Duel lost" },
-      { id: "certificate", label: "Second choice" },
-    ],
-    summary:
-      "A story screen: one object, a title, then at most one label or one row of up to three readouts, over the bar. Every screen of a story keeps the same rooms.",
-    title: "Stage",
-  },
-  {
     file: "packages/learn/src/session/story/story.tsx",
     id: "story",
     states: STORY_STATES,
@@ -146,12 +122,11 @@ export const KIT_PIECES = [
     id: "gain-meter",
     states: [
       { id: "live", label: "Try it" },
-      { id: "stage", label: "On a story screen" },
       { id: "line", label: "In a column" },
       { id: "edges", label: "Every share" },
     ],
     summary:
-      "What there was before plus what was just gained, in one meter: the gain taller with a halo on a story screen, lighter in a column. A task's end and a mock result's plan step draw the same one.",
+      "What there was before plus what was just gained, in one meter, the gain lighter. A mock result's plan step draws it.",
     title: "Before-plus-gained meter",
   },
   {

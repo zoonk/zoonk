@@ -27,15 +27,17 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.SetPlace
+import com.zoonk.android.feature.questions.ItemSetText
+import com.zoonk.android.feature.questions.ListeningStimulus
+import com.zoonk.android.feature.questions.TranscriptLine
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.feature.questions.trueFalseLabel
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SavingProgressTitle
@@ -173,16 +175,12 @@ fun RunColumn(
 fun RunIntro(
     title: String,
     detail: String? = null,
-    facts: List<String> = emptyList(),
     titleFocus: FocusRequester? = null,
 ) {
     val titleModifier = titleFocus?.let { Modifier.focusRequester(it).focusable() } ?: Modifier
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepTitle(text = title, modifier = titleModifier)
-            detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
-        }
-        if (facts.isNotEmpty()) Facts(facts)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StepTitle(text = title, modifier = titleModifier)
+        detail?.let { Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 
@@ -195,17 +193,14 @@ fun RunFinished(
     detail: String? = null,
     headerTitle: String? = null,
     actions: (@Composable () -> Unit)? = null,
-    onAction: () -> Unit = onClose,
     /** Why the run isn't over yet (its end didn't get through), under the title as main's save error. */
     error: String? = null,
-    note: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     ResultScreen {
         TaskScaffold(
             onClose = onClose,
             title = { headerTitle?.let { LessonTitle(it) } },
-            note = note,
             bottomBar = {
                 TaskActionBar {
                     if (actions != null) {
@@ -214,7 +209,7 @@ fun RunFinished(
                         TaskActions { width ->
                             Button(
                                 busy = saving,
-                                onClick = onAction,
+                                onClick = onClose,
                                 modifier = if (saving) width.focusOnShow() else width,
                             ) { Text(action) }
                         }
@@ -238,20 +233,34 @@ fun RunLoadFailed(
     TaskScaffold(onClose = onClose) { padding -> LoadFailedMessage(onRetry, Modifier.padding(padding)) }
 }
 
-/** A recording set's place and task; its player comes with the listening milestone. */
+/**
+ * Main's `SetRecording` in practice: a recording its set's questions are about, with its [transcript] once that may show. A caller that goes
+ * on to the set's next question keys it by the set, so it keeps playing while the learner answers along; one that starts it over
+ * for each question passes the question's id as [playsFor].
+ */
 @Composable
-fun ListeningSet(set: ItemSet) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SetPlace(set)
-        set.listening?.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        set.listening?.task?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
+fun ListeningSet(
+    set: ItemSet,
+    app: AppContainer,
+    transcript: List<TranscriptLine>? = null,
+    playsFor: String = set.id,
+) {
+    val listening = set.listening ?: return
+    ListeningStimulus(playsFor, if (transcript == null) listening else listening.copy(transcript = transcript), app.speech)
+}
+
+/**
+ * What a question already answered was about, in a mock's review and the mistakes notebook. Rows about one recording each play
+ * their own, kept apart by [playsFor], so closing one never stops another.
+ */
+@Composable
+fun AnsweredItemSet(
+    set: ItemSet,
+    app: AppContainer,
+    playsFor: String,
+    continued: Boolean = false,
+) {
+    if (set.listening != null) ListeningSet(set, app, playsFor = playsFor) else ItemSetText(set, continued = continued)
 }
 
 /** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */

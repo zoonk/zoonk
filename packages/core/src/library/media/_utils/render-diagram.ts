@@ -2,6 +2,7 @@ import "server-only";
 import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { type LessonDiagram, getCanvasSize } from "@zoonk/ai/tasks/images/lesson-diagram";
+import { escapeHtml } from "@zoonk/utils/escape-html";
 import sharp from "sharp";
 import { loadBundledFonts } from "../../../images/text-fonts";
 import { assertWrittenOnTheirShapes } from "./diagram-label-room";
@@ -31,12 +32,6 @@ const LINE_HEIGHT = 1.2;
 const OVERLAP_TOLERANCE = 6;
 
 const PLAIN_NUMBER = /^[-−+]?\d+(?:[.,]\d+)?$/u;
-
-const ESCAPES: Record<string, string> = { '"': "&quot;", "&": "&amp;", "<": "&lt;", ">": "&gt;" };
-
-function escapeText(text: string): string {
-  return text.replaceAll(/["&<>]/gu, (char) => ESCAPES[char] ?? char);
-}
 
 /** A label may break onto more lines than the scene wrote it on, also inside a long compound word. */
 function readLines(text: string): string[] {
@@ -117,7 +112,7 @@ async function measureWidth({
       dpi: 72,
       font: `${FONT} ${String(size)}`,
       rgba: true,
-      text: `<span font_weight="${String(FONT_WEIGHTS[weight])}">${escapeText(text)}</span>`,
+      text: `<span font_weight="${String(FONT_WEIGHTS[weight])}">${escapeHtml(text)}</span>`,
     },
   }).metadata();
 
@@ -242,7 +237,7 @@ function drawLabel({ language, label }: { label: PlacedLabel; language: string }
   const written = lines
     .map(
       (line, index) =>
-        `<tspan x="${String(x)}" y="${String(firstBaseline + index * fontSize * LINE_HEIGHT)}">${escapeText(line)}</tspan>`,
+        `<tspan x="${String(x)}" y="${String(firstBaseline + index * fontSize * LINE_HEIGHT)}">${escapeHtml(line)}</tspan>`,
     )
     .join("");
 

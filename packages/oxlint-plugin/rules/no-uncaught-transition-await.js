@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { findDefinition } from "../utils/find-definition.js";
 
 const FUNCTIONS = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"]);
 
@@ -37,18 +38,6 @@ function getMethod(call) {
   return call.callee.type === "MemberExpression" && call.callee.property.type === "Identifier"
     ? call.callee.property.name
     : null;
-}
-
-function findDefinition({ node, sourceCode }) {
-  for (let scope = sourceCode.getScope(node); scope; scope = scope.upper) {
-    const definition = scope.set.get(node.name)?.defs[0];
-
-    if (definition) {
-      return definition;
-    }
-  }
-
-  return null;
 }
 
 /** Only a declaration in this file: a parameter's or an import's value isn't known here. */

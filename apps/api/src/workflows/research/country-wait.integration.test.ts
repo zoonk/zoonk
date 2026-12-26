@@ -1,23 +1,11 @@
 import { waitForSleep } from "@workflow/vitest";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { getRun, start } from "workflow/api";
 import { getWorld } from "workflow/runtime";
 import { readClientRunStatus, stopStalledRun } from "../_shared/run-activity";
+import { goalAwaitingCountry } from "./_test-utils/goal-awaiting-country";
 import { researchWorkflow } from "./research-workflow";
-
-async function goalAwaitingCountry() {
-  const user = await userFixture();
-
-  return goalFixture({
-    details: { answered: [], countryDependent: true, examName: "Civil service exam" },
-    kind: "exam",
-    planRevealedAt: null,
-    userId: user.id,
-  });
-}
 
 async function listEventTypes(runId: string): Promise<string[]> {
   const world = await getWorld();

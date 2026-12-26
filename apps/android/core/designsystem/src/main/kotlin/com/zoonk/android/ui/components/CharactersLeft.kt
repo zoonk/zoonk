@@ -69,15 +69,9 @@ private fun charactersLeftSaid(left: Int): String =
     if (left == 0) stringResource(R.string.field_no_characters_left) else pluralStringResource(R.plurals.field_characters_left, left, left)
 
 /**
- * A capped field's [words] with the number of characters [left] inside the field's box, [padding] (the words' own,
- * when [words] draws it) in from the box's end. On a [singleLine] field the number is centered on the line, in a
- * gutter as wide as three digits that the words always keep, since they scroll and the room costs nothing. On a
- * multi-line field the words keep their whole width, so nothing rewraps, and the number takes a row of its own
- * under their last line, [padding] up from the box's bottom: when it comes while the field is on screen, the box
- * keeps the height it had and the words scroll up by that row inside it, so nothing around the field moves; a field
- * that opens with it showing lays the row out from the start. [lineStyle] is the words' style, whose line height
- * keeps at least one line readable over the row. When an action sits at the end of that row, as a panel's send
- * does, [row] is the height whose middle is the action's, above [padding], and the number is centered in it.
+ * Nothing around the field moves while the learner types: a [singleLine] field always keeps the number's gutter, and a
+ * multi-line one gives the number a row inside its box. [row] is the height whose middle is that of the action at
+ * that row's end.
  */
 @Composable
 internal fun CharactersLeftBeside(

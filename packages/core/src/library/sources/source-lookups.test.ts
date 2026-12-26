@@ -2,7 +2,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { db, eq, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockDecision, uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { SOURCE_READ_VERSION } from "./source-contract";
 import { canLookUpSource, isOfficialSite } from "./source-lookup-identity";
@@ -101,10 +101,6 @@ describe(readSourceLookup, () => {
 });
 
 describe(findStoredSource, () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
   it("reuses a stored official copy, judged from its opening text", async () => {
     const word = uniqueWord();
     const law = await storedLaw({ word });
@@ -202,6 +198,20 @@ describe(isOfficialSite, () => {
         "https://fakeplanalto.gov.br/lei.htm",
       ].map((url) => isOfficialSite({ domains, url })),
     ).toStrictEqual([true, true, true, false, false]);
+  });
+});
+
+describe("an official site named with a path", () => {
+  it("takes only that agency's pages on the host it shares", () => {
+    expect(
+      [
+        "https://www.gov.br/anpd/pt-br/lgpd.pdf",
+        "https://www.gov.br/ANPD",
+        "https://www.gov.br/anpd-copia/lgpd.pdf",
+        "https://www.gov.br/inep/lgpd.pdf",
+        "https://example.com/anpd/lgpd.pdf",
+      ].map((url) => isOfficialSite({ domains: ["gov.br/anpd"], url })),
+    ).toStrictEqual([true, true, false, false, false]);
   });
 });
 

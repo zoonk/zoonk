@@ -194,10 +194,6 @@ function ExplainBar({ ask, run }: { ask: React.ReactNode; run: Run }) {
   );
 }
 
-/**
- * A bank question's verdict, placed in the run's bar as a lesson step's is: the right answer, one
- * reason and the row that opens Explain.
- */
 function PracticeFeedback({
   checked,
   end,

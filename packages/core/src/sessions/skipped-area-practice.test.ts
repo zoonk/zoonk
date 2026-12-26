@@ -1,9 +1,8 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mockSession } from "../_test-utils/mock-session";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { restorePathLessons } from "../learner/_utils/restore-path-lessons";
-import { SESSION_NOW, dueSkillFixture, sessionGoalFixture } from "./_test-utils/session-goal";
+import { SESSION_NOW, sessionGoalFixture } from "./_test-utils/session-goal";
 
 async function speakingTakenOut() {
   const user = await userFixture();
@@ -57,22 +56,15 @@ async function speakingTakenOut() {
         status: "testedOut",
       })
       .where(eq(tables.planItems.id, foundRow(planItems[1]).id)),
-    ...skills.map((skill) => dueSkillFixture({ skillId: skill.id, userId: user.id })),
   ]);
 
-  mockSession(user.id);
-
-  return { goal, plan, speaking, speakingItem: planItems[1], user };
+  return { goal, plan, speaking, speakingItem: planItems[1] };
 }
 
 describe("a subject the learner took out of their plan", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("keeps its lessons out after a miss on it", async () => {

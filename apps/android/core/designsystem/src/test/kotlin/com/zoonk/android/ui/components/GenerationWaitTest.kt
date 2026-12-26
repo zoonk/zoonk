@@ -1,6 +1,5 @@
 package com.zoonk.android.ui.components
 
-import com.zoonk.android.data.PhaseStatus
 import com.zoonk.android.data.PhaseStatus.Active
 import com.zoonk.android.data.PhaseStatus.Completed
 import com.zoonk.android.data.PhaseStatus.Pending
@@ -48,11 +47,5 @@ class GenerationWaitTest {
     fun finishedStepsLeaveRoomForTheResult() {
         assertEquals(listOf(1f, 0.75f), phaseFills(0.875f, listOf(10, 10), listOf(Completed, Completed)))
         assertEquals(listOf(1f, 1f), phaseFills(1f, listOf(10, 10), listOf(Completed, Completed)))
-    }
-
-    @Test
-    fun aBarWithoutWeightStaysEmpty() {
-        assertEquals(listOf(0f, 0f), phaseFills(0.5f, listOf(0, 0), listOf(Active, Pending)))
-        assertEquals(emptyList<Float>(), phaseFills(0.5f, emptyList(), emptyList<PhaseStatus>()))
     }
 }

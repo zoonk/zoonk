@@ -3,7 +3,7 @@
 import { useEnterKey } from "@zoonk/ui/hooks/use-keyboard";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
-import { useGoalSwitchPending } from "../shell/goal-switcher";
+import { useGoalSwitchPending } from "../shell/use-goal-switch";
 
 /**
  * `action` resolves to false only for a failure to show: one that stops because the learner left

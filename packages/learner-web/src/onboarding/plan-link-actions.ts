@@ -1,6 +1,6 @@
 "use server";
 
-import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
+import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -14,7 +14,7 @@ export async function createGoalsFromPlanLinkAction(
   planId: Unchecked<string>,
   input: unknown,
 ): Promise<CreateGoalsOutcome> {
-  const parsed = pathGoalCreateInputSchema.safeParse(input);
+  const parsed = goalCreateInputSchema.safeParse(input);
   const [draft] = parsed.success ? parsed.data.goals : [];
 
   if (!parsed.success || !draft || !isUuid(planId)) {

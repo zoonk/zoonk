@@ -5,11 +5,12 @@ import { findExamDays } from "@zoonk/ai/tasks/research/find-exam-days";
 import { extractBlueprintDraft } from "@zoonk/core/library/exams/extract-blueprint";
 import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { Response as PageResponse, fetch } from "undici";
 import { assert, describe, expect, it, vi } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../../../../packages/core/src/_test-utils/blob-uploads";
 import { blueprintExtraction } from "../../../../../packages/core/src/library/exams/_test-utils/blueprint-extraction";
-import { taskResult } from "../_test-utils/recorded-outputs";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
 import {
   findExamDaysStep,
   recordExamDaysStep,
@@ -123,16 +124,7 @@ describe("a scanned timetable", () => {
     );
 
     const blueprint = await examBlueprintFixture({
-      edition: {
-        check: null,
-        citations: [],
-        dates: [],
-        noticeUrl: url,
-        questionCount: null,
-        sourceHash: null,
-        timeZone: null,
-        year: 2026,
-      },
+      edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, noticeUrl: url, year: 2026 },
       language: "ru",
       name: "ЕГЭ, Физика",
     });

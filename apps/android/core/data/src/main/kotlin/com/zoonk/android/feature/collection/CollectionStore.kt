@@ -1,14 +1,12 @@
 package com.zoonk.android.feature.collection
 
 import com.zoonk.android.data.ApiClients
-import com.zoonk.android.data.ApiError
-import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.Resource
-import com.zoonk.android.data.SessionSource
+import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
 import com.zoonk.api.models.Buddy
@@ -40,7 +38,6 @@ class LiveCollectionApi(
 class CollectionStore(
     private val api: CollectionApi,
     cache: AppCache,
-    private val sessions: SessionSource,
     private val setGlasses: suspend (Buddy.Glasses) -> Boolean,
 ) {
     val collection: Resource<MilestoneList> =
@@ -72,24 +69,17 @@ class CollectionStore(
     }
 
     /** Reads the wins before the listed ones into the list; false when they couldn't be read. */
-    suspend fun showEarlierWins(): Boolean {
-        val cursor =
-            wins.state.value.value
-                ?.nextCursor ?: return true
-        val session = sessions.current ?: return true
-        val revision = wins.revision
-        val page =
-            try {
-                api.wins(session, cursor)
-            } catch (e: ApiException) {
-                if (e.error == ApiError.Unauthorized) sessions.expire(session)
-                return false
-            }
-        if (sessions.current == session && wins.revision == revision) {
-            wins.update { MilestoneWinsPage(nextCursor = page.nextCursor, wins = it.wins + page.wins) }
-        }
-        return true
-    }
+    suspend fun showEarlierWins(): Boolean =
+        wins.appendNext(
+            cursor = { it.nextCursor },
+            read = { session, cursor -> session?.let { api.wins(it, cursor) } },
+            append = {
+                shown,
+                earlier,
+                ->
+                MilestoneWinsPage(nextCursor = earlier.nextCursor, wins = (shown.wins + earlier.wins).distinctBy { it.id })
+            },
+        )
 
     private companion object {
         /** What earns a pair (a lesson, a question, a call, a saved map), what's offered (goals, plan) and what's worn. */

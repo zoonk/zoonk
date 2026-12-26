@@ -2,10 +2,10 @@
 
 import { confirmCheckoutAction } from "@/lib/dashboard/billing-actions";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
+import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
 
 const RETRY_MS = 5000;
 
@@ -17,31 +17,18 @@ export function ConfirmingPayment() {
   const t = useExtracted();
   const { replace } = useRouter();
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let left = false;
-
-    const confirm = async () => {
+  usePoll({
+    active: true,
+    intervalMs: RETRY_MS,
+    onPoll: async (signal) => {
       const isConfirmed = await confirmCheckoutAction().catch(() => false);
 
-      if (left) {
-        return;
-      }
-
-      if (isConfirmed) {
+      if (isConfirmed && !signal.aborted) {
         replace(DASHBOARD_PATHS.billing);
-      } else {
-        timer = setTimeout(() => void confirm(), RETRY_MS);
       }
-    };
-
-    void confirm();
-
-    return () => {
-      left = true;
-      clearTimeout(timer);
-    };
-  }, [replace]);
+    },
+    timeoutMs: Infinity,
+  });
 
   return (
     <p className="text-muted-foreground flex items-center gap-2 text-sm">

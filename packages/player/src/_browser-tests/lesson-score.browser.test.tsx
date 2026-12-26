@@ -2,26 +2,15 @@ import { tallyLessonRun } from "@zoonk/core/lesson-player/lesson-run";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
+import { RIGHT_OPTION, WRONG_OPTION, answerAndContinue } from "../_test-utils/check-answers";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
-const RIGHT = "Where the electron is most likely to be found";
-const WRONG = "The electron's exact path";
-
-async function answer(option: string) {
-  await page.getByRole("radio", { name: option }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-  await page.getByRole("button", { name: /^Continue/u }).click();
-}
-
 describe("lesson score", () => {
-  it.each([
-    { isFirstCompletion: true, retryRight: false },
-    { isFirstCompletion: true, retryRight: true },
-  ])(
-    "counts the run's answers, with no bar left at the end, on first completion $isFirstCompletion with retry right $retryRight",
-    async ({ isFirstCompletion, retryRight }) => {
+  it.each([{ retryRight: false }, { retryRight: true }])(
+    "counts the run's answers, with no bar left at the end, with retry right $retryRight",
+    async ({ retryRight }) => {
       await atViewport({ height: 844, width: 390 }, async () => {
         const lesson = buildLesson([teachingStep("check")]);
         const local = localAdapters(lesson);
@@ -54,7 +43,6 @@ describe("lesson score", () => {
                   ...outcome.completion,
                   correctCount: tally.correctCount,
                   incorrectCount: tally.incorrectCount,
-                  isFirstCompletion,
                 },
               };
             },
@@ -62,8 +50,8 @@ describe("lesson score", () => {
           lesson,
         });
 
-        await answer(WRONG);
-        await answer(retryRight ? RIGHT : WRONG);
+        await answerAndContinue(WRONG_OPTION);
+        await answerAndContinue(retryRight ? RIGHT_OPTION : WRONG_OPTION);
 
         await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
 

@@ -4,8 +4,6 @@ import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type SubscriptionFilter } from "@/lib/subscription";
 import { type Subscription, db, foundRow, sql } from "@zoonk/db";
 
-type SubscriptionUser = Awaited<ReturnType<typeof findSubscriptionUsers>>[number];
-type SubscriptionWithUser = Subscription & { user: SubscriptionUser };
 type SubscriptionPageReference = Pick<Subscription, "id" | "referenceId">;
 
 async function cachedListSubscriptions(filter: SubscriptionFilter, limit: number, offset: number) {
@@ -17,27 +15,24 @@ async function cachedListSubscriptions(filter: SubscriptionFilter, limit: number
     countUserSubscriptions(filter),
   ]);
 
-  if (pageReferences.length === 0) {
-    return { subscriptions: [], total };
-  }
-
   const [subscriptionRows, users] = await Promise.all([
-    db.query.subscriptions.findMany({ where: { id: { in: getSubscriptionIds(pageReferences) } } }),
-    findSubscriptionUsers({ subscriptions: pageReferences }),
+    db.query.subscriptions.findMany({ where: { id: { in: pageReferences.map(({ id }) => id) } } }),
+    db.query.users.findMany({
+      where: { id: { in: pageReferences.map(({ referenceId }) => referenceId) } },
+    }),
   ]);
 
-  const subscriptions = orderSubscriptionsByPage({
-    pageReferences,
-    subscriptions: subscriptionRows,
-  });
-
+  const subscriptionsById = new Map(subscriptionRows.map((row) => [row.id, row]));
   const usersById = new Map(users.map((user) => [user.id, user]));
 
-  const subscriptionsWithUsers = subscriptions
-    .map((subscription) => addUserToSubscription({ subscription, usersById }))
-    .filter((subscription) => isSubscriptionWithUser(subscription));
+  const subscriptions = pageReferences.flatMap(({ id, referenceId }) => {
+    const subscription = subscriptionsById.get(id);
+    const user = usersById.get(referenceId);
 
-  return { subscriptions: subscriptionsWithUsers, total };
+    return subscription && user ? [{ ...subscription, user }] : [];
+  });
+
+  return { subscriptions, total };
 }
 
 export type AdminSubscription = Awaited<
@@ -103,60 +98,4 @@ function getSubscriptionWhereCondition(filter: SubscriptionFilter) {
 
 function getSubscriptionStatusCondition(filter: SubscriptionFilter) {
   return filter === "all" ? sql`TRUE` : sql`subscriptions.status = ${filter}`;
-}
-
-function getSubscriptionIds(pageReferences: SubscriptionPageReference[]) {
-  return pageReferences.map((subscription) => subscription.id);
-}
-
-function orderSubscriptionsByPage({
-  pageReferences,
-  subscriptions,
-}: {
-  pageReferences: SubscriptionPageReference[];
-  subscriptions: Subscription[];
-}) {
-  const subscriptionsById = new Map(
-    subscriptions.map((subscription) => [subscription.id, subscription]),
-  );
-
-  return pageReferences
-    .map((subscription) => subscriptionsById.get(subscription.id))
-    .filter((subscription) => isSubscription(subscription));
-}
-
-function isSubscription(subscription: Subscription | undefined): subscription is Subscription {
-  return subscription !== undefined;
-}
-
-async function findSubscriptionUsers<T extends { referenceId: string }>({
-  subscriptions,
-}: {
-  subscriptions: T[];
-}) {
-  const userIds = subscriptions.map((subscription) => subscription.referenceId);
-
-  if (userIds.length === 0) {
-    return [];
-  }
-
-  return db.query.users.findMany({ where: { id: { in: [...userIds] } } });
-}
-
-function addUserToSubscription({
-  subscription,
-  usersById,
-}: {
-  subscription: Subscription;
-  usersById: Map<string, SubscriptionUser>;
-}) {
-  const user = usersById.get(subscription.referenceId);
-
-  return user ? { ...subscription, user } : null;
-}
-
-function isSubscriptionWithUser(
-  subscription: SubscriptionWithUser | null,
-): subscription is SubscriptionWithUser {
-  return subscription !== null;
 }

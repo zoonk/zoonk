@@ -52,13 +52,10 @@ export function courseLookup(course: SeedCourse, language: SeedLanguage, skillId
       const { chapter, lesson } = findLesson(course, key);
 
       return {
-        canDo: lesson.canDo?.in(language) ?? null,
         chapterId: chapter ? libraryIds.chapter(course.key, chapter.key, language) : null,
         chapterKey: chapter?.key ?? null,
         id: libraryIds.lesson(course.key, key, language),
         minutes: lesson.minutes,
-        skillIds: lesson.skills.map((skill) => skillIdOf(course, skillIds, skill)),
-        skillKeys: lesson.skills,
         steps: lesson.steps ?? [],
         title: lesson.title.in(language),
       };

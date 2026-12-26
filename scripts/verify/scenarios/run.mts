@@ -14,7 +14,7 @@ import { waitForNetworkIdle, watchNetwork } from "../network-quiet.mts";
 import { installPageHelpers } from "../page-helpers.mts";
 import { launchCaptureBrowser, screenshot } from "../screenshot.mts";
 import { signIn } from "../sign-in.mts";
-import { VIEWPORTS, VIEWPORT_NAMES, type ViewportName } from "../viewports.mts";
+import { VIEWPORTS } from "../viewports.mts";
 import { localePath, proofIn } from "./configuration.mts";
 import { waitForProof } from "./evidence.mts";
 import { installFailure } from "./failures.mts";
@@ -23,12 +23,11 @@ import { STEP_TIMEOUT_MS, takeSteps } from "./steps.mts";
 
 const USAGE = `Usage: pnpm verify:scenarios [id...] [--out <dir>]
 
-Reaches each named scenario (every one the web can reach when none is named) in this checkout's
-running apps (pnpm start main api playground for the full sweep), from a fresh learner made
-with pnpm dev:persona, at each of the scenario's sizes;
-checks its words show; captures it; and judges the captures, their state pairs and the run against
-the list. A scenario the web can't reach yet (it needs a seeded state) is captured as unreached
-and fails, so it can't be skipped unnoticed. Writes alignment.json and a picture of each capture.`;
+Reaches each named scenario (every one when none is named) in this checkout's running apps
+(pnpm start main api playground for the full sweep), from a fresh learner made with
+pnpm dev:persona, at each of the scenario's sizes; checks its words show; captures it; and judges
+the captures, their state pairs and the run against the list. Writes alignment.json and a picture
+of each capture.`;
 
 const repository = resolve(import.meta.dirname, "../../..");
 
@@ -125,7 +124,7 @@ async function storageFor(prerequisites: Prerequisites) {
   };
 }
 
-type Configuration = Omit<Scenario["sizes"][number], "size"> & { size: ViewportName };
+type Configuration = Scenario["sizes"][number];
 
 /** A run's name for one configuration, in its pictures' names and its lines. */
 function configurationLabel({ locale, size, textScale }: Configuration) {
@@ -195,7 +194,7 @@ async function capture(
     }
 
     // A step that can't be taken leaves the scenario unreached, never a crash of the run.
-    const failure = await takeSteps({ page, steps: scenario.reach ?? [] });
+    const failure = await takeSteps({ page, steps: scenario.reach });
 
     if (failure) {
       console.error(
@@ -274,7 +273,7 @@ if (values.help) {
   const chosen =
     positionals.length > 0
       ? SCENARIOS.filter((scenario) => positionals.includes(scenario.id))
-      : SCENARIOS.filter((scenario) => scenario.reach !== null);
+      : SCENARIOS;
 
   const out = resolve(
     values.out ??
@@ -286,43 +285,23 @@ if (values.help) {
   const captures: Capture[] = [];
 
   for (const scenario of chosen) {
-    const shared =
-      scenario.reach === null || scenario.writes
-        ? undefined
-        : // oxlint-disable-next-line no-await-in-loop -- Makes each scenario's persona copy in turn; the seed it runs is synchronous.
-          await storageFor(scenario.prerequisites);
+    const shared = scenario.writes
+      ? undefined
+      : // oxlint-disable-next-line no-await-in-loop -- Makes each scenario's persona copy in turn; the seed it runs is synchronous.
+        await storageFor(scenario.prerequisites);
 
-    // The web's sizes; a native size (a watch, a fold) isn't the web's to capture.
-    const configurations = scenario.sizes.flatMap(({ size, ...rest }) =>
-      VIEWPORT_NAMES.filter((name) => name === size).map((name) => ({ ...rest, size: name })),
-    );
-
-    for (const configuration of configurations) {
-      const taken =
-        scenario.reach === null
-          ? {
-              ...webCapture({
-                app: scenario.app ?? "main",
-                page: { activeSurface: "page", elements: [] },
-                path: localePath(scenario.screen, configuration.locale),
-                scheme: "light",
-                textScale: configuration.textScale,
-                viewport: configuration.size,
-              }),
-              reached: false,
-              scenario: scenario.id,
-            }
-          : // oxlint-disable-next-line no-await-in-loop -- Each capture launches its own Chromium, so one runs at a time on the shared machine.
-            await capture(
-              scenario,
-              configuration,
-              // oxlint-disable-next-line no-await-in-loop -- A scenario that writes gets a fresh persona copy for each size.
-              shared ?? (await storageFor(scenario.prerequisites)),
-              out,
-            );
+    for (const configuration of scenario.sizes) {
+      // oxlint-disable-next-line no-await-in-loop -- Each capture launches its own Chromium, so one runs at a time on the shared machine.
+      const taken = await capture(
+        scenario,
+        configuration,
+        // oxlint-disable-next-line no-await-in-loop -- A scenario that writes gets a fresh persona copy for each size.
+        shared ?? (await storageFor(scenario.prerequisites)),
+        out,
+      );
 
       console.log(
-        `${scenario.id} ${configurationLabel(configuration)}: ${taken.reached ? "reached" : `not reached${scenario.prerequisites.seed ? ` (needs ${scenario.prerequisites.seed})` : ""}`}`,
+        `${scenario.id} ${configurationLabel(configuration)}: ${taken.reached ? "reached" : "not reached"}`,
       );
 
       captures.push(taken);

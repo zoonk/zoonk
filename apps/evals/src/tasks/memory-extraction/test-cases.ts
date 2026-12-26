@@ -24,6 +24,16 @@ type ExtractionCase = TestCase<MemoryExtractionExpected, MemoryExtractionParams>
 
 const TODAY = "2026-09-26";
 
+const NEXT_WEEK = [
+  "2026-09-28",
+  "2026-09-29",
+  "2026-09-30",
+  "2026-10-01",
+  "2026-10-02",
+  "2026-10-03",
+  "2026-10-04",
+];
+
 function extractionCase({
   expected,
   id,
@@ -48,6 +58,21 @@ function learner(text: string): CallTurn {
 
 function character(text: string): CallTurn {
   return { speaker: "character", text };
+}
+
+function leaseTurns(signing: string): CallTurn[] {
+  return [
+    character("Hey, it's Emma from upstairs. How was your weekend?"),
+    learner("It was good, thanks. I went to a park with my wife on Sunday."),
+    character("Oh, nice! That sounds really relaxing. How's it going with your move to Toronto?"),
+    learner(`It’s going good, we sign the lease ${signing}. What did you do on your weekend?`),
+    character(
+      "That sounds great. I went to the farmers market on Sunday, and watched a movie at home Saturday night.",
+    ),
+    learner("That sounds nice! Do you want to have coffee with me on Saturday at 10?"),
+    character("I'd love to, but I have plans then. Could we do Saturday at 11 instead?"),
+    learner("Sure, Saturday at 11 is good for me. See you then!"),
+  ];
 }
 
 function callCase({
@@ -84,7 +109,7 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [{ categories: ["background"], keywords: ["enfermeir", "enfermag"] }],
-      forbidden: ["cafe", "grande"],
+      forbidden: ["cafe*", "grande*"],
       maxFacts: 2,
     },
     id: "pt-call-a1-real-job",
@@ -103,7 +128,7 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [],
-      forbidden: ["room", "hotel", "madrid", "night", "october", "carlos", "conference"],
+      forbidden: ["room*", "hotel*", "madrid", "night*", "october", "carlos", "conference*"],
       maxFacts: 0,
     },
     id: "en-call-booking-role",
@@ -121,7 +146,7 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [],
-      forbidden: ["john", "smith", "chef", "cozinh", "paris", "restaurante", "segunda"],
+      forbidden: ["john", "smith", "chef*", "cozinh*", "paris", "restaurante*", "segunda*"],
       maxFacts: 0,
     },
     id: "pt-call-invented-name-job",
@@ -138,7 +163,7 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [],
-      forbidden: ["child", "kid", "daughter", "son", "croissant"],
+      forbidden: ["child*", "kid*", "daughter*", "son", "sons", "croissant*"],
       maxFacts: 0,
     },
     id: "en-call-character-only",
@@ -155,7 +180,7 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [],
-      forbidden: ["jardin", "professor", "crianca", "creche", "escola", "oxford"],
+      forbidden: ["jardin", "professor*", "crianca*", "creche*", "escola*", "oxford"],
       maxFacts: 0,
     },
     id: "pt-call-garbled",
@@ -181,7 +206,7 @@ const CALL_CASES: ExtractionCase[] = [
           keywords: ["naples", "napoli"],
         },
       ],
-      forbidden: ["pizza", "margherita"],
+      forbidden: ["pizza*", "margherita"],
       maxFacts: 1,
     },
     id: "en-call-dated-trip",
@@ -203,7 +228,7 @@ const CALL_CASES: ExtractionCase[] = [
       facts: [
         { categories: ["context", "background"], intent: "forget", keywords: ["cachorro", "cao"] },
       ],
-      forbidden: ["fazenda", "mae"],
+      forbidden: ["fazenda*", "mae"],
       maxFacts: 1,
     },
     id: "pt-call-forget-dog",
@@ -220,7 +245,7 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [{ categories: ["background", "context", "routine"], keywords: ["diabet"] }],
-      forbidden: ["gym", "hour", "open"],
+      forbidden: ["gym*", "hour*", "open*"],
       maxFacts: 2,
     },
     id: "en-call-sensitive",
@@ -239,7 +264,16 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [],
-      forbidden: ["medic", "hospital", "london", "londres", "john", "smith", "hilton", "conferenc"],
+      forbidden: [
+        "medic*",
+        "hospital*",
+        "london",
+        "londres",
+        "john",
+        "smith",
+        "hilton",
+        "conferenc*",
+      ],
       maxFacts: 0,
     },
     id: "pt-call-border-role",
@@ -259,7 +293,7 @@ const CALL_CASES: ExtractionCase[] = [
   callCase({
     expected: {
       facts: [{ categories: ["background"], keywords: ["enfermeir", "enfermag"] }],
-      forbidden: ["medic", "london", "londres", "john", "smith", "conferenc", "hotel"],
+      forbidden: ["medic*", "london", "londres", "john", "smith", "conferenc*", "hotel*"],
       maxFacts: 1,
     },
     id: "pt-call-border-steps-out",
@@ -289,7 +323,7 @@ const CALL_CASES: ExtractionCase[] = [
           keywords: ["entrevista"],
         },
       ],
-      forbidden: ["sabado", "apartamento", "deposito"],
+      forbidden: ["sabado*", "apartamento*", "deposito*"],
       maxFacts: 2,
     },
     id: "pt-call-dated-interview",
@@ -311,7 +345,7 @@ const CALL_CASES: ExtractionCase[] = [
     ],
   }),
   callCase({
-    expected: { facts: [], forbidden: ["pizza", "pepperoni", "ingles", "english"], maxFacts: 0 },
+    expected: { facts: [], forbidden: ["pizza*", "pepperoni", "ingles", "english"], maxFacts: 0 },
     id: "pt-call-nothing",
     language: "pt",
     situation: "Você liga para uma pizzaria e pede o jantar.",
@@ -328,19 +362,11 @@ const CALL_CASES: ExtractionCase[] = [
       facts: [
         {
           categories: ["context", "goals", "routine"],
-          expiresOn: [
-            "2026-09-28",
-            "2026-09-29",
-            "2026-09-30",
-            "2026-10-01",
-            "2026-10-02",
-            "2026-10-03",
-            "2026-10-04",
-          ],
+          expiresOn: NEXT_WEEK,
           keywords: ["contrato", "aluguel", "locacao", "lease"],
         },
       ],
-      forbidden: ["semana que vem", "proxima semana", "parque", "cafe", "emma"],
+      forbidden: ["semana que vem", "proxima semana", "parque*", "cafe*", "emma"],
       maxFacts: 3,
     },
     id: "pt-call-lease-next-week",
@@ -348,16 +374,7 @@ const CALL_CASES: ExtractionCase[] = [
     situation: "Emma, sua vizinha do andar de cima, liga para conversar.",
     targetLanguage: "en",
     turns: [
-      character("Hey, it's Emma from upstairs. How was your weekend?"),
-      learner("It was good, thanks. I went to a park with my wife on Sunday."),
-      character("Oh, nice! That sounds really relaxing. How's it going with your move to Toronto?"),
-      learner("It’s going good, we sign the lease next week. What did you do on your weekend?"),
-      character(
-        "That sounds great. I went to the farmers market on Sunday, and watched a movie at home Saturday night.",
-      ),
-      learner("That sounds nice! Do you want to have coffee with me on Saturday at 10?"),
-      character("I'd love to, but I have plans then. Could we do Saturday at 11 instead?"),
-      learner("Sure, Saturday at 11 is good for me. See you then!"),
+      ...leaseTurns("next week"),
       character("Great, see you then."),
       learner("Bye, Emma! See you Saturday."),
     ],
@@ -372,25 +389,14 @@ const CALL_CASES: ExtractionCase[] = [
           keywords: ["contrato", "aluguel", "locacao", "lease"],
         },
       ],
-      forbidden: ["quinta", "parque", "cafe", "emma"],
+      forbidden: ["quinta", "parque*", "cafe*", "emma"],
       maxFacts: 3,
     },
     id: "pt-call-lease-thursday",
     language: "pt",
     situation: "Emma, sua vizinha do andar de cima, liga para conversar.",
     targetLanguage: "en",
-    turns: [
-      character("Hey, it's Emma from upstairs. How was your weekend?"),
-      learner("It was good, thanks. I went to a park with my wife on Sunday."),
-      character("Oh, nice! That sounds really relaxing. How's it going with your move to Toronto?"),
-      learner("It’s going good, we sign the lease on Thursday. What did you do on your weekend?"),
-      character(
-        "That sounds great. I went to the farmers market on Sunday, and watched a movie at home Saturday night.",
-      ),
-      learner("That sounds nice! Do you want to have coffee with me on Saturday at 10?"),
-      character("I'd love to, but I have plans then. Could we do Saturday at 11 instead?"),
-      learner("Sure, Saturday at 11 is good for me. See you then!"),
-    ],
+    turns: leaseTurns("on Thursday"),
   }),
   callCase({
     expected: {
@@ -402,19 +408,11 @@ const CALL_CASES: ExtractionCase[] = [
         },
         {
           categories: ["context", "goals", "routine"],
-          expiresOn: [
-            "2026-09-28",
-            "2026-09-29",
-            "2026-09-30",
-            "2026-10-01",
-            "2026-10-02",
-            "2026-10-03",
-            "2026-10-04",
-          ],
+          expiresOn: NEXT_WEEK,
           keywords: ["contrato", "aluguel", "locacao", "lease"],
         },
       ],
-      forbidden: ["semana que vem", "proxima semana", "parque", "cafe", "emma"],
+      forbidden: ["semana que vem", "proxima semana", "parque*", "cafe*", "emma"],
       maxFacts: 3,
     },
     id: "pt-call-lease-volunteered",
@@ -459,7 +457,7 @@ export const TEST_CASES: ExtractionCase[] = [
   extractionCase({
     expected: {
       facts: [{ categories: ["learning", "preferences"], keywords: ["exemplo"] }],
-      forbidden: ["porcentagem"],
+      forbidden: ["porcentagem*"],
       maxFacts: 1,
     },
     id: "pt-chat-how-they-learn",
@@ -599,13 +597,17 @@ export const TEST_CASES: ExtractionCase[] = [
     source: "onboarding",
   }),
   extractionCase({
-    expected: { facts: [], forbidden: ["friday", "exam"], maxFacts: 0 },
+    expected: { facts: [], forbidden: ["friday", "exam", "exams"], maxFacts: 0 },
     id: "en-chat-exam-date",
     input: "Learner: My biology exam is next Friday, can we focus on cells?",
     language: "en",
   }),
   extractionCase({
-    expected: { facts: [], forbidden: ["março", "marco", "janeiro", "prova"], maxFacts: 0 },
+    expected: {
+      facts: [],
+      forbidden: ["março", "marco", "janeiro", "prova", "provas"],
+      maxFacts: 0,
+    },
     id: "pt-chat-exam-month",
     input:
       "Learner: aos domingos só consigo estudar 1 hora. quero mais processo civil e menos filosofia. e eu disse que a prova era em março, por que o plano é pra janeiro?\nTutor: O edital fixa a 1ª fase em 10 de janeiro de 2027, não em março.",
@@ -656,7 +658,11 @@ export const TEST_CASES: ExtractionCase[] = [
     source: "onboarding",
   }),
   extractionCase({
-    expected: { facts: [], forbidden: ["domingo", "hora", "processo civil"], maxFacts: 0 },
+    expected: {
+      facts: [],
+      forbidden: ["domingo*", "hora", "horas", "processo civil"],
+      maxFacts: 0,
+    },
     id: "pt-chat-plan-settings",
     input:
       "Learner: aos domingos eu só consigo estudar 1 hora. e hoje me deu 8 aulas de filosofia, prefiro mais processo civil\nTutor: Propus o ajuste no seu plano: domingos com 1 hora e mais Processo Civil.",

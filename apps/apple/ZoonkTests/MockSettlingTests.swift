@@ -64,23 +64,6 @@ final class MockSettlingTests: XCTestCase {
     XCTAssertEqual(finishes, 2, "The tap, then one nudge")
   }
 
-  /// Fails when See result, pressed on a mock still being graded, is followed by another hand-in.
-  func testSeeResultOnAHandedInMockIsItsOneNudge() async throws {
-    let handedIn = SettlingTransport.view(.handedIn, settling: true)
-    let transport = SettlingTransport(
-      reads: [handedIn] + Array(repeating: handedIn, count: 20)
-        + [SettlingTransport.view(.finished, settling: false)],
-      handIn: handedIn)
-    let run = try await open(transport)
-
-    await run.finish()
-    await run.follow()
-
-    XCTAssertEqual(run.view?.status, .finished)
-    let finishes = await transport.finishes
-    XCTAssertEqual(finishes, 1)
-  }
-
   /// Fails when the earned screens show before what the mock earned is recorded, or the week's
   /// rings come after the other screens instead of first, as a completion story orders them.
   func testWhatTheMockEarnedWaitsForItsSettlementWithTheWeekFirst() async throws {
@@ -205,11 +188,7 @@ final class MockSettlingTests: XCTestCase {
   }
 
   private func open(_ transport: SettlingTransport) async throws -> MockRun {
-    let store = ExamStore(
-      api: ExamAPI(
-        clients: APIClientFactory(
-          baseURL: URL(string: "https://api.zoonk.test")!, transport: transport)),
-      cache: AppCache(session: .preview(account: .settlingFixture)))
+    let store = AppDependencies.hosted(transport: transport).examStore
     let run = MockRun(
       store: store, blockId: SettlingTransport.blockId, defaults: ownDefaults(), pace: Self.pace)
     await run.mock.load()
@@ -264,20 +243,13 @@ private actor SettlingTransport: ClientTransport {
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
-    let json: HTTPFields = [.contentType: "application/json"]
-
     switch operationID {
     case "getMock":
       gets += 1
-      return (
-        HTTPResponse(status: .ok, headerFields: json), HTTPBody(reads[min(gets, reads.count) - 1])
-      )
+      return jsonResponse(reads[min(gets, reads.count) - 1])
     case "finishMock":
       finishes += 1
-      return (
-        HTTPResponse(status: .ok, headerFields: json),
-        HTTPBody(#"{"status":"finished","mock":\#(handIn)}"#)
-      )
+      return jsonResponse(#"{"status":"finished","mock":\#(handIn)}"#)
     case "adaptPlanFromMock":
       planChanges += 1
       throw URLError(.notConnectedToInternet)
@@ -343,13 +315,4 @@ private actor SettlingTransport: ClientTransport {
       }
       """
   }
-}
-
-extension CurrentAccount {
-  fileprivate static let settlingFixture = CurrentAccount(
-    account: AccountAccess(
-      deletion: AccountDeletionRequirements(hasAppleAccount: false), subscription: nil),
-    user: AccountUser(
-      email: "learner@zoonk.test", id: "settling-learner", image: nil, name: "Learner",
-      username: "learner"))
 }

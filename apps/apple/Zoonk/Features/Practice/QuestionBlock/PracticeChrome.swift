@@ -211,6 +211,22 @@ extension PracticeTaskLayout where Response == EmptyView {
   }
 }
 
+/// A story's screen, in the middle of the room as main's stage unless it `startsAtTop`. On an open
+/// book its object takes the page before the hinge, its words and its way on the page after it.
+extension PracticeTaskLayout {
+  init<Screen: View>(
+    note: BarNote? = nil, startsAtTop: Bool = false,
+    @ViewBuilder stage: @escaping () -> Screen,
+    @ViewBuilder actions: @escaping () -> Actions
+  ) where Stimulus == StagePageContent<Screen>, Response == StagePageContent<Screen> {
+    self.init(
+      kind: .result, segments: nil, index: 0, note: note,
+      stimulus: { StagePageContent(page: .object, content: stage) },
+      response: { StagePageContent(page: .words, content: stage) }, actions: actions)
+    centersContent = !startsAtTop
+  }
+}
+
 /// Switching between a spread and one column recreates the pages, so the answer lives above the
 /// spread.
 struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: View>: View {
@@ -235,12 +251,16 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
 
   var body: some View {
     PaneSplit(isSpread: isSpread, atHingeOnly: atHingeOnly, reading: reading) {
-      ScrollingPage(readableWidth: readableWidth, spacing: spacing, content: stimulus)
-        .pageHeader(header)
+      ScrollingPage(
+        readableWidth: readableWidth, spacing: spacing, centersContent: centersContent,
+        content: stimulus
+      )
+      .pageHeader(header)
     } secondary: {
       QuestionColumn(
-        readableWidth: readableWidth, spacing: spacing, note: note, band: band,
-        usesPracticeBar: usesPracticeBar, header: { EmptyView() }, content: response,
+        readableWidth: readableWidth, spacing: spacing, centersContent: centersContent,
+        centersOnPage: true, note: note, band: band, usesPracticeBar: usesPracticeBar,
+        header: { EmptyView() }, content: response,
         actions: actions)
     } single: {
       QuestionColumn(
@@ -267,6 +287,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   let spacing: CGFloat
   var fillsHeight = false
   var centersContent = false
+  var centersOnPage = false
   var note: BarNote?
   var band: BarBand?
   var usesPracticeBar = false
@@ -277,7 +298,8 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   var body: some View {
     ScrollingPage(
       readableWidth: readableWidth, spacing: spacing, fillsHeight: fillsHeight && !isWide,
-      centersContent: centersContent, content: content
+      centersContent: centersContent, centersOnPage: centersContent && centersOnPage,
+      content: content
     )
     .pageHeader(header)
     .barNote(note, inBar: usesPracticeBar && band != nil, hairline: hasMoreBelow) {
@@ -341,10 +363,13 @@ private struct ScrollingPage<Content: View>: View {
   let spacing: CGFloat
   var fillsHeight = false
   var centersContent = false
+  var centersOnPage = false
   @ViewBuilder let content: () -> Content
 
   var body: some View {
-    FillingScrollView(fillsHeight: fillsHeight, centersContent: centersContent) {
+    FillingScrollView(
+      fillsHeight: fillsHeight, centersContent: centersContent, centersOnPage: centersOnPage
+    ) {
       VStack(alignment: .leading, spacing: passageBeside ? 8 : spacing) {
         content()
       }
@@ -689,26 +714,15 @@ struct PracticeResultTitle: View {
   }
 }
 
-/// Readouts never say "+0".
 struct PracticeResultNumbers: View {
-  var correct: Int?
-  var total: Int?
-  var brainPower = 0
-  var facts: [String] = []
+  let correct: Int?
+  let total: Int
+  let facts: [String]
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      // Main's `MomentReadouts`: the score and what it earned on one line, the same at every
-      // task's end (B2's R1).
-      FlowLayout(spacing: 32, alignment: .firstTextBaseline) {
-        // With no total, a count alone: a duel stops once it's decided, so a total reads wrong.
-        if let correct, total.map({ $0 > 0 }) ?? true {
-          ScoreReadout(correct: correct, total: total)
-        }
-
-        if brainPower > 0 {
-          EarnedBrainPower(points: brainPower)
-        }
+      if let correct, total > 0 {
+        ScoreReadout(correct: correct, total: total)
       }
 
       if !facts.isEmpty {
@@ -723,24 +737,17 @@ struct PracticeResultNumbers: View {
 private struct ScoreReadout: View {
   @Environment(\.self) private var environment
   let correct: Int
-  let total: Int?
+  let total: Int
 
   var body: some View {
     let number = Text(correct, format: .number)
       .font(TypeStyle.readout.font(in: environment))
       .foregroundStyle(Color(.foreground))
 
-    Group {
-      if let total {
-        Text(
-          "\(number) of \(total) right", tableName: "Practice",
-          comment: "A task's score: right answers, the first number shown large, out of all asked.")
-      } else {
-        Text(
-          "\(number) right", tableName: "Practice",
-          comment: "How many answers the learner got right in a fight, shown large.")
-      }
-    }
+    Text(
+      "\(number) of \(total) right", tableName: "Practice",
+      comment: "A task's score: right answers, the first number shown large, out of all asked."
+    )
     .typeStyle(.note.weight(.medium))
     .foregroundStyle(.mutedForeground)
   }

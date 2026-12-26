@@ -1,22 +1,18 @@
 "use client";
 
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { BackLink, PageTitle, PageTop } from "@zoonk/ui/components/page-top";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";
-import { ArrowUpRightIcon, BadgeCheckIcon, DownloadIcon, PrinterIcon } from "lucide-react";
+import { ArrowUpRightIcon, BadgeCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Eyebrow } from "../_components/eyebrow";
 import { LearnLink } from "../learn-link";
 import { DrawnCertificate } from "./certificate-drawing";
 import { useCertificateDate, useCertificateSentence } from "./certificate-labels";
 import { CertificateNameField, type SaveCertificateName } from "./certificate-name";
-import {
-  AddToLinkedInButton,
-  CertificateSharing,
-  ShareCertificateButton,
-} from "./certificate-sharing";
+import { CertificateSharing } from "./certificate-sharing";
 import { CertificateSheet } from "./certificate-sheet";
 
 /** What only the certificate's owner sees on its page. */
@@ -80,19 +76,13 @@ function keepWhole(chunks: React.ReactNode) {
   return <span className="whitespace-nowrap">{chunks}</span>;
 }
 
-export function CertificateIntro({
-  backHref,
-  facts,
-}: {
-  backHref?: string;
-  facts: CertificateFacts;
-}) {
+export function CertificateIntro({ facts }: { facts: CertificateFacts }) {
   const t = useExtracted();
   const sentence = useCertificateSentence();
   const date = useCertificateDate();
 
   return (
-    <CertificateTop backHref={backHref}>
+    <CertificateTop>
       <CertificateVerified className="mb-2" />
       <PageTitle className="max-w-4xl" variant="headline">
         {sentence(facts)}
@@ -107,7 +97,6 @@ export function CertificateIntro({
   );
 }
 
-/** Share leads; print and download take the print picture, which stays light whatever the theme. */
 export function CertificateOwnerActions({
   facts,
   links,
@@ -117,33 +106,10 @@ export function CertificateOwnerActions({
   links: CertificateLinks;
   owner: CertificateOwner;
 }) {
-  const t = useExtracted();
-
-  if (!facts.recipientName) {
-    return <CertificateNameField current={null} save={owner.saveName} />;
-  }
-
-  return (
-    <CertificateSharing
-      className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
-      facts={facts}
-      links={links}
-    >
-      <ShareCertificateButton className="col-span-2" variant="default" />
-      <Button onClick={() => globalThis.print()} size="lg" variant="outline">
-        <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-        {t("Print")}
-      </Button>
-      <a
-        className={buttonVariants({ size: "lg", variant: "outline" })}
-        download
-        href={`${links.imageUrls.print}&download=1`}
-      >
-        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-        {t("Download")}
-      </a>
-      <AddToLinkedInButton className="col-span-2" />
-    </CertificateSharing>
+  return facts.recipientName ? (
+    <CertificateSharing facts={facts} links={links} />
+  ) : (
+    <CertificateNameField save={owner.saveName} />
   );
 }
 

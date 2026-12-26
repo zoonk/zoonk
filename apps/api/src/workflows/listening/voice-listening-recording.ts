@@ -4,7 +4,6 @@ import {
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
 import {
-  findListeningRecording,
   prepareListeningRecording,
   publishListeningRecording,
   storeListeningPart,
@@ -20,12 +19,6 @@ type RecordingInput = {
   wait: CallWait;
   workflowRunId: string;
 };
-
-async function findRecordingStep(setId: string) {
-  "use step";
-
-  return findListeningRecording(setId);
-}
 
 async function prepareRecordingStep(setId: string) {
   "use step";
@@ -62,7 +55,7 @@ export async function voiceListeningRecording({
   setId,
   ...context
 }: RecordingInput): Promise<boolean> {
-  const found = await findRecordingStep(setId);
+  const found = await prepareRecordingStep(setId);
 
   if (found.status !== "unvoiced") {
     return found.status === "ready";

@@ -72,7 +72,6 @@ struct MissionMomentStage: View {
     } readouts: {
       if let next = moment.next {
         NextMissionRow(mission: next, steps: moment.nextSteps)
-          .padding(.top, 8)
       }
     }
     .task {
@@ -117,7 +116,7 @@ private struct MissionDonePage: View {
   @State private var played = false
 
   var body: some View {
-    PracticeTaskLayout(isResult: true, centersContent: true) {
+    PracticeTaskLayout {
       MissionMomentStage(moment: moment, arrives: !played)
     } actions: {
       PracticeActionRow {
@@ -142,18 +141,12 @@ private struct NextMissionRow: View {
   let mission: OnboardingMissions.MissionKey
   let steps: Int
 
-  @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var face = 32.0
 
   var body: some View {
     HStack(spacing: 12) {
-      MissionsRing(done: 0, total: max(steps, 1), lineWidth: 2) {
-        BuddyCharacter(
-          look: learner.summary.value?.buddy ?? BuddyLook(), expression: .happy, crop: .face)
-      }
-      .frame(width: face, height: face)
-      .accessibilityHidden(true)
+      MissionsFace(done: 0, total: max(steps, 1), size: face)
 
       AccessibilityStack(spacing: 12, stackedSpacing: 4) {
         Text(

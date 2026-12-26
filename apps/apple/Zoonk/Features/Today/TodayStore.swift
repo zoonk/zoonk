@@ -59,23 +59,17 @@ final class TodayStore {
   }
 
   func languageToday(goalID: String) -> Resource<LanguageTodayView> {
-    if let resource = languageTodays[goalID] {
-      return resource
-    }
+    languageTodays.kept(goalID) {
+      cache.resource(
+        audience: .signedIn, domains: [.goals, .userProgress, .userSession, .userSubscription]
+      ) { [api] session in
+        guard let session else {
+          return nil
+        }
 
-    let api = api
-    let resource: Resource<LanguageTodayView> = cache.resource(
-      audience: .signedIn, domains: [.goals, .userProgress, .userSession, .userSubscription]
-    ) { session in
-      guard let session else {
-        return nil
+        return try await api.getLanguageToday(token: session.bearerToken, goalID: goalID)
       }
-
-      return try await api.getLanguageToday(token: session.bearerToken, goalID: goalID)
     }
-
-    languageTodays[goalID] = resource
-    return resource
   }
 
   var view: TodayView? {
@@ -230,15 +224,7 @@ final class TodayStore {
       }
     }
 
-    switch result {
-    case .done(let next):
-      show(next, goalID: goalID)
-      return .done(())
-    case .failed(let error):
-      return .failed(error)
-    case .obsolete:
-      return .obsolete
-    }
+    return result.map { show($0, goalID: goalID) }
   }
 
   func stop(blockID: String) -> (stop: GoalStop, request: StopPlace)? {

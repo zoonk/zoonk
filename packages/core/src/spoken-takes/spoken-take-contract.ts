@@ -1,3 +1,4 @@
+import { type SpokenTakeSurface } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -91,10 +92,6 @@ export const disputedTakeLabelInputSchema = z
     path: ["unscoredWords"],
   });
 
-const SPOKEN_TAKE_SURFACES = ["lesson", "replay", "review"] as const;
-
-type SpokenTakeSurface = (typeof SPOKEN_TAKE_SURFACES)[number];
-
 export const DISPUTED_TAKES_PAGE_SIZE = 50;
 
 const MAX_LANGUAGE_CODE_LENGTH = 16;
@@ -165,12 +162,10 @@ export const labeledDisputedTakeSchema = z.object({
   unscoredWords: z.array(z.string()),
 });
 
-const labeledDisputedTakesPageSchema = z.object({
-  nextCursor: uuidSchema().nullable(),
-  takes: z.array(labeledDisputedTakeSchema),
-});
-
-export type LabeledDisputedTakesPage = z.infer<typeof labeledDisputedTakesPageSchema>;
+export type LabeledDisputedTakesPage = {
+  nextCursor: string | null;
+  takes: z.infer<typeof labeledDisputedTakeSchema>[];
+};
 
 export const labeledDisputedTakesInputSchema = z
   .object({ cursor: uuidSchema().optional() })

@@ -1,8 +1,11 @@
 import { COOKIE_OPTIONS, getStateCookieName } from "@/lib/site-login";
 import { siteLoginState } from "@zoonk/auth/site-login";
-import { readLoginError, startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
-import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
-import { getSignInSite } from "@zoonk/core/brands/sites/sign-in";
+import {
+  getLoginReturnPath,
+  readLoginError,
+  startOneTimeTokenLogin,
+} from "@zoonk/core/auth/ott-login-route";
+import { getSignInSite } from "@zoonk/core/brands/sites/get-site";
 import { SAVE_PLAN_PARAM } from "@zoonk/core/brands/sites/sign-in-company";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
@@ -27,7 +30,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
   }
 
   const locale = getSupportedLocaleFromLanguage(lang);
-  const next = getSafeAppRelativePath(request.nextUrl.searchParams.get("next")) ?? "/today";
+  const next = getLoginReturnPath(request) ?? "/today";
 
   const error = readLoginError(request.nextUrl.searchParams);
   const learner = await getLearnerSession();

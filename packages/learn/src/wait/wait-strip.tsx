@@ -106,13 +106,11 @@ function WaitPanel({ children, className }: { children: ReactNode; className?: s
 }
 
 export function WaitStrip({
-  children,
   label,
   minutes,
   steps,
   value,
 }: {
-  children?: ReactNode;
   label: string;
   minutes: number | null;
   steps: ReactNode;
@@ -151,7 +149,6 @@ export function WaitStrip({
           <DrawerContent className="pt-4">{steps}</DrawerContent>
         </DrawerPopup>
       </Drawer>
-      {children}
     </WaitPanel>
   );
 }
@@ -189,14 +186,12 @@ export function LessonOneReadyStatus({ ready }: { ready: boolean }) {
 /** `arrives` lands its mark, once, for what became ready while the learner was here. */
 export function ReadyStrip({
   arrives = false,
-  children,
   facts,
   href,
   pressGuard,
   title,
 }: {
   arrives?: boolean;
-  children?: ReactNode;
   facts?: ReactNode;
   /** Opens it, on a strip that is a way in itself; without one the bar has the only way in. */
   href?: string;
@@ -231,7 +226,6 @@ export function ReadyStrip({
       ) : (
         <div className={className}>{face}</div>
       )}
-      {children}
     </WaitPanel>
   );
 }
@@ -252,11 +246,9 @@ export function LessonOneFacts({ minutes }: { minutes: number }) {
 }
 
 export function StoppedStrip({
-  children,
   failure,
   retry,
 }: {
-  children?: ReactNode;
   failure: GenerationFailure;
   retry?: () => void;
 }) {
@@ -292,7 +284,6 @@ export function StoppedStrip({
           </Button>
         )}
       </div>
-      {children}
     </WaitPanel>
   );
 }

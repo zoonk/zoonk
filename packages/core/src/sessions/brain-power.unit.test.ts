@@ -93,17 +93,14 @@ describe(getOutcomeBonus, () => {
 });
 
 describe(estimateBrainPower, () => {
-  it.each([{ estimate: 448, kind: "boss", questions: 10 }] as const)(
-    "includes the win prize in the $kind tile estimate",
-    ({ estimate, kind, questions }) => {
-      expect(
-        estimateBrainPower({
-          outcome: { ...EMPTY_OUTCOME, checkpoint: { kind, passed: true } },
-          questions,
-        }),
-      ).toBe(estimate);
-    },
-  );
+  it("includes the win prize in the boss tile estimate", () => {
+    expect(
+      estimateBrainPower({
+        outcome: { ...EMPTY_OUTCOME, checkpoint: { kind: "boss", passed: true } },
+        questions: 10,
+      }),
+    ).toBe(448);
+  });
 });
 
 describe(getAnswersEnergyDelta, () => {

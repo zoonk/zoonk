@@ -17,14 +17,6 @@ export type FindTopicFrequencyExpected = {
   onlyFound?: boolean;
 };
 
-function parseOutput(output: string): TopicFrequencyFinding | null {
-  try {
-    return JSON.parse(output) as TopicFrequencyFinding;
-  } catch {
-    return null;
-  }
-}
-
 function findContradictions({
   expected,
   found,
@@ -44,10 +36,10 @@ function findContradictions({
 }
 
 const scoreTopicFrequency: TaskScorer<FindTopicFrequencyExpected> = ({ output, testCase }) => {
-  const found = parseOutput(output);
+  const found = JSON.parse(output) as TopicFrequencyFinding;
   const expected = testCase.expected;
 
-  if (!found || !expected) {
+  if (!expected) {
     return createFixedScore({ conclusion: "No output", score: 6 });
   }
 

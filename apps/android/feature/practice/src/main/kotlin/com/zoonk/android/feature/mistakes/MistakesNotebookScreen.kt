@@ -35,9 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -57,10 +55,10 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.recodeOrNull
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.practice.AnsweredItemSet
 import com.zoonk.android.feature.questions.Drill
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.feature.questions.ItemSet
-import com.zoonk.android.feature.questions.ItemSetText
 import com.zoonk.android.feature.questions.ItemSupport
 import com.zoonk.android.feature.questions.ItemText
 import com.zoonk.android.feature.questions.RuleContrast
@@ -78,6 +76,7 @@ import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.DisclosureRow
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -130,7 +129,7 @@ fun MistakesNotebookScreen(
             when {
                 read != null -> {
                     key(read.identity.userId, read.activeGoalId) {
-                        Notebook(read.activeGoalId, app.mistakesNotebook, navigator, read.nextChangeAt)
+                        Notebook(app, read.activeGoalId, app.mistakesNotebook, navigator, read.nextChangeAt)
                     }
                 }
 
@@ -149,6 +148,7 @@ fun MistakesNotebookScreen(
 
 @Composable
 internal fun Notebook(
+    app: AppContainer,
     goalId: UUID?,
     store: MistakesNotebookStore,
     navigator: AppNavigator,
@@ -186,6 +186,7 @@ internal fun Notebook(
             // The first list keeps its place either way, so what's open in it stays as the book opens or closes.
             Row(Modifier.fillMaxSize()) {
                 NotebookList(
+                    app = app,
                     goalId = goalId,
                     tab = if (fold == null) tab else NotebookTab.Open,
                     store = store,
@@ -201,6 +202,7 @@ internal fun Notebook(
                 )
                 if (fold != null) {
                     NotebookList(
+                        app = app,
                         goalId = goalId,
                         tab = if (history) NotebookTab.Unavailable else NotebookTab.Fixed,
                         store = store,
@@ -294,6 +296,7 @@ private class NotebookLessonViewModel(
 
 @Composable
 private fun NotebookList(
+    app: AppContainer,
     goalId: UUID?,
     tab: NotebookTab,
     store: MistakesNotebookStore,
@@ -358,6 +361,7 @@ private fun NotebookList(
             onRetry = { scope.launch { store.notebooks[key].refresh() } },
             onPracticeSkill = { navigator.open(AppRoute.MistakePractice(it.toString())) },
             lesson = lesson,
+            app = app,
             onMore = {
                 scope.launch {
                     loadingMore = true
@@ -435,6 +439,7 @@ private class NotebookActions(
     val onRetry: () -> Unit,
     val onPracticeSkill: (UUID) -> Unit,
     val lesson: NotebookLessonViewModel,
+    val app: AppContainer,
     val onMore: () -> Unit,
 )
 
@@ -578,12 +583,7 @@ private fun LazyListScope.notebookMore(
     item {
         Column(Modifier.padding(top = ITEM_GAP), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (page.moreFailed) {
-                Text(
-                    stringResource(R.string.mistakes_more_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                InlineFailure(stringResource(R.string.mistakes_more_failed))
             }
             OutlinedButton(busy = page.loadingMore, onClick = actions.onMore) { Text(stringResource(R.string.mistakes_show_more)) }
         }
@@ -706,7 +706,9 @@ private fun MistakeEntry(
                 style = MaterialTheme.zoonkType.data,
             )
         }
-        snapshot.set?.recodeOrNull<_, ItemSet>()?.let { ItemSetText(it, continued = continued) }
+        snapshot.set?.recodeOrNull<_, ItemSet>()?.let {
+            AnsweredItemSet(it, app = actions.app, playsFor = mistake.id.toString(), continued = continued)
+        }
         ItemSupport(
             context = snapshot.context,
             image = snapshot.image?.recode(),

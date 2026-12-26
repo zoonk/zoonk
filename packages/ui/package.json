@@ -20,6 +20,7 @@
     "./hooks/use-keyboard": "./src/hooks/use-keyboard.ts",
     "./hooks/use-leave-page": "./src/hooks/use-leave-page.ts",
     "./hooks/use-measured-width": "./src/hooks/use-measured-width.ts",
+    "./hooks/use-media-query": "./src/hooks/use-media-query.ts",
     "./hooks/use-mobile": "./src/hooks/use-mobile.ts",
     "./hooks/use-mount-time": "./src/hooks/use-mount-time.ts",
     "./hooks/use-page-cover": "./src/hooks/use-page-cover.ts",
@@ -29,6 +30,7 @@
     "./lib/command-palette-event": "./src/lib/command-palette-event.ts",
     "./lib/company-ink": "./src/lib/company-ink.ts",
     "./lib/css-variables": "./src/lib/css-variables.ts",
+    "./lib/first-character": "./src/lib/first-character.ts",
     "./lib/held-microphone": "./src/lib/held-microphone.ts",
     "./lib/held-press-controls": "./src/lib/held-press-controls.ts",
     "./lib/held-press-script": "./src/lib/held-press-script.ts",
@@ -42,7 +44,7 @@
     "./lib/shortcuts": "./src/lib/shortcuts.ts",
     "./lib/sounds": "./src/lib/sounds.ts",
     "./lib/utils": "./src/lib/utils.ts",
-    "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",
+    "./lib/watch-layout": "./src/lib/watch-layout.ts",
     "./patterns/company-page/company-card": "./src/patterns/company-page/company-card.tsx",
     "./patterns/company-page/company-page": "./src/patterns/company-page/company-page.tsx",
     "./patterns/company-page/reading-company": "./src/patterns/company-page/reading-company.tsx",
@@ -73,7 +75,8 @@
     "flag-icons": "7.9.0",
     "input-otp": "1.5.0",
     "oxc-parser": "0.163.0",
-    "oxc-resolver": "11.25.0"
+    "oxc-resolver": "11.25.0",
+    "qr": "0.7.2"
   },
   "devDependencies": {
     "@tailwindcss/typography": "0.5.20",

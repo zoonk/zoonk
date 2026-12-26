@@ -1,4 +1,4 @@
-import { errors } from "@/lib/api-errors";
+import { accessError, errors } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { withApiImageUrls } from "@/lib/file-urls";
 import { mindMapSlugPathParamsSchema } from "@/lib/openapi/schemas/own-mind-maps";
@@ -14,12 +14,8 @@ async function saveLibraryMindMap(
   const { slug } = await readPathParams(context, mindMapSlugPathParamsSchema);
   const result = await savePublicMindMap(slug);
 
-  if (result.status === "unauthorized") {
-    return errors.unauthorized();
-  }
-
   if (result.status !== "ready") {
-    return errors.notFound("Mind map not found");
+    return accessError(result.status, "Mind map not found");
   }
 
   return NextResponse.json(withApiImageUrls({ mindMap: result.mindMap }));

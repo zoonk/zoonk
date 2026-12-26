@@ -1,8 +1,9 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { MOCK_CONDITIONS } from "@zoonk/testing/fixtures/mock-conditions";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { finishMock } from "./finish-mock";
 import { getMock } from "./get-mock";
@@ -39,13 +40,7 @@ async function textSitting(format: "typed" | "essay") {
       .insert(tables.mockExams)
       .values({
         conditions: {
-          day: null,
-          examQuestions: null,
-          fullLength: true,
-          partialCredit: "allOrNothing",
-          purpose: "practice",
-          reused: 0,
-          scoring: "raw",
+          ...MOCK_CONDITIONS,
           sections: [
             {
               essays: format === "essay" ? itemIds : [],
@@ -56,10 +51,6 @@ async function textSitting(format: "typed" | "essay") {
               routing: null,
             },
           ],
-          shape: null,
-          startTime: null,
-          timeZone: null,
-          timedOutSections: [],
           wrongPenalty: 1,
         },
         sectionStartedAt: NOW,
@@ -86,14 +77,10 @@ describe("cleared text in an abandoned mock", () => {
     vi.setSystemTime(NOW);
   });
 
-  afterEach(() => vi.useRealTimers());
-
-  it.each([
-    { format: "typed", text: "   " },
-    { format: "essay", text: "   " },
-  ] as const)(
-    "leaves a cleared $format draft ($text) unanswered and unscored",
-    async ({ format, text }) => {
+  it.each(["typed", "essay"] as const)(
+    "leaves a cleared %s draft unanswered and unscored",
+    async (format) => {
+      const text = "   ";
       const { mock, save, user } = await textSitting(format);
 
       await expect(save("An answer I changed my mind about.")).resolves.toStrictEqual({

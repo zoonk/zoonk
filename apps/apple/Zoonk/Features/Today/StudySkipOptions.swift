@@ -99,7 +99,7 @@ private struct StudySkipOptions<Options: View>: ViewModifier {
       .disabled(action.isRunning)
       .safeAreaInset(edge: .top, spacing: 0) {
         if case .failed = action.outcome {
-          FailureLine(message: SuggestionSaveError.message)
+          FailureLine(message: .didntSave)
             .typeStyle(.note)
             .scenePadding(.horizontal)
             .padding(.vertical, 8)

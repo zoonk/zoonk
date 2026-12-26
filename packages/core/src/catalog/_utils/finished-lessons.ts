@@ -4,11 +4,12 @@ import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { findCountedGoals } from "../../lesson-player/_utils/lesson-runs";
+import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 
 type FinishedBy = { organizationId?: string | null; userId: string };
 
 /** With a company, what was finished in the learner's goals with it. */
-async function findFinishedLessonIds({
+export async function listFinishedLessonIds({
   lessonIds,
   organizationId,
   userId,
@@ -31,6 +32,7 @@ async function findFinishedLessonIds({
     FROM learning_events
     WHERE user_id = ${userId}::uuid
       AND kind IN ('lesson', 'review')
+      AND lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND}
       AND ended_at IS NOT NULL
       AND content_ids->>'lessonId' IS NOT NULL
       ${counted}
@@ -38,13 +40,6 @@ async function findFinishedLessonIds({
   ).rows;
 
   return new Set(rows.map((row) => row.lessonId));
-}
-
-export function listFinishedLessonIds({
-  organizationId,
-  userId,
-}: FinishedBy): Promise<Set<string>> {
-  return findFinishedLessonIds({ organizationId, userId });
 }
 
 export async function loadViewerFinishedLessons(
@@ -59,7 +54,7 @@ export async function loadViewerFinishedLessons(
   cacheTag(getUserProgressCacheTag(learner.userId));
 
   return {
-    finishedLessonIds: await findFinishedLessonIds({ ...learner, lessonIds }),
+    finishedLessonIds: await listFinishedLessonIds({ ...learner, lessonIds }),
     signedIn: true,
   };
 }

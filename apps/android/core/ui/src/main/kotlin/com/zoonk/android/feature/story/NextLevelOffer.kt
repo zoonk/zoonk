@@ -47,13 +47,13 @@ fun NextLevelOffer(
     }
     when (offer) {
         is NextLevel.Level -> {
-            StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
+            StageKicker(stringResource(R.string.story_next_level))
             StageTitle(offer.title, underTitle = underTitle)
             if (offer.field == null) StageText(stringResource(R.string.story_next_level_line))
         }
 
         is NextLevel.Aim -> {
-            StageKicker(chip = stringResource(R.string.story_next_level), detail = null)
+            StageKicker(stringResource(R.string.story_next_level))
             StageTitle(stringResource(R.string.story_next_level_aim, offer.to), underTitle = underTitle)
             StageText(stringResource(R.string.story_next_level_line))
         }

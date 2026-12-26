@@ -12,11 +12,7 @@ import { getPathGoalPreparation } from "../../preparation/get-goal-preparation";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { buildSyllabus } from "./_utils/build-syllabus";
 import { readSyllabusInput } from "./_utils/read-syllabus-input";
-import {
-  type PathSyllabusView,
-  type SyllabusView,
-  pathSyllabusViewSchema,
-} from "./syllabus-contract";
+import { type SyllabusView } from "./syllabus-contract";
 
 async function loadSections(goal: Pick<Goal, "id" | "kind">) {
   if (goal.kind !== "exam") {
@@ -27,12 +23,16 @@ async function loadSections(goal: Pick<Goal, "id" | "kind">) {
   return result.status === "ready" ? result.preparation.sections : null;
 }
 
-export type SyllabusViewResult =
+type SyllabusViewResult =
   | { status: "noGoal" | "notFound" | "unauthorized" }
   | { status: "ready"; syllabus: SyllabusView };
 
 /** Requires goal ownership; returns not-found without a plan and shares the public syllabus contract. */
-async function readSyllabus(input: { goalId?: string }): Promise<SyllabusViewResult> {
+export async function getPathSyllabusView(
+  input: { goalId?: string } = {},
+): Promise<SyllabusViewResult> {
+  "use cache: private";
+
   const resolved = await resolveViewGoal(input.goalId);
 
   if (resolved.status !== "ready") {
@@ -71,18 +71,4 @@ async function readSyllabus(input: { goalId?: string }): Promise<SyllabusViewRes
     learnerText: ["displayName"],
     userId: goal.userId,
   });
-}
-
-export async function getPathSyllabusView(
-  input: { goalId?: string } = {},
-): Promise<
-  Exclude<SyllabusViewResult, { status: "ready" }> | { syllabus: PathSyllabusView; status: "ready" }
-> {
-  "use cache: private";
-
-  const result = await readSyllabus(input);
-
-  return result.status === "ready"
-    ? { status: "ready", syllabus: pathSyllabusViewSchema.parse(result.syllabus) }
-    : result;
 }

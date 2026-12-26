@@ -27,7 +27,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,14 +47,12 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/** A mock's question: the kit's question, its number in the exam and whether it's an essay. */
 data class MockQuestion(
     val question: Question,
     val number: Int,
     val essay: Boolean,
     /** A written test's question: its line limit, counted as the answer is typed. */
     val writing: WritingPromptOutput? = null,
-    val wrongPenalty: Double? = null,
 ) {
     val itemId: String get() = question.itemId
 }
@@ -68,7 +65,7 @@ fun MockExamCurrentQuestionsInner.toMockQuestion(): MockQuestion {
         ApiJson.decodeFromJsonElement<Question>(
             JsonObject(json + ("format" to JsonPrimitive(if (essay) "typed" else format.value))),
         )
-    return MockQuestion(question, number.toInt(), essay, writing, wrongPenalty)
+    return MockQuestion(question, number.toInt(), essay, writing)
 }
 
 enum class MockStep { Submit, EndBreak, StartSpeaking, Finish }
@@ -238,8 +235,6 @@ class MockRunnerViewModel(
         val current = run.value
         val question = current.question ?: return
         if (current.pending || current.timeUp) return
-        unsavedText = null
-        saveText()
         val draft = withTimeSpent(question.itemId)
         persist(draft.copy(unsure = !draft.unsure).nextEdit())
     }
@@ -298,13 +293,15 @@ class MockRunnerViewModel(
                             }
 
                             PlayOutcome.UsedUp -> {
+                                run.update { it.copy(view = it.view.withPlayed(setId, Int.MAX_VALUE)) }
                                 false
                             }
                         }
                     }
 
-                    // One the server couldn't count keeps playing.
+                    // One the server couldn't count keeps playing, counted here.
                     is MutationResult.Failed, MutationResult.Obsolete -> {
+                        run.update { it.copy(view = it.view.withPlayed(setId, it.played(setId) + 1)) }
                         true
                     }
                 }
@@ -612,7 +609,9 @@ class MockRunnerViewModel(
         unsent?.saveDebounced((queue.pending + listOfNotNull(unsavedText)).associateBy(MockDraft::itemId).values.toList())
     }
 
+    /** A draft holds the text typed so far, so the save typing left waiting is dropped, not sent after it. */
     private fun persist(draft: MockDraft) {
+        if (unsavedText?.itemId == draft.itemId) unsavedText = null
         run.update { it.copy(drafts = it.drafts + (draft.itemId to draft)) }
         queue.add(draft)
     }
@@ -688,15 +687,21 @@ class MockRunnerViewModel(
 
     private fun isLastQuestionExpired(view: MockExam): Boolean {
         val current = view.current ?: return false
+        val reached = current.resume.toInt()
         val seconds =
-            view.sections
-                .firstOrNull { it.index == current.section }
-                ?.navigation
-                ?.itemSeconds
-                ?.toInt()
+            SectionMoves
+                .of(
+                    navigation = view.sections.firstOrNull { it.index == current.section }?.navigation,
+                    answered = false,
+                    position = reached,
+                    reached = reached,
+                    total = current.questions.size,
+                    changed = emptySet(),
+                    changesLeft = null,
+                ).itemSeconds
         val last = current.questions.lastOrNull()?.itemId ?: return false
         val draft = current.drafts.firstOrNull { it.itemId == last }
-        return isSavedQuestionExpired(draft?.let { MockDraft(it.itemId.toString(), durationMs = it.durationMs) }, seconds)
+        return seconds != null && (draft?.durationMs ?: 0) >= seconds * 1000L
     }
 
     private suspend fun send(draft: MockDraft): SendResult {

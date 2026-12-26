@@ -19,7 +19,7 @@ const options = [
 ];
 
 function problems(screen: WrittenScreen) {
-  return checkScreenText({ language: "en", level: "beginner", numberLocale: "en", screen });
+  return checkScreenText({ language: "en", numberLocale: "en", screen });
 }
 
 const activity = (text: string) =>
@@ -60,12 +60,7 @@ describe("arithmetic in a lesson", () => {
       question: "A friend says −3 + 8 = 11. Which equation is right?",
     };
 
-    const result = checkWrittenLesson({
-      language: "en",
-      lesson,
-      level: "beginner",
-      spec: temperatureSpec(),
-    });
+    const result = checkWrittenLesson({ language: "en", lesson, spec: temperatureSpec() });
 
     expect(result.problems).toStrictEqual([]);
 
@@ -138,12 +133,7 @@ describe("arithmetic in a lesson", () => {
     const lesson = writtenTemperatureLesson();
     lesson.summary.ideas[0]!.text = "Some say −3 + 8 = 11, but −3 + 8 = 5.";
 
-    const result = checkWrittenLesson({
-      language: "en",
-      lesson,
-      level: "beginner",
-      spec: temperatureSpec(),
-    });
+    const result = checkWrittenLesson({ language: "en", lesson, spec: temperatureSpec() });
 
     expect(result.problems).toContainEqual(
       expect.objectContaining({ code: "arithmetic", screen: null }),

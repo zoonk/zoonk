@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, type TestOut, type TransactionClient, asc, db } from "@zoonk/db";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { z } from "zod";
 import { levelTestOutLevelSchema } from "../../../language/level-test/level-test-contract";
 import {
@@ -69,9 +70,7 @@ export async function loadSittingAnswers({
     },
   });
 
-  return answers.filter(
-    (answer, index) => answers.findIndex((other) => other.itemId === answer.itemId) === index,
-  );
+  return uniqueBy(answers, (answer) => answer.itemId);
 }
 
 async function loadQuestions(refs: ReturnType<typeof readQuestionRefs>, userId: string) {

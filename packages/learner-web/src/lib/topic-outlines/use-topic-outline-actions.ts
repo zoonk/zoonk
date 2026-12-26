@@ -1,18 +1,18 @@
 "use client";
 
 import { type SkillOutline } from "@zoonk/core/lookahead/skill-outline-contract";
+import { timedSlowDown } from "@zoonk/learn/_components/slow-down-end";
 import {
   type TopicOutlineActions,
   type TopicOutlineRequestOutcome,
 } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { safeAsync } from "@zoonk/utils/error";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { getString } from "@zoonk/utils/json";
 import { useMemo } from "react";
 import { useRouter } from "../../i18n/navigation";
 import { getFromBrowser, postFromBrowser } from "../api/browser-api";
 import { readRefusedLimit } from "../api/refused-limit";
-
-const HTTP_UNPROCESSABLE = 422;
 
 function outlinePath({ goalId, skillId }: { goalId: string; skillId: string }) {
   return `/v1/goals/${encodeURIComponent(goalId)}/skills/${encodeURIComponent(skillId)}/outline` as const;
@@ -37,10 +37,10 @@ async function requestOutline({
   const limit = readRefusedLimit({ body, status: response.status });
 
   if (limit) {
-    return { limit, status: "refused" };
+    return { limit: timedSlowDown(limit), status: "refused" };
   }
 
-  if (response.status === HTTP_UNPROCESSABLE) {
+  if (response.status === httpStatus.unprocessableEntity) {
     return { status: "unavailable" };
   }
 

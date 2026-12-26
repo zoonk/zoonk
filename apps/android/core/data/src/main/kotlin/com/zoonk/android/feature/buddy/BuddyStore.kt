@@ -3,7 +3,6 @@ package com.zoonk.android.feature.buddy
 import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
-import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.invalidateAtNextChange
@@ -14,25 +13,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
-interface BuddyApi {
-    suspend fun status(
-        session: AuthenticatedSession,
-        timeZone: String,
-    ): BuddyStatus
-}
-
-class LiveBuddyApi(
-    private val api: ApiClients,
-) : BuddyApi {
-    override suspend fun status(
-        session: AuthenticatedSession,
-        timeZone: String,
-    ) = perform { api.clients(session).milestones.getCurrentUserBuddy(timeZone) }
-}
-
 /** The buddy tab's read: the buddy, its Energy, belt and growth, glasses, today's missions and first steps. */
 class BuddyStore(
-    private val api: BuddyApi,
+    private val api: ApiClients,
     cache: AppCache,
     private val timeZone: () -> String,
     summary: Resource<LearnerSummary>,
@@ -40,7 +23,9 @@ class BuddyStore(
     isForeground: Flow<Boolean> = flowOf(true),
 ) {
     val status: Resource<BuddyStatus> =
-        cache.resource(Audience.SignedIn, DOMAINS) { session -> session?.let { api.status(it, timeZone()) } }
+        cache.resource(Audience.SignedIn, DOMAINS) { session ->
+            session?.let { perform { api.clients(it).milestones.getCurrentUserBuddy(timeZone()) } }
+        }
 
     init {
         // Today's missions and first steps belong to the learner's day, which ends without a write.

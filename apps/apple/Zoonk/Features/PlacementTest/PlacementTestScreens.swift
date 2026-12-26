@@ -25,9 +25,7 @@ struct PlacementTestResultView: View {
       subject: place == nil ? nil : String(localized: PlacementTestCopy.youStartHere),
       title: place.map { Text(verbatim: $0) }
         ?? Text(PlacementTestCopy.lessonsSkipped(restored ? 0 : end.lessonsSkipped)),
-      description: undo?.restored
-        ?? (end.heldUntilTomorrow && end.lessonsSkipped == 0
-          ? Text(PlacementTestCopy.retakeTomorrow) : nil),
+      description: undo?.restored,
       continueLabel: onboarding
         ? nil
         : end.nextLesson == nil || end.revisited || restored
@@ -183,7 +181,7 @@ struct PlacementResultUndo {
   var restored: Text? { announcement.map { Text(verbatim: $0) } }
 
   var failure: BarNote? {
-    request.outcome == false && !request.isRunning ? BarNote(TestCopy.saveFailure) : nil
+    request.outcome == false && !request.isRunning ? BarNote(.didntSave) : nil
   }
 
   @ViewBuilder var button: some View {

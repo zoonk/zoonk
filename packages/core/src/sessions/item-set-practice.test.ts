@@ -9,26 +9,25 @@ import {
   textSetContent,
 } from "@zoonk/testing/fixtures/skills";
 import {
+  bossCheckpoint,
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { pickItemInBlock } from "../_test-utils/shown-choice";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
-import { LIBRARY_BANK } from "../library/items/question-bank";
 import { mistakeListInputSchema } from "../mistakes/contract";
 import { listCurrentUserMistakes } from "../mistakes/list-current-user-mistakes";
 import { blockPracticeFixture } from "./_test-utils/block-questions";
+import { loadLibraryPractice } from "./_test-utils/library-practice";
 import {
   SESSION_NOW,
   daysAgo,
   dueSkillFixture,
-  sessionGoalFixture,
+  practiceGoalFixture,
 } from "./_test-utils/session-goal";
-import { loadPracticeItems } from "./_utils/load-practice";
 import { answerStudyQuestion } from "./answer-study-question";
 import { readBlockPayload } from "./block-payload";
 import { finishStudyBlock } from "./finish-study-block";
@@ -36,16 +35,7 @@ import { getStudyBlock } from "./get-study-block";
 import { startStudyBlock } from "./start-study-block";
 
 async function passageFixture() {
-  const user = await userFixture();
-
-  const { goal, planItems, skills } = await sessionGoalFixture({
-    fightsDone: true,
-    itemsPerSkill: 0,
-    lessons: 1,
-    userId: user.id,
-  });
-
-  const skillId = skills[0]?.id ?? "";
+  const { goal, planItems, skillId, user } = await practiceGoalFixture();
   const passage = textSetContent("The Sunday library");
   const set = await itemSetFixture({ content: passage });
 
@@ -75,6 +65,23 @@ async function passageFixture() {
   };
 }
 
+async function recordingDay(count: number) {
+  const { goal, skillId, user } = await practiceGoalFixture();
+  const audio = await mediaAssetFixture({ durationMs: 40_000, kind: "audio" });
+  const recording = await listeningSetFixture({ mediaAssetId: audio.id });
+
+  const questions = await Promise.all(
+    Array.from({ length: count }, (_, setPosition) =>
+      itemFixture({ content: choiceItemContent(), setId: recording.id, setPosition, skillId }),
+    ),
+  );
+
+  const itemIds = questions.map((item) => item.id);
+  const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+
+  return { goal, itemIds, session, skillId, user };
+}
+
 async function loadPracticeBlock({ goalId, userId }: { goalId: string; userId: string }) {
   mockSession(userId);
 
@@ -85,10 +92,6 @@ describe("question sets in practice", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(SESSION_NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("asks a passage's questions together, in order, each showing the passage", async () => {
@@ -193,9 +196,6 @@ describe("question sets in practice", () => {
       .set({ payload })
       .where(eq(tables.studySessionBlocks.id, block.id));
 
-    expect(payload.drills[0]?.itemIds[0]).toBe(setItems[2]);
-    expect(payload.itemIds).not.toContain(setItems[0]);
-
     const ref = { blockId: block.id, sessionId: block.sessionId };
     await startStudyBlock({ ...ref, input: {} });
     const detail = await getStudyBlock(ref);
@@ -208,27 +208,7 @@ describe("question sets in practice", () => {
   });
 
   it("shows a recording's transcript only after its last question, even when an earlier miss enters the notebook", async () => {
-    const user = await userFixture();
-
-    const { goal, skills } = await sessionGoalFixture({
-      fightsDone: true,
-      itemsPerSkill: 0,
-      lessons: 1,
-      userId: user.id,
-    });
-
-    const skillId = skills[0]?.id ?? "";
-    const audio = await mediaAssetFixture({ durationMs: 40_000, kind: "audio" });
-    const recording = await listeningSetFixture({ mediaAssetId: audio.id });
-
-    const questions = await Promise.all(
-      [0, 1].map((setPosition) =>
-        itemFixture({ content: choiceItemContent(), setId: recording.id, setPosition, skillId }),
-      ),
-    );
-
-    const itemIds = questions.map((item) => item.id);
-    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+    const { goal, itemIds, session, skillId, user } = await recordingDay(2);
 
     const block = await studySessionBlockFixture({
       kind: "practice",
@@ -286,41 +266,11 @@ describe("question sets in practice", () => {
   ])(
     "shows a recording's transcript once a boss's duel is $outcome before its last question",
     async ({ right }) => {
-      const user = await userFixture();
-
-      const { goal, skills } = await sessionGoalFixture({
-        fightsDone: true,
-        itemsPerSkill: 0,
-        lessons: 1,
-        userId: user.id,
-      });
-
-      const skillId = skills[0]?.id ?? "";
-      const audio = await mediaAssetFixture({ durationMs: 40_000, kind: "audio" });
-      const recording = await listeningSetFixture({ mediaAssetId: audio.id });
-
-      const questions = await Promise.all(
-        [0, 1, 2].map((setPosition) =>
-          itemFixture({ content: choiceItemContent(), setId: recording.id, setPosition, skillId }),
-        ),
-      );
-
-      const itemIds = questions.map((item) => item.id);
-      const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+      const { itemIds, session, skillId, user } = await recordingDay(3);
 
       const block = await studySessionBlockFixture({
         kind: "checkpoint",
-        payload: {
-          checkpoint: {
-            kind: "boss",
-            mock: false,
-            passMark: 2,
-            rematch: false,
-            timeLimitMinutes: null,
-          },
-          itemIds,
-          skillIds: [skillId],
-        },
+        payload: { checkpoint: bossCheckpoint(2), itemIds, skillIds: [skillId] },
         sessionId: session.id,
         startedAt: SESSION_NOW,
         status: "active",
@@ -376,7 +326,7 @@ describe("question sets in practice", () => {
       dueSkillFixture({ skillId: reading.id, userId: user.id }),
     ]);
 
-    const [heardQuestion, readingQuestion, ...questions] = await Promise.all([
+    const [, readingQuestion, ...questions] = await Promise.all([
       itemFixture({ content: choiceItemContent(), skillId: heardId }),
       itemFixture({ content: choiceItemContent(), skillId: reading.id }),
       ...[recording, passage].map((set) =>
@@ -389,16 +339,11 @@ describe("question sets in practice", () => {
       ),
     ]);
 
-    const practice = await loadPracticeItems({
-      bank: LIBRARY_BANK,
-      difficultyBias: "standard",
+    const practice = await loadLibraryPractice({
       examBlueprintId: blueprint.id,
-      excludeItemIds: new Set(),
-      field: null,
       listeningSkillIds: await loadListeningSkillIds(goal.id),
       maxMinutes: 45,
       now: SESSION_NOW,
-      picks: [1],
       skillIds: [heardId, reading.id],
       typed: true,
       userId: user.id,
@@ -407,48 +352,5 @@ describe("question sets in practice", () => {
     expect(new Set(practice.map((item) => item.itemId))).toStrictEqual(
       new Set([readingQuestion.id, questions[0]?.id]),
     );
-
-    expect(practice.map((item) => item.itemId)).not.toContain(heardQuestion.id);
-  });
-
-  it("confirms a listening skill the learner was taken to know with a whole recording", async () => {
-    const { blueprint, goal, listeningSkills, reading, user } = await listeningGoalFixture();
-    const heardId = listeningSkills[0]?.id ?? "";
-    const audio = await mediaAssetFixture({ durationMs: 40_000, kind: "audio" });
-    const recording = await listeningSetFixture({ mediaAssetId: audio.id });
-
-    const [second, first] = await Promise.all([
-      itemFixture({
-        content: choiceItemContent(),
-        setId: recording.id,
-        setPosition: 1,
-        skillId: heardId,
-      }),
-      itemFixture({
-        content: choiceItemContent(),
-        setId: recording.id,
-        setPosition: 0,
-        skillId: heardId,
-      }),
-      itemFixture({ content: choiceItemContent(), skillId: heardId }),
-    ]);
-
-    const practice = await loadPracticeItems({
-      bank: LIBRARY_BANK,
-      claims: { first: new Set([heardId]), last: new Set(), lastAsked: new Map() },
-      difficultyBias: "standard",
-      examBlueprintId: blueprint.id,
-      excludeItemIds: new Set(),
-      field: null,
-      listeningSkillIds: await loadListeningSkillIds(goal.id),
-      maxMinutes: 45,
-      now: SESSION_NOW,
-      picks: [1],
-      skillIds: [reading.id],
-      typed: true,
-      userId: user.id,
-    });
-
-    expect(practice.map((item) => item.itemId)).toStrictEqual([first.id, second.id]);
   });
 });

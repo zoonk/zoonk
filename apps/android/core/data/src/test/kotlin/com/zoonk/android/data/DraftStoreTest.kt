@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -279,22 +278,7 @@ class DraftStoreTest {
     @Test
     fun aDraftTheDiskRefusesStaysOnScreenAndTheNextSaveLands() =
         runTest {
-            var full = true
-            val disk =
-                object : Serializer<LearnerDrafts> {
-                    private val wrapped = DraftStore.LearnerDraftsSerializer
-                    override val defaultValue = wrapped.defaultValue
-
-                    override suspend fun readFrom(input: InputStream) = wrapped.readFrom(input)
-
-                    override suspend fun writeTo(
-                        t: LearnerDrafts,
-                        output: OutputStream,
-                    ) {
-                        if (full) throw IOException("No space left on device")
-                        wrapped.writeTo(t, output)
-                    }
-                }
+            val disk = Disk(full = true)
             val crashes = mutableListOf<Throwable>()
             val app =
                 CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler) + CoroutineExceptionHandler { _, e -> crashes += e })
@@ -309,11 +293,47 @@ class DraftStoreTest {
             essay.saveDebounced(EssayDraft("refused by the timer"))
             advanceUntilIdle()
             assertTrue(drafts.hasUnsaved)
-            full = false
+            disk.full = false
             essay.save(EssayDraft("written"))
             assertFalse(drafts.hasUnsaved)
             assertEquals(emptyList<Throwable>(), crashes)
             assertEquals(EssayDraft("written"), essay.value.first())
+        }
+
+    @Test
+    fun aGuestWhoSignsInOnAFullDiskKeepsEveryDraftAndTheAccountGetsThemOnceTheresRoom() =
+        runTest {
+            val disk = Disk(full = false)
+            val main = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+            val launch = { DraftStore(folder.root, main, io = StandardTestDispatcher(testScheduler), serializer = disk) }
+            val credentials = MemoryCredentials()
+            val essays = EssayDraft.serializer()
+            val drafts = launch()
+            val sessions = SessionStore(api, credentials, drafts, { _, _ -> }, {}).apply { restore() }
+            sessions.signIn { "token-a" }
+            drafts.open(sessions.current!!, "essay:account", essays).save(EssayDraft("the account's"))
+            sessions.signOut()
+            sessions.signIn(asGuest = true) { "guest" }
+            drafts.open(sessions.current!!, "essay:guest", essays).save(EssayDraft("the guest's"))
+
+            disk.full = true
+            assertEquals(SignInResult.SignedIn, sessions.signIn { "token-a" })
+            assertEquals(EssayDraft("the account's"), drafts.open(sessions.current!!, "essay:account", essays).value.first())
+            assertEquals(EssayDraft("the guest's"), drafts.open(sessions.current!!, "essay:guest", essays).value.first())
+
+            sessions.signOut()
+            val next = launch()
+            val reopened = SessionStore(api, credentials, next, { _, _ -> }, {}).apply { restore() }
+            reopened.signIn { "token-a" }
+            val account = reopened.current!!
+            assertEquals(EssayDraft("the guest's"), next.open(account, "essay:guest", essays).value.first())
+
+            disk.full = false
+            next.open(account, "essay:new", essays).save(EssayDraft("written since"))
+            assertEquals(EssayDraft("the account's"), next.open(account, "essay:account", essays).value.first())
+            assertEquals(EssayDraft("the guest's"), next.open(account, "essay:guest", essays).value.first())
+            assertEquals(EssayDraft("written since"), next.open(account, "essay:new", essays).value.first())
+            assertEquals(listOf("$ANA.json"), folder.root.list()?.toList())
         }
 
     @Test
@@ -353,8 +373,24 @@ class DraftStoreTest {
 
             assertTrue(fileThreads.isNotEmpty())
             assertFalse(mainThread in fileThreads)
-            assertTrue(Json.parseToJsonElement(entries(ANA) ?: "{}").toString().isNotEmpty())
         }
+
+    private class Disk(
+        var full: Boolean,
+    ) : Serializer<LearnerDrafts> {
+        private val wrapped = DraftStore.LearnerDraftsSerializer
+        override val defaultValue = wrapped.defaultValue
+
+        override suspend fun readFrom(input: InputStream) = wrapped.readFrom(input)
+
+        override suspend fun writeTo(
+            t: LearnerDrafts,
+            output: OutputStream,
+        ) {
+            if (full) throw IOException("No space left on device")
+            wrapped.writeTo(t, output)
+        }
+    }
 
     private class HeldDispatcher(
         private val next: CoroutineDispatcher,

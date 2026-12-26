@@ -10,7 +10,6 @@ import { loadPaperDays } from "../../stops/_utils/long-task-size";
 import { isPathOperation } from "../path/path-operations";
 import { type PlanOperation, anyPlanOperationSchema } from "../plan-contract";
 import { type OpenDeepening, type PlanEditLesson, type PlannedTopic } from "./deepen-request";
-import { withTopicPart } from "./focus-topic-part";
 import { type PlanContext } from "./plan-context";
 import { toPlanEditInput } from "./plan-edit-input";
 import {
@@ -144,18 +143,9 @@ async function resolveWords({
     text,
   });
 
-  const operations =
-    request.kind === "focusAreas"
-      ? data.operations.map((operation) =>
-          operation.kind === "focusAreas"
-            ? withTopicPart({ context, operation, request: text })
-            : operation,
-        )
-      : data.operations;
-
   return {
     leftOut: data.leftOut,
-    operations,
+    operations: data.operations,
     plannedTopic: data.plannedTopic,
     provenance,
     revises: data.revises,
@@ -214,7 +204,9 @@ export async function resolvePlanRequests({
 }): Promise<ResolvedRequests> {
   // Words cost a model call each, so one answer reads only the first few.
   const wordy = new Set(
-    requests.filter((request) => needsWords(request)).slice(0, MAX_WORDS_CHANGES),
+    requests
+      .filter((request) => needsWords(request) && (open || request.kind !== "reviseDeepening"))
+      .slice(0, MAX_WORDS_CHANGES),
   );
 
   const facts: Facts = {
@@ -231,6 +223,10 @@ export async function resolvePlanRequests({
 
     if (!kind) {
       return { request, resolved: await resolveSetting(facts, request) };
+    }
+
+    if (kind === "reviseDeepening" && !open) {
+      return { request, resolved: { reason: "noOpenCard" } };
     }
 
     if (!wordy.has(request)) {

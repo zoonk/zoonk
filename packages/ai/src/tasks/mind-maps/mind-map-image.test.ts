@@ -5,8 +5,6 @@ import type * as Ai from "ai";
 
 const draw = vi.hoisted(() => vi.fn<typeof generateImage>());
 
-vi.mock("server-only", () => ({}));
-
 vi.mock("ai", async (importOriginal) => ({
   ...(await importOriginal<typeof Ai>()),
   generateImage: draw,

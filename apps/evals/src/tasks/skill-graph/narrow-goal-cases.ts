@@ -2,7 +2,7 @@ import { type TestCase } from "@/lib/types";
 import { HYPOFERTILITY_GOAL } from "@/tasks/_fixtures/hypofertility-goal";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 
-const SHARED_EXPECTATIONS = `
+export const SHARED_EXPECTATIONS = `
   - Skill names are actions worded in the form that language's course pages use, named generically so other courses could reuse them
   - Estimated hours are study time (3-minute lessons plus practice and reviews); judge whether the total is honest for the goal, not whether it matches an exact number
   - Exam weights are null
@@ -304,7 +304,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
         withinLessons: 8,
       },
       maxHours: 25,
-      noSkillTerms: ["anatomia", "janela fertil", "ciclo menstrual", "procurar atendimento"],
+      noSkillTerms: ["anatomia*", "janela fertil", "ciclo menstrual*", "procurar atendimento"],
       outcomeWithinLessons: 6,
       practitionerCourse: true,
     },
@@ -337,7 +337,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
         ],
       },
       maxHours: 35,
-      noSkillTerms: ["janela fertil", "procurar atendimento", "urgencia"],
+      noSkillTerms: ["janela fertil", "procurar atendimento", "urgencia*"],
       practitionerCourse: false,
     },
     id: "pt-general-hypofertility-with-recurrent-loss",
@@ -424,7 +424,7 @@ export const NARROW_GOAL_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] =
     expected: {
       ask: { terms: [["caryotype", "antiphospholipide", "fausse", "bilan"]], withinLessons: 10 },
       maxHours: 15,
-      noSkillTerms: ["anatomie", "urgence"],
+      noSkillTerms: ["anatomie*", "urgence*"],
       practitionerCourse: false,
     },
     id: "fr-general-pasted-specialist-sentence",

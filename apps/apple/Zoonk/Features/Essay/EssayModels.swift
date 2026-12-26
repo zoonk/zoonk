@@ -53,8 +53,6 @@ struct WritingPrompt: Hashable, Decodable, Sendable {
   var keySource: KeySource
   var lines: Int?
   var maxCharactersPerLine: Int
-  var minimumWords: Int
-  /// Nil on prompts written before it was recorded.
   struct Place: Hashable, Decodable, Sendable {
     var number: Int
     var total: Int
@@ -62,6 +60,7 @@ struct WritingPrompt: Hashable, Decodable, Sendable {
 
   var part: String?
   var partMinimum: PartMinimum?
+  /// Nil on prompts written before it was recorded.
   var place: Place?
   var points: Double?
   var taskKey: String
@@ -167,7 +166,6 @@ struct WritingResult: Hashable, Decodable, Sendable {
 
   struct Progress: Hashable, Decodable, Sendable {
     var fixed: [String]
-    var persists: [String]
   }
 
   struct Row: Hashable, Decodable, Sendable, Identifiable {
@@ -367,7 +365,6 @@ struct EssayView: Hashable, Decodable, Sendable {
   var drafts: [WritingAnswer]
   /// Nil when the goal no longer exists.
   var goalId: String?
-  var gradesLeft: Int
   var itemId: String
   var pacing: WritingPacing
   var question: String

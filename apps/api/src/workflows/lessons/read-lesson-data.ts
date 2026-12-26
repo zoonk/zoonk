@@ -1,6 +1,5 @@
 import { type ConfirmedDataTable } from "@zoonk/ai/tasks/data-tables/confirmed-data-table";
 import { linkLessonDataTables } from "@zoonk/core/library/data-tables/lesson-data-input";
-import { loadLessonDataTables } from "@zoonk/core/library/data-tables/load-data-tables";
 import { type LessonDataRequest, nameLessonData } from "@zoonk/core/library/data-tables/name-data";
 import { findDataTablesForWriter } from "../research/find-data-tables-for-writer";
 
@@ -9,7 +8,7 @@ async function nameLessonDataStep(input: Parameters<typeof nameLessonData>[0]) {
   return nameLessonData(input);
 }
 
-async function loadLinkedDataStep({
+async function linkLessonDataStep({
   lessonId,
   tables,
 }: {
@@ -19,10 +18,9 @@ async function loadLinkedDataStep({
   "use step";
 
   await linkLessonDataTables({ lessonId, tableIds: tables.map(({ id }) => id) });
-  return loadLessonDataTables(lessonId);
 }
 
-export async function readLessonData(input: LessonDataRequest): Promise<ConfirmedDataTable[]> {
+export async function readLessonData(input: LessonDataRequest): Promise<void> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- Data only grounds the writer: without it the lesson is still written.
   const [named] = await Promise.allSettled([nameLessonDataStep(input)]);
 
@@ -35,5 +33,5 @@ export async function readLessonData(input: LessonDataRequest): Promise<Confirme
         })
       : [];
 
-  return loadLinkedDataStep({ lessonId: input.lessonId, tables });
+  await linkLessonDataStep({ lessonId: input.lessonId, tables });
 }

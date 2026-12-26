@@ -133,7 +133,6 @@ function markedCase({
   return {
     expected: { earned: [], feedbackLanguage: "en", officialTotal: score, zero: false },
     id: `${source}-${id}-en`,
-    language: "en",
     userInput: {
       basis: basis({
         aspects: [],

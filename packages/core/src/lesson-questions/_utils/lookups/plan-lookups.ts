@@ -6,7 +6,7 @@ import { getGoalPath } from "../../../plans/get-goal-plan";
 import { toChallengeLink } from "../plan-day-context";
 
 /** Challenge links remain valid regardless of the currently open goal. */
-async function lookUpChallenges(goal: Goal): Promise<GoalTutorLookUpResult> {
+export async function lookUpChallenges(goal: Goal): Promise<GoalTutorLookUpResult> {
   const what = "challenges";
 
   const result = await getGoalPath(goal.id);
@@ -24,10 +24,7 @@ async function lookUpChallenges(goal: Goal): Promise<GoalTutorLookUpResult> {
 
   const challenges = closers
     .filter(({ state }) => state !== "done")
-    .map(({ planItemId, stage }) => ({
-      link: toChallengeLink({ id: planItemId, kind: "boss" }),
-      stage,
-    }));
+    .map(({ planItemId, stage }) => ({ link: toChallengeLink(planItemId), stage }));
 
   const done = {
     challenges: closers.filter(({ state }) => state === "done").length,
@@ -39,8 +36,4 @@ async function lookUpChallenges(goal: Goal): Promise<GoalTutorLookUpResult> {
   }
 
   return { challenges, done, status: "found", what };
-}
-
-export function lookUpPlanData({ goal }: { goal: Goal }): Promise<GoalTutorLookUpResult> {
-  return lookUpChallenges(goal);
 }

@@ -10,7 +10,6 @@ import {
   InputGroupText,
 } from "@zoonk/ui/components/input-group";
 import { RadioInput } from "@zoonk/ui/components/radio-input";
-import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
@@ -59,12 +58,9 @@ export function EndedField({
 }
 
 export function WebMethods({
-  hideLabel = false,
   method,
   onChange,
 }: {
-  /** Where a title over it says it already. */
-  hideLabel?: boolean;
   method: ClaimMethod;
   onChange: (method: WebMethod) => void;
 }) {
@@ -73,7 +69,7 @@ export function WebMethods({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className={cn("mb-2 text-sm font-medium", hideLabel && "sr-only")}>
+      <legend className="sr-only">
         {t({
           description:
             "Over the three ways to show that a website is yours: a DNS record, a tag or a file.",
@@ -163,7 +159,7 @@ export function ClaimForm({
         />
       )}
 
-      {!proven && !byEmail && <WebMethods hideLabel method={method} onChange={onMethod} />}
+      {!proven && !byEmail && <WebMethods method={method} onChange={onMethod} />}
 
       {owner}
 

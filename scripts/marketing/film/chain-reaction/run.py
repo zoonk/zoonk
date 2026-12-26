@@ -22,7 +22,6 @@ SEAT = float(np.sqrt((BALL + RAIL) ** 2 - GAUGE**2))
 # What rolling on rails costs, as the slope that keeps a ball at one speed.
 DRAG = 0.012
 STEP = 1 / 960
-T = np.arange(0, LENGTH + STEP, STEP)
 PLINTH = 33.0
 
 
@@ -151,7 +150,6 @@ class Dominoes:
         speed = 1 - 0.55 * np.exp(-np.arange(count - 1) / 5)
         wait = 1 / speed
         self.hits = TOPPLE * BEAT + np.r_[0, np.cumsum(wait)] / wait.sum() * (TOPPLED - TOPPLE) * BEAT
-        self.speed = self.gap * (count - 1) / ((TOPPLED - TOPPLE) * BEAT)
 
     def lean(self, ahead, i):
         reach = (self.gap * np.cos(ahead) - self.room[i]) / TALL
@@ -231,11 +229,6 @@ class Funnel:
         u = np.clip(t - self.enter, 0, self.track[-1, 0])
         r, f = (np.interp(u, self.track[:, 0], self.track[:, i]) for i in (1, 2))
         return np.stack([self.center[0] + r * np.cos(f), self.center[1] + r * np.sin(f), self.height(r)], -1)
-
-    def turns(self):
-        f = self.track[:, 2]
-        laps = np.floor((f + np.pi / 2) / (2 * np.pi))
-        return self.enter + self.track[1:, 0][np.diff(laps) != 0]
 
 
 class Run:
@@ -419,19 +412,3 @@ class Run:
     def swing(self, t):
         u = np.maximum(np.asarray(t) - BELL * BEAT, 0)
         return np.radians(13) * np.exp(-0.7 * u) * np.sin(6.8 * u)
-
-
-if __name__ == "__main__":
-    run = Run()
-    print("dominoes", len(run.dominoes.hits), "at", round(run.dominoes.speed), "cm/s; first lean", np.degrees(run.dominoes.angles(40)[[0, 20, -2, -1]]).round())
-    print("ball two in", run.two.end, run.two.speeds, "leaves", run.funnel.leave, "drag", round(run.funnel.drag, 5), "laps", len(run.funnel.turns()))
-    print("funnel top", run.funnel.height(14.3), "throat", run.funnel.height(1.7), "chute", run.chute)
-    for name in ("one", "two", "three", "four", "five"):
-        r = getattr(run, name)
-        print(name, "from", r.path()[0].round(1), "to", r.path()[-1].round(1), "speeds", np.round(r.speeds, 1), "time", round(r.start, 2), round(r.end, 2))
-    print("pan", run.pan(np.array([0.0, 20.0]), -1), "keys", np.round(run.keys, 1), "play", run.play, "gate", run.gate)
-    for ball in (run.ball_one, run.ball_two, run.ball_three):
-        p = ball(T)
-        jump = np.linalg.norm(np.diff(p, axis=0), axis=1) / STEP
-        i = int(jump.argmax())
-        print(ball.__name__, "top speed", round(jump[i]), "cm/s at beat", round(T[i] / BEAT, 2))

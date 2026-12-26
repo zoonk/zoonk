@@ -6,7 +6,7 @@ import { db, foundRow } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
-import { drawnIcon } from "./_test-utils/icon-results";
+import { drawnIcon, iconNeed, randomWord } from "./_test-utils/icon-results";
 import { lessonMarksWorkflow } from "./lesson-marks-workflow";
 
 vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", async (importOriginal) => ({
@@ -24,22 +24,14 @@ vi.mock("@zoonk/core/images/upload-image", async (importOriginal) => ({
   uploadImage: vi.fn(),
 }));
 
-function randomWord() {
-  return `zq${randomUUID().replaceAll(/[\d-]/gu, "").slice(0, 8)}`;
-}
-
-function need(name: string) {
-  return { description: `A drawing of a ${name}`, name, searchWords: [] };
-}
-
 describe("lesson marks durability", () => {
   it("retries only the drawing whose upload failed, never tagging the lesson, claiming its name or drawing the other icon again", async () => {
     const [first, second] = [`${randomWord()} ${randomWord()}`, `${randomWord()} ${randomWord()}`];
 
     vi.mocked(tagLesson).mockResolvedValue({
       data: {
-        ideas: [{ about: "What the electron does", icon: need(second) }],
-        screens: [{ example: null, icon: need(first), ideaIndex: 0, underline: null }],
+        ideas: [{ about: "What the electron does", icon: iconNeed(second) }],
+        screens: [{ example: null, icon: iconNeed(first), ideaIndex: 0, underline: null }],
       },
     } as never);
 

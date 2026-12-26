@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { replacementGoalResponseSchema } from "@/lib/openapi/schemas/goals";
 import { request } from "@playwright/test";
+import { chapterViewSchema } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { fieldMapViewSchema } from "@zoonk/core/view-models/map/map-contract";
-import { pathChapterViewSchema } from "@zoonk/core/view-models/map/path-chapter-contract";
 import { type PlanItemStatus, db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -22,6 +22,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { createAuthenticatedApiContext } from "./helpers/auth";
 import { readBody } from "./helpers/response";
+
+const baseURL = process.env.E2E_BASE_URL ?? "";
 
 async function createCourseGoal({
   createdAt,
@@ -80,12 +82,6 @@ async function createCourseGoal({
 }
 
 test.describe("Goal maps API", () => {
-  let baseURL: string;
-
-  test.beforeAll(() => {
-    baseURL = process.env.E2E_BASE_URL ?? "";
-  });
-
   test("requires authentication and hides other learners' goals", async () => {
     const anonymous = await request.newContext({ baseURL });
     const goalId = randomUUID();
@@ -137,7 +133,7 @@ test.describe("Goal maps API", () => {
 
     const detail = await readBody({
       response: await apiContext.get(`/v1/goals/${goal.id}/chapters/${chapter.id}`),
-      schema: pathChapterViewSchema,
+      schema: chapterViewSchema,
     });
 
     expect(detail.chapter).toMatchObject({ chapterId: chapter.id, state: "current" });

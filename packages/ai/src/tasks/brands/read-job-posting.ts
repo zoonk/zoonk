@@ -1,13 +1,11 @@
 import "server-only";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
-import { Output, generateText } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { runTaskGeneration } from "../../provenance/run-task-generation";
-import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
-import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./read-job-posting.prompt.md";
 
 /**
@@ -122,30 +120,19 @@ export async function readJobPosting({
     "\n\n",
   );
 
-  const { provenance, result } = await runTaskGeneration({
+  const { provenance, result } = await runObjectTask({
     analytics,
-    generate: () =>
-      failUnfinishedAnswer(
-        generateText({
-          instructions: systemPrompt,
-          model,
-          output: Output.object({ schema: toSchema(languages) }),
-          prompt: userPrompt,
-          providerOptions: buildProviderOptions({
-            fallbackModels,
-            model,
-            serviceTier: taskServiceTier("read-job-posting"),
-            useFallback,
-          }),
-          reasoning,
-        }),
-      ),
+    fallbackModels,
     libraryInput: true,
+    model,
+    reasoning,
+    schema: toSchema(languages),
+    serviceTier: taskServiceTier("read-job-posting"),
     systemPrompt,
     task: "read-job-posting",
+    useFallback,
+    userPrompt,
   });
-
-  failFilteredAnswer(result);
 
   return {
     data: toReading({ languages, page, raw: result.output }),

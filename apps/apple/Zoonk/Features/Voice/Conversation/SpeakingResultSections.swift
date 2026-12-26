@@ -57,7 +57,7 @@ struct ExamSpeakingSteps {
 
     if let focus = graded.first(where: { $0.criterion.key == feedback.focus }) {
       steps.append(
-        ResultStep(id: "focus") {
+        ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
           SpeakingFocusStep(
             name: speakingCriterionName(focus.criterion.key, officialName: focus.criterion.name),
             evidence: focus.grade.evidence, tip: focus.grade.tip)
@@ -82,7 +82,6 @@ struct ExamSpeakingSteps {
       localized: "On these scales, \(band) is the \(task.level.rawValue) level.", table: "Voice")
   }
 
-  /// Main's `CriteriaDetails`: each criterion's estimate, evidence and tip.
   var details: some View {
     DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
       if let levelLine {
@@ -251,7 +250,7 @@ struct SpeakingMockSteps {
 
     if !mock.grades.isEmpty {
       steps.append(
-        ResultStep(id: "criteria") {
+        ResultStep(id: "criteria", title: SpeakingWords.byCriterion) {
           SpeakingMockCriteriaStep(
             expected: mock.expected, grades: mock.grades,
             typed: conversation.result?.spokenSeconds == 0)
@@ -260,7 +259,7 @@ struct SpeakingMockSteps {
 
     if let focus = mock.grades.first(where: { $0.key == mock.focus }) {
       steps.append(
-        ResultStep(id: "focus") {
+        ResultStep(id: "focus", title: SpeakingWords.workOnThisFirst) {
           SpeakingFocusStep(
             name: speakingCriterionName(focus.key, officialName: nil), evidence: focus.evidence,
             tip: focus.tip)
@@ -270,7 +269,6 @@ struct SpeakingMockSteps {
     return steps
   }
 
-  /// Main's `CriteriaDetails`: each criterion's evidence and tip.
   var details: some View {
     DetailsSheet(title: Text(SpeakingWords.byCriterion)) {
       ForEach(mock?.grades ?? [], id: \.key) { grade in
@@ -327,8 +325,7 @@ struct SpeakingMockSteps {
   static func band(low: Double, high: Double) -> String {
     let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1)).locale(
       .appLanguage)
-    return low == high
-      ? low.formatted(format) : "\(low.formatted(format))–\(high.formatted(format))"
+    return rangeText(low.formatted(format), high.formatted(format))
   }
 }
 
@@ -375,7 +372,6 @@ private struct SpeakingMockBandStep: View {
   }
 }
 
-/// Main's speaking mock `CriteriaStep`: each criterion the exam rates with its band.
 private struct SpeakingMockCriteriaStep: View {
   let expected: [String]
   let grades: [SpeakingMockSteps.Grade]
@@ -417,7 +413,6 @@ private struct SpeakingMockCriteriaStep: View {
   }
 }
 
-/// Main's `FocusStep`: the criterion to work on first under its chip, what showed it, and a tip.
 private struct SpeakingFocusStep: View {
   let name: String
   let evidence: String
@@ -461,27 +456,25 @@ private enum SpeakingWords {
 /// Main's `useEstimateText`: the API reads the grade on its scale; this only formats it.
 enum SpeakingEstimateText {
   static func text(_ estimate: Components.Schemas.SpeakingEstimate) -> String {
-    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2)).locale(
+    let number = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2)).rounded(
+      rule: ActivityNumberFormat.halfUp
+    ).locale(
       .appLanguage)
 
     switch estimate {
     case .SpeakingEstimateUnknown: return ""
     case .SpeakingLetterEstimate(let letter):
-      return span(letter.high, letter.low)
+      return rangeText(letter.high, letter.low)
     case .SpeakingPointsEstimate(let points):
       return String(
         localized:
-          "\(span(points.low.formatted(number), points.high.formatted(number))) of \(points.max.formatted(number)) points",
+          "\(rangeText(points.low.formatted(number), points.high.formatted(number))) of \(points.max.formatted(number)) points",
         table: "Voice")
     case .SpeakingBandEstimate(let band):
       return String(
         localized:
-          "\(span(band.low.formatted(number), band.high.formatted(number))) of \(band.max.formatted(number))",
+          "\(rangeText(band.low.formatted(number), band.high.formatted(number))) of \(band.max.formatted(number))",
         table: "Voice")
     }
-  }
-
-  private static func span(_ low: String, _ high: String) -> String {
-    low == high ? low : "\(low)–\(high)"
   }
 }

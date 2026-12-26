@@ -59,9 +59,8 @@ private fun AllowanceResponse.goals(): Allowance? =
 internal fun FreeAllowance(
     allowance: LoadState<AllowanceResponse>,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    OutlinedCard(modifier.fillMaxWidth()) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             NameRow()
             when (allowance) {

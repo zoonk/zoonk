@@ -161,13 +161,7 @@ final class InstrumentMicrophone {
     let center = NotificationCenter.default
 
     observers = [
-      center.addObserver(
-        forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
-      ) { [weak self] notification in
-        let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-        let began = type == AVAudioSession.InterruptionType.began.rawValue
-        MainActor.assumeIsolated { if began { self?.end() } }
-      },
+      SharedAudioSession.onInterruption { [weak self] in self?.end() },
       center.addObserver(
         forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main
       ) { [weak self] _ in

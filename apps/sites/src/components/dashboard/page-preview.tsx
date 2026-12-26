@@ -11,7 +11,6 @@ import { useExtracted } from "next-intl";
 
 const COURSES_SHOWN = 3;
 
-/** One group in small, its first course first. */
 function PreviewShelf({
   color,
   shelf: { courses, title },
@@ -40,7 +39,6 @@ function PreviewShelf({
 
 /** The company's page in small, as a visitor first sees it. It's a picture: nothing in it can be pressed. */
 export function PagePreview({
-  className,
   color,
   example,
   line,
@@ -49,7 +47,6 @@ export function PagePreview({
   shelves,
   title,
 }: {
-  className?: string;
   color: string | null;
   example: string;
   line: string | null;
@@ -57,7 +54,6 @@ export function PagePreview({
   /** The company's, which its mark is made from. */
   name: string;
   shelves: Academy["shelves"];
-  /** What the page is called. */
   title: string;
 }) {
   const t = useExtracted();
@@ -66,10 +62,7 @@ export function PagePreview({
   return (
     <div
       aria-hidden="true"
-      className={cn(
-        "bg-background flex flex-col items-center gap-7 rounded-xl px-5 py-8 shadow-sm select-none sm:px-8 sm:py-10",
-        className,
-      )}
+      className="bg-background flex flex-col items-center gap-7 rounded-xl px-5 py-8 shadow-sm select-none sm:px-8 sm:py-10"
     >
       <span className="flex max-w-md flex-col items-center gap-2 text-center">
         <CompanyMark className="mb-1 size-10" color={color} logo={logo} name={name} />

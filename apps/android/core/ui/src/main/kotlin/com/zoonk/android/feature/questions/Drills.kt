@@ -148,7 +148,7 @@ fun DrillNote(
     val line = drillLine(drill) ?: return
 
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        NoteIcon(drill.kind.icon)
+        NoteIcon(if (drill.kind == Drill.Kind.NoGuessing) R.drawable.ic_back_hand else R.drawable.ic_warning)
         Text(
             text = line,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -259,14 +259,3 @@ private const val MOST_MARKS = 5
 private val MARK_SIZE = 44.dp
 private val MARK_SHAPE = RoundedCornerShape(12.dp)
 private const val MARK_RING_ALPHA = 0.4f
-
-@get:DrawableRes
-private val Drill.Kind.icon: Int
-    get() =
-        when (this) {
-            Drill.Kind.NoGuessing -> R.drawable.ic_back_hand
-            Drill.Kind.ReadCarefully -> R.drawable.ic_visibility
-            Drill.Kind.Reteach -> R.drawable.ic_lightbulb
-            Drill.Kind.Retry -> R.drawable.ic_replay
-            Drill.Kind.SpotTheTrap -> R.drawable.ic_warning
-        }

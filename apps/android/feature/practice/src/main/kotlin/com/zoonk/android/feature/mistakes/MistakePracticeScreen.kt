@@ -28,6 +28,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonTitle
@@ -74,7 +75,6 @@ import com.zoonk.android.ui.components.UpdateButton
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 @Composable
 fun MistakePracticeScreen(
@@ -93,9 +93,9 @@ fun MistakePracticeScreen(
             // Core takes a mock's or a day's block's goal from its own sitting or block, so the run works
             // after the learner switched goals.
             goalId = learner.activeGoalId.takeIf { route.mockId == null && route.blockId == null },
-            skillId = route.skillId?.toUuid(),
-            blockId = route.blockId?.toUuid(),
-            mockId = route.mockId?.toUuid(),
+            skillId = route.skillId?.toUuidOrNull(),
+            blockId = route.blockId?.toUuidOrNull(),
+            mockId = route.mockId?.toUuidOrNull(),
         )
     val viewModel =
         viewModel(key = "mistake-practice:${route.skillId}:${route.blockId}:${route.mockId}:${runAccount(app)}") {
@@ -236,26 +236,26 @@ internal fun PracticeRun(
             ),
     ) { part, inlineSet, _ ->
         question?.let {
-            key(run.index) {
-                RunQuestion(
-                    questions = questions,
-                    run =
-                        run.copy(
-                            index =
-                                state.read.tasks
-                                    .take(run.index)
-                                    .count { task -> task is MistakePracticeTask.Bank },
-                        ),
-                    question = it,
-                    controls = viewModel,
-                    words = state.read.words,
-                    navigator = navigator,
-                    part = part,
-                    inlineSet = inlineSet,
-                    draft = draft,
-                    onDraft = { answer -> saved = Draft(state.place, it.itemId, answer) },
-                )
-            }
+            RunQuestion(
+                questions = questions,
+                run =
+                    run.copy(
+                        index =
+                            state.read.tasks
+                                .take(run.index)
+                                .count { task -> task is MistakePracticeTask.Bank },
+                    ),
+                question = it,
+                controls = viewModel,
+                words = state.read.words,
+                app = app,
+                navigator = navigator,
+                part = part,
+                inlineSet = inlineSet,
+                draft = draft,
+                onDraft = { answer -> saved = Draft(state.place, it.itemId, answer) },
+                startsOver = true,
+            )
         }
     }
 }
@@ -418,7 +418,6 @@ private fun RetryFinish(
     }
 }
 
-/** Done goes back where the run came from; "Practice again" only while an earlier day's mistake is still open. */
 @Composable
 internal fun NothingToPractice(onClose: () -> Unit) {
     RunFinished(
@@ -429,5 +428,3 @@ internal fun NothingToPractice(onClose: () -> Unit) {
         onClose = onClose,
     ) {}
 }
-
-private fun String.toUuid(): UUID? = runCatching { UUID.fromString(this) }.getOrNull()

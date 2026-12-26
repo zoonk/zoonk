@@ -43,13 +43,7 @@ function BrainPowerReadout({ points }: { points: number }) {
   });
 }
 
-type MomentScore = {
-  answered: number;
-  correct: number;
-  spoken?: boolean;
-  /** For a duel, which stops once it's decided: its right answers alone, with no "of". */
-  countOnly?: boolean;
-};
+type MomentScore = { answered: number; correct: number; spoken?: boolean };
 
 function ScoreWords({ score }: { score: MomentScore }) {
   const t = useExtracted();
@@ -60,15 +54,6 @@ function ScoreWords({ score }: { score: MomentScore }) {
     correct: score.correct,
     number: scoreNumber,
   };
-
-  if (score.countOnly) {
-    return t.rich({
-      description: "How many answers the learner got right in a fight with the Trickster.",
-      message:
-        "{correct, plural, =0 {<number>#</number> right} one {<number>#</number> right} other {<number>#</number> right}}",
-      values: { correct: score.correct, number: scoreNumber },
-    });
-  }
 
   return score.spoken
     ? t.rich({

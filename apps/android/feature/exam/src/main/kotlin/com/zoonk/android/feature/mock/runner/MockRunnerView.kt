@@ -1,12 +1,9 @@
 package com.zoonk.android.feature.mock.runner
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -47,8 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.key
@@ -69,6 +63,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.audio.SpeechPlayer
+import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.writingReport
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.mockQuestionPlace
@@ -78,7 +74,6 @@ import com.zoonk.android.feature.mock.rememberNow
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.LocalPickKeys
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterTick
@@ -128,7 +123,7 @@ internal fun MockRunnerView(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     current: MockExamCurrent,
-    audio: MockAudio,
+    speech: SpeechPlayer,
     onClose: () -> Unit,
 ) {
     val question = run.question ?: return
@@ -263,7 +258,7 @@ internal fun MockRunnerView(
                             Modifier.taskColumn().padding(vertical = if (passage || fold != null) 8.dp else 24.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp),
                         ) {
-                            key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
+                            key(question.question.set?.id) { MockRecording(viewModel, run, question, speech) }
                             key(question.itemId) {
                                 CompositionLocalProvider(LocalPickKeys provides picks) {
                                     MockQuestionCard(viewModel, run, question, passage, if (fold != null) StepPart.Turn else StepPart.Whole)
@@ -426,7 +421,7 @@ private fun RunnerProgress(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val meta = MaterialTheme.typography.labelMedium.withTabularFigures()
-            Box(Modifier.weight(1f)) { if (question.essay) MockEssayCount(run, question) }
+            Box(Modifier.weight(1f)) { if (question.essay) mockEssayCount(run, question)?.let { WritingLineCount(it, meter = false) } }
             run.moves.itemSeconds?.let { ItemCountdown(it, itemStartedAt, onTimeUp = onQuestionTimeUp) }
             if (place != null) {
                 Text(
@@ -544,20 +539,22 @@ private fun RunnerActions(
                 enabled = !run.pending && !run.timeUp,
                 onClick = onUnsure,
             )
-            MockMainButton(
-                text =
-                    when {
-                        !last -> stringResource(R.string.mock_next)
-                        run.isLastSection -> stringResource(R.string.mock_hand_in)
-                        else -> stringResource(R.string.mock_hand_in_section)
-                    },
+            Button(
                 busy = handingIn,
                 enabled = !run.pending && run.moves.canAdvance,
                 onClick = { if (last) onHandIn() else viewModel.go(run.position + 1) },
                 modifier = width,
                 // Enter goes on, but handing in stays a deliberate press, and in a written answer Enter is a new line, as on main.
                 trailingIcon = if (last || question?.essay == true) null else enterHint(),
-            )
+            ) {
+                Text(
+                    when {
+                        !last -> stringResource(R.string.mock_next)
+                        run.isLastSection -> stringResource(R.string.mock_hand_in)
+                        else -> stringResource(R.string.mock_hand_in_section)
+                    },
+                )
+            }
         }
     }
 }
@@ -674,7 +671,6 @@ private fun HandInDialog(
     )
 }
 
-/** Every question of the section, its notes and its sections: main's answer sheet. */
 @Composable
 private fun AnswerSheet(
     run: MockRun,
@@ -719,7 +715,6 @@ private fun SheetNotes(run: MockRun) {
     }
 }
 
-/** The mock's sections with the one running, as on the answer sheet and the break. */
 @Composable
 internal fun SheetSections(
     run: MockRun,
@@ -778,7 +773,6 @@ internal fun SheetSections(
     }
 }
 
-/** "34 answered · 3 not sure", the second only once one is marked. */
 @Composable
 private fun sheetCounts(counts: SectionCounts): String =
     factsLine(

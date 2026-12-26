@@ -30,16 +30,7 @@ export async function holdLessonWriting({
   }
 
   const now = new Date();
-
-  const user = await db.query.users.findFirst({
-    columns: { isAnonymous: true },
-    where: { id: userId },
-  });
-
-  const sponsor =
-    user && !user.isAnonymous
-      ? await findLessonSponsor({ now, subject: { goalId, lessonId }, userId })
-      : null;
+  const sponsor = await findLessonSponsor({ now, subject: { goalId, lessonId }, userId });
 
   if (!sponsor) {
     return null;

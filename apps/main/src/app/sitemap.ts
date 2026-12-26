@@ -10,6 +10,7 @@ const STATIC_PATHS = ["/start", "/privacy", "/terms", "/commercial-disclosure"];
 const LOCALIZED_PATHS = [
   "/",
   "/pricing",
+  "/download",
   ...MARKETING_PATHS,
   "/brands",
   "/courses",

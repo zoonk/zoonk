@@ -2,6 +2,7 @@ package com.zoonk.android.feature.activities.math
 
 import com.zoonk.android.feature.activities.binomialCount
 import com.zoonk.android.feature.activities.clamp
+import com.zoonk.android.feature.activities.jsNumberText
 import com.zoonk.android.feature.activities.jsRound
 import com.zoonk.android.feature.activities.seededRandom
 import com.zoonk.android.feature.activities.standardNormal
@@ -15,8 +16,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
-import java.math.BigDecimal
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.floor
@@ -61,15 +60,9 @@ internal fun seedText(element: JsonElement): String =
         }
 
         is JsonPrimitive -> {
-            if (element.isString) element.toString() else element.doubleOrNull?.let(::jsNumber) ?: element.content
+            if (element.isString) element.toString() else element.doubleOrNull?.let(::jsNumberText) ?: element.content
         }
     }
-
-private fun jsNumber(value: Double): String {
-    val text = BigDecimal(value.toString()).stripTrailingZeros()
-    val exponential = value != 0.0 && (abs(value) < JS_EXPONENT_BELOW || abs(value) >= JS_EXPONENT_FROM)
-    return if (exponential) text.toString().replace('E', 'e') else text.toPlainString()
-}
 
 internal fun runSimulation(
     model: ChanceModel,
@@ -115,6 +108,9 @@ internal fun isHit(
         is SharedBirthdayModel -> outcome == 1
         else -> false
     }
+
+internal fun isSingleTry(model: ChanceModel): Boolean =
+    model is SharedBirthdayModel || (model is BinomialModel && model.value.trials.toInt() == 1)
 
 internal fun hitProbability(model: ChanceModel): Double =
     when (model) {
@@ -266,8 +262,6 @@ private fun addDie(
     sides: Int,
 ): List<Double> = List(counts.size + sides) { total -> (0 until sides).sumOf { face -> counts.getOrNull(total - face - 1) ?: 0.0 } }
 
-private const val JS_EXPONENT_BELOW = 1e-6
-private const val JS_EXPONENT_FROM = 1e21
 private const val EXACT_LIMIT = 1000
 private const val MIDDLE_SHARE = 0.95
 private const val DOMAIN_REACH = 3.5

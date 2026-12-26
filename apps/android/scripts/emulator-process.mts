@@ -7,9 +7,9 @@ import { type AndroidToolchain, readCommand, tryReadCommand } from "./android-to
 import { startConsolePortListener } from "./console-port-listener.mts";
 import {
   emulatorLaunchArguments,
-  getEmulatorId,
   isProcessRunning,
   parseConnectedEmulator,
+  readAvdField,
 } from "./emulators.mts";
 import { androidDirectory } from "./gradle-command.mts";
 
@@ -80,20 +80,14 @@ export function listRunningEmulators({
   environment,
 }: Pick<AndroidToolchain, "adbPath" | "environment">): RunningEmulator[] {
   return listConnectedEmulators({ adbPath, environment }).flatMap(({ serial }) => {
-    const nameOutput = tryReadCommand({
-      arguments: ["-s", serial, "emu", "avd", "name"],
-      command: adbPath,
-      environment,
-      timeoutMs: COMMAND_TIMEOUT_MS,
-      workingDirectory: androidDirectory,
-    });
+    const avdName = readAvdField({ adb: adbPath, field: "name", serial });
 
-    const avdName = nameOutput
-      ?.split(/\r?\n/u)
-      .map((line) => line.trim())
-      .find((line) => line.length > 0 && line !== "OK" && !line.startsWith("KO:"));
+    if (!avdName) {
+      return [];
+    }
 
-    return avdName ? [{ avdId: getEmulatorId({ adb: adbPath, serial }), avdName, serial }] : [];
+    const avdId = readAvdField({ adb: adbPath, field: "id", serial });
+    return [{ avdId, avdName, serial }];
   });
 }
 
@@ -195,7 +189,7 @@ export function assertEmulatorMatchesId({
   serial: string;
 }): void {
   assertEmulatorAlive(emulatorProcess, expectedId, serial);
-  const actualId = getEmulatorId({ adb: adbPath, serial });
+  const actualId = readAvdField({ adb: adbPath, field: "id", serial });
 
   if (actualId !== expectedId) {
     throw new Error(
@@ -210,12 +204,15 @@ export async function waitForBoot({
   emulatorProcess,
   environment,
   expectedId,
+  onListed,
   serial,
   signal,
 }: Pick<AndroidToolchain, "adbPath" | "environment"> & {
   avdName: string;
   emulatorProcess?: ChildProcess;
   expectedId?: string;
+  /** Called on each check once `adb` lists the emulator, long before it finishes booting. */
+  onListed?: () => void;
   serial: string;
   signal?: AbortSignal;
 }): Promise<void> {
@@ -228,6 +225,18 @@ export async function waitForBoot({
     }
 
     assertEmulatorAlive(emulatorProcess, avdName, serial);
+
+    const devices = tryReadCommand({
+      arguments: ["devices"],
+      command: adbPath,
+      environment,
+      timeoutMs: COMMAND_TIMEOUT_MS,
+      workingDirectory: androidDirectory,
+    });
+
+    if (devices?.split(/\r?\n/u).some((line) => line.split(/\s+/u)[0] === serial)) {
+      onListed?.();
+    }
 
     const deviceState = tryReadCommand({
       arguments: ["-s", serial, "get-state"],
@@ -272,14 +281,8 @@ export async function waitForBoot({
       }
     }
 
-    try {
-      // oxlint-disable-next-line no-await-in-loop -- polls until Android finishes booting
-      await sleep(POLL_INTERVAL_MS, null, { signal });
-    } catch {
-      if (signal?.aborted) {
-        throw new Error(`Cancelled while waiting for AVD "${avdName}" (${serial}) to boot.`);
-      }
-    }
+    // oxlint-disable-next-line no-await-in-loop -- polls until Android finishes booting
+    await sleep(POLL_INTERVAL_MS, null, { signal }).catch(() => null);
   }
 
   throw new Error(
@@ -319,7 +322,8 @@ export function stopEmulator({
   serial?: string;
 }): void {
   const canKillSerial =
-    serial !== undefined && (!expectedId || getEmulatorId({ adb: adbPath, serial }) === expectedId);
+    serial !== undefined &&
+    (!expectedId || readAvdField({ adb: adbPath, field: "id", serial }) === expectedId);
 
   if (canKillSerial) {
     spawnSync(adbPath, ["-s", serial, "emu", "kill"], {

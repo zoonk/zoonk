@@ -1,4 +1,4 @@
-import { CourseLevel, MasteryState } from "@zoonk/db";
+import { ContentAudience, CourseLevel, MasteryState } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { goalReferenceSchema } from "../../goals/goal-reference-schema";
@@ -99,7 +99,17 @@ export const fieldMapViewSchema = z
               "The certificates of this plan's levels and of the plan itself the learner holds, in level order with the plan's last; a level they certified in another goal too",
           }),
         unclaimed: z
-          .array(z.object({ courseLevel: z.enum(CourseLevel).nullable() }))
+          .array(
+            z.object({
+              audience: z
+                .enum(ContentAudience)
+                .nullable()
+                .meta({
+                  description: "Whom the course is written for; null for a general audience",
+                }),
+              courseLevel: z.enum(CourseLevel).nullable(),
+            }),
+          )
           .meta({
             description:
               "Finished levels, or the finished plan (`courseLevel` null), without a certificate yet; POST /v1/goals/{goalId}/certificates issues one",
@@ -146,7 +156,3 @@ export type MapSkill = z.infer<typeof mapSkillSchema>;
 export type FieldMapView = z.infer<typeof fieldMapViewSchema>;
 export type MapArea = FieldMapView["areas"][number];
 export type StudyNextView = z.infer<typeof studyNextSchema>;
-
-export const fieldPathMapViewSchema = fieldMapViewSchema.meta({ id: "FieldPathMap" });
-
-export type FieldPathMapView = z.infer<typeof fieldPathMapViewSchema>;

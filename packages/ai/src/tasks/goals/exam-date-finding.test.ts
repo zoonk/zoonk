@@ -42,6 +42,7 @@ describe(toExamDateFinding, () => {
           dates: [
             { date: "2026-09-27", label: "Last year's test" },
             { date: "January 2027", label: "Test" },
+            { date: "2027-06-31", label: "Test" },
           ],
           oneDatePerCandidate: false,
           sourceTitle: "Edital",

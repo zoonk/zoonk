@@ -8,16 +8,12 @@ describe("browser API routing", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([{ origin: "https://main-preview.vercel.app", target: "preview" }])(
-    "routes Vercel $target calls through the app's own origin",
-    ({ target, origin }) => {
-      vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
-      vi.stubEnv("NEXT_PUBLIC_VERCEL_TARGET_ENV", target);
-      vi.stubGlobal("location", { origin });
+  it("routes Vercel preview calls through the app's own origin", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+    vi.stubGlobal("location", { origin: "https://main-preview.vercel.app" });
 
-      expect(getBrowserApiUrl()).toBe(origin);
-    },
-  );
+    expect(getBrowserApiUrl()).toBe("https://main-preview.vercel.app");
+  });
 
   it("keeps a company site's calls on its own domain, which the API takes no requests from", () => {
     vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");

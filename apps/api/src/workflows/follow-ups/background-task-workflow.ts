@@ -1,11 +1,12 @@
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { readOpenings } from "../brands/openings/start-openings";
 import { answerForCompany } from "../brands/problems/answer-for-company";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
-import { ensureGoalExamWordsStep } from "../research/steps/exam-words-steps";
+import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { prepareContentFixMedia } from "./content-fix-media";
 import {
   askToCancelSecondStorePlusStep,
@@ -75,7 +76,10 @@ async function suggestProfileTools(
 ): Promise<void> {
   const result = await writeProfileToolSuggestionsStep(task).then(
     (tools) => ({ status: "generated" as const, tools }),
-    () => ({ status: "failed" as const }),
+    async (error: unknown) => {
+      await reportFromWorkflow("Suggesting tools for a learner's profile failed", { error });
+      return { status: "failed" as const };
+    },
   );
 
   await finishProfileToolSuggestionsStep({ result, task });
@@ -90,7 +94,7 @@ async function gradeMockEssays(task: Extract<BackgroundTask, { kind: "gradeMockE
 
   try {
     if (goalId) {
-      await ensureGoalExamWordsStep(goalId, task.userId);
+      await ensureExamWords({ goalId, userId: task.userId });
     }
 
     // oxlint-disable-next-line zoonk/no-silent-catch -- Wait for every grade before offering retry, then rethrow the first failure.

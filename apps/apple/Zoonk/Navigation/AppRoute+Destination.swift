@@ -3,7 +3,10 @@ import SwiftUI
 extension AppRoute {
   @MainActor
   var destination: some View {
-    ShellGate(requirement: requirement, title: gateTitle, description: gateDescription) {
+    ShellGate(
+      requirement: requirement, title: gateTitle, description: gateDescription,
+      isTask: presentation == .task
+    ) {
       screen
     }
     .failureScreen(failureScreen)
@@ -27,6 +30,8 @@ extension AppRoute {
       AppTab.lessons.title
     case .speaking:
       AppTab.speaking.title
+    case .ownMindMap:
+      AppTab.mindMaps.title
     case .collection:
       CollectionCopy.title
     default:
@@ -124,11 +129,6 @@ extension AppRoute {
       BrandCourseScreen(slug: slug, brandSlug: brandSlug)
     case .job(let slug, let brandSlug):
       JobScreen(slug: slug, brandSlug: brandSlug)
-    case .certificates:
-      CertificatesTabScreen()
-        .detailLayout()
-    case .certificate(let code):
-      CertificateScreen(code: code)
     case .catalog:
       CatalogScreen()
     case .search:
@@ -232,8 +232,7 @@ extension AppTab {
       }
     case .search:
       SearchScreen()
-    case .mistakes, .lessons, .certificates, .exam, .mockExam, .speaking,
-      .mindMaps, .brands, .statistics, .stats:
+    case .mistakes, .lessons, .exam, .mockExam, .speaking, .mindMaps, .brands, .statistics, .stats:
       studyRoute?.destination
     }
   }

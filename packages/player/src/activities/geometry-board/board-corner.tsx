@@ -3,10 +3,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { keepSvgDrag, svgPoint } from "../_components/activity-place-handle";
-import { type BoardBounds, type BoardPoint, keyOffset } from "./board-geometry";
+import { type BoardBounds, type BoardPoint, type Vector, keyOffset } from "./board-geometry";
 import { type BoardScale } from "./board-scale";
-
-type Vector = { x: number; y: number };
 
 const HIT_RADIUS = 22;
 const HALO_RADIUS = 17;

@@ -5,6 +5,7 @@ import { targetDateOutOfRangeResponse } from "../schemas/plan-errors";
 import {
   authenticatedErrors,
   guestRefusalResponse,
+  jsonBody,
   jsonResponse,
   notFoundResponse,
   tooManyRequestsResponse,
@@ -16,14 +17,7 @@ export const courseGoalPaths = {
       description:
         "Starts a public course or the learner’s own course as a goal. Its published outline sets the order of lessons. A chapter start begins at that chapter and skips level selection. The linked exam supplies the date when available, or the learner can send its date in targetDate. The existing goal is returned on a repeated start. A new goal’s preparation run is available on its onboarding view.",
       operationId: "startCourseGoal",
-      requestBody: {
-        content: {
-          "application/json": {
-            schema: coursePathStartInputSchema.meta({ id: "CourseGoalStartInput" }),
-          },
-        },
-        required: true,
-      },
+      requestBody: jsonBody(coursePathStartInputSchema.meta({ id: "CourseGoalStartInput" })),
       requestParams: { path: coursePathParamsSchema },
       responses: {
         "200": jsonResponse(goalStartResponseSchema, "The learner's goal already on this course"),

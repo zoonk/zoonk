@@ -22,6 +22,7 @@ struct TestOutScreen: View {
   @SceneStorage(TestOutScreen.openSittingKey) private var openSitting: URL?
 
   @Environment(SessionStore.self) private var session
+  @Environment(PlanStore.self) private var plans
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
   @Environment(LearnerSummaryStore.self) private var summary
@@ -106,7 +107,7 @@ struct TestOutScreen: View {
           undo: visit.undo,
           onUndo: { changeId in
             guard let goalId else { return }
-            Task { await visit.undoSkip(changeId, goalId: goalId, practice: practice) }
+            Task { await visit.undoSkip(changeId, goalId: goalId, plans: plans) }
           },
           onContinue: { dismiss() })
       } else {
@@ -393,18 +394,12 @@ final class TestOutVisit {
     }
   }
 
-  func undoSkip(_ changeId: String, goalId: String, practice: PracticeStore) async {
+  func undoSkip(_ changeId: String, goalId: String, plans: PlanStore) async {
     undo = .pending
 
-    switch await practice.write(
-      .planChanged,
-      { identity in
-        try await practice.api.undoPlanChange(
-          token: identity.bearerToken, goalId: goalId, changeId: changeId)
-      })
-    {
-    case .done: undo = .done
-    case .refused, .failed: undo = .failed
+    switch await plans.undo(goalId: goalId, changeId: changeId) {
+    case .done(let change): undo = change?.status == "undone" ? .done : .failed
+    case .failed: undo = .failed
     case .obsolete: break
     }
   }

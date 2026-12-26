@@ -35,15 +35,18 @@ export async function gradeAnswerOnce({
   answer,
   attemptId,
   durationMs,
+  findShared = async () => null,
   grade,
   stepId,
   subject,
   userId,
 }: {
-  admission?: "assist" | "modelGrade" | "none";
+  admission?: "assist" | "modelGrade";
   answer: LessonStepAnswer;
   attemptId: string;
   durationMs: number;
+  /** Asked first: a verdict found here claims no model grade. */
+  findShared?: () => Promise<LessonAnswerVerdict | null>;
   grade: (useModel: boolean) => Promise<LessonAnswerVerdict | null>;
   stepId: string;
   subject: ClaimSubject;
@@ -62,6 +65,12 @@ export async function gradeAnswerOnce({
     attemptId,
     cacheWithoutModelClaim: admission === "assist",
     grade: async () => {
+      const shared = await findShared();
+
+      if (shared) {
+        return { result: { answer, durationMs, verdict: shared } };
+      }
+
       const claim =
         admission === "modelGrade"
           ? await claimModelGrade({ id: attemptId, question: { stepId }, subject, userId })

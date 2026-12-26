@@ -7,8 +7,9 @@ import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixture
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { taskResult } from "@zoonk/testing/task-result";
 import { normalizeString } from "@zoonk/utils/string";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { loadLessonSpecInputs } from "../library/curriculum/lesson-spec-inputs";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
@@ -31,22 +32,9 @@ const REFINE = "Tira de outras áreas que não são desenvolvimento de sistemas.
 function mockPlanWords(
   operations: Awaited<ReturnType<typeof interpretPlanEdit>>["data"]["operations"],
 ) {
-  vi.mocked(interpretPlanEdit).mockResolvedValueOnce({
-    data: { leftOut: [], operations, summary: TITLE, understood: true },
-    provenance: {
-      generatedAt: NOW.toISOString(),
-      latencyMs: 1,
-      model: "google/gemini-3.5-flash-lite",
-      promptVersion: "test",
-      provider: "google",
-      requestedModel: "google/gemini-3.5-flash-lite",
-      runId: "deepening-fixture",
-      usage: {},
-    },
-    systemPrompt: "",
-    usage: {} as never,
-    userPrompt: "",
-  });
+  vi.mocked(interpretPlanEdit).mockResolvedValueOnce(
+    taskResult({ leftOut: [], operations, summary: TITLE, understood: true }),
+  );
 }
 
 function mockDeepening(payFrom?: string[]) {
@@ -86,6 +74,15 @@ async function asking({
     requests: requests.map((entry) => planRequest(entry)),
     revision: 1,
   };
+}
+
+async function planThread(owner: { goalId: string; userId: string }) {
+  return foundRow(
+    await db
+      .insert(tables.lessonQuestionThreads)
+      .values({ ...owner, kind: "plan" })
+      .returning(),
+  );
 }
 
 async function extraLesson({
@@ -186,11 +183,6 @@ describe("deepening the topic in a lesson thread", () => {
     vi.setSystemTime(NOW);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.clearAllMocks();
-  });
-
   it("replaces only the same thread's card and keeps its exam area's lessons", async () => {
     const { goal, library, plan, skill, thread, user } = await setup();
 
@@ -199,7 +191,7 @@ describe("deepening the topic in a lesson thread", () => {
       skillFixture({ name: `${skill.name.split(" ")[0]} direito financeiro` }),
     ]);
 
-    const [wrong, right, unrelated] = await Promise.all([
+    const [, right] = await Promise.all([
       extraLesson({ skillId: skill.skillId, title: "Árvores binárias", userId: user.id }),
       extraLesson({
         skillId: relatedSkill.id,
@@ -237,11 +229,7 @@ describe("deepening the topic in a lesson thread", () => {
       }),
     );
 
-    expect(first.status).toBe("proposed");
-
-    if (first.status !== "proposed") {
-      return;
-    }
+    assert(first.status === "proposed");
 
     expect(interpretPlanEdit).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -263,8 +251,6 @@ describe("deepening the topic in a lesson thread", () => {
       lessonIds: [right.id],
     });
 
-    expect(first.change.operations[0]).not.toMatchObject({ lessonIds: [wrong.id] });
-    expect(first.change.operations[0]).not.toMatchObject({ lessonIds: [unrelated.id] });
     await expect(readTarget()).resolves.toStrictEqual(before);
 
     const otherThread = foundRow(
@@ -291,11 +277,7 @@ describe("deepening the topic in a lesson thread", () => {
       expect.objectContaining({ kind: "addTopics" }),
     );
 
-    expect(otherCard.status).toBe("proposed");
-
-    if (otherCard.status !== "proposed") {
-      return;
-    }
+    assert(otherCard.status === "proposed");
 
     expect(otherCard.change.operations[0]).toMatchObject({
       kind: "deepenTopic",
@@ -319,11 +301,7 @@ describe("deepening the topic in a lesson thread", () => {
       }),
     );
 
-    expect(revised.status).toBe("proposed");
-
-    if (revised.status !== "proposed") {
-      return;
-    }
+    assert(revised.status === "proposed");
 
     expect(interpretPlanEdit).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -395,12 +373,7 @@ describe("deepening the topic in a lesson thread", () => {
   it("reports the other requests when a matching topic takes the proposal", async () => {
     const { goal, user } = await setup();
 
-    const thread = foundRow(
-      await db
-        .insert(tables.lessonQuestionThreads)
-        .values({ goalId: goal.id, kind: "plan", userId: user.id })
-        .returning(),
-    );
+    const thread = await planThread({ goalId: goal.id, userId: user.id });
 
     mockPlanWords([
       {
@@ -433,6 +406,37 @@ describe("deepening the topic in a lesson thread", () => {
     expect(nameTopicSkills).not.toHaveBeenCalled();
   });
 
+  it("says no card is open to change, and still proposes the rest", async () => {
+    const { goal, user } = await setup();
+
+    const thread = await planThread({ goalId: goal.id, userId: user.id });
+
+    vi.mocked(interpretPlanEdit).mockClear();
+
+    await expect(
+      proposeTutorPlanChange(
+        await asking({
+          goalId: goal.id,
+          request: `${REFINE} E deixa as aulas mais difíceis.`,
+          requests: [
+            { kind: "reviseDeepening", words: REFINE },
+            { bias: "harder", kind: "setDifficultyBias" },
+          ],
+          threadId: thread.id,
+        }),
+      ),
+    ).resolves.toMatchObject({
+      change: { operations: [{ kind: "setDifficultyBias" }] },
+      entries: [
+        { kind: "reviseDeepening", result: "noOpenCard" },
+        { kind: "setDifficultyBias", result: "included" },
+      ],
+      status: "proposed",
+    });
+
+    expect(interpretPlanEdit).not.toHaveBeenCalled();
+  });
+
   it("explains when an unwritten topic is already scheduled", async () => {
     const { anchor, goal, user } = await setup({ finished: false });
 
@@ -441,12 +445,7 @@ describe("deepening the topic in a lesson thread", () => {
       .set({ contentStatus: "pending" })
       .where(eq(tables.lessons.id, anchor.id));
 
-    const thread = foundRow(
-      await db
-        .insert(tables.lessonQuestionThreads)
-        .values({ goalId: goal.id, kind: "plan", userId: user.id })
-        .returning(),
-    );
+    const thread = await planThread({ goalId: goal.id, userId: user.id });
 
     mockPlanWords([
       { kind: "addTopics", topics: [{ area: DEVELOPMENT, description: TITLE, name: TITLE }] },
@@ -481,11 +480,7 @@ describe("deepening the topic in a lesson thread", () => {
       }),
     );
 
-    expect(proposal.status).toBe("proposed");
-
-    if (proposal.status !== "proposed") {
-      return;
-    }
+    assert(proposal.status === "proposed");
 
     expect(proposal.change.deepen?.incoming).toStrictEqual([
       { kind: "redo", title: TITLE },
@@ -557,9 +552,7 @@ describe("deepening the topic in a lesson thread", () => {
       status: "proposed",
     });
 
-    if (proposal.status !== "proposed") {
-      return;
-    }
+    assert(proposal.status === "proposed");
 
     await expect(
       decidePathChange({

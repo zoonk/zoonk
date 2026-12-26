@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.ChapterKey
@@ -53,7 +52,6 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.components.LocalPrivatePictures
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PanZoom
 import com.zoonk.android.ui.components.ZoomControls
 import com.zoonk.android.ui.components.fitSide
@@ -71,13 +69,12 @@ import com.zoonk.api.models.MindMapOutline
 import com.zoonk.api.models.SavedMindMapKind
 import java.util.UUID
 
-/** A ready map: its picture, unless that failed its check twice or is still being drawn ([drawing]), and its words. */
+/** A ready map: its picture, unless that failed its check twice, and its words. */
 internal data class ViewedMap(
     val title: String,
     val image: MindMapImage?,
     val outline: MindMapOutline,
     val saved: Boolean = false,
-    val drawing: Boolean = false,
 )
 
 /**
@@ -110,68 +107,41 @@ fun MindMapScreen(
             ?.chapters
             ?.firstOrNull { it.chapterId == chapterId && it.status == GoalMindMap.Status.READY }
             ?.let { map -> map.outline?.let { ViewedMap(map.title, map.image, it, map.saved) } }
-    val viewed = fromList?.let(Viewed::Shown) ?: chapterMap(app, ChapterKey(goalId, chapterId))
+    if (fromList != null) {
+        ChapterMapViewer(fromList, chapterId, maps, host, close)
+        return
+    }
 
-    when (viewed) {
-        Viewed.Loading -> {
-            TaskScaffold(onClose = close) { PageLoading(Modifier.padding(it), MaterialTheme.colorScheme.tertiary) }
-        }
-
-        Viewed.Missing -> {
+    val chapter = app.mindMaps.chapter[ChapterKey(goalId, chapterId)]
+    val state by chapter.collectShown()
+    MapLoaded(state, navigator, onRetry = chapter::refresh) { map ->
+        val outline = map.outline.takeIf { map.status == ChapterMindMap.Status.READY }
+        if (outline == null) {
             TaskNotFound(navigator)
-        }
-
-        is Viewed.Shown -> {
-            val saves by maps.saves.collectAsStateWithLifecycle()
-            val target = MindMapTarget(SavedMindMapKind.CHAPTER, chapterId)
-            val saved = saves[target] ?: viewed.map.saved
-            CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
-                MindMapViewer(
-                    viewed.map.copy(saved = saved),
-                    onClose = close,
-                    onSave = viewed.map.image?.let { rememberSavePicture(maps::savePicture, it, viewed.map.title) },
-                    onBookmark = { maps.save(target, !saved) },
-                )
-            }
+        } else {
+            ChapterMapViewer(ViewedMap(map.title, map.image, outline, map.saved), chapterId, maps, host, close)
         }
     }
 }
 
-private sealed interface Viewed {
-    data object Loading : Viewed
-
-    /** The chapter has no ready map to show. */
-    data object Missing : Viewed
-
-    data class Shown(
-        val map: ViewedMap,
-    ) : Viewed
-}
-
 @Composable
-private fun chapterMap(
-    app: AppContainer,
-    key: ChapterKey,
-): Viewed {
-    val state by app.mindMaps.chapter[key].collectShown()
-    val map = state.value
-    return when {
-        map != null -> {
-            map.outline?.takeIf { map.status == ChapterMindMap.Status.READY }?.let {
-                Viewed.Shown(
-                    ViewedMap(map.title, map.image, it, map.saved),
-                )
-            }
-                ?: Viewed.Missing
-        }
-
-        state is LoadState.Failed || state == LoadState.Empty -> {
-            Viewed.Missing
-        }
-
-        else -> {
-            Viewed.Loading
-        }
+private fun ChapterMapViewer(
+    map: ViewedMap,
+    chapterId: UUID,
+    maps: MindMapViewModel,
+    host: MindMapsHost,
+    close: () -> Unit,
+) {
+    val saves by maps.saves.collectAsStateWithLifecycle()
+    val target = MindMapTarget(SavedMindMapKind.CHAPTER, chapterId)
+    val saved = saves[target] ?: map.saved
+    CompositionLocalProvider(LocalPrivatePictures provides host.pictures) {
+        MindMapViewer(
+            map.copy(saved = saved),
+            onClose = close,
+            onSave = map.image?.let { rememberSavePicture(maps::savePicture, it, map.title) },
+            onBookmark = { maps.save(target, !saved) },
+        )
     }
 }
 
@@ -208,7 +178,7 @@ internal fun MindMapViewer(
     ) { padding ->
         KeyFocus()
         if (image == null || (asText && !taskAsideBeside())) {
-            OutlineOnly(map, noted = image == null && !map.drawing, Modifier.fillMaxSize().padding(padding))
+            OutlineOnly(map, noted = image == null, Modifier.fillMaxSize().padding(padding))
         } else {
             Column(Modifier.fillMaxSize().padding(padding)) {
                 ZoomFrame(

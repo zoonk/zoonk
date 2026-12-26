@@ -1,4 +1,5 @@
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
+import { AppBannerScript } from "@/components/marketing/app-download/app-banner-script";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
 import { LearnerFeedbackProvider } from "@zoonk/learner-web/components/feedback/learner-feedback-provider";
@@ -24,6 +25,7 @@ import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { getBaseUrl } from "@zoonk/utils/origin";
 import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
+import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
@@ -158,7 +160,7 @@ function SiteProviders({ children }: { children: React.ReactNode }) {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
-  const locale = await lang();
+  const [t, locale] = await Promise.all([getExtracted(), lang()]);
 
   return (
     // The hint, usage notice and sidebar scripts mark `<html>` before React hydrates it.
@@ -167,6 +169,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <SignedInHintScript />
         <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
         <UsageNoticeScript />
+        <AppBannerScript />
         <SidebarStateScript />
         <KeepTypingScript />
         <PendingLinkScript />
@@ -175,7 +178,14 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="font-sans antialiased">
         {/* First, so the toast region listens before any page's first effects add a toast (the
             confirmation of a deleted account, shown as the home page loads). */}
-        <Toaster />
+        <Toaster
+          closeLabel={t("Close")}
+          label={t({
+            description:
+              "What a screen reader calls the place on every page where short messages show, such as “Saved.”",
+            message: "Notifications",
+          })}
+        />
         <NuqsAdapter>
           <ClientMessagesProvider scope="shell">
             <SiteProviders>

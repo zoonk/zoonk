@@ -12,7 +12,6 @@ const besideSchema = z.object({
 
 const pictureSchema = z.object({ id: z.string(), url: z.string() }).nullable();
 
-/** What a screen says and shows. */
 const saidSchema = z.object({
   beside: besideSchema,
   content: contentSchema,

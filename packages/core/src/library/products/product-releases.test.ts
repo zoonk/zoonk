@@ -2,6 +2,7 @@ import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import { db, eq, tables } from "@zoonk/db";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { findUnreadReleasesPage, readReleasesPage } from "./product-releases";
 import type * as ReadProductPages from "@zoonk/ai/tasks/research/read-product-pages";
@@ -24,13 +25,9 @@ describe(readReleasesPage, () => {
       .set({ contentHash: `${source.contentHash}-newer`, extractedText: "Test Product 3 is out." })
       .where(eq(tables.sources.id, source.id));
 
-    vi.mocked(readProductPages).mockResolvedValueOnce({
-      data: { brand: null, learnerRelease: null, product: null, releases: [] },
-      provenance: {} as never,
-      systemPrompt: "",
-      usage: {} as never,
-      userPrompt: "",
-    });
+    vi.mocked(readProductPages).mockResolvedValueOnce(
+      taskResult({ brand: null, learnerRelease: null, product: null, releases: [] }),
+    );
 
     const reading = await readReleasesPage({ page: page!, release: null });
 

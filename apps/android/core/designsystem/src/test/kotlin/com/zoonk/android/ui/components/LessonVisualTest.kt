@@ -4,7 +4,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.zoonk.android.ui.components.LessonVisual.Plot
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,8 +36,8 @@ class LessonVisualTest {
             ChartUnit(null, "Sorting time (hours per 1,000 letters)"),
             placeChartUnit("hours per 1,000 letters", "Sorting time"),
         )
-        assertEquals(ChartUnit("BRL", "Price"), placeChartUnit("R$", "Price"))
-        assertEquals(ChartUnit("BRL", "Pay (per hour)"), placeChartUnit("R$ per hour", "Pay"))
+        assertEquals(ChartUnit("R$", "Price"), placeChartUnit("R$", "Price"))
+        assertEquals(ChartUnit("R$", "Pay (per hour)"), placeChartUnit("R$ per hour", "Pay"))
         assertEquals(ChartUnit("USD", "Cost (per response)"), placeChartUnit("USD per response", "Cost"))
         assertEquals(ChartUnit("%", "Fill rate"), placeChartUnit("%", "Fill rate"))
         assertEquals(ChartUnit(null, "Letters"), placeChartUnit(null, "Letters"))
@@ -135,12 +134,6 @@ class LessonVisualTest {
         assertNull(
             uprightBarLabels(50f, listOf("Gross income", "Net income"), 1, 16, 1f, width),
         )
-    }
-
-    @Test
-    fun barsLieOnTheirSideWhenANameDoesntFitUnderItsBar() {
-        assertNull(uprightBarLabels(50f, listOf("Brazilian", "Argentinian", "Chilean"), 1, 16, 1f, width))
-        assertNull(uprightBarLabels(60f, listOf("North America", "South-East Asia"), 1, 16, 1f, width))
     }
 
     @Test

@@ -14,17 +14,9 @@ import {
   PlayerChoiceSceneOptionText,
   PlayerChoiceSceneOptions,
   PlayerChoiceScenePrompt,
-  PlayerChoiceSceneQuestion,
 } from "./player-choice-scene";
+import { QuestionText } from "./question-text";
 import { RomanizationText } from "./romanization-text";
-
-function getSelectedOptionId(selectedAnswer?: SelectedAnswer): string | null {
-  if (selectedAnswer?.kind !== "translation") {
-    return null;
-  }
-
-  return selectedAnswer.selectedOptionId;
-}
 
 function TranslationOptionContent({ word }: { word: TranslationOption }) {
   return (
@@ -51,7 +43,10 @@ export function TranslationStep({
 }) {
   const t = useExtracted();
   const correctWord = step.word;
-  const selectedOptionId = getSelectedOptionId(selectedAnswer);
+
+  const selectedOptionId =
+    selectedAnswer?.kind === "translation" ? selectedAnswer.selectedOptionId : null;
+
   const options = step.translationOptions;
   const isChecked = result !== undefined && result.checked !== false;
 
@@ -72,7 +67,7 @@ export function TranslationStep({
         support={
           <PlayerChoiceScenePrompt>
             <Eyebrow>{definesWords ? t("Which one means this?") : t("Translate")}</Eyebrow>
-            <PlayerChoiceSceneQuestion>{correctWord.translation}</PlayerChoiceSceneQuestion>
+            <QuestionText>{correctWord.translation}</QuestionText>
           </PlayerChoiceScenePrompt>
         }
       >

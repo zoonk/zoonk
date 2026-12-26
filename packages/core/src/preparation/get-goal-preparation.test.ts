@@ -1,21 +1,23 @@
-import { db, eq, matching, tables } from "@zoonk/db";
-import { planItemFixture } from "@zoonk/testing/fixtures/goals";
+import { type Skill, db, eq, matching, tables } from "@zoonk/db";
+import { planItemFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture, learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
+import { mockProgressDay } from "../_test-utils/progress-day";
 import { pickInPlacement } from "../_test-utils/shown-choice";
+import { signInLearner } from "../_test-utils/sign-in-learner";
 import { learnerGoalFixture } from "../learner/_test-utils/learner-goal";
 import { markSkillsKnown } from "../learner/_utils/known-skills";
 import * as requestClock from "../learner/facts/request-instant";
 import { answerPlacementQuestion } from "../learner/placement/answer-placement-question";
-import { getRequestProgressDateContext } from "../progress/get-request-date-context";
 import { getPathGoalPreparation } from "./get-goal-preparation";
 
 const NOW = new Date();
@@ -24,11 +26,7 @@ const daysAgo = (days: number) => new Date(NOW.getTime() - days * MS_PER_DAY);
 function mockClock(now = NOW) {
   vi.spyOn(requestClock, "getRequestInstant").mockResolvedValue(now);
 
-  vi.mocked(getRequestProgressDateContext).mockResolvedValue({
-    currentDate: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
-    currentInstant: now,
-    timeZone: "UTC",
-  });
+  mockProgressDay(now);
 }
 
 async function setup(rounds = [2, 2]) {
@@ -38,6 +36,28 @@ async function setup(rounds = [2, 2]) {
   mockClock();
 
   return { ...fixture, user };
+}
+
+/** Puts a skill the learner left out into the plan's graph, beside the ones it studies. */
+function leaveOut({
+  leftOut,
+  plan,
+  skills,
+}: {
+  leftOut: Skill;
+  plan: { id: string };
+  skills: Skill[];
+}) {
+  const planned = [...skills, leftOut].map((skill, index) => ({
+    ...skill,
+    lessons: 3,
+    round: index < 2 ? 0 : 1,
+  }));
+
+  return db
+    .update(tables.plans)
+    .set({ graph: { skills: plannedSkills(planned) } })
+    .where(eq(tables.plans.id, plan.id));
 }
 
 describe(getPathGoalPreparation, () => {
@@ -50,8 +70,7 @@ describe(getPathGoalPreparation, () => {
       status: "unauthorized",
     });
 
-    const other = await userFixture();
-    mockSession(other.id);
+    await signInLearner();
 
     await expect(getPathGoalPreparation(goal.id)).resolves.toStrictEqual({ status: "notFound" });
   });
@@ -101,9 +120,7 @@ describe(getPathGoalPreparation, () => {
 
     await Promise.all([
       db.update(tables.goals).set({ kind: "exam" }).where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
       learnerSkillFixture({
         createdAt: daysAgo(10),
         difficulty: 5,
@@ -331,19 +348,7 @@ describe(getPathGoalPreparation, () => {
     const leftOut = await skillFixture({ name: "Left out for now" });
     const leftOutItem = await itemFixture({ skillId: leftOut.id });
 
-    await db
-      .update(tables.plans)
-      .set({
-        graph: {
-          skills: [...skills, leftOut].map((skill, index) => ({
-            lessons: 3,
-            name: skill.name,
-            round: index < 2 ? 0 : 1,
-            skillId: skill.id,
-          })),
-        },
-      })
-      .where(eq(tables.plans.id, plan.id));
+    await leaveOut({ leftOut, plan, skills });
 
     const missed = items.find((item) => item.skillId === skills[0]?.id);
 
@@ -532,19 +537,7 @@ describe(getPathGoalPreparation, () => {
         }),
       ]);
 
-    await db
-      .update(tables.plans)
-      .set({
-        graph: {
-          skills: [...skills, leftOut].map((skill, index) => ({
-            lessons: 3,
-            name: skill.name,
-            round: index < 2 ? 0 : 1,
-            skillId: skill.id,
-          })),
-        },
-      })
-      .where(eq(tables.plans.id, plan.id));
+    await leaveOut({ leftOut, plan, skills });
 
     await answer(skills[0]?.id ?? "", daysAgo(1));
 
@@ -681,9 +674,7 @@ describe(getPathGoalPreparation, () => {
 
     await Promise.all([
       db.update(tables.goals).set({ kind: "exam" }).where(eq(tables.goals.id, goal.id)),
-      db
-        .insert(tables.subscriptions)
-        .values({ plan: "plus", provider: "zoonk", referenceId: user.id, status: "active" }),
+      subscriptionFixture({ referenceId: user.id }),
     ]);
 
     async function finishMock({

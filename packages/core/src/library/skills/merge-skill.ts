@@ -14,16 +14,13 @@ import {
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import {
-  getLearnerModelCacheTag,
-  getLibraryLessonCacheTag,
-  getSkillCacheTag,
-} from "../../cache/tags";
+import { getLearnerModelCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { SECOND_TAKE_KEY_WHERE, getSecondTakeSkillId } from "../second-takes/second-take-identity";
 import { findSurvivingSkill } from "./_utils/find-surviving-skill";
 import { lockSkillMerge } from "./_utils/lock-skill-merge";
+import { sharesMergeScope } from "./skill-merge-scope";
 
 export type SkillMergeResult =
   | { learners: number; status: "merged"; survivorId: string }
@@ -35,11 +32,7 @@ function canMerge({ duplicate, survivor }: SkillPair): boolean {
   return (
     duplicate.id !== survivor.id &&
     duplicate.mergedIntoId === null &&
-    duplicate.language === survivor.language &&
-    duplicate.audience === survivor.audience &&
-    duplicate.targetLanguage === survivor.targetLanguage &&
-    duplicate.visibility === survivor.visibility &&
-    duplicate.ownerId === survivor.ownerId
+    sharesMergeScope(duplicate, survivor)
   );
 }
 
@@ -320,26 +313,24 @@ export async function mergeSkillForAdmin({
     return { status: "notFound" };
   }
 
-  const [duplicate, found] = await Promise.all([
+  const [duplicate, survivor] = await Promise.all([
     db.query.skills.findFirst({ where: { id: duplicateId } }),
     findSurvivingSkill(survivorId),
   ]);
 
-  if (!duplicate || !found) {
+  if (!duplicate || !survivor) {
     return { status: "notFound" };
   }
 
-  const pair = { duplicate, survivor: found.skill };
+  const pair = { duplicate, survivor };
 
-  if (found.visitedIds.includes(duplicate.id) || !canMerge(pair)) {
+  if (!canMerge(pair)) {
     return { status: "invalid" };
   }
 
   const { lessonIds, userIds } = await mergeInto(pair);
 
   revalidateCourseContent([
-    getSkillCacheTag(duplicate.id),
-    getSkillCacheTag(pair.survivor.id),
     ...userIds.map((userId) => getLearnerModelCacheTag(userId)),
     ...lessonIds.map((lessonId) => getLibraryLessonCacheTag(lessonId)),
   ]);

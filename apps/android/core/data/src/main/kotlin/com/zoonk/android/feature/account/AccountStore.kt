@@ -36,7 +36,7 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code, cause = e)
+            accountFailure(e.toApiError(), (e as? ApiException)?.code, cause = e, generic = AccountFailure.CodeNotSent)
         }
 
     suspend fun signInWithEmailCode(
@@ -221,11 +221,12 @@ enum class AccountFailure {
     UsernameTaken,
     Save,
     SignIn,
+    CodeNotSent,
     Delete,
 }
 
 /**
- * The generic failure is reported as [shows], once per failed request, so call it once per answer; [cause], when the
+ * The [generic] failure is reported as [shows], once per failed request, so call it once per answer; [cause], when the
  * caller has it, lets the report name the request and why.
  */
 fun accountFailure(
@@ -233,6 +234,7 @@ fun accountFailure(
     code: String?,
     shows: ShownFailure = ShownFailure.SignInFailed,
     cause: Throwable? = null,
+    generic: AccountFailure = AccountFailure.SignIn,
 ): AccountFailure =
     when {
         error == ApiError.Network -> {
@@ -264,7 +266,7 @@ fun accountFailure(
         }
 
         else -> {
-            AccountFailure.SignIn.also {
+            generic.also {
                 if (cause !=
                     null
                 ) {

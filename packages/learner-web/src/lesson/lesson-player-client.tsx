@@ -162,26 +162,20 @@ function LessonPlayerVisit({
     lessonId: lesson.id,
   });
 
-  const slots = useMemo(
-    () => ({ ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots, seePlan: renderSeePlan }),
-    [endingSlots, storySlots],
-  );
+  const slots = { ...LESSON_FEEDBACK_SLOTS, ...storySlots, ...endingSlots, seePlan: renderSeePlan };
 
   const { upgradeHref } = useLearnerSite();
   const signUp = useSignUpHref();
 
-  const routes = useMemo(
-    () => ({
-      ...routing,
-      checkLevel: getLevelCheckHref,
-      mistakes: "/mistakes",
-      personalize: getTailorHref,
-      seePlan: (planGoalId: string) => `/start/${planGoalId}`,
-      signUp,
-      upgrade: upgradeHref,
-    }),
-    [routing, signUp, upgradeHref],
-  );
+  const routes = {
+    ...routing,
+    checkLevel: getLevelCheckHref,
+    mistakes: "/mistakes",
+    personalize: getTailorHref,
+    seePlan: (planGoalId: string) => `/start/${planGoalId}`,
+    signUp,
+    upgrade: upgradeHref,
+  };
 
   if (reopenedBlockId) {
     redirect({

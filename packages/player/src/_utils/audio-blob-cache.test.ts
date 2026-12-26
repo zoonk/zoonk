@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   type AudioBlobCache,
   getCachedAudioSourceUrl,
@@ -18,13 +18,13 @@ describe("audio blob cache", () => {
       ["/audio/two.mp3", "blob:two"],
     ]);
 
-    const revokeObjectUrl = vi.fn();
+    const revoke = vi.spyOn(URL, "revokeObjectURL").mockReturnValue();
+    onTestFinished(() => revoke.mockRestore());
 
     storeAudioObjectUrl({
       cache,
       maxEntries: 2,
       objectUrl: "blob:three",
-      revokeObjectUrl,
       sourceUrl: "/audio/three.mp3",
     });
 
@@ -33,6 +33,6 @@ describe("audio blob cache", () => {
       ["/audio/three.mp3", "blob:three"],
     ]);
 
-    expect(revokeObjectUrl).toHaveBeenCalledWith("blob:one");
+    expect(revoke).toHaveBeenCalledWith("blob:one");
   });
 });
