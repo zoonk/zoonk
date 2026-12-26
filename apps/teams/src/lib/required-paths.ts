@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getCompanyPath } from "./company-paths";
 import { getDraftPath } from "./training-paths";
 
@@ -10,6 +11,19 @@ export function getRequiredPath(company: string, path = ""): string {
 
 export function getRequirementPath(company: string, trainingId: string, path = ""): string {
   return getRequiredPath(company, `/${trainingId}${path}`);
+}
+
+/** The class to record. Whoever has the training by that day comes ticked. */
+export function getClassPath({
+  by,
+  company,
+  trainingId,
+}: {
+  by: Date | null;
+  company: string;
+  trainingId: string;
+}): string {
+  return getRequirementPath(company, trainingId, `/taught${by ? `?by=${toIsoDay(by)}` : ""}`);
 }
 
 const PLACE_PARAM = "place";

@@ -1,5 +1,6 @@
-import { type TeamsWork, asc, desc, tables } from "@zoonk/db";
+import { asc, desc, tables } from "@zoonk/db";
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { sha256 } from "@zoonk/utils/sha256";
 import { type PeopleDb } from "../access/company-db";
@@ -8,7 +9,9 @@ import { type SystemDb } from "../access/system-db";
 import { IN_NO_MONTH } from "../path/_utils/in-a-month";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { isTheirTurn } from "../work/_utils/list-needs";
 import { notExcusedOn } from "../work/_utils/not-excused";
+import { isClassOnly, listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { type MessageGiven } from "./message-facts";
 
 export type GivenFacts = {
@@ -24,6 +27,9 @@ export type DueSoonFacts = { dueOn: Date; titles: string[] };
 
 /** `path`: the course, while they still have it. */
 export type NudgeFacts = { from: string; path: string; title: string | null };
+
+/** `path`: the class to record, with these people ticked. */
+export type ToTeachFacts = { dueOn: Date; names: string[]; path: string; title: string };
 
 export type StillRightFacts = { path: string; title: string };
 
@@ -45,38 +51,46 @@ export async function readStillRight({
   return training ? { path: `/courses/${training.id}/still-right`, title: training.title } : null;
 }
 
+type Read = Pick<MessageGiven<SystemDb>, "db" | "now" | "tx">;
+
+async function readOpenWork({ db, now, tx }: Read, workId: string) {
+  const [open] = await readOpenWorks(db, { now, tx, workIds: [workId] });
+  return open ? { needs: listWorkNeeds(open), open } : null;
+}
+
+/** Signing has a page of its own, and what only a person teaches has none: Today says what there is. */
+function getCoursePath({ needs, open }: NonNullable<Awaited<ReturnType<typeof readOpenWork>>>) {
+  if (needs[0] === "signature") {
+    return `/finish/${open.work.id}`;
+  }
+
+  return isClassOnly(open) ? "" : `/learn/${open.work.id}`;
+}
+
 /** Where somebody opens a course they were given. Empty once they don't have it: Today says what they do have. */
 export async function findCoursePath(
-  db: SystemDb,
+  read: Read,
   { personId, trainingId }: { personId: string; trainingId: string | null },
 ): Promise<string> {
   const work = trainingId
-    ? await db.query.teamsWorks.findFirst({
+    ? await read.db.query.teamsWorks.findFirst({
         columns: { id: true },
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { kind: "training", personId, trainingId },
       })
     : null;
 
-  return work ? `/learn/${work.id}` : "";
+  const found = work && (await readOpenWork(read, work.id));
+  return found ? getCoursePath(found) : "";
 }
 
-function getGivenPath({
-  id,
-  kind,
-  situationId,
-}: Pick<TeamsWork, "id" | "kind" | "situationId">): string {
-  if (kind === "training") {
-    return `/learn/${id}`;
-  }
-
-  return kind === "situation" && situationId ? `/practice/${situationId}?work=${id}` : "";
-}
-
+/** Null for what only a person can teach: whoever teaches it hears of it instead (`readToTeach`). */
 export async function readGiven({
   db,
   message: { about: assignmentId },
+  now,
   person,
+  tx,
 }: MessageGiven<SystemDb>): Promise<GivenFacts | null> {
   const work = await db.query.teamsWorks.findFirst({
     where: { assignmentId, doneOn: { isNull: true }, personId: person.id },
@@ -87,14 +101,22 @@ export async function readGiven({
     return null;
   }
 
-  const { assignment, dueOn, kind, situation, training } = work;
+  const { assignment, dueOn, kind, situation, situationId, training } = work;
+  const course = kind === "training" ? await readOpenWork({ db, now, tx }, work.id) : null;
+
+  if (course && !isTheirTurn(course.needs)) {
+    return null;
+  }
+
+  const practice =
+    kind === "situation" && situationId ? `/practice/${situationId}?work=${work.id}` : "";
 
   return {
     by: assignment.givenBy?.name ?? null,
     dueOn,
     kind,
     language: assignment.language,
-    path: getGivenPath(work),
+    path: course ? getCoursePath(course) : practice,
     title: training?.title ?? situation?.title ?? assignment.words,
   };
 }
@@ -105,6 +127,7 @@ export async function readDueSoon({
   message: { about },
   now,
   person,
+  tx,
 }: MessageGiven<SystemDb>): Promise<DueSoonFacts | null> {
   const dueOn = new Date(about);
   const { today } = await readToday(db, now);
@@ -121,10 +144,22 @@ export async function readDueSoon({
     with: { assignment: true, situation: true, training: true },
   });
 
-  const titles = works.flatMap(
-    ({ assignment, situation, training }) =>
-      training?.title ?? situation?.title ?? assignment.words ?? [],
+  const open = await readOpenWorks(db, {
+    now,
+    tx,
+    workIds: works.flatMap(({ id, kind }) => (kind === "training" ? [id] : [])),
+  });
+
+  const notTheirs = new Set(
+    open.filter((one) => !isTheirTurn(listWorkNeeds(one))).map(({ work }) => work.id),
   );
+
+  const titles = works
+    .filter(({ id }) => !notTheirs.has(id))
+    .flatMap(
+      ({ assignment, situation, training }) =>
+        training?.title ?? situation?.title ?? assignment.words ?? [],
+    );
 
   return titles.length > 0 ? { dueOn, titles } : null;
 }
@@ -150,7 +185,9 @@ export function toNudgeAbout({
 export async function readNudge({
   db,
   message: { about },
+  now,
   person,
+  tx,
 }: MessageGiven<SystemDb>): Promise<NudgeFacts | null> {
   const { from, kind, thing } = NUDGE.exec(about)?.groups ?? {};
 
@@ -175,9 +212,64 @@ export async function readNudge({
   }
 
   const path =
-    kind === "training" ? await findCoursePath(db, { personId: person.id, trainingId: thing }) : "";
+    kind === "training"
+      ? await findCoursePath({ db, now, tx }, { personId: person.id, trainingId: thing })
+      : "";
 
   return { from: sender.name, path, title: found.title };
+}
+
+const TO_TEACH = /^(?<trainingId>[^/]+)\/(?<day>.+)$/u;
+
+/** One message a day for each training, to whoever teaches it. */
+export function toTeachAbout({ dueOn, trainingId }: { dueOn: Date; trainingId: string }): string {
+  return `${trainingId}/${toIsoDay(dueOn)}`;
+}
+
+/**
+ * What only a person can teach, to whoever leads the people it's for, or runs the company. `db` holds whoever they
+ * reach the day it leaves. Null once everybody was taught.
+ */
+export async function readToTeach({
+  db,
+  message: { about },
+  now,
+  person: { id: readerId, role },
+}: MessageGiven<PeopleDb>): Promise<ToTeachFacts | null> {
+  const { day, trainingId } = TO_TEACH.exec(about)?.groups ?? {};
+
+  if (!day || !trainingId) {
+    return null;
+  }
+
+  const { today } = await readToday(db, now);
+  const dueOn = new Date(day);
+
+  const works = await db.query.teamsWorks.findMany({
+    orderBy: (row) => [asc(row.personId), asc(row.id)],
+    where: {
+      doneOn: { isNull: true },
+      dueOn: { eq: dueOn },
+      person: { leftOn: { isNull: true }, ...hereOn(today) },
+      taughtOn: { isNull: true },
+      trainingId,
+      // Whoever only leads a team can't record their own.
+      ...(role !== "runs" && role !== "owns" && { personId: { ne: readerId } }),
+      ...notExcusedOn(today),
+    },
+    with: { person: { columns: { name: true } }, training: { columns: { title: true } } },
+  });
+
+  const [first] = works;
+
+  return first?.training
+    ? {
+        dueOn,
+        names: [...new Map(works.map(({ person, personId }) => [personId, person.name])).values()],
+        path: `/required/${trainingId}/taught?by=${day}`,
+        title: first.training.title,
+      }
+    : null;
 }
 
 async function listLedPeople(

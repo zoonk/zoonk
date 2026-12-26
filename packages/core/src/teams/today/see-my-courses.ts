@@ -12,7 +12,7 @@ import { readNeeds } from "../lessons/read-needs";
 import { listSavedLessons, savedLessonSchema } from "../lessons/saved-lessons";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS } from "../work/work-facts";
-import { byDayThenLength } from "./see-today";
+import { byDayThenLength, getTheirDay } from "./_utils/their-day";
 
 const courseSchema = z.object({
   dueOn: z.date().nullable(),
@@ -127,7 +127,7 @@ export const seeMyCourses = defineOwnRead({
 
         return {
           atTime: timeOf.get(work?.assignmentId ?? "") ?? null,
-          dueOn: isExcused ? null : (work?.dueOn ?? null),
+          dueOn: work && getTheirDay(work, { needs: theirs, today }),
           givenId: getGivenId(course),
           id: getGivenId(course),
           isDone: !work && (doneTrainings.has(training.id) || isAllDone),

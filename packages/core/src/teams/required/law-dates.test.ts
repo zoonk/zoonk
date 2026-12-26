@@ -86,7 +86,7 @@ describe("the dates of a law whose schedule was corrected", () => {
       await oweReminders({ now: inTwoDays, organizationId });
 
       const reminder = foundRow(
-        await world.db.query.teamsMessages.findFirst({ where: { kind: "dueSoon", personId } }),
+        await world.db.query.teamsMessages.findFirst({ where: { kind: "toTeach" } }),
       );
 
       await pick(to);
@@ -231,7 +231,7 @@ describe("the dates of a law in a company that corrects its state", () => {
       await oweReminders({ now, organizationId });
 
       const reminder = foundRow(
-        await world.db.query.teamsMessages.findFirst({ where: { kind: "dueSoon", personId } }),
+        await world.db.query.teamsMessages.findFirst({ where: { kind: "toTeach" } }),
       );
 
       for (const region of between) {

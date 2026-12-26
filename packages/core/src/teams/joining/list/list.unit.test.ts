@@ -48,6 +48,11 @@ function tab(name: string, people: readonly string[]) {
   return { name, rows: [["Nome"], ...people.map((person) => [person])] };
 }
 
+const ledBy = (lead: string, people: string[]) => [
+  ["Nome", "Gestor"],
+  ...people.map((person) => [person, lead]),
+];
+
 async function teamsOf(tabs: Parameters<typeof makeWorkbook>[0]) {
   const { listed } = readDropped(await openTabs(tabs), { country: "BR", known: [], today: TODAY });
   return listed.map(({ name, teams: [team = null] }) => [name, team]);
@@ -578,11 +583,6 @@ describe("reading a list of people", () => {
   });
 
   it("lets whoever leads one of somebody's teams lead that one alone", async () => {
-    const ledBy = (lead: string, people: string[]) => [
-      ["Nome", "Gestor"],
-      ...people.map((person) => [person, lead]),
-    ];
-
     const tabs = [
       { name: "Boa Vista", rows: ledBy("Ana Reis", ["Sérgio Melo", "Caio Dias", "Davi Nunes"]) },
       { name: "Olinda", rows: ledBy("Bia Lima", ["Sérgio Melo", "Eva Prado", "Gil Rocha"]) },

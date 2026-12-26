@@ -155,3 +155,36 @@ const NEEDS: Record<FinishedWork["kind"], (input: NeedsInput) => (WorkNeed | fal
 export function listNeeds(input: NeedsInput): WorkNeed[] {
   return NEEDS[input.work.kind](input).filter((need) => need !== false);
 }
+
+const BY_OTHERS: ReadonlySet<WorkNeed> = new Set(["inPerson", "signedSheet"]);
+
+/**
+ * Whether the next thing of a course is for whoever has it to do. A class is for somebody to teach and a sheet for the
+ * company to print, so until then nothing waits for them.
+ */
+export function isTheirTurn(needs: readonly WorkNeed[]): boolean {
+  const [next] = needs;
+  return next !== undefined && !BY_OTHERS.has(next);
+}
+
+const NOTHING_DONE: Pick<NeedsInput, "assignment" | "isFirstTime" | "isTicked" | "parts" | "work"> =
+  {
+    assignment: { checkerId: null },
+    isFirstTime: true,
+    isTicked: false,
+    parts: [],
+    work: {
+      confirmedById: null,
+      kind: "training",
+      practicedOn: null,
+      result: null,
+      signature: null,
+      taughtOn: null,
+    },
+  };
+
+/** Somebody has to teach it, and there's nothing of it on a screen. The same for everybody, however far they are. */
+export function isTaughtInPerson(training: Omit<NeedsInput, keyof typeof NOTHING_DONE>): boolean {
+  const needs = listNeeds({ ...training, ...NOTHING_DONE });
+  return needs.includes("inPerson") && !needs.includes("lessons") && !needs.includes("practice");
+}

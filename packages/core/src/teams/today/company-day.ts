@@ -4,16 +4,21 @@ import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
+import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
+import { findWhoAnswers } from "../joining/_utils/people-who-answer";
 import { hasLateLanguage } from "../languages/language-on-its-way";
 import { oweMessages } from "../messages/owe-message";
+import { toTeachAbout } from "../messages/read-work-messages";
 import { IN_NO_MONTH } from "../path/_utils/in-a-month";
 import { readToday } from "../people/_utils/read-today";
 import { comeBack } from "../people/away";
 import { forgetWhoLeft } from "../people/forget-who-left";
 import { keepOwned } from "../people/keep-owned";
+import { isTheirTurn } from "../work/_utils/list-needs";
 import { notExcusedOn } from "../work/_utils/not-excused";
+import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 
@@ -127,13 +132,70 @@ export async function renew({
   });
 }
 
-/** One message for each day somebody has things due, however many. Nothing on the day they were given it. */
+type Teaching = { dueOn: Date; personId: string; trainingId: string };
+
+/** Whoever leads each of them, or whoever runs the company for somebody nobody leads. */
+async function oweTeachers(
+  { now, organizationId }: OneCompany,
+  classes: readonly Teaching[],
+): Promise<void> {
+  if (classes.length === 0) {
+    return;
+  }
+
+  const client = systemDb(db, organizationId);
+
+  const [teams, runners] = await Promise.all([
+    client.query.teamsGroupPeople.findMany({
+      columns: { personId: true },
+      where: { personId: { in: classes.map(({ personId }) => personId) } },
+      with: {
+        group: {
+          with: {
+            people: {
+              columns: { personId: true },
+              where: { leads: true, person: { leftOn: { isNull: true } } },
+            },
+          },
+        },
+      },
+    }),
+    findWhoAnswers(client, null),
+  ]);
+
+  const teachersOf = (personId: string): string[] => {
+    const leads = teams
+      .filter((team) => team.personId === personId)
+      .flatMap(({ group }) => group.people.map((lead) => lead.personId))
+      .filter((id) => id !== personId);
+
+    return leads.length > 0 ? leads : runners;
+  };
+
+  const byClass = Map.groupBy(classes, (one) => toTeachAbout(one));
+
+  await db.transaction((tx) =>
+    inTurn(byClass, ([about, them]) =>
+      oweMessages(tx, {
+        about,
+        kind: "toTeach",
+        notBefore: now,
+        personIds: [...new Set(them.flatMap(({ personId }) => teachersOf(personId)))],
+      }),
+    ),
+  );
+}
+
+/**
+ * One message for each day somebody has things due, however many. Nothing on the day they were given it. What only a
+ * person can teach is said to whoever teaches it.
+ */
 export async function oweReminders({ now, organizationId }: OneCompany): Promise<void> {
   const client = systemDb(db, organizationId);
   const { timeZone, today } = await readToday(systemDb(db, organizationId), now);
 
   const works = await client.query.teamsWorks.findMany({
-    columns: { dueOn: true },
+    columns: { dueOn: true, id: true, kind: true, trainingId: true },
     where: {
       AND: [IN_NO_MONTH],
       createdAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
@@ -145,17 +207,26 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
     with: { person: { columns: { id: true, timeZone: true } } },
   });
 
-  const due = works.flatMap(({ dueOn, person }) => {
+  const due = works.flatMap(({ dueOn, id, kind, person, trainingId }) => {
     const theirDay = getDateInTimeZone({ date: now, timeZone: person.timeZone ?? timeZone });
 
     return dueOn && REMIND_DAYS.has(daysBetween(theirDay, dueOn))
-      ? [{ about: toIsoDay(dueOn), personId: person.id }]
+      ? [{ dueOn, id, kind, personId: person.id, trainingId }]
       : [];
   });
 
+  const open = await readOpenWorks(client, {
+    now,
+    tx: db,
+    workIds: due.flatMap(({ id, kind }) => (kind === "training" ? [id] : [])),
+  });
+
+  const needsOf = new Map(open.map((one) => [one.work.id, listWorkNeeds(one)]));
+  const theirs = due.filter(({ id }) => isTheirTurn(needsOf.get(id) ?? ["tick"]));
+
   await db.transaction((tx) =>
     Promise.all(
-      [...Map.groupBy(due, ({ about }) => about)].map(([about, them]) =>
+      [...Map.groupBy(theirs, ({ dueOn }) => toIsoDay(dueOn))].map(([about, them]) =>
         oweMessages(tx, {
           about,
           kind: "dueSoon",
@@ -163,6 +234,13 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
           personIds: [...new Set(them.map(({ personId }) => personId))],
         }),
       ),
+    ),
+  );
+
+  await oweTeachers(
+    { now, organizationId },
+    due.flatMap(({ dueOn, id, personId, trainingId }) =>
+      trainingId && needsOf.get(id)?.includes("inPerson") ? [{ dueOn, personId, trainingId }] : [],
     ),
   );
 }

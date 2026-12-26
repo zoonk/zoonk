@@ -37,12 +37,14 @@ import {
   type LeadWeekFacts,
   type NudgeFacts,
   type StillRightFacts,
+  type ToTeachFacts,
   findCoursePath,
   readDueSoon,
   readGiven,
   readLeadWeek,
   readNudge,
   readStillRight,
+  readToTeach,
 } from "./read-work-messages";
 
 /**
@@ -86,6 +88,7 @@ export type TeamsMessageFacts = {
   shown: ShownFacts;
   shownAnswer: ShownAnswerFacts;
   stillRight: StillRightFacts;
+  toTeach: ToTeachFacts;
   wrong: { from: string | null; path: string; words: string };
   wrongAnswer: { from: string | null; words: string };
   nudge: NudgeFacts;
@@ -163,7 +166,7 @@ function readQuestion(db: SystemDb, id: string) {
 
 export const MESSAGE_READERS: Readers = {
   answer: {
-    read: async ({ db, message, person }) => {
+    read: async ({ db, message, now, person, tx }) => {
       const note = await readQuestion(db, message.about);
       const isOver = note && (note.answer ? !note.answerSeenAt : note.toId === null);
 
@@ -177,7 +180,9 @@ export const MESSAGE_READERS: Readers = {
       return {
         answer,
         by: to?.name ?? null,
-        path: answer ? "" : await findCoursePath(db, { personId: person.id, trainingId }),
+        path: answer
+          ? ""
+          : await findCoursePath({ db, now, tx }, { personId: person.id, trainingId }),
         question: words,
         title: training?.title ?? "",
       };
@@ -307,6 +312,8 @@ export const MESSAGE_READERS: Readers = {
   shownAnswer: { read: readShownAnswer, to: "themselves" },
 
   stillRight: { read: readStillRight, to: "themselves" },
+
+  toTeach: { read: readToTeach, to: "leads" },
 
   wrong: {
     read: async ({ db, message, person }) => {

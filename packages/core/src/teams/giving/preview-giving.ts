@@ -18,6 +18,7 @@ import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
 import { readSaidGroups, saidGroupsSchema } from "../required/_utils/said-groups";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
+import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { findWhatWaits } from "../work/give-missing";
 import {
   type GivenThing,
@@ -288,6 +289,10 @@ export const previewGiving = defineTeamsRead({
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
 
+    const inPerson = await findTaughtInPerson(client, {
+      trainingIds: what.kind === "training" ? [what.trainingId] : [],
+    });
+
     const [having, onTheirList, starting, hears, saidGroups] = await Promise.all([
       countHaving(client, { people, what }),
       countHaving(client, { people: coming, what }),
@@ -296,7 +301,8 @@ export const previewGiving = defineTeamsRead({
         exceptId: actor.personId,
         kind: "given",
         now,
-        personIds: people.map(({ id }) => id),
+        // Nobody is written to about a class that somebody else has to teach.
+        personIds: inPerson.size > 0 ? [] : people.map(({ id }) => id),
       }),
       findGivenLaw(client, "trainingId" in what ? what : {}).then((law) =>
         readSaidGroups(client, { law, where: reachedWhere(to) }),

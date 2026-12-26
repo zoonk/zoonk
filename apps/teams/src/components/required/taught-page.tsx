@@ -22,10 +22,12 @@ type Props = {
   params: Promise<{ company: string; training: string }>;
   /** The page of the course it was opened from. */
   place: "courses" | "required";
+  /** `by`: a day. Whoever has it by then comes ticked. */
+  searchParams: Promise<Record<string, string[] | string | undefined>>;
 };
 
-async function Taught({ params, place }: Props) {
-  const { company, training: trainingId } = await params;
+async function Taught({ params, place, searchParams }: Props) {
+  const [{ company, training: trainingId }, { by }] = await Promise.all([params, searchParams]);
   const back = getCompanyPath(company, `/${place}/${trainingId}`);
 
   const [title, required, groups] = await Promise.all([
@@ -38,6 +40,8 @@ async function Taught({ params, place }: Props) {
     return missing();
   }
 
+  const toTake = required.missing.filter(({ excused, id }) => !excused && id !== required.selfId);
+
   return (
     <PlaceChildPage back={{ href: back, label: required.title }} title={title}>
       <FreshVisit>
@@ -49,9 +53,10 @@ async function Taught({ params, place }: Props) {
             .filter(({ people }) => people > 0)
             .map(({ id, name, people }) => ({ id, name, people }))}
           lawGroups={required.lawGiving?.groups ?? []}
-          people={required.missing
-            .filter(({ excused, id }) => !excused && id !== required.selfId)
-            .map(({ id, name }) => ({ id, name }))}
+          due={toTake.flatMap(({ dueOn, id }) =>
+            dueOn && typeof by === "string" && dueOn <= by ? [id] : [],
+          )}
+          people={toTake.map(({ id, name }) => ({ id, name }))}
           saidGroups={required.saidGroups}
           selfId={required.selfId}
           title={required.title}

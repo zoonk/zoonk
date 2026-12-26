@@ -1,10 +1,11 @@
 import { useToFillWords } from "@/components/courses/to-fill-words";
 import { ByDay } from "@/components/given/day";
+import { useNames } from "@/components/people/use-names";
 import { useOtherLanguageWords } from "@/components/required/use-other-language-words";
 import { ItemAction } from "@/components/today/today-list";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
-import { getRequirementPath } from "@/lib/required-paths";
+import { getClassPath, getRequiredPath, getRequirementPath } from "@/lib/required-paths";
 import { getDraftPath, getProposalPath, getStillRightPath } from "@/lib/training-paths";
 import { type Decision } from "@zoonk/core/teams/results/see-home";
 import { type TodayItem } from "@zoonk/core/teams/today/see-today";
@@ -19,8 +20,10 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { latest } from "@zoonk/utils/calendar-day";
 import {
   BookOpenIcon,
+  FileSignatureIcon,
   FlagIcon,
   LanguagesIcon,
   type LucideIcon,
@@ -50,6 +53,7 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
   const t = useExtracted();
   const suggested = useSuggestedWords();
   const toFill = useToFillWords();
+  const toNames = useNames();
   const { what: whatIn, who } = useOtherLanguageWords();
 
   return (decision) => {
@@ -127,6 +131,27 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
       };
     }
 
+    if (decision.kind === "signatures") {
+      const { count, trainings } = decision;
+      const [only, ...others] = trainings;
+
+      return {
+        description: toNames(trainings.map(({ title }) => title)),
+        href:
+          only && others.length === 0
+            ? getRequirementPath(company, only.id)
+            : getRequiredPath(company),
+        icon: FileSignatureIcon,
+        key: "signatures",
+        title: t({
+          description:
+            "On the first page of whoever runs training: people who took it and whose signature isn't there yet, on a screen or on paper.",
+          message: "{count, plural, one {# signature missing} other {# signatures missing}}",
+          values: { count },
+        }),
+      };
+    }
+
     if (decision.kind === "due") {
       return {
         description: t({
@@ -135,7 +160,9 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
           values: { count: decision.toGo },
         }),
         end: <ByDay day={decision.dueOn} today={today} />,
-        href: getTrainingPath(company, decision.id),
+        href: decision.isInPerson
+          ? getClassPath({ by: latest(decision.dueOn, today), company, trainingId: decision.id })
+          : getTrainingPath(company, decision.id),
         icon: ShieldCheckIcon,
         key: decision.id,
         title: decision.title,

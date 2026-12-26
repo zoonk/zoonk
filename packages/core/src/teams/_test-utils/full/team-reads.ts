@@ -4,6 +4,7 @@ import { NOTHING_MADE } from "../../joining/_utils/list-contract";
 import { writeToPeople } from "../../results/write-to-people";
 import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
+import { leaveUnsigned } from "../unsigned-work";
 import { startTypedList } from "./fill-people";
 import { fillTopics } from "./fill-topics";
 import { type FullRead } from "./full-read";
@@ -103,6 +104,7 @@ async function placeOfCida({ db }: TeamsWorld) {
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   listPeopleLists: [inOwnWorld({ input: joinNina })],
   readPeopleList: [inOwnWorld({ input: startTypedList })],
+  seeHome: [inOwnWorld({ input: (world) => leaveUnsigned(world, ["nina"]).then(() => ({})) })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
   seePlace: [{ input: placeOfCida }],
   seeProgress: [

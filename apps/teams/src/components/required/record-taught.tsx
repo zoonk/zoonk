@@ -169,6 +169,7 @@ export function RecordTaught({
   asked,
   back,
   company,
+  due,
   groups,
   lawGroups,
   people,
@@ -182,6 +183,8 @@ export function RecordTaught({
   asked: AskedProps["asked"];
   back: string;
   company: string;
+  /** Whoever the class is for, as the page it was opened from said. */
+  due: readonly string[];
   groups: readonly Room[];
   /** The kinds of people its law names. None for a course of the company's own. */
   lawGroups: readonly LawGroup[];
@@ -199,7 +202,7 @@ export function RecordTaught({
   const [taught, setTaught] = useState({ at: "", by: "", day: today });
   const [pickedGroups, setPickedGroups] = useState(lawGroups.slice(0, 1).map(({ id }) => id));
   const [added, setAdded] = useState<readonly Person[]>([]);
-  const [here, setHere] = useState<ReadonlySet<string>>(new Set());
+  const [here, setHere] = useState<ReadonlySet<string>>(new Set(due));
   const [ticked, setTicked] = useState<Ticked>({});
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [after, setAfter] = useState<Pick<AfterProps, "began" | "left" | "people"> | null>(null);

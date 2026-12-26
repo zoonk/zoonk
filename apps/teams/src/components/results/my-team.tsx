@@ -23,6 +23,7 @@ import { EarIcon, PlayIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { StateMark } from "./state-mark";
+import { ToTeach } from "./to-teach";
 import { WriteTo } from "./write-to";
 
 type SeenTeam = z.output<typeof seeMyTeam.output>;
@@ -186,7 +187,14 @@ export function MyTeam({
         </p>
       )}
       {children}
-      {now && (
+      {now?.isInPerson && (
+        <ToTeach
+          company={company}
+          thing={{ ...now, ...findWhoseDay(now.people, today) }}
+          today={today}
+        />
+      )}
+      {now && !now.isInPerson && (
         <WriteTo
           company={company}
           key={now.id}
