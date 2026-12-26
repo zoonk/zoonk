@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { listSaid } from "./claims";
 import { findRoundEnd, getClock, listClocks } from "./clocks";
 import { findLawCard } from "./requirements";
-import { listTextsHere } from "./rules";
+import { listRules, listTextsHere } from "./rules";
 import { type LawReader } from "./where";
 
 function findCard(id: string) {
@@ -13,6 +13,17 @@ function findCard(id: string) {
   }
 
   return card;
+}
+
+function listHours(id: string, schedule?: string) {
+  const card = findCard(id);
+  const { groups } = listRules(card, { place: { country: "BR" }, schedule });
+
+  return groups.map((group) => {
+    const claim = card.groups.find((one) => one.id === group.id)?.lasts ?? [];
+    const said = group.lasts.flatMap((place) => claim[place] ?? []);
+    return said.flatMap((clause) => (clause.kind === "says" ? [clause.minutes] : []));
+  });
 }
 
 const day = (iso: string) => new Date(iso);
@@ -52,7 +63,7 @@ describe(getClock, () => {
   it("makes no date of a clause whose condition only the reader knows", () => {
     const members = { groups: ["members"], place: { country: "BR" } };
 
-    expect(getClock(findCard("br-cipa"), members)).toMatchObject({ dueIn: null, everyMonths: 24 });
+    expect(getClock(findCard("br-cipa"), members)).toMatchObject({ dueIn: null, everyMonths: 12 });
   });
 
   it.each(["eu-job-safety", "eu-office-safety"])(
@@ -112,5 +123,25 @@ describe(listTextsHere, () => {
     const there = { place: { country: "US", region: "NY" } };
 
     expect(listTextsHere(findCard("us-food-managers"), there)[0]).toBe("nyc-health-code-81");
+  });
+});
+
+describe(listRules, () => {
+  it("tells whoever renews a training its own hours, beside the first time’s", () => {
+    expect(listHours("br-confined-spaces")).toStrictEqual([
+      [960, 480],
+      [2400, 480],
+    ]);
+  });
+
+  it("gives a gas station its hours, and never gives them to a plant", () => {
+    expect(listHours("br-fuel", "gas-station")).toStrictEqual([[720, 240], [240], [240], [180]]);
+
+    expect(listHours("br-fuel", "other-place")).toStrictEqual([
+      ["inWords"],
+      [240],
+      ["inWords"],
+      ["inWords"],
+    ]);
   });
 });

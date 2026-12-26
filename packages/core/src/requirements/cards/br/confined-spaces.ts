@@ -4,10 +4,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_33 } from "./texts/risky-work";
@@ -152,9 +152,9 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: NR_OTHERS_PROOF.keepFor,
+    keepFor: NR_TRAINING_PROOF.keepFor,
     keeps: [
-      ...NR_OTHERS_PROOF.keeps,
+      ...NR_TRAINING_PROOF.keeps,
       {
         fields: ["content"],
         from: [source("33.6.5")],

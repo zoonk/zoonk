@@ -219,9 +219,11 @@ function RuleRows({ rows }: { rows: readonly Named[] }) {
         .map(({ name, told }) => (
           <div className="flex flex-col gap-0.5" key={name}>
             <dt className="text-muted-foreground">{name}</dt>
-            {told.map(({ condition, text }) => (
+            {told.map(({ condition, text }, index) => (
               <dd className="font-medium" key={`${condition}${text}`}>
-                {condition && <span className="text-muted-foreground block">{condition}</span>}
+                {condition && condition !== told[index - 1]?.condition && (
+                  <span className="text-muted-foreground block">{condition}</span>
+                )}
                 <span className="block first-letter:uppercase">{text}</span>
               </dd>
             ))}

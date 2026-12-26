@@ -14,6 +14,25 @@ export function listAnswers<One extends Clause>(claim: readonly One[], reader: L
   return upTo.filter(({ holds }) => holds !== "no").map(({ clause }) => clause);
 }
 
+type Timed = Clause & { round?: "again" | "first" };
+
+const ROUNDS = ["first", "again"] as const;
+
+/** The first time and each one after it may take other hours, so each has its own answer. One about neither is both's. */
+export function listRoundAnswers<One extends Timed>(
+  claim: readonly One[],
+  reader: LawReader,
+): One[] {
+  const answers = ROUNDS.flatMap((round) =>
+    listAnswers(
+      claim.filter((clause) => (clause.round ?? round) === round),
+      reader,
+    ),
+  );
+
+  return [...new Set(answers)];
+}
+
 export function isSaid<Claim extends readonly Clause[]>(
   clause: Claim[number],
 ): clause is Said<Claim> {

@@ -3,10 +3,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_12 } from "./texts/risky-work";
@@ -19,8 +19,8 @@ const general = (article: string) => ({ article, text: NR_1.id });
 const TAUGHT = [source("12.16.3, d e e, e 12.16.3.1")];
 
 const TEACHER = {
-  en: "A qualified instructor, under a licensed professional. A small company may use a trained worker of its own",
-  pt: "Instrutor qualificado, sob a supervisão de um profissional habilitado. Empresa pequena pode usar alguém da equipe com formação",
+  en: "A qualified instructor, under a licensed professional. Small companies have a rule of their own",
+  pt: "Instrutor qualificado, sob a supervisão de um profissional habilitado. Empresa pequena tem regra própria",
 };
 
 export const brMachines: LawWithoutCourse = {
@@ -154,9 +154,9 @@ export const brMachines: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: NR_OTHERS_PROOF.keepFor,
+    keepFor: NR_TRAINING_PROOF.keepFor,
     keeps: [
-      ...NR_OTHERS_PROOF.keeps,
+      ...NR_TRAINING_PROOF.keeps,
       {
         fields: ["courseMaterial", "instructorResume", "testResult"],
         from: [source("12.16.5 e 12.16.6")],
@@ -176,10 +176,10 @@ export const brMachines: LawWithoutCourse = {
       {
         from: [{ article: "12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11", text: NR_12.id }],
         quote:
-          "12.1.4 Esta NR não se aplica: a) às máquinas e equipamentos movidos ou impulsionados por força humana ou animal … c) às máquinas e equipamentos classificados como eletrodomésticos … e) às ferramentas portáteis e ferramentas transportáveis (semiestacionárias), operadas eletricamente",
+          "12.1.4 Esta NR não se aplica: a) às máquinas e equipamentos movidos ou impulsionados por força humana ou animal … c) às máquinas e equipamentos classificados como eletrodomésticos",
         words: {
-          en: "Machines moved by hand, home appliances and portable electric tools",
-          pt: "Máquinas movidas à mão, eletrodomésticos e ferramentas elétricas portáteis",
+          en: "Machines moved by hand, and home appliances",
+          pt: "Máquinas movidas à mão, e eletrodomésticos",
         },
       },
     ],

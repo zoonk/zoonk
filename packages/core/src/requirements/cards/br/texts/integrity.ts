@@ -1,17 +1,5 @@
 import { type OfficialText } from "../../../requirement-contract";
 
-export const CFC_1721: OfficialText = {
-  articles: {
-    "art. 5º":
-      "Art. 5º Políticas, procedimentos e controles internos de que trata o inc. III do art. 10 da Lei nº 9.613, de 1998, devem ser compatíveis com o porte, volume e escopo dos trabalhos a cargo dos profissionais da contabilidade",
-  },
-  id: "cfc-1721",
-  name: "Resolução CFC 1.721",
-  readOn: "2026-12-26",
-  title: "Resolução CFC nº 1.721, de 18 de abril de 2024",
-  url: "https://www.gov.br/coaf/pt-br/assuntos/informacoes-as-pessoas-obrigadas/orgaos-reguladores-e-fiscalizadores/resolucao-cfc-no-1-721-de-18-de-abril-de-2024-1.pdf/@@display-file/file",
-};
-
 export const CGU_REPORTING: OfficialText = {
   articles: { "Fala.BR": "devem ser mantidas em sigilo pela ouvidoria" },
   id: "cgu-denunciante",
