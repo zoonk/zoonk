@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StepsGuard } from "../steps/steps-guard";
 import { PartSheet } from "./part-sheet";
 import { type Part, type PartRow } from "./part-words";
 
@@ -38,22 +39,24 @@ export function useAskParts({ company, part, rows, trainingId }: AskedParts & { 
   };
 
   const sheet = asked && next && (
-    <PartSheet
-      company={company}
-      isAsked
-      key={next.id}
-      onClose={() => setAsked(null)}
-      onLater={next.canWait ? goOn : undefined}
-      onSaved={(said) => {
-        setSaved((before) => [...before, next.id]);
-        setPicked((before) => ({ ...before, ...said }));
-        goOn();
-      }}
-      part={{ ...part, ...picked }}
-      row={next}
-      step={{ at: asked.of - later.length, of: asked.of }}
-      trainingId={trainingId}
-    />
+    <StepsGuard shown={next.id}>
+      <PartSheet
+        company={company}
+        isAsked
+        key={next.id}
+        onClose={() => setAsked(null)}
+        onLater={next.canWait ? goOn : undefined}
+        onSaved={(said) => {
+          setSaved((before) => [...before, next.id]);
+          setPicked((before) => ({ ...before, ...said }));
+          goOn();
+        }}
+        part={{ ...part, ...picked }}
+        row={next}
+        step={{ at: asked.of - later.length, of: asked.of }}
+        trainingId={trainingId}
+      />
+    </StepsGuard>
   );
 
   return { ask, left: missing.length, sheet };
