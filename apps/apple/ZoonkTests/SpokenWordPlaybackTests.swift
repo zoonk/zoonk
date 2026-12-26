@@ -12,24 +12,24 @@ final class SpokenWordPlaybackTests: XCTestCase {
     let output = WordOutput()
     let audio = output.audio
 
-    playback.play(word, audio: audio, language: "en", rates: [1], take: Data([1]))
+    playback.play(word, audio: audio, language: "en", paces: [.normal], take: Data([1]))
     let first = playback.playing
     _ = try await waitForTestCondition { output.held != nil }
 
-    playback.play(word, audio: audio, language: "en", rates: [LessonAudio.slowRate], take: nil)
+    playback.play(word, audio: audio, language: "en", paces: [.slow], take: nil)
     await playback.playing?.value
     output.held?.resume()
     await first?.value
     XCTAssertEqual(output.rates, [LessonAudio.slowRate])
     XCTAssertEqual(playback.clip(for: word), 300..<700)
 
-    playback.play(word, audio: audio, language: "en", rates: [1], take: Data([2]))
+    playback.play(word, audio: audio, language: "en", paces: [.normal], take: Data([2]))
     await playback.playing?.value
     XCTAssertNil(playback.clip(for: word))
     XCTAssertEqual(output.rates, [LessonAudio.slowRate, 1])
 
     playback.leave(audio)
-    playback.play(word, audio: audio, language: "en", rates: [1], take: Data([3]))
+    playback.play(word, audio: audio, language: "en", paces: [.normal], take: Data([3]))
     await playback.playing?.value
     XCTAssertEqual(output.takes, [Data([1]), Data([2]), Data([3])])
     XCTAssertEqual(output.rates, [LessonAudio.slowRate, 1, 1])

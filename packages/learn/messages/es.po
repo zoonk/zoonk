@@ -6682,16 +6682,6 @@ msgid "We heard “{heard}”"
 msgstr "Oímos “{heard}”"
 
 #: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Escuchar"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "Despacio"
-
-#: src/language/pronunciation/pronunciation-word-card.tsx
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "La oración que debes decir"
@@ -12587,6 +12577,16 @@ msgstr "(no se escuchó)"
 msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(se escuchó como {heard})"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Escuchar"
+
+#: src/speech/listen-buttons.tsx
+msgctxt "BvZ66J"
+msgid "Slowly"
+msgstr "Despacio"
 
 #. Stops a recording. Hints tell the learner to press it by this name.
 #: src/speech/record-button.tsx

@@ -2,6 +2,9 @@
 import { type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { onTestFinished, vi } from "vitest";
 
+/** How long to wait on a clip the browser really plays: a busy machine can freeze the page over a second. */
+export const PLAY_TIMEOUT = 5000;
+
 const SAMPLE_RATE = 8000;
 const WAV_HEADER_BYTES = 44;
 const SILENCE = 128;
