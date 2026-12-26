@@ -46,7 +46,7 @@ export async function readStudyZone(userId: string, goalId: string, timeZone?: s
   return getStudyTimeZone({ goal, now, timeZone });
 }
 
-async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
+export async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
   tagGoalDay(userId);

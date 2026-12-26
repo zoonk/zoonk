@@ -29,7 +29,7 @@ import {
 } from "../lib/lessons/lesson-origin";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
 import { readLessonOpening } from "../lib/session/lesson-opening";
-import { readStopSkip } from "../lib/session/read-stop-skip";
+import { readLessonSkip } from "../lib/session/read-stop-skip";
 import {
   LazyGuestLessonPlayer,
   LazyLessonGuestGate,
@@ -134,9 +134,7 @@ async function LessonPlayerContent({ params, searchParams }: Props) {
 
   const { firstAnswer, inSession, opening, openedFrom, studySessionId } = readPlayerQuery(query);
 
-  const skipRead = inSession
-    ? readStopSkip((stop) => stop.lessonId === lessonId)
-    : Promise.resolve(null);
+  const skipRead = inSession ? readLessonSkip(lessonId) : Promise.resolve(null);
 
   const lessonRead = getPlayableLibraryLesson({ lessonId });
   const sessionRead = getLearnerSession();

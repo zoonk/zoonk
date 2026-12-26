@@ -241,7 +241,7 @@ export async function completeGoalNext(
       client,
       facts,
     }),
-    longTask ? null : loadReturningStop(context),
+    loadReturningStop(context),
     longTask ? null : loadBlockTitle({ block, client, facts }),
   ]);
 

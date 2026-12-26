@@ -1105,6 +1105,7 @@
     "./stops/defer-mock": "./src/stops/defer-mock.ts",
     "./stops/fight-questions": "./src/stops/fight-questions.ts",
     "./stops/get-goal-next": "./src/stops/get-goal-next.ts",
+    "./stops/get-task-skip": "./src/stops/get-task-skip.ts",
     "./stops/goal-next-contract": "./src/stops/goal-next-contract.ts",
     "./stops/prepare-goal-next": "./src/stops/prepare-goal-next.ts",
     "./stops/skip-stop": "./src/stops/skip-stop.ts",
