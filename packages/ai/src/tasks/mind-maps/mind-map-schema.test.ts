@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import {
   type MindMapStructure,
   listMindMapTexts,
@@ -39,6 +39,24 @@ describe(normalizeMindMapStructure, () => {
     expect(structure?.centralIdea).toBe("Cells do work, together.");
     expect(structure?.summary).toBe("Cells build and maintain life.");
     expect(structure?.comparison).toBeNull();
+  });
+
+  it("keeps ranges and paired names as written", () => {
+    const [first, ...rest] = raw.branches;
+    assert(first);
+
+    const structure = normalizeMindMapStructure({
+      ...raw,
+      branches: [
+        { ...first, points: ["Newton–Raphson"], title: "World War I (1914–1918)" },
+        ...rest,
+      ],
+    });
+
+    expect(structure?.branches[0]).toMatchObject({
+      points: ["Newton–Raphson"],
+      title: "World War I (1914–1918)",
+    });
   });
 
   it("rejects a map with fewer than three branches or without a summary", () => {

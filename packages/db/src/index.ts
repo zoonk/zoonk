@@ -105,6 +105,7 @@ export type {
   SchoolSession,
   SchoolYear,
   Session,
+  SharedGrade,
   Skill,
   SkillPrerequisite,
   Source,

@@ -23,3 +23,16 @@ export function serializeDate(value?: Date | string | null): string | null {
 
   return value instanceof Date ? value.toISOString() : value;
 }
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** `YYYY-MM-DD` on a day the calendar has: "2027-02-30" parses, but reads back as March 2. */
+export function isCalendarDate(value: string): boolean {
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+
+  return (
+    ISO_DATE.test(value) &&
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().startsWith(value)
+  );
+}

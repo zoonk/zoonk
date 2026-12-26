@@ -71,6 +71,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Plan: ["inputsKey"],
   Product: ["releasesHash", "unreadableReleasesHash"],
   RateLimit: ["key"],
+  SharedGrade: ["questionHash"],
   Skill: ["identityKey"],
   Source: ["identityKey", "contentHash", "unnoticedFromHash"],
   SourceChangeNotice: ["previousHash", "contentHash"],

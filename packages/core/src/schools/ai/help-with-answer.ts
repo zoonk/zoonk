@@ -156,7 +156,14 @@ export function readWaitingAnswer({
 
       const verdict = putBack(
         await askWatched({
-          ask: () => gradeLessonAnswer({ answer, lesson: screen.row.lesson, step, useModel: true }),
+          ask: () =>
+            gradeLessonAnswer({
+              answer,
+              lesson: screen.row.lesson,
+              staysPrivate: true,
+              step,
+              useModel: true,
+            }),
           claimed,
           schoolId,
         }),

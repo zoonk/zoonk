@@ -46,6 +46,7 @@ import {
 } from "./school-content";
 import { stepSetOptions } from "./screen-options";
 import { stepSet } from "./screens";
+import { sharedGradeForget } from "./shared-grades";
 import {
   lessonSourcesSet,
   sourceNoticeSet,
@@ -100,6 +101,7 @@ export const FIX_HANDLERS = [
   stepDetachPicture,
   stepAttachPicture,
   explanationSet,
+  sharedGradeForget,
   itemRetire,
   itemUnretire,
   itemSet,

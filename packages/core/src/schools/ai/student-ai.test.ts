@@ -8,6 +8,7 @@ import {
   languageLessonFixture,
   playableLessonFixture,
 } from "@zoonk/testing/fixtures/playable-lessons";
+import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
@@ -249,7 +250,7 @@ describe("a model hearing about a student", () => {
     await setHelp("on");
 
     vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(
-      typedGrade({ feedback: "Yes: it maps chances.", isCorrect: true, score: 1 }),
+      taskResult(typedGrade({ feedback: "Yes: it maps chances.", isCorrect: true, score: 1 }).data),
     );
 
     const { typedId, workId } = await openLesson();
@@ -271,6 +272,11 @@ describe("a model hearing about a student", () => {
         client.query.workAnswers.findMany({ where: { questionKey: typedId } }),
       ),
     ).resolves.toMatchObject([{ markedById: null, verdict: "right" }]);
+
+    // Zoonk keeps a grade with the words it's for, for whoever types the same. A child's stay at school.
+    await expect(
+      db.query.sharedGrades.findMany({ where: { stepId: typedId } }),
+    ).resolves.toStrictEqual([]);
   });
 
   it("sends an answer with nobody's name in it, to whoever grades it and whoever looks for danger", async () => {

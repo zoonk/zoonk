@@ -94,23 +94,60 @@ export function sqlLiteral(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
-export function query({ source, sql }: { source: URL; sql: string }): Promise<string> {
+export function databaseName({ url }: { url: URL }): string {
+  return decodeURIComponent(url.pathname.slice(1));
+}
+
+/** One connection runs the statements in order, each on its own: `CREATE DATABASE` refuses a transaction. */
+export function runStatements({
+  database = "postgres",
+  source,
+  statements,
+}: {
+  database?: string;
+  source: URL;
+  statements: string[];
+}): Promise<string> {
   return run({
-    args: ["-X", "-w", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", sql],
+    args: [
+      "-X",
+      "-w",
+      "-A",
+      "-t",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-d",
+      database,
+      ...statements.flatMap((statement) => ["-c", statement]),
+    ],
     command: "psql",
     env: postgresEnvironment(source),
   });
 }
 
+export function query({ source, sql }: { source: URL; sql: string }): Promise<string> {
+  return runStatements({ source, statements: [sql] });
+}
+
+export async function hasDatabase(source: URL): Promise<boolean> {
+  const name = sqlLiteral(databaseName({ url: source }));
+  return Boolean(await query({ source, sql: `SELECT 1 FROM pg_database WHERE datname = ${name}` }));
+}
+
+/** Core's test setup and the cleanup of removed worktrees take the same lock. */
+export function worktreeLock(worktree: string): string {
+  return `zoonk-worktree:${worktree}`;
+}
+
 /** A session lock survives subprocesses and is released by PostgreSQL even if the setup agent crashes. */
 export async function withDatabaseLock<Result>({
   action,
+  name,
   source,
-  worktree,
 }: {
   action: () => Promise<Result>;
+  name: string;
   source: URL;
-  worktree: string;
 }): Promise<Result> {
   const child = spawn("psql", ["-X", "-w", "-A", "-t", "-v", "ON_ERROR_STOP=1"], {
     env: postgresEnvironment(source),
@@ -124,7 +161,7 @@ export async function withDatabaseLock<Result>({
     await new Promise<void>((resolve, reject) => {
       const output: string[] = [];
       child.on("error", reject);
-      child.on("exit", () => reject(new Error(`Cannot lock the worktree: ${errors.join("")}`)));
+      child.on("exit", () => reject(new Error(`Cannot take the lock ${name}: ${errors.join("")}`)));
 
       child.stdout.on("data", (chunk: Buffer) => {
         output.push(chunk.toString());
@@ -135,7 +172,7 @@ export async function withDatabaseLock<Result>({
       });
 
       child.stdin.write(
-        `SET lock_timeout = 0;\nSELECT pg_advisory_lock(hashtext(${sqlLiteral(`zoonk-worktree:${worktree}`)}));\n\\echo zoonk-lock-acquired\n`,
+        `SET lock_timeout = 0;\nSELECT pg_advisory_lock(hashtext(${sqlLiteral(name)}));\n\\echo zoonk-lock-acquired\n`,
       );
     });
 

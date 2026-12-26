@@ -266,12 +266,14 @@ describe(normalizeGoalUnderstanding, () => {
         goals: [
           rawGoal({ kind: "exam", targetDate: "2026-01-10" }),
           rawGoal({ kind: "exam", targetDate: "2027-13-45" }),
+          rawGoal({ kind: "exam", targetDate: "2027-06-31" }),
         ],
       }),
       today: TODAY,
     });
 
     expect(result.route === "goals" && result.goals.map((goal) => goal.targetDate)).toStrictEqual([
+      undefined,
       undefined,
       undefined,
     ]);

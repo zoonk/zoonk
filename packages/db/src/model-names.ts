@@ -178,6 +178,7 @@ export const MODEL_NAMES = {
   schools: "School",
   sentences: "Sentence",
   sessions: "Session",
+  sharedGrades: "SharedGrade",
   skillOutlineAsks: "SkillOutlineAsk",
   skillPrerequisites: "SkillPrerequisite",
   skills: "Skill",
