@@ -2,6 +2,7 @@ import { applyPeopleList } from "../../joining/apply-people-list";
 import { startPeopleList } from "../../joining/people-list";
 import { undoPeopleList } from "../../joining/undo-people-list";
 import { after } from "../model-calendar";
+import { keyOf } from "../model-plans";
 import { type Life } from "./life";
 import { type Listed, holds, newPlace } from "./life-people";
 import { type PeopleStep } from "./people-steps";
@@ -76,6 +77,7 @@ function undoListed({ model }: Life, listed: Listed): void {
   }
 
   const month = model.findMonth();
+  const known = [...model.plan.cards, ...model.plan.contracts].map((plan) => keyOf(plan));
   const added = model.places.filter(({ name }) => listed.added.includes(name));
 
   for (const place of added.filter((one) => !one.isOut)) {
@@ -90,7 +92,7 @@ function undoListed({ model }: Life, listed: Listed): void {
   for (const place of added.filter(({ account }) => account === null)) {
     if (!isOwed || place.stays.length === 0) {
       for (const stay of place.stays) {
-        stay.undone = month ?? undefined;
+        stay.undone = { known, month };
       }
 
       place.name = `${place.name} (undone)`;

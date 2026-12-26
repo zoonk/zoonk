@@ -40,8 +40,8 @@ export type Made = {
   names: string[];
   /** Whoever something happened to last, since what goes wrong often takes several things of one person. */
   last: string;
-  /** How much more often each kind happens in this life. */
-  leanings: Partial<Record<Step["what"], number>>;
+  /** What undoes something that was done, for as long as nobody did. */
+  toUndo: Step["what"][];
   random: Random;
   steps: number;
 };

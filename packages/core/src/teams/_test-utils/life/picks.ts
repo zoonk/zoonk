@@ -9,10 +9,7 @@ export const OF_PAYMENTS = { from: 0, to: 5 };
 export const FIRST_LETTER = 97;
 export const MOST_AT_ONCE = 3;
 export const ONE_IN_SEVEN = { from: 0, to: 6 };
-const MOSTLY = 6;
-
-/** How much more, or not at all, a life has of a kind of step: those that do little else find what others miss. */
-export const LEANINGS = [0, 1, 1, MOSTLY] as const;
+export const ONE_IN_THREE = { from: 0, to: 2 };
 export const FIFTHS = { from: 0, to: 4 };
 
 export const DAY = {

@@ -7,6 +7,7 @@ import { listExpected } from "../model-money";
 import { type ModelContract } from "../model-plans";
 import { MICROS_PER_CENT, cancelCard, endPlan, keepCard } from "../plan-steps";
 import { type PayEvery } from "../sent-contract";
+import { hearBills } from "./bill-moves";
 import { type Life, saidOf, turnOf } from "./life";
 import { type Said } from "./life-model";
 
@@ -52,12 +53,15 @@ export function hear({ model }: Life): void {
   model.letWaitingIn();
 }
 
+const SECONDS_PER_MINUTE = 60;
+
 /** Its months turn at this minute of the day, and Stripe counts them in UTC. */
 export function startMonths({ model }: Life): void {
   const { card, today } = model.plan;
 
   if (card) {
-    card.minute ??= model.minute;
+    // Each is bought a second after the one before.
+    card.minute ??= model.minute + (model.plan.bought - 1) / SECONDS_PER_MINUTE;
     card.shift ??= daysBetween(new Date(new Date().toISOString().slice(0, 10)), new Date(today));
   }
 }
@@ -94,6 +98,12 @@ export async function openPage(life: Life): Promise<void> {
 
   if (mayPay(life)) {
     const at = await world.leavePage();
+
+    // One paid that we hadn't heard of is asked for before another page opens.
+    if (model.plan.cards.some(({ isHeard }) => !isHeard)) {
+      hear(life);
+    }
+
     life.page = { at: foundRow(at), count: model.count };
     model.count += 1;
   }
@@ -246,6 +256,7 @@ export async function close(life: Life, { by }: Of<"close">): Promise<void> {
 
   // Closing runs our job at once.
   if (said === "ready") {
+    hearBills(life);
     model.settleIfNeeded();
     model.plan.hear();
   }

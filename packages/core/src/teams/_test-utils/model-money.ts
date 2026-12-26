@@ -8,7 +8,7 @@ import {
   listMonths,
   total,
 } from "./model-calendar";
-import { type ModelCard, type ModelContract, keyOf } from "./model-plans";
+import { type ModelCard, type ModelContract, type ModelStay, keyOf } from "./model-plans";
 import { type PlanModel } from "./plan-model";
 
 export type Row = {
@@ -37,6 +37,13 @@ const CARD_PRICE = 500;
 const DAYS_OF_LONGEST = 200;
 const least = (one: string, other: string | null) => (other && other < one ? other : one);
 
+const isUndone = (
+  undone: ModelStay["undone"],
+  { day, plan }: { day: string; plan: string },
+): boolean =>
+  undone !== undefined &&
+  (!undone.known.includes(plan) || (undone.month?.plan === plan && undone.month.from <= day));
+
 /** Two of them on a day are two, and one alone is free. */
 function countPersonDays(
   model: PlanModel,
@@ -51,9 +58,7 @@ function countPersonDays(
     days.map((day) => {
       const there = stays.filter(
         ({ from, to, undone }) =>
-          from <= day &&
-          (!to || day <= to) &&
-          !(undone?.plan === keyOf(plan) && undone.from <= day),
+          from <= day && (!to || day <= to) && !isUndone(undone, { day, plan: keyOf(plan) }),
       ).length;
 
       return there > 1 ? there : 0;

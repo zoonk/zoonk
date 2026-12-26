@@ -3,18 +3,18 @@ import { toKinds } from "./kinds";
 import { type Life } from "./life";
 import { MAKERS, type Made, type Step } from "./make-life";
 import { mayHappen } from "./may-happen";
-import { FIFTHS, LEANINGS, ONE_IN_SEVEN } from "./picks";
+import { FIFTHS, ONE_IN_SEVEN, ONE_IN_THREE } from "./picks";
 
 const KINDS = toKinds(MAKERS);
 
 export const beginMade = ({ life, random }: { life: Life; random: Random }): Made => ({
   last: "Ada",
-  leanings: Object.fromEntries(KINDS.map((what) => [what, random.pick(LEANINGS)])),
   life,
   lists: 0,
   names: [],
   random,
   steps: 0,
+  toUndo: [],
 });
 
 /** How often, beside one another. */
@@ -45,19 +45,38 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "write down a payment": 4,
 };
 
+/** What people do about something once it's done, which goes wrong more often than it's thought of. */
+const UNDOES: Partial<Record<Step["what"], Step["what"]>> = {
+  "bring a list": "undo a list",
+  "bring back": "take out",
+  "cancel the card": "keep the card",
+  close: "open again",
+  "open a payment page": "pay on the open page",
+  "open again": "open a payment page",
+  "pause the card in Stripe": "resume the card in Stripe",
+  "resume the card in Stripe": "pause the card in Stripe",
+  "say their last day": "take out",
+  "take out": "bring back",
+  "the card fails from its next month": "pay the month that failed",
+};
+
 /** The kind of step that comes next: time passes two times in five, and mostly it's something that can happen now. */
-function pickKind({ leanings, life, random }: Made): Step["what"] {
+function pickKind({ life, random, toUndo }: Made): Step["what"] {
   if (random.between(FIFTHS) < 2) {
     return "wait";
+  }
+
+  const [undo, ...undoes] = toUndo.filter((what) => mayHappen(life, what));
+
+  if (undo && random.between(ONE_IN_THREE) === 0) {
+    return random.pick([undo, ...undoes]);
   }
 
   const isOdd = random.between(ONE_IN_SEVEN) === 0;
 
   const [first = "wait", ...others] = KINDS.filter(
     (what) => isOdd || mayHappen(life, what),
-  ).flatMap((what) =>
-    Array.from({ length: (OFTEN[what] ?? 1) * (isOdd ? 1 : (leanings[what] ?? 1)) }, () => what),
-  );
+  ).flatMap((what) => Array.from({ length: OFTEN[what] ?? 1 }, () => what));
 
   return random.pick([first, ...others]);
 }
@@ -67,6 +86,9 @@ export function makeStep(made: Made): Step {
   made.steps += 1;
   // Nothing is there to change before somebody comes.
   const step = MAKERS[made.steps === 1 ? "bring a list" : pickKind(made)](made);
+
+  const undo = UNDOES[step.what];
+  made.toUndo = [...made.toUndo.filter((what) => what !== step.what), ...(undo ? [undo] : [])];
 
   if ("who" in step) {
     made.last = step.who;

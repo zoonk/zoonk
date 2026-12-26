@@ -6,8 +6,8 @@ export type ModelStay = {
   /** By a count of all that happened, when it matters who came first on one day. */
   openedAt?: number;
   to: string | null;
-  /** An import undone while its month goes on never was: from which day, on which plan. */
-  undone?: { from: string; plan: string };
+  /** An import undone never was in the month that went on, nor on a plan that wasn't there yet. */
+  undone?: { known: string[]; month: { from: string; plan: string } | null };
 };
 
 /** The moment the company closed, by a count of all that happened: whoever came after it was never on that plan. */

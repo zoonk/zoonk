@@ -26,11 +26,11 @@ import {
   writePayment,
 } from "./plan-moves";
 import { nameIds } from "./press";
-import { passMinutes, runJobs, setClock, wait } from "./time-moves";
+import { passMinutes, passSecond, runJobs, setClock, wait } from "./time-moves";
 
 export type Stripe = { client: Record<string, unknown> };
 
-const STEPS = { from: 8, to: 24 };
+const STEPS = { from: 10, to: 30 };
 const FIRST_YEAR = 2027;
 const DAYS_IN_YEAR = 365;
 const THREE_MONTHS = 92;
@@ -106,10 +106,11 @@ function act<What extends Step["what"]>(
   life: Life,
   step: Extract<Step, { what: What }>,
 ): Promise<unknown> {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The key is the step's own.
   const run = ACTS[step.what];
   return run(life, step);
 }
+
+const PAYS = new Set<Step["what"]>(["add a card", "pay in vain", "pay on the open page"]);
 
 /** How often each kind of step changed anything, since a life in which nothing happens is always as promised. */
 export const happened = new Map<Step["what"], number>();
@@ -168,6 +169,10 @@ const through = (life: Life, step: Step) =>
 
       life.isDirty = true;
       passMinutes(life);
+
+      if (PAYS.has(step.what)) {
+        passSecond(life);
+      }
     }
 
     const before = stateOf(life);

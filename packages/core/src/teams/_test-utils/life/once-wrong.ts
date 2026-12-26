@@ -50,4 +50,26 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "Pacific/Honolulu",
     },
   },
+  {
+    name: "a company that closes on the day a week without paying ends",
+    script: {
+      since: "2027-06-02",
+      steps: [
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: false, first: null, name: "Fay Qaa" }],
+          what: "bring a list",
+        },
+        { isHeard: true, what: "add a card" },
+        { what: "the card fails from its next month" },
+        { days: 37, jobs: "on time", minute: 245, what: "wait" },
+        { by: "Ada", what: "close" },
+      ],
+      timeZone: "America/Sao_Paulo",
+    },
+  },
 ];

@@ -15,6 +15,7 @@ const LOOKS = [JUST_AFTER_MIDNIGHT, DAWN, MORNING] as const;
 const LAST_MINUTE = 1435;
 const MIDNIGHT = 1440;
 const BETWEEN = 3;
+const A_SECOND = 1 / 60;
 /** So many of them always fit before midnight. */
 const FITS = 4;
 
@@ -26,10 +27,13 @@ export function setClock({ model, world }: Life, minute: number): void {
 }
 
 /** Two things never happen at the same moment, and close to midnight they're only seconds apart. */
-export function passMinutes(life: Life): void {
+export function passMinutes(life: Life, minutes = BETWEEN): void {
   const { minute } = life.model;
-  setClock(life, minute + Math.min(BETWEEN, (MIDNIGHT - minute) / FITS));
+  setClock(life, minute + Math.min(minutes, (MIDNIGHT - minute) / FITS));
 }
+
+/** A card is bought at a second of its own, so its months never turn at the very moment something else happens. */
+export const passSecond = (life: Life): void => passMinutes(life, A_SECOND);
 
 /** What Stripe did by now, and its news of it. */
 async function hearStripe({ model, world }: Life): Promise<void> {
