@@ -40,6 +40,9 @@ export type Card = StoredCard & {
   stopsOn: Date | null;
 };
 
+/** With its last day if another plan took the ones after it, which is before the day it was bought when it had none. */
+type Described = Card & { takenOn: Date | null };
+
 /** A contract's. One that closing ended has nothing left of its last day since `closedAt`. */
 type Days = { closedAt: Date | null; startsOn: Date; stopsOn: Date | null };
 type ToDay = (moment: Date) => Date;
@@ -96,10 +99,13 @@ function findFirstDay(
   return day && latest(day, ...had);
 }
 
-/** Two at once: the first one stays, and the other never has a day. */
-function isSecond({ startedAt }: StoredCard, earlier: readonly Card[], toDay: ToDay): boolean {
-  return earlier.some(({ endsAt, stopsOn }) => {
-    const isOverByThen = startedAt && stopsOn && stopsOn < toDay(startedAt);
+/**
+ * Two at once: the first one stays, and the other never has a day. One that a failed payment closed is still the
+ * first until Stripe ends it, and ending it later gives the other no day either.
+ */
+function isSecond({ startedAt }: StoredCard, earlier: readonly Described[], toDay: ToDay): boolean {
+  return earlier.some(({ endsAt, takenOn }) => {
+    const isOverByThen = startedAt && takenOn && takenOn < toDay(startedAt);
     return !isOverByThen && (endsAt === null || (startedAt !== null && endsAt > startedAt));
   });
 }
@@ -156,11 +162,11 @@ function describeCard(
   }: {
     closings: readonly Closing[];
     contracts: readonly Days[];
-    earlier: readonly Card[];
+    earlier: readonly Described[];
     now: Date;
     toDay: ToDay;
   },
-): Card {
+): Described {
   const { startedAt } = card;
   const bought = startedAt && toDay(startedAt);
   const ownDay = findLastDay(card, null, toDay);
@@ -186,6 +192,7 @@ function describeCard(
     lastDay,
     startsOn: findFirstDay(card, [...earlier, ...over], toDay),
     stopsOn,
+    takenOn: taken,
   };
 }
 
@@ -202,7 +209,7 @@ export function describeCards(
     now: Date;
   },
 ): Card[] {
-  const described: Card[] = [];
+  const described: Described[] = [];
 
   const inTurn = cards.toSorted(
     (a, b) => Number(a.startedAt) - Number(b.startedAt) || a.id.localeCompare(b.id),
