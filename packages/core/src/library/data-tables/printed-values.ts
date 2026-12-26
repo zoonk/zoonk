@@ -4,11 +4,13 @@ import { type DataCell } from "./data-grids";
 
 type PrintedValue = Pick<DataObservation, "status" | "value">;
 
-const SUPPRESSED_MARKS = new Set(["x", "c", "f", "conf", "confidential", "suppressed"]);
+const SUPPRESSED_LETTERS = new Set(["x", "c", "f"]);
+const SUPPRESSED_WORDS = new Set(["conf", "confidential", "suppressed"]);
 const MISSING_MARKS = new Set(["", "-", "—", "–", ".", "..", "...", "…", "na", "n/a", "null", ":"]);
 
 const FOOTNOTE_MARK = /(?:\s*(?:\([\p{L}\d]{1,3}\)|\[[\p{L}\d]{1,3}\]|[¹²³⁰-⁹ᵃ-ᶻ]+|\*+))+$/u;
-const AMBIGUOUS_AMOUNT = /^[+-]?\d*[.,]\d{3}$/u;
+/** "1.234" can be one thousand or one point two; "0.760" and "1234.567" can only be decimals. */
+const AMBIGUOUS_AMOUNT = /^[+-]?[1-9]\d{0,2}[.,]\d{3}$/u;
 
 const VALID_AMOUNT =
   /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+|\d{1,3}(?<group>[., '’])\d{3}(?:\k<group>\d{3})*(?:(?!\k<group>)[.,]\d+)?)$/u;
@@ -29,24 +31,35 @@ function readNumber({ cell, language }: { cell: DataCell; language: string }): n
     : null;
 }
 
-function isSuppressed(printed: string): boolean {
+function isSuppressed({ lettered, printed }: { lettered: boolean; printed: string }): boolean {
   const mark = printed
     .trim()
     .replaceAll(/^[[(]|[\])]$/gu, "")
     .replace(/\.$/u, "")
     .toLowerCase();
 
-  return SUPPRESSED_MARKS.has(mark) || SUPPRESSED_MARKS.has(cleanPrinted(mark));
+  return [mark, cleanPrinted(mark)].some(
+    (text) => SUPPRESSED_WORDS.has(text) || (!lettered && SUPPRESSED_LETTERS.has(text)),
+  );
+}
+
+/** Whether the table's categories are letters, such as grades from A to F, so C and F are two of them. */
+export function hasLetterCategories(printed: readonly string[]): boolean {
+  return printed
+    .map((text) => cleanPrinted(text).toLowerCase())
+    .some((text) => /^\p{L}$/u.test(text) && !SUPPRESSED_LETTERS.has(text));
 }
 
 export function readPrintedValue(input: {
   categorical: boolean;
   cell: DataCell;
   language: string;
+  /** See `hasLetterCategories`. */
+  lettered?: boolean;
 }): PrintedValue {
   const { printed } = input.cell;
 
-  if (isSuppressed(printed)) {
+  if (isSuppressed({ lettered: input.categorical && Boolean(input.lettered), printed })) {
     return { status: "suppressed", value: null };
   }
 

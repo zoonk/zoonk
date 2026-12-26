@@ -23,6 +23,8 @@
     <string name="subscription_deletion_app_store">Deleting your account doesn’t cancel Plus from the App Store. Cancel it there.</string>
     <!-- The same, for Plus bought in Google Play. -->
     <string name="subscription_deletion_google_play">Deleting your account doesn’t cancel Plus from Google Play. Cancel it there.</string>
+    <!-- In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores. -->
+    <string name="subscription_deletion_store_unknown">Paying through the App Store or Google Play? Cancel there too.</string>
     <string name="subscription_free">Free</string>
     <!-- [billing-period] Paying every month, beside “Yearly”. -->
     <string name="subscription_monthly">Monthly</string>

@@ -235,8 +235,6 @@ class MockRunnerViewModel(
         val current = run.value
         val question = current.question ?: return
         if (current.pending || current.timeUp) return
-        unsavedText = null
-        saveText()
         val draft = withTimeSpent(question.itemId)
         persist(draft.copy(unsure = !draft.unsure).nextEdit())
     }
@@ -295,13 +293,15 @@ class MockRunnerViewModel(
                             }
 
                             PlayOutcome.UsedUp -> {
+                                run.update { it.copy(view = it.view.withPlayed(setId, Int.MAX_VALUE)) }
                                 false
                             }
                         }
                     }
 
-                    // One the server couldn't count keeps playing.
+                    // One the server couldn't count keeps playing, counted here.
                     is MutationResult.Failed, MutationResult.Obsolete -> {
+                        run.update { it.copy(view = it.view.withPlayed(setId, it.played(setId) + 1)) }
                         true
                     }
                 }
@@ -609,7 +609,9 @@ class MockRunnerViewModel(
         unsent?.saveDebounced((queue.pending + listOfNotNull(unsavedText)).associateBy(MockDraft::itemId).values.toList())
     }
 
+    /** A draft holds the text typed so far, so the save typing left waiting is dropped, not sent after it. */
     private fun persist(draft: MockDraft) {
+        if (unsavedText?.itemId == draft.itemId) unsavedText = null
         run.update { it.copy(drafts = it.drafts + (draft.itemId to draft)) }
         queue.add(draft)
     }
@@ -685,12 +687,18 @@ class MockRunnerViewModel(
 
     private fun isLastQuestionExpired(view: MockExam): Boolean {
         val current = view.current ?: return false
+        val reached = current.resume.toInt()
         val seconds =
-            view.sections
-                .firstOrNull { it.index == current.section }
-                ?.navigation
-                ?.itemSeconds
-                ?.toInt()
+            SectionMoves
+                .of(
+                    navigation = view.sections.firstOrNull { it.index == current.section }?.navigation,
+                    answered = false,
+                    position = reached,
+                    reached = reached,
+                    total = current.questions.size,
+                    changed = emptySet(),
+                    changesLeft = null,
+                ).itemSeconds
         val last = current.questions.lastOrNull()?.itemId ?: return false
         val draft = current.drafts.firstOrNull { it.itemId == last }
         return seconds != null && (draft?.durationMs ?: 0) >= seconds * 1000L

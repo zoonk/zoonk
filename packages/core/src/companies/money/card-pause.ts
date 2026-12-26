@@ -1,4 +1,4 @@
-import { type BrandPeriod, type TransactionClient, eq, tables } from "@zoonk/db";
+import { type BrandPeriod, type TransactionClient, asc, eq, tables } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { inTurn } from "../../_utils/in-turn";
@@ -78,7 +78,7 @@ export async function addStripePauses(
 
   const months = await tx.query.brandPeriods.findMany({
     columns: { closedAt: true, id: true, pauses: true, startsAt: true },
-    orderBy: { startsAt: "asc" },
+    orderBy: (row) => [asc(row.startsAt), asc(row.id)],
     where: { subscriptionId },
   });
 

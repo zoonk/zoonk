@@ -163,7 +163,7 @@ export async function listTeamsForTools({
 
   const named = await db.query.organizations.findMany({
     columns: { id: true, name: true },
-    orderBy: { name: "asc" },
+    orderBy: (row) => [asc(row.name), asc(row.id)],
     where: { id: { in: people.map((person) => person.organizationId) } },
   });
 

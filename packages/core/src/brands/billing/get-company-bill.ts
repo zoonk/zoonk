@@ -6,6 +6,7 @@ import {
   type Subscription,
   count,
   db,
+  desc,
   eq,
   matching,
   sum,
@@ -15,7 +16,6 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { findCardToChange } from "../sites/subscription";
 import { toCents, toMonthCents, toWorkKey } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { COMPANY_PLAN, PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
@@ -23,6 +23,7 @@ import { askBilling } from "./ask-billing";
 import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "./bill-contract";
 import { isCompanyFull } from "./full-bills";
 import { listWaitingRewrites } from "./hold-approved-rewrite";
+import { findLiveSubscription } from "./live-subscription";
 
 function toPlanStatus(subscription: Subscription | undefined): CompanyPlanStatus {
   if (!subscription) {
@@ -129,13 +130,13 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
   cacheTag(brandTeamTag(actor.organizationId));
 
   const [live, last, period, terms] = await Promise.all([
-    findCardToChange(actor.organizationId),
+    findLiveSubscription(actor.organizationId),
     db.query.subscriptions.findFirst({
-      orderBy: (row, { desc, sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
+      orderBy: (row, { sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
       where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: actor.organizationId },
     }),
     db.query.brandPeriods.findFirst({
-      orderBy: { startsAt: "desc" },
+      orderBy: (row) => [desc(row.startsAt), desc(row.id)],
       where: { organizationId: actor.organizationId },
     }),
     readBillTerms(db, actor.organizationId),

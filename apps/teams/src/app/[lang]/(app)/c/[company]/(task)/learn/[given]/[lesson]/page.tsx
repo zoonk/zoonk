@@ -1,6 +1,6 @@
 import { LazyGivenLesson } from "@/components/lesson/lazy-given-lesson";
 import { LessonToCome } from "@/components/lesson/lesson-to-come";
-import { getGivenCourse, getGivenLesson } from "@/lib/my-learning";
+import { getGivenLesson, getLessonToCome } from "@/lib/my-learning";
 import { missing } from "@/lib/ready-or-missing";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
@@ -25,24 +25,14 @@ async function ToCome({
   givenId: string;
   lessonId: string;
 }) {
-  const course = await getGivenCourse({ company, givenId });
+  const lesson = await getLessonToCome({ company, givenId, lessonId });
 
-  const lesson =
-    course.status === "ready" ? course.data.lessons.find(({ id }) => id === lessonId) : null;
-
-  if (course.status !== "ready" || !lesson || lesson.isWritten) {
+  if (lesson.status !== "ready" || lesson.data.isWritten) {
     return missing();
   }
 
   return (
-    <LessonToCome
-      company={company}
-      courseTitle={course.data.title}
-      givenId={givenId}
-      isGoing={lesson.isGoing}
-      lessonId={lessonId}
-      title={lesson.title}
-    />
+    <LessonToCome company={company} givenId={givenId} lesson={lesson.data} lessonId={lessonId} />
   );
 }
 

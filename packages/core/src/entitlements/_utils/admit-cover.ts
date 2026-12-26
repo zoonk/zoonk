@@ -55,7 +55,16 @@ export function listOwnAsks({
 /** What a company set aside for this use of this person's, while its work goes on. */
 export function findOwnHold(
   db: TransactionClient,
-  { kind, targetId, userId }: OwnUse & { userId: string },
+  {
+    kind,
+    organizationId,
+    targetId,
+    userId,
+  }: OwnUse & {
+    /** Only on this company's bill, for whoever worked for another one before. */
+    organizationId?: string;
+    userId: string;
+  },
 ): Promise<BrandHold | null> {
   const { id, work } = toUsageHold({ kind, targetId });
 
@@ -63,6 +72,7 @@ export function findOwnHold(
     .findFirst({
       orderBy: { id: "desc" },
       where: {
+        ...(organizationId && { organizationId }),
         settledAt: { isNull: true },
         userId,
         workKey: { like: `${toWorkKey(work, `${id}:`)}%` },

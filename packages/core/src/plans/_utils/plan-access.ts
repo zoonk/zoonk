@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
-import { getAllowance } from "../../entitlements/get-allowance";
+import { readOwnExamPrep } from "../../entitlements/_utils/own-exam-prep";
 import { type PlanView } from "../plan-view-contract";
 
 export async function getPlanAccess({
@@ -18,6 +18,6 @@ export async function getPlanAccess({
     return { mocksRequirePlus: false };
   }
 
-  const allowance = await getAllowance(id);
-  return { mocksRequirePlus: !(allowance?.examPrep?.includesMockExams ?? false) };
+  const examPrep = await readOwnExamPrep(id);
+  return { mocksRequirePlus: !examPrep?.includesMockExams };
 }

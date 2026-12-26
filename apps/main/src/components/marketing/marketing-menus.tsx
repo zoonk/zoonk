@@ -1,17 +1,18 @@
-import { type MarketingSlug } from "@/lib/public/marketing-pages";
+import { type MarketingPlace } from "@/lib/public/marketing-place";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import {
-  type MarketingSection,
   type MenuGroup,
   type MenuItem,
   getMenuGroups,
   getMenuSolutions,
   getMenuTools,
+  getSolutionsMenuPages,
 } from "./marketing-menu-data";
+import { MenuChips } from "./menu-chips";
 import { ArtImage } from "./poster-art";
 
 const SOLUTIONS_MENU_ID = "solutions-menu";
@@ -125,19 +126,16 @@ function MenuPanel({
 
 /**
  * The laptop's menus: Solutions and Features open panels of small posters (the browser's popover
- * gives Escape, a press outside and focus return), Courses, Brands and Pricing are links. Every row is in the HTML, so search engines
- * and a visitor without scripts reach each page. The 404 has `menus={false}`: the root layout
- * sends it with every page for client navigations, so its rows would ride on every page.
+ * gives Escape, a press outside and focus return), Pricing and Download are links. Every row is in
+ * the HTML, so search engines and a visitor without scripts reach each page. The 404 has
+ * `menus={false}`: the root layout sends it with every page for client navigations, so its rows
+ * would ride on every page.
  */
 export async function MarketingNav({
   current,
   menus = true,
   section,
-}: {
-  current?: MarketingSlug;
-  menus?: boolean;
-  section?: MarketingSection;
-}) {
+}: MarketingPlace & { menus?: boolean }) {
   const t = await getExtracted("marketing");
   const pageKey = current ?? section ?? "page";
 
@@ -150,22 +148,24 @@ export async function MarketingNav({
         <Link className="st-nav-word" href="/features">
           {t("Features")}
         </Link>
-        <Link className="st-nav-word" href="/courses">
-          {t("Courses")}
-        </Link>
-        <Link className="st-nav-word" href="/brands">
-          {t("Brands")}
-        </Link>
         <Link className="st-nav-word" href="/pricing">
           {t("Pricing")}
+        </Link>
+        <Link className="st-nav-word" href="/download">
+          {t({
+            description:
+              "In the site's menu: opens the page to download the iPhone and Android apps.",
+            message: "Download",
+          })}
         </Link>
       </nav>
     );
   }
 
-  const [groups, solutions, tools] = await Promise.all([
+  const [groups, solutions, solutionsPages, tools] = await Promise.all([
     getMenuGroups(current),
     getMenuSolutions(current),
+    getSolutionsMenuPages(current),
     getMenuTools(current),
   ]);
 
@@ -178,6 +178,7 @@ export async function MarketingNav({
         <MenuPanel
           all={t("All solutions")}
           allHref="/solutions"
+          foot={<MenuChips className="ms-auto" links={solutionsPages} />}
           id={SOLUTIONS_MENU_ID}
           key={`solutions-${pageKey}`}
           label={t("Solutions")}
@@ -197,20 +198,7 @@ export async function MarketingNav({
         <MenuPanel
           all={t("All features")}
           allHref="/features"
-          foot={
-            <div aria-label={tools.title} className="st-mfoot-tools" role="group">
-              {tools.rows.map((row) => (
-                <Link
-                  aria-current={row.current ? "page" : undefined}
-                  className="st-chip"
-                  href={row.href}
-                  key={row.href}
-                >
-                  {row.name}
-                </Link>
-              ))}
-            </div>
-          }
+          foot={<MenuChips className="ms-auto" label={tools.title} links={tools.rows} />}
           id={FEATURES_MENU_ID}
           key={`features-${pageKey}`}
           label={t("Features")}
@@ -224,27 +212,23 @@ export async function MarketingNav({
       </span>
 
       <Link
-        aria-current={section === "courses" ? "page" : undefined}
-        className="st-nav-word"
-        href="/courses"
-      >
-        {t("Courses")}
-      </Link>
-
-      <Link
-        aria-current={section === "brands" ? "page" : undefined}
-        className="st-nav-word"
-        href="/brands"
-      >
-        {t("Brands")}
-      </Link>
-
-      <Link
         aria-current={section === "pricing" ? "page" : undefined}
         className="st-nav-word"
         href="/pricing"
       >
         {t("Pricing")}
+      </Link>
+
+      <Link
+        aria-current={section === "download" ? "page" : undefined}
+        className="st-nav-word"
+        href="/download"
+      >
+        {t({
+          description:
+            "In the site's menu: opens the page to download the iPhone and Android apps.",
+          message: "Download",
+        })}
       </Link>
     </nav>
   );

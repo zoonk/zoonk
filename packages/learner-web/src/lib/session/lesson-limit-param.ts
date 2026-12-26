@@ -52,7 +52,14 @@ function readOpeningLimit(value: string): LessonLimit | null {
   };
 }
 
-export function readLessonLimitParam(value: unknown): LessonLimit | null {
+/** A guest's limit is over once they have an account, though the address they come back to still has it. */
+export function readLessonLimitParam({
+  isGuest,
+  value,
+}: {
+  isGuest: boolean;
+  value: unknown;
+}): LessonLimit | null {
   if (typeof value !== "string") {
     return null;
   }
@@ -61,10 +68,11 @@ export function readLessonLimitParam(value: unknown): LessonLimit | null {
     case "free-day":
       return { status: "limitReached", tier: "free" };
     case "guest":
+      return isGuest ? { status: "limitReached", tier: "guest" } : null;
     case "plus":
-      return { status: "limitReached", tier: value };
+      return { status: "limitReached", tier: "plus" };
     case SIGN_UP_REQUIRED:
-      return { status: "signUpRequired" };
+      return isGuest ? { status: "signUpRequired" } : null;
     default:
       return readSlowDown(value) ?? readOpeningLimit(value);
   }

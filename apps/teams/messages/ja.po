@@ -886,6 +886,20 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "{company}に参加"
 
+#: src/app/[lang]/(app)/layout.tsx
+#: src/components/billing/limit-row.tsx
+#: src/components/billing/start-paying.tsx
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/(app)/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "通知"
+
 #. Title of the page that opens a company.
 #: src/app/[lang]/(app)/new/page.tsx
 #: src/components/company/already-open.tsx
@@ -1423,9 +1437,9 @@ msgid "{price} each, by the day"
 msgstr "1人あたり{price}、日割り"
 
 #: src/components/billing/bill-lines.tsx
-msgctxt "pvMUZm"
-msgid "New lessons and practice"
-msgstr "新しいレッスンと練習"
+msgctxt "r-n44p"
+msgid "New content and practice"
+msgstr "新しいコンテンツと練習"
 
 #. The first and last day of a company's month, on a list of its bills.
 #: src/components/billing/bill-lines.tsx
@@ -1502,9 +1516,9 @@ msgstr "上限を引き上げられるのはオーナーだけです。"
 
 #. Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.
 #: src/components/billing/limit-row.tsx
-msgctxt "0at53L"
-msgid "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
-msgstr "上限に達すると、新しいレッスン、新しい練習、レッスン中のサポートは翌月まで利用できません。日付が決まっているものやすでに始まっているものはそのまま続き、請求に加算されます。"
+msgctxt "4kS9Xj"
+msgid "At the limit, new content, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
+msgstr "上限に達すると、新しいコンテンツ、新しい練習、レッスン中のサポートは翌月まで利用できません。日付が決まっているものやすでに始まっているものはそのまま続き、請求に加算されます。"
 
 #: src/components/billing/limit-row.tsx
 msgctxt "PfW4AI"
@@ -1524,16 +1538,9 @@ msgstr "なし"
 
 #. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
 #: src/components/billing/limit-row.tsx
-msgctxt "7PrPdn"
-msgid "Full. New lessons and practice wait for next month."
-msgstr "上限に達しました。新しいレッスンと練習は来月から再開します。"
-
-#: src/components/billing/limit-row.tsx
-#: src/components/billing/start-paying.tsx
-#: src/components/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "閉じる"
+msgctxt "mqGTDw"
+msgid "Full. New content and practice wait for next month."
+msgstr "上限に達しました。新しいコンテンツと練習は来月から再開します。"
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1641,15 +1648,16 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "プランは{day}に終了します。"
 
+#. On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.
 #: src/components/billing/practice-rows.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "新しいレッスン"
+msgctxt "BjCf6E"
+msgid "New content"
+msgstr "新しいコンテンツ"
 
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
 #: src/components/billing/practice-rows.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
 msgstr "1レッスンあたり{price}、1回のみ"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
@@ -1806,9 +1814,7 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "{course}の準備ができました"
 
-#. A button. Has a lesson written that nobody has written yet.
 #: src/components/company/day-one.tsx
-#: src/components/lesson/lesson-to-come.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
 msgstr "準備する"
@@ -2405,6 +2411,7 @@ msgstr "作成元の文書"
 
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/courses/not-written.tsx
 msgctxt "s8j7nD"
 msgid "This couldn’t be written."
 msgstr "作成できませんでした。"
@@ -2831,6 +2838,21 @@ msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "ファイルを追加"
 
+#: src/components/courses/not-written.tsx
+msgctxt "NIafbP"
+msgid "It didn’t pass our checks, so nobody gets it."
+msgstr "Zoonkのチェックを通過しなかったため、誰にも配信されません。"
+
+#. Writes again what couldn't be written.
+#: src/components/courses/not-written.tsx
+#: src/components/courses/try-again.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/lesson-to-come.tsx
+#: src/components/practice/practice-chat.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
+
 #. What a law asks that a company's own copy of our course may not teach anymore, since somebody changed a lesson.
 #: src/components/courses/open-points-words.tsx
 msgctxt "RfxEjS"
@@ -2869,9 +2891,11 @@ msgstr "公式の文書はありません。すべてのレッスンの内容が
 
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #. [start-button] A button. On an invitation: opens the company's page and signs them in.
+#. [start-button] Button that starts a learning activity.
 #: src/components/courses/start-from.tsx
 #: src/components/given/given-course.tsx
 #: src/components/join/invitation-screen.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/path/month-today.tsx
 #: src/components/practice/join-screens.tsx
 #: src/components/practice/other-phone.tsx
@@ -2991,14 +3015,6 @@ msgstr "すでに始めた人は最後まで受講できます。それ以外の
 msgctxt "FB2h-I"
 msgid "{count, plural, one {# thing to fill in} other {# things to fill in}}"
 msgstr "{count, plural, other {入力が必要な項目：#件}}"
-
-#. Writes again what couldn't be written.
-#: src/components/courses/try-again.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/practice/practice-chat.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "もう一度試す"
 
 #. A button. Compares a course with the documents and rules a company gave for it, since nobody could before.
 #: src/components/courses/try-again.tsx
@@ -4693,23 +4709,21 @@ msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "ここでの学習内容は、個人のZoonkには表示されません"
 
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "57Hm5c"
+msgid "Writing your lesson"
+msgstr "レッスンを作成しています"
+
 #. Somebody asked for a lesson their company gave them, and it can't be written for now.
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "08NTwl"
 msgid "This lesson can’t be written for now. Tell whoever gave you the course."
 msgstr "このレッスンは今のところ作成できません。コースを割り当てた担当者に伝えてください。"
 
-#. Under a lesson's name while it's being written.
 #: src/components/lesson/lesson-to-come.tsx
-msgctxt "so_Ba8"
-msgid "Being written now. It opens by itself."
-msgstr "作成しています。完成すると自動で開きます。"
-
-#. Under a lesson's name: nobody has written it yet.
-#: src/components/lesson/lesson-to-come.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "未作成"
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "このレッスンはまだ準備ができていません"
 
 #. Title after answering the questions somebody missed on an earlier day.
 #: src/components/lesson/returns-player.tsx
@@ -9013,7 +9027,7 @@ msgctxt "6pmZhD"
 msgid "Made on {day}"
 msgstr "作成日：{day}"
 
-#. The days a file of training records covers.
+#. [days] The days a file of training records covers.
 #: src/components/required/proof-document.tsx
 msgctxt "-XbU74"
 msgid "from {from} to {to}"

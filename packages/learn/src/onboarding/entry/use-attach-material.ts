@@ -155,6 +155,7 @@ export function useAttachMaterial({
     words: string;
   }): boolean => {
     const wordsLength = words.length;
+    lastPasted.current = null;
 
     if (files.length > 0) {
       addFiles(files);

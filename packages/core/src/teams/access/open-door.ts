@@ -3,6 +3,7 @@ import {
   type SQL,
   type TransactionClient,
   and,
+  asc,
   count,
   max,
   min,
@@ -10,7 +11,7 @@ import {
   sum,
   tables,
 } from "@zoonk/db";
-import { type NewValues, type TeamsTable } from "@zoonk/db/teams-tables";
+import { type NewValues, type TeamsTable, findRelated, listKeys } from "@zoonk/db/teams-tables";
 import { closeWhere, isPlain, matching } from "./matching";
 
 type Tables = typeof tables;
@@ -207,21 +208,52 @@ export function groupRows(tx: TransactionClient): GroupRows {
       })
       .from(table)
       .where(condition)
-      .groupBy(...groups.map(([, column]) => column));
+      .groupBy(...groups.map(([, column]) => column))
+      .orderBy(...groups.map(([, column]) => column));
   };
 }
 
-/** Rows a read brings along are found by the same meaning as the ones it asks for. */
-function closeArgs({ where, with: along, ...args }: Args): Args {
+type Row = Record<string, AnyPgColumn>;
+
+function toList(sorted: unknown): unknown[] {
+  return Array.isArray(sorted) ? sorted : [sorted];
+}
+
+/**
+ * Two rows alike in what a list is sorted by come in either order, another one each time it's read. So every list ends on
+ * what no two rows have alike, and one nobody sorted comes as its rows were made.
+ */
+function endOrder(name: string, orderBy: unknown): unknown {
+  const keys = listKeys(name);
+
+  if (typeof orderBy === "function") {
+    return (row: Row, operators: unknown): unknown[] => [
+      ...toList(Reflect.apply(orderBy, undefined, [row, operators])),
+      ...keys.flatMap((key) => (row[key] ? [asc(row[key])] : [])),
+    ];
+  }
+
+  const given = isPlain(orderBy) ? orderBy : {};
+  const others = keys.filter((key) => !Object.hasOwn(given, key));
+  return { ...given, ...Object.fromEntries(others.map((key) => [key, "asc"])) };
+}
+
+type Asked = { isList: boolean; name: string };
+
+/** Rows a read brings along are found by the same meaning as the ones it asks for, and come in one order too. */
+function closeArgs({ isList, name }: Asked, { orderBy, where, with: along, ...args }: Args): Args {
   return {
     ...args,
+    ...((isList || orderBy !== undefined) && { orderBy: endOrder(name, orderBy) }),
     ...(where !== undefined && { where: isPlain(where) ? closeWhere(where) : where }),
     ...(along !== undefined && {
       with: isPlain(along)
         ? Object.fromEntries(
             Object.entries(along).map(([key, asked]) => [
               key,
-              isPlain(asked) ? closeArgs(asked) : asked,
+              asked === true || isPlain(asked)
+                ? closeArgs(findRelated(name, key), asked === true ? {} : asked)
+                : asked,
             ]),
           )
         : along,
@@ -235,8 +267,8 @@ export function openTable(tx: TransactionClient, name: TeamsTable): Runs {
   const reads = tx.query[name] as unknown as Runs;
 
   return {
-    findFirst: (args = {}) => reads.findFirst(closeArgs(args)),
-    findMany: (args = {}) => reads.findMany(closeArgs(args)),
+    findFirst: (args = {}) => reads.findFirst(closeArgs({ isList: false, name }, args)),
+    findMany: (args = {}) => reads.findMany(closeArgs({ isList: true, name }, args)),
   };
 }
 

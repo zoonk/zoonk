@@ -1,3 +1,4 @@
+import { stripWrappingQuotes } from "@zoonk/utils/string";
 import { z } from "zod";
 import { cleanMindMapText } from "./mind-map-schema";
 
@@ -18,7 +19,7 @@ export type MindMapRequestReading = z.infer<typeof mindMapRequestSchema>;
  * and only a shared topic keeps search terms or a public page.
  */
 export function normalizeMindMapRequest(raw: MindMapRequestReading): MindMapRequestReading {
-  const title = cleanMindMapText(raw.title).replaceAll(/^["'“”‘’]+|["'“”‘’]+$/gu, "");
+  const title = stripWrappingQuotes(cleanMindMapText(raw.title));
 
   if (raw.scope === "refused") {
     return { listable: false, scope: "refused", scopeLine: "", searchTerms: [], title: "" };

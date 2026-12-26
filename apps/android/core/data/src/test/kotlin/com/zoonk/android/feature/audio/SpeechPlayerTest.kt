@@ -327,6 +327,7 @@ class SpeechPlayerTest {
         override suspend fun play(
             file: File,
             rate: Float,
+            fromMs: Long,
             onStart: () -> Unit,
         ): PlaybackEnd {
             rates += rate

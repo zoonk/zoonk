@@ -71,7 +71,7 @@ export function UseRow({
   );
 }
 
-export function NewLessonsRow({ amount, currency }: { amount?: string; currency: BillCurrency }) {
+export function NewContentRow({ amount, currency }: { amount?: string; currency: BillCurrency }) {
   const t = useExtracted();
   const about = useEstimatedPrice(useAppLocale(), currency);
 
@@ -81,12 +81,18 @@ export function NewLessonsRow({ amount, currency }: { amount?: string; currency:
         <BookOpenIcon />
       </ListRowIcon>
       <ListRowContent>
-        <ListRowTitle>{t("New lessons")}</ListRowTitle>
+        <ListRowTitle>
+          {t({
+            description:
+              "On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.",
+            message: "New content",
+          })}
+        </ListRowTitle>
         <ListRowDescription>
           {t({
             description:
-              "Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.",
-            message: "{price} each, once",
+              "Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.",
+            message: "{price} a lesson, once",
             values: { price: about(TEAM_PRICES[currency].lesson) },
           })}
         </ListRowDescription>

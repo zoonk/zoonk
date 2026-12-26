@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsPerson, db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { ask, get } from "../_test-utils/ask-teams";
+import { invitePerson } from "../_test-utils/invite-person";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams } from "../access/run-teams-capability";
@@ -280,31 +281,11 @@ describe("a link in a group chat", () => {
   });
 });
 
-async function invite(world: TeamsWorld, attrs: Partial<TeamsPerson> = {}) {
-  const token = newToken();
-
-  const person = foundRow(
-    await world.db
-      .insert(tables.teamsPeople)
-      .values({
-        approvedAt: new Date(),
-        email: `noah-${randomUUID()}@finch.example`,
-        inviteDigest: digestToken(token),
-        inviteEndsAt: new Date("2099-01-01"),
-        name: "Noah Fischer",
-        ...attrs,
-      })
-      .returning(),
-  );
-
-  return { person, token };
-}
-
 describe("an invitation", () => {
   it("survives a mail scanner that opens it, signs one person in by a press, and works once", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
-    const { person, token } = await invite(world);
+    const { person, token } = await invitePerson(world);
 
     const opened = await signedInAs(null, () =>
       Promise.all([readInvitation(token), readInvitation(token)]),
@@ -374,7 +355,7 @@ describe("an invitation", () => {
       { ...forWhoeverJoins, dueInDays: 5, kind: "training", trainingId: world.refunds.trainingId },
     ]);
 
-    const { person, token } = await invite(world);
+    const { person, token } = await invitePerson(world);
     const opened = await signedInAs(null, () => readInvitation(token));
 
     expect(opened).toMatchObject({
@@ -390,7 +371,7 @@ describe("an invitation", () => {
   it("never opens an account its email already has, only its own sign-in does", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
-    const { person, token } = await invite(world);
+    const { person, token } = await invitePerson(world);
     const noah = await provenUser({ email: person.email ?? "" });
 
     await expect(signedInAs(null, () => acceptInvitation(token, "en"))).resolves.toStrictEqual({
@@ -406,8 +387,8 @@ describe("an invitation", () => {
   it("answers late ones, ones taken back and invented ones the same", async () => {
     const world = await makeTeamsWorld();
 
-    const late = await invite(world, { inviteEndsAt: new Date("2026-01-01") });
-    const gone = await invite(world, { leftOn: new Date("2026-01-01") });
+    const late = await invitePerson(world, { inviteEndsAt: new Date("2026-01-01") });
+    const gone = await invitePerson(world, { leftOn: new Date("2026-01-01") });
 
     const answers = await signedInAs(null, () =>
       Promise.all(
@@ -421,7 +402,7 @@ describe("an invitation", () => {
   it("waits for the first day of somebody who starts later", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);
-    const { token } = await invite(world, { firstDay: new Date("2099-01-04") });
+    const { token } = await invitePerson(world, { firstDay: new Date("2099-01-04") });
     const noah = await userFixture();
 
     const waits = { companyId: world.organizationId, status: "waits" };
@@ -433,7 +414,7 @@ describe("an invitation", () => {
     // Opened again, the same invitation still leads to the wait, never into a company that's closed to them.
     await expect(signedInAs(noah.id, () => readInvitation(token))).resolves.toStrictEqual(waits);
 
-    const again = await invite(world);
+    const again = await invitePerson(world);
 
     await expect(
       signedInAs(noah.id, () => acceptInvitation(again.token, "en")),

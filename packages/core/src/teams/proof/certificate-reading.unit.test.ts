@@ -51,4 +51,13 @@ describe(toCertificateReading, () => {
       "2025-11-03",
     );
   });
+
+  it.each([
+    ["山田 太郎", "山田太郎", null],
+    ["김민수", "김 민수", null],
+    ["山田 花子", "山田太郎", "山田 花子"],
+    ["佐々木", "佐々木", "佐々木"],
+  ])("reads %s on the paper of %s, however either writes the space", (person, name, otherName) => {
+    expect(toCertificateReading({ ...PAPER, person }, { ...NINA, name }).otherName).toBe(otherName);
+  });
 });

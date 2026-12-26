@@ -715,11 +715,11 @@ msgstr "W twoim planie"
 
 #. Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.
 #: src/_components/lesson-not-written-notice.tsx
+#: src/_components/list-load-error.tsx
 #: src/_components/question-actions.tsx
 #: src/_components/save-error.tsx
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
@@ -743,7 +743,6 @@ msgstr "W twoim planie"
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
 #: src/today/today-action.tsx
-#: src/today/today-week-added.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -896,6 +895,12 @@ msgstr "Uruchomienia kodu"
 msgctxt "limits.ZMuAWH"
 msgid "Uploads"
 msgstr "Wysłane pliki"
+
+#: src/_components/list-load-error.tsx
+#: src/completed-lessons/completed-lessons-view.tsx
+msgctxt "eFuLTR"
+msgid "Couldn’t load the list."
+msgstr "Nie udało się wczytać listy."
 
 #: src/_components/match-board.tsx
 msgctxt "hu7rTE"
@@ -2687,6 +2692,7 @@ msgstr "{time} · Poziom {level}"
 #: src/challenge/challenge-footer.tsx
 #: src/mock/mock-frame.tsx
 #: src/mock/mock-result-essays.tsx
+#: src/onboarding/setup-intro.tsx
 #: src/onboarding/steps/placement-screens.tsx
 #: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
@@ -3210,11 +3216,13 @@ msgid "Lessons you finish show up here, so you can do them again anytime."
 msgstr "Tu pojawią się ukończone lekcje, które możesz powtórzyć w każdej chwili."
 
 #: src/completed-lessons/completed-lessons-view.tsx
-#: src/country/country-picker.tsx
-#: src/today/today-week-added.tsx
-msgctxt "eFuLTR"
-msgid "Couldn’t load the list."
-msgstr "Nie udało się wczytać listy."
+#: src/missions/mission-done-layer.tsx
+#: src/ready-lessons/ready-lesson-list.tsx
+#: src/ready-lessons/ready-lessons-sheet.tsx
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "Wczytujemy"
 
 #. [feedback-topic] A question the learner can send.
 #. [feedback-topic] A kind of message on the Help page: a question about Zoonk.
@@ -3674,6 +3682,12 @@ msgstr "Kurs dla wersji {release}"
 msgctxt "9uOFF3"
 msgid "Overview"
 msgstr "Przegląd"
+
+#. Name of the first level of a course written for people who work in its field, such as doctors, where Beginner would read wrong
+#: src/course/use-level-name.ts
+msgctxt "eXbuB9"
+msgid "Essentials"
+msgstr "Podstawy"
 
 #: src/course/use-level-name.ts
 #: src/language/level-test/level-test-parts.tsx
@@ -6660,34 +6674,9 @@ msgid "Saved"
 msgstr "Zapisane"
 
 #: src/listening/listening-player.tsx
-msgctxt "jKT4no"
-msgid "Listen again as often as you like."
-msgstr "Możesz słuchać ponownie tyle razy, ile chcesz."
-
-#: src/listening/listening-player.tsx
-msgctxt "R9wLlc"
-msgid "The recording stopped before the end, so you can play it once more from the start."
-msgstr "Nagranie zatrzymało się przed końcem, więc możesz odtworzyć je jeszcze raz od początku."
-
-#: src/listening/listening-player.tsx
-msgctxt "xszPTB"
-msgid "You’ve used every play. Answer from what you heard."
-msgstr "Nie masz już odtworzeń. Odpowiedz na podstawie tego, co udało ci się usłyszeć."
-
-#: src/listening/listening-player.tsx
-msgctxt "U8nTz3"
-msgid "You can listen one more time."
-msgstr "Możesz posłuchać jeszcze raz."
-
-#: src/listening/listening-player.tsx
-msgctxt "GPsm_J"
-msgid "You hear it once, like in the exam. Read the questions first."
-msgstr "Usłyszysz nagranie raz, tak jak na egzaminie. Najpierw przeczytaj pytania."
-
-#: src/listening/listening-player.tsx
-msgctxt "ORdNHa"
-msgid "You hear it twice, like in the exam. Read the questions first."
-msgstr "Usłyszysz nagranie dwa razy, tak jak na egzaminie. Najpierw przeczytaj pytania."
+msgctxt "6BZTod"
+msgid "{elapsed} of {total}"
+msgstr "{elapsed} z {total}"
 
 #: src/listening/listening-player.tsx
 msgctxt "Nnf-Us"
@@ -6699,11 +6688,6 @@ msgstr "Odtwórz ponownie"
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Odtwórz nagranie"
-
-#: src/listening/listening-player.tsx
-msgctxt "JbOjXc"
-msgid "Playing"
-msgstr "Odtwarzanie"
 
 #: src/listening/listening-player.tsx
 #: src/questions/item-set-stimulus.tsx
@@ -6718,9 +6702,9 @@ msgid "Pause"
 msgstr "Wstrzymaj"
 
 #: src/listening/listening-player.tsx
-msgctxt "6BZTod"
-msgid "{elapsed} of {total}"
-msgstr "{elapsed} z {total}"
+msgctxt "JbOjXc"
+msgid "Playing"
+msgstr "Odtwarzanie"
 
 #: src/listening/listening-player.tsx
 msgctxt "Q8Ktbh"
@@ -6728,19 +6712,14 @@ msgid "The recording didn’t load. Check your connection and try again."
 msgstr "Nie udało się wczytać nagrania. Sprawdź połączenie z internetem i spróbuj ponownie."
 
 #: src/listening/listening-player.tsx
-msgctxt "Qq4qMa"
-msgid "Playing. It doesn’t pause, like in the exam."
-msgstr "Odtwarzamy nagranie. Tak jak na egzaminie nie można go wstrzymać."
+msgctxt "s3l7hx"
+msgid "You can’t play it again. A mock exam follows the real exam’s rules."
+msgstr "Nie możesz odtworzyć tego ponownie. Egzamin próbny odbywa się na takich samych zasadach jak prawdziwy egzamin."
 
 #: src/listening/listening-stimulus.tsx
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Tekst nagrania"
-
-#: src/listening/listening-stimulus.tsx
-msgctxt "IKiWjm"
-msgid "{count, plural, =0 {Questions on this recording (#)} one {Question on this recording (#)} other {Questions on this recording (#)}}"
-msgstr "{count, plural, =0 {Pytania do tego nagrania (#)} one {Pytanie do tego nagrania (#)} many {Pytania do tego nagrania (#)} other {Pytania do tego nagrania (#)}}"
 
 #: src/live-call/call-control.tsx
 msgctxt "9PtnbA"
@@ -7057,12 +7036,6 @@ msgstr "Na obrazku były błędy, więc pokazujemy mapę myśli w formie tekstu
 
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
-msgctxt "RIuQL5"
-msgid "Mind map"
-msgstr "Mapa myśli"
-
-#: src/mind-maps/mind-map-aside.tsx
-#: src/mind-maps/mind-map-row.tsx
 msgctxt "VzzYJk"
 msgid "Create"
 msgstr "Utwórz"
@@ -7088,9 +7061,9 @@ msgid "Shown as text"
 msgstr "W formie tekstu"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "ah8nSu"
-msgid "This takes a few minutes. You can leave; it’ll be here."
-msgstr "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
+msgctxt "RIuQL5"
+msgid "Mind map"
+msgstr "Mapa myśli"
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "gAZmi-"
@@ -7098,14 +7071,19 @@ msgid "Writing the lessons, then the mind map…"
 msgstr "Przygotowujemy lekcje, a potem mapę myśli…"
 
 #: src/mind-maps/mind-map-copy.ts
-msgctxt "c8RRHT"
-msgid "About half a minute. You can leave; it’ll be here."
-msgstr "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
+msgctxt "ah8nSu"
+msgid "This takes a few minutes. You can leave; it’ll be here."
+msgstr "To potrwa kilka minut. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "DSQIYK"
 msgid "Drawing the mind map…"
 msgstr "Rysujemy mapę myśli…"
+
+#: src/mind-maps/mind-map-copy.ts
+msgctxt "c8RRHT"
+msgid "About half a minute. You can leave; it’ll be here."
+msgstr "Około pół minuty. Możesz wyjść, a mapa będzie tu czekać."
 
 #: src/mind-maps/mind-map-copy.ts
 msgctxt "vT6voC"
@@ -11965,6 +11943,12 @@ msgctxt "lv_2Yj"
 msgid "{value} choose {base}"
 msgstr "{value} po {base}"
 
+#. Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "fPCL2L"
+msgid "composed with"
+msgstr "złożone z"
+
 #. Screen reader words for logical disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "Ntjkqd"
@@ -11977,11 +11961,23 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "podłoga z"
 
+#. [math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "AMoKX0"
+msgid "from {lower} to {upper}"
+msgstr "od {lower} do {upper}"
+
 #. Screen reader words for a remainder operation in a formula.
 #: src/rich-text/use-spoken-text.ts
 msgctxt "ePZxNT"
 msgid "modulo"
 msgstr "modulo"
+
+#. Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: "∑ over i".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "JfZl7J"
+msgid "over {lower}"
+msgstr "po {lower}"
 
 #. Screen reader words for a brace above a group in a formula.
 #: src/rich-text/use-spoken-text.ts
@@ -12012,6 +12008,12 @@ msgstr "{value} podkreślone"
 msgctxt "8YYiY6"
 msgid "unknown symbol"
 msgstr "nieznany symbol"
+
+#. Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: "∑ up to n".
+#: src/rich-text/use-spoken-text.ts
+msgctxt "4bIvhE"
+msgid "up to {upper}"
+msgstr "do {upper}"
 
 #. Screen reader words for exclusive disjunction in a formula.
 #: src/rich-text/use-spoken-text.ts

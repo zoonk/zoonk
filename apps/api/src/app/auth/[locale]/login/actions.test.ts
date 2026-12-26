@@ -7,6 +7,9 @@ import { sendVerificationOTPAction } from "./actions";
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
+/** Next's `cookies` throws outside a request. */
+vi.mock("../../_utils/code-email", () => ({ saveCodeEmail: async () => randomUUID() }));
+
 vi.mock("../../../../../../../packages/auth/src/plugins/otp", () => ({
   sendVerificationOTP: vi.fn(),
 }));

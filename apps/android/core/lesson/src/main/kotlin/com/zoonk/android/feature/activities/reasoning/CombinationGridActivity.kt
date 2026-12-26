@@ -91,9 +91,10 @@ val combinationGridRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { CombinationGridActivity(it) },
+        asksFirst = ::fillsGridFirst,
     )
 
-internal fun fillsGridFirst(content: ActivityStepContent): Boolean {
+private fun fillsGridFirst(content: ActivityStepContent): Boolean {
     val grid = (content as? CombinationGridContent)?.value ?: return false
     return grid.check !is InteractionCheckValue && CombinationGrid.of(grid.fields)?.isFillable == true
 }

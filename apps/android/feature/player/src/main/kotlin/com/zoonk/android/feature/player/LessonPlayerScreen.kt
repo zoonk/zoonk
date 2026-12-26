@@ -519,7 +519,9 @@ fun LessonPlayer(
                     spoken.value,
                     viewModel.practiceTakes[exercise.id],
                     viewModel::dispatch,
-                    { action, take, helped -> viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped) },
+                    speakPracticeModel(exercise.id, deferred?.runId, retried = state.original != null) { action, take, helped ->
+                        viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped)
+                    },
                     exits::close,
                     deferred?.runId,
                     backEnabled = screen?.canGoBack == true,

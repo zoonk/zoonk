@@ -1646,11 +1646,6 @@ msgid "{map} with {count} places to explore: {places}."
 msgstr "{map}에서 둘러볼 수 있는 장소 {count}곳: {places}."
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "cvHifG"
-msgid "This map can’t be shown. Continue to the next screen."
-msgstr "이 지도를 표시할 수 없어요. 다음 화면으로 넘어가세요."
-
-#: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
 msgstr "페이지를 불러오지 못했어요"
@@ -4311,9 +4306,9 @@ msgid "Asking questions needs a subscription"
 msgstr "질문하려면 구독이 필요해요"
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "0-TBnr"
-msgid "This lesson is no longer available."
-msgstr "이 레슨은 더 이상 이용할 수 없어요."
+msgctxt "mDOQMY"
+msgid "This conversation is no longer available."
+msgstr "이 채팅은 더 이상 이용할 수 없어요."
 
 #: src/questions/lesson-question-errors.tsx
 msgctxt "nYCYdK"

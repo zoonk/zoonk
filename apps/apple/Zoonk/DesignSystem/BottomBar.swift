@@ -424,7 +424,13 @@ enum WideBar {
 extension EnvironmentValues {
   /// Main's lg breakpoint, before the readable column narrows the bar. A single page of a
   /// spread and accessibility text keep the phone layout.
-  var isWideBar: Bool { windowWidth >= 1024 && !isPaneSplit && !stacksContent }
+  var isWideBar: Bool {
+    windowWidth >= 1024 && (!isPaneSplit || paneKeepsWideBar) && !stacksContent
+  }
+
+  /// A page with only facts beside it, as setup's, keeps a wide window's bar: its actions on one
+  /// line.
+  @Entry var paneKeepsWideBar = false
 }
 
 extension View {

@@ -1,6 +1,7 @@
 "use client";
 
 import { setLimitAction } from "@/lib/billing-actions";
+import { parseWrittenNumber } from "@zoonk/core/library/sources/written-numbers";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListRowButton,
@@ -51,7 +52,7 @@ function LimitForm({
   const [amount, setAmount] = useState(limitCents === null ? "" : String(limitCents / CENTS));
   const { pending, save } = useSave();
 
-  const cents = Math.round(Number(amount.replace(",", ".")) * CENTS);
+  const cents = Math.round((parseWrittenNumber(amount.replaceAll(/\s/gu, "")) ?? 0) * CENTS);
   const isAmount = Number.isSafeInteger(cents) && cents > 0;
   const isTooHigh = !canRaise && limitCents !== null && cents > limitCents;
   const symbol = money(0).replaceAll(/[\d.,\s]/gu, "");
@@ -88,7 +89,7 @@ function LimitForm({
                 description:
                   "Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.",
                 message:
-                  "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill.",
+                  "At the limit, new content, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill.",
               })}
         </p>
       </DrawerContent>
@@ -141,7 +142,7 @@ export function LimitRow({ isFull = false, ...limit }: Limit & { isFull?: boolea
               {t({
                 description:
                   "Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.",
-                message: "Full. New lessons and practice wait for next month.",
+                message: "Full. New content and practice wait for next month.",
               })}
             </ListRowDescription>
           )}

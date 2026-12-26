@@ -1,16 +1,22 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { settleHold } from "../../brands/billing/holds";
+import { MAX_LESSON_DRAFTS } from "../../library/generation/held-back-drafts";
+import { holdBackLessonDraft } from "../../library/generation/hold-back-lesson";
 import { ask, get } from "../_test-utils/ask-teams";
 import { makeCatalogCourse, takeLesson } from "../_test-utils/catalog-course";
 import { startPaying } from "../_test-utils/paying-team";
 import { readHolds } from "../_test-utils/teams-courses";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { give } from "../giving/give";
+import { seeLibraryCourse } from "../library/see-library-course";
 import { seeMyCourses } from "../today/see-my-courses";
+import { measureLibraryCourses } from "../trainings/find-library-chapters";
 import { takeLibraryCourse } from "../trainings/take-library-course";
+import { finishWaiting } from "../work/finish-waiting";
 import { settleLibraryEditions } from "../writing/settle-editions";
 import { seeCourse } from "./see-course";
+import { seeLessonToCome } from "./see-lesson-to-come";
 import { askForLesson } from "./write-ahead";
 
 const CHAPTERS = [
@@ -59,7 +65,17 @@ async function wholeCourse() {
     await settleLibraryEditions(lessonIds);
   };
 
-  return { ...course, finishWriting, giveTo, trainingId, workOf, world, writing };
+  const failWriting = async (lessonId: string) => {
+    const holds = await readHolds(world.organizationId);
+    await Promise.all(holds.map(({ id }) => settleHold(id)));
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "failed" })
+      .where(eq(tables.lessons.id, lessonId));
+  };
+
+  return { ...course, failWriting, finishWriting, giveTo, trainingId, workOf, world, writing };
 }
 
 async function listAsked({ organizationId }: TeamsWorld): Promise<(string | null)[]> {
@@ -118,7 +134,7 @@ describe("a whole course of Zoonk's, given at once", () => {
   });
 
   it("has the next lessons written as somebody gets there, once for everybody, whatever the limit says", async () => {
-    const { finishWriting, giveTo, lessonIds, workOf, world } = await wholeCourse();
+    const { failWriting, finishWriting, giveTo, lessonIds, workOf, world } = await wholeCourse();
     await finishWriting(lessonIds.slice(0, FIRST));
     await giveTo("nina", "priya");
     await world.db.update(tables.teamsCompanies).set({ aiLimitMicros: 1n });
@@ -137,13 +153,7 @@ describe("a whole course of Zoonk's, given at once", () => {
     expect(asked).toContain(lessonIds[FIRST]);
 
     // It failed: its hold ended and nothing was written. Whoever goes on asks again.
-    const holds = await readHolds(world.organizationId);
-    await Promise.all(holds.map(({ id }) => settleHold(id)));
-
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "failed" })
-      .where(eq(tables.lessons.id, foundRow(lessonIds[FIRST])));
+    await failWriting(foundRow(lessonIds[FIRST]));
 
     await take("nina", nina, two);
     const again = await listAsked(world);
@@ -194,7 +204,7 @@ describe("a whole course of Zoonk's, given at once", () => {
   });
 
   it("writes a lesson for whoever opens it, and for nobody it wasn't given to", async () => {
-    const { finishWriting, giveTo, lessonIds, workOf, world } = await wholeCourse();
+    const { failWriting, finishWriting, giveTo, lessonIds, workOf, world } = await wholeCourse();
     await finishWriting(lessonIds.slice(0, FIRST));
     await giveTo("nina");
     const [givenId = ""] = await workOf("nina");
@@ -202,6 +212,16 @@ describe("a whole course of Zoonk's, given at once", () => {
 
     const askAs = (persona: Persona) =>
       ask(world, { as: persona, capability: askForLesson, sent: { givenId, lessonId } });
+
+    const seeIt = () =>
+      get(world, { as: "nina", capability: seeLessonToCome, sent: { givenId, lessonId } });
+
+    await expect(seeIt()).resolves.toMatchObject({
+      canAsk: true,
+      isFailed: false,
+      isGoing: false,
+      title: "Filters",
+    });
 
     const setLimit = (aiLimitMicros: bigint | null) =>
       world.db.update(tables.teamsCompanies).set({ aiLimitMicros });
@@ -227,5 +247,64 @@ describe("a whole course of Zoonk's, given at once", () => {
 
     expect(asked.filter((id) => id === lessonId)).toHaveLength(1);
     expect(given.find((course) => course.givenId === givenId)).toMatchObject({ lessons: EVERY });
+    await expect(seeIt()).resolves.toMatchObject({ isGoing: true });
+
+    // Nothing is writing it anymore, so the page stops waiting and offers to try again.
+    await failWriting(foundRow(lessonId));
+
+    await expect(seeIt()).resolves.toMatchObject({ canAsk: true, isFailed: true, isGoing: false });
+  });
+
+  it("leaves out a lesson our checks set aside, and ends for whoever waited only for that one", async () => {
+    const { chapterIds, courseId, finishWriting, giveTo, lessonIds, workOf, world } =
+      await wholeCourse();
+
+    const last = lessonIds.at(-1) ?? "";
+    const others = lessonIds.slice(0, -1);
+    await finishWriting(others);
+    await giveTo("nina");
+    const [givenId = ""] = await workOf("nina");
+
+    for (const lessonId of others) {
+      // oxlint-disable-next-line no-await-in-loop -- One lesson after the other, as somebody takes them.
+      await takeLesson(world, { givenId, lessonId, persona: "nina" });
+    }
+
+    const readWork = () =>
+      world.db.query.teamsWorks.findFirst({ where: { id: givenId } }).then(foundRow);
+
+    await expect(readWork()).resolves.toMatchObject({ doneOn: null });
+
+    const [draft, runId] = [{ lessonId: last, model: "test/writer", problems: [] }, "its run"];
+
+    for (const _ of Array.from({ length: MAX_LESSON_DRAFTS })) {
+      // oxlint-disable-next-line no-await-in-loop -- One draft after the other.
+      await db
+        .update(tables.lessons)
+        .set({ contentRunId: runId, contentStatus: "running" })
+        .where(eq(tables.lessons.id, last));
+
+      // oxlint-disable-next-line no-await-in-loop -- One draft after the other.
+      await holdBackLessonDraft({ ...draft, workflowRunId: runId });
+    }
+
+    const { lessons } = await get(world, { as: "nina", capability: seeCourse, sent: { givenId } });
+
+    expect(lessons.map(({ id }) => id)).toStrictEqual(others);
+
+    await finishWaiting({ organizationId: world.organizationId });
+    const { doneOn } = await readWork();
+
+    expect(doneOn).not.toBeNull();
+
+    await expect(
+      get(world, { capability: seeLibraryCourse, sent: { chapterId: chapterIds[0] } }),
+    ).resolves.toMatchObject({
+      chapters: [{}, {}, { lessons: [{ title: "Charts" }, { title: "Tables" }] }],
+    });
+
+    const sizes = await measureLibraryCourses([courseId]);
+
+    expect(sizes.get(courseId)).toStrictEqual({ chapters: 3, lessons: EVERY - 1 });
   });
 });

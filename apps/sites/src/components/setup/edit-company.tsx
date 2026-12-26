@@ -26,6 +26,8 @@ export function EditCompany({
   const id = useId();
   const [name, setName] = useState(company.name);
   const [line, setLine] = useState(company.line);
+  // Saved empty, the line we found would come back.
+  const isComplete = Boolean(name.trim() && (line.trim() || !company.line));
 
   return (
     <FormSheet
@@ -34,7 +36,7 @@ export function EditCompany({
           <Button onClick={onClose} size="lg" type="button" variant="outline">
             {t("Cancel")}
           </Button>
-          <EnterButton disabled={!name.trim()} size="lg" type="submit">
+          <EnterButton disabled={!isComplete} size="lg" type="submit">
             {t("Save")}
           </EnterButton>
         </>

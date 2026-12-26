@@ -101,6 +101,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   seeLeaving: { input: () => ({}), isAboutTheirs: false },
   seeLesson: aboutLesson(),
   seeLessonFile: { input: () => ({ pathname: "images/nobody/none.webp" }), isAboutTheirs: false },
+  seeLessonToCome: aboutLesson(),
   seeMyCertificates: { input: () => ({}), isAboutTheirs: false },
   seeMyCourses: { input: () => ({}), isAboutTheirs: false },
   seeMyProofFolder: { input: () => ({}), isAboutTheirs: false },
@@ -138,6 +139,7 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
   },
   startMark: aboutLesson(({ refunds }) => ({
     attemptId: randomUUID(),
+    isKnown: false,
     round: 1,
     stepId: refunds.lessons[0]?.steps[1]?.id,
     version: 1,

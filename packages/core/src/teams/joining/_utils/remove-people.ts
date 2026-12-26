@@ -1,41 +1,14 @@
 import "server-only";
 import { type TransactionClient, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { readToday } from "../../people/_utils/read-today";
 import { endStays } from "../../people/stays";
+import { type Month, findMonthNow } from "./find-month-now";
 import { leaveTeams } from "./leave-teams";
 import { type Made } from "./list-contract";
 
 type Company = { now: Date; organizationId: string };
-
-type Month = { firstDay: Date; startsAt: Date; subscriptionId: string };
-
-/**
- * The month of its plan that today is in. A card's goes on in Stripe until the hour it was bought at, or until we hear
- * that another one began, and by then all of its days are over.
- */
-async function findMonth(
-  tx: TransactionClient,
-  { now, organizationId }: Company,
-): Promise<Month | null> {
-  const [plan, { timeZone, today }] = await Promise.all([
-    findLivePlan(tx, { now, organizationId, product: "teams" }),
-    readToday(systemDb(tx, organizationId), now),
-  ]);
-
-  if (!plan) {
-    return null;
-  }
-
-  const { endsAt, startsAt } = getPlanMonth(plan, now);
-  const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
-  const began = toDay(endsAt) <= today ? endsAt : startsAt;
-  return { firstDay: toDay(began), startsAt: began, subscriptionId: plan.id };
-}
 
 /** One that's over and not billed yet: whoever was there is on it, so their record has to stay until then. */
 async function hasMonthToBill(
@@ -100,7 +73,7 @@ export async function removePeople(
   });
 
   const personIds = neverCame.map(({ id }) => id).filter((id) => !proven.has(id));
-  const month = await findMonth(tx, { now, organizationId });
+  const month = await findMonthNow(tx, { now, organizationId });
 
   if (month) {
     await leaveMonth(db, { firstDay: month.firstDay, personIds });

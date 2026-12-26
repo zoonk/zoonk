@@ -118,26 +118,15 @@ function QuestionCard({ question }: { question: CheckpointQuestion }) {
 }
 
 function DuelRecording({ question }: { question: CheckpointQuestion }) {
-  const { checkpoint, duel } = useCheckpointScreen();
+  const { duel } = useCheckpointScreen();
   const { set } = question;
 
   if (!set?.listening) {
     return null;
   }
 
-  const onRecording = checkpoint.questions.filter((other) => other.set?.id === set.id);
-
   return (
-    <ItemSetStimulus
-      askedIn={checkpoint.blockId}
-      key={set.id}
-      questions={{
-        current: onRecording.findIndex((other) => other.itemId === question.itemId),
-        prompts: onRecording.map((other) => other.question),
-      }}
-      set={set}
-      transcript={duel.state.transcripts[set.id] ?? null}
-    />
+    <ItemSetStimulus key={set.id} set={set} transcript={duel.state.transcripts[set.id] ?? null} />
   );
 }
 

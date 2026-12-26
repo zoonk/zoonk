@@ -208,8 +208,8 @@ export default function CharactersPage() {
       <DocHeader title="Characters">
         How the buddy and the Trickster act: their parts move (eyes first, then the mouth, the head
         and the limbs, loose parts last), never the whole drawing at once. The rig is part of the
-        real components, and every act here plays in the product, once, where something happened
-        (Moments, below); everywhere else the characters hold still.
+        real components, and every act here but Surprise, kept for a reveal, plays in the product,
+        once, where something happened (Moments, below); everywhere else the characters hold still.
       </DocHeader>
 
       <DocSection
@@ -234,7 +234,7 @@ export default function CharactersPage() {
       </DocSection>
 
       <DocSection
-        intro="Each act, its length at 24 frames a second, and where it plays."
+        intro="Each act and its length at 24 frames a second. Where it plays: Moments, above."
         title="Acts"
       >
         <ActsTable />

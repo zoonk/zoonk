@@ -164,6 +164,7 @@ async function startNewEmulator({
       adbPath: toolchain.adbPath,
       avdName,
       environment: toolchain.environment,
+      onListed: bootSlot.release,
       serial,
     });
 

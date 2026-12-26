@@ -22,7 +22,7 @@ import { toJson } from "./_utils/to-json";
 import { type GivenLesson, type OpenedLesson, isLeft, isStrict } from "./given";
 import { inRound, openForChange } from "./play-lesson";
 import { holdOpenedPart } from "./start-course";
-import { askAhead, dropGone } from "./write-ahead";
+import { askAhead } from "./write-ahead";
 
 const PASS_EVERYTHING = 100;
 
@@ -165,8 +165,6 @@ export const finishLesson = defineOwnChange({
         })
         .where(eq(tables.teamsOwnParts.id, held.part.id));
     }
-
-    await dropGone(db, opened);
 
     const answer = work
       ? await finishWork(tx, {

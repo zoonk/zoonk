@@ -92,10 +92,12 @@ export function ChangesBar(props: BarProps) {
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
   const next = useNextLink(props);
+  const toPrice = useWritingPrice(props.cost);
   const { company, news, seen, trainingId } = props;
   const { isGoing, isUnchecked, took, waiting } = seen;
   const willTell = took !== null && took > 0;
-  const hasFailed = waiting.some(({ writing }) => writing === "failed");
+  const failed = waiting.filter(({ writing }) => writing === "failed").length;
+  const hasFailed = failed > 0;
   const isWaiting = !hasFailed && isUnchecked && !isGoing;
 
   if (waiting.length === 0) {
@@ -109,7 +111,7 @@ export function ChangesBar(props: BarProps) {
     );
 
   return (
-    <BottomBar>
+    <BottomBar note={hasFailed && toPrice(failed)}>
       <BottomBarActions
         secondary={
           <Button

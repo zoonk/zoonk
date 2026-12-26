@@ -36,7 +36,7 @@ async function moveTaught(
   const { doneOn, organizationId, source, startedOn, workId } = proof;
 
   const [open] = workId
-    ? await readOpenWorks(systemDb(tx, organizationId), { now, workIds: [workId] })
+    ? await readOpenWorks(systemDb(tx, organizationId), { now, tx, workIds: [workId] })
     : [];
 
   const lastHere = open && findLastDay({ ...open, work: { ...open.work, taughtOn: null } });

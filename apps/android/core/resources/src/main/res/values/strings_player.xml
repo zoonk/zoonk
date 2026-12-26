@@ -99,10 +99,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_your_answer">Your answer</string>
     <string name="player_write_your_answer">Write your answer</string>
 
-    <string name="player_not_written_title">This lesson isn’t ready yet</string>
-    <string name="player_get_it_ready">Prepare</string>
-    <string name="player_getting_lesson_ready">Getting your lesson ready</string>
-    <string name="player_lesson_ready">Your lesson is ready</string>
     <string name="player_wait_stopped">We couldn’t get this lesson ready</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="player_start_this_lesson">Start</string>
@@ -115,8 +111,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_phase_mark">Highlighting the key ideas</string>
     <!-- A step Zoonk shows while it prepares a lesson, saying what it is doing, like "Planning the lesson" and "Writing the lesson" before it. -->
     <string name="player_phase_draw">Drawing the pictures</string>
-    <string name="player_writing_note">It keeps going if you leave.</string>
-    <string name="player_start_note">Getting it ready takes a few minutes.</string>
     <!-- Heading over a lesson or review the learner can start now, while or instead of the lesson that isn't ready. -->
     <string name="player_ready_now">Ready to start now</string>
     <plurals name="player_review_ideas">

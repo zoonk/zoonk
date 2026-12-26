@@ -86,7 +86,7 @@ function DocumentRow({ company, document }: { company: string; document: Documen
       href={getDocumentPath({ company, documentId: id })}
     >
       <ListRowIcon>
-        {isReading && <Spinner />}
+        {isReading && <Spinner aria-hidden="true" />}
         {!isReading && problem && <CircleAlertIcon className="text-warning" />}
         {!isReading && !problem && <Icon />}
       </ListRowIcon>

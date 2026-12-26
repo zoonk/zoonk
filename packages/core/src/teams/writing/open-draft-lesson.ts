@@ -1,7 +1,7 @@
 import "server-only";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { type EarlierLesson, openWrittenLesson } from "../../brands/changes/approved-rewrites";
-import { systemDb } from "../access/system-db";
+import { forgetRead } from "./write-anew";
 
 /**
  * Internal workflow bridge: whoever had read the lesson read other words, so it's unread from the moment
@@ -20,30 +20,16 @@ export async function openDraftLesson({
     return null;
   }
 
-  const lesson = foundRow(
+  const { organizationId } = foundRow(
     await db.query.lessons.findFirst({
+      columns: { organizationId: true },
       where: { id: lessonId },
-      with: { homeChapter: { columns: { homeCourseId: true } } },
     }),
   );
 
-  const courseId = lesson.homeChapter?.homeCourseId;
-
-  if (!lesson.organizationId || !courseId) {
-    return earlier;
+  if (organizationId) {
+    await db.transaction((tx) => forgetRead(tx, { lessonIds: [lessonId], organizationId }));
   }
-
-  const client = systemDb(db, lesson.organizationId);
-  const editions = await client.query.teamsEditions.findMany({ where: { courseId } });
-
-  await Promise.all(
-    editions.map(({ id, readLessonIds }) =>
-      client
-        .update(tables.teamsEditions)
-        .set({ readLessonIds: readLessonIds.filter((read) => read !== lessonId) })
-        .where(eq(tables.teamsEditions.id, id)),
-    ),
-  );
 
   return earlier;
 }

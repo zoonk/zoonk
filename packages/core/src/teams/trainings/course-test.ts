@@ -14,6 +14,7 @@ import { getCourseTestKey } from "../../library/lessons/course-test/course-test-
 import { planCourseTest } from "../../library/lessons/course-test/course-test-spec";
 import { placeChapterLessonsInTransaction } from "../../library/lessons/place-chapter-lessons";
 import { systemDb } from "../access/system-db";
+import { OPENS } from "../lessons/_utils/set-aside";
 import { readTestWords } from "../required/_utils/law-lessons";
 import { type TeachableCourse, findTeachableCourse } from "./find-teachable-course";
 
@@ -49,6 +50,18 @@ export async function findCourseTest(
     : null;
 }
 
+/** Nobody can take it, and whoever began the course still has to pass it, so it's written again in its place. */
+async function findSetAsideTest(tx: TransactionClient, { courseId, organizationId }: OfCourse) {
+  return tx.query.lessons.findFirst({
+    columns: { id: true },
+    where: {
+      NOT: OPENS,
+      identityKey: getCourseTestKey({ id: courseId, organizationId }),
+      organizationId,
+    },
+  });
+}
+
 /** Whoever began a course with an earlier test finishes it, so it only gives its name up. */
 async function renameTest(tx: TransactionClient, { courseId, organizationId }: OfCourse) {
   const earlier = await findCourseTest(tx, { courseId, organizationId });
@@ -73,7 +86,13 @@ async function readTested(
   const [rows, points] = [
     await tx.query.lessons.findMany({
       where: { id: { in: lessons.map(({ id }) => id) } },
-      with: { skills: { limit: 1, orderBy: { createdAt: "asc" }, with: { skill: true } } },
+      with: {
+        skills: {
+          limit: 1,
+          orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+          with: { skill: true },
+        },
+      },
     }),
     await systemDb(tx, edition.organizationId).query.teamsPoints.findMany({
       orderBy: (row) => [asc(row.createdAt), asc(row.id)],
@@ -124,11 +143,21 @@ export async function makeCourseTest(
     return null;
   }
 
-  await renameTest(tx, { courseId, organizationId });
-
   const { about, title } = readTestWords(course.language);
 
   const spec = planCourseTest({ about, lessons: tested.map((one) => one.tested), title });
+  const setAside = await findSetAsideTest(tx, { courseId, organizationId });
+
+  if (setAside) {
+    await tx
+      .update(tables.lessons)
+      .set({ estimatedMinutes: spec.estimatedMinutes, spec, specStatus: "completed" })
+      .where(eq(tables.lessons.id, setAside.id));
+
+    return setAside.id;
+  }
+
+  await renameTest(tx, { courseId, organizationId });
 
   const { id } = foundRow(
     await tx

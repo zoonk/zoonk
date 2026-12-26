@@ -18,10 +18,7 @@ export async function sendFile({
   file: File;
   replaces?: string;
 }): Promise<Added> {
-  const pathname = await sendToStorage({
-    file,
-    openPlace: (fileName) => openUploadAction(company, fileName),
-  });
+  const pathname = await sendToStorage({ file, place: await openUploadAction(company, file.name) });
 
   return pathname ? addFileAction(company, { fileName: file.name, pathname, replaces }) : FAILED;
 }

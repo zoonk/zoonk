@@ -19,6 +19,7 @@ Each door says what answers it, and in brackets the functions that write. `plan-
 - **A day passes that our job hasn't acted on:** it counts from that midnight on the company's own calendar, for who may act, own, be next and be paid for (`still-here.ts`).
 - **Somebody with the company's work email asks to join one nobody runs:** the company is settled first, and so it is for a link and an invitation (`isClosedOnceSettled`), so a colleague only ever gets a closed one, with nothing of the old plan left. Then it's theirs at once, open, with a place of their own (`joinByDomain`). Of two at once, one owns it and the other waits for a yes.
 - **Somebody comes, leaves, comes back, is taken out, an import is undone:** a person's days on the open month (`openStay`, `openStays`, `openWaitingStays`, `bringBack`, `endStay`, `endStays`). Whoever an undone import added and never signed in wasn't there that month, also while the month before waits for its bill (`removePeople`). Once it's over nothing they do changes it, before or after its bill is made (`every-ending.test.ts`).
+- **Somebody let in by a link uses the invitation the company sent them too:** their two entries become one. A day both had is one person's from the month that's going on, and a month that's over stays as it was (`joinDays`).
 
 ## Our team
 
@@ -43,4 +44,5 @@ Each door says what answers it, and in brackets the functions that write. `plan-
 - **AI is used, or still runs as a month closes:** held before it starts, then on the plan's month, or its next one, or ours (`placeHolds`, `endHold`, `settleHold`, `settleHoldInWrite`, `releaseStaleHolds`, `chargeHold`, `settleFinishedLesson`).
 - **It's over:** closed once, with its people, and asked for once (`closePeriod`, `chargePeople`, `billPeriod`, `billContractPeriods`, `openContractMonths`).
 - **Our price or an exchange rate changes, or there's no rate:** a checkout and a contract keep their price, a month its rate, and none opens without one.
-- **Brands gives its page away or loses it:** its plan moves and ends (`moveBill`, `endPlanOfLostPage`).
+- **Brands gives its page away or loses it:** its plan moves and ends (`moveBill`, `endLostPlan`).
+- **Brands' page loses its last owner:** the admin who joined first owns it, or its plan ends with the month that's paid (`endWithPage`), and never a plan of Teams.

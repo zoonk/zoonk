@@ -1,3 +1,5 @@
+import { getTaughtRegion } from "@zoonk/utils/language-regions";
+
 export const GEMINI_LIVE_MODEL = "google/gemini-live-1";
 
 export type GeminiLiveVoice = { language: string; voice: string };
@@ -20,7 +22,9 @@ export function getGeminiLiveVoice(spoken: {
   language: string;
   region: string | null;
 }): GeminiLiveVoice {
-  const { language, region } = new Intl.Locale(spoken.language).maximize();
+  const spokenLocale = new Intl.Locale(spoken.language);
+  const { language, region: likelyRegion } = spokenLocale.maximize();
+  const region = spokenLocale.region ?? getTaughtRegion(language) ?? likelyRegion;
   const native = NATIVE_VOICES[`${language}-${spoken.region || region}`];
 
   if (native) {

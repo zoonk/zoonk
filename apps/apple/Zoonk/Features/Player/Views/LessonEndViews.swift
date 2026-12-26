@@ -978,11 +978,7 @@ extension LessonRunRefusal.Period {
   }
 }
 
-/// Main's `useWaitWords`: how a lesson's wait names it.
 enum LessonWaitWords {
-  static let notReady = LocalizedStringResource("This lesson isn’t ready yet", table: "Player")
-  static let gettingReady = LocalizedStringResource("Getting your lesson ready", table: "Player")
-  static let ready = LocalizedStringResource("Your lesson is ready", table: "Player")
   static let stopped = LocalizedStringResource(
     "We couldn’t get this lesson ready", table: "Player")
   static let start = LocalizedStringResource(
@@ -1036,8 +1032,9 @@ struct FirstLessonWaitView: View {
   }
 }
 
-/// Main's `LessonWaiting`: the lesson's description, how its writing stands, and something ready
-/// to do meanwhile. Only the learner asks for the lesson to be written: it runs AI.
+/// Main's `LessonStage`: a lesson nobody has written yet, drawn as Up next draws one, with Start,
+/// whose press writes it. The wait, a write that failed and a limit are the same screen. Only the
+/// learner asks for the lesson to be written: it runs AI.
 struct LessonWaitingView: View {
   let outline: LessonOutline
   let writing: LessonPlayerStore.LessonWriting
@@ -1045,137 +1042,106 @@ struct LessonWaitingView: View {
   var alternative: Components.Schemas.ReadyAlternative?
   /// The learner's active goal, whose clock the wait joins.
   var goalID: String?
-  var holding: WaitHolding?
   let write: () -> Void
 
   var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: 24) {
-        page
-        shownAlternative
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .listRowEdges()
-      .scenePadding(.vertical)
-    }
-    .readableColumn(680)
-    .bottomBar {
-      if holding == nil, writing == .notStarted {
-        Button(action: write) {
-          Text(
-            "Prepare", tableName: "Player")
+    StageList {
+      Section {
+        StopStageWords(
+          kind: .lesson, title: outline.title, line: line, failed: writing == .failed,
+          writing: isWriting ? (progress, progress.kind.name) : nil
+        )
+
+        if isWriting {
+          WritingSteps(wait: progress, name: progress.kind.name)
+            .listRowSeparator(.hidden, edges: .top)
         }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
+      }
+
+      notWritten
+
+      if let alternative, writing != .notStarted, writing != .written {
+        Section {
+          LessonWaitAlternative(alternative: alternative)
+        }
+      }
+    }
+    .bottomBar {
+      if isWriting {
+        // The lesson opens by itself, so the wait keeps only the button's room.
+        start.hidden()
+      } else if hasStart {
+        start
       }
     }
     .announcesStatus(notWrittenLine)
     .measuresWait(
-      surface: "lessonWait", contentKind: "lesson", isActive: writing == .writing || holding != nil,
-      goalID: goalID
-    )
+      surface: "lessonWait", contentKind: "lesson", isActive: writing == .writing, goalID: goalID)
   }
 
-  private var page: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      Text(outline.description)
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-
-      status
+  private var start: some View {
+    Button(action: write) {
+      if writing == .failed {
+        Text("Try again", tableName: "Player")
+      } else {
+        Text(LessonWaitWords.start)
+      }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
+    .disabled(isWriting)
+  }
+
+  private var isWriting: Bool { writing == .writing || writing == .written }
+
+  /// A limit's notice and a set-aside lesson's have their own way on, or none.
+  private var hasStart: Bool { writing == .notStarted || writing == .failed }
+
+  private var line: String? {
+    switch writing {
+    case .notStarted: outline.description
+    case .failed: String(localized: LessonWaitWords.stopped)
+    case .refused, .setAside, .writing, .written: nil
+    }
   }
 
   @ViewBuilder
-  private var status: some View {
-    switch (holding, writing) {
-    case (nil, .notStarted):
-      LessonNoticeText(
-        title: Text(LessonWaitWords.notReady), description: Text(Self.startTakesMinutes))
-    case (nil, .refused(let refusal)):
-      LessonUnavailableView(refusal: refusal, isNotice: true, retry: write)
-    case (nil, .setAside):
-      LessonNoticeText(title: Text(Self.setAsideTitle), description: Text(Self.setAsideLine))
-    case (nil, .failed):
-      Text(LessonWaitWords.stopped)
-        .typeStyle(.screenTitle)
-
-      // A run that reported a phase stopped there; otherwise it never got going.
-      GenerationTimeline(
-        wait: progress,
-        failure: progress.phases.contains(where: \.isReported) ? .generation : .notStarted,
-        act: write)
-    case (_?, _), (nil, .writing), (nil, .written):
-      VStack(alignment: .leading, spacing: 24) {
-        if holding == nil {
-          LessonNoticeText(
-            title: Text(LessonWaitWords.gettingReady), description: Text(Self.keepsGoing))
-        } else {
-          Text(LessonWaitWords.ready)
-            .typeStyle(.screenTitle)
+  private var notWritten: some View {
+    if case .refused(let refusal) = writing {
+      Section {
+        LessonUnavailableView(refusal: refusal, isNotice: true, retry: write)
+      }
+    } else if writing == .setAside {
+      Section {
+        StateMessage {
+          Label {
+            Text(Self.setAsideTitle)
+          } icon: {
+            Image(systemName: "exclamationmark.circle")
+          }
+        } description: {
+          Text(Self.setAsideLine)
         }
-
-        GenerationTimeline(
-          wait: holding == nil && writing == .writing ? progress : progress.finished)
       }
     }
   }
 
-  /// Until the lesson is ready.
-  private var shownAlternative: LessonWaitAlternative? {
-    guard let alternative, holding == nil, writing != .written else {
-      return nil
-    }
-
-    return LessonWaitAlternative(alternative: alternative)
-  }
-
   private var notWrittenLine: String? {
-    guard holding == nil else {
-      return nil
-    }
-
-    return switch writing {
+    switch writing {
     case .refused(let refusal): LessonUnavailableView(refusal: refusal) {}.said
     case .setAside:
       [String(localized: Self.setAsideTitle), String(localized: Self.setAsideLine)]
         .joinedSentences()
-    default: nil
+    case .failed: line
+    case .notStarted, .writing, .written: nil
     }
   }
-
-  private static let keepsGoing = LocalizedStringResource(
-    "It keeps going if you leave.", table: "Player")
-
-  private static let startTakesMinutes = LocalizedStringResource(
-    "Getting it ready takes a few minutes.", table: "Player")
 
   private static let setAsideTitle = LocalizedStringResource(
     "This lesson isn’t available", table: "Player")
 
   private static let setAsideLine = LocalizedStringResource(
     "Your plan goes on without it.", table: "Player")
-}
-
-/// Main's notice under a lesson's description: what happened in medium words, then its line.
-private struct LessonNoticeText: View {
-  let title: Text
-  let description: Text
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      title
-        .typeStyle(.screenTitle)
-        .foregroundStyle(Color(.foreground))
-
-      description
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .accessibilityElement(children: .combine)
-  }
 }
 
 /// Main's `Alternative`: a lesson that's written, or the reviews that are due, ready to do now.

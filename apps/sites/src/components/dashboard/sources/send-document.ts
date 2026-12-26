@@ -19,7 +19,13 @@ async function sendFile({
   file: File;
   use: DocumentUse;
 }) {
-  const pathname = await sendToStorage({ file, openPlace: createDocumentUploadAction });
+  const answer = await createDocumentUploadAction(file.name);
+
+  if (answer.status !== "ready") {
+    return { status: answer.status };
+  }
+
+  const pathname = await sendToStorage({ file, place: answer.upload });
 
   return pathname
     ? addDocumentFileAction({ documentId, fileName: file.name, pathname, use })

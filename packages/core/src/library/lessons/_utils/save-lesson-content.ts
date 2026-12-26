@@ -37,7 +37,6 @@ import { toStepData } from "./step-data";
 export type ScreenProvenance = LibraryProvenance & { sources: readonly SourceRead[] };
 
 export type LessonScreenToSave = {
-  citation?: { page: number | null; sourceId: string } | null;
   kind: StepKind;
   content: object;
   mathItem: ScreenMathItem | null;
@@ -58,10 +57,9 @@ async function writeScreens(
 ): Promise<number> {
   await assertLessonSourcesReadable(tx, {
     lessonId,
-    sourceIds: screens.flatMap(({ citation, provenance }) => [
-      ...(citation ? [citation.sourceId] : []),
-      ...provenance.sources.map((source) => source.sourceId),
-    ]),
+    sourceIds: screens.flatMap(({ provenance }) =>
+      provenance.sources.map((source) => source.sourceId),
+    ),
   });
 
   const questions = screens.map((screen) => ({
@@ -89,8 +87,6 @@ async function writeScreens(
     }),
     lessonId,
     position,
-    sourceId: screen.citation?.sourceId ?? null,
-    sourcePage: screen.citation?.page ?? null,
     staged,
     stagedItem: staged ? (questions[position]?.question ?? undefined) : undefined,
     version,

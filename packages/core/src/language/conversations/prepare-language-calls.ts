@@ -9,7 +9,7 @@ import { toProvenanceData } from "../../library/_utils/library-rows";
 import { type LanguageUnit } from "../units/language-units";
 import { findCheckpointUnit, toCheckpointScenarioUnit } from "./_utils/checkpoint-block";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
-import { toScenarioUnit } from "./_utils/conversation-scenario";
+import { checkedScenario, toScenarioUnit } from "./_utils/conversation-scenario";
 import {
   findSpeakingMockSetup,
   findWaitingSpeakingMock,
@@ -193,7 +193,7 @@ export async function writePersonalScenario({
 
   await db
     .update(tables.learnerCallScenarios)
-    .set({ ...toProvenanceData(provenance), content: data })
+    .set({ ...toProvenanceData(provenance), content: checkedScenario(data) })
     .where(matching.learnerCallScenarios({ generatedAt: { isNull: true }, id: draftId, userId }));
 
   return true;

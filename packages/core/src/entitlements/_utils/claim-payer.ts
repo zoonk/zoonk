@@ -11,6 +11,44 @@ import { type ClaimSubject } from "./find-sponsor";
 /** Drawn or named again under the same claim, which its company pays for again. */
 const RUNS_AGAIN = new Set<UsageKind>(["mindMap", "outline"]);
 
+export type ClaimedUse = { kind: UsageKind; targetId: string };
+
+/**
+ * What the company somebody works for set aside for a use it took, or sets aside again when that work starts over: a
+ * run ends its own hold, and a map that failed can be asked for again. A full limit doesn't stop what it took already.
+ */
+export async function findCoveredHold(
+  transaction: TransactionClient,
+  {
+    kind,
+    now,
+    organizationId,
+    subject,
+    targetId,
+    userId,
+  }: ClaimedUse & { now: Date; organizationId: string; subject?: ClaimSubject; userId: string },
+): Promise<string | null> {
+  const open = await findOwnHold(transaction, { kind, organizationId, targetId, userId });
+
+  if (open || !RUNS_AGAIN.has(kind)) {
+    return open?.id ?? null;
+  }
+
+  const again = await holdOwnAgain(transaction, {
+    costMicros: getEstimatedCostMicros({ generated: true, kind }),
+    goalId: subject?.goalId,
+    kind,
+    lessonId: subject?.lessonId,
+    now,
+    organizationId,
+    started: true,
+    targetId,
+    userId,
+  });
+
+  return again.status === "held" ? again.holdId : null;
+}
+
 /** The hold an earlier claim's work carries, whoever's bill it's on. */
 export async function findClaimHold({
   existing: { sponsorOrganizationId, targetId, userId },
@@ -31,27 +69,18 @@ export async function findClaimHold({
     return null;
   }
 
-  const hold =
-    (await findOwnHold(transaction, { kind, targetId, userId })) ??
-    (await findHold({ db: transaction, ...toUsageHold({ kind, targetId }) }));
+  const hold = await findHold({ db: transaction, ...toUsageHold({ kind, targetId }) });
 
-  if (hold || payerId !== sponsorOrganizationId || !RUNS_AGAIN.has(kind)) {
-    return hold?.id ?? null;
+  // What's shared has one hold for all, which may be another company's.
+  if (hold?.organizationId === sponsorOrganizationId) {
+    return hold.id;
   }
 
-  const again = await holdOwnAgain(transaction, {
-    costMicros: getEstimatedCostMicros({ generated: true, kind }),
-    goalId: subject?.goalId,
-    kind,
-    lessonId: subject?.lessonId,
-    now,
-    organizationId: payerId,
-    started: true,
-    targetId,
-    userId,
-  });
+  const use = { kind, organizationId: sponsorOrganizationId, targetId, userId };
 
-  return again.status === "held" ? again.holdId : null;
+  return payerId === sponsorOrganizationId
+    ? findCoveredHold(transaction, { ...use, now, subject })
+    : findOwnHold(transaction, use).then((own) => own?.id ?? null);
 }
 
 /**

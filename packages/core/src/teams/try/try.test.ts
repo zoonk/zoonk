@@ -156,6 +156,8 @@ describe("trying it before an account", () => {
     await expect(ask("stop harassment")).resolves.toMatchObject({ kind: "law" });
     await expect(ask("  calm   angry customers ")).resolves.toMatchObject({ kind: "practice" });
     await expect(ask("   ")).resolves.toBeNull();
+    await expect(ask("https://finch.example/training")).resolves.toBeNull();
+    await expect(ask("olga@finch.example")).resolves.toBeNull();
 
     expect(sortTeamNeed).not.toHaveBeenCalled();
 

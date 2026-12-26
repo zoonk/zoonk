@@ -4,6 +4,7 @@ import { seeLeaving } from "@zoonk/core/teams/leaving/see-leaving";
 import { seeReturns } from "@zoonk/core/teams/lessons/returns";
 import { seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { seeLesson } from "@zoonk/core/teams/lessons/see-lesson";
+import { seeLessonToCome } from "@zoonk/core/teams/lessons/see-lesson-to-come";
 import { seeMyCourses } from "@zoonk/core/teams/today/see-my-courses";
 
 export async function getMyCourses(company: string) {
@@ -27,6 +28,19 @@ export async function getGivenLesson({
 }) {
   "use cache: private";
   return askOwn(seeLesson, { company, input: { givenId, lessonId } });
+}
+
+export async function getLessonToCome({
+  company,
+  givenId,
+  lessonId,
+}: {
+  company: string;
+  givenId: string;
+  lessonId: string;
+}) {
+  "use cache: private";
+  return askOwn(seeLessonToCome, { company, input: { givenId, lessonId } });
 }
 
 export async function getLeaving(company: string) {

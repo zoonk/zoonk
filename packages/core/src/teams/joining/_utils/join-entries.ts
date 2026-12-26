@@ -1,0 +1,164 @@
+import "server-only";
+import { type TeamsPerson, type TransactionClient, eq, tables } from "@zoonk/db";
+import { matching } from "../../access/matching";
+import { type SystemDb, systemDb } from "../../access/system-db";
+import { giveRole } from "../../people/_utils/give-role";
+import { readToday } from "../../people/_utils/read-today";
+import { type OpenedStay, endStay, openStay } from "../../people/stays";
+import { giveBack, readHeld } from "../../people/what-they-held";
+import { countEarlier } from "../../work/count-earlier";
+import { giveMissing } from "../../work/give-missing";
+import { NO_INVITATION } from "../tokens";
+import { joinDays } from "./join-days";
+
+const ROLES = tables.teamsPeople.role.enumValues;
+
+type Entries = { gone: TeamsPerson; kept: TeamsPerson; now: Date; organizationId: string };
+
+/** Nobody was in a team before a yes, so what the link says counts from today. */
+async function joinTeams(db: SystemDb, { gone, kept, now }: Entries): Promise<void> {
+  const [teams, targets, { today }] = await Promise.all([
+    db.query.teamsGroupPeople.findMany({ where: { personId: gone.id } }),
+    db.query.teamsAssignmentTargets.findMany({ where: { personId: gone.id } }),
+    readToday(db, now),
+  ]);
+
+  if (teams.length > 0) {
+    await db
+      .insert(tables.teamsGroupPeople)
+      .values(
+        teams.map(({ groupId, joinedOn }) => ({
+          groupId,
+          joinedOn: gone.approvedAt ? joinedOn : today,
+          personId: kept.id,
+        })),
+      )
+      .onConflictDoNothing();
+  }
+
+  if (targets.length > 0) {
+    await db
+      .insert(tables.teamsAssignmentTargets)
+      .values(targets.map(({ assignmentId }) => ({ assignmentId, personId: kept.id })))
+      .onConflictDoNothing();
+  }
+}
+
+/** The name and the invitation are the ones the company sent, and what the entry that stays lacks comes from the other. */
+async function joinFacts(
+  db: SystemDb,
+  { gone, invited, kept, userId }: Entries & { invited: TeamsPerson; userId: string },
+): Promise<void> {
+  await db
+    .update(tables.teamsPeople)
+    .set({ ...NO_INVITATION, email: null, number: null, userId })
+    .where(eq(tables.teamsPeople.id, gone.id));
+
+  const away = kept.awayFrom ? kept : gone;
+  const buddy = kept.buddyId && kept.buddyId !== gone.id ? kept : gone;
+
+  await db
+    .update(tables.teamsPeople)
+    .set({
+      awayFrom: away.awayFrom,
+      awayUntil: away.awayUntil,
+      email: kept.email ?? gone.email,
+      firstDay: kept.firstDay ?? gone.firstDay,
+      importId: kept.importId ?? gone.importId,
+      inviteDigest: invited.inviteDigest,
+      inviteEndsAt: invited.inviteEndsAt,
+      inviteUsedAt: invited.inviteUsedAt,
+      language: kept.language ?? gone.language,
+      linkId: kept.linkId ?? gone.linkId,
+      name: invited.name,
+      number: kept.number ?? gone.number,
+      place: kept.place ?? gone.place,
+      userId,
+      ...(buddy.buddyId !== kept.id && { buddyId: buddy.buddyId, buddyUntil: buddy.buddyUntil }),
+    })
+    .where(eq(tables.teamsPeople.id, kept.id));
+}
+
+/** Like whoever left and joined again, one with something on its record stays behind the account. */
+async function removeEmpty(db: SystemDb, personId: string): Promise<void> {
+  const proofs = await db.$count(tables.teamsProofs, matching.teamsProofs({ personId }));
+
+  if (proofs === 0) {
+    await db
+      .delete(tables.teamsPeople)
+      .where(matching.teamsPeople({ id: personId, stays: false, works: false }));
+  }
+}
+
+/**
+ * Somebody has two entries: the one the company invited, and `mine`, which their account asked for by a link. It makes
+ * one of them, under the company's lock. The invited one stays while nobody had let the other in, since it has the
+ * role, the days and what was given. Once somebody did, theirs has what they've done there, so it's the one that stays.
+ */
+export async function joinEntries(
+  tx: TransactionClient,
+  {
+    invited,
+    mine,
+    now,
+    organizationId,
+    userId,
+  }: { invited: TeamsPerson; mine: TeamsPerson; now: Date; organizationId: string; userId: string },
+): Promise<OpenedStay> {
+  const db = systemDb(tx, organizationId);
+  const [gone, kept] = mine.approvedAt ? [invited, mine] : [mine, invited];
+  const entries = { gone, kept, now, organizationId };
+  const keptPerson = { now, organizationId, personId: kept.id };
+
+  const had = await db.query.teamsWorks.findMany({
+    columns: { assignmentId: true },
+    where: { personId: kept.id },
+  });
+
+  const held = await readHeld(tx, { now, organizationId, personId: gone.id });
+
+  // Their role goes on in the other entry, so nobody stops owning the company here.
+  await db
+    .update(tables.teamsPeople)
+    .set({ role: "learns", roleSince: null })
+    .where(eq(tables.teamsPeople.id, gone.id));
+
+  await endStay(tx, { now, organizationId, personId: gone.id });
+  const theirs = await held.finish();
+
+  await joinFacts(db, { ...entries, invited, userId });
+  await joinTeams(db, entries);
+
+  const role = ROLES.indexOf(gone.role) > ROLES.indexOf(kept.role) ? gone.role : kept.role;
+
+  if (role !== kept.role) {
+    await giveRole(db, { now, personId: kept.id, role });
+  }
+
+  const opened = await openStay(tx, keptPerson);
+  await joinDays(tx, { goneId: gone.id, keptId: kept.id, now, organizationId });
+  await countEarlier(tx, { ...keptPerson, userId });
+  await giveMissing(tx, { now, organizationId, personIds: [kept.id] });
+
+  const hadOf = new Set(had.map(({ assignmentId }) => assignmentId));
+
+  await giveBack(tx, {
+    held: {
+      ...theirs,
+      buddyOf: theirs.buddyOf.filter(({ id }) => id !== kept.id),
+      // A day somebody chose for the entry that stays is still theirs.
+      works: theirs.works.filter(({ assignmentId }) => !hadOf.has(assignmentId)),
+    },
+    organizationId,
+    personId: kept.id,
+  });
+
+  // A last day somebody set ahead stands. Whoever owns the company has none that nobody gave them as its owner.
+  await db
+    .update(tables.teamsPeople)
+    .set({ leavesOn: kept.leavesOn ?? (role === "owns" ? null : gone.leavesOn) })
+    .where(eq(tables.teamsPeople.id, kept.id));
+
+  await removeEmpty(db, gone.id);
+  return opened;
+}

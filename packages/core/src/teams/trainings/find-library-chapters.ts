@@ -1,13 +1,5 @@
 import "server-only";
-import {
-  type Filter,
-  type TransactionClient,
-  asc,
-  db,
-  eq,
-  getListedCourseWhere,
-  tables,
-} from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, getListedCourseWhere } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { toTerms } from "../../library/sources/material-pages";
@@ -23,13 +15,15 @@ export type LibraryChapter = {
   title: string;
 };
 
+const TAUGHT = { lesson: { setAsideAt: { isNull: true } } } satisfies Filter<"chapterLessons">;
+
 /** Only a chapter whose lessons are named, so whoever gives it knows what's in it. */
 const GIVEN = {
   homeCourse: {
     ...getListedCourseWhere({ targetLanguage: { isNull: true } }),
     organization: { slug: AI_ORG_SLUG },
   },
-  lessons: true,
+  lessons: TAUGHT,
   outlineStatus: "completed",
   visibility: "public",
 } satisfies Filter<"chapters">;
@@ -42,7 +36,7 @@ function hasTerm(term: string): Filter<"chapters"> {
       { title: contains },
       { description: contains },
       { homeCourse: { title: contains } },
-      { lessons: { lesson: { title: contains } } },
+      { lessons: { lesson: { ...TAUGHT.lesson, title: contains } } },
     ],
   };
 }
@@ -54,6 +48,7 @@ const CHAPTER_SELECT = {
     lessons: {
       columns: {},
       orderBy: { position: "asc" },
+      where: TAUGHT,
       with: {
         lesson: { columns: { contentStatus: true, estimatedMinutes: true, id: true, title: true } },
       },
@@ -113,13 +108,7 @@ export async function measureLibraryCourses(
     columns: { courseId: true },
     where: { chapter: GIVEN, courseId: { in: [...courseIds] } },
     with: {
-      chapter: {
-        columns: {},
-        extras: {
-          lessons: (row) =>
-            db.$count(tables.chapterLessons, eq(tables.chapterLessons.chapterId, row.id)),
-        },
-      },
+      chapter: { columns: {}, with: { lessons: { columns: { lessonId: true }, where: TAUGHT } } },
     },
   });
 
@@ -130,7 +119,7 @@ export async function measureLibraryCourses(
       courseId,
       {
         chapters: chapters.length,
-        lessons: chapters.reduce((sum, { chapter }) => sum + chapter.lessons, 0),
+        lessons: chapters.reduce((sum, { chapter }) => sum + chapter.lessons.length, 0),
       },
     ]),
   );

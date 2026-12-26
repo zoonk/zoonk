@@ -210,7 +210,7 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
             }),
             (from ?? to) &&
               t({
-                description: "The days a file of training records covers.",
+                description: "[days] The days a file of training records covers.",
                 message: "from {from} to {to}",
                 values: { from: day(from), to: day(to ?? madeOn) },
               }),

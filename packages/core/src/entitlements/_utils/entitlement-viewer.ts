@@ -18,10 +18,19 @@ export type EntitlementViewer = {
   isGuest: boolean;
   /** The one of `covers` that pays for what the viewer was read for. */
   payerId?: string;
-  /** The company paying for what this learner starts, in display reads only. */
-  sponsorId?: string;
   tier: EntitlementTier;
   userId: string;
+};
+
+/** What screens show. Writes read the plain viewer, afresh. */
+export type ShownViewer = EntitlementViewer & {
+  /**
+   * What decides a mock exam or a call: their own Plus, or a company they work for that covers it (`payerId`). The
+   * company whose page they're on pays for neither.
+   */
+  ownTier: EntitlementTier;
+  /** The company paying for what they start: the one whose page they're on, or `payerId`. */
+  sponsorId?: string;
 };
 
 type Subject = Parameters<typeof pickCover>[1]["subject"];
@@ -130,7 +139,7 @@ export async function getEntitlementViewerFor(
  * Display reads only; writes and workflow starts must use the fresh getEntitlementViewer check. Without a goal,
  * it's for the one they're on.
  */
-export async function readEntitlementViewer(goalId?: string): Promise<EntitlementViewer | null> {
+export async function readEntitlementViewer(goalId?: string): Promise<ShownViewer | null> {
   const session = await getLearnerSession();
 
   if (!session) {
@@ -142,7 +151,7 @@ export async function readEntitlementViewer(goalId?: string): Promise<Entitlemen
   const account = { ...(organizationId && { organizationId }), userId };
 
   if (session.user.isAnonymous) {
-    return { ...account, isGuest: true, tier: "guest" };
+    return { ...account, isGuest: true, ownTier: "guest", tier: "guest" };
   }
 
   const [subscription, covers, sponsor] = await Promise.all([
@@ -159,5 +168,11 @@ export async function readEntitlementViewer(goalId?: string): Promise<Entitlemen
   });
 
   const sponsorId = sponsor?.organizationId ?? viewer.payerId;
-  return { ...viewer, ...(sponsorId && { sponsorId }), tier: sponsor ? "plus" : viewer.tier };
+
+  return {
+    ...viewer,
+    ...(sponsorId && { sponsorId }),
+    ownTier: viewer.tier,
+    tier: sponsor ? "plus" : viewer.tier,
+  };
 }

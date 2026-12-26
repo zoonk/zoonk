@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { type BrowserContext, type Page } from "@playwright/test";
+import { type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, eq, matching, tables } from "../../../packages/db/src/index";
@@ -45,14 +45,18 @@ async function openPayingCompany({
   return opened;
 }
 
-test("somebody opens a company, and a colleague comes in by a link", async ({
+/** Noah Reyes asks to join by a link its owner just made, and waits on their phone. */
+async function askByLink({
+  address,
   baseURL,
   browser,
-  context,
   page,
-}) => {
-  const { address } = await openPayingCompany({ baseURL, context, page });
-
+}: {
+  address: string;
+  baseURL: string | undefined;
+  browser: Browser;
+  page: Page;
+}): Promise<Page> {
   await page.goto(`/c/${address}/people/link`);
   await page.getByRole("button", { name: "Make the link" }).click();
   const link = await page.getByText(/\/j\//u).innerText();
@@ -64,6 +68,47 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
   await colleague.getByRole("button", { name: "Ask to join" }).click();
 
   await expect(colleague).toHaveURL(/\/waiting/u);
+
+  return colleague;
+}
+
+/** Up to what the list isn't sure of, when there's anything. */
+async function pasteList(page: Page, { address, list }: { address: string; list: string }) {
+  await page.goto(`/c/${address}/people/add`);
+  await page.getByRole("textbox", { name: "Or paste their names" }).fill(list);
+  await page.getByRole("button", { name: "Continue" }).click();
+}
+
+async function addEveryone(page: Page) {
+  await page.getByRole("button", { name: "Add everyone" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+}
+
+/** What the email that leaves carries. */
+async function inviteByEmail(email: string): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+
+  await db
+    .update(tables.teamsPeople)
+    .set({
+      inviteDigest: createHash("sha256").update(token).digest("hex"),
+      inviteEndsAt: new Date("2099-01-01"),
+    })
+    .where(eq(tables.teamsPeople.email, email));
+
+  return token;
+}
+
+test("somebody opens a company, and a colleague comes in by a link", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { address } = await openPayingCompany({ baseURL, context, page });
+
+  const colleague = await askByLink({ address, baseURL, browser, page });
 
   await page.goto(`/c/${address}/people`);
   await page.getByRole("link", { name: "Noah Reyes wants to join" }).click();
@@ -119,36 +164,19 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   const { address } = await openPayingCompany({ baseURL, context, page });
 
   const email = `ivy-${uniqueTag()}@finch.example`;
-  await page.goto(`/c/${address}/people/add`);
-
-  await page
-    .getByRole("textbox", { name: "Or paste their names" })
-    .fill(`Ivy Stone, ${email}\nDan Cho\nDaniel Cho`);
-
-  await page.getByRole("button", { name: "Continue" }).click();
+  await pasteList(page, { address, list: `Ivy Stone, ${email}\nDan Cho\nDaniel Cho` });
 
   await expect(page.getByRole("heading", { name: "Is this the same person?" })).toBeVisible();
 
   await page.getByRole("radiogroup").getByText("Yes", { exact: true }).click();
-  await page.getByRole("button", { name: "Add everyone" }).click();
-
-  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await addEveryone(page);
 
   await page.goto(`/c/${address}/people`);
 
   await expect(page.getByRole("link", { name: /Ivy Stone/u })).toBeVisible();
   await expect(page.getByRole("link", { name: /Cho/u })).toHaveCount(1);
 
-  // What the email that leaves carries.
-  const token = randomBytes(32).toString("base64url");
-
-  await db
-    .update(tables.teamsPeople)
-    .set({
-      inviteDigest: createHash("sha256").update(token).digest("hex"),
-      inviteEndsAt: new Date("2099-01-01"),
-    })
-    .where(eq(tables.teamsPeople.email, email));
+  const token = await inviteByEmail(email);
 
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   const ivy = await phone.newPage();
@@ -173,4 +201,30 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   await ivy.goto(`/en/c/${address}/courses`);
 
   await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses$`, "u"));
+});
+
+test("somebody who waits for a yes comes in by the invitation, and stands in the list once", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { address } = await openPayingCompany({ baseURL, context, page });
+
+  const noah = await askByLink({ address, baseURL, browser, page });
+
+  const email = `noah-${uniqueTag()}@finch.example`;
+  await pasteList(page, { address, list: `Noah Reyes, ${email}\nDan Cho` });
+  await addEveryone(page);
+
+  await noah.goto(`/i/${await inviteByEmail(email)}`);
+  await noah.getByRole("button", { name: "Start" }).click();
+
+  await expect(noah.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+
+  await page.goto(`/c/${address}/people`);
+
+  await expect(page.getByRole("link", { name: /Dan Cho/u })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Noah Reyes/u })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Noah Reyes wants to join" })).toHaveCount(0);
 });

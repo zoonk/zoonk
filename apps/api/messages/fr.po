@@ -115,6 +115,17 @@ msgctxt "dqGyqS"
 msgid "Log in to Zoonk"
 msgstr "Connexion à Zoonk"
 
+#: src/app/auth/[locale]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Fermer"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/auth/[locale]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Notifications"
+
 #. Before someone signs up on a company's site, what the company gets to know. {company} is its name, like “Halden Bikes”.
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
@@ -338,6 +349,7 @@ msgstr "Ouvrir Zoonk"
 #. Button in an email to a company's owners. Opens the company's bill.
 #. Button in an email to a company's owner. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/brands/new-owner-email.ts
 #: src/lib/teams/bill-words.ts
 msgctxt "ib1gde"
 msgid "Open billing"
@@ -393,17 +405,36 @@ msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
 msgstr "La facture de {company} est bien plus élevée que le mois dernier"
 
+#. Email subject. {company} is the company whose learning site, its academy, this person now owns on Zoonk.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "RX2dYx"
+msgid "You now own the {company} academy"
+msgstr "Tu es maintenant propriétaire de l’académie de {company}"
+
+#. Email to someone who manages a company's academy, now its owner. The plan is the monthly subscription the company pays.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "6z7aYk"
+msgid "The last owner’s Zoonk account is closed, so the academy’s plan is now yours to manage. It still uses the card they added."
+msgstr "Le compte Zoonk de la personne qui était propriétaire est fermé. Tu peux maintenant gérer la formule de l’académie. La carte ajoutée est toujours utilisée."
+
+#. Email to someone who manages a company's academy, now its owner. The company doesn't pay for a plan yet.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "qhYhrD"
+msgid "The last owner’s Zoonk account is closed, so the academy’s team, web address and plan are now yours to manage."
+msgstr "Le compte Zoonk de la personne qui était propriétaire est fermé. Tu peux maintenant gérer l’équipe, l’adresse web et la formule de l’académie."
+
+#. Button in an email to a company's owners. Opens the courses we wrote for them.
+#: src/lib/brands/new-owner-email.ts
+#: src/lib/brands/setup-email.ts
+msgctxt "SKLK32"
+msgid "See your academy"
+msgstr "Voir votre académie"
+
 #. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
 #: src/lib/brands/setup-email.ts
 msgctxt "3HRWWL"
 msgid "We wrote your courses. Only you can see them until you go live."
 msgstr "Nous avons préparé vos cours. Vous seul pouvez les voir jusqu’à leur mise en ligne."
-
-#. Button in an email to a company's owners. Opens the courses we wrote for them.
-#: src/lib/brands/setup-email.ts
-msgctxt "SKLK32"
-msgid "See your academy"
-msgstr "Voir votre académie"
 
 #. Email subject. {company} is the company whose courses are written.
 #: src/lib/brands/setup-email.ts
@@ -945,9 +976,9 @@ msgstr "{company} approche de sa limite d’IA"
 
 #. Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.
 #: src/lib/teams/bill-words.ts
-msgctxt "yJEB5U"
-msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
-msgstr "Tu as fixé la limite à {limit} par mois. Les nouvelles leçons, les nouveaux exercices et l’aide dans les leçons attendront le mois prochain. Ce qui a une date commence quand même, et ce que les gens ont déjà commencé continue."
+msgctxt "s0MPwc"
+msgid "You set {limit} a month. New content, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
+msgstr "Tu as fixé la limite à {limit} par mois. Les nouveaux contenus, les nouveaux exercices et l’aide dans les leçons attendront le mois prochain. Ce qui a une date commence quand même, et ce que les gens ont déjà commencé continue."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/bill-words.ts

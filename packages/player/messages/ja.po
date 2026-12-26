@@ -1646,11 +1646,6 @@ msgid "{map} with {count} places to explore: {places}."
 msgstr "{map}。探索できる場所は{count}か所あります：{places}。"
 
 #: src/activities/map-explorer/map-explorer-activity.tsx
-msgctxt "cvHifG"
-msgid "This map can’t be shown. Continue to the next screen."
-msgstr "この地図は表示できません。次の画面に進んでください。"
-
-#: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "moTYVb"
 msgid "This page didn’t load"
 msgstr "このページを読み込めませんでした"
@@ -4311,9 +4306,9 @@ msgid "Asking questions needs a subscription"
 msgstr "質問するにはサブスクリプションへの登録が必要です"
 
 #: src/questions/lesson-question-errors.tsx
-msgctxt "0-TBnr"
-msgid "This lesson is no longer available."
-msgstr "このレッスンは利用できなくなりました。"
+msgctxt "mDOQMY"
+msgid "This conversation is no longer available."
+msgstr "このチャットは利用できなくなりました。"
 
 #: src/questions/lesson-question-errors.tsx
 msgctxt "nYCYdK"

@@ -41,6 +41,51 @@ describe("numeric mistakes saved before replay payloads", () => {
     expect(matchesRecordedMathSource({ replay, snapshot: original })).toBe(true);
   });
 
+  it.each([
+    ["es", "$", "USD 1,234.50", "USD 987.60"],
+    ["fr", "$", "1 234,50 $US", "987,60 $US"],
+    ["pl", "zł", "zł 1234,5", "987,6 zł"],
+    ["tr", "₺", "₺ 1.234,5", "987,6 ₺"],
+  ])(
+    "in %s, still finds %s money saved as it used to be written",
+    (language, unit, price, paid) => {
+      const money = {
+        ...item,
+        content: {
+          ...item.content,
+          context: `A coat costs ${unit} {price}.`,
+          math: { ...discountMath, unit },
+          question: `A shirt costs ${unit} {price} and is {discount}% off. How much do you pay?`,
+        },
+        language,
+      };
+
+      const recorded = withRecordedNumbers({
+        ...money.content,
+        language,
+        values: { discount: 20, price: 1234.5 },
+      });
+
+      const saved = {
+        answer: null,
+        correctAnswer: paid,
+        format: "numeric",
+        question: `A coat costs ${price}. A shirt costs ${price} and is 20% off. How much do you pay?`,
+      };
+
+      const source = { item: money, kind: "item" as const, math: recorded };
+
+      expect(matchesMistakeSource({ replay: source, snapshot: saved })).toBe(true);
+
+      expect(
+        matchesMistakeSource({
+          replay: source,
+          snapshot: { ...saved, correctAnswer: paid.replace("987", "988") },
+        }),
+      ).toBe(false);
+    },
+  );
+
   it("keeps an old mock's separate context attached to its question", () => {
     const snapshot = {
       ...original,

@@ -4,7 +4,7 @@ import { type AnswerDiffPart } from "../_components/answer-diff-parts";
 const UNSPACED =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 
-function isUnspaced(text: string): boolean {
+export function isUnspaced(text: string): boolean {
   return UNSPACED.test(text) && !/\s/u.test(text);
 }
 

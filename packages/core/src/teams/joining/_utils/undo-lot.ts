@@ -221,8 +221,16 @@ async function restoreTeams(
     made.joined.filter((member) => isBack(member)),
   );
 
+  // One that became another of the same person's since is gone, and nobody goes back to its teams.
+  const there = await db.query.teamsPeople.findMany({
+    columns: { id: true },
+    where: { id: { in: [...personIds] } },
+  });
+
+  const isThere = new Set(there.map(({ id }) => id));
+
   const rows = made.left
-    .filter((member) => isBack(member))
+    .filter((member) => isBack(member) && isThere.has(member.personId))
     .map((member) => ({ ...member, joinedOn: today }));
 
   if (rows.length > 0) {

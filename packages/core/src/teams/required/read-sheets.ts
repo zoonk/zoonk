@@ -82,7 +82,7 @@ export const readSheets = defineTeamsRead({
       .flatMap(([workId, what]) => (what === "sheet" ? [workId] : []))
       .slice(0, MOST);
 
-    const works = await readOpenWorks(systemDb(db, organizationId), { now, workIds });
+    const works = await readOpenWorks(systemDb(db, organizationId), { now, tx: db, workIds });
     const [first] = works;
 
     return {

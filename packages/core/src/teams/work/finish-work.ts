@@ -130,12 +130,20 @@ async function saveFinished(
   }: { now: Date; organizationId: string; read: OpenWork; saved: ReturnType<typeof toColumns> },
 ): Promise<string | null> {
   const { card, channels, facts, isFirstTime, parts, today, work } = read;
-  const { id: workId, training } = work;
+  const { id: workId, plannedMinutes, training } = work;
   const lastDay = findLastDay({ ...read, work: { ...work, ...saved } });
   const doneOn = (work.kind === "training" && lastDay) || today;
   const trainingVersion = work.trainingVersion ?? getVersionToday(work);
   const startedOn = earliest(saved.startedOn, doneOn);
-  const finished = { ...saved, doneOn, recordedOn: today, startedOn, trainingVersion };
+
+  const finished = {
+    ...saved,
+    doneOn,
+    plannedMinutes,
+    recordedOn: today,
+    startedOn,
+    trainingVersion,
+  };
 
   await systemDb(tx, organizationId)
     .update(tables.teamsWorks)
@@ -176,7 +184,7 @@ export async function finishWork(
   const { now, organizationId, workId } = asked;
 
   const [read] = (await holdWork(tx, asked))
-    ? await readOpenWorks(systemDb(tx, organizationId), { now, workIds: [workId] })
+    ? await readOpenWorks(systemDb(tx, organizationId), { now, tx, workIds: [workId] })
     : [];
 
   if (!read) {

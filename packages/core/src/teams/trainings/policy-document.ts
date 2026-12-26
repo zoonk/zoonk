@@ -41,7 +41,8 @@ export async function readPolicyDocument(
     where: { archivedAt: { isNull: true }, id: documentId, organizationId },
     with: {
       sources: {
-        orderBy: { source: { createdAt: "asc" } },
+        // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+        orderBy: { source: { createdAt: "asc" }, sourceId: "asc" },
         where: { source: { extractedText: { isNotNull: true }, replacedById: { isNull: true } } },
         with: { source: true },
       },

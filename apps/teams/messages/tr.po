@@ -886,6 +886,20 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "{company} ekibine katıl"
 
+#: src/app/[lang]/(app)/layout.tsx
+#: src/components/billing/limit-row.tsx
+#: src/components/billing/start-paying.tsx
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Kapat"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/(app)/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Bildirimler"
+
 #. Title of the page that opens a company.
 #: src/app/[lang]/(app)/new/page.tsx
 #: src/components/company/already-open.tsx
@@ -1423,9 +1437,9 @@ msgid "{price} each, by the day"
 msgstr "Kişi başı {price}, gün hesabıyla"
 
 #: src/components/billing/bill-lines.tsx
-msgctxt "pvMUZm"
-msgid "New lessons and practice"
-msgstr "Yeni dersler ve alıştırmalar"
+msgctxt "r-n44p"
+msgid "New content and practice"
+msgstr "Yeni içerikler ve alıştırmalar"
 
 #. The first and last day of a company's month, on a list of its bills.
 #: src/components/billing/bill-lines.tsx
@@ -1502,9 +1516,9 @@ msgstr "Sınırı yalnızca bir sahip yükseltebilir."
 
 #. Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.
 #: src/components/billing/limit-row.tsx
-msgctxt "0at53L"
-msgid "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
-msgstr "Sınıra ulaşıldığında yeni dersler, yeni alıştırmalar ve ders içi yardım gelecek ayı bekler. Tarihi belli olan veya başlamış olan her şey deveder ve faturana eklenir."
+msgctxt "4kS9Xj"
+msgid "At the limit, new content, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
+msgstr "Sınıra ulaşıldığında yeni içerikler, yeni alıştırmalar ve ders içi yardım gelecek ayı bekler. Tarihi belli olan veya başlamış olan her şey devam eder ve faturana eklenir."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "PfW4AI"
@@ -1524,16 +1538,9 @@ msgstr "Yok"
 
 #. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
 #: src/components/billing/limit-row.tsx
-msgctxt "7PrPdn"
-msgid "Full. New lessons and practice wait for next month."
-msgstr "Doldu. Yeni dersler ve alıştırmalar gelecek ayı bekleyecek."
-
-#: src/components/billing/limit-row.tsx
-#: src/components/billing/start-paying.tsx
-#: src/components/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "Kapat"
+msgctxt "mqGTDw"
+msgid "Full. New content and practice wait for next month."
+msgstr "Doldu. Yeni içerikler ve alıştırmalar gelecek ayı bekleyecek."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1641,15 +1648,16 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "Paketin {day} tarihinde sona eriyor."
 
+#. On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.
 #: src/components/billing/practice-rows.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "Yeni dersler"
+msgctxt "BjCf6E"
+msgid "New content"
+msgstr "Yeni içerikler"
 
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
 #: src/components/billing/practice-rows.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
 msgstr "Ders başına {price}, tek seferlik"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
@@ -1806,9 +1814,7 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "{course} hazır"
 
-#. A button. Has a lesson written that nobody has written yet.
 #: src/components/company/day-one.tsx
-#: src/components/lesson/lesson-to-come.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
 msgstr "Hazırla"
@@ -2405,6 +2411,7 @@ msgstr "Kaynak belgeler"
 
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/courses/not-written.tsx
 msgctxt "s8j7nD"
 msgid "This couldn’t be written."
 msgstr "Bu hazırlanamadı."
@@ -2831,6 +2838,21 @@ msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "Dosya ekle"
 
+#: src/components/courses/not-written.tsx
+msgctxt "NIafbP"
+msgid "It didn’t pass our checks, so nobody gets it."
+msgstr "Kontrollerimizden geçmedi, bu yüzden kimseye gönderilmeyecek."
+
+#. Writes again what couldn't be written.
+#: src/components/courses/not-written.tsx
+#: src/components/courses/try-again.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/lesson-to-come.tsx
+#: src/components/practice/practice-chat.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Tekrar dene"
+
 #. What a law asks that a company's own copy of our course may not teach anymore, since somebody changed a lesson.
 #: src/components/courses/open-points-words.tsx
 msgctxt "RfxEjS"
@@ -2869,9 +2891,11 @@ msgstr "Resmî metin yok. Her dersin doğru olduğunu kontrol et."
 
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #. [start-button] A button. On an invitation: opens the company's page and signs them in.
+#. [start-button] Button that starts a learning activity.
 #: src/components/courses/start-from.tsx
 #: src/components/given/given-course.tsx
 #: src/components/join/invitation-screen.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/path/month-today.tsx
 #: src/components/practice/join-screens.tsx
 #: src/components/practice/other-phone.tsx
@@ -2991,14 +3015,6 @@ msgstr "Başlamış olanlar bitirebilir. Diğer herkes için kurs listeden kalka
 msgctxt "FB2h-I"
 msgid "{count, plural, one {# thing to fill in} other {# things to fill in}}"
 msgstr "{count, plural, one {Doldurulacak # bilgi var} other {Doldurulacak # bilgi var}}"
-
-#. Writes again what couldn't be written.
-#: src/components/courses/try-again.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/practice/practice-chat.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Tekrar dene"
 
 #. A button. Compares a course with the documents and rules a company gave for it, since nobody could before.
 #: src/components/courses/try-again.tsx
@@ -4693,23 +4709,21 @@ msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "Burada yaptıkların orada görünmez"
 
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "57Hm5c"
+msgid "Writing your lesson"
+msgstr "Dersini hazırlıyoruz"
+
 #. Somebody asked for a lesson their company gave them, and it can't be written for now.
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "08NTwl"
 msgid "This lesson can’t be written for now. Tell whoever gave you the course."
 msgstr "Bu ders şimdilik hazırlanamıyor. Kursu sana atayan kişiye haber ver."
 
-#. Under a lesson's name while it's being written.
 #: src/components/lesson/lesson-to-come.tsx
-msgctxt "so_Ba8"
-msgid "Being written now. It opens by itself."
-msgstr "Şu anda hazırlanıyor. Kendiliğinden açılacak."
-
-#. Under a lesson's name: nobody has written it yet.
-#: src/components/lesson/lesson-to-come.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "Henüz hazırlanmadı"
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "Bu ders henüz hazır değil"
 
 #. Title after answering the questions somebody missed on an earlier day.
 #: src/components/lesson/returns-player.tsx
@@ -9013,7 +9027,7 @@ msgctxt "6pmZhD"
 msgid "Made on {day}"
 msgstr "Hazırlandığı tarih: {day}"
 
-#. The days a file of training records covers.
+#. [days] The days a file of training records covers.
 #: src/components/required/proof-document.tsx
 msgctxt "-XbU74"
 msgid "from {from} to {to}"

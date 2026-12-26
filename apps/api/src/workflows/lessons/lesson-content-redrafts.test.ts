@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { openSetAsideOf } from "@zoonk/core/library/lessons/redraft-set-aside-lesson";
 import { db, foundRow } from "@zoonk/db";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -10,6 +12,7 @@ import {
   chapterLessonFixture,
   heldBackDraftFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -130,6 +133,32 @@ describe("lesson content redrafts", () => {
     expect(planItem).toBeUndefined();
 
     expect(getStreamedEvents().at(-1)).toMatchObject({ status: "error", step: "workflowError" });
+  });
+
+  it("leaves a company's own as it is once it's set aside, until the company asks for it again", async () => {
+    const { id: organizationId } = await organizationFixture();
+    const { lesson } = await plannedLesson({ organizationId, visibility: "private" });
+    const { id: lessonId } = lesson;
+    mockDrafts(3);
+    await lessonContentWorkflow({ lessonId });
+    vi.mocked(writeLessonDraft).mockClear();
+
+    await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({
+      status: "heldBack",
+    });
+
+    expect(writeLessonDraft).not.toHaveBeenCalled();
+
+    const openFor = (company: string) =>
+      db.transaction((tx) =>
+        openSetAsideOf(tx, { lessonIds: [lessonId], organizationId: company }),
+      );
+
+    await expect(openFor(randomUUID())).resolves.toStrictEqual([]);
+    await expect(openFor(organizationId)).resolves.toStrictEqual([lessonId]);
+    await expect(lessonContentWorkflow({ lessonId })).resolves.toMatchObject({ status: "ready" });
+
+    expect(writeLessonDraft).toHaveBeenCalledOnce();
   });
 
   it("sets a private lesson aside once its fix passes leave it held back, with no fresh draft", async () => {

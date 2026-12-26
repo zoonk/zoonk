@@ -111,7 +111,7 @@ const CONTACT_COLUMNS = new Set(["contato", "contacto", "contatto", "kontakt"]);
 const JOINED_PERSON_WORD =
   /名|姓|様|氏|顧客|送信者|依頼者|担当者|リクエスタ|ユーザー|이름|성명|고객|보낸|요청자|신청자|문의자|작성자|담당자|사용자/u;
 
-const CONTACT = /(?:https?:\/\/|www\.)\S+|\S*@\S*/giu;
+export const CONTACT = /(?:https?:\/\/|www\.)\S+|\S*@\S*/giu;
 /** An order, invoice or phone number. "2FA" and "error 404" say what the problem is, so they stay. */
 const LONG_NUMBER = /#\S*\p{N}\S*|\S*\p{N}(?:[^\s\p{N}]*\p{N}){3,}\S*/gu;
 
@@ -185,10 +185,13 @@ function findSubjects(rows: string[][]) {
 
 /** The same from questions someone typed or pasted, one on each line. */
 export function typedQuestions(text: string): { tickets: Ticket[]; total: number } | null {
-  const lines = text.split("\n").filter((line) => /\p{L}/u.test(line));
-  const tickets = lines.slice(0, SAMPLE).map((line) => ({ names: [], text: clean(line, []) }));
+  const questions = text
+    .split("\n")
+    .map((line) => clean(line, []))
+    .filter((question) => /\p{L}/u.test(question));
 
-  return tickets.length > 0 ? { tickets, total: lines.length } : null;
+  const tickets = questions.slice(0, SAMPLE).map((question) => ({ names: [], text: question }));
+  return tickets.length > 0 ? { tickets, total: questions.length } : null;
 }
 
 /**

@@ -418,7 +418,7 @@ struct CheckpointResultView: View {
     .sheet(isPresented: $showsReview) {
       if !answers.isEmpty {
         DetailsSheet(title: Text(CheckpointCopy.answers)) {
-          CheckpointReviewRows(load: load, answers: answers)
+          CheckpointReviewRows(load: load, answers: answers, state: state)
         }
       }
     }
@@ -465,14 +465,30 @@ struct CheckpointResultView: View {
 private struct CheckpointReviewRows: View {
   let load: CheckpointLoad
   let answers: [Components.Schemas.CheckpointReviewAnswer]
+  let state: CheckpointDuelState
 
   var body: some View {
+    ForEach(recordings, id: \.id) { set in
+      ItemSetStimulusView(
+        set: set, askedIn: load.checkpoint.blockId,
+        transcript: state.transcripts[set.id])
+    }
+
     ForEach(answers, id: \.itemId) { answer in
       if let question = load.questions.first(where: { $0.itemId == answer.itemId }) {
         CheckpointReviewRow(
           question: question, answer: answer,
           labels: load.trueFalseLabels)
       }
+    }
+  }
+
+  private var recordings: [PracticeItemSet] {
+    load.questions.reduce(into: []) { sets, question in
+      guard let set = question.set, set.listening != nil, state.verdicts[question.itemId] != nil,
+        !sets.contains(where: { $0.id == set.id })
+      else { return }
+      sets.append(set)
     }
   }
 }

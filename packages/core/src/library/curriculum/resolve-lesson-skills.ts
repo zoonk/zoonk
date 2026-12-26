@@ -18,6 +18,7 @@ import {
   type CurriculumScope,
   type GoalSkillRef,
 } from "./curriculum-scope";
+import { withFreeLessonKeys } from "./free-lesson-keys";
 
 type LessonSkillName = { name: string; description: string };
 
@@ -309,9 +310,13 @@ export async function storeScopeLessons({
 }) {
   const resolved = withResolutions(requested, resolutions);
 
-  const newLessons = resolved.flatMap(({ item, resolution }) =>
-    resolution.kind === "generate" ? [{ identityKey: resolution.identityKey, item }] : [],
-  );
+  const newLessons = await withFreeLessonKeys({
+    language: context.scope.language,
+    lessons: resolved.flatMap(({ item, resolution }) =>
+      resolution.kind === "generate" ? [{ identityKey: resolution.identityKey, item }] : [],
+    ),
+    runId: context.provenance.runId,
+  });
 
   const created = await createHomeChapterLessons({
     contentOwner: context.contentOwner,

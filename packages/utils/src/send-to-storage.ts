@@ -1,18 +1,16 @@
 type Place = { headers: Record<string, string>; pathname: string; url: string };
 
 /**
- * Sends a file from the browser straight to our storage, at the place our server opens for its name.
+ * Sends a file from the browser straight to our storage, at the place our server opened for its name.
  * Answers where it's kept, or null when it isn't.
  */
 export async function sendToStorage({
   file,
-  openPlace,
+  place,
 }: {
   file: File;
-  openPlace: (fileName: string) => Promise<Place | null>;
+  place: Place | null;
 }): Promise<string | null> {
-  const place = await openPlace(file.name);
-
   if (!place) {
     return null;
   }

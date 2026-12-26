@@ -41,6 +41,7 @@ import { explanationSet, itemRetire, itemUnretire } from "./practice";
 import { pronunciationSet } from "./pronunciation";
 import { stepSetOptions } from "./screen-options";
 import { stepSet } from "./screens";
+import { sharedGradeForget } from "./shared-grades";
 import {
   lessonSourcesSet,
   sourceNoticeSet,
@@ -95,6 +96,7 @@ export const FIX_HANDLERS = [
   stepDetachPicture,
   stepAttachPicture,
   explanationSet,
+  sharedGradeForget,
   itemRetire,
   itemUnretire,
   itemSet,
@@ -188,6 +190,9 @@ const PUBLIC_PAGE_MODELS: ReadonlySet<string> = new Set([
   "Product",
 ]);
 
+/** What people type at work is never kept with a grade, so a company that trains its people has none to delete. */
+const NEVER_KEPT_MODELS: ReadonlySet<string> = new Set(["SharedGrade"]);
+
 function toReader(scope: FixScope): Reader {
   return scope.kind === "company" ? scope.product : "staff";
 }
@@ -214,7 +219,8 @@ function isOpenTo({ audience, model }: FixHandler, reader: Reader): boolean {
     return audience !== "company";
   }
 
-  return audience !== "staff" && !(reader === "teams" && PUBLIC_PAGE_MODELS.has(model));
+  const isHidden = PUBLIC_PAGE_MODELS.has(model) || NEVER_KEPT_MODELS.has(model);
+  return audience !== "staff" && !(reader === "teams" && isHidden);
 }
 
 function listFixableModels(reader: Reader): FixableModels {

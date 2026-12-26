@@ -1,5 +1,10 @@
 import "server-only";
-import { type BrandBillNoticeKind, type BrandPeriod, type TransactionClient } from "@zoonk/db";
+import {
+  type BrandBillNoticeKind,
+  type BrandPeriod,
+  type TransactionClient,
+  desc,
+} from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
@@ -38,7 +43,7 @@ async function findMonth(
   const [plan, months] = await Promise.all([
     findLivePlan(db, { now, organizationId, product: "teams" }),
     db.query.brandPeriods.findMany({
-      orderBy: { startsAt: "desc" },
+      orderBy: (row) => [desc(row.startsAt), desc(row.id)],
       where: { closedAt: { isNull: true }, organizationId, startsAt: { lte: now } },
     }),
   ]);

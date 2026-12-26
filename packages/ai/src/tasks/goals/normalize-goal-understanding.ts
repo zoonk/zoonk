@@ -1,4 +1,5 @@
 import { isCountryCode } from "@zoonk/utils/countries";
+import { isCalendarDate } from "@zoonk/utils/date";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import {
@@ -14,7 +15,6 @@ const MAX_CHOICES = 4;
 const OPEN_QUESTION = { choices: [], question: "", route: "unclear" } satisfies GoalUnderstanding;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
 
 function cleanText(value: string | undefined): string | undefined {
   const text = value?.trim();
@@ -33,11 +33,7 @@ function cleanTexts(values: string[]): string[] | undefined {
 }
 
 function cleanTargetDate({ date, today }: { date: string; today: string }) {
-  if (!ISO_DATE_PATTERN.test(date) || Number.isNaN(Date.parse(date))) {
-    return;
-  }
-
-  return date > today ? date : undefined;
+  return isCalendarDate(date) && date > today ? date : undefined;
 }
 
 function cleanLanguageCode(code: string): string | undefined {

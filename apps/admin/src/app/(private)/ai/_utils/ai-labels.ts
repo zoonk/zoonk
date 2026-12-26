@@ -9,6 +9,7 @@ export const provenanceTableLabels: Record<ProvenanceTable, string> = {
   mediaAssets: "Pictures and clips",
   memoryFacts: "Memory facts",
   planChanges: "Plan changes",
+  sharedGrades: "Saved grades",
   skills: "Skills",
   sourceChangeNotices: "Source change notices",
   steps: "Lesson screens",

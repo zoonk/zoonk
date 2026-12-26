@@ -1,4 +1,4 @@
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import {
   type AnswerExplanation,
   type Filter,
@@ -15,7 +15,7 @@ export type AnswerExplanationTarget = { itemId: string } | { stepId: string };
 type Answer = string | { spoken: string };
 
 function explanationKey(answer: Answer): string {
-  return typeof answer === "string" ? normalizeTypedAnswer(answer) : `spoken:${answer.spoken}`;
+  return typeof answer === "string" ? toTypedAnswerKey(answer) : `spoken:${answer.spoken}`;
 }
 
 function getUniqueWhere({

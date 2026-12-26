@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, eq, tables } from "@zoonk/db";
+import { type TransactionClient, db, desc, eq, tables } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -61,7 +61,7 @@ export async function readCardPrice(
 
   const last = await tx.query.brandPeriods.findFirst({
     columns: { personCents: true },
-    orderBy: { startsAt: "desc" },
+    orderBy: (row) => [desc(row.startsAt), desc(row.id)],
     where: { subscriptionId },
   });
 

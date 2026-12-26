@@ -209,7 +209,7 @@ private struct ChanceSimulationView: View {
     let allCounts = ChanceModel.outcomeCounts(all)
     let first = allCounts.first?.outcome ?? 0
     let last = allCounts.last?.outcome ?? 1
-    let isBinary = last - first == 1
+    let isYesNo = ChanceModel.isSingleTry(fields.model)
     let peak = max(allCounts.map(\.count).max() ?? 1, 1)
     let bars = ChanceModel.outcomeCounts(shown).filter { $0.count > 0 }
     let hitTicks = allCounts.map(\.outcome).filter { ChanceModel.isHit(fields.model, $0) }
@@ -229,7 +229,7 @@ private struct ChanceSimulationView: View {
       AxisMarks(preset: .aligned, position: .bottom, values: ticks) { value in
         if let outcome = value.as(Int.self) {
           ChartsAxis.bottomLabel(value: Double(outcome)) {
-            if isBinary {
+            if isYesNo {
               ChanceModel.isHit(fields.model, outcome)
                 ? Text(
                   "Yes", tableName: "ActivitiesCharts", comment: "[chart-label] A run that hit")

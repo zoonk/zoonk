@@ -371,17 +371,27 @@ msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
 msgstr "相棒用のメガネと、トリックスターに勝つたびにもらえるメダル。"
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, a question, quoted whole: “I want to learn about “How small is an atom?””.
+#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title, quoted whole: “I want to learn about “How small is an atom?””.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
 msgctxt "mindMapMaker.tWUh3C"
 msgid "learn about “{title}”"
 msgstr "「{title}」について学ぶ"
 
-#. Written in the goal box under a finished mind map, after “I want to”, so the learner can build a study plan on the map's topic. {title} is the map's title.
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-msgctxt "mindMapMaker.k6e1HA"
-msgid "understand {title}"
-msgstr "{title}を理解する"
+#: src/components/brands/company-box.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "やりたいこと"
+
+#: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/page.tsx
 msgctxt "RIuQL5"
@@ -646,6 +656,12 @@ msgstr "アカウントを削除する"
 msgctxt "RpdJZF"
 msgid "For your security, log in again, then delete your account."
 msgstr "安全のため、もう一度ログインしてからアカウントを削除してください。"
+
+#. In the box that deletes an account, when we couldn't check how the person pays for Zoonk, if they do. Deleting the account doesn't stop a subscription bought in one of those stores.
+#: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
+msgctxt "oap2P3"
+msgid "Paying through the App Store or Google Play? Cancel there too."
+msgstr "App StoreまたはGoogle Playでお支払いの場合は、そちらでも解約してください。"
 
 #. Shown only to subscribers, in the box that deletes their account.
 #: src/app/[lang]/(app)/(settings)/settings/privacy/deletion-plus-notice.tsx
@@ -1543,9 +1559,9 @@ msgid "We couldn’t send a code. Try again."
 msgstr "コードを送信できませんでした。もう一度お試しください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.QNbzsf"
-msgid "Wait a minute, then ask for a new code."
-msgstr "1分待ってから、新しいコードをリクエストしてください。"
+msgctxt "approve.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "1分待ってから、もう一度お試しください。"
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx
@@ -2175,6 +2191,17 @@ msgctxt "1s-TYB"
 msgid "Join {company}?"
 msgstr "{company}に参加しますか？"
 
+#: src/app/[lang]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "通知"
+
 #: src/app/[lang]/m/[code]/page.tsx
 msgctxt "mindMapMaker.XZfQsi"
 msgid "A mind map shared with you"
@@ -2478,20 +2505,6 @@ msgstr "何かを作っていますか？<em>使い方を教えましょう。</
 msgctxt "publicGoal.mibtMa"
 msgid "Add a file or link"
 msgstr "ファイルまたはリンクを追加"
-
-#: src/components/brands/company-box.tsx
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "やりたいこと"
-
-#: src/components/brands/company-box.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "学習計画を作る"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3830,6 +3843,16 @@ msgctxt "marketing.2UV3ZI"
 msgid "A study plan from your own material."
 msgstr "自分の資料から学習計画を作成"
 
+#: src/components/marketing/marketing-menu-data.ts
+msgctxt "marketing.R85gsW"
+msgid "Courses"
+msgstr "コース"
+
+#: src/components/marketing/marketing-menu-data.ts
+msgctxt "marketing.jWfWEA"
+msgid "Brands"
+msgstr "ブランド"
+
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.tKMlOc"
@@ -3846,21 +3869,16 @@ msgstr "活用方法"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
-msgctxt "marketing.R85gsW"
-msgid "Courses"
-msgstr "コース"
-
-#: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-sheet.tsx
-msgctxt "marketing.jWfWEA"
-msgid "Brands"
-msgstr "ブランド"
-
-#: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.5Wwopw"
 msgid "Pricing"
 msgstr "料金"
+
+#. In the site's menu: opens the page to download the iPhone and Android apps.
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.5q3qC0"
+msgid "Download"
+msgstr "ダウンロード"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
@@ -4533,6 +4551,7 @@ msgstr "どの角度で投げるとボールが最も遠くまで飛ぶ？スラ
 
 #: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WNQ21J"
 msgid "A slider changes the discount and shows the bike’s new price."
 msgstr "スライダーを動かすと割引率が変わり、自転車の新しい価格が表示されます。"
@@ -6255,11 +6274,6 @@ msgctxt "marketing.L74rlu"
 msgid "A worked example that finds a percent change in three steps."
 msgstr "割合の変化を3つのステップで求める例題。"
 
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.MlLVai"
-msgid "A practice question on percent change, with three answers to choose from."
-msgstr "変化率についての練習問題です。3つの選択肢から答えを選びます。"
-
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.iUuqkG"
@@ -6687,6 +6701,11 @@ msgstr "再送信する"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.4TJvmu"
+msgid "Wait a minute, then try again."
+msgstr "1分待ってから、もう一度お試しください。"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.S3Jskc"

@@ -24,6 +24,6 @@ export async function readNeeds({
     return new Map();
   }
 
-  const open = await readOpenWorks(systemDb(db, organizationId), { now, workIds });
+  const open = await readOpenWorks(systemDb(db, organizationId), { now, tx: db, workIds });
   return new Map(open.map((one) => [one.work.id, listWorkNeeds(one)]));
 }

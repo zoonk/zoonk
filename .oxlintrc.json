@@ -661,7 +661,12 @@
         "packages/core/src/teams/giving/give-what-waited.ts",
         "packages/core/src/teams/is-alone.ts",
         "packages/core/src/teams/joining/_utils/add-lot.ts",
+        "packages/core/src/teams/joining/_utils/enter-invited.ts",
         "packages/core/src/teams/joining/_utils/find-by-domain.ts",
+        "packages/core/src/teams/joining/_utils/find-month-now.ts",
+        "packages/core/src/teams/joining/_utils/join-days.ts",
+        "packages/core/src/teams/joining/_utils/join-entries.ts",
+        "packages/core/src/teams/joining/_utils/open-mine.ts",
         "packages/core/src/teams/joining/_utils/people-who-answer.ts",
         "packages/core/src/teams/joining/_utils/invite-new-email.ts",
         "packages/core/src/teams/joining/_utils/remove-people.ts",
@@ -677,6 +682,7 @@
         "packages/core/src/teams/languages/write-language.ts",
         "packages/core/src/teams/lessons/_utils/own-part.ts",
         "packages/core/src/teams/lessons/finish-lesson.ts",
+        "packages/core/src/teams/lessons/go-on-without.ts",
         "packages/core/src/teams/lessons/read-needs.ts",
         "packages/core/src/teams/messages/message-facts.ts",
         "packages/core/src/teams/messages/owe-message.ts",
@@ -775,8 +781,8 @@
         "packages/core/src/teams/work/give-missing.ts",
         "packages/core/src/teams/writing/claim-free-course.ts",
         "packages/core/src/teams/writing/course-work.ts",
-        "packages/core/src/teams/writing/open-draft-lesson.ts",
         "packages/core/src/teams/writing/settle-editions.ts",
+        "packages/core/src/teams/writing/write-anew.ts",
         "packages/db/src/anonymous-records.ts",
         "packages/db/src/teams-tables.ts"
       ],
@@ -791,6 +797,15 @@
       "rules": { "zoonk/contract-rows": "off" }
     },
     {
+      "files": [
+        "packages/core/src/brands/billing/**",
+        "packages/core/src/companies/**",
+        "packages/core/src/contracts/**",
+        "packages/core/src/teams/**"
+      ],
+      "rules": { "zoonk/whole-order": "error" }
+    },
+    {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
       "rules": {
         "zoonk/contract-rows": "off",
@@ -800,7 +815,8 @@
         "zoonk/no-silent-catch": "off",
         "zoonk/teams-doors": "off",
         "zoonk/teams-matching": "off",
-        "zoonk/visible-mistakes": "off"
+        "zoonk/visible-mistakes": "off",
+        "zoonk/whole-order": "off"
       }
     },
     {

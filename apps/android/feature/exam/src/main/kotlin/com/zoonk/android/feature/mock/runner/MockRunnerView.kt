@@ -63,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.writingReport
 import com.zoonk.android.feature.feedback.ReportProblemMenu
@@ -122,7 +123,7 @@ internal fun MockRunnerView(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     current: MockExamCurrent,
-    audio: MockAudio,
+    speech: SpeechPlayer,
     onClose: () -> Unit,
 ) {
     val question = run.question ?: return
@@ -257,7 +258,7 @@ internal fun MockRunnerView(
                             Modifier.taskColumn().padding(vertical = if (passage || fold != null) 8.dp else 24.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp),
                         ) {
-                            key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
+                            key(question.question.set?.id) { MockRecording(viewModel, run, question, speech) }
                             key(question.itemId) {
                                 CompositionLocalProvider(LocalPickKeys provides picks) {
                                     MockQuestionCard(viewModel, run, question, passage, if (fold != null) StepPart.Turn else StepPart.Whole)

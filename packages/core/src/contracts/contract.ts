@@ -126,7 +126,12 @@ function listPayments(
       ({ dueOn, kind, paidOn }) =>
         paidOn || (state === "agreed" && (kind === "used" || stopsOn === null || dueOn <= stopsOn)),
     )
-    .toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn) || a.kind.localeCompare(b.kind));
+    .toSorted(
+      (a, b) =>
+        Number(a.dueOn) - Number(b.dueOn) ||
+        a.kind.localeCompare(b.kind) ||
+        a.id.localeCompare(b.id),
+    );
 
   const next = asked.find(
     ({ dueOn, kind, paidOn }) => kind === "agreed" && !paidOn && dueOn >= today,

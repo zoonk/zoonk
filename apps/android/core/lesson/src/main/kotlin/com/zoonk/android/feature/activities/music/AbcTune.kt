@@ -265,7 +265,7 @@ private class AbcReader {
             }
 
             'V' -> {
-                voice = value.substringBefore(' ')
+                voice = value.takeWhile { !it.isWhitespace() }
                 if (firstVoice == null) firstVoice = voice
             }
         }

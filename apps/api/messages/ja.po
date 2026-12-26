@@ -115,6 +115,17 @@ msgctxt "dqGyqS"
 msgid "Log in to Zoonk"
 msgstr "Zoonkにログイン"
 
+#: src/app/auth/[locale]/layout.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "閉じる"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/auth/[locale]/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "通知"
+
 #. Before someone signs up on a company's site, what the company gets to know. {company} is its name, like “Halden Bikes”.
 #: src/app/auth/[locale]/login/company/page.tsx
 msgctxt "Kotmk7"
@@ -338,6 +349,7 @@ msgstr "Zoonkを開く"
 #. Button in an email to a company's owners. Opens the company's bill.
 #. Button in an email to a company's owner. Opens the company's bill.
 #: src/lib/brands/bill-notice-email.ts
+#: src/lib/brands/new-owner-email.ts
 #: src/lib/teams/bill-words.ts
 msgctxt "ib1gde"
 msgid "Open billing"
@@ -393,17 +405,36 @@ msgctxt "h5X34C"
 msgid "{company}’s bill is much higher than last month"
 msgstr "{company}の請求額が先月より大幅に増えています"
 
+#. Email subject. {company} is the company whose learning site, its academy, this person now owns on Zoonk.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "RX2dYx"
+msgid "You now own the {company} academy"
+msgstr "{company}のアカデミーのオーナーになりました"
+
+#. Email to someone who manages a company's academy, now its owner. The plan is the monthly subscription the company pays.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "6z7aYk"
+msgid "The last owner’s Zoonk account is closed, so the academy’s plan is now yours to manage. It still uses the card they added."
+msgstr "前のオーナーのZoonkアカウントは閉鎖されました。これからはアカデミーのプランを管理できます。支払いには、前のオーナーが登録したカードが引き続き使われます。"
+
+#. Email to someone who manages a company's academy, now its owner. The company doesn't pay for a plan yet.
+#: src/lib/brands/new-owner-email.ts
+msgctxt "qhYhrD"
+msgid "The last owner’s Zoonk account is closed, so the academy’s team, web address and plan are now yours to manage."
+msgstr "前のオーナーのZoonkアカウントは閉鎖されました。これからはアカデミーのチーム、ウェブアドレス、プランを管理できます。"
+
+#. Button in an email to a company's owners. Opens the courses we wrote for them.
+#: src/lib/brands/new-owner-email.ts
+#: src/lib/brands/setup-email.ts
+msgctxt "SKLK32"
+msgid "See your academy"
+msgstr "アカデミーを見る"
+
 #. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
 #: src/lib/brands/setup-email.ts
 msgctxt "3HRWWL"
 msgid "We wrote your courses. Only you can see them until you go live."
 msgstr "作成したコースは保存されています。公開するまで、オーナーだけが閲覧できます。"
-
-#. Button in an email to a company's owners. Opens the courses we wrote for them.
-#: src/lib/brands/setup-email.ts
-msgctxt "SKLK32"
-msgid "See your academy"
-msgstr "アカデミーを見る"
 
 #. Email subject. {company} is the company whose courses are written.
 #: src/lib/brands/setup-email.ts
@@ -945,9 +976,9 @@ msgstr "{company}のAI利用が上限に近づいています"
 
 #. Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.
 #: src/lib/teams/bill-words.ts
-msgctxt "yJEB5U"
-msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
-msgstr "月間上限は{limit}に設定されています。新しいレッスン、新しい練習、レッスン中のサポートは来月まで待つことになります。日付が決まっているものは予定どおり始まり、すでに始めたものはそのまま続けられます。"
+msgctxt "s0MPwc"
+msgid "You set {limit} a month. New content, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
+msgstr "月間上限は{limit}に設定されています。新しいコンテンツ、新しい練習、レッスン中のサポートは来月まで待つことになります。日付が決まっているものは予定どおり始まり、すでに始めたものはそのまま続けられます。"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/bill-words.ts

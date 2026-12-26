@@ -267,7 +267,8 @@ export async function swapProducts({
       .delete(tables.academyWrites)
       .where(matching.academyWrites({ product: { organizationId } }));
 
-    return oweAcademy(tx, { organizationId, productIds: offered.map(({ id }) => id) });
+    await oweAcademy(tx, { organizationId, productIds: offered.map(({ id }) => id) });
+    return true;
   });
 
   if (isSwapped) {

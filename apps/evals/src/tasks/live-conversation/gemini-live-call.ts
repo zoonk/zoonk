@@ -1,3 +1,4 @@
+import { getGeminiLiveVoice } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import {
   BYTES_PER_SAMPLE,
@@ -22,36 +23,6 @@ const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PE
 
 /** Google's paid-tier prices for gemini-4-live, dollars per million tokens (checked 2 Dec 2026). */
 const PRICES = { audioIn: 3, audioOut: 12, textIn: 0.75, textOut: 4.5 };
-
-/**
- * One locale voice per target language, as production keeps one voice per language: Gemini's
- * catalog has native speakers of each variety, where GPT-Live's voices are English.
- */
-const VOICES: Record<string, { languageCode: string; voice: string }> = {
-  en: { languageCode: "en-US", voice: "callirrhoe" },
-  es: { languageCode: "es-ES", voice: "es-es-assistant-4" },
-  "es-AR": { languageCode: "es-AR", voice: "es-419-assistant-7" },
-  "es-MX": { languageCode: "es-MX", voice: "es-419-assistant-9" },
-  pt: { languageCode: "pt-BR", voice: "pt-br-assistant-5" },
-  "pt-PT": { languageCode: "pt-PT", voice: "pt-pt-assistant-1" },
-};
-
-export function getGeminiLiveVoice({
-  targetLanguage,
-  targetRegion,
-}: {
-  targetLanguage: string;
-  targetRegion?: string | null;
-}) {
-  const voice =
-    VOICES[`${targetLanguage}-${targetRegion ?? ""}`] ?? VOICES[targetLanguage] ?? VOICES.en;
-
-  if (!voice) {
-    throw new Error(`No Gemini Live voice for ${targetLanguage}.`);
-  }
-
-  return voice;
-}
 
 type TokenDetail = { modality?: string; tokenCount?: number };
 
@@ -240,7 +211,10 @@ export async function openGeminiLiveCall({
     socket.addEventListener("error", () => reject(new Error("The Gemini Live socket failed.")));
   });
 
-  const { languageCode, voice } = getGeminiLiveVoice({ targetLanguage, targetRegion });
+  const { language: languageCode, voice } = getGeminiLiveVoice({
+    language: targetLanguage,
+    region: targetRegion ?? null,
+  });
 
   sendJson({
     setup: {

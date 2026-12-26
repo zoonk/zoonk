@@ -1,13 +1,11 @@
 import "server-only";
-import { type TransactionClient, sameAs, tables } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { defineOwnChange } from "../access/define-teams-capability";
-import { matching } from "../access/matching";
-import { type OwnDb } from "../access/own-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
 import { LESSONS_AHEAD } from "../trainings/find-teachable-course";
@@ -130,24 +128,5 @@ export async function askAhead(
 
   if (isCatalog && missing.length > 0) {
     await askForLessons(tx, { ...asking, isNext: true, lessonIds: missing });
-  }
-}
-
-/** One nobody can write or open anymore isn't needed to finish. */
-export async function dropGone(
-  db: OwnDb,
-  { isCatalog, lessons, training, work }: OpenedCourse,
-): Promise<void> {
-  if (isCatalog) {
-    await db
-      .delete(tables.teamsOwnParts)
-      .where(
-        matching.teamsOwnParts({
-          lessonId: { notIn: lessons.map(({ id }) => id) },
-          lessonVersion: { isNull: true },
-          trainingId: training.id,
-          workId: sameAs(work?.id ?? null),
-        }),
-      );
   }
 }

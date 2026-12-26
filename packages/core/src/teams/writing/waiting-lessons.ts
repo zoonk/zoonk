@@ -28,9 +28,15 @@ export async function listWaitingLessons(
     where: { identityKey: { in: [...byKey.keys()] }, organizationId },
   });
 
-  return rows.flatMap(({ contentStatus, id, identityKey, title }) => {
-    const lessonId = byKey.get(identityKey);
-    return lessonId ? [{ id, isWritten: contentStatus === "completed", lessonId, title }] : [];
+  const waiting = new Map(rows.map((row) => [row.identityKey, row]));
+
+  // In the order they were asked for, which is the course's own.
+  return [...byKey].flatMap(([key, lessonId]) => {
+    const row = waiting.get(key);
+
+    return row
+      ? [{ id: row.id, isWritten: row.contentStatus === "completed", lessonId, title: row.title }]
+      : [];
   });
 }
 
@@ -139,9 +145,11 @@ export async function publishWaitingLesson(
       .set({
         contentStatus: "completed",
         generatedAt: waiting.generatedAt,
+        heldBackDrafts: [],
         model: waiting.model,
         promptVersion: waiting.promptVersion,
         runId: waiting.runId,
+        setAsideAt: null,
         spec: waiting.spec ?? undefined,
         specStatus: waiting.specStatus,
         summary: waiting.summary ?? undefined,

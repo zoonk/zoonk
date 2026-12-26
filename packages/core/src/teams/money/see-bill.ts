@@ -24,7 +24,8 @@ const cents = z.int().nonnegative();
 
 const kindsSchema = z
   .partialRecord(z.enum(["call", "chat", "help", "newLesson"]), cents)
-  .nullable();
+  .nullable()
+  .describe("`newLesson` is “New content” on their bill: lessons, mind maps and study plans");
 
 export const monthSchema = z.object({
   ai: z.object({

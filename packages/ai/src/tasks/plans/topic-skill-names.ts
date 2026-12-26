@@ -1,4 +1,5 @@
 import "server-only";
+import { replaceEmDashes } from "@zoonk/utils/string";
 import { type LanguageModelUsage } from "ai";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -40,8 +41,7 @@ export type TopicSkillNamesParams = TopicSkillNamesInput & {
 };
 
 function cleanText(text: string): string {
-  return decodeHtmlEntities(text)
-    .replaceAll(/\s*[—–]\s*/gu, ", ")
+  return replaceEmDashes(decodeHtmlEntities(text))
     .replaceAll(/\s+/gu, " ")
     .trim()
     .replace(/\.$/u, "");

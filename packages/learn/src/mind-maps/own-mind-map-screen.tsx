@@ -145,9 +145,9 @@ function MapBody({
         onOpenChange={share.setOpen}
         onStop={() => void share.stop()}
         open={share.open}
+        page={share.sharedPage}
         stopping={share.pending}
         title={title}
-        url={share.shareUrl}
       />
     </>
   );
@@ -169,7 +169,7 @@ export function OwnMindMapScreen({
   retry: Retry,
 }: {
   actions: OwnMindMapActions;
-  /** The goal box under a finished map, its words already "understand" the map's title. */
+  /** The goal box under a finished map, its words already about the map's title. */
   goalBox: React.ComponentType<{ title: string }>;
   guest: boolean;
   initial: OwnMindMapView;

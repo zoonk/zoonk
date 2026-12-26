@@ -4,6 +4,7 @@ import { db } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { logWarning } from "@zoonk/utils/logger";
+import { CONTACT } from "../../brands/pages/ticket-subjects";
 import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
 import { findOurCompany } from "../our-company";
 import { findLibraryChapters } from "../trainings/find-library-chapters";
@@ -98,7 +99,8 @@ async function mayAskModel(): Promise<boolean> {
 export async function decideNeed({ need: typed, ...asked }: Asked): Promise<Tried | null> {
   const need = toNeed(typed);
 
-  if (need === "") {
+  // A link or an email alone says nothing of what a team needs.
+  if (!/\p{L}/u.test(need.replaceAll(CONTACT, " "))) {
     return null;
   }
 

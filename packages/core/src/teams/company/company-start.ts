@@ -1,4 +1,4 @@
-import { db } from "@zoonk/db";
+import { asc, db } from "@zoonk/db";
 import "server-only";
 import { findByDomain } from "../joining/_utils/find-by-domain";
 import { readAccount } from "../joining/_utils/read-account";
@@ -40,7 +40,7 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
     findOpened(account.workDomain),
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
-      orderBy: { name: "asc" },
+      orderBy: (row) => [asc(row.name), asc(row.id)],
       where: {
         brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true } },
         members: { role: { in: ["owner", "admin"] }, userId: account.id },

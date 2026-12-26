@@ -58,6 +58,7 @@ export const listPoints = defineTeamsRead({
         with: {
           brandDocuments: {
             columns: { documentId: true },
+            orderBy: { documentId: "asc" },
             where: { document: { archivedAt: { isNull: true }, organizationId } },
           },
         },

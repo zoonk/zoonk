@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient, asc } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { isCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
+import { isSetAside } from "../lessons/_utils/set-aside";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
 /** How a lesson somebody writes in their own words says so, from before there is any word in it. */
@@ -13,6 +14,8 @@ export type TeachableLesson = {
   chapterId: string;
   /** Nobody asked an AI for it. */
   isByHand: boolean;
+  /** Only of a company's own: it sees that one failed, and its people go on without it. */
+  isSetAside: boolean;
   isTest: boolean;
   isWritten: boolean;
   minutes: number;
@@ -66,6 +69,7 @@ function findCourses(
                       id: true,
                       identityKey: true,
                       promptVersion: true,
+                      setAsideAt: true,
                       title: true,
                     },
                   },
@@ -96,11 +100,14 @@ function toTeachable(
   }
 
   const chapters = picked.flatMap((placed) => placed?.chapter ?? []);
+  const isCatalog = course.organization?.slug === AI_ORG_SLUG;
 
   const lessons = chapters
     .flatMap(({ id: chapterId, lessons: placed }) =>
       placed.map(({ lesson }) => ({ chapterId, lesson })),
     )
+    // Nobody can have one of Zoonk's written once it was set aside. A company sees that its own failed.
+    .filter(({ lesson }) => !isCatalog || lesson.setAsideAt === null)
     // Two chapters may share a lesson, which people take once.
     .filter(
       ({ lesson }, index, all) => all.findIndex((one) => one.lesson.id === lesson.id) === index,
@@ -111,17 +118,26 @@ function toTeachable(
       .filter(({ id }) => lessons.some(({ chapterId }) => chapterId === id))
       .map(({ id, title }) => ({ id, title })),
     id: course.id,
-    isCatalog: course.organization?.slug === AI_ORG_SLUG,
+    isCatalog,
     isOwn: course.organizationId === organizationId,
     language: course.language,
     lessons: lessons.map(
       ({
         chapterId,
-        lesson: { contentStatus, estimatedMinutes, id, identityKey, promptVersion, title },
+        lesson: {
+          contentStatus,
+          estimatedMinutes,
+          id,
+          identityKey,
+          promptVersion,
+          setAsideAt,
+          title,
+        },
       }) => ({
         chapterId,
         id,
         isByHand: promptVersion === BY_HAND,
+        isSetAside: isSetAside({ contentStatus, setAsideAt }),
         isTest: isCourseTestKey(identityKey),
         isWritten: contentStatus === "completed",
         minutes: estimatedMinutes,

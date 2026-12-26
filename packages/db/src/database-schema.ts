@@ -148,6 +148,7 @@ const MODEL_NAMES = {
   savedMindMaps: "SavedMindMap",
   sentences: "Sentence",
   sessions: "Session",
+  sharedGrades: "SharedGrade",
   skillOutlineAsks: "SkillOutlineAsk",
   skillPrerequisites: "SkillPrerequisite",
   skills: "Skill",

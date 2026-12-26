@@ -38,7 +38,13 @@ export async function createDocumentUpload({
 }: {
   fileName: string;
   organizationId?: string;
-}): Promise<EditorRefusal | SetupFull | { status: "ready"; upload: DocumentUpload }> {
+}): Promise<
+  | EditorRefusal
+  | SetupFull
+  /** A company setting up sent enough files today. */
+  | { status: "limited" }
+  | { status: "ready"; upload: DocumentUpload }
+> {
   const actor = await getSourceEditor({ organizationId: asked });
 
   if (actor.status !== "ready") {
@@ -47,16 +53,17 @@ export async function createDocumentUpload({
 
   const { inSetup, organizationId } = actor;
 
-  const isFull =
-    inSetup &&
-    (!(await hasSetupRoom(organizationId)) ||
-      !(await db.transaction((tx) => claimSetupUse(tx, { limit: "uploadsADay", organizationId }))));
-
-  if (isFull) {
+  if (inSetup && !(await hasSetupRoom(organizationId))) {
     return { status: "setupFull" };
   }
 
-  return { status: "ready", upload: await openUploadPlace({ fileName, organizationId }) };
+  const hasUploadsLeft =
+    !inSetup ||
+    (await db.transaction((tx) => claimSetupUse(tx, { limit: "uploadsADay", organizationId })));
+
+  return hasUploadsLeft
+    ? { status: "ready", upload: await openUploadPlace({ fileName, organizationId }) }
+    : { status: "limited" };
 }
 
 /** Deletes a file that was kept and then refused, unless a document of the company's is that file. */
@@ -146,12 +153,18 @@ export async function addDocumentFile({
 
   const { documentId, passedOver } = added;
 
-  if (documentId && passedOver) {
+  // Someone removed the document meanwhile.
+  if (!documentId) {
+    await dropRefusedFile({ organizationId, pathname });
+    return { status: "notFound" };
+  }
+
+  if (passedOver) {
     await dropPassedOver({ documentId, pathname: passedOver });
   }
 
   revalidateCacheTags([brandTeamTag(organizationId)]);
-  return documentId ? { documentId, status: "added" } : { status: "notFound" };
+  return { documentId, status: "added" };
 }
 
 /** What keeps one more address out. Setting up, a website past the day's searches is still read. */

@@ -17,6 +17,7 @@ import { LanguageFlag } from "@zoonk/ui/components/language-flag";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { countToWrite } from "./count-to-write";
 import { type SeenEdition } from "./course-draft";
 import { DraftLessons } from "./draft-lessons";
 import { isOnItsWay } from "./is-on-its-way";
@@ -74,7 +75,14 @@ function LanguageSteps({
   const update = () => updateLanguageAction(company, { editionId, trainingId });
 
   if (standing === "failed") {
-    return <TryAgain ask={update} size="lg" />;
+    return (
+      <div className="flex flex-col gap-2">
+        <TryAgain ask={update} size="lg" />
+        <p className="text-muted-foreground text-center text-xs">
+          {toPrice(countToWrite(edition))}
+        </p>
+      </div>
+    );
   }
 
   // Behind, it's written again. Somebody who read it can say it's right as it is.

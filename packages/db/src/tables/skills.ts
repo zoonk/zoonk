@@ -372,3 +372,56 @@ export const answerExplanations = pgTable(
   ],
 );
 export type AnswerExplanation = typeof answerExplanations.$inferSelect;
+
+/**
+ * A model's grade of a short typed answer, reused for everyone who types it. `questionHash` covers
+ * all the model read besides the answer, so a corrected question never finds its old grades.
+ */
+export const sharedGrades = pgTable(
+  "shared_grades",
+  {
+    answer: text().notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    generatedAt: timestamp("generated_at", { precision: 3 })
+      .defaultNow()
+      .$defaultFn(appNow)
+      .notNull(),
+    grade: jsonb().notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    itemId: uuid("item_id"),
+    model: text().notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    questionHash: text("question_hash").notNull(),
+    runId: text("run_id").notNull(),
+    stepId: uuid("step_id"),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.itemId],
+      foreignColumns: [items.id],
+      name: "shared_grades_item_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.stepId],
+      foreignColumns: [steps.id],
+      name: "shared_grades_step_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("shared_grades_item_id_question_hash_answer_key").on(
+      t.itemId,
+      t.questionHash,
+      t.answer,
+    ),
+    uniqueIndex("shared_grades_step_id_question_hash_answer_key").on(
+      t.stepId,
+      t.questionHash,
+      t.answer,
+    ),
+  ],
+);
+export type SharedGrade = typeof sharedGrades.$inferSelect;

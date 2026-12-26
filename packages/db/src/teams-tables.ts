@@ -1,5 +1,5 @@
-import { getColumns } from "drizzle-orm";
-import { type PgUpdateSetSource } from "drizzle-orm/pg-core";
+import { type Relation, getColumns } from "drizzle-orm";
+import { type PgTable, type PgUpdateSetSource, getTableConfig } from "drizzle-orm/pg-core";
 import { relations } from "./tables/relations";
 import { type tables } from "./index";
 
@@ -38,6 +38,48 @@ export type TeamsColumn<Name extends TeamsTable> = Extract<keyof TeamsRow<Name>,
 
 export function listColumns(name: TeamsTable): string[] {
   return Object.keys(getColumns(relations[name].table));
+}
+
+const ANY: Readonly<
+  Record<string, { relations: Readonly<Record<string, Relation>>; table: PgTable }>
+> = relations;
+
+const KEYS = new Map<string, readonly string[]>();
+
+function findKeys(name: string): readonly string[] {
+  const table = ANY[name]?.table;
+
+  if (!table) {
+    throw new TypeError(`There's no table ${name}.`);
+  }
+
+  const { primaryKeys } = getTableConfig(table);
+  const keys = new Set(primaryKeys.flatMap(({ columns }) => columns.map((column) => column.name)));
+
+  return Object.entries(getColumns(table)).flatMap(([key, column]) =>
+    column.primary || keys.has(column.name) ? [key] : [],
+  );
+}
+
+/**
+ * What no two rows of a table have alike, by the names its columns go by here. Found once for each table: Drizzle puts
+ * its whole description together again each time, and every read asks.
+ */
+export function listKeys(name: string): readonly string[] {
+  const keys = KEYS.get(name) ?? findKeys(name);
+  KEYS.set(name, keys);
+  return keys;
+}
+
+/** The table a relation leads to, and whether it brings a list. */
+export function findRelated(name: string, relation: string): { isList: boolean; name: string } {
+  const found = ANY[name]?.relations[relation];
+
+  if (!found) {
+    throw new TypeError(`${name} has no ${relation}.`);
+  }
+
+  return { isList: found.relationType === "many", name: found.targetTableName };
 }
 
 /** What an update may set: a value, or SQL that works one out. */

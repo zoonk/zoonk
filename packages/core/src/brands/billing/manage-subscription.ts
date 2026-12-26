@@ -6,7 +6,6 @@ import { findLivePlan } from "../../companies/money/find-live-plan";
 import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
-import { findCardToChange } from "../sites/subscription";
 import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
@@ -14,6 +13,7 @@ import { getCompanyPriceId } from "./_utils/company-price";
 import { toCheckout } from "./_utils/to-checkout";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 import { syncCompanySubscription } from "./handle-company-event";
+import { findLiveSubscription } from "./live-subscription";
 import { readLastCheckout, settleUnsavedCheckout } from "./settle-checkout";
 
 /** Our team agreed on the plan, so there's nothing to pay here. */
@@ -102,7 +102,7 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
   const latest = await readLastCheckout(organizationId);
   // Paid already, and nobody told us. One that a contract left no day for is canceled there, and stops nobody after it.
   await settleUnsavedCheckout(organizationId, latest);
-  const live = await findCardToChange(organizationId);
+  const live = await findLiveSubscription(organizationId);
 
   if (live) {
     return { problem: isEnding(live) ? "gone" : "alreadySubscribed", status: "refused" };
@@ -120,7 +120,7 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
 }
 
 export async function resumeSubscription(organizationId: string): Promise<BillingPressAnswer> {
-  const live = await findCardToChange(organizationId);
+  const live = await findLiveSubscription(organizationId);
 
   if (
     !live?.stripeSubscriptionId ||
@@ -141,7 +141,7 @@ export async function resumeSubscription(organizationId: string): Promise<Billin
 }
 
 export async function endSubscription(organizationId: string): Promise<BillingPressAnswer> {
-  const live = await findCardToChange(organizationId);
+  const live = await findLiveSubscription(organizationId);
 
   if (!live?.stripeSubscriptionId || isEnding(live)) {
     return { problem: "gone", status: "refused" };

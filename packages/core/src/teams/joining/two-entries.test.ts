@@ -1,0 +1,398 @@
+import { randomUUID } from "node:crypto";
+import { type TeamsPerson, asc, db, eq, foundRow, tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { get } from "../_test-utils/ask-teams";
+import { invitePerson } from "../_test-utils/invite-person";
+import { provenUser, signedInAs } from "../_test-utils/sign-in";
+import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { changeLastDay } from "../leaving/change-last-day";
+import { changeGroupPeople } from "../people/change-group-people";
+import { listPeople } from "../people/list-people";
+import { listWhoLeft } from "../people/list-who-left";
+import { openStay } from "../people/stays";
+import { approvePeople, listWaitingPeople } from "./answer-people";
+import { joinWithLink } from "./ask-to-join";
+import { addPeopleFromList, readPeopleFrom, undoPeopleFromList } from "./import-people";
+import { acceptInvitation, readInvitation } from "./invitation";
+import { listJoinLinks, makeJoinLink } from "./join-links";
+import { digestToken, newToken } from "./tokens";
+
+const TODAY = new Date("2027-04-14");
+
+const goTo = (day: string) =>
+  vi.useFakeTimers({ now: new Date(`${day}T15:00:00Z`), toFake: ["Date"] });
+
+async function makeLink(world: TeamsWorld) {
+  const { path } = await get(world, {
+    capability: makeJoinLink,
+    sent: { groupId: world.groupId("Support"), maxPeople: 5 },
+  });
+
+  return path.slice("/j/".length);
+}
+
+/** As a list adds somebody: a yes, a place from that day, and an invitation on its way. */
+async function invite(world: TeamsWorld, attrs: Partial<TeamsPerson> = {}) {
+  const {
+    person: { id },
+    token,
+  } = await invitePerson(world, { name: "Noah Reyes", ...attrs });
+
+  await get(world, {
+    capability: changeGroupPeople,
+    sent: { groups: [{ add: [id], groupId: world.groupId("Warehouse") }] },
+  });
+
+  await db.transaction((tx) =>
+    openStay(tx, { now: new Date(), organizationId: world.organizationId, personId: id }),
+  );
+
+  return { id, token };
+}
+
+const askToJoin = (userId: string, token: string) =>
+  signedInAs(userId, () => joinWithLink({ locale: "en", name: "Noah", token }));
+
+const press = (userId: string, token: string) =>
+  signedInAs(userId, () => acceptInvitation(token, "en"));
+
+const isIn = ({ address }: TeamsWorld) => ({ address, status: "in" });
+const waits = ({ organizationId }: TeamsWorld) => ({ companyId: organizationId, status: "waits" });
+
+async function readNoahs(world: TeamsWorld) {
+  const { people } = await get(world, { capability: listPeople, sent: { search: "Noah Reyes" } });
+  const waiting = await get(world, { capability: listWaitingPeople });
+
+  return {
+    asks: waiting.filter(({ name }) => name === "Noah").length,
+    people: people.map(({ groups, hasCome, role }) => ({
+      groups: groups.map(({ name }) => name).toSorted(),
+      hasCome,
+      role,
+    })),
+  };
+}
+
+const letIn = async (world: TeamsWorld, userId: string) => {
+  const { id } = foundRow(await world.db.query.teamsPeople.findFirst({ where: { userId } }));
+  await get(world, { capability: approvePeople, sent: { personIds: [id] } });
+  return id;
+};
+
+/** Every day somebody of these was charged for, once for each entry that has it. */
+async function listDays(world: TeamsWorld, personIds: readonly string[], until = TODAY) {
+  const stays = await world.db.query.teamsStays.findMany({
+    orderBy: (row) => [asc(row.fromDay)],
+    where: { personId: { in: [...personIds] } },
+  });
+
+  return stays
+    .flatMap(({ fromDay, toDay }) => {
+      const last = toDay ?? until;
+      const count = (Number(last) - Number(fromDay)) / Number(addDays(new Date(0), 1)) + 1;
+      return Array.from({ length: count }, (_, index) => toIsoDay(addDays(fromDay, index)));
+    })
+    .toSorted();
+}
+
+const ONE_NOAH = {
+  asks: 0,
+  people: [{ groups: ["Support", "Warehouse"], hasCome: true, role: "writes" }],
+};
+
+describe("somebody who asked to join and was invited too", () => {
+  it.each(["link", "invitation"] as const)(
+    "comes in by the invitation as one person when the %s came first",
+    async (first) => {
+      const world = await makeTeamsWorld();
+      const [{ id: userId }, link] = await Promise.all([userFixture(), makeLink(world)]);
+
+      const asked = first === "link" ? await askToJoin(userId, link) : null;
+      const { id, token } = await invite(world, { role: "writes" });
+
+      expect(asked ?? (await askToJoin(userId, link))).toStrictEqual(waits(world));
+
+      const days = await listDays(world, [id]);
+
+      await expect(press(userId, token)).resolves.toStrictEqual(isIn(world));
+      await expect(readNoahs(world)).resolves.toStrictEqual(ONE_NOAH);
+      await expect(listDays(world, [id])).resolves.toStrictEqual(days);
+
+      // What the link's team was given and what the invitation's was.
+      const works = await world.db.query.teamsWorks.findMany({ where: { personId: id } });
+      const courses = new Set(works.map(({ trainingId }) => trainingId));
+
+      expect(courses).toContain(world.refunds.trainingId);
+      expect(courses).toContain(world.lifting.trainingId);
+
+      const [{ joined } = { joined: 0 }] = await get(world, { capability: listJoinLinks });
+
+      expect(joined).toBe(1);
+
+      await expect(signedInAs(userId, () => readInvitation(token))).resolves.toStrictEqual(
+        isIn(world),
+      );
+    },
+  );
+
+  it("comes in by the link itself once the company named the email they proved", async () => {
+    const world = await makeTeamsWorld();
+    const email = `noah-${randomUUID()}@finch.example`;
+    const [{ id: userId }, link] = await Promise.all([provenUser({ email }), makeLink(world)]);
+    await askToJoin(userId, link);
+    await invite(world, { email, role: "writes" });
+
+    await expect(askToJoin(userId, link)).resolves.toStrictEqual(isIn(world));
+    await expect(readNoahs(world)).resolves.toStrictEqual(ONE_NOAH);
+  });
+
+  it("is in once, whichever of two presses came first", async () => {
+    const world = await makeTeamsWorld();
+    const [{ id: userId }, link] = await Promise.all([userFixture(), makeLink(world)]);
+    await askToJoin(userId, link);
+    const { token } = await invite(world, { role: "writes" });
+
+    const both = await signedInAs(userId, () =>
+      Promise.all([acceptInvitation(token, "en"), acceptInvitation(token, "en")]),
+    );
+
+    expect(both).toStrictEqual([isIn(world), isIn(world)]);
+
+    await expect(press(userId, token)).resolves.toStrictEqual(isIn(world));
+    await expect(readNoahs(world)).resolves.toStrictEqual(ONE_NOAH);
+  });
+
+  it("goes on waiting when the invitation ended or somebody else used it", async () => {
+    const world = await makeTeamsWorld();
+
+    const [{ id: userId }, colleague, link] = await Promise.all([
+      userFixture(),
+      userFixture(),
+      makeLink(world),
+    ]);
+
+    await askToJoin(userId, link);
+    const late = await invite(world, { inviteEndsAt: new Date("2026-01-01") });
+
+    await expect(press(userId, late.token)).resolves.toStrictEqual({ status: "ended" });
+
+    const { token } = await invite(world);
+
+    await expect(press(colleague.id, token)).resolves.toStrictEqual(isIn(world));
+    await expect(press(userId, token)).resolves.toStrictEqual({ status: "ended" });
+    await expect(readNoahs(world)).resolves.toMatchObject({ asks: 1 });
+  });
+
+  it("waits only for their first day, which nobody took back", async () => {
+    const world = await makeTeamsWorld();
+    const [{ id: userId }, link] = await Promise.all([userFixture(), makeLink(world)]);
+    await askToJoin(userId, link);
+    const { id, token } = await invite(world, { firstDay: new Date("2099-01-04") });
+
+    await expect(press(userId, token)).resolves.toStrictEqual(waits(world));
+
+    await expect(
+      world.db.query.teamsPeople.findFirst({ where: { userId } }),
+    ).resolves.toMatchObject({
+      approvedAt: expect.any(Date),
+      firstDay: new Date("2099-01-04"),
+      id,
+    });
+
+    await expect(readNoahs(world)).resolves.toMatchObject({ asks: 0, people: [{}] });
+  });
+});
+
+async function makeBoth({ asked, listed }: { asked: string; listed: string }) {
+  goTo("2027-03-20");
+  const world = await makeTeamsWorld();
+  const [{ id: userId }, link] = await Promise.all([userFixture(), makeLink(world)]);
+  await askToJoin(userId, link);
+
+  const steps = [
+    { act: () => letIn(world, userId), day: asked },
+    { act: () => invite(world, { number: "777", role: "writes" }), day: listed },
+  ].toSorted((a, b) => a.day.localeCompare(b.day));
+
+  for (const { act, day } of steps) {
+    goTo(day);
+    // oxlint-disable-next-line no-await-in-loop -- One day after another.
+    await act();
+  }
+
+  goTo(toIsoDay(TODAY));
+
+  const mine = foundRow(await world.db.query.teamsPeople.findFirst({ where: { userId } }));
+
+  const invited = foundRow(
+    await world.db.query.teamsPeople.findFirst({ where: { number: "777" } }),
+  );
+
+  const token = newToken();
+
+  await world.db
+    .update(tables.teamsPeople)
+    .set({ inviteDigest: digestToken(token) })
+    .where(eq(tables.teamsPeople.id, invited.id));
+
+  return { invited, mine, token, userId, world };
+}
+
+describe("somebody let in who was on the list too", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    { asked: "2027-04-05", listed: "2027-04-09" },
+    { asked: "2027-04-09", listed: "2027-04-05" },
+    { asked: "2027-04-14", listed: "2027-04-14" },
+  ])("is one, with each day once: in on $asked, listed on $listed", async (days) => {
+    const { invited, mine, token, userId, world } = await makeBoth(days);
+    const both = [invited.id, mine.id];
+    const before = await listDays(world, both);
+
+    await expect(press(userId, token)).resolves.toStrictEqual(isIn(world));
+    await expect(readNoahs(world)).resolves.toStrictEqual(ONE_NOAH);
+    await expect(listDays(world, both)).resolves.toStrictEqual([...new Set(before)]);
+
+    // Nothing was on the other one's record, so it's gone and nobody left.
+    await expect(
+      world.db.query.teamsPeople.findFirst({ where: { id: invited.id } }),
+    ).resolves.toBeUndefined();
+
+    const { people } = await get(world, { capability: listWhoLeft });
+
+    expect(people.map(({ name }) => name)).not.toContain("Noah Reyes");
+
+    await expect(
+      world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+    ).resolves.toMatchObject({ email: invited.email, number: "777" });
+  });
+
+  it.each([
+    { asked: "2027-03-22", listed: "2027-03-26" },
+    { asked: "2027-03-26", listed: "2027-03-22" },
+    { asked: "2027-03-26", listed: "2027-04-09" },
+    { asked: "2027-04-09", listed: "2027-03-26" },
+  ])("leaves a month that's over: in on $asked, listed on $listed", async (days) => {
+    const { invited, mine, token, userId, world } = await makeBoth(days);
+    const both = [invited.id, mine.id];
+    const before = await listDays(world, both);
+
+    // The world's plan began on a 2nd.
+    const over = before.filter((day) => day < "2027-04-02");
+    const going = new Set(before.filter((day) => day >= "2027-04-02"));
+
+    await press(userId, token);
+
+    await expect(listDays(world, both)).resolves.toStrictEqual([...over, ...going]);
+    await expect(readNoahs(world)).resolves.toStrictEqual(ONE_NOAH);
+
+    const { people } = await get(world, { capability: listWhoLeft });
+
+    expect(people.map(({ name }) => name)).not.toContain("Noah Reyes");
+  });
+
+  it("has what was given and set ahead for either", async () => {
+    const { invited, mine, token, userId, world } = await makeBoth({
+      asked: "2027-04-09",
+      listed: "2027-04-05",
+    });
+
+    const { maya, nina } = world.people;
+
+    const toNoah = foundRow(
+      await world.db
+        .insert(tables.teamsAssignments)
+        .values({ givenById: maya.id, kind: "task", whoeverJoins: false, words: "Get a badge" })
+        .returning(),
+    );
+
+    await world.db
+      .insert(tables.teamsAssignmentTargets)
+      .values({ assignmentId: toNoah.id, personId: invited.id });
+
+    await world.db
+      .insert(tables.teamsWorks)
+      .values({
+        assignmentId: toNoah.id,
+        dueOn: new Date("2027-05-20"),
+        kind: "task",
+        personId: invited.id,
+      });
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ keeperId: invited.id })
+      .where(eq(tables.teamsTrainings.id, world.refunds.trainingId));
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ buddyId: invited.id })
+      .where(eq(tables.teamsPeople.id, nina.id));
+
+    await get(world, {
+      capability: changeLastDay,
+      sent: { day: "2027-06-30", personId: invited.id },
+    });
+
+    await press(userId, token);
+
+    const [work, course, ninaNow, noah] = await Promise.all([
+      world.db.query.teamsWorks.findFirst({ where: { assignmentId: toNoah.id } }),
+      world.db.query.teamsTrainings.findFirst({ where: { id: world.refunds.trainingId } }),
+      world.db.query.teamsPeople.findFirst({ where: { id: nina.id } }),
+      world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+    ]);
+
+    expect(work).toMatchObject({ dueOn: new Date("2027-05-20"), personId: mine.id });
+    expect(course?.keeperId).toBe(mine.id);
+    expect(ninaNow?.buddyId).toBe(mine.id);
+    expect(noah?.leavesOn).toStrictEqual(new Date("2027-06-30"));
+  });
+
+  it("leaves a list that moved the other entry one that can still be undone", async () => {
+    const { invited, mine, token, userId, world } = await makeBoth({
+      asked: "2027-04-09",
+      listed: "2027-04-05",
+    });
+
+    const company = world.address;
+
+    const listId = await world.as("maya", async () => {
+      const read = await readPeopleFrom({
+        company,
+        list: { fileName: null, text: `Name,Employee number,Team\n${invited.name},777,Shops` },
+      });
+
+      const id = read.status === "ready" ? read.data.id : "";
+      await addPeopleFromList({ answers: {}, company, left: [], listId: id });
+      return id;
+    });
+
+    await press(userId, token);
+    await world.as("maya", () => undoPeopleFromList({ company, listId }));
+
+    await expect(
+      world.db.query.teamsImports.findFirst({ where: { id: listId } }),
+    ).resolves.toMatchObject({ made: null, rows: null });
+
+    await expect(
+      world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+    ).resolves.toMatchObject({ leftOn: null });
+  });
+
+  it("goes on owning the company when the invitation was for somebody who learns", async () => {
+    const world = await makeTeamsWorld();
+    const { token } = await invite(world);
+    const { id, userId } = world.people.victor;
+
+    await expect(press(userId, token)).resolves.toStrictEqual(isIn(world));
+
+    await expect(world.db.query.teamsPeople.findFirst({ where: { id } })).resolves.toMatchObject({
+      leftOn: null,
+      role: "owns",
+    });
+  });
+});

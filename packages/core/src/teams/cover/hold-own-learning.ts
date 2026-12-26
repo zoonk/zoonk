@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, type UsageKind } from "@zoonk/db";
+import { type TransactionClient, type UsageKind, desc } from "@zoonk/db";
 import { PERSON_DAY_STARTS } from "../../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../../brands/billing/_utils/lock-bill";
 import { type HoldAsk, placeHolds } from "../../brands/billing/holds";
@@ -41,7 +41,7 @@ async function findMonthEnd(
 ): Promise<Date | null> {
   const period = await tx.query.brandPeriods.findFirst({
     columns: { endsAt: true },
-    orderBy: { startsAt: "desc" },
+    orderBy: (row) => [desc(row.startsAt), desc(row.id)],
     where: { closedAt: { isNull: true }, endsAt: { gt: now }, organizationId },
   });
 

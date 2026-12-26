@@ -235,9 +235,9 @@ private struct BalanceScale: View {
     VStack(spacing: 0) {
       HStack(alignment: .bottom, spacing: 24) {
         pan(state.left, isHeavier: tilt < 0)
-          .offset(y: lift)
-        pan(state.right, isHeavier: tilt > 0)
           .offset(y: -lift)
+        pan(state.right, isHeavier: tilt > 0)
+          .offset(y: lift)
       }
       .frame(minHeight: 120, alignment: .bottom)
 

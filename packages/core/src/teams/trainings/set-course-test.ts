@@ -61,7 +61,9 @@ export const writeCourseTest = defineTeamsChange({
     const named = { organizationId, trainingId };
     const { course, first, training } = await holdOwnCourse(tx, named);
 
-    if (course.lessons.length === 0 || course.lessons.some(({ isWritten }) => !isWritten)) {
+    const taught = course.lessons.filter(({ isTest }) => !isTest);
+
+    if (taught.length === 0 || taught.some(({ isWritten }) => !isWritten)) {
       return refuse("unwritten");
     }
 

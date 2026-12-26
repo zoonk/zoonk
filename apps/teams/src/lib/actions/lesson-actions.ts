@@ -96,5 +96,6 @@ export async function createUploadAction(
   organizationId: Unchecked<string>,
   fileName: Unchecked<string>,
 ) {
-  return openUploadAction(organizationId, fileName);
+  const upload = await openUploadAction(organizationId, fileName);
+  return upload ? { status: "ready" as const, upload } : { status: "invalid" as const };
 }

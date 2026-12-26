@@ -162,7 +162,7 @@ export function MistakeEntryCard({
         </time>
       </div>
 
-      {snapshot.set && <ItemSetStimulus continued={continued} practice set={snapshot.set} />}
+      {snapshot.set && <ItemSetStimulus continued={continued} set={snapshot.set} />}
       <ItemSupport
         className="text-muted-foreground text-sm leading-relaxed"
         context={snapshot.context ?? null}

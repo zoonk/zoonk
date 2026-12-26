@@ -139,5 +139,11 @@ export const LESSON_TRIES: Partial<Record<string, Try>> = {
       score: 1,
     }),
   },
-  startMark: { as: "nina", input: (world) => answerInWords(world, { isAsked: false }) },
+  startMark: {
+    as: "nina",
+    input: async (world) => ({
+      ...(await answerInWords(world, { isAsked: false })),
+      isKnown: false,
+    }),
+  },
 };

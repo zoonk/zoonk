@@ -62,7 +62,7 @@ export function MonthLines({ company, month }: { company: string; month: BillMon
           <SparklesIcon />
         </ListRowIcon>
         <ListRowContent>
-          <ListRowTitle>{t("New lessons and practice")}</ListRowTitle>
+          <ListRowTitle>{t("New content and practice")}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing>{money(ai.cents)}</ListRowTrailing>
       </ListRowLink>

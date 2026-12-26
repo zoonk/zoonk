@@ -58,7 +58,7 @@ function deleRows({
 const BASIC_CRITERIA = [
   criterion({ key: "languageUse", name: "Uso de la lengua", sound: true, voiceOnly: false }),
   criterion({ key: "taskCompletion", name: "Cumplimiento de la tarea" }),
-  criterion({ key: "interviewer", name: "Escala del interviewer", scope: "test" }),
+  criterion({ key: "interviewer", name: "Escala del entrevistador", scope: "test" }),
 ];
 
 /** Inside every A1 and A2 band, language use weighs 66% and doing the task 34%. */

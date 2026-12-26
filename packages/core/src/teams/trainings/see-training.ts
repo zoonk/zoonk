@@ -128,7 +128,7 @@ export const seeTraining = defineTeamsRead({
         }),
         db.query.sources.findMany({
           columns: { title: true, url: true },
-          orderBy: { title: "asc" },
+          orderBy: (row) => [asc(row.title), asc(row.id)],
           where: {
             lessons: {
               lesson: {

@@ -8,6 +8,7 @@ The company's ([teams.ts](../../../db/src/tables/teams.ts)) and the person's own
 
 - **A new column** goes in the table with what it means, and in [columns.ts](_test-utils/columns.ts) with the line of the promise it shows. It doesn't compile before that.
 - **`TeamsWork` holds days, never instants,** and nothing that says how it went beyond "passed" or "not yet". Which lesson, how many tries and how long are on `TeamsOwnPart`.
+- **What somebody types at work is kept in their own tables alone,** never in one that core shares between people, such as `shared_grades`. Pass `staysPrivate` to what grades it. Before using a core function that saves for whoever asks next, check it saves nothing of theirs.
 - The database refuses a public row in a company of this kind, a change to a proof or to the history, and a proof deleted before its day.
 
 ## Doors
@@ -20,7 +21,7 @@ Nothing else opens these tables, and lint says so.
 | `ownDb`     | A capability of the person's, as `db`  | The company, the account and their person. It reads columns alone, so nothing leads to a colleague              |
 | `systemDb`  | The files `.oxlintrc.json` names       | The company. It joins both kinds: what finishes a work, what gives one, sweeps                                  |
 
-A door has `query`, `$count`, `insert`, `update`, `delete` and a `$groups` of its own, for a count, a latest day or a sum by some columns. It puts its filter on each before yours, and refuses what it can't put one on: raw SQL and `extras` in a read, an upsert, a table that isn't its own. In a file named in `.oxlintrc.json`, raw SQL and a plain `tx` get no filter, so the company goes in every condition by hand.
+A door has `query`, `$count`, `insert`, `update`, `delete` and a `$groups` of its own, for a count, a latest day or a sum by some columns. It puts its filter on each before yours, and refuses what it can't put one on: raw SQL and `extras` in a read, an upsert, a table that isn't its own. In a file named in `.oxlintrc.json`, raw SQL and a plain `tx` get no filter, so the company goes in every condition by hand. It also ends every list on the table's key, one you don't sort and one a relation brings included, so sort only by what its reader looks for. Beside the doors (lessons, documents, bills) you end it yourself, and lint says so.
 
 ## Declaring a capability
 
@@ -52,6 +53,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **The next round of a course done here** comes at the sooner of its certificate's end and what the company picked, and one given once comes back when its certificate ends. A certificate from somewhere else is good until the day it says.
 - **Locks are taken in one order:** the company, a person, their work, a lesson's version (`pinLessons`), somebody's part of that lesson, and the bill last. Two writes that take two of them the other way around wait for each other.
 - **A stay opens and ends** only through `openStay` and `endStay` ([stays.ts](people/stays.ts)), which give, take back and hand over what they have to.
+- **An invitation is a yes.** Whoever uses one with an account that asked to join, or was let in already, had two entries, and `joinEntries` ([join-entries.ts](joining/_utils/join-entries.ts)) makes them one: what either was given, the higher role, and each day of the month that's going on once. Nothing else joins two rows, and only the person's own press does: before it, the company would learn whose email an account has.
 - **Whoever joins again is a new row with the same account,** and what they finished before still counts: anything that asks whether somebody has to do something asks `findEarlier` ([earlier-rows.ts](access/earlier-rows.ts)), and a change to a record counts again for every row they have had ([every-row.ts](people/_utils/every-row.ts)). Whoever leads them reaches only those certificates, and a change to somebody's work asks that they're there (`person: { leftOn: { isNull: true } }`), so nobody signs for their own old row.
 - **A day that passed counts the moment it passes,** by the company's calendar, whether or not our job acted on it. So who's there is `leftOn: { isNull: true }` in a door's read or in our own `matching` ([matching.ts](access/matching.ts)), which both add today's date to it ([still-here.ts](access/still-here.ts)), never a `leftOn` read and looked at in code. Whoever changes who's there settles the company first (`settle` in [keep-owned.ts](people/keep-owned.ts)), which writes it. `passed-days.test.ts` asks every read before and after our job.
 - **What somebody set ahead is undone only by somebody,** never by another day arriving: starting keeps a last day, and coming back or undoing a list brings back the one they had, unless somebody decided since. The one exception is being handed the company, which takes a last day off, and they're told ([set-ahead.test.ts](people/set-ahead.test.ts)).

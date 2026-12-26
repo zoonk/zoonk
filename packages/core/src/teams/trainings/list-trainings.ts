@@ -1,4 +1,5 @@
 import { type Filter, type TransactionClient, asc, db } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCourse } from "../../requirements/course-hours";
@@ -28,7 +29,7 @@ const trainingSchema = z.object({
 
 export const KEPT_TRAININGS = { state: { ne: "retired" } } satisfies Filter<"teamsTrainings">;
 
-/** How many lessons each has, or the part of it that was picked. */
+/** How many lessons people get of each, or of the part of it that was picked. */
 export async function measureCourses(
   client: TransactionClient,
   editions: readonly { chapterIds: string[]; courseId: string }[],
@@ -36,16 +37,32 @@ export async function measureCourses(
   const placed = await client.query.courseChapters.findMany({
     columns: { chapterId: true, courseId: true },
     where: { courseId: { in: editions.map(({ courseId }) => courseId) } },
-    with: { chapter: { columns: {}, with: { lessons: { columns: { lessonId: true } } } } },
+    with: {
+      chapter: {
+        columns: {},
+        with: {
+          lessons: {
+            columns: { lessonId: true },
+            with: { lesson: { columns: { setAsideAt: true } } },
+          },
+        },
+      },
+      course: { columns: {}, with: { organization: { columns: { slug: true } } } },
+    },
   });
 
   const picked = new Map(editions.map(({ chapterIds, courseId }) => [courseId, chapterIds]));
 
-  return placed.reduce((sizes, { chapter, chapterId, courseId }) => {
+  return placed.reduce((sizes, { chapter, chapterId, course, courseId }) => {
     const some = picked.get(courseId) ?? [];
+    const isCatalog = course.organization?.slug === AI_ORG_SLUG;
+
+    const lessons = chapter.lessons.filter(
+      ({ lesson }) => !isCatalog || lesson.setAsideAt === null,
+    ).length;
 
     return some.length === 0 || some.includes(chapterId)
-      ? sizes.set(courseId, (sizes.get(courseId) ?? 0) + chapter.lessons.length)
+      ? sizes.set(courseId, (sizes.get(courseId) ?? 0) + lessons)
       : sizes;
   }, new Map<string, number>());
 }

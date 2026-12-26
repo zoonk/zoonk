@@ -1,5 +1,5 @@
 import "server-only";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, desc, eq, foundRow, tables } from "@zoonk/db";
 import { applyApprovedBatch } from "../../../content-fixes/_utils/apply-approved-batch";
 import { prepareBatch, storeBatch } from "../../../content-fixes/_utils/fix-batch";
 import { STAFF_SCOPE } from "../../../content-fixes/_utils/fix-scope";
@@ -22,7 +22,7 @@ async function writeCourse({ card, language, lessons }: PackedCourse, deciderId:
       language,
       organization: { slug: ZOONK_TEAMS_SLUG },
     },
-    with: { steps: { limit: 1, orderBy: { version: "desc" } } },
+    with: { steps: { limit: 1, orderBy: (row) => [desc(row.version), desc(row.id)] } },
   });
 
   const proposals = lessons.map(({ identityKey, ...screens }) => {

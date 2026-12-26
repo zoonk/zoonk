@@ -7,6 +7,7 @@ import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getLoginHref, readRedirectTo } from "../../_utils/auth-redirect";
+import { readCodeEmail } from "../../_utils/code-email";
 import { type CompanyFrame } from "../../_utils/company-frame";
 import { getReturnAppUrl } from "../../_utils/return-app";
 import { OTPForm } from "./otp-form";
@@ -15,7 +16,9 @@ type OTPPageProps = PageProps<"/auth/[locale]/otp">;
 
 async function readCodeRequest(searchParams: OTPPageProps["searchParams"]) {
   const params = await searchParams;
-  const email = typeof params.email === "string" ? params.email : null;
+  // A code page the release before this one opened still names the email in its address.
+  const earlierEmail = typeof params.email === "string" ? params.email : null;
+  const email = (await readCodeEmail(params.code)) ?? earlierEmail;
 
   return { email, redirectTo: readRedirectTo(params.redirectTo) };
 }

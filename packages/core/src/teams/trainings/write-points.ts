@@ -1,5 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { type TeamsPoint, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
+import {
+  type TeamsPoint,
+  type TransactionClient,
+  asc,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -216,6 +225,17 @@ export const changeInWords = defineTeamsChange({
     const lessonId = asked
       ? await findFirstLessonId(tx, { lessonId: asked, organizationId, trainingId })
       : null;
+
+    // Asked of one that isn't there, it would go to another lesson, which nobody asked to change.
+    if (
+      lessonId &&
+      (await tx.$count(
+        tables.lessons,
+        matching.lessons({ contentStatus: { ne: "completed" }, id: lessonId }),
+      )) > 0
+    ) {
+      return refuse("unwritten");
+    }
 
     // Words the course doesn't say yet are one thing to say, however often they're sent.
     const said = await client.query.teamsPoints.findFirst({

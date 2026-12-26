@@ -84,4 +84,12 @@
     <string name="richtext_math_arrow">right arrow</string>
     <!-- Screen reader words for a remainder operation in a formula. -->
     <string name="richtext_math_modulo">modulo</string>
+    <!-- Screen reader words for the ring ∘ between two functions in a formula, said in its place between their names, as a math teacher reads the symbol aloud: "f composed with g". -->
+    <string name="richtext_math_composed">composed with</string>
+    <!-- [math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2". -->
+    <string name="richtext_math_from_to">from %1$s to %2$s</string>
+    <!-- Screen reader words for what a sum or an integral covers when it has no upper limit, said after its symbol: "∑ over i". -->
+    <string name="richtext_math_over">over %1$s</string>
+    <!-- Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: "∑ up to n". -->
+    <string name="richtext_math_up_to">up to %1$s</string>
 </resources>

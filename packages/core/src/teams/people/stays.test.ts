@@ -1,5 +1,6 @@
 import { type Filter, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -11,6 +12,7 @@ import {
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
+import { changeDay } from "../giving/change-day";
 import { seeMyCourses } from "../today/see-my-courses";
 import { readToday } from "./_utils/read-today";
 import { comeBack } from "./away";
@@ -488,6 +490,44 @@ describe("somebody who comes and goes", () => {
     await expect(
       client.query.teamsPeople.findFirst({ where: { id: noah } }),
     ).resolves.toMatchObject({ role: "learns" });
+  });
+
+  it("has the day they were given back, unless somebody chose another for everybody since", async () => {
+    const { db: client, people, refunds } = world;
+    const { id: personId } = people.nina;
+    const { assignmentId } = refunds;
+    const theirDay = "2099-03-01";
+    const theirs = { assignmentId, personId };
+
+    await client
+      .update(tables.teamsAssignments)
+      .set({ checkerId: people.leo.id })
+      .where(eq(tables.teamsAssignments.id, assignmentId));
+
+    const setTheirDay = () =>
+      client
+        .update(tables.teamsWorks)
+        .set({ dueOn: new Date(theirDay) })
+        .where(matching.teamsWorks(theirs));
+
+    const readDay = async () => {
+      const work = await client.query.teamsWorks.findFirst({ where: theirs });
+      return work?.dueOn && toIsoDay(work.dueOn);
+    };
+
+    await setTheirDay();
+    await run(takeOutPerson, { personId });
+    // Who checks it went, so somebody else checks it now. The day stayed.
+    await run(takeOutPerson, { personId: people.leo.id });
+    await run(bringBackPerson, { personId });
+
+    await expect(readDay()).resolves.toBe(theirDay);
+
+    await run(takeOutPerson, { personId });
+    await run(changeDay, { assignmentId, by: { day: "2099-06-01", kind: "day" } });
+    await run(bringBackPerson, { personId });
+
+    await expect(readDay()).resolves.toBe("2099-06-01");
   });
 
   it("never gives back a role taken away since they were last back", async () => {

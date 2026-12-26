@@ -886,6 +886,20 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "{company}에 합류하기"
 
+#: src/app/[lang]/(app)/layout.tsx
+#: src/components/billing/limit-row.tsx
+#: src/components/billing/start-paying.tsx
+#: src/components/site-header.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "닫기"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/[lang]/(app)/layout.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "알림"
+
 #. Title of the page that opens a company.
 #: src/app/[lang]/(app)/new/page.tsx
 #: src/components/company/already-open.tsx
@@ -1423,9 +1437,9 @@ msgid "{price} each, by the day"
 msgstr "1인당 {price}, 일할 계산"
 
 #: src/components/billing/bill-lines.tsx
-msgctxt "pvMUZm"
-msgid "New lessons and practice"
-msgstr "새 레슨과 연습"
+msgctxt "r-n44p"
+msgid "New content and practice"
+msgstr "새 콘텐츠와 연습"
 
 #. The first and last day of a company's month, on a list of its bills.
 #: src/components/billing/bill-lines.tsx
@@ -1502,9 +1516,9 @@ msgstr "한도는 소유자만 올릴 수 있어요."
 
 #. Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.
 #: src/components/billing/limit-row.tsx
-msgctxt "0at53L"
-msgid "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
-msgstr "한도에 도달하면 새 레슨과 새 연습, 레슨 중 도움말은 다음 달부터 다시 이용할 수 있어요. 날짜가 정해져 있거나 이미 시작한 학습은 계속 진행되고, 그 비용은 청구서에 추가돼요."
+msgctxt "4kS9Xj"
+msgid "At the limit, new content, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
+msgstr "한도에 도달하면 새 콘텐츠와 새 연습, 레슨 중 도움말은 다음 달부터 다시 이용할 수 있어요. 날짜가 정해져 있거나 이미 시작한 학습은 계속 진행되고, 그 비용은 청구서에 추가돼요."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "PfW4AI"
@@ -1524,16 +1538,9 @@ msgstr "없음"
 
 #. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
 #: src/components/billing/limit-row.tsx
-msgctxt "7PrPdn"
-msgid "Full. New lessons and practice wait for next month."
-msgstr "한도가 다 찼어요. 새 레슨과 연습은 다음 달에 다시 만들 수 있어요."
-
-#: src/components/billing/limit-row.tsx
-#: src/components/billing/start-paying.tsx
-#: src/components/site-header.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "닫기"
+msgctxt "mqGTDw"
+msgid "Full. New content and practice wait for next month."
+msgstr "한도가 다 찼어요. 새 콘텐츠와 연습은 다음 달에 다시 만들 수 있어요."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1641,15 +1648,16 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "요금제가 {day}에 종료돼요."
 
+#. On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.
 #: src/components/billing/practice-rows.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "새 레슨"
+msgctxt "BjCf6E"
+msgid "New content"
+msgstr "새 콘텐츠"
 
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
 #: src/components/billing/practice-rows.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
 msgstr "레슨당 {price}, 한 번만 결제"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.
@@ -1806,9 +1814,7 @@ msgctxt "Dr7mBZ"
 msgid "{course} is ready"
 msgstr "{course} 코스가 준비됐어요"
 
-#. A button. Has a lesson written that nobody has written yet.
 #: src/components/company/day-one.tsx
-#: src/components/lesson/lesson-to-come.tsx
 msgctxt "1H9PtO"
 msgid "Get it ready"
 msgstr "준비하기"
@@ -2405,6 +2411,7 @@ msgstr "바탕이 된 문서"
 
 #: src/components/courses/course-draft.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/courses/not-written.tsx
 msgctxt "s8j7nD"
 msgid "This couldn’t be written."
 msgstr "만들지 못했어요."
@@ -2831,6 +2838,21 @@ msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "파일 추가"
 
+#: src/components/courses/not-written.tsx
+msgctxt "NIafbP"
+msgid "It didn’t pass our checks, so nobody gets it."
+msgstr "Zoonk의 검수를 통과하지 못해서 아무에게도 배정되지 않아요."
+
+#. Writes again what couldn't be written.
+#: src/components/courses/not-written.tsx
+#: src/components/courses/try-again.tsx
+#: src/components/lesson/lesson-end.tsx
+#: src/components/lesson/lesson-to-come.tsx
+#: src/components/practice/practice-chat.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
 #. What a law asks that a company's own copy of our course may not teach anymore, since somebody changed a lesson.
 #: src/components/courses/open-points-words.tsx
 msgctxt "RfxEjS"
@@ -2869,9 +2891,11 @@ msgstr "공식 문서가 없어요. 모든 레슨의 내용이 맞는지 확인�
 
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #. [start-button] A button. On an invitation: opens the company's page and signs them in.
+#. [start-button] Button that starts a learning activity.
 #: src/components/courses/start-from.tsx
 #: src/components/given/given-course.tsx
 #: src/components/join/invitation-screen.tsx
+#: src/components/lesson/lesson-to-come.tsx
 #: src/components/path/month-today.tsx
 #: src/components/practice/join-screens.tsx
 #: src/components/practice/other-phone.tsx
@@ -2991,14 +3015,6 @@ msgstr "이미 시작한 사람은 끝까지 학습할 수 있어요. 다른 사
 msgctxt "FB2h-I"
 msgid "{count, plural, one {# thing to fill in} other {# things to fill in}}"
 msgstr "{count, plural, other {채울 항목 #개}}"
-
-#. Writes again what couldn't be written.
-#: src/components/courses/try-again.tsx
-#: src/components/lesson/lesson-end.tsx
-#: src/components/practice/practice-chat.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "다시 시도"
 
 #. A button. Compares a course with the documents and rules a company gave for it, since nobody could before.
 #: src/components/courses/try-again.tsx
@@ -4693,23 +4709,21 @@ msgctxt "qxz91q"
 msgid "What you did here doesn’t show there"
 msgstr "여기서 학습한 내용은 그곳에 표시되지 않아요"
 
+#: src/components/lesson/lesson-to-come.tsx
+msgctxt "57Hm5c"
+msgid "Writing your lesson"
+msgstr "레슨을 만들고 있어요"
+
 #. Somebody asked for a lesson their company gave them, and it can't be written for now.
 #: src/components/lesson/lesson-to-come.tsx
 msgctxt "08NTwl"
 msgid "This lesson can’t be written for now. Tell whoever gave you the course."
 msgstr "지금은 이 레슨을 만들 수 없어요. 코스를 배정한 분에게 알려 주세요."
 
-#. Under a lesson's name while it's being written.
 #: src/components/lesson/lesson-to-come.tsx
-msgctxt "so_Ba8"
-msgid "Being written now. It opens by itself."
-msgstr "지금 만들고 있어요. 다 되면 자동으로 열려요."
-
-#. Under a lesson's name: nobody has written it yet.
-#: src/components/lesson/lesson-to-come.tsx
-msgctxt "wnrcyP"
-msgid "Not written yet"
-msgstr "아직 만들지 않음"
+msgctxt "RV5w7O"
+msgid "This lesson isn’t ready yet"
+msgstr "이 레슨은 아직 준비되지 않았어요"
 
 #. Title after answering the questions somebody missed on an earlier day.
 #: src/components/lesson/returns-player.tsx
@@ -9013,7 +9027,7 @@ msgctxt "6pmZhD"
 msgid "Made on {day}"
 msgstr "작성일: {day}"
 
-#. The days a file of training records covers.
+#. [days] The days a file of training records covers.
 #: src/components/required/proof-document.tsx
 msgctxt "-XbU74"
 msgid "from {from} to {to}"

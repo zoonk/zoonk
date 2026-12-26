@@ -10,7 +10,7 @@ import { unchanged, writeLearnerChange } from "./write-learner-change";
 /** Grading has a per-question cap instead of spending small AI help, since opened lessons already bound it. */
 const MAX_MODEL_GRADED_ANSWERS_PER_DAY = 5;
 
-type AnsweredQuestion = { itemId: string } | { stepId: string };
+export type AnsweredQuestion = { itemId: string } | { stepId: string };
 
 /**
  * Claims one of the question's model grades for a rolling day, under the learner's lock and before
