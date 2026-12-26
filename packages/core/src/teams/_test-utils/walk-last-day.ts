@@ -6,7 +6,8 @@ import { changeLastDay } from "../leaving/change-last-day";
 import { closeLastDays } from "../today/company-day";
 import { deleteAccount } from "./delete-account";
 import { FOUND_AFTER, LAST_DAY, type LastDayCase, foundOn, whenOf } from "./last-day-cases";
-import { CARD_CENTS, type PlanWorld, makePlanWorld } from "./plan-world";
+import { CARD_CENTS } from "./model-plans";
+import { type PlanWorld, makePlanWorld } from "./plan-world";
 import { CONTRACT_CENTS } from "./sent-contract";
 import { signedInAs } from "./sign-in";
 

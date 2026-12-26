@@ -1,20 +1,25 @@
 import { type ModelCard } from "../model-plans";
 import { type Turn } from "../plan-steps";
+import { type Brand } from "./brand-beside";
 import { type LifeModel, type Said } from "./life-model";
 import { type LifeWorld } from "./life-world";
+import { type Work } from "./make-moves";
+import { type Country } from "./places";
+
+/** What isn't ours, which each test file puts in our code's way: Stripe, and what the bank says a dollar is. */
+export type Outside = { client: Record<string, unknown>; usdRate: string };
 
 export type Life = {
+  /** A company with a public page beside it, from the first time it asks our AI for something. */
+  brand: Brand | null;
+  country: Country;
   hearPauses: () => void;
   /** Our jobs have something to find. */
   isDirty: boolean;
   /** Lists somebody agreed to that our job still has to move, by the name of the step that brought each. */
   lists: Map<string, { id: string; isMoving: boolean }>;
-  /** Lessons somebody asked for that are still written, by the name of the step, each with what pays for it. */
-  making: Map<
-    string,
-    { began: { day: string; minute: number }; cents: number; holdId: string; plan: string }
-  >;
   model: LifeModel;
+  outside: Outside;
   /** A payment page its owner left open, and when. */
   page: { at: Date; count: number } | null;
   moveList: (name: string) => Promise<void>;
@@ -22,6 +27,8 @@ export type Life = {
   owed: Map<string, { isKnown: boolean; months: string[] }>;
   /** Our team paused its card in Stripe, and nothing told us. */
   unheardPause: { card: ModelCard; from: string; through: string; to: string | null } | null;
+  /** All it ever asked our AI for, by the name of the step. */
+  works: Map<string, Work>;
   world: LifeWorld;
 };
 

@@ -1,11 +1,12 @@
 import { expect } from "vitest";
 import { approvePeople, declinePeople } from "../../joining/answer-people";
 import { makeJoinLink } from "../../joining/join-links";
+import { joinPeople } from "../../people/same-people";
 import { type Life } from "./life";
 import { type Entered } from "./life-model";
 import { type Place, newPlace } from "./life-people";
 import { type PeopleStep } from "./people-steps";
-import { nameIds, press } from "./press";
+import { findToChange, idOf, nameIds, press } from "./press";
 import { joinEntries } from "./two-entries";
 
 /** More than any life brings by one link. */
@@ -221,6 +222,40 @@ export async function answerAsked(
       return "ready";
     },
     sent: { personIds: ids },
+  });
+}
+
+/** Whoever runs the company says that an account and somebody on their list are one person. */
+export function sayOne(
+  life: Life,
+  { by, listed: name, who }: Extract<PeopleStep, { what: "say two are one" }>,
+): Promise<unknown> {
+  const { model } = life;
+
+  return press(life, {
+    by,
+    capability: joinPeople,
+    run: (actor) => {
+      const mine = findToChange(life, who, actor);
+      const listed = findToChange(life, name, actor);
+
+      if (typeof mine === "string") {
+        return mine;
+      }
+
+      if (typeof listed === "string") {
+        return listed;
+      }
+
+      // Two who both log in are two, and so is somebody nobody let in yet.
+      if (!mine.isYes || mine.account === null || !listed.isYes || listed.account !== null) {
+        return "refused";
+      }
+
+      joinEntries(model, { invited: listed, mine });
+      return "ready";
+    },
+    sent: { listedId: idOf(life, name), personId: idOf(life, who) },
   });
 }
 

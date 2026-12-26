@@ -1,11 +1,11 @@
 import { listExpected } from "../model-money";
 import { type Life } from "./life";
-import { type Step } from "./make-life";
+import { type Step, listGoing } from "./make-life";
 import { mayPause } from "./pause-moves";
 import { mayPay } from "./plan-moves";
 
 /** Each sets money aside, and a company that never paid has only so much. */
-const MOST_MAKING = 2;
+const MOST_MAKING = 3;
 
 const always = () => true;
 const isOpen = ({ model }: Life) => !model.plan.isClosed;
@@ -20,13 +20,15 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
   "Stripe can't charge a last bill": ({ owed, world }) =>
     world.listLastBills().some(({ id }) => !owed.has(id)),
   "Stripe stops trying": hasFailed,
-  "a last bill is paid": ({ owed }) => [...owed.values()].some(({ months }) => months.length > 0),
+  "a last bill is paid": ({ owed }) =>
+    [...owed.values()].some(({ isKnown, months }) => isKnown && months.length > 0),
   "accept an invitation": ({ model }) =>
     model.places.some(
       (place) => model.isHere(place) && place.isYes && !place.account && place.email,
     ),
   "add a card": mayPay,
   "agree on a contract": isOpen,
+  "another call comes": ({ works }) => works.size > 0,
   "answer who asked": ({ model }) =>
     model.places.some((place) => model.isHere(place) && !place.isYes),
   ban: always,
@@ -37,7 +39,7 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
   close: ({ model: { plan } }) => !plan.isClosed && !plan.getRunning() && !plan.getNext(),
   "delete an account": always,
   "end a contract": ({ model: { plan } }) => Boolean(plan.getRunning() ?? plan.getNext()),
-  "it's there or it fails": ({ making }) => making.size > 0,
+  "it's there or it fails": (life) => listGoing(life).length > 0,
   "join by a link": isOpen,
   "join by their email": always,
   "keep the card": (life) => hasCard(life) && Boolean(life.model.plan.card?.isCanceled),
@@ -51,8 +53,10 @@ const MAY: Record<Step["what"], (life: Life) => boolean> = {
   "resume the card in Stripe": ({ model, unheardPause }) =>
     Boolean(model.plan.card?.pausedOn ?? unheardPause),
   "say their last day": always,
-  "something is being made": ({ making, model }) =>
-    model.plan.findPayer() !== null && making.size < MOST_MAKING,
+  "say two are one": ({ model }) =>
+    [true, false].every((hasAccount) => model.listLetIn({ hasAccount }).length > 0),
+  "something is being made": (life) =>
+    life.model.plan.findPayer() !== null && listGoing(life).length < MOST_MAKING,
   "take out": always,
   "the card fails from its next month": (life) => hasCard(life) && !life.model.plan.card?.failsNext,
   "undo a list": ({ model }) => model.lists.some(({ isUndone }) => !isUndone),

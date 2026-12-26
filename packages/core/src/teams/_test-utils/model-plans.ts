@@ -1,5 +1,8 @@
-import { after, before, findMonth, getMonth } from "./model-calendar";
+import { type Bought, after, before, dayAt, findMonth, getMonth, turnOf } from "./model-calendar";
 import { type PayEvery } from "./sent-contract";
+
+/** What a person costs each month by card, when a test doesn't say. */
+export const CARD_CENTS = 500;
 
 export type ModelStay = {
   from: string;
@@ -10,13 +13,16 @@ export type ModelStay = {
   undone?: { known: string[]; month: { from: string; plan: string } | null };
 };
 
+/** What a dollar was in the company's currency the day each month opened. */
+type Rates = Map<number, number>;
+
 /** The moment the company closed, by a count of all that happened: whoever came after it was never on that plan. */
 type Closed = { closedAt?: number };
 
 export type ModelContract = Closed & {
   /** What a price has inside it each month, and null when AI is on the bill. */
   aiInside: number | null;
-  /** Cents of AI by month. */
+  /** Cents of AI by month, in the company's currency, with what's under a cent. */
   aiUsed: Map<number, number>;
   closed: Set<number>;
   /** The last day that was agreed. */
@@ -29,12 +35,15 @@ export type ModelContract = Closed & {
   name: string;
   /** Null to try it. */
   price: number | null;
+  rates?: Rates;
   received: Map<string, string>;
   unit: "everyone" | "personMonth";
 };
 
 export type ModelCard = Closed & {
   aiUsed: Map<number, number>;
+  /** The moment, when a test's clocks can change: without it, each month begins on the same day of one. */
+  bought?: Bought;
   /** The first day it's no longer on. The day Stripe ends it is still its own. */
   end: string | null;
   failsNext: boolean;
@@ -60,15 +69,12 @@ export type ModelCard = Closed & {
    */
   knownFrom: string | null;
   method: string;
-  /** The minute of the day it was bought, when its months turn. */
-  minute?: number;
   paused: [from: string, to: string][];
   /** Our team paused it in Stripe that day, and nobody resumed it yet. */
   pausedOn?: string | null;
   /** The last day whose hour came when it was paused, so no month begins after it until somebody resumes it. */
   pausedThrough?: string | null;
-  /** How many days later it was here than in UTC when it was bought. */
-  shift?: number;
+  rates?: Rates;
   /** Nobody told us of it before the company closed: nobody got in and it's asked for nothing, but it had the day. */
   wasUnheard?: boolean;
 };
@@ -95,16 +101,39 @@ export const keyOf = (plan: ModelCard | ModelContract) =>
   "method" in plan ? plan.method : plan.name;
 
 /** The first day of the month after the last one we heard of. */
-export const getNextMonth = ({ from, knownFrom, shift }: ModelCard) =>
-  getMonth(from, findMonth(from, knownFrom ?? from, shift).index + 1, shift).from;
+export const getNextMonth = ({ bought, from, knownFrom }: ModelCard) =>
+  getMonth(from, findMonth(from, knownFrom ?? from, bought).index + 1, bought).from;
 
 const CARD_WEEK = 7;
+const WEEK_MS = 604_800_000;
+
+/** A week after the month that began that day, to the second. */
+function getWeekEnd({ bought, from }: ModelCard, day: string): string {
+  return bought
+    ? dayAt(turnOf(bought, findMonth(from, day, bought).index) + WEEK_MS, bought.timeZone)
+    : after(day, CARD_WEEK);
+}
 
 /** Its month turns that day, or it ends, or it closes since it wasn't paid for a week. */
-export const isTurning = ({ end, failedOn, from, shift }: ModelCard, today: string): boolean =>
-  (findMonth(from, today, shift).from === today && from !== today) ||
-  end === today ||
-  (failedOn !== null && after(failedOn, CARD_WEEK) === today);
+export const isTurning = (card: ModelCard, today: string): boolean =>
+  (findMonth(card.from, today, card.bought).from === today && card.from !== today) ||
+  card.end === today ||
+  (card.failedOn !== null && getWeekEnd(card, card.failedOn) === today);
+
+/** Whether what Stripe does to it today is done by now: its month turns, or its unpaid week ends. */
+export function isHourPast({ bought, from }: ModelCard, today: string, now: number): boolean {
+  if (!bought) {
+    return true;
+  }
+
+  const { index } = findMonth(from, today, bought);
+
+  const moments = [index - 1, index, index + 1].flatMap((month) =>
+    month < 0 ? [] : [turnOf(bought, month), turnOf(bought, month) + WEEK_MS],
+  );
+
+  return !moments.some((moment) => dayAt(moment, bought.timeZone) === today && moment > now);
+}
 
 /** The first month that isn't paid: one that turned before it began to fail was. */
 export const failsIn = (
@@ -120,8 +149,8 @@ export function getClosedOn(card: ModelCard | null): string | null {
     return pausedOn;
   }
 
-  return failedOn && heardOn
-    ? ([after(failedOn, CARD_WEEK), heardOn].toSorted().at(-1) ?? null)
+  return card && failedOn && heardOn
+    ? ([getWeekEnd(card, failedOn), heardOn].toSorted().at(-1) ?? null)
     : null;
 }
 
@@ -163,7 +192,7 @@ export function pauseCard(
 /** Which cards a month that turned tells us of. Only one we don't know yet has us read them all. */
 export function listNews(cards: readonly ModelCard[], stripeDay: string): ModelCard[] {
   const isUnknown = cards.some(
-    ({ from, isHeard, shift }) => !isHeard && findMonth(from, stripeDay, shift).index > 0,
+    ({ bought, from, isHeard }) => !isHeard && findMonth(from, stripeDay, bought).index > 0,
   );
 
   return cards.filter(({ isHeard }) => isHeard || isUnknown);
@@ -175,5 +204,5 @@ export function findMonthOf(plan: ModelCard | ModelContract, today: string): num
     return findMonth(plan.from, today).index;
   }
 
-  return plan.knownFrom ? findMonth(plan.from, plan.knownFrom, plan.shift).index : null;
+  return plan.knownFrom ? findMonth(plan.from, plan.knownFrom, plan.bought).index : null;
 }

@@ -38,38 +38,55 @@ function monthsAfter(day: string, months: number): string {
   }
 }
 
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+/** The day it is somewhere at a moment, as people there write it. */
+export function dayAt(moment: number, timeZone: string): string {
+  const clock = clocks.get(timeZone) ?? new Intl.DateTimeFormat("en-CA", { timeZone });
+  clocks.set(timeZone, clock);
+  return clock.format(moment);
+}
+
+/**
+ * The moment a card was bought, and where. Stripe begins each of its months at that moment of a month in UTC, which can
+ * be another hour here once the clocks changed, and so another day.
+ */
+export type Bought = { at: number; timeZone: string };
+
+export function turnOf({ at }: Bought, index: number): number {
+  const day = new Date(at).toISOString().slice(0, ISO_DAY);
+  return Date.parse(monthsAfter(day, index)) + (at % MS_PER_DAY);
+}
+
 export type ModelMonth = { from: string; index: number; to: string };
 
-/** `shift`: how many days later it was here than in UTC, by which Stripe counts a card's months. */
-export function getMonth(from: string, index: number, shift = 0): ModelMonth {
-  const first = after(from, -shift);
+/** A card's months are by the moment it was bought, and any other's by the day it began. */
+export function getMonth(from: string, index: number, bought?: Bought): ModelMonth {
+  const firstOf = (month: number) =>
+    bought ? dayAt(turnOf(bought, month), bought.timeZone) : monthsAfter(from, month);
 
-  return {
-    from: after(monthsAfter(first, index), shift),
-    index,
-    to: before(after(monthsAfter(first, index + 1), shift)),
-  };
+  return { from: firstOf(index), index, to: before(firstOf(index + 1)) };
 }
 
 /** Which month of something that began on `from` a day is in. */
-export function findMonth(from: string, day: string, shift = 0): ModelMonth {
-  let month = getMonth(from, 0, shift);
+export function findMonth(from: string, day: string, bought?: Bought): ModelMonth {
+  let month = getMonth(from, 0, bought);
 
   while (month.to < day) {
-    month = getMonth(from, month.index + 1, shift);
+    month = getMonth(from, month.index + 1, bought);
   }
 
   return month;
 }
 
 /** Every month of something that began on `from`, until the one with this day. */
-export function listMonths(from: string, until: string, shift = 0): ModelMonth[] {
+export function listMonths(from: string, until: string, bought?: Bought): ModelMonth[] {
   if (until < from) {
     return [];
   }
 
-  const { index: last } = findMonth(from, until, shift);
-  return Array.from({ length: last + 1 }, (_, index) => getMonth(from, index, shift));
+  const { index: last } = findMonth(from, until, bought);
+  return Array.from({ length: last + 1 }, (_, index) => getMonth(from, index, bought));
 }
 
 export const total = (amounts: readonly number[]) =>

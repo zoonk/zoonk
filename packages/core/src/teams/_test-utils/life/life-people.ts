@@ -20,25 +20,33 @@ export type Place = {
   name: string;
   /** Their number at work, which a list knows them by. */
   number: string | null;
+  /** Days of an entry that became this one, for as long as they count. */
+  past: ModelStay[];
   role: Role;
   roleSince: string | null;
   stays: ModelStay[];
   /** By the count of all that happened, the last time somebody took them out or brought them back by hand. */
   touchedAt: number;
+  /** The entries of theirs that became this one. */
+  was: string[];
 };
+
+/** What a list says of somebody. */
+type Facts = Pick<Place, "email" | "first" | "number">;
 
 export type Listed = {
   /** What moving it did. */
   added: string[];
   agreedAt: number;
   agreedOn: string;
-  changed: { after: string; before: string | null; name: string }[];
+  changed: { after: Partial<Facts>; before: Partial<Facts>; name: string }[];
   ended: { last: string | null; name: string; role: Role }[];
   id: string;
   isUndone: boolean;
+  /** Whoever was there already, and what it says of them. */
+  known: { name: string; says: Partial<Facts> }[];
   /** What somebody said yes to, until our job moved it. */
   left: string[];
-  moved: { first: string; name: string }[];
   people: Place[];
 };
 
@@ -58,9 +66,11 @@ export const newPlace = (name: string, attrs: Partial<Place> = {}): Place => ({
   list: null,
   name,
   number: null,
+  past: [],
   role: "learns",
   roleSince: null,
   stays: [],
   touchedAt: 0,
+  was: [],
   ...attrs,
 });

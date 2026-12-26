@@ -1,12 +1,44 @@
 import { applyPeopleList } from "../../joining/apply-people-list";
-import { startPeopleList } from "../../joining/people-list";
+import { readPeopleList, startPeopleList } from "../../joining/people-list";
 import { undoPeopleList } from "../../joining/undo-people-list";
 import { after } from "../model-calendar";
 import { keyOf } from "../model-plans";
 import { type Life } from "./life";
-import { type Listed, holds, newPlace } from "./life-people";
+import { type LifeModel } from "./life-model";
+import { type Listed, type Place, holds, newPlace } from "./life-people";
 import { type PeopleStep } from "./people-steps";
 import { nameIds, press, toDay } from "./press";
+
+const FACTS = ["email", "first", "number"] as const;
+
+/**
+ * Who a line is, of whoever is there already: the very same name, with one email or with nothing that tells them apart.
+ * Its page shows them as one, and whoever brings it leaves that so. One email under two names is a question it asks,
+ * which starts as two people.
+ */
+const findSame = (model: LifeModel, line: Place): Place | undefined => {
+  const named = model.places.filter(
+    (place) => model.isHere(place) && place.isYes && place.name === line.name,
+  );
+
+  return (
+    named.find(({ email }) => email !== null && email === line.email) ??
+    named.find(({ email, number }) => number === null && (email === null || line.email === null))
+  );
+};
+
+/** What a line says that wasn't so. An owner's facts change by an owner's hand alone. */
+function listNews(actor: Place, { line, place }: { line: Place; place: Place }) {
+  const says = Object.fromEntries(
+    FACTS.filter((fact) => line[fact] !== null && line[fact] !== place[fact]).map((fact) => [
+      fact,
+      line[fact],
+    ]),
+  );
+
+  const isFixed = place.role === "owns" && actor.role !== "owns";
+  return isFixed || Object.keys(says).length === 0 ? [] : [{ name: place.name, says }];
+}
 
 /** Everything a list says, a part at a time, as our job moves it. */
 export async function moveList(life: Life, name: string): Promise<void> {
@@ -26,7 +58,14 @@ export async function moveList(life: Life, name: string): Promise<void> {
 }
 
 function addListed({ model }: Life, listed: Listed): void {
-  const { left, moved, people } = listed;
+  const { known, left, people } = listed;
+  const here = model.places.filter((place) => model.isHere(place));
+
+  // Somebody may have come with it since, and it's theirs now.
+  for (const place of people) {
+    place.email = here.some(({ email }) => email === place.email) ? null : place.email;
+  }
+
   model.places.push(...people);
   listed.added = people.map(({ name }) => name);
 
@@ -34,12 +73,13 @@ function addListed({ model }: Life, listed: Listed): void {
     model.enter(place);
   }
 
-  for (const { first, name } of moved) {
+  for (const { name, says } of known) {
     const place = model.get(name);
 
     if (place && model.isHere(place)) {
-      listed.changed.push({ after: first, before: place.first, name });
-      place.first = first;
+      const { email, first, number } = place;
+      listed.changed.push({ after: says, before: { email, first, number }, name });
+      Object.assign(place, says);
     }
   }
 
@@ -68,11 +108,13 @@ function undoListed({ model }: Life, listed: Listed): void {
     }
   }
 
-  for (const { after: written, before: earlier, name } of listed.changed) {
+  for (const { after: says, before, name } of listed.changed) {
     const place = model.get(name);
 
-    if (place && place.first === written) {
-      place.first = earlier;
+    for (const fact of FACTS) {
+      if (place && says[fact] !== undefined && place[fact] === says[fact]) {
+        Object.assign(place, { [fact]: before[fact] });
+      }
     }
   }
 
@@ -127,8 +169,10 @@ export async function bringList(
     (place) => model.isHere(place) && place.isYes && place.number !== null,
   );
 
+  const named = new Set(people.map((one) => one.name));
+
   const listed = step.moved.flatMap(({ first, name: who }) => {
-    const place = known.find((one) => one.name === who);
+    const place = known.find((one) => one.name === who && !named.has(who));
     const day = after(model.today, first);
     return place && place.role !== "owns" ? [{ day, place }] : [];
   });
@@ -172,36 +216,53 @@ export async function bringList(
     ended: [],
     id: name,
     isUndone: false,
+    known: [],
     left: [],
-    moved: [],
-    people,
+    people: [],
   };
+
+  const page = await world.press(by, readPeopleList, { listId });
+  const { doubts } = readPeopleList.output.parse(page.status === "ready" ? page.data : null);
+
+  const answers = Object.fromEntries(
+    doubts.filter(({ isLikely }) => isLikely).map(({ id }) => [id, true]),
+  );
 
   const agreed = await press(life, {
     by,
     capability: applyPeopleList,
-    run: () => {
+    run: (actor) => {
       record.agreedAt = model.count;
       model.count += 1;
 
+      const lines = people.map((line) => ({ line, place: findSame(model, line) }));
+
+      const same = lines.flatMap(({ line, place }) => (place ? [{ line, place }] : []));
+      const isSame = new Set(same.map(({ place }) => place.name));
+
       Object.assign(record, {
+        known: [
+          ...same.flatMap((one) => listNews(actor, one)),
+          ...listed
+            .filter(({ day, place }) => model.get(place.name)?.first !== day)
+            .map(({ day, place }) => ({ name: place.name, says: { first: day } })),
+        ],
         left: left
           .filter(
             (place) =>
               model.places.includes(place) &&
               model.isHere(place) &&
               place.isYes &&
-              !holds(place.role, "runs"),
+              !holds(place.role, "runs") &&
+              !isSame.has(place.name),
           )
           .map((place) => place.name),
-        moved: listed
-          .filter(({ day, place }) => model.get(place.name)?.first !== day)
-          .map(({ day, place }) => ({ first: day, name: place.name })),
+        people: lines.flatMap(({ line, place }) => (place ? [] : [line])),
       });
 
       return "ready";
     },
-    sent: { left: left.map(({ id }) => id), listId },
+    sent: { answers, left: left.map(({ id }) => id), listId },
   });
 
   if (agreed) {

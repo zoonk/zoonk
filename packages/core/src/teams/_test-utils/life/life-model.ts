@@ -1,5 +1,5 @@
 import { listMonths } from "../model-calendar";
-import { type ModelStay, keyOf } from "../model-plans";
+import { keyOf } from "../model-plans";
 import { PlanModel } from "../plan-model";
 import { type Listed, type Place, type Role, holds, newPlace } from "./life-people";
 
@@ -37,12 +37,11 @@ export class LifeModel {
   lists: Listed[] = [];
   minute = MORNING;
   places: Place[];
-  /** Days of an entry that became another of the same person's, which nobody has anymore. */
-  readonly pastDays: ModelStay[] = [];
   readonly plan: PlanModel;
 
-  constructor(today: string) {
+  constructor(today: string, personCents: number) {
     this.plan = new PlanModel([], today);
+    this.plan.personCents = personCents;
 
     this.places = [
       newPlace("Ada", {
@@ -59,8 +58,13 @@ export class LifeModel {
   }
 
   get(name: string): Place | undefined {
-    return this.places.find((place) => place.name === name);
+    const named = this.places.filter((place) => place.name === name);
+    return named.find((place) => this.isHere(place)) ?? named[0];
   }
+
+  /** Whose entry this is, or was. One nobody has anymore came with a list that somebody undid. */
+  whoIs = (id: string): string =>
+    this.places.find((place) => place.id === id || place.was.includes(id))?.id ?? "undone";
 
   works = (account: string | null) => account !== null && this.accounts.get(account) === "works";
 
@@ -68,6 +72,12 @@ export class LifeModel {
   isHere = ({ isOut, last }: Place) => !isOut && (last === null || last >= this.today);
 
   isIn = (place: Place) => this.isHere(place) && place.stays.at(-1)?.to === null;
+
+  /** Whoever the company said yes to, with an account of their own or without one. */
+  listLetIn = ({ hasAccount }: { hasAccount: boolean }): Place[] =>
+    this.places.filter(
+      (place) => this.isHere(place) && place.isYes && (place.account !== null) === hasAccount,
+    );
 
   mayAct = (place: Place, need: Role) =>
     this.isIn(place) && this.works(place.account) && holds(place.role, need);
@@ -86,25 +96,20 @@ export class LifeModel {
     this.plan.people.clear();
 
     for (const place of this.places) {
-      this.plan.people.set(
-        place.name,
-        place.stays.map((stay) => ({
+      this.plan.people.set(place.id, [
+        ...(this.plan.people.get(place.id) ?? []),
+        ...place.past,
+        ...place.stays.map((stay) => ({
           ...stay,
           to: stay.to ?? (this.isHere(place) ? null : place.last),
         })),
-      );
+      ]);
     }
-
-    this.plan.people.set("Joined", this.pastDays);
   }
 
-  keepDays(stays: readonly ModelStay[]): void {
-    this.pastDays.push(...stays);
-  }
-
-  /** Of the month that's going on. Without a plan, a month is no longer than a day. */
+  /** Of the month that's going on. Without a plan it's the first one that another plan could have. */
   findFirstDay(): string {
-    return this.findMonth()?.from ?? this.today;
+    return this.findMonth()?.from ?? this.plan.getFirstStart();
   }
 
   private isTaken(place: Place): boolean {
@@ -381,12 +386,12 @@ export class LifeModel {
   /** The plan it has, with the first day of its month. */
   findMonth(): { from: string; plan: string } | null {
     const plan = this.plan.getRunning() ?? this.plan.card;
-    const shift = plan && "method" in plan ? plan.shift : 0;
+    const bought = plan && "method" in plan ? plan.bought : undefined;
 
     // One that isn't paid, or that our team paused, goes on: its days until then are still asked for.
     return plan && !this.plan.isClosed && !("knownFrom" in plan && plan.knownFrom === null)
       ? {
-          from: listMonths(plan.from, this.today, shift).at(-1)?.from ?? plan.from,
+          from: listMonths(plan.from, this.today, bought).at(-1)?.from ?? plan.from,
           plan: keyOf(plan),
         }
       : null;

@@ -89,7 +89,7 @@ export async function resumeCard(
 
   if (isRestart) {
     plan.restart();
-    startMonths(life);
+    startMonths(life, 0);
   } else {
     plan.resume();
   }

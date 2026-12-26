@@ -1,10 +1,11 @@
+import { addAi, getAiUsed, openMonths } from "./model-ai";
 import { after, before, findMonth, listMonths } from "./model-calendar";
 import {
+  CARD_CENTS,
   type ModelCard,
   type ModelContract,
   type ModelStay,
   failsIn,
-  findMonthOf,
   getClosedOn,
   getLastTurned,
   getNextMonth,
@@ -31,7 +32,11 @@ export class PlanModel {
   /** The hour Stripe turns the card's months at came today. */
   isHourPast = true;
   readonly people = new Map<string, ModelStay[]>();
+  /** What the page to pay said for each person, in the company's currency. */
+  personCents = CARD_CENTS;
   today: string;
+  /** What a dollar is in it today. */
+  usdRate = 1;
 
   constructor(people: readonly string[], today = FIRST_DAY) {
     this.today = today;
@@ -118,6 +123,9 @@ export class PlanModel {
     }
 
     this.contracts.push(contract);
+
+    // It opens every month there was until now, of the ones before it too.
+    openMonths(this.contracts, { until: this.today, usdRate: this.usdRate });
   }
 
   /** On a day a contract has, beside another card, or on a page from before the company closed, it never has one. */
@@ -190,19 +198,11 @@ export class PlanModel {
     return this.getRunning() ?? (this.isOpen() ? this.getHolder() : null);
   }
 
-  getAiUsed(): number {
-    const plan = this.findPayer();
-    const index = plan && findMonthOf(plan, this.today);
-    return plan && index !== null ? (plan.aiUsed.get(index) ?? 0) : 0;
-  }
+  getAiUsed = (): number => getAiUsed(this.findPayer(), this.today);
 
-  /** On this plan's month, or nobody's once it's over. */
-  spend(cents: number, plan = this.findPayer()): void {
-    const index = plan && findMonthOf(plan, this.today);
-
-    if (plan && index !== null) {
-      plan.aiUsed.set(index, (plan.aiUsed.get(index) ?? 0) + cents);
-    }
+  /** On this plan's month, or nobody's once it's over. It answers what it came to there. */
+  spend(cents: number, plan = this.findPayer(), most = Number.POSITIVE_INFINITY): number {
+    return addAi(plan, { cents, most, today: this.today, usdRate: this.usdRate });
   }
 
   /** What began on a plan goes on with it: a card that isn't paid has its month still, and one resumed is the same. */
@@ -362,6 +362,8 @@ export class PlanModel {
    * the days it had here, however late we hear of it. One that was canceled has no other month.
    */
   hear(cards: readonly ModelCard[] = this.cards): void {
+    openMonths(this.contracts, { until: this.today, usdRate: this.usdRate });
+
     for (const card of cards) {
       card.isHeard = true;
       card.wasUnheard ||= card.isClosed && card.knownFrom === null;
@@ -369,7 +371,8 @@ export class PlanModel {
 
       if (card.knownFrom !== null || !isOver) {
         const until = getLastTurned(card, isOver ? null : this.getStripeDay());
-        this.hearMonth(card, findMonth(card.from, until, card.shift).from);
+        this.hearMonth(card, findMonth(card.from, until, card.bought).from);
+        openMonths([card], { until: card.knownFrom ?? "", usdRate: this.usdRate });
       }
     }
 
@@ -400,6 +403,8 @@ export class PlanModel {
       const stop = this.findStop(contract);
 
       const until = stop && stop < this.today ? stop : this.today;
+
+      openMonths([contract], { until, usdRate: this.usdRate });
 
       for (const { index, to } of listMonths(contract.from, until)) {
         // One that a closing ended is over at that moment.

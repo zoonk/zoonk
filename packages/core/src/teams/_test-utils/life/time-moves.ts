@@ -1,6 +1,10 @@
-import { isTurning, listNews } from "../model-plans";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { isHourPast, isTurning, listNews } from "../model-plans";
 import { hearBills } from "./bill-moves";
+import { addOne } from "./happened";
 import { type Life } from "./life";
+import { buryDead } from "./make-moves";
+import { rateOn } from "./places";
 
 export type TimeStep =
   | { days: number; jobs: "late" | "on time" | "twice"; minute: number; what: "wait" }
@@ -20,13 +24,14 @@ const SECONDS = { early: 5, inMinute: 60, toBuy: 20 };
 /** So many of them always fit before midnight. */
 const FITS = 4;
 
-export function setClock({ model, world }: Life, minute: number): void {
+export function setClock({ country, model, outside, world }: Life, minute: number): void {
+  const { plan, today } = model;
   model.minute = minute;
-
-  model.plan.isHourPast =
-    minute + SECONDS.early / SECONDS.inMinute >= (model.plan.card?.minute ?? 0);
-
-  world.setClock(model.today, minute);
+  world.setClock(today, minute);
+  const now = Date.now() + SECONDS.early * MS_PER_SECOND;
+  plan.isHourPast = !plan.card || isHourPast(plan.card, today, now);
+  outside.usdRate = rateOn(country, today);
+  plan.usdRate = Number(outside.usdRate);
   world.turnSilently();
 }
 
@@ -57,6 +62,7 @@ export async function runJobs(life: Life, { isTwice }: { isTwice: boolean }): Pr
   await (isTwice ? world.runJobTwice() : world.runJob());
   life.hearPauses();
   hearBills(life);
+  buryDead(life);
 
   model.settleIfNeeded();
   model.plan.hear();
@@ -95,8 +101,13 @@ async function look(life: Life, minute: number, jobs: "late" | "on time" | "twic
 }
 
 /** Whoever comes in or leaves by a day somebody said, and what `PlanModel` says of the plan. */
-function turnDay({ model }: Life): boolean {
+function turnDay({ model, world }: Life): boolean {
   const { today: yesterday } = model;
+
+  if (model.plan.isOpen() && world.hasNight(yesterday)) {
+    addOne("the clocks changed that day");
+  }
+
   const isChanged = model.plan.turnDay();
 
   return (

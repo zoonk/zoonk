@@ -1,13 +1,13 @@
 import { PAY_EVERY_MONTHS } from "../../../contracts/contract-terms";
+import { before } from "../model-calendar";
 import { type Random } from "../random-numbers";
 import { CONTRACT_CENTS } from "../sent-contract";
 import { type BillStep } from "./bill-moves";
 import { type Life } from "./life";
-import { type LifeModel } from "./life-model";
-import { type Place, type Role } from "./life-people";
-import { type MakeStep } from "./make-moves";
+import { CAN_TIRE, type MakeStep } from "./make-moves";
 import { type PeopleStep } from "./people-steps";
 import {
+  ABOUT,
   AI_INSIDE,
   CARD_CENTS,
   CENTS_OF_AI,
@@ -18,20 +18,30 @@ import {
   DAYS_TO_START,
   DAYS_TO_WAIT,
   FIRST_DAYS,
-  FIRST_LETTER,
-  FIRST_NAMES,
   FIXED_CENTS,
   JOBS,
-  LETTERS,
+  KINDS_OF_WORK,
   LONG_WAITS,
   MINUTES,
   MOST_AT_ONCE,
   OF_PAYMENTS,
-  ONE_IN_SEVEN,
   SHORT_WAITS,
+  SLOW_WAITS,
 } from "./picks";
 import { type PlanStep } from "./plan-moves";
 import { type TimeStep } from "./time-moves";
+import {
+  canAccept,
+  newName,
+  oneOf,
+  placesOf,
+  several,
+  whoIsHere,
+  whoIsListedAgain,
+  whoJoinedAlone,
+  whoJoins,
+  whoMay,
+} from "./who-does";
 
 export type Step = BillStep | MakeStep | PeopleStep | PlanStep | TimeStep;
 
@@ -44,103 +54,41 @@ export type Made = {
   last: string;
   /** What the steps so far lead to, for as long as nobody did it. */
   leadsTo: readonly Step["what"][];
+  /**
+   * `hurry`: what our AI makes is there or fails at once, and what failed is asked for again. `months`: they go by
+   * between one thing and the next. What goes wrong often takes one or the other.
+   */
+  pace: "any" | "hurry" | "months";
   random: Random;
   steps: number;
   /** What most of this life is about, since what goes wrong often takes many steps of one kind. */
   subject: readonly Step["what"][];
 };
 
-/** Two people never sound alike, or a list would rightly ask whether they're one. */
-function newName({ names, random }: Made): string {
-  const count = names.length;
-
-  const letters = [count % LETTERS, Math.floor(count / LETTERS)]
-    .map((part) => String.fromCodePoint(FIRST_LETTER + part))
-    .join("");
-
-  const name = `${random.pick(FIRST_NAMES)} Q${letters}`;
-  names.push(name);
-  return name;
-}
-
-/** Mostly one of those it makes sense for now, and one time in seven anybody. */
-function oneOf(made: Made, fitting: readonly string[]): string {
-  const { last, names, random } = made;
-  const again = Array.from({ length: fitting.includes(last) ? fitting.length : 0 }, () => last);
-  const [first, ...others] = [...fitting, ...again];
-  const isOdd = random.between(ONE_IN_SEVEN) === 0;
-
-  return first === undefined || isOdd
-    ? random.pick(["Ada", ...names])
-    : random.pick([first, ...others]);
-}
-
-const placesOf = ({ life: { model } }: Made, test: (place: Place) => boolean) =>
-  model.places.filter((place) => test(place)).map(({ name }) => name);
-
-const whoIsHere = (made: Made) => oneOf(made, placesOf(made, made.life.model.isHere));
-
-const whoMay = (made: Made, need: Role = "runs") => {
-  const { model } = made.life;
-
-  return oneOf(
-    made,
-    model.places.flatMap((place) =>
-      model.mayAct(place, need) && place.account ? [place.account] : [],
-    ),
-  );
-};
-
-/** Somebody new, or with an account and no place there anymore. */
-function whoJoins(made: Made): string {
-  const { model } = made.life;
-
-  const away = [...model.accounts.keys()].filter(
-    (name) =>
-      model.works(name) &&
-      !model.places.some((place) => model.isHere(place) && place.account === name),
-  );
-
-  // Whoever the company named already too.
-  const named = placesOf(made, (place) => canAccept(model, place));
-
-  return made.random.pick([newName(made), newName(made), oneOf(made, [...away, ...named])]);
-}
-
-/** They came by themselves, under another name, and no list has their email yet. */
-const whoJoinedAlone = ({ life: { model } }: Made) =>
-  model.places.flatMap((place) =>
-    model.isHere(place) &&
-    place.account &&
-    model.get(place.account) === undefined &&
-    // Nor one that somebody agreed on and our job still has to move.
-    !model.lists.some(({ people }) => people.some(({ name }) => name === place.account))
-      ? [place.account]
-      : [],
-  );
-
-const canAccept = (model: LifeModel, place: Place) =>
-  model.isHere(place) && place.isYes && place.account === null && place.email !== null;
-
-const several = (made: Made, fitting: readonly string[]) => [
-  ...new Set(
-    Array.from({ length: made.random.between({ from: 1, to: MOST_AT_ONCE }) }, () =>
-      oneOf(made, fitting),
-    ),
-  ),
-];
-
 const isFailing = ({ model: { plan } }: Life) =>
   plan.card?.failsNext === true && !plan.card.failedOn;
 
 /** A card that fails does so once its month turns, and what's being made is there or dead within a day. */
-function listWaits(life: Life) {
-  if (life.making.size > 0) {
+function listWaits({ life, pace }: Made) {
+  if (listGoing(life).length > 0) {
     return SHORT_WAITS;
+  }
+
+  if (pace === "months") {
+    return SLOW_WAITS;
   }
 
   return isFailing(life) ? ([...DAYS_TO_WAIT, ...LONG_WAITS] as const) : DAYS_TO_WAIT;
 }
+
+export const listGoing = ({ works }: Life) =>
+  [...works].flatMap(([name, { state }]) => (state === "going" ? [name] : []));
+
+/** What failed today or yesterday, which somebody asks for again. */
+export const listFailed = ({ model: { today }, works }: Life) =>
+  [...works.values()].filter(
+    ({ failedOn, kind }) => failedOn !== null && failedOn >= before(today) && CAN_TIRE.has(kind),
+  );
 
 /** One of every kind of thing that can happen, with what it needs picked. */
 export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
@@ -179,6 +127,11 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
       what: "agree on a contract",
     };
   },
+  "another call comes": ({ life, random }) => ({
+    cents: random.between(CENTS_OF_AI),
+    name: random.pick(["none", ...life.works.keys(), ...life.works.keys()]),
+    what: "another call comes",
+  }),
   "answer who asked": (made) => ({
     by: whoMay(made),
     isYes: made.random.pick([true, true, true, false]),
@@ -199,8 +152,7 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     const listed = placesOf(made, (place) => model.isHere(place) && place.number !== null);
     const [isMoving, isLeaving] = [random.pick([true, false]), random.pick([true, false])];
 
-    const joined = whoJoinedAlone(made);
-
+    const joined = [...whoJoinedAlone(made), ...whoIsListedAgain(made)];
     const count = random.between({ from: Math.min(1, joined.length), to: MOST_AT_ONCE });
 
     const people = Array.from({ length: count }, () => {
@@ -261,9 +213,13 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     what: "end a contract",
   }),
   "it's there or it fails": ({ life, random }) => ({
-    isMade: random.pick([true, true, false]),
+    // What fails goes on failing.
+    isMade: random.pick(
+      listFailed(life).length > 0 ? [true, false, false, false] : [true, true, false],
+    ),
     isTwice: random.pick([true, false]),
-    name: random.pick(["none", ...life.making.keys(), ...life.making.keys()]),
+    late: random.pick([null, null, random.between(CENTS_OF_AI)]),
+    names: listGoing(life).slice(-random.between({ from: 1, to: 2 })),
     what: "it's there or it fails",
   }),
   "join by a link": (made) => ({
@@ -299,14 +255,35 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     what: "say their last day",
     who: whoIsHere(made),
   }),
-  "something is being made": ({ random, steps }) => ({
-    cents: Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () =>
-      random.between(CENTS_OF_AI),
-    ),
-    kind: random.pick(["lesson", "lesson", "map"] as const),
-    name: `m${steps}`,
-    what: "something is being made",
-  }),
+  "say two are one": (made) => {
+    const namesOf = (hasAccount: boolean) =>
+      made.life.model.listLetIn({ hasAccount }).map(({ name }) => name);
+
+    return {
+      by: whoMay(made),
+      listed: oneOf(made, namesOf(false)),
+      what: "say two are one",
+      who: oneOf(made, namesOf(true)),
+    };
+  },
+  "something is being made": ({ life, random, steps }) => {
+    const failed = listFailed(life).at(-1);
+
+    const asked = { about: random.pick(ABOUT), kind: random.pick(KINDS_OF_WORK) };
+
+    const { about, kind } = failed ? random.pick([failed, failed, asked]) : asked;
+
+    return {
+      about,
+      // An AI that never answered cost nothing.
+      cents: Array.from({ length: random.pick([0, 1, 1, 2, MOST_AT_ONCE]) }, () =>
+        random.between(CENTS_OF_AI),
+      ),
+      kind,
+      name: `m${steps}`,
+      what: "something is being made",
+    };
+  },
   "take out": (made) => ({
     by: whoMay(made),
     day: made.random.pick([null, null, DAY.daysAgo, 0] as const),
@@ -325,10 +302,10 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     };
   },
   "use AI": ({ random }) => ({ cents: random.between(CENTS_OF_AI), what: "use AI" }),
-  wait: ({ life, random }) => ({
-    days: random.pick(listWaits(life)),
-    jobs: random.pick(JOBS),
-    minute: random.pick(MINUTES),
+  wait: (made) => ({
+    days: made.random.pick(listWaits(made)),
+    jobs: made.random.pick(JOBS),
+    minute: made.random.pick(MINUTES),
     what: "wait",
   }),
   "write down a payment": ({ random }) => ({

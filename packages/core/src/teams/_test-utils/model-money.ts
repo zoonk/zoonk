@@ -1,3 +1,4 @@
+import { toWholeCents } from "./model-ai";
 import {
   type ModelMonth,
   after,
@@ -33,7 +34,6 @@ export type CardLine = {
 };
 type Bill = { cents: number; from: string; to: string };
 
-const CARD_PRICE = 500;
 const DAYS_OF_LONGEST = 200;
 const least = (one: string, other: string | null) => (other && other < one ? other : one);
 
@@ -44,27 +44,28 @@ const isUndone = (
   undone !== undefined &&
   (!undone.known.includes(plan) || (undone.month?.plan === plan && undone.month.from <= day));
 
-/** Two of them on a day are two, and one alone is free. */
-function countPersonDays(
+/** The days each of them is paid for. Two of them on a day are two, and one alone is free. */
+function listPaidDays(
   model: PlanModel,
   plan: ModelCard | ModelContract,
   days: readonly string[],
-): number {
-  const stays = [...model.people.values()]
-    .flat()
+): { day: string; who: string }[] {
+  const stays = [...model.people]
+    .flatMap(([who, own]) => own.map((stay) => ({ ...stay, who })))
     .filter(({ openedAt = 0 }) => plan.closedAt === undefined || openedAt < plan.closedAt);
 
-  return total(
-    days.map((day) => {
-      const there = stays.filter(
-        ({ from, to, undone }) =>
-          from <= day && (!to || day <= to) && !isUndone(undone, { day, plan: keyOf(plan) }),
-      ).length;
+  return days.flatMap((day) => {
+    const there = stays.filter(
+      ({ from, to, undone }) =>
+        from <= day && (!to || day <= to) && !isUndone(undone, { day, plan: keyOf(plan) }),
+    );
 
-      return there > 1 ? there : 0;
-    }),
-  );
+    return there.length > 1 ? there.map(({ who }) => ({ day, who })) : [];
+  });
 }
+
+const countPersonDays = (...asked: Parameters<typeof listPaidDays>) =>
+  listPaidDays(...asked).length;
 
 /** What one month of a contract adds: its people by the day, and the AI that isn't inside the price. */
 function countAdded(model: PlanModel, contract: ModelContract, month: ModelMonth): number {
@@ -82,7 +83,7 @@ function countAdded(model: PlanModel, contract: ModelContract, month: ModelMonth
       ? Math.round((price * countPersonDays(model, contract, days)) / wholeMonth)
       : 0;
 
-  return people + Math.max(0, (aiUsed.get(month.index) ?? 0) - (aiInside ?? 0));
+  return people + Math.max(0, toWholeCents(aiUsed.get(month.index)) - (aiInside ?? 0));
 }
 
 type Group = { dueOn: string; months: ModelMonth[] };
@@ -197,13 +198,17 @@ function hasCardDay(model: PlanModel, card: ModelCard, day: string): boolean {
 
 /** The days of a card's month that are its own, and what they come to. */
 function listCardMonths(model: PlanModel, card: ModelCard) {
-  const { aiUsed, from, knownFrom, shift } = card;
+  const { aiUsed, bought, from, knownFrom } = card;
 
-  return (knownFrom ? listMonths(from, knownFrom, shift) : []).map((month) => {
+  return (knownFrom ? listMonths(from, knownFrom, bought) : []).map((month) => {
     const whole = listDays(month.from, month.to);
     const days = whole.filter((day) => hasCardDay(model, card, day));
-    const people = Math.round((CARD_PRICE * countPersonDays(model, card, days)) / whole.length);
-    return { ai: aiUsed.get(month.index) ?? 0, days, month, people };
+
+    const people = Math.round(
+      (model.personCents * countPersonDays(model, card, days)) / whole.length,
+    );
+
+    return { ai: toWholeCents(aiUsed.get(month.index)), days, month, people };
   });
 }
 
@@ -260,6 +265,51 @@ export function listBills(model: PlanModel): Bill[] {
   });
 
   return [...byCard, ...byContract];
+}
+
+type PeopleBill = { cents: number; days: Map<string, string[]>; from: string };
+
+/** Each bill that's by the person: its first day, and which days of whom are on it, by what `people` calls them. */
+export function listPeopleBills(model: PlanModel): PeopleBill[] {
+  const byCard = model.cards.flatMap((card) =>
+    listCardMonths(model, card).map(({ days, month }) => ({
+      days,
+      month,
+      plan: card,
+      price: model.personCents,
+    })),
+  );
+
+  const byContract = model.contracts.flatMap((contract) => {
+    const { from, isTakenBack, price, unit } = contract;
+    const stop = model.findStop(contract);
+
+    return isTakenBack || price === null || unit === "everyone"
+      ? []
+      : listMonths(from, least(model.today, stop)).map((month) => ({
+          days: listDays(month.from, least(month.to, stop)),
+          month,
+          plan: contract,
+          price,
+        }));
+  });
+
+  return [...byCard, ...byContract].flatMap(({ days, month, plan, price }) => {
+    const [from] = days;
+    const paid = listPaidDays(model, plan, days);
+    const cents = Math.round((price * paid.length) / listDays(month.from, month.to).length);
+    const byWho = Map.groupBy(paid, ({ who }) => who);
+
+    return from === undefined
+      ? []
+      : [
+          {
+            cents,
+            days: new Map([...byWho].map(([who, own]) => [who, own.map(({ day }) => day)])),
+            from,
+          },
+        ];
+  });
 }
 
 /** What came and is on no bill of a month that's over, with the first day of a plan that's still to start. */

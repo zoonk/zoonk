@@ -22,14 +22,21 @@ export function joinEntries(
   // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
   const ownersLast = mine.role === "owns" ? mine.last : null;
 
+  // What a list did to theirs still is, under the name it has from now on.
+  const nameNow = (name: string) => (name === mine.name ? invited.name : name);
+
   if (kept === mine) {
     // What a list did to the entry that's gone isn't there to undo.
     for (const list of model.lists) {
-      list.added = list.added.filter((name) => name !== invited.name);
+      list.added = list.added.filter((name) => name !== invited.name).map((name) => nameNow(name));
       list.changed = list.changed.filter(({ name }) => name !== invited.name);
       list.ended = list.ended.filter(({ name }) => name !== invited.name);
-      list.moved = list.moved.filter(({ name }) => name !== invited.name);
-      list.left = list.left.filter((name) => name !== invited.name);
+      list.known = list.known.filter(({ name }) => name !== invited.name);
+      list.left = list.left.filter((name) => name !== invited.name).map((name) => nameNow(name));
+
+      for (const one of [...list.changed, ...list.ended, ...list.known]) {
+        one.name = nameNow(one.name);
+      }
     }
   }
 
@@ -41,6 +48,7 @@ export function joinEntries(
     list: kept.list ?? gone.list,
     name: invited.name,
     number: kept.number ?? gone.number,
+    was: [...kept.was, ...gone.was, gone.id],
   });
 
   if (holds(role, kept.role) && role !== kept.role) {
@@ -55,7 +63,8 @@ export function joinEntries(
 
   // Somebody who was in doesn't lose their place to a press of their own.
   const entered = model.enter(kept, { isOwner: wasIn });
-  model.keepDays(leaveOut(stays, { others: kept.stays, since: model.findFirstDay(), today }));
+  const days = { others: kept.stays, since: model.findFirstDay(), today };
+  kept.past.push(...leaveOut(stays, days), ...leaveOut(gone.past, days));
   return entered;
 }
 

@@ -13,6 +13,7 @@ export const LIVED: Partial<Record<Step["what"], readonly string[]>> = {
   "join by a link": ["makeJoinLink"],
   "open again": ["openAgain"],
   "say their last day": ["changeLastDay"],
+  "say two are one": ["joinPeople"],
   "take out": ["takeOutPerson"],
   "undo a list": ["undoPeopleList"],
 };
