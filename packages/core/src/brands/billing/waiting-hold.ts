@@ -1,7 +1,7 @@
 import "server-only";
-import { type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { type BrandHold, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { settleHoldInWrite } from "./charges";
-import { changeHold, findHold, lockHold } from "./holds";
+import { findHold, lockHold, placeHolds } from "./holds";
 
 const isTeams = async (client: TransactionClient, organizationId: string) =>
   (await client.$count(
@@ -9,31 +9,57 @@ const isTeams = async (client: TransactionClient, organizationId: string) =>
     matching.organizations({ id: organizationId, kind: "teams" }),
   )) > 0;
 
-/**
- * Internal workflow bridge: the hold a goal's calls carry, one for all its runs. `isOnceMade` when its company pays only
- * for a run that ends with the plan. Each run waits for its own, so a plan built before never pays for a later one.
- */
-export async function openGoalHold(
-  goalId: string,
-): Promise<{ holdId: string; isOnceMade: boolean } | null> {
-  const hold = await findHold({ id: goalId, work: "goal" });
+/** Set aside again for a later run, whatever the limit has left, since its company admitted the goal before. */
+async function holdAgain(
+  { goalId, heldMicros, organizationId, userId, workKey }: BrandHold,
+  runId: string,
+): Promise<string | null> {
+  const id = `${workKey.slice(workKey.indexOf(":") + 1)}:${runId}`;
 
-  if (!hold) {
+  const placed = await db.transaction((tx) =>
+    placeHolds(tx, {
+      asks: [{ id, micros: heldMicros, work: "goal" }],
+      goalId,
+      now: new Date(),
+      organizationId,
+      started: true,
+      userId,
+    }),
+  );
+
+  return placed.status === "held" ? (placed.ids[0] ?? null) : null;
+}
+
+/**
+ * Internal workflow bridge: the hold this run's calls carry. A company with a public page has one for all the runs of
+ * a goal. One of Teams pays for a run that ends with the plan (`isOnceMade`), so each has its own: the first the one
+ * its goal was admitted with, and any after it another, or two at once would end each other's. One asked for while the
+ * first is still building the plan (`isBeingBuilt`) builds nothing, and has none.
+ */
+export async function openGoalHold({
+  goalId,
+  isBeingBuilt = false,
+  runId,
+}: {
+  goalId: string;
+  isBeingBuilt?: boolean;
+  runId: string;
+}): Promise<{ holdId: string | null; isOnceMade: boolean } | null> {
+  const first = await findHold({ id: goalId, work: "goal" });
+
+  if (!first) {
     return null;
   }
 
-  const isOnceMade = await isTeams(db, hold.organizationId);
-
-  if (isOnceMade && !hold.onceMade) {
-    await db.transaction(async (tx) =>
-      changeHold(tx, {
-        hold: await lockHold(tx, hold.id),
-        values: { onceMade: true, settledMicros: null },
-      }),
-    );
+  if (!(await isTeams(db, first.organizationId))) {
+    return { holdId: first.id, isOnceMade: false };
   }
 
-  return { holdId: hold.id, isOnceMade };
+  if (isBeingBuilt) {
+    return { holdId: null, isOnceMade: true };
+  }
+
+  return { holdId: first.settledAt ? await holdAgain(first, runId) : first.id, isOnceMade: true };
 }
 
 /** Internal workflow bridge: a company with a public page keeps its hold, which ends by itself after a day. */

@@ -27,7 +27,7 @@ export async function wasTriedEnough(
       onceMade: true,
       organizationId,
       settledAt: { gte: getUsagePeriodStarts(now).day },
-      settledMicros: 0,
+      settledMicros: { isNotNull: true },
       workKey: { like: `${toWorkKey(work, about)}:%` },
     }),
   );

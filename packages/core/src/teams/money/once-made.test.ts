@@ -74,6 +74,12 @@ async function unwrittenCourse() {
 
       // oxlint-disable-next-line no-await-in-loop -- The same.
       await settleHold(holdId ?? "");
+
+      if (holdId && micros > 0) {
+        // An answer that came once the run was over doesn't hide that it failed.
+        // oxlint-disable-next-line no-await-in-loop -- The same.
+        await spendOn(holdId, 1);
+      }
     }
   };
 
@@ -217,7 +223,11 @@ describe("a company pays for what it got, once", () => {
           where: { organizationId },
         });
 
-        return kind === "goal" ? foundRow(await openGoalHold(targetId)).holdId : foundRow(hold).id;
+        return kind === "goal"
+          ? foundRow(
+              (await openGoalHold({ goalId: targetId, runId: randomUUID() }))?.holdId ?? undefined,
+            )
+          : foundRow(hold).id;
       };
 
       const failed = await start();
@@ -236,6 +246,34 @@ describe("a company pays for what it got, once", () => {
       await expect(readLines(organizationId)).resolves.toStrictEqual([["newLesson", 60_000n]]);
     },
   );
+
+  it("each run of a goal apart, so one that fails takes nothing from one going on beside it", async () => {
+    const { organizationId, user } = await coveredLearner();
+    const goalId = randomUUID();
+    await claimUsageFor({ kind: "goal", targetId: goalId, userId: user.id });
+
+    const open = async () =>
+      foundRow((await openGoalHold({ goalId, runId: randomUUID() }))?.holdId ?? undefined);
+
+    const built = await open();
+    await spendOn(built, 90_000);
+    await settleHold(built, { isMade: true });
+
+    const [failing, rebuilt] = [await open(), await open()];
+    await spendOn(failing, 50_000);
+    await spendOn(rebuilt, 70_000);
+    await settleHold(failing);
+    await settleHold(rebuilt, { isMade: true });
+
+    expect(new Set([built, failing, rebuilt]).size).toBe(3);
+
+    await expect(readLines(organizationId)).resolves.toStrictEqual([
+      ["newLesson", 90_000n],
+      ["newLesson", 70_000n],
+    ]);
+
+    await expect(readMoney(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+  });
 
   it("each call of a company with a public page, as it comes, whatever becomes of its lesson", async () => {
     setAiPrice();

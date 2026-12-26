@@ -1,4 +1,4 @@
-import { payHold, settleHold } from "@zoonk/core/brands/billing/charges";
+import { settleHold } from "@zoonk/core/brands/billing/charges";
 import { holdAnswerWork } from "@zoonk/core/brands/billing/hold-answer-work";
 import { holdApprovedRewrite } from "@zoonk/core/brands/billing/hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
@@ -28,10 +28,10 @@ export async function holdLessonWritingStep({
 }
 
 /** What a goal's company set aside for it when it admitted it, for the run's calls to carry. */
-export async function openGoalHoldStep(goalId: string) {
+export async function openGoalHoldStep(input: Parameters<typeof openGoalHold>[0]) {
   "use step";
 
-  return openGoalHold(goalId);
+  return openGoalHold(input);
 }
 
 export async function findRequestHoldStep(requestId: string): Promise<string | null> {
@@ -77,11 +77,4 @@ export async function settleHoldStep(holdId: string, outcome?: { isMade: boolean
   "use step";
 
   await settleHold(holdId, outcome);
-}
-
-/** For work that goes on once what was asked is there. */
-export async function payHoldStep(holdId: string): Promise<void> {
-  "use step";
-
-  await payHold(holdId);
 }

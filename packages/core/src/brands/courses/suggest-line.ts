@@ -82,7 +82,13 @@ export async function suggestLine({
     analytics: { contentScope: "personal", distinctId: editor.userId, holdId },
     language: lesson.language,
     lesson: lesson.title,
-  }).finally(() => settleHold(holdId));
+  }).catch(async (error: unknown) => {
+    await settleHold(holdId);
+    throw error;
+  });
+
+  // An answer that it can't be done was had too.
+  await settleHold(holdId, { isMade: true });
 
   return data.fits ? { status: "ready", text: data.text } : { status: "unfit" };
 }

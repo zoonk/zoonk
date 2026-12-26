@@ -22,7 +22,7 @@ Read this before changing when a contract starts or ends, what a company is aske
 ## Paid once made
 
 - **A company of Teams pays for what it got, once. What failed is ours.** A lesson, a map, a course's plan or a look at it, somebody's own plan, a practice's script and its test wait on their hold (`BrandHold.onceMade`): nothing is on the bill while they're made, and one line is once they're there, for all the calls of the run that worked. A run that failed, died or gave no answer adds nothing.
-- **A practice, a call and help are paid as they go,** since what was said was had. So does everything of a company with a public page.
+- **A practice, a call and help are paid as they go,** since what was said was had. So is everything of a company with a public page.
 - **Saying nothing means it failed.** A run ends its hold with `isMade` once somebody can have what was asked, even when something after it fails, such as a lesson's review. A new kind of work that never says so is free, so its test charges a call and expects the line.
 - **The limit counts what's going on:** all that was set aside, or what it used when that's more. It's back the moment the run fails. A month that ends meanwhile hands both to the next, and with no next month it's ours.
 - **Three tries a day** (`FREE_TRIES`), as many drafts as the library gives a lesson. The same lesson, plan, look or test that failed three times waits for tomorrow (`wasTriedEnough`), and holds up nothing else. A try no AI answered cost nothing and isn't counted.

@@ -41,7 +41,7 @@ Each door says what answers it, and in brackets the functions that write. `plan-
 ## A month
 
 - **AI is used, or still runs as a month closes:** held before it starts, then on the plan's month, or its next one, or ours (`placeHolds`, `endHold`, `settleHold`, `settleHoldInWrite`, `releaseStaleHolds`, `chargeHold`, `changeHold`, `spendHold`, `settleFinishedLesson`).
-- **Something is made, or fails:** a company of Teams pays for what it got, once, in the month it's there ([paid once made](contract-billing.md#paid-once-made)) (`payOnceMade`, `payHold`, `openGoalHold`, `endOutlineHold`).
+- **Something is made, or fails:** a company of Teams pays for what it got, once, in the month it's there ([paid once made](contract-billing.md#paid-once-made)) (`payOnceMade`, `openGoalHold`, `endOutlineHold`).
 - **It's over:** closed once, with its people, and asked for once (`closePeriod`, `chargePeople`, `billPeriod`, `billContractPeriods`, `openContractMonths`).
 - **Our price or an exchange rate changes, or there's no rate:** a checkout and a contract keep their price, a month its rate, and none opens without one.
 - **Brands gives its page away or loses it:** its plan moves and ends (`moveBill`, `endLostPlan`).

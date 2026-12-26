@@ -3,7 +3,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { waitForRun } from "../_shared/run-token";
 import { settleEach } from "../_shared/workflow-report";
 import { startAnswer } from "../brands/problems/start-answer";
-import { payHoldStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { settleHoldStep } from "../brands/steps/hold-steps";
 import { lookWithHold } from "./check-course";
 import { askAboutPoints, readCoursePoints } from "./course-points";
 import { findPointCourseStep } from "./steps/point-steps";
@@ -38,7 +38,7 @@ export async function writeCourse(job: CourseJob): Promise<void> {
 
     if (isNamed) {
       if (holdId) {
-        await payHoldStep(holdId);
+        await settleHoldStep(holdId, { isMade: true });
       }
 
       await writeNamedLessons(job);

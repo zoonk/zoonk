@@ -200,9 +200,6 @@ export async function settleHoldInWrite(
   await endHold(tx, { hold: await lockHold(tx, holdId), now: new Date() });
 }
 
-export const payHold = (holdId: string): Promise<void> =>
-  db.transaction((tx) => payOnceMade(tx, holdId));
-
 export async function settleHold(holdId: string, outcome?: { isMade?: boolean }): Promise<void> {
   await db.transaction((tx) => settleHoldInWrite(tx, holdId, outcome));
 }

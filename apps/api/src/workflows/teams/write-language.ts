@@ -1,7 +1,7 @@
 import { type TeamsJob } from "@zoonk/core/teams/jobs";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { payHoldStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { settleHoldStep } from "../brands/steps/hold-steps";
 import {
   findUntoldStep,
   finishLanguageStep,
@@ -29,7 +29,7 @@ export async function writeLanguage(
     await nameLanguageStep({ analytics, course, workflowRunId });
 
     if (holdId) {
-      await payHoldStep(holdId);
+      await settleHoldStep(holdId, { isMade: true });
     }
 
     const beside = await openStaleLessonsStep(course);

@@ -58,7 +58,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import * as logger from "@zoonk/utils/logger";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { getWritable, sleep } from "workflow";
+import { getWorkflowMetadata, getWritable, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { z } from "zod";
 import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
@@ -917,13 +917,21 @@ describe(goalContentWorkflow, () => {
       return graphResult(graph);
     });
 
+    const build = (input: { rebuild?: boolean } = {}) => {
+      vi.mocked(getWorkflowMetadata).mockReturnValue({
+        workflowRunId: crypto.randomUUID(),
+      } as ReturnType<typeof getWorkflowMetadata>);
+
+      return goalContentWorkflow({ goalId: goal.id, ...input });
+    };
+
     breakNextGraph();
 
-    await expect(goalContentWorkflow({ goalId: goal.id })).rejects.toThrow("Provider unavailable");
+    await expect(build()).rejects.toThrow("Provider unavailable");
     await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 0 });
 
     vi.mocked(generatePlacementItems).mockRejectedValue(new Error("Provider unavailable"));
-    await goalContentWorkflow({ goalId: goal.id });
+    await build();
 
     await expect(readPaid(organizationId)).resolves.toStrictEqual({
       lines: [300_000],
@@ -932,9 +940,7 @@ describe(goalContentWorkflow, () => {
 
     breakNextGraph();
 
-    await expect(goalContentWorkflow({ goalId: goal.id, rebuild: true })).rejects.toThrow(
-      "Provider unavailable",
-    );
+    await expect(build({ rebuild: true })).rejects.toThrow("Provider unavailable");
 
     await expect(readPaid(organizationId)).resolves.toStrictEqual({
       lines: [300_000],

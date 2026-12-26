@@ -1,5 +1,6 @@
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
+import { type GoalContentResult } from "./goal-content-workflow";
 import { type GoalRunContext } from "./goal-run-context";
 import { recordGoalBuildFailureStep } from "./steps/goal-build-outcome-steps";
 import { goalProgressStep } from "./steps/goal-progress-step";
@@ -30,4 +31,13 @@ export async function reportBuildFailure({
       task: "goal-content",
     }),
   ]);
+}
+
+export async function reportMissingGoal(goalId: string): Promise<GoalContentResult> {
+  await goalProgressStep(
+    { entityId: goalId, reason: "notFound", status: "error", step: WORKFLOW_ERROR_STEP },
+    { last: true },
+  );
+
+  return { goalId, speculativeLessonIds: [], status: "missing" };
 }
