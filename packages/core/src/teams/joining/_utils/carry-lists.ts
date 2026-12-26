@@ -58,14 +58,18 @@ function renameInAgreed(rows: unknown, { from, to }: Moved): object | null {
 
 async function saveLists(
   db: SystemDb,
-  { lists, moved, toMade }: { lists: readonly List[]; moved: Moved; toMade: (made: Made) => Made },
+  {
+    lists,
+    moved,
+    toMade,
+  }: { lists: readonly List[]; moved: Moved; toMade: (made: Made, listId: string) => Made },
 ): Promise<void> {
   await inTurn(lists, ({ agreed, id, made }) => {
     const rows = renameInAgreed(agreed, moved);
 
     return db
       .update(tables.teamsImports)
-      .set({ made: toMade(made), ...(rows && { rows }) })
+      .set({ made: toMade(made, id), ...(rows && { rows }) })
       .where(eq(tables.teamsImports.id, id));
   });
 }
@@ -110,9 +114,26 @@ function toChanged({
   };
 }
 
+/** An email somebody's account never came by is no one to go back to, so undoing leaves them the one they had. */
+function toTheirs(
+  one: Made["changed"][number],
+  { gone, kept }: { gone: TeamsPerson; kept: TeamsPerson },
+): Made["changed"][number] {
+  return one.id === gone.id && kept.userId !== null
+    ? {
+        ...one,
+        before: { ...one.before, ...("email" in one.before && { email: kept.email }) },
+        hadCome: true,
+      }
+    : one;
+}
+
+const keysOf = (members: readonly Member[]) => new Set(members.map((member) => keyOf(member)));
+
 /**
  * Two entries become one, and what a list did to the one that goes is the other's to undo. A team either had with no
- * help of that list is theirs, and stays. Call it while both are still in their teams.
+ * list's help is theirs, and stays. One that a list gave each of them goes with the later list. Call it while both are
+ * still in their teams.
  */
 export async function carryLists(
   db: SystemDb,
@@ -124,36 +145,55 @@ export async function carryLists(
   ]);
 
   const moved = { from: gone.id, to: kept.id };
+  const joined = keysOf(lists.flatMap(({ made }) => made.joined));
 
-  const toMade = (made: Made): Made => {
-    const joined = new Set(made.joined.map((member) => keyOf(member)));
-    const lead = new Set([...made.joined, ...made.promoted].map((member) => keyOf(member)));
-    const own = members.filter((member) => !joined.has(keyOf(member)));
-    const ownTeams = new Set(own.map(({ groupId }) => groupId));
+  const given = keysOf(
+    lists.flatMap(({ made }) => [...made.joined.filter(({ leads }) => leads), ...made.promoted]),
+  );
 
-    const ownLeads = new Set(
-      members.flatMap((member) =>
-        member.leads && !lead.has(keyOf(member)) ? [member.groupId] : [],
-      ),
-    );
+  const ownTeams = new Set(
+    members.filter((member) => !joined.has(keyOf(member))).map(({ groupId }) => groupId),
+  );
 
-    const next = renameInMade(made, moved);
+  const ownLeads = new Set(
+    members
+      .filter((member) => member.leads && !given.has(keyOf(member)))
+      .map(({ groupId }) => groupId),
+  );
 
-    const isOwn = (teams: ReadonlySet<string>, { groupId, personId }: Member) =>
-      personId === kept.id && teams.has(groupId);
+  const lastOf = new Map(
+    lists.flatMap(({ id, made }) =>
+      renameInMade(made, moved).joined.map((member) => [keyOf(member), id] as const),
+    ),
+  );
 
-    return {
-      ...next,
-      changed: [
-        ...next.changed.map((one) =>
-          one.id === kept.id ? { ...one, hadCome: one.hadCome || kept.userId !== null } : one,
+  const isTheirs = ({ personId }: Member) => personId === kept.id;
+  const isOwnTeam = (one: Member) => isTheirs(one) && ownTeams.has(one.groupId);
+
+  await saveLists(db, {
+    lists,
+    moved,
+    toMade: (made, listId) => {
+      const theirs = { ...made, changed: made.changed.map((one) => toTheirs(one, { gone, kept })) };
+      const next = renameInMade(theirs, moved);
+
+      // Who stays in a team of their own still stops leading it.
+      const leading = [
+        ...next.promoted,
+        ...next.joined.filter((one) => one.leads && isOwnTeam(one)),
+      ];
+
+      return {
+        ...next,
+        changed: [
+          ...next.changed,
+          ...(made.added.includes(gone.id) ? [toChanged({ gone, kept })] : []),
+        ],
+        joined: next.joined.filter(
+          (one) => !isTheirs(one) || (!isOwnTeam(one) && lastOf.get(keyOf(one)) === listId),
         ),
-        ...(made.added.includes(gone.id) ? [toChanged({ gone, kept })] : []),
-      ],
-      joined: next.joined.filter((member) => !isOwn(ownTeams, member)),
-      promoted: next.promoted.filter((member) => !isOwn(ownLeads, member)),
-    };
-  };
-
-  await saveLists(db, { lists, moved, toMade });
+        promoted: leading.filter((one) => !isTheirs(one) || !ownLeads.has(one.groupId)),
+      };
+    },
+  });
 }

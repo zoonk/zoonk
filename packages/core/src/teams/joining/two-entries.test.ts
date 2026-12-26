@@ -593,6 +593,56 @@ describe("somebody let in who was on the list too", () => {
       });
     });
 
+    it("stops leading a team of their own that a list had the other entry lead", async () => {
+      const { add, invited, join, mine, undo, world } = await makeListed();
+      const groupId = world.groupId("Support");
+
+      // Named as the lead of the team they came to by themselves.
+      const listId = await add(`Name,Team,Manager\nIvy Stone,Support,${invited.name}`);
+      await join();
+
+      const read = () =>
+        world.db.query.teamsGroupPeople.findFirst({ where: { groupId, personId: mine.id } });
+
+      await expect(read()).resolves.toMatchObject({ leads: true });
+
+      await undo(listId);
+
+      await expect(read()).resolves.toMatchObject({ leads: false });
+    });
+
+    it("leaves a team that a list gave each entry once both lists are undone", async () => {
+      const { add, join, mine, readTheirs, undo, world } = await makeListed();
+
+      await world.db
+        .update(tables.teamsPeople)
+        .set({ number: "555" })
+        .where(eq(tables.teamsPeople.id, mine.id));
+
+      const first = await add("Name,Employee number,Team\nNoah Reyes,777,Shops");
+      const second = await add("Name,Employee number,Team\nNoah,555,Shops");
+      await join();
+      await undo(first);
+
+      await expect(readTheirs()).resolves.toMatchObject({ people: [["Shops", "Warehouse"]] });
+
+      await undo(second);
+
+      await expect(readTheirs()).resolves.toMatchObject({ people: [["Support", "Warehouse"]] });
+    });
+
+    it("never gets an email the other entry had before a list", async () => {
+      const { add, join, mine, undo, world } = await makeListed();
+      const listId = await add("Name,Employee number,Email\nNoah Reyes,777,new@finch.example");
+
+      await join();
+      await undo(listId);
+
+      await expect(
+        world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+      ).resolves.toMatchObject({ email: null, leftOn: null });
+    });
+
     it("gets what a list that's still being added says of the entry that went", async () => {
       const { add, join, readTheirs, runList, undo } = await makeListed();
       const listId = await add("Name,Employee number,Team\nNoah Reyes,777,Shops", false);
