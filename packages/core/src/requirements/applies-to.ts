@@ -52,7 +52,7 @@ const COUNT_BOUNDS: Record<Count, "apart" | "beyond" | "within"> = {
   warehouseStaffInState: "apart",
 };
 
-type Reach =
+export type Reach =
   | { missing: readonly MissingFact[]; reaches: "maybe" }
   | { reaches: "no" }
   | { reaches: "yes" };

@@ -1,5 +1,6 @@
 import {
   type MissingFact,
+  type Reach,
   type RequirementFacts,
   decideConditions,
   decideGroup,
@@ -213,26 +214,30 @@ export function readPicked({
   return Object.fromEntries(said.map((activity) => [activity, isPicked.has(activity)]));
 }
 
+function listMissing(reaches: readonly Reach[]): MissingFact[] {
+  const missing = reaches.flatMap((one) => (one.reaches === "maybe" ? one.missing : []));
+  return [...new Map(missing.map((fact) => [getLawQuestionKey(fact), fact])).values()];
+}
+
 /** What would decide whether a law, or a group of the people it names, is about this company. */
-function listOpen(card: LawCard, facts: RequirementFacts): MissingFact[] {
-  const reach = decideReach(card, facts);
-
-  if (reach.reaches === "no") {
-    return [];
-  }
-
+function listOpenReach(card: LawCard, facts: RequirementFacts): MissingFact[] {
   const groups = card.groups.map((group) => decideGroup(group, facts));
+  return listMissing([decideReach(card, facts), ...groups]);
+}
 
-  const open = [reach, decideOrder(card, facts), ...groups].flatMap((one) =>
-    one.reaches === "maybe" ? one.missing : [],
-  );
-
-  return [...new Map(open.map((fact) => [getLawQuestionKey(fact), fact])).values()];
+/** And whether it's an order there, or only good advice. */
+function listOpen(card: LawCard, facts: RequirementFacts): MissingFact[] {
+  return decideReach(card, facts).reaches === "no"
+    ? []
+    : listMissing([
+        { missing: listOpenReach(card, facts), reaches: "maybe" },
+        decideOrder(card, facts),
+      ]);
 }
 
 /**
- * One question at a time, since an answer can make the rest unnecessary. Of two as cheap, the one more laws turn
- * on comes first. `skipped` are the ones the company doesn't know. Null: nothing left would change the list.
+ * One question at a time, since an answer can make the rest unnecessary. Of two as cheap, what may add a law comes
+ * before what only makes one an order, and then the one more laws turn on. `skipped` are the ones the company doesn't know. Null: nothing left would change the list.
  */
 export function getNextLawQuestion(
   facts: RequirementFacts,
@@ -242,9 +247,19 @@ export function getNextLawQuestion(
     .flatMap((card) => listOpen(card, facts))
     .filter((fact) => !skipped.has(getLawQuestionKey(fact)));
 
-  const byLaws = [...Map.groupBy(open, (fact) => getLawQuestionKey(fact)).values()]
-    .toSorted((one, other) => other.length - one.length)
-    .flatMap(([fact]) => fact ?? []);
+  const mayAdd = new Set(
+    lawCards
+      .filter((card) => decideReach(card, facts).reaches !== "no")
+      .flatMap((card) => listOpenReach(card, facts))
+      .map((fact) => getLawQuestionKey(fact)),
+  );
+
+  const byLaws = [...Map.groupBy(open, (fact) => getLawQuestionKey(fact)).entries()]
+    .toSorted(
+      ([key, laws], [otherKey, others]) =>
+        Number(mayAdd.has(otherKey)) - Number(mayAdd.has(key)) || others.length - laws.length,
+    )
+    .flatMap(([, [fact]]) => fact ?? []);
 
   const next = QUESTION_ORDER.flatMap((kind) => byLaws.filter((fact) => fact.kind === kind))[0];
 
