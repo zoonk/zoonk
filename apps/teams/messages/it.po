@@ -172,6 +172,7 @@ msgstr "Non c’è nessuno"
 #. [navigation-action] Goes to a list's next page.
 #. [navigation-action] Leads to the next people of a long list.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -322,17 +323,33 @@ msgctxt "Hk84y4"
 msgid "{name}’s first month"
 msgstr "Il primo mese di {name}"
 
+#. Under the name of somebody who left the company. {day} is a date.
+#: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/page.tsx
+msgctxt "lX3sOw"
+msgid "Left on {day}"
+msgstr ""
+
+#. Title over whoever left a company.
+#. Somebody missing on a new list stopped working there.
+#: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
+#: src/components/people/not-on-list.tsx
+#: src/components/people/who-left.tsx
+msgctxt "lJEnpw"
+msgid "Left"
+msgstr "Non più qui"
+
+#: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
+msgctxt "AX3juQ"
+msgid "Nobody here yet"
+msgstr "Ancora nessuno qui"
+
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
 #: src/components/people/group-people.tsx
 #: src/components/people/person-picker.tsx
 msgctxt "EVRpNe"
 msgid "Nobody by that name"
 msgstr "Nessuno con questo nome"
-
-#: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
-msgctxt "AX3juQ"
-msgid "Nobody here yet"
-msgstr "Ancora nessuno qui"
 
 #. Tab: the teams people of a company are in.
 #. A button. Opens the teams to put the people somebody picked in.
@@ -1355,6 +1372,7 @@ msgstr "{count, plural, one {# persona, più chi si aggiungerà in seguito} othe
 #: src/components/required/loose-records.tsx
 #: src/components/required/loose-trainings.tsx
 #: src/components/required/past-kind.tsx
+#: src/components/required/past-lists.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/learned-weeks.tsx
 #: src/components/results/results.tsx
@@ -1368,7 +1386,6 @@ msgstr "{count, plural, one {# persona} other {# persone}}"
 #: src/components/approve/proposal.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/group.tsx
-#: src/components/results/person.tsx
 msgctxt "jQX32w"
 msgid "by {day}"
 msgstr "entro {day}"
@@ -3369,9 +3386,9 @@ msgstr "Prove della formazione"
 
 #. How long proof of training is kept.
 #: src/components/data/data-rows.tsx
-msgctxt "b_OvXw"
-msgid "While its law asks"
-msgstr "Finché la legge lo richiede"
+msgctxt "OgUb1L"
+msgid "Until you delete it"
+msgstr ""
 
 #: src/components/data/data-rows.tsx
 msgctxt "Qn3kJk"
@@ -3426,6 +3443,12 @@ msgstr "Assegna a chi si unirà"
 msgctxt "rgMm5s"
 msgid "Give it to…"
 msgstr "Assegna a…"
+
+#. In a button nobody can press: everybody picked for a course was given it already.
+#: src/components/give/give-footer.tsx
+msgctxt "n4Dt5g"
+msgid "Already given"
+msgstr ""
 
 #: src/components/give/give-footer.tsx
 msgctxt "VxyAQv"
@@ -3536,11 +3559,11 @@ msgctxt "bBWLyL"
 msgid "Not ready in {language} yet. {count, plural, one {# person gets} other {# people get}} it once it is."
 msgstr "Non ancora pronto in {language}. {count, plural, one {# persona lo riceverà} other {# persone lo riceveranno}} appena sarà disponibile."
 
-#. A course isn't written in a language some people read. {language} is that language.
+#. Before giving a course that isn't written in {language}, which the people in {names} read. {instead} is the language they get it in. {names} is one name or more.
 #: src/components/give/give-notes.tsx
-msgctxt "8n85MQ"
-msgid "Not in {language} yet, which {count, plural, one {# person reads} other {# people read}}"
-msgstr "Non è ancora in {language}, lingua letta da {count, plural, one {# persona} other {# persone}}"
+msgctxt "GbTwqT"
+msgid "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}"
+msgstr ""
 
 #. Under a date for a training: the law counts it as paid work.
 #: src/components/give/give-notes.tsx
@@ -3553,6 +3576,18 @@ msgstr "Ha una data, quindi si fa in orario di lavoro"
 msgctxt "HW57jB"
 msgid "Its first lessons are being written. People get it once they’re there."
 msgstr "Stiamo preparando le prime lezioni. Le persone riceveranno il corso appena ci saranno."
+
+#. Before giving a course that's only in {language}, when the company said some of its people read others. {others} is one language or more.
+#: src/components/give/give-notes.tsx
+msgctxt "R6X82p"
+msgid "In {language} for now. Some of your people read {others}."
+msgstr ""
+
+#. Somebody who hasn't started yet was given a course already. {day} is their first day, a date such as January 4.
+#: src/components/give/give-notes.tsx
+msgctxt "IWCHI6"
+msgid "{name} gets it on {day} already"
+msgstr ""
 
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
@@ -3645,6 +3680,12 @@ msgstr "Nessuna data"
 msgctxt "BKKjuW"
 msgid "The day they start"
 msgstr "Il giorno dell’assunzione"
+
+#. Under “The day they start”, for the people who started long ago and get the same course now. {day} is a date, such as Monday, January 4.
+#: src/components/give/give-when.tsx
+msgctxt "lL2bsR"
+msgid "{count, plural, one {# person is here already, and has until {day}} other {# people are here already, and have until {day}}}"
+msgstr ""
 
 #: src/components/give/give-who.tsx
 msgctxt "hvH0rZ"
@@ -3750,6 +3791,18 @@ msgctxt "Ny-eZQ"
 msgid "Something in it has to be decided first. Open the course to see it."
 msgstr "In questo corso c’è ancora qualcosa da decidere. Aprilo per vedere cosa."
 
+#. A course was just given to somebody who hasn't started yet. {names} is one name or more, and {day} a date, such as January 4.
+#: src/components/give/use-give-it.ts
+msgctxt "26v0O7"
+msgid "{count, plural, one {{names} gets it on {day}} other {{names} get it on {day}}}"
+msgstr ""
+
+#. A course was just given to people who haven't started yet, each on another day. {names} is their names.
+#: src/components/give/use-give-it.ts
+msgctxt "hJG5lz"
+msgid "{names} get it the day each of them starts"
+msgstr ""
+
 #. A course was just given whose first lessons are still being written.
 #: src/components/give/use-give-it.ts
 msgctxt "hDWQzc"
@@ -3822,6 +3875,12 @@ msgctxt "b5o-Ug"
 msgid "Excused until {day}"
 msgstr "Esonero fino al giorno {day}"
 
+#. Under a course's title, when it's in another language than the rest of the page: {language}.
+#: src/components/given/course-facts.tsx
+msgctxt "qfPevX"
+msgid "In {language} for now"
+msgstr ""
+
 #. Under why this person was excused from a course. {name} is the colleague who wrote it.
 #: src/components/given/course-facts.tsx
 msgctxt "JJlbYI"
@@ -3833,6 +3892,12 @@ msgstr "Lo ha scritto {name}. Può leggerlo anche un ispettore."
 msgctxt "4UEUtQ"
 msgid "An inspector can read this too."
 msgstr "Può leggerlo anche un ispettore."
+
+#. Beside something somebody was to do by a day that passed: {day}, such as January 5.
+#: src/components/given/day.tsx
+msgctxt "jKC0_Z"
+msgid "Late since {day}"
+msgstr ""
 
 #. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
 #: src/components/given/day.tsx
@@ -4314,6 +4379,18 @@ msgstr "Minuti per le buste paga"
 msgctxt "UvMMs-"
 msgid "This link ended. Ask for a new one."
 msgstr "Questo link non è più valido. Chiedine uno nuovo."
+
+#. A button. On an invitation before somebody's first day at a company: says yes to it. Nothing opens until that day.
+#: src/components/join/invitation-screen.tsx
+msgctxt "P6PLpi"
+msgid "Join"
+msgstr ""
+
+#. On an invitation, over the courses that wait for somebody new. {day} is their first day at the company, such as Monday, January 4.
+#: src/components/join/invitation-screen.tsx
+msgctxt "ndMv6r"
+msgid "It all opens on {day}."
+msgstr ""
 
 #. On an invitation to a company's training. {name} is a colleague and {team} a team there, such as Support.
 #: src/components/join/invitation-screen.tsx
@@ -4833,11 +4910,11 @@ msgctxt "vJ50Ru"
 msgid "Up to {count, number} people"
 msgstr "Fino a {count, number} persone"
 
-#. A button. Saves the certificates of somebody who leaves a company as one file. {day} is the last day they open on our site, such as February 1.
+#. A button. Saves the certificates of somebody who leaves a company as one file. The company can delete its copies once they left.
 #: src/components/leaving/leaving.tsx
-msgctxt "aDO6H8"
-msgid "{count, plural, one {Save your certificate by {day}} other {Save your certificates by {day}}}"
-msgstr "{count, plural, one {Salva il certificato entro il giorno {day}} other {Salva i certificati entro il giorno {day}}}"
+msgctxt "NGpX_I"
+msgid "{count, plural, one {Save your certificate} other {Save your certificates}}"
+msgstr ""
 
 #: src/components/leaving/leaving.tsx
 msgctxt "FzBUEi"
@@ -5792,9 +5869,9 @@ msgstr "Dove sono conservati i nostri dati?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "JeHsFt"
-msgid "Your courses close for them the day you take them out, and you keep the day they finished each one. Proof goes 30 days later, unless a law asks you to keep it longer, or may ask and you haven’t told us enough to know. They keep the certificates they save, and anything they learned for themselves."
-msgstr "I tuoi corsi non sono più accessibili a quella persona dal giorno in cui la rimuovi, e a te resta la data in cui ha completato ciascuno. Le prove vengono eliminate 30 giorni dopo, a meno che una legge non ti chieda di conservarle più a lungo, o possa chiedertelo e non ci hai detto abbastanza per saperlo. Alla persona restano i certificati che salva e tutto quello che ha imparato per sé."
+msgctxt "yB-FxP"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
+msgstr ""
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -6163,6 +6240,7 @@ msgid "Stop for whoever joins {name}"
 msgstr "Non darlo più a chi entra nel team {name}"
 
 #: src/components/path/path-menu.tsx
+#: src/components/people/left-person.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Elimina"
@@ -6593,6 +6671,69 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "Persone del team {team}"
 
+#. A button. Puts somebody who left a company back in it.
+#: src/components/people/left-person.tsx
+msgctxt "vG3Vp9"
+msgid "Let back in"
+msgstr "Fai rientrare"
+
+#. Under a record of somebody's training: a law asks the company to keep it. {day} is a date.
+#: src/components/people/left-person.tsx
+msgctxt "tO8khe"
+msgid "The law asks for it until {day}"
+msgstr ""
+
+#: src/components/people/left-person.tsx
+msgctxt "la2uVA"
+msgid "Delete their records"
+msgstr ""
+
+#. Before a company deletes the training records of somebody who left. {count} is how many a law still asks it to keep.
+#: src/components/people/left-person.tsx
+msgctxt "R3yVyc"
+msgid "They go for good, their certificates too. {count, plural, one {# stays, because the law asks for it.} other {# stay, because the law asks for them.}}"
+msgstr ""
+
+#: src/components/people/left-person.tsx
+msgctxt "qGNXQm"
+msgid "They go for good, their certificates too."
+msgstr ""
+
+#: src/components/people/left-person.tsx
+#: src/components/required/past-found.tsx
+msgctxt "KQvWvD"
+msgid "Deleted"
+msgstr ""
+
+#. A question before deleting. {name} is somebody who left the company.
+#: src/components/people/left-person.tsx
+msgctxt "3G7NPA"
+msgid "Delete {name}’s records?"
+msgstr ""
+
+#. A link in a question before deleting somebody's training records.
+#: src/components/people/left-person.tsx
+msgctxt "B-QqiD"
+msgid "Download them first"
+msgstr ""
+
+#. On the page of somebody who left: the company has no training of theirs.
+#: src/components/people/left-person.tsx
+msgctxt "p3C-s0"
+msgid "No training recorded"
+msgstr ""
+
+#. Title over the courses somebody finished before they left a company.
+#: src/components/people/left-person.tsx
+msgctxt "s07KQ3"
+msgid "What they finished"
+msgstr ""
+
+#: src/components/people/left-person.tsx
+msgctxt "3EanJ2"
+msgid "Download their records"
+msgstr ""
+
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
@@ -6686,12 +6827,6 @@ msgctxt "04_Zvy"
 msgid "Still here"
 msgstr "Ancora qui"
 
-#. Somebody missing on a new list stopped working there.
-#: src/components/people/not-on-list.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "Non più qui"
-
 #: src/components/people/not-on-list.tsx
 msgctxt "g1979I"
 msgid "Not on this list"
@@ -6714,7 +6849,9 @@ msgid "Update everyone"
 msgstr "Aggiorna tutti"
 
 #. A button. Adds the people somebody just pasted or typed to their company.
+#. A button. Adds the people named on a list of old training to the company, which opens the page that says what they add to its bill.
 #: src/components/people/people-found.tsx
+#: src/components/required/past-found.tsx
 msgctxt "7St1pQ"
 msgid "{count, plural, one {Add # person} other {Add # people}}"
 msgstr "{count, plural, one {Aggiungi # persona} other {Aggiungi # persone}}"
@@ -6826,9 +6963,9 @@ msgid "They go on until then, and see what goes with them."
 msgstr "Fino a quel giorno può continuare e vedere che cosa porterà con sé."
 
 #: src/components/people/person-actions.tsx
-msgctxt "Gv9E8l"
-msgid "Your courses close for them on their next tap. What they finished stays with you, and their own Zoonk stays theirs."
-msgstr "Alla sua prossima azione, i tuoi corsi si chiudono. Ciò che ha completato resta a te, e il suo Zoonk personale resta suo."
+msgctxt "YTvDE-"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it, and their own Zoonk stays theirs."
+msgstr ""
 
 #. Somebody was just taken out of a company.
 #: src/components/people/person-actions.tsx
@@ -6918,12 +7055,6 @@ msgctxt "3RM-aR"
 msgid "Take out"
 msgstr "Rimuovi"
 
-#. At the end of a person's row: {day} is their first one at the company.
-#: src/components/people/person-rows.tsx
-msgctxt "RjOLpc"
-msgid "starts {day}"
-msgstr "inizia il {day}"
-
 #. At the end of a person's row: they never opened the app.
 #: src/components/people/person-rows.tsx
 msgctxt "E-1c-a"
@@ -6931,12 +7062,10 @@ msgid "not in yet"
 msgstr "ancora nessun accesso"
 
 #. At the end of a person's row: how many things they have left to do.
-#. Under a course: how many people still have it.
 #: src/components/people/person-rows.tsx
-#: src/components/results/decisions.tsx
-msgctxt "nSETh9"
-msgid "{count, number} to go"
-msgstr "ancora {count, number}"
+msgctxt "sgbJ4d"
+msgid "{count, number} to do"
+msgstr ""
 
 #. A button. Opens a message to the people somebody picked.
 #: src/components/people/picked-bar.tsx
@@ -7175,6 +7304,12 @@ msgctxt "HJemSB"
 msgid "Couldn’t copy it. Select the text and copy it."
 msgstr "Non è stato possibile copiarlo. Seleziona il testo e copialo."
 
+#. At the end of a person's row: {day} is their first one at the company.
+#: src/components/people/use-start-words.ts
+msgctxt "RjOLpc"
+msgid "starts {day}"
+msgstr "inizia il {day}"
+
 #. Names the button “Not ours”, which turns down somebody who asked to join. {name} is that person.
 #: src/components/people/waiting-people.tsx
 msgctxt "vsuSrl"
@@ -7228,24 +7363,6 @@ msgstr "{count, plural, one {{names} vuole entrare} other {{names} vogliono entr
 msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, one {# persona vuole entrare} other {# persone vogliono entrare}}"
-
-#. Names the button “Let back in”. {name} is somebody who left the company.
-#: src/components/people/who-left.tsx
-msgctxt "v8Clof"
-msgid "Let back in: {name}"
-msgstr "Fai rientrare: {name}"
-
-#. A button. Puts somebody who left a company back in it.
-#: src/components/people/who-left.tsx
-msgctxt "vG3Vp9"
-msgid "Let back in"
-msgstr "Fai rientrare"
-
-#. Title over whoever left a company not long ago, who can still be brought back.
-#: src/components/people/who-left.tsx
-msgctxt "OshB-l"
-msgid "Left in the last 30 days"
-msgstr "Chi è uscito negli ultimi 30 giorni"
 
 #. Over the people of a list who have no email on it.
 #: src/components/people/without-email.tsx
@@ -8714,10 +8831,12 @@ msgid "Correct {name}’s record"
 msgstr "Correggi la registrazione di {name}"
 
 #. How many people have a training, beside its name.
+#. A big number: how many of the people who have to take a training took it.
 #: src/components/required/covered.tsx
-msgctxt "srRUeS"
-msgid "{done, number} of {all, number}"
-msgstr "{done, number} su {all, number}"
+#: src/components/required/requirement.tsx
+msgctxt "K_nW9Y"
+msgid "{done, number} of {all, plural, one {# person} other {# people}}"
+msgstr "{done, number} su {all, plural, one {# persona} other {# persone}}"
 
 #. Somebody ticked something on a list that another person just ticked.
 #: src/components/required/duties.tsx
@@ -9499,6 +9618,23 @@ msgctxt "VW2NOV"
 msgid "Take this list back"
 msgstr "Ritira questo elenco"
 
+#. A list of past training was just kept, whose people aren't in the company yet.
+#: src/components/required/past-found.tsx
+msgctxt "RjWKbn"
+msgid "Kept. Open it again once they’re here."
+msgstr ""
+
+#: src/components/required/past-found.tsx
+msgctxt "QuPFCm"
+msgid "Delete this list"
+msgstr ""
+
+#. A button. Keeps old training records by name until their people are in the company.
+#: src/components/required/past-found.tsx
+msgctxt "V1FNeV"
+msgid "Keep them for later"
+msgstr ""
+
 #. Records of training from before Zoonk were just added to a company's own.
 #: src/components/required/past-found.tsx
 msgctxt "6zGGBr"
@@ -9561,9 +9697,9 @@ msgstr "Escludi"
 
 #. Over the names on a list of past training that weren't used.
 #: src/components/required/past-left-out.tsx
-msgctxt "heQRrf"
-msgid "Not used"
-msgstr "Non utilizzati"
+msgctxt "QtGX6t"
+msgid "Not used yet"
+msgstr ""
 
 #. Under names on a list of past training that nobody on the company's own list has.
 #: src/components/required/past-left-out.tsx
@@ -9583,17 +9719,23 @@ msgctxt "m9vSXa"
 msgid "Columns with no dates"
 msgstr "Colonne senza date"
 
-#. Over the lists of past training a company added in the last 30 days.
-#: src/components/required/past-lists.tsx
-msgctxt "rIAJlE"
-msgid "Added"
-msgstr "Aggiunto"
-
 #. A list of past training somebody pasted, with no file name.
 #: src/components/required/past-lists.tsx
 msgctxt "hGPrDR"
 msgid "Pasted list"
 msgstr "Elenco incollato"
+
+#. Over lists of old training records a company keeps until the people on them are added.
+#: src/components/required/past-lists.tsx
+msgctxt "rduDEs"
+msgid "Waiting for their people"
+msgstr ""
+
+#. Over the lists of past training a company added in the last 30 days.
+#: src/components/required/past-lists.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "Aggiunto"
 
 #. Somebody sent a file that isn't a photo or a PDF, or is too big.
 #: src/components/required/photo-field.tsx
@@ -9991,6 +10133,12 @@ msgctxt "UVzEAv"
 msgid "{count, plural, one {Remind # person} other {Remind # people}}"
 msgstr "{count, plural, one {Ricordalo a # persona} other {Ricordalo a # persone}}"
 
+#. After a big number of people who still have a training whose day passed, as in “13 people late since January 5”. {day} is a date.
+#: src/components/required/required-list.tsx
+msgctxt "Yx4a0_"
+msgid "late since {day}"
+msgstr ""
+
 #. After a big number of people who still have a training with no day, as in “13 people to go”.
 #: src/components/required/required-list.tsx
 msgctxt "NlhMPz"
@@ -10039,12 +10187,6 @@ msgstr "Pronti da assegnare"
 msgctxt "vAiZWP"
 msgid "Proof for an inspector"
 msgstr "Documenti per un’ispezione"
-
-#. A big number: how many of the people who have to take a training took it.
-#: src/components/required/requirement.tsx
-msgctxt "K_nW9Y"
-msgid "{done, number} of {all, plural, one {# person} other {# people}}"
-msgstr "{done, number} su {all, plural, one {# persona} other {# persone}}"
 
 #. A button. Adds the training on the page to the company's own.
 #: src/components/required/set-up.tsx
@@ -10258,6 +10400,12 @@ msgctxt "a7AS00"
 msgid "Is it still right?"
 msgstr "È ancora corretto?"
 
+#. Under a course: how many people still have it.
+#: src/components/results/decisions.tsx
+msgctxt "fFtMaS"
+msgid "{count, plural, one {# person to go} other {# people to go}}"
+msgstr ""
+
 #. Title over what waits for somebody: a yes, an answer or a look.
 #: src/components/results/decisions.tsx
 msgctxt "7ifcSk"
@@ -10359,12 +10507,11 @@ msgctxt "SIXsAG"
 msgid "Last day {day}"
 msgstr "Ultimo giorno: {day}"
 
-#. What a record of training shows: it's from before the company used Zoonk.
+#. At the end of a row: somebody who hasn't started yet gets this on their first day. {day} is a weekday or a date, such as Mon or Jan 4.
 #: src/components/results/person.tsx
-#: src/lib/proof-pages.ts
-msgctxt "0H_-cV"
-msgid "From before Zoonk"
-msgstr "Precedente a Zoonk"
+msgctxt "gYwnfg"
+msgid "from {day}"
+msgstr ""
 
 #. At the end of a certificate's row. {day} is a date.
 #: src/components/results/person.tsx
@@ -10372,6 +10519,13 @@ msgstr "Precedente a Zoonk"
 msgctxt "e6M1Ti"
 msgid "until {day}"
 msgstr "scadenza {day}"
+
+#. What a record of training shows: it's from before the company used Zoonk.
+#: src/components/results/person.tsx
+#: src/lib/proof-pages.ts
+msgctxt "0H_-cV"
+msgid "From before Zoonk"
+msgstr "Precedente a Zoonk"
 
 #. Title of the list of everything somebody was given to do.
 #: src/components/results/person.tsx
@@ -10424,9 +10578,9 @@ msgstr "Non ce l’ha ancora nessuno"
 
 #. How many people finished a course, of everybody who has it: 9 of 12.
 #: src/components/results/progress.tsx
-msgctxt "S7_5f1"
-msgid "{done, number} of {people, number}"
-msgstr "{done, number} su {people, number}"
+msgctxt "_whQi2"
+msgid "{done, number} of {people, plural, one {# person} other {# people}}"
+msgstr ""
 
 #. A course was just given to a very large group, and only some have it so far.
 #: src/components/results/progress.tsx
@@ -11733,6 +11887,11 @@ msgstr "ha cambiato la mansione di {name}: da “{before}” a “{after}”"
 msgctxt "history.UuTeYn"
 msgid "said no to {names}"
 msgstr "ha detto di no a {names}"
+
+#: src/lib/history/people-words.ts
+msgctxt "history.XJndqs"
+msgid "deleted {name}’s training records"
+msgstr ""
 
 #: src/lib/history/people-words.ts
 msgctxt "history.ArvpKF"

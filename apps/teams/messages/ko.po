@@ -172,6 +172,7 @@ msgstr "아무도 없어요"
 #. [navigation-action] Goes to a list's next page.
 #. [navigation-action] Leads to the next people of a long list.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
@@ -322,17 +323,33 @@ msgctxt "Hk84y4"
 msgid "{name}’s first month"
 msgstr "{name}님의 첫 달"
 
+#. Under the name of somebody who left the company. {day} is a date.
+#: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/page.tsx
+msgctxt "lX3sOw"
+msgid "Left on {day}"
+msgstr ""
+
+#. Title over whoever left a company.
+#. Somebody missing on a new list stopped working there.
+#: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
+#: src/components/people/not-on-list.tsx
+#: src/components/people/who-left.tsx
+msgctxt "lJEnpw"
+msgid "Left"
+msgstr "퇴사"
+
+#: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
+msgctxt "AX3juQ"
+msgid "Nobody here yet"
+msgstr "아직 아무도 없어요"
+
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
 #: src/components/people/group-people.tsx
 #: src/components/people/person-picker.tsx
 msgctxt "EVRpNe"
 msgid "Nobody by that name"
 msgstr "해당 이름의 구성원이 없어요"
-
-#: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
-msgctxt "AX3juQ"
-msgid "Nobody here yet"
-msgstr "아직 아무도 없어요"
 
 #. Tab: the teams people of a company are in.
 #. A button. Opens the teams to put the people somebody picked in.
@@ -1355,6 +1372,7 @@ msgstr "{count, plural, other {#명, 이후 합류하는 사람 포함}}"
 #: src/components/required/loose-records.tsx
 #: src/components/required/loose-trainings.tsx
 #: src/components/required/past-kind.tsx
+#: src/components/required/past-lists.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/learned-weeks.tsx
 #: src/components/results/results.tsx
@@ -1368,7 +1386,6 @@ msgstr "{count, plural, other {#명}}"
 #: src/components/approve/proposal.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/group.tsx
-#: src/components/results/person.tsx
 msgctxt "jQX32w"
 msgid "by {day}"
 msgstr "{day}까지"
@@ -3369,9 +3386,9 @@ msgstr "교육 이수 증빙"
 
 #. How long proof of training is kept.
 #: src/components/data/data-rows.tsx
-msgctxt "b_OvXw"
-msgid "While its law asks"
-msgstr "관련 법에서 요구하는 동안"
+msgctxt "OgUb1L"
+msgid "Until you delete it"
+msgstr ""
 
 #: src/components/data/data-rows.tsx
 msgctxt "Qn3kJk"
@@ -3426,6 +3443,12 @@ msgstr "새로 합류하는 사람에게 배정하기"
 msgctxt "rgMm5s"
 msgid "Give it to…"
 msgstr "배정 대상 선택…"
+
+#. In a button nobody can press: everybody picked for a course was given it already.
+#: src/components/give/give-footer.tsx
+msgctxt "n4Dt5g"
+msgid "Already given"
+msgstr ""
 
 #: src/components/give/give-footer.tsx
 msgctxt "VxyAQv"
@@ -3536,11 +3559,11 @@ msgctxt "bBWLyL"
 msgid "Not ready in {language} yet. {count, plural, one {# person gets} other {# people get}} it once it is."
 msgstr "{language} 버전은 아직 준비되지 않았어요. 준비되면 {count, plural, other {구성원 #명이}} 받게 돼요."
 
-#. A course isn't written in a language some people read. {language} is that language.
+#. Before giving a course that isn't written in {language}, which the people in {names} read. {instead} is the language they get it in. {names} is one name or more.
 #: src/components/give/give-notes.tsx
-msgctxt "8n85MQ"
-msgid "Not in {language} yet, which {count, plural, one {# person reads} other {# people read}}"
-msgstr "{count, plural, other {#명이 읽는}} {language} 버전은 아직 없어요"
+msgctxt "GbTwqT"
+msgid "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}"
+msgstr ""
 
 #. Under a date for a training: the law counts it as paid work.
 #: src/components/give/give-notes.tsx
@@ -3553,6 +3576,18 @@ msgstr "기한이 있어서 근무 시간에 진행해요"
 msgctxt "HW57jB"
 msgid "Its first lessons are being written. People get it once they’re there."
 msgstr "초반 레슨을 만들고 있어요. 다 만들어지면 구성원에게 배정돼요."
+
+#. Before giving a course that's only in {language}, when the company said some of its people read others. {others} is one language or more.
+#: src/components/give/give-notes.tsx
+msgctxt "R6X82p"
+msgid "In {language} for now. Some of your people read {others}."
+msgstr ""
+
+#. Somebody who hasn't started yet was given a course already. {day} is their first day, a date such as January 4.
+#: src/components/give/give-notes.tsx
+msgctxt "IWCHI6"
+msgid "{name} gets it on {day} already"
+msgstr ""
 
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
@@ -3645,6 +3680,12 @@ msgstr "기한 없음"
 msgctxt "BKKjuW"
 msgid "The day they start"
 msgstr "입사 당일"
+
+#. Under “The day they start”, for the people who started long ago and get the same course now. {day} is a date, such as Monday, January 4.
+#: src/components/give/give-when.tsx
+msgctxt "lL2bsR"
+msgid "{count, plural, one {# person is here already, and has until {day}} other {# people are here already, and have until {day}}}"
+msgstr ""
 
 #: src/components/give/give-who.tsx
 msgctxt "hvH0rZ"
@@ -3750,6 +3791,18 @@ msgctxt "Ny-eZQ"
 msgid "Something in it has to be decided first. Open the course to see it."
 msgstr "이 코스에 먼저 정해야 할 것이 남아 있어요. 코스를 열어 확인해 주세요."
 
+#. A course was just given to somebody who hasn't started yet. {names} is one name or more, and {day} a date, such as January 4.
+#: src/components/give/use-give-it.ts
+msgctxt "26v0O7"
+msgid "{count, plural, one {{names} gets it on {day}} other {{names} get it on {day}}}"
+msgstr ""
+
+#. A course was just given to people who haven't started yet, each on another day. {names} is their names.
+#: src/components/give/use-give-it.ts
+msgctxt "hJG5lz"
+msgid "{names} get it the day each of them starts"
+msgstr ""
+
 #. A course was just given whose first lessons are still being written.
 #: src/components/give/use-give-it.ts
 msgctxt "hDWQzc"
@@ -3822,6 +3875,12 @@ msgctxt "b5o-Ug"
 msgid "Excused until {day}"
 msgstr "{day}까지 면제"
 
+#. Under a course's title, when it's in another language than the rest of the page: {language}.
+#: src/components/given/course-facts.tsx
+msgctxt "qfPevX"
+msgid "In {language} for now"
+msgstr ""
+
 #. Under why this person was excused from a course. {name} is the colleague who wrote it.
 #: src/components/given/course-facts.tsx
 msgctxt "JJlbYI"
@@ -3833,6 +3892,12 @@ msgstr "{name}님이 작성했어요. 점검 담당자도 읽을 수 있어요."
 msgctxt "4UEUtQ"
 msgid "An inspector can read this too."
 msgstr "점검 담당자도 이 내용을 읽을 수 있어요."
+
+#. Beside something somebody was to do by a day that passed: {day}, such as January 5.
+#: src/components/given/day.tsx
+msgctxt "jKC0_Z"
+msgid "Late since {day}"
+msgstr ""
 
 #. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
 #: src/components/given/day.tsx
@@ -4314,6 +4379,18 @@ msgstr "급여 정산용 교육 시간"
 msgctxt "UvMMs-"
 msgid "This link ended. Ask for a new one."
 msgstr "만료된 링크예요. 새 링크를 요청해 보세요."
+
+#. A button. On an invitation before somebody's first day at a company: says yes to it. Nothing opens until that day.
+#: src/components/join/invitation-screen.tsx
+msgctxt "P6PLpi"
+msgid "Join"
+msgstr ""
+
+#. On an invitation, over the courses that wait for somebody new. {day} is their first day at the company, such as Monday, January 4.
+#: src/components/join/invitation-screen.tsx
+msgctxt "ndMv6r"
+msgid "It all opens on {day}."
+msgstr ""
 
 #. On an invitation to a company's training. {name} is a colleague and {team} a team there, such as Support.
 #: src/components/join/invitation-screen.tsx
@@ -4833,11 +4910,11 @@ msgctxt "vJ50Ru"
 msgid "Up to {count, number} people"
 msgstr "{count, number}명 이하"
 
-#. A button. Saves the certificates of somebody who leaves a company as one file. {day} is the last day they open on our site, such as February 1.
+#. A button. Saves the certificates of somebody who leaves a company as one file. The company can delete its copies once they left.
 #: src/components/leaving/leaving.tsx
-msgctxt "aDO6H8"
-msgid "{count, plural, one {Save your certificate by {day}} other {Save your certificates by {day}}}"
-msgstr "{count, plural, other {{day}까지 인증서 저장하기}}"
+msgctxt "NGpX_I"
+msgid "{count, plural, one {Save your certificate} other {Save your certificates}}"
+msgstr ""
 
 #: src/components/leaving/leaving.tsx
 msgctxt "FzBUEi"
@@ -5792,9 +5869,9 @@ msgstr "우리 데이터는 어디에 보관되나요?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "JeHsFt"
-msgid "Your courses close for them the day you take them out, and you keep the day they finished each one. Proof goes 30 days later, unless a law asks you to keep it longer, or may ask and you haven’t told us enough to know. They keep the certificates they save, and anything they learned for themselves."
-msgstr "팀에서 제외하는 날부터 그 사람은 기업의 코스를 볼 수 없고, 기업에는 각 코스의 완료 날짜가 남아요. 증빙 기록은 30일 후에 삭제돼요. 다만 법에 따라 더 오래 보관해야 하거나, 그럴 수 있는데 알려 주신 정보만으로는 판단하기 어려운 경우에는 계속 보관돼요. 직접 저장한 인증서와 개인적으로 배운 내용은 본인이 계속 가지고 있어요."
+msgctxt "yB-FxP"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
+msgstr ""
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -6163,6 +6240,7 @@ msgid "Stop for whoever joins {name}"
 msgstr "{name}에 새로 합류하는 사람에게 제공 중단"
 
 #: src/components/path/path-menu.tsx
+#: src/components/people/left-person.tsx
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "삭제"
@@ -6593,6 +6671,69 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} 팀 구성원"
 
+#. A button. Puts somebody who left a company back in it.
+#: src/components/people/left-person.tsx
+msgctxt "vG3Vp9"
+msgid "Let back in"
+msgstr "다시 합류시키기"
+
+#. Under a record of somebody's training: a law asks the company to keep it. {day} is a date.
+#: src/components/people/left-person.tsx
+msgctxt "tO8khe"
+msgid "The law asks for it until {day}"
+msgstr ""
+
+#: src/components/people/left-person.tsx
+msgctxt "la2uVA"
+msgid "Delete their records"
+msgstr ""
+
+#. Before a company deletes the training records of somebody who left. {count} is how many a law still asks it to keep.
+#: src/components/people/left-person.tsx
+msgctxt "R3yVyc"
+msgid "They go for good, their certificates too. {count, plural, one {# stays, because the law asks for it.} other {# stay, because the law asks for them.}}"
+msgstr ""
+
+#: src/components/people/left-person.tsx
+msgctxt "qGNXQm"
+msgid "They go for good, their certificates too."
+msgstr ""
+
+#: src/components/people/left-person.tsx
+#: src/components/required/past-found.tsx
+msgctxt "KQvWvD"
+msgid "Deleted"
+msgstr ""
+
+#. A question before deleting. {name} is somebody who left the company.
+#: src/components/people/left-person.tsx
+msgctxt "3G7NPA"
+msgid "Delete {name}’s records?"
+msgstr ""
+
+#. A link in a question before deleting somebody's training records.
+#: src/components/people/left-person.tsx
+msgctxt "B-QqiD"
+msgid "Download them first"
+msgstr ""
+
+#. On the page of somebody who left: the company has no training of theirs.
+#: src/components/people/left-person.tsx
+msgctxt "p3C-s0"
+msgid "No training recorded"
+msgstr ""
+
+#. Title over the courses somebody finished before they left a company.
+#: src/components/people/left-person.tsx
+msgctxt "s07KQ3"
+msgid "What they finished"
+msgstr ""
+
+#: src/components/people/left-person.tsx
+msgctxt "3EanJ2"
+msgid "Download their records"
+msgstr ""
+
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
@@ -6686,12 +6827,6 @@ msgctxt "04_Zvy"
 msgid "Still here"
 msgstr "재직 중"
 
-#. Somebody missing on a new list stopped working there.
-#: src/components/people/not-on-list.tsx
-msgctxt "lJEnpw"
-msgid "Left"
-msgstr "퇴사"
-
 #: src/components/people/not-on-list.tsx
 msgctxt "g1979I"
 msgid "Not on this list"
@@ -6714,7 +6849,9 @@ msgid "Update everyone"
 msgstr "모두 업데이트"
 
 #. A button. Adds the people somebody just pasted or typed to their company.
+#. A button. Adds the people named on a list of old training to the company, which opens the page that says what they add to its bill.
 #: src/components/people/people-found.tsx
+#: src/components/required/past-found.tsx
 msgctxt "7St1pQ"
 msgid "{count, plural, one {Add # person} other {Add # people}}"
 msgstr "{count, plural, other {#명 추가}}"
@@ -6826,9 +6963,9 @@ msgid "They go on until then, and see what goes with them."
 msgstr "그날까지는 그대로 이용하고, 나갈 때 무엇을 가져가는지도 볼 수 있어요."
 
 #: src/components/people/person-actions.tsx
-msgctxt "Gv9E8l"
-msgid "Your courses close for them on their next tap. What they finished stays with you, and their own Zoonk stays theirs."
-msgstr "이분이 다음에 앱을 사용하는 순간 기업 코스가 닫혀요. 완료한 내용은 기업에 남고, 개인 Zoonk는 그대로 유지돼요."
+msgctxt "YTvDE-"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it, and their own Zoonk stays theirs."
+msgstr ""
 
 #. Somebody was just taken out of a company.
 #: src/components/people/person-actions.tsx
@@ -6918,12 +7055,6 @@ msgctxt "3RM-aR"
 msgid "Take out"
 msgstr "내보내기"
 
-#. At the end of a person's row: {day} is their first one at the company.
-#: src/components/people/person-rows.tsx
-msgctxt "RjOLpc"
-msgid "starts {day}"
-msgstr "{day} 시작"
-
 #. At the end of a person's row: they never opened the app.
 #: src/components/people/person-rows.tsx
 msgctxt "E-1c-a"
@@ -6931,12 +7062,10 @@ msgid "not in yet"
 msgstr "아직 접속 전"
 
 #. At the end of a person's row: how many things they have left to do.
-#. Under a course: how many people still have it.
 #: src/components/people/person-rows.tsx
-#: src/components/results/decisions.tsx
-msgctxt "nSETh9"
-msgid "{count, number} to go"
-msgstr "{count, number} 남음"
+msgctxt "sgbJ4d"
+msgid "{count, number} to do"
+msgstr ""
 
 #. A button. Opens a message to the people somebody picked.
 #: src/components/people/picked-bar.tsx
@@ -7175,6 +7304,12 @@ msgctxt "HJemSB"
 msgid "Couldn’t copy it. Select the text and copy it."
 msgstr "복사하지 못했어요. 텍스트를 선택해서 직접 복사해 보세요."
 
+#. At the end of a person's row: {day} is their first one at the company.
+#: src/components/people/use-start-words.ts
+msgctxt "RjOLpc"
+msgid "starts {day}"
+msgstr "{day} 시작"
+
 #. Names the button “Not ours”, which turns down somebody who asked to join. {name} is that person.
 #: src/components/people/waiting-people.tsx
 msgctxt "vsuSrl"
@@ -7228,24 +7363,6 @@ msgstr "{count, plural, other {{names}님이 참여하고 싶어 해요}}"
 msgctxt "DtN10T"
 msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
 msgstr "{count, plural, other {#명이 참여하고 싶어 해요}}"
-
-#. Names the button “Let back in”. {name} is somebody who left the company.
-#: src/components/people/who-left.tsx
-msgctxt "v8Clof"
-msgid "Let back in: {name}"
-msgstr "다시 합류시키기: {name}님"
-
-#. A button. Puts somebody who left a company back in it.
-#: src/components/people/who-left.tsx
-msgctxt "vG3Vp9"
-msgid "Let back in"
-msgstr "다시 합류시키기"
-
-#. Title over whoever left a company not long ago, who can still be brought back.
-#: src/components/people/who-left.tsx
-msgctxt "OshB-l"
-msgid "Left in the last 30 days"
-msgstr "최근 30일 동안 나간 사람"
 
 #. Over the people of a list who have no email on it.
 #: src/components/people/without-email.tsx
@@ -8714,10 +8831,12 @@ msgid "Correct {name}’s record"
 msgstr "{name}님의 기록 정정하기"
 
 #. How many people have a training, beside its name.
+#. A big number: how many of the people who have to take a training took it.
 #: src/components/required/covered.tsx
-msgctxt "srRUeS"
-msgid "{done, number} of {all, number}"
-msgstr "{done, number}/{all, number}"
+#: src/components/required/requirement.tsx
+msgctxt "K_nW9Y"
+msgid "{done, number} of {all, plural, one {# person} other {# people}}"
+msgstr "{all, plural, other {#명}} 중 {done, number}명"
 
 #. Somebody ticked something on a list that another person just ticked.
 #: src/components/required/duties.tsx
@@ -9499,6 +9618,23 @@ msgctxt "VW2NOV"
 msgid "Take this list back"
 msgstr "이 목록 추가 취소"
 
+#. A list of past training was just kept, whose people aren't in the company yet.
+#: src/components/required/past-found.tsx
+msgctxt "RjWKbn"
+msgid "Kept. Open it again once they’re here."
+msgstr ""
+
+#: src/components/required/past-found.tsx
+msgctxt "QuPFCm"
+msgid "Delete this list"
+msgstr ""
+
+#. A button. Keeps old training records by name until their people are in the company.
+#: src/components/required/past-found.tsx
+msgctxt "V1FNeV"
+msgid "Keep them for later"
+msgstr ""
+
 #. Records of training from before Zoonk were just added to a company's own.
 #: src/components/required/past-found.tsx
 msgctxt "6zGGBr"
@@ -9561,9 +9697,9 @@ msgstr "제외하기"
 
 #. Over the names on a list of past training that weren't used.
 #: src/components/required/past-left-out.tsx
-msgctxt "heQRrf"
-msgid "Not used"
-msgstr "사용되지 않음"
+msgctxt "QtGX6t"
+msgid "Not used yet"
+msgstr ""
 
 #. Under names on a list of past training that nobody on the company's own list has.
 #: src/components/required/past-left-out.tsx
@@ -9583,17 +9719,23 @@ msgctxt "m9vSXa"
 msgid "Columns with no dates"
 msgstr "날짜가 없는 열"
 
-#. Over the lists of past training a company added in the last 30 days.
-#: src/components/required/past-lists.tsx
-msgctxt "rIAJlE"
-msgid "Added"
-msgstr "추가됨"
-
 #. A list of past training somebody pasted, with no file name.
 #: src/components/required/past-lists.tsx
 msgctxt "hGPrDR"
 msgid "Pasted list"
 msgstr "붙여넣은 명단"
+
+#. Over lists of old training records a company keeps until the people on them are added.
+#: src/components/required/past-lists.tsx
+msgctxt "rduDEs"
+msgid "Waiting for their people"
+msgstr ""
+
+#. Over the lists of past training a company added in the last 30 days.
+#: src/components/required/past-lists.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "추가됨"
 
 #. Somebody sent a file that isn't a photo or a PDF, or is too big.
 #: src/components/required/photo-field.tsx
@@ -9991,6 +10133,12 @@ msgctxt "UVzEAv"
 msgid "{count, plural, one {Remind # person} other {Remind # people}}"
 msgstr "{count, plural, other {#명에게 알림 보내기}}"
 
+#. After a big number of people who still have a training whose day passed, as in “13 people late since January 5”. {day} is a date.
+#: src/components/required/required-list.tsx
+msgctxt "Yx4a0_"
+msgid "late since {day}"
+msgstr ""
+
 #. After a big number of people who still have a training with no day, as in “13 people to go”.
 #: src/components/required/required-list.tsx
 msgctxt "NlhMPz"
@@ -10039,12 +10187,6 @@ msgstr "배정할 준비가 된 코스"
 msgctxt "vAiZWP"
 msgid "Proof for an inspector"
 msgstr "점검 제출용 증빙 자료"
-
-#. A big number: how many of the people who have to take a training took it.
-#: src/components/required/requirement.tsx
-msgctxt "K_nW9Y"
-msgid "{done, number} of {all, plural, one {# person} other {# people}}"
-msgstr "{all, plural, other {#명}} 중 {done, number}명"
 
 #. A button. Adds the training on the page to the company's own.
 #: src/components/required/set-up.tsx
@@ -10258,6 +10400,12 @@ msgctxt "a7AS00"
 msgid "Is it still right?"
 msgstr "지금도 맞는 내용인가요?"
 
+#. Under a course: how many people still have it.
+#: src/components/results/decisions.tsx
+msgctxt "fFtMaS"
+msgid "{count, plural, one {# person to go} other {# people to go}}"
+msgstr ""
+
 #. Title over what waits for somebody: a yes, an answer or a look.
 #: src/components/results/decisions.tsx
 msgctxt "7ifcSk"
@@ -10359,12 +10507,11 @@ msgctxt "SIXsAG"
 msgid "Last day {day}"
 msgstr "마지막 근무일 {day}"
 
-#. What a record of training shows: it's from before the company used Zoonk.
+#. At the end of a row: somebody who hasn't started yet gets this on their first day. {day} is a weekday or a date, such as Mon or Jan 4.
 #: src/components/results/person.tsx
-#: src/lib/proof-pages.ts
-msgctxt "0H_-cV"
-msgid "From before Zoonk"
-msgstr "Zoonk 사용 이전 기록"
+msgctxt "gYwnfg"
+msgid "from {day}"
+msgstr ""
 
 #. At the end of a certificate's row. {day} is a date.
 #: src/components/results/person.tsx
@@ -10372,6 +10519,13 @@ msgstr "Zoonk 사용 이전 기록"
 msgctxt "e6M1Ti"
 msgid "until {day}"
 msgstr "{day}까지"
+
+#. What a record of training shows: it's from before the company used Zoonk.
+#: src/components/results/person.tsx
+#: src/lib/proof-pages.ts
+msgctxt "0H_-cV"
+msgid "From before Zoonk"
+msgstr "Zoonk 사용 이전 기록"
 
 #. Title of the list of everything somebody was given to do.
 #: src/components/results/person.tsx
@@ -10424,9 +10578,9 @@ msgstr "아직 배정받은 사람이 없어요"
 
 #. How many people finished a course, of everybody who has it: 9 of 12.
 #: src/components/results/progress.tsx
-msgctxt "S7_5f1"
-msgid "{done, number} of {people, number}"
-msgstr "{done, number}/{people, number}"
+msgctxt "_whQi2"
+msgid "{done, number} of {people, plural, one {# person} other {# people}}"
+msgstr ""
 
 #. A course was just given to a very large group, and only some have it so far.
 #: src/components/results/progress.tsx
@@ -11733,6 +11887,11 @@ msgstr "{name}님이 하는 일을 “{before}”에서 “{after}”(으)로 �
 msgctxt "history.UuTeYn"
 msgid "said no to {names}"
 msgstr "{names}님의 요청을 거절했어요"
+
+#: src/lib/history/people-words.ts
+msgctxt "history.XJndqs"
+msgid "deleted {name}’s training records"
+msgstr ""
 
 #: src/lib/history/people-words.ts
 msgctxt "history.ArvpKF"
