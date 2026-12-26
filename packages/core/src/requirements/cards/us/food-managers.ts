@@ -30,8 +30,8 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
         es: "El propio departamento de salud, o una entidad que este acepta",
       },
       words: {
-        en: "An exam on food safety that the place accepts",
-        es: "Un examen de seguridad alimentaria que el lugar acepta",
+        en: "An exam on food safety the health department accepts",
+        es: "Un examen sobre seguridad de los alimentos que acepta el departamento de salud",
       },
     },
     {

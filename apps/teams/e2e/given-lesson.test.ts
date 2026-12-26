@@ -228,7 +228,7 @@ test("a law's course comes back as often as its law asks, also given from the co
 
   await db
     .update(tables.teamsTrainings)
-    .set({ cardId: "us-shop-violence-new-york" })
+    .set({ cardId: "us-shop-violence-new-york", lawSchedule: "large" })
     .where(matching.teamsTrainings(where));
 
   await giveCourse(page, shop);

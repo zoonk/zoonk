@@ -1,6 +1,7 @@
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { lawCards } from "@zoonk/core/requirements/requirements";
+import { lawCards, listLawTexts } from "@zoonk/core/requirements/requirements";
+import { holdsIn } from "@zoonk/core/requirements/where";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { readWords } from "./read-words";
 import { REQUIRED_PATH } from "./site-paths";
@@ -35,14 +36,15 @@ export function getLawPlace({ id, places }: LawCard): LawPlace {
   return place;
 }
 
-/** The one that holds everywhere the card is for. None where each of its places has a law of its own. */
-export function findCommonText({ places, texts }: LawCard): LawCard["texts"][number] | null {
-  const [first] = texts;
+/**
+ * The one that holds everywhere the card is for, or in most of a country, as Great Britain's does. None where each of
+ * its places has a law of its own.
+ */
+export function findCommonText(card: LawCard): LawCard["texts"][number] | null {
+  const isEverywhere = ({ place }: LawCard["texts"][number]) =>
+    !place || Array.isArray(place) || card.places.every((own) => holdsIn([place], own) === "yes");
 
-  return (
-    texts.find(({ place }) => !place) ??
-    (places.length === 1 && places[0]?.country !== "EU" ? (first ?? null) : null)
-  );
+  return listLawTexts(card).find((text) => isEverywhere(text)) ?? null;
 }
 
 /** In Brazil a training goes by its rule, such as "NR-1: Segurança no primeiro dia". Beside the rule, it's said once. */

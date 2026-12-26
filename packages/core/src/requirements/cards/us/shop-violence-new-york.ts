@@ -238,7 +238,11 @@ export const usShopViolenceNewYork: Requirement = {
       id: "small",
       words: { en: "10 to 49 people in shops", es: "De 10 a 49 personas en tiendas" },
     },
-    { from: [law("3(c)")], id: "large", words: { en: "50 or more", es: "50 o más" } },
+    {
+      from: [law("3(c)")],
+      id: "large",
+      words: { en: "50 or more people in shops", es: "50 personas o más en tiendas" },
+    },
   ],
   subject: "shopViolence",
   texts: [NY_LABOR_27_E, NY_RETAIL_FAQ, NY_RETAIL_TRAINING],
