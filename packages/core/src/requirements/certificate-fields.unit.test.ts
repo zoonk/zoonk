@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { getCertificateFields, isSignedOnPaper } from "./certificate-fields";
+import { getCertificateFields, isSignedOnPaper, listClassFields } from "./certificate-fields";
 import { findLawCard } from "./requirements";
+import { type LawReader } from "./where";
 
 const BRAZIL = { place: { country: "BR" } };
 const CALIFORNIA = { place: { country: "US", region: "CA" } };
@@ -37,6 +38,34 @@ describe(getCertificateFields, () => {
     expect(getCertificateFields(findLawCard("br-harassment"), BRAZIL)).toStrictEqual([
       "date",
       "primaryLanguage",
+    ]);
+  });
+});
+
+const listFor = (id: string, reader: LawReader, isOnScreen = false) => {
+  const card = findLawCard(id);
+  return card && listClassFields({ card, reader }, { isOnScreen });
+};
+
+describe(listClassFields, () => {
+  it("asks for what each law wants on a certificate and the form doesn’t have, and nothing else", () => {
+    expect(listFor("br-health-services", BRAZIL)).toStrictEqual([
+      "hours",
+      "instructorQualifications",
+    ]);
+
+    expect(listFor("us-health-violence-california", CALIFORNIA)).toStrictEqual([
+      "instructorQualifications",
+      "jobTitle",
+    ]);
+
+    expect(listFor("eu-job-safety", { place: { country: "DE" } })).toStrictEqual([]);
+    expect(listFor("eu-job-safety", { place: { country: "IT" } })).toStrictEqual(["hours"]);
+  });
+
+  it("takes the hours from the course where its lessons are on a screen", () => {
+    expect(listFor("br-protective-equipment", BRAZIL, true)).toStrictEqual([
+      "instructorQualifications",
     ]);
   });
 });

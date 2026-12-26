@@ -11,6 +11,11 @@ const dueInSchema = z
   .object({ count: z.int(), unit: z.enum(["days", "months"]) })
   .nullable() satisfies z.ZodType<DueIn | null>;
 
+/** The questions a law has about people that no list answers, such as who is under 18. */
+export const askedSchema = z.array(
+  z.object({ id: z.string(), question: z.record(z.string(), z.string()) }),
+);
+
 /**
  * What a law says of giving its course, for each group of people it names there. `dueIn` is how long somebody new has.
  * The first group is the one most people are in. Null: no law asks for it.
@@ -18,7 +23,7 @@ const dueInSchema = z
 export const lawGivingSchema = z
   .object({
     /** What only the company can say of its people, each asked once and by name. */
-    asked: z.array(z.object({ id: z.string(), question: z.record(z.string(), z.string()) })),
+    asked: askedSchema,
     cardId: z.string(),
     groups: z
       .array(

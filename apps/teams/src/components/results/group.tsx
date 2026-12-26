@@ -6,6 +6,7 @@ import { GroupGivenMenu } from "@/components/given/group-given-menu";
 import { FirstPeople } from "@/components/people/group-menu";
 import { getTrainingPath } from "@/lib/lead-paths";
 import { getPathPath } from "@/lib/month-paths";
+import { getProofPath } from "@/lib/shown-proof";
 import { type seeGroup } from "@zoonk/core/teams/giving/see-group";
 import {
   ListGroup,
@@ -18,7 +19,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { CalendarDaysIcon } from "lucide-react";
+import { CalendarDaysIcon, DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { PersonLink } from "./person-link";
@@ -218,6 +219,24 @@ export function Group({
             ))}
           </ListGroup>
         </PageSection>
+      )}
+      {runs && people > 0 && (
+        <ListGroup>
+          <ListRowLink href={getProofPath(company, { groupId: id })}>
+            <ListRowIcon>
+              <DownloadIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description:
+                    "Row that opens what a company hands to a government inspector who asks for proof of training.",
+                  message: "Proof for an inspector",
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowLink>
+        </ListGroup>
       )}
     </>
   );

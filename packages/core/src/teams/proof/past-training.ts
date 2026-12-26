@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -9,13 +9,16 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { matching } from "../access/matching";
 import { changeTeams } from "../access/run-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
+import { askedSchema, getLawGiving } from "../giving/_utils/law-giving";
 import { droppedListInput, startList, startedListOutput } from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
+import { readSaidGroups, saidGroupsSchema, tickedSchema } from "../required/_utils/said-groups";
 import { getCompanyDay } from "../required/_utils/today";
-import { toPlace } from "../required/law-reader";
+import { findLaw } from "../required/law-reader";
 import { toLawTitle } from "../required/to-law-training";
 import { addedRecordsSchema, readAddedRecords } from "./_utils/added-records";
 import { LIST_UNDO, findListUndo } from "./_utils/kept-records";
+import { readListed, sayWhoTheyAre } from "./_utils/listed-trainings";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { findPastList, readListedPeople } from "./_utils/past-list";
 import { addPickedLaws } from "./_utils/picked-laws";
@@ -31,20 +34,6 @@ async function readToday(db: PeopleDb, now: Date): Promise<string> {
   );
 
   return toIsoDay(getCompanyDay(company, now));
-}
-
-/** Where the company is, and what's on its list. */
-async function readListed(db: PeopleDb) {
-  const [company, trainings] = await Promise.all([
-    db.query.teamsCompanies.findFirst().then(foundRow),
-    db.query.teamsTrainings.findMany({
-      columns: { cardId: true, id: true, title: true },
-      orderBy: (row) => [asc(row.title), asc(row.id)],
-      where: { state: { ne: "retired" } },
-    }),
-  ]);
-
-  return { language: company.languages[0], place: toPlace(company), trainings };
 }
 
 const startPastTraining = defineTeamsChange({
@@ -104,6 +93,7 @@ const takerSchema = z.object({
   doubt: z.string().nullable(),
   line: z.int(),
   name: z.string(),
+  personId: uuidSchema(),
   validUntil: daySchema.nullable(),
 });
 
@@ -132,6 +122,8 @@ export const readPastTraining = defineTeamsRead({
   name: "readPastTraining",
   needs: "runs",
   output: z.object({
+    /** What only the company can say of its people, by the training or the law each is asked for. */
+    asked: z.array(z.object({ groups: askedSchema, placeId: z.string() })),
     doubts: z.array(doubtSchema),
     fileName: z.string().nullable(),
     id: uuidSchema(),
@@ -142,6 +134,7 @@ export const readPastTraining = defineTeamsRead({
     laws: z.array(z.object({ cardId: z.string(), title: z.string() })),
     /** What came of it, once it's added. */
     records: z.array(addedRecordsSchema),
+    saidGroups: saidGroupsSchema,
     strangers: z.array(z.string()),
     today: daySchema,
     trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
@@ -158,7 +151,7 @@ export const readPastTraining = defineTeamsRead({
       return notThere();
     }
 
-    const [people, { language, place, trainings }] = await Promise.all([
+    const [people, { company, language, place, trainings }] = await Promise.all([
       readListedPeople(db),
       readListed(db),
     ]);
@@ -171,17 +164,32 @@ export const readPastTraining = defineTeamsRead({
 
     const { appliedAt, fileName } = found.list;
     const suggested = new Set(plan.kinds.map(({ suggestedId }) => suggestedId));
+    const laws = lawCards.filter(({ id }) => suggested.has(id));
+
+    const read = [
+      ...trainings.flatMap((training) => {
+        const law = findLaw(company, training);
+        return law ? [{ law, placeId: training.id }] : [];
+      }),
+      ...laws.map((card) => ({ law: { card, reader: { place } }, placeId: card.id })),
+    ];
 
     return {
       ...plan,
+      asked: read.flatMap(({ law: { card, reader }, placeId }) => {
+        const { asked } = getLawGiving(card, reader);
+        return asked.length > 0 ? [{ groups: asked, placeId }] : [];
+      }),
       fileName,
       id: listId,
       isAdded: appliedAt !== null,
       isKept: found.isKept,
-      laws: lawCards
-        .filter(({ id }) => suggested.has(id))
-        .map((card) => ({ cardId: card.id, title: toLawTitle(card, { language, place }) })),
+      laws: laws.map((card) => ({ cardId: card.id, title: toLawTitle(card, { language, place }) })),
       records: appliedAt ? await readAddedRecords(db, listId) : [],
+      saidGroups: await readSaidGroups(db, {
+        laws: read.map(({ law }) => law),
+        where: { leftOn: { isNull: true } },
+      }),
       today: await readToday(db, now),
       trainings: trainings.map(({ id, title }) => ({ id, title })),
       undo: await findListUndo(db, { list: found.list, now }),
@@ -202,12 +210,13 @@ export const addPastTraining = defineTeamsChange({
     out: z.array(z.int()).default([]),
     /** By each kind's key, the training it counts for, or the card of a law to add. Null keeps it under its own name. Left out, it isn't added. */
     places: z.record(z.string(), z.string().nullable()),
+    ticked: tickedSchema.optional(),
   }),
   name: "addPastTraining",
   needs: "runs",
   output: z.object({ added: z.int().nonnegative() }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { answers, days, listId, out, places }) => {
+  run: async ({ actor, db, now, tx }, { answers, days, listId, out, places, ticked = [] }) => {
     const found = await findPastList(db, listId);
 
     if (!found) {
@@ -291,6 +300,9 @@ export const addPastTraining = defineTeamsChange({
       trainingId,
       validUntil: line.validUntil ? new Date(line.validUntil) : null,
     }));
+
+    // Before their records are written, which say until when they're good.
+    await sayWhoTheyAre({ db, tx }, { adding, organizationId: actor.organizationId, ticked });
 
     const count = await addOutsideProofs(tx, {
       confirmedBy: actor.name,

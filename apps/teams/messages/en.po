@@ -7065,8 +7065,8 @@ msgstr "Day {day}"
 #. Label over the day a training happened.
 #: src/components/path/row-fields.tsx
 #: src/components/required/certificate-view.tsx
+#: src/components/required/class-facts.tsx
 #: src/components/required/correct-record.tsx
-#: src/components/required/record-taught.tsx
 #: src/components/required/sheet-to-sign.tsx
 msgctxt "7pXrnq"
 msgid "Day"
@@ -9433,34 +9433,6 @@ msgctxt "pS-W2b"
 msgid "Until, if it ends"
 msgstr "Until, if it ends"
 
-#. Label: how long a training takes.
-#: src/components/required/certificate-view.tsx
-#: src/components/required/sheet-to-sign.tsx
-msgctxt "Dwcvq-"
-msgid "Hours of study"
-msgstr "Hours of study"
-
-#. Label of a field: the room or address where a training happened.
-#: src/components/required/certificate-view.tsx
-#: src/components/required/correct-record.tsx
-#: src/components/required/record-taught.tsx
-#: src/components/required/sheet-to-sign.tsx
-#: src/lib/proof-pages.ts
-msgctxt "b7d9Sj"
-msgid "Taught at"
-msgstr "Taught at"
-
-#. Label of a field: the person who taught a training in a room.
-#: src/components/required/certificate-view.tsx
-#: src/components/required/correct-record.tsx
-#: src/components/required/record-taught.tsx
-#: src/components/required/records-table.tsx
-#: src/components/required/sheet-to-sign.tsx
-#: src/lib/proof-pages.ts
-msgctxt "nSDl-2"
-msgid "Taught by"
-msgstr "Taught by"
-
 #. Under the line where a certificate is signed by the professional who answers for the training.
 #: src/components/required/certificate-view.tsx
 #: src/components/required/sheet-to-sign.tsx
@@ -9510,6 +9482,12 @@ msgctxt "MNiBXT"
 msgid "This certificate is real, and was good until {day}"
 msgstr "This certificate is real, and was good until {day}"
 
+#. Over a certificate that doesn't have all its law wants on one. {missing} is what isn't there, such as “Hours of study”.
+#: src/components/required/certificate-view.tsx
+msgctxt "zGG86e"
+msgid "Its law also wants this on it: {missing}"
+msgstr "Its law also wants this on it: {missing}"
+
 #. Over a certificate that is signed on paper, as the law there asks. The page is only a picture of the record.
 #: src/components/required/certificate-view.tsx
 msgctxt "wM76Yt"
@@ -9527,6 +9505,42 @@ msgstr "Version {version}"
 msgctxt "fN9ZcM"
 msgid "finished <strong>{title}</strong>"
 msgstr "finished <strong>{title}</strong>"
+
+#. Label: how long a training takes.
+#: src/components/required/certificate-words.ts
+msgctxt "Dwcvq-"
+msgid "Hours of study"
+msgstr "Hours of study"
+
+#. Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.
+#: src/components/required/certificate-words.ts
+#: src/components/required/lead-sheet.tsx
+msgctxt "Du0rXy"
+msgid "Profession and registration"
+msgstr "Profession and registration"
+
+#. Label of a field: the person who taught a training in a room.
+#: src/components/required/certificate-words.ts
+#: src/components/required/correct-record.tsx
+#: src/components/required/records-table.tsx
+#: src/lib/proof-pages.ts
+msgctxt "nSDl-2"
+msgid "Taught by"
+msgstr "Taught by"
+
+#. Label of a field and on a certificate: the job of the people in a training, such as “Nurse”.
+#: src/components/required/certificate-words.ts
+msgctxt "Xk9zSv"
+msgid "Works as"
+msgstr "Works as"
+
+#. Label of a field: the room or address where a training happened.
+#: src/components/required/certificate-words.ts
+#: src/components/required/correct-record.tsx
+#: src/lib/proof-pages.ts
+msgctxt "b7d9Sj"
+msgid "Taught at"
+msgstr "Taught at"
 
 #. A button. Opens a course so the company can edit its lessons.
 #: src/components/required/change-course.tsx
@@ -10088,12 +10102,6 @@ msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "I don’t know yet"
 
-#. Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.
-#: src/components/required/lead-sheet.tsx
-msgctxt "Du0rXy"
-msgid "Profession and registration"
-msgstr "Profession and registration"
-
 #. Kept on a record of an old training, once somebody at the company said which course it counts for. {course} is that course.
 #: src/components/required/loose-records.tsx
 msgctxt "Tow_39"
@@ -10585,11 +10593,23 @@ msgctxt "VQ94Zz"
 msgid "Everything required"
 msgstr "Everything required"
 
+#. Shows the records of everybody at the company, whichever team they're in.
+#: src/components/required/proof-filters.tsx
+msgctxt "StfD0A"
+msgid "Every team"
+msgstr "Every team"
+
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
 msgctxt "g4TrhA"
 msgid "Which training"
 msgstr "Which training"
+
+#. Names a choice: which team's records are shown.
+#: src/components/required/proof-filters.tsx
+msgctxt "Y3qSi4"
+msgid "Which team"
+msgstr "Which team"
 
 #. Names a choice: which year's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -10615,36 +10635,6 @@ msgstr "Record who took it"
 msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "Record who was taught in person"
-
-#. In a button nobody can press yet: the day of a training is missing.
-#: src/components/required/record-taught.tsx
-msgctxt "Opy7pa"
-msgid "Pick the day"
-msgstr "Pick the day"
-
-#. In a button nobody can press yet: the place of a training is missing.
-#: src/components/required/record-taught.tsx
-msgctxt "jdrj9o"
-msgid "Say where it was"
-msgstr "Say where it was"
-
-#. In a button nobody can press yet: who taught a training is missing.
-#: src/components/required/record-taught.tsx
-msgctxt "ngjD_l"
-msgid "Say who taught it"
-msgstr "Say who taught it"
-
-#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
-#: src/components/required/record-taught.tsx
-msgctxt "9BFVYV"
-msgid "Pick who it was for"
-msgstr "Pick who it was for"
-
-#. In a button nobody can press yet: nobody is marked as in a training.
-#: src/components/required/record-taught.tsx
-msgctxt "fFOKOQ"
-msgid "Pick who was there"
-msgstr "Pick who was there"
 
 #. A button. Records a training that a person taught in a room.
 #: src/components/required/record-taught.tsx
@@ -10746,6 +10736,20 @@ msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, typed name"
 
+#. Row on a training's page: how many people have a record of having taken it, also from before the company used Zoonk. It opens the records.
+#: src/components/required/records-row.tsx
+msgctxt "nPPX3M"
+msgid "{count, plural, one {# person has a record} other {# people have a record}}"
+msgstr "{count, plural, one {# person has a record} other {# people have a record}}"
+
+#. Over the teams people are in, by name.
+#. The name a small company's one team gets when its owner sends the first link to a group chat.
+#: src/components/required/records-table.tsx
+#: src/components/send/send-to-chat.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr "Team"
+
 #. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
 #: src/components/required/records-table.tsx
 msgctxt "PteTGh"
@@ -10827,6 +10831,12 @@ msgctxt "DIz-L5"
 msgid "Needs your part"
 msgstr "Needs your part"
 
+#. Beside a training nobody was asked to take, at the end of its row: how many people have a record of it.
+#: src/components/required/required-list.tsx
+msgctxt "gV3hWx"
+msgid "{count, plural, one {# has a record} other {# have a record}}"
+msgstr "{count, plural, one {# has a record} other {# have a record}}"
+
 #. Title over mandatory courses that are written and nobody was given yet.
 #: src/components/required/required-list.tsx
 msgctxt "Xn2IRh"
@@ -10835,6 +10845,7 @@ msgstr "Ready to give"
 
 #. Row that opens what a company hands to a government inspector who asks for proof of training.
 #: src/components/required/required-list.tsx
+#: src/components/results/group.tsx
 #: src/lib/required-words.ts
 msgctxt "vAiZWP"
 msgid "Proof for an inspector"
@@ -10882,11 +10893,65 @@ msgctxt "6YXV0u"
 msgid "{count, plural, one {Tell # person} other {Tell # people}}"
 msgstr "{count, plural, one {Tell # person} other {Tell # people}}"
 
+#. Over the names of people whose certificate can't be printed yet, since its law wants something on it that nobody said. {missing} is such as “Hours of study”. It opens the page that records the class.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "5dXPT6"
+msgid "Say this first: {missing}"
+msgstr "Say this first: {missing}"
+
 #. A button. Shows every record of a training, not only the first ones.
 #: src/components/required/use-few-first.tsx
 msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "Show all {count, number}"
+
+#. In a button nobody can press yet: the day of a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "Opy7pa"
+msgid "Pick the day"
+msgstr "Pick the day"
+
+#. In a button nobody can press yet: how many hours a training was is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "n_a3Ag"
+msgid "Say how many hours"
+msgstr "Say how many hours"
+
+#. In a button nobody can press yet: the place of a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "jdrj9o"
+msgid "Say where it was"
+msgstr "Say where it was"
+
+#. In a button nobody can press yet: who taught a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "ngjD_l"
+msgid "Say who taught it"
+msgstr "Say who taught it"
+
+#. In a button nobody can press yet: the profession and registration of whoever taught a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "LGc61c"
+msgid "Say their profession"
+msgstr "Say their profession"
+
+#. In a button nobody can press yet: the job of the people in a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "ZzfadW"
+msgid "Say what they work as"
+msgstr "Say what they work as"
+
+#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
+#: src/components/required/use-missing-fact.ts
+msgctxt "9BFVYV"
+msgid "Pick who it was for"
+msgstr "Pick who it was for"
+
+#. In a button nobody can press yet: nobody is marked as in a training.
+#: src/components/required/use-missing-fact.ts
+msgctxt "fFOKOQ"
+msgid "Pick who was there"
+msgstr "Pick who was there"
 
 #. After “Rosa reads Spanish”: the policy a company wrote and asks its people to sign is in another language. {language} is that one, such as English.
 #: src/components/required/use-other-language-words.ts
@@ -11544,12 +11609,6 @@ msgstr "Try it yourself first"
 msgctxt "gKz7K-"
 msgid "The lessons"
 msgstr "The lessons"
-
-#. The name a small company's one team gets when its owner sends the first link to a group chat.
-#: src/components/send/send-to-chat.tsx
-msgctxt "wsUmh9"
-msgid "Team"
-msgstr "Team"
 
 #. Label of a number: how many people a small company's group chat has, whoever types it included.
 #: src/components/send/send-to-chat.tsx

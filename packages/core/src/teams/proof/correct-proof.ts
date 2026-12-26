@@ -137,11 +137,14 @@ export const correctProof = defineTeamsChange({
     changes: z
       .strictObject({
         doneOn: daySchema.optional(),
+        jobTitle: textSchema.optional(),
         personName: textSchema.optional(),
         personNumber: textSchema.nullable().optional(),
+        plannedMinutes: z.int().min(1).optional(),
         taughtAt: textSchema.optional(),
         taughtBy: textSchema.optional(),
         taughtOn: daySchema.optional(),
+        taughtQualification: textSchema.optional(),
       })
       .refine((changes) => Object.keys(changes).length > 0),
     proofId: uuidSchema(),
@@ -167,6 +170,11 @@ export const correctProof = defineTeamsChange({
 
     if (correction) {
       return refuse("alreadyCorrected");
+    }
+
+    // The hours are the course's own wherever its lessons are on a screen.
+    if (changes.plannedMinutes && proof.source !== "inPerson") {
+      return refuse("notYours");
     }
 
     const { createdAt: _, id: correctsId, organizationId: __, ...kept } = proof;
@@ -222,11 +230,14 @@ export const correctProof = defineTeamsChange({
 
     const before = {
       doneOn: toIsoDay(proof.doneOn),
+      jobTitle: proof.jobTitle,
       personName: proof.personName,
       personNumber: proof.personNumber,
+      plannedMinutes: proof.plannedMinutes,
       taughtAt: proof.taughtAt,
       taughtBy: proof.taughtBy,
       taughtOn: proof.taughtOn && toIsoDay(proof.taughtOn),
+      taughtQualification: proof.taughtQualification,
     };
 
     return {

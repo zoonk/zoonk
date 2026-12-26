@@ -1,6 +1,7 @@
 import { Paper } from "@/components/required/paper";
 import { PrintBar } from "@/components/required/print-bar";
 import { SheetsToSign } from "@/components/required/sheet-to-sign";
+import { UnfinishedSheets } from "@/components/required/unfinished-sheets";
 import { getRequirementPath } from "@/lib/required-paths";
 import { getSheets } from "@/lib/required-reads";
 import { PageTitle } from "@zoonk/ui/components/page-top";
@@ -24,12 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SheetsPage({ params }: Pick<Props, "params">) {
   const [t, title, { company, training }] = await Promise.all([getExtracted(), getTitle(), params]);
-  const sheets = await getSheets(company, training);
+  const { sheets, ...given } = await getSheets(company, training);
+  const ready = sheets.filter(({ missing }) => missing.length === 0);
+  const waiting = sheets.filter(({ missing }) => missing.length > 0);
 
   return (
     <Paper
-      back={{ href: getRequirementPath(company, training), label: sheets.title }}
-      bar={<PrintBar />}
+      back={{ href: getRequirementPath(company, training), label: given.title }}
+      bar={ready.length > 0 && <PrintBar />}
     >
       <div className="flex flex-col gap-2 pb-8 print:hidden">
         <PageTitle>{title}</PageTitle>
@@ -41,7 +44,10 @@ export default async function SheetsPage({ params }: Pick<Props, "params">) {
           })}
         </p>
       </div>
-      <SheetsToSign {...sheets} />
+      {waiting.length > 0 && (
+        <UnfinishedSheets company={company} sheets={waiting} trainingId={training} />
+      )}
+      <SheetsToSign {...given} sheets={ready} />
     </Paper>
   );
 }

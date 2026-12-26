@@ -39,10 +39,12 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       // Where the law leaves it to the company, this one asks for it every year.
       everyMonths: often === "companysChoice" ? YEAR : everyMonths,
       id: cardId,
+      isGiven: true,
       isLaw: card.basis === "law",
       isWaiting: false,
       monthsAtFirst,
       often: "says" as const,
+      recorded: done,
       taught: getWayTaught(card, { place }),
     },
     title: card.name,

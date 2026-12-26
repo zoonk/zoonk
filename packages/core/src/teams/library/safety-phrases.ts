@@ -1,4 +1,5 @@
 import { NR_17, type SubjectPhrases, says, saysBoth, saysOnly } from "./says";
+import { JOB_SAFETY, OFFICE_SAFETY } from "./work-safety-words";
 
 const FOOD_PLACES = [
   String.raw`aliment\w*`,
@@ -37,28 +38,6 @@ const CLEAN = [
   "hygiene",
   "limpeza",
 ];
-
-const WORK_SAFETY = says(
-  "(?:office|workplace|work) safety",
-  "health and safety",
-  "safety (?:basics|training|at work|on day one)",
-  "seguranca (?:do|no) (?:trabalho|escritorio|primeiro dia)",
-  "nr[- ]?1",
-  "(?:seguridad|prevencion de riesgos) (?:en (?:el trabajo|la oficina)|laboral(?:es)?)",
-  String.raw`arbeits(?:sicherheit|schutz)\w*`,
-  // The word of the law itself for what everybody hears each year. Beside others it can be about one machine.
-  String.raw`(?:sicherheits|jahres)unterweisung\w*`,
-  String.raw`^unterweisung(?:en)?(?: 20\d\d)?$`,
-  "sicherheit (?:im buro|am arbeitsplatz|bei der arbeit)",
-  "securite au (?:travail|bureau)",
-  "sicurezza (?:sul lavoro|in ufficio)",
-  String.raw`bezpieczenstw\w+ (?:w (?:pracy|biurze)|pracy)`,
-  "bhp",
-  "safety in each job",
-  "seguridad en cada puesto",
-  "arbeitsschutz am eigenen platz",
-  "securite a chaque poste",
-);
 
 /** What keeps people and customers from harm. The plain ones come last, so "safety at height" is about heights. */
 export const SAFETY_PHRASES: SubjectPhrases = [
@@ -301,7 +280,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
       ),
     ],
   ],
-  // One is the safety every company owes in each job, and the other what a course of ours can teach of it.
-  ["safetyBasics", [WORK_SAFETY]],
-  ["jobSafety", [WORK_SAFETY]],
+  ["safetyBasics", [OFFICE_SAFETY]],
+  // Where a place has no law on it, what it says of the first day stands for it.
+  ["jobSafety", [JOB_SAFETY]],
 ];

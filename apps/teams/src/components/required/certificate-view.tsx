@@ -4,6 +4,7 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { formatCertificateCode } from "@zoonk/utils/certificate-links";
 import { CheckIcon, HistoryIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { nameTeacher, useCertificateLabels, useMissingFields } from "./certificate-words";
 import { useLanguageName, useRecordDay } from "./record-words";
 import { useStudyTime } from "./use-study-time";
 
@@ -17,29 +18,16 @@ function useFacts(certificate: Certificate): { name: string; value: string | nul
   const day = useRecordDay();
   const language = useLanguageName();
   const time = useStudyTime();
-  const { fields, minutes, passed, taught, technicalLead } = certificate;
+  const labels = useCertificateLabels();
+  const { fields, jobTitle, minutes, passed, taught, technicalLead } = certificate;
   const has = new Set(fields);
 
   return [
     { name: t("Day"), value: day(certificate.doneOn) },
-    {
-      name: t({ description: "Label: how long a training takes.", message: "Hours of study" }),
-      value: has.has("hours") && minutes !== null ? time(minutes) : null,
-    },
-    {
-      name: t({
-        description: "Label of a field: the room or address where a training happened.",
-        message: "Taught at",
-      }),
-      value: has.has("place") || taught.at ? taught.at : null,
-    },
-    {
-      name: t({
-        description: "Label of a field: the person who taught a training in a room.",
-        message: "Taught by",
-      }),
-      value: taught.by,
-    },
+    { name: labels.hours, value: has.has("hours") && minutes !== null ? time(minutes) : null },
+    { name: labels.place, value: taught.at },
+    { name: labels.instructors, value: nameTeacher(taught) },
+    { name: labels.jobTitle, value: jobTitle },
     {
       name: t({
         description:
@@ -106,7 +94,8 @@ function StandingWords({
 
 function Standing({ certificate }: { certificate: Certificate }) {
   const t = useExtracted();
-  const { isCurrent, isOnPaper } = certificate;
+  const nameMissing = useMissingFields();
+  const { isCurrent, isOnPaper, missing } = certificate;
   const Icon = isCurrent ? CheckIcon : HistoryIcon;
 
   return (
@@ -118,6 +107,16 @@ function Standing({ certificate }: { certificate: Certificate }) {
         <Icon aria-hidden="true" className={isCurrent ? "text-success size-4" : "size-4"} />
         <StandingWords certificate={certificate} />
       </span>
+      {missing.length > 0 && (
+        <span>
+          {t({
+            description:
+              "Over a certificate that doesn't have all its law wants on one. {missing} is what isn't there, such as “Hours of study”.",
+            message: "Its law also wants this on it: {missing}",
+            values: { missing: nameMissing(missing) },
+          })}
+        </span>
+      )}
       {isOnPaper && (
         <span className="text-muted-foreground">
           {t({

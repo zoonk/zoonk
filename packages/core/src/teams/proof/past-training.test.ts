@@ -465,6 +465,32 @@ describe("a law with other dates for some of its people", () => {
   });
 });
 
+describe("somebody on two sheets of one list", () => {
+  it("took a training once that day, also when the list comes twice", async () => {
+    const world = await makeTeamsWorld();
+
+    const rows = [
+      ["Name", "Course", "Completed"],
+      ["Nina Park", "First aid", `${YEAR - 1}-06-10`],
+      ["Nina Park", "First aid", `${YEAR - 1}-06-10`],
+      ["Nina Park", "First aid", `${YEAR - 1}-09-01`],
+    ];
+
+    const add = async () => {
+      const listId = await start(world, rows);
+      const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+
+      return get(world, {
+        capability: addPastTraining,
+        sent: { listId, places: Object.fromEntries(kinds.map(({ key }) => [key, null])) },
+      });
+    };
+
+    await expect(add()).resolves.toStrictEqual({ added: 2 });
+    await expect(add()).resolves.toStrictEqual({ added: 0 });
+  });
+});
+
 describe("a law of the company’s place that a list names", () => {
   it("is what's offered, goes on the company's list when it's picked, and has the records", async () => {
     const world = await makeTeamsWorld();

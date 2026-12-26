@@ -38,9 +38,9 @@ export function nameLawGroups(ids: readonly string[]): LawCard["name"][] {
 /** Whom the company already said it of, so nobody is asked about twice. */
 export async function readSaidGroups(
   db: PeopleDb,
-  { law, where }: { law: ReadLaw | null; where: Filter<"teamsPeople"> },
+  { laws, where }: { laws: readonly (ReadLaw | null)[]; where: Filter<"teamsPeople"> },
 ): Promise<SaidGroups> {
-  const asked = law ? listAsked(law) : [];
+  const asked = [...new Set(laws.flatMap((law) => (law ? listAsked(law) : [])))];
 
   if (asked.length === 0) {
     return [];

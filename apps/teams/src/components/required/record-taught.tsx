@@ -8,133 +8,22 @@ import { recordTaughtAction } from "@/lib/actions/proof-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { chunk } from "@zoonk/utils/chunk";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { AfterRoom } from "./after-room";
+import { ClassFactFields, type ClassFacts, toClassInput } from "./class-facts";
 import { type Photo, PhotoField } from "./photo-field";
+import { useMissingFact } from "./use-missing-fact";
 import { type Person, type Room, WhoWasThere } from "./who-was-there";
 
-const MAX_PLACE = 120;
-const MAX_TEACHER = 200;
 /** The most people one save takes. */
 const MAX_ROOM = 200;
 
+const NOTHING_TYPED = { at: "", by: "", hours: "", jobTitle: "", qualification: "" };
+
 type AskedProps = React.ComponentProps<typeof AskedGroups>;
 type AfterProps = React.ComponentProps<typeof AfterRoom>;
-
-function TaughtFields({
-  onChange,
-  today,
-  value: { at, by, day },
-}: {
-  onChange: (changed: Partial<{ at: string; by: string; day: string }>) => void;
-  today: string;
-  value: { at: string; by: string; day: string };
-}) {
-  const t = useExtracted();
-  const id = useId();
-
-  return (
-    <div className="grid gap-5 sm:grid-cols-3">
-      <Field>
-        <FieldLabel htmlFor={`${id}-day`}>
-          {t({ description: "Label over the day a training happened.", message: "Day" })}
-        </FieldLabel>
-        <Input
-          id={`${id}-day`}
-          max={today}
-          onChange={(event) => onChange({ day: event.target.value })}
-          type="date"
-          value={day}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-at`}>
-          {t({
-            description: "Label of a field: the room or address where a training happened.",
-            message: "Taught at",
-          })}
-        </FieldLabel>
-        <Input
-          id={`${id}-at`}
-          maxLength={MAX_PLACE}
-          onChange={(event) => onChange({ at: event.target.value })}
-          value={at}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-by`}>
-          {t({
-            description: "Label of a field: the person who taught a training in a room.",
-            message: "Taught by",
-          })}
-        </FieldLabel>
-        <Input
-          id={`${id}-by`}
-          maxLength={MAX_TEACHER}
-          onChange={(event) => onChange({ by: event.target.value })}
-          value={by}
-        />
-      </Field>
-    </div>
-  );
-}
-
-/** The first thing still missing, from the top of the page down, for a button nobody can press yet. Null: nothing. */
-function useMissing({
-  at,
-  by,
-  day,
-  hasGroups,
-  people,
-}: {
-  at: string;
-  by: string;
-  day: string;
-  hasGroups: boolean;
-  people: number;
-}): string | null {
-  const t = useExtracted();
-
-  if (!day) {
-    return t({
-      description: "In a button nobody can press yet: the day of a training is missing.",
-      message: "Pick the day",
-    });
-  }
-
-  if (!at.trim()) {
-    return t({
-      description: "In a button nobody can press yet: the place of a training is missing.",
-      message: "Say where it was",
-    });
-  }
-
-  if (!by.trim()) {
-    return t({
-      description: "In a button nobody can press yet: who taught a training is missing.",
-      message: "Say who taught it",
-    });
-  }
-
-  if (!hasGroups) {
-    return t({
-      description:
-        "In a button nobody can press yet: nobody picked which of the people a law names a training was for.",
-      message: "Pick who it was for",
-    });
-  }
-
-  return people === 0
-    ? t({
-        description: "In a button nobody can press yet: nobody is marked as in a training.",
-        message: "Pick who was there",
-      })
-    : null;
-}
 
 function RecordButton({
   busy,
@@ -168,6 +57,7 @@ function RecordButton({
 export function RecordTaught({
   asked,
   back,
+  classFields,
   company,
   due,
   groups,
@@ -182,6 +72,8 @@ export function RecordTaught({
   /** What its law asks of them and no list tells, such as who is under 18. */
   asked: AskedProps["asked"];
   back: string;
+  /** What its law wants on the certificate beside the day, the place and who taught it. */
+  classFields: React.ComponentProps<typeof ClassFactFields>["fields"];
   company: string;
   /** Whoever the class is for, as the page it was opened from said. */
   due: readonly string[];
@@ -199,7 +91,7 @@ export function RecordTaught({
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
-  const [taught, setTaught] = useState({ at: "", by: "", day: today });
+  const [facts, setFacts] = useState<ClassFacts>({ ...NOTHING_TYPED, day: today });
   const [pickedGroups, setPickedGroups] = useState(lawGroups.slice(0, 1).map(({ id }) => id));
   const [added, setAdded] = useState<readonly Person[]>([]);
   const [here, setHere] = useState<ReadonlySet<string>>(new Set(due));
@@ -209,11 +101,12 @@ export function RecordTaught({
   const listed = [...people, ...added];
   // Only whoever is on the list now: somebody recorded a moment ago has left it.
   const there = listed.filter(({ id }) => here.has(id));
-  const { at, by, day } = taught;
-  useStayOnEscape(!after && (at !== "" || by !== "" || here.size > 0 || photo !== null));
+  const isTyped = Object.entries(facts).some(([key, words]) => key !== "day" && words !== "");
+  useStayOnEscape(!after && (isTyped || here.size > 0 || photo !== null));
 
-  const missing = useMissing({
-    ...taught,
+  const missing = useMissingFact({
+    facts,
+    fields: classFields,
     hasGroups: lawGroups.length === 0 || pickedGroups.length > 0,
     people: there.length,
   });
@@ -230,9 +123,7 @@ export function RecordTaught({
       const saved = await recordTaughtAction({
         company,
         input: {
-          at: at.trim(),
-          by: by.trim(),
-          day,
+          ...toClassInput(facts, classFields),
           lawGroups: lawGroups.length > 1 ? pickedGroups : [],
           personIds: [...ids],
           sheet: photo?.url,
@@ -290,12 +181,21 @@ export function RecordTaught({
 
   return (
     <>
-      <TaughtFields
-        onChange={(changed) => setTaught({ ...taught, ...changed })}
+      <ClassFactFields
+        fields={classFields}
+        onChange={(changed) => setFacts({ ...facts, ...changed })}
         today={today}
-        value={taught}
+        value={facts}
       />
       <PickLawGroups groups={lawGroups} onPick={setPickedGroups} picked={pickedGroups} />
+      <AskedGroups
+        asked={asked}
+        company={company}
+        onChange={setTicked}
+        people={listed}
+        said={saidGroups}
+        ticked={ticked}
+      />
       <WhoWasThere
         company={company}
         groups={groups}
@@ -309,14 +209,6 @@ export function RecordTaught({
         onChange={setHere}
         people={listed}
         selfId={selfId}
-      />
-      <AskedGroups
-        asked={asked}
-        company={company}
-        onChange={setTicked}
-        people={there}
-        said={saidGroups}
-        ticked={ticked}
       />
       <PhotoField company={company} onChange={setPhoto} photo={photo} whose="company">
         {t({

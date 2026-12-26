@@ -33,7 +33,14 @@ function toColumns({ facts, today, work }: { facts: WorkFacts; today: Date; work
     ...(confirmedById && { confirmedById }),
     ...(practiced && { practicedOn: work.practicedOn ?? today }),
     ...(signature && { signature: { ...signed, ...signature } }),
-    ...(taught && { taughtAt: taught.at, taughtBy: taught.by, taughtOn: taught.on }),
+    ...(taught && {
+      jobTitle: taught.jobTitle ?? null,
+      plannedMinutes: taught.minutes ?? work.plannedMinutes,
+      taughtAt: taught.at,
+      taughtBy: taught.by,
+      taughtOn: taught.on,
+      taughtQualification: taught.qualification ?? null,
+    }),
     startedOn: work.startedOn ?? today,
   };
 }
@@ -160,9 +167,9 @@ function toFinished({ read, saved }: Looked) {
   const doneOn = (work.kind === "training" && lastDay) || today;
 
   return {
+    plannedMinutes: work.plannedMinutes,
     ...saved,
     doneOn,
-    plannedMinutes: work.plannedMinutes,
     recordedOn: today,
     startedOn: earliest(saved.startedOn, doneOn),
     trainingVersion: work.trainingVersion ?? getVersionToday(work),

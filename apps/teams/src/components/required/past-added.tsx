@@ -92,7 +92,13 @@ function AddedRecords({
             </ListRowContent>
             <CorrectRecord
               company={company}
-              record={{ ...record, source: "beforeZoonk", taught: null }}
+              record={{
+                ...record,
+                jobTitle: null,
+                minutes: null,
+                source: "beforeZoonk",
+                taught: null,
+              }}
               today={today}
             />
           </ListRow>

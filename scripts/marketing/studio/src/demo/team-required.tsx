@@ -91,6 +91,7 @@ function useRequired(): Required {
     ...readLaw(card, { ours: OUR_LAWS, reader: law.reader }),
     canPickOther: true,
     changesOn: card.changes?.[0]?.since ?? null,
+    classFields: [],
     duties: listDuties({
       coverage: TRAINED,
       law,
@@ -126,6 +127,7 @@ function useRequired(): Required {
       words: {},
       worksAt: { city: null, country: "US", region: "NY", work: [] },
     },
+    recorded: 0,
     saidGroups: [],
     selfId: null,
     takesClass: false,

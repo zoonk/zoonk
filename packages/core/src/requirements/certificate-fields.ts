@@ -3,7 +3,7 @@ import { type LawCard, type ProofField } from "./requirement-contract";
 import { requirements } from "./requirements";
 import { type LawReader } from "./where";
 
-const PRINTED = [
+export const PRINTED = [
   "date",
   "hours",
   "place",
@@ -34,6 +34,46 @@ function listProofFields({ proof }: LawCard, reader: LawReader): ReadonlySet<Pro
 export function getCertificateFields(card: LawCard | null, reader: LawReader): PrintedField[] {
   const wanted = card ? listProofFields(card, reader) : new Set<ProofField>();
   return PRINTED.filter((field) => ALWAYS.has(field) || wanted.has(field));
+}
+
+/** What only whoever recorded the class can say, beside the day, the place and who taught it. */
+export const CLASS_FIELDS = [
+  "hours",
+  "instructorQualifications",
+  "jobTitle",
+] as const satisfies readonly PrintedField[];
+
+export type ClassField = (typeof CLASS_FIELDS)[number];
+
+/** `isOnScreen`: its hours are the course's own. */
+export function listClassFields(
+  { card, reader }: { card: LawCard; reader: LawReader },
+  { isOnScreen }: { isOnScreen: boolean },
+): ClassField[] {
+  const wanted = listProofFields(card, reader);
+  return CLASS_FIELDS.filter((field) => wanted.has(field) && !(field === "hours" && isOnScreen));
+}
+
+type Said = {
+  jobTitle: string | null;
+  minutes: number | null;
+  taught: { at: string | null; by: string | null; qualification: string | null };
+};
+
+/** What its law wants on a certificate and nobody said, so it isn't one to hand over yet. */
+export function listMissingFields(
+  fields: readonly PrintedField[],
+  { jobTitle, minutes, taught }: Said,
+): PrintedField[] {
+  const said: Partial<Record<PrintedField, number | string | null>> = {
+    hours: minutes,
+    instructorQualifications: taught.qualification,
+    instructors: taught.by,
+    jobTitle,
+    place: taught.at,
+  };
+
+  return fields.filter((field) => said[field] === null);
 }
 
 /**

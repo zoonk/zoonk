@@ -5,7 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { byName } from "../people/_utils/by-name";
+import { nameTeams } from "../people/_utils/name-teams";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);
@@ -82,10 +82,7 @@ export const listEverythingGiven = defineTeamsRead({
       db.query.teamsGroups.findMany({ with: { people: { columns: { personId: true } } } }),
     ]);
 
-    const teamsOf = Map.groupBy(
-      groups.flatMap(({ name, people }) => people.map(({ personId }) => ({ name, personId }))),
-      ({ personId }) => personId,
-    );
+    const teamsOf = nameTeams(groups);
 
     return named.inOrder(works).flatMap((work) => {
       const person = named.personOf(work);
@@ -95,7 +92,7 @@ export const listEverythingGiven = defineTeamsRead({
             {
               doneOn: work.doneOn,
               dueOn: work.dueOn,
-              groups: (teamsOf.get(person.id) ?? []).toSorted(byName).map(({ name }) => name),
+              groups: teamsOf(person.id),
               name: person.name,
               number: person.number,
               passed: work.result,

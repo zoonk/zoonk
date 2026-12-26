@@ -16,6 +16,7 @@ type PastTaker = {
   doubt: string | null;
   line: number;
   name: string;
+  personId: string;
   validUntil: string | null;
 };
 
@@ -181,11 +182,12 @@ export function planPast({
     return {
       key,
       suggestedId: suggest(title),
-      takers: some.map(({ doubt, line: { doneOn, validUntil }, person: { name }, place }) => ({
+      takers: some.map(({ doubt, line: { doneOn, validUntil }, person: { id, name }, place }) => ({
         doneOn,
         doubt,
         line: place,
         name,
+        personId: id,
         validUntil,
       })),
       title,

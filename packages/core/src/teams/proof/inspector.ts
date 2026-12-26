@@ -52,7 +52,11 @@ export const makeInspectorLink = defineTeamsChange({
       matching.teamsTrainings({ id: { in: [...shown.trainingIds] } }),
     );
 
-    if (known < new Set(shown.trainingIds).size) {
+    const team =
+      shown.groupId &&
+      (await client.$count(tables.teamsGroups, matching.teamsGroups({ id: shown.groupId })));
+
+    if (known < new Set(shown.trainingIds).size || team === 0) {
       return notThere();
     }
 

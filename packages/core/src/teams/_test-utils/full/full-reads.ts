@@ -8,6 +8,7 @@ import { writeOurTrainings } from "../our-trainings";
 import { makeCourse } from "../teams-courses";
 import { type TeamsWorld } from "../teams-world";
 import { COURSE_TRIES } from "../tries/course-tries";
+import { CLASS_READS } from "./class-reads";
 import { COMPANY_READS } from "./company-reads";
 import { DRAFT_READS } from "./draft-reads";
 import { startPast } from "./fill-people";
@@ -144,6 +145,7 @@ const ALL = [
   OWN_READS,
   TEAM_READS,
   YOUNG_READS,
+  CLASS_READS,
 ];
 
 /** What each read is asked besides its case, so every field it has is seen with something in it. */

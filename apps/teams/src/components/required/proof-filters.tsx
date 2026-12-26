@@ -19,11 +19,13 @@ function listYears(today: string): string[] {
 
 export function ProofFilters({
   company,
+  groups,
   shown,
   today,
   trainings,
 }: {
   company: string;
+  groups: readonly { id: string; name: string }[];
   shown: ShownProof;
   today: string;
   trainings: readonly { id: string; title: string }[];
@@ -34,6 +36,7 @@ export function ProofFilters({
   const { looseTitle } = shown;
   const [training = looseTitle ? NAMED : ""] = shown.trainingIds ?? [];
   const year = shown.from?.slice(0, "2027".length) ?? "";
+  const team = shown.groupId ?? "";
 
   const everything = t({
     description:
@@ -41,10 +44,18 @@ export function ProofFilters({
     message: "Everything required",
   });
 
-  const show = (next: { training: string; year: string }) =>
+  const everyTeam = t({
+    description: "Shows the records of everybody at the company, whichever team they're in.",
+    message: "Every team",
+  });
+
+  const show = (changed: { team?: string; training?: string; year?: string }) => {
+    const next = { team, training, year, ...changed };
+
     startTransition(() =>
       router.replace(
         getProofPath(company, {
+          ...(next.team && { groupId: next.team }),
           ...(next.training === NAMED && { looseTitle }),
           ...(next.training && next.training !== NAMED && { trainingIds: [next.training] }),
           ...(next.year && { from: `${next.year}-01-01` }),
@@ -52,6 +63,7 @@ export function ProofFilters({
         { scroll: false },
       ),
     );
+  };
 
   return (
     <div
@@ -63,7 +75,7 @@ export function ProofFilters({
           description: "Names a choice: which training's records are shown.",
           message: "Which training",
         })}
-        onChange={(event) => show({ training: event.target.value, year })}
+        onChange={(event) => show({ training: event.target.value })}
         value={training}
         wrappingValue={
           (training === NAMED ? looseTitle : trainings.find(({ id }) => id === training)?.title) ??
@@ -78,12 +90,30 @@ export function ProofFilters({
           </NativeSelectOption>
         ))}
       </NativeSelect>
+      {groups.length > 0 && (
+        <NativeSelect
+          aria-label={t({
+            description: "Names a choice: which team's records are shown.",
+            message: "Which team",
+          })}
+          onChange={(event) => show({ team: event.target.value })}
+          value={team}
+          wrappingValue={groups.find(({ id }) => id === team)?.name ?? everyTeam}
+        >
+          <NativeSelectOption value="">{everyTeam}</NativeSelectOption>
+          {groups.map(({ id, name }) => (
+            <NativeSelectOption key={id} value={id}>
+              {name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      )}
       <NativeSelect
         aria-label={t({
           description: "Names a choice: which year's records are shown.",
           message: "Which year",
         })}
-        onChange={(event) => show({ training, year: event.target.value })}
+        onChange={(event) => show({ year: event.target.value })}
         value={year}
       >
         <NativeSelectOption value="">

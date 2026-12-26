@@ -32,6 +32,7 @@ import { NotForHere } from "./not-for-here";
 import { OtherLanguages } from "./other-languages";
 import { type PartRow, type Requirement, usePartRows } from "./part-words";
 import { RecordRow } from "./record-row";
+import { RecordsRow } from "./records-row";
 import { Reminder } from "./reminder";
 import { WaitingSheets } from "./waiting-sheets";
 
@@ -261,7 +262,10 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
         <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}
         {runs && <Coming card={card} />}
-        {isGiven && <PeopleCovered all={required.all} done={required.done} />}
+        {(isGiven || (required.recorded === 0 && required.all > 0)) && (
+          <PeopleCovered all={required.all} done={required.done} />
+        )}
+        {runs && <RecordsRow company={company} required={required} />}
         {/* What the company itself does isn't for whoever leads a team. */}
         {runs && (
           <Duties

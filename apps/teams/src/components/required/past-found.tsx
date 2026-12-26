@@ -1,5 +1,6 @@
 "use client";
 
+import { AskedGroups } from "@/components/give/asked-groups";
 import { YesNo } from "@/components/steps/list-parts";
 import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
@@ -171,6 +172,14 @@ export function PastFound({ company, list }: { company: string; list: List }) {
           </ListGroup>
         </PageSection>
       )}
+      <AskedGroups
+        asked={choices.questions}
+        company={company}
+        onChange={choices.setTicked}
+        people={choices.askedOf}
+        said={list.saidGroups}
+        ticked={choices.ticked}
+      />
       {doubts.length > 0 && (
         <PageSection>
           <PageSectionTitle>

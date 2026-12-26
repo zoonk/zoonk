@@ -7065,8 +7065,8 @@ msgstr "{day}일 차"
 #. Label over the day a training happened.
 #: src/components/path/row-fields.tsx
 #: src/components/required/certificate-view.tsx
+#: src/components/required/class-facts.tsx
 #: src/components/required/correct-record.tsx
-#: src/components/required/record-taught.tsx
 #: src/components/required/sheet-to-sign.tsx
 msgctxt "7pXrnq"
 msgid "Day"
@@ -9433,34 +9433,6 @@ msgctxt "pS-W2b"
 msgid "Until, if it ends"
 msgstr "만료일(있는 경우)"
 
-#. Label: how long a training takes.
-#: src/components/required/certificate-view.tsx
-#: src/components/required/sheet-to-sign.tsx
-msgctxt "Dwcvq-"
-msgid "Hours of study"
-msgstr "학습 시간"
-
-#. Label of a field: the room or address where a training happened.
-#: src/components/required/certificate-view.tsx
-#: src/components/required/correct-record.tsx
-#: src/components/required/record-taught.tsx
-#: src/components/required/sheet-to-sign.tsx
-#: src/lib/proof-pages.ts
-msgctxt "b7d9Sj"
-msgid "Taught at"
-msgstr "교육 장소"
-
-#. Label of a field: the person who taught a training in a room.
-#: src/components/required/certificate-view.tsx
-#: src/components/required/correct-record.tsx
-#: src/components/required/record-taught.tsx
-#: src/components/required/records-table.tsx
-#: src/components/required/sheet-to-sign.tsx
-#: src/lib/proof-pages.ts
-msgctxt "nSDl-2"
-msgid "Taught by"
-msgstr "강사"
-
 #. Under the line where a certificate is signed by the professional who answers for the training.
 #: src/components/required/certificate-view.tsx
 #: src/components/required/sheet-to-sign.tsx
@@ -9510,6 +9482,12 @@ msgctxt "MNiBXT"
 msgid "This certificate is real, and was good until {day}"
 msgstr "진본 인증서이며, {day}까지 유효했어요"
 
+#. Over a certificate that doesn't have all its law wants on one. {missing} is what isn't there, such as “Hours of study”.
+#: src/components/required/certificate-view.tsx
+msgctxt "zGG86e"
+msgid "Its law also wants this on it: {missing}"
+msgstr "법에 따라 이 항목도 있어야 해요: {missing}"
+
 #. Over a certificate that is signed on paper, as the law there asks. The page is only a picture of the record.
 #: src/components/required/certificate-view.tsx
 msgctxt "wM76Yt"
@@ -9527,6 +9505,42 @@ msgstr "버전 {version}"
 msgctxt "fN9ZcM"
 msgid "finished <strong>{title}</strong>"
 msgstr "<strong>{title}</strong> 완료"
+
+#. Label: how long a training takes.
+#: src/components/required/certificate-words.ts
+msgctxt "Dwcvq-"
+msgid "Hours of study"
+msgstr "학습 시간"
+
+#. Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.
+#: src/components/required/certificate-words.ts
+#: src/components/required/lead-sheet.tsx
+msgctxt "Du0rXy"
+msgid "Profession and registration"
+msgstr "직업 및 등록 번호"
+
+#. Label of a field: the person who taught a training in a room.
+#: src/components/required/certificate-words.ts
+#: src/components/required/correct-record.tsx
+#: src/components/required/records-table.tsx
+#: src/lib/proof-pages.ts
+msgctxt "nSDl-2"
+msgid "Taught by"
+msgstr "강사"
+
+#. Label of a field and on a certificate: the job of the people in a training, such as “Nurse”.
+#: src/components/required/certificate-words.ts
+msgctxt "Xk9zSv"
+msgid "Works as"
+msgstr "직무"
+
+#. Label of a field: the room or address where a training happened.
+#: src/components/required/certificate-words.ts
+#: src/components/required/correct-record.tsx
+#: src/lib/proof-pages.ts
+msgctxt "b7d9Sj"
+msgid "Taught at"
+msgstr "교육 장소"
 
 #. A button. Opens a course so the company can edit its lessons.
 #: src/components/required/change-course.tsx
@@ -10088,12 +10102,6 @@ msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "아직 모르겠어요"
 
-#. Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.
-#: src/components/required/lead-sheet.tsx
-msgctxt "Du0rXy"
-msgid "Profession and registration"
-msgstr "직업 및 등록 번호"
-
 #. Kept on a record of an old training, once somebody at the company said which course it counts for. {course} is that course.
 #: src/components/required/loose-records.tsx
 msgctxt "Tow_39"
@@ -10585,11 +10593,23 @@ msgctxt "VQ94Zz"
 msgid "Everything required"
 msgstr "필수 교육 전체"
 
+#. Shows the records of everybody at the company, whichever team they're in.
+#: src/components/required/proof-filters.tsx
+msgctxt "StfD0A"
+msgid "Every team"
+msgstr "모든 팀"
+
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
 msgctxt "g4TrhA"
 msgid "Which training"
 msgstr "교육 선택"
+
+#. Names a choice: which team's records are shown.
+#: src/components/required/proof-filters.tsx
+msgctxt "Y3qSi4"
+msgid "Which team"
+msgstr "팀 선택"
 
 #. Names a choice: which year's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -10615,36 +10635,6 @@ msgstr "이수자 기록하기"
 msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "대면 교육 이수자 기록하기"
-
-#. In a button nobody can press yet: the day of a training is missing.
-#: src/components/required/record-taught.tsx
-msgctxt "Opy7pa"
-msgid "Pick the day"
-msgstr "날짜 선택"
-
-#. In a button nobody can press yet: the place of a training is missing.
-#: src/components/required/record-taught.tsx
-msgctxt "jdrj9o"
-msgid "Say where it was"
-msgstr "장소 입력"
-
-#. In a button nobody can press yet: who taught a training is missing.
-#: src/components/required/record-taught.tsx
-msgctxt "ngjD_l"
-msgid "Say who taught it"
-msgstr "강사 입력"
-
-#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
-#: src/components/required/record-taught.tsx
-msgctxt "9BFVYV"
-msgid "Pick who it was for"
-msgstr "교육 대상 선택"
-
-#. In a button nobody can press yet: nobody is marked as in a training.
-#: src/components/required/record-taught.tsx
-msgctxt "fFOKOQ"
-msgid "Pick who was there"
-msgstr "참석자 선택"
 
 #. A button. Records a training that a person taught in a room.
 #: src/components/required/record-taught.tsx
@@ -10746,6 +10736,20 @@ msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, 이름 입력으로 서명"
 
+#. Row on a training's page: how many people have a record of having taken it, also from before the company used Zoonk. It opens the records.
+#: src/components/required/records-row.tsx
+msgctxt "nPPX3M"
+msgid "{count, plural, one {# person has a record} other {# people have a record}}"
+msgstr "{count, plural, other {#명의 이수 기록이 있어요}}"
+
+#. Over the teams people are in, by name.
+#. The name a small company's one team gets when its owner sends the first link to a group chat.
+#: src/components/required/records-table.tsx
+#: src/components/send/send-to-chat.tsx
+msgctxt "wsUmh9"
+msgid "Team"
+msgstr "팀"
+
 #. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
 #: src/components/required/records-table.tsx
 msgctxt "PteTGh"
@@ -10827,6 +10831,12 @@ msgctxt "DIz-L5"
 msgid "Needs your part"
 msgstr "내용 입력 필요"
 
+#. Beside a training nobody was asked to take, at the end of its row: how many people have a record of it.
+#: src/components/required/required-list.tsx
+msgctxt "gV3hWx"
+msgid "{count, plural, one {# has a record} other {# have a record}}"
+msgstr "{count, plural, other {#명 기록 있음}}"
+
 #. Title over mandatory courses that are written and nobody was given yet.
 #: src/components/required/required-list.tsx
 msgctxt "Xn2IRh"
@@ -10835,6 +10845,7 @@ msgstr "배정할 준비가 된 코스"
 
 #. Row that opens what a company hands to a government inspector who asks for proof of training.
 #: src/components/required/required-list.tsx
+#: src/components/results/group.tsx
 #: src/lib/required-words.ts
 msgctxt "vAiZWP"
 msgid "Proof for an inspector"
@@ -10882,11 +10893,65 @@ msgctxt "6YXV0u"
 msgid "{count, plural, one {Tell # person} other {Tell # people}}"
 msgstr "{count, plural, other {#명에게 변경 사항 알리기}}"
 
+#. Over the names of people whose certificate can't be printed yet, since its law wants something on it that nobody said. {missing} is such as “Hours of study”. It opens the page that records the class.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "5dXPT6"
+msgid "Say this first: {missing}"
+msgstr "먼저 입력해 주세요: {missing}"
+
 #. A button. Shows every record of a training, not only the first ones.
 #: src/components/required/use-few-first.tsx
 msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "{count, number}개 모두 보기"
+
+#. In a button nobody can press yet: the day of a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "Opy7pa"
+msgid "Pick the day"
+msgstr "날짜 선택"
+
+#. In a button nobody can press yet: how many hours a training was is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "n_a3Ag"
+msgid "Say how many hours"
+msgstr "교육 시간 입력하기"
+
+#. In a button nobody can press yet: the place of a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "jdrj9o"
+msgid "Say where it was"
+msgstr "장소 입력"
+
+#. In a button nobody can press yet: who taught a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "ngjD_l"
+msgid "Say who taught it"
+msgstr "강사 입력"
+
+#. In a button nobody can press yet: the profession and registration of whoever taught a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "LGc61c"
+msgid "Say their profession"
+msgstr "강사의 전문 자격 입력하기"
+
+#. In a button nobody can press yet: the job of the people in a training is missing.
+#: src/components/required/use-missing-fact.ts
+msgctxt "ZzfadW"
+msgid "Say what they work as"
+msgstr "직무 입력하기"
+
+#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
+#: src/components/required/use-missing-fact.ts
+msgctxt "9BFVYV"
+msgid "Pick who it was for"
+msgstr "교육 대상 선택"
+
+#. In a button nobody can press yet: nobody is marked as in a training.
+#: src/components/required/use-missing-fact.ts
+msgctxt "fFOKOQ"
+msgid "Pick who was there"
+msgstr "참석자 선택"
 
 #. After “Rosa reads Spanish”: the policy a company wrote and asks its people to sign is in another language. {language} is that one, such as English.
 #: src/components/required/use-other-language-words.ts
@@ -11544,12 +11609,6 @@ msgstr "먼저 직접 해 보기"
 msgctxt "gKz7K-"
 msgid "The lessons"
 msgstr "레슨"
-
-#. The name a small company's one team gets when its owner sends the first link to a group chat.
-#: src/components/send/send-to-chat.tsx
-msgctxt "wsUmh9"
-msgid "Team"
-msgstr "팀"
 
 #. Label of a number: how many people a small company's group chat has, whoever types it included.
 #: src/components/send/send-to-chat.tsx

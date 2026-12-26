@@ -3,6 +3,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { CLASS_FIELDS, listClassFields } from "../../requirements/certificate-fields";
 import { ACTIVITIES, NEEDS, isActivity } from "../../requirements/requirement-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
@@ -18,7 +19,7 @@ import { readLaw } from "./_utils/read-law";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { rulesSchema } from "./_utils/rules-schema";
 import { readSaidGroups, saidGroupsSchema } from "./_utils/said-groups";
-import { takesClass } from "./_utils/takes-class";
+import { isOnScreen, takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
 import { wayHereSchema } from "./_utils/way-taught";
 import { WHATS_LEFT } from "./_utils/whats-left";
@@ -45,6 +46,7 @@ const NO_LAW = {
   askIds: [],
   cardId: null,
   changesOn: null,
+  classFields: [],
   languages: [],
   lawGiving: null,
   missingNeeds: [],
@@ -65,7 +67,7 @@ function readOfLaw(
     open: ReadonlySet<string | null>;
     ours: ReadonlyMap<string, OurTraining>;
     today: Date;
-    training: Parameters<typeof listMissingNeeds>[1];
+    training: Parameters<typeof listMissingNeeds>[1] & { editions: readonly unknown[] };
   },
 ) {
   if (!law) {
@@ -77,6 +79,9 @@ function readOfLaw(
   return {
     ...readLaw(card, { ours, reader }),
     changesOn: listCardChanges(law, today)[0]?.since ?? null,
+    classFields: listClassFields(law, {
+      isOnScreen: isOnScreen({ law: { ...law, ours }, training }),
+    }),
     languages: [...(ours.get(card.id)?.languages ?? [])],
     lawGiving: getLawGiving(card, reader),
     missingNeeds: listMissingNeeds(card, training),
@@ -110,6 +115,8 @@ export const readRequired = defineTeamsRead({
     canPickOther: z.boolean(),
     cardId: z.string().nullable(),
     changesOn: daySchema.nullable(),
+    /** What its law wants on the certificate that only whoever records a class can say. */
+    classFields: z.array(z.enum(CLASS_FIELDS)),
     done: z.int().nonnegative(),
     /** For whoever runs training. A team's lead has none of it. */
     duties: z.array(dutySchema),
@@ -127,6 +134,8 @@ export const readRequired = defineTeamsRead({
     missingNeeds: z.array(z.enum(NEEDS)),
     notForHere: notForHereSchema,
     part: partSchema,
+    /** How many people have a record of it. */
+    recorded: z.int().nonnegative(),
     rules: rulesSchema.nullable(),
     saidGroups: saidGroupsSchema,
     selfId: uuidSchema().nullable(),
@@ -182,12 +191,12 @@ export const readRequired = defineTeamsRead({
         law && runs
           ? listLooseFor(db, { card: law.card, place: law.reader.place, title: training.title })
           : [],
-        readSaidGroups(db, { law, where: { leftOn: { isNull: true } } }),
+        readSaidGroups(db, { laws: [law], where: { leftOn: { isNull: true } } }),
         runs ? findWordsGaps(db, { main, now, trainingIds: [trainingId] }) : null,
         findTaughtInPerson(db, { trainingIds: [trainingId] }),
       ]);
 
-    const { all, done, missing } = coverage(trainingId);
+    const { all, done, isAsked, missing, recorded } = coverage(trainingId);
 
     const nameOf = (id: string | null) => named.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;
@@ -203,7 +212,7 @@ export const readRequired = defineTeamsRead({
       duties: runs ? listDuties({ coverage: { all, done }, law, names: named, part, today }) : [],
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
-      isGiven: assignments.length > 0,
+      isGiven: isAsked,
       isInPerson: inPerson.has(trainingId),
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
@@ -223,6 +232,7 @@ export const readRequired = defineTeamsRead({
         policy,
         worksAt: { city, country, region, work },
       },
+      recorded,
       saidGroups,
       selfId: runs ? null : actor.personId,
       takesClass:

@@ -246,7 +246,7 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
   const t = useExtracted();
   const day = useRecordDay();
   const shows = useWhatRecordsShow();
-  const { company, from, madeOn, to, trainings, words } = file;
+  const { company, from, madeOn, team, to, trainings, words } = file;
 
   return (
     <div className="flex flex-col gap-12">
@@ -258,6 +258,7 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
             values: { company },
           })}
         </h1>
+        {team && <p className="text-lg font-medium">{team}</p>}
         <p className="text-muted-foreground text-sm">
           {[
             t({

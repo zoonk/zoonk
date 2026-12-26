@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createRandomCode } from "../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
 import { ask, get } from "../_test-utils/ask-teams";
+import { makeBrazilianClass } from "../_test-utils/brazilian-class";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -496,7 +497,9 @@ describe("a law on the company’s list", () => {
 
     await expect(tick("victor", false)).resolves.toMatchObject({ status: "ready" });
     await expect(dutyOf("written-notice")).resolves.toBeNull();
-    await expect(readFile()).resolves.toStrictEqual([]);
+
+    // With nobody given it and nothing done, it says nothing of the company, so its paper doesn't have it.
+    await expect(readFile()).resolves.toBeUndefined();
   });
 
   it("asked twice at once is on the list once", async () => {
@@ -512,16 +515,7 @@ describe("a day in the room", () => {
   let trainingId: string;
 
   beforeAll(async () => {
-    world = await makeTeamsWorld();
-
-    await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
-
-    trainingId = await setUp(world, "br-heights");
-
-    await get(world, {
-      capability: saveLawPart,
-      sent: { technicalLead: { name: "Renata Prado", qualification: "Engineer" }, trainingId },
-    });
+    ({ trainingId, world } = await makeBrazilianClass("br-heights"));
   });
 
   const room = (personas: readonly Persona[]) => ({

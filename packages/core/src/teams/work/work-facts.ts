@@ -50,7 +50,15 @@ export type WorkFacts = {
   confirmedById?: string;
   practiced?: true;
   signature?: WorkSignature;
-  taught?: { at: string | null; by: string; on: Date };
+  taught?: {
+    at: string | null;
+    by: string;
+    /** Only where its law wants them on the certificate. */
+    jobTitle?: string;
+    minutes?: number;
+    on: Date;
+    qualification?: string;
+  };
   ticked?: true;
 };
 

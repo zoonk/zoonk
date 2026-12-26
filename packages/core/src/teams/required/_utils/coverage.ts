@@ -1,5 +1,7 @@
+import { tables } from "@zoonk/db";
 import "server-only";
 import { type PeopleDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 import { isAwayOn } from "../../people/_utils/is-away";
 import { worksBy } from "../../people/_utils/works-by";
 import { findUntil, readRecords } from "./coverage-records";
@@ -25,10 +27,24 @@ export type Coverage = {
   /** Whose record is still good, by the row they have now. */
   coveredIds: string[];
   done: number;
+  /**
+   * Somebody was asked for it. False too when all there is are classes somebody recorded, which asked nobody: then
+   * `all` is whoever has a record.
+   */
+  isAsked: boolean;
   missing: MissingPerson[];
+  /** Whoever is there and has a record of it, good or not anymore. */
+  recorded: number;
 };
 
-const NOBODY: Coverage = { all: 0, coveredIds: [], done: 0, missing: [] };
+const NOBODY: Coverage = {
+  all: 0,
+  coveredIds: [],
+  done: 0,
+  isAsked: false,
+  missing: [],
+  recorded: 0,
+};
 
 /** Whoever is in two of the groups a law names has a record for each. One for nobody in particular is for any. */
 function hasEach(
@@ -44,6 +60,59 @@ function hasEach(
   );
 }
 
+/** Who's there, what was given of these and to whom, what's open of it, and how many of each giving were in a class. */
+function readAsked(db: PeopleDb, { ids, today }: { ids: string[]; today: Date }) {
+  return Promise.all([
+    db.query.teamsPeople.findMany({
+      columns: {
+        awayFrom: true,
+        awayUntil: true,
+        id: true,
+        lawGroups: true,
+        name: true,
+        userId: true,
+      },
+      where: worksBy(today),
+      with: { stays: { columns: { id: true }, limit: 1, where: { toDay: { isNull: true } } } },
+    }),
+    db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
+    db.query.teamsAssignments.findMany({
+      columns: { apart: true, forEveryone: true, id: true, lawGroup: true, trainingId: true },
+      where: {
+        kind: "training",
+        newsVersion: { isNull: true },
+        stoppedAt: { isNull: true },
+        trainingId: { in: [...ids] },
+      },
+      with: { targets: { columns: { groupId: true, personId: true } } },
+    }),
+    db.query.teamsWorks.findMany({
+      columns: {
+        dueOn: true,
+        excusedUntil: true,
+        excusedWhy: true,
+        id: true,
+        lawGroup: true,
+        personId: true,
+        startedOn: true,
+        taughtOn: true,
+        trainingId: true,
+      },
+      where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
+      with: { assignment: { columns: { everyMonths: true, lawGroup: true } } },
+    }),
+    db.$groups(
+      tables.teamsWorks,
+      { by: ["assignmentId"] },
+      matching.teamsWorks({
+        kind: "training",
+        taughtOn: { isNotNull: true },
+        trainingId: { in: [...ids] },
+      }),
+    ),
+  ]);
+}
+
 /**
  * A proof that's still good counts through the month its next round is open. One with no last day of its own is good
  * for as long as the company's own round is, as `giveMissing` counts it, and for good when nobody asks again.
@@ -54,47 +123,8 @@ export async function readCoverage(
 ): Promise<(trainingId: string) => Coverage> {
   const ids = [...trainingIds];
 
-  const [people, inGroups, given, works, { company, earliestOf, laws, records }] =
-    await Promise.all([
-      db.query.teamsPeople.findMany({
-        columns: {
-          awayFrom: true,
-          awayUntil: true,
-          id: true,
-          lawGroups: true,
-          name: true,
-          userId: true,
-        },
-        where: worksBy(today),
-        with: { stays: { columns: { id: true }, limit: 1, where: { toDay: { isNull: true } } } },
-      }),
-      db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
-      db.query.teamsAssignments.findMany({
-        columns: { apart: true, forEveryone: true, lawGroup: true, trainingId: true },
-        where: {
-          kind: "training",
-          newsVersion: { isNull: true },
-          stoppedAt: { isNull: true },
-          trainingId: { in: [...ids] },
-        },
-        with: { targets: { columns: { groupId: true, personId: true } } },
-      }),
-      db.query.teamsWorks.findMany({
-        columns: {
-          dueOn: true,
-          excusedUntil: true,
-          excusedWhy: true,
-          id: true,
-          lawGroup: true,
-          personId: true,
-          startedOn: true,
-          trainingId: true,
-        },
-        where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
-        with: { assignment: { columns: { everyMonths: true, lawGroup: true } } },
-      }),
-      readRecords(db, ids),
-    ]);
+  const [[people, inGroups, given, works, taught], { company, earliestOf, laws, records }] =
+    await Promise.all([readAsked(db, { ids, today }), readRecords(db, ids)]);
 
   const nowOf = await db.findEarlier(people);
 
@@ -133,6 +163,14 @@ export async function readCoverage(
         ),
     );
   };
+
+  const taughtIn = new Map(taught.map(({ assignmentId, count: many }) => [assignmentId, many]));
+
+  /** Recording a class of somebody who wasn't asked makes a giving of its own, with only their signature left at most. */
+  const isOnlyRecorded = ({ forEveryone, id, targets }: (typeof given)[number]): boolean =>
+    !forEveryone &&
+    targets.every(({ groupId }) => groupId === null) &&
+    (taughtIn.get(id) ?? 0) >= targets.length;
 
   /** One that's given to nobody is about whoever has a record of it. */
   const isGivenTo = (id: string, trainingId: string): boolean =>
@@ -206,7 +244,15 @@ export async function readCoverage(
 
     const coveredIds = reached.filter(({ id }) => isCovered(id)).map(({ id }) => id);
     const covered = new Set(coveredIds);
-    const done = coveredIds.length;
+
+    const isAsked =
+      open.some(({ taughtOn }) => taughtOn === null) ||
+      (givingsOf.get(trainingId) ?? []).some((giving) => !isOnlyRecorded(giving));
+
+    // A record of somebody nobody asked is on its own, and never fills the count of whoever was.
+    const done = coveredIds.filter(
+      (id) => !isAsked || openOf.has(id) || listGivings(id, trainingId).length > 0,
+    ).length;
 
     const missing = reached
       // Whoever changed teams isn't asked again, so theirs only ends.
@@ -219,7 +265,11 @@ export async function readCoverage(
 
     const excused = missing.filter((person) => person.excused).length;
 
-    return { all: done + missing.length - excused, coveredIds, done, missing };
+    const recorded = new Set(
+      proofs.flatMap(({ personId }) => (personOf.has(personId) ? [personId] : [])),
+    ).size;
+
+    return { all: done + missing.length - excused, coveredIds, done, isAsked, missing, recorded };
   };
 
   const counted = new Map(ids.map((id) => [id, count(id)]));
