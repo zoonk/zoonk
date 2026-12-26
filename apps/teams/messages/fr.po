@@ -1402,7 +1402,7 @@ msgstr "{count, plural, one {# personne} other {# personnes}}"
 #: src/components/results/group.tsx
 msgctxt "zSyU9Z"
 msgid "{count, plural, one {# month after they start} other {# months after they start}}"
-msgstr "{count, plural, one {# mois après son arrivée} other {# mois après son arrivée}}"
+msgstr "{count, plural, one {# mois après leur arrivée} other {# mois après leur arrivée}}"
 
 #. When a course is for. {day} is a date, such as Jan 8, or a weekday.
 #. After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.

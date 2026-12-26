@@ -1402,7 +1402,7 @@ msgstr "{count, plural, other {#명}}"
 #: src/components/results/group.tsx
 msgctxt "zSyU9Z"
 msgid "{count, plural, one {# month after they start} other {# months after they start}}"
-msgstr "{count, plural, other {입사 후 #개월}}"
+msgstr "{count, plural, other {시작 #개월 후}}"
 
 #. When a course is for. {day} is a date, such as Jan 8, or a weekday.
 #. After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.
@@ -11340,7 +11340,7 @@ msgstr "{days, plural, other {시작 #일 후}}"
 #: src/lib/history/course-words.ts
 msgctxt "history.zSyU9Z"
 msgid "{count, plural, one {# month after they start} other {# months after they start}}"
-msgstr "{count, plural, other {입사 후 #개월}}"
+msgstr "{count, plural, other {시작 #개월 후}}"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.-XPi4b"
