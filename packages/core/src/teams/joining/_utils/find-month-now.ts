@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { findCard } from "../../../contracts/card";
@@ -49,9 +50,10 @@ export async function findMonthNow(
   tx: TransactionClient,
   { now, organizationId }: Company,
 ): Promise<Month | null> {
-  const [month, { timeZone, today }] = await Promise.all([
+  const [month, { timeZone, today }, { cards }] = await Promise.all([
     findPlanMonth(tx, { now, organizationId }),
     readToday(systemDb(tx, organizationId), now),
+    readPlans({ db: tx, now, organizationIds: [organizationId], product: "teams" }),
   ]);
 
   if (!month) {
@@ -61,7 +63,10 @@ export async function findMonthNow(
   const { endsAt, startsAt, subscriptionId } = month;
   const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
   const began = toDay(endsAt) <= today ? endsAt : startsAt;
-  return { firstDay: toDay(began), startsAt: began, subscriptionId };
+  // One bought on another plan's last day has none of its own before the next.
+  const startsOn = cards.find(({ id }) => id === subscriptionId)?.startsOn;
+  const firstDay = startsOn ? latest(toDay(began), startsOn) : toDay(began);
+  return { firstDay, startsAt: began, subscriptionId };
 }
 
 /** Without a plan, the first day that another one could have: today, unless one that's over had it. */

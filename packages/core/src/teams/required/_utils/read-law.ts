@@ -1,9 +1,9 @@
 import { z } from "zod";
+import { listAsks } from "../../../requirements/list-asks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { listRules } from "../../../requirements/rules";
 import { type LawReader } from "../../../requirements/where";
 import { type OurTraining } from "../our-trainings";
-import { listAsks } from "./list-asks";
 import { rulesSchema } from "./rules-schema";
 import { getWayHere, wayHereSchema } from "./way-taught";
 

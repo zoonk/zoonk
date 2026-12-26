@@ -12,12 +12,15 @@ export const POLAND_LABOR_CODE: OfficialText = {
       "Pracodawca jest obowiązany zapewnić przeszkolenie pracownika w zakresie bezpieczeństwa i higieny pracy przed dopuszczeniem go do pracy oraz prowadzenie okresowych szkoleń w tym zakresie.",
     "art. 237³ § 2²":
       "nie jest wymagane w przypadku pracownika na stanowisku administracyjno-biurowym, gdy rodzaj przeważającej działalności pracodawcy w rozumieniu przepisów o statystyce publicznej znajduje się w grupie działalności, dla której ustalono niewyższą niż trzecia kategorię ryzyka … chyba że z oceny ryzyka, o której mowa w art. 226 pkt 1, wynika, że jest to konieczne.",
+    "art. 237³ § 2³ i 2⁴":
+      "w terminie niedłuższym niż 6 miesięcy, licząc od dnia ustalenia wyższej kategorii ryzyka. … w terminie niedłuższym niż 6 miesięcy, licząc od dnia dokonania oceny ryzyka.",
     "art. 237³ § 2¹":
       "Pracodawca jest obowiązany odbyć szkolenie w dziedzinie bezpieczeństwa i higieny pracy w zakresie niezbędnym do wykonywania ciążących na nim obowiązków. Szkolenie to powinno być okresowo powtarzane.",
     "art. 237³ § 3": "odbywają się w czasie pracy i na koszt pracodawcy.",
     "art. 237⁶ § 1":
       "Pracodawca jest obowiązany dostarczyć pracownikowi nieodpłatnie środki ochrony indywidualnej zabezpieczające przed działaniem niebezpiecznych i szkodliwych dla zdrowia czynników występujących w środowisku pracy oraz informować go o sposobach posługiwania się tymi środkami.",
-    "art. 283 § 1": "podlega karze grzywny od 2000 zł do 60 000 zł.",
+    "art. 283 § 1":
+      "Kto, będąc odpowiedzialnym za stan bezpieczeństwa i higieny pracy albo kierując pracownikami lub innymi osobami fizycznymi, nie przestrzega przepisów lub zasad bezpieczeństwa i higieny pracy, podlega karze grzywny od 2000 zł do 60 000 zł.",
   },
   id: "poland-labor-code",
   name: "Kodeks pracy",
@@ -33,6 +36,8 @@ export const POLAND_SAFETY: OfficialText = {
       "Instruktaż stanowiskowy przeprowadza się przed dopuszczeniem do wykonywania pracy na określonym stanowisku … Instruktaż stanowiskowy kończy się sprawdzianem wiedzy i umiejętności",
     "§ 11 ust. 3":
       "wprowadzenia do stosowania substancji o działaniu szkodliwym dla zdrowia albo niebezpiecznym oraz nowych lub zmienianych narzędzi, maszyn i innych urządzeń – pracownik zatrudniony na tym stanowisku odbywa instruktaż stanowiskowy",
+    "§ 11 ust. 5":
+      "Instruktaż stanowiskowy przeprowadza wyznaczona przez pracodawcę osoba kierująca pracownikami lub pracodawca, jeżeli osoby te posiadają odpowiednie kwalifikacje i doświadczenie zawodowe oraz są przeszkolone w zakresie metod prowadzenia instruktażu stanowiskowego.",
     "§ 15 ust. 1":
       "nie rzadziej niż raz na 3 lata, a na stanowiskach, na których są wykonywane prace szczególnie niebezpieczne, nie rzadziej niż raz w roku.",
     "§ 15 ust. 2":
@@ -69,8 +74,10 @@ export const POLAND_SAFETY_RECORD: OfficialText = {
 
 export const POLAND_SCREENS: OfficialText = {
   articles: {
+    "§ 2 pkt 4":
+      "użytkującą w czasie pracy monitor ekranowy co najmniej przez połowę dobowego wymiaru czasu pracy.",
     "§ 7":
-      "co najmniej 5-minutową przerwę, wliczaną do czasu pracy, po każdej godzinie pracy przy obsłudze monitora ekranowego.",
+      "łączenie przemienne pracy związanej z obsługą monitora ekranowego z innymi rodzajami prac nieobciążającymi narządu wzroku i wykonywanymi w innych pozycjach ciała – przy nieprzekraczaniu godziny nieprzerwanej pracy przy obsłudze monitora ekranowego lub … co najmniej 5-minutową przerwę, wliczaną do czasu pracy, po każdej godzinie pracy przy obsłudze monitora ekranowego.",
   },
   id: "poland-screens",
   name: "Monitory ekranowe, Dz.U. 2025 poz. 58",
@@ -97,6 +104,8 @@ export const POLAND_LIFTING: OfficialText = {
 
 export const POLAND_FORKLIFTS: OfficialText = {
   articles: {
+    "§ 18":
+      "wystawione do dnia 31 grudnia 2014 r. zachowują ważność nie dłużej niż do dnia 31 grudnia 2026 r. … wystawione od dnia 1 stycznia 2015 r. zachowują ważność nie dłużej niż do dnia 31 grudnia 2027 r.",
     "§ 4 ust. 1":
       "Do obsługi wózków jezdniowych podnośnikowych z mechanicznym napędem podnoszenia dopuszcza się osobę, która ukończyła 18 lat i posiada: … zaświadczenie kwalifikacyjne do obsługi wózków jezdniowych",
     "§ 5 ust. 1":

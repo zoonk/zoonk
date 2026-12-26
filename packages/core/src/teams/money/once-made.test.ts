@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type UsageKind, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { listCharges, payingCompany, setAiPrice } from "../../_test-utils/company-learner";
 import { closePeriod } from "../../brands/billing/_utils/close-period";
@@ -22,6 +22,8 @@ import { holdForCompany } from "./hold-for-company";
 const LESSON = 800_000n;
 const FREE_TRIES = 3;
 
+const atOne = () => new Date(toUTCMidnight(new Date()).getTime() + MS_PER_HOUR);
+
 async function holdLesson(organizationId: string): Promise<string> {
   const held = await db.transaction((tx) =>
     holdForCompany(tx, { id: randomUUID(), organizationId, what: "newLesson" }),
@@ -41,6 +43,26 @@ const readMoney = async (organizationId: string) => {
 
 const readLines = async (organizationId: string) =>
   (await listCharges(organizationId)).map(({ amountMicros, work }) => [work, amountMicros]);
+
+/** The card's month turns, and our job closes the one before. */
+async function beginNextMonth({
+  organizationId,
+  subscription,
+}: Pick<Awaited<ReturnType<typeof payingTeam>>, "organizationId" | "subscription">) {
+  const first = await readMonth(organizationId);
+
+  await db
+    .update(tables.subscriptions)
+    .set({
+      periodEnd: new Date(first.endsAt.getTime() + 30 * MS_PER_DAY),
+      periodStart: first.endsAt,
+    })
+    .where(eq(tables.subscriptions.id, subscription.id));
+
+  vi.useFakeTimers({ now: new Date(first.endsAt.getTime() + 1000), toFake: ["Date"] });
+  await db.transaction((tx) => closePeriod(tx, first));
+  return { first, second: await readMonth(organizationId) };
+}
 
 /** A course of its own nobody has written, and the press that asks for all of it. */
 async function unwrittenCourse() {
@@ -183,9 +205,9 @@ describe("a company pays for what it got, once", () => {
   );
 
   it.each([
-    { currency: "eur", most: 1_090_909n, usdRate: "1.1" },
+    { currency: "eur", most: 1_090_910n, usdRate: "1.1" },
     { currency: "eur", most: 1_200_000n, usdRate: "1" },
-    { currency: "brl", most: 1_138_461n, usdRate: "6.5" },
+    { currency: "brl", most: 1_138_462n, usdRate: "6.5" },
     { currency: "brl", most: 1_480_000n, usdRate: "5" },
   ])(
     "no more than twice the price it reads in $currency, at $usdRate a dollar",
@@ -209,6 +231,19 @@ describe("a company pays for what it got, once", () => {
       await expect(readLines(organizationId)).resolves.toStrictEqual([["newLesson", most]]);
     },
   );
+
+  it("on one month's bill alone, so a picture that comes in the next is ours", async () => {
+    const { organizationId, subscription } = await payingTeam();
+    const lesson = await holdLesson(organizationId);
+    await spendOn(lesson, 400_000);
+    await settleHold(lesson, { isMade: true });
+    await beginNextMonth({ organizationId, subscription });
+    await spendOn(lesson, 10_000);
+
+    const charges = await listCharges(organizationId);
+
+    expect(charges.map(({ amountMicros }) => amountMicros)).toStrictEqual([400_000n, 0n]);
+  });
 
   it("counts what a run used past what was set aside for it, until it's paid or given back", async () => {
     const { organizationId } = await payingTeam();
@@ -251,19 +286,7 @@ describe("a company pays for what it got, once", () => {
     await spendOn(failed, 400_000);
     await spendOn(written, 300_000);
 
-    const first = await readMonth(organizationId);
-
-    await db
-      .update(tables.subscriptions)
-      .set({
-        periodEnd: new Date(first.endsAt.getTime() + 30 * MS_PER_DAY),
-        periodStart: first.endsAt,
-      })
-      .where(eq(tables.subscriptions.id, subscription.id));
-
-    vi.useFakeTimers({ now: new Date(first.endsAt.getTime() + 1000), toFake: ["Date"] });
-    await db.transaction((tx) => closePeriod(tx, first));
-    const second = await readMonth(organizationId);
+    const { first, second } = await beginNextMonth({ organizationId, subscription });
 
     expect(second.id).not.toBe(first.id);
     expect(second.reservedMicros).toBe(2n * LESSON);
@@ -414,6 +437,31 @@ describe("what fails again and again", () => {
     vi.useFakeTimers({ now: new Date(Date.now() + MS_PER_DAY), toFake: ["Date"] });
 
     await expect(press([stuck])).resolves.toMatchObject({ status: "owed" });
+  });
+
+  it("is back the next morning where the company is, wherever that is", async () => {
+    const { fail, organizationId, pressForCourse } = await unwrittenCourse();
+
+    await db
+      .update(tables.teamsCompanies)
+      .set({ timeZone: "Pacific/Kiritimati" })
+      .where(eq(tables.teamsCompanies.organizationId, organizationId));
+
+    // Three in the afternoon there, and one in the morning in UTC.
+    vi.useFakeTimers({ now: atOne(), toFake: ["Date"] });
+
+    for (let tries = 0; tries < FREE_TRIES; tries += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- One press after the other.
+      await pressForCourse();
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await fail(50_000);
+    }
+
+    await expect(pressForCourse()).resolves.toStrictEqual({ status: "tooMany" });
+
+    vi.setSystemTime(Date.now() + MS_PER_DAY / 2);
+
+    await expect(pressForCourse()).resolves.toStrictEqual({ status: "owed" });
   });
 
   it("does the same for a course's plan", async () => {

@@ -3,7 +3,7 @@ import { type BrandPeriod, type Filter, type TransactionClient, foundRow, tables
 import { listContractMonths } from "../../../companies/money/contract-month";
 import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { readNewestRate, readPersonCents } from "../../../companies/money/month-money";
-import { type Contract, getPersonPrice, isRunning } from "../../../contracts/contract";
+import { type Contract, getPersonPrice } from "../../../contracts/contract";
 import { readContracts } from "../../../contracts/read-contracts";
 import { readPlans } from "../../../contracts/read-plans";
 import { sumOtherMonths } from "../../../teams/money/_utils/ai-ceiling";
@@ -212,50 +212,42 @@ export async function drawMissingMonths(
   );
 }
 
-/**
- * Where work a closed bill admitted goes: the next bill of the same plan. Null once that plan has
- * none, even when the company took a new plan since, so the rest of the work is ours.
- */
-export async function findNextPeriod(
+/** The month a card of Teams that isn't paid, or that our team paused, still has. */
+async function findUnpaidMonth(
   tx: TransactionClient,
-  { now, period }: { now: Date; period: BrandPeriod },
+  { now, period: { organizationId, subscriptionId } }: { now: Date; period: BrandPeriod },
 ): Promise<BrandPeriod | null> {
-  const next = await openPeriod(tx, { now, organizationId: period.organizationId });
-  return next?.subscriptionId === period.subscriptionId ? next : null;
-}
+  const { product } = await readBillTerms(tx, organizationId);
 
-/**
- * The month a plan of Teams is in now, whether or not our job closed the one before: work that's ready after midnight is
- * on the new one. A card that isn't paid still has its month. Null once that plan is over, so the rest is ours.
- */
-export async function findPlanPeriod(
-  tx: TransactionClient,
-  {
-    now,
-    organizationId,
-    subscriptionId,
-  }: Pick<BrandPeriod, "organizationId" | "subscriptionId"> & { now: Date },
-): Promise<BrandPeriod | null> {
-  const { cards, contracts } = await readPlans({
-    db: tx,
-    now,
-    organizationIds: [organizationId],
-    product: "teams",
-  });
-
-  if (contracts.some((one) => one.subscriptionId === subscriptionId && isRunning(one))) {
-    return openPeriod(tx, { now, organizationId });
+  if (product === "brands") {
+    return null;
   }
 
+  const organizationIds = [organizationId];
+  const { cards } = await readPlans({ db: tx, now, organizationIds, product });
   const card = cards.find(({ id, isOver }) => id === subscriptionId && !isOver);
 
-  const period = card?.periodStart
+  const month = card?.periodStart
     ? await tx.query.brandPeriods.findFirst({
         where: { startsAt: { eq: card.periodStart }, subscriptionId },
       })
     : null;
 
-  return period && !period.closedAt ? period : null;
+  return month && !month.closedAt ? month : null;
+}
+
+/**
+ * The month a plan is in now, where work that an earlier one admitted goes. Null once that plan has none, even when
+ * the company took a new plan since, so the rest of the work is ours.
+ */
+export async function findNextPeriod(
+  tx: TransactionClient,
+  { now, period }: { now: Date; period: BrandPeriod },
+): Promise<BrandPeriod | null> {
+  const { organizationId, subscriptionId } = period;
+  const live = await openPeriod(tx, { now, organizationId });
+
+  return live?.subscriptionId === subscriptionId ? live : findUnpaidMonth(tx, { now, period });
 }
 
 /** AI is counted in dollars and a limit is set in the company's currency, at the rate the month opened with. */

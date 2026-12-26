@@ -1,6 +1,6 @@
-import { listGroups } from "../../../requirements/clocks";
-import { type LawCard } from "../../../requirements/requirement-contract";
-import { type LawReader, holdsFor } from "../../../requirements/where";
+import { listGroups } from "./clocks";
+import { type LawCard } from "./requirement-contract";
+import { type LawReader, holdsFor } from "./where";
 
 /**
  * What may be asked there, a line with a condition of its own included, since the company is the one that knows. A

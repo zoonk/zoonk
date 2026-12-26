@@ -6,6 +6,7 @@ import {
   type LawCondition,
   type RequirementPlace,
 } from "@zoonk/core/requirements/requirement-contract";
+import { type Place, holdsIn } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
@@ -75,17 +76,21 @@ export function useLawPlaceName(): (place: RequirementPlace) => string {
 
 type Clause = { for?: LawCondition; when?: LawCard["name"] };
 
-/** Whom a line of a law is for: where, which of its schedules, who there, and any condition only the reader knows. */
-export function useConditionWords(): (
-  clause: Clause,
-  card: Pick<LawCard, "groups" | "schedules">,
-) => string {
+/**
+ * Whom a line of a law is for: where, which of its schedules, who there, and any condition only the reader knows. Of
+ * `here`, the place it's read for, no line says its name again.
+ */
+export function useConditionWords(
+  here?: Place,
+): (clause: Clause, card: Pick<LawCard, "groups" | "schedules">) => string {
   const locale = useAppLocale();
   const nameOf = useLawPlaceName();
 
   return ({ for: { groups: only = [], places = [], schedules: ways = [] } = {}, when }, card) =>
     [
-      places.map((place) => nameOf(place)).join(", "),
+      here && holdsIn(places, here) === "yes"
+        ? ""
+        : places.map((place) => nameOf(place)).join(", "),
       (card.schedules ?? [])
         .filter(({ id }) => ways.includes(id))
         .map(({ words }) => readWords(words, locale))

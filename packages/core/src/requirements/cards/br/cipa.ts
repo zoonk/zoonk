@@ -167,7 +167,9 @@ export const brCipa: Requirement = {
     ],
     leavesOut: [
       {
-        from: [source("5.4.13 e 5.4.13.1"), { article: "Quadro II", text: NR_4.id }],
+        from: [source("5.4.13 e 5.4.13.1")],
+        quote:
+          "5.4.13.1 No caso de atendimento pelo SESMT, este deverá desempenhar as atribuições da CIPA",
         words: {
           en: "Where a safety team (SESMT) looks after the workplace, nobody is named: it does the representative’s job.",
           pt: "Onde um SESMT atende o local, ninguém é nomeado: é ele que faz o papel do representante.",
@@ -175,6 +177,8 @@ export const brCipa: Requirement = {
       },
       {
         from: [source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I")],
+        quote:
+          "5.4.13.2 O microempreendedor individual - MEI está dispensado de nomear o representante da NR-05",
         words: {
           en: "An owner registered as MEI doesn’t name anybody.",
           pt: "MEI não precisa nomear ninguém.",

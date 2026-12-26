@@ -22,8 +22,8 @@ export const esSexualViolence: Requirement = {
       from: [TRAINING, law("art. 3.1")],
       id: "sexual-violence",
       words: {
-        en: "What sexual violence is: any sexual act without consent",
-        es: "Qué es la violencia sexual: cualquier acto sexual sin consentimiento",
+        en: "What sexual violence is: any sexual act without consent, or that takes away somebody’s sexual freedom, online too",
+        es: "Qué es la violencia sexual: cualquier acto sexual sin consentimiento, o que condicione la libertad sexual de alguien, también en internet",
       },
     },
     {
@@ -83,10 +83,13 @@ export const esSexualViolence: Requirement = {
       by: "company",
       from: [law("art. 12.2, párrafo cuarto")],
       id: "risk-assessment",
-      todo: { en: "Add it to your risk assessment", es: "Incluirla en tu evaluación de riesgos" },
+      todo: {
+        en: "Add it to your risk assessment, and train women on it",
+        es: "Incluirla en tu evaluación de riesgos y formar a las trabajadoras",
+      },
       words: {
-        en: "Sexual violence in the risk assessment of the jobs held by women",
-        es: "La violencia sexual en la evaluación de riesgos de los puestos ocupados por mujeres",
+        en: "Sexual violence in the risk assessment of the jobs held by women, who have to be told and trained about it",
+        es: "La violencia sexual en la evaluación de riesgos de los puestos ocupados por mujeres, a las que hay que informar y formar",
       },
     },
   ],
@@ -191,10 +194,10 @@ export const esSexualViolence: Requirement = {
     TELEFONO_016,
   ],
   who: {
-    from: [TRAINING, law("art. 12.2, párrafo segundo")],
+    from: [TRAINING, law("art. 12.2, párrafo segundo"), law("art. 12.2, párrafo cuarto")],
     words: {
-      en: "Every company, of any size. It has to offer the training to everybody who works for it, whatever their contract.",
-      es: "Toda empresa, de cualquier tamaño. Tiene que ofrecer la formación a todo su personal, sea cual sea su contrato.",
+      en: "Every company, of any size. It has to offer the training to everybody who works for it, whatever their contract, and to train women on the risk in their own jobs.",
+      es: "Toda empresa, de cualquier tamaño. Tiene que ofrecer la formación a todo su personal, sea cual sea su contrato, y formar a las trabajadoras sobre el riesgo en su puesto.",
     },
   },
 };

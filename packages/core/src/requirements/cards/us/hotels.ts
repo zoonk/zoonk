@@ -227,6 +227,7 @@ export const usHotels: LawWithoutCourse = describeLaw({
       },
       {
         from: [{ article: "(A)", text: VA_HOTELS.id }],
+        quote: '"Hotel" does not include a short-term rental property',
         words: {
           en: "In Virginia, homes rented by the night",
           es: "En Virginia, casas rentadas por noche",

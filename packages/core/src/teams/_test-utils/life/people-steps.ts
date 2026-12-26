@@ -20,6 +20,7 @@ export type PeopleStep =
       people: Brought[];
       what: "bring a list";
     })
+  | (About & { listed: string; what: "say two are one" })
   | (By & { isYes: boolean; names: string[]; what: "answer who asked" })
   | (By & { list: string; what: "undo a list" })
   | (By & { name: string; typed: string; what: "join by a link" })

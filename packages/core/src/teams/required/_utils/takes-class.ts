@@ -1,6 +1,6 @@
+import { listAsks } from "../../../requirements/list-asks";
 import { type ReadLaw } from "../law-reader";
 import { type OurTraining } from "../our-trainings";
-import { listAsks } from "./list-asks";
 import { getWayHere } from "./way-taught";
 
 /**

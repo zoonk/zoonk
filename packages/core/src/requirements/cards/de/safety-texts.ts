@@ -25,6 +25,8 @@ export const GERMANY_SAFETY: OfficialText = {
   articles: {
     "§ 12 Abs. 1":
       "Der Arbeitgeber hat die Beschäftigten über Sicherheit und Gesundheitsschutz bei der Arbeit während ihrer Arbeitszeit ausreichend und angemessen zu unterweisen. … Die Unterweisung muß bei der Einstellung, bei Veränderungen im Aufgabenbereich, der Einführung neuer Arbeitsmittel oder einer neuen Technologie vor Aufnahme der Tätigkeit der Beschäftigten erfolgen.",
+    "§ 12 Abs. 2":
+      "Bei einer Arbeitnehmerüberlassung trifft die Pflicht zur Unterweisung nach Absatz 1 den Entleiher.",
     "§ 25 Abs. 2":
       "in den Fällen des Absatzes 1 Nr. 1 und 2 Buchstabe b mit einer Geldbuße bis zu fünftausend Euro, in den Fällen des Absatzes 1 Nr. 2 Buchstabe a mit einer Geldbuße bis zu dreißigtausend Euro geahndet werden.",
   },
@@ -84,6 +86,8 @@ export const GERMANY_YOUNG_PEOPLE: OfficialText = {
       "Jugendlicher im Sinne dieses Gesetzes ist, wer 15, aber noch nicht 18 Jahre alt ist.",
     "§ 29 Abs. 1":
       "Der Arbeitgeber hat die Jugendlichen vor Beginn der Beschäftigung und bei wesentlicher Änderung der Arbeitsbedingungen über die Unfall- und Gesundheitsgefahren, denen sie bei der Beschäftigung ausgesetzt sind, sowie über die Einrichtungen und Maßnahmen zur Abwendung dieser Gefahren zu unterweisen.",
+    "§ 29 Abs. 1 Satz 2":
+      "vor der erstmaligen Beschäftigung an Maschinen oder gefährlichen Arbeitsstellen oder mit Arbeiten, bei denen sie mit gesundheitsgefährdenden Stoffen in Berührung kommen",
     "§ 29 Abs. 2":
       "Die Unterweisungen sind in angemessenen Zeitabständen, mindestens aber halbjährlich, zu wiederholen.",
   },
@@ -100,7 +104,9 @@ export const GERMANY_CHEMICALS: OfficialText = {
     "§ 14 Abs. 1":
       "Der Arbeitgeber hat sicherzustellen, dass den Beschäftigten eine schriftliche Betriebsanweisung, die der Gefährdungsbeurteilung nach § 6 Rechnung trägt, in einer für die Beschäftigten verständlichen Form und Sprache zugänglich gemacht wird.",
     "§ 14 Abs. 2":
-      "anhand der Betriebsanweisung nach Absatz 1 über alle auftretenden Gefährdungen und entsprechende Schutzmaßnahmen mündlich unterwiesen werden. Teil dieser Unterweisung ist ferner eine allgemeine arbeitsmedizinisch-toxikologische Beratung. … Die Unterweisung muss vor Aufnahme der Beschäftigung und danach mindestens jährlich arbeitsplatzbezogen durchgeführt werden. Sie muss in für die Beschäftigten verständlicher Form und Sprache erfolgen. Inhalt und Zeitpunkt der Unterweisung sind schriftlich festzuhalten und von den Unterwiesenen durch Unterschrift zu bestätigen.",
+      "mündlich unterwiesen werden. Teil dieser Unterweisung ist ferner eine allgemeine arbeitsmedizinisch-toxikologische Beratung. … über die Voraussetzungen, unter denen sie Anspruch auf arbeitsmedizinische Vorsorgeuntersuchungen … haben … Die Unterweisung muss vor Aufnahme der Beschäftigung und danach mindestens jährlich arbeitsplatzbezogen durchgeführt werden. … Inhalt und Zeitpunkt der Unterweisung sind schriftlich festzuhalten und von den Unterwiesenen durch Unterschrift zu bestätigen.",
+    "§ 6 Abs. 13":
+      "eine nur geringe Gefährdung der Beschäftigten und reichen die nach § 8 zu ergreifenden Maßnahmen zum Schutz der Beschäftigten aus, so müssen keine weiteren Maßnahmen des Abschnitts 4 ergriffen werden.",
   },
   id: "germany-chemicals",
   name: "GefStoffV",

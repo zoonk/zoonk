@@ -6,6 +6,7 @@ import {
   PORTUGAL_LABOR_CODE_HOURS,
   PORTUGAL_RGPC,
   PORTUGAL_TRAINING_NOTE,
+  PORTUGAL_TRAINING_PLAN,
 } from "./texts";
 
 const source = (article: string) => ({ article, text: PORTUGAL_LABOR_CODE.id });
@@ -25,12 +26,20 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      from: [source("artigo 131.º, n.º 1")],
+      from: [
+        { article: "artigo 13.º", text: PORTUGAL_TRAINING_PLAN.id },
+        { article: "artigo 14.º, n.º 2", text: PORTUGAL_TRAINING_PLAN.id },
+        source("artigo 100.º"),
+        source("artigo 131.º, n.º 1"),
+      ],
       id: "plan",
-      todo: { en: "Write a training plan", pt: "Fazer um plano de formação" },
+      todo: {
+        en: "Write a training plan, from 10 workers",
+        pt: "Fazer um plano de formação, a partir de 10 trabalhadores",
+      },
       words: {
-        en: "A training plan for one year or more, after hearing your people",
-        pt: "Um plano de formação anual ou plurianual, depois de ouvir as pessoas",
+        en: "A training plan for one year or more, built on what your people need, with 15 days for them to comment. Companies with fewer than 10 workers don’t need one",
+        pt: "Um plano de formação anual ou plurianual, segundo as necessidades das pessoas, com 15 dias para se pronunciarem. As empresas com menos de 10 trabalhadores estão dispensadas",
       },
     },
     {
@@ -41,8 +50,8 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
       ],
       id: "corruption-counts",
       todo: {
-        en: "Count the hours on corruption too",
-        pt: "Contar também as horas sobre corrupção",
+        en: "Count the hours on corruption too, from 50 workers",
+        pt: "Contar também as horas sobre corrupção, a partir de 50 trabalhadores",
       },
       when: { en: "From 50 workers", pt: "A partir de 50 trabalhadores" },
       words: {
@@ -80,8 +89,8 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
       from: [source("artigo 132.º, n.os 1 e 6"), source("artigo 134.º")],
       kind: "says",
       words: {
-        en: "Hours you haven’t given after two years become paid time off for the person to train on their own. Somebody who leaves is paid for the hours they’re owed.",
-        pt: "As horas não dadas ao fim de dois anos passam a crédito de horas, para a pessoa fazer formação por sua conta. A quem sai, pagam-se as horas em falta.",
+        en: "Hours you haven’t given after two years become paid time off for the person to train on their own, for three years. Somebody who leaves is paid for what they’re still owed.",
+        pt: "As horas não dadas ao fim de dois anos passam a crédito de horas, para a pessoa fazer formação por sua conta durante três anos. A quem sai, paga-se o que ainda lhe é devido.",
       },
     },
   ],
@@ -89,12 +98,12 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
     {
       again: [
         {
-          from: [HOURS, source("artigo 131.º, n.º 6")],
+          from: [HOURS, source("artigo 131.º, n.º 6"), source("artigo 131.º, n.º 7")],
           kind: "says",
-          months: 12,
+          months: "inWords",
           words: {
-            en: "Hours can come up to two years early. They can come up to two years late only if your training plan says so, and what you give pays off the oldest hours first.",
-            pt: "As horas podem ser antecipadas até dois anos. Só podem ser adiadas até dois anos se o plano de formação o previr, e o que se dá conta primeiro para as horas mais antigas.",
+            en: "Every year. Hours can come up to two years early, or five for getting somebody’s skills recognized. They can come up to two years late only if your training plan says so. What you give pays off the oldest hours first.",
+            pt: "Em cada ano. As horas podem ser antecipadas até dois anos, ou cinco no reconhecimento de competências. Só podem ser adiadas até dois anos se o plano de formação o previr. O que se dá conta primeiro para as horas mais antigas.",
           },
         },
       ],
@@ -139,11 +148,11 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: [],
-        from: [source("artigo 131.º, n.º 3")],
+        from: [source("artigo 131.º, n.º 3"), note("conclusões, comprovativo")],
         kind: "says",
         words: {
-          en: "A certificate, and a line in the person’s skills record",
-          pt: "Um certificado, e o registo na caderneta de competências da pessoa",
+          en: "A certificate, and a line in the person’s skills record. For a talk or workshop with no test, some proof is enough",
+          pt: "Um certificado, e o registo na caderneta de competências da pessoa. Para uma palestra ou workshop sem avaliação, basta um comprovativo",
         },
       },
       {
@@ -151,14 +160,20 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
         from: [note("conclusões, certificação"), note("conclusões, registo")],
         kind: "says",
         words: {
-          en: "Your company can give the training itself, without being certified. It then keeps who taught it, what, for how long and where, and enters it on the state’s site, SIGO",
-          pt: "A própria empresa pode dar a formação, sem ser entidade certificada. Nesse caso, guarda quem a deu, o conteúdo, a duração e o local, e regista-a no SIGO",
+          en: "Your company can give the training itself, without being certified. Then it keeps who taught it, what, for how long and where, and enters it on the state’s site, SIGO",
+          pt: "A própria empresa pode dar a formação, sem ser entidade certificada. Então guarda quem a deu, o conteúdo, a duração e o local, e regista-a no SIGO",
         },
       },
     ],
   },
   subject: "yearlyTraining",
-  texts: [PORTUGAL_LABOR_CODE, PORTUGAL_LABOR_CODE_HOURS, PORTUGAL_TRAINING_NOTE, PORTUGAL_RGPC],
+  texts: [
+    PORTUGAL_LABOR_CODE,
+    PORTUGAL_LABOR_CODE_HOURS,
+    PORTUGAL_TRAINING_PLAN,
+    PORTUGAL_TRAINING_NOTE,
+    PORTUGAL_RGPC,
+  ],
   who: {
     from: [source("artigo 131.º, n.º 1"), HOURS],
     words: {

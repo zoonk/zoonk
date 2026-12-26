@@ -164,8 +164,10 @@ describe("requirement cards", () => {
   });
 
   it.each(lawCards)("$id has an answer for everybody in each thing it says", (card) => {
+    // One that says a condition on every line, such as each of four grades of risk, names everybody between them.
     const open = listClaims(card).filter(
-      ([, claim]) => claim.at(-1)?.for !== undefined || claim.at(-1)?.when,
+      ([, claim]) =>
+        claim.at(-1)?.for !== undefined || (claim.at(-1)?.when && claim.some(({ when }) => !when)),
     );
 
     expect(open.map(([name]) => name)).toStrictEqual([]);

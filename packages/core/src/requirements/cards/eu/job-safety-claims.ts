@@ -14,13 +14,13 @@ export const ITALY_COST: LawCard["cost"][number] = {
   from: [cite(ITALY_FINES, "art. 55, comma 5, lettera c)")],
   kind: "says",
   words: {
-    de: "Zwei bis vier Monate Haft oder 1.200 bis 5.200 € Geldstrafe.",
-    en: "Two to four months of arrest, or a fine of €1,200 to €5,200.",
-    es: "De dos a cuatro meses de arresto o una multa de 1.200 a 5.200 €.",
-    fr: "Deux à quatre mois d’arrêts, ou une amende de 1 200 à 5 200 €.",
-    it: "Arresto da due a quattro mesi o ammenda da 1.200 a 5.200 €.",
-    pl: "Od dwóch do czterech miesięcy aresztu albo grzywna od 1200 do 5200 €.",
-    pt: "Dois a quatro meses de prisão ou multa de 1200 a 5200 €.",
+    de: "Zwei bis vier Monate Haft oder eine Geldstrafe. Den heutigen Betrag haben wir noch nicht gelesen.",
+    en: "Two to four months of arrest, or a fine. We haven’t read today’s amount yet.",
+    es: "De dos a cuatro meses de arresto o una multa. Aún no hemos leído la cantidad de hoy.",
+    fr: "Deux à quatre mois d’arrêts, ou une amende. Nous n’avons pas encore lu le montant actuel.",
+    it: "Arresto da due a quattro mesi o ammenda. Non abbiamo ancora letto l’importo di oggi.",
+    pl: "Od dwóch do czterech miesięcy aresztu albo grzywna. Dzisiejszej kwoty jeszcze nie przeczytaliśmy.",
+    pt: "Dois a quatro meses de prisão ou uma multa. Ainda não lemos o valor de hoje.",
   },
 };
 
@@ -41,13 +41,13 @@ export const SAFETY_KEEPS: LawCard["proof"]["keeps"] = [
     ],
     kind: "says",
     words: {
-      de: "Jede Unterweisung wird dokumentiert. Form und Unterschrift schreibt die Regel nicht vor.",
-      en: "Every talk goes on record. The rule sets no form, and asks for no signature.",
-      es: "Cada instrucción queda por escrito. La norma no fija la forma ni pide firma.",
-      fr: "Chaque instruction est consignée. La règle ne fixe pas de forme et ne demande pas de signature.",
-      it: "Ogni istruzione va documentata. La norma non fissa la forma e non chiede la firma.",
-      pl: "Każdy instruktaż trzeba udokumentować. Przepis nie narzuca formy ani podpisu.",
-      pt: "Cada instrução fica registada. A regra não fixa a forma nem pede assinatura.",
+      de: "Jede Unterweisung wird dokumentiert, ohne feste Form. Nur bei Chemikalien und Krankheitserregern unterschreiben alle.",
+      en: "Every talk goes on record, in any form. Only for chemicals and germs do people sign.",
+      es: "Cada instrucción queda por escrito, en cualquier forma. Solo con productos químicos y gérmenes se firma.",
+      fr: "Chaque instruction est consignée, sous n’importe quelle forme. On ne signe que pour les produits chimiques et les germes.",
+      it: "Ogni istruzione va documentata, in qualsiasi forma. Si firma solo per sostanze chimiche e germi.",
+      pl: "Każdy instruktaż trzeba udokumentować w dowolnej formie. Podpis jest wymagany tylko przy chemikaliach i zarazkach.",
+      pt: "Cada instrução fica registada, em qualquer formato. Só se assina com produtos químicos e germes.",
     },
   },
   {
@@ -60,13 +60,13 @@ export const SAFETY_KEEPS: LawCard["proof"]["keeps"] = [
     ],
     kind: "says",
     words: {
-      de: "Die Karte der ersten Einweisung, bestätigt von der Person und ihrer Führungskraft, und eine Kopie jedes späteren Zeugnisses. Beides in der Personalakte.",
-      en: "The card of the first training, confirmed by the person and their manager, and a copy of each later certificate. Both go in the person’s file.",
-      es: "La ficha de la primera formación, confirmada por la persona y su responsable, y una copia de cada certificado posterior. Las dos en su expediente.",
-      fr: "La fiche de la première formation, confirmée par la personne et son responsable, et une copie de chaque certificat suivant. Les deux dans son dossier.",
-      it: "La scheda della prima formazione, confermata dalla persona e dal responsabile, e una copia di ogni attestato successivo. Entrambe nel suo fascicolo.",
-      pl: "Karta szkolenia wstępnego, potwierdzona przez pracownika i kierownika, oraz odpis każdego późniejszego zaświadczenia. Oba w aktach osobowych.",
-      pt: "A ficha da primeira formação, confirmada pela pessoa e pela chefia, e uma cópia de cada certificado seguinte. As duas no processo da pessoa.",
+      de: "Die Karte der ersten Einweisung, auf Papier oder elektronisch bestätigt von der Person und ihrer Führungskraft, und eine Kopie jedes späteren Zeugnisses. Beides in der Personalakte.",
+      en: "The card of the first training, confirmed on paper or electronically by the person and their manager, and a copy of each later certificate. Both go in the person’s file.",
+      es: "La ficha de la primera formación, confirmada en papel o de forma electrónica por la persona y su responsable, y una copia de cada certificado posterior. Las dos en su expediente.",
+      fr: "La fiche de la première formation, confirmée sur papier ou par voie électronique par la personne et son responsable, et une copie de chaque certificat suivant. Les deux dans son dossier.",
+      it: "La scheda della prima formazione, confermata su carta o in formato elettronico dalla persona e dal responsabile, e una copia di ogni attestato successivo. Entrambe nel suo fascicolo.",
+      pl: "Karta szkolenia wstępnego, potwierdzona na papierze lub elektronicznie przez pracownika i kierownika, oraz odpis każdego późniejszego zaświadczenia. Oba w aktach osobowych.",
+      pt: "A ficha da primeira formação, confirmada em papel ou por via eletrónica pela pessoa e pela chefia, e uma cópia de cada certificado seguinte. As duas no processo da pessoa.",
     },
   },
   {
@@ -86,5 +86,26 @@ export const SAFETY_KEEPS: LawCard["proof"]["keeps"] = [
   },
   { ...silent(SPAIN_SAFETY), for: SPAIN },
   { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+  NOT_READ,
+];
+
+/** Every record of a card with this is kept as long as Italy’s own course asks. */
+export const SAFETY_KEEP_FOR: LawCard["proof"]["keepFor"] = [
+  {
+    after: "training",
+    for: ITALY,
+    from: [cite(ITALY_SAFETY_HOURS, "parte I, 7")],
+    kind: "says",
+    words: {
+      de: "Die ganze Kursakte, wenn eure Firma den Kurs selbst gibt.",
+      en: "The course’s whole file, when your company gives the course itself.",
+      es: "El expediente completo del curso, si lo da tu propia empresa.",
+      fr: "Tout le dossier de la formation, quand votre entreprise la donne elle-même.",
+      it: "L’intero fascicolo del corso, quando lo svolge la vostra azienda.",
+      pl: "Cała dokumentacja kursu, gdy firma prowadzi go sama.",
+      pt: "Todo o processo do curso, quando é a própria empresa a dá-lo.",
+    },
+    years: 10,
+  },
   NOT_READ,
 ];

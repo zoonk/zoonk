@@ -2,7 +2,7 @@ import { listAnswers, listSaid } from "./claims";
 import { listGroups } from "./clocks";
 import { type LawCard, type LawCondition, type LawGroup } from "./requirement-contract";
 import { listLawTexts } from "./requirements";
-import { type LawReader, holdsIn } from "./where";
+import { type LawReader, type Place, holdsIn } from "./where";
 
 type Clause = { for?: LawCondition; kind: "notRead" | "says" | "silent"; when?: unknown };
 
@@ -17,6 +17,8 @@ export type LawRules = {
   keepFor: Places;
   keeps: Places;
   online: Places;
+  /** Where it's read for, so no line there says its own place again. */
+  place: Place;
   /** The ids of those to open, the main one first. */
   texts: string[];
 };
@@ -46,32 +48,6 @@ function toGroupRules(group: LawGroup, pick: Pick): GroupRules {
   };
 }
 
-function toRules(
-  card: LawCard,
-  {
-    groups,
-    pickOf,
-    texts,
-  }: {
-    groups: LawGroup[];
-    /** Of one group, or of everybody: a clause about one group says nothing of another. */
-    pickOf: (groups?: readonly string[]) => Pick;
-    texts: string[];
-  },
-): LawRules {
-  const pick = pickOf();
-
-  return {
-    before: pick(card.before, "all"),
-    cost: pick(card.cost, "all"),
-    groups: groups.map((group) => toGroupRules(group, pickOf([group.id]))),
-    keepFor: pick(card.proof.keepFor, "all"),
-    keeps: pick(card.proof.keeps, "all"),
-    online: pick(card.online, "first"),
-    texts,
-  };
-}
-
 /** Without those of other places, so nobody in Delaware is sent to the law of Connecticut. */
 export function listTextsHere(card: LawCard, reader: LawReader): string[] {
   const texts = listLawTexts(card);
@@ -83,21 +59,22 @@ export function listTextsHere(card: LawCard, reader: LawReader): string[] {
   return (here.length > 0 ? here : texts).map(({ id }) => id);
 }
 
+/** A clause about one group says nothing of another, so each group's own are picked for it. */
 export function listRules(card: LawCard, reader: LawReader): LawRules {
-  return toRules(card, {
-    groups: listGroups(card, reader),
-    pickOf: (groups) => pickFor({ ...reader, groups }),
-    texts: listTextsHere(card, reader),
-  });
-}
+  const pick = pickFor(reader);
 
-/** For a page that isn't about one place. */
-export function listEveryRule(card: LawCard): LawRules {
-  return toRules(card, {
-    groups: card.groups,
-    pickOf: () => (claim) => [...claim.keys()],
-    texts: listLawTexts(card).map(({ id }) => id),
-  });
+  return {
+    before: pick(card.before, "all"),
+    cost: pick(card.cost, "all"),
+    groups: listGroups(card, reader).map((group) =>
+      toGroupRules(group, pickFor({ ...reader, groups: [group.id] })),
+    ),
+    keepFor: pick(card.proof.keepFor, "all"),
+    keeps: pick(card.proof.keeps, "all"),
+    online: pick(card.online, "first"),
+    place: reader.place,
+    texts: listTextsHere(card, reader),
+  };
 }
 
 type Source = LawGroup["from"][number];

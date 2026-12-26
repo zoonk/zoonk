@@ -1,5 +1,5 @@
 import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
-import { GERMANY_NOISE, GERMANY_SAFETY } from "../de/safety-texts";
+import { GERMANY_NOISE, GERMANY_PREVENTION, GERMANY_SAFETY } from "../de/safety-texts";
 import { SPAIN_FINES, SPAIN_NOISE, SPAIN_SAFETY, SPAIN_VIBRATION } from "../es/safety-texts";
 import { FRANCE_NOISE, FRANCE_VIBRATION } from "../fr/danger-texts";
 import { FRANCE_FINES, FRANCE_SAFETY_WHEN } from "../fr/safety-texts";
@@ -11,17 +11,16 @@ import { GERMANY, PORTUGAL, SPAIN } from "./places";
 import { POLAND_LABOR_CODE, POLAND_SAFETY } from "./poland-texts";
 import { AS_EVERY_JOB, SAFETY_COST, SPAIN_WHEN_NEEDED, cite } from "./safety-claims";
 import { NOISE_DIRECTIVE, VIBRATION_DIRECTIVE } from "./safety-texts";
-import { REGULARLY, UNION_LANGUAGES } from "./words";
+import { UNION_LANGUAGES } from "./words";
 
 const LOUD = { groups: ["noise"] };
 const SHAKEN = { groups: ["vibration"] };
 
 const GERMANY_AGAIN = {
   for: GERMANY,
-  from: [cite(GERMANY_NOISE, "§ 11 Abs. 1")],
+  from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")],
   kind: "says",
-  months: "inWords",
-  words: REGULARLY,
+  months: 12,
 } satisfies LawGroup["again"][number];
 
 const GERMANY_FIRST = {
@@ -62,13 +61,13 @@ export const euNoise: LawWithoutCourse = describeLaw({
       ],
       id: "noise",
       words: {
-        de: "Was Lärm mit dem Gehör macht, wie laut es hier ist, Gehörschutz richtig tragen und erste Anzeichen melden",
+        de: "Was Lärm mit dem Gehör macht, wie laut es hier ist, Gehörschutz richtig tragen und sich bei ersten Anzeichen melden",
         en: "What noise does to hearing, how loud it is here, wearing hearing protection right and speaking up at the first signs",
-        es: "Qué hace el ruido al oído, cuánto hay aquí, llevar bien la protección y avisar de los primeros síntomas",
-        fr: "Ce que le bruit fait à l’ouïe, son niveau ici, bien porter les protections et signaler les premiers signes",
-        it: "Che cosa fa il rumore all’udito, quanto ce n’è qui, portare bene le protezioni e segnalare i primi segni",
-        pl: "Jak hałas niszczy słuch, jak głośno jest tutaj, prawidłowe noszenie ochrony i zgłaszanie pierwszych objawów",
-        pt: "O que o ruído faz à audição, quanto há aqui, usar bem a proteção e avisar dos primeiros sinais",
+        es: "Qué hace el ruido al oído, cuánto hay aquí, cómo llevar bien la protección y avisar a las primeras señales",
+        fr: "Ce que le bruit fait à l’ouïe, son niveau ici, bien porter la protection et signaler les premiers signes",
+        it: "Che cosa fa il rumore all’udito, quanto è forte qui, come portare bene le protezioni e segnalare i primi sintomi",
+        pl: "Jak hałas działa na słuch, jak głośno jest tutaj, jak dobrze nosić ochronniki i zgłaszać pierwsze objawy",
+        pt: "O que o ruído faz à audição, quanto há aqui, usar bem a proteção e avisar aos primeiros sinais",
       },
     },
     {
@@ -107,13 +106,13 @@ export const euNoise: LawWithoutCourse = describeLaw({
         pt: "Quem dá a instrução, com o médico do trabalho se for preciso",
       },
       words: {
-        de: "Eine allgemeine arbeitsmedizinische Beratung",
-        en: "General advice on health at work",
-        es: "Consejos generales de salud laboral",
-        fr: "Un conseil général de santé au travail",
-        it: "Una consulenza generale di medicina del lavoro",
-        pl: "Ogólna porada z medycyny pracy",
-        pt: "Um conselho geral de saúde no trabalho",
+        de: "Allgemeine arbeitsmedizinische Beratung, sobald die Werte überschritten sind",
+        en: "General advice on health at work, once the levels are passed",
+        es: "Consejos generales de salud en el trabajo, cuando se superan los niveles",
+        fr: "Des conseils généraux de santé au travail, dès que les niveaux sont dépassés",
+        it: "Consigli generali di salute sul lavoro, quando si superano i livelli",
+        pl: "Ogólna porada o zdrowiu w pracy, gdy poziomy są przekroczone",
+        pt: "Conselhos gerais de saúde no trabalho, quando os níveis são ultrapassados",
       },
     },
   ],
@@ -126,12 +125,12 @@ export const euNoise: LawWithoutCourse = describeLaw({
       kind: "says",
       words: {
         de: "Bis zu 5.000 € Bußgeld.",
-        en: "A fine of up to €5,000.",
-        es: "Multa de hasta 5.000 €.",
-        fr: "Jusqu’à 5 000 € d’amende.",
-        it: "Multa fino a 5.000 €.",
-        pl: "Grzywna do 5000 €.",
-        pt: "Multa até 5000 €.",
+        en: "An administrative fine of up to €5,000.",
+        es: "Una multa administrativa de hasta 5.000 €.",
+        fr: "Jusqu’à 5 000 € d’amende administrative.",
+        it: "Una sanzione amministrativa fino a 5.000 €.",
+        pl: "Kara administracyjna do 5000 €.",
+        pt: "Uma multa administrativa até 5000 €.",
       },
     },
     ...SAFETY_COST,
@@ -143,10 +142,18 @@ export const euNoise: LawWithoutCourse = describeLaw({
         SPAIN_WHEN_NEEDED,
         {
           for: PORTUGAL,
-          from: [cite(PORTUGAL_NOISE, "artigo 9.º, n.º 2")],
+          from: [cite(PORTUGAL_NOISE, "artigo 9.º, n.º 2"), cite(PORTUGAL_NOISE, "artigo 9.º")],
           kind: "says",
           months: "inWords",
-          words: REGULARLY,
+          words: {
+            de: "Die Informationen bleiben aktuell. Eine Schulung will das Gesetz nur, wenn sie nötig ist.",
+            en: "What people are told is kept up to date. The law wants training only when it’s needed.",
+            es: "La información se mantiene al día. La ley solo pide formación si hace falta.",
+            fr: "L’information est tenue à jour. La loi ne veut une formation que si elle est nécessaire.",
+            it: "Le informazioni si tengono aggiornate. La legge vuole una formazione solo se serve.",
+            pl: "Informacje są na bieżąco aktualizowane. Prawo wymaga szkolenia tylko, gdy jest potrzebne.",
+            pt: "A informação é mantida atualizada. A lei só pede formação se for precisa.",
+          },
         },
         NOT_READ,
       ],
@@ -156,7 +163,11 @@ export const euNoise: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_NOISE), for: PORTUGAL },
         NOT_READ,
       ],
-      from: [cite(NOISE_DIRECTIVE, "article 8"), cite(NOISE_DIRECTIVE, "article 3(1)(c)")],
+      from: [
+        cite(NOISE_DIRECTIVE, "article 8"),
+        cite(NOISE_DIRECTIVE, "article 3(1)(c)"),
+        cite(SPAIN_NOISE, "art. 5.1.c"),
+      ],
       holds: [NOT_READ],
       id: "noise",
       lasts: [
@@ -167,13 +178,13 @@ export const euNoise: LawWithoutCourse = describeLaw({
       ],
       starts: [GERMANY_STARTS, NOT_READ],
       who: {
-        de: "Wer im Lärm arbeitet, ab durchschnittlich 80 Dezibel am Tag",
-        en: "Whoever works in noise, from a daily level of 80 decibels",
-        es: "Quien trabaja con ruido, desde un nivel diario de 80 decibelios",
-        fr: "Qui travaille dans le bruit, dès un niveau quotidien de 80 décibels",
-        it: "Chi lavora nel rumore, da un livello giornaliero di 80 decibel",
-        pl: "Osoby pracujące w hałasie, od dziennego poziomu 80 decybeli",
-        pt: "Quem trabalha com ruído, a partir de um nível diário de 80 decibéis",
+        de: "Wer im Lärm arbeitet: ab 80 Dezibel am Tag oder bei plötzlichen Spitzen ab 135",
+        en: "Whoever works in noise: from a daily level of 80 decibels, or with sudden peaks from 135",
+        es: "Quien trabaja con ruido: desde un nivel diario de 80 decibelios, o con picos repentinos desde 135",
+        fr: "Qui travaille dans le bruit : dès un niveau quotidien de 80 décibels, ou avec des pics soudains dès 135",
+        it: "Chi lavora nel rumore: da un livello giornaliero di 80 decibel, o con picchi improvvisi da 135",
+        pl: "Osoby pracujące w hałasie: od dziennego poziomu 80 decybeli albo przy nagłych szczytach od 135",
+        pt: "Quem trabalha com ruído: a partir de um nível diário de 80 decibéis, ou com picos repentinos a partir de 135",
       },
     },
     {
@@ -189,13 +200,13 @@ export const euNoise: LawWithoutCourse = describeLaw({
       ],
       starts: [GERMANY_STARTS, NOT_READ],
       who: {
-        de: "Wer mit rüttelnden Werkzeugen oder auf rüttelnden Fahrzeugen arbeitet",
-        en: "Whoever works with tools or on vehicles that shake them",
-        es: "Quien trabaja con herramientas o vehículos que vibran",
-        fr: "Qui travaille avec des outils ou sur des engins qui vibrent",
-        it: "Chi lavora con attrezzi o mezzi che vibrano",
-        pl: "Osoby pracujące z drgającymi narzędziami lub na drgających pojazdach",
-        pt: "Quem trabalha com ferramentas ou veículos que vibram",
+        de: "Wer mit Werkzeugen oder Fahrzeugen arbeitet, die stark vibrieren, wo eure Bewertung eine Gefahr findet",
+        en: "Whoever works with tools or on vehicles that shake them, where your look at the risks finds a danger",
+        es: "Quien trabaja con herramientas o vehículos que vibran, donde tu evaluación encuentra un peligro",
+        fr: "Qui travaille avec des outils ou sur des engins qui vibrent, là où votre évaluation trouve un danger",
+        it: "Chi lavora con attrezzi o su veicoli che vibrano, dove la vostra valutazione trova un pericolo",
+        pl: "Osoby pracujące z wibrującymi narzędziami lub pojazdami, gdy ocena ryzyka wykazuje zagrożenie",
+        pt: "Quem trabalha com ferramentas ou veículos que vibram, onde a vossa avaliação encontra um perigo",
       },
     },
   ],
@@ -225,6 +236,7 @@ export const euNoise: LawWithoutCourse = describeLaw({
     SPAIN_NOISE,
     SPAIN_VIBRATION,
     GERMANY_NOISE,
+    GERMANY_PREVENTION,
     FRANCE_NOISE,
     FRANCE_VIBRATION,
     ITALY_NOISE,

@@ -266,7 +266,13 @@ const whoSchema = z.strictObject({
   from: z.array(sourceSchema).min(1),
   /** Whom it leaves out, said near the top of its page. */
   leavesOut: z
-    .array(clauseSchema.omit({ since: true, when: true }).extend({ words: wordsSchema }))
+    .array(
+      clauseSchema.omit({ since: true, when: true }).extend({
+        /** The part of its article that says so, where the rest is about something else. */
+        quote: textSchema.optional(),
+        words: wordsSchema,
+      }),
+    )
     .min(1)
     .optional(),
   /**

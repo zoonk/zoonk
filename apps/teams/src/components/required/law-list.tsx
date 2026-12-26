@@ -33,9 +33,18 @@ type Law = Section["laws"][number];
 /** Null for a company's own place, so its addresses stay plain. */
 type Where = { company: string; place: string | null };
 
-export function LawListTitle({ place: { country, region } }: Pick<List, "place">) {
+export function LawListTitle({ asksRegion, place }: Pick<List, "asksRegion" | "place">) {
   const t = useExtracted();
   const nameOf = useLawPlaceName();
+  const { country, region } = place;
+
+  if (asksRegion) {
+    return t({
+      description:
+        "The page that lists the laws on training at work, of the place a company is in.",
+      message: "Training laws",
+    });
+  }
 
   return t({
     description:

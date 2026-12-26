@@ -3,6 +3,7 @@ import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isTaughtHere } from "../../requirements/course-hours";
+import { listAsks } from "../../requirements/list-asks";
 import { type Requirement } from "../../requirements/requirement-contract";
 import { findRequirement } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
@@ -13,7 +14,6 @@ import { findOurCompany } from "../our-company";
 import { type CopiedCourse, copyCourse } from "../trainings/copy-course";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
-import { listAsks } from "./_utils/list-asks";
 import { toReader } from "./law-reader";
 
 async function listOurCourses(

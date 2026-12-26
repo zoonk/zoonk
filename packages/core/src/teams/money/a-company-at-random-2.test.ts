@@ -5,10 +5,16 @@ import { LIFE_MS, STAFF, expectSeed } from "../_test-utils/life/live-part";
 import { listSeeds } from "../_test-utils/life/seeds";
 
 // copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
-const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
+const outside = vi.hoisted(() => ({ client: {} as Record<string, unknown>, usdRate: "1" }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
-  stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),
+  stripeClient: new Proxy({}, { get: (_, key: string) => outside.client[key] }),
+}));
+
+vi.mock(import("../../companies/money/month-money"), async (load) => ({
+  ...(await load()),
+  ensureRate: async () => true,
+  readNewestRate: async (_, currency) => (currency === "usd" ? null : outside.usdRate),
 }));
 
 vi.mock("../../follow-ups/ask-api", () => ({
@@ -24,5 +30,5 @@ vi.mock("../../staff/staff-write-approval", () => ({
 
 describe("a company at random, another part", () => {
   // oxlint-disable-next-line vitest/expect-expect -- `expectSeed` does.
-  it.each(listSeeds(2))("is as promised, life %i", (seed) => expectSeed(seed, stripe), LIFE_MS);
+  it.each(listSeeds(2))("is as promised, life %i", (seed) => expectSeed(seed, outside), LIFE_MS);
 });

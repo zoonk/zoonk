@@ -6,6 +6,7 @@ import {
   type LawGroup,
   type Said,
 } from "@zoonk/core/requirements/requirement-contract";
+import { type Place, holdsIn } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MONTHS_PER_YEAR, addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -20,16 +21,19 @@ type Clause = { for?: LawCondition; kind: "notRead" | "says" | "silent"; when?: 
 type Told = { condition: string; text: string };
 
 /** What a claim tells, each line with whom it's about. One we didn't read says so, never that the law asks nothing. */
-function useTold(card: LawCard) {
+function useTold(card: LawCard, place: Place) {
   const t = useExtracted();
-  const conditionOf = useConditionWords();
+  const conditionOf = useConditionWords(place);
 
   return <One extends Clause>(
     clauses: readonly One[],
     say: (clause: Extract<One, { kind: "says" }>) => string,
     { areTogether = false }: { areTogether?: boolean } = {},
   ): Told[] => {
-    const isByPlace = clauses.some((clause) => clause.for?.places);
+    const isByPlace = clauses.some(
+      (clause) => clause.for?.places && holdsIn(clause.for.places, place) !== "yes",
+    );
+
     const named = new Set(clauses.flatMap((clause) => clause.for?.schedules ?? []));
 
     // The last one is for whichever schedule the ones above it don't name.
@@ -77,9 +81,16 @@ function useTold(card: LawCard) {
     };
 
     // Under a country's name, what holds in all of them would read as that country's.
-    const inOrder = isByPlace
-      ? clauses.toSorted((one, other) => Number(isForAll(other)) - Number(isForAll(one)))
-      : clauses;
+    const orderOf = (clause: One) =>
+      card.schedules?.findIndex(
+        ({ id }) => clause.for?.schedules?.includes(id) ?? schedules?.some((own) => own.id === id),
+      ) ?? 0;
+
+    const inOrder = clauses.toSorted(
+      (one, other) =>
+        (isByPlace ? Number(isForAll(other)) - Number(isForAll(one)) : 0) ||
+        (named.size > 0 ? orderOf(one) - orderOf(other) : 0),
+    );
 
     return inOrder.map((clause) => ({ condition: toCondition(clause), text: toText(clause) }));
   };
@@ -295,10 +306,10 @@ function useKept(): (clause: Said<LawCard["proof"]["keepFor"]>) => string {
 }
 
 /** Everything a card says, in words made from its own numbers, so a screen never tells another date than ours. */
-export function useClaims(card: LawCard) {
+export function useClaims(card: LawCard, place: Place) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const told = useTold(card);
+  const told = useTold(card, place);
   const firstOf = useFirst();
   const againOf = useAgain();
   const lastsOf = useLasts();

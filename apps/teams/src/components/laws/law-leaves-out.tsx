@@ -1,5 +1,7 @@
 import { readWords } from "@/lib/read-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { type LawRules } from "@zoonk/core/requirements/rules";
+import { holdsFor } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 
@@ -9,15 +11,15 @@ export function LawLeavesOut({
   textIds,
 }: {
   card: LawCard;
-  /** Of the card's texts, those of the law's own place. Left out, of every one it's for. */
-  textIds?: readonly string[];
+  /** Of the card's texts, those of the law's own place. */
+  textIds: readonly string[];
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  const shown = (who.leavesOut ?? []).flatMap(({ from, words }) => {
-    const sources = from.filter(({ text }) => !textIds || textIds.includes(text));
-    return sources.length > 0 ? [{ from: sources, words }] : [];
+  const shown = (who.leavesOut ?? []).flatMap(({ from, quote, words }) => {
+    const sources = from.filter(({ text }) => textIds.includes(text));
+    return sources.length > 0 ? [{ from: sources, quote, words }] : [];
   });
 
   return (
@@ -29,7 +31,7 @@ export function LawLeavesOut({
             message: "Not for",
           })}
         </h2>
-        {shown.map(({ from, words }) => (
+        {shown.map(({ from, quote, words }) => (
           <div className="flex flex-col gap-1" key={words.en}>
             <p>{readWords(words, locale)}</p>
             {from.map(({ article, text }) => (
@@ -37,7 +39,7 @@ export function LawLeavesOut({
                 className="border-border text-muted-foreground border-s-2 ps-3"
                 key={`${text}:${article}`}
               >
-                {texts.find(({ id }) => id === text)?.articles?.[article]}
+                {quote ?? texts.find(({ id }) => id === text)?.articles?.[article]}
               </blockquote>
             ))}
           </div>
@@ -48,14 +50,20 @@ export function LawLeavesOut({
 }
 
 /** On a law's public page: whom it leaves out, and whom a law does order it of when most aren't. */
-export function LawWhomMore({ card }: { card: LawCard }) {
+export function LawWhomMore({ card, rules }: { card: LawCard; rules: LawRules }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
+  const ordered = (card.orderedFor ?? []).filter(
+    (clause) => holdsFor(clause, { place: rules.place }) !== "no",
+  );
+
   return (
     <>
-      <LawLeavesOut card={card} />
-      {card.orderedFor && (
+      <div className="teams-law-out">
+        <LawLeavesOut card={card} textIds={rules.texts} />
+      </div>
+      {ordered.length > 0 && (
         <>
           <p className="teams-law-yours">
             {t({
@@ -65,7 +73,7 @@ export function LawWhomMore({ card }: { card: LawCard }) {
             })}
           </p>
           <ul className="teams-law-asks">
-            {card.orderedFor.map(({ words }) => (
+            {ordered.map(({ words }) => (
               <li key={words.en}>{readWords(words, locale)}</li>
             ))}
           </ul>

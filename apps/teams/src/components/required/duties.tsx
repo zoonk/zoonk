@@ -6,6 +6,7 @@ import { useChange } from "@/components/use-change";
 import { tickDutyAction } from "@/lib/actions/required-actions";
 import { readWords } from "@/lib/read-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { type Place } from "@zoonk/core/requirements/where";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -224,6 +225,7 @@ export function Duties({
   card,
   company,
   duties,
+  place,
   textIds,
   today,
   trainingId,
@@ -233,6 +235,8 @@ export function Duties({
   card: LawCard;
   company: string;
   duties?: Requirement["duties"];
+  /** Where it's read for, whose own name no line says again. */
+  place?: Place;
   /** Of the card's texts, those of the law's own place. */
   textIds: readonly string[];
   today?: string;
@@ -240,7 +244,7 @@ export function Duties({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const conditionOf = useConditionWords();
+  const conditionOf = useConditionWords(place);
   const [openId, setOpenId] = useState<string | null>(null);
 
   const rows = card.asks.flatMap((ask) => {

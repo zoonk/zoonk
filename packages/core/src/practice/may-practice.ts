@@ -1,8 +1,8 @@
 import { type PracticeRun, type TransactionClient, eq, tables } from "@zoonk/db";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
-import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { type TeamsActor } from "../teams/access/teams-actor";
 import { refuse } from "../teams/access/teams-answer";
+import { readDayStart } from "../teams/money/_utils/read-day-start";
 import { holdForCompany } from "../teams/money/hold-for-company";
 import { VISITOR_CLIENT } from "../teams/try/visitor";
 import { claimVisitorChat } from "../teams/try/visitor-budget";
@@ -22,7 +22,7 @@ async function hasTalkedEnough(
     where: {
       OR: [{ payerOrganizationId: organizationId }, { payerOrganizationId: { isNull: true } }],
       purpose: "practice",
-      startedAt: { gte: getUsagePeriodStarts(now).day },
+      startedAt: { gte: await readDayStart(tx, { now, organizationId }) },
       userId,
     },
   });

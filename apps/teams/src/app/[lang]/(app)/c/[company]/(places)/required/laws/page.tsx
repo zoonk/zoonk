@@ -31,7 +31,7 @@ async function LawsFrame({ params, searchParams }: Pick<Props, "params" | "searc
   return (
     <PlaceChildPage
       back={{ href: getRequiredPath(address), label }}
-      title={<LawListTitle place={list.place} />}
+      title={<LawListTitle asksRegion={list.asksRegion} place={list.place} />}
     >
       <LawList company={address} facts={companyFactsSchema.strip().parse(settings)} list={list} />
     </PlaceChildPage>

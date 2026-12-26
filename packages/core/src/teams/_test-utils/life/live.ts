@@ -1,18 +1,20 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Random, makeRandom } from "../random-numbers";
 import { payBill, refuseBill } from "./bill-moves";
-import { accept, answerAsked, ban, deleteIt, joinByEmail, joinByLink } from "./join-moves";
-import { type Life } from "./life";
+import { addOne } from "./happened";
+import { accept, answerAsked, ban, deleteIt, joinByEmail, joinByLink, sayOne } from "./join-moves";
+import { type Life, type Outside } from "./life";
 import { checkInvoices, checkLife, checkMayPay } from "./life-check";
 import { LifeModel } from "./life-model";
 import { type LifeWorld, makeLifeWorld } from "./life-world";
 import { bringList, moveList, undoList } from "./list-moves";
 import { type Step, nameStep } from "./make-life";
-import { beginMaking, endMaking, forgetDead } from "./make-moves";
+import { beginMaking, comeLate, endMaking, findDead } from "./make-moves";
 import { nameFailure } from "./name-failure";
+import { checkPeopleBills } from "./page-check";
 import { hearPauses, pauseCard, resumeCard } from "./pause-moves";
 import { beginMade, makeStep } from "./pick-step";
 import { bringBack, giveRole, sayLastDay, takeOut } from "./place-moves";
+import { type Beginning, COUNTRIES, pickBeginning } from "./places";
 import {
   addCard,
   agree,
@@ -29,38 +31,20 @@ import {
 import { nameIds } from "./press";
 import { passMinutes, passSeconds, runJobs, setClock, wait } from "./time-moves";
 
-export type Stripe = { client: Record<string, unknown> };
-
 const STEPS = { from: 10, to: 30 };
-const FIRST_YEAR = 2027;
-const DAYS_IN_YEAR = 365;
 const THREE_MONTHS = 92;
 /** After every hour of the day a card can turn at. */
 const NIGHT = 1439.99;
 
-/** None of them moves its clocks, so a card's months turn at the hour it was bought. */
-const ZONES = [
-  "America/Phoenix",
-  "America/Sao_Paulo",
-  "Pacific/Honolulu",
-  "Pacific/Kiritimati",
-] as const;
-
-export type Script = { since: string; steps: Step[]; timeZone: string };
+/** One without a country is in the US, as all were at first. */
+export type Script = Omit<Beginning, "country"> & { country?: Beginning["country"]; steps: Step[] };
 
 /** One that isn't written yet: each step is picked by what can happen then. */
 export type Unwritten = Omit<Script, "steps"> & { count: number; random: Random };
 
 export function makeScript(seed: number): Unwritten {
   const random = makeRandom(seed);
-  const days = random.between({ from: 0, to: DAYS_IN_YEAR });
-
-  return {
-    count: random.between(STEPS),
-    random,
-    since: new Date(Date.UTC(FIRST_YEAR, 0, 1) + days * MS_PER_DAY).toISOString().slice(0, 10),
-    timeZone: random.pick(ZONES),
-  };
+  return { count: random.between(STEPS), random, ...pickBeginning(random) };
 }
 
 type Acts = {
@@ -74,6 +58,7 @@ const ACTS: Acts = {
   "accept an invitation": accept,
   "add a card": addCard,
   "agree on a contract": agree,
+  "another call comes": comeLate,
   "answer who asked": answerAsked,
   ban,
   "bring a list": bringList,
@@ -96,6 +81,7 @@ const ACTS: Acts = {
   "pay the month that failed": changeCard,
   "resume the card in Stripe": resumeCard,
   "say their last day": sayLastDay,
+  "say two are one": sayOne,
   "something is being made": beginMaking,
   "take out": takeOut,
   "the card fails from its next month": changeCard,
@@ -115,13 +101,7 @@ function act<What extends Step["what"]>(
 
 const PAYS = new Set<Step["what"]>(["add a card", "pay in vain", "pay on the open page"]);
 
-/** How often each kind of step changed anything, since a life in which nothing happens is always as promised. */
-export const happened = new Map<Step["what"] | "two entries became one", number>();
-
-const addOne = (what: Step["what"] | "two entries became one") =>
-  happened.set(what, (happened.get(what) ?? 0) + 1);
-
-const stateOf = ({ lists, making, model, owed, page, unheardPause }: Life) =>
+const stateOf = ({ lists, model, owed, page, unheardPause, works }: Life) =>
   JSON.stringify([
     model.places,
     model.lists,
@@ -132,26 +112,33 @@ const stateOf = ({ lists, making, model, owed, page, unheardPause }: Life) =>
     model.plan.isClosed,
     [...model.accounts],
     [...lists],
-    [...making],
+    [...works],
     [...owed],
     page,
     unheardPause,
   ]);
 
-function beginLife(world: LifeWorld, since: string): Life {
+function beginLife(
+  { country = "US", since }: Pick<Script, "country" | "since">,
+  { outside, world }: { outside: Outside; world: LifeWorld },
+): Life {
   const life: Life = {
+    brand: null,
+    country,
     hearPauses: () => {
       hearPauses(life);
       life.unheardPause = null;
     },
     isDirty: false,
     lists: new Map(),
-    making: new Map(),
-    model: new LifeModel(since),
+    model: new LifeModel(since, COUNTRIES[country].person),
     moveList: (name) => moveList(life, name),
+    outside,
     owed: new Map(),
     page: null,
+    ratedOn: since,
     unheardPause: null,
+    works: new Map(),
     world,
   };
 
@@ -183,21 +170,23 @@ const through = (life: Life, step: Step) =>
       }
     }
 
-    forgetDead(life);
+    findDead(life);
     const { joined } = life.model;
     const before = stateOf(life);
     await act(life, step);
-    forgetDead(life);
+    findDead(life);
 
     if (stateOf(life) !== before) {
       addOne(step.what);
     }
 
+    await checkLife(life);
+    await life.brand?.check();
+
     if (life.model.joined > joined) {
       addOne("two entries became one");
+      await checkPeopleBills(life);
     }
-
-    await checkLife(life);
   });
 
 const finish = (life: Life) =>
@@ -206,6 +195,7 @@ const finish = (life: Life) =>
     await checkLife(life);
     await runJobs(life, { isTwice: false });
     await checkInvoices(life);
+    await checkPeopleBills(life);
     await checkMayPay(life);
   });
 
@@ -223,12 +213,12 @@ function makeUp({ count, random }: Unwritten, life: Life): (() => Step)[] {
  */
 export async function live(
   script: Script | Unwritten,
-  { stripe, written = [] }: { stripe: Stripe; written?: Step[] },
+  { outside, written = [] }: { outside: Outside; written?: Step[] },
 ): Promise<void> {
-  const { since, timeZone } = script;
-  const world = await makeLifeWorld({ since, timeZone });
-  stripe.client = world.fake.client;
-  const life = beginLife(world, since);
+  const { country = "US", since, timeZone } = script;
+  const world = await makeLifeWorld({ country, since, timeZone });
+  outside.client = world.fake.client;
+  const life = beginLife(script, { outside, world });
 
   try {
     await nameIds(life);

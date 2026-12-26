@@ -31,7 +31,7 @@ export async function OurCourse({
       <LawColumns
         aside={
           <LawFacts card={card} rules={rules}>
-            <LawLeavesOut card={card} textIds={rules?.texts} />
+            <LawLeavesOut card={card} textIds={rules.texts} />
           </LawFacts>
         }
       >
@@ -41,6 +41,7 @@ export async function OurCourse({
           company={company}
           isTaughtHere={isTaughtHere}
           lessons={lessons}
+          place={rules.place}
         />
         <NoCourseNote taught={taught} />
       </LawColumns>

@@ -77,12 +77,14 @@ async function ReadyLaw(props: Props) {
     redirect({ href: getRequirementPath(address, trainingId), locale });
   }
 
+  // What it asks is another thing in each state, so nothing of it is said before this one is known.
+  if (asksRegionOf) {
+    return <AskState company={address} country={asksRegionOf} isElsewhere={place !== null} />;
+  }
+
   return (
     <>
       <LawColumns aside={<LawFacts card={card} rules={rules} />}>
-        {asksRegionOf && (
-          <AskState company={address} country={asksRegionOf} isElsewhere={place !== null} />
-        )}
         {notForHere && <NotForHere company={address} notForHere={notForHere} />}
         <LawWhom card={card} textIds={rules.texts} whom={whom} />
         <LawLines
@@ -91,22 +93,27 @@ async function ReadyLaw(props: Props) {
           company={address}
           isTaughtHere={taught === "here" || taught === "soon"}
           lessons={lessons}
+          place={rules.place}
         />
-        <Duties askIds={askIds} card={card} company={address} textIds={rules.texts} />
+        <Duties
+          askIds={askIds}
+          card={card}
+          company={address}
+          place={rules.place}
+          textIds={rules.texts}
+        />
         <NoCourseNote taught={taught} />
       </LawColumns>
-      {!asksRegionOf && (
-        <AddLawBar
-          cardId={card.id}
-          company={address}
-          hasCourse={taught === "here"}
-          place={place}
-          schedules={card.schedules?.map(({ id, words }) => ({
-            id,
-            words: readWords(words, locale),
-          }))}
-        />
-      )}
+      <AddLawBar
+        cardId={card.id}
+        company={address}
+        hasCourse={taught === "here"}
+        place={place}
+        schedules={card.schedules?.map(({ id, words }) => ({
+          id,
+          words: readWords(words, locale),
+        }))}
+      />
     </>
   );
 }

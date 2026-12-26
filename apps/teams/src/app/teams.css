@@ -340,6 +340,10 @@
   font-weight: 640;
 }
 
+.teams-law-out {
+  margin-top: 20px;
+}
+
 .teams-law-texts {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,10 @@
 import { type Script } from "./live";
 
 /** What two calls of a lesson's run cost. */
-const COST = { check: 80, draft: 40 };
-const CALLS = [COST.draft, COST.check];
+export const COST = { check: 80, draft: 40 };
+export const CALLS = [COST.draft, COST.check];
 
-type Step = Script["steps"][number];
+export type Step = Script["steps"][number];
 
 const bringOne = (name: string): Step => ({
   by: "Ada",
@@ -16,7 +16,7 @@ const bringOne = (name: string): Step => ({
   what: "bring a list",
 });
 
-const agreeFor = (days: number): Step => ({
+export const agreeFor = (days: number): Step => ({
   aiInside: 100,
   every: 1,
   from: 0,
@@ -28,9 +28,9 @@ const agreeFor = (days: number): Step => ({
 });
 
 const LESSON_PAST_MIDNIGHT: Step[] = [
-  { cents: CALLS, kind: "lesson", name: "m1", what: "something is being made" },
+  { about: "one", cents: CALLS, kind: "lesson", name: "m1", what: "something is being made" },
   { days: 1, jobs: "late", minute: 5, what: "wait" },
-  { isMade: true, isTwice: true, name: "m1", what: "it's there or it fails" },
+  { isMade: true, isTwice: true, late: null, names: ["m1"], what: "it's there or it fails" },
 ];
 
 /** What a life at random found, at its shortest. Its seed lives another one as soon as a kind of step is added. */

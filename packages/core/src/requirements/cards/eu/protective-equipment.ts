@@ -1,7 +1,11 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { GERMANY_PREVENTION, GERMANY_PROTECTION, GERMANY_SAFETY } from "../de/safety-texts";
 import { SPAIN_FINES, SPAIN_PROTECTION, SPAIN_SAFETY } from "../es/safety-texts";
-import { FRANCE_PROTECTION, FRANCE_PROTECTION_FACTS } from "../fr/danger-texts";
+import {
+  FRANCE_PROTECTION,
+  FRANCE_PROTECTION_FACTS,
+  FRANCE_PROTECTION_PAGE,
+} from "../fr/danger-texts";
 import { FRANCE_FINES, FRANCE_SAFETY_WHEN } from "../fr/safety-texts";
 import { describeLaw } from "../law-without-course";
 import { PORTUGAL_PROTECTION } from "../pt/safety-texts";
@@ -39,6 +43,7 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
       by: "person",
       from: [
         cite(PROTECTION_DIRECTIVE, "article 4(8)"),
+        cite(SPAIN_PROTECTION, "art. 8.2"),
         cite(SPAIN_PROTECTION, "art. 8.3"),
         cite(GERMANY_PROTECTION, "§ 3 Abs. 1"),
         cite(FRANCE_PROTECTION, "R4323-106"),
@@ -48,13 +53,13 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
       id: "wearing",
       who: WHO_KNOWS_THE_WORK,
       words: {
-        de: "Die Ausrüstung richtig tragen, bei Bedarf mit Übung",
-        en: "Wearing it the right way, with practice when it’s needed",
-        es: "Usarlo bien, con práctica si hace falta",
-        fr: "Bien la porter, avec un entraînement si besoin",
-        it: "Indossarli bene, con una prova pratica se serve",
-        pl: "Prawidłowe noszenie, w razie potrzeby z ćwiczeniem",
-        pt: "Usá-lo bem, com prática se for preciso",
+        de: "Sie richtig tragen und pflegen, mit Üben, wenn es nötig ist",
+        en: "Wearing it the right way and looking after it, with practice when it’s needed",
+        es: "Llevarla bien y cuidarla, con práctica cuando haga falta",
+        fr: "Bien le porter et l’entretenir, avec de la pratique si besoin",
+        it: "Portarli bene e averne cura, con la pratica quando serve",
+        pl: "Prawidłowe noszenie i dbanie o nie, z ćwiczeniami, gdy są potrzebne",
+        pt: "Usá-lo bem e cuidar dele, com prática quando for preciso",
       },
     },
     {
@@ -92,6 +97,7 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
     {
       by: "company",
       from: [
+        cite(FRANCE_PROTECTION_PAGE, "R4323-105"),
         cite(SPAIN_PROTECTION, "art. 8.2"),
         cite(GERMANY_PROTECTION, "§ 3 Abs. 2"),
         cite(PROTECTION_DIRECTIVE, "article 4(7)"),
@@ -107,13 +113,13 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
         pt: "Ter as instruções à mão",
       },
       words: {
-        de: "Die Anleitung zu jeder Ausrüstung, in einer Sprache, die alle verstehen",
-        en: "The instructions of each piece, in a language everybody understands",
-        es: "Las instrucciones de cada equipo, en un idioma que entienda todo el mundo",
-        fr: "La notice de chaque équipement, dans une langue que chacun comprend",
-        it: "Le istruzioni di ogni dispositivo, in una lingua che tutti capiscono",
-        pl: "Instrukcja do każdego środka, w języku zrozumiałym dla wszystkich",
-        pt: "As instruções de cada equipamento, numa língua que todos entendam",
+        de: "Die Anleitung zu jedem Teil, in einer Sprache, die alle verstehen. In Frankreich schreibt ihr selbst eine, die auch der CSE einsehen kann",
+        en: "The instructions of each piece, in a language everybody understands. In France, you write your own, which the CSE can see",
+        es: "Las instrucciones de cada equipo, en un idioma que todo el mundo entienda. En Francia escribes las tuyas, y el CSE puede verlas",
+        fr: "Les instructions de chaque équipement, dans une langue que tout le monde comprend. En France, vous rédigez une consigne d’utilisation, que le CSE peut consulter",
+        it: "Le istruzioni di ogni dispositivo, in una lingua che tutti capiscono. In Francia scrivete le vostre, e il CSE può vederle",
+        pl: "Instrukcja do każdego środka, w języku zrozumiałym dla wszystkich. We Francji piszecie własną, do której ma dostęp CSE",
+        pt: "As instruções de cada equipamento, numa língua que toda a gente entenda. Em França, escrevem as vossas, e o CSE pode vê-las",
       },
     },
   ],
@@ -246,6 +252,7 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
     GERMANY_SAFETY,
     FRANCE_PROTECTION,
     FRANCE_PROTECTION_FACTS,
+    FRANCE_PROTECTION_PAGE,
     ITALY_PROTECTION,
     ITALY_SAFETY,
     PORTUGAL_PROTECTION,
@@ -258,15 +265,18 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
     FRANCE_FINES,
   ],
   who: {
-    from: [cite(PROTECTION_DIRECTIVE, "article 4(8)")],
+    from: [
+      cite(PROTECTION_DIRECTIVE, "article 4(8)"),
+      cite(PROTECTION_DIRECTIVE, "article 2(2)(a)"),
+    ],
     words: {
-      de: "Jeder Betrieb, in dem die Arbeit Handschuhe, Brille, Helm, Maske oder andere Ausrüstung verlangt.",
-      en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection.",
-      es: "Toda empresa donde el trabajo pide guantes, gafas, casco, mascarilla u otra protección.",
-      fr: "Toute entreprise où le travail demande des gants, des lunettes, un casque, un masque ou une autre protection.",
-      it: "Ogni azienda dove il lavoro richiede guanti, occhiali, casco, mascherina o altre protezioni.",
-      pl: "Każda firma, w której praca wymaga rękawic, okularów, kasku, maski lub innej ochrony.",
-      pt: "Todas as empresas onde o trabalho pede luvas, óculos, capacete, máscara ou outra proteção.",
+      de: "Jede Firma, in der die Arbeit Handschuhe, Schutzbrille, Helm, Maske oder anderen Schutz verlangt. Normale Arbeitskleidung zählt nicht.",
+      en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection. An ordinary uniform doesn’t count.",
+      es: "Toda empresa donde el trabajo exige guantes, gafas, casco, mascarilla u otra protección. Un uniforme normal no cuenta.",
+      fr: "Toute entreprise où le travail exige des gants, des lunettes, un casque, un masque ou une autre protection. Un uniforme ordinaire ne compte pas.",
+      it: "Ogni azienda dove il lavoro richiede guanti, occhiali, casco, mascherina o altre protezioni. Una divisa normale non conta.",
+      pl: "Każda firma, w której praca wymaga rękawic, okularów, kasku, maski lub innej ochrony. Zwykły strój roboczy się nie liczy.",
+      pt: "Todas as empresas onde o trabalho exige luvas, óculos, capacete, máscara ou outra proteção. Uma farda normal não conta.",
     },
   },
   work: ["protectiveEquipment"],

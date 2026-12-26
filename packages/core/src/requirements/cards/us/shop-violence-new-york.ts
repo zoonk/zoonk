@@ -251,6 +251,8 @@ export const usShopViolenceNewYork: Requirement = {
     leavesOut: [
       {
         from: [{ article: "1(a), 1(b) and 1(d)", text: NY_LABOR_27_E.id }],
+        quote:
+          "“Retail store” means a store that sells consumer commodities at retail and which is not primarily engaged in the sale of food for consumption on the premises.",
         words: {
           en: "Places that mostly sell food to eat there",
           es: "Lugares que venden sobre todo comida para consumir ahí",

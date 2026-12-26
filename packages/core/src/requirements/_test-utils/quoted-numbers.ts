@@ -22,7 +22,7 @@ const SPELLED: Readonly<Record<number, string>> = {
   20: "twenty veinte vinte vingt zwanzig",
   24: "veinticuatro",
   3: "three tres três trois drei",
-  30: "thirty treinta trinta trente dreißig trigésimo",
+  30: "thirty treinta trinta trente dreißig trenta trigésimo",
   4: "four cuatro quatro quatre vier quattro",
   40: "forty cuarenta quarenta quarante vierzig",
   5: "five cinco cinq fünf",
@@ -99,7 +99,9 @@ function readNumber(word: string): number | undefined {
     return Number(digits);
   }
 
-  return /^\d+(?:\.\d+)?$/u.test(word) ? Number(word) : NUMBER_OF.get(word);
+  // Some laws letter what they put in later: "§ 61b".
+  const plain = word.replace(/(?<=\d)[a-z]$/u, "");
+  return /^\d+(?:\.\d+)?$/u.test(plain) ? Number(plain) : NUMBER_OF.get(word);
 }
 
 /** "Twenty-four" is 24 and "one hundred" is 100, beside each of their words. */

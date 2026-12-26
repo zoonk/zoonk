@@ -1,8 +1,8 @@
 import "server-only";
 import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { type HoldWork, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
-import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { MAX_LESSON_DRAFTS } from "../../library/generation/held-back-drafts";
+import { readDayStart } from "./_utils/read-day-start";
 
 /** As many as the library gives a lesson before it waits for our team. */
 const FREE_TRIES = MAX_LESSON_DRAFTS;
@@ -26,7 +26,7 @@ export async function wasTriedEnough(
     matching.brandHolds({
       onceMade: true,
       organizationId,
-      settledAt: { gte: getUsagePeriodStarts(now).day },
+      settledAt: { gte: await readDayStart(tx, { now, organizationId }) },
       settledMicros: { isNotNull: true },
       workKey: { like: `${toWorkKey(work, about)}:%` },
     }),

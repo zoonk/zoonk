@@ -266,6 +266,8 @@ export const brFood: Requirement = {
     leavesOut: [
       {
         from: [{ article: "art. 2º", text: RDC_52.id }],
+        quote:
+          "Excluem-se deste Regulamento os lactários, as unidades de Terapia de Nutrição Enteral - TNE, os bancos de leite humano e os estabelecimentos industriais",
         words: {
           en: "Food factories, milk banks, and a hospital’s milk and tube-feeding rooms",
           pt: "Indústria de alimentos, banco de leite, lactário e terapia enteral",

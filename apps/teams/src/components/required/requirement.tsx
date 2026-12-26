@@ -9,13 +9,12 @@ import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { ChangeCourse } from "./change-course";
 import { Coming } from "./coming";
-import { CoveredBar } from "./covered";
+import { PeopleCovered } from "./covered";
 import { Duties } from "./duties";
 import { FillNext } from "./fill-next";
 import { GiveLaw } from "./give-law";
@@ -42,23 +41,6 @@ function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
 
 function listOpen({ missing }: Requirement) {
   return missing.filter(({ excused, left }) => !excused && left !== "sheet");
-}
-
-function PeopleCovered({ required: { all, done } }: Pick<Shown, "required">) {
-  const t = useExtracted();
-
-  return (
-    <div className="flex flex-col gap-4">
-      <BigQuantity>
-        {t({
-          description: "A big number: how many of the people who have to take a training took it.",
-          message: "{done, number} of {all, plural, one {# person} other {# people}}",
-          values: { all, done },
-        })}
-      </BigQuantity>
-      <CoveredBar all={all} done={done} />
-    </div>
-  );
 }
 
 const NOTHING_MISSING: readonly PartRow[] = [];
@@ -158,7 +140,7 @@ function OpenPeople({ company, required: { id: trainingId, missing, today } }: S
 function OwnTraining({ company, required }: Shown) {
   return (
     <>
-      {required.isGiven && <PeopleCovered required={required} />}
+      {required.isGiven && <PeopleCovered all={required.all} done={required.done} />}
       {required.takesClass && (
         <RecordRow href={getRequirementPath(company, required.id, "/taught")} />
       )}
@@ -246,6 +228,7 @@ function Learned({
         company={company}
         isTaughtHere={isHere}
         lessons={lessons}
+        place={required.rules?.place}
         recordFor={takesClass && isHere ? id : undefined}
         untaughtIds={isOwnCourse ? untaughtIds : undefined}
       />
@@ -286,7 +269,7 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
             card={card}
             rules={rules}
           >
-            <LawLeavesOut card={card} textIds={rules?.texts} />
+            <LawLeavesOut card={card} textIds={rules?.texts ?? []} />
           </LawFacts>
         }
       >
@@ -299,13 +282,14 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
         <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}
         {runs && <Coming card={card} />}
-        {isGiven && <PeopleCovered required={required} />}
+        {isGiven && <PeopleCovered all={required.all} done={required.done} />}
         {/* What the company itself does isn't for whoever leads a team. */}
         {runs && (
           <Duties
             card={card}
             company={company}
             duties={duties}
+            place={rules?.place}
             textIds={rules?.texts ?? []}
             today={toIsoDay(today)}
             trainingId={id}

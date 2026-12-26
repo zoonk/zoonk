@@ -1,4 +1,4 @@
-import { LawQuestions } from "@/components/laws/law-questions";
+import { LawQuestions } from "@/components/laws/law-by-place";
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
 import {

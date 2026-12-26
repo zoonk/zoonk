@@ -70,6 +70,8 @@ export const PORTUGAL_EQUIPMENT: OfficialText = {
 
 export const PORTUGAL_CHEMICALS: OfficialText = {
   articles: {
+    "artigo 16.º, n.º 1":
+      "assegurar aos trabalhadores expostos aos riscos resultantes da presença de agentes químicos no local de trabalho",
     "artigo 16.º, n.º 2":
       "As precauções e medidas adequadas para os trabalhadores se protegerem no local de trabalho, incluindo as medidas de emergência respeitantes a agentes químicos perigosos",
     "artigo 16.º, n.º 3":

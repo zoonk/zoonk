@@ -74,7 +74,7 @@ export const GERMANY_FOOD_JOBS: OfficialText = {
 export const GERMANY_FOOD_HYGIENE: OfficialText = {
   articles: {
     "§ 4 Abs. 1":
-      "Leicht verderbliche Lebensmittel dürfen nur von Personen hergestellt, behandelt oder in den Verkehr gebracht werden, die auf Grund einer Schulung … über ihrer jeweiligen Tätigkeit entsprechende Fachkenntnisse … verfügen. Die Fachkenntnisse nach Satz 1 sind auf Verlangen der zuständigen Behörde nachzuweisen. Satz 1 gilt nicht, soweit ausschließlich verpackte Lebensmittel gewogen, gemessen, gestempelt, bedruckt oder in den Verkehr gebracht werden.",
+      "Leicht verderbliche Lebensmittel dürfen nur von Personen hergestellt, behandelt oder in den Verkehr gebracht werden, die auf Grund einer Schulung nach Anhang II Kapitel XII Nummer 1 der Verordnung (EG) Nr. 852/2004 über ihrer jeweiligen Tätigkeit entsprechende Fachkenntnisse … verfügen. Die Fachkenntnisse nach Satz 1 sind auf Verlangen der zuständigen Behörde nachzuweisen.",
     "§ 4 Abs. 2":
       "Bei Personen, die eine wissenschaftliche Ausbildung oder eine Berufsausbildung abgeschlossen haben, in der Kenntnisse und Fertigkeiten auf dem Gebiet des Verkehrs mit Lebensmitteln einschließlich der Lebensmittelhygiene vermittelt werden, wird vermutet",
   },

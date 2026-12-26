@@ -1,11 +1,14 @@
+import { addAi, getAiUsed, openMonths } from "./model-ai";
 import { after, before, findMonth, listMonths } from "./model-calendar";
 import {
+  CARD_CENTS,
   type ModelCard,
   type ModelContract,
   type ModelStay,
+  billOver,
   failsIn,
-  findMonthOf,
   getClosedOn,
+  getFirstDay,
   getLastTurned,
   getNextMonth,
   isCardOver,
@@ -31,7 +34,11 @@ export class PlanModel {
   /** The hour Stripe turns the card's months at came today. */
   isHourPast = true;
   readonly people = new Map<string, ModelStay[]>();
+  /** What the page to pay said for each person, in the company's currency. */
+  personCents = CARD_CENTS;
   today: string;
+  /** What a dollar is in it today. */
+  usdRate = 1;
 
   constructor(people: readonly string[], today = FIRST_DAY) {
     this.today = today;
@@ -103,11 +110,7 @@ export class PlanModel {
     );
   }
 
-  /** One bought on the last day of another starts on the next. */
-  getFirstDay(card: ModelCard): string {
-    const earlier = this.cards.slice(0, this.cards.indexOf(card)).map(({ end }) => end ?? "");
-    return [card.from, ...earlier].toSorted().at(-1) ?? card.from;
-  }
+  getFirstDay = (card: ModelCard): string => getFirstDay(this.cards, card);
 
   /** Only one can wait, so it takes back the one that does. */
   agree(contract: ModelContract): void {
@@ -118,6 +121,9 @@ export class PlanModel {
     }
 
     this.contracts.push(contract);
+
+    // It opens every month there was until now, of the ones before it too.
+    this.openNow();
   }
 
   /** On a day a contract has, beside another card, or on a page from before the company closed, it never has one. */
@@ -164,9 +170,7 @@ export class PlanModel {
   }
 
   /** The last day whose hour came. */
-  getStripeDay(): string {
-    return this.isHourPast ? this.today : before(this.today);
-  }
+  getStripeDay = (): string => (this.isHourPast ? this.today : before(this.today));
 
   /** It has the day its month ends on too, until midnight. */
   cancelCard(): void {
@@ -190,19 +194,14 @@ export class PlanModel {
     return this.getRunning() ?? (this.isOpen() ? this.getHolder() : null);
   }
 
-  getAiUsed(): number {
-    const plan = this.findPayer();
-    const index = plan && findMonthOf(plan, this.today);
-    return plan && index !== null ? (plan.aiUsed.get(index) ?? 0) : 0;
-  }
+  /** Every month of a contract there was until now. */
+  openNow = (): void => openMonths(this.contracts, { until: this.today, usdRate: this.usdRate });
 
-  /** On this plan's month, or nobody's once it's over. */
-  spend(cents: number, plan = this.findPayer()): void {
-    const index = plan && findMonthOf(plan, this.today);
+  getAiUsed = (): number => getAiUsed(this.findPayer(), this.today);
 
-    if (plan && index !== null) {
-      plan.aiUsed.set(index, (plan.aiUsed.get(index) ?? 0) + cents);
-    }
+  /** On this plan's month, or nobody's once it's over. It answers what it came to there. */
+  spend(cents: number, plan = this.findPayer(), most = Number.POSITIVE_INFINITY): number {
+    return addAi(plan, { cents, most, today: this.today, usdRate: this.usdRate });
   }
 
   /** What began on a plan goes on with it: a card that isn't paid has its month still, and one resumed is the same. */
@@ -362,6 +361,10 @@ export class PlanModel {
    * the days it had here, however late we hear of it. One that was canceled has no other month.
    */
   hear(cards: readonly ModelCard[] = this.cards): void {
+    if (billOver(this.cards, this.today)) {
+      this.openNow();
+    }
+
     for (const card of cards) {
       card.isHeard = true;
       card.wasUnheard ||= card.isClosed && card.knownFrom === null;
@@ -369,7 +372,8 @@ export class PlanModel {
 
       if (card.knownFrom !== null || !isOver) {
         const until = getLastTurned(card, isOver ? null : this.getStripeDay());
-        this.hearMonth(card, findMonth(card.from, until, card.shift).from);
+        this.hearMonth(card, findMonth(card.from, until, card.bought).from);
+        openMonths([card], { until: card.knownFrom ?? "", usdRate: this.usdRate });
       }
     }
 
@@ -396,6 +400,8 @@ export class PlanModel {
 
   /** Our hourly job: every month that's over is on a closed bill. */
   runJob(): void {
+    this.openNow();
+
     for (const contract of this.listStanding()) {
       const stop = this.findStop(contract);
 

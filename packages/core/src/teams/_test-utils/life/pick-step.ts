@@ -1,7 +1,8 @@
 import { type Random } from "../random-numbers";
 import { toKinds } from "./kinds";
 import { type Life } from "./life";
-import { MAKERS, type Made, type Step } from "./make-life";
+import { MAKERS, type Made, type Step, listFailed, listGoing } from "./make-life";
+import { isTired } from "./make-moves";
 import { mayHappen } from "./may-happen";
 import { FIFTHS, ONE_IN_SEVEN, ONE_IN_THREE } from "./picks";
 
@@ -22,6 +23,7 @@ const SUBJECTS: readonly [Subject, ...Subject[]] = [
     "bring back",
     "join by a link",
     "say their last day",
+    "say two are one",
     "take out",
     "undo a list",
   ],
@@ -45,6 +47,15 @@ const SUBJECTS: readonly [Subject, ...Subject[]] = [
     "use AI",
     "write down a payment",
   ],
+  // What our AI does for it.
+  [
+    "something is being made",
+    "add a card",
+    "agree on a contract",
+    "another call comes",
+    "end a contract",
+    "it's there or it fails",
+  ],
   // Its card.
   [
     "Stripe can't charge a last bill",
@@ -64,12 +75,19 @@ const SUBJECTS: readonly [Subject, ...Subject[]] = [
 
 const MOSTLY = 4;
 
+const ENDS = [
+  "it's there or it fails",
+  "it's there or it fails",
+  "it's there or it fails",
+] as const;
+
 export const beginMade = ({ life, random }: { life: Life; random: Random }): Made => ({
   last: "Ada",
   leadsTo: [],
   life,
   lists: 0,
   names: [],
+  pace: random.pick(["any", "hurry", "months"] as const),
   random,
   steps: 0,
   subject: random.pick(SUBJECTS),
@@ -77,28 +95,30 @@ export const beginMade = ({ life, random }: { life: Life; random: Random }): Mad
 
 /** How often, beside one another. */
 const OFTEN: Partial<Record<Step["what"], number>> = {
-  "Stripe can't charge a last bill": 8,
+  "Stripe can't charge a last bill": 25,
   "Stripe stops trying": 5,
-  "a last bill is paid": 12,
+  "a last bill is paid": 80,
   "accept an invitation": 2,
   "add a card": 8,
   "agree on a contract": 3,
+  "another call comes": 8,
   "answer who asked": 4,
   "bring a list": 3,
   "bring back": 3,
   "change a role": 3,
   "end a contract": 4,
-  "it's there or it fails": 5,
+  "it's there or it fails": 14,
   "join by a link": 2,
   "keep the card": 6,
   "open a payment page": 2,
   "open again": 6,
   "our jobs run": 4,
   "pay on the open page": 3,
-  "pay the month that failed": 8,
+  "pay the month that failed": 14,
   "resume the card in Stripe": 6,
   "say their last day": 4,
-  "something is being made": 3,
+  "say two are one": 3,
+  "something is being made": 8,
   "take out": 3,
   "the card fails from its next month": 3,
   "undo a list": 2,
@@ -108,11 +128,12 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
 
 /** What people do about something once it's done: what it leads to, and what undoes it. */
 const NEXT: Partial<Record<Step["what"], readonly Step["what"][]>> = {
-  "answer who asked": ["bring a list"],
-  "bring a list": ["accept an invitation", "undo a list"],
+  "Stripe can't charge a last bill": ["a last bill is paid"],
+  "answer who asked": ["bring a list", "say two are one"],
+  "bring a list": ["accept an invitation", "say two are one", "undo a list"],
   "bring back": ["take out"],
   "cancel the card": ["keep the card"],
-  close: ["open again"],
+  close: ["Stripe can't charge a last bill", "open again"],
   "join by a link": ["answer who asked", "bring a list"],
   "open a payment page": ["close", "pay on the open page"],
   "open again": ["open a payment page"],
@@ -124,8 +145,36 @@ const NEXT: Partial<Record<Step["what"], readonly Step["what"][]>> = {
   "the card fails from its next month": ["pay the month that failed"],
 };
 
+/** What somebody in a hurry does about what our AI makes. */
+function hurry({ life, pace, random }: Made): Step["what"] | null {
+  if (pace !== "hurry" || random.between(ONE_IN_SEVEN) === 0) {
+    return null;
+  }
+
+  if (listGoing(life).length > 0) {
+    return random.pick(["another call comes", "something is being made", ...ENDS]);
+  }
+
+  const failed = listFailed(life).at(-1);
+
+  if (!failed || !mayHappen(life, "something is being made")) {
+    return null;
+  }
+
+  return isTired(life, failed)
+    ? random.pick(["wait", "wait", "something is being made"])
+    : "something is being made";
+}
+
 /** The kind of step that comes next: time passes two times in five, and mostly it's something that can happen now. */
-function pickKind({ life, random, subject, leadsTo }: Made): Step["what"] {
+function pickKind(made: Made): Step["what"] {
+  const { life, random, subject, leadsTo } = made;
+  const hurried = hurry(made);
+
+  if (hurried) {
+    return hurried;
+  }
+
   if (random.between(FIFTHS) < 2) {
     return "wait";
   }

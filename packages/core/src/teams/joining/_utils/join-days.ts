@@ -4,7 +4,7 @@ import { latest } from "@zoonk/utils/calendar-day";
 import { matching } from "../../access/matching";
 import { systemDb } from "../../access/system-db";
 import { readToday } from "../../people/_utils/read-today";
-import { findMonthNow } from "./find-month-now";
+import { findFreeDay, findMonthNow } from "./find-month-now";
 import { withoutDays } from "./without-days";
 
 type Company = { now: Date; organizationId: string };
@@ -30,7 +30,7 @@ export async function joinDays(
     return;
   }
 
-  const firstDay = month?.firstDay ?? today;
+  const firstDay = month?.firstDay ?? (await findFreeDay(tx, { now, organizationId }));
 
   const theirs = kept.map(({ fromDay, toDay }) => ({
     from: latest(fromDay, firstDay),

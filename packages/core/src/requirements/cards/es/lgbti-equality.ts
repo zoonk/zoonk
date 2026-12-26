@@ -7,7 +7,12 @@ const law = (article: string) => ({ article, text: LEY_4_2023.id });
 
 const TRAINING = decree("anexo I, cuarto");
 
-const COUNTED = [decree("art. 2.1 y 2.2"), decree("art. 3.1"), decree("art. 3.2")];
+const COUNTED = [
+  decree("art. 2.1 y 2.2"),
+  decree("art. 3.1"),
+  decree("art. 3.2"),
+  decree("art. 3.3"),
+];
 
 const shared = {
   again: [silent(RD_1026_2024)],
@@ -42,8 +47,8 @@ export const esLgbtiEquality: Requirement = {
       from: [TRAINING],
       id: "our-measures",
       words: {
-        en: "What the company agreed to do, and who it’s for",
-        es: "Qué medidas acordó la empresa, y para quién son",
+        en: "What your company’s measures are, and who they’re for",
+        es: "Qué medidas tiene la empresa, y para quién son",
       },
     },
     {
@@ -84,15 +89,15 @@ export const esLgbtiEquality: Requirement = {
       by: "company",
       from: [law("art. 15.1"), decree("art. 4, 5 y 8.3"), decree("art. 5.3")],
       id: "agreed-measures",
-      todo: { en: "Agree on measures with your staff", es: "Acordar medidas con la plantilla" },
+      todo: { en: "Set your LGBTI measures", es: "Fijar tus medidas LGTBI" },
       words: {
-        en: "Measures agreed with the people who represent the staff, on hiring, promotion, leave and discipline too. You start talking within three months of passing 50 people. With no agreement after another three months, the decree’s own measures apply",
-        es: "Medidas acordadas con la representación de la plantilla, también sobre contratación, ascensos, permisos y sanciones. La negociación empieza dentro de los tres meses desde que se superan las 50 personas. Si tres meses después no hay acuerdo, se aplican las medidas del propio decreto",
+        en: "Measures on hiring, promotion, leave and discipline too, from your collective agreement or agreed with your staff’s side. With an agreement or staff representatives, talks start within three months of passing 50 people. With no deal three months later, or an agreement that leaves them out, the decree’s own apply",
+        es: "Medidas también sobre contratación, ascensos, permisos y sanciones, las de tu convenio o las acordadas con la parte social. Con convenio o representantes, la negociación empieza dentro de los tres meses desde que se superan las 50 personas. Sin acuerdo tres meses después, o si el convenio no las incluye, se aplican las del decreto",
       },
     },
     {
       by: "company",
-      from: [law("art. 15.1"), decree("art. 8.4 y anexo II")],
+      from: [law("art. 15.1"), decree("art. 8.4 y anexo II"), decree("anexo II")],
       id: "protocol",
       keptAs: "part",
       todo: {
@@ -100,8 +105,8 @@ export const esLgbtiEquality: Requirement = {
         es: "Escribir un protocolo frente al acoso",
       },
       words: {
-        en: "A protocol against harassment and violence, on its own or inside the general one",
-        es: "Un protocolo frente al acoso y la violencia, propio o dentro del general",
+        en: "A protocol against harassment and violence, on its own or inside the general one, for job applicants, agency workers, suppliers and visitors too",
+        es: "Un protocolo frente al acoso y la violencia, propio o dentro del general, también para quien pide un puesto, el personal cedido, proveedores y visitas",
       },
     },
     {
@@ -118,7 +123,7 @@ export const esLgbtiEquality: Requirement = {
       },
     },
   ],
-  asksMore: silent(RD_1026_2024),
+  asksMore: NOT_READ,
   basis: "law",
   before: [
     {
@@ -126,8 +131,8 @@ export const esLgbtiEquality: Requirement = {
       kind: "says",
       need: "policy",
       words: {
-        en: "Your agreed measures and your protocol against harassment, since the training explains them",
-        es: "Tus medidas acordadas y tu protocolo frente al acoso, porque la formación los explica",
+        en: "Your measures and your protocol against harassment, since the training explains them",
+        es: "Tus medidas y tu protocolo frente al acoso, porque la formación los explica",
       },
     },
   ],
@@ -206,8 +211,8 @@ export const esLgbtiEquality: Requirement = {
       { words: { en: "From 51 people in the company", es: "Desde 51 personas en la empresa" } },
     ],
     words: {
-      en: "Companies with more than 50 people, counting every workplace and every kind of contract. Somebody part-time counts as one. So does each 100 days, or part of them, worked under a fixed-term contract that ended in the last six months. You count on the last day of June and of December. For smaller companies it’s optional. People an agency lends you get your measures too, while they work with you.",
-      es: "Empresas de más de 50 personas, sumando todos los centros y todos los tipos de contrato. Quien trabaja a tiempo parcial cuenta como una persona. También cada 100 días, o fracción, trabajados con un contrato temporal que terminó en los últimos seis meses. Se cuenta el último día de junio y de diciembre. Para las más pequeñas es voluntario. A quien te cede una empresa de trabajo temporal se le aplican tus medidas mientras trabaja contigo.",
+      en: "Companies with more than 50 people, counting every workplace and every kind of contract on the last day of June and of December. Somebody part-time counts as one, and so does each 100 days, or part of 100, worked under fixed-term contracts that ended in the last six months. Once talks have begun, dropping to 50 doesn’t end it. People an agency lends you get your measures while they work with you.",
+      es: "Empresas de más de 50 personas, sumando todos los centros y todos los tipos de contrato el último día de junio y de diciembre. Quien trabaja a tiempo parcial cuenta como una persona, y también cada 100 días, o fracción, trabajados con contratos temporales que terminaron en los últimos seis meses. Una vez empezada la negociación, bajar a 50 no la termina. A quien te cede una empresa de trabajo temporal se le aplican tus medidas mientras trabaja contigo.",
     },
   },
 };

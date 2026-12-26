@@ -96,10 +96,13 @@ export const deEqualTreatment: Requirement = {
       by: "company",
       from: [source("§ 12 Abs. 5")],
       id: "notice-board",
-      todo: { de: "Das Gesetz sichtbar aushängen", en: "Put the law up where everybody sees it" },
+      todo: {
+        de: "AGG, § 61b ArbGG und Beschwerdestelle sichtbar aushängen",
+        en: "Put up the AGG, § 61b ArbGG and your place for complaints",
+      },
       words: {
-        de: "Das Gesetz und die Beschwerdestelle dort bekannt machen, wo alle es sehen, am Brett oder im Intranet",
-        en: "The law and the place for complaints where everybody sees them, on a board or on the intranet",
+        de: "Das AGG, § 61b des Arbeitsgerichtsgesetzes und die Beschwerdestelle dort bekannt machen, wo alle es sehen, am Brett oder im Intranet",
+        en: "The AGG, § 61b of the labor courts act (ArbGG) and the place for complaints, where everybody sees them, on a board or on the intranet",
       },
     },
   ],
@@ -204,8 +207,8 @@ export const deEqualTreatment: Requirement = {
       from: [TRAINING],
       kind: "says",
       words: {
-        de: "Ja. Das Gesetz will eine geeignete Schulung und schreibt keine Form vor.",
-        en: "Yes. The law wants suitable training and sets no format.",
+        de: "Ja. Das Gesetz lässt den Weg offen, solange er geeignet ist.",
+        en: "Yes. The law leaves the way open, as long as it’s suitable.",
       },
     },
   ],

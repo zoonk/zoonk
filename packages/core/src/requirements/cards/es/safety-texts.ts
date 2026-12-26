@@ -76,7 +76,7 @@ export const SPAIN_LIFTING: OfficialText = {
 export const SPAIN_PROTECTION: OfficialText = {
   articles: {
     "art. 8.2":
-      "El empresario deberá informar a los trabajadores, previamente al uso de los equipos, de los riesgos contra los que les protegen, así como de las actividades u ocasiones en las que deben utilizarse. Asimismo, deberá proporcionarles instrucciones, preferentemente por escrito, sobre la forma correcta de utilizarlos y mantenerlos.",
+      "El empresario deberá informar a los trabajadores, previamente al uso de los equipos, de los riesgos contra los que les protegen, así como de las actividades u ocasiones en las que deben utilizarse. Asimismo, deberá proporcionarles instrucciones, preferentemente por escrito, sobre la forma correcta de utilizarlos y mantenerlos. El manual de instrucciones o la documentación informativa facilitados por el fabricante estarán a disposición de los trabajadores. La información a que se refieren los párrafos anteriores deberá ser comprensible para los trabajadores.",
     "art. 8.3":
       "El empresario garantizará la formación y organizará, en su caso, sesiones de entrenamiento para la utilización de equipos de protección individual",
   },
@@ -107,6 +107,8 @@ export const SPAIN_EQUIPMENT: OfficialText = {
 
 export const SPAIN_CHEMICALS: OfficialText = {
   articles: {
+    "art. 2.1":
+      "todo elemento o compuesto químico, por sí solo o mezclado, tal como se presenta en estado natural o es producido, utilizado o vertido, incluido el vertido como residuo, en una actividad laboral, se haya elaborado o no de modo intencional y se haya comercializado o no.",
     "art. 9.1":
       "reciban una formación e información adecuadas sobre los riesgos derivados de la presencia de agentes químicos peligrosos en el lugar de trabajo, así como sobre las medidas de prevención y protección que hayan de adoptarse",
     "art. 9.2.d": "Acceso a toda ficha técnica facilitada por el proveedor",

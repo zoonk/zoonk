@@ -23,16 +23,13 @@ const shared = {
     source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I"),
   ],
   holds: [silent(NR_5, NR_1)],
-  lasts: [
-    ...HOURS_BY_RISK_GRADE.map(({ article, grade, hours }) => ({
-      from: [source(article), source("5.7.4.1")],
-      kind: "says" as const,
-      minutes: hours * HOUR,
-      mostPerDay: MOST_HOURS_A_DAY * HOUR,
-      when: { en: `At risk grade ${grade}`, pt: `No grau de risco ${grade}` },
-    })),
-    { kind: "notRead" },
-  ],
+  lasts: HOURS_BY_RISK_GRADE.map(({ article, grade, hours }) => ({
+    from: [source(article), source("5.7.4.1")],
+    kind: "says" as const,
+    minutes: hours * HOUR,
+    mostPerDay: MOST_HOURS_A_DAY * HOUR,
+    when: { en: `At risk grade ${grade}`, pt: `No grau de risco ${grade}` },
+  })),
   starts: NR_TRAINING_STARTS,
 } satisfies Partial<LawGroup>;
 

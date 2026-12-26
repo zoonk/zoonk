@@ -18,12 +18,12 @@ export const esSwitchingOff: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      from: source,
+      from: [...source, { article: "artículo 88.2", text: LO_3_2018.id }],
       id: "policy",
       todo: { en: "Write your policy on switching off", es: "Escribir tu política de desconexión" },
       words: {
-        en: "A policy on switching off after work, for managers and remote work too, made after hearing the staff’s representatives",
-        es: "Una política de desconexión, también para la dirección y el trabajo a distancia, hecha después de escuchar a los representantes del personal",
+        en: "A policy on switching off after work, for managers and remote work too, with how to do it and the training on it. It follows your collective agreement or, without one, what you agree with the staff’s representatives, whom you hear first",
+        es: "Una política de desconexión, también para la dirección y el trabajo a distancia, con cómo ejercerla y qué formación hay. Sigue el convenio o, si no lo hay, lo acordado con los representantes del personal, a los que escuchas antes",
       },
     },
   ],

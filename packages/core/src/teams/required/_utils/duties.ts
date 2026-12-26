@@ -1,10 +1,10 @@
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
+import { listAsks } from "../../../requirements/list-asks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type CompanyPart } from "../company-part";
 import { type ReadLaw } from "../law-reader";
 import { type Coverage } from "./coverage";
-import { listAsks } from "./list-asks";
 
 type Ask = LawCard["asks"][number];
 export type CompanyAsk = Extract<Ask, { by: "company" }>;

@@ -175,6 +175,8 @@ export const brMachines: LawWithoutCourse = {
     leavesOut: [
       {
         from: [{ article: "12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11", text: NR_12.id }],
+        quote:
+          "12.1.4 Esta NR não se aplica: a) às máquinas e equipamentos movidos ou impulsionados por força humana ou animal … c) às máquinas e equipamentos classificados como eletrodomésticos … e) às ferramentas portáteis e ferramentas transportáveis (semiestacionárias), operadas eletricamente",
         words: {
           en: "Machines moved by hand, home appliances and portable electric tools",
           pt: "Máquinas movidas à mão, eletrodomésticos e ferramentas elétricas portáteis",

@@ -180,6 +180,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
     leavesOut: [
       {
         from: [{ article: "art. 2º", text: LEI_14786.id }],
+        quote:
+          "O disposto nesta Lei não se aplica a cultos nem a outros eventos realizados em locais de natureza religiosa",
         words: {
           en: "Worship and events at religious places",
           pt: "Cultos e eventos em locais religiosos",
