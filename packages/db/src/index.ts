@@ -196,3 +196,4 @@ export {
   getPublishedCourseWhere,
   isListedCourse,
 } from "./curriculum-filters";
+export { sample } from "./pool";

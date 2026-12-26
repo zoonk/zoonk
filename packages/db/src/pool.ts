@@ -1,3 +1,10 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+export const sample = new AsyncLocalStorage<{
+  calls: number;
+  active: number;
+  peak: number;
+  updates: number;
+}>();
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { logWarning } from "@zoonk/utils/logger";
@@ -133,9 +140,17 @@ class PrivateClient extends Client {
     const callback = args.at(-1);
 
     // The pool's own `query()` hands the client a callback; transactions await.
+    const count = sample.getStore();
+    if (count) {
+      count.calls++;
+      count.active++;
+      count.peak = Math.max(count.active, count.peak);
+      if (/^update /i.test(sqlOf(args[0])?.trim() ?? "")) count.updates++;
+    }
     const sent =
       typeof callback === "function"
         ? run(...args.slice(0, -1), (error: unknown, value: unknown) => {
+            if (count) count.active--;
             dropQuotedValues(error);
             Reflect.apply(callback, undefined, [error, value]);
           })
@@ -150,6 +165,18 @@ class PrivateClient extends Client {
         : sent;
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What the driver returns, for each of its overloads.
+    if (count && result instanceof Promise)
+      result.then(
+        () => count.active--,
+        () => count.active--,
+      );
+    if (
+      process.env.VERCEL_ENV === "preview" &&
+      sqlOf(args[0]) === "select pg_sleep(0.2) /* close sample socket */"
+    ) {
+      const stream = this.connection.stream;
+      setTimeout(() => stream.destroy(), 15);
+    }
     return result as never;
   }
 }

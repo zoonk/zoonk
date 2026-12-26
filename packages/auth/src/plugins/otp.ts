@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+export const sampleMailbox = new AsyncLocalStorage<Map<string, string>>();
 import { sendEmail } from "@zoonk/mailer";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type EmailOTPOptions } from "better-auth/plugins";
@@ -9,6 +11,11 @@ export const sendVerificationOTP: EmailOTPOptions["sendVerificationOTP"] = async
   { email, otp },
   _request,
 ) => {
+  const mailbox = sampleMailbox.getStore();
+  if (process.env.VERCEL_ENV === "preview" && mailbox && email.endsWith("@zoonk.test")) {
+    mailbox.set(email, otp);
+    return;
+  }
   const t = await getRequestTranslation();
 
   const subject = t.otpSubject.replace("{code}", otp);

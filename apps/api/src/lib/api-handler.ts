@@ -1,5 +1,6 @@
 import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { isInputRangeError } from "@zoonk/core/plans/target-date-range";
+import { sample } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
 import {
@@ -72,7 +73,13 @@ export function withApiErrorBoundary<TArguments extends unknown[]>(
   handler: ProductRouteHandler<TArguments>,
 ) {
   return async (...args: TArguments): Promise<Response> => {
-    const response = await answerFailure(route, handler, args);
+    const count = { calls: 0, active: 0, peak: 0, updates: 0 };
+    const at = performance.now();
+    const response = await sample.run(count, () => answerFailure(route, handler, args));
+    response.headers.set(
+      "x-timing",
+      JSON.stringify({ ...count, ms: performance.now() - at, region: process.env.VERCEL_REGION }),
+    );
 
     if (response.status >= httpStatus.internalError && !isQuietServerError(response)) {
       reportFailure("API request answered with a server error", {

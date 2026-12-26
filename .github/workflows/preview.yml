@@ -120,17 +120,31 @@ jobs:
           database: ${{ env.NEON_DATABASE }}
           role: ${{ env.NEON_ROLE }}
           suspend_timeout: 300
+      - name: Create an empty database of its own in the PR's branch
+        if: env.PREVIEW_DATABASE_APPS == 'true'
+        id: own
+        env:
+          POOLED: ${{ steps.neon.outputs.db_url_pooled }}
+          DIRECT: ${{ steps.neon.outputs.db_url }}
+        run: |
+          psql "$DIRECT" -tAc "select 1 from pg_database where datname = 'tx_sample'" | grep -q 1 \
+            || psql "$DIRECT" -qc "create database tx_sample"
+          for name in POOLED DIRECT; do
+            url=$(node -e 'const u = new URL(process.env[process.argv[1]]); u.pathname = "/tx_sample"; console.log(u.toString())' "$name")
+            echo "::add-mask::$url"
+            echo "$name=$url" >> "$GITHUB_OUTPUT"
+          done
       - name: Migrate the PR database once
         if: env.PREVIEW_DATABASE_APPS == 'true'
         env:
-          DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
-          DATABASE_URL_UNPOOLED: ${{ steps.neon.outputs.db_url }}
+          DATABASE_URL: ${{ steps.own.outputs.POOLED }}
+          DATABASE_URL_UNPOOLED: ${{ steps.own.outputs.DIRECT }}
         run: pnpm --filter @zoonk/db db:deploy
       - name: Deploy every database app at once against the same PR database
         if: env.PREVIEW_DATABASE_APPS == 'true'
         env:
-          DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
-          DATABASE_URL_UNPOOLED: ${{ steps.neon.outputs.db_url }}
+          DATABASE_URL: ${{ steps.own.outputs.POOLED }}
+          DATABASE_URL_UNPOOLED: ${{ steps.own.outputs.DIRECT }}
           NEWSLETTER_SIGNUP_SECRET: ${{ steps.signup.outputs.secret }}
         run: pnpm deploy preview
       - name: Cancel remote builds when this workflow is canceled or fails

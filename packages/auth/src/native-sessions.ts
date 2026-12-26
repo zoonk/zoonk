@@ -167,3 +167,4 @@ export async function deleteCurrentSession({
 
   return { headers: signOut.headers };
 }
+export { sampleMailbox } from "./plugins/otp";
