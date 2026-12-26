@@ -5,6 +5,7 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 
 export type ShelfCourse = { art: { flag: SupportedLocale } | { prop: PropName }; name: string };
+export type ShelfLanguage = { language: SupportedLocale; name: string };
 
 export function useShelves(): { courses: ShelfCourse[]; name: string }[] {
   const t = useExtracted();
@@ -49,12 +50,16 @@ export function useShelves(): { courses: ShelfCourse[]; name: string }[] {
   ];
 }
 
-export function useFirstShelf(): ShelfCourse[] {
-  const [speaking, numbers, leading] = useShelves().map(({ courses }) => courses);
-  const [english] = speaking ?? [];
-  const [sheets, , ai] = numbers ?? [];
-  const [lead] = leading ?? [];
-  return [sheets, english, lead, ai].filter((course) => course !== undefined);
+/** The languages are there to give. Any other subject on the shelves is one we'd write for whoever asks. */
+export function useShelfKinds(): { ideas: string[]; languages: ShelfLanguage[] } {
+  const courses = useShelves().flatMap((shelf) => shelf.courses);
+
+  return {
+    ideas: courses.flatMap(({ art, name }) => ("prop" in art ? [name] : [])),
+    languages: courses.flatMap(({ art, name }) =>
+      "flag" in art ? [{ language: art.flag, name }] : [],
+    ),
+  };
 }
 
 export function CourseArt({ art }: { art: ShelfCourse["art"] }) {

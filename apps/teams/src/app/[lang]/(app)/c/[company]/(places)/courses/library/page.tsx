@@ -5,6 +5,7 @@ import { WhoRow } from "@/components/library/who-row";
 import { LANGUAGE_PARAM } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getWhoLearnsAlone } from "@/lib/my-library";
+import { getWritingCost } from "@/lib/my-trainings";
 import { leadsPeople, runsCompany } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { isValidLocale } from "@zoonk/utils/locale";
@@ -33,7 +34,11 @@ async function Library({ params, searchParams }: Props) {
   ]);
 
   const language = asked[LANGUAGE_PARAM];
-  const { today } = readyOrMissing(await getWhoLearnsAlone(address));
+  const [{ today }, cost] = await Promise.all([
+    getWhoLearnsAlone(address).then(readyOrMissing),
+    getWritingCost(address).then(readyOrMissing),
+  ]);
+
   const runs = runsCompany({ role });
 
   return (
@@ -41,6 +46,7 @@ async function Library({ params, searchParams }: Props) {
       <FreshVisit>
         <LibrarySearch
           company={address}
+          cost={cost}
           mayGive={leadsPeople({ leads, role })}
           opensOn={typeof language === "string" && isValidLocale(language) ? language : null}
           today={today}

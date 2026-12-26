@@ -1,7 +1,8 @@
 "use client";
 
+import { type WritingCost } from "@/components/courses/writing-price";
 import { useLanguageName } from "@/components/given/given-title";
-import { useShelves } from "@/components/shelves";
+import { useShelfKinds } from "@/components/shelves";
 import { type FoundInLibrary, searchLibraryAction } from "@/lib/actions/library-actions";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -11,8 +12,9 @@ import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { CourseIdeas } from "./course-ideas";
 import { FoundCourses, FoundLanguage } from "./found-courses";
-import { ShelfLink } from "./shelf-link";
+import { LanguageTile } from "./shelf-link";
 import { SHELF_GRID_CLASS } from "./shelf-tile";
 
 const PAUSE_MS = 350;
@@ -73,18 +75,20 @@ function useLibrarySearch(company: string) {
 
 export function LibrarySearch({
   company,
+  cost,
   mayGive,
   opensOn = null,
   today,
 }: {
   company: string;
+  cost: WritingCost;
   mayGive: boolean;
   opensOn?: SupportedLocale | null;
   today: Date;
 }) {
   const t = useExtracted();
   const nameOf = useLanguageName();
-  const shelves = useShelves();
+  const { languages } = useShelfKinds();
   const input = useRef<HTMLInputElement>(null);
   const { asked, found, search, words } = useLibrarySearch(company);
   const [taken, setTaken] = useState<SupportedLocale | null>(null);
@@ -140,21 +144,22 @@ export function LibrarySearch({
             ))}
         </div>
       ) : (
-        shelves.map(({ courses, name }) => (
-          <PageSection key={name}>
-            <PageSectionTitle>{name}</PageSectionTitle>
+        <>
+          <PageSection>
+            <PageSectionTitle>{t("Languages")}</PageSectionTitle>
             <div className={SHELF_GRID_CLASS}>
-              {courses.map((course) => (
-                <ShelfLink
+              {languages.map((one) => (
+                <LanguageTile
                   company={company}
-                  course={course}
-                  key={course.name}
-                  onPickLanguage={pickLanguage}
+                  key={one.language}
+                  language={one}
+                  onPick={pickLanguage}
                 />
               ))}
             </div>
           </PageSection>
-        ))
+          <CourseIdeas company={company} cost={cost} />
+        </>
       )}
     </>
   );

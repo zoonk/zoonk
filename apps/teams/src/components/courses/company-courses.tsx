@@ -2,7 +2,7 @@ import { CourseShelf } from "@/components/library/course-shelf";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
 import { PATHS_PATH } from "@/lib/month-paths";
-import { getNotes, getProposals, getTrainings } from "@/lib/my-trainings";
+import { getNotes, getProposals, getTrainings, getWritingCost } from "@/lib/my-trainings";
 import {
   DOCUMENTS_PATH,
   getChangesPath,
@@ -183,7 +183,11 @@ export async function CompanyCourses({
   /** A course opens on how it goes. For whoever only writes, on its lessons. */
   seesProgress: boolean;
 }) {
-  const [t, found] = await Promise.all([getExtracted(), getTrainings(company)]);
+  const [t, found, cost] = await Promise.all([
+    getExtracted(),
+    getTrainings(company),
+    getWritingCost(company),
+  ]);
 
   if (found.status !== "ready") {
     return null;
@@ -251,7 +255,7 @@ export async function CompanyCourses({
           </ListRowLink>
         </ListGroup>
       </PageSection>
-      <CourseShelf company={company} />
+      <CourseShelf company={company} cost={cost.status === "ready" ? cost.data : null} />
     </>
   );
 }
