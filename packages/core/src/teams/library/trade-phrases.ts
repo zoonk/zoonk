@@ -36,6 +36,18 @@ export const TRADE_PHRASES: SubjectPhrases = [
     ],
   ],
   [
+    "childcare",
+    [
+      says(
+        "paediatric first aid",
+        "child ?care",
+        "early years",
+        "nursery (?:nurses?|staff|workers?)",
+      ),
+      saysBoth(["looking after", "safeguarding"], [String.raw`(?:young )?child(?:ren)?`]),
+    ],
+  ],
+  [
     "childrensFirstAid",
     [
       says("lei lucas"),
@@ -90,6 +102,19 @@ export const TRADE_PHRASES: SubjectPhrases = [
     "disabilityAwareness",
     [says("learning disabilit(?:y|ies)", "autis(?:m|tic)", "oliver mcgowan")],
   ],
+  [
+    "careWork",
+    [
+      says(
+        "care (?:staff|workers?|homes?|certificate)",
+        "home care",
+        "domiciliary care",
+        "safeguarding(?: (?:adults|vulnerable adults))?",
+      ),
+    ],
+  ],
+  ["guarding", [says("sia licen[cs]e", "door (?:staff|supervisors?)", "security guards?")]],
+  ["vibration", [says("(?:hand[ -]arm )?vibration", "(?:tools|machines) that shake")]],
   ["asbestos", [says("asbestos")]],
   [
     "bloodAndNeedles",
@@ -139,7 +164,13 @@ export const TRADE_PHRASES: SubjectPhrases = [
   ],
   [
     "electricity",
-    [says("nr-?10", "(?:electricity|electrical safety)", "(?:eletricidade|seguranca eletrica)")],
+    [
+      says(
+        "nr-?10",
+        "(?:electricity|electrical (?:safety|work))",
+        "(?:eletricidade|seguranca eletrica)",
+      ),
+    ],
   ],
   [
     "fuel",
@@ -170,7 +201,8 @@ export const TRADE_PHRASES: SubjectPhrases = [
     "lifting",
     [
       says(
-        "manual handling",
+        "(?:manual|patient) handling",
+        "moving (?:and handling|(?:heavy things and )?people)",
         "heavy lifting",
         "lifting (?:and carrying|in a warehouse|safely)",
         "levantar (?:y cargar |e carregar )?(?:cargas|pesos?)",

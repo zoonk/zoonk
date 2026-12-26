@@ -42,6 +42,9 @@ describe(listLawSubjects, () => {
     ["manipulador de alimentos", "food"],
     ["primeros auxilios", "firstAid"],
     ["COSHH", "chemicals"],
+    ["moving and handling", "lifting"],
+    ["safeguarding adults", "careWork"],
+    ["paediatric first aid", "childcare"],
   ])("hears what “%s” is about", (words, subject) => {
     expect(listLawSubjects(words)).toContain(subject);
   });

@@ -113,6 +113,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
       says(
         "nr-?12",
         "machine(?:ry|s)? safety",
+        "machines,? (?:and )?tools(?: and ladders)?",
         "seguranca (?:em|com|de|das|nas) maquinas",
         "(?:operar|usar) (?:as )?maquinas(?: com seguranca)?",
         "(?:repairing machines(?: safely)?|lock-?out(?:[ /-]?tag-?out)?)",
@@ -168,6 +169,7 @@ export const SAFETY_PHRASES: SubjectPhrases = [
         "(?:basic )?safety (?:in|on) (?:the )?construction(?: sites?)?",
         "construction (?:site )?safety",
         "safety on a building site",
+        "building sites?",
         "seguridad en (?:la obra|la construccion|obras?)",
         "seguranca (?:basica )?(?:na|em|de) (?:construcao(?: civil)?|obras?)",
       ),
