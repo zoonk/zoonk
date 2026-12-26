@@ -6,8 +6,10 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
 import { type CompanySite } from "@zoonk/core/teams/company/read-company-site";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { redirect, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -64,6 +66,8 @@ function getFirstStep({ listed, opened }: CompanyStart, kept: KeptCompany | null
 
 type Props = {
   backHref: string;
+  /** One they run already, for whoever didn't ask for another. */
+  company: string | null;
   language: SupportedLocale;
   need: string | null;
   place: Place;
@@ -76,16 +80,30 @@ type Props = {
  */
 export function NewCompany(props: Props) {
   const { owner } = props.start;
+  const locale = useAppLocale();
+  // As the page was opened: the one being made right now is led to by its last step.
+  const company = useFirstValue(props.company);
 
   const isKept = useBrowserValue(
     () => readKeptCompany(owner) !== null,
     () => false,
   );
 
+  if (company) {
+    return redirect({ href: getCompanyPath(company), locale });
+  }
+
   return <Steps key={isKept ? "kept" : "new"} {...props} isKept={isKept} />;
 }
 
-function Steps({ backHref, isKept, language, need, place, start }: Props & { isKept: boolean }) {
+function Steps({
+  backHref,
+  isKept,
+  language,
+  need,
+  place,
+  start,
+}: Omit<Props, "company"> & { isKept: boolean }) {
   const router = useRouter();
   const [kept, setKept] = useState(() => (isKept ? readKeptCompany(start.owner) : null));
   const [step, setStep] = useState<Step>(() => getFirstStep(start, kept));
@@ -118,7 +136,8 @@ function Steps({ backHref, isKept, language, need, place, start }: Props & { isK
 
     forgetCompany();
     carryNeed(given?.need ?? "");
-    router.push(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
+    // Nothing here is asked again, so Back doesn't lead to it.
+    router.replace(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
   };
 
   const toEmail = () => {

@@ -1,7 +1,8 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { NewCompany } from "@/components/company/new-company";
 import { StepPage } from "@/components/steps/step-page";
-import { MY_COMPANY_PATH, NEW_COMPANY_PATH } from "@/lib/company-paths";
+import { MY_COMPANY_PATH, NEW_COMPANY_PATH, isForAnother } from "@/lib/company-paths";
+import { findGivingCompany } from "@/lib/giving-company";
 import { getRequestPlace } from "@/lib/request-place";
 import { NEED_PARAM, START_PATH, type SitePath } from "@/lib/site-paths";
 import { getVisit } from "@/lib/visit";
@@ -36,13 +37,14 @@ function getWayBack({ hasCompany, need }: { hasCompany: boolean; need: string | 
 }
 
 async function Start({ searchParams }: Pick<Props, "searchParams">) {
-  const [query, start, place, locale, visit, mine] = await Promise.all([
+  const [query, start, place, locale, visit, mine, running] = await Promise.all([
     searchParams,
     getCompanyStart(),
     getRequestPlace(),
     getAppLocale(),
     getVisit(),
     getMyCompanies(),
+    findGivingCompany(),
   ]);
 
   const typed = query[NEED_PARAM];
@@ -57,6 +59,7 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
     <FreshVisit>
       <NewCompany
         backHref={getWayBack({ hasCompany: Boolean(mine?.companies.length), need })}
+        company={isForAnother(query) || start.listed.length > 0 ? null : running}
         language={locale}
         need={need}
         place={place}
