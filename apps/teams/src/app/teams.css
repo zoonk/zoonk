@@ -362,6 +362,13 @@
   flex-direction: column;
   gap: calc(88 * var(--u));
 
+  & .teams-laws-reach {
+    max-width: 44ch;
+    font-size: 19px;
+    line-height: 28px;
+    text-wrap: pretty;
+  }
+
   & section {
     display: grid;
     grid-template-columns: 5fr 7fr;

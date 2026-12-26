@@ -2,16 +2,24 @@ import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { type RequirementFacts, decideReach, pickClause } from "./applies-to";
 import { LEGAL_PROMISES } from "./legal-promises";
-import { inPersonRequirementSchema, requirementSchema } from "./requirement-schema";
+import { lawWithoutCourseSchema, requirementSchema } from "./requirement-schema";
 import { findRequirement, hasLessons, lawCards } from "./requirements";
 
 const requirements = lawCards.filter((card) => hasLessons(card));
 
-/** DGUV is the body of Germany's statutory accident insurers, whose safety rules bind companies. */
+/**
+ * DGUV is the body of Germany's statutory accident insurers, whose safety rules bind companies, and Lisbon's district
+ * public prosecutor keeps Portugal's laws up to date.
+ */
 const EUROPEAN_HOSTS = [
   "aepd.es",
   "agence-francaise-anticorruption.gouv.fr",
   "antidiskriminierungsstelle.gov.de",
+  "code.travail.gouv.fr",
+  "entreprendre.service-public.gouv.fr",
+  "gazzettaufficiale.it",
+  "pgdlisboa.pt",
+  "statoregioni.it",
   "boe.es",
   "dguv.de",
   "diariodarepublica.pt",
@@ -33,7 +41,9 @@ const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
   DE: EUROPEAN_HOSTS,
   ES: EUROPEAN_HOSTS,
   EU: EUROPEAN_HOSTS,
+  FR: EUROPEAN_HOSTS,
   GB: ["acas.org.uk", "gov.uk", "nhs.uk"],
+  PT: EUROPEAN_HOSTS,
   US: ["gov", "pcisecuritystandards.org"],
 };
 
@@ -79,7 +89,7 @@ describe("requirement cards", () => {
   });
 
   it.each(lawCards)("$id follows the format", (card) => {
-    const schema = hasLessons(card) ? requirementSchema : inPersonRequirementSchema;
+    const schema = hasLessons(card) ? requirementSchema : lawWithoutCourseSchema;
 
     expect(schema.safeParse(card).error).toBeUndefined();
   });

@@ -56,16 +56,16 @@ function useQuestionWords(question: Question): { detail?: string; question: stri
   if (question.kind === "region") {
     return {
       question:
-        question.country === "US"
+        question.country === "GB"
           ? t({
-              description:
-                "A question to a company in the United States, whose states have laws of their own.",
-              message: "Which state do you work in?",
-            })
-          : t({
               description:
                 "A question to a company in the United Kingdom, whose nations have laws of their own.",
               message: "Which nation do you work in?",
+            })
+          : t({
+              description:
+                "A question to a company in the United States or Brazil, whose states have laws of their own.",
+              message: "Which state do you work in?",
             }),
     };
   }

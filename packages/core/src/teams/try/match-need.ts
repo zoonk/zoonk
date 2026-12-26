@@ -1,5 +1,6 @@
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { decideReach } from "../../requirements/applies-to";
+import { listNearSubjects } from "../../requirements/company-laws";
 import { type LawCard, type RequirementPlace } from "../../requirements/requirement-contract";
 import { hasLessons, lawCards } from "../../requirements/requirements";
 import { isTheirOwn, listLawSubjects, toPlainWords } from "../library/law-words";
@@ -106,13 +107,17 @@ export function matchNeed(asked: Asked): Matched | null {
     return { kind: "practice", readyId: talk[0] };
   }
 
-  const [card] = listLawSubjects(asked.need, { isSure: true }).flatMap(
-    (subject) =>
-      pickCard(
-        lawCards.filter((one) => one.subject === subject && rankIn(asked.place, one) < REACHES.no),
-        asked,
-      ) ?? [],
-  );
+  const [card] = listLawSubjects(asked.need, { isSure: true })
+    .flatMap((subject) => listNearSubjects(subject))
+    .flatMap(
+      (subject) =>
+        pickCard(
+          lawCards.filter(
+            (one) => one.subject === subject && rankIn(asked.place, one) < REACHES.no,
+          ),
+          asked,
+        ) ?? [],
+    );
 
   return card ? { cardId: card.id, kind: "law" } : null;
 }

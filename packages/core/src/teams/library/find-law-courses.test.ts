@@ -15,10 +15,18 @@ vi.mock("@zoonk/ai/tasks/teams/sort-team-need", () => ({ sortTeamNeed: vi.fn() }
 const NEED = "higiene na padaria";
 const FOOD = "br-food";
 const TITLE = "Manipulação de alimentos";
+const RESPECT = "es-sexual-violence";
+const HYGIENE = "eu-food";
 
 async function makeBakery(): Promise<TeamsWorld> {
   const world = await makeTeamsWorld();
   await world.db.update(tables.teamsCompanies).set({ country: "BR", languages: ["pt"] });
+  return world;
+}
+
+async function makeTapasBar(): Promise<TeamsWorld> {
+  const world = await makeTeamsWorld();
+  await world.db.update(tables.teamsCompanies).set({ country: "ES", languages: ["es"] });
   return world;
 }
 
@@ -36,7 +44,7 @@ const sort = (world: TeamsWorld, as: "maya" | "writer", words = NEED) =>
 
 describe("a course on a law, for whoever types what they need in their own words", () => {
   beforeAll(async () => {
-    await writeOurTrainings(FOOD);
+    await writeOurTrainings(FOOD, RESPECT);
   });
 
   beforeEach(() => {
@@ -58,7 +66,10 @@ describe("a course on a law, for whoever types what they need in their own words
       searchCompany({ company: world.address, search: "higiene" }),
     );
 
-    expect(everything?.required).toStrictEqual([{ cardId: FOOD, id: null, title: TITLE }]);
+    expect(everything?.required).toStrictEqual([
+      { cardId: FOOD, id: null, taught: "here", title: TITLE },
+    ]);
+
     expect(sortTeamNeed).not.toHaveBeenCalled();
   });
 
@@ -80,6 +91,42 @@ describe("a course on a law, for whoever types what they need in their own words
     );
 
     expect(everything?.required).toMatchObject([{ id: trainingId }]);
+  });
+
+  it("answers to what people call it, where the place's own law calls it something else", async () => {
+    const world = await makeTapasBar();
+
+    await expect(search(world, "maya", "acoso")).resolves.toMatchObject([
+      { cardId: RESPECT, taught: "here" },
+    ]);
+
+    await expect(sort(world, "maya", "acoso")).resolves.toMatchObject({
+      data: { law: { cardId: RESPECT }, way: "law" },
+    });
+
+    expect(sortTeamNeed).not.toHaveBeenCalled();
+  });
+
+  it("says a law is there when we have no course on it, and never opens on that one by itself", async () => {
+    const world = await makeTapasBar();
+
+    vi.mocked(sortTeamNeed).mockResolvedValue({
+      data: { chapters: [], language: null, law: null, title: "Higiene", way: "new" },
+    } as unknown as Awaited<ReturnType<typeof sortTeamNeed>>);
+
+    await expect(search(world, "maya", "higiene alimentaria")).resolves.toMatchObject([
+      { cardId: HYGIENE, lessons: null, taught: "noCourse" },
+    ]);
+
+    const everything = await world.as("maya", () =>
+      searchCompany({ company: world.address, search: "higiene alimentaria" }),
+    );
+
+    expect(everything?.required).toMatchObject([{ cardId: HYGIENE, taught: "noCourse" }]);
+
+    await expect(sort(world, "maya", "higiene alimentaria")).resolves.toMatchObject({
+      data: { law: null },
+    });
   });
 
   it("is what the first day opens on, set up already or not", async () => {

@@ -1,3 +1,4 @@
+import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawPlaceName, usePlaceNames } from "@/components/laws/law-words";
 import { listLawsByPlace, readWords } from "@/lib/laws";
 import {
@@ -7,7 +8,7 @@ import {
   withFrom,
 } from "@/lib/required-paths";
 import { getWayTaught } from "@zoonk/core/requirements/course-hours";
-import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { type LawCard, type RequirementPlace } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
 import { type readLawList } from "@zoonk/core/teams/required/law-list";
 import {
@@ -147,12 +148,20 @@ function MaybeLaws({
   );
 }
 
+/** What can be given today comes first, and what the company records from elsewhere after. */
+function sortByCourse<Row extends { law: Law }>(rows: readonly Row[]): Row[] {
+  return rows.toSorted(
+    (one, other) => Number(other.law.taught === "here") - Number(one.law.taught === "here"),
+  );
+}
+
 function HereLaws({
   company,
   laws,
   name,
+  place,
   question,
-}: { company: string; name: string } & Pick<List, "laws" | "question">) {
+}: { company: string; name: string; place: RequirementPlace } & Pick<List, "laws" | "question">) {
   const t = useExtracted();
   const cards = laws.map((law) => ({ card: findLawCard(law.cardId), law }));
   const sure = cards.filter(({ law }) => !law.isUnsure);
@@ -164,9 +173,10 @@ function HereLaws({
 
   return (
     <>
+      <LawCoverage cards={cards.flatMap(({ card }) => card ?? [])} name={name} place={place} />
       <LawGroup
         company={company}
-        laws={ready.filter(({ law }) => law.isOrdered)}
+        laws={sortByCourse(ready.filter(({ law }) => law.isOrdered))}
         title={t({
           description:
             "Over the trainings laws ask for in a place. {place} is a country, a state or a city, such as New York or Brazil.",
@@ -247,7 +257,13 @@ export function LawLibrary({
       </PageTabs>
       <div className="flex flex-col gap-7">
         {shown === "here" ? (
-          <HereLaws company={company} laws={laws} name={name} question={question} />
+          <HereLaws
+            company={company}
+            laws={laws}
+            name={name}
+            place={{ country, ...(region && { region }) }}
+            question={question}
+          />
         ) : (
           <AllLaws company={company} laws={laws} />
         )}

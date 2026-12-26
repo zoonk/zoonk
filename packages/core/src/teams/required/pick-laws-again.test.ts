@@ -93,9 +93,10 @@ describe("a law's course picked before the company's place was known", () => {
       kind: "lawPage",
     });
 
+    // Its law asks for a course we haven't written, and that page says so.
     await expect(bring(california, OTHERS)).resolves.toStrictEqual({
-      kind: "need",
-      need: "harassment training",
+      cardId: "us-harassment-california",
+      kind: "lawPage",
     });
   });
 

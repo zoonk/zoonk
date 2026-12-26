@@ -2,6 +2,7 @@
 
 import { Give } from "@/components/give/give";
 import { useLanguageName } from "@/components/given/given-title";
+import { useNoCourseLabel } from "@/components/required/no-course";
 import { type FoundInLibrary } from "@/lib/actions/library-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLibraryCoursePath } from "@/lib/library-paths";
@@ -76,6 +77,8 @@ export function FoundCourses({
 }) {
   const t = useExtracted();
 
+  const noCourse = useNoCourseLabel();
+
   const toLessons = (count: number) =>
     t("{count, plural, one {# lesson} other {# lessons}}", { count });
 
@@ -90,7 +93,9 @@ export function FoundCourses({
             <ListRowContent>
               <ListRowTitle>{law.title}</ListRowTitle>
             </ListRowContent>
-            <ListRowTrailing>{toLessons(law.lessons)}</ListRowTrailing>
+            <ListRowTrailing>
+              {law.taught === "here" ? law.lessons && toLessons(law.lessons) : noCourse(law.taught)}
+            </ListRowTrailing>
           </ListRowLink>
         ))}
         {courses.map(({ chapter, chapterId, chapters, id, title }) => (

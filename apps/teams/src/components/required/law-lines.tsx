@@ -56,8 +56,16 @@ function LawLine({ line: { detail, href, number, title }, note }: { line: Line; 
 function useLawTitle(): (card: LawCard) => string {
   const t = useExtracted();
 
-  return ({ basis }) =>
-    basis === "law"
+  return ({ basis }) => {
+    if (basis === "maybe") {
+      return t({
+        description:
+          "Over what a training covers where some places order it by law, when we don't know if this one does.",
+        message: "What it usually covers",
+      });
+    }
+
+    return basis === "law"
       ? t({
           description: "Over the questions about one law on training.",
           message: "What the law asks",
@@ -67,6 +75,7 @@ function useLawTitle(): (card: LawCard) => string {
             "Over the questions about a training that official guides speak of and no law orders for everybody.",
           message: "What the guides say",
         });
+  };
 }
 
 /**

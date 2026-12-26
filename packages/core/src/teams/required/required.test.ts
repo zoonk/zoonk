@@ -91,10 +91,16 @@ describe("what the law asks of a company", () => {
 
     expect(next.question).toStrictEqual({ fact: "handlesHealthRecords", kind: "company" });
 
-    await get(world, {
-      capability: answerLawQuestion,
-      sent: { answer: { key: "company:handlesHealthRecords", kind: "skipped" } },
-    });
+    const facts = ["handlesHealthRecords", "hasExtinguishers", "farFromHospital"];
+
+    await facts.reduce<Promise<unknown>>(async (before, fact) => {
+      await before;
+
+      return get(world, {
+        capability: answerLawQuestion,
+        sent: { answer: { key: `company:${fact}`, kind: "skipped" } },
+      });
+    }, Promise.resolve());
 
     const last = await get(world, {
       capability: answerLawQuestion,

@@ -6,6 +6,7 @@ import { findCompanyId } from "../access/find-company";
 import { matching } from "../access/matching";
 import { changeTeams, readTeams } from "../access/run-teams-capability";
 import { getTeamsActor } from "../access/teams-actor";
+import { type WayHere } from "../required/_utils/way-taught";
 import { seeLaw } from "../required/see-law";
 import { setUpLaws } from "../required/set-up-laws";
 import { takeLibraryCourse } from "../trainings/take-library-course";
@@ -79,6 +80,9 @@ function isSameScene(ran: unknown, page: unknown): boolean {
   return title !== null && title === readTitle(page);
 }
 
+/** With no course to give, the law's own page says so before anything goes on the company's list. */
+const NOT_OURS_YET: ReadonlySet<WayHere> = new Set(["noCourse", "soon"]);
+
 /**
  * What a visitor picked was for a place we guessed, so it's picked again for the company's own. The law's page
  * asks for its state while that could change it, and says so while we're still writing the right one. Null:
@@ -99,7 +103,7 @@ async function bringLaw({
 
   const { asksRegionOf, isCityMissing, notForHere, taught } = seen.data;
 
-  if (asksRegionOf !== null || isCityMissing || (!notForHere && taught === "soon")) {
+  if (asksRegionOf !== null || isCityMissing || (!notForHere && NOT_OURS_YET.has(taught))) {
     return { cardId, kind: "lawPage" };
   }
 

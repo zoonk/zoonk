@@ -3,6 +3,7 @@ import { type LawCard } from "../../requirements/requirement-contract";
 import { CONDUCT_PHRASES } from "./conduct-phrases";
 import { SAFETY_PHRASES } from "./safety-phrases";
 import { says } from "./says";
+import { TRADE_PHRASES } from "./trade-phrases";
 
 type Subject = LawCard["subject"];
 
@@ -25,7 +26,7 @@ export function toPlainWords(text: string): string {
  * included. A phrase is here when it's about that course wherever it shows up. What a course may only touch, such as
  * "safety" alone, isn't.
  */
-const LAW_PHRASES = [...CONDUCT_PHRASES, ...SAFETY_PHRASES];
+const LAW_PHRASES = [...TRADE_PHRASES, ...CONDUCT_PHRASES, ...SAFETY_PHRASES];
 
 /**
  * Words that name the company's own way, rule or product. Then nothing ready teaches it, and somebody has to read the
