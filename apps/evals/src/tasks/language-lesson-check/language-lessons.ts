@@ -4,6 +4,7 @@ import { type LanguageLessonCheckInput } from "./test-cases";
 const italianGreetings: LanguageLessonCheckInput = {
   lesson: {
     conversation: null,
+    description: "Diga bom dia e boa noite e pergunte, com educação, como a pessoa está",
     patternTable: null,
     practice: [
       {
@@ -120,6 +121,7 @@ const italianGreetings: LanguageLessonCheckInput = {
 const spanishSlowly: LanguageLessonCheckInput = {
   lesson: {
     conversation: null,
+    description: "Ask a stranger to slow down or say it again",
     patternTable: null,
     practice: [
       {
@@ -238,6 +240,7 @@ const spanishSlowly: LanguageLessonCheckInput = {
 const englishIntroductions: LanguageLessonCheckInput = {
   lesson: {
     conversation: null,
+    description: "Apresente-se: diga seu nome e de onde você é",
     patternTable: null,
     practice: [
       {
@@ -357,6 +360,7 @@ const englishIntroductions: LanguageLessonCheckInput = {
 const italianPastWeather: LanguageLessonCheckInput = {
   lesson: {
     conversation: null,
+    description: "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
     patternTable: null,
     practice: [
       {
@@ -473,6 +477,7 @@ const italianPastWeather: LanguageLessonCheckInput = {
 const italianFurniture: LanguageLessonCheckInput = {
   lesson: {
     conversation: null,
+    description: "Diga onde estão móveis e objetos da casa: em cima ou embaixo",
     patternTable: null,
     practice: [
       {
@@ -588,6 +593,7 @@ const italianFurniture: LanguageLessonCheckInput = {
 const swedishNames: LanguageLessonCheckInput = {
   lesson: {
     conversation: null,
+    description: "Give your name with “heter” and ask for someone else's",
     patternTable: null,
     practice: [
       {

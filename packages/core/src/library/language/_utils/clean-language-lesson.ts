@@ -317,6 +317,7 @@ export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonCont
 
   return {
     ...cleanLanguageActivities(content, targetLanguage),
+    description: cleanPlainLine(content.description),
     practice: cleanPractice(content),
     sentences: cleanSentences(input),
     summary: content.summary.map(cleanProse).filter(Boolean),

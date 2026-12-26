@@ -1,12 +1,19 @@
 import { type TestCase } from "@/lib/types";
 import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
+import { DUTCH_LESSONS } from "../language-lesson-check/dutch-lessons";
 
 export type LanguageLessonInput = Omit<
   LanguageLessonParams,
   "analytics" | "model" | "reasoning" | "useFallback"
 >;
 
-export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
+/**
+ * `outlinePhrases`: what the outline's description names, which the lesson's own may name only when
+ * the lesson teaches it.
+ */
+export type LanguageLessonExpected = { outlinePhrases: string[] };
+
+export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[] = [
   {
     expectations: `Teach the standalone verbs "update" (atualizar), "address" (abordar) and "lead" (liderar). Each needs readingIpa. Check second-syllable stress in up-DATE and a-DRESS and the vowel in LEED. Reject missing readings, noun stress or the vowel in LED. The guide and sentences must match. Ordinary words such as "team" take null.`,
     id: "pt-en-reading-team",
@@ -775,6 +782,66 @@ export const TEST_CASES: TestCase<unknown, LanguageLessonInput>[] = [
       targetLanguage: "fr",
       unitCanDos: ["Qualify agreement with a proposed deadline and secure a concession on scope."],
       unitTitle: "Negotiating terms",
+    },
+  },
+  {
+    expectations:
+      "The description says what the learner will be able to do, in plain words of their language, and names nothing the lesson doesn't teach: the outline's names the informal question, and strangers use the polite one.",
+    expected: { outlinePhrases: ["kun je"] },
+    id: "en-nl-description-asking-to-repeat",
+    origin: "production",
+    userInput: DUTCH_LESSONS.askingToRepeat.writer,
+  },
+  {
+    expectations:
+      "The description says what the learner will be able to do, in plain words of their language, and names nothing the lesson doesn't teach: the outline's names the informal question, and strangers use the polite one.",
+    expected: { outlinePhrases: ["waar kom je vandaan", "kom je"] },
+    id: "en-nl-description-saying-origin",
+    origin: "production",
+    userInput: DUTCH_LESSONS.sayingOrigin.writer,
+  },
+  {
+    expectations:
+      "The description says what the learner will be able to do, in plain words of their language, and names nothing the lesson doesn't teach: the outline's names the informal question, and strangers use the polite one.",
+    expected: { outlinePhrases: ["a qué te dedicas"] },
+    id: "en-es-description-occupations",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Ask and say what someone does for work",
+      lessonDescription:
+        "A qué te dedicas and simple occupation words help people talk about work.",
+      lessonTitle: "Occupations in conversation",
+      level: "A1–A2",
+      targetLanguage: "es",
+      unitCanDos: [
+        "Exchange basic information about age, work, and study",
+        "Identify colleagues and people from school",
+        "Give and request the spelling of a name",
+      ],
+      unitTitle: "Personal details in conversation",
+    },
+  },
+  {
+    expectations:
+      "The description says what the learner will be able to do, in plain words of their language, and names nothing the lesson doesn't teach: the outline's names one example sentence, and the lesson may teach others.",
+    expected: { outlinePhrases: ["it leaks when I turn it on", "it leaks"] },
+    id: "pt-en-description-household-fault",
+    origin: "production",
+    userInput: {
+      knownWords: [],
+      learnerLanguage: "pt",
+      lessonCanDo: "Descrever em inglês em que situação um defeito aparece",
+      lessonDescription: "It leaks when I turn it on informa em que situação o defeito aparece.",
+      lessonTitle: "Condições em que um defeito aparece",
+      level: "A1–A2",
+      targetLanguage: "en",
+      unitCanDos: [
+        "Descrever as condições de um defeito",
+        "Esclarecer custos e acompanhar um reparo",
+      ],
+      unitTitle: "Acompanhamento de reparos domésticos",
     },
   },
 ];

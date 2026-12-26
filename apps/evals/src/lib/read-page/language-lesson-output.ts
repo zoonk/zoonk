@@ -180,6 +180,9 @@ function section(key: string, label: string, body: Html): Section {
 
 function lessonSections(lesson: Lesson, targetLanguage: string): Section[] {
   return [
+    lesson.description
+      ? section("description", "Description", html`<p>${lesson.description}</p>`)
+      : null,
     section("words", `Words · ${lesson.words.length}`, words(lesson)),
     section("sentences", `Sentences · ${lesson.sentences.length}`, sentences(lesson)),
     section("tip", "Tip", tip(lesson)),
