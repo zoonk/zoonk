@@ -2,6 +2,7 @@ import { isPlanConflictError } from "@zoonk/core/plans/plan-conflict";
 import { isInputRangeError } from "@zoonk/core/plans/target-date-range";
 import { reportFailure } from "@zoonk/utils/logger";
 import { unstable_rethrow } from "next/navigation";
+import { after } from "next/server";
 import {
   errors,
   getServerErrorCause,
@@ -81,6 +82,16 @@ export function withApiErrorBoundary<TArguments extends unknown[]>(
       });
     }
 
+    if (
+      process.env.VERCEL_TARGET_ENV === "preview" &&
+      process.env.DATABASE_URL?.includes("/cold_reads?") &&
+      response.ok &&
+      isQuery(args) &&
+      readRequest(args)?.headers.has("x-benchmark-repeat")
+    ) {
+      // Retire this isolated preview worker after the warm control, never during the timed start.
+      after(() => new Promise<void>(() => setTimeout(() => process.exit(0), 500)));
+    }
     return response;
   };
 }
