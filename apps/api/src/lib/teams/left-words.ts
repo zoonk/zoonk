@@ -24,8 +24,8 @@ export async function writeLeft({
         description:
           "Email to somebody who leaves a company, over a button that opens their certificates. {company} deletes its copies when it wants to, and theirs go with them.",
         message:
-          "They open here for as long as {company} keeps them. Save them, and they stay with you.",
-        values: { company: company.name },
+          "{count, plural, one {Your certificate opens here for as long as {company} keeps it. Save it, and it stays with you.} other {Your certificates open here for as long as {company} keeps them. Save them, and they stay with you.}}",
+        values: { company: company.name, count: certificates },
       }),
     ],
     subject: t({
