@@ -3,7 +3,7 @@ import { extname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ListTooLongError } from "../../../library/data-tables/whole-tables";
 import { DOCX_CONTENT_TYPE, PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
-import { makeDocument, makePdf } from "../../_test-utils/make-document";
+import { makeDocument } from "../../_test-utils/make-document";
 import { WORKBOOK_TYPE, makeWorkbook } from "../../_test-utils/make-workbook";
 import { type KnownPerson } from "./find-change";
 import { planList } from "./plan-list";
@@ -91,7 +91,7 @@ describe("reading a list of people", () => {
       const bytes = new Uint8Array(encoding === "utf-16be" ? file.swap16() : file);
 
       await expect(readFileRows({ bytes, contentType: "text/plain" })).resolves.toStrictEqual({
-        isPart: false,
+        isWhole: true,
         sheets: [{ name: null, rows: people }],
       });
     },
@@ -247,7 +247,7 @@ describe("reading a list of people", () => {
     expect(planList({ known: [], listed: await readList(line) })).toMatchObject({
       added: [{ name: "Bea Morgan", teams: ["Shops"] }],
       newTeams: [{ lines: ["0"], name: "Shops" }],
-      unread: { hasColumns: false, hasPictures: false, words: [] },
+      unread: { hasColumns: false, words: [] },
     });
 
     const mixed = await readList(
@@ -297,7 +297,7 @@ describe("reading a list of people", () => {
     ]);
 
     expect(newTeams.map((made) => made.name)).toStrictEqual([team]);
-    expect(unread).toStrictEqual({ hasColumns: false, hasPictures: false, words: [] });
+    expect(unread).toStrictEqual({ hasColumns: false, words: [] });
   });
 
   it("reads a sheet about training as its people alone: no title, no header and no note is anybody", async () => {
@@ -501,15 +501,19 @@ describe("reading a list of people", () => {
       missing: [{ id: "ada" }],
       unread: { words: ["Notes", "Leo Martins"] },
     });
-
-    // Some of its pages were pictures.
-    expect(planList({ known: [ada, leo], ...dropped, isPart: true })).toMatchObject({
-      missing: [],
-      unread: { hasPictures: true },
-    });
   });
 
-  it("reads the lines around a table of a document too, and knows a page with nothing written on it", async () => {
+  it.each(["scan-with-number.pdf", "picture.docx", "people.pdf", "people.docx"])(
+    "never says who isn't in a document, which may name them in a picture: %s",
+    async (name) => {
+      const dropped = read(foundFile(await readFileRows(await openFixture(name))));
+
+      expect(dropped.listed.length).toBeGreaterThan(0);
+      expect(planList({ known: [ada, leo], ...dropped }).missing).toStrictEqual([]);
+    },
+  );
+
+  it("reads the lines around a table of a document too", async () => {
     const table = [
       ["Nina Park", "nina@finch.example"],
       ["Bo Lee", "bo@finch.example"],
@@ -525,13 +529,6 @@ describe("reading a list of people", () => {
 
     expect(plan.added.map(({ name }) => name)).toStrictEqual(["Nina Park", "Bo Lee"]);
     expect(plan).toMatchObject({ missing: [], unread: { words: ["Our people", "Joined since:"] } });
-
-    await expect(
-      readFileRows({
-        bytes: makePdf(["(Nina Park nina@finch.example) Tj", ""]),
-        contentType: PDF_CONTENT_TYPE,
-      }),
-    ).resolves.toMatchObject({ isPart: true });
   });
 
   it("finds nobody in a file about something else", async () => {

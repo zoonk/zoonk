@@ -176,51 +176,93 @@ describe("the dates of a law whose schedule was corrected", () => {
 });
 
 describe("the dates of a law in a company that corrects its state", () => {
-  it("are the ones the law has there", async () => {
-    const world = await makeTeamsWorld();
-    await world.db.update(tables.teamsCompanies).set({ region: "CA" });
+  it.each([[], ["NY"], [null], ["NY", "CA", "TX"]])(
+    "are the ones the law has there, whatever was saved in between: %s",
+    async (...between) => {
+      const world = await makeTeamsWorld();
+      const { organizationId } = world;
+      await world.db.update(tables.teamsCompanies).set({ region: "CA" });
 
-    const { id: trainingId } = await get(world, { capability: addLaw, sent: { cardId: ALCOHOL } });
+      const { id: trainingId } = await get(world, {
+        capability: addLaw,
+        sent: { cardId: ALCOHOL },
+      });
 
-    const personId = world.people.carla.id;
-    const nextInCalifornia = addDays(TODAY, 9);
+      const personId = world.people.carla.id;
+      const nextInCalifornia = addDays(TODAY, 7);
 
-    await get(world, {
-      capability: recordTaught,
-      sent: {
-        at: "Fresno",
-        by: "Sam Okafor",
-        day: toIsoDay(addMonths(nextInCalifornia, -36)),
-        personIds: [personId],
-        trainingId,
-      },
-    });
+      await get(world, {
+        capability: recordTaught,
+        sent: {
+          at: "Fresno",
+          by: "Sam Okafor",
+          day: toIsoDay(addMonths(nextInCalifornia, -36)),
+          personIds: [personId],
+          trainingId,
+        },
+      });
 
-    await world.db
-      .update(tables.teamsTrainings)
-      .set({ state: "ready" })
-      .where(eq(tables.teamsTrainings.id, trainingId));
+      await world.db
+        .update(tables.teamsTrainings)
+        .set({ state: "ready" })
+        .where(eq(tables.teamsTrainings.id, trainingId));
+
+      const wake = () => renew({ now: new Date(), organizationId, personIds: [personId] });
+
+      const move = async (region: string | null) => {
+        await get(world, { capability: changeCompanySettings, sent: { region } });
+        await wake();
+      };
+
+      const read = () =>
+        world.db.query.teamsAssignments.findFirst({
+          columns: { everyMonths: true },
+          where: { trainingId },
+          with: { works: { columns: { dueOn: true }, where: { doneOn: { isNull: true } } } },
+        });
+
+      await wake();
+      const inCalifornia = { everyMonths: 36, works: [{ dueOn: nextInCalifornia }] };
+
+      await expect(read()).resolves.toStrictEqual(inCalifornia);
+
+      const now = new Date(addDays(nextInCalifornia, -2).getTime() + 15 * 60 * 60 * 1000);
+      await oweReminders({ now, organizationId });
+
+      const reminder = foundRow(
+        await world.db.query.teamsMessages.findFirst({ where: { kind: "dueSoon", personId } }),
+      );
+
+      for (const region of between) {
+        // oxlint-disable-next-line no-await-in-loop -- One answer after another, as somebody gives them.
+        await move(region);
+      }
+
+      await move("WA");
+
+      await expect(read()).resolves.toStrictEqual({ everyMonths: 60, works: [] });
+      await expect(readDue(world, personId)).resolves.toStrictEqual([]);
+      await expect(takeMessage({ id: reminder.id, now })).resolves.toBeNull();
+
+      await move("CA");
+
+      await expect(read()).resolves.toStrictEqual(inCalifornia);
+    },
+  );
+
+  it("go where no law there says one", async () => {
+    const { personId, readOpen, teach, world } = await setUp(SHOPS, { schedule: "large" });
+    await teach();
+
+    await expect(readOpen()).resolves.toHaveLength(1);
+
+    await get(world, { capability: changeCompanySettings, sent: { region: "OH" } });
+
+    await expect(readOpen()).resolves.toStrictEqual([]);
 
     const { organizationId } = world;
     await renew({ now: new Date(), organizationId, personIds: [personId] });
 
-    const read = () =>
-      world.db.query.teamsAssignments.findFirst({
-        columns: { everyMonths: true },
-        where: { trainingId },
-        with: { works: { columns: { dueOn: true }, where: { doneOn: { isNull: true } } } },
-      });
-
-    const inCalifornia = { everyMonths: 36, works: [{ dueOn: nextInCalifornia }] };
-
-    await expect(read()).resolves.toStrictEqual(inCalifornia);
-
-    await get(world, { capability: changeCompanySettings, sent: { region: "WA" } });
-
-    await expect(read()).resolves.toStrictEqual({ everyMonths: 60, works: [] });
-
-    await get(world, { capability: changeCompanySettings, sent: { region: "CA" } });
-
-    await expect(read()).resolves.toStrictEqual(inCalifornia);
+    await expect(readOpen()).resolves.toStrictEqual([]);
   });
 });

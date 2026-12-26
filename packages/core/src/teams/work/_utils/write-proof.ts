@@ -13,7 +13,6 @@ import { findRoundEnd, getClock } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type LawReader } from "../../../requirements/where";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { toLawRead } from "../../required/law-reader";
 import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
@@ -107,7 +106,6 @@ export async function writeProof(
       language: work.language,
       lawFields: (card && training.companyFacts) ?? undefined,
       lawGroup: work.lawGroup,
-      lawRead: card && toLawRead(reader),
       minimumMet: least === null || parts.length === 0 ? null : countSeconds(parts) >= least,
       personId: person.id,
       personName: person.name,

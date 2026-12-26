@@ -1,5 +1,6 @@
 import { type TeamsAssignment, type TeamsWork } from "@zoonk/db";
 import { type HeldRow, type MonthRow, type NewPerson } from "../../path/_utils/month-start";
+import { type LawRound } from "../../required/law-reader";
 
 export type PlannedAssignment = Pick<
   TeamsAssignment,
@@ -23,9 +24,9 @@ export type PlannedAssignment = Pick<
   datedOn: Date;
   givenOn: Date;
   groupIds: ReadonlySet<string>;
+  /** What its law says today of when it comes back. Null for a course no law asks for. */
+  law: LawRound | null;
   month: MonthRow | null;
-  /** The month and day its law's own year opens for everybody, where it has one. */
-  season: string | null;
   personIds: ReadonlySet<string>;
 };
 
@@ -48,6 +49,7 @@ export type PlannedWork = Pick<
 
 type PlannedProof = {
   doneOn: Date;
+  isEndGiven: boolean;
   /** Taken here, in an earlier stay. */
   isOurs: boolean;
   lawGroup: string | null;

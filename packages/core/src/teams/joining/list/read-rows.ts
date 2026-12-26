@@ -10,8 +10,8 @@ import { type Rows } from "./cut-header";
 /** Named only when it came from a workbook. `isAside`: the lines around the tables of a document. */
 export type Sheet = { isAside?: boolean; name: string | null; rows: Rows };
 
-/** `isPart`: some of its pages are pictures. */
-export type ReadSheets = { isPart: boolean; sheets: Sheet[] };
+/** `isWhole`: a spreadsheet or a text, which has nothing we can't read. */
+export type ReadSheets = { isWhole: boolean; sheets: Sheet[] };
 
 const LIMITS = { cell: MAX_CELL, columns: MAX_COLUMNS, rows: MAX_ROWS };
 const DELIMITERS = ["\t", ";", ",", "|"] as const;
@@ -143,7 +143,7 @@ async function readLines(lines: readonly string[]): Promise<Sheet[]> {
 
 /** Every sheet somebody sees in a workbook, or every table of another file and what stands around them. */
 async function readDocument(file: ListFile): Promise<ReadSheets> {
-  const { hasEmptyPage, lines, tables } = await readWholeTables(file, LIMITS);
+  const { lines, tables } = await readWholeTables(file, LIMITS);
 
   const seen = tables
     .filter(({ isHidden, rows }) => !isHidden && rows.length > 0)
@@ -153,7 +153,7 @@ async function readDocument(file: ListFile): Promise<ReadSheets> {
   const isAside = seen.length > 0;
 
   return {
-    isPart: hasEmptyPage,
+    isWhole: tables.some(({ name }) => name !== null),
     sheets: [...seen, ...around.map((sheet) => ({ ...sheet, ...(isAside && { isAside }) }))],
   };
 }
@@ -162,7 +162,7 @@ async function readDocument(file: ListFile): Promise<ReadSheets> {
 export async function readFileRows(file: ListFile): Promise<ReadSheets | null> {
   if (TEXT_TYPES.has(file.contentType.split(";")[0] ?? "")) {
     const rows = await readPastedRows(decodeText(file.bytes));
-    return { isPart: false, sheets: [{ name: null, rows }] };
+    return { isWhole: true, sheets: [{ name: null, rows }] };
   }
 
   const { data, error } = await safeAsync(async () => readDocument(file));

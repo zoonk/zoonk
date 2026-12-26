@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { NOTHING_MADE } from "../../joining/_utils/list-contract";
 import { writeToPeople } from "../../results/write-to-people";
 import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
@@ -74,6 +76,18 @@ const inOwnWorld = (read: Omit<FullRead, "isOwnWorld">): FullRead => ({
   isOwnWorld: true,
 });
 
+/** Nina had two entries, and they became one after the list. */
+async function joinNina({ addedListId, db, people }: TeamsWorld) {
+  const stays = [{ goneId: randomUUID(), keptId: people.nina.id }];
+
+  await db
+    .update(tables.teamsImports)
+    .set({ made: { ...NOTHING_MADE, state: "added", stays } })
+    .where(eq(tables.teamsImports.id, addedListId));
+
+  return {};
+}
+
 /** On the list, and never came. */
 async function placeOfCida({ db }: TeamsWorld) {
   const cida = await db.query.teamsPeople.findFirst({ where: { name: "Cida Alves" } });
@@ -81,6 +95,7 @@ async function placeOfCida({ db }: TeamsWorld) {
 }
 
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listPeopleLists: [inOwnWorld({ input: joinNina })],
   readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
   seePlace: [{ input: placeOfCida }],

@@ -206,6 +206,7 @@ describe("a law with more than one schedule", () => {
         everyMonths: 6,
         forEveryone: true,
         givenById: world.people.victor.id,
+        isRoundPicked: true,
         kind: "training",
         trainingId,
         whoeverJoins: true,
@@ -371,13 +372,16 @@ describe("a law on the company’s list", () => {
         .then(foundRow);
     };
 
-    await expect(giveIt({ everyMonths: null })).resolves.toMatchObject({ everyMonths: null });
+    await expect(giveIt({ everyMonths: null })).resolves.toMatchObject({
+      everyMonths: null,
+      isRoundPicked: true,
+    });
 
     const { trainings } = await get(world, { capability: listRequired });
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({ everyMonths: 12 });
 
-    await expect(giveIt()).resolves.toMatchObject({ everyMonths: 12 });
+    await expect(giveIt()).resolves.toMatchObject({ everyMonths: 12, isRoundPicked: false });
   });
 
   it("with more hours than our course has is given another way, and counts once somebody says who took it", async () => {

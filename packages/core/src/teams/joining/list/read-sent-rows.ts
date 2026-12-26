@@ -15,14 +15,14 @@ export type SentList =
   | { fileName: null; text: string };
 
 type SentRows = {
-  isPart: boolean;
+  isWhole: boolean;
   sheets: { isAside: boolean; name: string | null; rows: string[][] }[];
 };
 
 async function readList(list: SentList): Promise<ReadSheets | null> {
   return "bytes" in list
     ? readFileRows(list)
-    : { isPart: false, sheets: [{ name: null, rows: await readPastedRows(list.text) }] };
+    : { isWhole: true, sheets: [{ name: null, rows: await readPastedRows(list.text) }] };
 }
 
 export async function readSentRows({
@@ -59,7 +59,7 @@ export async function readSentRows({
   return data
     ? {
         data: {
-          isPart: data.isPart,
+          isWhole: data.isWhole,
           sheets: data.sheets.map(({ isAside = false, name, rows }) => ({
             isAside,
             name,

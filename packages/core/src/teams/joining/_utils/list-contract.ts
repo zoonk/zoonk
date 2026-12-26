@@ -34,12 +34,11 @@ const listedSchema: z.ZodType<ListedPerson> = z.object({
 });
 
 /**
- * What we read of a list nobody added yet. `isPart`: some of its pages are pictures, so who isn't on it isn't known.
- * `seenIds`: people of the company who are somewhere on it, and not as one of its people. `unused`: what of it nobody
+ * What we read of a list nobody added yet. `isWhole`: we read all of it, so who isn't on it is known. `seenIds`: people of the company who are somewhere on it, and not as one of its people. `unused`: what of it nobody
  * was read from, by name.
  */
 export const droppedSchema = z.object({
-  isPart: z.boolean(),
+  isWhole: z.boolean(),
   listed: z.array(listedSchema),
   seenIds: z.array(uuidSchema()),
   unused: z.array(z.string()),
@@ -113,6 +112,8 @@ export const madeSchema = z.object({
   leftCount: z.int().nonnegative(),
   promoted: z.array(memberSchema),
   state: z.enum(["adding", "added", "undoing", "undone"]),
+  /** Whoever had two entries that became one since. Undoing leaves them as they are. */
+  stays: z.array(z.object({ goneId: uuidSchema(), keptId: uuidSchema() })).default([]),
 });
 
 export type Made = z.infer<typeof madeSchema>;
@@ -128,6 +129,7 @@ export const NOTHING_MADE: Made = {
   leftCount: 0,
   promoted: [],
   state: "adding",
+  stays: [],
 };
 
 const sideSchema = z.object({
@@ -178,9 +180,5 @@ export const planSchema = z.object({
   teamDoubts: z.array(
     z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),
   ),
-  unread: z.object({
-    hasColumns: z.boolean(),
-    hasPictures: z.boolean(),
-    words: z.array(z.string()),
-  }),
+  unread: z.object({ hasColumns: z.boolean(), words: z.array(z.string()) }),
 });

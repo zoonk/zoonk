@@ -22,10 +22,8 @@ export function joinEntries(
   // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
   const ownersLast = mine.role === "owns" ? mine.last : null;
 
-  if (kept === mine) {
-    for (const list of model.lists) {
-      carryList(list, { invited, mine });
-    }
+  for (const list of model.lists) {
+    leaveOut(list, { invited, kept, mine });
   }
 
   Object.assign(kept, {
@@ -54,73 +52,33 @@ export function joinEntries(
   // Somebody who was in doesn't lose their place to a press of their own.
   const entered = model.enter(kept, { isOwner: wasIn });
   const days = { others: [...kept.stays, ...kept.past], since: model.findFirstDay(), today };
-  kept.past.push(...leaveOut(stays, days), ...leaveOut(gone.past, days));
+  kept.past.push(...withoutDaysOf(stays, days), ...withoutDaysOf(gone.past, days));
   return entered;
 }
 
 /**
- * What a list did to either is there to undo, under the one name they have from now on. It never brought in whoever
- * came on their own, so what they have of it are the facts it said.
+ * Undoing a list from before leaves them as they are. One that's still on its way says no more of the entry that's gone.
  */
-function carryList(list: Listed, { invited, mine }: { invited: Place; mine: Place }): void {
+function leaveOut(
+  list: Listed,
+  { invited, kept, mine }: { invited: Place; kept: Place; mine: Place },
+): void {
   const nameNow = (name: string) => (name === mine.name ? invited.name : name);
-  const { email, first, number } = mine;
 
-  // No account goes back to an email it didn't have.
-  for (const { before, name } of list.changed) {
-    if (name === invited.name && before.email !== undefined) {
-      before.email = email;
+  if (kept === mine) {
+    list.known = list.known.filter(({ name }) => name !== invited.name);
+    list.left = list.left.filter((name) => name !== invited.name).map((name) => nameNow(name));
+
+    for (const one of list.known) {
+      one.name = nameNow(one.name);
     }
   }
 
-  if (list.added.includes(invited.name)) {
-    list.changed.push({
-      after: {
-        ...(invited.email !== null && { email: invited.email }),
-        ...(invited.first !== null && { first: invited.first }),
-        ...(invited.number !== null && { number: invited.number }),
-      },
-      before: { email, first, number },
-      name: invited.name,
-    });
-  }
-
-  list.added = list.added.filter((name) => name !== invited.name).map((name) => nameNow(name));
-  list.ended = list.ended.filter(({ name }) => name !== invited.name);
-  list.left = list.left.filter((name) => name !== invited.name).map((name) => nameNow(name));
-
-  for (const one of [...list.changed, ...list.ended, ...list.known]) {
-    one.name = nameNow(one.name);
-  }
-
-  list.changed = joinChanged(list.changed, invited.name);
-
-  // An account's own email is nobody's to write over.
-  for (const { name, says } of list.known) {
-    if (name === invited.name && email !== null) {
-      delete says.email;
-    }
-  }
-}
-
-/** Changed in both entries to the same, a fact goes back to what either had. */
-function joinChanged(changed: Listed["changed"], who: string): Listed["changed"] {
-  const [one, ...others] = changed.filter(({ name }) => name === who);
-
-  for (const other of others) {
-    for (const fact of ["email", "first", "number"] as const) {
-      if (one && other.after[fact] !== undefined && other.after[fact] === one.after[fact]) {
-        one.before[fact] ??= other.before[fact];
-        other.after[fact] = undefined;
-      }
-    }
-  }
-
-  return changed;
+  list.stays.push(invited.name);
 }
 
 /** The days of some stays without those of others, which only count since a day. */
-function leaveOut(
+function withoutDaysOf(
   stays: readonly ModelStay[],
   { others, since, today }: { others: readonly ModelStay[]; since: string; today: string },
 ): ModelStay[] {

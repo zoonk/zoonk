@@ -6,6 +6,7 @@ import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { hasOtherOwner } from "../people/_utils/owners";
 import { findToUndo } from "./_utils/dropped-list";
+import { readWhoStays, withoutWhoStays } from "./_utils/leave-out-of-undo";
 import { madeSchema } from "./_utils/list-contract";
 import { oweListMove } from "./_utils/owe-list-move";
 
@@ -18,7 +19,11 @@ export const undoPeopleList = defineTeamsChange({
   input: z.strictObject({ listId: uuidSchema() }),
   name: "undoPeopleList",
   needs: "runs",
-  output: z.object({ removed: z.int().nonnegative() }),
+  output: z.object({
+    removed: z.int().nonnegative(),
+    /** By name, whoever it leaves as they are. */
+    stays: z.array(z.string()),
+  }),
   reach: "people",
   run: async ({ actor, db, now, tx }, { listId }) => {
     const list = await findToUndo(db, { kind: "people", listId, now });
@@ -28,7 +33,8 @@ export const undoPeopleList = defineTeamsChange({
       return refuse("tooLate");
     }
 
-    const { added, changed, left } = made.data;
+    const { added, changed, left } = withoutWhoStays(made.data);
+    const whoStays = await readWhoStays(db, [made.data]);
 
     const touched = [
       ...added,
@@ -63,7 +69,7 @@ export const undoPeopleList = defineTeamsChange({
       aboutId: listId,
       after: null,
       before: { added: added.length, fileName: list.fileName },
-      output: { removed: added.length },
+      output: { removed: added.length, stays: whoStays(made.data) },
     };
   },
   tool: false,

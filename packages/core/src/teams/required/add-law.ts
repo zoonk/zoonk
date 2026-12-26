@@ -10,7 +10,7 @@ import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { followLaw } from "./_utils/follow-law";
 import { getWayHere } from "./_utils/way-taught";
-import { findLawHeld, readPlaceCode, toPlace, toPlaceCode, toReader } from "./law-reader";
+import { readPlaceCode, toPlace, toPlaceCode, toReader } from "./law-reader";
 import { findOurTrainings } from "./our-trainings";
 import { toLawState, toLawTraining } from "./to-law-training";
 
@@ -111,19 +111,12 @@ export const changeLawSchedule = defineTeamsChange({
       return refuse("already");
     }
 
-    const changed = { ...training, lawSchedule: schedule };
-
     await db
       .update(tables.teamsTrainings)
       .set({ lawSchedule: schedule })
       .where(eq(tables.teamsTrainings.id, trainingId));
 
-    const company = await db.query.teamsCompanies.findFirst().then(foundRow);
-    const [before, after] = [training, changed].map((one) => findLawHeld(company, one));
-
-    if (before && after) {
-      await followLaw(tx, { after, before, now, organizationId, trainingId, userId });
-    }
+    await followLaw(tx, { now, organizationId, trainingId, userId });
 
     return {
       aboutId: trainingId,

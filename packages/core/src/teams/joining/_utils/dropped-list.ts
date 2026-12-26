@@ -27,8 +27,8 @@ const sheetSchema = z.object({
 
 export const droppedListInput = z.strictObject({
   fileName: nameSchema,
-  /** Some of its pages are pictures. */
-  isPart: z.boolean().default(false),
+  /** Of a spreadsheet or a text. A document may say more in its pictures. */
+  isWhole: z.boolean().default(true),
   // Each has a line at least, and `readSentRows` counts them together.
   sheets: z.array(sheetSchema).max(MAX_ROWS),
 });

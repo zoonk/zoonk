@@ -114,7 +114,7 @@ export function readPeopleSheets(sheets: readonly Sheet[], asked: Asked): Listed
  * its people is named, so nobody is said to be missing from a list they're on.
  */
 export function readDropped(
-  { isPart, sheets }: ReadSheets,
+  { isWhole, sheets }: ReadSheets,
   { known, ...asked }: Asked & { known: readonly Pick<KnownPerson, "email" | "id" | "name">[] },
 ): Dropped {
   const listed = readPeopleSheets(sheets, asked);
@@ -128,7 +128,7 @@ export function readDropped(
   const seen = findSeen(sheets, known).filter(({ name }) => !readAs.has(normalizeName(name)));
 
   return {
-    isPart,
+    isWhole,
     listed,
     seenIds: seen.map(({ id }) => id),
     unused: [

@@ -67,19 +67,22 @@ function nextOffer({
   assignment,
   finish,
   from,
+  isFirst,
   person,
   today,
 }: {
   assignment: PlannedAssignment;
   finish: Finish;
   from: Date;
+  isFirst: boolean;
   person: PlannedPerson;
   today: Date;
 }): Offer | null {
   const next = findNextDay({
     ...finish,
     everyMonths: assignment.everyMonths,
-    season: assignment.season,
+    isFirst,
+    law: assignment.law,
   });
 
   if (!next || addDays(next, -ROUND_AHEAD_DAYS) > today) {
@@ -88,7 +91,7 @@ function nextOffer({
 
   const given = firstDue(assignment, { from, person });
   const late = given && given >= today ? given : addDays(today, ROUND_AHEAD_DAYS);
-  return { assignment, dueOn: next >= today ? next : late, isAgain: true, isLate: next < today };
+  return { assignment, dueOn: next >= today ? next : late, isAgain: true };
 }
 
 /**
@@ -139,15 +142,16 @@ function toOffer(
     return null;
   }
 
-  const [last] = finishesOf(assignment, { missed, person }).toSorted(
+  const [last, ...earlier] = finishesOf(assignment, { missed, person }).toSorted(
     (a, b) => Number(b.doneOn) - Number(a.doneOn),
   );
 
   if (last) {
-    const next = nextOffer({ assignment, finish: last, from, person, today });
+    const isFirst = earlier.length === 0;
+    const next = nextOffer({ assignment, finish: last, from, isFirst, person, today });
     // A number of days counts from when they were given it, so another round keeps its own.
     return next && isRedated && assignment.dueOn
-      ? { ...next, dueOn: assignment.dueOn, isLate: false, isRedated }
+      ? { ...next, dueOn: assignment.dueOn, isRedated }
       : next;
   }
 

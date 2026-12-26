@@ -1,24 +1,23 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isTaughtHere } from "../../requirements/course-hours";
-import { findLawHere, isLawIn } from "../../requirements/laws-here";
+import { findLawHere } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { type Place } from "../../requirements/where";
 import { systemDb } from "../access/system-db";
-import { followMove } from "./_utils/follow-law";
-import { type PlacedCompany, toPlace } from "./law-reader";
+import { toPlace } from "./law-reader";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 import { toLawTraining } from "./to-law-training";
 
-/** Null where nothing changes: it was for another place before too, or there's no other for this one. */
+/** Null where there's no other for this place. */
 function findNext(
   card: LawCard,
-  { before, now, ours }: { before: Place; now: Place; ours: ReadonlyMap<string, OurTraining> },
+  { now, ours }: { now: Place; ours: ReadonlyMap<string, OurTraining> },
 ): LawCard | null {
   const here = findLawHere(card, now);
 
-  if (!isLawIn(card, before) || here.kind !== "here") {
+  if (here.kind !== "here") {
     return null;
   }
 
@@ -29,24 +28,14 @@ function findNext(
 /**
  * Once a company says where it is or moves, a law's course that was for its place becomes the one on the same
  * subject for the new one, with what was said for it. One somebody was given, or has a record of, is never
- * taken from them: its page says which one the law asks for here (`readNotForHere`). One that holds in both places goes
- * by the dates it has in the new one.
+ * taken from them: its page says which one the law asks for here (`readNotForHere`).
  */
 export async function pickLawsAgain(
   tx: TransactionClient,
-  {
-    before,
-    now,
-    organizationId,
-    userId,
-  }: { before: PlacedCompany; now: Date; organizationId: string; userId: string },
+  { organizationId }: { organizationId: string },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
   const company = await db.query.teamsCompanies.findFirst().then(foundRow);
-
-  if (company.country === before.country && company.region === before.region) {
-    return;
-  }
 
   const [trainings, ours] = await Promise.all([
     db.query.teamsTrainings.findMany({
@@ -76,8 +65,7 @@ export async function pickLawsAgain(
       editions.length > 0 ||
       isTouched.has(id);
 
-    const next =
-      card && !isTheirs && findNext(card, { before: toPlace(before), now: toPlace(company), ours });
+    const next = card && !isTheirs && findNext(card, { now: toPlace(company), ours });
 
     // It's on their list already, or was: that row is the one with what they said.
     return next && !known.has(next.id) ? [{ next, training }] : [];
@@ -101,6 +89,4 @@ export async function pickLawsAgain(
         .where(eq(tables.teamsTrainings.id, training.id)),
     ),
   );
-
-  await followMove(tx, { before, company, now, organizationId, userId });
 }

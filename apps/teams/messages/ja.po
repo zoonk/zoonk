@@ -6836,12 +6836,6 @@ msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "ほか{count, number}人"
 
-#. Some pages of a PDF with a list of people have no text, such as a scan, so nobody on them was read.
-#: src/components/people/list-notes.tsx
-msgctxt "DAiCQd"
-msgid "Some pages are pictures, which we can’t read. Paste the names on them."
-msgstr "画像になっているページは読み取れません。そのページにある名前を貼り付けてください。"
-
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"
@@ -7007,6 +7001,12 @@ msgctxt "vDpa41"
 msgid "Everyone it added leaves, and everyone it changed goes back to how they were. You can do this until {day}."
 msgstr "このリストで追加された人は全員外れ、変更された人は全員元の状態に戻ります。この操作は{day}まで行えます。"
 
+#. A list of people was just undone. {people} is one name or more, whoever it left as they were.
+#: src/components/people/people-lists.tsx
+msgctxt "K4WBh6"
+msgid "Undone. Nothing changed for {people}."
+msgstr ""
+
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
 msgid "Undone"
@@ -7031,6 +7031,12 @@ msgstr "すでにほかの人が取り消したか、30日の期限が過ぎて�
 msgctxt "SDWnqc"
 msgid "Undo this list?"
 msgstr "このリストを取り消しますか？"
+
+#. Before undoing a list of people. {people} is one name or more, whoever stays as they are since their two entries became one. You can still put them in another team by hand.
+#: src/components/people/people-lists.tsx
+msgctxt "25GrvT"
+msgid "Nothing changes for {people}. You can move them by hand."
+msgstr ""
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

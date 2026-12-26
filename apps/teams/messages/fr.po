@@ -6836,12 +6836,6 @@ msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "{count, number} de plus"
 
-#. Some pages of a PDF with a list of people have no text, such as a scan, so nobody on them was read.
-#: src/components/people/list-notes.tsx
-msgctxt "DAiCQd"
-msgid "Some pages are pictures, which we can’t read. Paste the names on them."
-msgstr "Certaines pages sont des images, que nous ne pouvons pas lire. Colle les noms qui y figurent."
-
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"
@@ -7007,6 +7001,12 @@ msgctxt "vDpa41"
 msgid "Everyone it added leaves, and everyone it changed goes back to how they were. You can do this until {day}."
 msgstr "Toutes les personnes que la liste a ajoutées s’en vont, et toutes celles qu’elle a modifiées redeviennent comme avant. Tu peux le faire jusqu’au {day}."
 
+#. A list of people was just undone. {people} is one name or more, whoever it left as they were.
+#: src/components/people/people-lists.tsx
+msgctxt "K4WBh6"
+msgid "Undone. Nothing changed for {people}."
+msgstr ""
+
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
 msgid "Undone"
@@ -7031,6 +7031,12 @@ msgstr "Quelqu’un l’a déjà annulée, ou ses 30 jours sont passés."
 msgctxt "SDWnqc"
 msgid "Undo this list?"
 msgstr "Annuler cette liste ?"
+
+#. Before undoing a list of people. {people} is one name or more, whoever stays as they are since their two entries became one. You can still put them in another team by hand.
+#: src/components/people/people-lists.tsx
+msgctxt "25GrvT"
+msgid "Nothing changes for {people}. You can move them by hand."
+msgstr ""
 
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"

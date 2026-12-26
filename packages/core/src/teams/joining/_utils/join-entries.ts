@@ -10,8 +10,8 @@ import { giveBack, readHeld } from "../../people/what-they-held";
 import { countEarlier } from "../../work/count-earlier";
 import { giveMissing } from "../../work/give-missing";
 import { NO_INVITATION } from "../tokens";
-import { carryLists } from "./carry-lists";
 import { joinDays } from "./join-days";
+import { leaveOutOfUndo } from "./leave-out-of-undo";
 
 const ROLES = tables.teamsPeople.role.enumValues;
 
@@ -123,7 +123,7 @@ export async function joinEntries(
     where: { personId: kept.id },
   });
 
-  await carryLists(db, entries);
+  await leaveOutOfUndo(db, { goneId: gone.id, keptId: kept.id });
   const held = await readHeld(tx, { now, organizationId, personId: gone.id });
 
   // Their role goes on in the other entry, so nobody stops owning the company here.

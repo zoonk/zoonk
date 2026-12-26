@@ -41,7 +41,7 @@ export type ListPlan = {
   same: number;
   teamDoubts: TeamDoubt[];
   /** What stood beside people and says nothing we know: the words of a line or two, or only that there was something. */
-  unread: { hasColumns: boolean; hasPictures: boolean; words: string[] };
+  unread: { hasColumns: boolean; words: string[] };
 };
 
 export function firstRowOf({ rows }: { rows: readonly number[] }): number {
@@ -230,7 +230,7 @@ function toNewTeamId(team: string): string {
 export function planList({
   answers = {},
   isFile = true,
-  isPart = false,
+  isWhole = true,
   known,
   listed,
   out = [],
@@ -240,8 +240,8 @@ export function planList({
 }: {
   answers?: Answers;
   isFile?: boolean;
-  /** Some of its pages are pictures, so who isn't on it isn't known. */
-  isPart?: boolean;
+  /** Only one we read all of can say that somebody isn't on it. */
+  isWhole?: boolean;
   known: readonly KnownPerson[];
   listed: readonly ListedPerson[];
   /** Lines and new teams somebody took out, as `keyOfLine` and the team's `id` say them. */
@@ -298,7 +298,7 @@ export function planList({
   const before = known.filter(({ fromList }) => fromList);
   const seen = new Set(seenIds);
   const missing = before.filter(({ id }) => !found.has(id) && !seen.has(id));
-  const isOfEverybody = !isPart && (isFile || missing.length * 2 < before.length);
+  const isOfEverybody = isWhole && (isFile || missing.length * 2 < before.length);
 
   const slips = new Map(listed.flatMap(({ mistyped, row }) => (mistyped ? [[row, mistyped]] : [])));
 
@@ -333,7 +333,6 @@ export function planList({
     teamDoubts,
     unread: {
       hasColumns: listed.some(({ unread }) => unread === ""),
-      hasPictures: isPart,
       words: [...new Set([...listed.flatMap(({ unread }) => unread || []), ...unused])],
     },
   };

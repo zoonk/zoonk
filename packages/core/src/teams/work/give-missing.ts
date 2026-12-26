@@ -17,8 +17,7 @@ import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
 import { isAwayOn } from "../people/_utils/is-away";
-import { withGoodUntil } from "../required/_utils/good-until";
-import { findSeason } from "../required/law-reader";
+import { readLawRound } from "../required/law-reader";
 import { lockPeople } from "./_utils/lock-people";
 import { mayGive } from "./_utils/may-give";
 import { type MovedWork } from "./_utils/plan-open";
@@ -91,9 +90,11 @@ async function listAssignments(
         datedOn: assignment.datedOn ?? givenOn,
         givenOn,
         groupIds: new Set(targets.flatMap(({ groupId }) => groupId ?? [])),
+        law: training?.cardId
+          ? readLawRound(company, { lawGroup: assignment.lawGroup, training })
+          : null,
         month: given ? { ...toHeldRow(given), from: given.from } : null,
         personIds: new Set(targets.flatMap(({ personId }) => personId ?? [])),
-        season: findSeason(company, { assignment, training }),
       };
     });
 }
@@ -168,18 +169,13 @@ async function planPeople(
 
   const nowOf = await db.findEarlier(people);
 
-  const kept = await db.query.teamsProofs.findMany({
+  const proofs = await db.query.teamsProofs.findMany({
     where: {
       correctedBy: false,
       personId: { in: [...people.map(({ id }) => id), ...nowOf.keys()] },
       trainingId: { isNotNull: true },
     },
   });
-
-  // What they took in an earlier stay answers for them only while it's good.
-  const proofs = (await withGoodUntil(db, kept)).filter(
-    ({ personId, validUntil }) => !nowOf.has(personId) || !validUntil || validUntil >= today,
-  );
 
   const endOf = new Map(proofs.map(({ validUntil, workId }) => [workId, validUntil]));
 

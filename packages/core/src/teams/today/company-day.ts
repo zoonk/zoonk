@@ -83,7 +83,12 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
       tables.teamsAssignments,
       matching.teamsAssignments({ everyMonths: { isNotNull: true }, stoppedAt: { isNull: true } }),
     ),
-    client.$count(tables.teamsProofs, matching.teamsProofs({ validUntil: { isNotNull: true } })),
+    client.$count(
+      tables.teamsProofs,
+      matching.teamsProofs({
+        OR: [{ cardId: { isNotNull: true } }, { validUntil: { isNotNull: true } }],
+      }),
+    ),
     hasLateLanguage(client, now),
     client.query.teamsPeople.findMany({
       columns: { id: true },

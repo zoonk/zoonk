@@ -8,8 +8,8 @@ import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { bringBack, endStays, openStays } from "../../people/stays";
 import { NO_INVITATION } from "../tokens";
-import { carryListsToNew, renameInMade } from "./carry-lists";
 import { inviteNewEmails } from "./invite-new-email";
+import { leaveOutOfUndo, withoutWhoStays } from "./leave-out-of-undo";
 import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
@@ -170,7 +170,7 @@ async function splitWhoCame(
   await openStays(tx, { now, organizationId, personIds: back.map(({ id }) => id) });
   const split = new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
 
-  await inTurn([...split], ([from, to]) => carryListsToNew(db, { from, to }));
+  await inTurn([...split], ([from, to]) => leaveOutOfUndo(db, { goneId: from, keptId: to }));
   return split;
 }
 
@@ -203,8 +203,18 @@ async function restorePeople(
     personIds: lot.flatMap(({ before, id }) => ("email" in before && !split.has(id) ? [id] : [])),
   });
 
-  const rest = { ...made, changed: made.changed.slice(lot.length) };
-  return [...split].reduce((next, [from, to]) => renameInMade(next, { from, to }), rest);
+  const toWho = (member: Member): Member => ({
+    ...member,
+    personId: split.get(member.personId) ?? member.personId,
+  });
+
+  return {
+    ...made,
+    changed: made.changed.slice(lot.length),
+    joined: made.joined.map((member) => toWho(member)),
+    left: made.left.map((member) => toWho(member)),
+    promoted: made.promoted.map((member) => toWho(member)),
+  };
 }
 
 async function restoreTeams(
@@ -248,9 +258,11 @@ async function restoreTeams(
 
 export async function undoLot(
   tx: TransactionClient,
-  { size, ...given }: Lot & { size: number },
+  { made: saved, size, ...rest }: Lot & { size: number },
 ): Promise<Made> {
-  const { made, organizationId } = given;
+  const made = withoutWhoStays(saved);
+  const given = { ...rest, made };
+  const { organizationId } = given;
   const back = made.ended.slice(0, size);
 
   if (back.length > 0) {

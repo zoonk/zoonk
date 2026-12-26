@@ -19,8 +19,6 @@ const lineSchema = z.object({
 export const pastListSchema = z.object({
   /** Somebody keeps it for when its people are there. */
   isKept: z.boolean().default(false),
-  /** Some of its pages are pictures, which nobody was read from. */
-  isPart: z.boolean().default(false),
   kind: z.literal("list"),
   lines: z.array(lineSchema),
   unread: z.array(z.string()),

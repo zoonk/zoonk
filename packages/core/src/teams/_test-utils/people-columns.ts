@@ -99,7 +99,6 @@ export const PEOPLE_COLUMNS = {
     language: "proof",
     lawFields: "proof",
     lawGroup: "proof",
-    lawRead: "proof",
     minimumMet: "proof",
     organizationId: "internal",
     personId: "internal",

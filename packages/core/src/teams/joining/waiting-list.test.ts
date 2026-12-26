@@ -118,7 +118,7 @@ describe("a list nobody added yet", () => {
           team: "Warehouses",
         },
       ],
-      unread: { hasColumns: false, hasPictures: false, words: [] },
+      unread: { hasColumns: false, words: [] },
     });
 
     const others = await Promise.all(
