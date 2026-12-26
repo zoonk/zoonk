@@ -337,6 +337,30 @@ describe(requestLessonGeneration, () => {
     ]);
   });
 
+  it("refuses a guest who used their one new lesson a rewrite of another they played", async () => {
+    const [lesson, guest] = await Promise.all([
+      libraryLessonFixture({ contentStatus: "failed" }),
+      signInLearner({ guest: true }),
+    ]);
+
+    await Promise.all([
+      usageRecordsFixture({ count: 1, generated: true, userId: guest.id }),
+      db
+        .insert(tables.usageRecords)
+        .values({
+          countedAt: new Date(),
+          kind: "lessonStart",
+          targetId: lesson.id,
+          userId: guest.id,
+        }),
+    ]);
+
+    await expect(requestLessonGeneration({ lessonId: lesson.id })).resolves.toMatchObject({
+      decision: { limit: { resource: "generatedLessons", tier: "guest" }, status: "limitReached" },
+      status: "refused",
+    });
+  });
+
   it("counts a guest joining another writer only on play and leaves their own written lesson available", async () => {
     const [{ lesson }, writer, guest, next] = await Promise.all([
       playableLessonFixture({ lesson: { contentStatus: "pending" } }),

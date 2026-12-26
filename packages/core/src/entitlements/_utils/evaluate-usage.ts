@@ -49,7 +49,8 @@ function getLimitChecks({ counts, generated, kind, required = 1, tier }: UsageCl
         limit: rule.generatedTotal,
         period: "total",
         resource: "generatedLessons",
-        used: counts.generatedTotal + required - 1,
+        // Writing a started lesson again needs no start (`required` 0), but it's still a lesson written.
+        used: counts.generatedTotal + Math.max(required, 1) - 1,
       },
     rule.day !== undefined && {
       limit: rule.day,
