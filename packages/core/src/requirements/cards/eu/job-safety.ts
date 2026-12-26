@@ -18,8 +18,8 @@ import {
 import { describeLaw } from "../law-without-course";
 import { PORTUGAL_SAFETY } from "../pt/safety-texts";
 import { NOT_READ } from "../unsaid";
-import { ITALY_FINES, ITALY_SAFETY, ITALY_SAFETY_HOURS } from "./italy-texts";
-import { JOB_SAFETY_COST, SAFETY_KEEPS } from "./job-safety-claims";
+import { ITALY_FINES, ITALY_SAFETY, ITALY_SAFETY_HOURS, ITALY_TOURISM } from "./italy-texts";
+import { JOB_SAFETY_COST, SAFETY_KEEPS, SAFETY_KEEP_FOR } from "./job-safety-claims";
 import { GERMANY_HOW, JOB_SAFETY_GROUPS } from "./job-safety-groups";
 import { FRANCE, GERMANY, ITALY, POLAND, SPAIN } from "./places";
 import { POLAND_LABOR_CODE, POLAND_SAFETY, POLAND_SAFETY_RECORD } from "./poland-texts";
@@ -165,7 +165,7 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { groups: ["italy-supervisors"], ...ITALY },
-      from: [cite(ITALY_SAFETY, "art. 37, comma 7-ter")],
+      from: [cite(ITALY_SAFETY, "art. 37, comma 7-ter"), cite(ITALY_SAFETY_HOURS, "parte IV, 3.2")],
       id: "italy-supervisors",
       who: {
         de: "Der Arbeitgeber mit qualifizierten Lehrkräften oder eine anerkannte Schule",
@@ -177,13 +177,37 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
         pt: "O empregador com formadores qualificados, ou uma entidade reconhecida",
       },
       words: {
-        de: "Ein eigener Kurs für alle, die andere beaufsichtigen, ganz vor Ort",
-        en: "A course of its own for whoever oversees others, all of it in person",
-        es: "Un curso propio para quien supervisa a otros, todo presencial",
-        fr: "Une formation à part pour ceux qui encadrent, entièrement en présentiel",
-        it: "Un corso a parte per i preposti, tutto in presenza",
-        pl: "Osobny kurs dla nadzorujących innych, w całości na miejscu",
-        pt: "Um curso próprio para quem supervisiona outros, todo presencial",
+        de: "Ein eigener Kurs für alle, die andere beaufsichtigen, vor Ort oder live per Video",
+        en: "A course of its own for whoever oversees others, in person or live by video",
+        es: "Un curso propio para quien supervisa a otras personas, presencial o por vídeo en directo",
+        fr: "Un cours à part pour ceux qui encadrent les autres, sur place ou en direct par vidéo",
+        it: "Un corso a parte per chi sovrintende al lavoro degli altri, in presenza o in videoconferenza in diretta",
+        pl: "Osobny kurs dla osób nadzorujących innych, na miejscu lub na żywo przez wideo",
+        pt: "Um curso próprio para quem supervisiona outras pessoas, presencial ou por vídeo em direto",
+      },
+    },
+    {
+      by: "person",
+      for: { ...everybody, ...POLAND },
+      from: [cite(POLAND_SAFETY, "§ 11 ust. 1 i 6"), cite(POLAND_SAFETY, "§ 11 ust. 5")],
+      id: "poland-post",
+      who: {
+        de: "Die eigene Führungskraft oder der Arbeitgeber, dafür geschult",
+        en: "Their manager or the employer, trained to do it",
+        es: "Su responsable o la empresa, con formación para ello",
+        fr: "Le responsable ou l’employeur, formé pour cela",
+        it: "Il responsabile o il datore di lavoro, formato per farlo",
+        pl: "Przełożony lub pracodawca, przeszkolony w tym zakresie",
+        pt: "A chefia ou o empregador, com formação para isso",
+      },
+      words: {
+        de: "Einweisung am Platz für Handarbeit und gefährliche Arbeit, an jedem Platz, mit einer Prüfung am Ende",
+        en: "Instruction on the spot for manual or dangerous work, at each post, with a check at the end",
+        es: "Instrucción en el puesto para el trabajo manual o peligroso, en cada puesto, con una comprobación al final",
+        fr: "Une instruction au poste pour le travail manuel ou dangereux, à chaque poste, avec une vérification à la fin",
+        it: "Istruzione sul posto per il lavoro manuale o pericoloso, in ogni postazione, con una verifica finale",
+        pl: "Instruktaż stanowiskowy przy pracy fizycznej lub niebezpiecznej, na każdym stanowisku, ze sprawdzianem na końcu",
+        pt: "Instrução no posto para trabalho manual ou perigoso, em cada posto, com uma verificação no fim",
       },
     },
     {
@@ -283,13 +307,13 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
         pt: "Formar dentro do horário",
       },
       words: {
-        de: "Schulung in der Arbeitszeit, ohne Kosten für die Beschäftigten",
-        en: "Training in working hours, at no cost to your people",
-        es: "Formación en horas de trabajo, sin coste para la plantilla",
-        fr: "Une formation sur le temps de travail, sans frais pour les salariés",
-        it: "Formazione in orario di lavoro, senza costi per i lavoratori",
-        pl: "Szkolenie w godzinach pracy, bez kosztów dla pracowników",
-        pt: "Formação dentro do horário, sem custos para os trabalhadores",
+        de: "Schulung in der Arbeitszeit, ohne Kosten für die Beschäftigten. In Spanien geht es auch zu anderen Zeiten, die dann von der Arbeitszeit abgehen",
+        en: "Training in working hours, at no cost to your people. Spain also allows other hours, taken off the working day",
+        es: "Formación en horas de trabajo, sin coste para la plantilla. En España también valen otras horas, si se descuentan de la jornada",
+        fr: "Une formation sur le temps de travail, sans frais pour les salariés. L’Espagne permet aussi d’autres heures, déduites du temps de travail",
+        it: "Formazione in orario di lavoro, senza costi per i lavoratori. La Spagna ammette anche altre ore, tolte dall’orario di lavoro",
+        pl: "Szkolenie w godzinach pracy, bez kosztów dla pracowników. W Hiszpanii możliwe są też inne godziny, odliczane od czasu pracy",
+        pt: "Formação dentro do horário, sem custos para os trabalhadores. Em Espanha também são possíveis outras horas, descontadas no horário",
       },
     },
   ],
@@ -353,22 +377,22 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
     },
     {
       for: { ...ITALY, groups: ["italy-supervisors"] },
-      from: [cite(ITALY_SAFETY, "art. 37, comma 7-ter")],
+      from: [cite(ITALY_SAFETY, "art. 37, comma 7-ter"), cite(ITALY_SAFETY_HOURS, "parte IV, 3.2")],
       kind: "says",
       words: {
-        de: "Nein. Alles findet vor Ort statt.",
-        en: "No. All of it is in person.",
-        es: "No. Todo es presencial.",
-        fr: "Non. Tout se fait en présentiel.",
-        it: "No. Si svolge interamente in presenza.",
-        pl: "Nie. Całość odbywa się na miejscu.",
-        pt: "Não. É todo presencial.",
+        de: "Nur live: vor Ort oder per Videokonferenz. Allein am Bildschirm zu lernen, zählt nicht.",
+        en: "Only live: in person or by video call. Studying alone on a screen doesn’t count.",
+        es: "Solo en directo: presencial o por videollamada. Estudiar a solas en una pantalla no cuenta.",
+        fr: "Seulement en direct : sur place ou en visioconférence. Étudier seul sur un écran ne compte pas.",
+        it: "Solo in diretta: in presenza o in videoconferenza. Studiare da soli su uno schermo non conta.",
+        pl: "Tylko na żywo: na miejscu lub przez wideokonferencję. Samodzielna nauka na ekranie się nie liczy.",
+        pt: "Só em direto: presencial ou por videochamada. Estudar sozinho num ecrã não conta.",
       },
     },
     NOT_READ,
   ],
   places: [{ country: "EU" }],
-  proof: { keepFor: [NOT_READ], keeps: SAFETY_KEEPS },
+  proof: { keepFor: SAFETY_KEEP_FOR, keeps: SAFETY_KEEPS },
   subject: "jobSafety",
   texts: [
     SPAIN_SAFETY,
@@ -383,6 +407,7 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
     FRANCE_SAFETY_HOURS,
     ITALY_SAFETY,
     ITALY_SAFETY_HOURS,
+    ITALY_TOURISM,
     POLAND_LABOR_CODE,
     POLAND_SAFETY,
     POLAND_SAFETY_RECORD,
@@ -393,15 +418,19 @@ export const euJobSafety: LawWithoutCourse = describeLaw({
     ITALY_FINES,
   ],
   who: {
-    from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")],
+    from: [
+      cite(SAFETY_DIRECTIVE, "art. 12(1)"),
+      cite(SAFETY_DIRECTIVE, "art. 12(3)"),
+      cite(GERMANY_SAFETY, "§ 12 Abs. 2"),
+    ],
     words: {
-      de: "Jeder Betrieb, egal wie groß. Jedes Land regelt es selbst: Wir haben Deutschland, Frankreich, Italien, Polen, Portugal und Spanien gelesen.",
-      en: "Every company, of any size. Each country has its own law on it: we read the ones of France, Germany, Italy, Poland, Portugal and Spain.",
-      es: "Toda empresa, de cualquier tamaño. Cada país tiene su propia ley: leímos las de Alemania, España, Francia, Italia, Polonia y Portugal.",
-      fr: "Toute entreprise, quelle que soit sa taille. Chaque pays a sa loi : nous avons lu celles de l’Allemagne, de l’Espagne, de la France, de l’Italie, de la Pologne et du Portugal.",
-      it: "Ogni azienda, di qualsiasi dimensione. Ogni Paese ha la sua legge: abbiamo letto quelle di Francia, Germania, Italia, Polonia, Portogallo e Spagna.",
-      pl: "Każda firma, niezależnie od wielkości. Każdy kraj ma własne przepisy: przeczytaliśmy te z Francji, Hiszpanii, Niemiec, Polski, Portugalii i Włoch.",
-      pt: "Todas as empresas, de qualquer tamanho. Cada país tem a sua lei: lemos as da Alemanha, Espanha, França, Itália, Polónia e Portugal.",
+      de: "Jeder Betrieb, egal wie groß. Jedes Land regelt es selbst: Wir haben Deutschland, Frankreich, Italien, Polen, Portugal und Spanien gelesen. In Deutschland zählen auch Leiharbeitskräfte. Sicherheitsbeauftragte und Vertretungen haben eine eigene Schulung, die hier nicht steht.",
+      en: "Every company, of any size. Each country has its own law on it: we read the ones of France, Germany, Italy, Poland, Portugal and Spain. In Germany, people an agency lends you count too. Safety representatives have training of their own, which isn’t here.",
+      es: "Toda empresa, de cualquier tamaño. Cada país tiene su propia ley: leímos las de Alemania, España, Francia, Italia, Polonia y Portugal. En Alemania cuenta también el personal cedido. Los delegados de prevención tienen su propia formación, que no está aquí.",
+      fr: "Toute entreprise, quelle que soit sa taille. Chaque pays a sa loi : nous avons lu celles de l’Allemagne, de l’Espagne, de la France, de l’Italie, de la Pologne et du Portugal. En Allemagne, les intérimaires comptent aussi. Les représentants à la sécurité ont leur propre formation, qui n’est pas ici.",
+      it: "Ogni azienda, di qualsiasi dimensione. Ogni Paese ha la sua legge: abbiamo letto quelle di Francia, Germania, Italia, Polonia, Portogallo e Spagna. In Germania contano anche i lavoratori somministrati. I rappresentanti per la sicurezza hanno una formazione propria, che qui non c’è.",
+      pl: "Każda firma, niezależnie od wielkości. Każdy kraj ma własne przepisy: przeczytaliśmy te z Francji, Hiszpanii, Niemiec, Polski, Portugalii i Włoch. W Niemczech liczą się też pracownicy tymczasowi. Przedstawiciele do spraw bezpieczeństwa mają własne szkolenie, którego tu nie ma.",
+      pt: "Todas as empresas, de qualquer tamanho. Cada país tem a sua lei: lemos as da Alemanha, Espanha, França, Itália, Polónia e Portugal. Na Alemanha contam também os trabalhadores temporários. Os representantes para a segurança têm formação própria, que não está aqui.",
     },
   },
 });

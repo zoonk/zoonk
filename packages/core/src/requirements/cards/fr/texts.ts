@@ -75,6 +75,19 @@ export const FRANCE_COMMITTEE_WHO: OfficialText = {
   url: "https://code.travail.gouv.fr/code-du-travail/r2315-12",
 };
 
+export const FRANCE_COMMITTEE_PROOF: OfficialText = {
+  articles: {
+    "R2315-15":
+      "L'organisme de formation délivre, à la fin du stage, une attestation d'assiduité que l'intéressé remet à son employeur lorsqu'il reprend son travail.",
+  },
+  id: "code-du-travail-r2315-15",
+  name: "Code du travail, R2315-15",
+  place: PLACE,
+  readOn: READ_ON,
+  title: "Code du travail, article R2315-15",
+  url: "https://code.travail.gouv.fr/code-du-travail/r2315-15",
+};
+
 export const FRANCE_FOOD: OfficialText = {
   articles: {
     "Activités non concernées":
@@ -83,6 +96,8 @@ export const FRANCE_FOOD: OfficialText = {
       "Les personnes manipulant des denrées alimentaires doivent être encadrées et doivent disposer d'instructions et/ou d'une formation en matière d'hygiène alimentaire adaptées à leur activité professionnelle.",
     "Formation obligatoire en hygiène alimentaire":
       "La formation aux règles d'hygiène alimentaire est obligatoire dans les établissements de restauration commerciale. … une seule des personnes de l'établissement ait suivi la formation. … La formation dure 14 heures minimum. Elle doit comporter 2 heures minimum en présentiel pour chaque séquence de 7 heures. … Il n'y a pas de date limite de validité de cette formation ni d'obligation de renouvellement. … La plupart des diplômes du secteur de la cuisine et de la restauration inclut automatiquement cette formation.",
+    "Établissements concernés":
+      "Restauration traditionnelle : activité de restauration avec un service à table Cafétérias et autres libres services … Restauration rapide et vente à emporter",
   },
   id: "france-food-hygiene",
   name: "Hygiène alimentaire",
@@ -96,6 +111,8 @@ export const FRANCE_FOOD: OfficialText = {
 export const FRANCE_ALCOHOL: OfficialText = {
   articles: {
     "Chambres d'hôtes": "une formation allégée de 7 heures est obligatoire.",
+    "Déclaration, où et quand":
+      "Transmettre le permis et la déclaration en mairie (à la préfecture pour Paris et pour l’Alsace-Moselle) Conserver le récépissé … Dans le cas d’un changement de propriétaire ou de gérant … d’une licence à la suite d'un décès, le délai de déclaration est d'un mois à compter du décès.",
     "Permis d’exploitation":
       "Seuls les établissements de consommation sur place doivent posséder un permis d’exploitation. … Cette formation a une durée minimale de 20 heures et doit être répartie sur au moins 3 jours. Elle peut être réalisée en présentiel ou en visioconférence … Le permis d'exploitation est valable 10 ans",
     "Permis d’exploitation, avant l’ouverture":
@@ -116,7 +133,7 @@ export const FRANCE_ALCOHOL: OfficialText = {
 export const FRANCE_AFA: OfficialText = {
   articles: {
     "§ 93, 179 et 180":
-      "employant au moins cinq cents salariés et dont le chiffre d'affaires est supérieur à 100 millions d'euros … sont tenues de mettre en œuvre «un dispositif de formation destiné aux cadres et aux personnels les plus exposés aux risques de corruption et de trafic d’influence.».",
+      "employant au moins cinq cents salariés et dont le chiffre d'affaires est supérieur à 100 millions d'euros … appartenant à un groupe de sociétés dont la société mère a son siège social en France, dont l'effectif comprend au moins cinq cents salariés et dont le chiffre d'affaires consolidé est supérieur à 100 millions d’euros … sont tenues de mettre en œuvre «un dispositif de formation destiné aux cadres et aux personnels les plus exposés aux risques de corruption et de trafic d’influence.».",
   },
   id: "france-afa",
   name: "AFA",

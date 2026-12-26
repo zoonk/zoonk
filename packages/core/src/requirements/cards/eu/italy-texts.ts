@@ -12,6 +12,8 @@ export const ITALY_SAFETY: OfficialText = {
       "durante l'orario di lavoro e non può comportare oneri economici a carico dei lavoratori.",
     "art. 37, comma 4":
       "La formazione e, ove previsto, l'addestramento specifico devono avvenire in occasione: … della costituzione del rapporto di lavoro … del trasferimento o cambiamento di mansioni … della introduzione di nuove attrezzature di lavoro o di nuove tecnologie, di nuove sostanze e miscele pericolose.",
+    "art. 37, comma 4-bis":
+      "relativi agli operai stagionali adibiti a lavorazioni generiche e semplici … sono completati entro trenta giorni dalla medesima data.",
     "art. 37, comma 5":
       "L'addestramento è effettuato da persona esperta e sul luogo di lavoro. L'addestramento consiste nella prova pratica per l'uso corretto e in sicurezza di attrezzature, macchine, impianti, sostanze, dispositivi, anche di protezione individuale … devono essere tracciati in apposito registro, anche informatizzato.",
     "art. 37, comma 7":
@@ -35,6 +37,7 @@ export const ITALY_SAFETY_HOURS: OfficialText = {
   articles: {
     "parte I, 6":
       "Ai partecipanti ai corsi di formazione ed aggiornamento, che abbiano regolarmente frequentato il corso e superato la verifica finale, deve essere rilasciato dal soggetto formatore un attestato",
+    "parte I, 7": "deve essere conservata, presso il soggetto formatore, per almeno 10 anni",
     "parte II, 2.1":
       "4 ore di Formazione Generale + 4 ore di Formazione Specifica per i settori della classe di rischio basso: … TOTALE 8 ore … rischio medio: … TOTALE 12 ore … rischio alto: … TOTALE 16 ore",
     "parte II, 2.2":
@@ -52,6 +55,8 @@ export const ITALY_SAFETY_HOURS: OfficialText = {
       "L’aggiornamento deve essere effettuato con cadenza quinquennale e con durata minima di 6 ore, in relazione ai propri compiti in materia di salute e sicurezza del lavoro.",
     "parte III, 6":
       "L’aggiornamento per rinnovare l’abilitazione deve essere effettuato con cadenza quinquennale e con durata minima di 4 ore relative alla parte pratica.",
+    "parte IV, 3.2":
+      "ai fini del presente Accordo la videoconferenza sincrona è equiparata alla presenza fisica, fatta eccezione per i moduli didattici che prevedono un addestramento o una prova pratica.",
     "parte VII":
       "i datori di lavoro sono tenuti a frequentare il corso di formazione di cui alla parte II, punto 3, del presente accordo in modo che lo stesso venga concluso entro e non oltre il termine di 24 mesi dall’entrata in vigore del presente accordo.",
   },
@@ -62,6 +67,33 @@ export const ITALY_SAFETY_HOURS: OfficialText = {
   title:
     "Accordo Stato-Regioni del 17 aprile 2025 sulla formazione in materia di salute e sicurezza",
   url: "https://www.statoregioni.it/media/owuphvgy/p-9-csr-atto-rep-n-59-17apr2025.pdf",
+};
+
+export const ITALY_TOURISM: OfficialText = {
+  articles: {
+    "art. 1-bis":
+      "negli esercizi di somministrazione di alimenti e bevande … e nelle imprese turistico-ricettive, la formazione e l'eventuale addestramento specifico … si concludono entro trenta giorni dalla costituzione del rapporto di lavoro",
+  },
+  id: "italy-tourism-training",
+  name: "D.L. 159/2025, art. 1-bis",
+  place: PLACE,
+  readOn: READ_ON,
+  title:
+    "Decreto-legge 31 ottobre 2025, n. 159, art. 1-bis, formazione nel turismo e nei pubblici esercizi",
+  url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2025-10-31;159~art1bis",
+};
+
+export const ITALY_SCREEN_WORKERS: OfficialText = {
+  articles: {
+    "art. 173":
+      "in modo sistematico o abituale, per venti ore settimanali, dedotte le interruzioni di cui all'articolo 175.",
+  },
+  id: "italy-screen-workers",
+  name: "D.Lgs. 81/2008, art. 173",
+  place: PLACE,
+  readOn: READ_ON,
+  title: "Decreto legislativo 9 aprile 2008, n. 81, art. 173",
+  url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2008-04-09;81~art173",
 };
 
 export const ITALY_FINES: OfficialText = {

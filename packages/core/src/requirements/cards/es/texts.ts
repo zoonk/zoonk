@@ -53,7 +53,7 @@ export const RD_1026_2024: OfficialText = {
     "anexo I, segundo":
       "erradicar estereotipos en el acceso al empleo de las personas LGTBI, en especial a través de la formación adecuada de las personas que participan en los procesos de selección.",
     "anexo II":
-      "La estructura y contenido del protocolo ante situaciones de acoso por orientación e identidad sexual y expresión de género se ajustará, como mínimo, a los siguientes apartados",
+      "La estructura y contenido del protocolo ante situaciones de acoso por orientación e identidad sexual y expresión de género se ajustará, como mínimo, a los siguientes apartados … También se aplicará a quienes solicitan un puesto de trabajo, al personal de puesta a disposición, proveedores, clientes y visitas, entre otros.",
     "art. 2.1 y 2.2":
       "empresas … que cuenten con más de cincuenta personas trabajadoras en su plantilla. … La negociación de las medidas planificadas será voluntaria en las empresas de cincuenta o menos personas trabajadoras.",
     "art. 2.3":
@@ -62,10 +62,12 @@ export const RD_1026_2024: OfficialText = {
       "se tendrá en cuenta la plantilla total de la empresa, cualquiera que sea el número de centros de trabajo de aquella y cualquiera que sea la forma de contratación laboral, incluidas las personas con contratos fijos discontinuos, con contratos de duración determinada y personas contratadas para ser puestas a disposición. … cada persona con contrato a tiempo parcial se computará, con independencia del número de horas de trabajo, como una persona trabajadora más.",
     "art. 3.2":
       "A este número de personas deberán sumarse los contratos de duración determinada, cualquiera que sea su modalidad que, habiendo estado vigentes en la empresa durante los seis meses anteriores, se hayan extinguido en el momento de efectuar el cómputo. En este caso, cada cien días trabajados o fracción se computará como una persona trabajadora más. … deberá efectuarse el último día de los meses de junio y diciembre de cada año.",
+    "art. 3.3":
+      "se mantendrá inalterado hasta que concluya el período de vigencia de las medidas planificadas, aun cuando el número de personas trabajadoras se sitúe por debajo de cincuenta y uno.",
     "art. 4, 5 y 8.3":
-      "El deber de negociar medidas planificadas se articulará a través de la negociación colectiva … deberán iniciar el procedimiento de negociación de las medidas planificadas mediante la constitución de la comisión negociadora dentro del plazo máximo de los tres meses … Para aquellas empresas que, al momento de la entrada en vigor de este real decreto, no estuviesen incluidas en su ámbito de aplicación, el plazo anterior empezará a contarse desde el momento en que alcancen el número de personas trabajadoras indicado en el artículo 2. … los convenios colectivos o acuerdos de empresa deberán contemplar, al menos, las medidas planificadas que se disponen en el anexo I.",
+      "El deber de negociar medidas planificadas se articulará a través de la negociación colectiva … Las empresas obligadas a negociar las medidas planificadas que regulen sus condiciones laborales a través de convenios colectivos o acuerdos de empresa, así como aquellas empresas que carezcan de convenio colectivo de aplicación y cuenten con representación legal de las personas trabajadoras, deberán iniciar el procedimiento de negociación de las medidas planificadas mediante la constitución de la comisión negociadora dentro del plazo máximo de los tres meses … Para aquellas empresas que, al momento de la entrada en vigor de este real decreto, no estuviesen incluidas en su ámbito de aplicación, el plazo anterior empezará a contarse desde el momento en que alcancen el número de personas trabajadoras indicado en el artículo 2. … los convenios colectivos o acuerdos de empresa deberán contemplar, al menos, las medidas planificadas que se disponen en el anexo I.",
     "art. 5.3":
-      "Transcurridos tres meses desde el inicio del procedimiento de negociación … sin que se haya alcanzado un acuerdo sobre las mismas … las empresas obligadas a negociar las medidas planificadas aplicarán el conjunto de medidas establecidas en este real decreto.",
+      "Transcurridos tres meses desde el inicio del procedimiento de negociación … sin que se haya alcanzado un acuerdo sobre las mismas o en el supuesto de que el convenio colectivo de aplicación no incluya las medidas planificadas, las empresas obligadas a negociar las medidas planificadas aplicarán el conjunto de medidas establecidas en este real decreto.",
     "art. 8.4 y anexo II":
       "en todos los casos, las medidas planificadas deberán incluir un protocolo frente al acoso y la violencia donde se identifiquen prácticas preventivas y mecanismos de detección y de actuación frente a estos.",
   },
@@ -114,9 +116,11 @@ export const SPAIN_MONEY_RULES: OfficialText = {
     "art. 29.2":
       "Los sujetos obligados conservarán durante un periodo de diez años los documentos en que se formalice el cumplimiento de sus obligaciones de comunicación y de control interno.",
     "art. 31.1":
-      "que, con inclusión de los agentes, ocupen a menos de 10 personas y cuyo volumen de negocios anual o cuyo balance general anual no supere los 2 millones de euros, quedan exceptuados de las obligaciones referidas en este artículo y en los artículos 32, 33, 38 y 39.",
+      "Los corredores de seguros y los sujetos obligados comprendidos en los apartados i) a u), ambos inclusive, del artículo 2.1 de la Ley 10/2010 … que, con inclusión de los agentes, ocupen a menos de 10 personas y cuyo volumen de negocios anual o cuyo balance general anual no supere los 2 millones de euros, quedan exceptuados de las obligaciones referidas en este artículo y en los artículos 32, 33, 38 y 39. Estas excepciones no serán aplicables a los sujetos obligados integrados en un grupo empresarial que supere dichas cifras",
     "art. 39":
       "Los sujetos obligados aprobarán un plan anual de formación … Tales acciones formativas, que deberán ser apropiadamente acreditadas, serán congruentes con el grado de responsabilidad de los receptores y el nivel de riesgo de las actividades que desarrollen. … Anualmente, los sujetos obligados documentarán el grado de cumplimiento del plan de formación.",
+    "art. 39.4":
+      "Los sujetos obligados para los que no resulte preceptiva la aprobación de un plan anual de formación, deberán acreditar que el representante ante el Servicio Ejecutivo de la Comisión ha recibido formación externa adecuada para el ejercicio de sus funciones.",
   },
   id: "spain-money-laundering-rules",
   name: "Real Decreto 304/2014",
@@ -129,6 +133,8 @@ export const SPAIN_MONEY_RULES: OfficialText = {
 
 export const LO_3_2018: OfficialText = {
   articles: {
+    "artículo 88.2":
+      "se sujetarán a lo establecido en la negociación colectiva o, en su defecto, a lo acordado entre la empresa y los representantes de los trabajadores.",
     "artículo 88.3":
       "El empleador, previa audiencia de los representantes de los trabajadores, elaborará una política interna dirigida a trabajadores, incluidos los que ocupen puestos directivos, en la que definirán las modalidades de ejercicio del derecho a la desconexión y las acciones de formación y de sensibilización del personal sobre un uso razonable de las herramientas tecnológicas que evite el riesgo de fatiga informática. En particular, se preservará el derecho a la desconexión digital en los supuestos de realización total o parcial del trabajo a distancia",
   },

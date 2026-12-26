@@ -1,5 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
-import { NOT_READ, silent } from "../unsaid";
+import { NOT_READ } from "../unsaid";
 import { ENISA_HYGIENE, ENISA_SMALL_COMPANIES, GDPR, NIS_2 } from "./texts";
 import { EVERYBODY, UNION_LANGUAGES } from "./words";
 
@@ -143,9 +143,9 @@ export const euPhishing: Requirement = {
   ],
   asksMore: NOT_READ,
   basis: "goodPractice",
-  before: [silent(ENISA_HYGIENE)],
+  before: [NOT_READ],
   check: [],
-  cost: [silent(ENISA_HYGIENE)],
+  cost: [NOT_READ],
   groups: [
     {
       again: [
@@ -164,14 +164,14 @@ export const euPhishing: Requirement = {
           },
         },
       ],
-      first: [silent(ENISA_HYGIENE)],
+      first: [NOT_READ],
       from: [TRAINING, { article: "art. 32(1)", text: GDPR.id }],
-      holds: [silent(ENISA_HYGIENE)],
+      holds: [NOT_READ],
       id: "everybody",
       isEveryone: true,
-      lasts: [silent(ENISA_HYGIENE)],
+      lasts: [NOT_READ],
       reaches: [],
-      starts: [silent(ENISA_HYGIENE)],
+      starts: [NOT_READ],
       who: EVERYBODY,
     },
   ],
@@ -252,24 +252,24 @@ export const euPhishing: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [silent(ENISA_HYGIENE)],
+  online: [NOT_READ],
   orderedFor: [
     {
       for: { is: { inNis2Scope: true } },
       from: [{ article: "art. 21(2)(g)", text: NIS_2.id }],
       words: {
-        de: "Für Firmen unter der NIS2-Richtlinie gehört eine Schulung zur Cybersicherheit zu den Pflichten, durch das Gesetz ihres Landes.",
-        en: "Companies under the NIS2 directive have to include cybersecurity training, through their country’s own law.",
-        es: "Las empresas sujetas a la directiva NIS2 deben incluir formación en ciberseguridad, según la ley de su país.",
-        fr: "Les entreprises soumises à la directive NIS2 doivent prévoir une formation à la cybersécurité, selon la loi de leur pays.",
-        it: "Le aziende soggette alla direttiva NIS2 devono prevedere una formazione sulla cibersicurezza, secondo la legge del loro Paese.",
-        pl: "Firmy objęte dyrektywą NIS2 muszą zapewnić szkolenie z cyberbezpieczeństwa na podstawie prawa swojego kraju.",
-        pt: "As empresas abrangidas pela diretiva NIS2 têm de incluir formação em cibersegurança, pela lei do seu país.",
+        de: "Für Firmen unter der NIS2-Richtlinie gehört eine Schulung zur Cybersicherheit zu den Pflichten, durch das Gesetz ihres Landes. Der Finanzbereich hat eigene Regeln.",
+        en: "Companies under the NIS2 directive have to include cybersecurity training, through their country’s own law. Finance has rules of its own.",
+        es: "Las empresas sujetas a la directiva NIS2 deben incluir formación en ciberseguridad, según la ley de su país. Las finanzas tienen sus propias reglas.",
+        fr: "Les entreprises soumises à la directive NIS2 doivent prévoir une formation à la cybersécurité, selon la loi de leur pays. La finance a ses propres règles.",
+        it: "Le aziende soggette alla direttiva NIS2 devono prevedere una formazione sulla cibersicurezza, secondo la legge del loro Paese. La finanza ha regole proprie.",
+        pl: "Firmy objęte dyrektywą NIS2 muszą zapewnić szkolenie z cyberbezpieczeństwa na podstawie prawa swojego kraju. Finanse mają własne przepisy.",
+        pt: "As empresas abrangidas pela diretiva NIS2 têm de incluir formação em cibersegurança, pela lei do seu país. As finanças têm regras próprias.",
       },
     },
   ],
   places: [{ country: "EU" }],
-  proof: { keepFor: [silent(ENISA_HYGIENE)], keeps: [silent(ENISA_HYGIENE)] },
+  proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "phishing",
   texts: [ENISA_HYGIENE, ENISA_SMALL_COMPANIES, GDPR, NIS_2],
   who: {

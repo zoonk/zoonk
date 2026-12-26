@@ -6,6 +6,7 @@ const PLACE = { country: "PT" };
 
 export const PORTUGAL_LABOR_CODE: OfficialText = {
   articles: {
+    "artigo 100.º": "Microempresa a que emprega menos de 10 trabalhadores",
     "artigo 131.º, n.º 1":
       "Organizar a formação na empresa, estruturando planos de formação anuais ou plurianuais e, relativamente a estes, assegurar o direito a informação e consulta dos trabalhadores e dos seus representantes",
     "artigo 131.º, n.º 10":
@@ -16,6 +17,8 @@ export const PORTUGAL_LABOR_CODE: OfficialText = {
       "O empregador deve assegurar, em cada ano, formação contínua a pelo menos 10 % dos trabalhadores da empresa.",
     "artigo 131.º, n.º 6":
       "O empregador pode antecipar até dois anos ou, desde que o plano de formação o preveja, diferir por igual período, a efectivação da formação anual … imputando-se a formação realizada ao cumprimento da obrigação mais antiga.",
+    "artigo 131.º, n.º 7":
+      "é de cinco anos no caso de frequência de processo de reconhecimento, validação e certificação de competências",
     "artigo 132.º, n.os 1 e 6":
       "As horas de formação previstas no n.º 2 do artigo anterior, que não sejam asseguradas pelo empregador até ao termo dos dois anos posteriores ao seu vencimento, transformam-se em crédito de horas em igual número para formação por iniciativa do trabalhador. … cessa passados três anos sobre a sua constituição.",
     "artigo 133.º":
@@ -46,10 +49,27 @@ export const PORTUGAL_LABOR_CODE_HOURS: OfficialText = {
   url: "https://files.diariodarepublica.pt/1s/2019/09/16900/0003500051.pdf",
 };
 
+export const PORTUGAL_TRAINING_PLAN: OfficialText = {
+  articles: {
+    "artigo 13.º":
+      "O empregador deve elaborar o plano de formação, anual ou plurianual, com base no diagnóstico das necessidades de qualificação dos trabalhadores. … O disposto nos números anteriores não se aplica às microempresas.",
+    "artigo 14.º, n.º 2":
+      "podem emitir parecer sobre o diagnóstico de necessidades de qualificação e o projecto de plano de formação, no prazo de 15 dias.",
+  },
+  id: "lei-105-2009",
+  name: "Lei 105/2009",
+  place: PLACE,
+  readOn: READ_ON,
+  title: "Lei n.º 105/2009, de 14 de setembro, que regulamenta o Código do Trabalho",
+  url: "https://files.diariodarepublica.pt/1s/2009/09/17800/0624706254.pdf",
+};
+
 export const PORTUGAL_TRAINING_NOTE: OfficialText = {
   articles: {
     "conclusões, certificação":
       "Para ministrar formação profissional contínua, o empregador não tem de ser uma entidade certificada, ou recorrer a uma, bastando apenas ter qualificações e/ou conhecimentos técnicos ou profissionais comprovados para o efeito",
+    "conclusões, comprovativo":
+      "Relativamente à ação de formação que não pressuponha conclusão com aproveitamento, nomeadamente, seminários, conferência ou workshops, o respetivo comprovativo não tem de seguir o modelo formal de certificado de formação profissional",
     "conclusões, registo":
       "deverá ser o próprio a assegurar esse registo através da plataforma SIGO. … A formação promovida pelo empregador deverá ser objeto de registo individual na empresa, contendo a identificação do formador, conteúdo da formação, duração da formação, local de realização, entre outros elementos.",
   },
@@ -81,7 +101,7 @@ export const PORTUGAL_MONEY: OfficialText = {
 export const PORTUGAL_RGPC: OfficialText = {
   articles: {
     "art. 2.º, n.º 1, e art. 9.º, n.os 1 e 2":
-      "O presente regime é aplicável às pessoas coletivas com sede em Portugal que empreguem 50 ou mais trabalhadores … As entidades abrangidas asseguram a realização de programas de formação interna a todos os seus dirigentes e trabalhadores … O conteúdo e a frequência da formação dos dirigentes e trabalhadores têm em conta a diferente exposição dos dirigentes e trabalhadores aos riscos identificados.",
+      "O presente regime é aplicável às pessoas coletivas com sede em Portugal que empreguem 50 ou mais trabalhadores … As entidades abrangidas asseguram a realização de programas de formação interna a todos os seus dirigentes e trabalhadores, com vista a que estes conheçam e compreendam as políticas e procedimentos de prevenção da corrupção e infrações conexas implementados. … O conteúdo e a frequência da formação dos dirigentes e trabalhadores têm em conta a diferente exposição dos dirigentes e trabalhadores aos riscos identificados.",
     "art. 9.º, n.º 3":
       "As horas da formação prevista no n.º 1 contam como horas de formação contínua que o empregador deve assegurar ao trabalhador.",
   },

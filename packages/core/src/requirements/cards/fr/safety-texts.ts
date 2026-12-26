@@ -72,7 +72,7 @@ export const FRANCE_SAFETY_ACCIDENTS: OfficialText = {
 export const FRANCE_FINES: OfficialText = {
   articles: {
     "L4741-1":
-      "Est puni d'une amende de 10 000 euros, le fait pour l'employeur ou son délégataire de méconnaître par sa faute personnelle les dispositions suivantes … L'amende est appliquée autant de fois qu'il y a de travailleurs de l'entreprise concernés",
+      "Est puni d'une amende de 10 000 euros, le fait pour l'employeur ou son délégataire de méconnaître par sa faute personnelle les dispositions suivantes … La récidive est punie d'un emprisonnement d'un an et d'une amende de 30 000 euros. L'amende est appliquée autant de fois qu'il y a de travailleurs de l'entreprise concernés",
   },
   id: "france-safety-fines",
   name: "Code du travail, L4741-1",
@@ -98,7 +98,7 @@ export const FRANCE_FIRST_AID: OfficialText = {
 export const FRANCE_FIRST_AID_PLAN: OfficialText = {
   articles: {
     "R4224-16":
-      "l'employeur prend, après avis du médecin du travail, les mesures nécessaires pour assurer les premiers secours aux accidentés et aux malades. … Ces mesures sont consignées dans un document tenu à la disposition de l'agent de contrôle de l'inspection du travail.",
+      "En l'absence d'infirmiers, ou lorsque leur nombre ne permet pas d'assurer une présence permanente, l'employeur prend, après avis du médecin du travail, les mesures nécessaires pour assurer les premiers secours aux accidentés et aux malades. … Ces mesures sont consignées dans un document tenu à la disposition de l'agent de contrôle de l'inspection du travail.",
   },
   id: "france-first-aid-plan",
   name: "Code du travail, R4224-16",
@@ -137,7 +137,7 @@ export const FRANCE_FIRE_NOTICE: OfficialText = {
 export const FRANCE_FIRE_DRILLS: OfficialText = {
   articles: {
     "R4227-39":
-      "des exercices au cours desquels les travailleurs apprennent à reconnaître les caractéristiques du signal sonore d'alarme générale, à localiser et à utiliser les espaces d'attente sécurisés ou les espaces équivalents à se servir des moyens de premier secours et à exécuter les diverses manœuvres nécessaires. … Ces exercices et essais périodiques ont lieu au moins tous les six mois. Leur date et les observations auxquelles ils peuvent avoir donné lieu sont consignées sur un registre tenu à la disposition de l'inspection du travail.",
+      "des essais et visites périodiques du matériel et des exercices au cours desquels les travailleurs apprennent à reconnaître les caractéristiques du signal sonore d'alarme générale, à localiser et à utiliser les espaces d'attente sécurisés ou les espaces équivalents à se servir des moyens de premier secours et à exécuter les diverses manœuvres nécessaires. … Ces exercices et essais périodiques ont lieu au moins tous les six mois. Leur date et les observations auxquelles ils peuvent avoir donné lieu sont consignées sur un registre tenu à la disposition de l'inspection du travail.",
   },
   id: "france-fire-drills",
   name: "Code du travail, R4227-39",

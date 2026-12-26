@@ -10,12 +10,75 @@ import { SPAIN_SAFETY } from "../es/safety-texts";
 import { FRANCE_SAFETY, FRANCE_SAFETY_ACCIDENTS, FRANCE_SAFETY_WHEN } from "../fr/safety-texts";
 import { PORTUGAL_SAFETY } from "../pt/safety-texts";
 import { NOT_READ, silent } from "../unsaid";
-import { ITALY_SAFETY, ITALY_SAFETY_HOURS } from "./italy-texts";
+import { ITALY_SAFETY, ITALY_SAFETY_HOURS, ITALY_TOURISM } from "./italy-texts";
 import { FRANCE, GERMANY, ITALY, POLAND, PORTUGAL, SPAIN } from "./places";
 import { POLAND_LABOR_CODE, POLAND_SAFETY } from "./poland-texts";
 import { SPAIN_WHEN_NEEDED, cite } from "./safety-claims";
 import { SAFETY_DIRECTIVE } from "./safety-texts";
 import { EVERYBODY, NEW_DANGERS, WHEN_NEEDED } from "./words";
+
+export const SIX_HOURS = {
+  de: "Mindestens 6 Stunden.",
+  en: "At least 6 hours.",
+  es: "Al menos 6 horas.",
+  fr: "Au moins 6 heures.",
+  it: "Almeno 6 ore.",
+  pl: "Co najmniej 6 godzin.",
+  pt: "Pelo menos 6 horas.",
+};
+
+export const ITALY_FIRST: LawGroup["first"][number] = {
+  countedFrom: "firstDay",
+  for: ITALY,
+  from: [
+    cite(ITALY_SAFETY, "art. 37, comma 4"),
+    cite(ITALY_TOURISM, "art. 1-bis"),
+    cite(ITALY_SAFETY, "art. 37, comma 4-bis"),
+  ],
+  kind: "says",
+  limits: [{ days: 0 }],
+  words: {
+    de: "Restaurants, Hotels und einfache Saisonarbeit auf dem Land haben 30 Tage, um sie abzuschließen.",
+    en: "Restaurants, hotels and simple seasonal farm work have 30 days to finish it.",
+    es: "Los restaurantes, los hoteles y el trabajo agrícola sencillo de temporada tienen 30 días para terminarla.",
+    fr: "Les restaurants, les hôtels et le travail agricole saisonnier simple ont 30 jours pour la terminer.",
+    it: "Ristoranti, bar, alberghi e lavori agricoli stagionali semplici hanno 30 giorni per concluderla.",
+    pl: "Restauracje, hotele i proste sezonowe prace rolne mają 30 dni na jej ukończenie.",
+    pt: "Os restaurantes, os hotéis e o trabalho agrícola sazonal simples têm 30 dias para a terminar.",
+  },
+};
+
+export const PORTUGAL_FIRST: LawGroup["first"][number] = {
+  countedFrom: "firstDay",
+  for: PORTUGAL,
+  from: [cite(PORTUGAL_SAFETY, "artigo 19.º, n.º 2")],
+  kind: "says",
+  limits: [{ days: 0 }],
+  words: {
+    de: "Der Tag gilt für die Information über die Gefahren. Für die Schulung nennt das Gesetz keinen.",
+    en: "That’s when people are told about the dangers. For the training, the law names no day.",
+    es: "Es el día de informar sobre los riesgos. Para la formación, la ley no da un plazo.",
+    fr: "C’est le jour où l’on informe des risques. Pour la formation, la loi ne donne pas de date.",
+    it: "È il giorno in cui si informa sui rischi. Per la formazione la legge non indica una data.",
+    pl: "To dzień na informację o zagrożeniach. Dla szkolenia ustawa nie podaje terminu.",
+    pt: "É o dia de informar sobre os riscos. Para a formação, a lei não indica um dia.",
+  },
+};
+
+export const FRANCE_AFTER_ABSENCE: LawGroup["starts"][number] = {
+  for: FRANCE,
+  from: [cite(FRANCE_SAFETY, "L4141-2")],
+  kind: "says",
+  words: {
+    de: "Nach mindestens 21 Tagen Arbeitsausfall, wenn der Betriebsarzt es verlangt",
+    en: "After 21 days off work or more, when the company doctor asks for it",
+    es: "Tras 21 días de baja o más, si lo pide el médico del trabajo",
+    fr: "Après un arrêt de travail d’au moins vingt et un jours, à la demande du médecin du travail",
+    it: "Dopo almeno 21 giorni di assenza dal lavoro, se lo chiede il medico del lavoro",
+    pl: "Po co najmniej 21 dniach przerwy w pracy, gdy prosi o to lekarz medycyny pracy",
+    pt: "Após 21 dias de paragem ou mais, quando o médico do trabalho o pede",
+  },
+};
 
 const NEW_JOB = {
   de: "Neue Aufgabe, neues Gerät oder neue Technik",
@@ -38,21 +101,26 @@ const BEYOND_AN_OFFICE: LawGroup["reaches"] = [
 const EVERYBODY_AT_WORK: LawGroup = {
   again: [
     { for: GERMANY, from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")], kind: "says", months: 12 },
-    { for: ITALY, from: [cite(ITALY_SAFETY_HOURS, "parte III, 1.1")], kind: "says", months: 60 },
+    {
+      for: ITALY,
+      from: [cite(ITALY_SAFETY_HOURS, "parte III, 1.1")],
+      kind: "says",
+      months: 60,
+      words: SIX_HOURS,
+    },
     {
       for: POLAND,
       from: [cite(POLAND_SAFETY, "§ 15 ust. 1"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
       kind: "says",
-      months: 36,
-      monthsAtFirst: 12,
+      months: "inWords",
       words: {
-        de: "Für alle, die mit den Händen arbeiten.",
-        en: "For whoever works with their hands.",
-        es: "Para quien hace trabajo manual.",
-        fr: "Pour les postes d’ouvrier.",
-        it: "Per chi fa lavoro manuale.",
-        pl: "Dotyczy stanowisk robotniczych.",
-        pt: "Para quem faz trabalho manual.",
+        de: "Mindestens alle 3 Jahre für alle, die mit den Händen arbeiten. Das erste Mal spätestens 12 Monate, nachdem sie dort angefangen haben.",
+        en: "At least every 3 years for whoever works with their hands. The first one is within 12 months of starting that work.",
+        es: "Al menos cada 3 años para quien trabaja con las manos. La primera, dentro de los 12 meses desde que empieza ese trabajo.",
+        fr: "Au moins tous les 3 ans pour qui travaille de ses mains. La première, dans les 12 mois qui suivent la prise de poste.",
+        it: "Almeno ogni 3 anni per chi fa un lavoro manuale. La prima entro 12 mesi dall’inizio di quel lavoro.",
+        pl: "Co najmniej raz na 3 lata dla osób na stanowiskach robotniczych. Pierwsze w ciągu 12 miesięcy od rozpoczęcia tej pracy.",
+        pt: "Pelo menos a cada 3 anos para quem faz trabalho manual. A primeira, nos 12 meses depois de começar esse trabalho.",
       },
     },
     SPAIN_WHEN_NEEDED,
@@ -88,29 +156,14 @@ const EVERYBODY_AT_WORK: LawGroup = {
         pt: "O que fazer num acidente: durante o primeiro mês.",
       },
     },
-    {
-      countedFrom: "firstDay",
-      for: PORTUGAL,
-      from: [cite(PORTUGAL_SAFETY, "artigo 19.º, n.º 2")],
-      kind: "says",
-      limits: [{ days: 0 }],
-      words: {
-        de: "Der Tag gilt für die Information über die Gefahren. Für die Schulung nennt das Gesetz keinen.",
-        en: "That’s when people are told about the dangers. For the training, the law names no day.",
-        es: "Es el día de informar sobre los riesgos. Para la formación, la ley no da un plazo.",
-        fr: "C’est le jour où l’on informe des risques. Pour la formation, la loi ne donne pas de date.",
-        it: "È il giorno in cui si informa sui rischi. Per la formazione la legge non indica una data.",
-        pl: "To dzień na informację o zagrożeniach. Dla szkolenia ustawa nie podaje terminu.",
-        pt: "É o dia de informar sobre os riscos. Para a formação, a lei não indica um dia.",
-      },
-    },
+    PORTUGAL_FIRST,
+    ITALY_FIRST,
     {
       countedFrom: "firstDay",
       from: [
         cite(SAFETY_DIRECTIVE, "art. 12(1)"),
         cite(SPAIN_SAFETY, "art. 19.1"),
         cite(GERMANY_SAFETY, "§ 12 Abs. 1"),
-        cite(ITALY_SAFETY, "art. 37, comma 4"),
         cite(POLAND_LABOR_CODE, "art. 237³ § 2"),
       ],
       kind: "says",
@@ -127,6 +180,7 @@ const EVERYBODY_AT_WORK: LawGroup = {
       from: [cite(ITALY_SAFETY_HOURS, "parte II, 2.1")],
       kind: "says",
       minutes: 480,
+      round: "first",
       words: {
         de: "12 Stunden bei mittlerem und 16 bei hohem Risiko.",
         en: "12 hours at medium risk, and 16 at high risk.",
@@ -144,20 +198,7 @@ const EVERYBODY_AT_WORK: LawGroup = {
   ],
   reaches: BEYOND_AN_OFFICE,
   starts: [
-    {
-      for: FRANCE,
-      from: [cite(FRANCE_SAFETY, "L4141-2")],
-      kind: "says",
-      words: {
-        de: "Nach mindestens 21 Tagen Krankheit, wenn der Betriebsarzt es verlangt",
-        en: "After 21 days off sick or more, when the company doctor asks for it",
-        es: "Tras una baja de 21 días o más, si lo pide el médico del trabajo",
-        fr: "Après un arrêt de travail d’au moins 21 jours, à la demande du médecin du travail",
-        it: "Dopo almeno 21 giorni di malattia, se lo chiede il medico del lavoro",
-        pl: "Po co najmniej 21 dniach zwolnienia, jeśli zażąda tego lekarz medycyny pracy",
-        pt: "Depois de 21 dias ou mais de baixa, se o médico do trabalho o pedir",
-      },
-    },
+    FRANCE_AFTER_ABSENCE,
     { from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")], kind: "says", words: NEW_JOB },
     { from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")], kind: "says", words: NEW_DANGERS },
   ],
@@ -182,16 +223,19 @@ const GERMANY_UNDER_18: LawGroup = {
   reaches: [{ ...GERMANY, is: { hasPeopleUnder18: true } }],
   starts: [
     {
-      from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1")],
+      from: [
+        cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1"),
+        cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1 Satz 2"),
+      ],
       kind: "says",
       words: {
-        de: "Die Arbeit ändert sich wesentlich",
-        en: "The work changes in an important way",
-        es: "El trabajo cambia de forma importante",
-        fr: "Le travail change de façon importante",
-        it: "Il lavoro cambia in modo importante",
-        pl: "Praca zmienia się w istotny sposób",
-        pt: "O trabalho muda de forma importante",
+        de: "Die Arbeit ändert sich wesentlich, oder sie arbeiten zum ersten Mal an Maschinen oder an etwas Gefährlichem",
+        en: "The work changes in an important way, or it’s their first time with machines or anything dangerous",
+        es: "El trabajo cambia de forma importante, o es su primera vez con máquinas o con algo peligroso",
+        fr: "Le travail change de façon importante, ou c’est leur première fois avec des machines ou quelque chose de dangereux",
+        it: "Il lavoro cambia in modo importante, o è la prima volta con macchine o qualcosa di pericoloso",
+        pl: "Praca zmienia się w istotny sposób albo to ich pierwszy raz przy maszynach lub czymś niebezpiecznym",
+        pt: "O trabalho muda de forma importante, ou é a primeira vez com máquinas ou algo perigoso",
       },
     },
   ],
@@ -212,17 +256,18 @@ const ITALY_SUPERVISORS: LawGroup = {
       from: [
         cite(ITALY_SAFETY, "art. 37, comma 7-ter"),
         cite(ITALY_SAFETY_HOURS, "parte III, 1.2"),
+        cite(ITALY_SAFETY_HOURS, "parte IV, 3.2"),
       ],
       kind: "says",
       months: 24,
       words: {
-        de: "Mindestens 6 Stunden, vor Ort.",
-        en: "At least 6 hours, in person.",
-        es: "Al menos 6 horas, en persona.",
-        fr: "Au moins 6 heures, en présentiel.",
-        it: "Almeno 6 ore, in presenza.",
-        pl: "Co najmniej 6 godzin, na miejscu.",
-        pt: "Pelo menos 6 horas, presencial.",
+        de: "Mindestens 6 Stunden, vor Ort oder live per Video.",
+        en: "At least 6 hours, in person or live by video.",
+        es: "Al menos 6 horas, presenciales o por vídeo en directo.",
+        fr: "Au moins 6 heures, sur place ou en direct par vidéo.",
+        it: "Almeno 6 ore, in presenza o in videoconferenza in diretta.",
+        pl: "Co najmniej 6 godzin, na miejscu lub na żywo przez wideo.",
+        pt: "Pelo menos 6 horas, presenciais ou por vídeo em direto.",
       },
     },
   ],
@@ -331,13 +376,7 @@ const ITALY_DIRECTORS: LawGroup = {
 };
 
 const POLAND_DANGEROUS: LawGroup = {
-  again: [
-    {
-      from: [cite(POLAND_SAFETY, "§ 15 ust. 1"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
-      kind: "says",
-      months: 12,
-    },
-  ],
+  again: [{ from: [cite(POLAND_SAFETY, "§ 15 ust. 1")], kind: "says", months: 12 }],
   first: [
     {
       countedFrom: "newRole",
@@ -364,14 +403,6 @@ const POLAND_DANGEROUS: LawGroup = {
 };
 
 const POLAND_TRAINED = {
-  first: [
-    {
-      countedFrom: "newRole",
-      from: [cite(POLAND_LABOR_CODE, "art. 237³ § 2")],
-      kind: "says",
-      limits: [{ days: 0 }],
-    },
-  ],
   holds: [NOT_READ],
   lasts: [NOT_READ],
   starts: [NOT_READ],
@@ -379,12 +410,22 @@ const POLAND_TRAINED = {
 
 const POLAND_LEADERS: LawGroup = {
   ...POLAND_TRAINED,
-  again: [
+  again: [{ from: [cite(POLAND_SAFETY, "§ 15 ust. 2")], kind: "says", months: 60 }],
+  first: [
     {
-      from: [cite(POLAND_SAFETY, "§ 15 ust. 2"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
+      countedFrom: "event",
+      from: [cite(POLAND_SAFETY, "§ 15 ust. 4")],
       kind: "says",
-      months: 60,
-      monthsAtFirst: 6,
+      limits: [],
+      words: {
+        de: "Innerhalb von 6 Monaten, nachdem sie die Aufgabe übernommen haben.",
+        en: "Within 6 months of taking on that role.",
+        es: "Dentro de los 6 meses desde que asumen ese puesto.",
+        fr: "Dans les 6 mois qui suivent la prise de cette fonction.",
+        it: "Entro 6 mesi da quando assumono quel ruolo.",
+        pl: "W ciągu 6 miesięcy od objęcia tego stanowiska.",
+        pt: "Nos 6 meses depois de assumirem essa função.",
+      },
     },
   ],
   from: [cite(POLAND_LABOR_CODE, "art. 237³ § 2¹"), cite(POLAND_SAFETY, "§ 15 ust. 2")],
@@ -404,12 +445,22 @@ const POLAND_LEADERS: LawGroup = {
 
 const POLAND_OTHERS: LawGroup = {
   ...POLAND_TRAINED,
-  again: [
+  again: [{ from: [cite(POLAND_SAFETY, "§ 15 ust. 2")], kind: "says", months: 60 }],
+  first: [
     {
-      from: [cite(POLAND_SAFETY, "§ 15 ust. 2"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
+      countedFrom: "event",
+      from: [cite(POLAND_SAFETY, "§ 15 ust. 4")],
       kind: "says",
-      months: 60,
-      monthsAtFirst: 12,
+      limits: [],
+      words: {
+        de: "Innerhalb von 12 Monaten, nachdem sie dort angefangen haben.",
+        en: "Within 12 months of starting that work.",
+        es: "Dentro de los 12 meses desde que empiezan ese trabajo.",
+        fr: "Dans les 12 mois qui suivent la prise de poste.",
+        it: "Entro 12 mesi dall’inizio di quel lavoro.",
+        pl: "W ciągu 12 miesięcy od rozpoczęcia tej pracy.",
+        pt: "Nos 12 meses depois de começarem esse trabalho.",
+      },
     },
   ],
   from: [cite(POLAND_SAFETY, "§ 15 ust. 2")],

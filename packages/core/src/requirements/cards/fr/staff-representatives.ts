@@ -4,6 +4,7 @@ import { NOT_READ } from "../unsaid";
 import {
   FRANCE_COMMITTEE,
   FRANCE_COMMITTEE_AGAIN,
+  FRANCE_COMMITTEE_PROOF,
   FRANCE_COMMITTEE_WHEN,
   FRANCE_COMMITTEE_WHO,
 } from "./texts";
@@ -81,7 +82,7 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
     {
       again: AGAIN,
       first: [NOT_READ],
-      from: [committee("L2315-18, 1°")],
+      from: [committee("L2315-18, 1°"), committee("L2315-18, 2°")],
       holds: [NOT_READ],
       id: "elected-again",
       lasts: [
@@ -95,8 +96,8 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
       reaches: [{ is: { hasCse: true } }],
       starts: [NOT_READ],
       who: {
-        en: "People elected to the CSE again",
-        fr: "Les élus du CSE dont le mandat est renouvelé",
+        en: "People elected to the CSE again. From 300 employees, not those on its health and safety commission (CSSCT)",
+        fr: "Les élus du CSE dont le mandat est renouvelé. Dès 300 salariés, sauf ceux qui siègent à la CSSCT",
       },
     },
     {
@@ -126,9 +127,28 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
   name: { en: "Members of the CSE", fr: "Membres du CSE" },
   online: [NOT_READ],
   places: [{ country: "FR" }],
-  proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
+  proof: {
+    keepFor: [NOT_READ],
+    keeps: [
+      {
+        fields: [],
+        from: [{ article: "R2315-15", text: FRANCE_COMMITTEE_PROOF.id }],
+        kind: "says",
+        words: {
+          en: "The school’s attendance certificate, which the person hands you when they’re back.",
+          fr: "L’attestation d’assiduité de l’organisme, que la personne vous remet à son retour.",
+        },
+      },
+    ],
+  },
   subject: "staffRepresentatives",
-  texts: [FRANCE_COMMITTEE, FRANCE_COMMITTEE_WHEN, FRANCE_COMMITTEE_AGAIN, FRANCE_COMMITTEE_WHO],
+  texts: [
+    FRANCE_COMMITTEE,
+    FRANCE_COMMITTEE_WHEN,
+    FRANCE_COMMITTEE_AGAIN,
+    FRANCE_COMMITTEE_WHO,
+    FRANCE_COMMITTEE_PROOF,
+  ],
   who: {
     from: [committee("L2315-18")],
     words: {

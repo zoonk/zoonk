@@ -39,12 +39,15 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
     {
       by: "company",
       for: RUNS_A_BAR,
-      from: [page("Permis d’exploitation, avant l’ouverture")],
+      from: [page("Permis d’exploitation, avant l’ouverture"), page("Déclaration, où et quand")],
       id: "declare",
-      todo: { en: "Declare it to the town hall", fr: "Faire la déclaration en mairie" },
+      todo: {
+        en: "Declare it to the town hall or the prefecture",
+        fr: "Faire la déclaration en mairie ou en préfecture",
+      },
       words: {
-        en: "The permit, handed in with your declaration at least 15 days before you open",
-        fr: "Le permis, joint à la déclaration faite au moins 15 jours avant l’ouverture",
+        en: "A declaration at least 15 days before you open, take over or move (a month after a death), with your permit. In Paris and Alsace-Moselle it goes to the prefecture",
+        fr: "Une déclaration au moins 15 jours avant l’ouverture, la reprise ou le déménagement (un mois après un décès), avec le permis. À Paris et en Alsace-Moselle, elle se fait en préfecture",
       },
     },
   ],
@@ -63,10 +66,14 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
       ],
       first: [
         {
-          countedFrom: "newRole",
+          countedFrom: "event",
           from: [page("Permis d’exploitation, avant l’ouverture")],
           kind: "says",
-          limits: [{ days: 0 }],
+          limits: [],
+          words: {
+            en: "Before that declaration, so at least 15 days before you open.",
+            fr: "Avant cette déclaration, donc au moins 15 jours avant l’ouverture.",
+          },
         },
       ],
       from: [PERMIT],
@@ -78,8 +85,8 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
           kind: "says",
           minutes: 1200,
           words: {
-            en: "Over at least 3 days. Whoever rents guest rooms: 7 hours.",
-            fr: "Sur au moins 3 jours. Pour les loueurs de chambres d’hôtes : 7 heures.",
+            en: "Over at least 3 days. Whoever rents guest rooms: 7 hours. We haven’t read the shorter course for long experience.",
+            fr: "Sur au moins 3 jours. Pour les loueurs de chambres d’hôtes : 7 heures. Nous n’avons pas lu la règle, plus courte, pour une longue expérience.",
           },
         },
       ],
@@ -126,13 +133,15 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: [],
-        from: [PERMIT],
+        for: RUNS_A_BAR,
+        from: [PERMIT, page("Déclaration, où et quand")],
         kind: "says",
         words: {
-          en: "The permit itself, which is good for 10 years.",
-          fr: "Le permis lui-même, valable 10 ans.",
+          en: "The permit, good for 10 years, and the receipt of your declaration.",
+          fr: "Le permis, valable 10 ans, et le récépissé de votre déclaration.",
         },
       },
+      NOT_READ,
     ],
   },
   subject: "alcohol",
