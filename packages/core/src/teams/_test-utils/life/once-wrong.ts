@@ -95,4 +95,19 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "Pacific/Honolulu",
     },
   },
+  {
+    name: "a card that Stripe ends seconds before its unpaid week does",
+    script: {
+      since: "2027-03-11",
+      steps: [
+        { days: 1, jobs: "on time", minute: 5, what: "wait" },
+        { isHeard: true, what: "add a card" },
+        { what: "the card fails from its next month" },
+        { days: 38, jobs: "on time", minute: 5, what: "wait" },
+        { what: "Stripe stops trying" },
+        { days: 0, jobs: "on time", minute: 245, what: "wait" },
+      ],
+      timeZone: "America/Sao_Paulo",
+    },
+  },
 ];
