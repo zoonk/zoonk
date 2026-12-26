@@ -171,6 +171,17 @@ function useBrazilianQuestions() {
           "Do you sell homes, with more than 10 employees, R$ 1 million a year or 5 sales a month?",
       }),
     },
+    servedBySesmt: {
+      detail: t({
+        description: "Under a question on whether a company in Brazil has a SESMT.",
+        message: "It’s the team of safety engineers, technicians and doctors a larger company has.",
+      }),
+      question: t({
+        description:
+          "A question to a company in Brazil. SESMT is a safety team, and keeps its name.",
+        message: "Does a SESMT look after all your workplaces?",
+      }),
+    },
     usesXrays: {
       question: t({
         description: "A question to a clinic, a dentist or a lab in Brazil.",

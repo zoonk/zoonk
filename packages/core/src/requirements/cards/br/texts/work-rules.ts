@@ -84,6 +84,18 @@ export const NR_28: OfficialText = {
   url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-28-atualizada-2026.pdf",
 };
 
+export const NR_4: OfficialText = {
+  articles: {
+    "Quadro II":
+      "4.5.1 O dimensionamento do SESMT vincula-se ao número de empregados da organização … 50 … a 100",
+  },
+  id: "nr-4",
+  name: "NR-4",
+  readOn: "2026-12-26",
+  title: "NR-4 - Serviços especializados em segurança e em medicina do trabalho (SESMT)",
+  url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-04-atualizada-2023.pdf",
+};
+
 export const NR_5: OfficialText = {
   articles: {
     "5.3.1, j":

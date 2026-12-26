@@ -14,6 +14,8 @@ export const SP_DECRETO_67856: OfficialText = {
       'A capacitação de que trata o "caput" deste artigo dar-se-á na forma disciplinada em ato da Secretária de Políticas para a Mulher, podendo ser especializada conforme os diversos públicos-alvo ou segmentos econômicos, e deverá abordar, no mínimo: 1. o conceito de violência contra a mulher e suas formas; 2. a identificação da validade do consentimento da mulher … 4. as formas adequadas de atendimento da mulher em situação de vulnerabilidade, de risco ou vítima de violência; 5. a importância do armazenamento de documentos e de imagens',
     "art. 6º, § 1º":
       'Durante todo o período de funcionamento do estabelecimento deverá estar presente, no mínimo, um funcionário capacitado para prestar o auxílio de que trata o "caput" deste artigo',
+    "disposição transitória":
+      "A capacitação de que trata o artigo 5° deste decreto deverá ser realizada nos seguintes prazos, contados a partir da publicação do ato da Secretária de Políticas para a Mulher que disponibilizar as informações necessárias ao acesso à plataforma de treinamento",
   },
   id: "sp-decreto-67856",
   name: "Decreto 67.856 de São Paulo",
@@ -61,7 +63,7 @@ export const SP_FIRE_BRIGADE: OfficialText = {
     "4.4.7.1":
       "4.4.7.1 O profissional habilitado deverá obrigatoriamente ser credenciado no Corpo de Bombeiros do Estado de São Paulo",
     "tabela B.2":
-      "Tabela B.2: Módulo e carga horária mínima por nível do treinamento … Teórica de combate a incêndio: 1 Prática de combate a incêndio: 2 Teórica e prática de primeiros socorros: 1",
+      "Tabela B.2: Módulo e carga horária mínima por nível do treinamento … Carga horária mínima (horas) … Teórica de combate a incêndio: 1 Prática de combate a incêndio: 2 Teórica e prática de primeiros socorros: 1",
   },
   id: "it-17",
   name: "IT 17 dos Bombeiros de São Paulo",
@@ -91,12 +93,12 @@ export const SP_LEI_17635: OfficialText = {
 export const SP_WOMEN_COURSE: OfficialText = {
   articles: {
     "15 horas":
-      "a carga horária foi reduzida para 15 horas, tornando o conteúdo ainda mais assertivo e didático. O treinamento continua sendo oferecido de forma online e gratuita",
+      "Depois de concluir os 10 módulos do curso, o participante realiza uma avaliação com cinco perguntas, que vale 10 pontos. Após a aprovação, é emitido um certificado com carga horária de 15 horas no módulo de conclusão, emitido pela Univesp, Procon-SP e pela Secretaria de Estado de Políticas para a Mulher",
   },
   id: "sp-nao-se-cale",
   name: "Curso “Não se Cale” de São Paulo",
   place: { country: "BR", region: "SP" },
   readOn: "2026-12-26",
-  title: "Secretaria de Políticas para a Mulher de São Paulo: curso “Não se Cale”",
-  url: "https://www.mulher.sp.gov.br/sec_mulheres/noticias/nao+se+cale+hora+reduzida",
+  title: "Agência SP: como fazer o curso do protocolo “Não se Cale”",
+  url: "https://www.agenciasp.sp.gov.br/como-fazer-curso-do-protocolo-nao-se-cale/",
 };

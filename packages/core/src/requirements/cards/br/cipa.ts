@@ -11,7 +11,7 @@ import {
   NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
-import { NR_1, NR_5 } from "./texts/work-rules";
+import { NR_1, NR_4, NR_5 } from "./texts/work-rules";
 
 const HOUR = 60;
 const MOST_HOURS_A_DAY = 8;
@@ -189,13 +189,24 @@ export const brCipa: Requirement = {
           },
         },
       ],
+      except: [
+        {
+          // A SESMT starts at 50 people, so nobody with fewer is asked about one.
+          for: { count: { min: 50, of: "company" }, is: { servedBySesmt: true } },
+          from: [source("5.4.13 e 5.4.13.1"), { article: "Quadro II", text: NR_4.id }],
+          words: {
+            en: "Where a safety team (SESMT) looks after the workplace, it does this job.",
+            pt: "Onde um SESMT atende o local, é ele que faz esse papel.",
+          },
+        },
+      ],
       first: [BEFORE_THE_SEAT],
       from: [source("5.4.13 e 5.4.13.1"), ...shared.from],
       id: "representative",
-      reaches: [{ is: { hasCipa: false, hasNr5Representative: true } }, ...TOO_SMALL_FOR_CIPA],
+      reaches: [{ is: { hasNr5Representative: true } }, ...TOO_SMALL_FOR_CIPA],
       who: {
-        en: "The NR-5 representative, where there’s no CIPA and no safety team (SESMT)",
-        pt: "O representante da NR-5, onde não há CIPA nem SESMT",
+        en: "The NR-5 representative, where there’s no CIPA",
+        pt: "O representante da NR-5, onde não há CIPA",
       },
     },
   ],
@@ -274,7 +285,7 @@ export const brCipa: Requirement = {
     keeps: NR_TRAINING_PROOF.keeps,
   },
   subject: "safetyCommittee",
-  texts: [NR_5, NR_1, ...NR_COST_TEXTS],
+  texts: [NR_5, NR_1, NR_4, ...NR_COST_TEXTS],
   who: {
     from: [
       source("5.4.1, 5.4.13, 5.7.1 e Quadro I"),

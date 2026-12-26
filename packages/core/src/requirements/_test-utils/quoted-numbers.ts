@@ -21,7 +21,7 @@ const SPELLED: Readonly<Record<number, string>> = {
   20: "twenty veinte vinte vingt zwanzig",
   24: "veinticuatro",
   3: "three tres três trois drei",
-  30: "thirty treinta trinta trente dreißig",
+  30: "thirty treinta trinta trente dreißig trigésimo",
   4: "four cuatro quatro quatre vier",
   5: "five cinco cinq fünf",
   50: "fifty cincuenta cinquenta cinquante fünfzig",
@@ -52,6 +52,7 @@ const UNITS: readonly (readonly [RegExp, Unit, number])[] = [
 const OFTEN: readonly (readonly [RegExp, number])[] = [
   [/^(?:annual|yearly|anual|annuel|jährlich)/u, MONTHS_PER_YEAR],
   [/^(?:biennial|bienal|bisannuel|zweijährlich)/u, MONTHS_PER_YEAR * 2],
+  [/^trienal$/u, MONTHS_PER_YEAR * 3],
 ];
 
 const SIXTH = 6;
@@ -71,6 +72,7 @@ const MILLION = 1_000_000;
 function toWords(quote: string): string[] {
   return quote
     .toLowerCase()
+    .replaceAll(/(?<=\d)h\b/gu, " horas")
     .replaceAll(/(?<=\d)[,.](?=\d{3}\b)/gu, "")
     .split(/[^\p{L}\p{N}.]+/u)
     .map((word) => word.replaceAll(/^\.+|\.+$/gu, ""))
@@ -236,8 +238,13 @@ function isSumOfHours(quote: string, { count, unit }: Amount): boolean {
     word.startsWith("hour") ? listNumbersAt(words, index - 1).slice(0, 1) : [],
   );
 
+  // A table says the unit once, over its numbers: "Carga horária mínima (horas) … Prática: 2".
+  const inTable = quote.includes("(horas)")
+    ? [...quote.matchAll(/(?<=: )\d+\b/gu)].map(([digits]) => Number(digits))
+    : [];
+
   const wanted = count / MINUTES_PER_HOUR;
-  return unit === "minute" && canAddUpTo(hours, wanted);
+  return unit === "minute" && canAddUpTo([...hours, ...inTable], wanted);
 }
 
 /** Every date or length a card says that the words it cites don't have. */

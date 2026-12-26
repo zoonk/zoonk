@@ -138,8 +138,8 @@ export const brFire: LawWithoutCourse = describeLaw({
       from: [brigade("4.4.1.1")],
       kind: "says",
       words: {
-        en: "What everybody has to know can be: NR-23 doesn’t choose a format. For the brigade, only part of the theory, on the fire department’s own site.",
-        pt: "O que todo mundo precisa saber pode, porque a NR-23 não escolhe o formato. Para a brigada, só parte da teoria, no site do próprio Corpo de Bombeiros.",
+        en: "What everybody has to know can be: the rule doesn’t choose a format. For the brigade, only part of the theory, on the fire department’s own site.",
+        pt: "O que todo mundo precisa saber pode, porque a norma não escolhe o formato. Para a brigada, só parte da teoria, no site do próprio Corpo de Bombeiros.",
       },
     },
     silent(NR_23),

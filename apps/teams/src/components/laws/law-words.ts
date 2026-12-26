@@ -129,6 +129,10 @@ function useCompanyNames(): Record<CompanyFact, string> {
       message: "Providers registered with the CQC",
     }),
     sellsManyHomes: t("Real estate agencies"),
+    servedBySesmt: t({
+      description: "SESMT is a safety team Brazil asks of larger companies, and keeps its name.",
+      message: "Places a SESMT looks after",
+    }),
     takesCards: t("Companies that take cards"),
     usesHiringAi: t("Companies that hire with AI"),
     usesXrays: t("Places with X-rays"),

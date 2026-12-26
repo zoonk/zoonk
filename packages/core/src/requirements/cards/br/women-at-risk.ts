@@ -32,8 +32,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       from: [decree("art. 5º, parágrafo único"), COURSE],
       id: "sao-paulo",
       who: {
-        en: "The state’s own course, “Não se Cale”, online and free",
-        pt: "O curso do próprio estado, “Não se Cale”, online e de graça",
+        en: "The state’s own course, “Não se Cale”",
+        pt: "O curso do próprio estado, “Não se Cale”",
       },
       words: {
         en: "Noticing harassment of a woman, what consent is, and how to help her",
@@ -156,11 +156,11 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
   online: [
     {
       for: THERE,
-      from: [COURSE, decree("art. 5º, parágrafo único")],
+      from: [decree("art. 5º, parágrafo único"), decree("disposição transitória")],
       kind: "says",
       words: {
-        en: "Yes: the state’s own course is online. The state decides how the training is, so a course of ours doesn’t take its place.",
-        pt: "Sim: o curso do estado é online. É o estado que decide como a capacitação é feita, então um curso nosso não substitui o dele.",
+        en: "The state decides how the training is, and has a platform of its own for it. A course of ours doesn’t take its place.",
+        pt: "É o estado que decide como a capacitação é feita, e ele tem uma plataforma própria para isso. Um curso nosso não substitui o dele.",
       },
     },
     silent(LEI_14786),

@@ -52,6 +52,8 @@ export const COMPANY_FACTS = [
   "registeredWithCqc",
   /** Homes, over the size at which Brazil's council for real estate asks for training. */
   "sellsManyHomes",
+  /** By Brazil's SESMT, the safety team a larger company has. It does what an NR-5 representative would. */
+  "servedBySesmt",
   "takesCards",
   "usesHiringAi",
   "usesXrays",
@@ -67,6 +69,7 @@ const WORKPLACE_FACTS: ReadonlySet<(typeof COMPANY_FACTS)[number]> = new Set([
   "helpNearby",
   "hospitalOrHomeCare",
   "openToPublic",
+  "servedBySesmt",
 ]);
 
 /** Where a company's people spend their day, whoever owns the place: whoever cleans a shop works in one. */

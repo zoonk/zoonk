@@ -176,7 +176,7 @@ describe(getNextLawQuestion, () => {
 
         return key === "is:hasCipa" ? { is: { hasCipa: false } } : null;
       }),
-    ).toStrictEqual(["workplaces", "is:hasCipa", "is:usesXrays"]);
+    ).toStrictEqual(["workplaces", "is:hasCipa", "is:usesXrays", "riskGrade"]);
   });
 
   const BRAZIL = { country: "BR", region: "SP" };
