@@ -36,7 +36,7 @@ extension WritingStart {
 
 private struct EssayLoader: View {
   @Environment(ExamStore.self) private var store
-  @Environment(\.dismiss) private var dismiss
+  @Environment(AppRouter.self) private var router
 
   let blockId: String
   let admissionId: String?
@@ -73,7 +73,7 @@ private struct EssayLoader: View {
     .toolbar {
       if essay.value == nil, ![.empty, .failed(.notFound)].contains(essay.state) {
         ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+          Button(role: .close) { router.leaveTask() }
         }
       }
     }
@@ -86,7 +86,7 @@ private struct EssayLoader: View {
 /// learner taps.
 private struct UnstartedWriting: View {
   @Environment(TodayStore.self) private var today
-  @Environment(\.dismiss) private var dismiss
+  @Environment(AppRouter.self) private var router
 
   let blockId: String
   let onReady: (WritingStart) -> Void
@@ -116,7 +116,7 @@ private struct UnstartedWriting: View {
 
   private var close: some ToolbarContent {
     ToolbarItem(placement: .cancellationAction) {
-      Button(role: .close) { dismiss() }
+      Button(role: .close) { router.leaveTask() }
     }
   }
 }
@@ -242,7 +242,7 @@ private struct EssayContent: View {
               guard writer.conflict == nil else { return }
 
               if saved == true || !writer.saveFailed || writer.mode != .write {
-                dismiss()
+                router.leaveTask()
               } else {
                 asksToLeave = true
               }
@@ -297,7 +297,7 @@ private struct EssayContent: View {
           Text("Keep writing", tableName: "Essay")
         }
         Button {
-          dismiss()
+          router.leaveTask()
         } label: {
           Text("Leave", tableName: "Essay")
         }
@@ -310,7 +310,7 @@ private struct EssayContent: View {
         gradedHere = true
         openedRows = []
       }
-      .onDisappear {
+      .onVisitEnd {
         finishing.leave()
         closing.leave()
       }

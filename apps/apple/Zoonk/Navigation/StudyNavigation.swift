@@ -113,6 +113,20 @@ extension AppRouter {
   }
 }
 
+extension AppRoute {
+  /// A stop the session opens on its own screen. A lesson or a mock looked up over a question isn't:
+  /// closing it goes back to the question.
+  var isSessionStep: Bool {
+    switch self {
+    case .lesson(_, let sessionId, _, _, _, let stop, _, _, _): sessionId != nil || stop != nil
+    case .mistakePractice(let scope): scope.blockId != nil
+    case .mock(_, let sessionId): sessionId != nil
+    case .challenge, .checkpoint, .essay: true
+    default: false
+    }
+  }
+}
+
 extension StudyMission.Opens {
   var stop: StopPlace? {
     guard kind == .stop, let goalId, let stopKey else { return nil }

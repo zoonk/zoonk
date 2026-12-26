@@ -5,6 +5,7 @@ import SwiftUI
 struct MistakePracticeScreen: View {
   let scope: MistakePracticeScope
 
+  @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
@@ -365,21 +366,12 @@ struct MistakePracticeScreen: View {
   }
 
   private var closeButton: some View {
-    PracticeCloseButton { leave() }
+    PracticeCloseButton { router.leaveTask() }
       .accessibilityHint(
         Text("What you answered counts.", tableName: "Practice"),
         isEnabled: !state.verdicts.isEmpty
       )
       .disabled(checking != nil || state.phase == .lessonChecking)
-  }
-
-  /// A day's step is left for Today, not on into the day, which its own Continue does.
-  private func leave() {
-    if scope.blockId == nil {
-      dismiss()
-    } else {
-      hooks.navigate(.today)
-    }
   }
 
   /// Main's `NothingToPractice`. A day's block whose mistakes were fixed elsewhere, once its
