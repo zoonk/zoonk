@@ -142,20 +142,26 @@ export function useConditionWords(): (
   const work = useWorkWords();
   const later = useWorkWords({ place: "inside" });
 
-  return ({ count, does, groups: only, is = {}, places }, groups = []) =>
-    [
+  return ({ count, does, groups: only, is = {}, places }, groups = []) => {
+    const named = groups.filter(({ id }) => only?.includes(id));
+
+    const known = new Set(
+      named.flatMap(({ reaches }) => reaches.flatMap((reach) => reach.does ?? [])),
+    );
+    // "Whoever touches unpacked food" says the work already.
+    const other = does?.filter((activity) => !known.has(activity));
+
+    return [
       places?.map((place) => nameOf(place)).join(", "),
       COMPANY_FACTS.filter((fact) => is[fact])
         .map((fact) => companies[fact])
         .join(", "),
-      does?.map((activity, index) => (index === 0 ? work : later)[activity]).join(", "),
-      groups
-        .filter(({ id }) => only?.includes(id))
-        .map(({ who }) => readWords(who, locale))
-        .join(", "),
+      other?.map((activity, index) => (index === 0 ? work : later)[activity]).join(", "),
+      named.map(({ who }) => readWords(who, locale)).join(", "),
       count?.min && t("From {count, number} people", { count: count.min }),
       count?.max && t("Up to {count, number} people", { count: count.max }),
     ]
       .filter(Boolean)
       .join(" · ");
+  };
 }

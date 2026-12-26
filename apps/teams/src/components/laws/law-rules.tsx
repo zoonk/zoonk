@@ -61,7 +61,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
   const conditionOf = useConditionWords();
 
   // On the page for everybody, a country's own group says whose it is. A company is only shown those of its own.
-  const isForEverybody = card.places.length > 1 && rules.groups.length === card.groups.length;
+  const isForEverybody = rules.groups.length === card.groups.length;
 
   const toPlace = ({ reaches }: LawCard["groups"][number]) => {
     const places = reaches.map((reach) => reach.places);
@@ -260,11 +260,19 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
       : []),
   ];
 
-  const [first] = groups;
+  const [first, ...others] = groups;
+
+  // Somebody of whom the law says nothing else is under what each has to learn, and would be a heading over nothing.
+  const shown = [
+    ...(first ? [first] : []),
+    ...others
+      .map((group) => ({ ...group, rows: listDifferent(group.rows, first?.rows ?? []) }))
+      .filter(({ rows }) => rows.some(({ isAlways }) => isAlways)),
+  ];
 
   return (
     <div className="flex flex-col gap-6">
-      {groups.map(({ id, place, rows, who }) => (
+      {shown.map(({ id, place, rows, who }) => (
         <section className="flex flex-col gap-3" key={id}>
           <h3 className="font-semibold text-balance">
             {place && (
@@ -272,7 +280,7 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
             )}
             {who}
           </h3>
-          <RuleRows rows={id === first?.id ? rows : listDifferent(rows, first?.rows ?? [])} />
+          <RuleRows rows={rows} />
         </section>
       ))}
       <RuleRows rows={all} />
