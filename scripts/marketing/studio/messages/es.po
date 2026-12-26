@@ -2365,17 +2365,6 @@ msgctxt "teamDemo.m826WB"
 msgid "New course"
 msgstr "Nuevo curso"
 
-#. Ends the sentence “Our team needs …”.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.v4929t"
-msgid "to handle refunds after 30 days the new way"
-msgstr "aplicar el nuevo proceso para los reembolsos después de 30 días"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.24_L0E"
-msgid "Our team needs"
-msgstr "Nuestro equipo necesita"
-
 #. A file's name.
 #: src/demo/team-course-making.tsx
 msgctxt "teamDemo.43Ed0o"
@@ -2754,7 +2743,7 @@ msgstr "Uno nuevo en diez días, o el de exhibición para el viernes. Ella no pa
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.pYd9eS"
 msgid "in a hurry, not rude"
-msgstr "con prisa, pero sin ser grosero"
+msgstr "con prisa, pero no grosera"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"

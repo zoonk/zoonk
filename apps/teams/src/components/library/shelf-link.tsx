@@ -1,9 +1,10 @@
 "use client";
 
-import { CourseArt, type ShelfLanguage } from "@/components/shelves";
+import { type ShelfLanguage } from "@/components/shelves";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLanguagePath } from "@/lib/library-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { LanguageFlag } from "@zoonk/ui/components/language-flag";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { SHELF_NAME_CLASS, SHELF_TILE_CLASS } from "./shelf-tile";
 
@@ -20,7 +21,7 @@ export function LanguageTile({
   const tile = (
     <>
       <span className={SHELF_NAME_CLASS}>{name}</span>
-      <CourseArt art={{ flag: language }} />
+      <LanguageFlag language={language} />
     </>
   );
 

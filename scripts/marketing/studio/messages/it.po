@@ -2346,7 +2346,7 @@ msgstr "Beh. Non possono consegnare prima di aprile, e noi apriamo il 1° marzo.
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.F-XO_O"
 msgid "We can have all forty in the rooms by February 20. I could do forty-four."
-msgstr "Possiamo farveli avere tutti e quaranta nelle camere entro il 20 febbraio. Potrei fare quarantaquattromila."
+msgstr "Possiamo portarveli tutti e quaranta entro il 20 febbraio. Potrei fare quarantaquattromila."
 
 #: src/demo/team-calls.tsx
 msgctxt "teamDemo.qDhta5"
@@ -2364,17 +2364,6 @@ msgstr "Corsi"
 msgctxt "teamDemo.m826WB"
 msgid "New course"
 msgstr "Nuovo corso"
-
-#. Ends the sentence “Our team needs …”.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.v4929t"
-msgid "to handle refunds after 30 days the new way"
-msgstr "gestire i rimborsi dopo 30 giorni con le nuove regole"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.24_L0E"
-msgid "Our team needs"
-msgstr "Il nostro team ha bisogno di"
 
 #. A file's name.
 #: src/demo/team-course-making.tsx

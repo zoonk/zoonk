@@ -129,66 +129,87 @@
 .teams-shelves {
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: calc(88 * var(--u));
 
-  & ul {
+  & section {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: calc(20 * var(--u));
-    margin-top: 24px;
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+    column-gap: 24px;
   }
 
   & li {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: calc(236 * var(--u));
-    padding: calc(28 * var(--u));
-    border-radius: 28px;
-    background: var(--st-fill);
     color: var(--st-ink);
-    font-size: max(17px, calc(21 * var(--u)));
-    line-height: 1.2;
-    font-weight: 620;
     letter-spacing: -0.025em;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-    hyphens: auto;
   }
 
-  & img {
-    align-self: flex-end;
-    width: calc(112 * var(--u));
-    height: calc(112 * var(--u));
-    object-fit: contain;
+  & .teams-shelf-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: calc(20 * var(--u));
+
+    & li {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(236 * var(--u));
+      padding: calc(28 * var(--u));
+      border-radius: 28px;
+      background: var(--st-fill);
+      font-size: max(17px, calc(21 * var(--u)));
+      line-height: 1.2;
+      font-weight: 620;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+  }
+
+  & .teams-shelf-ideas {
+    border-top: 2px solid var(--st-line);
+
+    & li {
+      padding-block: 18px;
+      border-bottom: 2px solid var(--st-line);
+      font-size: 19px;
+      line-height: 26px;
+      font-weight: 600;
+      text-wrap: pretty;
+    }
   }
 
   & [data-slot="language-flag"] {
+    align-self: flex-end;
     width: calc(80 * var(--u));
     height: auto;
   }
 
   @media (width < 64rem) {
+    gap: 56px;
+
+    & section {
+      display: block;
+    }
+
     & ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 24px;
+    }
+
+    & .teams-shelf-cards {
       gap: 12px;
+
+      & li {
+        min-height: calc(172 * var(--u));
+        padding: 20px;
+        font-size: 17px;
+      }
     }
 
-    & li {
-      min-height: calc(172 * var(--u));
-      padding: 20px;
+    & .teams-shelf-ideas li {
+      padding-block: 14px;
       font-size: 17px;
-    }
-
-    & img {
-      width: calc(80 * var(--u));
-      height: calc(80 * var(--u));
-    }
-
-    & [data-slot="language-flag"] {
-      width: calc(64 * var(--u));
-      height: auto;
+      line-height: 24px;
     }
   }
 }

@@ -60,12 +60,12 @@ export function RequiredIdea() {
       flip
       headline={t.rich({
         description:
-          "On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.",
-        message: "What the law asks, <em>already written.</em>",
+          "On the teams' site: we read the laws on training at work, so a company doesn't have to. <em> marks the part on its own line.",
+        message: "Training laws, <em>already read.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “What the law asks, already written.”",
+        description: "Under “Training laws, already read.”",
         message:
           "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it.",
       })}

@@ -2,7 +2,7 @@
 
 import { type WritingCost } from "@/components/courses/writing-price";
 import { useLanguageName } from "@/components/given/given-title";
-import { useShelfKinds } from "@/components/shelves";
+import { useLanguagesTitle, useShelfKinds } from "@/components/shelves";
 import { type FoundInLibrary, searchLibraryAction } from "@/lib/actions/library-actions";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -89,6 +89,7 @@ export function LibrarySearch({
   const t = useExtracted();
   const nameOf = useLanguageName();
   const { languages } = useShelfKinds();
+  const languagesTitle = useLanguagesTitle();
   const input = useRef<HTMLInputElement>(null);
   const { asked, found, search, words } = useLibrarySearch(company);
   const [taken, setTaken] = useState<SupportedLocale | null>(null);
@@ -146,14 +147,7 @@ export function LibrarySearch({
       ) : (
         <>
           <PageSection>
-            <PageSectionTitle>
-              {t({
-                description:
-                  "[language-subject] Title over languages a company can give its people to learn, such as English for work.",
-                id: "languagesToLearn",
-                message: "Languages",
-              })}
-            </PageSectionTitle>
+            <PageSectionTitle>{languagesTitle}</PageSectionTitle>
             <div className={SHELF_GRID_CLASS}>
               {languages.map((one) => (
                 <LanguageTile

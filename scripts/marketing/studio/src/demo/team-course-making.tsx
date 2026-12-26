@@ -4,6 +4,7 @@ import { BOX_CLASSES } from "@/components/app/box-link";
 import { CourseDraft as Draft, type SeenTraining } from "@/components/courses/course-draft";
 import { CourseMenu } from "@/components/courses/course-menu";
 import { DraftBar } from "@/components/courses/draft-bar";
+import { useNeedWords } from "@/components/courses/need-words";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -23,19 +24,17 @@ const ignore = () => null;
 
 export function CourseStart() {
   const t = useExtracted("teamDemo");
+  const { example, label } = useNeedWords();
   const goal = useGoalFieldAction({ onSend: ignore });
 
   return (
     <TeamChildPage at="courses" back={t("Courses")} person={MAYA} title={t("New course")}>
       <ComposerBox
         classNames={BOX_CLASSES}
-        defaultValue={t({
-          description: "Ends the sentence “Our team needs …”.",
-          message: "to handle refunds after 30 days the new way",
-        })}
+        defaultValue={example.replace(/…$/u, "")}
         example=""
         goal={goal}
-        label={t("Our team needs")}
+        label={label}
         material={
           <AttachedChips
             items={[

@@ -1,8 +1,8 @@
 /* oxlint-disable no-console -- A CLI that reports what it captured. */
 /**
  * Captures the pictures of the companies' site or the teams': every screen in its `pieces.ts` once per
- * language and theme, its share card in every language, and the characters and objects it borrows from
- * the web app. Run it against `pnpm --filter studio studio`; the demo routes call no model.
+ * language and theme, its share card in every language, and the characters it borrows from the web app.
+ * Run it against `pnpm --filter studio studio`; the demo routes call no model.
  *
  * pnpm --filter studio marketing:site-stills --site <brands|teams> --base <studio URL> [--piece <name>] [--locale <code>]
  */
@@ -14,9 +14,9 @@ import { type Browser, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
 import { CAST as BRANDS_CAST, PIECES as BRANDS_PIECES } from "../../apps/brands/src/lib/pieces.ts";
-import { PIECES as TEAMS_PIECES, PROPS as TEAMS_PROPS } from "../../apps/teams/src/lib/pieces.ts";
+import { PIECES as TEAMS_PIECES } from "../../apps/teams/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { type Theme, openScreen, runJobs, save, sorted } from "./still-capture.mts";
+import { type Theme, measureGaps, openScreen, runJobs, save, sorted } from "./still-capture.mts";
 
 const SITES = {
   brands: {
@@ -24,11 +24,7 @@ const SITES = {
     pieces: BRANDS_PIECES,
     shareCard: "brand-share-card",
   },
-  teams: {
-    art: TEAMS_PROPS.map((name) => `props/${name}.webp`),
-    pieces: TEAMS_PIECES,
-    shareCard: "team-share-card",
-  },
+  teams: { art: [], pieces: TEAMS_PIECES, shareCard: "team-share-card" },
 };
 
 const MAIN_ART = resolve(import.meta.dirname, "../../apps/main/public/marketing");
@@ -40,11 +36,14 @@ const SHARE_CARD_NAME = "shareCard";
 
 const fileSchema = z.object({ height: z.number(), src: z.string(), width: z.number() });
 
+const shotsSchema = z.object({
+  dark: fileSchema,
+  gaps: z.array(z.number()).optional(),
+  light: fileSchema,
+});
+
 const manifestSchema = z.object({
-  screens: z.record(
-    z.string(),
-    z.record(z.string(), z.object({ dark: fileSchema, light: fileSchema })),
-  ),
+  screens: z.record(z.string(), z.record(z.string(), shotsSchema)),
   shareCards: z.record(z.string(), z.string()),
 });
 
@@ -69,10 +68,11 @@ async function capture({
   size: { height: number; width: number };
   theme: Theme;
 }) {
-  const { context, screenshot } = await openScreen({ ...options, size });
+  const { context, page, screenshot } = await openScreen({ ...options, size });
   const image = await screenshot();
+  const gaps = await measureGaps(page);
   await context.close();
-  return image;
+  return { gaps, image };
 }
 
 async function main() {
@@ -100,7 +100,7 @@ async function main() {
     .flatMap(([name, screen]) =>
       locales.map((locale) => async () => {
         const shoot = async (theme: Theme) => {
-          const image = await capture({
+          const { gaps, image } = await capture({
             base,
             browser,
             locale,
@@ -110,18 +110,24 @@ async function main() {
             theme,
           });
 
-          return save({ image, name: `${name}/${locale}-${theme}`, root });
+          const file = await save({ image, name: `${name}/${locale}-${theme}`, root });
+          return { file, gaps };
         };
 
         const [light, dark] = await Promise.all([shoot("light"), shoot("dark")]);
-        manifest.screens[name] = { ...manifest.screens[name], [locale]: { dark, light } };
+
+        manifest.screens[name] = {
+          ...manifest.screens[name],
+          [locale]: { dark: dark.file, gaps: light.gaps, light: light.file },
+        };
+
         console.log(`${name} ${locale}`);
       }),
     );
 
   const shareCards = wanted(SHARE_CARD_NAME)
     ? locales.map((locale) => async () => {
-        const image = await capture({
+        const { image } = await capture({
           base,
           browser,
           locale,
