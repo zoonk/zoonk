@@ -46,18 +46,18 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
 };
 
 /** What people do about something once it's done, which goes wrong more often than it's thought of. */
-const UNDOES: Partial<Record<Step["what"], Step["what"]>> = {
-  "bring a list": "undo a list",
-  "bring back": "take out",
-  "cancel the card": "keep the card",
-  close: "open again",
-  "open a payment page": "pay on the open page",
-  "open again": "open a payment page",
-  "pause the card in Stripe": "resume the card in Stripe",
-  "resume the card in Stripe": "pause the card in Stripe",
-  "say their last day": "take out",
-  "take out": "bring back",
-  "the card fails from its next month": "pay the month that failed",
+const UNDOES: Partial<Record<Step["what"], readonly Step["what"][]>> = {
+  "bring a list": ["undo a list"],
+  "bring back": ["take out"],
+  "cancel the card": ["keep the card"],
+  close: ["open again"],
+  "open a payment page": ["close", "pay on the open page"],
+  "open again": ["open a payment page"],
+  "pause the card in Stripe": ["resume the card in Stripe"],
+  "resume the card in Stripe": ["pause the card in Stripe"],
+  "say their last day": ["take out"],
+  "take out": ["bring back"],
+  "the card fails from its next month": ["pay the month that failed"],
 };
 
 /** The kind of step that comes next: time passes two times in five, and mostly it's something that can happen now. */
@@ -81,18 +81,23 @@ function pickKind({ life, random, toUndo }: Made): Step["what"] {
   return random.pick([first, ...others]);
 }
 
+function whoOf(step: Step): string | undefined {
+  if (step.what === "bring a list") {
+    return step.moved[0]?.name ?? step.left[0];
+  }
+
+  return "who" in step ? step.who : undefined;
+}
+
 /** What happens next, as data that says it all: it can happen again without what came before it. */
 export function makeStep(made: Made): Step {
   made.steps += 1;
   // Nothing is there to change before somebody comes.
   const step = MAKERS[made.steps === 1 ? "bring a list" : pickKind(made)](made);
 
-  const undo = UNDOES[step.what];
-  made.toUndo = [...made.toUndo.filter((what) => what !== step.what), ...(undo ? [undo] : [])];
-
-  if ("who" in step) {
-    made.last = step.who;
-  }
+  const undoes = UNDOES[step.what] ?? [];
+  made.toUndo = [...made.toUndo.filter((what) => what !== step.what), ...undoes];
+  made.last = whoOf(step) ?? made.last;
 
   return step;
 }

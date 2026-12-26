@@ -260,13 +260,14 @@ export class PlanModel {
     this.isClosed = false;
   }
 
-  /** Today is still its day, unless a payment that failed had closed it. */
+  /** Today is still its day, unless a payment that failed had closed it. One that would have later closes nothing. */
   endToday(): void {
     const { card, today } = this;
 
     if (card) {
-      card.isEnded = true;
-      this.endCard(this.isPaused() ? today : after(today, 1));
+      const isPaused = this.isPaused();
+      Object.assign(card, { failedOn: isPaused ? card.failedOn : null, isEnded: true });
+      this.endCard(isPaused ? today : after(today, 1));
     }
   }
 

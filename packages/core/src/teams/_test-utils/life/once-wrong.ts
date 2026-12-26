@@ -72,4 +72,27 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "America/Sao_Paulo",
     },
   },
+  {
+    name: "a list undone once a month ended and before we heard of the next",
+    script: {
+      since: "2027-03-07",
+      steps: [
+        { days: 0, jobs: "on time", minute: 840, what: "wait" },
+        { isHeard: true, what: "add a card" },
+        { days: 16, jobs: "on time", minute: 5, what: "wait" },
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: true, first: null, name: "Fay Qaa" }],
+          what: "bring a list",
+        },
+        { days: 16, jobs: "on time", minute: 5, what: "wait" },
+        { by: "Ada", list: "L1", what: "undo a list" },
+      ],
+      timeZone: "Pacific/Honolulu",
+    },
+  },
 ];

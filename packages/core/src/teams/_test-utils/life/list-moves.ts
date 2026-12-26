@@ -77,7 +77,12 @@ function undoListed({ model }: Life, listed: Listed): void {
   }
 
   const month = model.findMonth();
-  const known = [...model.plan.cards, ...model.plan.contracts].map((plan) => keyOf(plan));
+
+  const known = [
+    ...model.plan.cards.filter(({ knownFrom }) => knownFrom !== null),
+    ...model.plan.contracts,
+  ].map((plan) => keyOf(plan));
+
   const added = model.places.filter(({ name }) => listed.added.includes(name));
 
   for (const place of added.filter((one) => !one.isOut)) {

@@ -41,7 +41,7 @@ export type Made = {
   /** Whoever something happened to last, since what goes wrong often takes several things of one person. */
   last: string;
   /** What undoes something that was done, for as long as nobody did. */
-  toUndo: Step["what"][];
+  toUndo: readonly Step["what"][];
   random: Random;
   steps: number;
 };
@@ -172,7 +172,7 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     const { life, random } = made;
     const { model } = life;
     const listed = placesOf(made, (place) => model.isHere(place) && place.number !== null);
-    const [isMoving, isLeaving] = [random.pick([true, false]), random.pick([true, false, false])];
+    const [isMoving, isLeaving] = [random.pick([true, false]), random.pick([true, false])];
 
     const people = Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () => ({
       email: random.pick([true, true, false]),
@@ -205,7 +205,11 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     by: whoMay(made, "owns"),
     role: made.random.pick(["learns", "writes", "runs", "runs", "owns"] as const),
     what: "change a role",
-    who: whoIsHere(made),
+    // Whoever has an account can act with it, so theirs matters most.
+    who: oneOf(
+      made,
+      placesOf(made, (place) => made.life.model.isHere(place) && place.account !== null),
+    ),
   }),
   close: (made) => ({ by: whoMay(made, "owns"), what: "close" }),
   "delete an account": (made) => ({

@@ -15,7 +15,8 @@ const LOOKS = [JUST_AFTER_MIDNIGHT, DAWN, MORNING] as const;
 const LAST_MINUTE = 1435;
 const MIDNIGHT = 1440;
 const BETWEEN = 3;
-const A_SECOND = 1 / 60;
+/** Our stand-in for Stripe turns every month five seconds early. */
+const SECONDS = { inMinute: 60, toBuy: 20 };
 /** So many of them always fit before midnight. */
 const FITS = 4;
 
@@ -32,8 +33,9 @@ export function passMinutes(life: Life, minutes = BETWEEN): void {
   setClock(life, minute + Math.min(minutes, (MIDNIGHT - minute) / FITS));
 }
 
-/** A card is bought at a second of its own, so its months never turn at the very moment something else happens. */
-export const passSecond = (life: Life): void => passMinutes(life, A_SECOND);
+/** A card is bought between two minutes, so its months never turn at the very moment something else happens. */
+export const passSeconds = (life: Life): void =>
+  passMinutes(life, SECONDS.toBuy / SECONDS.inMinute);
 
 /** What Stripe did by now, and its news of it. */
 async function hearStripe({ model, world }: Life): Promise<void> {

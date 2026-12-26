@@ -259,6 +259,7 @@ export async function close(life: Life, { by }: Of<"close">): Promise<void> {
     hearBills(life);
     model.settleIfNeeded();
     model.plan.hear();
+    model.plan.runJob();
   }
 }
 

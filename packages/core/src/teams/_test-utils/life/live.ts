@@ -26,7 +26,7 @@ import {
   writePayment,
 } from "./plan-moves";
 import { nameIds } from "./press";
-import { passMinutes, passSecond, runJobs, setClock, wait } from "./time-moves";
+import { passMinutes, passSeconds, runJobs, setClock, wait } from "./time-moves";
 
 export type Stripe = { client: Record<string, unknown> };
 
@@ -171,7 +171,7 @@ const through = (life: Life, step: Step) =>
       passMinutes(life);
 
       if (PAYS.has(step.what)) {
-        passSecond(life);
+        passSeconds(life);
       }
     }
 
