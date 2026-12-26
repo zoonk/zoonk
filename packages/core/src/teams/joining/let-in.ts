@@ -5,6 +5,7 @@ import { matching } from "../access/matching";
 import { everyCompanyDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
 import { CLOCK, oweMessages, readClock } from "../messages/owe-message";
+import { FIRST_INVITATION } from "../messages/way-in";
 import { getWorkingMomentBefore } from "../messages/working-hours";
 import { getCompanyDay } from "../required/_utils/today";
 
@@ -42,8 +43,6 @@ export async function listCompaniesToOpen(now: Date): Promise<string[]> {
 /** Enough for the working day before a holiday week. */
 const AHEAD_DAYS = 10;
 const MOST_AT_ONCE = 5000;
-
-const FIRST_INVITATION = "start";
 
 const UNINVITED = {
   NOT: { messages: { kind: "invite" } },

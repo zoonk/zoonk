@@ -1125,6 +1125,24 @@ msgctxt "3o4LMv"
 msgid "Hi, {name}"
 msgstr "Ciao, {name}"
 
+#. Button in an email to somebody who leaves a company. Opens their certificates of the courses they finished there.
+#: src/lib/teams/left-words.ts
+msgctxt "NGpX_I"
+msgid "{count, plural, one {Save your certificate} other {Save your certificates}}"
+msgstr "{count, plural, one {Salva il tuo certificato} other {Salva i tuoi certificati}}"
+
+#. Email to somebody who leaves a company, over a button that opens their certificates. {company} deletes its copies when it wants to, and theirs go with them.
+#: src/lib/teams/left-words.ts
+msgctxt "JSOuek"
+msgid "{count, plural, one {Your certificate opens here for as long as {company} keeps it. Save it, and it stays with you.} other {Your certificates open here for as long as {company} keeps them. Save them, and they stay with you.}}"
+msgstr "{count, plural, one {Il tuo certificato si apre da qui finché l’azienda {company} lo conserva. Salvalo e resterà con te.} other {I tuoi certificati si aprono da qui finché l’azienda {company} li conserva. Salvali e resteranno con te.}}"
+
+#. Email subject, for somebody who leaves a company. {company} is its name.
+#: src/lib/teams/left-words.ts
+msgctxt "DJXXNh"
+msgid "What you finished at {company}"
+msgstr "Cosa hai completato presso {company}"
+
 #. Email. {name} is whoever said yes to somebody joining a company.
 #: src/lib/teams/message-words.ts
 msgctxt "Evdc-r"

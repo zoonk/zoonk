@@ -112,7 +112,7 @@ function GiveSheet({
   return (
     <>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
-        <DrawerPopup>
+        <DrawerPopup opensOnField={false}>
           <SheetHeader>
             <DrawerTitle>{title}</DrawerTitle>
           </SheetHeader>

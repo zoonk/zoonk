@@ -221,7 +221,7 @@ describe("a law with more than one schedule", () => {
 });
 
 describe("a law on the company’s list", () => {
-  it("can’t be given before the company says its own part, nor once that’s taken away", async () => {
+  it("can’t be given before it says who answers questions, nor once that’s taken away, and its policy can wait", async () => {
     await writeOurTrainings(YORK);
     const world = await makeTeamsWorld();
     const { elena, former, leo } = world.people;
@@ -233,10 +233,10 @@ describe("a law on the company’s list", () => {
 
     const before = await get(world, { capability: readRequired, sent: { trainingId } });
 
-    expect(before).toMatchObject({ isReady: false, missingNeeds: ["policy", "contacts"] });
+    expect(before).toMatchObject({ isReady: false, missingNeeds: ["contacts"] });
 
     await expect(save({ words: PART })).resolves.toMatchObject({
-      data: { isReady: false, missing: ["policy", "contacts"] },
+      data: { isReady: false, missing: ["contacts"] },
     });
 
     await expect(save({ answererId: former.id })).resolves.toStrictEqual({ status: "notFound" });
@@ -245,6 +245,16 @@ describe("a law on the company’s list", () => {
       reason: "samePerson",
       status: "refused",
     });
+
+    await expect(save({ answererId: leo.id })).resolves.toMatchObject({
+      data: { isReady: true, missing: [] },
+    });
+
+    const { decisions } = await get(world, { capability: seeHome, sent: {} });
+
+    expect(decisions).toContainEqual(
+      expect.objectContaining({ id: trainingId, kind: "yourPart", left: 1 }),
+    );
 
     await expect(
       save({
@@ -1359,5 +1369,45 @@ describe("a law that changes", () => {
     await expect(
       world.db.$count(tables.teamsWorks, eq(tables.teamsWorks.kind, "news")),
     ).resolves.toBe(0);
+  });
+});
+
+describe("a class of many", () => {
+  it("is saved in as many writes as a class of two, so a big one never runs out of time", async () => {
+    const world = await makeTeamsWorld();
+    const { trainingId } = world.refunds;
+
+    const count = async (people: number) => {
+      const there = await world.db
+        .insert(tables.teamsPeople)
+        .values(
+          Array.from({ length: people }, (_, index) => ({
+            approvedAt: new Date(),
+            name: `Nurse ${people}.${index}`,
+          })),
+        )
+        .returning();
+
+      const { result, statements } = await countDatabaseStatements(() =>
+        get(world, {
+          capability: recordTaught,
+          sent: {
+            at: "Recife",
+            by: "Dana Reyes",
+            day: "2026-04-07",
+            personIds: there.map(({ id }) => id),
+            trainingId,
+          },
+        }),
+      );
+
+      expect(result.done).toBe(people);
+
+      return statements;
+    };
+
+    const [few, many] = [await count(2), await count(30)];
+
+    expect(many).toBe(few);
   });
 });

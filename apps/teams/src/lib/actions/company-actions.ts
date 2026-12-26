@@ -18,11 +18,13 @@ import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
+import { renamePerson } from "@zoonk/core/teams/people/rename-person";
 import {
   findOtherEntries,
   joinPeople,
   tellPeopleApart,
 } from "@zoonk/core/teams/people/same-people";
+import { sendInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
@@ -114,6 +116,13 @@ export async function makeGroupAction(company: Unchecked<string>, name: Unchecke
   return changeFor(makeGroup, company, { name });
 }
 
+export async function renamePersonAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof renamePerson>>,
+) {
+  return changeFor(renamePerson, company, input);
+}
+
 export async function renameGroupAction(
   company: Unchecked<string>,
   input: Unchecked<Input<typeof renameGroup>>,
@@ -146,6 +155,10 @@ export async function findGroupPeopleAction(
       .filter(({ groups }) => !groups.some(({ id }) => id === groupId))
       .map(({ id, name }) => ({ id, isIn: false, name })),
   ];
+}
+
+export async function sendInvitationsAction(company: Unchecked<string>) {
+  return changeFor(sendInvitations, company, {});
 }
 
 export async function inviteAgainAction(company: Unchecked<string>, personId: Unchecked<string>) {

@@ -317,6 +317,11 @@ test("two quick taps save the company's name and skip nothing after it", async (
 
     await expect(page).toHaveURL(/people\/add/u, { timeout: 3000 });
   }).toPass();
+
+  // What was asked is done, so going back leads to what it made.
+  await page.goBack();
+
+  await expect(page).toHaveURL(/\/c\/[^/]+$/u);
 });
 
 test("a link to a company's page opens it for whoever the company listed, once they press", async ({

@@ -1,5 +1,5 @@
 import { ByDay, useDayWords } from "@/components/given/day";
-import { useLanguageName } from "@/components/given/given-title";
+import { useLanguageInSentence } from "@/components/given/given-title";
 import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import {
@@ -35,7 +35,7 @@ export function CourseFacts({
   const words = useDayWords(today);
   const toLength = useFormatDuration();
   const locale = useAppLocale();
-  const nameOf = useLanguageName();
+  const nameOf = useLanguageInSentence();
 
   const minutes =
     lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + (practice ? PRACTICE_MINUTES : 0);

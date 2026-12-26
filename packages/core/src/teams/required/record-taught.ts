@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, foundRow, tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -9,9 +9,8 @@ import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
 import { toProofFile } from "../proof/proof-files";
 import { lockPeople } from "../work/_utils/lock-people";
-import { type FinishedAnswer, finishWork } from "../work/finish-work";
+import { type FinishedAnswer, finishWorks } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
-import { type WorkFacts } from "../work/work-facts";
 import { openClasses } from "./_utils/open-class";
 import { saySaidGroups, tickedSchema } from "./_utils/said-groups";
 import { takesClass } from "./_utils/takes-class";
@@ -27,25 +26,6 @@ const MAX_TEACHER = 200;
 const MAX_GROUPS = 10;
 
 const placeSchema = z.string().trim().min(1).max(MAX_PLACE);
-
-/** One after another: each holds its person, and two rooms recorded at once would wait on each other. */
-function finishAll(
-  tx: TransactionClient,
-  {
-    facts,
-    now,
-    organizationId,
-    workIds,
-  }: { facts: WorkFacts; now: Date; organizationId: string; workIds: readonly string[] },
-): Promise<FinishedAnswer[]> {
-  return workIds.reduce<Promise<FinishedAnswer[]>>(
-    async (earlier, workId) => [
-      ...(await earlier),
-      await finishWork(tx, { facts, now, organizationId, workId }),
-    ],
-    Promise.resolve([]),
-  );
-}
 
 /** Somebody in two groups is one person, done once both are. */
 function countPeopleDone(
@@ -144,7 +124,7 @@ export const recordTaught = defineTeamsChange({
 
     const signature = file && { sheet: { cameOn: toIsoDay(today), fileUrl: file } };
 
-    const answers = await finishAll(tx, {
+    const answers = await finishWorks(tx, {
       facts: { taught: { at, by, on: taughtOn }, ...(signature && { signature }) },
       now,
       organizationId,
@@ -215,7 +195,7 @@ export const addSignedSheet = defineTeamsChange({
       works.map(({ personId }) => personId),
     );
 
-    const answers = await finishAll(tx, {
+    const answers = await finishWorks(tx, {
       facts: { signature: { sheet: { cameOn: toIsoDay(today), fileUrl: file } } },
       now,
       organizationId,

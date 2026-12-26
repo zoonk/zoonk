@@ -1,5 +1,6 @@
 import { useToFillWords } from "@/components/courses/to-fill-words";
 import { ByDay } from "@/components/given/day";
+import { useOtherLanguageWords } from "@/components/required/use-other-language-words";
 import { ItemAction } from "@/components/today/today-list";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
@@ -21,6 +22,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import {
   BookOpenIcon,
   FlagIcon,
+  LanguagesIcon,
   type LucideIcon,
   RefreshCwIcon,
   ShieldCheckIcon,
@@ -48,6 +50,7 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
   const t = useExtracted();
   const suggested = useSuggestedWords();
   const toFill = useToFillWords();
+  const { what: whatIn, who } = useOtherLanguageWords();
 
   return (decision) => {
     if (decision.kind === "join") {
@@ -96,6 +99,18 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
         icon: ShieldCheckIcon,
         key: decision.id,
         title: decision.title,
+      };
+    }
+
+    if (decision.kind === "otherLanguage") {
+      const { gap, id } = decision;
+
+      return {
+        description: whatIn(gap),
+        href: getRequirementPath(company, id),
+        icon: LanguagesIcon,
+        key: `language:${id}`,
+        title: gap.readers.map((reader) => who(reader)).join(" · "),
       };
     }
 

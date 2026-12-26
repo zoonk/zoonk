@@ -27,6 +27,7 @@ const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),
+  notDay: z.string().nullable().default(null),
   row: z.int(),
   sheet: z.string().nullable().default(null),
   team: z.string().nullable(),
@@ -35,9 +36,10 @@ const listedSchema: z.ZodType<ListedPerson> = z.object({
 
 /**
  * What we read of a list nobody added yet. `isWhole`: we read all of it, so who isn't on it is known. `seenIds`: people of the company who are somewhere on it, and not as one of its people. `unused`: what of it nobody
- * was read from, by name.
+ * was read from, by name, and `columns` the names of the columns we didn't use.
  */
 export const droppedSchema = z.object({
+  columns: z.array(z.string()),
   isWhole: z.boolean(),
   listed: z.array(listedSchema),
   seenIds: z.array(uuidSchema()),
@@ -177,5 +179,12 @@ export const planSchema = z.object({
   teamDoubts: z.array(
     z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),
   ),
-  unread: z.object({ hasColumns: z.boolean(), words: z.array(z.string()) }),
+  unread: z.object({
+    /** By the names over them. */
+    columns: z.array(z.string()),
+    /** What stood for a first day and isn't one, and whose. */
+    days: z.array(z.object({ day: z.string(), name: z.string() })),
+    hasColumns: z.boolean(),
+    words: z.array(z.string()),
+  }),
 });

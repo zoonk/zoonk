@@ -1,6 +1,10 @@
 import { type TeamsCompany, asc, db } from "@zoonk/db";
 import "server-only";
-import { findByDomain, findCompaniesThatListed } from "../joining/_utils/find-by-domain";
+import {
+  findByDomain,
+  findCompaniesThatListed,
+  findTheirs,
+} from "../joining/_utils/find-by-domain";
 import { readAccount } from "../joining/_utils/read-account";
 
 type Look = { color: string | null; logo: string | null; name: string };
@@ -8,6 +12,7 @@ type Look = { color: string | null; logo: string | null; name: string };
 export type CompanyStart = {
   /** Whoever put their email on its list. */
   listed: (Look & { address: string })[];
+  /** By somebody else at their email's domain, for whoever never worked there. */
   opened: (Look & { address: string })[];
   /** Whose this is, for what their browser keeps. */
   owner: string;
@@ -40,9 +45,10 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
     return null;
   }
 
-  const [listed, opened, pages] = await Promise.all([
+  const [listed, opened, theirs, pages] = await Promise.all([
     findCompaniesThatListed(db, account).then(toLooks),
     findByDomain(db, { workDomain: account.workDomain }).then(toLooks),
+    findTheirs(db, account.id),
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
       orderBy: (row) => [asc(row.name), asc(row.id)],
@@ -56,7 +62,7 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
 
   return {
     listed,
-    opened,
+    opened: opened.filter(({ address }) => !theirs.has(address)),
     owner: account.id,
     pages: pages.map(({ brandSite, id, logo, name }) => ({
       color: brandSite?.color ?? null,

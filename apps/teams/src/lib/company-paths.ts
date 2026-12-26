@@ -2,6 +2,15 @@ export const MY_COMPANY_PATH = "/c";
 
 export const NEW_COMPANY_PATH = "/new";
 
+const ANOTHER_PARAM = "another";
+
+/** For whoever has one: without it, `/new` opens the one they have, as going back after making it does. */
+export const ANOTHER_COMPANY_PATH = `${NEW_COMPANY_PATH}?${ANOTHER_PARAM}=1`;
+
+export function isForAnother(query: Readonly<Record<string, unknown>>): boolean {
+  return query[ANOTHER_PARAM] === "1";
+}
+
 export const WAITING_PATH = "/waiting";
 
 export const WAITS_FOR_PARAM = "company";
@@ -9,6 +18,11 @@ export const WAITS_FOR_PARAM = "company";
 /** The page for one company alone, which opens that one once it lets them in, whatever they used last. */
 export function getWaitingPath(companyId: string): string {
   return `${WAITING_PATH}?${WAITS_FOR_PARAM}=${companyId}`;
+}
+
+/** What's theirs, for whoever worked there and left. */
+export function getLeftPath(address: string): string {
+  return `/left/${address}`;
 }
 
 /** Goes after a company's address. */

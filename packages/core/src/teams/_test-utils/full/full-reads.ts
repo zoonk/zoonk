@@ -12,6 +12,7 @@ import { COMPANY_READS } from "./company-reads";
 import { DRAFT_READS } from "./draft-reads";
 import { startPast } from "./fill-people";
 import { type FullRead } from "./full-read";
+import { LANGUAGE_READS } from "./language-reads";
 import { LAW_READS } from "./law-reads";
 import { LEFT_READS } from "./left-reads";
 import { MONEY_READS } from "./money-reads";
@@ -133,6 +134,7 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
 
 const ALL = [
   DRAFT_READS,
+  LANGUAGE_READS,
   LAW_READS,
   LEFT_READS,
   MONEY_READS,

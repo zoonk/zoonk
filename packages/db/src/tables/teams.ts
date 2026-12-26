@@ -1400,11 +1400,15 @@ export const teamsMessages = pgTable(
   "teams_messages",
   {
     about: text().notNull(),
+    /** Somebody pressed to have it leave now, whatever hours the person works. */
+    atAnyHour: boolean("at_any_hour").notNull().default(false),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     day: date({ mode: "date" }).notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    /** Of the key it carried, so an old link still says whose it was once a newer one ended it. */
+    inviteDigest: text("invite_digest"),
     /** `kind` is as core's senders name it, and `about` is what it's about, such as a work's id. */
     kind: text().notNull(),
     /** Inside the working hours of where the person is. */
@@ -1435,6 +1439,7 @@ export const teamsMessages = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
+    uniqueIndex("teams_messages_invite_digest_key").on(t.inviteDigest),
     index("teams_messages_organization_id_person_id_idx").on(t.organizationId, t.personId),
     index("teams_messages_owed_idx")
       .on(t.notBefore)

@@ -13,10 +13,11 @@ import { findLaw, findLawEnd, toPersonReader, toPlace } from "../../required/law
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
 import { isFirstClass } from "../../work/_utils/first-class";
 import { getKeptFor } from "../../work/_utils/kept-for";
-import { keepLaw } from "../../work/_utils/kept-law";
+import { writeLaw } from "../../work/_utils/kept-law";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
 import { giveMissing } from "../../work/give-missing";
+import { keepText } from "../../work/texts";
 
 type OutsideProof = {
   /** One kept by its own name, which this one stands for once it counts for a training. */
@@ -105,7 +106,7 @@ export async function addOutsideProofs(
 
         return [
           training.id,
-          law && { ...law, hash: await keepLaw(db, { ...law, taught: [] }) },
+          law && { ...law, hash: await keepText(db, writeLaw({ ...law, taught: [] })) },
         ] as const;
       }),
     ),

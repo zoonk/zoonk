@@ -1,5 +1,6 @@
 "use server";
 
+import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
 import { keepPastList, startStrangers } from "@zoonk/core/teams/proof/keep-past-list";
 import { countLooseRecords } from "@zoonk/core/teams/proof/loose-records";
@@ -9,11 +10,16 @@ import { addLaw, changeLawSchedule } from "@zoonk/core/teams/required/add-law";
 import { changeLawCourse } from "@zoonk/core/teams/required/change-law-course";
 import { excusePerson } from "@zoonk/core/teams/required/excuse";
 import { tellLawChange } from "@zoonk/core/teams/required/law-changes";
+import { readPolicyFile } from "@zoonk/core/teams/required/read-policy-file";
 import { saveLawPart } from "@zoonk/core/teams/required/save-law-part";
+import { seeModelText } from "@zoonk/core/teams/required/see-model-text";
 import { tickDuty } from "@zoonk/core/teams/required/tick-duty";
 import { type Unchecked } from "@zoonk/utils/unchecked";
+import { z } from "zod";
 import { findPeople } from "../find-people";
-import { type Sent, changeSent } from "./change-for";
+import { NOT_FOUND, type Sent, changeSent } from "./change-for";
+
+const modelSchema = z.object({ company: z.string(), trainingId: z.string() });
 
 export async function addLawAction(sent: Unchecked<Sent<typeof addLaw>>) {
   return changeSent(addLaw, sent);
@@ -21,6 +27,33 @@ export async function addLawAction(sent: Unchecked<Sent<typeof addLaw>>) {
 
 export async function changeLawScheduleAction(sent: Unchecked<Sent<typeof changeLawSchedule>>) {
   return changeSent(changeLawSchedule, sent);
+}
+
+export async function seeModelTextAction(
+  sent: Unchecked<{ company: string; trainingId: string }>,
+): Promise<z.output<typeof seeModelText.output>["model"]> {
+  const { data } = modelSchema.safeParse(sent);
+
+  const answer =
+    data &&
+    (await readTeams(seeModelText, {
+      company: data.company,
+      input: { trainingId: data.trainingId },
+    }));
+
+  return answer?.status === "ready" ? answer.data.model : null;
+}
+
+/** Read and given back, to be looked over before it's saved. */
+export async function readPolicyFileAction(company: Unchecked<string>, form: FormData) {
+  const file = form.get("file");
+
+  return typeof company === "string" && file instanceof File
+    ? readPolicyFile({
+        company,
+        file: { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type },
+      })
+    : NOT_FOUND;
 }
 
 export async function saveLawPartAction(sent: Unchecked<Sent<typeof saveLawPart>>) {

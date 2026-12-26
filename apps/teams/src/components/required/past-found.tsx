@@ -91,7 +91,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
   const router = useRouter();
   const { change, pending } = useChange();
   const choices = usePastChoices(list);
-  const { doubts, kinds, strangers, trainings } = list;
+  const { doubts, kinds, laws, strangers, trainings } = list;
   const { addPeople, pending: isOpening } = useStrangers({ company, id: list.id });
   const isNobodyHere = kinds.length === 0 && strangers.length > 0;
 
@@ -151,6 +151,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
                 <KindRow
                   key={key}
                   kind={kind}
+                  laws={laws}
                   onPick={(picked) => choices.pickPlace(key, picked)}
                   place={place}
                   trainings={trainings}

@@ -2,10 +2,10 @@ import { normalizeHeader } from "./column-words";
 import { normalizeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
 
-export type PlannedPerson = Omit<ListedPerson, "mistyped" | "row" | "sheet" | "team" | "unread"> & {
-  rows: number[];
-  teams: string[];
-};
+export type PlannedPerson = Omit<
+  ListedPerson,
+  "mistyped" | "notDay" | "row" | "sheet" | "team" | "unread"
+> & { rows: number[]; teams: string[] };
 
 export type KnownPerson = {
   email: string | null;

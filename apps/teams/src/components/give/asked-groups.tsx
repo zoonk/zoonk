@@ -1,7 +1,7 @@
 "use client";
 
-import { useNames } from "@/components/people/list-notes";
 import { PersonPicker } from "@/components/people/person-picker";
+import { useNames } from "@/components/people/use-names";
 import {
   ListGroup,
   ListRowButton,

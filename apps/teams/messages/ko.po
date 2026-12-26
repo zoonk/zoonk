@@ -766,6 +766,7 @@ msgid "Who sees what"
 msgstr "정보 공개 범위"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/leaving/page.tsx
+#: src/app/[lang]/(app)/left/[company]/page.tsx
 msgctxt "rbMefr"
 msgid "What’s yours"
 msgstr "내가 가져갈 수 있는 것"
@@ -2289,6 +2290,7 @@ msgstr "창고"
 #: src/components/courses/add-document.tsx
 #: src/components/courses/bring-documents.tsx
 #: src/components/courses/document-menu.tsx
+#: src/components/required/policy-file.tsx
 #: src/components/steps/drop-list.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
@@ -2640,6 +2642,8 @@ msgstr "다른 언어"
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 #: src/components/people/group-menu.tsx
+#: src/components/people/person-actions.tsx
+#: src/components/people/rename-person.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "이름 바꾸기"
@@ -3307,6 +3311,12 @@ msgctxt "DfglwL"
 msgid "Take it"
 msgstr "가져오기"
 
+#. A button. Has a course written in a language some people read. {language} is that language.
+#: src/components/courses/write-in-language.tsx
+msgctxt "MmOnaL"
+msgid "Write it in {language}"
+msgstr "{language}로 만들기"
+
 #. Beside the button that writes a company's first course.
 #: src/components/courses/writing-price.tsx
 msgctxt "zaGnFk"
@@ -3454,30 +3464,6 @@ msgctxt "ZPunf4"
 msgid "Nobody"
 msgstr "아무도 없음"
 
-#. A switch: people take a course again every so many months.
-#: src/components/give/give-again.tsx
-msgctxt "KxZ2R-"
-msgid "Do it again"
-msgstr "주기적으로 반복"
-
-#. How often people take a course again.
-#. How often people take a training a law asks for.
-#: src/components/give/give-again.tsx
-#: src/components/laws/law-rules.tsx
-msgctxt "dJ-iiX"
-msgid "How often"
-msgstr "반복 주기"
-
-#: src/components/give/give-again.tsx
-msgctxt "dvuVNf"
-msgid "{count, plural, one {Every year} other {Every # years}}"
-msgstr "{count, plural, =1 {매년} other {#년마다}}"
-
-#: src/components/give/give-again.tsx
-msgctxt "1RMATr"
-msgid "{count, plural, one {Every month} other {Every # months}}"
-msgstr "{count, plural, =1 {매월} other {#개월마다}}"
-
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
 #: src/components/path/give-month.tsx
@@ -3527,18 +3513,6 @@ msgctxt "ez_1ZX"
 msgid "And whoever joins later"
 msgstr "나중에 합류하는 사람도 포함"
 
-#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
-#: src/components/give/give-form.tsx
-msgctxt "s8LmE3"
-msgid "The law’s own dates come once you say which is yours, on its page."
-msgstr "코스 페이지에서 어디에 해당하는지 알려 주면 법에서 정한 날짜가 적용돼요."
-
-#. A switch: each person is asked to show whoever leads them one practice, which they pick.
-#: src/components/give/give-form.tsx
-msgctxt "J1Edmh"
-msgid "Ask each one to show me a practice they pick"
-msgstr "각자 고른 연습 하나를 나에게 보여 달라고 요청"
-
 #. A button. Gives a course and makes a link that brings people to it, for a group chat.
 #: src/components/give/give-form.tsx
 msgctxt "sabdTk"
@@ -3571,6 +3545,42 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "링크 복사"
 
+#. A switch: people take a course again every so many months.
+#: src/components/give/give-more.tsx
+msgctxt "KxZ2R-"
+msgid "Do it again"
+msgstr "주기적으로 반복"
+
+#. How often people take a course again.
+#. How often people take a training a law asks for.
+#: src/components/give/give-more.tsx
+#: src/components/laws/law-rules.tsx
+msgctxt "dJ-iiX"
+msgid "How often"
+msgstr "반복 주기"
+
+#: src/components/give/give-more.tsx
+msgctxt "dvuVNf"
+msgid "{count, plural, one {Every year} other {Every # years}}"
+msgstr "{count, plural, =1 {매년} other {#년마다}}"
+
+#: src/components/give/give-more.tsx
+msgctxt "1RMATr"
+msgid "{count, plural, one {Every month} other {Every # months}}"
+msgstr "{count, plural, =1 {매월} other {#개월마다}}"
+
+#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
+#: src/components/give/give-more.tsx
+msgctxt "s8LmE3"
+msgid "The law’s own dates come once you say which is yours, on its page."
+msgstr "코스 페이지에서 어디에 해당하는지 알려 주면 법에서 정한 날짜가 적용돼요."
+
+#. A switch: each person is asked to show whoever leads them one practice, which they pick.
+#: src/components/give/give-more.tsx
+msgctxt "J1Edmh"
+msgid "Ask each one to show me a practice they pick"
+msgstr "각자 고른 연습 하나를 나에게 보여 달라고 요청"
+
 #. What giving a course costs in AI, about. {amount} is money, such as $2.50.
 #: src/components/give/give-notes.tsx
 msgctxt "b8h5Hu"
@@ -3582,12 +3592,6 @@ msgstr "AI 사용 약 {amount}, {count, plural, other {연습 대화 #회}} 기�
 msgctxt "SosY87"
 msgid "About {amount} of AI, for {count, plural, one {# practice chat} other {# practice chats}}"
 msgstr "AI 사용 약 {amount}, {count, plural, other {연습 채팅 #회}} 기준"
-
-#. A button. Has a course written in a language some people read. {language} is that language.
-#: src/components/give/give-notes.tsx
-msgctxt "MmOnaL"
-msgid "Write it in {language}"
-msgstr "{language}로 만들기"
 
 #. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
@@ -3624,6 +3628,12 @@ msgstr "지금은 {language} 버전만 있어요. 구성원 중에는 {others} �
 msgctxt "IWCHI6"
 msgid "{name} gets it on {day} already"
 msgstr "{name}님은 이미 {day}에 받기로 되어 있어요"
+
+#. Under who gets a course, for people a company added who can't log in yet: its plan or their first day is still ahead.
+#: src/components/give/give-notes.tsx
+msgctxt "AOTt_y"
+msgid "{count, plural, one {# person gets it once they’re in} other {# people get it once they’re in}}"
+msgstr "{count, plural, other {#명은 들어오면 받게 돼요}}"
 
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
@@ -3857,6 +3867,12 @@ msgstr "{names}에게 각자 시작하는 날에 배정돼요"
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
 msgstr "{count, plural, other {준비되면 #명에게 배정돼요}}"
+
+#. A course was just given to people of a company, some of whom can't log in yet: they get it once they can.
+#: src/components/give/use-give-it.ts
+msgctxt "0Q7IgS"
+msgid "{count, plural, one {# person gets it} other {# people get it}}"
+msgstr "{count, plural, other {#명이 받게 돼요}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
@@ -4471,9 +4487,40 @@ msgid "Ask whoever sent it for a new one."
 msgstr "링크를 보낸 분에게 새 링크를 요청해 보세요."
 
 #: src/components/join/link-ended.tsx
+#: src/components/join/old-invitation.tsx
 msgctxt "GTzGWh"
 msgid "This link ended"
 msgstr "만료된 링크예요"
+
+#. Title for somebody who opens an invitation they used before. Under it, a button to log in.
+#: src/components/join/link-ended.tsx
+msgctxt "cvcaKZ"
+msgid "You’re in already"
+msgstr "이미 가입되어 있어요"
+
+#. Title after somebody asked for a new invitation. It goes to the email the old one went to, within a few minutes.
+#: src/components/join/old-invitation.tsx
+msgctxt "6Isg5Q"
+msgid "It’s on its way to your email"
+msgstr "이메일로 보내고 있어요"
+
+#. A button under “There’s a newer link in your email”: we send it once more.
+#: src/components/join/old-invitation.tsx
+msgctxt "ano6Wp"
+msgid "Send it again"
+msgstr "다시 보내기"
+
+#. A button under “This link ended”, for somebody a company invited: we email them a new one.
+#: src/components/join/old-invitation.tsx
+msgctxt "2zWxGo"
+msgid "Email me a new one"
+msgstr "이메일로 새 링크 받기"
+
+#. Title for somebody who opens an invitation that stopped working because they were sent another one.
+#: src/components/join/old-invitation.tsx
+msgctxt "Ja_v1F"
+msgid "There’s a newer link in your email"
+msgstr "이메일에 더 최근에 받은 링크가 있어요"
 
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
@@ -4871,6 +4918,591 @@ msgctxt "qk_IQ9"
 msgid "We haven’t read yet: {list}."
 msgstr "아직 확인하지 못한 내용: {list}."
 
+#: src/components/laws/law-titles.ts
+msgctxt "laws.szoDhP"
+msgid "AI at work"
+msgstr "직장에서의 AI 활용"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Gmfd5Y"
+msgid "NR-17: Health in the call center"
+msgstr "NR-17: 콜센터 근무자의 건강"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.rqv3qB"
+msgid "NR-17: Health at the checkout"
+msgstr "NR-17: 계산대 근무자의 건강"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.v36JdT"
+msgid "NR-26: Chemicals at work"
+msgstr "NR-26: 직장 내 화학물질"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R1xNc1"
+msgid "Protecting children"
+msgstr "아동 보호"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.48LbkK"
+msgid "Lei Lucas: First aid in schools"
+msgstr "Lei Lucas: 학교 응급처치"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.StP6uh"
+msgid "NR-5: CIPA, the safety committee"
+msgstr "NR-5: 안전위원회 CIPA"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4skS9A"
+msgid "NR-33: Tanks, silos and other tight spaces"
+msgstr "NR-33: 탱크, 사일로 등 밀폐공간"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.p7dJWw"
+msgid "NR-18: Basic safety in construction"
+msgstr "NR-18: 건설 현장 기초 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EdAYLW"
+msgid "Gifts and corruption"
+msgstr "선물과 부패"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ylrdjY"
+msgid "MOPP: Driving with dangerous goods"
+msgstr "MOPP: 위험물 운송 운전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tavQ5d"
+msgid "NR-10: Work with electricity"
+msgstr "NR-10: 전기 작업"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hosdM9"
+msgid "Equal pay for women and men"
+msgstr "남녀 동일 임금"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kpn7wE"
+msgid "NR-23: Fire, what everybody has to know"
+msgstr "NR-23: 누구나 알아야 할 화재 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.n58Ch2"
+msgid "Handling food"
+msgstr "식품 취급"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sAskMf"
+msgid "NR-11: Forklifts"
+msgstr "NR-11: 지게차"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LcEhkC"
+msgid "NR-20: Fuel and gas"
+msgstr "NR-20: 연료와 가스"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zlhT_A"
+msgid "Harassment and violence at work"
+msgstr "직장 내 괴롭힘과 폭력"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mFaohE"
+msgid "NR-32: Safety in clinics and infections"
+msgstr "NR-32: 의료기관 안전과 감염"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lv4yDH"
+msgid "NR-9: Working in the heat"
+msgstr "NR-9: 더운 환경에서의 작업"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ciCgp5"
+msgid "NR-35: Working at height"
+msgstr "NR-35: 고소 작업"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UZXfjk"
+msgid "NR-17: Lifting and carrying"
+msgstr "NR-17: 물건 들기와 옮기기"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8O2u5e"
+msgid "NR-12: Machines"
+msgstr "NR-12: 기계"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.D2ppPB"
+msgid "Money laundering, in real estate"
+msgstr "부동산 분야의 자금세탁"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1PPaQp"
+msgid "Motorcycle couriers"
+msgstr "오토바이 배달원"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.V0kng4"
+msgid "LGPD: Personal data every day"
+msgstr "LGPD: 일상 속 개인정보"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.IA7-l-"
+msgid "Phishing and passwords"
+msgstr "피싱과 비밀번호"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.MlZXAI"
+msgid "Vaccines, HPV and cancer"
+msgstr "백신, HPV와 암"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.m1U1FN"
+msgid "NR-6: Protective equipment"
+msgstr "NR-6: 보호구"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.f33qcd"
+msgid "NR-1: Safety on day one"
+msgstr "NR-1: 출근 첫날의 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TiC_P5"
+msgid "Women at risk in bars and nightclubs"
+msgstr "술집과 클럽에서 위험에 처한 여성"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iLqhV8"
+msgid "Equal treatment at work"
+msgstr "직장 내 평등 대우"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bfdxel"
+msgid "LGBTI equality at work"
+msgstr "직장 내 LGBTI 평등"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BIwKXD"
+msgid "Sexual violence and respect at work"
+msgstr "직장 내 성폭력과 존중"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.L6RDWg"
+msgid "Switching off after work"
+msgstr "퇴근 후 연결되지 않을 권리"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cpxEi1"
+msgid "Overseeing AI in hiring"
+msgstr "채용 AI 관리·감독"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R-qziz"
+msgid "Chemicals at work"
+msgstr "직장 내 화학물질"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l2CSMu"
+msgid "Gifts and bribes"
+msgstr "선물과 뇌물"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qmIkiy"
+msgid "Cybersecurity for directors"
+msgstr "임원을 위한 사이버 보안"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.AeF4TS"
+msgid "First aid and fire"
+msgstr "응급처치와 화재"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.YIF4cX"
+msgid "Food hygiene"
+msgstr "식품 위생"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.d0Wiql"
+msgid "Infections and needles"
+msgstr "감염과 주삿바늘"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TwhvIl"
+msgid "Safety in each job"
+msgstr "직무별 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UwaSUq"
+msgid "Lifting and carrying"
+msgstr "물건 들기와 옮기기"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.3Nl4f1"
+msgid "Machines, tools, forklifts and ladders"
+msgstr "기계, 공구, 지게차와 사다리"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mNiYUR"
+msgid "Money laundering"
+msgstr "자금세탁"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.i4zQZN"
+msgid "Noise and vibration"
+msgstr "소음과 진동"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cfOjba"
+msgid "Office safety"
+msgstr "사무실 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bg1MaH"
+msgid "Personal data every day"
+msgstr "일상 속 개인정보"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zawfqh"
+msgid "Protective equipment"
+msgstr "보호구"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ZpYt64"
+msgid "Permit to serve alcohol"
+msgstr "주류 제공 허가"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.fGSaBa"
+msgid "Hiring without discrimination"
+msgstr "차별 없는 채용"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Oe4OIV"
+msgid "Members of the CSE"
+msgstr "프랑스 노사협의회(CSE) 위원"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wyUmQv"
+msgid "Selling alcohol in England and Wales"
+msgstr "잉글랜드·웨일스의 주류 판매"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8XR68F"
+msgid "Selling alcohol in Scotland"
+msgstr "스코틀랜드의 주류 판매"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lJNJGz"
+msgid "Asbestos"
+msgstr "석면"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B4DpXR"
+msgid "Blood and needles"
+msgstr "혈액과 주삿바늘"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.XLYnbq"
+msgid "Bribery and gifts"
+msgstr "뇌물과 선물"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.bbBmiS"
+msgid "Training for care staff"
+msgstr "돌봄 종사자 교육"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k90i0s"
+msgid "Chemicals at work (COSHH)"
+msgstr "직장 내 화학물질(COSHH)"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.6YjGp2"
+msgid "Looking after young children in England"
+msgstr "잉글랜드의 영유아 돌봄"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kRK-Yu"
+msgid "Looking after children in Northern Ireland"
+msgstr "북아일랜드의 아동 돌봄"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hE0QXD"
+msgid "Looking after children in Wales"
+msgstr "웨일스의 아동 돌봄"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l9c6n1"
+msgid "Building sites"
+msgstr "건설 현장"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jeMbnD"
+msgid "Sending dangerous goods"
+msgstr "위험물 운송"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.47Sr2J"
+msgid "Data protection"
+msgstr "개인정보 보호"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nF4DQX"
+msgid "Learning disability and autism"
+msgstr "학습장애와 자폐"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hAcTJ8"
+msgid "Electrical work"
+msgstr "전기 작업"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qlHR5Y"
+msgid "Equality and inclusion"
+msgstr "평등과 포용"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.DRhooh"
+msgid "Equality and harassment in Northern Ireland"
+msgstr "북아일랜드의 평등과 괴롭힘 방지"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lr9vL8"
+msgid "Fire safety"
+msgstr "화재 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qnK5Bx"
+msgid "First aid"
+msgstr "응급처치"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1myYUi"
+msgid "First aid in Northern Ireland"
+msgstr "북아일랜드의 응급처치"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.PDWlrt"
+msgid "Lift trucks"
+msgstr "지게차"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BBUqzT"
+msgid "Fraud prevention"
+msgstr "사기 예방"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k0Maqv"
+msgid "Fuel, gas and what can explode"
+msgstr "연료, 가스와 폭발 위험 물질"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.negwul"
+msgid "Guards and door staff"
+msgstr "경비원과 출입 관리 요원"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B1V6oF"
+msgid "Harassment at work, customers included"
+msgstr "고객에 의한 경우를 포함한 직장 내 괴롭힘"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sVO0fp"
+msgid "Working up high"
+msgstr "높은 곳에서 하는 작업"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.KKUzbM"
+msgid "Moving heavy things and people"
+msgstr "무거운 물건 운반과 사람 이동 보조"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hVuEAQ"
+msgid "Machines, tools and ladders"
+msgstr "기계, 공구와 사다리"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.9EhkFv"
+msgid "Loud noise at work"
+msgstr "직장 내 소음"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LTW5du"
+msgid "Safety basics"
+msgstr "안전 기초"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nT6JAG"
+msgid "Desk and home working"
+msgstr "사무직과 재택근무"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EVkp8m"
+msgid "Working on a screen in Northern Ireland"
+msgstr "북아일랜드의 화면 작업"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kLDH_h"
+msgid "Tools and machines that shake"
+msgstr "진동 공구와 기계"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hunhNc"
+msgid "40 hours of training a year"
+msgstr "연 40시간 교육"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pussZa"
+msgid "Infections that travel by air, California"
+msgstr "공기로 전파되는 감염병, 캘리포니아"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.xziSiG"
+msgid "Serving alcohol"
+msgstr "주류 제공"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zacDaS"
+msgid "Harassment: cleaning companies, California"
+msgstr "괴롭힘: 청소 업체, 캘리포니아"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zszKSb"
+msgid "Safety on a building site"
+msgstr "건설 현장 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.VaUiBG"
+msgid "Customers’ data"
+msgstr "고객 정보"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ukV4Kt"
+msgid "Shipping dangerous goods"
+msgstr "위험물 운송"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5L2up2"
+msgid "Fire and emergencies"
+msgstr "화재와 비상 상황"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Uw4Ix1"
+msgid "Food safety"
+msgstr "식품 안전"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tNE9Mr"
+msgid "Food safety: Massachusetts, New York City and Washington, D.C."
+msgstr "식품 안전: 매사추세츠, 뉴욕시, 워싱턴 D.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jnv1ab"
+msgid "Forklifts"
+msgstr "지게차"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iWJ2gP"
+msgid "Harassment at work, California"
+msgstr "직장 내 괴롭힘, 캘리포니아"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5gEGcK"
+msgid "Sexual harassment at work, Connecticut, Delaware and Maine"
+msgstr "직장 내 성희롱, 코네티컷·델라웨어·메인"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Qg5Xtm"
+msgid "Sexual harassment at work, Illinois"
+msgstr "직장 내 성희롱, 일리노이"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws._PPSyc"
+msgid "Sexual harassment at work, New York"
+msgstr "직장 내 성희롱, 뉴욕"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.13Oyyw"
+msgid "Harassment at work"
+msgstr "직장 내 괴롭힘"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pKTLxN"
+msgid "Health information and privacy"
+msgstr "건강 정보와 개인정보 보호"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BZ1_1T"
+msgid "Health information and privacy, Texas"
+msgstr "건강 정보와 개인정보 보호, 텍사스"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zNYwqO"
+msgid "Violence in hospitals and home care, California"
+msgstr "병원과 방문 돌봄 현장의 폭력, 캘리포니아"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wsBPe-"
+msgid "Working in the heat, California and Washington State"
+msgstr "더운 환경에서 일하기, 캘리포니아주·워싱턴주"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.typFGa"
+msgid "Human trafficking, for hotels"
+msgstr "호텔을 위한 인신매매 예방"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sb-iSR"
+msgid "Safety in each job, California and Washington State"
+msgstr "직무별 안전, 캘리포니아주·워싱턴주"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.t_n3By"
+msgid "Harassment: people who work alone, Washington State"
+msgstr "괴롭힘: 혼자 일하는 사람, 워싱턴주"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.QLcEiH"
+msgid "Repairing machines safely"
+msgstr "안전한 기계 수리"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.q3SAUv"
+msgid "Phishing and card payments"
+msgstr "피싱과 카드 결제"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iFd9NF"
+msgid "Paid time for the safety committee, New York"
+msgstr "안전위원회 유급 활동 시간, 뉴욕주"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.OKk9LS"
+msgid "Working on a screen, Maine"
+msgstr "화면을 보며 일하기, 메인주"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lqiPuI"
+msgid "Violence in shops, New York"
+msgstr "매장 내 폭력, 뉴욕주"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.U4VYH-"
+msgid "Harassment: businesses with tips, Washington, D.C."
+msgstr "괴롭힘: 팁을 받는 업종, 워싱턴 D.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4JPhHN"
+msgid "Lifting in a warehouse, New York"
+msgstr "창고에서 물건 들기, 뉴욕주"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tySNlV"
+msgid "Violence at work, California"
+msgstr "직장 내 폭력, 캘리포니아주"
+
 #: src/components/laws/law-words.ts
 msgctxt "zJ-Qdi"
 msgid "Brazil"
@@ -4985,6 +5617,12 @@ msgstr "{count, plural, other {내 인증서 저장하기}}"
 msgctxt "FzBUEi"
 msgid "Your last day at {company}"
 msgstr "{company}에서의 마지막 날"
+
+#. Title for somebody who left a company, over the certificates of the courses they finished there.
+#: src/components/leaving/leaving.tsx
+msgctxt "iUJtjT"
+msgid "Your time at {company}"
+msgstr "{company}에서 함께한 시간"
 
 #. Title of what somebody keeps when they leave a company.
 #: src/components/leaving/leaving.tsx
@@ -5780,6 +6418,12 @@ msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "팀이 Zoonk에서 배울 때 기업이 볼 수 있는 것은 누가 완료했고 누가 통과했는지예요. 틀린 답과 연습에서 말한 내용은 모두 본인만 볼 수 있어요."
 
+#. In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.
+#: src/components/pages/privacy-page.tsx
+msgctxt "GUh7sN"
+msgid "Whether somebody is under 18, where a law asks"
+msgstr "만 18세 미만인지 여부(법에서 요구하는 경우)"
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -5920,9 +6564,9 @@ msgstr "우리 데이터는 어디에 보관되나요?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "yB-FxP"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
-msgstr "구성원을 팀에서 내보내면 그날부터 그 구성원은 팀의 코스를 이용할 수 없어요. 완료한 교육과 증빙 자료는 직접 삭제할 때까지 남아 있고, 그중 법에 따라 아직 보관해야 하는 것은 알려 드려요. 답변과 연습 기록은 30일 후에 삭제돼요. 구성원이 저장한 인증서와 개인적으로 배운 내용은 본인에게 그대로 남아요."
+msgctxt "Tp8b4J"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
+msgstr "구성원을 명단에서 빼면 그날부터 그 구성원은 기업의 코스를 열 수 없어요. 완료한 내용과 그 증빙은 직접 삭제할 때까지 기업에 남고, 법에 따라 아직 보관해야 하는 것이 있으면 알려 드려요. 답변과 연습 기록은 30일 뒤에 삭제돼요. 떠난 구성원은 기업이 증빙을 보관하는 동안 인증서를 열어 볼 수 있고, 따로 저장한 인증서와 스스로 배운 내용은 계속 간직할 수 있어요."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -6735,6 +7379,18 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} 팀 구성원"
 
+#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/people/held-invitations.tsx
+msgctxt "IYkxag"
+msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
+msgstr "{count, plural, other {초대 #건이 {when}에 발송돼요}}"
+
+#. A button beside when invitations leave, such as “Monday at 9:00 AM”: they leave at once instead.
+#: src/components/people/invitation-row.tsx
+msgctxt "drJdjj"
+msgid "Send now"
+msgstr "지금 보내기"
+
 #. Under a record of somebody's training that a law asks the company to keep for years from a day Zoonk doesn't know: when it was signed (event), when it ran out (expiry) or when they left (leaving).
 #: src/components/people/left-person.tsx
 msgctxt "bfVGqF"
@@ -6827,16 +7483,23 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, other {같은 사람인가요?}}"
 
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Opens the rest of a list of people who left a company.
+#. What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.
 #: src/components/people/list-notes.tsx
-#: src/components/people/listed-people.tsx
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "{count, number}명 더"
+msgctxt "iRmf87"
+msgid "{day}, which isn’t a day ({name})"
+msgstr "{day}: 없는 날짜({name})"
+
+#. Opens what of a company's list of people wasn't used, such as a column of birth dates.
+#: src/components/people/list-notes.tsx
+msgctxt "tS0Dmz"
+msgid "{count, number} things on it weren’t used"
+msgstr "명단에서 사용하지 않은 항목 {count, number}개"
+
+#. What of a list of people we didn't use: a column, a sheet, a name or a day that doesn't exist. {words} is each of them.
+#: src/components/people/list-notes.tsx
+msgctxt "eihCD_"
+msgid "Not used: {words}"
+msgstr "사용하지 않음: {words}"
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -6850,17 +7513,22 @@ msgctxt "ghnicP"
 msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
 msgstr "사용하지 않은 열이 있어요. 이름, 이메일, 팀처럼 각 열 위에 제목을 붙여 주세요."
 
-#. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
-#: src/components/people/list-notes.tsx
-msgctxt "eihCD_"
-msgid "Not used: {words}"
-msgstr "사용하지 않음: {words}"
-
 #. How many people a new list of the company's leaves as they are.
 #: src/components/people/list-notes.tsx
 msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, other {#명은 그대로 유지돼요}}"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/listed-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "{count, number}명 더"
 
 #: src/components/people/new-team.tsx
 msgctxt "xGiyeB"
@@ -6884,6 +7552,12 @@ msgstr "{name}님에게 참여 링크 보내기"
 msgctxt "qXpZMl"
 msgid "They log in with Google, Apple or any email of their own"
 msgstr "Google, Apple 또는 개인 이메일로 로그인해요"
+
+#: src/components/people/not-in-yet.tsx
+#: src/components/people/use-invite.ts
+msgctxt "SGyCo9"
+msgid "Their invitation is on its way"
+msgstr "초대를 보내고 있어요"
 
 #. On the page of somebody who never logged in. {day} is a date, such as January 5.
 #: src/components/people/not-in-yet.tsx
@@ -7093,27 +7767,16 @@ msgctxt "41GLEK"
 msgid "They count until today"
 msgstr "오늘까지 이용 인원에 포함돼요"
 
-#. Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
-#: src/components/people/person-actions.tsx
-msgctxt "3T36ML"
-msgid "The new invitation leaves {when}"
-msgstr "새 초대 이메일은 {when}에 발송돼요"
-
-#: src/components/people/person-actions.tsx
-msgctxt "ybDHf7"
-msgid "They get a new invitation"
-msgstr "새 초대를 보내 드려요"
-
-#. Somebody was invited again who already joined the company.
-#: src/components/people/person-actions.tsx
-msgctxt "3pfe5W"
-msgid "They’re already in."
-msgstr "이미 들어와 있어요."
-
 #: src/components/people/person-actions.tsx
 msgctxt "Fxekek"
 msgid "Invite again"
 msgstr "다시 초대"
+
+#. In a menu about somebody new, whose invitation didn't leave yet: it leaves at once.
+#: src/components/people/person-actions.tsx
+msgctxt "8rj4jI"
+msgid "Invite now"
+msgstr "지금 초대하기"
 
 #: src/components/people/person-actions.tsx
 msgctxt "0pQ6l0"
@@ -7171,6 +7834,23 @@ msgstr "선택"
 msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, other {요금제가 시작되면 #명이 들어올 수 있어요}}"
+
+#. [profile-or-buddy-name] A field: somebody's name on their training record.
+#. [profile-or-buddy-name] A field: somebody's name.
+#. [profile-or-buddy-name] Over people's names.
+#: src/components/people/rename-person.tsx
+#: src/components/required/correct-record.tsx
+#: src/components/required/lead-sheet.tsx
+#: src/components/required/records-table.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "이름"
+
+#. Somebody who isn't an owner tried to change an owner's name.
+#: src/components/people/rename-person.tsx
+msgctxt "YiA6kM"
+msgid "Only an owner can rename an owner."
+msgstr "소유자의 이름은 소유자만 바꿀 수 있어요."
 
 #: src/components/people/same-as-sheet.tsx
 msgctxt "-D-AuX"
@@ -7371,6 +8051,18 @@ msgctxt "8jTYFS"
 msgid "Somebody there now has their email or number."
 msgstr "지금 있는 다른 분이 같은 이메일이나 전화번호를 쓰고 있어요."
 
+#. Somebody was invited again who already joined the company.
+#: src/components/people/use-invite.ts
+msgctxt "3pfe5W"
+msgid "They’re already in."
+msgstr "이미 들어와 있어요."
+
+#. Somebody was invited again twice on one day.
+#: src/components/people/use-invite.ts
+msgctxt "XPC-y9"
+msgid "You invited them today. Ask them to look in their spam."
+msgstr "오늘 이미 초대했어요. 스팸함을 확인해 보라고 전해 주세요."
+
 #: src/components/people/use-join-people.ts
 msgctxt "EPMmD-"
 msgid "Both of them logged in, so they stay two people."
@@ -7391,6 +8083,12 @@ msgstr "이제 한 사람으로 합쳐졌어요"
 msgctxt "HJemSB"
 msgid "Couldn’t copy it. Select the text and copy it."
 msgstr "복사하지 못했어요. 텍스트를 선택해서 직접 복사해 보세요."
+
+#. In a person's row: {day} is their first one at the company, which they've been at for years, such as January 1, 2005.
+#: src/components/people/use-start-words.ts
+msgctxt "vqrk7W"
+msgid "there since {day}"
+msgstr "{day}부터 근무"
 
 #. At the end of a person's row: {day} is their first one at the company.
 #: src/components/people/use-start-words.ts
@@ -8879,16 +9577,6 @@ msgctxt "PxAcPm"
 msgid "Your company just changed these words. Read them again."
 msgstr "방금 회사에서 이 내용을 변경했어요. 다시 읽어 주세요."
 
-#. [profile-or-buddy-name] A field: somebody's name on their training record.
-#. [profile-or-buddy-name] A field: somebody's name.
-#. [profile-or-buddy-name] Over people's names.
-#: src/components/required/correct-record.tsx
-#: src/components/required/lead-sheet.tsx
-#: src/components/required/records-table.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "이름"
-
 #. Label of a field: the day somebody taught a part of a training in a room.
 #: src/components/required/correct-record.tsx
 msgctxt "3KoCWv"
@@ -9570,6 +10258,18 @@ msgctxt "xhWEIe"
 msgid "We read them {day}"
 msgstr "{day}에 확인했어요"
 
+#. Two sentences: {who} is “Rosa reads Spanish” and {what} is “Your policy is in English”.
+#: src/components/required/other-languages.tsx
+msgctxt "DKPVkN"
+msgid "{who}. {what}."
+msgstr "{who}. {what}."
+
+#. After “Your policy is in English”: it's being written in {language}, which some people read.
+#: src/components/required/other-languages.tsx
+msgctxt "7mFqkR"
+msgid "It’s being written in {language}."
+msgstr "{language}로 만들고 있어요."
+
 #. Over what a company said about a law's course, such as its policy and who to tell.
 #: src/components/required/part-rows.tsx
 msgctxt "GC0sk_"
@@ -9767,17 +10467,47 @@ msgctxt "wL7rhw"
 msgid "Send a photo or a PDF of up to 4 MB."
 msgstr "4MB 이하의 사진이나 PDF를 보내 주세요."
 
-#. Label of a field with a document's name.
-#: src/components/required/policy-sheet.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "문서 이름"
+#. Somebody brought a file with their policy that's too big or too long.
+#: src/components/required/policy-file.tsx
+msgctxt "70JyWv"
+msgid "That file is too big. Paste the words of your policy instead."
+msgstr "파일이 너무 커요. 대신 규정 내용을 붙여넣어 주세요."
+
+#. Somebody brought a file with their policy, such as a scan, and we couldn't read all its words.
+#: src/components/required/policy-file.tsx
+msgctxt "REhJ7t"
+msgid "We couldn’t read all of that file. Paste the words of your policy instead."
+msgstr "파일 내용을 다 읽지 못했어요. 대신 규정 내용을 붙여넣어 주세요."
 
 #. Label of the field where a company pastes the whole text of its policy, which people read and sign.
 #: src/components/required/policy-sheet.tsx
 msgctxt "incX56"
 msgid "Its words, all of them"
 msgstr "문서 전문"
+
+#. Label of a field with a document's name.
+#: src/components/required/policy-sheet.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "문서 이름"
+
+#. Over a policy's text, filled in from a government's own model of it, with the company's name where it had a blank. A link to that model comes after it.
+#: src/components/required/policy-sheet.tsx
+msgctxt "pbOVVC"
+msgid "Your names are in it already."
+msgstr "기업 이름은 이미 넣어 두었어요."
+
+#. A choice: a company takes the policy a government wrote for everybody.
+#: src/components/required/policy-sheet.tsx
+msgctxt "coPUYJ"
+msgid "The official one"
+msgstr "공식 규정"
+
+#. A choice: a company brings the policy it has already.
+#: src/components/required/policy-sheet.tsx
+msgctxt "SJxfD9"
+msgid "Your own"
+msgstr "자체 규정"
 
 #. A button. Opens the browser's own way to print a page or save it as a PDF.
 #: src/components/required/print-bar.tsx
@@ -9879,11 +10609,41 @@ msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "대면 교육 이수자 기록하기"
 
+#. In a button nobody can press yet: the day of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "Opy7pa"
+msgid "Pick the day"
+msgstr "날짜 선택"
+
+#. In a button nobody can press yet: the place of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "jdrj9o"
+msgid "Say where it was"
+msgstr "장소 입력"
+
+#. In a button nobody can press yet: who taught a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "ngjD_l"
+msgid "Say who taught it"
+msgstr "강사 입력"
+
+#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
+#: src/components/required/record-taught.tsx
+msgctxt "9BFVYV"
+msgid "Pick who it was for"
+msgstr "교육 대상 선택"
+
+#. In a button nobody can press yet: nobody is marked as in a training.
+#: src/components/required/record-taught.tsx
+msgctxt "fFOKOQ"
+msgid "Pick who was there"
+msgstr "참석자 선택"
+
 #. A button. Records a training that a person taught in a room.
 #: src/components/required/record-taught.tsx
-msgctxt "aiKVsX"
-msgid "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
-msgstr "{count, plural, =0 {기록하기} other {#명 기록하기}}"
+msgctxt "4McWki"
+msgid "{count, plural, one {Record # person} other {Record # people}}"
+msgstr "{count, plural, other {#명 기록하기}}"
 
 #. Whoever leads a team recorded their own training.
 #: src/components/required/record-taught.tsx
@@ -10121,6 +10881,24 @@ msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "{count, number}개 모두 보기"
 
+#. After “Rosa reads Spanish”: the policy a company wrote and asks its people to sign is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "RsGSzW"
+msgid "Your policy is in {language}"
+msgstr "규정은 {language}로 되어 있어요"
+
+#. After “Rosa reads Spanish”: what a company wrote for its people about a course is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xHlnKC"
+msgid "What you wrote for them is in {language}"
+msgstr "구성원을 위해 쓴 내용은 {language}로 되어 있어요"
+
+#. {names} is one name or more, of people at a company. {language} is the language they read, such as Spanish.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xanXmV"
+msgid "{count, plural, one {{names} reads {language}} other {{names} read {language}}}"
+msgstr "{count, plural, other {{names}님은 {language}로 읽어요}}"
+
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
 msgctxt "_GXWnz"
@@ -10171,11 +10949,17 @@ msgctxt "xt5PHL"
 msgid "Their name goes on each certificate. The law wants it there from the start."
 msgstr "인증서마다 이 사람의 이름이 들어가요. 법에 따라 처음부터 이름이 있어야 해요."
 
-#. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
+#. On a sheet that asks a company for its own policy or plan, on the way to giving a law's course.
 #: src/components/required/use-why-asked.ts
 msgctxt "vrFLLy"
 msgid "The law wants it before the course."
 msgstr "법에 따라 코스를 시작하기 전에 있어야 해요."
+
+#. On a sheet that asks a company for its policy, after what its law says of it. It can be left for another day, and people sign it in the course only once it's there.
+#: src/components/required/use-why-asked.ts
+msgctxt "sghpUL"
+msgid "Nobody signs it until it’s here."
+msgstr "규정이 등록되어야 구성원이 서명할 수 있어요."
 
 #. On a sheet that asks a company for its own policy, which can be left for another day.
 #: src/components/required/use-why-asked.ts
@@ -10272,6 +11056,18 @@ msgstr "여기에 붙여넣을게요"
 msgctxt "fIKW38"
 msgid "The binder at the front desk"
 msgstr "안내 데스크에 있는 바인더"
+
+#. Over a company's own policy, for somebody who reads another language. {company} wrote it in {language}, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "WJR13o"
+msgid "{company} wrote this in {language}."
+msgstr "{company}에서 {language}로 작성한 내용이에요."
+
+#. A button. Shows the same words in another language. {language} is that language, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "a706DX"
+msgid "Read it in {language}"
+msgstr "{language}로 읽기"
 
 #: src/components/results/decisions.tsx
 msgctxt "JIUqsl"
@@ -11355,6 +12151,11 @@ msgid "added what was missing to {course}"
 msgstr "{course}에 빠진 내용을 추가했어요"
 
 #: src/lib/history/course-words.ts
+msgctxt "history.uBskKH"
+msgid "had what the company wrote for {course} written in {language}"
+msgstr "기업에서 {course} 코스에 쓴 내용을 {language}로도 만들게 했어요"
+
+#: src/lib/history/course-words.ts
 msgctxt "history.UOd2Bu"
 msgid "answered a question about {course}"
 msgstr "{course}에 대한 질문에 답했어요"
@@ -11825,6 +12626,12 @@ msgctxt "history.Pe0GJF"
 msgid "renamed a team: “{before}” is “{after}”"
 msgstr "팀 이름을 “{before}”에서 “{after}”(으)로 변경했어요"
 
+#. A line of a company's history, in the past: somebody's name was corrected. Both are names of the same person.
+#: src/lib/history/people-words.ts
+msgctxt "history.5tMpu-"
+msgid "renamed {before}: “{after}”"
+msgstr "{before}님의 이름을 바꿨어요: “{after}”"
+
 #: src/lib/history/people-words.ts
 msgctxt "history.xuI2eh"
 msgid "said {name} is away"
@@ -11834,6 +12641,12 @@ msgstr "{name}님을 부재중으로 표시했어요"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "{name}님이 복귀했다고 표시했어요"
+
+#. A line of a company's history, in the past: somebody had the invitations that waited for work hours leave at once.
+#: src/lib/history/people-words.ts
+msgctxt "history.T7FQxG"
+msgid "sent {count, plural, one {# invitation} other {# invitations}} right away"
+msgstr "{count, plural, other {초대 #건}}을 바로 보냈어요"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"
@@ -12147,6 +12960,11 @@ msgstr "운영"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "코스 제작, 다른 사람의 기록은 볼 수 없음"
+
+#: src/lib/sees-words.ts
+msgctxt "QR8MLe"
+msgid "Whether you’re under 18, where a law asks"
+msgstr "내가 만 18세 미만인지 여부(법에서 요구하는 경우)"
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

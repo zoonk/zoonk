@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { lawCards } from "../../requirements/requirements";
-import { listMissingNeeds } from "./company-part";
+import { listLate, listMissingNeeds } from "./company-part";
 
 const ALONE = {
   answererId: "somebody",
@@ -16,9 +16,15 @@ function listWantedFirst({ before }: LawCard) {
 
 describe(listMissingNeeds, () => {
   it.each(lawCards)(
-    "lets a company of one give $id once it has what the law wants first",
+    "lets a company of one give $id with no paper of its own, once it says who signs the certificates",
     (card) => {
-      expect(listMissingNeeds(card, ALONE)).toStrictEqual(listWantedFirst(card));
+      const wanted = listWantedFirst(card);
+
+      expect(listMissingNeeds(card, ALONE)).toStrictEqual(
+        wanted.filter((need) => need === "technicalLead"),
+      );
+
+      expect(listLate(card, ALONE)).toStrictEqual(wanted);
     },
   );
 

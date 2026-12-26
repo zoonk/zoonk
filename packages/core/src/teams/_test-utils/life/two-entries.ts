@@ -36,7 +36,7 @@ export function joinEntries(
       wasIn && kept.first !== null && kept.first > today ? gone.first : (kept.first ?? gone.first),
     last: kept.last ?? gone.last,
     list: kept.list ?? gone.list,
-    name: invited.name,
+    name: nameOf({ invited, mine }),
     number: kept.number ?? gone.number,
     oneAt: model.count,
     was: [...kept.was, ...gone.was, gone.id],
@@ -58,6 +58,11 @@ export function joinEntries(
   const days = { others: [...kept.stays, ...kept.past], since: model.findFirstDay(), today };
   kept.past.push(...withoutDaysOf(stays, days), ...withoutDaysOf(gone.past, days));
   return entered;
+}
+
+/** The one they gave themselves, unless it's only a part of one. */
+function nameOf({ invited, mine }: { invited: Place; mine: Place }): string {
+  return mine.name.includes(" ") ? mine.name : invited.name;
 }
 
 /** The days of some stays without those of others, which only count since a day. */

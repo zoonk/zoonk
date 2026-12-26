@@ -63,6 +63,11 @@ function WhoSeesWhat() {
   const t = useExtracted();
 
   const company: Record<CompanySees, string> = {
+    askedByLaw: t({
+      description:
+        "In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.",
+      message: "Whether somebody is under 18, where a law asks",
+    }),
     excused: t({
       description:
         "In the list of what a company sees about each person: why they don't need to take a course for now.",
@@ -197,7 +202,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “What happens when someone leaves?”",
         message:
-          "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves.",
+          "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves.",
       }),
       question: t({
         description: "A company asking about a person who stops working there.",

@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
@@ -46,6 +47,15 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
   z.object({ ...COURSE_WORK, job: z.literal("checkCourse") }),
   z.object({ ...COURSE_WORK, job: z.literal("writeCourse") }),
   z.object({ ...COURSE_WORK, job: z.literal("writeLanguage") }),
+  /** What a company wrote for its people about a course, in another language. */
+  z.object({
+    holdId: uuidSchema().nullable(),
+    job: z.literal("writeWords"),
+    language: z.enum(SUPPORTED_LOCALES),
+    organizationId: uuidSchema(),
+    requestId: uuidSchema(),
+    trainingId: uuidSchema(),
+  }),
   z.object({
     again: z.boolean().default(false),
     courseId: uuidSchema().nullable(),
@@ -92,6 +102,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
     case "writeCourse":
     case "writeLanguage":
     case "writeLessons":
+    case "writeWords":
       return `${job.job}:${job.requestId}`;
     default:
       return job satisfies never;

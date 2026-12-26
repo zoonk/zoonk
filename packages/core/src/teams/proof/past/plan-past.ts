@@ -5,7 +5,6 @@ import {
   normalizeName,
   toAnyOrder,
 } from "../../joining/list/person-name";
-import { type NamedTraining, findLikeliest } from "./find-likeliest";
 import { type PastLine } from "./read-past";
 
 export type PastPerson = { email: string | null; id: string; name: string; number: string | null };
@@ -127,12 +126,13 @@ export function planPast({
   answers = {},
   lines,
   people,
-  places,
+  suggest = () => null,
 }: {
   answers?: Readonly<Record<string, boolean>>;
   lines: readonly PastLine[];
   people: readonly PastPerson[];
-  places: readonly NamedTraining[];
+  /** What a training on the list may count for, by its name there. */
+  suggest?: (title: string | null) => string | null;
 }): PastPlan {
   const placed = lines.map((line, place) => ({ line, place }));
   const taken = placed.filter(({ line }) => line.doneOn !== null || line.isTaken);
@@ -180,7 +180,7 @@ export function planPast({
 
     return {
       key,
-      suggestedId: findLikeliest(title, places),
+      suggestedId: suggest(title),
       takers: some.map(({ doubt, line: { doneOn, validUntil }, person: { name }, place }) => ({
         doneOn,
         doubt,

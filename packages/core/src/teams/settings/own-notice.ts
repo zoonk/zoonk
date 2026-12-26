@@ -2,10 +2,12 @@ import { tables } from "@zoonk/db";
 import "server-only";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
+import { wordsSchema } from "../../requirements/requirement-schema";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
+import { nameLawGroups } from "../required/_utils/said-groups";
 import { keepText } from "../work/texts";
 import { getNoticeVersion } from "./notice-version";
 
@@ -14,7 +16,13 @@ const MAX_WORDS = 10_000;
 export const seeNotice = defineOwnRead({
   input: z.strictObject({}),
   name: "seeNotice",
-  output: z.object({ hasRead: z.boolean(), line: z.string().nullable(), version: z.string() }),
+  output: z.object({
+    /** What the company said of them that a law asks, in the languages of its card. */
+    askedByLaw: z.array(wordsSchema),
+    hasRead: z.boolean(),
+    line: z.string().nullable(),
+    version: z.string(),
+  }),
   run: async ({ db }) => {
     const [company, person] = await Promise.all([
       db.query.teamsCompanies.findFirst(),
@@ -23,7 +31,13 @@ export const seeNotice = defineOwnRead({
 
     const line = company?.noticeLine ?? null;
     const version = getNoticeVersion(line);
-    return { hasRead: person?.noticeHash === version, line, version };
+
+    return {
+      askedByLaw: nameLawGroups(person?.lawGroups ?? []),
+      hasRead: person?.noticeHash === version,
+      line,
+      version,
+    };
   },
 });
 

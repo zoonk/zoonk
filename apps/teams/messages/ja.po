@@ -766,6 +766,7 @@ msgid "Who sees what"
 msgstr "誰に何が見えるか"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/leaving/page.tsx
+#: src/app/[lang]/(app)/left/[company]/page.tsx
 msgctxt "rbMefr"
 msgid "What’s yours"
 msgstr "自分のもの"
@@ -2289,6 +2290,7 @@ msgstr "倉庫"
 #: src/components/courses/add-document.tsx
 #: src/components/courses/bring-documents.tsx
 #: src/components/courses/document-menu.tsx
+#: src/components/required/policy-file.tsx
 #: src/components/steps/drop-list.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
@@ -2640,6 +2642,8 @@ msgstr "別の言語"
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 #: src/components/people/group-menu.tsx
+#: src/components/people/person-actions.tsx
+#: src/components/people/rename-person.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "名前を変更する"
@@ -3307,6 +3311,12 @@ msgctxt "DfglwL"
 msgid "Take it"
 msgstr "追加する"
 
+#. A button. Has a course written in a language some people read. {language} is that language.
+#: src/components/courses/write-in-language.tsx
+msgctxt "MmOnaL"
+msgid "Write it in {language}"
+msgstr "{language}で作成する"
+
 #. Beside the button that writes a company's first course.
 #: src/components/courses/writing-price.tsx
 msgctxt "zaGnFk"
@@ -3454,30 +3464,6 @@ msgctxt "ZPunf4"
 msgid "Nobody"
 msgstr "該当者なし"
 
-#. A switch: people take a course again every so many months.
-#: src/components/give/give-again.tsx
-msgctxt "KxZ2R-"
-msgid "Do it again"
-msgstr "繰り返し受講する"
-
-#. How often people take a course again.
-#. How often people take a training a law asks for.
-#: src/components/give/give-again.tsx
-#: src/components/laws/law-rules.tsx
-msgctxt "dJ-iiX"
-msgid "How often"
-msgstr "頻度"
-
-#: src/components/give/give-again.tsx
-msgctxt "dvuVNf"
-msgid "{count, plural, one {Every year} other {Every # years}}"
-msgstr "{count, plural, =1 {毎年} other {#年ごと}}"
-
-#: src/components/give/give-again.tsx
-msgctxt "1RMATr"
-msgid "{count, plural, one {Every month} other {Every # months}}"
-msgstr "{count, plural, =1 {毎月} other {#か月ごと}}"
-
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
 #: src/components/path/give-month.tsx
@@ -3527,18 +3513,6 @@ msgctxt "ez_1ZX"
 msgid "And whoever joins later"
 msgstr "今後加わるメンバーにも"
 
-#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
-#: src/components/give/give-form.tsx
-msgctxt "s8LmE3"
-msgid "The law’s own dates come once you say which is yours, on its page."
-msgstr "コースのページで自社に当てはまるものを選ぶと、法律で定められた日程が適用されます。"
-
-#. A switch: each person is asked to show whoever leads them one practice, which they pick.
-#: src/components/give/give-form.tsx
-msgctxt "J1Edmh"
-msgid "Ask each one to show me a practice they pick"
-msgstr "各自が選んだ練習を1つ見せてもらう"
-
 #. A button. Gives a course and makes a link that brings people to it, for a group chat.
 #: src/components/give/give-form.tsx
 msgctxt "sabdTk"
@@ -3571,6 +3545,42 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "リンクをコピーする"
 
+#. A switch: people take a course again every so many months.
+#: src/components/give/give-more.tsx
+msgctxt "KxZ2R-"
+msgid "Do it again"
+msgstr "繰り返し受講する"
+
+#. How often people take a course again.
+#. How often people take a training a law asks for.
+#: src/components/give/give-more.tsx
+#: src/components/laws/law-rules.tsx
+msgctxt "dJ-iiX"
+msgid "How often"
+msgstr "頻度"
+
+#: src/components/give/give-more.tsx
+msgctxt "dvuVNf"
+msgid "{count, plural, one {Every year} other {Every # years}}"
+msgstr "{count, plural, =1 {毎年} other {#年ごと}}"
+
+#: src/components/give/give-more.tsx
+msgctxt "1RMATr"
+msgid "{count, plural, one {Every month} other {Every # months}}"
+msgstr "{count, plural, =1 {毎月} other {#か月ごと}}"
+
+#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
+#: src/components/give/give-more.tsx
+msgctxt "s8LmE3"
+msgid "The law’s own dates come once you say which is yours, on its page."
+msgstr "コースのページで自社に当てはまるものを選ぶと、法律で定められた日程が適用されます。"
+
+#. A switch: each person is asked to show whoever leads them one practice, which they pick.
+#: src/components/give/give-more.tsx
+msgctxt "J1Edmh"
+msgid "Ask each one to show me a practice they pick"
+msgstr "各自が選んだ練習を1つ見せてもらう"
+
 #. What giving a course costs in AI, about. {amount} is money, such as $2.50.
 #: src/components/give/give-notes.tsx
 msgctxt "b8h5Hu"
@@ -3582,12 +3592,6 @@ msgstr "AIの利用は約{amount}（{count, plural, other {会話練習#回分}}
 msgctxt "SosY87"
 msgid "About {amount} of AI, for {count, plural, one {# practice chat} other {# practice chats}}"
 msgstr "AIの利用は約{amount}（{count, plural, other {チャット練習#回分}}）"
-
-#. A button. Has a course written in a language some people read. {language} is that language.
-#: src/components/give/give-notes.tsx
-msgctxt "MmOnaL"
-msgid "Write it in {language}"
-msgstr "{language}で作成する"
 
 #. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
@@ -3624,6 +3628,12 @@ msgstr "今のところ{language}のみです。メンバーの中には{others}
 msgctxt "IWCHI6"
 msgid "{name} gets it on {day} already"
 msgstr "{name}さんには{day}に届くよう設定済みです"
+
+#. Under who gets a course, for people a company added who can't log in yet: its plan or their first day is still ahead.
+#: src/components/give/give-notes.tsx
+msgctxt "AOTt_y"
+msgid "{count, plural, one {# person gets it once they’re in} other {# people get it once they’re in}}"
+msgstr "{count, plural, other {#人には、ログインできるようになってから届きます}}"
 
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
@@ -3857,6 +3867,12 @@ msgstr "{names}には、それぞれの入社日に届きます"
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
 msgstr "{count, plural, other {準備ができしだい、#人に届きます}}"
+
+#. A course was just given to people of a company, some of whom can't log in yet: they get it once they can.
+#: src/components/give/use-give-it.ts
+msgctxt "0Q7IgS"
+msgid "{count, plural, one {# person gets it} other {# people get it}}"
+msgstr "{count, plural, other {#人に届きます}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
@@ -4471,9 +4487,40 @@ msgid "Ask whoever sent it for a new one."
 msgstr "送ってくれた人に、新しいリンクを頼んでください。"
 
 #: src/components/join/link-ended.tsx
+#: src/components/join/old-invitation.tsx
 msgctxt "GTzGWh"
 msgid "This link ended"
 msgstr "このリンクは無効になりました"
+
+#. Title for somebody who opens an invitation they used before. Under it, a button to log in.
+#: src/components/join/link-ended.tsx
+msgctxt "cvcaKZ"
+msgid "You’re in already"
+msgstr "すでに参加しています"
+
+#. Title after somebody asked for a new invitation. It goes to the email the old one went to, within a few minutes.
+#: src/components/join/old-invitation.tsx
+msgctxt "6Isg5Q"
+msgid "It’s on its way to your email"
+msgstr "まもなくメールで届きます"
+
+#. A button under “There’s a newer link in your email”: we send it once more.
+#: src/components/join/old-invitation.tsx
+msgctxt "ano6Wp"
+msgid "Send it again"
+msgstr "もう一度送る"
+
+#. A button under “This link ended”, for somebody a company invited: we email them a new one.
+#: src/components/join/old-invitation.tsx
+msgctxt "2zWxGo"
+msgid "Email me a new one"
+msgstr "新しいリンクをメールで受け取る"
+
+#. Title for somebody who opens an invitation that stopped working because they were sent another one.
+#: src/components/join/old-invitation.tsx
+msgctxt "Ja_v1F"
+msgid "There’s a newer link in your email"
+msgstr "メールに新しいリンクが届いています"
 
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
@@ -4871,6 +4918,591 @@ msgctxt "qk_IQ9"
 msgid "We haven’t read yet: {list}."
 msgstr "まだ確認できていない内容：{list}。"
 
+#: src/components/laws/law-titles.ts
+msgctxt "laws.szoDhP"
+msgid "AI at work"
+msgstr "仕事でのAI活用"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Gmfd5Y"
+msgid "NR-17: Health in the call center"
+msgstr "NR-17：コールセンターでの健康"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.rqv3qB"
+msgid "NR-17: Health at the checkout"
+msgstr "NR-17：レジ業務での健康"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.v36JdT"
+msgid "NR-26: Chemicals at work"
+msgstr "NR-26：職場の化学物質"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R1xNc1"
+msgid "Protecting children"
+msgstr "子どもの保護"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.48LbkK"
+msgid "Lei Lucas: First aid in schools"
+msgstr "Lei Lucas：学校での応急手当"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.StP6uh"
+msgid "NR-5: CIPA, the safety committee"
+msgstr "NR-5：安全委員会「CIPA」"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4skS9A"
+msgid "NR-33: Tanks, silos and other tight spaces"
+msgstr "NR-33：タンクやサイロなどの狭い空間"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.p7dJWw"
+msgid "NR-18: Basic safety in construction"
+msgstr "NR-18：建設現場の安全の基本"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EdAYLW"
+msgid "Gifts and corruption"
+msgstr "贈答と汚職"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ylrdjY"
+msgid "MOPP: Driving with dangerous goods"
+msgstr "MOPP：危険物の運転輸送"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tavQ5d"
+msgid "NR-10: Work with electricity"
+msgstr "NR-10：電気を扱う作業"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hosdM9"
+msgid "Equal pay for women and men"
+msgstr "男女の同一賃金"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kpn7wE"
+msgid "NR-23: Fire, what everybody has to know"
+msgstr "NR-23：誰もが知っておくべき火災の知識"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.n58Ch2"
+msgid "Handling food"
+msgstr "食品の取り扱い"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sAskMf"
+msgid "NR-11: Forklifts"
+msgstr "NR-11：フォークリフト"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LcEhkC"
+msgid "NR-20: Fuel and gas"
+msgstr "NR-20：燃料とガス"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zlhT_A"
+msgid "Harassment and violence at work"
+msgstr "職場のハラスメントと暴力"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mFaohE"
+msgid "NR-32: Safety in clinics and infections"
+msgstr "NR-32：診療所の安全と感染症"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lv4yDH"
+msgid "NR-9: Working in the heat"
+msgstr "NR-9：暑い環境での作業"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ciCgp5"
+msgid "NR-35: Working at height"
+msgstr "NR-35：高所作業"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UZXfjk"
+msgid "NR-17: Lifting and carrying"
+msgstr "NR-17：荷物の持ち上げと運搬"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8O2u5e"
+msgid "NR-12: Machines"
+msgstr "NR-12：機械"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.D2ppPB"
+msgid "Money laundering, in real estate"
+msgstr "不動産業でのマネーロンダリング"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1PPaQp"
+msgid "Motorcycle couriers"
+msgstr "バイク便の配達員"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.V0kng4"
+msgid "LGPD: Personal data every day"
+msgstr "LGPD：日々の個人データ"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.IA7-l-"
+msgid "Phishing and passwords"
+msgstr "フィッシングとパスワード"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.MlZXAI"
+msgid "Vaccines, HPV and cancer"
+msgstr "ワクチン、HPV、がん"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.m1U1FN"
+msgid "NR-6: Protective equipment"
+msgstr "NR-6：保護具"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.f33qcd"
+msgid "NR-1: Safety on day one"
+msgstr "NR-1：初日からの安全"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TiC_P5"
+msgid "Women at risk in bars and nightclubs"
+msgstr "バーやナイトクラブで危険にさらされた女性"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iLqhV8"
+msgid "Equal treatment at work"
+msgstr "職場での平等な待遇"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bfdxel"
+msgid "LGBTI equality at work"
+msgstr "職場でのLGBTIの平等"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BIwKXD"
+msgid "Sexual violence and respect at work"
+msgstr "性暴力と職場での尊重"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.L6RDWg"
+msgid "Switching off after work"
+msgstr "勤務時間外の「つながらない権利」"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cpxEi1"
+msgid "Overseeing AI in hiring"
+msgstr "採用で使うAIの監督"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R-qziz"
+msgid "Chemicals at work"
+msgstr "職場の化学物質"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l2CSMu"
+msgid "Gifts and bribes"
+msgstr "贈答と賄賂"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qmIkiy"
+msgid "Cybersecurity for directors"
+msgstr "取締役のためのサイバーセキュリティ"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.AeF4TS"
+msgid "First aid and fire"
+msgstr "応急手当と火災"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.YIF4cX"
+msgid "Food hygiene"
+msgstr "食品衛生"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.d0Wiql"
+msgid "Infections and needles"
+msgstr "感染症と注射針"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TwhvIl"
+msgid "Safety in each job"
+msgstr "職務ごとの安全"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UwaSUq"
+msgid "Lifting and carrying"
+msgstr "荷物の持ち上げと運搬"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.3Nl4f1"
+msgid "Machines, tools, forklifts and ladders"
+msgstr "機械、工具、フォークリフト、はしご"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mNiYUR"
+msgid "Money laundering"
+msgstr "マネーロンダリング"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.i4zQZN"
+msgid "Noise and vibration"
+msgstr "騒音と振動"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cfOjba"
+msgid "Office safety"
+msgstr "オフィスの安全"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bg1MaH"
+msgid "Personal data every day"
+msgstr "日々の個人データ"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zawfqh"
+msgid "Protective equipment"
+msgstr "保護具"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ZpYt64"
+msgid "Permit to serve alcohol"
+msgstr "酒類提供の許可"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.fGSaBa"
+msgid "Hiring without discrimination"
+msgstr "差別のない採用"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Oe4OIV"
+msgid "Members of the CSE"
+msgstr "CSE(社会経済委員会)の委員"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wyUmQv"
+msgid "Selling alcohol in England and Wales"
+msgstr "イングランドとウェールズでの酒類販売"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8XR68F"
+msgid "Selling alcohol in Scotland"
+msgstr "スコットランドでの酒類販売"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lJNJGz"
+msgid "Asbestos"
+msgstr "アスベスト"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B4DpXR"
+msgid "Blood and needles"
+msgstr "血液と注射針の取り扱い"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.XLYnbq"
+msgid "Bribery and gifts"
+msgstr "贈収賄と贈り物"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.bbBmiS"
+msgid "Training for care staff"
+msgstr "介護職員の研修"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k90i0s"
+msgid "Chemicals at work (COSHH)"
+msgstr "職場の化学物質（COSHH）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.6YjGp2"
+msgid "Looking after young children in England"
+msgstr "イングランドでの乳幼児の保育"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kRK-Yu"
+msgid "Looking after children in Northern Ireland"
+msgstr "北アイルランドでの保育"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hE0QXD"
+msgid "Looking after children in Wales"
+msgstr "ウェールズでの保育"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l9c6n1"
+msgid "Building sites"
+msgstr "建設現場"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jeMbnD"
+msgid "Sending dangerous goods"
+msgstr "危険物の発送"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.47Sr2J"
+msgid "Data protection"
+msgstr "データ保護"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nF4DQX"
+msgid "Learning disability and autism"
+msgstr "知的障害と自閉症"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hAcTJ8"
+msgid "Electrical work"
+msgstr "電気作業"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qlHR5Y"
+msgid "Equality and inclusion"
+msgstr "平等とインクルージョン"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.DRhooh"
+msgid "Equality and harassment in Northern Ireland"
+msgstr "北アイルランドでの平等とハラスメント"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lr9vL8"
+msgid "Fire safety"
+msgstr "防火"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qnK5Bx"
+msgid "First aid"
+msgstr "応急手当"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1myYUi"
+msgid "First aid in Northern Ireland"
+msgstr "北アイルランドでの応急手当"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.PDWlrt"
+msgid "Lift trucks"
+msgstr "フォークリフト"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BBUqzT"
+msgid "Fraud prevention"
+msgstr "不正防止"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k0Maqv"
+msgid "Fuel, gas and what can explode"
+msgstr "燃料、ガス、爆発の危険があるもの"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.negwul"
+msgid "Guards and door staff"
+msgstr "警備員とドアスタッフ"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B1V6oF"
+msgid "Harassment at work, customers included"
+msgstr "職場のハラスメント（顧客によるものを含む）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sVO0fp"
+msgid "Working up high"
+msgstr "高い場所での作業"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.KKUzbM"
+msgid "Moving heavy things and people"
+msgstr "重い物の運搬と人の介助"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hVuEAQ"
+msgid "Machines, tools and ladders"
+msgstr "機械、工具、はしご"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.9EhkFv"
+msgid "Loud noise at work"
+msgstr "職場の騒音"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LTW5du"
+msgid "Safety basics"
+msgstr "安全の基本"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nT6JAG"
+msgid "Desk and home working"
+msgstr "デスクワークと在宅勤務"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EVkp8m"
+msgid "Working on a screen in Northern Ireland"
+msgstr "北アイルランドでの画面を使う作業"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kLDH_h"
+msgid "Tools and machines that shake"
+msgstr "振動する工具と機械"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hunhNc"
+msgid "40 hours of training a year"
+msgstr "年間40時間の研修"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pussZa"
+msgid "Infections that travel by air, California"
+msgstr "空気感染する病気（カリフォルニア州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.xziSiG"
+msgid "Serving alcohol"
+msgstr "酒類の提供"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zacDaS"
+msgid "Harassment: cleaning companies, California"
+msgstr "ハラスメント：清掃企業（カリフォルニア州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zszKSb"
+msgid "Safety on a building site"
+msgstr "建設現場の安全"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.VaUiBG"
+msgid "Customers’ data"
+msgstr "お客さまのデータ"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ukV4Kt"
+msgid "Shipping dangerous goods"
+msgstr "危険物の輸送"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5L2up2"
+msgid "Fire and emergencies"
+msgstr "火災と緊急時の対応"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Uw4Ix1"
+msgid "Food safety"
+msgstr "食品の安全"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tNE9Mr"
+msgid "Food safety: Massachusetts, New York City and Washington, D.C."
+msgstr "食品の安全：マサチューセッツ州、ニューヨーク市、ワシントンD.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jnv1ab"
+msgid "Forklifts"
+msgstr "フォークリフト"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iWJ2gP"
+msgid "Harassment at work, California"
+msgstr "職場のハラスメント（カリフォルニア州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5gEGcK"
+msgid "Sexual harassment at work, Connecticut, Delaware and Maine"
+msgstr "職場のセクシュアルハラスメント（コネチカット州、デラウェア州、メイン州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Qg5Xtm"
+msgid "Sexual harassment at work, Illinois"
+msgstr "職場のセクシュアルハラスメント（イリノイ州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws._PPSyc"
+msgid "Sexual harassment at work, New York"
+msgstr "職場のセクシュアルハラスメント（ニューヨーク州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.13Oyyw"
+msgid "Harassment at work"
+msgstr "職場のハラスメント"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pKTLxN"
+msgid "Health information and privacy"
+msgstr "健康情報とプライバシー"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BZ1_1T"
+msgid "Health information and privacy, Texas"
+msgstr "健康情報とプライバシー（テキサス州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zNYwqO"
+msgid "Violence in hospitals and home care, California"
+msgstr "病院と在宅ケアでの暴力（カリフォルニア州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wsBPe-"
+msgid "Working in the heat, California and Washington State"
+msgstr "暑い環境での作業（カリフォルニア州・ワシントン州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.typFGa"
+msgid "Human trafficking, for hotels"
+msgstr "人身取引の防止（ホテル向け）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sb-iSR"
+msgid "Safety in each job, California and Washington State"
+msgstr "職務ごとの安全（カリフォルニア州・ワシントン州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.t_n3By"
+msgid "Harassment: people who work alone, Washington State"
+msgstr "ハラスメント：一人で働く人（ワシントン州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.QLcEiH"
+msgid "Repairing machines safely"
+msgstr "機械の安全な修理"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.q3SAUv"
+msgid "Phishing and card payments"
+msgstr "フィッシングとカード決済"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iFd9NF"
+msgid "Paid time for the safety committee, New York"
+msgstr "安全委員会のための有給時間（ニューヨーク州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.OKk9LS"
+msgid "Working on a screen, Maine"
+msgstr "画面を使う作業（メイン州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lqiPuI"
+msgid "Violence in shops, New York"
+msgstr "店舗での暴力（ニューヨーク州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.U4VYH-"
+msgid "Harassment: businesses with tips, Washington, D.C."
+msgstr "ハラスメント：チップのある事業者（ワシントンD.C.）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4JPhHN"
+msgid "Lifting in a warehouse, New York"
+msgstr "倉庫での荷物の持ち上げ（ニューヨーク州）"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tySNlV"
+msgid "Violence at work, California"
+msgstr "職場での暴力（カリフォルニア州）"
+
 #: src/components/laws/law-words.ts
 msgctxt "zJ-Qdi"
 msgid "Brazil"
@@ -4985,6 +5617,12 @@ msgstr "{count, plural, other {証明書を保存する}}"
 msgctxt "FzBUEi"
 msgid "Your last day at {company}"
 msgstr "{company}での最終日"
+
+#. Title for somebody who left a company, over the certificates of the courses they finished there.
+#: src/components/leaving/leaving.tsx
+msgctxt "iUJtjT"
+msgid "Your time at {company}"
+msgstr "{company}で過ごした時間"
 
 #. Title of what somebody keeps when they leave a company.
 #: src/components/leaving/leaving.tsx
@@ -5780,6 +6418,12 @@ msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "チームがZoonkで学ぶとき、企業に見えるのは、誰が完了し、誰が合格したかです。間違えた答えや練習で話した内容は、本人にしか見えません。"
 
+#. In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.
+#: src/components/pages/privacy-page.tsx
+msgctxt "GUh7sN"
+msgid "Whether somebody is under 18, where a law asks"
+msgstr "18歳未満かどうか（法律で確認が必要な場合）"
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -5920,9 +6564,9 @@ msgstr "自社のデータはどこに保管されますか？"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "yB-FxP"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
-msgstr "チームから外したその日から、その人は自社のコースを利用できなくなります。完了したコースとその証明は、削除するまで自社に残ります。法律でまだ保管が必要なものがあれば、お知らせします。回答や練習の内容は、その30日後に削除されます。本人が保存した証明書と、個人として学んだ内容は、本人の手元に残ります。"
+msgctxt "Tp8b4J"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
+msgstr "メンバーから外したその日に、その人は企業のコースを開けなくなります。完了した内容とその証明は、削除するまで企業側に残ります。法律でまだ保管が必要なものは、Zoonkがお知らせします。回答や練習の内容は、その30日後に削除されます。本人は、企業が証明を保管している間は証明書を開くことができ、保存した証明書と、自分のために学んだ内容はそのまま持ち続けられます。"
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -6735,6 +7379,18 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team}のメンバー"
 
+#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/people/held-invitations.tsx
+msgctxt "IYkxag"
+msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
+msgstr "{count, plural, other {{when}に招待を#件送信します}}"
+
+#. A button beside when invitations leave, such as “Monday at 9:00 AM”: they leave at once instead.
+#: src/components/people/invitation-row.tsx
+msgctxt "drJdjj"
+msgid "Send now"
+msgstr "今すぐ送る"
+
 #. Under a record of somebody's training that a law asks the company to keep for years from a day Zoonk doesn't know: when it was signed (event), when it ran out (expiry) or when they left (leaving).
 #: src/components/people/left-person.tsx
 msgctxt "bfVGqF"
@@ -6827,16 +7483,23 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, other {同じメンバーですか？}}"
 
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Opens the rest of a list of people who left a company.
+#. What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.
 #: src/components/people/list-notes.tsx
-#: src/components/people/listed-people.tsx
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "ほか{count, number}人"
+msgctxt "iRmf87"
+msgid "{day}, which isn’t a day ({name})"
+msgstr "{day}（{name}さん、存在しない日付）"
+
+#. Opens what of a company's list of people wasn't used, such as a column of birth dates.
+#: src/components/people/list-notes.tsx
+msgctxt "tS0Dmz"
+msgid "{count, number} things on it weren’t used"
+msgstr "リストのうち{count, number}件は使用しませんでした"
+
+#. What of a list of people we didn't use: a column, a sheet, a name or a day that doesn't exist. {words} is each of them.
+#: src/components/people/list-notes.tsx
+msgctxt "eihCD_"
+msgid "Not used: {words}"
+msgstr "使われていない項目：{words}"
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -6850,17 +7513,22 @@ msgctxt "ghnicP"
 msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
 msgstr "使われていない列があります。「名前」「メールアドレス」「チーム」のように、それぞれの列の上に見出しを付けてください。"
 
-#. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
-#: src/components/people/list-notes.tsx
-msgctxt "eihCD_"
-msgid "Not used: {words}"
-msgstr "使われていない項目：{words}"
-
 #. How many people a new list of the company's leaves as they are.
 #: src/components/people/list-notes.tsx
 msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, other {#人は変更なし}}"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/listed-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "ほか{count, number}人"
 
 #: src/components/people/new-team.tsx
 msgctxt "xGiyeB"
@@ -6884,6 +7552,12 @@ msgstr "{name}さんに参加用リンクを送る"
 msgctxt "qXpZMl"
 msgid "They log in with Google, Apple or any email of their own"
 msgstr "Google、Apple、または本人のメールアドレスでログインできます"
+
+#: src/components/people/not-in-yet.tsx
+#: src/components/people/use-invite.ts
+msgctxt "SGyCo9"
+msgid "Their invitation is on its way"
+msgstr "招待メールを送信しています"
 
 #. On the page of somebody who never logged in. {day} is a date, such as January 5.
 #: src/components/people/not-in-yet.tsx
@@ -7093,27 +7767,16 @@ msgctxt "41GLEK"
 msgid "They count until today"
 msgstr "今日までの分が請求対象になります"
 
-#. Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
-#: src/components/people/person-actions.tsx
-msgctxt "3T36ML"
-msgid "The new invitation leaves {when}"
-msgstr "新しい招待メールは{when}に送信されます"
-
-#: src/components/people/person-actions.tsx
-msgctxt "ybDHf7"
-msgid "They get a new invitation"
-msgstr "新しい招待を送ります"
-
-#. Somebody was invited again who already joined the company.
-#: src/components/people/person-actions.tsx
-msgctxt "3pfe5W"
-msgid "They’re already in."
-msgstr "すでに参加しています。"
-
 #: src/components/people/person-actions.tsx
 msgctxt "Fxekek"
 msgid "Invite again"
 msgstr "もう一度招待する"
+
+#. In a menu about somebody new, whose invitation didn't leave yet: it leaves at once.
+#: src/components/people/person-actions.tsx
+msgctxt "8rj4jI"
+msgid "Invite now"
+msgstr "今すぐ招待する"
 
 #: src/components/people/person-actions.tsx
 msgctxt "0pQ6l0"
@@ -7171,6 +7834,23 @@ msgstr "選択"
 msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, other {プランが始まると#人が利用できるようになります}}"
+
+#. [profile-or-buddy-name] A field: somebody's name on their training record.
+#. [profile-or-buddy-name] A field: somebody's name.
+#. [profile-or-buddy-name] Over people's names.
+#: src/components/people/rename-person.tsx
+#: src/components/required/correct-record.tsx
+#: src/components/required/lead-sheet.tsx
+#: src/components/required/records-table.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "名前"
+
+#. Somebody who isn't an owner tried to change an owner's name.
+#: src/components/people/rename-person.tsx
+msgctxt "YiA6kM"
+msgid "Only an owner can rename an owner."
+msgstr "オーナーの名前を変更できるのはオーナーだけです。"
 
 #: src/components/people/same-as-sheet.tsx
 msgctxt "-D-AuX"
@@ -7371,6 +8051,18 @@ msgctxt "8jTYFS"
 msgid "Somebody there now has their email or number."
 msgstr "同じメールアドレスまたは電話番号の人がすでに参加しています。"
 
+#. Somebody was invited again who already joined the company.
+#: src/components/people/use-invite.ts
+msgctxt "3pfe5W"
+msgid "They’re already in."
+msgstr "すでに参加しています。"
+
+#. Somebody was invited again twice on one day.
+#: src/components/people/use-invite.ts
+msgctxt "XPC-y9"
+msgid "You invited them today. Ask them to look in their spam."
+msgstr "今日はすでに招待を送っています。迷惑メールフォルダを確認してもらってください。"
+
 #: src/components/people/use-join-people.ts
 msgctxt "EPMmD-"
 msgid "Both of them logged in, so they stay two people."
@@ -7391,6 +8083,12 @@ msgstr "1人のメンバーにまとめました"
 msgctxt "HJemSB"
 msgid "Couldn’t copy it. Select the text and copy it."
 msgstr "コピーできませんでした。テキストを選択してコピーしてください。"
+
+#. In a person's row: {day} is their first one at the company, which they've been at for years, such as January 1, 2005.
+#: src/components/people/use-start-words.ts
+msgctxt "vqrk7W"
+msgid "there since {day}"
+msgstr "{day}から在籍"
 
 #. At the end of a person's row: {day} is their first one at the company.
 #: src/components/people/use-start-words.ts
@@ -8879,16 +9577,6 @@ msgctxt "PxAcPm"
 msgid "Your company just changed these words. Read them again."
 msgstr "たった今、会社がこの文面を変更しました。もう一度お読みください。"
 
-#. [profile-or-buddy-name] A field: somebody's name on their training record.
-#. [profile-or-buddy-name] A field: somebody's name.
-#. [profile-or-buddy-name] Over people's names.
-#: src/components/required/correct-record.tsx
-#: src/components/required/lead-sheet.tsx
-#: src/components/required/records-table.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "名前"
-
 #. Label of a field: the day somebody taught a part of a training in a room.
 #: src/components/required/correct-record.tsx
 msgctxt "3KoCWv"
@@ -9570,6 +10258,18 @@ msgctxt "xhWEIe"
 msgid "We read them {day}"
 msgstr "{day}に確認"
 
+#. Two sentences: {who} is “Rosa reads Spanish” and {what} is “Your policy is in English”.
+#: src/components/required/other-languages.tsx
+msgctxt "DKPVkN"
+msgid "{who}. {what}."
+msgstr "{who}。{what}。"
+
+#. After “Your policy is in English”: it's being written in {language}, which some people read.
+#: src/components/required/other-languages.tsx
+msgctxt "7mFqkR"
+msgid "It’s being written in {language}."
+msgstr "{language}版を作成しています。"
+
 #. Over what a company said about a law's course, such as its policy and who to tell.
 #: src/components/required/part-rows.tsx
 msgctxt "GC0sk_"
@@ -9767,17 +10467,47 @@ msgctxt "wL7rhw"
 msgid "Send a photo or a PDF of up to 4 MB."
 msgstr "4MB以下の写真かPDFを送信してください。"
 
-#. Label of a field with a document's name.
-#: src/components/required/policy-sheet.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "文書の名前"
+#. Somebody brought a file with their policy that's too big or too long.
+#: src/components/required/policy-file.tsx
+msgctxt "70JyWv"
+msgid "That file is too big. Paste the words of your policy instead."
+msgstr "ファイルが大きすぎます。代わりにポリシーの本文を貼り付けてください。"
+
+#. Somebody brought a file with their policy, such as a scan, and we couldn't read all its words.
+#: src/components/required/policy-file.tsx
+msgctxt "REhJ7t"
+msgid "We couldn’t read all of that file. Paste the words of your policy instead."
+msgstr "ファイルの一部を読み取れませんでした。代わりにポリシーの本文を貼り付けてください。"
 
 #. Label of the field where a company pastes the whole text of its policy, which people read and sign.
 #: src/components/required/policy-sheet.tsx
 msgctxt "incX56"
 msgid "Its words, all of them"
 msgstr "文書の全文"
+
+#. Label of a field with a document's name.
+#: src/components/required/policy-sheet.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "文書の名前"
+
+#. Over a policy's text, filled in from a government's own model of it, with the company's name where it had a blank. A link to that model comes after it.
+#: src/components/required/policy-sheet.tsx
+msgctxt "pbOVVC"
+msgid "Your names are in it already."
+msgstr "企業名などはすでに入っています。"
+
+#. A choice: a company takes the policy a government wrote for everybody.
+#: src/components/required/policy-sheet.tsx
+msgctxt "coPUYJ"
+msgid "The official one"
+msgstr "公式のポリシー"
+
+#. A choice: a company brings the policy it has already.
+#: src/components/required/policy-sheet.tsx
+msgctxt "SJxfD9"
+msgid "Your own"
+msgstr "自社のポリシー"
 
 #. A button. Opens the browser's own way to print a page or save it as a PDF.
 #: src/components/required/print-bar.tsx
@@ -9879,11 +10609,41 @@ msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "対面で受講した人を記録する"
 
+#. In a button nobody can press yet: the day of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "Opy7pa"
+msgid "Pick the day"
+msgstr "日付を選ぶ"
+
+#. In a button nobody can press yet: the place of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "jdrj9o"
+msgid "Say where it was"
+msgstr "場所を入力する"
+
+#. In a button nobody can press yet: who taught a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "ngjD_l"
+msgid "Say who taught it"
+msgstr "講師を入力する"
+
+#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
+#: src/components/required/record-taught.tsx
+msgctxt "9BFVYV"
+msgid "Pick who it was for"
+msgstr "対象者を選ぶ"
+
+#. In a button nobody can press yet: nobody is marked as in a training.
+#: src/components/required/record-taught.tsx
+msgctxt "fFOKOQ"
+msgid "Pick who was there"
+msgstr "参加者を選ぶ"
+
 #. A button. Records a training that a person taught in a room.
 #: src/components/required/record-taught.tsx
-msgctxt "aiKVsX"
-msgid "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
-msgstr "{count, plural, =0 {記録する} other {#人を記録する}}"
+msgctxt "4McWki"
+msgid "{count, plural, one {Record # person} other {Record # people}}"
+msgstr "{count, plural, other {#人分を記録する}}"
 
 #. Whoever leads a team recorded their own training.
 #: src/components/required/record-taught.tsx
@@ -10121,6 +10881,24 @@ msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "全{count, number}件を表示する"
 
+#. After “Rosa reads Spanish”: the policy a company wrote and asks its people to sign is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "RsGSzW"
+msgid "Your policy is in {language}"
+msgstr "ポリシーは{language}で書かれています"
+
+#. After “Rosa reads Spanish”: what a company wrote for its people about a course is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xHlnKC"
+msgid "What you wrote for them is in {language}"
+msgstr "メンバー向けに書いた内容は{language}です"
+
+#. {names} is one name or more, of people at a company. {language} is the language they read, such as Spanish.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xanXmV"
+msgid "{count, plural, one {{names} reads {language}} other {{names} read {language}}}"
+msgstr "{count, plural, other {{names}が読む言語は{language}です}}"
+
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
 msgctxt "_GXWnz"
@@ -10171,11 +10949,17 @@ msgctxt "xt5PHL"
 msgid "Their name goes on each certificate. The law wants it there from the start."
 msgstr "この方の名前は、すべての証明書に記載されます。法律により、最初から記載が必要です。"
 
-#. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
+#. On a sheet that asks a company for its own policy or plan, on the way to giving a law's course.
 #: src/components/required/use-why-asked.ts
 msgctxt "vrFLLy"
 msgid "The law wants it before the course."
 msgstr "法律により、コースの前に必要です。"
+
+#. On a sheet that asks a company for its policy, after what its law says of it. It can be left for another day, and people sign it in the course only once it's there.
+#: src/components/required/use-why-asked.ts
+msgctxt "sghpUL"
+msgid "Nobody signs it until it’s here."
+msgstr "ポリシーが追加されるまで、署名は始まりません。"
 
 #. On a sheet that asks a company for its own policy, which can be left for another day.
 #: src/components/required/use-why-asked.ts
@@ -10272,6 +11056,18 @@ msgstr "ここに貼り付ける"
 msgctxt "fIKW38"
 msgid "The binder at the front desk"
 msgstr "受付にあるバインダー"
+
+#. Over a company's own policy, for somebody who reads another language. {company} wrote it in {language}, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "WJR13o"
+msgid "{company} wrote this in {language}."
+msgstr "{company}がこれを{language}で書きました。"
+
+#. A button. Shows the same words in another language. {language} is that language, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "a706DX"
+msgid "Read it in {language}"
+msgstr "{language}で読む"
 
 #: src/components/results/decisions.tsx
 msgctxt "JIUqsl"
@@ -11355,6 +12151,11 @@ msgid "added what was missing to {course}"
 msgstr "「{course}」に足りなかった内容を追加しました"
 
 #: src/lib/history/course-words.ts
+msgctxt "history.uBskKH"
+msgid "had what the company wrote for {course} written in {language}"
+msgstr "{course}について企業が書いた内容を{language}で作成しました"
+
+#: src/lib/history/course-words.ts
 msgctxt "history.UOd2Bu"
 msgid "answered a question about {course}"
 msgstr "「{course}」に関する質問に答えました"
@@ -11825,6 +12626,12 @@ msgctxt "history.Pe0GJF"
 msgid "renamed a team: “{before}” is “{after}”"
 msgstr "チーム名を「{before}」から「{after}」に変更しました"
 
+#. A line of a company's history, in the past: somebody's name was corrected. Both are names of the same person.
+#: src/lib/history/people-words.ts
+msgctxt "history.5tMpu-"
+msgid "renamed {before}: “{after}”"
+msgstr "{before}さんの名前を「{after}」に変更しました"
+
 #: src/lib/history/people-words.ts
 msgctxt "history.xuI2eh"
 msgid "said {name} is away"
@@ -11834,6 +12641,12 @@ msgstr "{name}さんを不在に設定しました"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "{name}さんの復帰を登録しました"
+
+#. A line of a company's history, in the past: somebody had the invitations that waited for work hours leave at once.
+#: src/lib/history/people-words.ts
+msgctxt "history.T7FQxG"
+msgid "sent {count, plural, one {# invitation} other {# invitations}} right away"
+msgstr "{count, plural, other {#件の招待}}をすぐに送信しました"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"
@@ -12147,6 +12960,11 @@ msgstr "運営"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "コースを作成でき、個人の記録は見られません"
+
+#: src/lib/sees-words.ts
+msgctxt "QR8MLe"
+msgid "Whether you’re under 18, where a law asks"
+msgstr "18歳未満かどうか（法律で確認が必要な場合）"
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

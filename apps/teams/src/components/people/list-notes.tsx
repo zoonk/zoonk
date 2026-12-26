@@ -1,30 +1,68 @@
 "use client";
 
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useExtracted, useFormatter } from "next-intl";
+import { useNames } from "./use-names";
 
-export const NAMED = 5;
+type Unused = {
+  columns: readonly string[];
+  days: readonly { day: string; name: string }[];
+  words: readonly string[];
+};
 
-export function useNames() {
+const countUnused = ({ columns, days, words }: Unused) =>
+  columns.length + days.length + words.length;
+
+/** More than these are folded, since the list was read and most people go on. */
+const FEW_UNUSED = 3;
+
+/** What of the list isn't in the company: a column, a sheet, somebody's name, or a cell that says no day. */
+function NotUsed({ columns, days, words }: Unused) {
   const t = useExtracted();
   const format = useFormatter();
 
-  return (names: readonly string[]): string => {
-    const more = names.length - NAMED;
+  const unused = [
+    ...columns,
+    ...words,
+    ...days.map(({ day, name }) =>
+      t({
+        description:
+          "What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.",
+        message: "{day}, which isn’t a day ({name})",
+        values: { day, name },
+      }),
+    ),
+  ];
 
-    return format.list(
-      more > 1
-        ? [
-            ...names.slice(0, NAMED),
-            t({
-              description: "[more-people] Ends a list of names that goes on.",
-              id: "morePeople",
-              message: "{count, number} more",
-              values: { count: more },
-            }),
-          ]
-        : names,
-    );
-  };
+  if (unused.length === 0) {
+    return null;
+  }
+
+  return unused.length > FEW_UNUSED ? (
+    <QuietDisclosure
+      label={t({
+        description:
+          "Opens what of a company's list of people wasn't used, such as a column of birth dates.",
+        message: "{count, number} things on it weren’t used",
+        values: { count: unused.length },
+      })}
+    >
+      <ul className="flex flex-col gap-1 pt-2">
+        {unused.map((one) => (
+          <li key={one}>{one}</li>
+        ))}
+      </ul>
+    </QuietDisclosure>
+  ) : (
+    <p>
+      {t({
+        description:
+          "What of a list of people we didn't use: a column, a sheet, a name or a day that doesn't exist. {words} is each of them.",
+        message: "Not used: {words}",
+        values: { words: format.list(unused) },
+      })}
+    </p>
+  );
 }
 
 export function ListNotes({
@@ -34,12 +72,17 @@ export function ListNotes({
 }: {
   mistyped: readonly { email: string; name: string }[];
   same: number;
-  unread: { hasColumns: boolean; words: readonly string[] };
+  unread: {
+    columns: readonly string[];
+    days: readonly { day: string; name: string }[];
+    hasColumns: boolean;
+    words: readonly string[];
+  };
 }) {
   const t = useExtracted();
   const toNames = useNames();
 
-  if (mistyped.length + unread.words.length + same === 0 && !unread.hasColumns) {
+  if (mistyped.length + countUnused(unread) + same === 0 && !unread.hasColumns) {
     return null;
   }
 
@@ -69,16 +112,7 @@ export function ListNotes({
           })}
         </p>
       )}
-      {unread.words.length > 0 && (
-        <p>
-          {t({
-            description:
-              "Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.",
-            message: "Not used: {words}",
-            values: { words: toNames(unread.words) },
-          })}
-        </p>
-      )}
+      <NotUsed {...unread} />
       {same > 0 && (
         <p>
           {t({

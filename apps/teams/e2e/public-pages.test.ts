@@ -63,6 +63,38 @@ for (const { name, viewport } of SCREENS) {
   });
 }
 
+test("the menu's words never run into each other, however long they are and wide the laptop is", async ({
+  page,
+}) => {
+  for (const width of [1024, 1280, 1366, 1440]) {
+    // oxlint-disable-next-line no-await-in-loop -- One tab is resized and read, one page at a time.
+    await page.setViewportSize({ height: 700, width });
+
+    for (const locale of ["es", "pl", "pt"]) {
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await page.goto(`/${locale}/pricing`);
+
+      const top = page.getByRole("banner");
+      const words = top.getByRole("navigation");
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await expect(words.or(top.getByRole("button"))).toHaveCount(1);
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      const boxes = await top.getByRole("link").evaluateAll((links) =>
+        links.map((link) => {
+          const { left, right } = link.getBoundingClientRect();
+          return { left, right };
+        }),
+      );
+
+      const overlaps = boxes.filter((box, index) => box.left < (boxes[index - 1]?.right ?? 0));
+
+      expect(overlaps, `${locale} at ${width}`).toStrictEqual([]);
+    }
+  }
+});
+
 test("what a visitor typed goes with them before any script loads", async ({
   baseURL,
   browser,

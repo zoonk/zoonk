@@ -6,9 +6,11 @@ import { z } from "zod";
 import { inTurn } from "../../_utils/in-turn";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
+import { type Place } from "../../requirements/where";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
+import { findNamedLaw } from "../library/named-law";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { lockProof } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";
@@ -55,14 +57,20 @@ export async function listLoose(db: PeopleDb): Promise<Loose[]> {
   );
 }
 
-/** By their name, the ones that sound like this training. A person says whether they count for it. */
+/** By their name, the ones that name this law or sound like it. A person says whether they count for it. */
 export async function listLooseFor(
   db: PeopleDb,
-  { card, title }: { card: LawCard | null; title: string },
+  { card, place, title }: { card: LawCard; place: Place; title: string },
 ): Promise<Loose[]> {
-  const words = [title, ...Object.values(card?.name ?? {})];
+  const words = [title, ...Object.values(card.name)];
   const loose = await listLoose(db);
-  return loose.filter((one) => findLikeliest(one.title, [{ id: title, words }]));
+  const listedIds = new Set([card.id]);
+
+  return loose.filter(
+    (one) =>
+      findNamedLaw(one.title, { listedIds, place }) === card ||
+      findLikeliest(one.title, [{ id: title, words }]),
+  );
 }
 
 /**

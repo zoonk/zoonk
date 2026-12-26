@@ -15,6 +15,8 @@ import { SHOPS, moveOurVersion } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type Try } from "./try";
 
+const FAR_OFF = new Date("2099-01-05");
+
 async function takeUp(world: TeamsWorld): Promise<{ trainingId: string }> {
   return { trainingId: await takeUpLaw(world) };
 }
@@ -72,6 +74,26 @@ async function startStranger(world: TeamsWorld) {
 async function listNoah(world: TeamsWorld) {
   const { person } = await invitePerson(world);
   return { listedId: person.id, personId: world.people.noah.id };
+}
+
+/** Added out of work hours, so their first invitation waits. */
+async function holdInvitation(world: TeamsWorld) {
+  const { person } = await invitePerson(world);
+  const fromDay = new Date("2026-01-08");
+
+  await world.db.insert(tables.teamsStays).values({ fromDay, personId: person.id });
+
+  await world.db
+    .insert(tables.teamsMessages)
+    .values({
+      about: "start",
+      day: FAR_OFF,
+      kind: "invite",
+      notBefore: FAR_OFF,
+      personId: person.id,
+    });
+
+  return {};
 }
 
 export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
@@ -134,7 +156,9 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
   },
   markClosed: { input: () => ({}), isPaid: false },
   readPeopleList: { input: startList },
+  seeHeldInvitations: { input: holdInvitation },
   seePeopleBill: { input: payForPeople, isPaid: false },
+  sendInvitations: { input: holdInvitation },
   sendToChat: {
     input: async ({ db, refunds }) => {
       await db.delete(tables.teamsGroups).where(matching.teamsGroups({ name: "Warehouse" }));

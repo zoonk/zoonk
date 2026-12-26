@@ -169,6 +169,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/teams/read-certificate-photo": { readCertificatePhoto: vi.fn() },
   "@zoonk/ai/tasks/teams/read-document-points": { readDocumentPoints: vi.fn() },
   "@zoonk/ai/tasks/teams/sort-team-need": { sortTeamNeed: vi.fn() },
+  "@zoonk/ai/tasks/teams/translate-company-words": { translateCompanyWords: vi.fn() },
   "@zoonk/ai/tasks/teams/translate-course-outline": { translateCourseOutline: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },
   "@zoonk/mailer": { sendEmail: vi.fn() },

@@ -3,11 +3,12 @@
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
+import { type Draft } from "./giving";
 
 const YEAR = 12;
 const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
 
-export function GiveAgain({
+function GiveAgain({
   everyMonths,
   onChange,
 }: {
@@ -49,6 +50,50 @@ export function GiveAgain({
               </NativeSelectOption>
             ))}
         </NativeSelect>
+      )}
+    </div>
+  );
+}
+
+export function GiveMore({
+  draft,
+  isUndecided,
+  onChange,
+  withPractice,
+}: {
+  draft: Draft;
+  /** Its law has more than one schedule, and nobody said which is the company's. */
+  isUndecided: boolean;
+  onChange: (change: Partial<Draft>) => void;
+  withPractice: boolean;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex flex-col">
+      <GiveAgain
+        everyMonths={draft.everyMonths}
+        onChange={(everyMonths) => onChange({ everyMonths })}
+      />
+      {isUndecided && (
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.",
+            message: "The law’s own dates come once you say which is yours, on its page.",
+          })}
+        </p>
+      )}
+      {withPractice && (
+        <SwitchSettingRow
+          checked={draft.showOne}
+          label={t({
+            description:
+              "A switch: each person is asked to show whoever leads them one practice, which they pick.",
+            message: "Ask each one to show me a practice they pick",
+          })}
+          onCheckedChange={(showOne) => onChange({ showOne })}
+        />
       )}
     </div>
   );

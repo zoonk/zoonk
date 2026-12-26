@@ -766,6 +766,7 @@ msgid "Who sees what"
 msgstr "Quem vê o quê"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/leaving/page.tsx
+#: src/app/[lang]/(app)/left/[company]/page.tsx
 msgctxt "rbMefr"
 msgid "What’s yours"
 msgstr "O que é seu"
@@ -2289,6 +2290,7 @@ msgstr "Galpões e depósitos"
 #: src/components/courses/add-document.tsx
 #: src/components/courses/bring-documents.tsx
 #: src/components/courses/document-menu.tsx
+#: src/components/required/policy-file.tsx
 #: src/components/steps/drop-list.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
@@ -2640,6 +2642,8 @@ msgstr "Outro idioma"
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 #: src/components/people/group-menu.tsx
+#: src/components/people/person-actions.tsx
+#: src/components/people/rename-person.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "Renomear"
@@ -3307,6 +3311,12 @@ msgctxt "DfglwL"
 msgid "Take it"
 msgstr "Adicionar"
 
+#. A button. Has a course written in a language some people read. {language} is that language.
+#: src/components/courses/write-in-language.tsx
+msgctxt "MmOnaL"
+msgid "Write it in {language}"
+msgstr "Criar em {language}"
+
 #. Beside the button that writes a company's first course.
 #: src/components/courses/writing-price.tsx
 msgctxt "zaGnFk"
@@ -3454,30 +3464,6 @@ msgctxt "ZPunf4"
 msgid "Nobody"
 msgstr "Ninguém"
 
-#. A switch: people take a course again every so many months.
-#: src/components/give/give-again.tsx
-msgctxt "KxZ2R-"
-msgid "Do it again"
-msgstr "Fazer de novo"
-
-#. How often people take a course again.
-#. How often people take a training a law asks for.
-#: src/components/give/give-again.tsx
-#: src/components/laws/law-rules.tsx
-msgctxt "dJ-iiX"
-msgid "How often"
-msgstr "Com que frequência"
-
-#: src/components/give/give-again.tsx
-msgctxt "dvuVNf"
-msgid "{count, plural, one {Every year} other {Every # years}}"
-msgstr "{count, plural, =1 {Todo ano} other {A cada # anos}}"
-
-#: src/components/give/give-again.tsx
-msgctxt "1RMATr"
-msgid "{count, plural, one {Every month} other {Every # months}}"
-msgstr "{count, plural, =1 {Todo mês} other {A cada # meses}}"
-
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
 #: src/components/path/give-month.tsx
@@ -3527,18 +3513,6 @@ msgctxt "ez_1ZX"
 msgid "And whoever joins later"
 msgstr "E quem entrar depois"
 
-#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
-#: src/components/give/give-form.tsx
-msgctxt "s8LmE3"
-msgid "The law’s own dates come once you say which is yours, on its page."
-msgstr "As datas da própria lei aparecem depois que você disser qual é o seu caso, na página do curso."
-
-#. A switch: each person is asked to show whoever leads them one practice, which they pick.
-#: src/components/give/give-form.tsx
-msgctxt "J1Edmh"
-msgid "Ask each one to show me a practice they pick"
-msgstr "Pedir para cada pessoa me mostrar uma prática que ela escolher"
-
 #. A button. Gives a course and makes a link that brings people to it, for a group chat.
 #: src/components/give/give-form.tsx
 msgctxt "sabdTk"
@@ -3571,6 +3545,42 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copiar link"
 
+#. A switch: people take a course again every so many months.
+#: src/components/give/give-more.tsx
+msgctxt "KxZ2R-"
+msgid "Do it again"
+msgstr "Fazer de novo"
+
+#. How often people take a course again.
+#. How often people take a training a law asks for.
+#: src/components/give/give-more.tsx
+#: src/components/laws/law-rules.tsx
+msgctxt "dJ-iiX"
+msgid "How often"
+msgstr "Com que frequência"
+
+#: src/components/give/give-more.tsx
+msgctxt "dvuVNf"
+msgid "{count, plural, one {Every year} other {Every # years}}"
+msgstr "{count, plural, =1 {Todo ano} other {A cada # anos}}"
+
+#: src/components/give/give-more.tsx
+msgctxt "1RMATr"
+msgid "{count, plural, one {Every month} other {Every # months}}"
+msgstr "{count, plural, =1 {Todo mês} other {A cada # meses}}"
+
+#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
+#: src/components/give/give-more.tsx
+msgctxt "s8LmE3"
+msgid "The law’s own dates come once you say which is yours, on its page."
+msgstr "As datas da própria lei aparecem depois que você disser qual é o seu caso, na página do curso."
+
+#. A switch: each person is asked to show whoever leads them one practice, which they pick.
+#: src/components/give/give-more.tsx
+msgctxt "J1Edmh"
+msgid "Ask each one to show me a practice they pick"
+msgstr "Pedir para cada pessoa me mostrar uma prática que ela escolher"
+
 #. What giving a course costs in AI, about. {amount} is money, such as $2.50.
 #: src/components/give/give-notes.tsx
 msgctxt "b8h5Hu"
@@ -3582,12 +3592,6 @@ msgstr "Cerca de {amount} de IA, para {count, plural, one {# conversa de treino}
 msgctxt "SosY87"
 msgid "About {amount} of AI, for {count, plural, one {# practice chat} other {# practice chats}}"
 msgstr "Cerca de {amount} de IA, para {count, plural, one {# chat de treino} other {# chats de treino}}"
-
-#. A button. Has a course written in a language some people read. {language} is that language.
-#: src/components/give/give-notes.tsx
-msgctxt "MmOnaL"
-msgid "Write it in {language}"
-msgstr "Criar em {language}"
 
 #. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
@@ -3624,6 +3628,12 @@ msgstr "Em {language} por enquanto. Parte da sua equipe lê em {others}."
 msgctxt "IWCHI6"
 msgid "{name} gets it on {day} already"
 msgstr "{name} já vai receber em {day}"
+
+#. Under who gets a course, for people a company added who can't log in yet: its plan or their first day is still ahead.
+#: src/components/give/give-notes.tsx
+msgctxt "AOTt_y"
+msgid "{count, plural, one {# person gets it once they’re in} other {# people get it once they’re in}}"
+msgstr "{count, plural, one {# pessoa recebe quando entrar} other {# pessoas recebem quando entrarem}}"
 
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
@@ -3857,6 +3867,12 @@ msgstr "{names} recebem no dia em que cada pessoa começar"
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
 msgstr "{count, plural, one {# pessoa recebe o curso quando ele estiver pronto} many {# de pessoas recebem o curso quando ele estiver pronto} other {# pessoas recebem o curso quando ele estiver pronto}}"
+
+#. A course was just given to people of a company, some of whom can't log in yet: they get it once they can.
+#: src/components/give/use-give-it.ts
+msgctxt "0Q7IgS"
+msgid "{count, plural, one {# person gets it} other {# people get it}}"
+msgstr "{count, plural, one {# pessoa vai receber} other {# pessoas vão receber}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
@@ -4471,9 +4487,40 @@ msgid "Ask whoever sent it for a new one."
 msgstr "Peça um novo para quem te enviou."
 
 #: src/components/join/link-ended.tsx
+#: src/components/join/old-invitation.tsx
 msgctxt "GTzGWh"
 msgid "This link ended"
 msgstr "Este link não vale mais"
+
+#. Title for somebody who opens an invitation they used before. Under it, a button to log in.
+#: src/components/join/link-ended.tsx
+msgctxt "cvcaKZ"
+msgid "You’re in already"
+msgstr "Você já entrou"
+
+#. Title after somebody asked for a new invitation. It goes to the email the old one went to, within a few minutes.
+#: src/components/join/old-invitation.tsx
+msgctxt "6Isg5Q"
+msgid "It’s on its way to your email"
+msgstr "Está a caminho do seu e-mail"
+
+#. A button under “There’s a newer link in your email”: we send it once more.
+#: src/components/join/old-invitation.tsx
+msgctxt "ano6Wp"
+msgid "Send it again"
+msgstr "Enviar de novo"
+
+#. A button under “This link ended”, for somebody a company invited: we email them a new one.
+#: src/components/join/old-invitation.tsx
+msgctxt "2zWxGo"
+msgid "Email me a new one"
+msgstr "Receber um novo por e-mail"
+
+#. Title for somebody who opens an invitation that stopped working because they were sent another one.
+#: src/components/join/old-invitation.tsx
+msgctxt "Ja_v1F"
+msgid "There’s a newer link in your email"
+msgstr "Tem um link mais novo no seu e-mail"
 
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
@@ -4871,6 +4918,591 @@ msgctxt "qk_IQ9"
 msgid "We haven’t read yet: {list}."
 msgstr "A gente ainda não leu: {list}."
 
+#: src/components/laws/law-titles.ts
+msgctxt "laws.szoDhP"
+msgid "AI at work"
+msgstr "IA no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Gmfd5Y"
+msgid "NR-17: Health in the call center"
+msgstr "NR-17: Saúde no call center"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.rqv3qB"
+msgid "NR-17: Health at the checkout"
+msgstr "NR-17: Saúde no caixa"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.v36JdT"
+msgid "NR-26: Chemicals at work"
+msgstr "NR-26: Produtos químicos no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R1xNc1"
+msgid "Protecting children"
+msgstr "Proteção de crianças"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.48LbkK"
+msgid "Lei Lucas: First aid in schools"
+msgstr "Lei Lucas: Primeiros socorros nas escolas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.StP6uh"
+msgid "NR-5: CIPA, the safety committee"
+msgstr "NR-5: CIPA, a comissão de segurança"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4skS9A"
+msgid "NR-33: Tanks, silos and other tight spaces"
+msgstr "NR-33: Tanques, silos e outros espaços confinados"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.p7dJWw"
+msgid "NR-18: Basic safety in construction"
+msgstr "NR-18: Segurança básica na construção civil"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EdAYLW"
+msgid "Gifts and corruption"
+msgstr "Brindes e corrupção"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ylrdjY"
+msgid "MOPP: Driving with dangerous goods"
+msgstr "MOPP: Transporte de produtos perigosos"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tavQ5d"
+msgid "NR-10: Work with electricity"
+msgstr "NR-10: Trabalho com eletricidade"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hosdM9"
+msgid "Equal pay for women and men"
+msgstr "Igualdade salarial entre mulheres e homens"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kpn7wE"
+msgid "NR-23: Fire, what everybody has to know"
+msgstr "NR-23: Incêndio, o que todo mundo precisa saber"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.n58Ch2"
+msgid "Handling food"
+msgstr "Manipulação de alimentos"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sAskMf"
+msgid "NR-11: Forklifts"
+msgstr "NR-11: Empilhadeiras"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LcEhkC"
+msgid "NR-20: Fuel and gas"
+msgstr "NR-20: Combustíveis e gás"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zlhT_A"
+msgid "Harassment and violence at work"
+msgstr "Assédio e violência no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mFaohE"
+msgid "NR-32: Safety in clinics and infections"
+msgstr "NR-32: Segurança em clínicas e infecções"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lv4yDH"
+msgid "NR-9: Working in the heat"
+msgstr "NR-9: Trabalho no calor"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ciCgp5"
+msgid "NR-35: Working at height"
+msgstr "NR-35: Trabalho em altura"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UZXfjk"
+msgid "NR-17: Lifting and carrying"
+msgstr "NR-17: Levantamento e transporte de cargas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8O2u5e"
+msgid "NR-12: Machines"
+msgstr "NR-12: Máquinas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.D2ppPB"
+msgid "Money laundering, in real estate"
+msgstr "Lavagem de dinheiro no setor imobiliário"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1PPaQp"
+msgid "Motorcycle couriers"
+msgstr "Motoboys e entregadores de moto"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.V0kng4"
+msgid "LGPD: Personal data every day"
+msgstr "LGPD: Dados pessoais no dia a dia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.IA7-l-"
+msgid "Phishing and passwords"
+msgstr "Phishing e senhas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.MlZXAI"
+msgid "Vaccines, HPV and cancer"
+msgstr "Vacinas, HPV e câncer"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.m1U1FN"
+msgid "NR-6: Protective equipment"
+msgstr "NR-6: Equipamentos de proteção"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.f33qcd"
+msgid "NR-1: Safety on day one"
+msgstr "NR-1: Segurança desde o primeiro dia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TiC_P5"
+msgid "Women at risk in bars and nightclubs"
+msgstr "Mulheres em risco em bares e casas noturnas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iLqhV8"
+msgid "Equal treatment at work"
+msgstr "Igualdade de tratamento no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bfdxel"
+msgid "LGBTI equality at work"
+msgstr "Igualdade LGBTI no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BIwKXD"
+msgid "Sexual violence and respect at work"
+msgstr "Violência sexual e respeito no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.L6RDWg"
+msgid "Switching off after work"
+msgstr "Desconexão depois do trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cpxEi1"
+msgid "Overseeing AI in hiring"
+msgstr "Supervisão da IA em contratações"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R-qziz"
+msgid "Chemicals at work"
+msgstr "Produtos químicos no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l2CSMu"
+msgid "Gifts and bribes"
+msgstr "Brindes e propina"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qmIkiy"
+msgid "Cybersecurity for directors"
+msgstr "Cibersegurança para diretores"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.AeF4TS"
+msgid "First aid and fire"
+msgstr "Primeiros socorros e incêndio"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.YIF4cX"
+msgid "Food hygiene"
+msgstr "Higiene dos alimentos"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.d0Wiql"
+msgid "Infections and needles"
+msgstr "Infecções e agulhas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TwhvIl"
+msgid "Safety in each job"
+msgstr "Segurança em cada função"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UwaSUq"
+msgid "Lifting and carrying"
+msgstr "Levantamento e transporte de cargas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.3Nl4f1"
+msgid "Machines, tools, forklifts and ladders"
+msgstr "Máquinas, ferramentas, empilhadeiras e escadas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mNiYUR"
+msgid "Money laundering"
+msgstr "Lavagem de dinheiro"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.i4zQZN"
+msgid "Noise and vibration"
+msgstr "Ruído e vibração"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cfOjba"
+msgid "Office safety"
+msgstr "Segurança no escritório"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bg1MaH"
+msgid "Personal data every day"
+msgstr "Dados pessoais no dia a dia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zawfqh"
+msgid "Protective equipment"
+msgstr "Equipamentos de proteção"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ZpYt64"
+msgid "Permit to serve alcohol"
+msgstr "Licença para servir bebidas alcoólicas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.fGSaBa"
+msgid "Hiring without discrimination"
+msgstr "Contratação sem discriminação"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Oe4OIV"
+msgid "Members of the CSE"
+msgstr "Membros do CSE"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wyUmQv"
+msgid "Selling alcohol in England and Wales"
+msgstr "Venda de álcool na Inglaterra e no País de Gales"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8XR68F"
+msgid "Selling alcohol in Scotland"
+msgstr "Venda de álcool na Escócia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lJNJGz"
+msgid "Asbestos"
+msgstr "Amianto"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B4DpXR"
+msgid "Blood and needles"
+msgstr "Sangue e agulhas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.XLYnbq"
+msgid "Bribery and gifts"
+msgstr "Suborno e presentes"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.bbBmiS"
+msgid "Training for care staff"
+msgstr "Treinamento para cuidadores"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k90i0s"
+msgid "Chemicals at work (COSHH)"
+msgstr "Produtos químicos no trabalho (COSHH)"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.6YjGp2"
+msgid "Looking after young children in England"
+msgstr "Cuidado de crianças pequenas na Inglaterra"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kRK-Yu"
+msgid "Looking after children in Northern Ireland"
+msgstr "Cuidado de crianças na Irlanda do Norte"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hE0QXD"
+msgid "Looking after children in Wales"
+msgstr "Cuidado de crianças no País de Gales"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l9c6n1"
+msgid "Building sites"
+msgstr "Canteiros de obras"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jeMbnD"
+msgid "Sending dangerous goods"
+msgstr "Envio de produtos perigosos"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.47Sr2J"
+msgid "Data protection"
+msgstr "Proteção de dados"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nF4DQX"
+msgid "Learning disability and autism"
+msgstr "Deficiência intelectual e autismo"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hAcTJ8"
+msgid "Electrical work"
+msgstr "Serviços elétricos"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qlHR5Y"
+msgid "Equality and inclusion"
+msgstr "Igualdade e inclusão"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.DRhooh"
+msgid "Equality and harassment in Northern Ireland"
+msgstr "Igualdade e assédio na Irlanda do Norte"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lr9vL8"
+msgid "Fire safety"
+msgstr "Segurança contra incêndios"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qnK5Bx"
+msgid "First aid"
+msgstr "Primeiros socorros"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1myYUi"
+msgid "First aid in Northern Ireland"
+msgstr "Primeiros socorros na Irlanda do Norte"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.PDWlrt"
+msgid "Lift trucks"
+msgstr "Empilhadeiras"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BBUqzT"
+msgid "Fraud prevention"
+msgstr "Prevenção de fraudes"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k0Maqv"
+msgid "Fuel, gas and what can explode"
+msgstr "Combustível, gás e o que pode explodir"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.negwul"
+msgid "Guards and door staff"
+msgstr "Vigilantes e seguranças de portaria"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B1V6oF"
+msgid "Harassment at work, customers included"
+msgstr "Assédio no trabalho, inclusive de clientes"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sVO0fp"
+msgid "Working up high"
+msgstr "Trabalho em altura"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.KKUzbM"
+msgid "Moving heavy things and people"
+msgstr "Movimentação de cargas pesadas e de pessoas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hVuEAQ"
+msgid "Machines, tools and ladders"
+msgstr "Máquinas, ferramentas e escadas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.9EhkFv"
+msgid "Loud noise at work"
+msgstr "Barulho alto no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LTW5du"
+msgid "Safety basics"
+msgstr "Noções básicas de segurança"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nT6JAG"
+msgid "Desk and home working"
+msgstr "Trabalho no escritório e em casa"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EVkp8m"
+msgid "Working on a screen in Northern Ireland"
+msgstr "Trabalho em frente à tela na Irlanda do Norte"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kLDH_h"
+msgid "Tools and machines that shake"
+msgstr "Ferramentas e máquinas que vibram"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hunhNc"
+msgid "40 hours of training a year"
+msgstr "40 horas de treinamento por ano"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pussZa"
+msgid "Infections that travel by air, California"
+msgstr "Infecções transmitidas pelo ar, Califórnia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.xziSiG"
+msgid "Serving alcohol"
+msgstr "Serviço de bebidas alcoólicas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zacDaS"
+msgid "Harassment: cleaning companies, California"
+msgstr "Assédio: empresas de limpeza, Califórnia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zszKSb"
+msgid "Safety on a building site"
+msgstr "Segurança no canteiro de obras"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.VaUiBG"
+msgid "Customers’ data"
+msgstr "Dados dos clientes"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ukV4Kt"
+msgid "Shipping dangerous goods"
+msgstr "Transporte de produtos perigosos"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5L2up2"
+msgid "Fire and emergencies"
+msgstr "Incêndios e emergências"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Uw4Ix1"
+msgid "Food safety"
+msgstr "Segurança dos alimentos"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tNE9Mr"
+msgid "Food safety: Massachusetts, New York City and Washington, D.C."
+msgstr "Segurança dos alimentos: Massachusetts, cidade de Nova York e Washington, D.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jnv1ab"
+msgid "Forklifts"
+msgstr "Empilhadeiras"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iWJ2gP"
+msgid "Harassment at work, California"
+msgstr "Assédio no trabalho, Califórnia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5gEGcK"
+msgid "Sexual harassment at work, Connecticut, Delaware and Maine"
+msgstr "Assédio sexual no trabalho, Connecticut, Delaware e Maine"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Qg5Xtm"
+msgid "Sexual harassment at work, Illinois"
+msgstr "Assédio sexual no trabalho, Illinois"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws._PPSyc"
+msgid "Sexual harassment at work, New York"
+msgstr "Assédio sexual no trabalho, Nova York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.13Oyyw"
+msgid "Harassment at work"
+msgstr "Assédio no trabalho"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pKTLxN"
+msgid "Health information and privacy"
+msgstr "Informações de saúde e privacidade"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BZ1_1T"
+msgid "Health information and privacy, Texas"
+msgstr "Informações de saúde e privacidade, Texas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zNYwqO"
+msgid "Violence in hospitals and home care, California"
+msgstr "Violência em hospitais e no atendimento domiciliar, Califórnia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wsBPe-"
+msgid "Working in the heat, California and Washington State"
+msgstr "Trabalho no calor, Califórnia e estado de Washington"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.typFGa"
+msgid "Human trafficking, for hotels"
+msgstr "Tráfico de pessoas, para hotéis"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sb-iSR"
+msgid "Safety in each job, California and Washington State"
+msgstr "Segurança em cada função, Califórnia e estado de Washington"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.t_n3By"
+msgid "Harassment: people who work alone, Washington State"
+msgstr "Assédio: pessoas que trabalham sozinhas, estado de Washington"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.QLcEiH"
+msgid "Repairing machines safely"
+msgstr "Conserto de máquinas com segurança"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.q3SAUv"
+msgid "Phishing and card payments"
+msgstr "Phishing e pagamentos com cartão"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iFd9NF"
+msgid "Paid time for the safety committee, New York"
+msgstr "Tempo remunerado para o comitê de segurança, Nova York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.OKk9LS"
+msgid "Working on a screen, Maine"
+msgstr "Trabalho em frente à tela, Maine"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lqiPuI"
+msgid "Violence in shops, New York"
+msgstr "Violência em lojas, Nova York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.U4VYH-"
+msgid "Harassment: businesses with tips, Washington, D.C."
+msgstr "Assédio: empresas com gorjetas, Washington, D.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4JPhHN"
+msgid "Lifting in a warehouse, New York"
+msgstr "Levantamento de peso em depósitos, Nova York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tySNlV"
+msgid "Violence at work, California"
+msgstr "Violência no trabalho, Califórnia"
+
 #: src/components/laws/law-words.ts
 msgctxt "zJ-Qdi"
 msgid "Brazil"
@@ -4985,6 +5617,12 @@ msgstr "{count, plural, one {Salvar seu certificado} other {Salvar seus certific
 msgctxt "FzBUEi"
 msgid "Your last day at {company}"
 msgstr "Seu último dia na empresa {company}"
+
+#. Title for somebody who left a company, over the certificates of the courses they finished there.
+#: src/components/leaving/leaving.tsx
+msgctxt "iUJtjT"
+msgid "Your time at {company}"
+msgstr "Seu tempo na empresa {company}"
 
 #. Title of what somebody keeps when they leave a company.
 #: src/components/leaving/leaving.tsx
@@ -5780,6 +6418,12 @@ msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "O que uma empresa vê quando a equipe aprende aqui: quem concluiu e quem passou. As respostas erradas e tudo o que é dito na prática ficam só com cada pessoa."
 
+#. In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.
+#: src/components/pages/privacy-page.tsx
+msgctxt "GUh7sN"
+msgid "Whether somebody is under 18, where a law asks"
+msgstr "Se a pessoa tem menos de 18 anos, quando a lei pede"
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -5920,9 +6564,9 @@ msgstr "Onde nossos dados ficam guardados?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "yB-FxP"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
-msgstr "Seus cursos deixam de estar disponíveis para a pessoa no dia em que você remove o acesso dela. O que ela concluiu e os comprovantes ficam com você até você excluir, e a gente avisa quais deles uma lei ainda exige. O que ela respondeu e praticou é apagado 30 dias depois. Ela continua com os certificados que salvar e com tudo o que aprendeu por conta própria."
+msgctxt "Tp8b4J"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
+msgstr "Seus cursos fecham para a pessoa no dia em que você remove ela. O que ela concluiu e os comprovantes ficam com você até você apagar, e a gente avisa quais deles uma lei ainda exige. O que ela respondeu e praticou é apagado 30 dias depois. Ela pode abrir os certificados enquanto você guardar os comprovantes, e fica com os que salvar e com tudo o que aprendeu por conta própria."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -6735,6 +7379,18 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "Pessoas da equipe {team}"
 
+#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/people/held-invitations.tsx
+msgctxt "IYkxag"
+msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
+msgstr "{count, plural, one {# convite sai {when}} other {# convites saem {when}}}"
+
+#. A button beside when invitations leave, such as “Monday at 9:00 AM”: they leave at once instead.
+#: src/components/people/invitation-row.tsx
+msgctxt "drJdjj"
+msgid "Send now"
+msgstr "Enviar agora"
+
 #. Under a record of somebody's training that a law asks the company to keep for years from a day Zoonk doesn't know: when it was signed (event), when it ran out (expiry) or when they left (leaving).
 #: src/components/people/left-person.tsx
 msgctxt "bfVGqF"
@@ -6827,16 +7483,23 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, one {Esta é a mesma pessoa?} other {Estas são as mesmas pessoas?}}"
 
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Opens the rest of a list of people who left a company.
+#. What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.
 #: src/components/people/list-notes.tsx
-#: src/components/people/listed-people.tsx
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "mais {count, number}"
+msgctxt "iRmf87"
+msgid "{day}, which isn’t a day ({name})"
+msgstr "{day}, que não é uma data válida ({name})"
+
+#. Opens what of a company's list of people wasn't used, such as a column of birth dates.
+#: src/components/people/list-notes.tsx
+msgctxt "tS0Dmz"
+msgid "{count, number} things on it weren’t used"
+msgstr "{count, number} itens da lista não foram usados"
+
+#. What of a list of people we didn't use: a column, a sheet, a name or a day that doesn't exist. {words} is each of them.
+#: src/components/people/list-notes.tsx
+msgctxt "eihCD_"
+msgid "Not used: {words}"
+msgstr "Não usamos: {words}"
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -6850,17 +7513,22 @@ msgctxt "ghnicP"
 msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
 msgstr "Algumas colunas não foram usadas. Coloque um nome no topo de cada uma, como Nome, E-mail e Equipe."
 
-#. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
-#: src/components/people/list-notes.tsx
-msgctxt "eihCD_"
-msgid "Not used: {words}"
-msgstr "Não usamos: {words}"
-
 #. How many people a new list of the company's leaves as they are.
 #: src/components/people/list-notes.tsx
 msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, one {# pessoa continua como está} other {# pessoas continuam como estão}}"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/listed-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "mais {count, number}"
 
 #: src/components/people/new-team.tsx
 msgctxt "xGiyeB"
@@ -6884,6 +7552,12 @@ msgstr "Enviar um link para {name} entrar"
 msgctxt "qXpZMl"
 msgid "They log in with Google, Apple or any email of their own"
 msgstr "A pessoa entra com Google, Apple ou qualquer e-mail dela"
+
+#: src/components/people/not-in-yet.tsx
+#: src/components/people/use-invite.ts
+msgctxt "SGyCo9"
+msgid "Their invitation is on its way"
+msgstr "O convite está a caminho"
 
 #. On the page of somebody who never logged in. {day} is a date, such as January 5.
 #: src/components/people/not-in-yet.tsx
@@ -7093,27 +7767,16 @@ msgctxt "41GLEK"
 msgid "They count until today"
 msgstr "A pessoa conta até hoje"
 
-#. Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
-#: src/components/people/person-actions.tsx
-msgctxt "3T36ML"
-msgid "The new invitation leaves {when}"
-msgstr "O novo convite sai {when}"
-
-#: src/components/people/person-actions.tsx
-msgctxt "ybDHf7"
-msgid "They get a new invitation"
-msgstr "A pessoa vai receber um novo convite"
-
-#. Somebody was invited again who already joined the company.
-#: src/components/people/person-actions.tsx
-msgctxt "3pfe5W"
-msgid "They’re already in."
-msgstr "Essa pessoa já entrou."
-
 #: src/components/people/person-actions.tsx
 msgctxt "Fxekek"
 msgid "Invite again"
 msgstr "Convidar de novo"
+
+#. In a menu about somebody new, whose invitation didn't leave yet: it leaves at once.
+#: src/components/people/person-actions.tsx
+msgctxt "8rj4jI"
+msgid "Invite now"
+msgstr "Convidar agora"
 
 #: src/components/people/person-actions.tsx
 msgctxt "0pQ6l0"
@@ -7171,6 +7834,23 @@ msgstr "Selecionar"
 msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, one {# pessoa entra quando seu plano começar} other {# pessoas entram quando seu plano começar}}"
+
+#. [profile-or-buddy-name] A field: somebody's name on their training record.
+#. [profile-or-buddy-name] A field: somebody's name.
+#. [profile-or-buddy-name] Over people's names.
+#: src/components/people/rename-person.tsx
+#: src/components/required/correct-record.tsx
+#: src/components/required/lead-sheet.tsx
+#: src/components/required/records-table.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "Nome"
+
+#. Somebody who isn't an owner tried to change an owner's name.
+#: src/components/people/rename-person.tsx
+msgctxt "YiA6kM"
+msgid "Only an owner can rename an owner."
+msgstr "Só um proprietário pode mudar o nome de outro proprietário."
 
 #: src/components/people/same-as-sheet.tsx
 msgctxt "-D-AuX"
@@ -7371,6 +8051,18 @@ msgctxt "8jTYFS"
 msgid "Somebody there now has their email or number."
 msgstr "Alguém que está na empresa agora tem o mesmo e-mail ou número."
 
+#. Somebody was invited again who already joined the company.
+#: src/components/people/use-invite.ts
+msgctxt "3pfe5W"
+msgid "They’re already in."
+msgstr "Essa pessoa já entrou."
+
+#. Somebody was invited again twice on one day.
+#: src/components/people/use-invite.ts
+msgctxt "XPC-y9"
+msgid "You invited them today. Ask them to look in their spam."
+msgstr "Você já convidou essa pessoa hoje. Peça para ela olhar a caixa de spam."
+
 #: src/components/people/use-join-people.ts
 msgctxt "EPMmD-"
 msgid "Both of them logged in, so they stay two people."
@@ -7391,6 +8083,12 @@ msgstr "Agora são uma pessoa só"
 msgctxt "HJemSB"
 msgid "Couldn’t copy it. Select the text and copy it."
 msgstr "Não deu para copiar. Selecione o texto e copie."
+
+#. In a person's row: {day} is their first one at the company, which they've been at for years, such as January 1, 2005.
+#: src/components/people/use-start-words.ts
+msgctxt "vqrk7W"
+msgid "there since {day}"
+msgstr "na empresa desde {day}"
 
 #. At the end of a person's row: {day} is their first one at the company.
 #: src/components/people/use-start-words.ts
@@ -8879,16 +9577,6 @@ msgctxt "PxAcPm"
 msgid "Your company just changed these words. Read them again."
 msgstr "Sua empresa acabou de mudar este texto. Leia de novo."
 
-#. [profile-or-buddy-name] A field: somebody's name on their training record.
-#. [profile-or-buddy-name] A field: somebody's name.
-#. [profile-or-buddy-name] Over people's names.
-#: src/components/required/correct-record.tsx
-#: src/components/required/lead-sheet.tsx
-#: src/components/required/records-table.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Nome"
-
 #. Label of a field: the day somebody taught a part of a training in a room.
 #: src/components/required/correct-record.tsx
 msgctxt "3KoCWv"
@@ -9570,6 +10258,18 @@ msgctxt "xhWEIe"
 msgid "We read them {day}"
 msgstr "Lemos em {day}"
 
+#. Two sentences: {who} is “Rosa reads Spanish” and {what} is “Your policy is in English”.
+#: src/components/required/other-languages.tsx
+msgctxt "DKPVkN"
+msgid "{who}. {what}."
+msgstr "{who}. {what}."
+
+#. After “Your policy is in English”: it's being written in {language}, which some people read.
+#: src/components/required/other-languages.tsx
+msgctxt "7mFqkR"
+msgid "It’s being written in {language}."
+msgstr "A versão em {language} está sendo criada."
+
 #. Over what a company said about a law's course, such as its policy and who to tell.
 #: src/components/required/part-rows.tsx
 msgctxt "GC0sk_"
@@ -9767,17 +10467,47 @@ msgctxt "wL7rhw"
 msgid "Send a photo or a PDF of up to 4 MB."
 msgstr "Envie uma foto ou um PDF de até 4 MB."
 
-#. Label of a field with a document's name.
-#: src/components/required/policy-sheet.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "Nome do documento"
+#. Somebody brought a file with their policy that's too big or too long.
+#: src/components/required/policy-file.tsx
+msgctxt "70JyWv"
+msgid "That file is too big. Paste the words of your policy instead."
+msgstr "Esse arquivo é grande demais. Cole o texto da sua política em vez disso."
+
+#. Somebody brought a file with their policy, such as a scan, and we couldn't read all its words.
+#: src/components/required/policy-file.tsx
+msgctxt "REhJ7t"
+msgid "We couldn’t read all of that file. Paste the words of your policy instead."
+msgstr "Não deu para ler esse arquivo inteiro. Cole o texto da sua política em vez disso."
 
 #. Label of the field where a company pastes the whole text of its policy, which people read and sign.
 #: src/components/required/policy-sheet.tsx
 msgctxt "incX56"
 msgid "Its words, all of them"
 msgstr "O texto completo"
+
+#. Label of a field with a document's name.
+#: src/components/required/policy-sheet.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "Nome do documento"
+
+#. Over a policy's text, filled in from a government's own model of it, with the company's name where it had a blank. A link to that model comes after it.
+#: src/components/required/policy-sheet.tsx
+msgctxt "pbOVVC"
+msgid "Your names are in it already."
+msgstr "O nome da sua empresa já está no texto."
+
+#. A choice: a company takes the policy a government wrote for everybody.
+#: src/components/required/policy-sheet.tsx
+msgctxt "coPUYJ"
+msgid "The official one"
+msgstr "A oficial"
+
+#. A choice: a company brings the policy it has already.
+#: src/components/required/policy-sheet.tsx
+msgctxt "SJxfD9"
+msgid "Your own"
+msgstr "A sua"
 
 #. A button. Opens the browser's own way to print a page or save it as a PDF.
 #: src/components/required/print-bar.tsx
@@ -9879,11 +10609,41 @@ msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "Registrar quem fez presencialmente"
 
+#. In a button nobody can press yet: the day of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "Opy7pa"
+msgid "Pick the day"
+msgstr "Escolha o dia"
+
+#. In a button nobody can press yet: the place of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "jdrj9o"
+msgid "Say where it was"
+msgstr "Diga onde foi"
+
+#. In a button nobody can press yet: who taught a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "ngjD_l"
+msgid "Say who taught it"
+msgstr "Diga quem ensinou"
+
+#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
+#: src/components/required/record-taught.tsx
+msgctxt "9BFVYV"
+msgid "Pick who it was for"
+msgstr "Escolha para quem foi"
+
+#. In a button nobody can press yet: nobody is marked as in a training.
+#: src/components/required/record-taught.tsx
+msgctxt "fFOKOQ"
+msgid "Pick who was there"
+msgstr "Escolha quem participou"
+
 #. A button. Records a training that a person taught in a room.
 #: src/components/required/record-taught.tsx
-msgctxt "aiKVsX"
-msgid "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
-msgstr "{count, plural, =0 {Registrar} one {Registrar # pessoa} many {Registrar # de pessoas} other {Registrar # pessoas}}"
+msgctxt "4McWki"
+msgid "{count, plural, one {Record # person} other {Record # people}}"
+msgstr "{count, plural, one {Registrar # pessoa} other {Registrar # pessoas}}"
 
 #. Whoever leads a team recorded their own training.
 #: src/components/required/record-taught.tsx
@@ -10121,6 +10881,24 @@ msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "Mostrar todos os {count, number}"
 
+#. After “Rosa reads Spanish”: the policy a company wrote and asks its people to sign is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "RsGSzW"
+msgid "Your policy is in {language}"
+msgstr "Sua política está em {language}"
+
+#. After “Rosa reads Spanish”: what a company wrote for its people about a course is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xHlnKC"
+msgid "What you wrote for them is in {language}"
+msgstr "O que você escreveu para a equipe está em {language}"
+
+#. {names} is one name or more, of people at a company. {language} is the language they read, such as Spanish.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xanXmV"
+msgid "{count, plural, one {{names} reads {language}} other {{names} read {language}}}"
+msgstr "{count, plural, one {{names} lê em {language}} other {{names} leem em {language}}}"
+
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
 msgctxt "_GXWnz"
@@ -10171,11 +10949,17 @@ msgctxt "xt5PHL"
 msgid "Their name goes on each certificate. The law wants it there from the start."
 msgstr "O nome dessa pessoa vai em cada certificado. A lei exige que ele esteja lá desde o início."
 
-#. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
+#. On a sheet that asks a company for its own policy or plan, on the way to giving a law's course.
 #: src/components/required/use-why-asked.ts
 msgctxt "vrFLLy"
 msgid "The law wants it before the course."
 msgstr "A lei exige isso antes do curso."
+
+#. On a sheet that asks a company for its policy, after what its law says of it. It can be left for another day, and people sign it in the course only once it's there.
+#: src/components/required/use-why-asked.ts
+msgctxt "sghpUL"
+msgid "Nobody signs it until it’s here."
+msgstr "Ninguém assina a política até ela estar aqui."
 
 #. On a sheet that asks a company for its own policy, which can be left for another day.
 #: src/components/required/use-why-asked.ts
@@ -10272,6 +11056,18 @@ msgstr "Colar aqui"
 msgctxt "fIKW38"
 msgid "The binder at the front desk"
 msgstr "A pasta na recepção"
+
+#. Over a company's own policy, for somebody who reads another language. {company} wrote it in {language}, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "WJR13o"
+msgid "{company} wrote this in {language}."
+msgstr "A empresa {company} escreveu este texto em {language}."
+
+#. A button. Shows the same words in another language. {language} is that language, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "a706DX"
+msgid "Read it in {language}"
+msgstr "Ler em {language}"
 
 #: src/components/results/decisions.tsx
 msgctxt "JIUqsl"
@@ -11355,6 +12151,11 @@ msgid "added what was missing to {course}"
 msgstr "adicionou o que faltava em {course}"
 
 #: src/lib/history/course-words.ts
+msgctxt "history.uBskKH"
+msgid "had what the company wrote for {course} written in {language}"
+msgstr "pediu uma versão em {language} do que a empresa escreveu para o curso {course}"
+
+#: src/lib/history/course-words.ts
 msgctxt "history.UOd2Bu"
 msgid "answered a question about {course}"
 msgstr "respondeu a uma pergunta sobre {course}"
@@ -11825,6 +12626,12 @@ msgctxt "history.Pe0GJF"
 msgid "renamed a team: “{before}” is “{after}”"
 msgstr "mudou o nome de uma equipe: “{before}” agora é “{after}”"
 
+#. A line of a company's history, in the past: somebody's name was corrected. Both are names of the same person.
+#: src/lib/history/people-words.ts
+msgctxt "history.5tMpu-"
+msgid "renamed {before}: “{after}”"
+msgstr "mudou o nome de {before} para “{after}”"
+
 #: src/lib/history/people-words.ts
 msgctxt "history.xuI2eh"
 msgid "said {name} is away"
@@ -11834,6 +12641,12 @@ msgstr "informou que {name} está fora por um tempo"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "informou que {name} voltou"
+
+#. A line of a company's history, in the past: somebody had the invitations that waited for work hours leave at once.
+#: src/lib/history/people-words.ts
+msgctxt "history.T7FQxG"
+msgid "sent {count, plural, one {# invitation} other {# invitations}} right away"
+msgstr "enviou {count, plural, one {# convite} other {# convites}} na hora"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"
@@ -12147,6 +12960,11 @@ msgstr "Administra"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "Cria cursos, não vê o registro de ninguém"
+
+#: src/lib/sees-words.ts
+msgctxt "QR8MLe"
+msgid "Whether you’re under 18, where a law asks"
+msgstr "Se você tem menos de 18 anos, quando a lei pede"
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

@@ -10,6 +10,7 @@ import { listOwners } from "@zoonk/core/teams/people/list-owners";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { listWhoLeft } from "@zoonk/core/teams/people/list-who-left";
 import { countWhoNeedsLink, listSamePeople } from "@zoonk/core/teams/people/same-people";
+import { seeHeldInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { readHistory } from "@zoonk/core/teams/settings/history";
 import { readNotice } from "@zoonk/core/teams/settings/notice";
 import { seeNotice } from "@zoonk/core/teams/settings/own-notice";
@@ -54,6 +55,11 @@ export async function getWhoLeft(input: { after?: string; company: string; searc
   "use cache: private";
   const { company, ...asked } = input;
   return readyOrMissing(await askTeams(listWhoLeft, { company, input: asked }));
+}
+
+export async function getHeldInvitations(company: string) {
+  "use cache: private";
+  return readyOrMissing(await askTeams(seeHeldInvitations, { company, input: {} }));
 }
 
 export async function getJoinLinks(company: string) {

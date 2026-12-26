@@ -9,6 +9,7 @@ import { testSituation } from "./test-situation";
 import { writeCourse } from "./write-course";
 import { writeLanguage } from "./write-language";
 import { writeAskedLessons } from "./write-lessons";
+import { writeWords } from "./write-words";
 
 export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
   "use workflow";
@@ -39,6 +40,8 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
       return writeLanguage(job);
     case "writeLessons":
       return writeAskedLessons(job);
+    case "writeWords":
+      return writeWords(job);
     default:
       return job satisfies never;
   }

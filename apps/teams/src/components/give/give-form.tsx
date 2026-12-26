@@ -4,15 +4,13 @@ import { useQuestionsFirst } from "@/components/required/use-questions-first";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
-import { latest } from "@zoonk/utils/calendar-day";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { AskedGroups } from "./asked-groups";
 import { type GiveChoices } from "./give-actions";
-import { GiveAgain } from "./give-again";
 import { GiveFooter } from "./give-footer";
 import { GiveLink } from "./give-link";
+import { GiveMore } from "./give-more";
 import { GiveNotes } from "./give-notes";
 import { GiveWhen } from "./give-when";
 import { GiveWho } from "./give-who";
@@ -28,7 +26,15 @@ import {
 import { PickLawGroup } from "./pick-law-group";
 import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
-import { type Preview, countPeople, countWaiting, getStarting, usePreview } from "./use-preview";
+import {
+  type Preview,
+  countArriving,
+  countPeople,
+  countWaiting,
+  getToldOn,
+  knowsDay,
+  usePreview,
+} from "./use-preview";
 
 function canLink({ draft, from }: { draft: Draft; from: GiveFrom }): boolean {
   return Boolean(from.group) || draft.everyone || draft.groupIds.length === 1;
@@ -95,68 +101,6 @@ function GiveTo({
   );
 }
 
-function GiveMore({
-  draft,
-  isUndecided,
-  onChange,
-  withPractice,
-}: {
-  draft: Draft;
-  /** Its law has more than one schedule, and nobody said which is the company's. */
-  isUndecided: boolean;
-  onChange: (change: Partial<Draft>) => void;
-  withPractice: boolean;
-}) {
-  const t = useExtracted();
-
-  return (
-    <div className="flex flex-col">
-      <GiveAgain
-        everyMonths={draft.everyMonths}
-        onChange={(everyMonths) => onChange({ everyMonths })}
-      />
-      {isUndecided && (
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description:
-              "Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.",
-            message: "The law’s own dates come once you say which is yours, on its page.",
-          })}
-        </p>
-      )}
-      {withPractice && (
-        <SwitchSettingRow
-          checked={draft.showOne}
-          label={t({
-            description:
-              "A switch: each person is asked to show whoever leads them one practice, which they pick.",
-            message: "Ask each one to show me a practice they pick",
-          })}
-          onCheckedChange={(showOne) => onChange({ showOne })}
-        />
-      )}
-    </div>
-  );
-}
-
-/** The day the last of them hears of it: when the email leaves, or their first one. */
-function getToldOn({
-  choices,
-  preview,
-  today,
-}: {
-  choices: GiveChoices | null;
-  preview: Preview | null;
-  today: Date;
-}): Date {
-  const leavesAt = preview?.hears.leavesAt;
-
-  return latest(
-    leavesAt ? toUTCMidnight(leavesAt) : (choices?.targets.toldOn ?? today),
-    ...getStarting(preview).map(({ firstDay }) => firstDay),
-  );
-}
-
 export function GiveForm({
   choices,
   company,
@@ -177,15 +121,19 @@ export function GiveForm({
   const t = useExtracted();
   const { law, minutes, thing } = what;
   const [draft, setDraft] = useDraft({ from, what });
-  const { preview, read } = usePreview({ company, draft, from, thing });
+  const { isRead, preview, read } = usePreview({ company, draft, from, thing });
+
+  const arriving = countArriving(preview, { from, whoeverJoins: draft.whoeverJoins });
 
   const { giveByLink, giveIt, link, pending } = useGiveIt({
+    arriving,
     company,
     onDone,
     preview,
     waiting: countWaiting(preview),
   });
 
+  const isDayKnown = knowsDay({ choices, isRead });
   const toldOn = getToldOn({ choices, preview, today });
   const when = draft.when ?? { day: getProposedDay(toldOn), kind: "day" };
   const giving = toGiving(draft, { from, thing, when });
@@ -243,6 +191,7 @@ export function GiveForm({
         />
         {thing.kind !== "language" && (
           <GiveWhen
+            isKnown={isDayKnown}
             onChange={(picked) => update({ when: picked })}
             there={preview?.people}
             today={today}
@@ -261,6 +210,7 @@ export function GiveForm({
           />
         )}
         <GiveNotes
+          arriving={arriving}
           company={company}
           cost={choices?.cost ?? null}
           hasDate={isCourse && when.kind !== "none"}
@@ -271,11 +221,13 @@ export function GiveForm({
       </DrawerContent>
       <GiveFooter
         canGive={hasTargets(draft, from)}
+        isDayKnown={isDayKnown}
         onBack={onBack}
         left={left}
-        onGive={() => (left > 0 ? askFirst() : giveIt(giving))}
+        // What was just written may be in a language some of them don't read.
+        onGive={() => (left > 0 ? askFirst(() => read(draft)) : giveIt(giving))}
         pending={pending}
-        people={countPeople(preview)}
+        people={countPeople(preview) + arriving}
         preview={preview}
         whoeverJoins={giving.whoeverJoins}
       />

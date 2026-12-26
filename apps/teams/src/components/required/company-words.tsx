@@ -13,13 +13,14 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { CompanyWordsList } from "./from-company";
+import { WrittenIn, useWrittenIn } from "./written-in";
 
 /** A part of the course like its lessons, and it's in the proof that they saw it. */
 export function CompanyWords({
   after,
   company,
   hash,
-  words: { isRead, part, title },
+  words: { isRead, own, part, title },
   workId,
 }: {
   /** Where they go on once they read it. */
@@ -34,10 +35,12 @@ export function CompanyWords({
   const { companyWords } = useAsked();
   const { change, pending } = useChange();
 
+  const written = useWrittenIn({ own, shown: { ...part, hash } });
+
   const goOn = <TaskActionLabel>{t("Go on")}</TaskActionLabel>;
 
   const say = () =>
-    change(() => sayWordsReadAction({ company, input: { textHash: hash, workId } }), {
+    change(() => sayWordsReadAction({ company, input: { textHash: written.said.hash, workId } }), {
       onReady: () => router.push(after),
       refusals: {
         wordsChanged: t({
@@ -64,7 +67,8 @@ export function CompanyWords({
       headerTitle={title}
     >
       <h1 className="text-title text-balance">{companyWords.title}</h1>
-      <CompanyWordsList part={part} />
+      <WrittenIn {...written} />
+      <CompanyWordsList part={written.said} />
     </TaskFrame>
   );
 }

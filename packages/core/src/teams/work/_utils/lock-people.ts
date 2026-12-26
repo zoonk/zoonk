@@ -13,18 +13,19 @@ export async function lockPeople(
 }
 
 /**
- * Held while a work is finished, so two devices that end together finish it once. Always after its person, or two
- * writes that hold one each wait for the other. False when it isn't there.
+ * Held while works are finished, so two devices that end together finish one once. Always after their people, or two
+ * writes that hold one each wait for the other. It answers the ones that are there.
  */
-export async function lockWork(
+export async function lockWorks(
   tx: TransactionClient,
-  { organizationId, workId }: { organizationId: string; workId: string },
-): Promise<boolean> {
-  const { rows } = await tx.execute<{ id: string }>(sql`
-    SELECT id FROM teams_works
-    WHERE organization_id = ${organizationId}::uuid AND id = ${workId}::uuid FOR NO KEY UPDATE`);
+  { organizationId, workIds }: { organizationId: string; workIds: readonly string[] },
+): Promise<{ id: string; personId: string }[]> {
+  const { rows } = await tx.execute<{ id: string; personId: string }>(sql`
+    SELECT id, person_id AS "personId" FROM teams_works
+    WHERE organization_id = ${organizationId}::uuid AND id = ANY(${sql.param([...workIds])}::uuid[])
+    ORDER BY id FOR NO KEY UPDATE`);
 
-  return rows.length > 0;
+  return rows;
 }
 
 /** Held while a record is corrected, so two people who press at once don't both take its place. */

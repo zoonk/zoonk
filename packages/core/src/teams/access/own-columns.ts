@@ -34,7 +34,7 @@ export const SHOWN = {
     "workingHours",
   ],
   teamsEditions: ["chapterIds", "courseId", "id", "language", "readyAt", "trainingId"],
-  teamsMessages: ["about", "day", "id", "kind", "notBefore", "sentAt", "words"],
+  teamsMessages: ["about", "createdAt", "day", "id", "kind", "notBefore", "sentAt", "words"],
   teamsNotes: [
     "answer",
     "answerBy",
@@ -60,6 +60,7 @@ export const SHOWN = {
     "firstDay",
     "id",
     "language",
+    "lawGroups",
     "leavesOn",
     "name",
     "noticeHash",

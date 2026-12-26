@@ -6,7 +6,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
-import { WORKS_THERE } from "../../people/_utils/find-by-name";
+import { worksBy } from "../../people/_utils/works-by";
 import { readCoverage } from "../../required/_utils/coverage";
 import { listTickers } from "../../required/_utils/duties";
 import { readWhatsLeft } from "../../required/_utils/read-whats-left";
@@ -252,7 +252,7 @@ function toLoose(proofs: Kept["proofs"], looseTitle: string | null): InspectorFi
 /** Asked for one training alone: whoever is there with no record of it by that name. */
 async function listWithoutLoose(
   db: PeopleDb,
-  { proofs, title }: { proofs: Kept["proofs"]; title: string | null },
+  { proofs, title, today }: Pick<Kept, "proofs" | "today"> & { title: string | null },
 ): Promise<z.output<typeof missingSchema>[]> {
   if (!title) {
     return [];
@@ -261,7 +261,7 @@ async function listWithoutLoose(
   const people = await db.query.teamsPeople.findMany({
     columns: { id: true, name: true, userId: true },
     orderBy: (row) => [asc(row.name), asc(row.id)],
-    where: { ...WORKS_THERE, stays: { toDay: { isNull: true } } },
+    where: worksBy(today),
   });
 
   const nowOf = await db.findEarlier(people);
@@ -290,7 +290,7 @@ export async function readFile(
     ]);
 
   const { from, to } = shown;
-  const without = await listWithoutLoose(db, { proofs, title: shown.looseTitle });
+  const without = await listWithoutLoose(db, { proofs, title: shown.looseTitle, today });
 
   return {
     company: name,

@@ -766,6 +766,7 @@ msgid "Who sees what"
 msgstr "Kim neyi görüyor"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/leaving/page.tsx
+#: src/app/[lang]/(app)/left/[company]/page.tsx
 msgctxt "rbMefr"
 msgid "What’s yours"
 msgstr "Sana ait olanlar"
@@ -2289,6 +2290,7 @@ msgstr "Depolar"
 #: src/components/courses/add-document.tsx
 #: src/components/courses/bring-documents.tsx
 #: src/components/courses/document-menu.tsx
+#: src/components/required/policy-file.tsx
 #: src/components/steps/drop-list.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
@@ -2640,6 +2642,8 @@ msgstr "Başka bir dil"
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 #: src/components/people/group-menu.tsx
+#: src/components/people/person-actions.tsx
+#: src/components/people/rename-person.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "Yeniden adlandır"
@@ -3307,6 +3311,12 @@ msgctxt "DfglwL"
 msgid "Take it"
 msgstr "Listeye ekle"
 
+#. A button. Has a course written in a language some people read. {language} is that language.
+#: src/components/courses/write-in-language.tsx
+msgctxt "MmOnaL"
+msgid "Write it in {language}"
+msgstr "Şu dilde hazırla: {language}"
+
 #. Beside the button that writes a company's first course.
 #: src/components/courses/writing-price.tsx
 msgctxt "zaGnFk"
@@ -3454,30 +3464,6 @@ msgctxt "ZPunf4"
 msgid "Nobody"
 msgstr "Hiç kimse"
 
-#. A switch: people take a course again every so many months.
-#: src/components/give/give-again.tsx
-msgctxt "KxZ2R-"
-msgid "Do it again"
-msgstr "Düzenli olarak tekrarla"
-
-#. How often people take a course again.
-#. How often people take a training a law asks for.
-#: src/components/give/give-again.tsx
-#: src/components/laws/law-rules.tsx
-msgctxt "dJ-iiX"
-msgid "How often"
-msgstr "Ne sıklıkla"
-
-#: src/components/give/give-again.tsx
-msgctxt "dvuVNf"
-msgid "{count, plural, one {Every year} other {Every # years}}"
-msgstr "{count, plural, one {Her yıl} other {# yılda bir}}"
-
-#: src/components/give/give-again.tsx
-msgctxt "1RMATr"
-msgid "{count, plural, one {Every month} other {Every # months}}"
-msgstr "{count, plural, one {Her ay} other {# ayda bir}}"
-
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
 #: src/components/path/give-month.tsx
@@ -3527,18 +3513,6 @@ msgctxt "ez_1ZX"
 msgid "And whoever joins later"
 msgstr "Sonradan katılanlar da alsın"
 
-#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
-#: src/components/give/give-form.tsx
-msgctxt "s8LmE3"
-msgid "The law’s own dates come once you say which is yours, on its page."
-msgstr "Kursun sayfasında hangisinin size uyduğunu belirttiğinde yasadaki tarihler gelir."
-
-#. A switch: each person is asked to show whoever leads them one practice, which they pick.
-#: src/components/give/give-form.tsx
-msgctxt "J1Edmh"
-msgid "Ask each one to show me a practice they pick"
-msgstr "Herkesten seçtiği bir pratiği bana göstermesini iste"
-
 #. A button. Gives a course and makes a link that brings people to it, for a group chat.
 #: src/components/give/give-form.tsx
 msgctxt "sabdTk"
@@ -3571,6 +3545,42 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Bağlantıyı kopyala"
 
+#. A switch: people take a course again every so many months.
+#: src/components/give/give-more.tsx
+msgctxt "KxZ2R-"
+msgid "Do it again"
+msgstr "Düzenli olarak tekrarla"
+
+#. How often people take a course again.
+#. How often people take a training a law asks for.
+#: src/components/give/give-more.tsx
+#: src/components/laws/law-rules.tsx
+msgctxt "dJ-iiX"
+msgid "How often"
+msgstr "Ne sıklıkla"
+
+#: src/components/give/give-more.tsx
+msgctxt "dvuVNf"
+msgid "{count, plural, one {Every year} other {Every # years}}"
+msgstr "{count, plural, one {Her yıl} other {# yılda bir}}"
+
+#: src/components/give/give-more.tsx
+msgctxt "1RMATr"
+msgid "{count, plural, one {Every month} other {Every # months}}"
+msgstr "{count, plural, one {Her ay} other {# ayda bir}}"
+
+#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
+#: src/components/give/give-more.tsx
+msgctxt "s8LmE3"
+msgid "The law’s own dates come once you say which is yours, on its page."
+msgstr "Kursun sayfasında hangisinin size uyduğunu belirttiğinde yasadaki tarihler gelir."
+
+#. A switch: each person is asked to show whoever leads them one practice, which they pick.
+#: src/components/give/give-more.tsx
+msgctxt "J1Edmh"
+msgid "Ask each one to show me a practice they pick"
+msgstr "Herkesten seçtiği bir pratiği bana göstermesini iste"
+
 #. What giving a course costs in AI, about. {amount} is money, such as $2.50.
 #: src/components/give/give-notes.tsx
 msgctxt "b8h5Hu"
@@ -3582,12 +3592,6 @@ msgstr "{count, plural, one {# sesli pratik} other {# sesli pratik}} için yakla
 msgctxt "SosY87"
 msgid "About {amount} of AI, for {count, plural, one {# practice chat} other {# practice chats}}"
 msgstr "{count, plural, one {# yazılı pratik} other {# yazılı pratik}} için yaklaşık {amount} yapay zekâ kullanımı"
-
-#. A button. Has a course written in a language some people read. {language} is that language.
-#: src/components/give/give-notes.tsx
-msgctxt "MmOnaL"
-msgid "Write it in {language}"
-msgstr "Şu dilde hazırla: {language}"
 
 #. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
@@ -3624,6 +3628,12 @@ msgstr "Şimdilik {language} dilinde. Çalışanlarınızdan bazıları şu dill
 msgctxt "IWCHI6"
 msgid "{name} gets it on {day} already"
 msgstr "{name} için zaten atandı, {day} tarihinde açılacak"
+
+#. Under who gets a course, for people a company added who can't log in yet: its plan or their first day is still ahead.
+#: src/components/give/give-notes.tsx
+msgctxt "AOTt_y"
+msgid "{count, plural, one {# person gets it once they’re in} other {# people get it once they’re in}}"
+msgstr "{count, plural, one {# kişi bunu katılınca alacak} other {# kişi bunu katılınca alacak}}"
 
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
@@ -3857,6 +3867,12 @@ msgstr "{names} kursu işe başladıkları gün alacak"
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
 msgstr "{count, plural, one {Kurs hazır olunca # kişiye ulaşacak} other {Kurs hazır olunca # kişiye ulaşacak}}"
+
+#. A course was just given to people of a company, some of whom can't log in yet: they get it once they can.
+#: src/components/give/use-give-it.ts
+msgctxt "0Q7IgS"
+msgid "{count, plural, one {# person gets it} other {# people get it}}"
+msgstr "{count, plural, one {# kişi bunu alacak} other {# kişi bunu alacak}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
@@ -4471,9 +4487,40 @@ msgid "Ask whoever sent it for a new one."
 msgstr "Bağlantıyı gönderen kişiden yenisini iste."
 
 #: src/components/join/link-ended.tsx
+#: src/components/join/old-invitation.tsx
 msgctxt "GTzGWh"
 msgid "This link ended"
 msgstr "Bu bağlantı artık geçerli değil"
+
+#. Title for somebody who opens an invitation they used before. Under it, a button to log in.
+#: src/components/join/link-ended.tsx
+msgctxt "cvcaKZ"
+msgid "You’re in already"
+msgstr "Zaten katıldın"
+
+#. Title after somebody asked for a new invitation. It goes to the email the old one went to, within a few minutes.
+#: src/components/join/old-invitation.tsx
+msgctxt "6Isg5Q"
+msgid "It’s on its way to your email"
+msgstr "Davetin e-postana geliyor"
+
+#. A button under “There’s a newer link in your email”: we send it once more.
+#: src/components/join/old-invitation.tsx
+msgctxt "ano6Wp"
+msgid "Send it again"
+msgstr "Tekrar gönder"
+
+#. A button under “This link ended”, for somebody a company invited: we email them a new one.
+#: src/components/join/old-invitation.tsx
+msgctxt "2zWxGo"
+msgid "Email me a new one"
+msgstr "Yenisini e-postayla gönder"
+
+#. Title for somebody who opens an invitation that stopped working because they were sent another one.
+#: src/components/join/old-invitation.tsx
+msgctxt "Ja_v1F"
+msgid "There’s a newer link in your email"
+msgstr "E-postanda daha yeni bir bağlantı var"
 
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
@@ -4871,6 +4918,591 @@ msgctxt "qk_IQ9"
 msgid "We haven’t read yet: {list}."
 msgstr "Henüz okumadıklarımız: {list}."
 
+#: src/components/laws/law-titles.ts
+msgctxt "laws.szoDhP"
+msgid "AI at work"
+msgstr "İş yerinde yapay zekâ"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Gmfd5Y"
+msgid "NR-17: Health in the call center"
+msgstr "NR-17: Çağrı merkezinde sağlık"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.rqv3qB"
+msgid "NR-17: Health at the checkout"
+msgstr "NR-17: Kasada çalışırken sağlık"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.v36JdT"
+msgid "NR-26: Chemicals at work"
+msgstr "NR-26: İş yerinde kimyasallar"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R1xNc1"
+msgid "Protecting children"
+msgstr "Çocukların korunması"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.48LbkK"
+msgid "Lei Lucas: First aid in schools"
+msgstr "Lei Lucas: Okullarda ilk yardım"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.StP6uh"
+msgid "NR-5: CIPA, the safety committee"
+msgstr "NR-5: CIPA, iş güvenliği kurulu"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4skS9A"
+msgid "NR-33: Tanks, silos and other tight spaces"
+msgstr "NR-33: Tanklar, silolar ve diğer kapalı alanlar"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.p7dJWw"
+msgid "NR-18: Basic safety in construction"
+msgstr "NR-18: İnşaatta temel güvenlik"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EdAYLW"
+msgid "Gifts and corruption"
+msgstr "Hediyeler ve yolsuzluk"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ylrdjY"
+msgid "MOPP: Driving with dangerous goods"
+msgstr "MOPP: Tehlikeli madde taşımacılığı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tavQ5d"
+msgid "NR-10: Work with electricity"
+msgstr "NR-10: Elektrikle çalışma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hosdM9"
+msgid "Equal pay for women and men"
+msgstr "Kadın ve erkeğe eşit ücret"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kpn7wE"
+msgid "NR-23: Fire, what everybody has to know"
+msgstr "NR-23: Yangın, herkesin bilmesi gerekenler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.n58Ch2"
+msgid "Handling food"
+msgstr "Gıdayla çalışma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sAskMf"
+msgid "NR-11: Forklifts"
+msgstr "NR-11: Forkliftler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LcEhkC"
+msgid "NR-20: Fuel and gas"
+msgstr "NR-20: Yakıt ve gaz"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zlhT_A"
+msgid "Harassment and violence at work"
+msgstr "İş yerinde taciz ve şiddet"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mFaohE"
+msgid "NR-32: Safety in clinics and infections"
+msgstr "NR-32: Kliniklerde güvenlik ve enfeksiyonlar"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lv4yDH"
+msgid "NR-9: Working in the heat"
+msgstr "NR-9: Sıcakta çalışma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ciCgp5"
+msgid "NR-35: Working at height"
+msgstr "NR-35: Yüksekte çalışma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UZXfjk"
+msgid "NR-17: Lifting and carrying"
+msgstr "NR-17: Yük kaldırma ve taşıma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8O2u5e"
+msgid "NR-12: Machines"
+msgstr "NR-12: Makineler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.D2ppPB"
+msgid "Money laundering, in real estate"
+msgstr "Emlak sektöründe kara para aklama"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1PPaQp"
+msgid "Motorcycle couriers"
+msgstr "Motokuryeler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.V0kng4"
+msgid "LGPD: Personal data every day"
+msgstr "LGPD: Her gün kişisel veriler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.IA7-l-"
+msgid "Phishing and passwords"
+msgstr "Oltalama ve şifreler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.MlZXAI"
+msgid "Vaccines, HPV and cancer"
+msgstr "Aşılar, HPV ve kanser"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.m1U1FN"
+msgid "NR-6: Protective equipment"
+msgstr "NR-6: Koruyucu ekipman"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.f33qcd"
+msgid "NR-1: Safety on day one"
+msgstr "NR-1: İlk günden güvenlik"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TiC_P5"
+msgid "Women at risk in bars and nightclubs"
+msgstr "Bar ve gece kulüplerinde risk altındaki kadınlar"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iLqhV8"
+msgid "Equal treatment at work"
+msgstr "İş yerinde eşit muamele"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bfdxel"
+msgid "LGBTI equality at work"
+msgstr "İş yerinde LGBTİ eşitliği"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BIwKXD"
+msgid "Sexual violence and respect at work"
+msgstr "İş yerinde cinsel şiddet ve saygı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.L6RDWg"
+msgid "Switching off after work"
+msgstr "Mesai sonrası işten kopabilmek"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cpxEi1"
+msgid "Overseeing AI in hiring"
+msgstr "İşe alımda yapay zekâyı denetleme"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R-qziz"
+msgid "Chemicals at work"
+msgstr "İş yerinde kimyasallar"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l2CSMu"
+msgid "Gifts and bribes"
+msgstr "Hediyeler ve rüşvet"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qmIkiy"
+msgid "Cybersecurity for directors"
+msgstr "Yöneticiler için siber güvenlik"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.AeF4TS"
+msgid "First aid and fire"
+msgstr "İlk yardım ve yangın"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.YIF4cX"
+msgid "Food hygiene"
+msgstr "Gıda hijyeni"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.d0Wiql"
+msgid "Infections and needles"
+msgstr "Enfeksiyonlar ve iğneler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TwhvIl"
+msgid "Safety in each job"
+msgstr "Her işte güvenlik"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UwaSUq"
+msgid "Lifting and carrying"
+msgstr "Yük kaldırma ve taşıma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.3Nl4f1"
+msgid "Machines, tools, forklifts and ladders"
+msgstr "Makineler, aletler, forkliftler ve merdivenler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mNiYUR"
+msgid "Money laundering"
+msgstr "Kara para aklama"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.i4zQZN"
+msgid "Noise and vibration"
+msgstr "Gürültü ve titreşim"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cfOjba"
+msgid "Office safety"
+msgstr "Ofis güvenliği"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bg1MaH"
+msgid "Personal data every day"
+msgstr "Her gün kişisel veriler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zawfqh"
+msgid "Protective equipment"
+msgstr "Koruyucu ekipman"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ZpYt64"
+msgid "Permit to serve alcohol"
+msgstr "Alkollü içki servisi izni"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.fGSaBa"
+msgid "Hiring without discrimination"
+msgstr "Ayrımcılık yapmadan işe alım"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Oe4OIV"
+msgid "Members of the CSE"
+msgstr "CSE üyeleri"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wyUmQv"
+msgid "Selling alcohol in England and Wales"
+msgstr "İngiltere ve Galler’de alkol satışı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8XR68F"
+msgid "Selling alcohol in Scotland"
+msgstr "İskoçya’da alkol satışı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lJNJGz"
+msgid "Asbestos"
+msgstr "Asbest"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B4DpXR"
+msgid "Blood and needles"
+msgstr "Kan ve iğneler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.XLYnbq"
+msgid "Bribery and gifts"
+msgstr "Rüşvet ve hediyeler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.bbBmiS"
+msgid "Training for care staff"
+msgstr "Bakım personeli eğitimi"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k90i0s"
+msgid "Chemicals at work (COSHH)"
+msgstr "İş yerinde kimyasallar (COSHH)"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.6YjGp2"
+msgid "Looking after young children in England"
+msgstr "İngiltere’de küçük çocuk bakımı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kRK-Yu"
+msgid "Looking after children in Northern Ireland"
+msgstr "Kuzey İrlanda’da çocuk bakımı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hE0QXD"
+msgid "Looking after children in Wales"
+msgstr "Galler’de çocuk bakımı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l9c6n1"
+msgid "Building sites"
+msgstr "Şantiyeler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jeMbnD"
+msgid "Sending dangerous goods"
+msgstr "Tehlikeli madde gönderimi"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.47Sr2J"
+msgid "Data protection"
+msgstr "Veri koruma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nF4DQX"
+msgid "Learning disability and autism"
+msgstr "Öğrenme yetersizliği ve otizm"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hAcTJ8"
+msgid "Electrical work"
+msgstr "Elektrik işleri"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qlHR5Y"
+msgid "Equality and inclusion"
+msgstr "Eşitlik ve kapsayıcılık"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.DRhooh"
+msgid "Equality and harassment in Northern Ireland"
+msgstr "Kuzey İrlanda’da eşitlik ve taciz"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lr9vL8"
+msgid "Fire safety"
+msgstr "Yangın güvenliği"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qnK5Bx"
+msgid "First aid"
+msgstr "İlk yardım"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1myYUi"
+msgid "First aid in Northern Ireland"
+msgstr "Kuzey İrlanda’da ilk yardım"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.PDWlrt"
+msgid "Lift trucks"
+msgstr "Forkliftler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BBUqzT"
+msgid "Fraud prevention"
+msgstr "Dolandırıcılığı önleme"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k0Maqv"
+msgid "Fuel, gas and what can explode"
+msgstr "Yakıt, gaz ve patlayıcı maddeler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.negwul"
+msgid "Guards and door staff"
+msgstr "Güvenlik ve kapı görevlileri"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B1V6oF"
+msgid "Harassment at work, customers included"
+msgstr "Müşteriler dahil, iş yerinde taciz"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sVO0fp"
+msgid "Working up high"
+msgstr "Yüksekte çalışma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.KKUzbM"
+msgid "Moving heavy things and people"
+msgstr "Ağır yük ve insan taşıma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hVuEAQ"
+msgid "Machines, tools and ladders"
+msgstr "Makineler, aletler ve merdivenler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.9EhkFv"
+msgid "Loud noise at work"
+msgstr "İş yerinde yüksek ses"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LTW5du"
+msgid "Safety basics"
+msgstr "Temel güvenlik bilgileri"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nT6JAG"
+msgid "Desk and home working"
+msgstr "Masa başında ve evden çalışma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EVkp8m"
+msgid "Working on a screen in Northern Ireland"
+msgstr "Kuzey İrlanda’da ekran başında çalışma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kLDH_h"
+msgid "Tools and machines that shake"
+msgstr "Titreşimli alet ve makineler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hunhNc"
+msgid "40 hours of training a year"
+msgstr "Yılda 40 saat eğitim"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pussZa"
+msgid "Infections that travel by air, California"
+msgstr "Hava yoluyla bulaşan enfeksiyonlar, Kaliforniya"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.xziSiG"
+msgid "Serving alcohol"
+msgstr "Alkol servisi"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zacDaS"
+msgid "Harassment: cleaning companies, California"
+msgstr "Taciz: temizlik şirketleri, Kaliforniya"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zszKSb"
+msgid "Safety on a building site"
+msgstr "Şantiyede güvenlik"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.VaUiBG"
+msgid "Customers’ data"
+msgstr "Müşteri verileri"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ukV4Kt"
+msgid "Shipping dangerous goods"
+msgstr "Tehlikeli madde taşımacılığı"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5L2up2"
+msgid "Fire and emergencies"
+msgstr "Yangın ve acil durumlar"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Uw4Ix1"
+msgid "Food safety"
+msgstr "Gıda güvenliği"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tNE9Mr"
+msgid "Food safety: Massachusetts, New York City and Washington, D.C."
+msgstr "Gıda güvenliği: Massachusetts, New York şehri ve Washington, D.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jnv1ab"
+msgid "Forklifts"
+msgstr "Forkliftler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iWJ2gP"
+msgid "Harassment at work, California"
+msgstr "İş yerinde taciz, Kaliforniya"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5gEGcK"
+msgid "Sexual harassment at work, Connecticut, Delaware and Maine"
+msgstr "İş yerinde cinsel taciz, Connecticut, Delaware ve Maine"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Qg5Xtm"
+msgid "Sexual harassment at work, Illinois"
+msgstr "İş yerinde cinsel taciz, Illinois"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws._PPSyc"
+msgid "Sexual harassment at work, New York"
+msgstr "İş yerinde cinsel taciz, New York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.13Oyyw"
+msgid "Harassment at work"
+msgstr "İş yerinde taciz"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pKTLxN"
+msgid "Health information and privacy"
+msgstr "Sağlık bilgileri ve gizlilik"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BZ1_1T"
+msgid "Health information and privacy, Texas"
+msgstr "Sağlık bilgileri ve gizlilik, Teksas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zNYwqO"
+msgid "Violence in hospitals and home care, California"
+msgstr "Hastanelerde ve evde bakımda şiddet, Kaliforniya"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wsBPe-"
+msgid "Working in the heat, California and Washington State"
+msgstr "Sıcakta çalışma, Kaliforniya ve Washington eyaleti"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.typFGa"
+msgid "Human trafficking, for hotels"
+msgstr "İnsan ticareti, oteller için"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sb-iSR"
+msgid "Safety in each job, California and Washington State"
+msgstr "Her işte güvenlik, Kaliforniya ve Washington eyaleti"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.t_n3By"
+msgid "Harassment: people who work alone, Washington State"
+msgstr "Taciz: yalnız çalışanlar, Washington eyaleti"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.QLcEiH"
+msgid "Repairing machines safely"
+msgstr "Makineleri güvenle onarma"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.q3SAUv"
+msgid "Phishing and card payments"
+msgstr "Oltalama ve kartlı ödemeler"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iFd9NF"
+msgid "Paid time for the safety committee, New York"
+msgstr "İş güvenliği kurulu için ücretli süre, New York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.OKk9LS"
+msgid "Working on a screen, Maine"
+msgstr "Ekran başında çalışma, Maine"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lqiPuI"
+msgid "Violence in shops, New York"
+msgstr "Mağazalarda şiddet, New York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.U4VYH-"
+msgid "Harassment: businesses with tips, Washington, D.C."
+msgstr "Taciz: bahşişle çalışılan işletmeler, Washington, D.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4JPhHN"
+msgid "Lifting in a warehouse, New York"
+msgstr "Depoda yük kaldırma, New York"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tySNlV"
+msgid "Violence at work, California"
+msgstr "İş yerinde şiddet, Kaliforniya"
+
 #: src/components/laws/law-words.ts
 msgctxt "zJ-Qdi"
 msgid "Brazil"
@@ -4985,6 +5617,12 @@ msgstr "{count, plural, one {Sertifikanı kaydet} other {Sertifikalarını kayde
 msgctxt "FzBUEi"
 msgid "Your last day at {company}"
 msgstr "{company} şirketindeki son günün"
+
+#. Title for somebody who left a company, over the certificates of the courses they finished there.
+#: src/components/leaving/leaving.tsx
+msgctxt "iUJtjT"
+msgid "Your time at {company}"
+msgstr "{company} şirketinde geçirdiğin zaman"
 
 #. Title of what somebody keeps when they leave a company.
 #: src/components/leaving/leaving.tsx
@@ -5780,6 +6418,12 @@ msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "Ekibi burada öğrenirken bir şirketin gördükleri: kimin tamamladığı ve kimin geçtiği. Yanlış cevaplar ve pratikte söylenen her şey kişinin kendisinde kalır."
 
+#. In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.
+#: src/components/pages/privacy-page.tsx
+msgctxt "GUh7sN"
+msgid "Whether somebody is under 18, where a law asks"
+msgstr "Yasanın gerektirdiği yerlerde, kişinin 18 yaşından küçük olup olmadığı"
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -5920,9 +6564,9 @@ msgstr "Verilerimiz nerede saklanıyor?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "yB-FxP"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
-msgstr "Birini ekipten çıkardığın gün, şirketinin kursları ona kapanır. Tamamladığı kurslar ve bunların belgeleri sen silene kadar sende kalır; bir yasanın hâlâ istediği kayıtları da sana söyleriz. Cevapları ve alıştırmaları 30 gün sonra silinir. Kaydettiği sertifikalar ve kendisi için öğrendiği her şey onda kalır."
+msgctxt "Tp8b4J"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
+msgstr "Birini ekipten çıkardığın gün kursların ona kapanır. Tamamladıkları ve bunların kanıtı, sen silene kadar sende kalır; yasaların hangilerini hâlâ zorunlu tuttuğunu da sana söyleriz. Verdiği cevaplar ve yaptığı alıştırmalar 30 gün sonra silinir. Sen kanıtı sakladığın sürece sertifikalarını açabilir; kaydettiği sertifikalar ve kendisi için öğrendiği her şey de onda kalır."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -6735,6 +7379,18 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} ekibindeki kişiler"
 
+#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/people/held-invitations.tsx
+msgctxt "IYkxag"
+msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
+msgstr "{count, plural, one {# davet {when} için planlandı} other {# davet {when} için planlandı}}"
+
+#. A button beside when invitations leave, such as “Monday at 9:00 AM”: they leave at once instead.
+#: src/components/people/invitation-row.tsx
+msgctxt "drJdjj"
+msgid "Send now"
+msgstr "Şimdi gönder"
+
 #. Under a record of somebody's training that a law asks the company to keep for years from a day Zoonk doesn't know: when it was signed (event), when it ran out (expiry) or when they left (leaving).
 #: src/components/people/left-person.tsx
 msgctxt "bfVGqF"
@@ -6827,16 +7483,23 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, one {Bu aynı kişi mi?} other {Bunlar aynı kişi mi?}}"
 
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Opens the rest of a list of people who left a company.
+#. What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.
 #: src/components/people/list-notes.tsx
-#: src/components/people/listed-people.tsx
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "{count, number} kişi daha"
+msgctxt "iRmf87"
+msgid "{day}, which isn’t a day ({name})"
+msgstr "{day} diye bir gün yok ({name})"
+
+#. Opens what of a company's list of people wasn't used, such as a column of birth dates.
+#: src/components/people/list-notes.tsx
+msgctxt "tS0Dmz"
+msgid "{count, number} things on it weren’t used"
+msgstr "Listedeki {count, number} bilgi kullanılmadı"
+
+#. What of a list of people we didn't use: a column, a sheet, a name or a day that doesn't exist. {words} is each of them.
+#: src/components/people/list-notes.tsx
+msgctxt "eihCD_"
+msgid "Not used: {words}"
+msgstr "Kullanılmadı: {words}"
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -6850,17 +7513,22 @@ msgctxt "ghnicP"
 msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
 msgstr "Bazı sütunlar kullanılmadı. Her birinin üstüne Ad, E-posta ve Ekip gibi bir başlık yaz."
 
-#. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
-#: src/components/people/list-notes.tsx
-msgctxt "eihCD_"
-msgid "Not used: {words}"
-msgstr "Kullanılmadı: {words}"
-
 #. How many people a new list of the company's leaves as they are.
 #: src/components/people/list-notes.tsx
 msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, one {# kişi olduğu gibi kalıyor} other {# kişi olduğu gibi kalıyor}}"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/listed-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "{count, number} kişi daha"
 
 #: src/components/people/new-team.tsx
 msgctxt "xGiyeB"
@@ -6884,6 +7552,12 @@ msgstr "{name} için giriş bağlantısı gönder"
 msgctxt "qXpZMl"
 msgid "They log in with Google, Apple or any email of their own"
 msgstr "Google, Apple veya kendine ait herhangi bir e-postayla giriş yapar"
+
+#: src/components/people/not-in-yet.tsx
+#: src/components/people/use-invite.ts
+msgctxt "SGyCo9"
+msgid "Their invitation is on its way"
+msgstr "Daveti yolda"
 
 #. On the page of somebody who never logged in. {day} is a date, such as January 5.
 #: src/components/people/not-in-yet.tsx
@@ -7093,27 +7767,16 @@ msgctxt "41GLEK"
 msgid "They count until today"
 msgstr "Bugüne kadar ücrete dâhil"
 
-#. Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
-#: src/components/people/person-actions.tsx
-msgctxt "3T36ML"
-msgid "The new invitation leaves {when}"
-msgstr "Yeni davetin gönderim zamanı: {when}"
-
-#: src/components/people/person-actions.tsx
-msgctxt "ybDHf7"
-msgid "They get a new invitation"
-msgstr "Yeni bir davet gönderildi"
-
-#. Somebody was invited again who already joined the company.
-#: src/components/people/person-actions.tsx
-msgctxt "3pfe5W"
-msgid "They’re already in."
-msgstr "Zaten katıldı."
-
 #: src/components/people/person-actions.tsx
 msgctxt "Fxekek"
 msgid "Invite again"
 msgstr "Tekrar davet et"
+
+#. In a menu about somebody new, whose invitation didn't leave yet: it leaves at once.
+#: src/components/people/person-actions.tsx
+msgctxt "8rj4jI"
+msgid "Invite now"
+msgstr "Şimdi davet et"
 
 #: src/components/people/person-actions.tsx
 msgctxt "0pQ6l0"
@@ -7171,6 +7834,23 @@ msgstr "Seç"
 msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, one {Paketin başlayınca # kişi giriş yapabilecek} other {Paketin başlayınca # kişi giriş yapabilecek}}"
+
+#. [profile-or-buddy-name] A field: somebody's name on their training record.
+#. [profile-or-buddy-name] A field: somebody's name.
+#. [profile-or-buddy-name] Over people's names.
+#: src/components/people/rename-person.tsx
+#: src/components/required/correct-record.tsx
+#: src/components/required/lead-sheet.tsx
+#: src/components/required/records-table.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "Ad"
+
+#. Somebody who isn't an owner tried to change an owner's name.
+#: src/components/people/rename-person.tsx
+msgctxt "YiA6kM"
+msgid "Only an owner can rename an owner."
+msgstr "Bir sahibin adını yalnızca başka bir sahip değiştirebilir."
 
 #: src/components/people/same-as-sheet.tsx
 msgctxt "-D-AuX"
@@ -7371,6 +8051,18 @@ msgctxt "8jTYFS"
 msgid "Somebody there now has their email or number."
 msgstr "Şu anda şirketteki biri aynı e-postayı veya numarayı kullanıyor."
 
+#. Somebody was invited again who already joined the company.
+#: src/components/people/use-invite.ts
+msgctxt "3pfe5W"
+msgid "They’re already in."
+msgstr "Zaten katıldı."
+
+#. Somebody was invited again twice on one day.
+#: src/components/people/use-invite.ts
+msgctxt "XPC-y9"
+msgid "You invited them today. Ask them to look in their spam."
+msgstr "Bu kişiyi bugün davet ettin. Spam klasörüne bakmasını iste."
+
 #: src/components/people/use-join-people.ts
 msgctxt "EPMmD-"
 msgid "Both of them logged in, so they stay two people."
@@ -7391,6 +8083,12 @@ msgstr "Artık tek kişi olarak görünüyorlar"
 msgctxt "HJemSB"
 msgid "Couldn’t copy it. Select the text and copy it."
 msgstr "Kopyalanamadı. Metni seçip kopyala."
+
+#. In a person's row: {day} is their first one at the company, which they've been at for years, such as January 1, 2005.
+#: src/components/people/use-start-words.ts
+msgctxt "vqrk7W"
+msgid "there since {day}"
+msgstr "{day} tarihinden beri şirkette"
 
 #. At the end of a person's row: {day} is their first one at the company.
 #: src/components/people/use-start-words.ts
@@ -8879,16 +9577,6 @@ msgctxt "PxAcPm"
 msgid "Your company just changed these words. Read them again."
 msgstr "Şirketin bu metni az önce değiştirdi. Tekrar oku."
 
-#. [profile-or-buddy-name] A field: somebody's name on their training record.
-#. [profile-or-buddy-name] A field: somebody's name.
-#. [profile-or-buddy-name] Over people's names.
-#: src/components/required/correct-record.tsx
-#: src/components/required/lead-sheet.tsx
-#: src/components/required/records-table.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Ad"
-
 #. Label of a field: the day somebody taught a part of a training in a room.
 #: src/components/required/correct-record.tsx
 msgctxt "3KoCWv"
@@ -9570,6 +10258,18 @@ msgctxt "xhWEIe"
 msgid "We read them {day}"
 msgstr "{day} tarihinde okuduk"
 
+#. Two sentences: {who} is “Rosa reads Spanish” and {what} is “Your policy is in English”.
+#: src/components/required/other-languages.tsx
+msgctxt "DKPVkN"
+msgid "{who}. {what}."
+msgstr "{who}. {what}."
+
+#. After “Your policy is in English”: it's being written in {language}, which some people read.
+#: src/components/required/other-languages.tsx
+msgctxt "7mFqkR"
+msgid "It’s being written in {language}."
+msgstr "{language} dilinde hazırlanıyor."
+
 #. Over what a company said about a law's course, such as its policy and who to tell.
 #: src/components/required/part-rows.tsx
 msgctxt "GC0sk_"
@@ -9767,17 +10467,47 @@ msgctxt "wL7rhw"
 msgid "Send a photo or a PDF of up to 4 MB."
 msgstr "En fazla 4 MB boyutunda bir fotoğraf veya PDF gönder."
 
-#. Label of a field with a document's name.
-#: src/components/required/policy-sheet.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "Belgenin adı"
+#. Somebody brought a file with their policy that's too big or too long.
+#: src/components/required/policy-file.tsx
+msgctxt "70JyWv"
+msgid "That file is too big. Paste the words of your policy instead."
+msgstr "Bu dosya çok büyük. Bunun yerine politikanın metnini yapıştır."
+
+#. Somebody brought a file with their policy, such as a scan, and we couldn't read all its words.
+#: src/components/required/policy-file.tsx
+msgctxt "REhJ7t"
+msgid "We couldn’t read all of that file. Paste the words of your policy instead."
+msgstr "Bu dosyanın tamamını okuyamadık. Bunun yerine politikanın metnini yapıştır."
 
 #. Label of the field where a company pastes the whole text of its policy, which people read and sign.
 #: src/components/required/policy-sheet.tsx
 msgctxt "incX56"
 msgid "Its words, all of them"
 msgstr "Metnin tamamı"
+
+#. Label of a field with a document's name.
+#: src/components/required/policy-sheet.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "Belgenin adı"
+
+#. Over a policy's text, filled in from a government's own model of it, with the company's name where it had a blank. A link to that model comes after it.
+#: src/components/required/policy-sheet.tsx
+msgctxt "pbOVVC"
+msgid "Your names are in it already."
+msgstr "Şirketinin adı metinde zaten yazıyor."
+
+#. A choice: a company takes the policy a government wrote for everybody.
+#: src/components/required/policy-sheet.tsx
+msgctxt "coPUYJ"
+msgid "The official one"
+msgstr "Resmî politika"
+
+#. A choice: a company brings the policy it has already.
+#: src/components/required/policy-sheet.tsx
+msgctxt "SJxfD9"
+msgid "Your own"
+msgstr "Kendi politikan"
 
 #. A button. Opens the browser's own way to print a page or save it as a PDF.
 #: src/components/required/print-bar.tsx
@@ -9879,11 +10609,41 @@ msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "Yüz yüze eğitim alanları kaydet"
 
+#. In a button nobody can press yet: the day of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "Opy7pa"
+msgid "Pick the day"
+msgstr "Günü seç"
+
+#. In a button nobody can press yet: the place of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "jdrj9o"
+msgid "Say where it was"
+msgstr "Nerede yapıldığını belirt"
+
+#. In a button nobody can press yet: who taught a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "ngjD_l"
+msgid "Say who taught it"
+msgstr "Eğitimi kimin verdiğini belirt"
+
+#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
+#: src/components/required/record-taught.tsx
+msgctxt "9BFVYV"
+msgid "Pick who it was for"
+msgstr "Kimler için olduğunu seç"
+
+#. In a button nobody can press yet: nobody is marked as in a training.
+#: src/components/required/record-taught.tsx
+msgctxt "fFOKOQ"
+msgid "Pick who was there"
+msgstr "Kimlerin katıldığını seç"
+
 #. A button. Records a training that a person taught in a room.
 #: src/components/required/record-taught.tsx
-msgctxt "aiKVsX"
-msgid "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
-msgstr "{count, plural, =0 {Kaydet} one {# kişiyi kaydet} other {# kişiyi kaydet}}"
+msgctxt "4McWki"
+msgid "{count, plural, one {Record # person} other {Record # people}}"
+msgstr "{count, plural, one {# kişiyi kaydet} other {# kişiyi kaydet}}"
 
 #. Whoever leads a team recorded their own training.
 #: src/components/required/record-taught.tsx
@@ -10121,6 +10881,24 @@ msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "Tümünü göster ({count, number})"
 
+#. After “Rosa reads Spanish”: the policy a company wrote and asks its people to sign is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "RsGSzW"
+msgid "Your policy is in {language}"
+msgstr "Politikan {language} dilinde"
+
+#. After “Rosa reads Spanish”: what a company wrote for its people about a course is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xHlnKC"
+msgid "What you wrote for them is in {language}"
+msgstr "Onlar için yazdıkların {language} dilinde"
+
+#. {names} is one name or more, of people at a company. {language} is the language they read, such as Spanish.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xanXmV"
+msgid "{count, plural, one {{names} reads {language}} other {{names} read {language}}}"
+msgstr "{count, plural, other {{names} {language} okuyor}}"
+
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
 msgctxt "_GXWnz"
@@ -10171,11 +10949,17 @@ msgctxt "xt5PHL"
 msgid "Their name goes on each certificate. The law wants it there from the start."
 msgstr "Adı her sertifikada yer alır. Yasa, en baştan orada olmasını istiyor."
 
-#. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
+#. On a sheet that asks a company for its own policy or plan, on the way to giving a law's course.
 #: src/components/required/use-why-asked.ts
 msgctxt "vrFLLy"
 msgid "The law wants it before the course."
 msgstr "Yasa, bunu kurstan önce istiyor."
+
+#. On a sheet that asks a company for its policy, after what its law says of it. It can be left for another day, and people sign it in the course only once it's there.
+#: src/components/required/use-why-asked.ts
+msgctxt "sghpUL"
+msgid "Nobody signs it until it’s here."
+msgstr "Buraya eklenene kadar kimse imzalamaz."
 
 #. On a sheet that asks a company for its own policy, which can be left for another day.
 #: src/components/required/use-why-asked.ts
@@ -10272,6 +11056,18 @@ msgstr "Buraya yapıştır"
 msgctxt "fIKW38"
 msgid "The binder at the front desk"
 msgstr "Resepsiyondaki klasör"
+
+#. Over a company's own policy, for somebody who reads another language. {company} wrote it in {language}, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "WJR13o"
+msgid "{company} wrote this in {language}."
+msgstr "{company} bunu {language} dilinde yazdı."
+
+#. A button. Shows the same words in another language. {language} is that language, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "a706DX"
+msgid "Read it in {language}"
+msgstr "{language} dilinde oku"
 
 #: src/components/results/decisions.tsx
 msgctxt "JIUqsl"
@@ -11355,6 +12151,11 @@ msgid "added what was missing to {course}"
 msgstr "{course} kursundaki eksikleri ekledi"
 
 #: src/lib/history/course-words.ts
+msgctxt "history.uBskKH"
+msgid "had what the company wrote for {course} written in {language}"
+msgstr "şirketin {course} kursu için yazdıklarını {language} dilinde hazırlattı"
+
+#: src/lib/history/course-words.ts
 msgctxt "history.UOd2Bu"
 msgid "answered a question about {course}"
 msgstr "{course} kursuyla ilgili bir soruyu cevapladı"
@@ -11825,6 +12626,12 @@ msgctxt "history.Pe0GJF"
 msgid "renamed a team: “{before}” is “{after}”"
 msgstr "bir ekibin adını değiştirdi: “{before}” yerine “{after}”"
 
+#. A line of a company's history, in the past: somebody's name was corrected. Both are names of the same person.
+#: src/lib/history/people-words.ts
+msgctxt "history.5tMpu-"
+msgid "renamed {before}: “{after}”"
+msgstr "{before} adını değiştirdi: “{after}”"
+
 #: src/lib/history/people-words.ts
 msgctxt "history.xuI2eh"
 msgid "said {name} is away"
@@ -11834,6 +12641,12 @@ msgstr "{name} adlı kişinin izinde olduğunu belirtti"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "{name} adlı kişinin geri döndüğünü belirtti"
+
+#. A line of a company's history, in the past: somebody had the invitations that waited for work hours leave at once.
+#: src/lib/history/people-words.ts
+msgctxt "history.T7FQxG"
+msgid "sent {count, plural, one {# invitation} other {# invitations}} right away"
+msgstr "{count, plural, one {# daveti} other {# daveti}} hemen gönderdi"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"
@@ -12147,6 +12960,11 @@ msgstr "Yönetiyor"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "Kurs hazırlar, kimsenin kaydını görmez"
+
+#: src/lib/sees-words.ts
+msgctxt "QR8MLe"
+msgid "Whether you’re under 18, where a law asks"
+msgstr "Yasanın gerektirdiği yerlerde, 18 yaşından küçük olup olmadığın"
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

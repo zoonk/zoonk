@@ -162,7 +162,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       title={<PersonTitle name={name} />}
     >
       {place?.status === "ready" && !place.data.hasCome && (
-        <NotInYet company={address} name={name} {...place.data} />
+        <NotInYet company={address} id={id} name={name} {...place.data} />
       )}
       <SamePeople company={address} openId={id} pairs={same} />
       {hasMonth && <FirstMonthRow company={address} personId={id} />}
