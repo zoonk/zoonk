@@ -40,7 +40,6 @@ export function RequirementMenu({
           {takeOff.label}
         </DropdownMenuItem>
       </MoreMenu>
-      {give.sheet}
       {takeOff.sheet}
     </>
   );

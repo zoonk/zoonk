@@ -28,7 +28,7 @@ export function GiveLaw({
   const t = useExtracted();
   const { ask, sheet: question } = useAskParts({ company, part, rows, trainingId });
 
-  const { press, sheet } = useGive({
+  const { press } = useGive({
     company,
     from: { take: (onReady) => ask(() => onReady(what)) },
     today,
@@ -52,7 +52,6 @@ export function GiveLaw({
         })}
       </EnterButton>
       {question}
-      {sheet}
     </>
   );
 }

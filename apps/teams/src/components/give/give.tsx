@@ -1,7 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
-import { FreshVisit } from "@/components/app/fresh-visit";
+import { useSheetHost } from "@/components/app/sheet-host";
 import { GiveMonthSheet } from "@/components/path/give-month";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -10,21 +10,15 @@ import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { type GiveChoices, openGiveAction } from "./give-actions";
 import { GiveForm } from "./give-form";
 import { GiveWhat } from "./give-what";
 import { type GiveFrom, type NamedThing } from "./giving";
 
-export function Give(props: React.ComponentProps<typeof GiveSheet>) {
-  return (
-    <FreshVisit>
-      <GiveSheet {...props} />
-    </FreshVisit>
-  );
-}
+type Given = { company: string; from: GiveFrom; onGiven?: () => void; today: Date };
 
-function GiveSheet({
+export function Give({
   busy = false,
   disabled = false,
   isMain = false,
@@ -37,7 +31,7 @@ function GiveSheet({
   size?: React.ComponentProps<typeof Button>["size"];
 }) {
   const t = useExtracted();
-  const { press, sheet } = useGive(given);
+  const { press } = useGive(given);
 
   const { group, people } = given.from;
 
@@ -54,60 +48,68 @@ function GiveSheet({
           message: "Give it to…",
         });
 
-  return (
-    <>
-      {isMain ? (
-        <EnterButton busy={busy} disabled={disabled} onClick={press}>
-          {words}
-        </EnterButton>
-      ) : (
-        <Button busy={busy} disabled={disabled} onClick={press} size={size} variant="outline">
-          {words}
-        </Button>
-      )}
-      {sheet}
-    </>
+  return isMain ? (
+    <EnterButton busy={busy} disabled={disabled} onClick={press}>
+      {words}
+    </EnterButton>
+  ) : (
+    <Button busy={busy} disabled={disabled} onClick={press} size={size} variant="outline">
+      {words}
+    </Button>
   );
 }
 
-type Given = { company: string; from: GiveFrom; onGiven?: () => void; today: Date };
+type Reading = ReturnType<typeof readChoices>;
 
-export function useGive({ company, from, onGiven, today }: Given) {
+async function readChoices(company: string): Promise<GiveChoices | null> {
+  const { data: answer } = await safeAsync(() => openGiveAction({ company }));
+  return answer?.status === "ready" ? answer.data : null;
+}
+
+export function useGive({ from, ...given }: Given): { press: () => void } {
+  const show = useSheetHost();
+
+  const open = (made: NamedThing | null) =>
+    show(<GiveSheet {...given} from={from} made={made} reading={readChoices(given.company)} />);
+
+  return { press: () => (from.take ? from.take(open) : open(null)) };
+}
+
+function GiveSheet({
+  company,
+  from,
+  made,
+  onGiven,
+  reading,
+  today,
+}: Given & {
+  /** What `from.take` made. */
+  made: NamedThing | null;
+  reading: Reading;
+}) {
   const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [choices, setChoices] = useState<GiveChoices | null>(null);
-  const [picked, setPicked] = useState<NamedThing | null>(null);
+  const [picked, setPicked] = useState<NamedThing | null>(made);
   const [month, setMonth] = useState<{ id: string; title: string } | null>(null);
   const [person] = from.people?.length === 1 ? from.people : [];
   const what = from.what ?? picked;
   const title = useSheetTitle({ from, what });
 
-  const open = async () => {
-    setIsOpen(true);
-    const { data: answer } = await safeAsync(() => openGiveAction({ company }));
+  const settle = useEffectEvent((read: GiveChoices | null) => {
+    setChoices(read);
 
-    if (answer?.status === "ready") {
-      setChoices(answer.data);
-      return;
+    if (!read) {
+      setIsOpen(false);
+      showErrorToast(t("Something went wrong. Try again."));
     }
+  });
 
-    setIsOpen(false);
-    showErrorToast(t("Something went wrong. Try again."));
-  };
+  useEffect(() => {
+    void reading.then(settle);
+  }, [reading]);
 
-  const press = () => {
-    if (!from.take) {
-      void open();
-      return;
-    }
-
-    from.take((made) => {
-      setPicked(made);
-      void open();
-    });
-  };
-
-  const sheet = (
+  return (
     <>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
@@ -122,7 +124,6 @@ export function useGive({ company, from, onGiven, today }: Given) {
               onBack={from.what || from.take ? undefined : () => setPicked(null)}
               onDone={() => {
                 setIsOpen(false);
-                setPicked(null);
                 onGiven?.();
               }}
               today={today}
@@ -157,8 +158,6 @@ export function useGive({ company, from, onGiven, today }: Given) {
       )}
     </>
   );
-
-  return { press, sheet };
 }
 
 function useSheetTitle({ from, what }: { from: GiveFrom; what: NamedThing | null }): string {

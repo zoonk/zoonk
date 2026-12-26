@@ -5,6 +5,7 @@ import { runsCompany } from "@/lib/places";
 import { type MyCompanies, type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { Suspense, createContext, use } from "react";
+import { SheetHost } from "./sheet-host";
 
 export type CurrentCompany = MyCompanies & {
   current: MyCompany;
@@ -28,7 +29,9 @@ export function CompanyProvider({
 }) {
   return (
     <CompanyContext value={opening}>
-      <PlanSheetProvider opening={opening}>{children}</PlanSheetProvider>
+      <PlanSheetProvider opening={opening}>
+        <SheetHost>{children}</SheetHost>
+      </PlanSheetProvider>
     </CompanyContext>
   );
 }

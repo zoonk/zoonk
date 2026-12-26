@@ -59,6 +59,7 @@ A company trains its own people on any subject. The public pages are static, in 
 - **The search finds what somebody can open,** or a law's course they can add. Each kind follows its page's rule (`core/teams/search`), and new ones join there. A new page of Settings joins `settings-places.ts`, which its list and the search share.
 - **Read who is asking inside a `Suspense`,** never at a page's top. In the browser, `useCompany` has the company on screen and what this person is there.
 - **An action that changes something calls `showChange()`,** and one that opens Stripe ends with `leaveFromAction` ([why](../sites/AGENTS.md)).
-- **A menu decides nothing.** Each page shows what one capability of `core/teams` answered, and that capability checks again who is asking.
+- **A menu decides nothing:** each capability checks again who is asking.
+- **A sheet that can remove its own button** uses `useSheetHost`.
 - **Sign-in is zoonk.com's,** which sends people back with a one-time token (`/login`, `/auth/callback`). Their own Zoonk is another address with a session of its own, so the way there is a plain link through its `/login`.
 - **Tests:** `pnpm e2e:teams`.

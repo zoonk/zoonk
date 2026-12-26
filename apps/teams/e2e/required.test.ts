@@ -90,7 +90,14 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByLabel("Taught at").fill("Syracuse warehouse");
   await page.getByLabel("Taught by").fill("Raymond Cole");
   await page.getByRole("button", { name: "Add people" }).click();
-  await page.getByRole("button", { name: "Carla Mendes" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "Carla Mendes" }).click();
+
+  // The list stays for the rest of the class.
+  await expect(
+    page.getByRole("dialog").getByRole("checkbox", { name: "Maya Torres" }),
+  ).toBeVisible();
+
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   await expect(page.getByText("1 of 1 person")).toBeVisible();
@@ -222,7 +229,9 @@ test("one press gives a law's course, and asks what it needs from the company on
   await expect(sheet.getByRole("textbox", { name: "The AI tools" })).toBeVisible();
 
   await sheet.getByRole("button", { name: "Later" }).click();
-  await sheet.getByRole("button", { name: "Give it to 2 people" }).click();
+  await sheet.getByRole("button", { name: "Give it with a link for a group chat" }).click();
 
+  // The page behind it has no button to give it anymore, and the link is still there to copy.
   await expect(page.getByText("0 of 2 people")).toBeVisible();
+  await expect(sheet.getByRole("textbox", { name: "Link" })).toHaveValue(/\/j\//u);
 });
