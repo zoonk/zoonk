@@ -12,6 +12,8 @@ const APART = /[;\n•|]|,(?!\d)/u;
 const PART_OF_A_DAY = /\(?\s*(?:\p{L}{3,}\.?|\d{1,2})\s?[-/. ]\s?(?:\d{4}|\d{2})\s*\)?\s*$/u;
 const AROUND = /^[\s()[\]:,.–—-]+|[\s()[\]:,.–—-]+$/gu;
 const LETTERS = /\p{L}{2,}/u;
+/** Longer than this it's a text, and no training's name. */
+const LONGEST_NAME = 300;
 
 const WORDS: ReadonlySet<string> = new Set(
   PAST_WORDS.training
@@ -60,6 +62,8 @@ function cutAfterDays(text: string, order: DateOrder): string[] {
 export function readNamed(cell: string, order: DateOrder): NamedInCell[] {
   return cell
     .split(APART)
+    .map((part) => part.replaceAll(/\s+/gu, " ").trim())
+    .filter((part) => part.length <= LONGEST_NAME)
     .flatMap((part) => cutAfterDays(part, order))
     .flatMap((part) => {
       const written = cutDay(part, order)?.written;
