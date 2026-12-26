@@ -1,7 +1,5 @@
 "use server";
 
-import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
-import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
 import { countLooseRecords } from "@zoonk/core/teams/proof/loose-records";
 import { addPastTraining, undoPastTraining } from "@zoonk/core/teams/proof/past-training";
@@ -12,6 +10,7 @@ import { answerLawQuestion } from "@zoonk/core/teams/required/law-list";
 import { saveLawPart, setUpLaws } from "@zoonk/core/teams/required/set-up-laws";
 import { tickDuty } from "@zoonk/core/teams/required/tick-duty";
 import { type Unchecked } from "@zoonk/utils/unchecked";
+import { findPeople } from "../find-people";
 import { type Sent, changeSent } from "./change-for";
 
 export async function answerLawQuestionAction(sent: Unchecked<Sent<typeof answerLawQuestion>>) {
@@ -27,16 +26,8 @@ export async function saveLawPartAction(sent: Unchecked<Sent<typeof saveLawPart>
 }
 
 /** Only whoever can be asked something today, so nobody is offered and then refused. */
-export async function findAnswerersAction(
-  company: Unchecked<string>,
-  search: Unchecked<string>,
-): Promise<{ id: string; name: string }[] | null> {
-  if (typeof company !== "string" || typeof search !== "string") {
-    return null;
-  }
-
-  const found = await readTeams(listPeople, { company, input: { isInside: true, search } });
-  return found.status === "ready" ? found.data.people.map(({ id, name }) => ({ id, name })) : null;
+export async function findAnswerersAction(company: Unchecked<string>, search: Unchecked<string>) {
+  return findPeople({ company, isInside: true, search });
 }
 
 export async function excusePersonAction(sent: Unchecked<Sent<typeof excusePerson>>) {

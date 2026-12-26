@@ -3474,7 +3474,8 @@
                                   "enum": [
                                     "elsewhere",
                                     "here",
-                                    "inPerson"
+                                    "inPerson",
+                                    "soon"
                                   ]
                                 }
                               },
@@ -4672,7 +4673,8 @@
                             "enum": [
                               "elsewhere",
                               "here",
-                              "inPerson"
+                              "inPerson",
+                              "soon"
                             ]
                           },
                           "title": {

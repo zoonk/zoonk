@@ -49,6 +49,13 @@ async function setUp(world: TeamsWorld, cardId: string): Promise<string> {
   return trainings[0]?.id ?? "";
 }
 
+const say = (
+  world: TeamsWorld,
+  trainingId: string,
+  said: Partial<typeof tables.teamsTrainings.$inferInsert>,
+) =>
+  world.db.update(tables.teamsTrainings).set(said).where(eq(tables.teamsTrainings.id, trainingId));
+
 const moveTo = (world: TeamsWorld, place: Place) =>
   get(world, { capability: changeCompanySettings, sent: place });
 
@@ -131,10 +138,7 @@ describe("a company that moves", () => {
     const world = await makeCompanyIn({ country: "US", region: "TX" });
     const trainingId = await setUp(world, OTHERS);
 
-    await world.db
-      .update(tables.teamsTrainings)
-      .set({ answererId: world.people.leo.id })
-      .where(eq(tables.teamsTrainings.id, trainingId));
+    await say(world, trainingId, { answererId: world.people.leo.id });
 
     await moveTo(world, { region: "NY" });
 
@@ -156,10 +160,7 @@ describe("a company that moves", () => {
     const world = await makeCompanyIn({ country: "US", region: "TX" });
     const trainingId = await setUp(world, OTHERS);
 
-    await world.db
-      .update(tables.teamsTrainings)
-      .set({ state: "ready" })
-      .where(eq(tables.teamsTrainings.id, trainingId));
+    await say(world, trainingId, { state: "ready" });
 
     await get(world, {
       capability: give,
