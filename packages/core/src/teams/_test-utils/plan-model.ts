@@ -1,10 +1,19 @@
 import { after, before, findMonth, listMonths } from "./model-calendar";
-import { type ModelCard, type ModelContract, getNextMonth, newCard } from "./model-plans";
+import {
+  type ModelCard,
+  type ModelContract,
+  type ModelStay,
+  failsIn,
+  getClosedOn,
+  getLastTurned,
+  getNextMonth,
+  isCardOver,
+  isEndedBy,
+  isTurning,
+  newCard,
+} from "./model-plans";
 
 const FIRST_DAY = "2027-01-01";
-const CARD_WEEK = 7;
-
-type Stay = { from: string; to: string | null };
 
 /**
  * What our team, an owner and Stripe did, written down as each was picked, and by the simplest rules what that
@@ -16,11 +25,11 @@ export class PlanModel {
   readonly cards: ModelCard[] = [];
   readonly contracts: ModelContract[] = [];
   /** How many cards Stripe ever sold it, the ones that never had a day too. */
-  private bought = 0;
+  bought = 0;
   isClosed = false;
   /** The hour Stripe turns the card's months at came today. */
   isHourPast = true;
-  readonly people = new Map<string, Stay[]>();
+  readonly people = new Map<string, ModelStay[]>();
   today: string;
 
   constructor(people: readonly string[], today = FIRST_DAY) {
@@ -49,8 +58,13 @@ export class PlanModel {
     return !contract.isTakenBack && contract.from <= day && (!stop || day <= stop);
   }
 
+  /** One a closing ended still has that day, and lets nobody in. */
   getRunning(): ModelContract | null {
-    return this.contracts.find((contract) => this.hasDay(contract, this.today)) ?? null;
+    return (
+      this.contracts.find(
+        (contract) => contract.closedAt === undefined && this.hasDay(contract, this.today),
+      ) ?? null
+    );
   }
 
   getNext(): ModelContract | null {
@@ -72,7 +86,9 @@ export class PlanModel {
     const { today } = this;
 
     return (
-      Boolean(card.knownFrom) && this.getFirstDay(card) <= today && (!card.end || today < card.end)
+      (Boolean(card.knownFrom) || card.wasUnheard === true) &&
+      this.getFirstDay(card) <= today &&
+      (!card.end || today < card.end)
     );
   }
 
@@ -111,7 +127,7 @@ export class PlanModel {
       !isOldPage &&
       !this.isClosed &&
       !this.getRunning() &&
-      (!this.card || this.isEndedInStripe(this.card))
+      (!this.card || isEndedBy(this.card, this.getStripeDay()))
     ) {
       this.card = {
         ...newCard(this.today, `pm_${this.bought}`),
@@ -123,13 +139,32 @@ export class PlanModel {
     }
   }
 
-  /** The last day whose hour came. */
-  private getStripeDay(): string {
-    return this.isHourPast ? this.today : before(this.today);
+  /**
+   * Resumed in Stripe with a new billing date: another month begins at once, and the one before stops at the pause. It's
+   * two cards to the model, both paid by the same one.
+   */
+  restart(): void {
+    const { card, today } = this;
+
+    if (card?.pausedOn) {
+      Object.assign(card, { end: card.pausedOn, isEnded: true, pausedOn: null });
+      this.card = { ...newCard(today, card.method), failsNext: card.failsNext };
+      this.cards.push(this.card);
+    }
   }
 
-  private isEndedInStripe(card: ModelCard): boolean {
-    return card.isEnded || (card.isCanceled && getNextMonth(card) <= this.getStripeDay());
+  /** In the month it was in. */
+  resume(day = this.today): void {
+    this.unfail(day);
+
+    if (this.card) {
+      this.card.pausedThrough = null;
+    }
+  }
+
+  /** The last day whose hour came. */
+  getStripeDay(): string {
+    return this.isHourPast ? this.today : before(this.today);
   }
 
   /** It has the day its month ends on too, until midnight. */
@@ -143,7 +178,7 @@ export class PlanModel {
   }
 
   keepCard(): void {
-    if (this.card && !this.isEndedInStripe(this.card)) {
+    if (this.card && !isEndedBy(this.card, this.getStripeDay())) {
       this.card.isCanceled = false;
       this.card.end = null;
     }
@@ -161,7 +196,7 @@ export class PlanModel {
     const card = this.isOpen() ? this.getHolder() : null;
 
     return card?.knownFrom
-      ? { index: findMonth(card.from, card.knownFrom).index, used: card.aiUsed }
+      ? { index: findMonth(card.from, card.knownFrom, card.shift).index, used: card.aiUsed }
       : null;
   }
 
@@ -198,13 +233,14 @@ export class PlanModel {
    * Its card is over at this moment. Today was a day of it, on its last bill, so the next plan starts tomorrow, and
    * nobody gets in until then or until another card is bought. Opening again brings nothing back.
    */
-  close(): void {
+  close(closedAt?: number): void {
     this.isClosed = true;
     const { card, today } = this;
 
     if (card) {
       card.isEnded = true;
       card.isClosed = true;
+      card.closedAt = closedAt;
       card.closedBy = this.getStripeDay();
       this.endCard(this.isPaused() ? today : after(today, 1));
       this.card = null;
@@ -255,7 +291,7 @@ export class PlanModel {
   /** It was paid, or it's over: closed from a week after it failed until the day before. */
   unfail(day: string): void {
     const { card } = this;
-    const closedOn = this.getClosedOn();
+    const closedOn = getClosedOn(this.card);
 
     if (card && closedOn && closedOn < day) {
       card.paused.push([closedOn, before(day)]);
@@ -264,21 +300,13 @@ export class PlanModel {
     if (card) {
       card.failedOn = null;
       card.heardOn = null;
+      card.pausedOn = null;
     }
   }
 
-  /** A week after the month it didn't pay began, or the day we heard when that's later. */
-  private getClosedOn(): string | null {
-    const { failedOn, heardOn } = this.card ?? {};
-
-    return failedOn && heardOn
-      ? ([after(failedOn, CARD_WEEK), heardOn].toSorted().at(-1) ?? null)
-      : null;
-  }
-
-  /** It closes at the hour the card's months turn. */
-  isPaused(day = this.getStripeDay()): boolean {
-    const closedOn = this.getClosedOn();
+  /** One that failed closes at the hour the card's months turn, and one our team paused at once. */
+  isPaused(day = this.card?.pausedOn ? this.today : this.getStripeDay()): boolean {
+    const closedOn = getClosedOn(this.card);
     return closedOn !== null && closedOn <= day;
   }
 
@@ -319,19 +347,9 @@ export class PlanModel {
     this.leaveCard();
 
     return (
-      (card !== null && (running !== null || this.isCardTurning(card))) ||
+      (card !== null && (running !== null || isTurning(card, this.today))) ||
       running !== yesterday ||
       (running !== null && findMonth(running.from, this.today).index !== month)
-    );
-  }
-
-  private isCardTurning({ end, failedOn, from }: ModelCard): boolean {
-    const { today } = this;
-
-    return (
-      (findMonth(from, today).from === today && from !== today) ||
-      end === today ||
-      (failedOn !== null && after(failedOn, CARD_WEEK) === today)
     );
   }
 
@@ -339,23 +357,15 @@ export class PlanModel {
    * What Stripe did by ten in the morning, when each of the card's months began, and told us. A month is asked for by
    * the days it had here, however late we hear of it. One that was canceled has no other month.
    */
-  hear(): void {
-    for (const card of this.cards) {
+  hear(cards: readonly ModelCard[] = this.cards): void {
+    for (const card of cards) {
       card.isHeard = true;
-      const { closedBy, end, from, isCanceled, knownFrom } = card;
-      const isOver = card.isClosed || (end !== null && end <= this.today);
+      card.wasUnheard ||= card.isClosed && card.knownFrom === null;
+      const isOver = isCardOver(card, this.today);
 
-      if (knownFrom !== null || !isOver) {
-        const lastDay = isOver && end ? before(end) : this.getStripeDay();
-        const last = findMonth(from, closedBy && closedBy < lastDay ? closedBy : lastDay).from;
-        const known = knownFrom ?? from;
-
-        if (isCanceled && this.isEndedInStripe(card)) {
-          card.isEnded = true;
-        } else if (last > known || !knownFrom) {
-          card.knownFrom = last;
-          this.failMonth(card, last > known ? last : null);
-        }
+      if (card.knownFrom !== null || !isOver) {
+        const until = getLastTurned(card, isOver ? null : this.getStripeDay());
+        this.hearMonth(card, findMonth(card.from, until, card.shift).from);
       }
     }
 
@@ -364,10 +374,19 @@ export class PlanModel {
     }
   }
 
-  private failMonth(card: ModelCard, from: string | null): void {
-    if (from && card === this.card && card.failsNext && !card.failedOn) {
-      card.failedOn = from;
-      card.heardOn = this.today;
+  private hearMonth(card: ModelCard, last: string): void {
+    const { from, isCanceled, knownFrom } = card;
+    const isNew = last > (knownFrom ?? from);
+
+    if (isCanceled && isEndedBy(card, this.getStripeDay())) {
+      card.isEnded = true;
+    } else if (isNew || !knownFrom) {
+      card.knownFrom = last;
+
+      if (isNew && card === this.card && failsIn(card, last)) {
+        card.failedOn = last;
+        card.heardOn = this.today;
+      }
     }
   }
 
@@ -379,7 +398,8 @@ export class PlanModel {
       const until = stop && stop < this.today ? stop : this.today;
 
       for (const { index, to } of listMonths(contract.from, until)) {
-        if ((stop && stop < to ? stop : to) < this.today) {
+        // One that a closing ended is over at that moment.
+        if (contract.closedAt !== undefined || (stop && stop < to ? stop : to) < this.today) {
           contract.closed.add(index);
         }
       }

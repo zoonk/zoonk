@@ -20,18 +20,21 @@ export function makeOwner({
   organizationId: string;
   ownerId: string;
 }) {
+  /** Where "Add a card" leads. */
+  const openPage = async (): Promise<string | null> => {
+    const answer = await openTeamsCheckout({
+      email: "owner@zoonk.test",
+      locale: "en",
+      organizationId,
+      words: "$5 for each person",
+    });
+
+    return answer.status === "done" ? (answer.returnTo ?? null) : null;
+  };
+
   return {
     /** Whether "Add a card" opens a page to pay on now. */
-    canPay: async () => {
-      const answer = await openTeamsCheckout({
-        email: "owner@zoonk.test",
-        locale: "en",
-        organizationId,
-        words: "$5 for each person",
-      });
-
-      return answer.status === "done" && Boolean(answer.returnTo);
-    },
+    canPay: async () => (await openPage()) !== null,
     close: () => {
       passMinute();
       return signedInAs(ownerId, () => closeCompany(company));
@@ -43,6 +46,7 @@ export function makeOwner({
         runTeamsCapability({ capability: openAgain, company, sent: {} }),
       );
     },
+    openPage,
     readAi: async () => {
       const answer = await signedInAs(ownerId, () =>
         runTeamsCapability({ capability: seeAi, company, sent: {} }),

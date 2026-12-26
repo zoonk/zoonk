@@ -40,29 +40,36 @@ function monthsAfter(day: string, months: number): string {
 
 export type ModelMonth = { from: string; index: number; to: string };
 
-export function getMonth(from: string, index: number): ModelMonth {
-  return { from: monthsAfter(from, index), index, to: before(monthsAfter(from, index + 1)) };
+/** `shift`: how many days later it was here than in UTC, by which Stripe counts a card's months. */
+export function getMonth(from: string, index: number, shift = 0): ModelMonth {
+  const first = after(from, -shift);
+
+  return {
+    from: after(monthsAfter(first, index), shift),
+    index,
+    to: before(after(monthsAfter(first, index + 1), shift)),
+  };
 }
 
 /** Which month of something that began on `from` a day is in. */
-export function findMonth(from: string, day: string): ModelMonth {
-  let month = getMonth(from, 0);
+export function findMonth(from: string, day: string, shift = 0): ModelMonth {
+  let month = getMonth(from, 0, shift);
 
   while (month.to < day) {
-    month = getMonth(from, month.index + 1);
+    month = getMonth(from, month.index + 1, shift);
   }
 
   return month;
 }
 
 /** Every month of something that began on `from`, until the one with this day. */
-export function listMonths(from: string, until: string): ModelMonth[] {
+export function listMonths(from: string, until: string, shift = 0): ModelMonth[] {
   if (until < from) {
     return [];
   }
 
-  const { index: last } = findMonth(from, until);
-  return Array.from({ length: last + 1 }, (_, index) => getMonth(from, index));
+  const { index: last } = findMonth(from, until, shift);
+  return Array.from({ length: last + 1 }, (_, index) => getMonth(from, index, shift));
 }
 
 export const total = (amounts: readonly number[]) =>

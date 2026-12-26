@@ -1,0 +1,53 @@
+import { type Script } from "./live";
+
+/** What a life at random found, at its shortest. Its seed lives another one as soon as a kind of step is added. */
+export const ONCE_WRONG: { name: string; script: Script }[] = [
+  {
+    name: "a list undone while the month before is on no bill yet",
+    script: {
+      since: "2027-05-03",
+      steps: [
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: false, first: 1, name: "Fay Qaa" }],
+          what: "bring a list",
+        },
+        { days: 1, jobs: "on time", minute: 5, what: "wait" },
+        { isHeard: true, what: "add a card" },
+        {
+          aiInside: null,
+          every: 1,
+          from: 1,
+          long: 100,
+          name: "c4",
+          price: 500,
+          unit: "personMonth",
+          what: "agree on a contract",
+        },
+        { days: 1, jobs: "late", minute: 600, what: "wait" },
+        { by: "Ada", list: "L1", what: "undo a list" },
+      ],
+      timeZone: "America/Phoenix",
+    },
+  },
+  {
+    name: "a second card beside one that Stripe ends later that day",
+    script: {
+      since: "2027-07-18",
+      steps: [
+        { what: "open a payment page" },
+        { isHeard: true, what: "add a card" },
+        { what: "the card fails from its next month" },
+        { days: 31, jobs: "on time", minute: 840, what: "wait" },
+        { days: 31, jobs: "on time", minute: 840, what: "wait" },
+        { what: "pay on the open page" },
+        { what: "Stripe stops trying" },
+      ],
+      timeZone: "Pacific/Honolulu",
+    },
+  },
+];
