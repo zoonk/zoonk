@@ -1,6 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { silent } from "../unsaid";
-import { ENGLAND_AND_WALES, SCOTLAND, UNITED_KINGDOM } from "./places";
+import { ENGLAND_AND_WALES, UNITED_KINGDOM } from "./places";
 import {
   FIRE_ACT_SCOTLAND,
   FIRE_NORTHERN_IRELAND,
@@ -26,10 +26,6 @@ const INFORMATION = fireLaws({ england: "19(1)", others: "18(1)" });
 const PROCEDURES = fireLaws({ england: "15(1)", others: "14(1)" });
 const READ = [FIRE_ORDER, FIRE_SCOTLAND, FIRE_NORTHERN_IRELAND];
 const small = (article: string) => ({ article, text: GOV_SMALL_FIRE.id });
-
-const COST = {
-  en: "When it puts somebody in danger in a fire: a fine, up to 2 years in prison, or both",
-};
 
 export const gbFire: Requirement = {
   asks: [
@@ -112,18 +108,16 @@ export const gbFire: Requirement = {
   check: [],
   cost: [
     {
-      for: { places: ENGLAND_AND_WALES },
-      from: [{ article: "article 32", text: FIRE_ORDER.id }],
+      from: [
+        { article: "article 32", text: FIRE_ORDER.id },
+        { article: "72", text: FIRE_ACT_SCOTLAND.id },
+        { article: "41", text: FIRE_ORDER_NORTHERN_IRELAND.id },
+      ],
       kind: "says",
-      words: COST,
+      words: {
+        en: "When it puts somebody in danger in a fire: a fine, up to 2 years in prison, or both",
+      },
     },
-    {
-      for: { places: [SCOTLAND] },
-      from: [{ article: "72", text: FIRE_ACT_SCOTLAND.id }],
-      kind: "says",
-      words: COST,
-    },
-    { from: [{ article: "41", text: FIRE_ORDER_NORTHERN_IRELAND.id }], kind: "says", words: COST },
   ],
   groups: [
     {

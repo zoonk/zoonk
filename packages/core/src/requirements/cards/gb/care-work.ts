@@ -26,7 +26,6 @@ const SCOTTISH = { article: "8(1)", text: CARE_SCOTLAND.id };
 const WELSH = { article: "36(2)", text: CARE_WALES.id };
 
 const IN_ENGLAND = { places: [ENGLAND] };
-const IN_WALES = { places: [WALES] };
 const IN_NORTHERN_IRELAND = { places: [NORTHERN_IRELAND] };
 
 export const gbCareWork: LawWithoutCourse = describeLaw({
@@ -93,6 +92,16 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       todo: { en: "Plan the first days of new staff" },
       words: { en: "An induction that gets each new person ready for their job" },
     },
+    {
+      by: "company",
+      for: IN_NORTHERN_IRELAND,
+      from: [atHome("16(5)")],
+      id: "first-days",
+      todo: { en: "Give new home care staff 3 days of induction" },
+      words: {
+        en: "For somebody new in care at home: at least 3 full working days of induction, and no visit alone meanwhile",
+      },
+    },
   ],
   asksMore: NOT_READ,
   before: [NOT_READ],
@@ -123,12 +132,7 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
           months: "companySets",
           words: { en: "“At appropriate intervals”, says the CQC’s guidance, with no number." },
         },
-        {
-          ...silent(CARE_HOMES_NORTHERN_IRELAND, HOME_CARE_NORTHERN_IRELAND),
-          for: IN_NORTHERN_IRELAND,
-        },
-        { ...silent(CARE_WALES), for: IN_WALES },
-        silent(CARE_SCOTLAND),
+        silent(CARE_WALES, CARE_SCOTLAND, CARE_HOMES_NORTHERN_IRELAND, HOME_CARE_NORTHERN_IRELAND),
       ],
       first: [
         {
@@ -149,24 +153,16 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
           limits: [],
           words: { en: "In care at home: before they visit anybody without a trained colleague." },
         },
-        { ...silent(CARE_WALES), for: IN_WALES },
-        silent(CARE_SCOTLAND),
+        silent(CARE_WALES, CARE_SCOTLAND),
       ],
       from: [england("18(2)(a)"), SCOTTISH, WELSH, homes("20(1)(c)(i)"), atHome("16(2)(a)")],
       holds: [NOT_READ],
       id: "care-staff",
       isEveryone: true,
+      /** Northern Ireland's three days are in a line above, since a length here is in hours. */
       lasts: [
-        {
-          for: IN_NORTHERN_IRELAND,
-          from: [atHome("16(5)")],
-          kind: "says",
-          minutes: "companySets",
-          words: { en: "In care at home: at least 3 full working days of induction." },
-        },
-        { ...silent(CARE_ENGLAND, CQC_STAFFING), for: IN_ENGLAND },
-        { ...silent(CARE_WALES), for: IN_WALES },
-        silent(CARE_SCOTLAND),
+        { ...NOT_READ, for: IN_NORTHERN_IRELAND },
+        silent(CARE_ENGLAND, CQC_STAFFING, CARE_SCOTLAND, CARE_WALES),
       ],
       reaches: [
         {

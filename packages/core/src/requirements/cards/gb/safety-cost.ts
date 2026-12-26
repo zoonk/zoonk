@@ -1,5 +1,4 @@
 import { type LawCard } from "../../requirement-contract";
-import { NORTHERN_IRELAND } from "./places";
 import { SAFETY_ACT, SAFETY_ORDER_NORTHERN_IRELAND } from "./texts/safety";
 
 const words = { en: "A fine, up to 2 years in prison, or both" };
@@ -26,9 +25,9 @@ const NORTHERN_IRISH = {
 export const BRITISH_SAFETY_COST: LawCard["cost"] = [BRITISH];
 export const NORTHERN_IRISH_SAFETY_COST: LawCard["cost"] = [NORTHERN_IRISH];
 
+/** Said once, since both say the same. */
 export const SAFETY_COST: LawCard["cost"] = [
-  { ...NORTHERN_IRISH, for: { places: [NORTHERN_IRELAND] } },
-  BRITISH,
+  { ...BRITISH, from: [...BRITISH.from, ...NORTHERN_IRISH.from] },
 ];
 
 export const SAFETY_COST_TEXTS = [SAFETY_ACT, SAFETY_ORDER_NORTHERN_IRELAND];

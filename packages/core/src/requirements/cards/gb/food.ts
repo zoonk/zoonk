@@ -2,7 +2,7 @@ import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract
 import { describeLaw } from "../law-without-course";
 import { silent } from "../unsaid";
 import { inBoth } from "./in-both";
-import { ENGLAND, NORTHERN_IRELAND, SCOTLAND, UNITED_KINGDOM } from "./places";
+import { UNITED_KINGDOM } from "./places";
 import {
   EU_FOOD,
   FOOD_ENGLAND,
@@ -15,7 +15,6 @@ import {
 
 const hygiene = inBoth(UK_FOOD, EU_FOOD);
 const STAFF = { article: "Staff training", text: GOV_FOOD_STAFF.id };
-const PRISON = { en: "A fine, up to 2 years in prison, or both" };
 
 const shared = {
   first: [silent(UK_FOOD, EU_FOOD)],
@@ -53,24 +52,16 @@ export const gbFood: LawWithoutCourse = describeLaw({
   before: [silent(UK_FOOD, EU_FOOD)],
   cost: [
     {
-      for: { places: [ENGLAND] },
-      from: [{ article: "19(2)", text: FOOD_ENGLAND.id }],
+      from: [
+        { article: "19(2)", text: FOOD_ENGLAND.id },
+        ...[FOOD_SCOTLAND, FOOD_WALES, FOOD_NORTHERN_IRELAND].map(({ id }) => ({
+          article: "17(2)",
+          text: id,
+        })),
+      ],
       kind: "says",
-      words: PRISON,
+      words: { en: "A fine, up to 2 years in prison, or both" },
     },
-    {
-      for: { places: [SCOTLAND] },
-      from: [{ article: "17(2)", text: FOOD_SCOTLAND.id }],
-      kind: "says",
-      words: PRISON,
-    },
-    {
-      for: { places: [NORTHERN_IRELAND] },
-      from: [{ article: "17(2)", text: FOOD_NORTHERN_IRELAND.id }],
-      kind: "says",
-      words: PRISON,
-    },
-    { from: [{ article: "17(2)", text: FOOD_WALES.id }], kind: "says", words: PRISON },
   ],
   groups: [
     {

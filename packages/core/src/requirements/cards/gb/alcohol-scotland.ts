@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { NOT_READ, silent } from "../unsaid";
 import { SCOTLAND } from "./places";
 import {
   SCOTLAND_ALCOHOL_ACT,
@@ -68,7 +68,8 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
       who: { en: "Whoever sells or serves alcohol without a personal licence, paid or not" },
     },
     {
-      again: [silent(SCOTLAND_LICENCE_HOLDERS)],
+      /** Five years, counted from the day the licence was issued, which only `starts` can say for now. */
+      again: [NOT_READ],
       first: [silent(SCOTLAND_LICENCE_HOLDERS)],
       from: [holders("87(1)")],
       holds: [silent(SCOTLAND_LICENCE_HOLDERS)],
