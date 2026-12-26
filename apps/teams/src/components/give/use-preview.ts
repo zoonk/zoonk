@@ -1,10 +1,12 @@
 "use client";
 
 import { type previewGiving } from "@zoonk/core/teams/giving/preview-giving";
+import { latest as latestDay } from "@zoonk/utils/calendar-day";
+import { toUTCMidnight } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useRef, useState } from "react";
 import { type z } from "zod";
-import { previewGivingAction } from "./give-actions";
+import { type GiveChoices, previewGivingAction } from "./give-actions";
 import { type Draft, type GiveFrom, type Thing, hasTargets, toTargets } from "./giving";
 
 export type Preview = z.output<typeof previewGiving.output>;
@@ -12,6 +14,14 @@ export type Preview = z.output<typeof previewGiving.output>;
 /** Whoever starts on a day ahead and gets it then because of this. */
 export function getStarting(preview: Preview | null): Preview["starting"] {
   return preview?.starting.filter(({ hasIt }) => !hasIt) ?? [];
+}
+
+/** Whoever isn't in yet and gets it as they come. Of a team or everybody, only when it's for whoever joins too. */
+export function countArriving(
+  preview: Preview | null,
+  { from, whoeverJoins }: { from: GiveFrom; whoeverJoins: boolean },
+): number {
+  return from.people || whoeverJoins ? (preview?.arriving ?? 0) : 0;
 }
 
 /** Whoever gets it now, and whoever does on their first day. */
@@ -24,6 +34,24 @@ export function countWaiting(preview: Preview | null): number {
   return (preview?.languages ?? [])
     .filter(({ state }) => state === "onItsWay")
     .reduce((sum, { people }) => sum + people, 0);
+}
+
+/** The day the last of them hears of it: when the email leaves, or their first one. */
+export function getToldOn({
+  choices,
+  preview,
+  today,
+}: {
+  choices: GiveChoices | null;
+  preview: Preview | null;
+  today: Date;
+}): Date {
+  const leavesAt = preview?.hears.leavesAt;
+
+  return latestDay(
+    leavesAt ? toUTCMidnight(leavesAt) : (choices?.targets.toldOn ?? today),
+    ...getStarting(preview).map(({ firstDay }) => firstDay),
+  );
 }
 
 export function usePreview({

@@ -23,7 +23,7 @@ import {
   givenThingSchema,
   givenToSchema,
 } from "./_utils/give-contract";
-import { checkTargets, reachedWhere } from "./_utils/reach-people";
+import { arrivingWhere, checkTargets, reachedWhere, targetedWhere } from "./_utils/reach-people";
 
 const FACES = 3;
 
@@ -52,7 +52,8 @@ export const listTargets = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ actor, db: client, now }) => {
-    const works = reachedWhere({ kind: "everyone" });
+    // As many as the company has, so nobody it just added seems lost.
+    const works = targetedWhere({ kind: "everyone" });
     const mayGiveToAll = holdsNeed(actor, "runs");
 
     const [groups, counts, everyone, company] = await Promise.all([
@@ -219,6 +220,8 @@ export const previewGiving = defineTeamsRead({
   name: "previewGiving",
   needs: "leads",
   output: z.object({
+    /** Whoever else it's for and isn't in yet, which is when they get it: a first day or the plan is ahead. */
+    arriving: z.int().nonnegative(),
     currency: z.string(),
     hears: hearsSchema,
     /** False while the first lessons of one of Zoonk's courses are written. People get it after. */
@@ -239,12 +242,13 @@ export const previewGiving = defineTeamsRead({
   run: async ({ actor, db: client, now }, { to, what }) => {
     await checkTargets({ actor, db: client }, to);
 
-    const [people, company, editions, channels] = await Promise.all([
+    const [people, coming, company, editions, channels] = await Promise.all([
       client.query.teamsPeople.findMany({
         columns: { id: true, language: true, name: true },
         orderBy: BY_NAME,
         where: reachedWhere(to),
       }),
+      client.query.teamsPeople.findMany({ columns: { id: true }, where: arrivingWhere(to) }),
       client.query.teamsCompanies
         .findFirst({
           columns: { callsOn: true, chatsOn: true, country: true, currency: true, languages: true },
@@ -304,8 +308,9 @@ export const previewGiving = defineTeamsRead({
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
 
-    const [having, starting, hears] = await Promise.all([
+    const [having, onTheirList, starting, hears] = await Promise.all([
       countHaving(client, { people, what }),
+      countHaving(client, { people: coming, what }),
       findStarting(client, { now, organizationId: actor.organizationId, to, what }),
       findWhoHears(client, {
         exceptId: actor.personId,
@@ -316,6 +321,8 @@ export const previewGiving = defineTeamsRead({
     ]);
 
     return {
+      // Whoever was picked by name and starts on a day ahead is told apart, with the day.
+      arriving: Math.max(0, coming.length - onTheirList - starting.length),
       currency: company.currency ?? getBillCurrency(company.country),
       hears,
       isReady,

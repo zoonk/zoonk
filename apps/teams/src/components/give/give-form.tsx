@@ -5,8 +5,6 @@ import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { latest } from "@zoonk/utils/calendar-day";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type GiveChoices } from "./give-actions";
@@ -27,7 +25,7 @@ import {
 import { PickLawGroup } from "./pick-law-group";
 import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
-import { type Preview, countPeople, countWaiting, getStarting, usePreview } from "./use-preview";
+import { countArriving, countPeople, countWaiting, getToldOn, usePreview } from "./use-preview";
 
 const YEAR = 12;
 const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
@@ -175,24 +173,6 @@ function GiveMore({
   );
 }
 
-/** The day the last of them hears of it: when the email leaves, or their first one. */
-function getToldOn({
-  choices,
-  preview,
-  today,
-}: {
-  choices: GiveChoices | null;
-  preview: Preview | null;
-  today: Date;
-}): Date {
-  const leavesAt = preview?.hears.leavesAt;
-
-  return latest(
-    leavesAt ? toUTCMidnight(leavesAt) : (choices?.targets.toldOn ?? today),
-    ...getStarting(preview).map(({ firstDay }) => firstDay),
-  );
-}
-
 export function GiveForm({
   choices,
   company,
@@ -215,7 +195,10 @@ export function GiveForm({
   const [draft, setDraft] = useDraft({ from, what });
   const { preview, read } = usePreview({ company, draft, from, thing });
 
+  const arriving = countArriving(preview, { from, whoeverJoins: draft.whoeverJoins });
+
   const { giveByLink, giveIt, link, pending } = useGiveIt({
+    arriving,
     company,
     onDone,
     preview,
@@ -294,6 +277,7 @@ export function GiveForm({
           />
         )}
         <GiveNotes
+          arriving={arriving}
           company={company}
           cost={choices?.cost ?? null}
           hasDate={isCourse && when.kind !== "none"}
@@ -308,7 +292,7 @@ export function GiveForm({
         left={left}
         onGive={() => (left > 0 ? askFirst() : giveIt(giving))}
         pending={pending}
-        people={countPeople(preview)}
+        people={countPeople(preview) + arriving}
         preview={preview}
         whoeverJoins={giving.whoeverJoins}
       />

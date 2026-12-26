@@ -3,6 +3,7 @@ import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
 import { type TeamsActor, holdsNeed } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
+import { WORKS_THERE } from "../../people/_utils/find-by-name";
 import { type GivenTo } from "./give-contract";
 
 /** Whoever leads a team gives to that team and to its people. Everybody's only whoever runs the company's. */
@@ -38,13 +39,28 @@ export async function checkTargets(
   }
 }
 
-export function reachedWhere(to: GivenTo) {
+/** Everybody it's for, whoever waits for the plan or their first day too. */
+export function targetedWhere(to: GivenTo) {
   return {
-    approvedAt: { isNotNull: true },
-    leftOn: { isNull: true },
-    stays: { toDay: { isNull: true } },
+    ...WORKS_THERE,
     ...(to.kind === "some" && {
       OR: [{ id: { in: [...to.personIds] } }, { groups: { groupId: { in: [...to.groupIds] } } }],
     }),
+  } satisfies Filter<"teamsPeople">;
+}
+
+/** Whoever is in, so it's theirs at once. */
+export function reachedWhere(to: GivenTo) {
+  return {
+    ...targetedWhere(to),
+    stays: { toDay: { isNull: true } },
+  } satisfies Filter<"teamsPeople">;
+}
+
+/** Whoever isn't in yet, so it's theirs as they come. */
+export function arrivingWhere(to: GivenTo) {
+  return {
+    ...targetedWhere(to),
+    NOT: { stays: { toDay: { isNull: true } } },
   } satisfies Filter<"teamsPeople">;
 }

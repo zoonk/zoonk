@@ -49,11 +49,14 @@ function useRefusals(): Record<string, string> {
 
 /** Whoever had it isn't counted again. */
 export function useGiveIt({
+  arriving,
   company,
   onDone,
   preview,
   waiting,
 }: {
+  /** Whoever isn't in yet, and gets it as they come. */
+  arriving: number;
   company: string;
   onDone: () => void;
   /** Null while they're counted. */
@@ -108,6 +111,15 @@ export function useGiveIt({
         message:
           "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}",
         values: { count },
+      });
+    }
+
+    if (arriving > 0) {
+      return t({
+        description:
+          "A course was just given to people of a company, some of whom can't log in yet: they get it once they can.",
+        message: "{count, plural, one {# person gets it} other {# people get it}}",
+        values: { count: count + arriving },
       });
     }
 

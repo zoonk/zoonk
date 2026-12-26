@@ -1,7 +1,7 @@
-import { type Filter } from "@zoonk/db";
 import "server-only";
 import { type PeopleDb } from "../../access/company-db";
 import { isAwayOn } from "../../people/_utils/is-away";
+import { worksBy } from "../../people/_utils/works-by";
 import { findUntil, readRecords } from "./coverage-records";
 
 /**
@@ -27,12 +27,6 @@ export type Coverage = {
   done: number;
   missing: MissingPerson[];
 };
-
-const WHO_IS_THERE = {
-  approvedAt: { isNotNull: true },
-  leftOn: { isNull: true },
-  stays: { toDay: { isNull: true } },
-} satisfies Filter<"teamsPeople">;
 
 const NOBODY: Coverage = { all: 0, coveredIds: [], done: 0, missing: [] };
 
@@ -64,7 +58,8 @@ export async function readCoverage(
     await Promise.all([
       db.query.teamsPeople.findMany({
         columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
-        where: WHO_IS_THERE,
+        where: worksBy(today),
+        with: { stays: { columns: { id: true }, limit: 1, where: { toDay: { isNull: true } } } },
       }),
       db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
       db.query.teamsAssignments.findMany({
@@ -115,6 +110,8 @@ export async function readCoverage(
     earliestOf.map((row) => isNow(row)),
     ({ personId }) => personId,
   );
+
+  const arriving = people.filter(({ stays }) => stays.length === 0);
 
   type Open = (typeof works)[number] | undefined;
 
@@ -176,7 +173,11 @@ export async function readCoverage(
     }));
 
     const reached = [
-      ...new Set([...open, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? [])),
+      ...new Set([
+        ...[...open, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? []),
+        // Whoever waits for the plan is asked once they're in, and counts from now.
+        ...arriving.filter(({ id }) => listGivings(id, trainingId).length > 0),
+      ]),
     ];
 
     const goodOf = Map.groupBy(
