@@ -1,3 +1,4 @@
+import { findCommonText } from "@/lib/laws";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type Certificate } from "@zoonk/core/teams/proof/read-certificate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -137,7 +138,8 @@ export function CertificateView({ certificate }: { certificate: Certificate }) {
   const locale = useAppLocale();
   const facts = useFacts(certificate);
   const { cardId, code, company, name, title, topics, version } = certificate;
-  const law = cardId ? findLawCard(cardId)?.texts[0]?.name : undefined;
+  const card = cardId ? findLawCard(cardId) : null;
+  const law = card && findCommonText(card)?.name;
   const taught = topics.map((words) => words[locale] ?? words.en).filter(Boolean);
 
   return (

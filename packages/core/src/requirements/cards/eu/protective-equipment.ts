@@ -95,6 +95,20 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
       },
     },
     {
+      alsoIn: [
+        {
+          places: [{ country: "FR" }],
+          words: {
+            de: "In Frankreich schreibt ihr selbst eine, die auch der CSE einsehen kann",
+            en: "In France, you write your own, which the CSE can see",
+            es: "En Francia escribes las tuyas, y el CSE puede verlas",
+            fr: "En France, vous rédigez une consigne d’utilisation, que le CSE peut consulter",
+            it: "In Francia scrivete le vostre, e il CSE può vederle",
+            pl: "We Francji piszecie własną, do której ma dostęp CSE",
+            pt: "Em França, escrevem as vossas, e o CSE pode vê-las",
+          },
+        },
+      ],
       by: "company",
       from: [
         cite(FRANCE_PROTECTION_PAGE, "R4323-105"),
@@ -113,13 +127,13 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
         pt: "Ter as instruções à mão",
       },
       words: {
-        de: "Die Anleitung zu jedem Teil, in einer Sprache, die alle verstehen. In Frankreich schreibt ihr selbst eine, die auch der CSE einsehen kann",
-        en: "The instructions of each piece, in a language everybody understands. In France, you write your own, which the CSE can see",
-        es: "Las instrucciones de cada equipo, en un idioma que todo el mundo entienda. En Francia escribes las tuyas, y el CSE puede verlas",
-        fr: "Les instructions de chaque équipement, dans une langue que tout le monde comprend. En France, vous rédigez une consigne d’utilisation, que le CSE peut consulter",
-        it: "Le istruzioni di ogni dispositivo, in una lingua che tutti capiscono. In Francia scrivete le vostre, e il CSE può vederle",
-        pl: "Instrukcja do każdego środka, w języku zrozumiałym dla wszystkich. We Francji piszecie własną, do której ma dostęp CSE",
-        pt: "As instruções de cada equipamento, numa língua que toda a gente entenda. Em França, escrevem as vossas, e o CSE pode vê-las",
+        de: "Die Anleitung zu jedem Teil, in einer Sprache, die alle verstehen",
+        en: "The instructions of each piece, in a language everybody understands",
+        es: "Las instrucciones de cada equipo, en un idioma que todo el mundo entienda",
+        fr: "Les instructions de chaque équipement, dans une langue que tout le monde comprend",
+        it: "Le istruzioni di ogni dispositivo, in una lingua che tutti capiscono",
+        pl: "Instrukcja do każdego środka, w języku zrozumiałym dla wszystkich",
+        pt: "As instruções de cada equipamento, numa língua que toda a gente entenda",
       },
     },
   ],

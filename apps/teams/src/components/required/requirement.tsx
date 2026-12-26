@@ -3,6 +3,7 @@ import { type GiveFrom, type NamedThing } from "@/components/give/giving";
 import { LawLeavesOut } from "@/components/laws/law-leaves-out";
 import { readWords } from "@/lib/read-words";
 import { getRequirementPath } from "@/lib/required-paths";
+import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
@@ -256,7 +257,11 @@ function Schedule({ card: { schedules }, company, required, runs }: OfLaw) {
 function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesson[] | null }) {
   const { company, required, runs } = ofLaw;
   // Once they said which one is theirs, its lines are the only ones here, and its name on each would say nothing.
-  const card = { ...ofLaw.card, ...(required.lawSchedule && { schedules: undefined }) };
+  const card = {
+    ...(required.rules ? readCardIn(ofLaw.card, required.rules.place) : ofLaw.card),
+    ...(required.lawSchedule && { schedules: undefined }),
+  };
+
   const given = { ...ofLaw, card };
   const { duties, id, isGiven, isReady, notForHere, part, rules, today } = required;
 

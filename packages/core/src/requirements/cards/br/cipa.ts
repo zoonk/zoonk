@@ -9,7 +9,7 @@ import {
   NR_TRAINING_PROOF,
   NR_TRAINING_TEST,
 } from "./nr-training";
-import { NR_1, NR_4, NR_5 } from "./texts/work-rules";
+import { NR_1, NR_5 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_5.id });
 const general = (article: string) => ({ article, text: NR_1.id });
@@ -154,7 +154,7 @@ export const brCipa: Requirement = {
     keeps: NR_TRAINING_PROOF.keeps,
   },
   subject: "safetyCommittee",
-  texts: [NR_5, NR_1, NR_4, ...NR_COST_TEXTS],
+  texts: [NR_5, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [
       source("5.4.1, 5.4.13, 5.7.1 e Quadro I"),

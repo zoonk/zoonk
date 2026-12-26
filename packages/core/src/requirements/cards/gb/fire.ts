@@ -225,6 +225,17 @@ export const gbFire: Requirement = {
   subject: "fire",
   texts: [...READ, GOV_FIRE, GOV_SMALL_FIRE, FIRE_ACT_SCOTLAND, FIRE_ORDER_NORTHERN_IRELAND],
   who: {
+    alsoIn: [
+      {
+        places: [
+          { country: "GB", region: "SCT" },
+          { country: "GB", region: "NIR" },
+        ],
+        words: {
+          en: "Scotland and Northern Ireland have their own rules, and ask for the same training.",
+        },
+      },
+    ],
     from: [
       { article: "article 6(1)(c)", text: FIRE_ORDER.id },
       ...TRAINING,
@@ -236,8 +247,6 @@ export const gbFire: Requirement = {
         words: { en: "A ship, for its crew’s normal work on board" },
       },
     ],
-    words: {
-      en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training.",
-    },
+    words: { en: "Every employer with a workplace in the United Kingdom." },
   },
 };

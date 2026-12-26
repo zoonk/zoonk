@@ -37,6 +37,32 @@ const OTHERS = { places: [{ country: "EU", except: ["FR"] }] };
 export const euFirstAid: LawWithoutCourse = describeLaw({
   asks: [
     {
+      alsoIn: [
+        {
+          places: [{ country: "DE" }],
+          who: {
+            de: "In Deutschland eine Schule, die die Unfallversicherung anerkennt",
+            en: "In Germany, a school the accident insurers approved",
+            es: "En Alemania, una escuela reconocida por el seguro de accidentes",
+            fr: "En Allemagne, un organisme agréé par l’assurance accidents",
+            it: "In Germania, una scuola riconosciuta dall’assicurazione infortuni",
+            pl: "W Niemczech szkoła uznana przez ubezpieczyciela wypadkowego",
+            pt: "Na Alemanha, uma escola reconhecida pelo seguro de acidentes",
+          },
+        },
+        {
+          places: [{ country: "IT" }],
+          who: {
+            de: "In Italien medizinisches Personal",
+            en: "In Italy, medical staff",
+            es: "En Italia, personal médico",
+            fr: "En Italie, du personnel médical",
+            it: "In Italia, personale medico",
+            pl: "We Włoszech personel medyczny",
+            pt: "Em Itália, pessoal médico",
+          },
+        },
+      ],
       by: "person",
       for: FIRST_AIDERS,
       from: [
@@ -51,13 +77,13 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
       ],
       id: "first-aid",
       who: {
-        de: "Jemand, der Erste Hilfe lehren darf. In Deutschland eine Schule, die die Unfallversicherung anerkennt, in Italien medizinisches Personal",
-        en: "Somebody qualified in first aid. In Germany, a school the accident insurers approved. In Italy, medical staff",
-        es: "Alguien cualificado en primeros auxilios. En Alemania, una escuela reconocida por el seguro de accidentes. En Italia, personal médico",
-        fr: "Une personne qualifiée en secourisme. En Allemagne, un organisme agréé par l’assurance accidents. En Italie, du personnel médical",
-        it: "Chi è qualificato in primo soccorso. In Germania, una scuola riconosciuta dall’assicurazione infortuni. In Italia, personale medico",
-        pl: "Osoba wykwalifikowana w pierwszej pomocy. W Niemczech szkoła uznana przez ubezpieczyciela wypadkowego, we Włoszech personel medyczny",
-        pt: "Alguém qualificado em primeiros socorros. Na Alemanha, uma escola reconhecida pelo seguro de acidentes. Em Itália, pessoal médico",
+        de: "Jemand, der Erste Hilfe lehren darf",
+        en: "Somebody qualified in first aid",
+        es: "Alguien cualificado en primeros auxilios",
+        fr: "Une personne qualifiée en secourisme",
+        it: "Chi è qualificato in primo soccorso",
+        pl: "Osoba wykwalifikowana w pierwszej pomocy",
+        pt: "Alguém qualificado em primeiros socorros",
       },
       words: {
         de: "Erste Hilfe, mit Übung",
@@ -70,6 +96,32 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
       },
     },
     {
+      alsoIn: [
+        {
+          places: [{ country: "DE" }],
+          words: {
+            de: "Wer löscht, übt in Deutschland mit dem Feuerlöscher",
+            en: "In Germany, whoever puts out fires practices on an extinguisher",
+            es: "En Alemania, quien apaga practica con un extintor",
+            fr: "En Allemagne, qui éteint s’exerce avec un extincteur",
+            it: "In Germania, chi spegne si esercita con un estintore",
+            pl: "W Niemczech gaszący ćwiczą z gaśnicą",
+            pt: "Na Alemanha, quem apaga pratica com um extintor",
+          },
+        },
+        {
+          places: [{ country: "IT" }],
+          who: {
+            de: "In Italien eine dafür qualifizierte Lehrkraft",
+            en: "In Italy, a teacher qualified for it",
+            es: "En Italia, docentes con cualificación para ello",
+            fr: "En Italie, un formateur qualifié pour cela",
+            it: "In Italia, un docente con i requisiti richiesti",
+            pl: "We Włoszech wykwalifikowany instruktor",
+            pt: "Em Itália, um formador qualificado para isso",
+          },
+        },
+      ],
       by: "person",
       for: FIRE,
       from: [
@@ -83,22 +135,22 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
       ],
       id: "fire",
       who: {
-        de: "Jemand mit Fachwissen im Brandschutz. In Italien eine dafür qualifizierte Lehrkraft",
-        en: "Somebody who knows fire safety. In Italy, a teacher qualified for it",
-        es: "Alguien que sabe de seguridad contra incendios. En Italia, docentes con cualificación para ello",
-        fr: "Une personne qui connaît la sécurité incendie. En Italie, un formateur qualifié pour cela",
-        it: "Chi conosce la sicurezza antincendio. In Italia, un docente con i requisiti richiesti",
-        pl: "Osoba, która zna się na ochronie przeciwpożarowej. We Włoszech wykwalifikowany instruktor",
-        pt: "Alguém que conhece a segurança contra incêndios. Em Itália, um formador qualificado para isso",
+        de: "Jemand mit Fachwissen im Brandschutz",
+        en: "Somebody who knows fire safety",
+        es: "Alguien que sabe de seguridad contra incendios",
+        fr: "Une personne qui connaît la sécurité incendie",
+        it: "Chi conosce la sicurezza antincendio",
+        pl: "Osoba, która zna się na ochronie przeciwpożarowej",
+        pt: "Alguém que conhece a segurança contra incêndios",
       },
       words: {
-        de: "Was ihre Aufgabe ist: einen kleinen Brand löschen oder alle hinausbringen. Wer löscht, übt in Deutschland mit dem Feuerlöscher",
-        en: "Whatever their job is: putting out a small fire, or getting everybody out. In Germany, whoever puts out fires practices on an extinguisher",
-        es: "Lo que le toque a cada uno: apagar un fuego pequeño o sacar a todo el mundo. En Alemania, quien apaga practica con un extintor",
-        fr: "Ce dont chacun est chargé : éteindre un petit feu, ou faire sortir tout le monde. En Allemagne, qui éteint s’exerce avec un extincteur",
-        it: "Quello che spetta a ciascuno: spegnere un piccolo incendio o far uscire tutti. In Germania, chi spegne si esercita con un estintore",
-        pl: "To, co należy do ich zadań: gaszenie małego pożaru albo wyprowadzenie ludzi. W Niemczech gaszący ćwiczą z gaśnicą",
-        pt: "O que cabe a cada pessoa: apagar um pequeno fogo ou levar toda a gente para fora. Na Alemanha, quem apaga pratica com um extintor",
+        de: "Was ihre Aufgabe ist: einen kleinen Brand löschen oder alle hinausbringen",
+        en: "Whatever their job is: putting out a small fire, or getting everybody out",
+        es: "Lo que le toque a cada uno: apagar un fuego pequeño o sacar a todo el mundo",
+        fr: "Ce dont chacun est chargé : éteindre un petit feu, ou faire sortir tout le monde",
+        it: "Quello che spetta a ciascuno: spegnere un piccolo incendio o far uscire tutti",
+        pl: "To, co należy do ich zadań: gaszenie małego pożaru albo wyprowadzenie ludzi",
+        pt: "O que cabe a cada pessoa: apagar um pequeno fogo ou levar toda a gente para fora",
       },
     },
     {
@@ -497,15 +549,29 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
     ITALY_FINES,
   ],
   who: {
+    alsoIn: [
+      {
+        places: [{ country: "FR" }],
+        words: {
+          de: "In Frankreich braucht es eine ausgebildete Person in jeder Werkstatt mit gefährlichen Arbeiten und auf jeder Baustelle mit gefährlichen Arbeiten, mindestens 20 Leuten und mehr als 15 Tagen.",
+          en: "In France, each workshop with dangerous work has to have a trained first-aider, and so does each building site with dangerous work and 20 people or more for over 15 days.",
+          es: "En Francia, tiene que haber una persona formada en cada taller con trabajos peligrosos, y en cada obra con trabajos peligrosos y 20 personas o más durante más de 15 días.",
+          fr: "En France, un secouriste formé est exigé dans chaque atelier où se font des travaux dangereux, et sur chaque chantier avec des travaux dangereux et au moins vingt personnes pendant plus de quinze jours.",
+          it: "In Francia serve una persona formata in ogni officina con lavori pericolosi, e in ogni cantiere con lavori pericolosi e almeno 20 persone per più di 15 giorni.",
+          pl: "We Francji przeszkolona osoba musi być w każdym warsztacie z niebezpiecznymi pracami i na każdej budowie z niebezpiecznymi pracami i co najmniej 20 osobami przez ponad 15 dni.",
+          pt: "Em França, tem de haver uma pessoa com formação em cada oficina com trabalhos perigosos, e em cada obra com trabalhos perigosos e 20 pessoas ou mais durante mais de 15 dias.",
+        },
+      },
+    ],
     from: [cite(SAFETY_DIRECTIVE, "art. 8(2)"), cite(FRANCE_FIRST_AID, "R4224-15")],
     words: {
-      de: "Jeder Betrieb, passend zu Größe und Risiko. In Frankreich braucht es eine ausgebildete Person in jeder Werkstatt mit gefährlichen Arbeiten und auf jeder Baustelle mit gefährlichen Arbeiten, mindestens 20 Leuten und mehr als 15 Tagen.",
-      en: "Every company, by its size and its risks. In France, each workshop with dangerous work has to have a trained first-aider, and so does each building site with dangerous work and 20 people or more for over 15 days.",
-      es: "Toda empresa, según su tamaño y sus riesgos. En Francia, tiene que haber una persona formada en cada taller con trabajos peligrosos, y en cada obra con trabajos peligrosos y 20 personas o más durante más de 15 días.",
-      fr: "Toute entreprise, selon sa taille et ses risques. En France, un secouriste formé est exigé dans chaque atelier où se font des travaux dangereux, et sur chaque chantier avec des travaux dangereux et au moins vingt personnes pendant plus de quinze jours.",
-      it: "Ogni azienda, secondo le dimensioni e i rischi. In Francia serve una persona formata in ogni officina con lavori pericolosi, e in ogni cantiere con lavori pericolosi e almeno 20 persone per più di 15 giorni.",
-      pl: "Każda firma, zależnie od wielkości i ryzyka. We Francji przeszkolona osoba musi być w każdym warsztacie z niebezpiecznymi pracami i na każdej budowie z niebezpiecznymi pracami i co najmniej 20 osobami przez ponad 15 dni.",
-      pt: "Todas as empresas, segundo o tamanho e os riscos. Em França, tem de haver uma pessoa com formação em cada oficina com trabalhos perigosos, e em cada obra com trabalhos perigosos e 20 pessoas ou mais durante mais de 15 dias.",
+      de: "Jeder Betrieb, passend zu Größe und Risiko.",
+      en: "Every company, by its size and its risks.",
+      es: "Toda empresa, según su tamaño y sus riesgos.",
+      fr: "Toute entreprise, selon sa taille et ses risques.",
+      it: "Ogni azienda, secondo le dimensioni e i rischi.",
+      pl: "Każda firma, zależnie od wielkości i ryzyka.",
+      pt: "Todas as empresas, segundo o tamanho e os riscos.",
     },
   },
 });

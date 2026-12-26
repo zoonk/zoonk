@@ -35,15 +35,29 @@ export function getLawPlace({ id, places }: LawCard): LawPlace {
   return place;
 }
 
+/** The one that holds everywhere the card is for. None where each of its places has a law of its own. */
+export function findCommonText({ places, texts }: LawCard): LawCard["texts"][number] | null {
+  const [first] = texts;
+
+  return (
+    texts.find(({ place }) => !place) ??
+    (places.length === 1 && places[0]?.country !== "EU" ? (first ?? null) : null)
+  );
+}
+
 /** In Brazil a training goes by its rule, such as "NR-1: Segurança no primeiro dia". Beside the rule, it's said once. */
 export function readLawTitle(
   card: LawCard,
   locale: SupportedLocale,
-): { law: string; name: string } {
-  const law = card.texts[0]?.name ?? "";
+): {
+  /** Empty where each place has a law of its own. */
+  law: string;
+  name: string;
+} {
+  const law = findCommonText(card)?.name ?? "";
   const [rule = ""] = law.split(",");
   const name = readWords(card.name, locale);
-  return { law, name: name.startsWith(`${rule}: `) ? name.slice(rule.length + 2) : name };
+  return { law, name: rule && name.startsWith(`${rule}: `) ? name.slice(rule.length + 2) : name };
 }
 
 export function getLawCurrency(card: LawCard): BillCurrency {

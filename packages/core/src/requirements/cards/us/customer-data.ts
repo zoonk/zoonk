@@ -225,6 +225,15 @@ export const usCustomerData: Requirement = {
     CA_CCPA_ANSWERS,
   ],
   who: {
+    alsoIn: [
+      {
+        places: [{ country: "US", region: "NY" }],
+        words: {
+          en: "New York counts training as part of a reasonable security program for companies that keep its residents’ private data.",
+          es: "Nueva York cuenta la capacitación como parte de un programa de seguridad razonable para las empresas que guardan datos privados de sus residentes.",
+        },
+      },
+    ],
     from: [ftc("Employee Training"), { article: "2(b)(ii)(A)(4)", text: NY_BUSINESS_899_BB.id }],
     line: [
       {
@@ -235,8 +244,8 @@ export const usCustomerData: Requirement = {
       },
     ],
     words: {
-      en: "No federal law orders it for every company, and some have to give it. New York counts training as part of a reasonable security program for companies that keep its residents’ private data.",
-      es: "Ninguna ley federal la exige a todas las empresas, y algunas sí tienen que darla. Nueva York cuenta la capacitación como parte de un programa de seguridad razonable para las empresas que guardan datos privados de sus residentes.",
+      en: "No federal law orders it for every company, and some have to give it.",
+      es: "Ninguna ley federal la exige a todas las empresas, y algunas sí tienen que darla.",
     },
   },
 };

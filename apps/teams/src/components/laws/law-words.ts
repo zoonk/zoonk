@@ -96,7 +96,7 @@ export function useConditionWords(
         .map(({ words }) => readWords(words, locale))
         .join(", "),
       card.groups
-        .filter(({ id }) => only.includes(id))
+        .filter(({ id, isEveryone }) => only.includes(id) && !isEveryone)
         .map(({ who }) => readWords(who, locale))
         .join(", "),
       when && readWords(when, locale),

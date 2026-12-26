@@ -12,8 +12,17 @@ const source = (article: string) => ({ article, text: HSE_LIFT_TRUCKS.id });
 const OUTSIDE = { article: "Who should deliver the training?", text: HSENI_TRAINING.id };
 const READ = [WORK_EQUIPMENT, WORK_EQUIPMENT_NORTHERN_IRELAND];
 
-const TEACHER = {
-  en: "An instructor trained and experienced on that kind of truck, from your company or from outside. In Northern Ireland the safety agency says only from outside",
+/** Whoever teaches it, whom Northern Ireland wants from outside. */
+const TAUGHT_BY = {
+  alsoIn: [
+    {
+      places: [{ country: "GB", region: "NIR" }],
+      who: { en: "In Northern Ireland the safety agency says only from outside" },
+    },
+  ],
+  who: {
+    en: "An instructor trained and experienced on that kind of truck, from your company or from outside",
+  },
 };
 
 const shared = { holds: [silent(...READ)] } satisfies Partial<LawGroup>;
@@ -31,7 +40,7 @@ export const gbForklifts: LawWithoutCourse = describeLaw({
         OUTSIDE,
       ],
       id: "basic",
-      who: TEACHER,
+      ...TAUGHT_BY,
       words: { en: "Driving the truck safely, learned away from the job, with a test at the end" },
     },
     {
@@ -39,7 +48,7 @@ export const gbForklifts: LawWithoutCourse = describeLaw({
       for: { groups: ["forklift-driver"] },
       from: [...law("9(1)"), source("Specific job training")],
       id: "job",
-      who: TEACHER,
+      ...TAUGHT_BY,
       words: { en: "Your own trucks, loads, places and site rules" },
     },
     {

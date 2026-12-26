@@ -13,12 +13,13 @@ import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { type Place, holdsFor } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
-import { type ToldClaim, useClaims } from "./claim-words";
+import { useClaims } from "./claim-words";
 import { LawAsks } from "./law-asks";
 import { LawWhomMore } from "./law-leaves-out";
 import { LawQuotes } from "./law-quotes";
 import { LawRuleList, pickClauses } from "./law-rules";
 import { useConditionWords } from "./law-words";
+import { type ToldClaim } from "./use-told";
 
 export type OfLaw = {
   card: LawCard;

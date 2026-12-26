@@ -1,3 +1,4 @@
+import { readCardIn } from "./card-in";
 import {
   ACTIVITIES,
   type Activity,
@@ -70,7 +71,8 @@ export function findLawHere({ subject }: LawCard, place: Place): LawHere {
 }
 
 /** Whom a law is for, with its number where it has one, in one line. */
-export function readWhoLine({ groups, who }: LawCard, place: Place): LawCard["name"] {
+export function readWhoLine(card: LawCard, place: Place): LawCard["name"] {
+  const { groups, who } = readCardIn(card, place);
   const said = who.line?.find((line) => holdsFor(line, { place }) === "yes");
   const group = groups.find(({ places }) => !places || holdsIn(places, place) !== "no");
   return said?.words ?? group?.who ?? who.words;
@@ -88,7 +90,7 @@ export function readLawName(card: LawCard, place: Place, city?: string): LawCard
 
 /** Whom it's for there, whole. */
 export function readWhom(card: LawCard, place: Place): LawCard["name"] {
-  return findInPlace(card, place)?.who ?? card.who.words;
+  return findInPlace(card, place)?.who ?? readCardIn(card, place).who.words;
 }
 
 /** Whether a law orders it here. The rest is good advice, or a law only orders it of a few, as its line says. */

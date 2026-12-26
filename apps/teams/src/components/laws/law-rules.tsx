@@ -3,8 +3,9 @@ import { type LawCard, type LawCondition } from "@zoonk/core/requirements/requir
 import { type LawRules } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
-import { type ToldClaim, useClaims } from "./claim-words";
+import { useClaims } from "./claim-words";
 import { useConditionWords } from "./law-words";
+import { type ToldClaim } from "./use-told";
 
 type Clause = { for?: LawCondition; kind: "notRead" | "says" | "silent"; when?: unknown };
 type Row = { isRead: boolean; name: string; told: readonly ToldClaim[]; unread?: string };

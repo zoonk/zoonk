@@ -3,6 +3,7 @@ import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
 import {
   type LawPlace,
+  findCommonText,
   getLawCurrency,
   getLawLocales,
   getLawPath,
@@ -42,22 +43,39 @@ export async function getLawMetadata(card: LawCard): Promise<Metadata> {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const { law, name } = readLawTitle(card, locale);
 
+  const description = law
+    ? t({
+        description:
+          "A law's page in search results. {name} is a training, such as “Harassment at work”, and {law} a law or an official guide, such as “Lei 14.457”.",
+        message:
+          "{name}: who has to take it, how often, for how long and what to keep, from {law}. With a link to the official text.",
+        values: { law, name },
+      })
+    : t({
+        description:
+          "In search results, the page of a training that each of several places has a law of its own on. {name} is the training, such as “Human trafficking, for hotels”.",
+        message:
+          "{name}: who has to take it, how often, for how long and what to keep, place by place. With links to the official texts.",
+        values: { name },
+      });
+
   return getPageMetadata({
-    description: t({
-      description:
-        "A law's page in search results. {name} is a training, such as “Harassment at work”, and {law} a law or an official guide, such as “Lei 14.457”.",
-      message:
-        "{name}: who has to take it, how often, for how long and what to keep, from {law}. With a link to the official text.",
-      values: { law, name },
-    }),
+    description,
     href: getLawPath(card),
     locales: getLawLocales(card),
-    title: t({
-      description:
-        "A law's page title in search results. {name} is a training, such as “Harassment at work”, and {law} a law or an official guide, such as “Lei 14.457”.",
-      message: "{name} training, {law}",
-      values: { law, name },
-    }),
+    title: law
+      ? t({
+          description:
+            "A law's page title in search results. {name} is a training, such as “Harassment at work”, and {law} a law or an official guide, such as “Lei 14.457”.",
+          message: "{name} training, {law}",
+          values: { law, name },
+        })
+      : t({
+          description:
+            "In search results, the page of a training that each of several places has a law of its own on. {name} is the training, such as “Human trafficking, for hotels”.",
+          message: "{name}: what each law asks",
+          values: { name },
+        }),
   });
 }
 
@@ -161,7 +179,7 @@ function LawTitle({ card }: { card: LawCard }) {
     });
   }
 
-  if (law.length > LONGEST_LAW_NAME) {
+  if (!law || law.length > LONGEST_LAW_NAME) {
     return t.rich({
       description:
         "Over a page about a training a law asks for: “First aid: what the law asks”. <em> marks the part on its own line.",
@@ -188,6 +206,7 @@ function LawTitle({ card }: { card: LawCard }) {
 export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const text = findCommonText(card);
 
   return (
     <SitePage
@@ -228,17 +247,19 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
               })}
             </a>
           )}
-          <a className="st-button teams-outline" href={card.texts[0]?.url}>
-            {card.basis === "law"
-              ? t({
-                  description: "Opens a law's official text, on the government's site.",
-                  message: "Read the law",
-                })
-              : t({
-                  description: "Opens an official text that isn't a law, on its author's site.",
-                  message: "Read the official text",
-                })}
-          </a>
+          {text && (
+            <a className="st-button teams-outline" href={text.url}>
+              {card.basis === "law"
+                ? t({
+                    description: "Opens a law's official text, on the government's site.",
+                    message: "Read the law",
+                  })
+                : t({
+                    description: "Opens an official text that isn't a law, on its author's site.",
+                    message: "Read the official text",
+                  })}
+            </a>
+          )}
         </div>
       </SplitHero>
       <LawQuestions card={card} course={isReady ? findLawCourse(card) : null} />

@@ -64,6 +64,18 @@ export const gbProtectiveEquipment: LawWithoutCourse = describeLaw({
   subject: "protectiveEquipment",
   texts: [...READ, HSE_PROTECTIVE_EQUIPMENT, ...SAFETY_COST_TEXTS],
   who: {
+    alsoIn: [
+      {
+        places: [
+          { country: "GB", region: "ENG" },
+          { country: "GB", region: "SCT" },
+          { country: "GB", region: "WLS" },
+        ],
+        words: {
+          en: "In England, Scotland and Wales that covers casual workers who have to do the work themselves.",
+        },
+      },
+    ],
     from: [
       ...regulation("9(1)"),
       { article: "3(3)", text: PROTECTIVE_EQUIPMENT.id },
@@ -71,7 +83,7 @@ export const gbProtectiveEquipment: LawWithoutCourse = describeLaw({
       { article: "General duties of limb (b) workers", text: HSE_PROTECTIVE_EQUIPMENT.id },
     ],
     words: {
-      en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection. In England, Scotland and Wales that covers casual workers who have to do the work themselves. Protection from chemicals, noise and asbestos has rules of its own.",
+      en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection. Protection from chemicals, noise and asbestos has rules of its own.",
     },
   },
   work: ["protectiveEquipment"],

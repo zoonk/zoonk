@@ -3606,6 +3606,21 @@
                                         "maximum": 9007199254740991
                                       }
                                     },
+                                    "place": {
+                                      "type": "object",
+                                      "properties": {
+                                        "country": {
+                                          "type": "string"
+                                        },
+                                        "region": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "country"
+                                      ],
+                                      "additionalProperties": false
+                                    },
                                     "texts": {
                                       "type": "array",
                                       "items": {
@@ -3620,6 +3635,7 @@
                                     "keepFor",
                                     "keeps",
                                     "online",
+                                    "place",
                                     "texts"
                                   ],
                                   "additionalProperties": false

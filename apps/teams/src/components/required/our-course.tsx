@@ -1,5 +1,6 @@
 import { type SeenTraining } from "@/components/courses/course-draft";
 import { LawLeavesOut } from "@/components/laws/law-leaves-out";
+import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -19,7 +20,8 @@ export async function OurCourse({
   law: NonNullable<SeenTraining["law"]>;
 }) {
   const { askIds, cardId, rules, taught } = law;
-  const card = findLawCard(cardId);
+  const found = findLawCard(cardId);
+  const card = found && readCardIn(found, rules.place);
   const isTaughtHere = taught === "here";
 
   const lessons = isTaughtHere

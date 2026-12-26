@@ -18,6 +18,7 @@ import {
 } from "@/lib/required-paths";
 import { getLaw } from "@/lib/required-reads";
 import { getLawsTitle } from "@/lib/required-words";
+import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
@@ -48,7 +49,15 @@ async function readLaw({ params, searchParams }: Props) {
 
   const lessons = law.taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
 
-  return { address, card, law, lessons, locale, place: place ?? null, query };
+  return {
+    address,
+    card: readCardIn(card, law.rules.place),
+    law,
+    lessons,
+    locale,
+    place: place ?? null,
+    query,
+  };
 }
 
 /** Named for the company's place alone, whichever others the law is for. */

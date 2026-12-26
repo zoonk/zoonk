@@ -1,4 +1,5 @@
 import { QuestionList } from "@/components/questions";
+import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawView, listLawViews } from "@zoonk/core/requirements/law-views";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { listLawTexts } from "@zoonk/core/requirements/requirements";
@@ -65,19 +66,32 @@ function PlaceQuestions(props: OfLaw & { isFirst: boolean }) {
 
 function useViews(card: LawCard): (LawView & { id: string; name: string })[] {
   const t = useExtracted();
+  const locale = useAppLocale();
   const nameOf = useLawPlaceName();
+  const views = listLawViews(card);
 
-  return listLawViews(card).map((view) => ({
-    ...view,
-    id: view.places.map(({ country, region }) => region ?? country).join("-") || "rest",
-    name:
-      view.places.map((place) => nameOf(place)).join(", ") ||
-      t({
+  const named = views
+    .filter(({ places }) => places.length > 0)
+    .map((view) => ({
+      ...view,
+      id: view.places.map(({ country, region }) => region ?? country).join("-"),
+      name: view.places.map((place) => nameOf(place)).join(", "),
+    }))
+    .toSorted((one, other) => one.name.localeCompare(other.name, locale));
+
+  const rest = views
+    .filter(({ places }) => places.length === 0)
+    .map((view) => ({
+      ...view,
+      id: "rest",
+      name: t({
         description:
           "Last of the places to pick on a page about a law, after such as “Germany” and “France”: the law is seen for any other.",
         message: "Somewhere else",
       }),
-  }));
+    }));
+
+  return [...named, ...rest];
 }
 
 /** Where most readers of the page's language are, then what holds wherever the card names no place. */
@@ -135,7 +149,7 @@ export function LawQuestions({ card, course }: Omit<OfLaw, "view">) {
             {views.map((view) => (
               <LawPlace id={view.id} key={view.id}>
                 <PlaceQuestions
-                  card={card}
+                  card={readCardIn(card, view.rules.place)}
                   course={course}
                   isFirst={view.id === first}
                   view={view}

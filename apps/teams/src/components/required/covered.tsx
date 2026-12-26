@@ -21,7 +21,7 @@ export function Covered({ all, done }: { all: number; done: number }) {
   );
 }
 
-function CoveredBar({ all, done }: { all: number; done: number }) {
+export function CoveredBar({ all, done }: { all: number; done: number }) {
   return (
     <Meter>
       <MeterFill className="bg-success" share={all === 0 ? 0 : done / all} />

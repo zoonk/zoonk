@@ -59,7 +59,20 @@ export const conditionSchema = z.strictObject({
 /** The article's own words are in its text's `articles`, so a claim always has them. */
 const sourceSchema = z.strictObject({ article: textSchema, text: idSchema });
 
+/** What only some of its places read after it, so no company hears another country's law. */
+const alsoInSchema = z
+  .array(
+    z.strictObject({
+      places: z.array(placeSchema).min(1),
+      who: wordsSchema.optional(),
+      words: wordsSchema.optional(),
+    }),
+  )
+  .min(1)
+  .optional();
+
 const clauseSchema = z.strictObject({
+  alsoIn: alsoInSchema,
   /** Only for these companies and people; left out, for everybody the card is for. */
   for: conditionSchema.optional(),
   from: z.array(sourceSchema).min(1),
@@ -179,6 +192,7 @@ const groupSchema = z.strictObject({
       .optional(),
     words: noteSchema,
   }),
+  alsoIn: alsoInSchema,
   /**
    * By when somebody new has it. Only `firstDay` becomes a date here. `newRole` is the day they take on what the group
    * is for: a job, a machine, a seat. `event`: anything else, such as a new owner, which its `words` say whole.
@@ -250,6 +264,7 @@ const proofSchema = z.strictObject({
 });
 
 const whoSchema = z.strictObject({
+  alsoIn: alsoInSchema,
   /** Those with a law of their own, whom it's for there, and nothing decides who's in one. */
   cities: z
     .array(

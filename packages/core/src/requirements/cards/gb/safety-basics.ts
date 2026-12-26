@@ -76,13 +76,21 @@ export const gbSafetyBasics: Requirement = {
       },
     },
     {
+      alsoIn: [
+        {
+          places: [
+            { country: "GB", region: "ENG" },
+            { country: "GB", region: "SCT" },
+            { country: "GB", region: "WLS" },
+          ],
+          words: { en: "In England, Scotland and Wales nobody can be charged for it" },
+        },
+      ],
       by: "company",
       from: [...regulation("13(3)(c)"), act("section 9")],
       id: "paid-time",
       todo: { en: "Give the training in working hours" },
-      words: {
-        en: "The training in working hours. In England, Scotland and Wales nobody can be charged for it",
-      },
+      words: { en: "The training in working hours" },
     },
   ],
   asksMore: { kind: "notRead" },
@@ -189,6 +197,12 @@ export const gbSafetyBasics: Requirement = {
   subject: "safetyBasics",
   texts: [...READ, ...SAFETY_COST_TEXTS, HSE_TRAINING, HSENI_TRAINING, NHS_BURNS, HSENI],
   who: {
+    alsoIn: [
+      {
+        places: [{ country: "GB", region: "NIR" }],
+        words: { en: "Northern Ireland has its own regulations, which ask for the same training." },
+      },
+    ],
     from: [
       { article: "regulation 2(1)", text: SAFETY_REGULATIONS.id },
       ...regulation("13"),
@@ -200,8 +214,6 @@ export const gbSafetyBasics: Requirement = {
         words: { en: "A ship’s crew, for their normal work on board" },
       },
     ],
-    words: {
-      en: "Every employer in the United Kingdom. Northern Ireland has its own regulations, which ask for the same training.",
-    },
+    words: { en: "Every employer in the United Kingdom." },
   },
 };
