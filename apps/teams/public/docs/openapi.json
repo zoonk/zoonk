@@ -3054,6 +3054,31 @@
                                 {
                                   "type": "object",
                                   "properties": {
+                                    "asked": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "question": {
+                                            "type": "object",
+                                            "propertyNames": {
+                                              "type": "string"
+                                            },
+                                            "additionalProperties": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "question"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
                                     "cardId": {
                                       "type": "string"
                                     },
@@ -3136,6 +3161,7 @@
                                     }
                                   },
                                   "required": [
+                                    "asked",
                                     "cardId",
                                     "groups"
                                   ],
@@ -3669,6 +3695,31 @@
                             {
                               "type": "object",
                               "properties": {
+                                "asked": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "question": {
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "question"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
                                 "cardId": {
                                   "type": "string"
                                 },
@@ -3751,6 +3802,7 @@
                                 }
                               },
                               "required": [
+                                "asked",
                                 "cardId",
                                 "groups"
                               ],
