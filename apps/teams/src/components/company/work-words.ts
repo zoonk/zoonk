@@ -18,7 +18,7 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       { place },
     ),
     buildingWork: t(
-      "{place, select, inside {building, repairing or painting buildings} other {Building, repairing or painting buildings}}",
+      "{place, select, inside {building, repairing, painting or maintaining buildings} other {Building, repairing, painting or maintaining buildings}}",
       { place },
     ),
     callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
@@ -26,11 +26,16 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {using strong cleaners, paint or other chemicals} other {Using strong cleaners, paint or other chemicals}}",
       { place },
     ),
-    children: t("{place, select, inside {a school or daycare} other {A school or daycare}}", {
-      place,
-    }),
+    children: t(
+      "{place, select, inside {a school, a daycare or a place where children play} other {A school, a daycare or a place where children play}}",
+      { place },
+    ),
     cleansBuildings: t(
       "{place, select, inside {cleaning other companies’ buildings} other {Cleaning other companies’ buildings}}",
+      { place },
+    ),
+    confinedSpaces: t(
+      "{place, select, inside {going into tanks, silos or manholes} other {Going into tanks, silos or manholes}}",
       { place },
     ),
     consumerFinance: t(
@@ -85,6 +90,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
     ),
     machines: t(
       "{place, select, inside {cleaning or repairing machines, or running them} other {Cleaning or repairing machines, or running them}}",
+      { place },
+    ),
+    motorcycleDeliveries: t(
+      "{place, select, inside {delivering by motorcycle} other {Delivering by motorcycle}}",
       { place },
     ),
     nightlife: t(

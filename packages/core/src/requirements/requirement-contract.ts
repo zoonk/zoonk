@@ -5,6 +5,8 @@ import { type lawWithoutCourseSchema, type requirementSchema } from "./requireme
 export const COMPANY_FACTS = [
   /** It, or somebody for it, sends claims to health plans by computer. */
   "billsElectronically",
+  /** Bottles gas, or keeps more than 60 tons of it or 5,000 m³ of fuel: classes II and III of Brazil's NR-20. */
+  "bigFuelSite",
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
   /** Within the last six months. Spain counts them. */
@@ -20,6 +22,8 @@ export const COMPANY_FACTS = [
   "hasExtinguishers",
   "hasLoneWorkers",
   "hasNr5Representative",
+  /** The government found it in the report on wages that Brazil asks of 100 employees or more. */
+  "hasPayGap",
   /** New York's, which people there set up themselves. */
   "hasSafetyCommittee",
   /** A clinic or hospital near work treats whoever gets hurt there. */
@@ -30,9 +34,13 @@ export const COMPANY_FACTS = [
   "inNis2Scope",
   /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
   "inSapin2Scope",
+  /** In São Paulo: over 750 m², over 12 meters tall, or for more than 250 people. */
+  "inLargeBuilding",
   "isFirstCipa",
   /** Card, account or ID numbers of anybody who lives in Massachusetts, wherever the company is. */
   "keepsMassachusettsData",
+  /** Sells fuel, or keeps over 1 ton of gas or 1,000 liters of fuel, where Brazil's NR-20 starts. */
+  "keepsMuchFuel",
   /** Two of three: over £36 million in sales, £18 million in assets or 250 employees. */
   "largeUkOrganization",
   /** Its own look at first aid says it needs trained people, not only somebody in charge. */
@@ -42,8 +50,11 @@ export const COMPANY_FACTS = [
   "paysTippedWage",
   /** With England's Care Quality Commission. */
   "registeredWithCqc",
+  /** Homes, over the size at which Brazil's council for real estate asks for training. */
+  "sellsManyHomes",
   "takesCards",
   "usesHiringAi",
+  "usesXrays",
 ] as const;
 
 /** Where a company's people spend their day, whoever owns the place: whoever cleans a shop works in one. */
@@ -66,6 +77,8 @@ const TASKS = [
   "buildingWork",
   "chemicals",
   "cleansBuildings",
+  /** Tanks, silos, manholes: few ways out, and air that can kill. */
+  "confinedSpaces",
   "consumerFinance",
   "couldFall",
   "dangerousGoods",
@@ -83,6 +96,7 @@ const TASKS = [
   /** 85 decibels, where people beside each other have to shout. */
   "loudNoise",
   "machines",
+  "motorcycleDeliveries",
   "protectiveEquipment",
   "respirators",
   "touchesBlood",

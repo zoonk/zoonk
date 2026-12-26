@@ -1,8 +1,10 @@
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import {
+  BabyIcon,
   BanknoteIcon,
   BedDoubleIcon,
+  BikeIcon,
   BlocksIcon,
   BotIcon,
   BriefcaseMedicalIcon,
@@ -50,9 +52,11 @@ const ICONS: Record<LawCard["subject"], LucideIcon> = {
   cardPayments: CreditCardIcon,
   checkout: ShoppingBasketIcon,
   chemicals: FlaskConicalIcon,
+  childProtection: BabyIcon,
   childrensFirstAid: BriefcaseMedicalIcon,
   cleanersHarassment: ShieldCheckIcon,
   committeeTimeOff: HardHatIcon,
+  confinedSpaces: HardHatIcon,
   construction: Building2Icon,
   corruption: GiftIcon,
   customerData: FileLockIcon,
@@ -61,6 +65,7 @@ const ICONS: Record<LawCard["subject"], LucideIcon> = {
   deskWork: MonitorIcon,
   disabilityAwareness: UsersIcon,
   electricity: ZapIcon,
+  equalPay: ScaleIcon,
   equalTreatment: ScaleIcon,
   fairHiring: ScaleIcon,
   fire: FireExtinguisherIcon,
@@ -82,6 +87,7 @@ const ICONS: Record<LawCard["subject"], LucideIcon> = {
   loneWorkers: ShieldCheckIcon,
   machines: WarehouseIcon,
   moneyLaundering: BanknoteIcon,
+  motorcycleCouriers: BikeIcon,
   noise: HeadsetIcon,
   phishing: FishIcon,
   preventiveHealth: SyringeIcon,

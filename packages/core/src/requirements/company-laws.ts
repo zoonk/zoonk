@@ -40,7 +40,7 @@ type ActivityQuestion = {
 const GOES_WITH: Partial<Record<Activity, readonly Activity[]>> = {
   buildingWork: ["couldFall", "heightsOver2Meters"],
   callCenter: ["longScreenDays"],
-  cleansBuildings: ["chemicals"],
+  cleansBuildings: ["chemicals", "buildingWork"],
   healthCare: ["touchesBlood"],
   hotel: ["food", "alcohol"],
   machines: ["loudNoise"],

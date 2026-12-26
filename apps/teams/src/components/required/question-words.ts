@@ -113,6 +113,78 @@ function useAmericanQuestions() {
   } satisfies Partial<Record<CompanyFact, Asked>>;
 }
 
+function useBrazilianQuestions() {
+  const t = useExtracted();
+
+  return {
+    bigFuelSite: {
+      question: t({
+        description: "A question to a company in Brazil that sells or keeps fuel or gas.",
+        message: "Do you bottle gas, or keep more than 60 tons of gas or 5 million liters of fuel?",
+      }),
+    },
+    hasCipa: {
+      question: t({
+        description:
+          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
+        message: "Does your company have a CIPA?",
+      }),
+    },
+    hasNr5Representative: {
+      question: t({
+        description:
+          "A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.",
+        message: "Did you name somebody for NR-5, in place of a CIPA?",
+      }),
+    },
+    hasPayGap: {
+      question: t({
+        description:
+          "A question to a company in Brazil with 100 employees or more, about the report on wages it publishes twice a year.",
+        message: "Did your wage report show that women and men aren’t paid the same?",
+      }),
+    },
+    inLargeBuilding: {
+      question: t({
+        description: "A question to a company in the state of São Paulo, about its fire rules.",
+        message: "Is your building over 750 m², over 12 meters tall, or for more than 250 people?",
+      }),
+    },
+    isFirstCipa: {
+      question: t({
+        description:
+          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
+        message: "Is it your first CIPA?",
+      }),
+    },
+    keepsMuchFuel: {
+      detail: t({
+        description:
+          "Under a question to a company in Brazil on whether it keeps more than 1 ton of gas.",
+        message: "A few kitchen cylinders are less than that.",
+      }),
+      question: t({
+        description: "A question to a company in Brazil where people work close to fuel or gas.",
+        message: "Do you sell fuel, or keep more than 1 ton of gas or 1,000 liters of fuel?",
+      }),
+    },
+    sellsManyHomes: {
+      question: t({
+        description:
+          "A question to a company in Brazil that does accounting or sells homes. Only real estate is asked for training.",
+        message:
+          "Do you sell homes, with more than 10 employees, R$ 1 million a year or 5 sales a month?",
+      }),
+    },
+    usesXrays: {
+      question: t({
+        description: "A question to a clinic, a dentist or a lab in Brazil.",
+        message: "Do you do X-rays or other scans with radiation there?",
+      }),
+    },
+  } satisfies Partial<Record<CompanyFact, Asked>>;
+}
+
 function useOtherQuestions() {
   const t = useExtracted();
 
@@ -123,13 +195,6 @@ function useOtherQuestions() {
           "A question to a company in Spain, whose law on LGBTI equality counts them. An agency lends people to companies.",
         message:
           "Did anybody’s contract end in the last 6 months, or do you have people from an agency?",
-      }),
-    },
-    hasCipa: {
-      question: t({
-        description:
-          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
-        message: "Does your company have a CIPA?",
       }),
     },
     hasCse: {
@@ -143,13 +208,6 @@ function useOtherQuestions() {
       question: t({
         description: "A question to a company in Europe, about its data protection officer.",
         message: "Do you have a data protection officer?",
-      }),
-    },
-    hasNr5Representative: {
-      question: t({
-        description:
-          "A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.",
-        message: "Did you name somebody for NR-5, in place of a CIPA?",
       }),
     },
     inNis2Scope: {
@@ -170,13 +228,6 @@ function useOtherQuestions() {
         description:
           "A question to a company in France, about the size its law against corruption starts at.",
         message: "Do you have 500 people or more, and sell over 100 million euros a year?",
-      }),
-    },
-    isFirstCipa: {
-      question: t({
-        description:
-          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
-        message: "Is it your first CIPA?",
       }),
     },
     largeUkOrganization: {
@@ -210,5 +261,5 @@ function useOtherQuestions() {
 }
 
 export function useFactQuestions(): Record<CompanyFact, Asked> {
-  return { ...useAmericanQuestions(), ...useOtherQuestions() };
+  return { ...useAmericanQuestions(), ...useBrazilianQuestions(), ...useOtherQuestions() };
 }
