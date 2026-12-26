@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cookies } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
@@ -128,6 +130,50 @@ describe("messages of a company", () => {
     await expect(zoneAfter("nina", "Mars/Base")).resolves.toBe("America/Los_Angeles");
     await expect(zoneAfter("nina", "America/New_York")).resolves.toBeNull();
     await expect(zoneAfter("maya", "Europe/London")).resolves.toBe("Europe/London");
+  });
+
+  it("leaves by new hours when it waited for the old ones, and one for a day keeps its day", async () => {
+    const world = await makeTeamsWorld();
+    const { maya, nina, noah } = world.people;
+    const now = new Date();
+
+    const isoDay = ((getDateInTimeZone({ date: now, timeZone: "UTC" }).getUTCDay() + 6) % 7) + 1;
+    const always = { from: "00:00", to: "23:59" };
+
+    const notToday = [1, 2, 3, 4, 5, 6, 7].filter(
+      (day) => day !== isoDay && day !== (isoDay % 7) + 1,
+    );
+
+    await world.db
+      .update(tables.teamsCompanies)
+      .set({ timeZone: "UTC", workingHours: { days: notToday, ...always } });
+
+    const nextWeek = new Date(now.getTime() + 7 * MS_PER_DAY);
+
+    await db.transaction(async (tx) => {
+      await oweMessage(tx, { about: "x", kind: "notice", personId: nina.id });
+
+      await oweMessage(tx, {
+        about: maya.id,
+        kind: "notice",
+        notBefore: nextWeek,
+        personId: noah.id,
+      });
+    });
+
+    const [held, later] = await readMessages(world);
+
+    expect(held && held.notBefore > now).toBe(true);
+
+    await get(world, {
+      capability: changeWorkingHours,
+      sent: { groupId: null, hours: { days: [1, 2, 3, 4, 5, 6, 7], ...always } },
+    });
+
+    const [first, second] = await readMessages(world);
+
+    expect(first?.notBefore.getTime()).toBeLessThan(now.getTime() + MS_PER_DAY / 24);
+    expect(second?.notBefore).toStrictEqual(later?.notBefore);
   });
 
   it("is taken once by runs that overlap, and comes back when the mail service refuses it", async () => {
