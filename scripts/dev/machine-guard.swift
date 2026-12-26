@@ -226,7 +226,13 @@ final class Guard {
     }
 
     stopping.formIntersection(commands.keys)
-    written = written.filter { commands[$0.key] != nil }
+
+    // A command's later background jobs can come back under the same key, and its count must go on
+    // from what the history holds.
+    written = written.filter { key, _ in
+      commands[key] != nil || history.contains { $0.written[key] != nil }
+    }
+
     remember()
   }
 
