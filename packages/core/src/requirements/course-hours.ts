@@ -16,7 +16,7 @@ export function listLongerHours(card: Requirement) {
   return card.groups
     .flatMap(({ lasts }) => lasts)
     .filter((clause) => clause.kind === "says")
-    .filter(({ minutes }) => minutes !== "companySets" && minutes > ours);
+    .filter(({ minutes }) => typeof minutes === "number" && minutes > ours);
 }
 
 /**

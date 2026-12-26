@@ -138,6 +138,10 @@ function useLasts(): (clause: Said<LawGroup["lasts"]>) => string {
   const durationOf = useDuration();
 
   return ({ minutes, mostPerDay, round }) => {
+    if (minutes === "inWords") {
+      return "";
+    }
+
     if (minutes === "companySets") {
       return t({
         description: "How long a training a law asks for takes, where the law leaves it open.",
@@ -172,6 +176,10 @@ function useAgain(): (clause: Said<LawGroup["again"]>) => string {
   const every = useEvery();
 
   return ({ months, monthsAtFirst }) => {
+    if (months === "inWords") {
+      return "";
+    }
+
     if (months === "companySets") {
       return t({
         description: "How often a training comes around, where a law leaves it to the company.",
