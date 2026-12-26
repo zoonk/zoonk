@@ -70,25 +70,36 @@ export function NotForHere({
   const place = nameOf({ country, ...(region && { region }) });
   const card = right && findLawCard(right.cardId);
 
-  const title = right?.isOrdered
-    ? t({
+  const getTitle = () => {
+    if (!right) {
+      return t({
         description:
-          "On the page of a course on a law, over the name of the one a company needs instead, since this one is for another state or country. {place} is where the company is, such as New York.",
-        message: "In {place}, the law asks for another course",
-        values: { place },
-      })
-    : t({
-        description:
-          "On the page of a course on the law of another state or country. {place} is where the company is, such as California.",
-        message: "This course isn’t the one for {place}",
+          "On the page of a course on the law of another state or country, when we have none on the same subject for {place}, such as California, where the company is.",
+        message: "We don’t have this course for {place} yet",
         values: { place },
       });
+    }
+
+    return right.isOrdered
+      ? t({
+          description:
+            "On the page of a course on a law, over the name of the one a company needs instead, since this one is for another state or country. {place} is where the company is, such as New York.",
+          message: "In {place}, the law asks for another course",
+          values: { place },
+        })
+      : t({
+          description:
+            "On the page of a course on the law of another state or country, over the name of the one for {place}, where the company is, such as Texas.",
+          message: "This course isn’t the one for {place}",
+          values: { place },
+        });
+  };
 
   return (
     <NoticeCard>
       <MapPinIcon aria-hidden="true" />
       <NoticeCardContent>
-        <NoticeCardTitle>{title}</NoticeCardTitle>
+        <NoticeCardTitle>{getTitle()}</NoticeCardTitle>
         {card && (
           <NoticeCardDescription>
             {[readWords(card.name, locale), right.isOrdered && often(right)]
