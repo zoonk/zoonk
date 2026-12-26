@@ -72,7 +72,7 @@ jobs:
   # ZoonkCore's tests read.
   changes:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     outputs:
       core: ${{ steps.changes.outputs.changed }}

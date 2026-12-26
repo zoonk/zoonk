@@ -169,7 +169,7 @@ jobs:
       github.event_name == 'pull_request' && needs.build.outputs.first-load-report != ''
       && github.event.pull_request.head.repo.full_name == github.repository
     name: e2e (first-load js)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       pull-requests: write

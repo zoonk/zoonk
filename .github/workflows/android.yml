@@ -45,7 +45,7 @@ jobs:
   # jobs. `checks`, the longest, looks for itself while it sets up, so it never waits for this one.
   changes:
     if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     outputs:
       changed: ${{ steps.changes.outputs.changed }}
