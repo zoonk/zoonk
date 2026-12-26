@@ -90,12 +90,13 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
+      for: { places: [CALIFORNIA] },
       from: [{ article: "(b)(1)", text: CA_ALCOHOL.id }],
       id: "permits",
-      todo: { en: "Keep everybody’s permit", es: "Guardar el permiso de cada persona" },
+      todo: { en: "Keep everybody’s certificate", es: "Guardar el certificado de cada persona" },
       words: {
-        en: "Everybody’s permit or certificate, ready for an inspection",
-        es: "El permiso o certificado de cada persona, a mano para una inspección",
+        en: "Everybody’s certificate, ready for an inspection",
+        es: "El certificado de cada persona, a mano para una inspección",
       },
     },
   ],
@@ -110,6 +111,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
         { article: "(a)", text: CA_ALCOHOL.id },
         { article: "§ 1203(a)", text: DE_ALCOHOL.id },
         { article: "Bartending", text: IL_ALCOHOL.id },
+        { article: "How to get a permit", text: OR_ALCOHOL.id },
         { article: "(2)(d)", text: WA_ALCOHOL.id },
       ],
       holds: HOLDS,
@@ -137,28 +139,6 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       places: [CALIFORNIA, DELAWARE, WASHINGTON_STATE],
       starts: [NOT_READ],
       who: { en: "Whoever leads them", es: "Quien supervisa a esa gente" },
-    },
-    {
-      again: [NOT_READ],
-      first: [
-        {
-          countedFrom: "newRole",
-          from: [{ article: "(2)(f)", text: WA_ALCOHOL.id }],
-          kind: "says",
-          limits: [{ days: 0 }],
-          words: {
-            en: "With a class 12 permit, from a course that covers deliveries.",
-            es: "Con un permiso de clase 12, de un curso que incluye entregas.",
-          },
-        },
-      ],
-      from: [{ article: "(2)(f)", text: WA_ALCOHOL.id }],
-      holds: HOLDS,
-      id: "deliverers",
-      lasts: [NOT_READ],
-      places: [WASHINGTON_STATE],
-      starts: [NOT_READ],
-      who: { en: "Whoever delivers it to customers", es: "Quien lo entrega a clientes" },
     },
   ],
   id: "us-alcohol",
@@ -194,8 +174,8 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
     {
       place: WASHINGTON_STATE,
       who: {
-        en: "Bars, restaurants and other places where people drink it.",
-        es: "Bares, restaurantes y otros lugares donde la gente lo bebe.",
+        en: "Bars, restaurants and other places where people drink it. Alcohol delivered under some licenses has a rule of its own.",
+        es: "Bares, restaurantes y otros lugares donde la gente lo bebe. El alcohol que se entrega con algunas licencias tiene su propia norma.",
       },
     },
   ],
@@ -250,6 +230,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       { article: "How to get a permit", text: OR_ALCOHOL.id },
       { article: "(1)", text: WA_ALCOHOL.id },
       { article: "(2)(d)", text: WA_ALCOHOL.id },
+      { article: "(2)(f)", text: WA_ALCOHOL.id },
     ],
     leavesOut: [
       {

@@ -180,8 +180,8 @@ export const usHeat: LawWithoutCourse = describeLaw({
       name: { en: "Working in the heat, California", es: "Trabajar con calor, California" },
       place: CALIFORNIA,
       who: {
-        en: "Companies whose people work in the heat, outdoors or indoors, such as a kitchen or a warehouse that gets to 82 °F.",
-        es: "Empresas cuyo personal trabaja con calor, al aire libre o bajo techo, como una cocina o un almacén que llega a 82 °F.",
+        en: "Companies whose people work in the heat, outdoors or indoors, such as a kitchen or a warehouse that gets to 82 °F. Short times in the heat indoors have a rule of their own.",
+        es: "Empresas cuyo personal trabaja con calor, al aire libre o bajo techo, como una cocina o un almacén que llega a 82 °F. Los ratos cortos con calor bajo techo tienen su propia norma.",
       },
     },
     {
@@ -191,8 +191,8 @@ export const usHeat: LawWithoutCourse = describeLaw({
       },
       place: WASHINGTON_STATE,
       who: {
-        en: "Companies whose people work outdoors in the heat.",
-        es: "Empresas cuyo personal trabaja al aire libre con calor.",
+        en: "Companies whose people work outdoors in the heat. Farms have a rule of their own.",
+        es: "Empresas cuyo personal trabaja al aire libre con calor. Las granjas tienen su propia norma.",
       },
     },
   ],
@@ -216,16 +216,9 @@ export const usHeat: LawWithoutCourse = describeLaw({
       { article: "(h)(1)", text: CA_HEAT_OUTDOORS.id },
       { article: "(1)", text: WA_HEAT.id },
       { article: "(1) and (3)", text: WA_HEAT_SCOPE.id },
+      { article: "(4)", text: WA_HEAT_SCOPE.id },
     ],
     leavesOut: [
-      {
-        for: { places: [CALIFORNIA] },
-        from: [{ article: "(a)(1)(C)", text: CA_HEAT_INDOORS.id }],
-        words: {
-          en: "In California, indoors, under 15 minutes an hour in the heat, while it stays below 95 °F",
-          es: "En California, bajo techo, menos de 15 minutos por hora con calor, mientras no llegue a 95 °F",
-        },
-      },
       {
         for: { places: [WASHINGTON_STATE] },
         from: [{ article: "(1) and (3)", text: WA_HEAT_SCOPE.id }],

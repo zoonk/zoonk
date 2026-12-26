@@ -181,9 +181,8 @@ function DutySheet({
   const doneWords = useDoneWords();
   const { company, trainingId } = where;
   const cited = new Set(ask.from.map(({ text: id }) => id));
-  const mine = card.texts.filter(({ id }) => cited.has(id));
-  // On a card of several states, the first one it cites may be another state's.
-  const text = mine.find(({ id }) => textIds.includes(id)) ?? mine[0];
+  // Never another state's: with none of its own, a line has no link.
+  const text = card.texts.find(({ id }) => cited.has(id) && textIds.includes(id));
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>

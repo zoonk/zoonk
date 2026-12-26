@@ -93,8 +93,8 @@ export const usHealthPrivacyTexas: LawWithoutCourse = describeLaw({
       {
         from: [{ article: "181.051", text: TX_HEALTH_PRIVACY.id }],
         words: {
-          en: "Insurers, and “an employer”, which we read as the files on its own staff",
-          es: "Aseguradoras, y “un empleador”, que leemos como los expedientes de su propio personal",
+          en: "Insurers, and “an employer”, a word this law doesn’t explain",
+          es: "Aseguradoras, y “un empleador”, una palabra que esta ley no explica",
         },
       },
     ],

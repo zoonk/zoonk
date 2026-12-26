@@ -63,7 +63,7 @@ export const TX_FOOD: OfficialText = {
     "(b)":
       "a certified food protection manager shall be present at the food establishment during all hours of operation",
     "(c)":
-      "Food establishments deemed by the regulatory authority to pose minimal risk of causing, or contributing to, foodborne illness based on the nature of the operation and extent of food preparation, such as but not limited to: (A) establishments that handle only prepackaged food and do not package food; … are exempt from the requirements in subsection (b) of this section.",
+      "Food establishments deemed by the regulatory authority to pose minimal risk of causing, or contributing to, foodborne illness based on the nature of the operation and extent of food preparation, such as but not limited to: (A) establishments that handle only prepackaged food and do not package food; (B) establishments that do not prepare or handle exposed Time/Temperature Control for Safety (TCS); or (C) temporary food establishments are exempt from the requirements in subsection (b) of this section.",
     "(d)":
       "All food employees, except for the certified food protection manager, shall successfully complete an accredited food handler training course, within 30 days of employment.",
     "(e)":

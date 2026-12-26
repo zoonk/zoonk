@@ -170,8 +170,8 @@ export const usHealthPrivacy: Requirement = {
         },
       ],
       who: {
-        en: "Everybody in health care or at a health insurer, volunteers and trainees too",
-        es: "Todo el equipo de quien atiende o asegura la salud, también voluntarios y personas en formación",
+        en: "Everybody at a health provider or insurer the rule covers, volunteers and trainees too",
+        es: "Todo el equipo de un servicio o seguro de salud que la norma cubre, también voluntarios y personas en formación",
       },
     },
     {
@@ -286,14 +286,14 @@ export const usHealthPrivacy: Requirement = {
     line: [
       {
         words: {
-          en: "Health care that deals with insurers by computer, and whoever handles records for it",
-          es: "Servicios de salud que tratan con aseguradoras por computadora, y quien maneja historiales para ellos",
+          en: "Health care that bills insurers by computer, the insurers, and whoever handles records for them",
+          es: "Servicios de salud que cobran a los seguros por computadora, los seguros, y quien maneja expedientes para ellos",
         },
       },
     ],
     words: {
-      en: "Clinics, dentists, pharmacies and others that bill health insurers or ask them for anything by computer, and the insurers. Companies that handle health records for them give the security part.",
-      es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud o les piden algo por computadora, y los seguros. Las empresas que manejan expedientes por encargo de ellos dan la parte de seguridad.",
+      en: "Clinics, dentists, pharmacies and others that, by computer, bill health insurers, check a patient’s coverage or ask them to approve care, and the insurers. Companies that handle health records for them give the security part. Companies that convert health data between formats for others have rules of their own.",
+      es: "Clínicas, dentistas, farmacias y otros que, por computadora, cobran a los seguros de salud, consultan la cobertura de un paciente o piden que aprueben una atención, y los seguros. Las empresas que manejan expedientes por encargo de ellos dan la parte de seguridad. Las que convierten datos de salud de un formato a otro para terceros tienen sus propias normas.",
     },
   },
   work: ["healthCare"],

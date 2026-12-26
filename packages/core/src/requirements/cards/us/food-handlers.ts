@@ -1,9 +1,9 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
-import { FOOD_LEAVES_OUT, foodHandlerGroups } from "./food-handlers-groups";
+import { foodHandlerGroups } from "./food-handlers-groups";
 import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "./places";
-import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
+import { CA_FOOD, CA_FOOD_MANAGER, CA_FOOD_WHO } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
 import { WA_FOOD } from "./texts/washington";
 import { IL_FOOD, IL_FOOD_ANSWERS, OR_FOOD } from "./texts/west-and-midwest";
@@ -90,6 +90,7 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
+      for: { places: [CALIFORNIA, FLORIDA, ILLINOIS, TEXAS] },
       from: [
         { article: "(g)", text: CA_FOOD_MANAGER.id },
         { article: "(5), proof", text: FL_FOOD.id },
@@ -118,43 +119,31 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
     {
       place: CALIFORNIA,
       who: {
-        en: "Restaurants, cafes and others that make, serve or store food. Some have rules of their own, such as clinics, school kitchens and stands at fairs. Some counties have a card of their own.",
-        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida. Algunos tienen sus propias normas, como clínicas, cocinas de escuelas y puestos de feria. Algunos condados tienen su propia tarjeta.",
+        en: "Restaurants, cafes and others that make, serve or store food. Some have rules of their own, such as grocery stores, clinics, school kitchens, stands at fairs, and places where all the food comes packaged or can’t spoil. Some counties have a card of their own.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida. Algunos tienen sus propias normas, como supermercados, clínicas, cocinas de escuelas, puestos de feria, y lugares donde toda la comida viene empacada o no se echa a perder. Algunos condados tienen su propia tarjeta.",
       },
     },
-    {
-      place: FLORIDA,
-      who: {
-        en: "Restaurants, cafes and others that make, serve or store food.",
-        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
-      },
-    },
+    { place: FLORIDA, who: { en: "Restaurants and cafes.", es: "Restaurantes y cafés." } },
     {
       place: ILLINOIS,
       who: {
-        en: "Restaurants, cafes and others that make, serve or store food.",
-        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+        en: "Restaurants, cafes and others that make, serve or store food. Food stores, their deli too, and stands at fairs have rules of their own.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida. Las tiendas de comida, también su mostrador de comida preparada, y los puestos de feria tienen sus propias normas.",
       },
     },
-    {
-      place: OREGON,
-      who: {
-        en: "Restaurants, cafes and others that make, serve or store food.",
-        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
-      },
-    },
+    { place: OREGON, who: { en: "Restaurants and cafes.", es: "Restaurantes y cafés." } },
     {
       place: TEXAS,
       who: {
-        en: "Restaurants, cafes and others that make, serve or store food.",
-        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+        en: "Restaurants, cafes and others that make, serve or store food. Stands at fairs, and places where all the food comes packaged or can’t spoil, have rules of their own.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida. Los puestos de feria, y los lugares donde toda la comida viene empacada o no se echa a perder, tienen sus propias normas.",
       },
     },
     {
       place: WASHINGTON_STATE,
       who: {
-        en: "Restaurants, cafes and others that make, serve or store food.",
-        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+        en: "Restaurants, cafes and others whose people handle unpackaged food. Stands at fairs have a rule of their own.",
+        es: "Restaurantes, cafés y otros cuyo personal maneja comida sin empacar. Los puestos de feria tienen su propia norma.",
       },
     },
   ],
@@ -221,6 +210,16 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
           es: "Constancia de la capacitación de cada persona, donde un inspector pueda verla.",
         },
       },
+      {
+        fields: [],
+        for: { places: [WASHINGTON_STATE] },
+        from: [{ article: "69.06.010, kept", text: WA_FOOD.id }],
+        kind: "says",
+        words: {
+          en: "Everybody’s card, on file with you or carried by them, ready for an inspection.",
+          es: "La tarjeta de cada persona, en tu archivo o con ella, a mano para una inspección.",
+        },
+      },
       NOT_READ,
     ],
   },
@@ -228,6 +227,7 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
   texts: [
     CA_FOOD,
     CA_FOOD_MANAGER,
+    CA_FOOD_WHO,
     FL_FOOD,
     FL_FOOD_MANAGER,
     IL_FOOD,
@@ -245,6 +245,7 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       { article: "(b) and (c)", text: CA_FOOD_MANAGER.id },
       { article: "(1)", text: FL_FOOD.id },
       { article: "How long is the certificate valid?", text: IL_FOOD_ANSWERS.id },
+      { article: "Temporary events", text: IL_FOOD_ANSWERS.id },
       { article: "Food handler card", text: OR_FOOD.id },
       { article: "(c)", text: TX_FOOD.id },
       { article: "(d)", text: TX_FOOD.id },
@@ -252,7 +253,6 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       { article: "69.06.045", text: WA_FOOD.id },
       { article: "69.06.010, unpackaged", text: WA_FOOD.id },
     ],
-    leavesOut: FOOD_LEAVES_OUT,
     words: {
       en: "Restaurants, cafes and others that make, serve or store food in California, Florida, Illinois, Oregon, Texas and Washington State. Some have rules of their own: grocery stores, clinics, school kitchens, stands at fairs, and places where all the food comes packaged or can’t spoil. Some counties have a card of their own.",
       es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida en California, Florida, Illinois, Oregon, Texas y el estado de Washington. Algunos tienen sus propias normas: supermercados, clínicas, cocinas de escuelas, puestos de feria, y lugares donde toda la comida viene empacada o no se echa a perder. Algunos condados tienen su propia tarjeta.",

@@ -48,8 +48,8 @@ export const HOTELS_IN_PLACE: LawCard["inPlace"] = [
   {
     place: VIRGINIA,
     who: {
-      en: "Hotels and motels, for whoever may meet guests or go into their rooms, and every manager.",
-      es: "Hoteles y moteles, para quien puede tratar con huéspedes o entrar en sus habitaciones, y todo gerente.",
+      en: "Hotels and motels, for every manager, whoever regularly deals with guests, and whoever may go into their rooms.",
+      es: "Hoteles y moteles, para todo gerente, quien trata con huéspedes de forma habitual, y quien puede entrar en sus habitaciones.",
     },
   },
 ];
