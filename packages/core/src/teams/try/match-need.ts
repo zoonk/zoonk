@@ -107,15 +107,16 @@ export function matchNeed(asked: Asked): Matched | null {
     return { kind: "practice", readyId: talk[0] };
   }
 
-  const [card] = listLawSubjects(asked.need, { isSure: true })
-    .flatMap((subject) => listNearSubjects(subject))
-    .flatMap(
-      (subject) =>
-        pickCard(
-          lawCards.filter((one) => one.subject === subject && rankIn(asked.place, one) < RANKS.no),
-          asked,
-        ) ?? [],
-    );
+  // What stands for a subject only does where the place has no law on it, whether or not we have a course on that one.
+  const [card] = listLawSubjects(asked.need, { isSure: true }).flatMap((subject) => {
+    const near = listNearSubjects(subject)
+      .map((one) =>
+        lawCards.filter((law) => law.subject === one && rankIn(asked.place, law) < RANKS.no),
+      )
+      .find((some) => some.length > 0);
+
+    return (near && pickCard(near, asked)) ?? [];
+  });
 
   return card ? { cardId: card.id, kind: "law" } : null;
 }

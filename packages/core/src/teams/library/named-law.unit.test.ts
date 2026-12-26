@@ -38,13 +38,12 @@ describe(findNamedLaw, () => {
 
   it("is the law of the company’s own place, and never another’s", () => {
     expect(find("DSGVO", BERLIN)).toBe("eu-personal-data");
+    expect(find("Unterweisung 2026", BERLIN)).toBe("eu-job-safety");
     expect(find("NR-32", BERLIN)).toBeNull();
     expect(find("HIPAA")).toBeNull();
   });
 
   it("takes the one on the list where a name is that of several", () => {
-    expect(find("Unterweisung 2026", BERLIN)).toBeNull();
-    expect(find("Unterweisung 2026", BERLIN, new Set(["eu-job-safety"]))).toBe("eu-job-safety");
     expect(find("NR-17", RECIFE, new Set(["br-lifting"]))).toBe("br-lifting");
   });
 });
