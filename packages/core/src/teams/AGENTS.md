@@ -61,6 +61,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 
 ## Somebody new
 
+- **What somebody has left is what their own page lists,** wherever it's counted: the talks and tasks of a first month aren't in it (`isOnMonthAlone`), and a course's conversation is.
 - **A first month (`TeamsPath`) is rows, and giving it makes one ordinary assignment for each.** Each row keeps which assignments give it ([path-contract.ts](path/path-contract.ts)), so its day is the row's, never `dueOn` or `dueInDays` on the assignment.
 - **Its days are days of work, from each person's first one** ([month-days.ts](path/_utils/month-days.ts)), and move by the days of work somebody missed. Whoever was there before it was given never gets it, unless they change teams ([month-start.ts](path/_utils/month-start.ts)).
 - **What a month gave is its first round** ([in-a-month.ts](path/_utils/in-a-month.ts)). A law's course in it comes back later like any other, in no month, so whatever reads a month asks for that round alone.
@@ -84,6 +85,7 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 [try/](try/run-visitor.ts) is all a visitor may do. Their practice is an ordinary run in our own company, `VISITOR_PLACE` in place of an address, for a guest account that a cookie of its own names.
 
 - **Code reads the sentence first** (`match-need.ts`), and only when it's sure. `decideNeed` asks a model for the rest, at a press.
+- **What a law's course is about is said in people's words** in [law-words.ts](library/law-words.ts), in every language its card has. The public page, the first day, New course, Zoonk's courses and the search all ask it, so a word missing there is missing everywhere, and a new card needs its words (the test walks them all). Whoever may not add one only hears of those on the list.
 - **What costs us is claimed before the work** ([visitor-budget.ts](try/visitor-budget.ts)), from a small day of its own that takes nothing from zoonk.com's visitors or a company page's. Once it's used up something still opens, and nobody reads about a budget.
 - **A visitor opens only our lessons on laws and zoonk.com's public ones** (`try-lesson.ts`), and code alone checks an answer.
 
