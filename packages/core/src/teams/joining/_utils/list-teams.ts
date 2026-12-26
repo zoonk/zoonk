@@ -105,22 +105,29 @@ export async function addLeads(
   {
     people,
     today,
-  }: { people: readonly { lead: string | null; teams: readonly string[] }[]; today: Date },
+  }: {
+    people: readonly {
+      leads: readonly { lead: string; team: string }[];
+      teams: readonly string[];
+    }[];
+    today: Date;
+  },
 ): Promise<{ joined: Member[]; promoted: Member[] }> {
-  const leadOf = await findLeads(db, [
-    ...new Set(people.flatMap(({ lead }) => (lead ? [lead] : []))),
-  ]);
+  // Of a team somebody took out before adding, nobody leads it either.
+  const written = people.flatMap(({ leads, teams }) =>
+    leads.filter(({ team }) => teams.includes(team)),
+  );
+
+  const leadOf = await findLeads(db, [...new Set(written.map(({ lead }) => lead))]);
 
   const { idOf } = await findTeams(db, []);
 
   const wanted = new Map(
-    people
-      .flatMap(({ lead, teams }) =>
-        teams.map((team) => ({
-          groupId: idOf.get(normalizeHeader(team)),
-          personId: lead ? leadOf.get(lead) : undefined,
-        })),
-      )
+    written
+      .map(({ lead, team }) => ({
+        groupId: idOf.get(normalizeHeader(team)),
+        personId: leadOf.get(lead),
+      }))
       .flatMap(({ groupId, personId }) =>
         groupId && personId
           ? [[keyOf({ groupId, personId }), { groupId, leads: true, personId }] as const]

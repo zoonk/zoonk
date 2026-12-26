@@ -24,16 +24,18 @@ function fillFrom(
   one: ListedPerson,
   { isInBoth, other }: OnTwo & { other: ListedPerson },
 ): ListedPerson {
+  const isBoth = isInBoth || one.teams.length === 0;
+
   return {
     ...one,
     email: one.email ?? other.email,
     firstDay: one.firstDay ?? other.firstDay,
     language: one.language ?? other.language,
     lead: one.lead ?? other.lead,
+    leads: isBoth ? [...one.leads, ...other.leads] : one.leads,
     number: one.number ?? other.number,
     place: one.place ?? other.place,
-    teams:
-      isInBoth || one.teams.length === 0 ? [...new Set([...one.teams, ...other.teams])] : one.teams,
+    teams: isBoth ? [...new Set([...one.teams, ...other.teams])] : one.teams,
   };
 }
 
@@ -134,7 +136,11 @@ export function readPeopleSheets(sheets: readonly Sheet[], asked: Asked): Listed
   const inTeams = onEach.map((tab) =>
     tab.map((person) =>
       isByTab && person.sheet && !isUnnamedSheet(person.sheet)
-        ? { ...person, teams: [person.sheet] }
+        ? {
+            ...person,
+            leads: person.lead ? [{ lead: person.lead, team: person.sheet }] : [],
+            teams: [person.sheet],
+          }
         : person,
     ),
   );

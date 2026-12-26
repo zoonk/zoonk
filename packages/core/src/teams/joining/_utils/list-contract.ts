@@ -17,7 +17,7 @@ const factsShape = {
   email: z.string().nullable(),
   firstDay: z.string().nullable(),
   language: z.enum(SUPPORTED_LOCALES).nullable(),
-  lead: z.string().nullable(),
+  leads: z.array(z.object({ lead: z.string(), team: z.string() })),
   name: z.string(),
   number: z.string().nullable(),
   place: z.string().nullable(),
@@ -25,6 +25,7 @@ const factsShape = {
 
 const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
+  lead: z.string().nullable(),
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),
   notDay: z.string().nullable().default(null),

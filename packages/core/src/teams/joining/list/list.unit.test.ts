@@ -150,6 +150,7 @@ describe("reading a list of people", () => {
       firstDay: "2026-03-02",
       language: null,
       lead: "Leo Martins",
+      leads: [{ lead: "Leo Martins", team: "Support" }],
       mistyped: null,
       name: "Nina Park",
       notDay: null,
@@ -576,6 +577,35 @@ describe("reading a list of people", () => {
     ]);
   });
 
+  it("lets whoever leads one of somebody's teams lead that one alone", async () => {
+    const ledBy = (lead: string, people: string[]) => [
+      ["Nome", "Gestor"],
+      ...people.map((person) => [person, lead]),
+    ];
+
+    const tabs = [
+      { name: "Boa Vista", rows: ledBy("Ana Reis", ["Sérgio Melo", "Caio Dias", "Davi Nunes"]) },
+      { name: "Olinda", rows: ledBy("Bia Lima", ["Sérgio Melo", "Eva Prado", "Gil Rocha"]) },
+    ];
+
+    const { listed } = readDropped(await openTabs(tabs), {
+      country: "BR",
+      known: [],
+      today: TODAY,
+    });
+
+    expect(planList({ known: [], listed }).added.slice(0, 1)).toMatchObject([
+      {
+        leads: [
+          { lead: "Ana Reis", team: "Boa Vista" },
+          { lead: "Bia Lima", team: "Olinda" },
+        ],
+        name: "Sérgio Melo",
+        teams: ["Boa Vista", "Olinda"],
+      },
+    ]);
+  });
+
   it("puts somebody on two tabs, or on two lines, in both teams", async () => {
     const onTabs = readDropped(
       await openTabs([
@@ -960,6 +990,7 @@ describe("what a list would do", () => {
         firstDay: null,
         language: null,
         lead: null,
+        leads: [],
         mistyped: null,
         name,
         notDay: null,

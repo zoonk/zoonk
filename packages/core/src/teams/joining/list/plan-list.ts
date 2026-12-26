@@ -76,7 +76,7 @@ function merge(into: PlannedPerson, person: PlannedPerson): PlannedPerson {
     email: into.email ?? person.email,
     firstDay: into.firstDay ?? person.firstDay,
     language: into.language ?? person.language,
-    lead: into.lead ?? person.lead,
+    leads: [...into.leads, ...person.leads],
     name: into.name.length >= person.name.length ? into.name : person.name,
     number: into.number ?? person.number,
     place: into.place ?? person.place,
@@ -148,6 +148,7 @@ function addPerson(
 }
 
 function toPlanned({
+  lead: _lead,
   mistyped: _mistyped,
   notDay: _notDay,
   row,

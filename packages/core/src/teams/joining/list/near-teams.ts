@@ -7,7 +7,7 @@ const LONG = 8;
 /** Past this the column holds something else than teams, and nobody would answer so many questions. */
 const MOST_NEW = 300;
 
-type InTeams = { name: string; teams: string[] };
+type InTeams = { leads: { lead: string; team: string }[]; name: string; teams: string[] };
 
 export type TeamDoubt = { id: string; people: string[]; sameAs: string; team: string };
 
@@ -65,7 +65,7 @@ function isAlmost(a: string, b: string): boolean {
 }
 
 export function findTeamDoubts(
-  listed: readonly InTeams[],
+  listed: readonly Pick<InTeams, "name" | "teams">[],
   { teams }: { teams: readonly string[] },
 ): TeamDoubt[] {
   const known = new Map(teams.map((team) => [normalizeHeader(team), team]));
@@ -111,8 +111,11 @@ export function joinTeams<Line extends InTeams>(
     ),
   );
 
+  const toTeam = (team: string) => into.get(normalizeHeader(team)) ?? team;
+
   return listed.map((line) => ({
     ...line,
-    teams: [...new Set(line.teams.map((team) => into.get(normalizeHeader(team)) ?? team))],
+    leads: line.leads.map(({ lead, team }) => ({ lead, team: toTeam(team) })),
+    teams: [...new Set(line.teams.map((team) => toTeam(team)))],
   }));
 }
