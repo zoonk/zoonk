@@ -255,8 +255,8 @@ export const brFood: Requirement = {
       city("15.37 e 15.38"),
     ],
     words: {
-      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
-      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
+      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. Food factories and a hospital’s milk room follow other rules. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
+      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Indústria de alimentos e lactário de hospital seguem outras regras. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
     },
   },
 };

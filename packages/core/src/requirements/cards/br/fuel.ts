@@ -229,6 +229,16 @@ export const brFuel: LawWithoutCourse = describeLaw({
       },
     },
     describeCourse({
+      hours: 14,
+      id: "larger-maintenance",
+      isBig: true,
+      months: TWO_YEARS,
+      who: {
+        en: "Whoever maintains or inspects a larger site (class II or III)",
+        pt: "Quem faz manutenção ou inspeção numa instalação maior (classe II ou III)",
+      },
+    }),
+    describeCourse({
       hours: 20,
       id: "class-2",
       isBig: true,

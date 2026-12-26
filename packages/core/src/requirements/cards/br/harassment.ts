@@ -218,6 +218,8 @@ export const brHarassment: Requirement = {
       { article: "art. 23", text: LEI_14457.id },
       { article: "5.4.1, Quadro I", text: NR_5.id },
       { article: "5.8.1", text: NR_5.id },
+      { article: "5.7.4.2", text: NR_5.id },
+      { article: "5.7.4.3 e 5.7.4.4", text: NR_5.id },
     ],
     words: {
       en: "Every company with a CIPA, the safety committee. A workplace needs one from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. A company that works at its clients’, such as a cleaning company, counts everybody in the state.",

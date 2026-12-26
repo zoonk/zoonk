@@ -195,6 +195,7 @@ export const NR_35: OfficialText = {
       "35.4.4 Cabe à organização avaliar o estado de saúde dos empregados que exercem atividades de trabalho em altura de acordo com o estabelecido na NR-07 … 35.4.4.1 A aptidão para trabalho em altura deve ser consignada no atestado de saúde ocupacional do trabalhador",
     "35.4.5":
       "35.4.5 Os treinamentos previstos nesta NR devem ser realizados na modalidade presencial",
+    publicação: "Portaria MTE nº 1.259, de 15 de julho de 2026 … 16/07/26",
   },
   id: "nr-35",
   name: "NR-35",

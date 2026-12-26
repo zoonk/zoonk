@@ -61,10 +61,10 @@ export const brLifting: LawWithoutCourse = describeLaw({
   subject: "lifting",
   texts: [NR_17, NR_1, ...NR_COST_TEXTS],
   who: {
-    from: METHODS,
+    from: [...METHODS, { article: "17.5.6", text: NR_17.id }],
     words: {
-      en: "Every company where somebody carries loads by hand, not just once in a while. The rule asks for guidance, not for a course.",
-      pt: "Toda empresa em que alguém carrega peso à mão, e não só de vez em quando. A norma pede orientação, não um curso.",
+      en: "Every company where somebody carries loads by hand, not just once in a while. The rule asks for guidance, not for a course. It isn’t about moving people, such as patients.",
+      pt: "Toda empresa em que alguém carrega peso à mão, e não só de vez em quando. A norma pede orientação, não um curso. Ela não fala de mover pessoas, como pacientes.",
     },
   },
 });

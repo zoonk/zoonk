@@ -47,7 +47,7 @@ export const LEI_14786: OfficialText = {
     "art. 10":
       'Art. 10. O descumprimento total ou parcial do protocolo "Não é Não" implica as seguintes penalidades: I - aos estabelecimentos previstos no caput do art. 2º desta Lei: a) advertência; b) outras penalidades previstas em lei',
     "art. 2º":
-      'Art. 2º O protocolo "Não é Não" será implementado no ambiente de casas noturnas e de boates, em espetáculos musicais realizados em locais fechados e em shows, com venda de bebida alcoólica',
+      'Art. 2º O protocolo "Não é Não" será implementado no ambiente de casas noturnas e de boates, em espetáculos musicais realizados em locais fechados e em shows, com venda de bebida alcoólica … O disposto nesta Lei não se aplica a cultos nem a outros eventos realizados em locais de natureza religiosa',
     "art. 6º, I":
       'Art. 6º São deveres dos estabelecimentos referidos no caput dos arts. 2º e 9º desta Lei: I - assegurar que na sua equipe tenha pelo menos uma pessoa qualificada para atender ao protocolo "Não é Não"',
     "art. 6º, II":

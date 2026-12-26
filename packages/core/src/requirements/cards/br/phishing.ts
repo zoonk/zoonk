@@ -166,8 +166,8 @@ export const brPhishing: Requirement = {
       { article: "art. 1º e art. 3º, VI, a", text: CMN_4893.id },
     ],
     words: {
-      en: "Data protection law asks every company to protect the personal data it keeps, without ordering this training. The data protection agency suggests it, to small companies too. Banks and other companies the Central Bank authorizes have a rule of their own that orders it.",
-      pt: "A LGPD pede que toda empresa proteja os dados pessoais que guarda, sem obrigar este treinamento. A ANPD sugere que ele aconteça, também nas empresas pequenas. Bancos e outras instituições autorizadas pelo Banco Central têm uma norma própria, que obriga.",
+      en: "Data protection law asks every company to protect the personal data it keeps, without ordering this training. The data protection agency suggests it, to small companies too. Banks and other lenders have a rule of their own that orders it.",
+      pt: "A LGPD pede que toda empresa proteja os dados pessoais que guarda, sem obrigar este treinamento. A ANPD sugere que ele aconteça, também nas empresas pequenas. Bancos e outras instituições financeiras têm uma norma própria, que obriga.",
     },
   },
 };

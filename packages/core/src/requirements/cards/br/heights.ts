@@ -79,7 +79,11 @@ export const brHeights: LawWithoutCourse = {
   before: [NR_TECHNICAL_LEAD_FIRST],
   changes: [
     {
-      from: [{ article: "art. 8º", text: ORDINANCE_1259.id }, source("35.4.5")],
+      from: [
+        { article: "art. 8º", text: ORDINANCE_1259.id },
+        source("35.4.5"),
+        source("publicação"),
+      ],
       inLessons: false,
       means: {
         en: "Whoever took the first NR-35 training on a screen has to take it again in person, or make up the missing hours, until this day.",

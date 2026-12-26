@@ -127,7 +127,7 @@ export const RDC_36: OfficialText = {
 export const RDC_52: OfficialText = {
   articles: {
     "art. 2º":
-      "Aplica-se aos serviços de alimentação que realizam algumas das seguintes atividades: manipulação, preparação, fracionamento, armazenamento, distribuição, transporte, exposição à venda e entrega de alimentos preparados ao consumo, tais como cantinas, bufês, comissarias, confeitarias, cozinhas industriais, cozinhas institucionais, unidades de alimentação e nutrição dos serviços de saúde, delicatéssens, lanchonetes, padarias, pastelarias, restaurantes, rotisserias e congêneres",
+      "Aplica-se aos serviços de alimentação que realizam algumas das seguintes atividades: manipulação, preparação, fracionamento, armazenamento, distribuição, transporte, exposição à venda e entrega de alimentos preparados ao consumo, tais como cantinas, bufês, comissarias, confeitarias, cozinhas industriais, cozinhas institucionais, unidades de alimentação e nutrição dos serviços de saúde, delicatéssens, lanchonetes, padarias, pastelarias, restaurantes, rotisserias e congêneres … Excluem-se deste Regulamento os lactários, as unidades de Terapia de Nutrição Enteral - TNE, os bancos de leite humano e os estabelecimentos industriais",
   },
   id: "rdc-52",
   name: "RDC 52",

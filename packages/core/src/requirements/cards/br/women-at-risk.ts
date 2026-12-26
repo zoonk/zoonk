@@ -175,8 +175,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
   who: {
     from: [law("art. 1º"), decree("art. 3º, II"), national("art. 2º")],
     words: {
-      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol. Other states can have laws of their own, and we haven’t read them.",
-      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica. Outros estados podem ter leis próprias, e não lemos essas leis.",
+      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol, except religious events. Other states can have laws of their own, and we haven’t read them.",
+      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica, menos eventos religiosos. Outros estados podem ter leis próprias, e não lemos essas leis.",
     },
   },
 });

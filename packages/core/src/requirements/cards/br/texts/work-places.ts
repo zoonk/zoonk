@@ -8,6 +8,8 @@ export const NR_17: OfficialText = {
       "17.5.4 Na movimentação e no transporte manual não eventual de cargas, devem ser adotadas uma ou mais das seguintes medidas de prevenção: … a) implantar meios técnicos facilitadores",
     "17.5.5":
       "17.5.5 Todo trabalhador designado para o transporte manual não eventual de cargas deve receber orientação quanto aos métodos de levantamento, carregamento e deposição de cargas",
+    "17.5.6":
+      "capítulo 17.5 Levantamento, transporte e descarga individual de cargas desta NR não se aplica a levantamento, transporte e movimentação de pessoas",
   },
   id: "nr-17",
   name: "NR-17",
@@ -100,8 +102,9 @@ export const NR_20: OfficialText = {
       "20.4.1 Para efeito desta NR, as instalações são divididas em classes, conforme Tabela 1. … a.1 - postos de serviço com inflamáveis e/ou líquidos combustíveis … b.1 - gases inflamáveis: acima de 2 ton até 60 ton … b.2 - líquidos inflamáveis e/ou combustíveis: acima de 10 m³ até 5.000 m³",
     "anexo I, a": "a) Curso de Iniciação sobre Inflamáveis e Combustíveis Carga horária: 3 horas",
     "anexo I, tabela 1":
-      "Tabela 1 - Critérios para Capacitação … Curso Básico (4 horas) … Manutenção e inspeção … Operação e atendimento",
-    "anexo I, tabela 2": "Tabela 2 - Critérios para Atualização",
+      "Tabela 1 - Critérios para Capacitação … Específica, pontual e de curta duração Curso Básico (4 horas) Curso Básico (6 horas) Curso Básico (8 horas) … Manutenção e inspeção Curso Intermediário (12 horas) Curso Intermediário (14 horas) Curso Intermediário (16 horas) … Operação e atendimento a emergências Curso Intermediário (12 horas) Curso Avançado I (20 horas) Curso Avançado II (32 horas)",
+    "anexo I, tabela 2":
+      "Tabela 2 - Critérios para Atualização … Básico Trienal 4 horas … Classe I Classe II Classe III Intermediário 4 horas Trienal Bienal Bienal … Avançado I Bienal 4 horas … Avançado II Anual 4 horas",
     "anexo II, 1 e 1.1":
       "1. As instalações que desenvolvem atividades de manuseio, armazenamento, manipulação e transporte com gases inflamáveis acima de 1 (uma) tonelada até 2 (duas) toneladas e de líquidos inflamáveis e/ou combustíveis acima de 1 m³ (um metro cúbico) até 10 m³ (dez metros cúbicos) … 1.1 O empregador deve treinar, no mínimo, três trabalhadores da instalação que estejam diretamente envolvidos com inflamáveis e/ou líquidos combustíveis, no curso básico previsto no Anexo I",
     "anexo II, 2 e 2.1":

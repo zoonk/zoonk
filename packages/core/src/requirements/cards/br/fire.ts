@@ -106,8 +106,8 @@ export const brFire: LawWithoutCourse = describeLaw({
           minutes: BRIGADE_MINUTES,
           round: "first",
           words: {
-            en: "Buildings with more risk need a longer course.",
-            pt: "Prédios com mais risco pedem um curso mais longo.",
+            en: "1 hour of theory, 2 of practice with fire and 1 of first aid. Buildings with more risk need a longer course.",
+            pt: "1 hora de teoria, 2 de prática contra incêndio e 1 de primeiros socorros. Prédios com mais risco pedem um curso mais longo.",
           },
         },
         { kind: "notRead" },

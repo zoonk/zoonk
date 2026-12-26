@@ -281,11 +281,13 @@ export const brCipa: Requirement = {
       source("5.4.1, Quadro I"),
       source("5.4.13 e 5.4.13.1"),
       source("5.8.1"),
+      source("5.7.4.2"),
+      source("5.7.4.3 e 5.7.4.4"),
       source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I"),
     ],
     words: {
-      en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. One with fewer names a representative instead, unless a safety team (SESMT) already looks after it. A company that works at its clients’, such as a cleaning company, counts everybody in the state. Whoever sends 5 or more people to a client’s workplace names one there too, and trains by the client’s grade. Construction sites have rules of their own.",
-      pt: "Um local tem CIPA a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Com menos gente, a empresa nomeia um representante, a não ser que um SESMT já atenda o local. Uma empresa que trabalha nos clientes, como uma de limpeza, conta todo mundo do estado. Quem presta serviço com 5 ou mais pessoas no local de um cliente também nomeia, e treina pelo grau de risco do cliente. Canteiros de obras têm regras próprias.",
+      en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. One with fewer names a representative instead, unless a safety team (SESMT) already looks after it. An owner registered as MEI doesn’t have to name one, and people on the SESMT don’t take this training. A company that works at its clients’, such as a cleaning company, counts everybody in the state. Whoever sends 5 or more people to a client’s workplace names one there too, and trains by the client’s grade. Construction sites have rules of their own.",
+      pt: "Um local tem CIPA a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Com menos gente, a empresa nomeia um representante, a não ser que um SESMT já atenda o local. MEI não precisa nomear, e quem é do SESMT não faz esse treinamento. Uma empresa que trabalha nos clientes, como uma de limpeza, conta todo mundo do estado. Quem presta serviço com 5 ou mais pessoas no local de um cliente também nomeia, e treina pelo grau de risco do cliente. Canteiros de obras têm regras próprias.",
     },
   },
 };
