@@ -128,8 +128,19 @@ export function listPossibleFacts(
   workplace: string | null,
 ): RequirementFacts[] {
   const cities = findCities(`${company.city ?? ""} ${workplace ?? ""}`);
-  const places = [company, ...cities.map((city) => ({ ...company, city, region: null }))];
-  return places.map((place) => toRequirementFacts(place));
+  const there = cities.map((city) => toRequirementFacts({ ...company, city, region: null }));
+
+  return [
+    toRequirementFacts(company),
+    // Where they work is known, whatever the company said of that city.
+    ...there.map(({ place, ...facts }) => ({
+      ...facts,
+      place: {
+        ...place,
+        cities: { ...place.cities, ...(place.city && { [place.city]: "all" as const }) },
+      },
+    })),
+  ];
 }
 
 /**

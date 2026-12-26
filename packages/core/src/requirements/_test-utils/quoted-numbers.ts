@@ -30,7 +30,7 @@ const SPELLED: Readonly<Record<number, string>> = {
   500: "quinientos quinhentos",
   5000: "fünftausend",
   50_000: "fünfzigtausend",
-  6: "six seis sechs",
+  6: "six sixth seis sechs",
   60: "sixty sesenta sessenta soixante sechzig",
   7: "seven siete sete sept sieben",
   8: "eight ocho oito huit acht",

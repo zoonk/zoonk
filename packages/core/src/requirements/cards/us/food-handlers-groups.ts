@@ -17,23 +17,44 @@ export const foodHandlerGroups: LawGroup[] = [
       },
       NOT_READ,
     ],
+    except: [
+      {
+        for: { is: { isGroceryStore: true }, places: [CALIFORNIA] },
+        from: [{ article: "(e)", text: CA_FOOD.id }],
+        words: {
+          en: "California’s grocery and convenience stores",
+          es: "Los supermercados y tiendas de conveniencia de California",
+        },
+      },
+      {
+        for: { is: { sellsOnlyPackagedFood: true }, places: [TEXAS, WASHINGTON_STATE] },
+        from: [
+          { article: "exempt from food handler training", text: TX_FOOD_ANSWERS.id },
+          { article: "69.06.010, unpackaged", text: WA_FOOD.id },
+        ],
+        words: {
+          en: "Places in Texas and Washington State with only packaged food",
+          es: "Lugares de Texas y del estado de Washington con comida solo empacada",
+        },
+      },
+    ],
     first: [
       {
-        countedFrom: "newRole",
+        countedFrom: "firstDay",
         for: { places: [FLORIDA] },
         from: [{ article: "(5)", text: FL_FOOD.id }],
         kind: "says",
         limits: [{ days: 60 }],
       },
       {
-        countedFrom: "newRole",
+        countedFrom: "firstDay",
         for: { places: [WASHINGTON_STATE] },
         from: [{ article: "69.06.050", text: WA_FOOD.id }],
         kind: "says",
         limits: [{ days: 14 }],
       },
       {
-        countedFrom: "newRole",
+        countedFrom: "firstDay",
         from: [
           { article: "(a)(1)", text: CA_FOOD.id },
           { article: "Training for food handlers", text: IL_FOOD.id },
@@ -84,27 +105,49 @@ export const foodHandlerGroups: LawGroup[] = [
       NOT_READ,
     ],
     id: "handlers",
-    lasts: [silent(CA_FOOD, FL_FOOD, TX_FOOD)],
+    lasts: [
+      { for: { places: [CALIFORNIA, FLORIDA, TEXAS] }, ...silent(CA_FOOD, FL_FOOD, TX_FOOD) },
+      NOT_READ,
+    ],
     reaches: [{ does: ["food"] }],
     starts: [NOT_READ],
-    who: { en: "Whoever makes, serves or stores food", es: "Quien prepara, sirve o guarda comida" },
+    who: {
+      en: "Whoever makes, serves, displays or stores food",
+      es: "Quien prepara, sirve, exhibe o guarda comida",
+    },
   },
   {
     again: [NOT_READ],
+    except: [
+      {
+        for: { is: { sellsOnlyPackagedFood: true }, places: [CALIFORNIA, TEXAS] },
+        from: [
+          { article: "(a)", text: CA_FOOD_MANAGER.id },
+          { article: "(c)", text: TX_FOOD.id },
+        ],
+        words: {
+          en: "Places in California and Texas with only packaged food. In Texas the inspector decides it",
+          es: "Lugares de California y Texas con comida solo empacada. En Texas lo decide el inspector",
+        },
+      },
+    ],
     first: [
       {
-        countedFrom: "newRole",
+        countedFrom: "event",
         for: { places: [CALIFORNIA] },
-        from: [{ article: "(e)", text: CA_FOOD_MANAGER.id }],
+        from: [
+          { article: "(e)", text: CA_FOOD_MANAGER.id },
+          { article: "(a)", text: CA_FOOD_MANAGER.id },
+        ],
         kind: "says",
-        limits: [{ days: 60 }],
+        limits: [],
         words: {
-          en: "It counts from the day you open, change owners or lose the one who had it. One person for each place is enough.",
-          es: "Cuenta desde el día en que abres, cambias de dueño o pierdes a quien lo tenía. Basta una persona por lugar.",
+          en: "Within 60 days of opening, changing owners or losing the person who had it. One person for each place is enough, and they needn’t be there all day.",
+          es: "En 60 días desde que abres, cambias de dueño o pierdes a quien lo tenía. Basta una persona por lugar, y no tiene que estar todo el día.",
         },
       },
       {
-        countedFrom: "newRole",
+        countedFrom: "firstDay",
         for: { places: [FLORIDA] },
         from: [{ article: "509.039", text: FL_FOOD_MANAGER.id }],
         kind: "says",

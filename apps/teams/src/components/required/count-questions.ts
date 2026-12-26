@@ -7,11 +7,20 @@ export function useCountQuestions(): Record<Count, { detail?: string; question: 
 
   const withSameOwner = t({
     description: "Under a question about how many people work in a company's warehouses.",
-    message: "With other companies of the same owner.",
+    message:
+      "Add other companies of the same owner. Leave out drivers who only come and go, and whoever has no number to reach, such as boxes an hour.",
   });
 
   return {
     company: { question: t("How many people work there?") },
+    countedInCalifornia: {
+      question: t({
+        description:
+          "A question to a small company in California, whose law counts everybody who works there, paid or not.",
+        message:
+          "How many people is it, with the contractors you use regularly, volunteers and unpaid interns?",
+      }),
+    },
     countedInSpain: {
       detail: t({
         description: "Under a question to a company in Spain about how many people its law counts.",
@@ -61,6 +70,12 @@ export function useCountQuestions(): Record<Count, { detail?: string; question: 
         description:
           "A question to a company in France, whose fire rules count customers and visitors beside its own people.",
         message: "At its fullest, how many people are in your place, customers too?",
+      }),
+    },
+    restaurantSeats: {
+      question: t({
+        description: "A question to a restaurant in Massachusetts.",
+        message: "How many people can sit down to eat at your biggest place?",
       }),
     },
     screensInPlace: {

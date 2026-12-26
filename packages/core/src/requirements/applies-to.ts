@@ -36,6 +36,7 @@ export type RequirementFacts = {
 /** What a number of the company's own says of the number a law asks for. */
 const COUNT_BOUNDS: Record<Count, "apart" | "beyond" | "within"> = {
   company: "within",
+  countedInCalifornia: "beyond",
   countedInSpain: "beyond",
   hotelRooms: "apart",
   inState: "within",
@@ -43,6 +44,7 @@ const COUNT_BOUNDS: Record<Count, "apart" | "beyond" | "within"> = {
   inWorkplaceAtOnce: "within",
   peopleWithContractors: "beyond",
   peopleWithVisitors: "apart",
+  restaurantSeats: "apart",
   screensInPlace: "apart",
   shopStaffInState: "within",
   warehouseStaffInPlace: "apart",

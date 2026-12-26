@@ -23,6 +23,7 @@ const NEW_YORK_SHOP: RequirementFacts = {
   counts: { company: 148, shopStaffInState: 148 },
   does: { ...NOTHING, forklifts: true, retail: true },
   is: {
+    coveredByCcpa: false,
     handlesHealthRecords: false,
     hasExtinguishers: true,
     hasSafetyCommittee: false,
@@ -309,6 +310,7 @@ describe("a law we have no course for", () => {
   const spain = { place: { country: "ES" } };
   const california = { place: { country: "US", region: "CA" } };
   const texas = { place: { country: "US", region: "TX" } };
+  const cooks = { isGroceryStore: false, sellsOnlyPackagedFood: false };
   const ohio = { place: { country: "US", region: "OH" } };
 
   it.each<[string, string, RequirementFacts, string]>([
@@ -331,11 +333,22 @@ describe("a law we have no course for", () => {
     [
       "4 people in California, contractors too",
       "us-harassment-california",
-      { ...california, counts: { company: 4, peopleWithContractors: 4 } },
+      { ...california, counts: { company: 4, countedInCalifornia: 4 } },
       "no",
     ],
-    ["a cafe in California", "us-food-handlers", { ...california, does: only("food") }, "yes"],
-    ["a cafe in Texas", "us-food-handlers", { ...texas, does: only("food") }, "yes"],
+    [
+      "a cafe in California",
+      "us-food-handlers",
+      { ...california, does: only("food"), is: cooks },
+      "yes",
+    ],
+    ["a cafe in Texas", "us-food-handlers", { ...texas, does: only("food"), is: cooks }, "yes"],
+    [
+      "a gas station in Texas with only packaged food",
+      "us-food-handlers",
+      { ...texas, does: only("food"), is: { sellsOnlyPackagedFood: true } },
+      "no",
+    ],
     // We haven't read Ohio's own rules, so nobody there is told that one asks, nor that none does.
     ["a cafe in Ohio", "us-food-other-states", { ...ohio, does: only("food") }, "maybe"],
     ["an office in Ohio", "us-food-other-states", { ...ohio, does: only("office") }, "no"],

@@ -5,6 +5,7 @@ import { getRegionName } from "@/lib/regions";
 import {
   COMPANY_FACTS,
   type CompanyFact,
+  type Count,
   type LawGroup,
   type RequirementCondition,
   type RequirementPlace,
@@ -78,8 +79,8 @@ function useCompanyNames(): Record<CompanyFact, string> {
   const t = useExtracted();
 
   return {
-    billsElectronically: t("Health care that bills insurers by computer"),
     coveredByCcpa: t("Companies under California’s privacy law"),
+    dealsWithInsurersOnline: t("Health care that deals with insurers by computer"),
     drinksThere: t("Places where people drink alcohol"),
     endedContracts: t("Companies with fixed-term contracts that ended"),
     followsSafetyProgram: t("Companies that follow a safety program"),
@@ -115,6 +116,8 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
       message: "A workplace’s first CIPA",
     }),
+    isGroceryStore: t("Grocery and convenience stores"),
+    keepsHealthInformation: t("Companies that keep people’s health information"),
     keepsMassachusettsData: t("Companies that keep card or ID numbers of people in Massachusetts"),
     largeUkOrganization: t("Large companies"),
     needsFirstAiders: t("Companies that need first-aiders"),
@@ -124,7 +127,9 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "The CQC checks clinics, dentists and care homes in England.",
       message: "Providers registered with the CQC",
     }),
+    screensForInfections: t("Dentists and specialists who send on whoever may be contagious"),
     sellsAlcoholAtNight: t("Shops that sell alcohol at night"),
+    sellsOnlyPackagedFood: t("Places with only packaged food"),
     takesCards: t("Companies that take cards"),
     usesHiringAi: t("Companies that hire with AI"),
   };
@@ -142,6 +147,22 @@ export function useConditionWords(): (
   const work = useWorkWords();
   const later = useWorkWords({ place: "inside" });
 
+  const fromOf = (of: Count, min: number): string => {
+    const values = { count: min };
+
+    if (of === "hotelRooms") {
+      return t("From {count, number} rooms", values);
+    }
+
+    if (of === "restaurantSeats") {
+      return t("From {count, number} seats", values);
+    }
+
+    return of === "screensInPlace"
+      ? t("From {count, number} screens", values)
+      : t("From {count, number} people", values);
+  };
+
   return ({ count, does, groups: only, is = {}, places }, groups = []) => {
     const named = groups.filter(({ id }) => only?.includes(id));
 
@@ -158,7 +179,7 @@ export function useConditionWords(): (
         .join(", "),
       other?.map((activity, index) => (index === 0 ? work : later)[activity]).join(", "),
       named.map(({ who }) => readWords(who, locale)).join(", "),
-      count?.min && t("From {count, number} people", { count: count.min }),
+      count?.min && fromOf(count.of, count.min),
       count?.max && t("Up to {count, number} people", { count: count.max }),
     ]
       .filter(Boolean)

@@ -193,12 +193,13 @@ export const usHeat: LawWithoutCourse = describeLaw({
   who: {
     from: [
       { article: "(a)(1)", text: CA_HEAT_INDOORS.id },
+      { article: "(a)(1)(C)", text: CA_HEAT_INDOORS.id },
       { article: "(h)(1)", text: CA_HEAT_OUTDOORS.id },
       { article: "(1)", text: WA_HEAT.id },
     ],
     words: {
-      en: "Companies whose people work outdoors in the heat. In California also indoors, such as a kitchen or a warehouse that gets to 82 °F. Less than 15 minutes an hour under 95 °F doesn’t count.",
-      es: "Empresas cuyo personal trabaja al aire libre con calor. En California también bajo techo, como una cocina o un almacén que llega a 82 °F. Menos de 15 minutos por hora a menos de 95 °F no cuenta.",
+      en: "Companies whose people work outdoors in the heat. In California also indoors, such as a kitchen or a warehouse that gets to 82 °F. Indoors, less than 15 minutes an hour under 95 °F doesn’t count, except in a vehicle without air conditioning or while loading or unloading a container.",
+      es: "Empresas cuyo personal trabaja al aire libre con calor. En California también bajo techo, como una cocina o un almacén que llega a 82 °F. Bajo techo, menos de 15 minutos por hora a menos de 95 °F no cuenta, salvo en un vehículo sin aire acondicionado o al cargar o descargar un contenedor.",
     },
   },
 });

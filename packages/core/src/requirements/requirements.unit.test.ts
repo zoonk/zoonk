@@ -376,7 +376,7 @@ describe(decideReach, () => {
       "us-work-violence-california",
       {
         counts: { inWorkplaceAtOnce: 4 },
-        does: { healthCare: false },
+        does: { healthCare: false, shelterOrJail: false },
         is: { followsSafetyProgram: true, openToPublic: true },
         place: { country: "US", region: "CA" },
       },

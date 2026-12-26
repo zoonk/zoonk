@@ -15,7 +15,7 @@ const shared = {
   from: [source("(a)(1)")],
   holds: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
   lasts: [{ from: [source("(a)(1)")], kind: "says", minutes: HOUR }],
-  reaches: [{ count: { min: 5, of: "peopleWithContractors" } }],
+  reaches: [{ count: { min: 5, of: "countedInCalifornia" } }],
   starts: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
 } satisfies Partial<LawGroup>;
 
@@ -59,7 +59,7 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
       },
     },
   ],
-  asksMore: { kind: "silent", read: [CA_HARASSMENT.id] },
+  asksMore: { kind: "notRead" },
   before: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
   cost: [
     {
@@ -115,11 +115,11 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
   name: { en: "Harassment at work, California", es: "Acoso en el trabajo, California" },
   online: [
     {
-      from: [source("(i)"), source("(k)")],
+      from: [source("(a)(1), who teaches"), source("(i)"), source("(k)")],
       kind: "says",
       words: {
-        en: "Yes, when it asks questions along the way. The state has free courses of its own, in English, Spanish and other languages.",
-        es: "Sí, si hace preguntas en el camino. El estado tiene cursos gratuitos, en español, inglés y otros idiomas.",
+        en: "Yes, when it asks questions along the way and comes from somebody who knows how to prevent harassment, discrimination and retaliation. The state has free courses of its own, in English, Spanish and other languages.",
+        es: "Sí, si hace preguntas en el camino y la da alguien que sabe cómo prevenir el acoso, la discriminación y las represalias. El estado tiene cursos gratuitos, en español, inglés y otros idiomas.",
       },
     },
   ],
@@ -152,10 +152,16 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
   subject: "harassment",
   texts: [CA_HARASSMENT, CA_HARASSMENT_ANSWERS],
   who: {
-    from: [source("(h)(1)")],
+    from: [
+      source("(h)(1)"),
+      {
+        article: "independent contractors, volunteers, and unpaid interns",
+        text: CA_HARASSMENT_ANSWERS.id,
+      },
+    ],
     words: {
-      en: "Every company with 5 people or more, counting the contractors it regularly works with.",
-      es: "Toda empresa con 5 personas o más, contando a los contratistas con los que trabaja de forma regular.",
+      en: "Every company with 5 people or more, counting the contractors it regularly works with, volunteers and unpaid interns.",
+      es: "Toda empresa con 5 personas o más, contando a los contratistas con los que trabaja de forma regular, voluntarios y practicantes sin sueldo.",
     },
   },
 });

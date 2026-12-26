@@ -7,17 +7,19 @@ function useAmericanQuestions() {
   const t = useExtracted();
 
   return {
-    billsElectronically: {
-      question: t({
-        description: "A question to a clinic or another health care company in the United States.",
-        message: "Do you, or somebody for you, send bills to health insurers by computer?",
-      }),
-    },
     coveredByCcpa: {
       question: t({
         description:
           "A question to a company in the United States, whichever its state, about California's privacy law.",
         message: "Do you do business in California, and does its privacy law, the CCPA, cover you?",
+      }),
+    },
+    dealsWithInsurersOnline: {
+      question: t({
+        description:
+          "A question to a clinic, a pharmacy or another health care company in the United States.",
+        message:
+          "Do you, or somebody for you, bill health insurers by computer, or check with them if a patient is covered?",
       }),
     },
     followsSafetyProgram: {
@@ -36,7 +38,8 @@ function useAmericanQuestions() {
     handlesHealthRecords: {
       question: t({
         description: "A question to a company that isn't a clinic or a hospital.",
-        message: "Do you handle people’s health records for a clinic, a hospital or an insurer?",
+        message:
+          "Are you a health insurer, or do you handle people’s health records for one, for a clinic or for a hospital?",
       }),
     },
     hasExtinguishers: {
@@ -50,7 +53,7 @@ function useAmericanQuestions() {
         description:
           "A question to a hotel, a shop or a cleaning or security company in Washington State.",
         message:
-          "Does a cleaner, a guard, a housekeeper or room service work with nobody close by, half the time or more?",
+          "Does a cleaner, a guard, a housekeeper or room service ever work where two coworkers couldn’t come right away without being called, or alone half the time or more?",
       }),
     },
     hasSafetyCommittee: {
@@ -64,7 +67,7 @@ function useAmericanQuestions() {
         description:
           "A question to a company in the United States. No means somebody there has to know first aid.",
         message:
-          "Is there a clinic or hospital close by that would treat anybody who gets hurt at work?",
+          "Is there an infirmary, a clinic or a hospital close by that would treat anybody who gets hurt at work?",
       }),
     },
     hospitalOrHomeCare: {
@@ -75,7 +78,24 @@ function useAmericanQuestions() {
       question: t({
         description: "A question to a health care company in California.",
         message:
-          "Do patients stay overnight, or do you care for people at home, run ambulances or treat addiction?",
+          "Do patients stay overnight, or do you care for people at home, drive patients, treat addiction or treat people in jail?",
+      }),
+    },
+    isGroceryStore: {
+      question: t({
+        description: "A question to a company in California that sells food.",
+        message: "Are you a grocery store or a convenience store?",
+      }),
+    },
+    keepsHealthInformation: {
+      detail: t({
+        description: "Under a question to a company in Texas about people's health information.",
+        message: "A site or an app counts too. Files on your own staff don’t.",
+      }),
+      question: t({
+        description:
+          "A question to a company in Texas, whose privacy law covers more than clinics.",
+        message: "Do you keep or use information about people’s health for your work?",
       }),
     },
     keepsMassachusettsData: {
@@ -83,7 +103,7 @@ function useAmericanQuestions() {
         description:
           "A question to a company in the United States, whichever its state, about a law of Massachusetts.",
         message:
-          "Do you keep the card, bank account, driver’s license or Social Security number of anybody who lives in Massachusetts?",
+          "Do you keep or handle the name of anybody who lives in Massachusetts together with their card, bank account, driver’s license, state ID or Social Security number?",
       }),
     },
     openToPublic: {
@@ -97,6 +117,26 @@ function useAmericanQuestions() {
         description:
           "A question to a company in Washington, D.C., where the law allows a lower wage for people who get tips.",
         message: "Do you pay anybody the lower wage for people who get tips?",
+      }),
+    },
+    screensForInfections: {
+      detail: t({
+        description:
+          "Under a question to a dentist or a specialist in California. All of it has to be true for the rule to leave them out.",
+        message:
+          "Say yes only if your written safety program says how you check patients first, and your people are trained in it.",
+      }),
+      question: t({
+        description:
+          "A question to a health care company in California about tuberculosis, flu and the like.",
+        message:
+          "Are you a dentist or a specialist who sends elsewhere any patient who may have an illness that travels by air?",
+      }),
+    },
+    sellsOnlyPackagedFood: {
+      question: t({
+        description: "A question to a company in the United States that sells food.",
+        message: "Does all the food you sell come already packaged by somebody else?",
       }),
     },
     takesCards: {

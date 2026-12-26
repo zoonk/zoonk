@@ -48,12 +48,6 @@ const activitySchema = z.enum(ACTIVITIES);
 
 const factQuestions = [
   z.object({ city: z.string(), kind: z.literal("city") }),
-  z.object({
-    /** What the question says a law counts from today, where it moves every so often. */
-    amount: z.int().nullable().optional(),
-    fact: factSchema,
-    kind: z.literal("is"),
-  }),
   z.object({ kind: z.literal("count"), of: countSchema }),
   z.object({ country: z.string(), kind: z.literal("region") }),
   z.object({ kind: z.literal("riskGrade") }),
@@ -61,6 +55,7 @@ const factQuestions = [
 
 const missingSchema = z.discriminatedUnion("kind", [
   z.object({ activity: activitySchema, kind: z.literal("does") }),
+  z.object({ fact: factSchema, kind: z.literal("is") }),
   ...factQuestions,
 ]) satisfies z.ZodType<MissingFact>;
 
@@ -69,6 +64,12 @@ const aboutSchema = z.enum(["more", "tasks", "workplaces"]);
 
 const questionSchema = z.discriminatedUnion("kind", [
   z.object({ about: aboutSchema, kind: z.literal("does"), options: z.array(activitySchema) }),
+  z.object({
+    /** What the question says a law counts from today, where it moves every so often. */
+    amount: z.int().nullable().optional(),
+    fact: factSchema,
+    kind: z.literal("is"),
+  }),
   ...factQuestions,
 ]) satisfies z.ZodType<LawQuestion>;
 

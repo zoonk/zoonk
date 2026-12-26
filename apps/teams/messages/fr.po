@@ -2089,13 +2089,68 @@ msgid "you@company.com"
 msgstr "toi@entreprise.com"
 
 #: src/components/company/work-words.ts
+msgctxt "N1DIcS"
+msgid "{place, select, inside {a call center} other {A call center}}"
+msgstr "{place, select, inside {un centre d’appels} other {Un centre d’appels}}"
+
+#: src/components/company/work-words.ts
+msgctxt "RDVkFT"
+msgid "{place, select, inside {a school or daycare} other {A school or daycare}}"
+msgstr "{place, select, inside {une école ou une crèche} other {Une école ou une crèche}}"
+
+#: src/components/company/work-words.ts
+msgctxt "PkX7m1"
+msgid "{place, select, inside {a clinic, dentist, pharmacy, lab or care home} other {A clinic, dentist, pharmacy, lab or care home}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "0rmrLT"
+msgid "{place, select, inside {a hotel, a motel or homes rented by the night} other {A hotel, a motel or homes rented by the night}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "jhsvu9"
+msgid "{place, select, inside {a nightclub, or shows with drinks} other {A nightclub, or shows with drinks}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "ILNlSb"
+msgid "{place, select, inside {an office} other {An office}}"
+msgstr "{place, select, inside {un bureau} other {Un bureau}}"
+
+#: src/components/company/work-words.ts
+msgctxt "dtVXlf"
+msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
+msgstr "{place, select, inside {un restaurant ou un bar} other {Un restaurant ou un bar}}"
+
+#: src/components/company/work-words.ts
+msgctxt "l5OMWq"
+msgid "{place, select, inside {a shop, cleaning or guarding it too} other {A shop, cleaning or guarding it too}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "8XhbeJ"
+msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
+msgstr "{place, select, inside {un magasin en libre-service avec caisses} other {Un magasin en libre-service avec caisses}}"
+
+#: src/components/company/work-words.ts
+msgctxt "cJ_E6c"
+msgid "{place, select, inside {a homeless shelter, a jail or drug treatment} other {A homeless shelter, a jail or drug treatment}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "wSfw4t"
+msgid "{place, select, inside {a warehouse or a delivery hub} other {A warehouse or a delivery hub}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "hssd-p"
 msgid "{place, select, inside {accounting, tax advice or selling homes} other {Accounting, tax advice or selling homes}}"
 msgstr "{place, select, inside {comptabilité, conseil fiscal ou vente de logements} other {Comptabilité, conseil fiscal ou vente de logements}}"
 
 #: src/components/company/work-words.ts
-msgctxt "RgQ5Nh"
-msgid "{place, select, inside {serving or selling alcohol} other {Serving or selling alcohol}}"
+msgctxt "KGQcfO"
+msgid "{place, select, inside {serving or selling alcohol, or checking age for it} other {Serving or selling alcohol, or checking age for it}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -2109,19 +2164,9 @@ msgid "{place, select, inside {building, repairing or painting buildings} other 
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "N1DIcS"
-msgid "{place, select, inside {a call center} other {A call center}}"
-msgstr "{place, select, inside {un centre d’appels} other {Un centre d’appels}}"
-
-#: src/components/company/work-words.ts
 msgctxt "alBr5n"
 msgid "{place, select, inside {using strong cleaners, paint or other chemicals} other {Using strong cleaners, paint or other chemicals}}"
 msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "RDVkFT"
-msgid "{place, select, inside {a school or daycare} other {A school or daycare}}"
-msgstr "{place, select, inside {une école ou une crèche} other {Une école ou une crèche}}"
 
 #: src/components/company/work-words.ts
 msgctxt "an5kbO"
@@ -2154,8 +2199,8 @@ msgid "{place, select, inside {handling things that burn easily: fuel, solvents,
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "eCwKT3"
-msgid "{place, select, inside {making, serving or storing food} other {Making, serving or storing food}}"
+msgctxt "JiaXQW"
+msgid "{place, select, inside {making, serving, displaying or storing food} other {Making, serving, displaying or storing food}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -2174,11 +2219,6 @@ msgid "{place, select, inside {guarding a place} other {Guarding a place}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "7kqij3"
-msgid "{place, select, inside {a clinic, dentist, lab or care home} other {A clinic, dentist, lab or care home}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
 msgctxt "mZ-awV"
 msgid "{place, select, inside {working in the heat, a hot kitchen too} other {Working in the heat, a hot kitchen too}}"
 msgstr ""
@@ -2187,11 +2227,6 @@ msgstr ""
 msgctxt "FXXpf_"
 msgid "{place, select, inside {working more than 2 meters up} other {Working more than 2 meters up}}"
 msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "jbOh-t"
-msgid "{place, select, inside {a hotel or motel} other {A hotel or motel}}"
-msgstr "{place, select, inside {un hôtel ou un motel} other {Un hôtel ou un motel}}"
 
 #: src/components/company/work-words.ts
 msgctxt "AqyFgo"
@@ -2204,24 +2239,14 @@ msgid "{place, select, inside {working on a screen for more than 4 hours in a ro
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "O_-RFu"
-msgid "{place, select, inside {working in noise so loud they raise their voice to each other} other {Working in noise so loud they raise their voice to each other}}"
+msgctxt "x-jigT"
+msgid "{place, select, inside {working in loud noise: 85 decibels, or having to raise their voice} other {Working in loud noise: 85 decibels, or having to raise their voice}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "zVRIqx"
 msgid "{place, select, inside {cleaning or repairing machines, or running them} other {Cleaning or repairing machines, or running them}}"
 msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "jhsvu9"
-msgid "{place, select, inside {a nightclub, or shows with drinks} other {A nightclub, or shows with drinks}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "ILNlSb"
-msgid "{place, select, inside {an office} other {An office}}"
-msgstr "{place, select, inside {un bureau} other {Un bureau}}"
 
 #: src/components/company/work-words.ts
 msgctxt "Zjn6Yk"
@@ -2244,24 +2269,14 @@ msgid "{place, select, inside {wearing a respirator} other {Wearing a respirator
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "dtVXlf"
-msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
-msgstr "{place, select, inside {un restaurant ou un bar} other {Un restaurant ou un bar}}"
-
-#: src/components/company/work-words.ts
-msgctxt "l5OMWq"
-msgid "{place, select, inside {a shop, cleaning or guarding it too} other {A shop, cleaning or guarding it too}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
 msgctxt "b0fO_L"
 msgid "{place, select, inside {working on a computer for a big part of the day} other {Working on a computer for a big part of the day}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "8XhbeJ"
-msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
-msgstr "{place, select, inside {un magasin en libre-service avec caisses} other {Un magasin en libre-service avec caisses}}"
+msgctxt "IfkLkC"
+msgid "{place, select, inside {working beside tons of dangerous chemicals, such as ammonia for cold storage} other {Working beside tons of dangerous chemicals, such as ammonia for cold storage}}"
+msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "NZH3Fe"
@@ -2282,11 +2297,6 @@ msgstr ""
 msgctxt "AqYyug"
 msgid "{place, select, inside {working with tools or vehicles that shake them} other {Working with tools or vehicles that shake them}}"
 msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "vKHFW6"
-msgid "{place, select, inside {a warehouse} other {A warehouse}}"
-msgstr "{place, select, inside {un entrepôt} other {Un entrepôt}}"
 
 #. A question to a company, over a list such as a shop, a warehouse, driving forklifts and making food.
 #: src/components/company/work-words.ts
@@ -4916,14 +4926,14 @@ msgid "Wales"
 msgstr "Pays de Galles"
 
 #: src/components/laws/law-words.ts
-msgctxt "7WUkok"
-msgid "Health care that bills insurers by computer"
-msgstr ""
-
-#: src/components/laws/law-words.ts
 msgctxt "9t9T0q"
 msgid "Companies under California’s privacy law"
 msgstr "Entreprises soumises à la loi californienne sur la vie privée"
+
+#: src/components/laws/law-words.ts
+msgctxt "tPHS32"
+msgid "Health care that deals with insurers by computer"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "Ezfvqf"
@@ -5017,6 +5027,16 @@ msgid "A workplace’s first CIPA"
 msgstr "Première CIPA d’un lieu de travail"
 
 #: src/components/laws/law-words.ts
+msgctxt "jCalfi"
+msgid "Grocery and convenience stores"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "olg2d6"
+msgid "Companies that keep people’s health information"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "EVbJ5D"
 msgid "Companies that keep card or ID numbers of people in Massachusetts"
 msgstr ""
@@ -5048,8 +5068,18 @@ msgid "Providers registered with the CQC"
 msgstr "Établissements de soins enregistrés auprès de la CQC"
 
 #: src/components/laws/law-words.ts
+msgctxt "mtE9CJ"
+msgid "Dentists and specialists who send on whoever may be contagious"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "bp5trp"
 msgid "Shops that sell alcohol at night"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "mnFDM6"
+msgid "Places with only packaged food"
 msgstr ""
 
 #: src/components/laws/law-words.ts
@@ -5061,6 +5091,21 @@ msgstr "Entreprises qui acceptent les cartes bancaires"
 msgctxt "PE80MS"
 msgid "Companies that hire with AI"
 msgstr "Entreprises qui recrutent avec l’IA"
+
+#: src/components/laws/law-words.ts
+msgctxt "7WWi0t"
+msgid "From {count, number} rooms"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "JHFyXb"
+msgid "From {count, number} seats"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "1NmIdi"
+msgid "From {count, number} screens"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "TJ9aI0"
@@ -8974,8 +9019,14 @@ msgstr "Corriger le dossier : {name}"
 
 #. Under a question about how many people work in a company's warehouses.
 #: src/components/required/count-questions.ts
-msgctxt "Hr7c1e"
-msgid "With other companies of the same owner."
+msgctxt "uleDOn"
+msgid "Add other companies of the same owner. Leave out drivers who only come and go, and whoever has no number to reach, such as boxes an hour."
+msgstr ""
+
+#. A question to a small company in California, whose law counts everybody who works there, paid or not.
+#: src/components/required/count-questions.ts
+msgctxt "i6a5Ha"
+msgid "How many people is it, with the contractors you use regularly, volunteers and unpaid interns?"
 msgstr ""
 
 #. Under a question to a company in Spain about how many people its law counts.
@@ -9024,6 +9075,12 @@ msgstr ""
 #: src/components/required/count-questions.ts
 msgctxt "Hqjkdl"
 msgid "At its fullest, how many people are in your place, customers too?"
+msgstr ""
+
+#. A question to a restaurant in Massachusetts.
+#: src/components/required/count-questions.ts
+msgctxt "kyd9Pj"
+msgid "How many people can sit down to eat at your biggest place?"
 msgstr ""
 
 #. A question to a company in Maine about computer screens. Cash registers don't count.
@@ -10033,16 +10090,16 @@ msgctxt "wUZmDk"
 msgid "All years"
 msgstr "Toutes les années"
 
-#. A question to a clinic or another health care company in the United States.
-#: src/components/required/question-words.ts
-msgctxt "S4zHN1"
-msgid "Do you, or somebody for you, send bills to health insurers by computer?"
-msgstr ""
-
 #. A question to a company in the United States, whichever its state, about California's privacy law.
 #: src/components/required/question-words.ts
 msgctxt "vWkqfy"
 msgid "Do you do business in California, and does its privacy law, the CCPA, cover you?"
+msgstr ""
+
+#. A question to a clinic, a pharmacy or another health care company in the United States.
+#: src/components/required/question-words.ts
+msgctxt "N40ZxI"
+msgid "Do you, or somebody for you, bill health insurers by computer, or check with them if a patient is covered?"
 msgstr ""
 
 #. Under a question to a company in California about its written safety program.
@@ -10059,9 +10116,9 @@ msgstr ""
 
 #. A question to a company that isn't a clinic or a hospital.
 #: src/components/required/question-words.ts
-msgctxt "dYkU52"
-msgid "Do you handle people’s health records for a clinic, a hospital or an insurer?"
-msgstr "Est-ce que tu traites des dossiers médicaux pour une clinique, un hôpital ou un assureur ?"
+msgctxt "jsly7H"
+msgid "Are you a health insurer, or do you handle people’s health records for one, for a clinic or for a hospital?"
+msgstr ""
 
 #. A question to a company in the United States.
 #: src/components/required/question-words.ts
@@ -10071,8 +10128,8 @@ msgstr "As-tu des extincteurs que ton équipe peut utiliser ?"
 
 #. A question to a hotel, a shop or a cleaning or security company in Washington State.
 #: src/components/required/question-words.ts
-msgctxt "NwxFd8"
-msgid "Does a cleaner, a guard, a housekeeper or room service work with nobody close by, half the time or more?"
+msgctxt "Q-idE4"
+msgid "Does a cleaner, a guard, a housekeeper or room service ever work where two coworkers couldn’t come right away without being called, or alone half the time or more?"
 msgstr ""
 
 #. A question to a company in New York, where people may set one up themselves.
@@ -10083,8 +10140,8 @@ msgstr ""
 
 #. A question to a company in the United States. No means somebody there has to know first aid.
 #: src/components/required/question-words.ts
-msgctxt "p_9DgE"
-msgid "Is there a clinic or hospital close by that would treat anybody who gets hurt at work?"
+msgctxt "k9-f2c"
+msgid "Is there an infirmary, a clinic or a hospital close by that would treat anybody who gets hurt at work?"
 msgstr ""
 
 #. Under a question to a health care company in California.
@@ -10095,14 +10152,32 @@ msgstr ""
 
 #. A question to a health care company in California.
 #: src/components/required/question-words.ts
-msgctxt "HZx3tH"
-msgid "Do patients stay overnight, or do you care for people at home, run ambulances or treat addiction?"
+msgctxt "3A9uBH"
+msgid "Do patients stay overnight, or do you care for people at home, drive patients, treat addiction or treat people in jail?"
+msgstr ""
+
+#. A question to a company in California that sells food.
+#: src/components/required/question-words.ts
+msgctxt "S32YKL"
+msgid "Are you a grocery store or a convenience store?"
+msgstr ""
+
+#. Under a question to a company in Texas about people's health information.
+#: src/components/required/question-words.ts
+msgctxt "vrT7yW"
+msgid "A site or an app counts too. Files on your own staff don’t."
+msgstr ""
+
+#. A question to a company in Texas, whose privacy law covers more than clinics.
+#: src/components/required/question-words.ts
+msgctxt "DNn9Kp"
+msgid "Do you keep or use information about people’s health for your work?"
 msgstr ""
 
 #. A question to a company in the United States, whichever its state, about a law of Massachusetts.
 #: src/components/required/question-words.ts
-msgctxt "Jhjqme"
-msgid "Do you keep the card, bank account, driver’s license or Social Security number of anybody who lives in Massachusetts?"
+msgctxt "XxhC1q"
+msgid "Do you keep or handle the name of anybody who lives in Massachusetts together with their card, bank account, driver’s license, state ID or Social Security number?"
 msgstr ""
 
 #. A question to a small workplace in California.
@@ -10116,6 +10191,24 @@ msgstr "Le public peut-il entrer librement là où tu travailles ?"
 msgctxt "hHPSYv"
 msgid "Do you pay anybody the lower wage for people who get tips?"
 msgstr "Y a-t-il des personnes que tu paies au salaire réduit prévu pour les emplois à pourboire ?"
+
+#. Under a question to a dentist or a specialist in California. All of it has to be true for the rule to leave them out.
+#: src/components/required/question-words.ts
+msgctxt "Lo8TQm"
+msgid "Say yes only if your written safety program says how you check patients first, and your people are trained in it."
+msgstr ""
+
+#. A question to a health care company in California about tuberculosis, flu and the like.
+#: src/components/required/question-words.ts
+msgctxt "Sqq_0O"
+msgid "Are you a dentist or a specialist who sends elsewhere any patient who may have an illness that travels by air?"
+msgstr ""
+
+#. A question to a company in the United States that sells food.
+#: src/components/required/question-words.ts
+msgctxt "tnr6h-"
+msgid "Does all the food you sell come already packaged by somebody else?"
+msgstr ""
 
 #. A question to a company, about its customers' cards.
 #: src/components/required/question-words.ts

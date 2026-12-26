@@ -17,15 +17,15 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      from: [{ article: "(j)(2)(A)", text: CA_AIRBORNE.id }],
+      from: [{ article: "(i)(5)", text: CA_AIRBORNE.id }],
       id: "questions",
       who: {
         en: "Somebody who knows the subject and your workplace",
         es: "Alguien que conoce el tema y tu lugar de trabajo",
       },
       words: {
-        en: "Somebody trained who answers questions",
-        es: "Alguien con preparación que responde preguntas",
+        en: "Questions and answers, within 24 hours when the lessons are on a screen",
+        es: "Preguntas y respuestas, en 24 horas cuando las lecciones son en una pantalla",
       },
     },
   ],
@@ -41,6 +41,16 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
           months: 12,
         },
       ],
+      except: [
+        {
+          for: { does: ["healthCare"], is: { screensForInfections: true } },
+          from: [{ article: "(a)(2)", text: CA_AIRBORNE.id }],
+          words: {
+            en: "Dentists and specialists who send elsewhere whoever may have one of these illnesses, by a written procedure their people are trained in",
+            es: "Dentistas y especialistas que envían a otro lugar a quien puede tener una de estas enfermedades, con un procedimiento escrito que su gente conoce",
+          },
+        },
+      ],
       first: [
         {
           countedFrom: "newRole",
@@ -53,7 +63,7 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "exposed",
       lasts: [NOT_READ],
-      reaches: [{ does: ["healthCare"] }],
+      reaches: [{ does: ["healthCare", "shelterOrJail"] }],
       starts: [
         {
           from: [{ article: "(i)(2)(D)", text: CA_AIRBORNE.id }],
@@ -65,8 +75,8 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
         },
       ],
       who: {
-        en: "Whoever could breathe in germs from patients",
-        es: "Quien puede respirar gérmenes de pacientes",
+        en: "Whoever could breathe in these germs from the people they look after",
+        es: "Quien puede respirar esos gérmenes de las personas que atiende",
       },
     },
   ],
@@ -76,7 +86,16 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
     en: "Infections that travel by air, California",
     es: "Infecciones que viajan por el aire, California",
   },
-  online: [NOT_READ],
+  online: [
+    {
+      from: [{ article: "(i)(5)", text: CA_AIRBORNE.id }],
+      kind: "says",
+      words: {
+        en: "Yes, if somebody who knows the subject and your plan answers questions within 24 hours.",
+        es: "Sí, si alguien que conoce el tema y tu plan responde las preguntas en 24 horas.",
+      },
+    },
+  ],
   places: [CALIFORNIA],
   proof: {
     keepFor: [
@@ -111,11 +130,12 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
   who: {
     from: [
       { article: "(a)(1)(A)", text: CA_AIRBORNE.id },
+      { article: "(a)(1)(E)", text: CA_AIRBORNE.id },
       { article: "(a)(2)", text: CA_AIRBORNE.id },
     ],
     words: {
-      en: "Clinics, medical offices, care homes and other health care in California. A dentist, or a specialist who doesn’t treat these illnesses, is out by meeting every condition the rule lists.",
-      es: "Clínicas, consultorios, hogares de cuidado y otros servicios de salud en California. Un dentista, o un especialista que no trata estas enfermedades, queda fuera si cumple todas las condiciones de la norma.",
+      en: "Clinics, medical offices, care homes and other health care in California, and homeless shelters, jails and drug treatment. A dentist, or a specialist who doesn’t treat these illnesses, is out by meeting every condition the rule lists.",
+      es: "Clínicas, consultorios, hogares de cuidado y otros servicios de salud en California, y también refugios, cárceles y tratamiento de adicciones. Un dentista, o un especialista que no trata estas enfermedades, queda fuera si cumple todas las condiciones de la norma.",
     },
   },
 });

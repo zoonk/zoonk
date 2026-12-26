@@ -2,7 +2,7 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
 import { NEW_YORK } from "./places";
-import { NY_WAREHOUSES, NY_WAREHOUSE_SIZES } from "./texts/new-york-work";
+import { NY_WAREHOUSES, NY_WAREHOUSE_ANSWERS, NY_WAREHOUSE_SIZES } from "./texts/new-york-work";
 
 const BIG: LawWithoutCourse["groups"][number]["reaches"] = [
   { count: { min: 100, of: "warehouseStaffInPlace" }, does: ["warehouse"] },
@@ -45,8 +45,21 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
       id: "retaliation",
       who: { en: "Somebody who knows your program", es: "Alguien que conoce tu programa" },
       words: {
-        en: "That nobody may be punished for it, and what you do to a manager who does",
-        es: "Que nadie puede sufrir un castigo por eso, y qué haces con quien supervisa y lo hace",
+        en: "That nobody may be punished for it, what you do to a manager who does, and your rule against discrimination",
+        es: "Que nadie puede sufrir un castigo por eso, qué haces con quien supervisa y lo hace, y tu regla contra la discriminación",
+      },
+    },
+    {
+      by: "company",
+      from: [{ article: "Recordkeeping", text: NY_WAREHOUSE_ANSWERS.id }],
+      id: "program-records",
+      todo: {
+        en: "Keep the program’s records for 3 years",
+        es: "Guardar los registros del programa por 3 años",
+      },
+      words: {
+        en: "The records of that program, and of how fast each person works, kept for 3 years",
+        es: "Los registros de ese programa, y de la velocidad a la que trabaja cada persona, guardados por 3 años",
       },
     },
     {
@@ -127,15 +140,16 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
   places: [NEW_YORK],
   proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "lifting",
-  texts: [NY_WAREHOUSES, NY_WAREHOUSE_SIZES],
+  texts: [NY_WAREHOUSES, NY_WAREHOUSE_SIZES, NY_WAREHOUSE_ANSWERS],
   who: {
     from: [
+      { article: "(2)", text: NY_WAREHOUSE_SIZES.id },
       { article: "(4)", text: NY_WAREHOUSE_SIZES.id },
       { article: "(7)", text: NY_WAREHOUSE_SIZES.id },
     ],
     words: {
-      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state, counting other companies of the same owner. Wholesalers, online shops and couriers count as warehouses too.",
-      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1,000 en todos sus almacenes del estado, contando otras empresas del mismo dueño. Mayoristas, tiendas en línea y mensajerías también cuentan como almacenes.",
+      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state, counting other companies of the same owner. Only people with a number to reach count, such as boxes an hour, and drivers who come and go don’t. Wholesalers, online shops and couriers’ hubs count as warehouses too.",
+      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1,000 en todos sus almacenes del estado, contando otras empresas del mismo dueño. Solo cuenta quien tiene una meta que alcanzar, como cajas por hora, y no los choferes que van y vienen. Mayoristas, tiendas en línea y centros de mensajería también cuentan como almacenes.",
     },
   },
 });

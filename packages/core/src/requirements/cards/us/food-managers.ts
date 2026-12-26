@@ -2,7 +2,7 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
 import { MASSACHUSETTS, NEW_YORK_CITY, WASHINGTON_DC } from "./places";
-import { DC_FOOD, MA_FOOD } from "./texts/east";
+import { DC_FOOD, MA_CHOKING, MA_FOOD } from "./texts/east";
 import { NYC_FOOD } from "./texts/new-york";
 
 export const usFoodManagers: LawWithoutCourse = describeLaw({
@@ -58,16 +58,33 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      for: { places: [MASSACHUSETTS] },
-      from: [{ article: "590.011(A)", text: MA_FOOD.id }],
+      for: { count: { min: 25, of: "restaurantSeats" }, places: [MASSACHUSETTS] },
+      from: [
+        { article: "590.011(A)", text: MA_FOOD.id },
+        { article: "605.004", text: MA_CHOKING.id },
+      ],
       id: "choking",
       who: {
         en: "A trainer in a method the state approved",
         es: "Alguien que enseña un método aprobado por el estado",
       },
       words: {
-        en: "In restaurants with enough seats, somebody there while food is served who can help a person who’s choking",
-        es: "En restaurantes con suficientes asientos, alguien presente mientras se sirve comida que sepa ayudar a quien se atraganta",
+        en: "In restaurants with 25 seats or more, somebody there while food is served who can help a person who’s choking",
+        es: "En restaurantes con 25 asientos o más, alguien presente mientras se sirve comida que sepa ayudar a quien se atraganta",
+      },
+    },
+    {
+      by: "company",
+      for: { count: { min: 25, of: "restaurantSeats" }, places: [MASSACHUSETTS] },
+      from: [{ article: "605.004", text: MA_CHOKING.id }],
+      id: "choking-list",
+      todo: {
+        en: "Keep the list of who can help somebody choking",
+        es: "Tener la lista de quién sabe ayudar a quien se atraganta",
+      },
+      words: {
+        en: "A list of who was trained in it, in restaurants with 25 seats or more",
+        es: "Una lista de quién tomó esa capacitación, en restaurantes con 25 asientos o más",
       },
     },
   ],
@@ -158,7 +175,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     ],
   },
   subject: "food",
-  texts: [MA_FOOD, NYC_FOOD, DC_FOOD],
+  texts: [MA_FOOD, MA_CHOKING, NYC_FOOD, DC_FOOD],
   who: {
     from: [
       { article: "590.002", text: MA_FOOD.id },
