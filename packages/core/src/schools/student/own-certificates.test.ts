@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { getPublicCertificate } from "../../certificates/get-public-certificate";
 import { ANA, BO, makeTestSchool } from "../_test-utils/test-school";
@@ -142,7 +142,7 @@ describe("a student's certificate", () => {
 
     await follow("6B");
 
-    const from = toIsoDay(new Date());
+    const from = getIsoDay({ now: new Date(), timeZone: "America/Chicago" });
 
     await changeSchool(moveStudent, { classId: school.classId("6B"), from, personId });
 
