@@ -211,7 +211,7 @@ keeps the user logged in. Leave `next dev` up for the next loop.
 
 This section applies only when the project's `AGENTS.md` contains the managed
 `nextjs-agent-feedback` block. `next dev` writes that block only outside CI,
-when the project owner has set `experimental.agentFeedback: true` and Next.js
+when the project owner has set `experimental.agentFeedback: true` and Next.js (preview cleanup check)
 Telemetry is enabled. Without the block, skip this section: do not collect or
 report feedback.
 
