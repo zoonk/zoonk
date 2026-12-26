@@ -1,7 +1,7 @@
 import { getStartHref } from "@/lib/start-path";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
-import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { TEAM_PRICES, toBillCents } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SitePrice, SitePriceLines, SitePricesField } from "@zoonk/ui/components/site-prices";
@@ -72,9 +72,10 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
         message: "You can turn off calls, chats and questions.",
       }),
       price: t({
-        description: "Beside “A question in a lesson”. {price} is the smallest amount of money.",
+        description:
+          "Beside “A question in a lesson”. {price} is a very small amount, such as $0.01.",
         message: "Under {price}",
-        values: { price: formatPrice(1, currency, locale) },
+        values: { price: formatPrice(toBillCents({ currency, usdCents: 1 }), currency, locale) },
       }),
     },
   ];

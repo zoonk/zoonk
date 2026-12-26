@@ -20,6 +20,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Change history") };
 }
 
+type Entry = Awaited<ReturnType<typeof getHistory>>["entries"][number];
+
+/** A page loaded again is noted again. In a row it's one visit here, and the export has each. */
+function isSameVisit(entry: Entry, later: Entry | undefined): boolean {
+  return (
+    entry.kind === "openPerson" &&
+    later?.kind === "openPerson" &&
+    entry.about === later.about &&
+    entry.personName === later.personName
+  );
+}
+
 async function Entries({ after, company }: { after?: string; company: string }) {
   const locale = await getAppLocale();
 
@@ -36,12 +48,14 @@ async function Entries({ after, company }: { after?: string; company: string }) 
   return (
     <>
       <HistoryRows
-        rows={entries.map((entry) => ({
-          at: entry.at,
-          id: entry.id,
-          what: words.toWhat(entry),
-          who: words.toWho(entry),
-        }))}
+        rows={entries
+          .filter((entry, index) => !isSameVisit(entry, entries[index - 1]))
+          .map((entry) => ({
+            at: entry.at,
+            id: entry.id,
+            what: words.toWhat(entry),
+            who: words.toWho(entry),
+          }))}
       />
       {next && (
         <LearnLink

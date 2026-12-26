@@ -426,22 +426,14 @@ describe(teamsJobWorkflow, () => {
     await expect(listCharges(organizationId)).resolves.toMatchObject([{ amountMicros: 30_000n }]);
   });
 
-  it("costs nothing when somebody settled every rule while it was looked for", async () => {
-    const { job, readTraining, trainingId } = await changedCourse();
+  it("costs nothing when somebody settled every rule while it was looked for, and no page had changed", async () => {
+    const { job, owe, readTraining, trainingId } = await changedCourse();
     const { organizationId } = job.payer;
-
-    await db
-      .update(tables.teamsTrainings)
-      .set({ brief: null })
-      .where(eq(tables.teamsTrainings.id, trainingId));
-
-    await db.transaction((tx) =>
-      changeBrief(tx, {
-        change: ({ owed }) => ({ owed: { ...owed, check: new Date().toISOString() } }),
-        organizationId,
-        trainingId,
-      }),
-    );
+    mockReading();
+    vi.mocked(placeDocumentPoints).mockResolvedValue(taught());
+    await teamsJobWorkflow({ ...job, holdId: null });
+    vi.mocked(readDocumentPoints).mockClear();
+    await owe("reading");
 
     const { id: deciderId } = foundRow(
       await db
@@ -449,17 +441,6 @@ describe(teamsJobWorkflow, () => {
         .values({ name: "Maya Torres", organizationId })
         .returning(),
     );
-
-    await db
-      .insert(tables.teamsPoints)
-      .values({
-        key: "rule",
-        organizationId,
-        state: "open",
-        textHash: "",
-        trainingId,
-        words: TYPED,
-      });
 
     vi.mocked(placeDocumentPoints).mockImplementation(async ({ analytics }) => {
       await spendOn(analytics?.holdId ?? "", 30_000);
@@ -474,6 +455,7 @@ describe(teamsJobWorkflow, () => {
 
     await teamsJobWorkflow(job);
 
+    expect(readDocumentPoints).not.toHaveBeenCalled();
     await expect(readTraining()).resolves.toMatchObject({ states: ["companyPart"] });
     await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
   });

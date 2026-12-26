@@ -51,6 +51,7 @@ function LeftRow({
   return person.canComeBack ? (
     <ListRowLinkWithAction
       action={<LetBackIn company={company} person={person} size="sm" />}
+      className="pe-2"
       href={href}
     >
       {row}

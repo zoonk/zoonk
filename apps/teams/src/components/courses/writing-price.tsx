@@ -12,7 +12,7 @@ const WHOLE_AMOUNTS_FROM = 1000;
 
 /** An estimate of $82.80 reads as if we knew it to the cent. */
 function roundEstimate(cents: number): number {
-  return cents < WHOLE_AMOUNTS_FROM ? cents : Math.round(cents / 100) * 100;
+  return cents < WHOLE_AMOUNTS_FROM ? Math.round(cents) : Math.round(cents / 100) * 100;
 }
 
 /**

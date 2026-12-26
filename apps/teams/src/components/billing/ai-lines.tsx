@@ -2,6 +2,7 @@
 
 import { type Ai } from "@/lib/billing";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
+import { toBillCents } from "@zoonk/company-prices/team-amounts";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { CircleHelpIcon } from "lucide-react";
@@ -33,9 +34,10 @@ export function AiLines({ ai, company, isOwner }: { ai: Ai; company: string; isO
         icon={CircleHelpIcon}
         name={t("Help inside a lesson")}
         note={t({
-          description: "Under “Help inside a lesson”. {price} is the smallest amount of money.",
+          description:
+            "Under “Help inside a lesson”. {price} is a very small amount, such as $0.01.",
           message: "Less than {price} each",
-          values: { price: money(1) },
+          values: { price: money(toBillCents({ currency, usdCents: 1 })) },
         })}
         on={ai.on.help}
         what="help"

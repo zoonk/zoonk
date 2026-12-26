@@ -137,6 +137,7 @@ function LawRow({ company, law, place }: Where & { law: Law }) {
           />
         )
       }
+      className="pe-2"
       href={withFrom(
         trainingId
           ? getRequirementPath(company, trainingId)
