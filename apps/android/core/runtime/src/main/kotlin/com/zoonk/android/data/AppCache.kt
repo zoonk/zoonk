@@ -3,6 +3,9 @@ package com.zoonk.android.data
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import java.lang.ref.WeakReference
@@ -72,6 +75,14 @@ class AppCache(
     /** There's a connection again: what a screen shows and couldn't be read is asked for. */
     fun readFailedAgain() {
         live().filter { it.isShown && it.freshState.value == LoadState.Failed(ApiError.Network) }.forEach { scope.launch { it.refresh() } }
+    }
+
+    /** Every read is stale once the app shows another language: the API writes part of its answers (countries, questions) in it. */
+    suspend fun followLanguage(shown: Flow<String>) {
+        shown
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { live().forEach { it.invalidate() } }
     }
 
     fun followSession() {

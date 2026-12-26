@@ -477,6 +477,7 @@ class AppContainer private constructor(
                     buddy.status.invalidate()
                 }
         }
+        scope.launch { cache.followLanguage(context.shownLanguage()) }
         if (preview == null) codeLanguages.refresh()
     }
 

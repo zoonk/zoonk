@@ -21,6 +21,7 @@ import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.imageLoader
 import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.reachesLocalApi
+import com.zoonk.android.data.shownLanguage
 import com.zoonk.android.feature.activities.code.CodeRunUpdate
 import com.zoonk.android.feature.activities.code.CodeRuns
 import com.zoonk.android.feature.activities.code.CodeSandbox
@@ -278,6 +279,7 @@ class SchoolsContainer(
         scope.launch(Dispatchers.IO) { papers.forget() }
         scope.launch { waiting.load() }
         scope.launch { keptOwnDay.follow() }
+        scope.launch { cache.followLanguage(context.shownLanguage()) }
         lessons.places.reconnect(drafts, networkAvailable(context))
         scope.launch {
             withContext(Dispatchers.IO) {

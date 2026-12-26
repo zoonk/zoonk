@@ -41,6 +41,11 @@ android {
         disable += "UnusedResources"
     }
 
+    // As the learners' app: a language picked later shows at once.
+    bundle {
+        language { enableSplit = false }
+    }
+
     androidResources {
         generateLocaleConfig = true
         localeFilters +=
