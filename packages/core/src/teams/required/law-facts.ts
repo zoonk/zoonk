@@ -10,19 +10,23 @@ import {
   type LawCard,
   isActivity,
 } from "../../requirements/requirement-contract";
+import { type Extent } from "../../requirements/where";
 import { type CountsTeam } from "../access/count-team";
 import { type Reads } from "../access/open-door";
 
 const MAX_RISK_GRADE = 4;
 
+export const extentSchema = z.enum(["all", "none", "some"]) satisfies z.ZodType<Extent>;
+
 /** What `TeamsCompany.lawFacts` holds: what a company answered that its place, size and work don't say. */
 const lawFactsSchema = z.object({
+  /** Cities with a law of their own, and how many of its people work in each. */
+  cities: z.record(z.string(), extentSchema).default({}),
   counts: z.partialRecord(z.enum(COUNTS), z.int().nonnegative()).default({}),
-  is: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).default({}),
+  /** `some`: true of one of its workplaces and not of another. */
+  is: z.partialRecord(z.enum(COMPANY_FACTS), z.union([z.boolean(), z.literal("some")])).default({}),
   /** What it said nobody there does. What's in neither this nor its `work` was never answered. */
   not: z.array(z.enum(ACTIVITIES)).default([]),
-  /** Cities it said nobody works in, whose laws ask for more than their state's. */
-  notIn: z.array(z.string()).default([]),
   riskGrade: z.int().min(1).max(MAX_RISK_GRADE).optional(),
   skipped: z.array(z.string()).default([]),
 });
@@ -89,7 +93,7 @@ function toCity(typed: string): string {
 /** A size nobody typed is only what we counted, or more. */
 export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
   const { city, country, region, size, team } = company;
-  const { counts, is, not, notIn, riskGrade } = readLawFacts(company);
+  const { cities, counts, is, not, riskGrade } = readLawFacts(company);
   const does = company.work.filter((activity) => isActivity(activity));
 
   return {
@@ -102,7 +106,7 @@ export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
       ...does.map((activity) => [activity, true] as const),
     ]),
     is,
-    place: { country, notIn, ...(city && { city: toCity(city) }), ...(region && { region }) },
+    place: { cities, country, ...(city && { city: toCity(city) }), ...(region && { region }) },
     riskGrade,
   };
 }

@@ -47,6 +47,9 @@ export function BringPeople({ company, isNew }: { company: MyCompany; isNew: boo
       onReady: ({ id: listId }) => router.push(getCompanyPath(address, `/people/add/${listId}`)),
       refusals: {
         nobodyFound: t("We couldn’t find any names there. Try a list with a name on each line."),
+        notOpened: t(
+          "We couldn’t open that file. Save it again as an Excel file, or paste your list.",
+        ),
         tooBig: t("That file is over 4 MB. Leave only the list of people in it."),
       },
     });

@@ -1,22 +1,13 @@
 import "server-only";
-import {
-  type TeamsMessage,
-  type TeamsPerson,
-  type TransactionClient,
-  asc,
-  sameAs,
-  tables,
-} from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type TeamsMessage, type TeamsPerson, type TransactionClient, asc } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type PeopleDb } from "../access/company-db";
-import { matching } from "../access/matching";
 import { type Reads } from "../access/open-door";
 import { type SystemDb } from "../access/system-db";
 import { type TeamsNeed } from "../access/teams-actor";
 import { hasLivePlan } from "../has-live-plan";
 import { findInviter } from "../joining/_utils/find-inviter";
-import { digestToken, newToken } from "../joining/tokens";
+import { readWhatWaits } from "../joining/_utils/read-what-waits";
 import {
   type TeamsBillFacts,
   type TeamsCeilingFacts,
@@ -32,6 +23,7 @@ import {
   readNewPeople,
 } from "../path/month-messages";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
+import { readToday } from "../people/_utils/read-today";
 import {
   type ShownAnswerFacts,
   type ShownFacts,
@@ -44,6 +36,7 @@ import {
   type LeadWeekFacts,
   type NudgeFacts,
   type StillRightFacts,
+  findCoursePath,
   readDueSoon,
   readGiven,
   readLeadWeek,
@@ -57,7 +50,14 @@ import {
  * the company doesn't see of somebody, unless it goes to that person alone.
  */
 export type TeamsMessageFacts = {
-  answer: { answer: string | null; by: string | null; question: string; title: string };
+  /** `path`: the course, for whoever has to ask somebody else. An answer is on Today. */
+  answer: {
+    answer: string | null;
+    by: string | null;
+    path: string;
+    question: string;
+    title: string;
+  };
   askedToPay: { from: string | null };
   bill: TeamsBillFacts;
   ceiling: TeamsCeilingFacts;
@@ -69,10 +69,12 @@ export type TeamsMessageFacts = {
   given: GivenFacts;
   invite: {
     buddy: string | null;
-    first: string | null;
     from: string | null;
     lead: string | null;
-    path: string;
+    /** Their first day, while it's ahead. */
+    startsOn: Date | null;
+    /** What they were given, soonest first. */
+    waits: string[];
   };
   newPeople: NewPeopleFacts;
   /** `wasLeavingOn`: a last day they had, which owning it took off. */
@@ -121,8 +123,6 @@ type Readers = {
     | AboutThemselves<TeamsMessageFacts[Kind]>;
 };
 
-const INVITE_DAYS = 14;
-
 async function readName(db: Reads<"teamsPeople">, id: string | null): Promise<string | null> {
   const person = id
     ? await db.query.teamsPeople.findFirst({ where: { id, leftOn: { isNull: true } } })
@@ -146,16 +146,6 @@ async function readLead(db: SystemDb, personId: string): Promise<string | null> 
   return lead?.person.name ?? null;
 }
 
-async function readFirstWork(db: SystemDb, personId: string): Promise<string | null> {
-  const work = await db.query.teamsWorks.findFirst({
-    orderBy: (row) => [asc(row.dueOn), asc(row.createdAt)],
-    where: { doneOn: { isNull: true }, personId, training: true },
-    with: { training: { columns: { title: true } } },
-  });
-
-  return work?.training?.title ?? null;
-}
-
 function readQuestion(db: SystemDb, id: string) {
   return db.query.teamsNotes
     .findFirst({
@@ -171,19 +161,24 @@ function readQuestion(db: SystemDb, id: string) {
 
 export const MESSAGE_READERS: Readers = {
   answer: {
-    read: async ({ db, message }) => {
+    read: async ({ db, message, person }) => {
       const note = await readQuestion(db, message.about);
       const isOver = note && (note.answer ? !note.answerSeenAt : note.toId === null);
 
       // Read on the page before this left, or still with who they asked: there's nothing to say.
-      return isOver
-        ? {
-            answer: note.answer,
-            by: note.to?.name ?? null,
-            question: note.words,
-            title: note.training?.title ?? "",
-          }
-        : null;
+      if (!isOver) {
+        return null;
+      }
+
+      const { answer, to, training, trainingId, words } = note;
+
+      return {
+        answer,
+        by: to?.name ?? null,
+        path: answer ? "" : await findCoursePath(db, { personId: person.id, trainingId }),
+        question: words,
+        title: training?.title ?? "",
+      };
     },
     to: "themselves",
   },
@@ -241,46 +236,28 @@ export const MESSAGE_READERS: Readers = {
   given: { read: readGiven, to: "themselves" },
 
   invite: {
-    read: async ({ db, message, now, person }) => {
+    read: async ({ db, message, now, person, tx }) => {
       if (person.userId) {
         return null;
       }
 
-      const token = newToken();
-
-      // Taken out, signed in or put right since it was read, nobody gets a way in.
-      const count =
-        (
-          await db
-            .update(tables.teamsPeople)
-            .set({
-              inviteDigest: digestToken(token),
-              inviteEndsAt: new Date(now.getTime() + INVITE_DAYS * MS_PER_DAY),
-              inviteUsedAt: null,
-            })
-            .where(
-              matching.teamsPeople({
-                approvedAt: { isNotNull: true },
-                email: sameAs(person.email),
-                id: person.id,
-                leftOn: { isNull: true },
-                userId: { isNull: true },
-              }),
-            )
-        ).rowCount ?? 0;
-
-      if (count === 0) {
-        return null;
-      }
-
-      const [buddy, first, from, lead] = await Promise.all([
+      const [buddy, from, lead, waits, { today }] = await Promise.all([
         readName(db, person.buddyId),
-        readFirstWork(db, person.id),
         findInviter(db, { about: message.about, invitedId: person.id }),
         readLead(db, person.id),
+        readWhatWaits({ client: db, tx }, person),
+        readToday(db, now),
       ]);
 
-      return { buddy, first, from, lead, path: `/i/${token}` };
+      const { firstDay } = person;
+
+      return {
+        buddy,
+        from,
+        lead,
+        startsOn: firstDay && firstDay > today ? firstDay : null,
+        waits: waits.map(({ title }) => title),
+      };
     },
     to: "themselves",
   },

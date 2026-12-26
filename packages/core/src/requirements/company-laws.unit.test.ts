@@ -28,6 +28,7 @@ const NEW_YORK_SHOP: RequirementFacts = {
     hasSafetyCommittee: false,
     helpNearby: true,
     keepsMassachusettsData: false,
+    takesCards: true,
   },
   place: { city: "New York", country: "US", region: "NY" },
 };

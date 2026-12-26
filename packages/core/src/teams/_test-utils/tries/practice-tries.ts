@@ -3,7 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { sofaArrivedTorn } from "../../../practice/ready/sofa-arrived-torn";
 import { startPractice } from "../../../practice/start-practice";
-import { seeWhatsLeft } from "../../required/finish-mine";
+import { seeCompanyWords, seeWhatsLeft } from "../../required/finish-mine";
 import { seeNotice } from "../../settings/own-notice";
 import { get } from "../ask-teams";
 import { innerTeams } from "../capabilities";
@@ -40,6 +40,17 @@ export async function openRun(world: TeamsWorld): Promise<{ runId: string }> {
   });
 
   return { runId };
+}
+
+async function writeCompanyWords(world: TeamsWorld): Promise<{ workId: string }> {
+  const workId = world.refunds.workOf("nina");
+
+  await world.db
+    .update(tables.teamsTrainings)
+    .set({ companyFacts: { words: { emergencyPlan: "Out by the back door, then call 911." } } })
+    .where(eq(tables.teamsTrainings.id, world.refunds.trainingId));
+
+  return { workId };
 }
 
 export const PRACTICE_TRIES: Partial<Record<string, Try>> = {
@@ -153,6 +164,15 @@ export const PRACTICE_TRIES: Partial<Record<string, Try>> = {
       return { givenId, helped: true };
     },
   },
+  sayWordsRead: {
+    as: "nina",
+    input: async (world) => {
+      const sent = await writeCompanyWords(world);
+      const { hash } = await get(world, { as: "nina", capability: seeCompanyWords, sent });
+      return { ...sent, textHash: hash };
+    },
+  },
+  seeCompanyWords: { as: "nina", input: writeCompanyWords },
   seePracticeHint: { as: "nina", input: openRun },
   showPractice: {
     as: "nina",

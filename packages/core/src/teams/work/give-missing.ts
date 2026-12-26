@@ -21,6 +21,7 @@ import { lockPeople } from "./_utils/lock-people";
 import { mayGive } from "./_utils/may-give";
 import { type MovedWork, planWorks } from "./_utils/plan-works";
 import { type PlannedAssignment, type PlannedPerson } from "./_utils/planned";
+import { toPlannedProofs } from "./_utils/planned-proofs";
 import { withoutWaiting } from "./_utils/without-waiting";
 
 type Returned = { awayFrom: Date; on: Date };
@@ -174,16 +175,7 @@ async function planPeople(
         joinedOn,
       })),
       id: person.id,
-      proofs: proofs.flatMap((proof) => {
-        const { doneOn, personId, source, trainingId, trainingVersion, validUntil, workId } = proof;
-        const isEarlier = nowOf.get(personId) === person.id;
-        const isTheirs = isEarlier || (personId === person.id && !workId);
-        const isOurs = source === "here" || source === "inPerson";
-
-        return trainingId && isTheirs
-          ? [{ doneOn, isOurs, trainingId, validUntil, version: trainingVersion ?? undefined }]
-          : [];
-      }),
+      proofs: toPlannedProofs(proofs, { nowOf, personId: person.id }),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
       stays: person.stays,

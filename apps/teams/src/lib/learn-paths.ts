@@ -17,6 +17,11 @@ export function getLessonPath({
   return getCompanyPath(company, `/learn/${givenId}/${lessonId}`);
 }
 
+/** What the company wrote about a course for its people. */
+export function getCompanyWordsPath(company: string, givenId: string): string {
+  return `${getGivenPath(company, givenId)}/from-company`;
+}
+
 export function getReturnsPath(company: string): string {
   return getCompanyPath(company, "/again");
 }
@@ -38,17 +43,24 @@ export function getNextPath({
   company,
   givenId,
   isStarted,
+  isWordsNext,
   lessonId,
   practice,
 }: {
   company: string;
   givenId: string;
   isStarted: boolean;
+  /** What the company wrote comes after its lessons, and before the last questions. */
+  isWordsNext: boolean;
   lessonId: string | null;
   practice: string | null;
 }): string | null {
   if (practice && (!isStarted || !lessonId)) {
     return getPracticePath({ company, situationId: practice, workId: givenId });
+  }
+
+  if (isWordsNext) {
+    return getCompanyWordsPath(company, givenId);
   }
 
   return lessonId && getLessonPath({ company, givenId, lessonId });

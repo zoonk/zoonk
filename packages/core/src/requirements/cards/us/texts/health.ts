@@ -57,7 +57,7 @@ export const HIPAA_PRIVACY: OfficialText = {
     "164.530(b)(2)(i)(C)":
       "To each member of the covered entity's workforce whose functions are affected by a material change in the policies or procedures … within a reasonable period of time after the material change becomes effective",
     "164.530(b)(2)(ii) and (j)(2)":
-      "A covered entity must document that the training as described in paragraph (b)(2)(i) of this section has been provided",
+      "A covered entity must document that the training as described in paragraph (b)(2)(i) of this section has been provided … for six years from the date of its creation or the date when it last was in effect, whichever is later.",
     "164.530(c)":
       "A covered entity must reasonably safeguard protected health information from any intentional or unintentional use or disclosure",
     "164.530(d)":

@@ -4,7 +4,11 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { db, eq, foundRow, tables } from "../../../packages/db/src/index";
-import { organizationFixture } from "../../../packages/testing/src/fixtures/orgs";
+import {
+  aiOrganizationFixture,
+  organizationFixture,
+} from "../../../packages/testing/src/fixtures/orgs";
+import { playableLessonFixture } from "../../../packages/testing/src/fixtures/playable-lessons";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -491,4 +495,40 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   await page.getByRole("button", { name: "Give it to…" }).click();
 
   await expect(page.getByRole("dialog", { name: "Close the shop" })).toContainText("Beto Lima");
+});
+
+test("a visitor's lesson goes on where they were, and closing it comes back to its course", async ({
+  page,
+}) => {
+  const { id: organizationId } = await aiOrganizationFixture();
+  const title = `What takes two ${uniqueTag()}`;
+
+  const { lesson } = await playableLessonFixture({
+    lesson: { language: "en", organizationId, title, visibility: "public" },
+    steps: [
+      {
+        content: { text: "Two people lift what one can’t.", title: "Before" },
+        kind: "explanation",
+      },
+      { content: { text: "Bend your knees first.", title: "The lift" }, kind: "explanation" },
+      { content: { text: "Put it down the same way.", title: "After" }, kind: "explanation" },
+    ],
+  });
+
+  await page.goto(`/start/lesson/${lesson.id}?need=calm%20angry%20customers`);
+
+  await expect(page.getByText("Two people lift what one can’t.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByText("Bend your knees first.")).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByText("Bend your knees first.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Leave" }).click();
+
+  await expect(page).toHaveURL(/\/start\?need=calm%20angry%20customers$/u);
+  await expect(page.getByRole("heading", { name: /just wrote to you$/u })).toBeVisible();
 });

@@ -18,7 +18,7 @@ const NORTHEAST = "us-harassment-connecticut-delaware-maine";
 const OTHERS = "us-harassment-other-states";
 
 type Place = Partial<
-  Pick<typeof tables.teamsCompanies.$inferInsert, "city" | "country" | "region">
+  Pick<typeof tables.teamsCompanies.$inferInsert, "city" | "country" | "lawFacts" | "region">
 >;
 
 async function makeCompanyIn(place: Place): Promise<TeamsWorld> {
@@ -121,7 +121,12 @@ describe("a law's course picked before the company's place was known", () => {
 
 describe("what a city alone asks", () => {
   it.each<[Place, boolean]>([
-    [{ city: "Albany", country: "US", region: "NY" }, false],
+    // Its office is there, and a shop of its may be in the city.
+    [{ city: "Albany", country: "US", region: "NY" }, true],
+    [
+      { city: "Albany", country: "US", lawFacts: { cities: { "New York": "none" } }, region: "NY" },
+      false,
+    ],
     [{ city: "Brooklyn", country: "US", region: "NY" }, true],
     [{ country: "US", region: "NY" }, true],
   ])("is on the law's page for %o: %s", async (place, isAsked) => {

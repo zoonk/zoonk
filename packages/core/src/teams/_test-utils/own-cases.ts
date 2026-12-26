@@ -92,9 +92,17 @@ export const OWN_CASES: Partial<Record<string, OwnCase>> = {
     showsName: true,
     words: "It's the paper tape now.",
   })),
+  sayWordsRead: {
+    input: ({ refunds }, persona) => ({ textHash: "other words", workId: refunds.workOf(persona) }),
+    isAboutTheirs: true,
+  },
   searchOwn: { input: () => ({ search: "refunds" }), isAboutTheirs: false },
   seeAnswer: {
     input: ({ noteOf }, persona) => ({ id: noteOf(persona), kind: "note" }),
+    isAboutTheirs: true,
+  },
+  seeCompanyWords: {
+    input: ({ refunds }, persona) => ({ workId: refunds.workOf(persona) }),
     isAboutTheirs: true,
   },
   seeCourse: aboutCourse(),

@@ -3,6 +3,7 @@
 import { CompanyName } from "@/components/steps/company-name";
 import { NameField } from "@/components/steps/name-field";
 import { StepPage } from "@/components/steps/step-page";
+import { StepsGuard } from "@/components/steps/steps-guard";
 import { openCompanyAction } from "@/lib/actions/start-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
@@ -85,48 +86,50 @@ export function CheckCompany({
     });
 
   return (
-    <StepPage
-      bar={
-        <BottomBar>
-          <BottomBarActions
-            secondary={
-              <Button disabled={opening} onClick={onBack} type="button" variant="outline">
-                {t("Back")}
-              </Button>
-            }
-          >
-            <EnterButton
-              busy={opening}
-              disabled={facts.name === "" || me.trim() === ""}
-              onClick={open}
+    <StepsGuard shown={editing ?? "facts"}>
+      <StepPage
+        bar={
+          <BottomBar>
+            <BottomBarActions
+              secondary={
+                <Button disabled={opening} onClick={onBack} type="button" variant="outline">
+                  {t("Back")}
+                </Button>
+              }
             >
-              {isRead ? t("Looks right") : t("Continue")}
-            </EnterButton>
-          </BottomBarActions>
-        </BottomBar>
-      }
-      mark={facts.name && <CompanyName color={facts.color} logo={found.logo} name={facts.name} />}
-      title={isRead ? t("Is this your company?") : t("Your company")}
-    >
-      <FactRows
-        description={found.description}
-        facts={facts}
-        onEdit={(fact) => change({ editing: fact, typing: {} })}
-      />
-      {personName.trim() === "" && (
-        <NameField onChange={(name) => change({ me: name })} value={me} />
-      )}
-      {editing && (
-        <EditFact
-          fact={editing}
-          facts={{ ...facts, ...typing }}
-          onClose={() => change({ editing: null, typing: {} })}
-          onSave={(changed) =>
-            change({ editing: null, facts: { ...facts, ...changed }, typing: {} })
-          }
-          onTyping={(changed) => change({ typing: { ...typing, ...changed } })}
+              <EnterButton
+                busy={opening}
+                disabled={facts.name === "" || me.trim() === ""}
+                onClick={open}
+              >
+                {isRead ? t("Looks right") : t("Continue")}
+              </EnterButton>
+            </BottomBarActions>
+          </BottomBar>
+        }
+        mark={facts.name && <CompanyName color={facts.color} logo={found.logo} name={facts.name} />}
+        title={isRead ? t("Is this your company?") : t("Your company")}
+      >
+        <FactRows
+          description={found.description}
+          facts={facts}
+          onEdit={(fact) => change({ editing: fact, typing: {} })}
         />
-      )}
-    </StepPage>
+        {personName.trim() === "" && (
+          <NameField onChange={(name) => change({ me: name })} value={me} />
+        )}
+        {editing && (
+          <EditFact
+            fact={editing}
+            facts={{ ...facts, ...typing }}
+            onClose={() => change({ editing: null, typing: {} })}
+            onSave={(changed) =>
+              change({ editing: null, facts: { ...facts, ...changed }, typing: {} })
+            }
+            onTyping={(changed) => change({ typing: { ...typing, ...changed } })}
+          />
+        )}
+      </StepPage>
+    </StepsGuard>
   );
 }

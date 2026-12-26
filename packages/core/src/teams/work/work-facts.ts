@@ -26,9 +26,13 @@ const policySignatureSchema = z.strictObject({
 /** `cameOn` is the day we got its photo. Nobody says which day they signed it. */
 const signedSheetSchema = z.strictObject({ cameOn: z.iso.date(), fileUrl: z.url() });
 
+/** What the company wrote for its people about the course. They only say they read it. */
+const wordsReadSchema = z.strictObject({ on: z.iso.date(), textHash: z.string().min(1) });
+
 export const signatureSchema = z.strictObject({
   policy: policySignatureSchema.optional(),
   sheet: signedSheetSchema.optional(),
+  words: wordsReadSchema.optional(),
 });
 
 type WorkSignature = z.output<typeof signatureSchema>;
@@ -46,6 +50,7 @@ export type WorkFacts = {
 export const WORK_NEEDS = [
   "practice",
   "lessons",
+  "companyWords",
   "check",
   "time",
   "signature",

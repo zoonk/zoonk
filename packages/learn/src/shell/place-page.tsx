@@ -44,8 +44,9 @@ export function PlaceRootPage({
     <>
       <RootBar account={account} identity={identity} />
       <Page {...page}>
-        <PageHeader>
-          <PageHeaderContent>
+        {/* With large text the action goes under the title, whose words then end where they should. */}
+        <PageHeader className="flex-wrap">
+          <PageHeaderContent className="max-w-full">
             <PageTitle>{title}</PageTitle>
           </PageHeaderContent>
           {action}

@@ -149,7 +149,7 @@ export const MESSAGE_WRITERS: Writers = {
 
   invite: async ({ company, facts, locale, personName }) => {
     const t = await getExtracted({ locale });
-    const { buddy, first, from, lead, path } = facts;
+    const { buddy, from, lead, startsOn, waits } = facts;
     const helpers = [buddy, lead ?? from].filter((name) => name !== null);
 
     return {
@@ -158,14 +158,22 @@ export const MESSAGE_WRITERS: Writers = {
           description: "Button in an email: opens the company's page.",
           message: "Open it",
         }),
-        path,
+        path: "",
       },
       lines: present([
-        first &&
+        startsOn &&
           t({
-            description: "Email to somebody new at a company. {title} is their first course.",
-            message: "Your first course is {title}.",
-            values: { title: first },
+            description:
+              "Email to somebody new at a company. {day} is their first day of work, such as Monday, January 4.",
+            message: "You start on {day}.",
+            values: { day: writeDay(startsOn, locale) },
+          }),
+        waits.length > 0 &&
+          t({
+            description:
+              "Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.",
+            message: "Waiting for you: {titles}.",
+            values: { titles: new Intl.ListFormat(locale, { type: "conjunction" }).format(waits) },
           }),
         helpers.length > 0 &&
           t({
@@ -268,11 +276,11 @@ export const MESSAGE_WRITERS: Writers = {
 
   nowOwns: writeNowOwns,
 
-  nudge: async ({ company, facts: { from, title }, locale }) => {
+  nudge: async ({ company, facts: { from, path, title }, locale }) => {
     const t = await getExtracted({ locale });
 
     return {
-      action: await openAt({ company, locale }),
+      action: await openAt({ company, locale, path }),
       lines: [],
       subject:
         title === null

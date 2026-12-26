@@ -1,10 +1,11 @@
 import "server-only";
 import { type TransactionClient, eq, tables } from "@zoonk/db";
-import { type RequirementFacts, decidePlace } from "../../requirements/applies-to";
+import { type RequirementFacts } from "../../requirements/applies-to";
 import { findLawHere } from "../../requirements/company-laws";
 import { isTaughtHere } from "../../requirements/course-hours";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
+import { decidePlace } from "../../requirements/where";
 import { systemDb } from "../access/system-db";
 import { type PlacedCompany, readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { type OurTraining, findOurTrainings } from "./our-trainings";

@@ -1,5 +1,6 @@
 "use client";
 
+import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
 import { readCertificatePhotoAction, sendCertificateAction } from "@/lib/actions/proof-actions";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -120,6 +121,7 @@ export function AddCertificate({ company }: { company: string }) {
   const [said, setSaid] = useState(NOTHING_SAID);
   const { note, read, reading } = useReading({ company, onRead: setSaid, said });
   const mine = getCompanyPath(company, "/courses/certificates");
+  useStayOnEscape(photo !== null);
 
   const send = (url: string) =>
     change(() => sendCertificateAction({ company, input: { said: toKept(said), url } }), {

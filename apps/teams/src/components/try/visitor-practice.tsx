@@ -6,7 +6,8 @@ import { PracticeResult } from "@/components/practice/practice-result";
 import { usePracticeAction } from "@/components/practice/use-practice-action";
 import { usePracticeEnd } from "@/components/practice/use-practice-end";
 import { NEW_COMPANY_PATH } from "@/lib/company-paths";
-import { NEED_PARAM, START_PATH } from "@/lib/site-paths";
+import { NEED_PARAM } from "@/lib/site-paths";
+import { getTriedPath } from "@/lib/try-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame, TaskMainLink } from "@zoonk/learn/shell/task-frame";
@@ -31,6 +32,7 @@ export function VisitorPractice({
   runId: string;
 }) {
   const t = useExtracted();
+  const exitHref = getTriedPath(need);
 
   const { askForReview, end, ended, isEnding, isReviewing } = usePracticeEnd({
     askEnd: () => endTryAction(runId),
@@ -41,14 +43,14 @@ export function VisitorPractice({
   const back = usePracticeAction();
 
   if (practice.help) {
-    return <PracticeHelp exitHref={START_PATH} help={practice.help} />;
+    return <PracticeHelp exitHref={exitHref} help={practice.help} />;
   }
 
   if (!ended) {
     return (
       <PracticeChat
         company={place}
-        exitHref={START_PATH}
+        exitHref={exitHref}
         isEnding={isEnding}
         onEnd={end}
         practice={practice}
@@ -61,13 +63,13 @@ export function VisitorPractice({
 
   return (
     <TaskFrame
-      exitHref={START_PATH}
+      exitHref={exitHref}
       footer={
         <TaskActions>
           {moment !== undefined && (
             <Button
               busy={back.isBusy}
-              onClick={() => back.run(() => goBackTryAction({ position: moment, runId }))}
+              onClick={() => back.run(() => goBackTryAction({ need, position: moment, runId }))}
               variant="outline"
             >
               {t("Go back to it")}

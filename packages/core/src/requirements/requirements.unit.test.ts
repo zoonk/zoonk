@@ -1,12 +1,17 @@
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
+import {
+  listUnquotedAmounts,
+  listUnquotedCounts,
+  listUnquotedDigits,
+} from "./_test-utils/quoted-numbers";
 import { type RequirementFacts, decideReach } from "./applies-to";
 import { getClock, listGroups } from "./clocks";
 import { LEGAL_PROMISES } from "./legal-promises";
-import { type LawCard } from "./requirement-contract";
+import { COMPANY_FACTS, type LawCard, isWorkplaceFact } from "./requirement-contract";
 import { lawWithoutCourseSchema, requirementSchema } from "./requirement-schema";
 import { findRequirement, hasLessons, lawCards } from "./requirements";
-import { listSources } from "./rules";
+import { listRules, listSources } from "./rules";
 
 const requirements = lawCards.filter((card) => hasLessons(card));
 
@@ -94,6 +99,7 @@ function listClaims(card: LawCard): [string, Claim][] {
 
 /** Places whose texts still wait for their own words. Each lane takes its own out, and the last one this list. */
 const WITHOUT_WORDS_YET = new Set(["BR", "DE", "ES", "EU", "FR", "PT"]);
+const quoted = lawCards.filter(({ places }) => !WITHOUT_WORDS_YET.has(places[0]?.country ?? ""));
 
 function getDuplicates(ids: readonly string[]): string[] {
   return ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -176,18 +182,78 @@ describe("requirement cards", () => {
     expect(twice.map(({ id }) => id)).toStrictEqual([]);
   });
 
-  it.each(lawCards.filter(({ places }) => !WITHOUT_WORDS_YET.has(places[0]?.country ?? "")))(
-    "$id has the text’s own words behind every claim",
+  it.each(quoted)("$id has the text’s own words behind every claim", (card) => {
+    const wordsOf = new Map(card.texts.map(({ articles = {}, id }) => [id, articles]));
+
+    const without = listSources(card)
+      .filter(({ article, text }) => !wordsOf.get(text)?.[article])
+      .map(({ article, text }) => `${text}: ${article}`);
+
+    expect([...new Set(without)]).toStrictEqual([]);
+  });
+
+  it.each(lawCards)(
+    "$id leaves nobody out by what’s true of only some of its workplaces",
     (card) => {
-      const wordsOf = new Map(card.texts.map(({ articles = {}, id }) => [id, articles]));
+      const except = [card.who, ...card.groups].flatMap((some) => some.except ?? []);
+      const reaches = card.groups.flatMap((group) => group.reaches);
 
-      const without = listSources(card)
-        .filter(({ article, text }) => !wordsOf.get(text)?.[article])
-        .map(({ article, text }) => `${text}: ${article}`);
+      const leftOut = [
+        ...except.flatMap((clause) =>
+          COMPANY_FACTS.filter((fact) => clause.for.is?.[fact] !== undefined),
+        ),
+        ...reaches.flatMap(({ is }) => COMPANY_FACTS.filter((fact) => is?.[fact] === false)),
+      ];
 
-      expect([...new Set(without)]).toStrictEqual([]);
+      expect(leftOut.filter((fact) => !isWorkplaceFact(fact))).toStrictEqual([]);
+
+      // What somebody there does is never what everybody does.
+      const onlyDoes = except.filter(
+        ({ for: { count, is, places, riskGrade } }) => !count && !is && !places && !riskGrade,
+      );
+
+      expect(onlyDoes).toStrictEqual([]);
     },
   );
+
+  it.each(lawCards)("$id counts from an event only in the law’s own words", ({ groups, proof }) => {
+    const first = groups.flatMap((group) => group.first);
+
+    const madeUp = [
+      ...first.filter(
+        (clause) =>
+          clause.kind === "says" &&
+          clause.countedFrom === "event" &&
+          (!clause.words || clause.limits.length > 0),
+      ),
+      ...proof.keepFor.filter(
+        (clause) => clause.kind === "says" && clause.after === "event" && !clause.words,
+      ),
+    ];
+
+    expect(madeUp).toStrictEqual([]);
+  });
+
+  it.each(quoted)("$id says no number that the words it cites don’t have", (card) => {
+    expect(listUnquotedAmounts(card)).toStrictEqual([]);
+    expect(listUnquotedCounts(card)).toStrictEqual([]);
+    expect(listUnquotedDigits(card)).toStrictEqual([]);
+  });
+
+  it("refuses 28 months behind a quote that never says them", () => {
+    const card = lawCards.find(({ id }) => id === "us-health-violence-california");
+    const responders = card?.groups.find(({ id }) => id === "responders");
+
+    const wrong = card &&
+      responders && {
+        ...card,
+        groups: [
+          { ...responders, again: [{ from: responders.from, kind: "says" as const, months: 28 }] },
+        ],
+      };
+
+    expect(wrong && listUnquotedAmounts(wrong)).toStrictEqual(["responders again: 28 months"]);
+  });
 
   it.each(lawCards)("$id asks who signs when somebody has to sign its certificate", (card) => {
     const isSigned = card.proof.keeps.some(
@@ -296,17 +362,24 @@ describe(decideReach, () => {
 
 describe(getClock, () => {
   const cipa = findRequirement("br-cipa");
+  const firstOf = (group: string) => cipa?.groups.find(({ id }) => id === group)?.first ?? [];
   const place = { country: "BR" };
 
-  function clockOf(facts: Omit<RequirementFacts, "place">) {
-    return cipa && getClock(cipa, { ...facts, place });
-  }
+  const daysOf = (facts: RequirementFacts) =>
+    (cipa ? listRules(cipa, facts).groups : []).map(({ first, id }) => [
+      id,
+      first
+        .map((clause) => firstOf(id)[clause])
+        .flatMap((clause) => (clause?.kind === "says" ? clause.limits : [])),
+    ]);
 
-  it("gives a first CIPA 30 days, and everybody else none", () => {
-    const members = { groups: ["members"] };
+  it("gives a first CIPA’s members their 30 days, and never the one who does a CIPA’s job alone", () => {
+    const is = { hasCipa: true, hasNr5Representative: true, isFirstCipa: true };
 
-    expect(clockOf({ ...members, is: { hasCipa: true, isFirstCipa: true } })?.dueInDays).toBe(30);
-    expect(clockOf({ ...members, is: { hasCipa: true, isFirstCipa: false } })?.dueInDays).toBe(0);
+    expect(daysOf({ is, place, riskGrade: 2 })).toStrictEqual([
+      ["members", [{ days: 30 }]],
+      ["representative", [{ days: 0 }]],
+    ]);
   });
 
   it("has members at every grade of risk", () => {

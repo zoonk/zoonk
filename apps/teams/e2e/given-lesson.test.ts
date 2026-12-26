@@ -1,6 +1,7 @@
 import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { type Filter, db, matching, tables } from "../../../packages/db/src/index";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { type Filter, db, eq, foundRow, matching, tables } from "../../../packages/db/src/index";
 import { HEAVY, TURNING, giveCourse, moveAnswersBack, openShop } from "./_test-utils/shop";
 
 test.use({ viewport: { height: 844, width: 390 } });
@@ -22,6 +23,15 @@ async function answer(page: Page, option: string): Promise<void> {
 async function finishLesson(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
+}
+
+/** From the first one's question, answered, to the end of the second. */
+async function finishBothLessons(page: Page): Promise<void> {
+  await finishLesson(page);
+  await page.getByRole("link", { name: "Next lesson" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await answer(page, TURNING.right);
+  await finishLesson(page);
 }
 
 async function leaveTab(page: Page, time: string): Promise<void> {
@@ -81,11 +91,7 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
   await expect(lesson.getByText(HEAVY.reason)).toBeVisible();
   await expect(lesson.getByRole("radio", { name: HEAVY.right })).toBeChecked();
 
-  await finishLesson(lesson);
-  await lesson.getByRole("link", { name: "Next lesson" }).click();
-  await lesson.getByRole("button", { name: "Continue" }).click();
-  await answer(lesson, TURNING.right);
-  await finishLesson(lesson);
+  await finishBothLessons(lesson);
 
   await expect(lesson.getByRole("heading", { name: "You finished Safe lifting" })).toBeVisible();
 
@@ -105,6 +111,50 @@ test("somebody takes what their lead gave them, leaves in the middle and finishe
       }),
     )
     .toStrictEqual({ timeZone: "America/Los_Angeles" });
+});
+
+test("what a company wrote for its people is a step of the course, and the proof has it", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const shop = await openShop({ baseURL, lead: context, worker: phone });
+  const words = `The ramp is wet when it rains. Take door ${uniqueTag()}.`;
+
+  await db
+    .update(tables.teamsTrainings)
+    .set({ companyFacts: { words: { risks: words } } })
+    .where(eq(tables.teamsTrainings.id, shop.trainingId));
+
+  await giveCourse(page, shop);
+
+  const lesson = await phone.newPage();
+  await openQuestion(lesson, shop.company);
+  await answer(lesson, HEAVY.right);
+  await finishBothLessons(lesson);
+
+  await expect(lesson.getByText("From your company")).toBeVisible();
+
+  await lesson.getByRole("link", { name: "Go on" }).click();
+
+  await expect(lesson.getByText(words)).toBeVisible();
+
+  await lesson.getByRole("button", { name: "Go on" }).click();
+
+  await expect(lesson.getByRole("heading", { name: "All done" })).toBeVisible();
+
+  const { textHashes } = foundRow(
+    await db.query.teamsProofs.findFirst({ where: { trainingId: shop.trainingId } }),
+  );
+
+  await expect(
+    db.query.teamsTexts.findMany({
+      columns: { words: true },
+      where: { hash: { in: textHashes }, words },
+    }),
+  ).resolves.toHaveLength(1);
 });
 
 test("an answer given with no connection is there when it comes back, and the lesson ends", async ({

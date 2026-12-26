@@ -10,6 +10,7 @@ import { WhatTheySee } from "../settings/what-they-see";
 import { CompanyName } from "../steps/company-name";
 import { StepPage } from "../steps/step-page";
 import { CompanyProvider } from "./company-context";
+import { LeadIn } from "./lead-in";
 import { OpenInTheirs } from "./my-language";
 import { RememberCompany } from "./remember-company";
 import { SignInGate } from "./sign-in-gate";
@@ -48,6 +49,10 @@ export async function CompanyGate({
 
   if (opened.status === "signedOut") {
     return <SignInGate />;
+  }
+
+  if (opened.status === "outside") {
+    return <LeadIn />;
   }
 
   if (opened.status !== "open") {

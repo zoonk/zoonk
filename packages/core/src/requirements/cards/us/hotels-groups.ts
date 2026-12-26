@@ -111,8 +111,10 @@ export const hotelGroups: LawGroup[] = [
       },
     ],
     from: [
+      { article: "At least four rooms", text: MD_HOTELS.id },
       { article: "Training requirements", text: MD_HOTELS.id },
       { article: "subdivision 2(a)", text: MN_HOTELS.id },
+      { article: "114.0001", text: TX_HOTELS.id },
       { article: "114.0051(a)", text: TX_HOTELS.id },
     ],
     holds: [NOT_READ],
