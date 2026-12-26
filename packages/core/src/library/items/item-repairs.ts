@@ -1,5 +1,5 @@
 import { fitOptions } from "@zoonk/ai/tasks/_utils/fit-options";
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { toTypedAnswerKey } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type GeneratedItem, MAX_OPTIONS } from "@zoonk/ai/tasks/items/item-schemas";
 import { wrapBareLatex } from "@zoonk/utils/bare-latex";
 import { normalizeString } from "@zoonk/utils/string";
@@ -106,7 +106,7 @@ function repairAnswers({
     case "spoken":
       return {
         ...item,
-        acceptedAnswers: uniqueBy(item.acceptedAnswers, (answer) => normalizeTypedAnswer(answer)),
+        acceptedAnswers: uniqueBy(item.acceptedAnswers, (answer) => toTypedAnswerKey(answer)),
         keyPoints: uniqueBy(item.keyPoints, (point) => normalizeString(point)),
       };
     case "essay":

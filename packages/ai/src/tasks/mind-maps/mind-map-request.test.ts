@@ -18,6 +18,13 @@ describe(normalizeMindMapRequest, () => {
     });
   });
 
+  it.each(['Plato\'s "Republic"', "“Hamlet” and “Macbeth”"])(
+    "keeps the quotes around a name inside the title %s",
+    (title) => {
+      expect(normalizeMindMapRequest({ ...topic, title }).title).toBe(title);
+    },
+  );
+
   it("keeps a topic without a title private, so nothing is shared from it", () => {
     expect(normalizeMindMapRequest({ ...topic, title: "  " })).toMatchObject({
       listable: false,

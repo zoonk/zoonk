@@ -456,6 +456,7 @@
     "./learner/placement/request-goal-placement": "./src/learner/placement/request-goal-placement.ts",
     "./learner/placement/start-placement-sitting": "./src/learner/placement/start-placement-sitting.ts",
     "./learner/placement/update-focus-test": "./src/learner/placement/update-focus-test.ts",
+    "./learner/shared-grade-schema": "./src/learner/shared-grade-schema.ts",
     "./learner/summary/get-learner-summary": "./src/learner/summary/get-learner-summary.ts",
     "./learner/summary/learner-summary-contract": "./src/learner/summary/learner-summary-contract.ts",
     "./learner/test-out/_utils/finish-test-out-plans": "./src/learner/test-out/_utils/finish-test-out-plans.ts",

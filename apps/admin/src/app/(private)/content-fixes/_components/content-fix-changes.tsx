@@ -44,6 +44,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   Product: "Product",
   ProductRelease: "Product release",
   Sentence: "Sentence",
+  SharedGrade: "Saved grade",
   Skill: "Skill",
   Source: "Source",
   SourceChangeNotice: "Source notice",
@@ -111,6 +112,26 @@ function ItemSetChange({ change }: { change: Extract<StoredChange, { model: "Ite
       </p>
       <AdminJson label="Before" value={change.before} />
       <AdminJson label="After" value={change.after} />
+    </>
+  );
+}
+
+function DeletedGrade({
+  answer,
+  feedback,
+  isCorrect,
+}: Extract<StoredChange, { model: "SharedGrade" }>["deleted"]) {
+  return (
+    <>
+      <p className="text-sm">
+        Everyone who types “{answer}” is told it’s {isCorrect ? "right" : "wrong"}. This deletes
+        that grade, and the next person who types it is graded again.
+      </p>
+      {feedback && (
+        <blockquote className="text-muted-foreground border-l-2 pl-3 text-sm">
+          {feedback}
+        </blockquote>
+      )}
     </>
   );
 }
@@ -193,10 +214,11 @@ function OperationChange({
           <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
         </>
       );
+    case "forget":
+      return change.model === "SharedGrade" ? <DeletedGrade {...change.deleted} /> : null;
     // Only a company proposes these and it reviews them itself, so no fix staff can open holds one.
     case "archive":
     case "create":
-    case "forget":
     case "hide":
     case "leaveFindings":
     case "moveToRelease":

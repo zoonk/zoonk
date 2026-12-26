@@ -64,6 +64,7 @@ export type {
   ProductRelease,
   PronunciationReview,
   Session,
+  SharedGrade,
   Skill,
   SkillPrerequisite,
   Source,
