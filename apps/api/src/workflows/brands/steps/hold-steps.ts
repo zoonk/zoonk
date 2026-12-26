@@ -1,4 +1,4 @@
-import { settleHold } from "@zoonk/core/brands/billing/charges";
+import { giveBackUnused, settleHold } from "@zoonk/core/brands/billing/charges";
 import { holdAnswerWork } from "@zoonk/core/brands/billing/hold-answer-work";
 import { holdApprovedRewrite } from "@zoonk/core/brands/billing/hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
@@ -70,6 +70,13 @@ export async function holdAnswerWorkStep(courseId: string) {
   "use step";
 
   return holdAnswerWork(courseId);
+}
+
+/** For whoever set money aside for a run that may never have used it, since another one was doing its work already. */
+export async function giveBackUnusedStep(holdId: string): Promise<void> {
+  "use step";
+
+  await giveBackUnused(holdId);
 }
 
 /** `isMade`: what was asked is there. Without it, a company of Teams pays nothing for the run. */

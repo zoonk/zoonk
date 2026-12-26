@@ -1,6 +1,7 @@
+import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { holdLessonWritingStep } from "./steps/hold-steps";
-import { underHold } from "./under-hold";
+import { settleLessonWorkflow } from "./settle-lesson-workflow";
+import { holdLessonWritingStep, settleHoldStep } from "./steps/hold-steps";
 
 /** Settled by whoever asked for the lesson. `holdId` is null when that was Zoonk. */
 export type LessonPayer = { holdId: string | null };
@@ -25,8 +26,8 @@ export async function holdLesson({
 /**
  * The run that owns a lesson's writing is the one place its payer is settled, however the lesson
  * was asked for: every call `write` and its children make carries the hold, and what they didn't
- * use is given back. `write` calls `onMade` once somebody can open the lesson, which a company of Teams pays for,
- * whatever happens to what comes after it.
+ * use is given back. `write` calls `onMade` once somebody can open the lesson, which a company of Teams pays for
+ * whatever happens to what comes after it, and again with the runs it started then, which are part of its price.
  */
 export async function payLesson<Input extends LessonToPay, Result>({
   asked,
@@ -35,7 +36,7 @@ export async function payLesson<Input extends LessonToPay, Result>({
 }: {
   asked: Input;
   holdId: string | null;
-  write: (input: Input, onMade: () => void) => Promise<Result>;
+  write: (input: Input, onMade: (runIds?: readonly string[]) => void) => Promise<Result>;
 }): Promise<Result> {
   const { analytics } = asked;
 
@@ -45,5 +46,17 @@ export async function payLesson<Input extends LessonToPay, Result>({
       ? { ...asked, analytics: { ...analytics, holdId: holdId ?? undefined } }
       : asked;
 
-  return underHold(holdId, (onMade) => write(own, onMade));
+  const made: { runIds: readonly string[] | null } = { runIds: null };
+
+  try {
+    return await write(own, (runIds = []) => {
+      made.runIds = runIds;
+    });
+  } finally {
+    const { runIds } = made;
+
+    if (holdId) {
+      await (runIds ? start(settleLessonWorkflow, [{ holdId, runIds }]) : settleHoldStep(holdId));
+    }
+  }
 }

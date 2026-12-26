@@ -9,6 +9,7 @@ import {
 import { sumOtherMonths } from "../../../teams/money/_utils/ai-ceiling";
 import { MICROS_PER_DOLLAR } from "./bill-amounts";
 import { type BillTerms } from "./bill-terms";
+import { type Held, listHeld } from "./held";
 import { getCeilingRoom, getLimitInDollars, getLimitRoom } from "./period";
 
 /** A month is far above the last at twice its usage and this much more. */
@@ -16,6 +17,7 @@ const JUMP_DOLLARS = 25;
 const JUMP_MICROS = BigInt(JUMP_DOLLARS * MICROS_PER_DOLLAR);
 
 type Bill = { period: BrandPeriod; terms: BillTerms };
+type HeldBill = Bill & { held: readonly Held[] };
 
 function isNearLimit({ period, terms: { fixedMicros, limitMicros } }: Bill): boolean {
   if (limitMicros === null) {
@@ -53,7 +55,7 @@ async function isFarAboveLast(
 }
 
 /** How close the limit the company set is. Null while it's far, and without one. */
-export function getLimitState(bill: Bill): "near" | "reached" | null {
+export function getLimitState(bill: HeldBill): "near" | "reached" | null {
   const room = getLimitRoom(bill);
 
   if (room === null) {
@@ -69,7 +71,7 @@ export function getLimitState(bill: Bill): "near" | "reached" | null {
 
 const LIMIT_KINDS = { near: "limitNear", reached: "limitReached" } as const;
 
-async function listOfLimit(tx: TransactionClient, bill: Bill): Promise<BrandBillNoticeKind[]> {
+async function listOfLimit(tx: TransactionClient, bill: HeldBill): Promise<BrandBillNoticeKind[]> {
   if (bill.terms.limitMicros === null) {
     return (await isFarAboveLast(tx, bill)) ? ["usageJump"] : [];
   }
@@ -79,7 +81,7 @@ async function listOfLimit(tx: TransactionClient, bill: Bill): Promise<BrandBill
 }
 
 /** How close our own ceiling is. Null while it's far, and once there's none. */
-export function getCeilingState(bill: Bill): "near" | "reached" | null {
+export function getCeilingState(bill: HeldBill): "near" | "reached" | null {
   const room = getCeilingRoom(bill);
   const { ceiling, startMicros } = bill.terms;
 
@@ -99,14 +101,15 @@ export function getCeilingState(bill: Bill): "near" | "reached" | null {
 
 const CEILING_KINDS = { near: "ceilingNear", reached: "ceilingReached" } as const;
 
-async function listReached(tx: TransactionClient, bill: Bill): Promise<BrandBillNoticeKind[]> {
+async function listReached(tx: TransactionClient, bill: HeldBill): Promise<BrandBillNoticeKind[]> {
   const state = getCeilingState(bill);
   return [...(await listOfLimit(tx, bill)), ...(state ? [CEILING_KINDS[state]] : [])];
 }
 
 /** Records what the owners must hear about a bill, once a period. The hourly run emails it. */
 export async function noteBill(tx: TransactionClient, bill: Bill): Promise<void> {
-  const kinds = await listReached(tx, bill);
+  const { organizationId } = bill.period;
+  const kinds = await listReached(tx, { ...bill, held: await listHeld(tx, [organizationId]) });
 
   if (kinds.length > 0) {
     await tx

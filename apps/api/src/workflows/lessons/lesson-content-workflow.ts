@@ -314,7 +314,7 @@ async function openLesson({
 async function writeAndPublish({
   onMade,
   ...run
-}: LessonRun & { onMade: () => void }): Promise<LessonContentResult> {
+}: LessonRun & { onMade: (runIds?: readonly string[]) => void }): Promise<LessonContentResult> {
   const { analytics, forExam, lessonId } = run.input;
   const outcome = await orEndFailed(run, () => planAndWrite(run));
 
@@ -331,12 +331,15 @@ async function writeAndPublish({
 
   const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
 
-  if (isLanguage) {
-    await startLanguageLessonRuns({ analytics, lessonId });
-  }
+  const spoken = isLanguage ? await startLanguageLessonRuns({ analytics, lessonId }) : [];
 
-  if (check && (check.review || check.cite)) {
-    await start(lessonCheckWorkflow, [{ analytics, forExam, lessonId, plan: check }]);
+  const checking =
+    check && (check.review || check.cite)
+      ? [await start(lessonCheckWorkflow, [{ analytics, forExam, lessonId, plan: check }])]
+      : [];
+
+  if (opened) {
+    onMade([...spoken, ...checking.map(({ runId }) => runId)]);
   }
 
   return ready;

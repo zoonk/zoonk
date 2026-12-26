@@ -8,6 +8,7 @@ import {
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { toCents, toMonthCents } from "../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { listHeld } from "../../brands/billing/_utils/held";
 import { getLimitState } from "../../brands/billing/_utils/note-bill";
 import { findOpenPause, isPausedAt } from "../../companies/money/card-pause";
 import { findLivePlan, getPlanMonth } from "../../companies/money/find-live-plan";
@@ -71,8 +72,9 @@ export async function readTeamsBillFacts(
 ): Promise<TeamsBillFacts | null> {
   const what = NOTICES.find((notice) => notice === asked);
 
-  const [terms, period] = await Promise.all([
+  const [terms, held, period] = await Promise.all([
     readBillTerms(db, organizationId),
+    listHeld(db, [organizationId]),
     findMonth(db, { now, organizationId, what: asked }),
   ]);
 
@@ -82,7 +84,7 @@ export async function readTeamsBillFacts(
 
   const isAboutLimit = what === "limitNear" || what === "limitReached";
 
-  if (isAboutLimit && !getLimitState({ period, terms })) {
+  if (isAboutLimit && !getLimitState({ held, period, terms })) {
     return null;
   }
 

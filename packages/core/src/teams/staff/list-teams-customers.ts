@@ -4,6 +4,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
 import { listBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { listHeld } from "../../brands/billing/_utils/held";
 import { getCeilingState } from "../../brands/billing/_utils/note-bill";
 import { readRequests } from "../../contracts/read-contracts";
 import { readPlans } from "../../contracts/read-plans";
@@ -50,15 +51,23 @@ async function readCeilings(
   const ids = unpaid.map(({ organizationId }) => organizationId);
   const running = await listRunning(now, ids);
 
-  const terms = await listBillTerms(
-    db,
-    running.map(({ organizationId }) => organizationId),
-  );
+  const runningIds = running.map(({ organizationId }) => organizationId);
+
+  const [terms, held] = await Promise.all([
+    listBillTerms(db, runningIds),
+    listHeld(db, runningIds),
+  ]);
 
   return new Map(
     running.map((period) => {
-      const own = terms.get(period.organizationId);
-      return [period.organizationId, own ? getCeilingState({ period, terms: own }) : null] as const;
+      const { organizationId } = period;
+      const own = terms.get(organizationId);
+      const theirs = held.filter((one) => one.organizationId === organizationId);
+
+      return [
+        organizationId,
+        own ? getCeilingState({ held: theirs, period, terms: own }) : null,
+      ] as const;
     }),
   );
 }

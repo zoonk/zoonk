@@ -52,7 +52,6 @@ const NOT_LIVED: Readonly<Record<string, string>> = {
   openTeamsCompany: "The same, by our team",
   pickLanguage: "The language somebody reads",
   sayAway: "Days somebody isn't asked for anything. They count as before",
-  settleHold: "What AI cost. A life writes it on the plan's month itself (`chargeAi`)",
 };
 
 function readAll(pattern: string): string {

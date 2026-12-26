@@ -2,7 +2,7 @@ import { type HeldLesson, type TeamsJob } from "@zoonk/core/teams/jobs";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { settleHoldStep } from "../brands/steps/hold-steps";
+import { giveBackUnusedStep } from "../brands/steps/hold-steps";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { restoreEarlierLessonStep } from "../lessons/steps/approved-rewrite-steps";
@@ -15,8 +15,8 @@ import {
 } from "./steps/writing-steps";
 
 /**
- * The hold goes with the run and ends with it. When somebody else's run is already writing the lesson, that one
- * pays and this hold is given back whole.
+ * The hold goes with the run, which settles it. When somebody else's run is already writing the lesson, that one pays
+ * and this hold is given back whole.
  */
 async function writeLesson({ holdId, lessonId }: HeldLesson, again: string | null): Promise<void> {
   try {
@@ -43,7 +43,7 @@ async function writeLesson({ holdId, lessonId }: HeldLesson, again: string | nul
     }
   } finally {
     if (holdId) {
-      await settleHoldStep(holdId);
+      await giveBackUnusedStep(holdId);
     }
   }
 }

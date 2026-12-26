@@ -3,8 +3,10 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
+import { savePaidCall } from "../../ai-calls/save-call";
+import { type AiCallRow } from "../../ai-calls/write-ai-calls";
 import { MICROS_PER_DOLLAR } from "../../brands/billing/_utils/bill-amounts";
-import { chargeHold } from "../../brands/billing/charges";
+import { chargeHold, settleHold } from "../../brands/billing/charges";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { type makeCompany } from "../_test-utils/teams-world";
 import { endAiCeiling } from "./_utils/ai-ceiling";
@@ -47,6 +49,18 @@ function chat(organizationId: string, more: { mustStart?: boolean; started?: boo
     holdForCompany(tx, { ...more, id: randomUUID(), organizationId, what: "chat" }),
   );
 }
+
+const toCall = (call: Pick<AiCallRow, "costUsd" | "failed" | "payerOrganizationId">) => ({
+  contentScope: "private" as const,
+  latencyMs: 10,
+  model: "openai/gpt-6-sol",
+  promptVersion: "1",
+  provider: "openai",
+  requestedModel: "openai/gpt-6-sol",
+  runId: randomUUID(),
+  task: "lesson-writer",
+  ...call,
+});
 
 async function spend(organizationId: string, dollars: number): Promise<void> {
   const held = await chat(organizationId, { started: true });
@@ -97,19 +111,7 @@ describe("a company whose card never paid", () => {
     // Calls that failed are on no bill, and still cost us.
     await db
       .insert(tables.aiCalls)
-      .values({
-        contentScope: "private",
-        costUsd: 9.75,
-        failed: true,
-        latencyMs: 10,
-        model: "openai/gpt-6-sol",
-        payerOrganizationId: organizationId,
-        promptVersion: "1",
-        provider: "openai",
-        requestedModel: "openai/gpt-6-sol",
-        runId: randomUUID(),
-        task: "lesson-content",
-      });
+      .values(toCall({ costUsd: 9.75, failed: true, payerOrganizationId: organizationId }));
 
     const asked = await Promise.all([
       chat(organizationId, { mustStart: true }),
@@ -118,6 +120,35 @@ describe("a company whose card never paid", () => {
     ]);
 
     expect(asked.map(({ status }) => status).toSorted()).toStrictEqual(["held", "held", "paused"]);
+  });
+
+  it("counts an answer that no bill has, once, whatever became of its lesson", async () => {
+    const { organizationId } = await payingTeam();
+
+    const answer = async (dollars: number, isMade: boolean) => {
+      const held = await db.transaction((tx) =>
+        holdForCompany(tx, { id: randomUUID(), organizationId, started: true, what: "newLesson" }),
+      );
+
+      if (held.status === "held") {
+        const row = toCall({ costUsd: dollars, failed: false });
+        await savePaidCall({ holdId: held.holdId, row });
+        await settleHold(held.holdId, { isMade });
+      }
+
+      return held.status;
+    };
+
+    // Of the first $97 a bill has $1.20, which is 60 cents at our cost. The rest and what failed are ours.
+    await expect(answer(97, true)).resolves.toBe("held");
+    await expect(answer(0.9, false)).resolves.toBe("held");
+    await expect(answer(0.8, false)).resolves.toBe("held");
+    await expect(answer(0.1, false)).resolves.toBe("paused");
+
+    await expect(readMonth(organizationId)).resolves.toMatchObject({
+      reservedMicros: 0n,
+      settledMicros: 1_200_000n,
+    });
   });
 
   it("grows with who came in, up to $500", async () => {

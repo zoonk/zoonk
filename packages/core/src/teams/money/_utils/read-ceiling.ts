@@ -4,6 +4,7 @@ import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { z } from "zod";
 import { toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
 import { readBillTerms } from "../../../brands/billing/_utils/bill-terms";
+import { listHeld } from "../../../brands/billing/_utils/held";
 import { getCeilingState } from "../../../brands/billing/_utils/note-bill";
 import { sumOtherMonths } from "./ai-ceiling";
 
@@ -24,8 +25,9 @@ export async function readShownCeiling(
   db: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
 ): Promise<ShownCeiling | null> {
-  const [terms, months] = await Promise.all([
+  const [terms, held, months] = await Promise.all([
     readBillTerms(db, organizationId),
+    listHeld(db, [organizationId]),
     db.query.brandPeriods.findMany({
       limit: 2,
       orderBy: (row) => [desc(row.startsAt), desc(row.id)],
@@ -44,7 +46,7 @@ export async function readShownCeiling(
     // Others of the same opener may have used it all.
     ceilingCents: Math.max(0, toMonthCents(ceiling.micros, period)),
     currency: period.currency ?? DEFAULT_CURRENCY,
-    state: getCeilingState({ period, terms }),
+    state: getCeilingState({ held, period, terms }),
     until: earlier || period.endsAt <= now ? null : period.endsAt,
     usedCents: toMonthCents(sumOtherMonths(ceiling, period) + period.settledMicros, period),
   };
