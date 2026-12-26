@@ -2842,7 +2842,7 @@ msgstr "파일 추가"
 #: src/components/courses/not-written.tsx
 msgctxt "NIafbP"
 msgid "It didn’t pass our checks, so nobody gets it."
-msgstr ""
+msgstr "Zoonk의 검수를 통과하지 못해서 아무에게도 배정되지 않아요."
 
 #. Writes again what couldn't be written.
 #: src/components/courses/not-written.tsx

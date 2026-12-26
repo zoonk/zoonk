@@ -2842,7 +2842,7 @@ msgstr "Aggiungi un file"
 #: src/components/courses/not-written.tsx
 msgctxt "NIafbP"
 msgid "It didn’t pass our checks, so nobody gets it."
-msgstr ""
+msgstr "Non ha superato i nostri controlli, quindi non sarà disponibile per nessuno."
 
 #. Writes again what couldn't be written.
 #: src/components/courses/not-written.tsx
