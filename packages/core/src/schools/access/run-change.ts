@@ -63,9 +63,18 @@ function listTags({
     return [];
   }
 
-  return capability.isOwnWork
-    ? [getOwnWorkTag(personId)]
-    : [capability.area, ...capability.alsoChanges].map((area) => getSchoolTag({ area, schoolId }));
+  if (capability.isOwnWork) {
+    return [getOwnWorkTag(personId)];
+  }
+
+  const areas = new Set([capability.area, ...capability.alsoChanges]);
+
+  // A report card counts the days somebody missed.
+  if (areas.has("attendance")) {
+    areas.add("marks");
+  }
+
+  return [...areas].map((area) => getSchoolTag({ area, schoolId }));
 }
 
 /** Neither a school whose plan is over nor a year that's closed is changed anymore. */
