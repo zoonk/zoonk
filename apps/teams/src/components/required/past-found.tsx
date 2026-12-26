@@ -1,5 +1,6 @@
 "use client";
 
+import { PicturePages } from "@/components/people/list-notes";
 import { YesNo } from "@/components/steps/list-parts";
 import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
@@ -129,6 +130,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
 
   return (
     <>
+      {list.isPart && <PicturePages />}
       {kinds.length > 0 && (
         <PageSection>
           <PageSectionTitle>

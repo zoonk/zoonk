@@ -22,10 +22,7 @@ export async function readPeopleFrom({
   const rows = await readSentRows({ company, list });
 
   return rows.status === "ready"
-    ? changeTeams(startPeopleList, {
-        company,
-        input: { fileName: list.fileName, sheets: rows.data },
-      })
+    ? changeTeams(startPeopleList, { company, input: { fileName: list.fileName, ...rows.data } })
     : rows;
 }
 

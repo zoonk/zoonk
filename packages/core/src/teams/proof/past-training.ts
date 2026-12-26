@@ -48,7 +48,7 @@ const startPastTraining = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db, now }, { fileName, sheets }) => {
+  run: async ({ db, now }, { fileName, isPart, sheets }) => {
     const [{ country }, today] = await Promise.all([
       db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
       readToday(db, now),
@@ -70,7 +70,7 @@ const startPastTraining = defineTeamsChange({
       fileName,
       kind: "proofs",
       lines: lines.length,
-      rows: { kind: "list", ...read },
+      rows: { isPart, kind: "list", ...read },
     });
   },
   tool: false,
@@ -90,10 +90,7 @@ export async function readPastFrom({
   const rows = await readSentRows({ company, list });
 
   return rows.status === "ready"
-    ? changeTeams(startPastTraining, {
-        company,
-        input: { fileName: list.fileName, sheets: rows.data },
-      })
+    ? changeTeams(startPastTraining, { company, input: { fileName: list.fileName, ...rows.data } })
     : rows;
 }
 
@@ -134,6 +131,7 @@ export const readPastTraining = defineTeamsRead({
     id: uuidSchema(),
     isAdded: z.boolean(),
     isKept: z.boolean(),
+    isPart: z.boolean(),
     kinds: z.array(kindSchema),
     /** What came of it, once it's added. */
     records: z.array(addedRecordsSchema),
@@ -163,6 +161,7 @@ export const readPastTraining = defineTeamsRead({
       id: listId,
       isAdded: appliedAt !== null,
       isKept: found.isKept,
+      isPart: found.isPart,
       records: appliedAt ? await readAddedRecords(db, listId) : [],
       today: await readToday(db, now),
       trainings: places.map(({ id, words }) => ({ id, title: words[0] ?? "" })),
@@ -235,7 +234,7 @@ export const addPastTraining = defineTeamsChange({
 
     await db
       .update(tables.teamsImports)
-      .set({ rows: { kind: "list", lines, unread: found.unread } })
+      .set({ rows: { isPart: found.isPart, kind: "list", lines, unread: found.unread } })
       .where(eq(tables.teamsImports.id, listId));
 
     // Nothing on it is lost: whoever isn't there yet waits on a list of their own.

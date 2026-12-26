@@ -27,6 +27,21 @@ export function useNames() {
   };
 }
 
+/** Why somebody on a scan among the pages isn't there. */
+export function PicturePages() {
+  const t = useExtracted();
+
+  return (
+    <p className="text-muted-foreground text-sm">
+      {t({
+        description:
+          "Some pages of a PDF with a list of people have no text, such as a scan, so nobody on them was read.",
+        message: "Some pages are pictures, which we can’t read. Paste the names on them.",
+      })}
+    </p>
+  );
+}
+
 export function ListNotes({
   mistyped,
   same,
@@ -34,12 +49,13 @@ export function ListNotes({
 }: {
   mistyped: readonly { email: string; name: string }[];
   same: number;
-  unread: { hasColumns: boolean; words: readonly string[] };
+  unread: { hasColumns: boolean; hasPictures: boolean; words: readonly string[] };
 }) {
   const t = useExtracted();
   const toNames = useNames();
+  const isUnread = unread.hasColumns || unread.hasPictures;
 
-  if (mistyped.length + unread.words.length + same === 0 && !unread.hasColumns) {
+  if (mistyped.length + unread.words.length + same === 0 && !isUnread) {
     return null;
   }
 
@@ -59,6 +75,7 @@ export function ListNotes({
           })}
         </p>
       )}
+      {unread.hasPictures && <PicturePages />}
       {unread.hasColumns && (
         <p>
           {t({
