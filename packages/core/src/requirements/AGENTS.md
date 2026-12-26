@@ -17,7 +17,7 @@ One file in `cards/<country>/` holds everything we know about one law or rule on
 - A need is named in `before` only when the text wants it before the training or handed out with it, with the article that says so. The company adds any other when it has it, and gives the course without it.
 - When a real law doesn't fit, change the format and every card in the same change.
 - Texts that several cards of a country share live in its `texts.ts`.
-- `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one, and open by hand those that ask for a browser.
+- `pnpm --filter @zoonk/core requirements:links` opens every official address. Run it after adding or changing one, and open by hand those that ask for a browser. A script always says it's one: when a site refuses scripts, use another official source of the text, or the claim is `notRead`.
 - A card for the whole European Union says what the Union's text asks. Where a country asks for more, that's a line, a clause of a claim or an `orderedFor` with the country in `for`, from the country's own text.
 - EUR-Lex refuses scripts. Read an act at `https://publications.europa.eu/resource/celex/<CELEX number>`, and link EUR-Lex's consolidated version when the act has been amended.
 - **A law we have no course for still has a card,** or a company that trusts our list is fined for what we left out. Write it with `describeLaw`: no `lessons`, and each line still says whether a screen could teach it (`lesson`) or only somebody there (`person`). Every screen marks it, the company records who took it elsewhere, and we keep its dates. Before adding a place, look for every training its law orders for ordinary companies, not only for the ones we want to write.
