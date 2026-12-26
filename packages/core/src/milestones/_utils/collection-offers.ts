@@ -227,7 +227,7 @@ export async function loadCollectionOffers({
   tier,
   userId,
 }: Pick<GoalScope, "owned" | "tier" | "userId"> & { goal: Goal | null }): Promise<Offers> {
-  const [now, usage] = await Promise.all([getRequestInstant(), readUsageTotals(userId)]);
+  const [now, usage] = await Promise.all([getRequestInstant(), readUsageTotals(userId, null)]);
 
   const canUse: CanUse = (kind, required = 1, seconds = 0) =>
     evaluateUsage({

@@ -94,7 +94,7 @@ async function loadActiveGoalMissions({ goal, now }: { goal: Goal | null; now: D
         readMistakes: () => readPracticeMistakes(goal.userId, goal.id),
         readPreparation: () => readPreparationInputs(goal.userId, goal.id),
         readSubscription: readActiveSubscription,
-        readUsage: () => readUsageTotals(goal.userId),
+        readUsage: () => readUsageTotals(goal.userId, null),
       })
     : [];
 }

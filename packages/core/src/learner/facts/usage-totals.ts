@@ -8,7 +8,7 @@ import { getRequestInstant } from "./request-instant";
 /** GET-only fact; a claim counts fresh under the learner's lock. */
 export async function readUsageTotals(
   userId: string,
-  sponsorId?: string | null,
+  sponsorId: string | null,
 ): Promise<UsageTotals> {
   "use cache: private";
 

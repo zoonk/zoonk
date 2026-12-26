@@ -143,6 +143,6 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
     readMistakes: () => readPracticeMistakes(userId, goalId),
     readPreparation: () => readPreparationInputs(userId, goalId),
     readSubscription: () => readActiveSubscription(userId),
-    readUsage: () => readUsageTotals(userId),
+    readUsage: () => readUsageTotals(userId, null),
   });
 }
