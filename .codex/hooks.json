@@ -39,6 +39,17 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "notice=\"$HOME/.cache/zoonk/machine-guard/notices/$PPID\"; [ ! -f \"$notice\" ] || { cat \"$notice\" >&2; rm \"$notice\"; exit 2; }"
+          }
+        ]
+      }
     ]
   }
 }
