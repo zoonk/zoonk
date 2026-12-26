@@ -1,4 +1,4 @@
-import { foundRow, tables } from "@zoonk/db";
+import { tables } from "@zoonk/db";
 import { z } from "zod";
 import {
   type HistoryFields,
@@ -6,6 +6,7 @@ import {
   defineTeamsRead,
 } from "../access/define-teams-capability";
 import { readPlacedCompany } from "../required/law-facts";
+import { pickLawsAgain } from "../required/pick-laws-again";
 import { companyFactsSchema } from "./company-facts";
 
 const MAX_WORDS = 50;
@@ -57,11 +58,8 @@ export const changeCompanySettings = defineTeamsChange({
   needs: "runs",
   output: z.object({ saved: z.literal(true) }),
   reach: "company",
-  run: async ({ db }, sent) => {
-    const [company, look] = await Promise.all([
-      db.query.teamsCompanies.findFirst().then(foundRow),
-      db.organization.read(),
-    ]);
+  run: async ({ actor: { organizationId }, db, tx }, sent) => {
+    const [company, look] = await Promise.all([readPlacedCompany(db), db.organization.read()]);
 
     const { name, ...changes } = sent;
 
@@ -71,6 +69,7 @@ export const changeCompanySettings = defineTeamsChange({
 
     if (Object.keys(changes).length > 0) {
       await db.update(tables.teamsCompanies).set(changes);
+      await pickLawsAgain(tx, { before: company, organizationId });
     }
 
     return {

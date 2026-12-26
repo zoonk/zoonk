@@ -10,6 +10,7 @@ import { readLawList } from "@zoonk/core/teams/required/law-list";
 import { listRequired } from "@zoonk/core/teams/required/list-required";
 import { readRequired } from "@zoonk/core/teams/required/read-required";
 import { readSheets } from "@zoonk/core/teams/required/read-sheets";
+import { seeLaw } from "@zoonk/core/teams/required/see-law";
 import { readyOrMissing } from "./ready-or-missing";
 
 export async function getRequired(company: string) {
@@ -20,6 +21,11 @@ export async function getRequired(company: string) {
 export async function getLawList(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(readLawList, { company, input: {} }));
+}
+
+export async function getLaw(company: string, cardId: string) {
+  "use cache: private";
+  return readyOrMissing(await askTeams(seeLaw, { company, input: { cardId } }));
 }
 
 export async function getRequirement(company: string, trainingId: string) {

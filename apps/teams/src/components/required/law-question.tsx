@@ -3,12 +3,14 @@
 import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
 import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
+import { listRegions } from "@/lib/regions";
 import { getLawQuestionKey } from "@zoonk/core/requirements/law-question-key";
 import { type answerLawQuestion } from "@zoonk/core/teams/required/law-list";
 import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
@@ -47,6 +49,23 @@ function useQuestionWords(question: Question): { detail?: string; question: stri
         description: "A question to a company in Brazil about its grade of risk under NR-4.",
         message: "What’s your grade of risk?",
       }),
+    };
+  }
+
+  if (question.kind === "region") {
+    return {
+      question:
+        question.country === "US"
+          ? t({
+              description:
+                "A question to a company in the United States, whose states have laws of their own.",
+              message: "Which state do you work in?",
+            })
+          : t({
+              description:
+                "A question to a company in the United Kingdom, whose nations have laws of their own.",
+              message: "Which nation do you work in?",
+            }),
     };
   }
 
@@ -95,6 +114,43 @@ function PeopleAnswer({
         value={count}
       />
       <Button busy={busy} disabled={count === ""} size="lg" type="submit">
+        {t("Save")}
+      </Button>
+    </form>
+  );
+}
+
+function RegionAnswer({
+  busy,
+  country,
+  label,
+  onAnswer,
+}: Asked & { country: string; label: string }) {
+  const t = useExtracted();
+  const [region, setRegion] = useState("");
+
+  return (
+    <form
+      className="flex w-full max-w-sm gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onAnswer({ kind: "region", region });
+      }}
+    >
+      <NativeSelect
+        aria-label={label}
+        className="flex-1"
+        onChange={(event) => setRegion(event.target.value)}
+        value={region}
+      >
+        <NativeSelectOption value="">{t("Pick one")}</NativeSelectOption>
+        {listRegions(country).map(({ code, name }) => (
+          <NativeSelectOption key={code} value={code}>
+            {name}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      <Button busy={busy} disabled={region === ""} size="lg" type="submit">
         {t("Save")}
       </Button>
     </form>
@@ -192,6 +248,9 @@ export function LawQuestion({ company, question }: { company: string; question: 
         {question.kind === "work" && <WorkAnswer {...asked} options={question.options} />}
         {question.kind === "people" && (
           <PeopleAnswer {...asked} at={question.at} label={words.question} />
+        )}
+        {question.kind === "region" && (
+          <RegionAnswer {...asked} country={question.country} label={words.question} />
         )}
         <PickAnswer {...asked} question={question} />
         {question.kind !== "work" && (

@@ -1322,6 +1322,7 @@
     "./teams/required/read-required": "./src/teams/required/read-required.ts",
     "./teams/required/read-sheets": "./src/teams/required/read-sheets.ts",
     "./teams/required/record-taught": "./src/teams/required/record-taught.ts",
+    "./teams/required/see-law": "./src/teams/required/see-law.ts",
     "./teams/required/set-up-laws": "./src/teams/required/set-up-laws.ts",
     "./teams/required/tick-duty": "./src/teams/required/tick-duty.ts",
     "./teams/results/_utils/whose-day": "./src/teams/results/_utils/whose-day.ts",

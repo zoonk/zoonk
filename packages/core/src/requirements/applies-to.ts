@@ -21,6 +21,8 @@ export type RequirementFacts = Pick<RequirementCondition, "work"> & {
 export type MissingFact =
   | { fact: CompanyFact; kind: "company" }
   | { at: Headcount; kind: "people" }
+  /** Its state, or its nation of the United Kingdom. */
+  | { country: string; kind: "region" }
   | { kind: "riskGrade" }
   | { kind: "work" };
 
@@ -74,6 +76,19 @@ function covers(place: RequirementPlace, { city, country, region }: RequirementP
 
 type Part = MissingFact | boolean;
 
+/** A company that never said its state could be in any of them, so it's asked before a law is left out. */
+export function decidePlace(places: readonly RequirementPlace[], known: RequirementPlace): Part {
+  if (places.some((place) => covers(place, known))) {
+    return true;
+  }
+
+  const isInSome =
+    known.region === undefined &&
+    places.some(({ region, ...place }) => region !== undefined && covers(place, known));
+
+  return isInSome && { country: known.country, kind: "region" };
+}
+
 type Range = { max?: number; min?: number };
 
 function isWithin({ max = Infinity, min = 0 }: Range, value: number) {
@@ -115,7 +130,7 @@ function listParts(condition: RequirementCondition, facts: RequirementFacts): Pa
   const { company, people, places, riskGrade, roles, work } = condition;
 
   return [
-    !places || places.some((place) => covers(place, facts.place)),
+    !places || decidePlace(places, facts.place),
     !roles || !facts.roles || roles.some((role) => facts.roles?.includes(role)),
     !work || (facts.work ? work.some((kind) => facts.work?.includes(kind)) : { kind: "work" }),
     !company || (facts.company?.[company] ?? { fact: company, kind: "company" }),
@@ -153,9 +168,13 @@ export function decideConditions(
 }
 
 export function decideReach({ places, who }: LawCard, facts: RequirementFacts): Reach {
-  return places.some((place) => covers(place, facts.place))
-    ? decideConditions(who.conditions, facts)
-    : { reaches: "no" };
+  const here = decidePlace(places, facts.place);
+
+  if (typeof here === "boolean") {
+    return here ? decideConditions(who.conditions, facts) : { reaches: "no" };
+  }
+
+  return { missing: [here], reaches: "maybe" };
 }
 
 /** What isn't known doesn't hold. */

@@ -3,8 +3,9 @@ import { type Filter, db, foundRow, tables } from "@zoonk/db";
 import { addReadySituation } from "../../practice/situations";
 import { findCompanyId } from "../access/find-company";
 import { matching } from "../access/matching";
-import { changeTeams } from "../access/run-teams-capability";
+import { changeTeams, readTeams } from "../access/run-teams-capability";
 import { getTeamsActor } from "../access/teams-actor";
+import { seeLaw } from "../required/see-law";
 import { setUpLaws } from "../required/set-up-laws";
 import { takeLibraryCourse } from "../trainings/take-library-course";
 import { type Visit } from "./tried";
@@ -12,6 +13,7 @@ import { readVisitor } from "./visitor";
 
 export type Brought =
   | { kind: "course"; trainingId: string }
+  | { cardId: string; kind: "lawPage" }
   | { isReady: boolean; kind: "law"; trainingId: string }
   | { kind: "need"; need: string }
   | { kind: "practice"; situationId: string };
@@ -76,6 +78,42 @@ function isSameScene(ran: unknown, page: unknown): boolean {
 }
 
 /**
+ * What a visitor picked was for a place we guessed, so it's picked again for the company's own. The law's page
+ * asks for its state while that could change it, and says so while we're still writing the right one. Null:
+ * its place has a law of its own that we have no course for, or none we know of.
+ */
+async function bringLaw({
+  cardId,
+  company,
+}: {
+  cardId: string;
+  company: string;
+}): Promise<Brought | null> {
+  const seen = await readTeams(seeLaw, { company, input: { cardId } });
+
+  if (seen.status !== "ready") {
+    return null;
+  }
+
+  const { asksRegionOf, isCityMissing, notForHere } = seen.data;
+
+  if (asksRegionOf !== null || isCityMissing) {
+    return { cardId, kind: "lawPage" };
+  }
+
+  if (notForHere) {
+    return notForHere.right && bringLaw({ cardId: notForHere.right.cardId, company });
+  }
+
+  const added = await changeTeams(setUpLaws, { company, input: { cardIds: [cardId] } });
+  const [training] = added.status === "ready" ? added.data.trainings : [];
+
+  return training
+    ? { isReady: training.isReady && training.isTaughtHere, kind: "law", trainingId: training.id }
+    : { cardId, kind: "lawPage" };
+}
+
+/**
  * Each is the company's own change, so whoever may not make it there gets the box with their sentence.
  * Brought twice, it's there once. Nobody else gets anything by it.
  */
@@ -108,10 +146,7 @@ export async function bringVisit({
   }
 
   if (tried.kind === "law") {
-    const input = { cardIds: [tried.cardId] };
-    const added = await changeTeams(setUpLaws, { company, input });
-    const [training] = added.status === "ready" ? added.data.trainings : [];
-    return training ? { isReady: training.isReady, kind: "law", trainingId: training.id } : box;
+    return (await bringLaw({ cardId: tried.cardId, company })) ?? box;
   }
 
   if (tried.kind === "library") {

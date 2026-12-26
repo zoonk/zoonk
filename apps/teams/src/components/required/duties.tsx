@@ -219,15 +219,17 @@ function DutySheet({
 
 /** Before the training is on the company's list there's nothing to tick yet. */
 export function Duties({
+  askIds,
   card,
   company,
   duties,
   today,
   trainingId,
 }: {
+  /** The lines asked of this company. Left out, `duties` says which. */
+  askIds?: readonly string[];
   card: LawCard;
   company: string;
-  /** Left out, all of them. */
   duties?: Requirement["duties"];
   today?: string;
   trainingId?: string;
@@ -237,6 +239,10 @@ export function Duties({
   const [openId, setOpenId] = useState<string | null>(null);
 
   const rows = card.asks.flatMap((ask) => {
+    if (askIds && !askIds.includes(ask.id)) {
+      return [];
+    }
+
     const duty = duties ? duties.find(({ id }) => id === ask.id) : { done: null };
     return duty && ask.by === "company" ? [{ ask, done: duty.done }] : [];
   });

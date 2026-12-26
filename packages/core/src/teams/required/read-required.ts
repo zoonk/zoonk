@@ -17,12 +17,14 @@ import { listAsks } from "./_utils/list-asks";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
+import { isCityMissing } from "./_utils/way-taught";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";
+import { notForHereSchema, readNotForHere } from "./see-law";
 
 const daySchema = z.iso.date();
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
@@ -82,6 +84,7 @@ export const readRequired = defineTeamsRead({
     everyMonths: z.int().nullable(),
     id: uuidSchema(),
     isAsked: z.boolean(),
+    isCityMissing: z.boolean(),
     isGiven: z.boolean(),
     isOwnCourse: z.boolean(),
     isReady: z.boolean(),
@@ -90,6 +93,7 @@ export const readRequired = defineTeamsRead({
     lawGiving: lawGivingSchema,
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
+    notForHere: notForHereSchema,
     part: companyPartSchema
       .omit({ ticks: true })
       .extend({
@@ -133,7 +137,7 @@ export const readRequired = defineTeamsRead({
     const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, named, left] = await Promise.all([
+    const [coverage, named, left, notForHere] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
       readWhatsLeft(db, {
@@ -141,6 +145,7 @@ export const readRequired = defineTeamsRead({
         organizationId: actor.organizationId,
         trainings: { id: trainingId },
       }),
+      card && runs ? readNotForHere(db, { card, facts, ours }) : null,
     ]);
 
     const { all, done, missing } = coverage(trainingId);
@@ -160,6 +165,7 @@ export const readRequired = defineTeamsRead({
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
       isAsked: isAsked(company, training),
+      isCityMissing: card !== null && runs && isCityMissing(card, facts),
       isGiven: assignments.length > 0,
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
@@ -172,6 +178,7 @@ export const readRequired = defineTeamsRead({
         left: (person.workId && left.get(person.workId)) || null,
       })),
       missingNeeds: card ? listMissingNeeds(card, training) : [],
+      notForHere,
       part: {
         ...part,
         answerer: nameOf(training.answererId),

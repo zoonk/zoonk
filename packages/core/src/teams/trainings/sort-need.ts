@@ -41,11 +41,16 @@ async function listLaws(organizationId: string) {
 
   const facts = toRequirementFacts(company);
 
-  const laws = listCompanyLaws(facts).flatMap(({ card }) =>
-    isTaughtHere(card, facts) && written.has(card.id)
-      ? [{ cardId: card.id, title: card.name[language] ?? card.name.en }]
-      : [],
-  );
+  // Without its state, one on each subject is enough: that law's page asks for it and goes on to the right one.
+  const bySubject = Map.groupBy(listCompanyLaws(facts), ({ card }) => card.subject);
+
+  const laws = [...bySubject.values()]
+    .map((some) => some.toSorted((a, b) => b.card.places.length - a.card.places.length)[0])
+    .flatMap((law) =>
+      law && isTaughtHere(law.card, facts) && written.has(law.card.id)
+        ? [{ cardId: law.card.id, title: law.card.name[language] ?? law.card.name.en }]
+        : [],
+    );
 
   return { language, laws };
 }

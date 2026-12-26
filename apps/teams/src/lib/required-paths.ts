@@ -12,6 +12,20 @@ export function getReadyLawPath(company: string, cardId: string): string {
   return getRequiredPath(company, `/law/${cardId}`);
 }
 
+const PICKED_PARAM = "picked";
+
+/**
+ * Goes after a company's address. Somebody picked it for its subject, so the page goes on to the one for where
+ * their company is.
+ */
+export function getPickedLawPath(cardId: string): string {
+  return `/required/law/${cardId}?${PICKED_PARAM}=1`;
+}
+
+export function isPickedLaw(query: Record<string, string[] | string | undefined>): boolean {
+  return query[PICKED_PARAM] !== undefined;
+}
+
 /** `place` counts from 1, and is the same in every language the course is in. */
 export function getLawLessonPath({
   cardId,

@@ -9,16 +9,14 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { carryGiving } from "./carried-giving";
 
-export function SetUp({
+/** Adds them to the company's list and opens them: one that people take here goes on to who gets it. */
+export function useSetUp({
   cardIds,
   company,
-  isDisabled = false,
   isGiving = false,
 }: {
   cardIds: readonly string[];
   company: string;
-  isDisabled?: boolean;
-  /** One course that people take here, so its page goes on to who gets it. */
   isGiving?: boolean;
 }) {
   const t = useExtracted();
@@ -47,6 +45,24 @@ export function SetUp({
         }),
       },
     });
+
+  return { pending, setUp };
+}
+
+export function SetUp({
+  cardIds,
+  company,
+  isDisabled = false,
+  isGiving = false,
+}: {
+  cardIds: readonly string[];
+  company: string;
+  isDisabled?: boolean;
+  /** One course that people take here, so its page goes on to who gets it. */
+  isGiving?: boolean;
+}) {
+  const t = useExtracted();
+  const { pending, setUp } = useSetUp({ cardIds, company, isGiving });
 
   const setsUp =
     cardIds.length > 1
