@@ -43,7 +43,6 @@ function takeTurns(session: object): { end: () => void } {
   }
 
   let isOpen = true;
-  let last: Promise<unknown> = Promise.resolve();
 
   const query: Run = (statement, ...params) => {
     if (!isOpen && !ENDS.has(statement.text)) {
@@ -51,10 +50,7 @@ function takeTurns(session: object): { end: () => void } {
     }
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The driver's own query, as Drizzle calls it.
-    const run = (): Promise<unknown> => (client as { query: Run }).query(statement, ...params);
-    const result = last.then(run, run);
-    last = result;
-    return result;
+    return (client as { query: Run }).query(statement, ...params);
   };
 
   Reflect.set(session, "client", { query });
