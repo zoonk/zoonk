@@ -1,3 +1,5 @@
+import { safeAsync } from "@zoonk/utils/error";
+import { getActAddress } from "../src/requirements/pages/eur-lex";
 import { readLawPage } from "../src/requirements/pages/read-law-page";
 import { lawCards } from "../src/requirements/requirements";
 
@@ -12,12 +14,33 @@ function toPlain(words: string): string {
   return words.normalize("NFKC").replaceAll(/[^\p{L}\p{N}]+/gu, "");
 }
 
+const TAG = /<[^>]*>/gu;
+
+/** What's read again of a European act is the list of what changes it. A quote is in the act itself, in English. */
+async function readText(url: string): Promise<string | null> {
+  const act = getActAddress(url);
+
+  if (!act) {
+    return readLawPage(url);
+  }
+
+  const { data } = await safeAsync(async () => {
+    const response = await fetch(act, {
+      headers: { accept: "application/xhtml+xml, text/html;q=0.9", "accept-language": "eng" },
+    });
+
+    return response.ok ? response.text() : null;
+  });
+
+  return data?.replaceAll(TAG, " ") ?? null;
+}
+
 const texts = new Map(lawCards.flatMap((card) => card.texts.map((text) => [text.url, text])));
 const quoted = [...texts.values()].filter(({ articles }) => articles);
 const waiting = quoted.values();
 
 async function checkText({ articles = {}, url }: (typeof quoted)[number]) {
-  const page = await readLawPage(url);
+  const page = await readText(url);
 
   if (page === null) {
     return { missing: [], note: "open it in a browser", url };
