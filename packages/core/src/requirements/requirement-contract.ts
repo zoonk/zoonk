@@ -3,6 +3,8 @@ import { type lawWithoutCourseSchema, type requirementSchema } from "./requireme
 
 /** What a company answers with yes or no, each because a law's own words turn on it. */
 export const COMPANY_FACTS = [
+  /** Bottles gas, or keeps more than 60 tons of it or 5,000 m³ of fuel: classes II and III of Brazil's NR-20. */
+  "bigFuelSite",
   /** England's rules for children's first years, in a school too. */
   "caresForUnderFives",
   /** Under California's consumer privacy law. */
@@ -24,6 +26,8 @@ export const COMPANY_FACTS = [
   "hasExtinguishers",
   "hasLoneWorkers",
   "hasNr5Representative",
+  /** The government found it in the report on wages that Brazil asks of 100 employees or more. */
+  "hasPayGap",
   /** New York's, which people there set up themselves. */
   "hasSafetyCommittee",
   /** A clinic or hospital near work treats whoever gets hurt there. */
@@ -34,12 +38,16 @@ export const COMPANY_FACTS = [
   "inNis2Scope",
   /** Over the headcount and the turnover in article 17 of France's Sapin II law. */
   "inSapin2Scope",
+  /** In São Paulo: over 750 m², over 12 meters tall, or for more than 250 people. */
+  "inLargeBuilding",
   "isFirstCipa",
   "isGroceryStore",
   /** Information about people's health, whatever it does with it. */
   "keepsHealthInformation",
   /** Card, account or ID numbers of anybody who lives in Massachusetts, wherever the company is. */
   "keepsMassachusettsData",
+  /** Sells fuel, or keeps over 1 ton of gas or 1,000 liters of fuel, where Brazil's NR-20 starts. */
+  "keepsMuchFuel",
   /** Two of three: over £36 million in sales, £18 million in assets or 250 employees. */
   "largeUkOrganization",
   /** Its own look at first aid says it needs trained people, not only somebody in charge. */
@@ -53,12 +61,17 @@ export const COMPANY_FACTS = [
   "runsDayCare",
   /** A dentist or a specialist who sends on whoever may have an illness that travels by air. */
   "screensForInfections",
+  /** Homes, over the size at which Brazil's council for real estate asks for training. */
+  "sellsManyHomes",
   /** Every food it sells comes packaged by somebody else. */
   "sellsOnlyPackagedFood",
+  /** By Brazil's SESMT, the safety team a larger company has. It does what an NR-5 representative would. */
+  "servedBySesmt",
   "takesCards",
   "usesHiringAi",
   /** Needles, scalpels and the like, on patients. */
   "usesSharps",
+  "usesXrays",
 ] as const;
 
 /**
@@ -74,6 +87,7 @@ const WORKPLACE_FACTS: ReadonlySet<(typeof COMPANY_FACTS)[number]> = new Set([
   "openToPublic",
   "screensForInfections",
   "sellsOnlyPackagedFood",
+  "servedBySesmt",
 ]);
 
 /** Where a company's people spend their day, whoever owns the place: whoever cleans a shop works in one. */
@@ -100,6 +114,8 @@ const TASKS = [
   "careForPeople",
   "chemicals",
   "cleansBuildings",
+  /** Tanks, silos, manholes: few ways out, and air that can kill. */
+  "confinedSpaces",
   "consumerFinance",
   "couldFall",
   /** For an hour or more at a time. */
@@ -119,6 +135,7 @@ const TASKS = [
   /** 85 decibels, where people beside each other have to shout. */
   "loudNoise",
   "machines",
+  "motorcycleDeliveries",
   /** Drilling, cutting or repairing one from before 2000, where asbestos may be. */
   "oldBuildings",
   "protectiveEquipment",

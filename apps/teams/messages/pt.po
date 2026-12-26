@@ -2036,16 +2036,16 @@ msgctxt "vONi-O"
 msgid "Country"
 msgstr "País"
 
-#: src/components/company/fact-sheets.tsx
-msgctxt "ku-mDU"
-msgid "State"
-msgstr "Estado"
-
 #. Label: one of the nations of the United Kingdom.
 #: src/components/company/fact-sheets.tsx
 msgctxt "FnO_7h"
 msgid "Nation"
 msgstr "Nação"
+
+#: src/components/company/fact-sheets.tsx
+msgctxt "ku-mDU"
+msgid "State"
+msgstr "Estado"
 
 #: src/components/company/fact-sheets.tsx
 #: src/components/required/law-question.tsx
@@ -2111,9 +2111,9 @@ msgid "{place, select, inside {a call center} other {A call center}}"
 msgstr "{place, select, inside {uma central de atendimento} other {Uma central de atendimento}}"
 
 #: src/components/company/work-words.ts
-msgctxt "RDVkFT"
-msgid "{place, select, inside {a school or daycare} other {A school or daycare}}"
-msgstr "{place, select, inside {uma escola ou creche} other {Uma escola ou creche}}"
+msgctxt "9F0CNe"
+msgid "{place, select, inside {a school, a daycare or a place where children play} other {A school, a daycare or a place where children play}}"
+msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "PkX7m1"
@@ -2171,8 +2171,8 @@ msgid "{place, select, inside {serving or selling alcohol, or checking age for i
 msgstr ""
 
 #: src/components/company/work-words.ts
-msgctxt "NBlzW5"
-msgid "{place, select, inside {building, repairing or painting buildings} other {Building, repairing or painting buildings}}"
+msgctxt "JFkLMI"
+msgid "{place, select, inside {building, repairing, painting or maintaining buildings} other {Building, repairing, painting or maintaining buildings}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -2188,6 +2188,11 @@ msgstr ""
 #: src/components/company/work-words.ts
 msgctxt "an5kbO"
 msgid "{place, select, inside {cleaning other companies’ buildings} other {Cleaning other companies’ buildings}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "G4q7Sh"
+msgid "{place, select, inside {going into tanks, silos or manholes} other {Going into tanks, silos or manholes}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -2263,6 +2268,11 @@ msgstr ""
 #: src/components/company/work-words.ts
 msgctxt "zVRIqx"
 msgid "{place, select, inside {cleaning or repairing machines, or running them} other {Cleaning or repairing machines, or running them}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "whG2Hu"
+msgid "{place, select, inside {delivering by motorcycle} other {Delivering by motorcycle}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -4970,6 +4980,16 @@ msgctxt "GAvyYE"
 msgid "Scotland"
 msgstr "Escócia"
 
+#: src/components/laws/law-words.ts
+msgctxt "LBzisJ"
+msgid "State of São Paulo"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "FiULjc"
+msgid "City of São Paulo"
+msgstr ""
+
 #. The state, not the city of Washington, D.C.
 #: src/components/laws/law-words.ts
 msgctxt "v_PZJZ"
@@ -4980,6 +5000,11 @@ msgstr "Estado de Washington"
 msgctxt "hN_umy"
 msgid "Wales"
 msgstr "País de Gales"
+
+#: src/components/laws/law-words.ts
+msgctxt "GqN6KE"
+msgid "Places that bottle gas or keep a lot of fuel"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "I1BHH3"
@@ -5050,6 +5075,11 @@ msgid "Companies with an NR-5 representative"
 msgstr "Empresas com representante da NR-5"
 
 #: src/components/laws/law-words.ts
+msgctxt "cv48I2"
+msgid "Companies where women and men aren’t paid the same"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "RwfyUG"
 msgid "Companies with a safety committee"
 msgstr ""
@@ -5062,6 +5092,11 @@ msgstr ""
 #: src/components/laws/law-words.ts
 msgctxt "R7U8Ky"
 msgid "Hospitals, care homes, home care and ambulances"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "iIPIed"
+msgid "Buildings over 750 m², over 12 meters tall, or for more than 250 people"
 msgstr ""
 
 #. NIS2 is a European law on cybersecurity, and keeps its name.
@@ -5095,6 +5130,11 @@ msgstr ""
 #: src/components/laws/law-words.ts
 msgctxt "EVbJ5D"
 msgid "Companies that keep card or ID numbers of people in Massachusetts"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "L16qAx"
+msgid "Places that sell or keep fuel or gas"
 msgstr ""
 
 #: src/components/laws/law-words.ts
@@ -5134,8 +5174,19 @@ msgid "Dentists and specialists who send on whoever may be contagious"
 msgstr ""
 
 #: src/components/laws/law-words.ts
+msgctxt "URkp6C"
+msgid "Real estate agencies"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "mnFDM6"
 msgid "Places with only packaged food"
+msgstr ""
+
+#. SESMT is a safety team Brazil asks of larger companies, and keeps its name.
+#: src/components/laws/law-words.ts
+msgctxt "4F8NEa"
+msgid "Places a SESMT looks after"
 msgstr ""
 
 #: src/components/laws/law-words.ts
@@ -5151,6 +5202,11 @@ msgstr "Empresas que contratam com IA"
 #: src/components/laws/law-words.ts
 msgctxt "C8Y46n"
 msgid "Health care that uses needles"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "umtSrG"
+msgid "Places with X-rays"
 msgstr ""
 
 #: src/components/laws/law-words.ts
@@ -8881,6 +8937,78 @@ msgctxt "t0Mpd3"
 msgid "{count, number} not on your list"
 msgstr "{count, number} fora da sua lista"
 
+#. A question to a company in Brazil that sells or keeps fuel or gas.
+#: src/components/required/brazilian-questions.ts
+msgctxt "3CQ6hx"
+msgid "Do you bottle gas, or keep more than 60 tons of gas or 5 million liters of fuel?"
+msgstr ""
+
+#. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
+#: src/components/required/brazilian-questions.ts
+msgctxt "pdgM8l"
+msgid "Does your company have a CIPA?"
+msgstr "Sua empresa tem CIPA?"
+
+#. A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.
+#: src/components/required/brazilian-questions.ts
+msgctxt "ozAUSI"
+msgid "Did you name somebody for NR-5, at a workplace without a CIPA?"
+msgstr ""
+
+#. A question to a company in Brazil with 100 employees or more, about the report on wages it publishes twice a year.
+#: src/components/required/brazilian-questions.ts
+msgctxt "WSb1nX"
+msgid "Did your wage report show that women and men aren’t paid the same?"
+msgstr ""
+
+#. A question to a company in the state of São Paulo, about its fire rules.
+#: src/components/required/brazilian-questions.ts
+msgctxt "GNOjAD"
+msgid "Is your building over 750 m², over 12 meters tall, or for more than 250 people?"
+msgstr ""
+
+#. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
+#: src/components/required/brazilian-questions.ts
+msgctxt "SBjeJf"
+msgid "Is it your first CIPA?"
+msgstr "É a primeira CIPA de vocês?"
+
+#. Under a question to a company in Brazil on whether it keeps more than 1 ton of gas.
+#: src/components/required/brazilian-questions.ts
+msgctxt "h-tjmj"
+msgid "A few kitchen cylinders are less than that."
+msgstr ""
+
+#. A question to a company in Brazil where people work close to fuel or gas.
+#: src/components/required/brazilian-questions.ts
+msgctxt "8d_KpV"
+msgid "Do you sell fuel, or keep more than 1 ton of gas or 1,000 liters of fuel?"
+msgstr ""
+
+#. A question to a company in Brazil that does accounting or sells homes. Only real estate is asked for training.
+#: src/components/required/brazilian-questions.ts
+msgctxt "nqIjCT"
+msgid "Do you sell homes, with more than 10 employees, R$ 1 million a year or 5 sales a month?"
+msgstr ""
+
+#. Under a question on whether a company in Brazil has a SESMT.
+#: src/components/required/brazilian-questions.ts
+msgctxt "Sp1FwV"
+msgid "It’s the team of safety engineers, technicians and doctors a larger company has."
+msgstr ""
+
+#. A question to a company in Brazil. SESMT is a safety team, and keeps its name.
+#: src/components/required/brazilian-questions.ts
+msgctxt "rv3mnB"
+msgid "Does a SESMT look after all your workplaces?"
+msgstr ""
+
+#. A question to a clinic, a dentist or a lab in Brazil.
+#: src/components/required/brazilian-questions.ts
+msgctxt "n-l0tb"
+msgid "Do you take X-rays, or do other scans with radiation?"
+msgstr ""
+
 #. Somebody sent a list of past training where we found no dates.
 #: src/components/required/bring-past.tsx
 msgctxt "R6hmvl"
@@ -10360,12 +10488,6 @@ msgctxt "zg_8X-"
 msgid "Do your guards work for other companies, or at the door of a place that sells alcohol?"
 msgstr ""
 
-#. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
-#: src/components/required/question-words.ts
-msgctxt "pdgM8l"
-msgid "Does your company have a CIPA?"
-msgstr "Sua empresa tem CIPA?"
-
 #. A question to a company in France. The CSE is the staff committee people there elect, and keeps its name.
 #: src/components/required/question-words.ts
 msgctxt "4r-UQK"
@@ -10377,12 +10499,6 @@ msgstr "Sua empresa tem um CSE?"
 msgctxt "eOatjB"
 msgid "Do you have a data protection officer?"
 msgstr "Vocês têm um encarregado de proteção de dados?"
-
-#. A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.
-#: src/components/required/question-words.ts
-msgctxt "ZlAZ2j"
-msgid "Did you name somebody for NR-5, in place of a CIPA?"
-msgstr "Vocês nomearam alguém para a NR-5, no lugar de uma CIPA?"
 
 #. Under a question on whether Europe's cybersecurity law, NIS2, covers a company.
 #: src/components/required/question-words.ts
@@ -10401,12 +10517,6 @@ msgstr "A NIS2 vale para a sua empresa?"
 msgctxt "yNHieS"
 msgid "Do you have 500 people or more, and sell over 100 million euros a year?"
 msgstr "Vocês têm 500 pessoas ou mais e vendem mais de 100 milhões de euros por ano?"
-
-#. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
-#: src/components/required/question-words.ts
-msgctxt "SBjeJf"
-msgid "Is it your first CIPA?"
-msgstr "É a primeira CIPA de vocês?"
 
 #. A question to a company in the United Kingdom. Two of three make it large.
 #: src/components/required/question-words.ts

@@ -3,72 +3,41 @@
   "version": "10",
   "dialect": "postgres",
   "id": "527637e8-58fb-48ce-9686-fcdedae5c2e7",
-  "prevIds": [
-    "5dd2848c-2c65-40d4-9f34-7e292004d084"
-  ],
+  "prevIds": ["5dd2848c-2c65-40d4-9f34-7e292004d084"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_assignments",
-        "apart"
-      ],
+      "statementTarget": ["column", "public", "teams_assignments", "apart"],
       "writes": [
         "s|col|public.teams_assignments.apart",
         "n|col|public.teams_assignments.apart",
         "e|col|public.teams_assignments.apart"
       ],
-      "reads": [
-        "n|tbl|public.teams_assignments",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_assignments", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_proofs",
-        "law_group"
-      ],
+      "statementTarget": ["column", "public", "teams_proofs", "law_group"],
       "writes": [
         "s|col|public.teams_proofs.law_group",
         "n|col|public.teams_proofs.law_group",
         "e|col|public.teams_proofs.law_group"
       ],
-      "reads": [
-        "n|tbl|public.teams_proofs",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_proofs", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_works",
-        "law_group"
-      ],
+      "statementTarget": ["column", "public", "teams_works", "law_group"],
       "writes": [
         "s|col|public.teams_works.law_group",
         "n|col|public.teams_works.law_group",
         "e|col|public.teams_works.law_group"
       ],
-      "reads": [
-        "n|tbl|public.teams_works",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_works", "n|sch|public"]
     },
     {
       "statementType": "recreate_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "teams_works",
-        "teams_works_open_training_key"
-      ],
+      "statementTarget": ["index", "public", "teams_works", "teams_works_open_training_key"],
       "writes": [
         "s|idx|public.teams_works_open_training_key",
         "n|idx|public.teams_works_open_training_key",

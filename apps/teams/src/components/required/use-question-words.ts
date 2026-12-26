@@ -8,7 +8,10 @@ export type Question = NonNullable<z.output<typeof answerLawQuestion.output>["qu
 export type Activities = Extract<Question, { kind: "does" }>;
 
 /** Where a city has its state's name, so nobody takes one for the other. */
-const CITY_NAMES: Partial<Record<string, string>> = { "New York": "New York City" };
+const CITY_NAMES: Partial<Record<string, string>> = {
+  "New York": "New York City",
+  "São Paulo": "São Paulo capital",
+};
 
 function useActivityQuestion(): (about: Activities["about"]) => string {
   const t = useExtracted();

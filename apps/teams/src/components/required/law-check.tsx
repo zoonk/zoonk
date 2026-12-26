@@ -1,7 +1,8 @@
 import { useWorkWords } from "@/components/company/work-words";
 import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawPlaceName } from "@/components/laws/law-words";
-import { readPeople, readWords } from "@/lib/read-words";
+import { readLawTitle } from "@/lib/laws";
+import { readPeople } from "@/lib/read-words";
 import { getReadyLawPath, getRequirementPath, withFrom } from "@/lib/required-paths";
 import { getLawCoverage } from "@zoonk/core/requirements/coverage";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -74,6 +75,8 @@ function LawRow({
   const wordsOf = useQuestionWords();
   const work = useWorkWords();
   const text = card.texts.find(({ id }) => id === law.textId);
+  // The rule stands at the end of the row, so its name isn't said here too.
+  const { name } = readLawTitle(card, locale);
   const [missing] = law.missing;
 
   const turnsOn =
@@ -101,7 +104,7 @@ function LawRow({
       )}
     >
       <ListRowContent>
-        <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
+        <ListRowTitle>{name}</ListRowTitle>
         <ListRowDescription>
           {[readPeople(card, { groupId: law.groupId, locale }), lawOften(law)]
             .filter(Boolean)

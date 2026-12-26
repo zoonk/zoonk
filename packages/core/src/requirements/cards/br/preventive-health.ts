@@ -1,13 +1,14 @@
 import { type Requirement } from "../../requirement-contract";
-import { SECOM_SCREENING } from "./lesson-texts";
+import { silent } from "../unsaid";
 import {
-  CLT,
   HEALTH_BREAST,
   HEALTH_HPV,
   HEALTH_PROSTATE,
   HEALTH_VACCINES,
-  LEI_15377,
-} from "./texts";
+  SECOM_SCREENING,
+} from "./texts/health-pages";
+import { LEI_15377 } from "./texts/people-protection";
+import { CLT } from "./texts/work-laws";
 
 const INFORM = { article: "art. 169-A", text: CLT.id };
 
@@ -72,22 +73,31 @@ export const brPreventiveHealth: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: silent(LEI_15377),
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(LEI_15377)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [{ article: "art. 201", text: CLT.id }],
+      kind: "says",
+      words: {
+        en: "A labor inspector can fine the company.",
+        pt: "A fiscalização do trabalho pode multar a empresa.",
+      },
+    },
+  ],
   groups: [
     {
       again: [{ kind: "silent", read: [LEI_15377.id] }],
       first: [{ kind: "silent", read: [LEI_15377.id] }],
       from: [INFORM, { article: "art. 1º e 3º", text: LEI_15377.id }],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(LEI_15377)],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [LEI_15377.id] }],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(LEI_15377)],
       who: { en: "Every employee", pt: "Quem tem carteira assinada" },
     },
   ],

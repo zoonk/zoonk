@@ -1,7 +1,6 @@
 import { type CompanyFact } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted, useFormatter } from "next-intl";
-
-type Asked = { detail?: string; question: string };
+import { type Asked, useBrazilianQuestions } from "./brazilian-questions";
 
 function useAmericanQuestions() {
   const t = useExtracted();
@@ -174,13 +173,6 @@ function useOtherQuestions() {
           "Do your guards work for other companies, or at the door of a place that sells alcohol?",
       }),
     },
-    hasCipa: {
-      question: t({
-        description:
-          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
-        message: "Does your company have a CIPA?",
-      }),
-    },
     hasCse: {
       question: t({
         description:
@@ -192,13 +184,6 @@ function useOtherQuestions() {
       question: t({
         description: "A question to a company in Europe, about its data protection officer.",
         message: "Do you have a data protection officer?",
-      }),
-    },
-    hasNr5Representative: {
-      question: t({
-        description:
-          "A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.",
-        message: "Did you name somebody for NR-5, in place of a CIPA?",
       }),
     },
     inNis2Scope: {
@@ -219,13 +204,6 @@ function useOtherQuestions() {
         description:
           "A question to a company in France, about the size its law against corruption starts at.",
         message: "Do you have 500 people or more, and sell over 100 million euros a year?",
-      }),
-    },
-    isFirstCipa: {
-      question: t({
-        description:
-          "A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.",
-        message: "Is it your first CIPA?",
       }),
     },
     largeUkOrganization: {
@@ -272,7 +250,7 @@ function useOtherQuestions() {
 }
 
 export function useFactQuestions(): Record<CompanyFact, Asked> {
-  return { ...useAmericanQuestions(), ...useOtherQuestions() };
+  return { ...useAmericanQuestions(), ...useBrazilianQuestions(), ...useOtherQuestions() };
 }
 
 /** Under a question about an amount a law moves every so often, as it is today. */

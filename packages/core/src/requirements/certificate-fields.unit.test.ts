@@ -13,6 +13,7 @@ describe(getCertificateFields, () => {
       "hours",
       "place",
       "instructors",
+      "instructorQualifications",
       "primaryLanguage",
       "testResult",
     ]);

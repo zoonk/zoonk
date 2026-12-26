@@ -100,12 +100,12 @@ function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
       {regions.length > 0 && (
         <Field>
           <FieldLabel htmlFor={`${id}-region`}>
-            {country === "US"
-              ? t("State")
-              : t({
+            {country === "GB"
+              ? t({
                   description: "Label: one of the nations of the United Kingdom.",
                   message: "Nation",
-                })}
+                })
+              : t("State")}
           </FieldLabel>
           <NativeSelect
             id={`${id}-region`}

@@ -1,5 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
-import { ANPD_INCIDENTS, ANPD_SMALL_AGENTS, LGPD } from "./texts";
+import { silent } from "../unsaid";
+import { ANPD_INCIDENTS, ANPD_SMALL_AGENTS, LGPD } from "./texts/data";
 
 const source = (article: string) => ({ article, text: LGPD.id });
 
@@ -90,20 +91,29 @@ export const brPersonalData: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(LGPD)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [source("art. 52")],
+      kind: "says",
+      words: {
+        en: "For breaking this law: a warning, or a fine of up to 2% of the company’s sales.",
+        pt: "Para quem descumpre a lei: advertência, ou multa de até 2% do faturamento.",
+      },
+    },
+  ],
   groups: [
     {
       again: [{ kind: "silent", read: [LGPD.id] }],
       first: [{ kind: "silent", read: [LGPD.id] }],
       from: [source("art. 3º, art. 5º, X, e art. 41, § 2º, III")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(LGPD)],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [LGPD.id] }],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(LGPD)],
       who: {
         en: "Employees and contractors",
         pt: "Quem trabalha na empresa, terceirizados também",
@@ -134,7 +144,7 @@ export const brPersonalData: Requirement = {
       title: { en: "It leaked. Now what?", pt: "Vazou. E agora?" },
     },
   ],
-  name: { en: "Personal data every day", pt: "Dados pessoais no dia a dia" },
+  name: { en: "LGPD: Personal data every day", pt: "LGPD: Dados pessoais no dia a dia" },
   needs: [
     {
       id: "dataOfficer",
@@ -162,10 +172,13 @@ export const brPersonalData: Requirement = {
   subject: "customerData",
   texts: [LGPD, ANPD_SMALL_AGENTS, ANPD_INCIDENTS],
   who: {
-    from: [source("art. 3º, art. 5º, X, e art. 41, § 2º, III")],
+    from: [
+      source("art. 3º, art. 5º, X, e art. 41, § 2º, III"),
+      { article: "art. 3º e 11", text: ANPD_SMALL_AGENTS.id },
+    ],
     words: {
-      en: "Every company that keeps data about people, customers or its own team. Whoever is in charge of the data has to guide everybody who works there.",
-      pt: "Toda empresa que guarda dados de pessoas, sejam clientes ou a própria equipe. Quem é encarregado dos dados precisa orientar todo mundo que trabalha nela.",
+      en: "Every company that keeps data about people, customers or its own team. Whoever is in charge of the data has to guide everybody who works there, and the law doesn’t ask for a course. Most small companies don’t have to put somebody in charge, but still have to protect the data.",
+      pt: "Toda empresa que guarda dados de pessoas, sejam clientes ou a própria equipe. Quem é encarregado dos dados precisa orientar todo mundo que trabalha nela, e a lei não pede um curso. A maioria das empresas pequenas não precisa ter um encarregado, mas precisa proteger os dados do mesmo jeito.",
     },
   },
 };

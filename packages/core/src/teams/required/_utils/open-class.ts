@@ -155,7 +155,7 @@ async function openRound({ db, giverId, lawGroup, personIds, training }: Room): 
 type Opened = { began: string[]; later: string[]; works: { id: string; personId: string }[] };
 
 /** The works one class finishes for one group, and whoever took it since and already began the next time. */
-export async function openClass(room: Room, taughtOn: Date): Promise<Opened> {
+async function openClass(room: Room, taughtOn: Date): Promise<Opened> {
   const { db, lawGroup, personIds, training } = room;
   const asked = { lawGroup, trainingId: training.id };
   const { later, once } = await sortWhoWasThere(db, { ...asked, personIds, taughtOn });

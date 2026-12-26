@@ -50,6 +50,8 @@ function useRegionNames(): Record<string, string> {
     "New York NY": t("New York City"),
     OR: "Oregon",
     SCT: t("Scotland"),
+    SP: t("State of São Paulo"),
+    "São Paulo SP": t("City of São Paulo"),
     VA: "Virginia",
     WA: t({
       description: "The state, not the city of Washington, D.C.",
@@ -79,6 +81,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
   const t = useExtracted();
 
   return {
+    bigFuelSite: t("Places that bottle gas or keep a lot of fuel"),
     caresForUnderFives: t("Places that look after children under 5"),
     coveredByCcpa: t("Companies under California’s privacy law"),
     dealsWithInsurersOnline: t("Health care that deals with insurers by computer"),
@@ -101,9 +104,11 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "NR-5 is a Brazilian safety rule, and one person can represent it in a company.",
       message: "Companies with an NR-5 representative",
     }),
+    hasPayGap: t("Companies where women and men aren’t paid the same"),
     hasSafetyCommittee: t("Companies with a safety committee"),
     helpNearby: t("Places near a clinic or hospital"),
     hospitalOrHomeCare: t("Hospitals, care homes, home care and ambulances"),
+    inLargeBuilding: t("Buildings over 750 m², over 12 meters tall, or for more than 250 people"),
     inNis2Scope: t({
       description: "NIS2 is a European law on cybersecurity, and keeps its name.",
       message: "Companies under NIS2",
@@ -119,6 +124,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
     isGroceryStore: t("Grocery and convenience stores"),
     keepsHealthInformation: t("Companies that keep people’s health information"),
     keepsMassachusettsData: t("Companies that keep card or ID numbers of people in Massachusetts"),
+    keepsMuchFuel: t("Places that sell or keep fuel or gas"),
     largeUkOrganization: t("Large companies"),
     needsFirstAiders: t("Companies that need first-aiders"),
     openToPublic: t("Places open to the public"),
@@ -129,10 +135,16 @@ function useCompanyNames(): Record<CompanyFact, string> {
     }),
     runsDayCare: t("Places that look after children outside school"),
     screensForInfections: t("Dentists and specialists who send on whoever may be contagious"),
+    sellsManyHomes: t("Real estate agencies"),
     sellsOnlyPackagedFood: t("Places with only packaged food"),
+    servedBySesmt: t({
+      description: "SESMT is a safety team Brazil asks of larger companies, and keeps its name.",
+      message: "Places a SESMT looks after",
+    }),
     takesCards: t("Companies that take cards"),
     usesHiringAi: t("Companies that hire with AI"),
     usesSharps: t("Health care that uses needles"),
+    usesXrays: t("Places with X-rays"),
   };
 }
 

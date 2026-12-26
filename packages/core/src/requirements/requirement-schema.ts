@@ -16,9 +16,11 @@ const SUBJECTS = [
   "checkout",
   "chemicals",
   "childcare",
+  "childProtection",
   "childrensFirstAid",
   "cleanersHarassment",
   "committeeTimeOff",
+  "confinedSpaces",
   "construction",
   "corruption",
   "customerData",
@@ -27,6 +29,7 @@ const SUBJECTS = [
   "deskWork",
   "disabilityAwareness",
   "electricity",
+  "equalPay",
   "equalTreatment",
   "fairHiring",
   "fire",
@@ -49,6 +52,7 @@ const SUBJECTS = [
   "loneWorkers",
   "machines",
   "moneyLaundering",
+  "motorcycleCouriers",
   "noise",
   "phishing",
   "preventiveHealth",
@@ -114,7 +118,7 @@ const rangeSchema = z.strictObject({
   min: z.int().positive().optional(),
 });
 
-/** Every key has to hold; within a list, one is enough. */
+/** Every key has to hold; within a list, one is enough. @internal */
 export const conditionSchema = z.strictObject({
   count: rangeSchema.extend({ of: z.enum(COUNTS) }).optional(),
   does: z.array(z.enum(ACTIVITIES)).min(1).optional(),

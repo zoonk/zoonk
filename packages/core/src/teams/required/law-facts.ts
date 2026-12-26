@@ -1,4 +1,5 @@
 import { type TeamsCompany, foundRow } from "@zoonk/db";
+import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type RequirementFacts } from "../../requirements/applies-to";
 import { listGroups } from "../../requirements/clocks";
@@ -82,12 +83,13 @@ const CITY_NAMES: Readonly<Record<string, string>> = {
   "new york city": "New York",
   nyc: "New York",
   queens: "New York",
+  "sao paulo": "São Paulo",
   "staten island": "New York",
 };
 
 function toCity(typed: string): string {
   const [name = ""] = typed.split(",");
-  return CITY_NAMES[name.trim().toLowerCase()] ?? typed;
+  return CITY_NAMES[normalizeString(name)] ?? typed;
 }
 
 /** A size nobody typed is only what we counted, or more. */
@@ -112,7 +114,7 @@ export function toRequirementFacts(company: PlacedCompany): RequirementFacts {
 }
 
 function findCities(words: string): string[] {
-  const spoken = ` ${words.toLowerCase().replaceAll(/[^a-z]+/gu, " ")} `;
+  const spoken = ` ${normalizeString(words).replaceAll(/[^a-z]+/gu, " ")} `;
 
   return Object.entries(CITY_NAMES).flatMap(([name, city]) =>
     spoken.includes(` ${name} `) ? [city] : [],

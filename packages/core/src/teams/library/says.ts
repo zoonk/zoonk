@@ -7,6 +7,9 @@ export type SubjectPhrases = readonly (readonly [
   alone?: RegExp,
 ])[];
 
+/** Brazil's rule on how work fits people. Lifting, call centers and checkouts are all in it, so it never picks one by itself. */
+export const NR_17 = "nr[- ]?17";
+
 /** Any of these phrases, as whole words. They're written as `toPlainWords` leaves them. */
 export function says(...phrases: readonly string[]): RegExp {
   return new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${phrases.join("|")})(?![\p{L}\p{N}])`, "u");

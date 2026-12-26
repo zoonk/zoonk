@@ -8,9 +8,10 @@ function useWorkplaceWords(place: Place) {
 
   return {
     callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
-    children: t("{place, select, inside {a school or daycare} other {A school or daycare}}", {
-      place,
-    }),
+    children: t(
+      "{place, select, inside {a school, a daycare or a place where children play} other {A school, a daycare or a place where children play}}",
+      { place },
+    ),
     healthCare: t(
       "{place, select, inside {a clinic, dentist, pharmacy, lab or care home} other {A clinic, dentist, pharmacy, lab or care home}}",
       { place },
@@ -60,7 +61,7 @@ function useTaskWords(place: Place) {
       { place },
     ),
     buildingWork: t(
-      "{place, select, inside {building, repairing or painting buildings} other {Building, repairing or painting buildings}}",
+      "{place, select, inside {building, repairing, painting or maintaining buildings} other {Building, repairing, painting or maintaining buildings}}",
       { place },
     ),
     careForPeople: t(
@@ -73,6 +74,10 @@ function useTaskWords(place: Place) {
     ),
     cleansBuildings: t(
       "{place, select, inside {cleaning other companies’ buildings} other {Cleaning other companies’ buildings}}",
+      { place },
+    ),
+    confinedSpaces: t(
+      "{place, select, inside {going into tanks, silos or manholes} other {Going into tanks, silos or manholes}}",
       { place },
     ),
     consumerFinance: t(
@@ -129,6 +134,10 @@ function useTaskWords(place: Place) {
     ),
     machines: t(
       "{place, select, inside {cleaning or repairing machines, or running them} other {Cleaning or repairing machines, or running them}}",
+      { place },
+    ),
+    motorcycleDeliveries: t(
+      "{place, select, inside {delivering by motorcycle} other {Delivering by motorcycle}}",
       { place },
     ),
     oldBuildings: t(

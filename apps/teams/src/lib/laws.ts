@@ -2,6 +2,7 @@ import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { lawCards } from "@zoonk/core/requirements/requirements";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
+import { readWords } from "./read-words";
 import { REQUIRED_PATH } from "./site-paths";
 
 export type LawPath = `${typeof REQUIRED_PATH}/${string}`;
@@ -32,6 +33,17 @@ export function getLawPlace({ id, places }: LawCard): LawPlace {
   }
 
   return place;
+}
+
+/** In Brazil a training goes by its rule, such as "NR-1: Segurança no primeiro dia". Beside the rule, it's said once. */
+export function readLawTitle(
+  card: LawCard,
+  locale: SupportedLocale,
+): { law: string; name: string } {
+  const law = card.texts[0]?.name ?? "";
+  const [rule = ""] = law.split(",");
+  const name = readWords(card.name, locale);
+  return { law, name: name.startsWith(`${rule}: `) ? name.slice(rule.length + 2) : name };
 }
 
 export function getLawCurrency(card: LawCard): BillCurrency {

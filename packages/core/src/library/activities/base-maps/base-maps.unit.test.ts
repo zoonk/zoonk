@@ -2,7 +2,7 @@ import { THEMATIC_BASE_MAP_IDS } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { activityBaseMaps } from "@zoonk/core/library/activities/base-maps";
 import { beforeAll, describe, expect, it } from "vitest";
 import { BRAZIL_REGION_STATES } from "../../../../scripts/base-maps/brazil-regions";
-import { BRAZIL_STATES } from "../../../../scripts/base-maps/map-names";
+import { BRAZIL_STATE_LABELS } from "../../../../scripts/base-maps/map-names";
 import { baseMapIndex } from "./base-map-index";
 import { projectPlace } from "./base-map-projection";
 import { getBaseMapView } from "./base-map-view";
@@ -112,7 +112,7 @@ describe("base map index", () => {
     const states = Object.values(BRAZIL_REGION_STATES).flat();
 
     expect(states).toHaveLength(27);
-    expect(states.toSorted()).toStrictEqual(Object.keys(BRAZIL_STATES).toSorted());
+    expect(states.toSorted()).toStrictEqual(Object.keys(BRAZIL_STATE_LABELS).toSorted());
 
     const drawing = await loadBaseMap("brazil-regions");
 

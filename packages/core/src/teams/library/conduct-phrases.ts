@@ -29,6 +29,7 @@ export const CONDUCT_PHRASES: SubjectPhrases = [
     [says("(?:workplace violence|violence at work|violencia (?:en el trabajo|laboral))")],
   ],
   ["lgbtiEquality", [says(String.raw`lgbti?q?\+?`, String.raw`lgtbi?q?\+?`)]],
+  ["equalPay", [says("equal pay", "igualdade salarial", "(?:equiparacao|desigualdade) salarial")]],
   [
     "equalTreatment",
     [

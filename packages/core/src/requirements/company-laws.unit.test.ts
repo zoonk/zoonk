@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type RequirementFacts, decideConditions } from "./applies-to";
+import { type RequirementFacts, decideConditions, decideReach } from "./applies-to";
 import { findLawHere, getNextLawQuestion, isAskedOf, listCompanyLaws } from "./company-laws";
 import { getLawQuestionKey } from "./law-question-key";
 import {
@@ -167,7 +167,7 @@ function listAsked(region: string, does?: RequirementFacts["does"]) {
 
 describe(getNextLawQuestion, () => {
   it("asks a small Brazilian company nothing about sizes it can’t reach", () => {
-    const facts = { counts: { company: 8 }, place: { country: "BR" } };
+    const facts = { counts: { company: 8 }, place: { country: "BR", region: "MG" } };
 
     expect(
       listQuestions(facts, (key) => {
@@ -177,7 +177,53 @@ describe(getNextLawQuestion, () => {
 
         return key === "is:hasCipa" ? { is: { hasCipa: false } } : null;
       }),
-    ).toStrictEqual(["workplaces", "is:hasCipa", "is:hasNr5Representative", "riskGrade"]);
+    ).toStrictEqual(["workplaces", "is:hasCipa", "is:usesXrays", "riskGrade"]);
+  });
+
+  const BRAZIL = { country: "BR", region: "SP" };
+
+  it.each<[string, string, RequirementFacts, boolean]>([
+    ["a restaurant, food", "br-food", { does: only("restaurantOrBar"), place: BRAZIL }, true],
+    [
+      "a bakery with a few cylinders of gas, fuel",
+      "br-fuel",
+      { does: only("fuel"), is: { keepsMuchFuel: false }, place: BRAZIL },
+      false,
+    ],
+    [
+      "a gas station, fuel",
+      "br-fuel",
+      { does: only("fuel"), is: { keepsMuchFuel: true }, place: BRAZIL },
+      true,
+    ],
+    [
+      "cleaners at many clients’, harassment",
+      "br-harassment",
+      {
+        counts: { company: 40, inState: 40, inWorkplace: 6 },
+        does: only("cleansBuildings"),
+        is: { hasCipa: false },
+        place: BRAZIL,
+        riskGrade: 3,
+      },
+      true,
+    ],
+    [
+      "an office of the same size with 6 in each place, harassment",
+      "br-harassment",
+      {
+        counts: { company: 40, inState: 40, inWorkplace: 6 },
+        does: only("office"),
+        is: { hasCipa: false },
+        place: BRAZIL,
+        riskGrade: 3,
+      },
+      false,
+    ],
+  ])("counts in Brazil whom each law does: %s", (_, id, facts, reached) => {
+    const card = findLawCard(id);
+
+    expect(card && decideReach(card, facts).reaches === "yes").toBe(reached);
   });
 
   it("offers only the kinds of work a law of that place names", () => {
@@ -416,6 +462,6 @@ describe("a company that never said its state", () => {
     expect(getNextLawQuestion(facts)).toStrictEqual({ country: "US", kind: "region" });
     expect(harassment).toHaveLength(5);
     expect(harassment.every(({ isUnsure }) => isUnsure)).toBe(true);
-    expect(getNextLawQuestion({ place: { country: "BR" } })?.kind).toBe("does");
+    expect(getNextLawQuestion({ place: { country: "GB", region: "ENG" } })?.kind).toBe("does");
   });
 });

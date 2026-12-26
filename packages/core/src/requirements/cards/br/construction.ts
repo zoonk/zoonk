@@ -1,6 +1,17 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
-import { NR_TECHNICAL_LEAD, NR_TECHNICAL_LEAD_FIRST, NR_TRAINING_STARTS } from "./nr-training";
-import { NR_1, NR_18 } from "./texts";
+import { silent } from "../unsaid";
+import {
+  NR_CERTIFICATE,
+  NR_COST,
+  NR_COST_TEXTS,
+  NR_TECHNICAL_LEAD,
+  NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_STARTS,
+} from "./nr-training";
+import { NR_18 } from "./texts/risky-work";
+import { NR_1 } from "./texts/work-rules";
+
+const COURSE_MINUTES = 240;
 
 const source = (article: string) => ({ article, text: NR_18.id });
 const general = (article: string) => ({ article, text: NR_1.id });
@@ -9,7 +20,7 @@ const CONTENT = [source("18.14.3 e Anexo I, 2.1, a")];
 
 const TEACHER = {
   en: "A qualified instructor, with somebody who answers for the training",
-  pt: "Instrutor qualificado, com alguém que responda pelo treinamento",
+  pt: "Instrutor qualificado, com um responsável técnico pelo treinamento",
 };
 
 export const brConstruction: LawWithoutCourse = {
@@ -42,6 +53,16 @@ export const brConstruction: LawWithoutCourse = {
       words: { en: "The site’s plan against risks (PGR)", pt: "O PGR do canteiro" },
     },
     {
+      by: "person",
+      from: [source("Anexo I, Quadro 1, demais funções")],
+      id: "own-job",
+      who: TEACHER,
+      words: {
+        en: "Training of their own for whoever runs a crane, a lift or a platform, or works in a hanging chair",
+        pt: "Treinamento próprio para quem opera grua, guindaste, elevador ou plataforma, ou usa cadeira suspensa",
+      },
+    },
+    {
       by: "company",
       from: [source("18.14.4")],
       id: "place",
@@ -65,30 +86,33 @@ export const brConstruction: LawWithoutCourse = {
       },
     },
   ],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: [source("Anexo I, Quadro 1")], kind: "says", months: 24 }],
       first: [
         {
-          countedFrom: "firstDay",
-          from: [general("1.7.1.2.1")],
+          countedFrom: "newRole",
+          from: [source("18.2.1 e 18.14.1"), general("1.7.1.2.1")],
           kind: "says",
           limits: [{ days: 0 }],
         },
       ],
       from: [source("18.2.1 e 18.14.1")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_18, NR_1)],
       id: "construction-worker",
-      lasts: [{ from: [source("Anexo I, Quadro 1")], kind: "says", minutes: 240 }],
+      lasts: [{ from: [source("Anexo I, Quadro 1")], kind: "says", minutes: COURSE_MINUTES }],
       reaches: [{ does: ["buildingWork"] }],
       starts: NR_TRAINING_STARTS,
-      who: { en: "Whoever works on a building site", pt: "Quem trabalha em obras" },
+      who: {
+        en: "Whoever builds, repairs, paints, maintains or cleans buildings",
+        pt: "Quem constrói, reforma, pinta, faz manutenção ou limpeza de prédios",
+      },
     },
   ],
   id: "br-construction",
   languages: ["pt"],
-  name: { en: "Basic safety in construction", pt: "Segurança básica na construção" },
+  name: { en: "NR-18: Basic safety in construction", pt: "NR-18: Segurança básica na construção" },
   needs: [NR_TECHNICAL_LEAD],
   notice: [],
   offeredIn: [],
@@ -104,36 +128,27 @@ export const brConstruction: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: [{ kind: "notRead" }],
+    keepFor: [silent(NR_18, NR_1)],
     keeps: [
+      NR_CERTIFICATE,
       {
-        fields: [
-          "personName",
-          "personSignature",
-          "content",
-          "hours",
-          "date",
-          "place",
-          "instructors",
-          "technicalLeadSignature",
-        ],
-        from: [general("1.7.1.1")],
+        fields: ["testResult"],
+        from: [source("18.14.5")],
         kind: "says",
         words: {
-          en: "A certificate with name and signature, content, hours, date, place, instructors, and the signature of who answers for the training. From the second time on, the test result too.",
-          pt: "Um certificado com nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento. Da segunda vez em diante, também o resultado da avaliação.",
+          en: "From the second time on, the test result too.",
+          pt: "Da segunda vez em diante, também o resultado da avaliação.",
         },
       },
-      { fields: ["testResult"], from: [source("18.14.5")], kind: "says" },
     ],
   },
   subject: "construction",
-  texts: [NR_18, NR_1],
+  texts: [NR_18, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("18.2.1 e 18.14.1")],
     words: {
-      en: "Construction companies, and whoever demolishes, repairs, paints, cleans or maintains buildings. Cranes, site elevators and some other jobs ask for training of their own.",
-      pt: "Empresas de construção, e quem faz demolição, reparo, pintura, limpeza ou manutenção de edifícios. Gruas, elevadores de obra e algumas outras funções pedem treinamento próprio.",
+      en: "Construction companies, and whoever demolishes, repairs, paints, cleans or maintains buildings in general. The rule doesn’t say whether everyday cleaning inside an office counts: ask whoever does your safety plan (PGR).",
+      pt: "Empresas de construção, e quem faz demolição, reparo, pintura, limpeza ou manutenção de edifícios em geral. A norma não diz se a limpeza do dia a dia dentro de um escritório entra: pergunte a quem faz o seu PGR.",
     },
   },
 };

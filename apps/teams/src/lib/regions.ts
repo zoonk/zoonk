@@ -1,3 +1,5 @@
+import { BRAZIL_STATES } from "@zoonk/utils/brazil-states";
+
 const US_STATES = {
   AK: "Alaska",
   AL: "Alabama",
@@ -55,6 +57,7 @@ const US_STATES = {
 const UK_NATIONS = { ENG: "England", NIR: "Northern Ireland", SCT: "Scotland", WLS: "Wales" };
 
 const REGIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  BR: BRAZIL_STATES,
   GB: UK_NATIONS,
   US: US_STATES,
 };

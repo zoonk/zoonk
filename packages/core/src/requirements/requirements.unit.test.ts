@@ -98,7 +98,7 @@ function listClaims(card: LawCard): [string, Claim][] {
 }
 
 /** Places whose texts still wait for their own words. Each lane takes its own out, and the last one this list. */
-const WITHOUT_WORDS_YET = new Set(["BR", "DE", "ES", "EU", "FR", "PT"]);
+const WITHOUT_WORDS_YET = new Set(["DE", "ES", "EU", "FR", "PT"]);
 const quoted = lawCards.filter(({ places }) => !WITHOUT_WORDS_YET.has(places[0]?.country ?? ""));
 
 function getDuplicates(ids: readonly string[]): string[] {

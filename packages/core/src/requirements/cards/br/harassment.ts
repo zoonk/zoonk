@@ -1,14 +1,19 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
+import { HAS_CIPA } from "./committee-size";
+import { NR_COST } from "./nr-training";
 import {
+  CLT,
   CONSTITUTION,
   LEI_13146,
+  LEI_14457,
   LEI_7716,
   LEI_9029,
   PENAL_CODE,
   TST_MORAL,
   TST_SEXUAL,
-} from "./lesson-texts";
-import { CLT, LEI_14457, NR_1, NR_5 } from "./texts";
+} from "./texts/work-laws";
+import { NR_1, NR_28, NR_5 } from "./texts/work-rules";
 
 const TRAINING = [
   { article: "art. 23, IV", text: LEI_14457.id },
@@ -91,9 +96,9 @@ export const brHarassment: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(LEI_14457)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: TRAINING, kind: "says", months: 12 }],
@@ -102,17 +107,12 @@ export const brHarassment: Requirement = {
         { article: "art. 23", text: LEI_14457.id },
         { article: "5.4.1, Quadro I", text: NR_5.id },
       ],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(LEI_14457)],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [LEI_14457.id] }],
-      reaches: [
-        { is: { hasCipa: true } },
-        { count: { min: 20, of: "inWorkplace" }, riskGrade: { min: 3 } },
-        { count: { min: 51, of: "inWorkplace" }, riskGrade: { max: 2, min: 2 } },
-        { count: { min: 81, of: "inWorkplace" }, riskGrade: { max: 1 } },
-      ],
-      starts: [{ kind: "notRead" }],
+      reaches: HAS_CIPA,
+      starts: [silent(LEI_14457)],
       who: { en: "Everybody, at every level", pt: "Todas as pessoas, de todos os níveis" },
     },
   ],
@@ -211,15 +211,19 @@ export const brHarassment: Requirement = {
     LEI_7716,
     LEI_13146,
     CONSTITUTION,
+    NR_28,
   ],
   who: {
     from: [
       { article: "art. 23", text: LEI_14457.id },
       { article: "5.4.1, Quadro I", text: NR_5.id },
+      { article: "5.8.1", text: NR_5.id },
+      { article: "5.7.4.2", text: NR_5.id },
+      { article: "5.7.4.3 e 5.7.4.4", text: NR_5.id },
     ],
     words: {
-      en: "Every company with a CIPA, the safety committee. A workplace needs one from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1.",
-      pt: "Toda empresa com CIPA. Um local de trabalho precisa de uma a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1.",
+      en: "Every company with a CIPA, the safety committee. A workplace needs one from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. A company that works at its clients’, such as a cleaning company, counts everybody in the state.",
+      pt: "Toda empresa com CIPA. Um local de trabalho precisa de uma a partir de 20 pessoas empregadas no grau de risco 3 ou 4, de 51 no grau 2 e de 81 no grau 1. Uma empresa que trabalha nos clientes, como uma de limpeza, conta todo mundo do estado.",
     },
   },
 };
