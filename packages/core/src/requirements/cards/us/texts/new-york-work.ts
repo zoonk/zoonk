@@ -137,8 +137,8 @@ export const NY_RETAIL_TRAINING: OfficialText = {
 export const NY_SAFETY_COMMITTEES: OfficialText = {
   articles: {
     "1(a)": "an association employing at least ten employees.",
-    "5": "Employers shall permit safety committee designees to attend a training of no longer than four hours, without suffering a loss of pay, on the function of worker safety committees, rights established under this section, and an introduction to occupational safety and health.",
-    "6": "Any employee who participates in the activities or establishment of a workplace safety committee shall not be subject to retaliation",
+    "(5)": "Employers shall permit safety committee designees to attend a training of no longer than four hours, without suffering a loss of pay, on the function of worker safety committees, rights established under this section, and an introduction to occupational safety and health.",
+    "(6)": "Any employee who participates in the activities or establishment of a workplace safety committee shall not be subject to retaliation",
   },
   id: "ny-labor-27-d",
   name: "Labor Law 27-d",
