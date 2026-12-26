@@ -2,14 +2,17 @@ package com.zoonk.android.app
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.activity.ComponentDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
@@ -18,6 +21,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.data.BuildConfig
@@ -27,6 +33,7 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
@@ -35,6 +42,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowDialog
 
 /** A build that's too old, with an update in the store, as the app opens or comes back. */
 @RunWith(AndroidJUnit4::class)
@@ -117,6 +125,55 @@ class UpdateGateTest {
 
         assertEquals(0, handled)
         assertTrue(compose.activity.isFinishing)
+    }
+
+    /** As the app's navigation listens for back: once, where it was first composed. */
+    @Composable
+    private fun Navigation(onBack: () -> Unit) =
+        NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onBack)
+
+    @Test
+    fun backLeavesAnAppThatWasOpenBeforeIt() {
+        tooOld()
+        alreadyOpen()
+        var handled = 0
+        compose.setContent { Window { Navigation { handled++ } } }
+        comeBack()
+        button.assertIsDisplayed()
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+        assertEquals(0, handled)
+        assertTrue(compose.activity.isFinishing)
+    }
+
+    @Test
+    fun backAnswersTheAppAgainOnceItGoes() {
+        tooOld()
+        var handled = 0
+        compose.setContent { Window { Navigation { handled++ } } }
+        button.assertIsDisplayed()
+
+        compose.runOnUiThread { app.updates.answered(isRequired = false) }
+        compose.waitForIdle()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+
+        assertEquals(1, handled)
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun backClosesASheet() {
+        tooOld()
+        alreadyOpen()
+        var isOpen by mutableStateOf(true)
+        compose.setContent { Window { if (isOpen) ModalBottomSheet(onDismissRequest = { isOpen = false }) { Text("Sheet") } } }
+        compose.onNodeWithText("Sheet").assertIsDisplayed()
+
+        compose.runOnUiThread { (ShadowDialog.getLatestDialog() as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Sheet").assertDoesNotExist()
     }
 
     @Test

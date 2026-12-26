@@ -37,16 +37,15 @@ function getReminderData({
   now: Date;
 }) {
   return {
-    locale: input.locale,
     ...(input.time !== undefined && { time: input.time }),
     ...(input.emailOn !== undefined && { emailOn: input.emailOn }),
     ...(input.pushOn !== undefined && { pushOn: input.pushOn }),
-    ...(turnsChannelOn({ current, input }) && { enabledAt: now }),
+    ...(turnsChannelOn({ current, input }) && { enabledAt: now, locale: input.locale }),
   };
 }
 
-/** A language switch alone keeps a learner who never saved reminders without a row. */
-function isLocaleOnly(input: StudyReminderUpdateInput): boolean {
+/** Another device can be in another language, so an edit there is no switch: `setMessageLanguage` saves one. */
+function changesNothing(input: StudyReminderUpdateInput): boolean {
   return input.time === undefined && input.emailOn === undefined && input.pushOn === undefined;
 }
 
@@ -81,7 +80,7 @@ export async function updateStudyReminder(
       return unchanged("phoneRequired" as const);
     }
 
-    if (!current && isLocaleOnly(input)) {
+    if (changesNothing(input)) {
       return unchanged("updated" as const);
     }
 
@@ -89,7 +88,7 @@ export async function updateStudyReminder(
 
     await tx
       .insert(tables.studyReminders)
-      .values({ time: DEFAULT_REMINDER_TIME, ...data, userId })
+      .values({ locale: input.locale, time: DEFAULT_REMINDER_TIME, ...data, userId })
       .onConflictDoUpdate({ set: data, target: tables.studyReminders.userId });
 
     return "updated" as const;

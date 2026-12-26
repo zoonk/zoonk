@@ -28,8 +28,8 @@ struct UpNextLine: View {
 }
 
 /// Main's `StopTile`: one stop as a screen's object, its kind's mark large on its hue. While the stop
-/// is written (`writing`), the mark sits small inside a ring that fills as it goes, and it turns to a
-/// warning when that failed.
+/// is written (`writing`), a ring fills around the time left, and the mark turns to a warning when that
+/// failed.
 struct StopTileMark: View {
   @Environment(\.windowHeight) private var windowHeight
 
@@ -77,8 +77,9 @@ struct StopTileMark: View {
   }
 }
 
-/// Main's `WritingTile`: a stop being written, its mark smaller inside a ring that fills as the
-/// writing goes. It stands on the tile's floor, so the tile that replaces it stands where it did.
+/// Main's `WritingTile`: a stop being written, about how long is left inside a ring that fills as the
+/// writing goes, and its mark for the last seconds. It stands on the tile's floor, so the tile that
+/// replaces it stands where it did.
 private struct WritingRing: View {
   let kind: LearnKind
   let wait: GenerationWait
@@ -94,6 +95,7 @@ private struct WritingRing: View {
 
     TimelineView(.periodic(from: .now, by: 1)) { context in
       let share = wait.shownShare(at: context.date)
+      let left = waitTimeLeft(weights: wait.visiblePhases.map(\.seconds), share: share)
 
       ZStack {
         Circle().stroke(.surface3, lineWidth: 3)
@@ -104,7 +106,12 @@ private struct WritingRing: View {
           .scaleEffect(x: layoutDirection == .rightToLeft ? -1 : 1)
           .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: share)
 
-        if kind == .challenge {
+        if let left {
+          BigQuantity(left.duration, style: isShort ? .section : .readout)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, 8)
+        } else if kind == .challenge {
           TricksterCharacter(faceOnly: true).frame(width: side * 0.55, height: side * 0.55)
         } else {
           Image(systemName: kind.systemImage)
@@ -116,7 +123,8 @@ private struct WritingRing: View {
       .frame(width: side, height: side)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(name))
-      .accessibilityValue(Text(share, format: .share()))
+      .accessibilityValue(
+        left.map { Text(verbatim: $0.words) } ?? Text(share, format: .share()))
     }
   }
 }

@@ -35,10 +35,10 @@ import com.zoonk.android.feature.player.model.LessonOutline
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopTile
-import com.zoonk.android.feature.session.StopWriting
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.kindName
+import com.zoonk.android.feature.session.rememberStopWriting
 import com.zoonk.android.feature.wait.LessonOneReadyStatus
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.ReadyStrip
@@ -221,8 +221,7 @@ private fun LessonStage(
     val failed = moment == LessonMoment.Failed
     val lost = run.status == GenerationRun.Status.Failed
     val label = stringResource(GenerationKind.Lesson.label)
-    val writing =
-        if (moment == LessonMoment.Writing && !lost) StopWriting(label, rememberGenerationProgress(GenerationKind.Lesson, run)) else null
+    val writing = if (moment == LessonMoment.Writing && !lost) rememberStopWriting(GenerationKind.Lesson, run, label) else null
     TaskScaffold(
         onClose = onClose,
         actions = { TaskBlockMenu(blockSkip) },
@@ -258,7 +257,7 @@ private fun LessonStage(
                     }
 
                     writing != null -> {
-                        WritingSteps(GenerationKind.Lesson, run, writing.share, label, Modifier.padding(top = 24.dp))
+                        WritingSteps(GenerationKind.Lesson, run, label, Modifier.padding(top = 12.dp))
                     }
 
                     moment == LessonMoment.Writing -> {

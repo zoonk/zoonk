@@ -1,10 +1,10 @@
 "use client";
 
 import { Stage, StageObject } from "@zoonk/learn/_components/stage";
-import { StopTile } from "@zoonk/learn/_components/stop-tile";
+import { StopTile, type StopWritingProgress } from "@zoonk/learn/_components/stop-tile";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
-import { type StopWritingProgress, WritingSteps } from "@zoonk/learn/session/next-stop-steps";
+import { WritingSteps } from "@zoonk/learn/session/next-stop-steps";
 import { StopWords } from "@zoonk/learn/session/next-stop-words";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
 import { useKindName } from "@zoonk/learn/session/use-kind-name";

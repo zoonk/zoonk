@@ -145,6 +145,7 @@ import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.feature.recap.RecapStore
 import com.zoonk.android.feature.reminders.FirebasePush
 import com.zoonk.android.feature.reminders.LiveStudyReminderApi
+import com.zoonk.android.feature.reminders.MessageLanguage
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.savedlessons.LiveSavedLessonsApi
 import com.zoonk.android.feature.savedlessons.SavedLessonsStore
@@ -296,6 +297,8 @@ class AppContainer private constructor(
                 .shownLocale()
                 .language
         }
+    private val messageLanguage =
+        MessageLanguage(api, cache, context.getSharedPreferences(MessageLanguage.FILE, Context.MODE_PRIVATE))
     val analytics =
         Analytics(
             sdk = analyticsSdk,
@@ -475,6 +478,12 @@ class AppContainer private constructor(
                     learnerSummary.summary.invalidate()
                     buddy.status.invalidate()
                 }
+        }
+        scope.launch {
+            combine(sessions.state, context.shownLanguage(), isForeground) { session, language, foreground ->
+                (session as? SessionState.SignedIn)?.session?.takeIf { foreground } to language
+            }.distinctUntilChanged()
+                .collect { (session, language) -> if (session != null) messageLanguage.follow(session, language) }
         }
         scope.launch {
             context

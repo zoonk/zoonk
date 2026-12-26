@@ -63,6 +63,7 @@ import { lessonRegenerationPaths } from "./paths/lesson-regenerations";
 import { libraryLessonPaths } from "./paths/library-lessons";
 import { libraryMindMapPaths, sharedMindMapPaths } from "./paths/library-mind-maps";
 import { memoryPaths } from "./paths/memory";
+import { messageLanguagePaths } from "./paths/message-language";
 import { milestonePaths } from "./paths/milestones";
 import { mindMapPaths } from "./paths/mind-maps";
 import { mistakePaths } from "./paths/mistakes";
@@ -230,6 +231,7 @@ const paths = withOperationDefaultsForPaths({
   ...tagPaths("Brands", brandRequestPaths),
   ...tagPaths("Learner", onboardingMissionPaths),
   ...tagPaths("Sources", researchSourcePaths),
+  ...tagPaths("Account", messageLanguagePaths),
   ...tagPaths("Account", newsletterPaths),
   ...tagPaths("Account", studyReminderPaths),
   ...tagPaths("Study sessions", studySessionPaths),
