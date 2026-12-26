@@ -12,14 +12,6 @@ import {
   OnboardingTitle,
 } from "../onboarding-frame";
 
-export function StepIcon({ children }: { children: React.ReactNode }) {
-  return (
-    <span aria-hidden="true" className="text-muted-foreground flex shrink-0 [&_svg]:size-6">
-      {children}
-    </span>
-  );
-}
-
 /** `bar` holds a way on when the wait can't go on by itself. */
 export function StepLoading({ bar }: { bar?: React.ReactNode }) {
   return (

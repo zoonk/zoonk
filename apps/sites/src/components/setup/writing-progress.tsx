@@ -47,7 +47,7 @@ export function WritingProgress({
             {children}
           </span>
         )}
-        {timeLeft && <span className="text-muted-foreground text-base">{timeLeft}</span>}
+        {timeLeft && <span className="text-muted-foreground text-base">{timeLeft.words}</span>}
       </span>
     </div>
   );
