@@ -141,16 +141,11 @@ export const gbFire: Requirement = {
       again: [
         {
           for: { places: ENGLAND_AND_WALES },
-          from: [
-            ...TRAINING,
-            small("Staff training"),
-            small("Fire drills"),
-            government("Fire drills and training"),
-          ],
+          from: [...TRAINING, small("Staff training")],
           kind: "says",
           months: "companySets",
           words: {
-            en: "From time to time, says the law. Typically every year, say the government’s guides, with a fire drill. A small, simple place may not need a full one.",
+            en: "From time to time, says the law. Typically every year in a small place, says the government’s guide for England.",
           },
         },
         {

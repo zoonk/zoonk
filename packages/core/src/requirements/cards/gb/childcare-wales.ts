@@ -39,9 +39,7 @@ export const gbChildcareWales: LawWithoutCourse = describeLaw({
           from: [regulation("9(3)")],
           kind: "says",
           months: "companySets",
-          words: {
-            en: "“From time to time”, for a childminder or one person running day care. For the others, the law doesn’t say.",
-          },
+          words: { en: "“From time to time”, for a childminder or one person running day care." },
         },
       ],
       first: [silent(DAY_CARE_WALES)],

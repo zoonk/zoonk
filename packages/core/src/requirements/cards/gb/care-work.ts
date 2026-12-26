@@ -146,9 +146,7 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
           from: [homes("10(2)"), homes("10(3)"), atHome("11(2)"), atHome("11(3)")],
           kind: "says",
           months: "companySets",
-          words: {
-            en: "“From time to time”, for the registered provider and manager. For the others, the law doesn’t say.",
-          },
+          words: { en: "“From time to time”, for the registered provider and manager." },
         },
         silent(CARE_WALES, CARE_SCOTLAND),
       ],

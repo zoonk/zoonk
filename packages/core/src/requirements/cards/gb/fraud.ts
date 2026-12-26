@@ -154,12 +154,12 @@ export const gbFraud: Requirement = {
     line: [
       {
         words: {
-          en: "Companies, or groups, with two of these: over 250 employees, £36 million in sales, £18 million in assets",
+          en: "Companies with two of these: over 250 employees, £36 million in sales, £18 million in assets. Those in a large group too",
         },
       },
     ],
     words: {
-      en: "Large companies: in the financial year before the fraud, two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. A group adds up all its companies, less what they sell or owe each other, and a small company in a large group is in too. Since 1 September 2025, they answer when their people commit fraud to benefit them, unless they did what was reasonable to prevent it.",
+      en: "Large companies: in the financial year before the fraud, two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. A group has limits of its own, which count all its companies, and a small company in a large group is in too. Since 1 September 2025, they answer when their people commit fraud to benefit them, unless they did what was reasonable to prevent it.",
     },
   },
 };
