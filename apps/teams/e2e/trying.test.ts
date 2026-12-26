@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type BrowserContext, type Page } from "@playwright/test";
+import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
@@ -18,28 +18,29 @@ async function findOurCompany(): Promise<string> {
   return id;
 }
 
+/** Sooner than the five seconds our server waits to take from a day before it goes on without. */
+const ANSWERS_WITHIN = 4000;
+
 /**
- * Holds what our company may spend today, so an address that takes from it doesn't answer before this ends.
- * The tests beside this one spend from the same day, so a count before and after would be theirs too.
+ * Opens an address while nobody can take from what our company may spend today, so one that tries to doesn't
+ * answer in time. The tests beside this one spend from the same day, so a count before and after would be
+ * theirs too.
  */
-async function withNothingToSpend<Result>(run: () => Promise<Result>): Promise<Result> {
+async function openSpendingNothing(request: APIRequestContext, path: string): Promise<number> {
   const organizationId = await findOurCompany();
 
-  return db.transaction(
-    async (tx) => {
-      await tx
-        .insert(tables.brandGuestSpendDays)
-        .values({ day: toUTCMidnight(new Date()), organizationId, spentMicros: 0 })
-        .onConflictDoUpdate({
-          set: { organizationId },
-          target: [tables.brandGuestSpendDays.organizationId, tables.brandGuestSpendDays.day],
-        });
+  return db.transaction(async (tx) => {
+    await tx
+      .insert(tables.brandGuestSpendDays)
+      .values({ day: toUTCMidnight(new Date()), organizationId, spentMicros: 0 })
+      .onConflictDoUpdate({
+        set: { organizationId },
+        target: [tables.brandGuestSpendDays.organizationId, tables.brandGuestSpendDays.day],
+      });
 
-      return run();
-    },
-    // Longer than an address may take to answer, so the test names the one that didn't.
-    { timeoutMs: 20_000 },
-  );
+    const answer = await request.get(path, { timeout: ANSWERS_WITHIN });
+    return answer.status();
+  });
 }
 
 /** Who this browser is to us, never the newest guest: the tests beside this one make guests too. */
@@ -131,12 +132,13 @@ test("a bot that opens every address and presses nothing spends nothing", async 
     "/start/together/sofa-arrived-torn",
   ];
 
-  const answers = await withNothingToSpend(() =>
-    Promise.all(paths.map((path) => request.get(path, { timeout: 10_000 }))),
-  );
-
   expect(paths.length).toBeGreaterThan(20);
-  expect(answers.filter((answer) => answer.status() >= 500)).toStrictEqual([]);
+
+  /* oxlint-disable no-await-in-loop -- One at a time, so each answers as fast as it does for one visitor. */
+  for (const path of paths) {
+    expect(await openSpendingNothing(request, path), path).toBeLessThan(500);
+  }
+  /* oxlint-enable no-await-in-loop */
 });
 
 test("words nobody wrote on our side still open the course on a law, with no model to read them", async ({
