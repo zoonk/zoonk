@@ -1,5 +1,6 @@
 import { type TeamsPerson, eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { omitKeys } from "@zoonk/utils/records";
 import { inTurn } from "../../../_utils/in-turn";
 import { type SystemDb } from "../../access/system-db";
 import { type Made, type Member, agreedSchema, madeSchema } from "./list-contract";
@@ -32,6 +33,37 @@ export function renameInMade(made: Made, { from, to }: Moved): Made {
     left: rename(made.left),
     promoted: rename(made.promoted),
   };
+}
+
+type Changed = Made["changed"][number];
+
+/**
+ * A list may have changed both entries of somebody. Where it wrote the same in each, they go back to what either had
+ * before, since that's what the one that stays would have without it.
+ */
+function joinChanged(changed: readonly Changed[]): Changed[] {
+  return [...Map.groupBy(changed, ({ id }) => id).values()].flatMap((theirs) =>
+    theirs.reduce<Changed[]>((earlier, one) => {
+      const same = Object.keys(one.after).filter((key) =>
+        earlier.some(({ after }) => Reflect.get(after, key) === Reflect.get(one.after, key)),
+      );
+
+      const filled = earlier.map(({ before, ...other }) => ({
+        ...other,
+        before: Object.fromEntries(
+          Object.entries(before).map(([key, value]) => [
+            key,
+            value ?? (same.includes(key) ? Reflect.get(one.before, key) : value),
+          ]),
+        ),
+      }));
+
+      return [
+        ...filled,
+        { ...one, after: omitKeys(one.after, same), before: omitKeys(one.before, same) },
+      ];
+    }, []),
+  );
 }
 
 type List = { agreed: unknown; id: string; made: Made };
@@ -92,13 +124,7 @@ const factsOf = ({ firstDay, ...person }: TeamsPerson) => ({
 });
 
 /** Whoever came on their own keeps nothing of a list that added their other entry, once it's undone. */
-function toChanged({
-  gone,
-  kept,
-}: {
-  gone: TeamsPerson;
-  kept: TeamsPerson;
-}): Made["changed"][number] {
+function toChanged({ gone, kept }: { gone: TeamsPerson; kept: TeamsPerson }): Changed {
   const before = factsOf(kept);
 
   const after = Object.fromEntries(
@@ -116,10 +142,7 @@ function toChanged({
 }
 
 /** An email somebody's account never came by is no one to go back to, so undoing leaves them the one they had. */
-function toTheirs(
-  one: Made["changed"][number],
-  { gone, kept }: { gone: TeamsPerson; kept: TeamsPerson },
-): Made["changed"][number] {
+function toTheirs(one: Changed, { gone, kept }: { gone: TeamsPerson; kept: TeamsPerson }): Changed {
   return one.id === gone.id && kept.userId !== null
     ? {
         ...one,
@@ -189,10 +212,10 @@ export async function carryLists(
 
       return {
         ...next,
-        changed: [
+        changed: joinChanged([
           ...next.changed,
           ...(made.added.includes(gone.id) ? [toChanged({ gone, kept })] : []),
-        ],
+        ]),
         joined: next.joined.filter((one) => isToUndo(one)),
         promoted: leading.filter((one) => !isTheirs(one) || !ownLeads.has(one.groupId)),
       };

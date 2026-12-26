@@ -683,6 +683,35 @@ describe("somebody let in who was on the list too", () => {
     });
   });
 
+  it("goes back to the day either entry had when one list wrote the same in both", async () => {
+    const { invited, mine, world } = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
+    const { address: company, organizationId } = world;
+
+    const setPerson = (id: string, attrs: Partial<TeamsPerson>) =>
+      world.db.update(tables.teamsPeople).set(attrs).where(eq(tables.teamsPeople.id, id));
+
+    await setPerson(mine.id, { number: "555", place: null });
+    await setPerson(invited.id, { place: "Troy" });
+
+    const text = "Name,Employee number,Office\nNoah,555,Albany\nNoah Reyes,777,Albany";
+
+    const listId = await world.as("maya", async () => {
+      const read = await readPeopleFrom({ company, list: { fileName: null, text } });
+      const id = read.status === "ready" ? read.data.id : "";
+      await addPeopleFromList({ answers: {}, company, left: [], listId: id });
+      return id;
+    });
+
+    await get(world, { capability: joinPeople, sent: { listedId: invited.id, personId: mine.id } });
+
+    await world.as("maya", () => undoPeopleFromList({ company, listId }));
+    await movePeople({ listId, organizationId });
+
+    await expect(
+      world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+    ).resolves.toMatchObject({ number: "555", place: "Troy" });
+  });
+
   it("stays as they came when the list that named them is undone", async () => {
     const { mine, world } = await makeBoth({ asked: "2027-04-09", listed: "2027-04-05" });
     const { address: company, organizationId } = world;

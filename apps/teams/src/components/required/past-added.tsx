@@ -32,7 +32,7 @@ function TakeBack({ company, list: { id, undo } }: { company: string; list: List
   const lawAsks = t({
     description:
       "Under the records a list of old training brought, each with a button to correct it. The list can't be taken back, since a law may ask to see one of them.",
-    message: "A law may still ask for these, so they stay. Correct one that’s wrong.",
+    message: "A law may still ask for some of these, so the list stays. Correct one that’s wrong.",
   });
 
   if (undo === "over") {
@@ -85,7 +85,7 @@ function AddedRecords({
       <PageSectionTitle>{title}</PageSectionTitle>
       <ListGroup>
         {shown.map((record) => (
-          <ListRow key={record.id}>
+          <ListRow className="items-center" key={record.id}>
             <ListRowContent>
               <ListRowTitle>{record.name}</ListRowTitle>
               <ListRowDescription>{toWords(record)}</ListRowDescription>

@@ -66,6 +66,13 @@ function carryList(list: Listed, { invited, mine }: { invited: Place; mine: Plac
   const nameNow = (name: string) => (name === mine.name ? invited.name : name);
   const { email, first, number } = mine;
 
+  // No account goes back to an email it didn't have.
+  for (const { before, name } of list.changed) {
+    if (name === invited.name && before.email !== undefined) {
+      before.email = email;
+    }
+  }
+
   if (list.added.includes(invited.name)) {
     list.changed.push({
       after: {
@@ -86,12 +93,30 @@ function carryList(list: Listed, { invited, mine }: { invited: Place; mine: Plac
     one.name = nameNow(one.name);
   }
 
+  list.changed = joinChanged(list.changed, invited.name);
+
   // An account's own email is nobody's to write over.
   for (const { name, says } of list.known) {
     if (name === invited.name && email !== null) {
       delete says.email;
     }
   }
+}
+
+/** Changed in both entries to the same, a fact goes back to what either had. */
+function joinChanged(changed: Listed["changed"], who: string): Listed["changed"] {
+  const [one, ...others] = changed.filter(({ name }) => name === who);
+
+  for (const other of others) {
+    for (const fact of ["email", "first", "number"] as const) {
+      if (one && other.after[fact] !== undefined && other.after[fact] === one.after[fact]) {
+        one.before[fact] ??= other.before[fact];
+        other.after[fact] = undefined;
+      }
+    }
+  }
+
+  return changed;
 }
 
 /** The days of some stays without those of others, which only count since a day. */
