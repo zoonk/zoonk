@@ -1,5 +1,6 @@
 "use client";
 
+import { useHoldPlayback } from "@zoonk/ui/hooks/use-hold-playback";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
@@ -51,8 +52,10 @@ export function PlayablePiano() {
   const t = useExtracted("homePlay");
   const [held, setHeld] = useState(C_MAJOR);
   const audio = useRef<AudioContext>(null);
+  const holdPlayback = useHoldPlayback();
 
   const press = (note: number) => {
+    holdPlayback();
     audio.current ??= new AudioContext();
     void audio.current.resume();
     ring(audio.current, note);

@@ -3,7 +3,7 @@ import { activityAnswerSchema } from "@zoonk/core/library/activities/activity-an
 import { playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
 import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import { activityContentFixtures, playedAnswers } from "@zoonk/testing/fixtures/activity-contents";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 import { renderLearnScreen } from "../_test-utils/learn-screen";
 import { BLOCK } from "../_test-utils/question-block";
@@ -76,6 +76,14 @@ function lendMicrophone() {
   };
 }
 
+/** Safari's `navigator.audioSession`, which Chromium lacks. */
+function lendAudioSession() {
+  const session = { type: "auto" };
+  Object.defineProperty(navigator, "audioSession", { configurable: true, value: session });
+  onTestFinished(() => void Reflect.deleteProperty(navigator, "audioSession"));
+  return session;
+}
+
 const press = (name: string) => page.getByRole("button", { exact: true, name }).click();
 
 describe("a set on a real instrument", () => {
@@ -118,6 +126,38 @@ describe("a set on a real instrument", () => {
     screen.unmount();
 
     await expect.poll(readTracks).toStrictEqual(["ended", "ended"]);
+  });
+
+  it("sounds with an iPhone's silent switch on, without losing the microphone", async () => {
+    const session = lendAudioSession();
+    const { readTracks } = lendMicrophone();
+    const ask = vi.spyOn(navigator.mediaDevices, "getUserMedia");
+    const lend = ask.getMockImplementation()!;
+
+    // Safari refuses the microphone to a page set to play.
+    ask.mockImplementation((constraints) =>
+      session.type === "playback"
+        ? Promise.reject(new DOMException("Not compatible", "InvalidStateError"))
+        : lend(constraints),
+    );
+
+    const screen = openSet();
+    await press("Start");
+
+    await expect.poll(readTracks).toStrictEqual(["live"]);
+    expect(session.type).toBe("auto");
+
+    await press("Pause");
+
+    await expect.poll(() => session.type).toBe("playback");
+
+    await press("Continue");
+
+    await expect.poll(readTracks).toStrictEqual(["ended", "live"]);
+
+    screen.unmount();
+
+    await expect.poll(() => session.type).toBe("auto");
   });
 
   it("pauses when the device takes the microphone away", async () => {

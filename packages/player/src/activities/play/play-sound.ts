@@ -1,11 +1,6 @@
 import { type InstrumentId } from "@zoonk/core/library/instruments/play-contract";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import {
-  getActivityAudioContext,
-  scheduleClick,
-  silenceClicks,
-  startActivityAudio,
-} from "../_utils/activity-audio";
+import { getActivityAudioContext, scheduleClick, silenceClicks } from "../_utils/activity-audio";
 import { type Voice, getVoice } from "../_utils/instrument-voice";
 import { type PlayNote, type PlaySound } from "./play-context";
 
@@ -26,7 +21,13 @@ function timeOf(inMs: number): number {
 }
 
 /** The instrument's own sound. Until its samples arrive, or with none, the set goes on in silence. */
-export function createInstrumentSound(instrument: InstrumentId): InstrumentSound {
+export function createInstrumentSound({
+  instrument,
+  startAudio,
+}: {
+  instrument: InstrumentId;
+  startAudio: () => Promise<AudioContext>;
+}): InstrumentSound {
   const stopId = crypto.randomUUID();
   let clicks: OscillatorNode[] = [];
   let voice: Voice | null = null;
@@ -49,10 +50,7 @@ export function createInstrumentSound(instrument: InstrumentId): InstrumentSound
     },
 
     async open() {
-      const [loaded] = await Promise.all([
-        getVoice(instrument).catch(() => null),
-        startActivityAudio(),
-      ]);
+      const [loaded] = await Promise.all([getVoice(instrument).catch(() => null), startAudio()]);
 
       voice = loaded;
     },

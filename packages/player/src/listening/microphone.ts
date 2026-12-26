@@ -1,4 +1,5 @@
 import { stopTracks } from "@zoonk/learn/speech/use-voice-recorder";
+import { holdMicrophone } from "@zoonk/ui/lib/audio-session";
 
 const CHUNK = 1024;
 
@@ -69,6 +70,7 @@ export async function openMicrophone({
   onEnded: () => void;
   onSamples: (samples: Float32Array) => void;
 }): Promise<Microphone> {
+  const release = holdMicrophone();
   const context = new AudioContext();
   const started = context.resume();
 
@@ -79,6 +81,7 @@ export async function openMicrophone({
       stopTracks(stream);
     }
 
+    release();
     void context.close();
   };
 
