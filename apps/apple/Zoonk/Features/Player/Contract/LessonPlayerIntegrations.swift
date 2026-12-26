@@ -22,6 +22,7 @@ struct LessonAudio: Sendable {
   typealias PlayTake = @MainActor @Sendable (Data, Range<Int>, String) async throws -> Void
   private let playingTake: PlayTake?
   private let stopping: @MainActor @Sendable (_ owner: String) -> Void
+  private let reading: @MainActor @Sendable (_ owner: String) -> SpeechPlayer.State
 
   init(
     play:
@@ -34,12 +35,14 @@ struct LessonAudio: Sendable {
       ) async -> Void
     )?,
     playTake: PlayTake? = nil,
-    stop: @escaping @MainActor @Sendable (_ owner: String) -> Void
+    stop: @escaping @MainActor @Sendable (_ owner: String) -> Void,
+    state: @escaping @MainActor @Sendable (_ owner: String) -> SpeechPlayer.State = { _ in .idle }
   ) {
     playing = play
     speaking = speak
     playingTake = playTake
     stopping = stop
+    reading = state
   }
 
   /// Slow enough to hear each sound, close enough to real speech to still sound like the word.
@@ -79,6 +82,10 @@ struct LessonAudio: Sendable {
   func stop() {
     stopping(owner)
   }
+
+  /// How this owner's last sound is doing; observed by the view that reads it.
+  @MainActor
+  var state: SpeechPlayer.State { reading(owner) }
 
   func owned(by owner: String) -> LessonAudio {
     var audio = self

@@ -26,7 +26,7 @@ struct PronunciationSentenceView: View {
         SoundsLikeLine(word: sentence.word, respelling: respelling, language: language)
       }
 
-      ListenButtons(listen: listen)
+      SentenceListenButtons(listen: listen)
         .disabled(!canListen)
 
       if let tip = sentence.tip, grade?.isCorrect == false {
@@ -99,11 +99,6 @@ extension Components.Schemas.PronunciationGradedPiece {
   }
 }
 
-enum ListenPace {
-  case normal
-  case slow
-}
-
 struct SentenceListen {
   let sentence: PronunciationRound.Sentence
   let language: String
@@ -127,94 +122,30 @@ struct SentenceListen {
     Task {
       await player.play(
         .word(text, recording: audioURL, language: language),
-        rate: value == .slow ? SpeechPlayer.slowRate : 1,
+        rate: value.rate,
         owner: owner,
         fallback: (text, language))
     }
   }
 }
 
-private struct ListenIcon<Idle: View>: View {
-  let value: ListenPace
-  let pace: ListenPace
-  let state: SpeechPlayer.State
-  @ViewBuilder let idle: Idle
-
-  var body: some View {
-    if pace == value, state == .loading {
-      ProgressView()
-        .controlSize(.mini)
-    } else if pace == value, state == .playing {
-      Image(systemName: "stop.fill")
-    } else {
-      idle
-    }
-  }
-}
-
-private struct ListenButtons: View {
+private struct SentenceListenButtons: View {
   @Environment(VoiceServices.self) private var voice
 
   let listen: SentenceListen
 
   var body: some View {
     let state = voice.player.state(for: listen.owner)
-    let pace = listen.pace.wrappedValue
 
     VStack(alignment: .leading, spacing: 8) {
       ButtonRow(spacing: 8, wraps: true) {
-        button(.normal) {
-          Label {
-            Text("Listen", tableName: "Voice")
-          } icon: {
-            ListenIcon(value: .normal, pace: pace, state: state) {
-              Image(systemName: "speaker.wave.2")
-            }
-          }
-        }
-
-        button(.slow) {
-          Label {
-            Text("Slowly", tableName: "Player")
-          } icon: {
-            ListenIcon(value: .slow, pace: pace, state: state) {
-              SnailIcon()
-            }
-          }
+        ListenButtons(pace: listen.pace.wrappedValue, state: state) {
+          listen.press($0, player: voice.player)
         }
       }
 
-      if case .failed(let limit) = state {
-        if let limit {
-          LimitNotice(limit: limit)
-        } else {
-          FailureLine(
-            message: LocalizedStringResource(
-              "The sound didn’t play. Try again.", table: "Voice",
-              comment: "Playing a word's sound failed")
-          )
-          .typeStyle(.note)
-        }
-      }
+      SoundFailedNote(state: state)
     }
-    .announcesStatus(limit(state)?.words().said)
-  }
-
-  private func limit(_ state: SpeechPlayer.State) -> HelpLimit? {
-    guard case .failed(let limit) = state else {
-      return nil
-    }
-
-    return limit
-  }
-
-  private func button(_ value: ListenPace, @ViewBuilder label: () -> some View) -> some View {
-    Button {
-      listen.press(value, player: voice.player)
-    } label: {
-      label()
-    }
-    .buttonStyle(.outline)
-    .controlSize(.small)
+    .announcesStatus(state.limit?.words().said)
   }
 }
