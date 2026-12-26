@@ -7,9 +7,8 @@ let secondsBetweenMoments = 5
 let windowSeconds: UInt64 = 600
 
 struct Limits {
-  /// Every app's development server at once takes 15 GB, so a small Mac gets the same floor as a big
-  /// one: a runaway passes it within seconds anyway.
-  var memory = max(ProcessInfo.processInfo.physicalMemory / 3 * 2, 32 * gigabyte)
+  /// Main's development server alone takes 20 GB once every page has been opened, on any Mac.
+  var memory = max(ProcessInfo.processInfo.physicalMemory / 3 * 2, 48 * gigabyte)
   var processes = 1000
   var written = 100 * gigabyte
 }
@@ -294,11 +293,15 @@ final class Guard {
 
   private func problem(_ key: Key, _ command: Command) -> String? {
     let limits = options.limits
+    let advice = "Work on less at a time, or in smaller pieces."
 
-    if command.footprint > limits.memory {
+    if let program = command.programs.first(where: { $0.footprint > limits.memory }) {
       return
-        "it was using \(inGigabytes(command.footprint)) of memory, more than one command may take."
-        + " Work on less at a time, or in smaller pieces."
+        "\(program.name) alone was using \(inGigabytes(program.footprint)) of memory. \(advice)"
+    }
+
+    if command.footprint > limits.memory * 2 {
+      return "it was using \(inGigabytes(command.footprint)) of memory in all. \(advice)"
     }
 
     if command.programs.count > limits.processes {
@@ -307,7 +310,7 @@ final class Guard {
 
     let free = freeBytes(options.volume)
     // With little room left, less is already too much.
-    let limit = min(limits.written, free / 2)
+    let limit = min(limits.written, free)
 
     // A command that rewrites its own files writes a lot and fills nothing, so the disk also has to
     // have lost it. A cleanup hides that loss from the moments before it, so any moment will do.
