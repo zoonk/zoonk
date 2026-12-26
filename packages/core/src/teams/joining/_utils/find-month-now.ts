@@ -3,6 +3,8 @@ import { type TransactionClient } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { findCard } from "../../../contracts/card";
+import { listHeldPlans } from "../../../contracts/held-plans";
+import { findFirstStart } from "../../../contracts/plan-changes";
 import { readPlans } from "../../../contracts/read-plans";
 import { systemDb } from "../../access/system-db";
 import { readToday } from "../../people/_utils/read-today";
@@ -60,4 +62,17 @@ export async function findMonthNow(
   const toDay = (date: Date) => getDateInTimeZone({ date, timeZone });
   const began = toDay(endsAt) <= today ? endsAt : startsAt;
   return { firstDay: toDay(began), startsAt: began, subscriptionId };
+}
+
+/** Without a plan, the first day that another one could have: today, unless one that's over had it. */
+export async function findFreeDay(
+  tx: TransactionClient,
+  { now, organizationId }: Company,
+): Promise<Date> {
+  const [plans, { today }] = await Promise.all([
+    readPlans({ db: tx, now, organizationIds: [organizationId], product: "teams" }),
+    readToday(systemDb(tx, organizationId), now),
+  ]);
+
+  return findFirstStart(listHeldPlans(plans), today);
 }

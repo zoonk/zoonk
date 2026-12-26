@@ -4,7 +4,7 @@ import { addDays } from "@zoonk/utils/calendar-day";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { endStays } from "../../people/stays";
-import { type Month, findMonthNow } from "./find-month-now";
+import { type Month, findFreeDay, findMonthNow } from "./find-month-now";
 import { leaveTeams } from "./leave-teams";
 import { type Made } from "./list-contract";
 
@@ -29,7 +29,7 @@ async function hasMonthToBill(
   return count > 0;
 }
 
-/** They never were in the month that's going on, whether or not the one before it is on a bill by now. */
+/** They never were in the month that's going on, nor on a plan still to come, whatever is on a bill by now. */
 async function leaveMonth(
   db: SystemDb,
   { firstDay, personIds }: { firstDay: Date; personIds: readonly string[] },
@@ -75,9 +75,10 @@ export async function removePeople(
   const personIds = neverCame.map(({ id }) => id).filter((id) => !proven.has(id));
   const month = await findMonthNow(tx, { now, organizationId });
 
-  if (month) {
-    await leaveMonth(db, { firstDay: month.firstDay, personIds });
-  }
+  await leaveMonth(db, {
+    firstDay: month?.firstDay ?? (await findFreeDay(tx, { now, organizationId })),
+    personIds,
+  });
 
   const isOwed = await hasMonthToBill(tx, { month, organizationId });
 
