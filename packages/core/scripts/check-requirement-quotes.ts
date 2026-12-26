@@ -12,6 +12,15 @@ function toPlain(words: string): string {
   return words.normalize("NFKC").replaceAll(/[^\p{L}\p{N}]+/gu, "");
 }
 
+/** A page that names the wrong charset loses every accent, in a browser too. Its plain letters are still the law's. */
+const LOST_LETTER = "\uFFFD";
+
+function toComparable(page: string): (words: string) => string {
+  return page.includes(LOST_LETTER)
+    ? (words) => toPlain(words).replaceAll(/[^\p{ASCII}]/gu, "")
+    : toPlain;
+}
+
 const texts = new Map(lawCards.flatMap((card) => card.texts.map((text) => [text.url, text])));
 const quoted = [...texts.values()].filter(({ articles }) => articles);
 const waiting = quoted.values();
@@ -23,12 +32,11 @@ async function checkText({ articles = {}, url }: (typeof quoted)[number]) {
     return { missing: [], note: "open it in a browser", url };
   }
 
-  const plain = toPlain(page);
+  const read = toComparable(page);
+  const plain = read(page);
 
   const missing = Object.entries(articles).flatMap(([article, words]) =>
-    words
-      .split(GAP)
-      .flatMap((part) => (plain.includes(toPlain(part)) ? [] : [`${article}: ${part}`])),
+    words.split(GAP).flatMap((part) => (plain.includes(read(part)) ? [] : [`${article}: ${part}`])),
   );
 
   return { missing, note: missing.length > 0 ? "words not on the page" : "ok", url };
