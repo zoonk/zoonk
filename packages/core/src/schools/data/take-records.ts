@@ -1,5 +1,6 @@
 import "server-only";
 import { foundRow } from "@zoonk/db";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -22,11 +23,11 @@ export const takeSchoolRecords = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "takeSchoolRecords",
-  output: z.object({ name: z.string() }),
-  run: async ({ school }) => ({
+  output: z.object({ name: z.string(), takenOn: z.string() }),
+  run: async ({ now, school }) => ({
     after: { alsoPrivate: PRIVATE_TABLES.join(", ") },
     before: null,
-    output: { name: school.name },
+    output: { name: school.name, takenOn: getIsoDay({ now, timeZone: school.timeZone }) },
   }),
   target: ({ schoolId }) => ({ school: schoolId }),
 });
@@ -36,14 +37,18 @@ export const takeChildRecords = defineSchoolChange({
   area: "exports",
   input: z.strictObject({ personId: uuidSchema() }),
   name: "takeChildRecords",
-  output: z.object({ name: z.string(), schoolId: uuidSchema() }),
-  run: async ({ db, school }, { personId }) => {
+  output: z.object({ name: z.string(), schoolId: uuidSchema(), takenOn: z.string() }),
+  run: async ({ db, now, school }, { personId }) => {
     const person = foundRow(await db.query.schoolPeople.findFirst({ where: { id: personId } }));
 
     return {
       after: { for: "family" },
       before: null,
-      output: { name: getFullName(person), schoolId: school.id },
+      output: {
+        name: getFullName(person),
+        schoolId: school.id,
+        takenOn: getIsoDay({ now, timeZone: school.timeZone }),
+      },
     };
   },
   target: ({ personId }) => ({ person: personId }),
@@ -59,6 +64,8 @@ export type Records = {
   students: ReturnType<typeof readStudents>;
   /** Null for one child's: a table holds words between adults, and marks nobody shared yet. */
   tables: ReturnType<typeof readTables> | null;
+  /** The day by the school's own clock. */
+  takenOn: string;
 };
 
 type Whose = { personId: string } | { schoolId: string };
@@ -72,7 +79,7 @@ export function mayTakeRecords(whose: Whose): Promise<SchoolAnswer<unknown>> {
 
 async function openRecords(
   whose: Whose,
-): Promise<SchoolAnswer<{ name: string; schoolId: string }>> {
+): Promise<SchoolAnswer<{ name: string; schoolId: string; takenOn: string }>> {
   if ("personId" in whose) {
     return changeSchool(takeChildRecords, whose);
   }
@@ -114,7 +121,7 @@ export async function takeRecords({
     return answer;
   }
 
-  const { name, schoolId } = answer.data;
+  const { name, schoolId, takenOn } = answer.data;
   const personId = "personId" in whose ? whose.personId : null;
 
   return {
@@ -124,6 +131,7 @@ export async function takeRecords({
       readFile: (pathname) => readOwnFile(pathname, schoolId),
       students: readStudents({ asked: { personId, schoolId }, language }),
       tables: personId ? null : readTables(schoolId),
+      takenOn,
     },
     status: "ready",
   };

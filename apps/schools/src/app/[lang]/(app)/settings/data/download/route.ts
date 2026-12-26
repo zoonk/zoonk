@@ -1,6 +1,5 @@
 import { listRecordFiles, toFileName } from "@/lib/records/list-record-files";
 import { takeRecords } from "@zoonk/core/schools/data/take-records";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { makeZip } from "client-zip";
@@ -35,15 +34,14 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
 
-  const today = toIsoDay(new Date());
-  const { name } = answer.data;
+  const { name, takenOn } = answer.data;
 
-  const files = listRecordFiles({ locale, records: answer.data, today });
+  const files = listRecordFiles({ locale, records: answer.data, today: takenOn });
 
   return new Response(makeZip(files), {
     headers: {
       "Cache-Control": "private, no-store",
-      "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(`${toFileName(name)} ${today}.zip`)}`,
+      "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(`${toFileName(name)} ${takenOn}.zip`)}`,
       "Content-Type": "application/zip",
       "X-Content-Type-Options": "nosniff",
     },

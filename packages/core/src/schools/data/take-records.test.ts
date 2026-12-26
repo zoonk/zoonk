@@ -1,5 +1,6 @@
 import { foundRow, tables } from "@zoonk/db";
 import { closedSchoolModels } from "@zoonk/db/school-models";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
@@ -120,6 +121,8 @@ describe("taking a school's records out", () => {
     const records = await open(() =>
       world.as("office", () => takeRecords({ language: "en", whose: { schoolId } })),
     );
+
+    expect(records.takenOn).toBe(getIsoDay({ now: new Date(), timeZone: "America/Chicago" }));
 
     const [students, dataTables] = [await readAll(records.students), await readAll(records.tables)];
 
