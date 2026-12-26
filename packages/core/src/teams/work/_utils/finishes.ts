@@ -1,4 +1,5 @@
 import { type CertifiedFinish } from "./find-next-day";
+import { isSameGroup } from "./first-class";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
 
 export type Finish = CertifiedFinish & { version: number | null };
@@ -7,11 +8,6 @@ function toFinish({ doneOn, trainingVersion, validUntil }: PlannedWork): Finish[
   return doneOn
     ? [{ doneOn, isEndGiven: false, isOurs: true, validUntil, version: trainingVersion }]
     : [];
-}
-
-/** A class for another of the groups a law names doesn't answer it. One for nobody in particular does. */
-function isForThem({ lawGroup }: PlannedAssignment, done: Pick<PlannedWork, "lawGroup">): boolean {
-  return done.lawGroup === null || lawGroup === null || done.lawGroup === lawGroup;
 }
 
 /** A course done for any reason answers it; a practice, only since it was given. */
@@ -30,7 +26,7 @@ export function finishesOf(
           (work) =>
             work.kind === "training" &&
             work.trainingId === trainingId &&
-            isForThem(assignment, work),
+            isSameGroup(assignment.lawGroup, work.lawGroup),
         )
         .flatMap((work) => toFinish(work))
         // New words to sign, so what they signed before doesn't answer it.
@@ -39,7 +35,7 @@ export function finishesOf(
         .filter(
           (proof) =>
             proof.trainingId === trainingId &&
-            isForThem(assignment, proof) &&
+            isSameGroup(assignment.lawGroup, proof.lawGroup) &&
             (proof.version ?? least) >= least,
         )
         .map(({ doneOn, isEndGiven, isOurs, validUntil }) => ({

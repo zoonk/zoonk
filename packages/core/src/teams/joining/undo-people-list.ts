@@ -6,9 +6,9 @@ import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { hasOtherOwner } from "../people/_utils/owners";
 import { findToUndo } from "./_utils/dropped-list";
-import { readWhoStays, withoutWhoStays } from "./_utils/leave-out-of-undo";
 import { madeSchema } from "./_utils/list-contract";
 import { oweListMove } from "./_utils/owe-list-move";
+import { readWhoStays } from "./_utils/who-stays";
 
 /**
  * A lot at a time (`movePeople`). Whoever it added leaves, and whoever never came in goes with it. A list
@@ -29,12 +29,16 @@ export const undoPeopleList = defineTeamsChange({
     const list = await findToUndo(db, { kind: "people", listId, now });
     const made = madeSchema.safeParse(list.made);
 
-    if (!made.success) {
+    if (!made.success || !list.appliedAt) {
       return refuse("tooLate");
     }
 
-    const { added, changed, left } = withoutWhoStays(made.data);
-    const whoStays = await readWhoStays(db, [made.data]);
+    const startedAt = list.appliedAt;
+
+    const {
+      made: { added, changed, left },
+      names,
+    } = (await readWhoStays(db, startedAt))({ made: made.data, startedAt });
 
     const touched = [
       ...added,
@@ -69,7 +73,7 @@ export const undoPeopleList = defineTeamsChange({
       aboutId: listId,
       after: null,
       before: { added: added.length, fileName: list.fileName },
-      output: { removed: added.length, stays: whoStays(made.data) },
+      output: { removed: added.length, stays: names },
     };
   },
   tool: false,

@@ -94,8 +94,8 @@ function addListed({ model }: Life, listed: Listed): void {
 }
 
 /** What's there to undo. */
-function withoutWhoStays(listed: Listed): Listed {
-  const isThere = (name: string) => !listed.stays.includes(name);
+function withoutWhoStays(model: LifeModel, listed: Listed): Listed {
+  const isThere = (name: string) => (model.get(name)?.oneAt ?? 0) <= listed.agreedAt;
 
   return {
     ...listed,
@@ -107,7 +107,7 @@ function withoutWhoStays(listed: Listed): Listed {
 
 /** It carries back what the list did, and nothing somebody decided since. */
 function undoListed({ model }: Life, all: Listed): void {
-  const listed = withoutWhoStays(all);
+  const listed = withoutWhoStays(model, all);
 
   for (const { last, name, role } of listed.ended) {
     const place = model.get(name);
@@ -233,7 +233,6 @@ export async function bringList(
     known: [],
     left: [],
     people: [],
-    stays: [],
   };
 
   const page = await world.press(by, readPeopleList, { listId });
@@ -305,7 +304,7 @@ export async function undoList(
     return;
   }
 
-  const { added, changed } = withoutWhoStays(listed);
+  const { added, changed } = withoutWhoStays(model, listed);
 
   const touched = [...added, ...changed.map((one) => one.name)].flatMap(
     (who) => model.get(who) ?? [],

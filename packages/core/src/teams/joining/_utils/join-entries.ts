@@ -11,7 +11,6 @@ import { countEarlier } from "../../work/count-earlier";
 import { giveMissing } from "../../work/give-missing";
 import { NO_INVITATION } from "../tokens";
 import { joinDays } from "./join-days";
-import { leaveOutOfUndo } from "./leave-out-of-undo";
 
 const ROLES = tables.teamsPeople.role.enumValues;
 
@@ -70,6 +69,8 @@ async function joinFacts(
     .set({
       awayFrom: away.awayFrom,
       awayUntil: away.awayUntil,
+      // By now the company is held, and `now` may be from before a list that was started while this waited.
+      becameOneAt: new Date(),
       email: kept.email ?? gone.email,
       firstDay,
       importId: kept.importId ?? gone.importId,
@@ -82,6 +83,7 @@ async function joinFacts(
       number: kept.number ?? gone.number,
       place: kept.place ?? gone.place,
       userId,
+      wasAlso: [...kept.wasAlso, gone.id, ...gone.wasAlso],
       ...(buddy.buddyId !== kept.id && { buddyId: buddy.buddyId, buddyUntil: buddy.buddyUntil }),
     })
     .where(eq(tables.teamsPeople.id, kept.id));
@@ -123,7 +125,6 @@ export async function joinEntries(
     where: { personId: kept.id },
   });
 
-  await leaveOutOfUndo(db, { goneId: gone.id, keptId: kept.id });
   const held = await readHeld(tx, { now, organizationId, personId: gone.id });
 
   // Their role goes on in the other entry, so nobody stops owning the company here.

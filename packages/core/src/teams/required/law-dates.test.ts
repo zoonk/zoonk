@@ -1,4 +1,4 @@
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
@@ -6,6 +6,7 @@ import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
 import { changeTheirDay } from "../giving/change-day";
 import { takeMessage } from "../messages/send-messages";
+import { addPastTraining, readPastFrom, readPastTraining } from "../proof/past-training";
 import { seePerson } from "../results/see-person";
 import { oweReminders, renew } from "../today/company-day";
 import { getCompanyDay } from "./_utils/today";
@@ -264,5 +265,115 @@ describe("the dates of a law in a company that corrects its state", () => {
     await renew({ now: new Date(), organizationId, personIds: [personId] });
 
     await expect(readOpen()).resolves.toStrictEqual([]);
+  });
+});
+
+describe("whether it was somebody's first class of a law", () => {
+  const FOOD = "us-food-handlers";
+
+  /** In Washington the first one is good for two years, and each after it for three. */
+  async function inWashington() {
+    const world = await makeTeamsWorld();
+    await world.db.update(tables.teamsCompanies).set({ region: "WA" });
+    const { id: trainingId } = await get(world, { capability: addLaw, sent: { cardId: FOOD } });
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
+
+    const { id: personId } = world.people.nina;
+
+    const bring = async (rows: readonly (readonly [Date, Date | null])[]) => {
+      const lines = rows.map(([doneOn, end]) =>
+        ["Nina Park", "Food", toIsoDay(doneOn), end ? toIsoDay(end) : ""].join(","),
+      );
+
+      const started = await world.as("maya", () =>
+        readPastFrom({
+          company: world.address,
+          list: { fileName: null, text: ["Name,Course,Completed,Expires", ...lines].join("\n") },
+        }),
+      );
+
+      const listId = started.status === "ready" ? started.data.id : "";
+      const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+      const places = Object.fromEntries(kinds.map(({ key }) => [key, trainingId]));
+      await get(world, { capability: addPastTraining, sent: { listId, places } });
+    };
+
+    return {
+      bring,
+      read: async () => {
+        const { organizationId } = world;
+        await renew({ now: new Date(), organizationId, personIds: [personId] });
+
+        const { all, done, missing } = await get(world, {
+          capability: readRequired,
+          sent: { trainingId },
+        });
+
+        const proofs = await world.db.query.teamsProofs.findMany({
+          columns: { validUntil: true },
+          orderBy: { doneOn: "asc" },
+          where: { trainingId },
+        });
+
+        const open = await world.db.$count(
+          tables.teamsWorks,
+          matching.teamsWorks({ doneOn: { isNull: true }, personId, trainingId }),
+        );
+
+        return { all, done, last: proofs.at(-1)?.validUntil, missing: missing.length, open };
+      },
+      teach: (day: Date) =>
+        get(world, {
+          capability: recordTaught,
+          sent: {
+            at: "Tacoma",
+            by: "Sam Okafor",
+            day: toIsoDay(day),
+            personIds: [personId],
+            trainingId,
+          },
+        }),
+    };
+  }
+
+  const LONG_AGO = addMonths(TODAY, -54);
+  const LAST = addMonths(TODAY, -28);
+  const isGood = { all: 1, done: 1, last: addMonths(LAST, 36), missing: 0, open: 0 };
+
+  it.each([{ end: addMonths(TODAY, -30) }, { end: null }])(
+    "is one answer for the certificate, the count and what's next, whoever dated the one before: $end",
+    async ({ end }) => {
+      const { bring, read, teach } = await inWashington();
+      await bring([[LONG_AGO, end]]);
+      await teach(LAST);
+
+      await expect(read()).resolves.toStrictEqual(isGood);
+    },
+  );
+
+  it("is one answer for two classes on one list, and for one alone", async () => {
+    const [both, alone] = [await inWashington(), await inWashington()];
+
+    await both.bring([
+      [LONG_AGO, null],
+      [LAST, null],
+    ]);
+
+    await expect(both.read()).resolves.toStrictEqual(isGood);
+
+    await alone.teach(LAST);
+
+    const isOver = { all: 1, done: 0, last: addMonths(LAST, 24), missing: 1, open: 1 };
+
+    await expect(alone.read()).resolves.toStrictEqual(isOver);
+
+    // One from before it, told later, makes this one a renewal, whose paper says what it said.
+    await alone.bring([[LONG_AGO, null]]);
+
+    await expect(alone.read()).resolves.toStrictEqual({ ...isGood, last: addMonths(LAST, 24) });
   });
 });

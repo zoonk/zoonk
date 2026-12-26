@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { NOTHING_MADE } from "../../joining/_utils/list-contract";
 import { writeToPeople } from "../../results/write-to-people";
 import { get } from "../ask-teams";
@@ -76,14 +76,20 @@ const inOwnWorld = (read: Omit<FullRead, "isOwnWorld">): FullRead => ({
   isOwnWorld: true,
 });
 
-/** Nina had two entries, and they became one after the list. */
-async function joinNina({ addedListId, db, people }: TeamsWorld) {
-  const stays = [{ goneId: randomUUID(), keptId: people.nina.id }];
+/** The list put Nina in a team, and then two entries of hers became one. */
+async function joinNina({ addedListId, db, groupId, people }: TeamsWorld) {
+  const { id: personId } = people.nina;
+  const joined = [{ groupId: groupId("Warehouse"), leads: false, personId }];
 
   await db
     .update(tables.teamsImports)
-    .set({ made: { ...NOTHING_MADE, state: "added", stays } })
+    .set({ made: { ...NOTHING_MADE, joined, state: "added" } })
     .where(eq(tables.teamsImports.id, addedListId));
+
+  await db
+    .update(tables.teamsPeople)
+    .set({ becameOneAt: new Date(Date.now() + MS_PER_DAY) })
+    .where(eq(tables.teamsPeople.id, personId));
 
   return {};
 }

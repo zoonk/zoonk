@@ -56,6 +56,7 @@ function noah(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
     groups: [{ addedAt: day("2026-05-20"), groupId: "support", joinedOn: day("2026-05-20") }],
     id: "noah",
     proofs: [],
+    records: [],
     since: WEDNESDAY,
     stay: { fromDay: WEDNESDAY, openedAt: WEDNESDAY },
     stays: [{ fromDay: WEDNESDAY, toDay: null }],

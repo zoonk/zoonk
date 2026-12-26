@@ -3,6 +3,7 @@ import { type HeldRow, findMonthStart, findRowDay } from "../../path/_utils/mont
 import { addDueIn, getDueForThere, readDueIn } from "../due-for-there";
 import { findNextDay } from "./find-next-day";
 import { type Finish, finishesOf, isNews } from "./finishes";
+import { isFirstClass } from "./first-class";
 import { type Offer, type WorkPlan, nextRound, planOpen } from "./plan-open";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
 
@@ -142,12 +143,13 @@ function toOffer(
     return null;
   }
 
-  const [last, ...earlier] = finishesOf(assignment, { missed, person }).toSorted(
+  const [last] = finishesOf(assignment, { missed, person }).toSorted(
     (a, b) => Number(b.doneOn) - Number(a.doneOn),
   );
 
   if (last) {
-    const isFirst = earlier.length === 0;
+    const { lawGroup, trainingId } = assignment;
+    const isFirst = isFirstClass({ doneOn: last.doneOn, lawGroup, trainingId }, person.records);
     const next = nextOffer({ assignment, finish: last, from, isFirst, person, today });
     // A number of days counts from when they were given it, so another round keeps its own.
     return next && isRedated && assignment.dueOn

@@ -5,12 +5,13 @@ import { chunk } from "@zoonk/utils/chunk";
 import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
-import { findRoundEnd, getClock, getSoonestClock } from "../../../requirements/clocks";
+import { getClock, getSoonestClock } from "../../../requirements/clocks";
 import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
-import { findLaw, toPersonReader, toPlace } from "../../required/law-reader";
+import { findLaw, findLawEnd, toPersonReader, toPlace } from "../../required/law-reader";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
+import { isFirstClass } from "../../work/_utils/first-class";
 import { getKeptFor } from "../../work/_utils/kept-for";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
@@ -68,6 +69,23 @@ export async function addOutsideProofs(
     }),
   ]);
 
+  // What they took before, in an earlier stay too, and what comes with it on the same list.
+  const nowOf = await db.findEarlier(people);
+
+  const before = await db.query.teamsProofs.findMany({
+    columns: { doneOn: true, lawGroup: true, personId: true, trainingId: true },
+    where: {
+      correctedBy: false,
+      personId: { in: [...personIds, ...nowOf.keys()] },
+      trainingId: { in: [...trainingIds] },
+    },
+  });
+
+  const recordsOf = Map.groupBy(
+    [...before, ...proofs.map((proof) => ({ ...proof, lawGroup: null }))],
+    ({ personId }) => nowOf.get(personId) ?? personId,
+  );
+
   const today = getCompanyDay(company, now);
   const personOf = new Map(people.map((person) => [person.id, person]));
 
@@ -111,10 +129,12 @@ export async function addOutsideProofs(
         ? theirs.map((lawGroup) => getClock(law.card, toPersonReader(law, { lawGroup, leads })))
         : [getSoonestClock(law.card, law.reader)];
 
-    const ends = clocks.flatMap(({ everyMonths, monthsAtFirst, season }) => {
-      const months = monthsAtFirst ?? everyMonths;
-      return months ? [findRoundEnd(doneOn, { months, season })] : [];
-    });
+    const isFirst = isFirstClass(
+      { doneOn, lawGroup: null, trainingId },
+      recordsOf.get(person.id) ?? [],
+    );
+
+    const ends = clocks.flatMap((clock) => findLawEnd(clock, { doneOn, isFirst }) ?? []);
 
     return ends.length > 0 ? earliest(...ends) : null;
   };

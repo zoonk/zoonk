@@ -2,6 +2,7 @@ import { type Filter, type TeamsAssignment, foundRow, tables } from "@zoonk/db";
 import { earliest } from "@zoonk/utils/calendar-day";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
+import { isFirstClass } from "../../work/_utils/first-class";
 import {
   type PlacedCompany,
   type TrackedLaw,
@@ -13,7 +14,6 @@ import {
 type CoverageRecord = {
   /** Null beside an end somebody read off a paper, or of a course no law asks for. */
   doneOn: Date | null;
-  isFirst: boolean;
   lawGroup: string | null;
   personId: string;
   trainingId: string | null;
@@ -42,7 +42,7 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     ],
   } satisfies Filter<"teamsProofs">;
 
-  const [dated, done] = await Promise.all([
+  const [dated, done, first] = await Promise.all([
     db.$groups(
       tables.teamsProofs,
       { by: ["trainingId", "personId", "lawGroup"], max: "validUntil" },
@@ -53,26 +53,36 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
       { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
       matching.teamsProofs({ ...where, ...byDay }),
     ),
+    // The earliest of each says as much as all of them of whether one came before.
+    db.$groups(
+      tables.teamsProofs,
+      { by: ["trainingId", "personId", "lawGroup"], min: ["doneOn"] },
+      matching.teamsProofs(where),
+    ),
   ]);
 
   const records: CoverageRecord[] = [
     ...dated.map(({ lawGroup, max: until, personId, trainingId }) => ({
       doneOn: null,
-      isFirst: false,
       lawGroup,
       personId,
       trainingId,
       until,
     })),
-    ...done.map(({ count, max: doneOn, ...record }) => ({
-      ...record,
+    ...done.map(({ lawGroup, max: doneOn, personId, trainingId }) => ({
       doneOn,
-      isFirst: count === 1,
+      lawGroup,
+      personId,
+      trainingId,
       until: null,
     })),
   ];
 
-  return { company, laws: new Map(laws.map((law) => [law.id, law])), records };
+  const earliestOf = first.flatMap(({ lawGroup, min: { doneOn }, personId, trainingId }) =>
+    doneOn ? [{ doneOn, lawGroup, personId, trainingId }] : [],
+  );
+
+  return { company, earliestOf, laws: new Map(laws.map((law) => [law.id, law])), records };
 }
 
 /**
@@ -80,16 +90,19 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
  * `groups` are the ones they were given it as, for a record that's for nobody in particular.
  */
 export function findUntil(
-  { doneOn, isFirst, lawGroup, until }: CoverageRecord,
+  { doneOn, lawGroup, trainingId, until }: CoverageRecord,
   {
     company,
     groups,
     law,
+    records,
     round,
   }: {
     company: PlacedCompany;
     groups: readonly (string | null)[];
     law: TrackedLaw | undefined;
+    /** The earliest of theirs, for each group. */
+    records: Parameters<typeof isFirstClass>[1];
     /** Of what they have open. */
     round: Pick<TeamsAssignment, "everyMonths" | "lawGroup"> | undefined;
   },
@@ -107,7 +120,14 @@ export function findUntil(
     round && findOwnEnd({ everyMonths: round.everyMonths, law: lawOf(round.lawGroup) }, doneOn),
     ...theirs.map((group) => {
       const read = lawOf(group);
-      return read && findLawEnd(read, { doneOn, isFirst });
+
+      return (
+        read &&
+        findLawEnd(read, {
+          doneOn,
+          isFirst: isFirstClass({ doneOn, lawGroup: group, trainingId }, records),
+        })
+      );
     }),
   ].flatMap((end) => end ?? []);
 
