@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { blankIcon, drawnIcon } from "../_test-utils/icon-images";
 import { toIconFiles } from "./icon-files";
 
-async function readCorner(file: Buffer) {
-  const { data } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  return data[3];
+async function readPixel(file: Buffer, left: number, top: number) {
+  const pixel = sharp(file).ensureAlpha().extract({ height: 1, left, top, width: 1 });
+  return [...(await pixel.raw().toBuffer())];
 }
 
 describe(toIconFiles, () => {
@@ -20,12 +20,17 @@ describe(toIconFiles, () => {
     });
 
     await expect(sharp(small).metadata()).resolves.toMatchObject({ height: 96, width: 96 });
-    await expect(readCorner(large)).resolves.toBe(0);
+    await expect(readPixel(large, 0, 0)).resolves.toMatchObject({ 3: 0 });
+    await expect(readPixel(large, 11, 128)).resolves.toStrictEqual([255, 255, 255, 255]);
+  });
 
-    const { data } = await sharp(large).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const edgeOfBorder = (128 * 256 + 11) * 4;
+  it("clears a pale patch and a soft shadow a model paints around the drawing, and keeps what's white inside it", async () => {
+    const { large } = await toIconFiles(await drawnIcon({ fill: "#fff", patch: true }));
 
-    expect([...data.subarray(edgeOfBorder, edgeOfBorder + 4)]).toStrictEqual([255, 255, 255, 255]);
+    const [outline = 255] = await readPixel(large, 128, 20);
+
+    expect(outline).toBeLessThan(16);
+    await expect(readPixel(large, 128, 128)).resolves.toStrictEqual([255, 255, 255, 255]);
   });
 
   it("refuses a file with no drawing, a drawing on a dark background, and bytes that aren't an image", async () => {
