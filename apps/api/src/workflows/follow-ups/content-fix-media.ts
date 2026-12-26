@@ -3,17 +3,20 @@ import { discardUnshownFileStep } from "../_shared/media-check-steps";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { voiceClip } from "../audio/voice-clip";
 import { holdFixMediaStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { findOrDrawIcons } from "../marks/find-or-draw-icons";
 import {
   checkFixPictureStep,
+  drawFixIconStep,
   drawFixPictureStep,
   failFixMediaStep,
   listPendingFixMediaStep,
+  nameFixIdeaIconStep,
   planFixPictureStep,
   prepareFixClipStep,
-  produceFixIdeaIconStep,
   produceFixMarksStep,
   recordFixMediaStep,
   saveFixClipStep,
+  saveFixIdeaIconStep,
   saveFixPictureStep,
 } from "./steps/content-fix-media-steps";
 
@@ -80,6 +83,25 @@ async function prepareClip(
   await saveFixClipStep({ candidate: voiced.candidate, fixId, need });
 }
 
+/** A new idea gets its icon as a new lesson's does: named first, then found or drawn. */
+async function prepareIdeaIcon(
+  { fixId, holdId }: Work,
+  need: Extract<ContentFixMediaNeed, { kind: "ideaIcon" }>,
+) {
+  const { readers, request } = await nameFixIdeaIconStep({ fixId, holdId, need });
+
+  const found =
+    request &&
+    (await findOrDrawIcons({
+      ...(holdId && { analytics: { holdId } }),
+      readers,
+      requests: [request],
+      runId: `content-fix:${fixId}:${need.key}`,
+    }));
+
+  await saveFixIdeaIconStep({ fixId, iconId: found?.icons[0]?.iconId ?? null, key: need.key });
+}
+
 async function prepareItem({ need, work }: { need: ContentFixMediaNeed; work: Work }) {
   const { fixId, holdId } = work;
 
@@ -91,8 +113,11 @@ async function prepareItem({ need, work }: { need: ContentFixMediaNeed; work: Wo
       case "picture":
         await preparePicture(work, need);
         return;
-      case "ideaIcon": {
-        const result = await produceFixIdeaIconStep({ fixId, holdId, media: need });
+      case "ideaIcon":
+        await prepareIdeaIcon(work, need);
+        return;
+      case "icon": {
+        const result = await drawFixIconStep(need);
         await recordFixMediaStep({ fixId, key: need.key, result });
         return;
       }

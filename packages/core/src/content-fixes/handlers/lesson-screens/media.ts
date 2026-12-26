@@ -1,7 +1,6 @@
-import { createHash } from "node:crypto";
 import { type TransactionClient, jsonAt } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
-import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
+import { type SavedLessonMapIdea, readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
 import { isTaggedLesson, toMarksNeedScreen, toMarksTarget } from "../../_utils/screen-marks";
 import { type ContentFixMediaNeed, clipMediaKey } from "../../media-schema";
@@ -99,7 +98,17 @@ function drawsIdeaIcons({ lesson, scope }: { lesson: ScreenLesson; scope: FixSco
   );
 }
 
-function prepareIdeaIcons(list: ScreenList): PendingLink[] {
+function prepareIdeaIcons({
+  ideas,
+  lesson,
+  list,
+}: {
+  ideas: readonly SavedLessonMapIdea[];
+  lesson: ScreenLesson;
+  list: ScreenList;
+}): PendingLink[] {
+  const map = ideas.map(({ label, text }) => ({ label: label ?? null, text }));
+
   return (list.ideas ?? []).flatMap((idea, position) => {
     if (idea.from !== undefined || !("text" in idea)) {
       return [];
@@ -107,15 +116,19 @@ function prepareIdeaIcons(list: ScreenList): PendingLink[] {
 
     const key = `idea:${String(position)}`;
 
-    const digest = createHash("sha256")
-      .update(JSON.stringify([idea.label, idea.text]))
-      .digest("hex");
-
-    const name = `idea ${digest.replaceAll(/[0-9]/gu, (digit) => "ghijklmnop"[Number(digit)] ?? "")}`;
-    const description = `${idea.label}: ${idea.text}`;
-    const need = { description, name, searchWords: [] };
-
-    return [{ link: { key, position, target: "idea" }, need: { key, kind: "ideaIcon", need } }];
+    return [
+      {
+        link: { key, position, target: "idea" },
+        need: {
+          ideas: map,
+          index: position,
+          key,
+          kind: "ideaIcon",
+          language: lesson.language,
+          lessonTitle: lesson.title,
+        },
+      },
+    ];
   });
 }
 
@@ -187,12 +200,15 @@ function prepareScreenMarks({
 export async function checkProposedMedia(
   db: TransactionClient,
   {
+    ideas,
     screens,
     lesson,
     list,
     problems,
     scope,
   }: {
+    /** The map's ideas once the fix applies. */
+    ideas: readonly SavedLessonMapIdea[];
     screens: Screen[];
     lesson: ScreenLesson;
     list: ScreenList;
@@ -237,7 +253,7 @@ export async function checkProposedMedia(
 
   const pending = [
     ...checked.flatMap(({ clip }) => (clip ? [clip] : [])),
-    ...(drawsIdeaIcons({ lesson, scope }) ? prepareIdeaIcons(list) : []),
+    ...(drawsIdeaIcons({ lesson, scope }) ? prepareIdeaIcons({ ideas, lesson, list }) : []),
     ...prepareScreenMarks({ lesson, list, problems, screens }),
   ];
 

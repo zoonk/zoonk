@@ -49,7 +49,25 @@ function describeLevelTestChange({
     .join(" ");
 }
 
-type EffectsFix = Pick<ContentFixDetail, "changes" | "effects" | "media" | "rowLabels" | "status">;
+type EffectsFix = Pick<
+  ContentFixDetail,
+  "changes" | "effects" | "media" | "rowLabels" | "status" | "unit"
+>;
+
+/** A learner answers with a word or a sentence, never with an icon. */
+function describeLessonsUpdated({
+  count,
+  unit,
+}: {
+  count: number;
+  unit: EffectsFix["unit"];
+}): string {
+  const shown = `${formatCount(count, "lesson shows", "lessons show")} it. Learners get the fix the next time they open ${count === 1 ? "it" : "one"}.`;
+
+  return unit === "lessonIcon"
+    ? shown
+    : `${shown} Learners already in one aren't marked wrong for it.`;
+}
 
 function clipText(change: EffectsFix["changes"][number]): unknown {
   if (change.op === "revoice") {
@@ -162,7 +180,7 @@ function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: Effect
     case "vocabularyMerged":
       return `The merge moves ${formatCount(effect.links, "lesson link")}, ${formatCount(effect.steps, "screen")} and ${formatCount(effect.reviews, "pronunciation review")} to the Cyrillic row. It also consolidates ${formatCount(effect.learners, "learned word")} and ${formatCount(effect.guides, "pronunciation guide")}.`;
     case "lessonsUpdated":
-      return `${formatCount(effect.lessonIds.length, "lesson shows", "lessons show")} it, and learners who open them next get the fix. Learners already in one aren't marked wrong for it.`;
+      return describeLessonsUpdated({ count: effect.lessonIds.length, unit: fix.unit });
     case "spokenScreensCopied":
       return `${formatCount(effect.stepIds.length, "speaking screen takes", "speaking screens take")} the new sentence too.`;
     case "sentenceOrdersOwed":

@@ -1,15 +1,12 @@
 import "server-only";
-import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { type ClipCandidate, type ClipDestination } from "../audio/voice-clip";
 import { deleteStoredFile } from "../files/delete-stored-file";
-import {
-  claimLessonIcons,
-  drawLessonIcon,
-  failLessonIcon,
-} from "../library/icons/lesson-icon-library";
+import { drawIcon } from "../library/icons/lesson-icon-library";
+import { type LessonIconRequest, describeIdeaUse } from "../library/marks/tag-lesson-marks";
+import { type PrivateTo } from "../library/private-to";
 import { type MarksNeed } from "./_utils/screen-marks";
 import { findFixReaders } from "./_utils/team-only-batches";
 import {
@@ -176,57 +173,67 @@ export async function saveFixClip({
   }
 }
 
-function iconRunId({ fixId, key }: { fixId: string; key: string }): string {
-  return `content-fix:${fixId}:${key}`;
-}
-
-export async function produceFixIdeaIcon({
+/**
+ * Internal workflow bridge: what a fix's new idea asks the icon library for, named beside the map's
+ * other ideas as a new lesson's are, and who may open the lesson. Null when nothing fits the idea.
+ */
+export async function nameFixIdeaIcon({
   fixId,
-  media,
+  need: { ideas, index, language, lessonTitle },
 }: {
   fixId: string;
-  media: Extract<ContentFixMediaNeed, { kind: "ideaIcon" }>;
-}): Promise<ProducedContentFixMedia | "failed"> {
-  const need = toIconNeed(media.need);
+  need: Extract<ContentFixMediaNeed, { kind: "ideaIcon" }>;
+}): Promise<{ readers: PrivateTo; request: LessonIconRequest | null }> {
+  const [{ data }, readers] = await Promise.all([
+    tagLesson({ ideas, language, lessonTitle, screens: [] }),
+    findFixReaders(fixId),
+  ]);
 
-  if (!need) {
-    return "failed";
-  }
+  const [icon, idea] = [data.ideas[index]?.icon, ideas[index]];
 
-  const runId = iconRunId({ fixId, key: media.key });
+  return {
+    readers,
+    request: icon && idea ? { forIdea: true, need: icon, usedFor: describeIdeaUse(idea) } : null,
+  };
+}
 
-  const [claim] = await claimLessonIcons({
-    needs: [need],
-    readers: await findFixReaders(fixId),
-    runId,
-  });
-
-  if (!claim) {
-    return "failed";
-  }
-
-  // Lessons skip a name that failed to draw, but a fix asks for it on purpose, so it draws it again.
-  const reclaimed = await db
-    .update(tables.lessonIcons)
-    .set({ runId, status: "running" })
-    .where(matching.lessonIcons({ id: claim.iconId, status: "failed" }));
-
-  if (claim.claimed || (reclaimed.rowCount ?? 0) > 0) {
-    await drawLessonIcon({ iconId: claim.iconId, need });
-  }
-
-  const icon = await db.query.lessonIcons.findFirst({
-    columns: { status: true, url: true },
-    where: { id: claim.iconId },
-  });
+/** Internal workflow bridge: throws while another lesson still draws the icon, so its step retries. */
+export async function saveFixIdeaIcon({
+  fixId,
+  iconId,
+  key,
+}: {
+  fixId: string;
+  iconId: string | null;
+  key: string;
+}): Promise<void> {
+  const icon = iconId
+    ? await db.query.lessonIcons.findFirst({
+        columns: { status: true, url: true },
+        where: { id: iconId },
+      })
+    : null;
 
   if (icon?.status === "running") {
-    throw new Error(`The idea icon ${claim.iconId} is still being drawn.`);
+    throw new Error(`The idea icon ${String(iconId)} is still being drawn.`);
   }
 
-  return icon?.status === "completed" && icon.url
-    ? { iconId: claim.iconId, key: media.key, kind: "ideaIcon", url: icon.url }
-    : "failed";
+  await recordFixMedia({
+    fixId,
+    key,
+    result: icon?.url
+      ? { iconId, key, kind: "ideaIcon", url: icon.url }
+      : { iconId: null, key, kind: "ideaIcon", url: null },
+  });
+}
+
+/** Internal workflow bridge: a library icon drawn again, for the approver to see. */
+export async function drawFixIcon({
+  key,
+  need,
+}: Extract<ContentFixMediaNeed, { kind: "icon" }>): Promise<ProducedContentFixMedia> {
+  const { generatedAt, ...drawing } = await drawIcon({ need });
+  return { ...drawing, generatedAt: generatedAt.toISOString(), key, kind: "icon" };
 }
 
 /** Marks only the screens the fix rewrote, one result per screen in the need's order. */
@@ -257,19 +264,6 @@ export async function failFixMedia({
   need: ContentFixMediaNeed;
   problems?: string[];
 }): Promise<void> {
-  const icon = need.kind === "ideaIcon" ? toIconNeed(need.need) : null;
-
-  if (icon) {
-    const row = await db.query.lessonIcons.findFirst({
-      columns: { id: true },
-      where: { name: icon.name, runId: iconRunId({ fixId, key: need.key }) },
-    });
-
-    if (row) {
-      await failLessonIcon(row.id);
-    }
-  }
-
   await recordFixMedia({
     fixId,
     key: need.key,

@@ -9,11 +9,10 @@ import {
   answerExplanationFixture,
   libraryStepFixture,
 } from "@zoonk/testing/fixtures/library-steps";
-import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { languageLessonFixture, lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { describe, expect, it, vi } from "vitest";
-import { storeBlobUploads } from "../_test-utils/blob-uploads";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { signInStaffWithPasskey } from "../_test-utils/staff-approval";
@@ -23,7 +22,6 @@ import { completeLibraryLesson } from "../lesson-player/complete-library-lesson"
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { drawActivityData } from "../library/activities/activity-data";
 import { loadLessonDataTables } from "../library/data-tables/load-data-tables";
-import { drawnIcon, drawnImage } from "../library/icons/_test-utils/icon-images";
 import { CURRENT_STEPS, deleteRetiredSteps } from "../library/lessons/lesson-versions";
 import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables";
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
@@ -44,11 +42,7 @@ import {
 } from "./_test-utils/content-fix-steps";
 import { recordFixClip } from "./_test-utils/mock-fix-voice";
 import * as vocabulary from "./handlers/lesson-screens/vocabulary";
-import {
-  listPendingFixMedia,
-  produceFixIdeaIcon,
-  recordFixMedia,
-} from "./prepare-content-fix-media";
+import { listPendingFixMedia, saveFixIdeaIcon } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
 
 const reason = "Correct the lesson";
@@ -718,21 +712,18 @@ describe("publishing one reviewed lesson screen version", () => {
 
     const [media] = await listPendingFixMedia(fix.id);
 
-    if (media?.kind !== "ideaIcon") {
-      throw new Error("Expected a pending idea icon");
-    }
+    expect(media).toMatchObject({
+      ideas: [
+        { label: null, text: "Three apples." },
+        { label: "Four", text: "Four apples." },
+      ],
+      index: 1,
+      kind: "ideaIcon",
+    });
 
-    storeBlobUploads();
+    const icon = await lessonIconFixture();
 
-    vi.mocked(generateLessonIconImage).mockResolvedValueOnce(
-      drawnImage(await drawnIcon()) as never,
-    );
-
-    const result = await produceFixIdeaIcon({ fixId: fix.id, media });
-
-    expect(result).toMatchObject({ kind: "ideaIcon" });
-
-    await recordFixMedia({ fixId: fix.id, key: media.key, result });
+    await saveFixIdeaIcon({ fixId: fix.id, iconId: icon.id, key: "idea:1" });
     await applyFix(fix.id);
 
     await expect(
@@ -741,12 +732,10 @@ describe("publishing one reviewed lesson screen version", () => {
       summary: {
         ideas: [
           { text: "Three apples." },
-          { iconId: expect.any(String), label: "Four", text: "Four apples." },
+          { iconId: icon.id, label: "Four", text: "Four apples." },
         ],
       },
     });
-
-    expect(generateLessonIconImage).toHaveBeenCalledOnce();
 
     const next = await current(lesson.id);
 

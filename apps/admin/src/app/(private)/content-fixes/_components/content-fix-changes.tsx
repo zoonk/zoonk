@@ -1,10 +1,11 @@
 import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
-import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
+import { iconMediaKey, stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
 import { CollectionChange } from "./content-fix-collection";
+import { IconDrawings, IconPicture } from "./content-fix-icon";
 import { FixMarks } from "./content-fix-marks";
-import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
+import { LibraryPicture, type MediaItem, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
 import { ScreenListChange } from "./content-fix-screens";
@@ -35,6 +36,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   LanguageLevelTest: "Level test",
   LanguageSkillGraph: "Language skill graph",
   Lesson: "Lesson",
+  LessonIcon: "Lesson icon",
   LessonSentence: "Lesson sentence",
   LessonSource: "Lesson citations",
   LessonWord: "Lesson word",
@@ -69,14 +71,18 @@ const PRACTICE_WORDS = {
   unretire: "Puts this question back in new practice.",
 };
 
+type ReviewMedia = ReadonlyMap<string, MediaItem>;
+
 function ChangeBody({
   change,
   compact,
+  media,
   names,
   pictures,
 }: {
   change: FieldsChange;
   compact: boolean;
+  media: ReviewMedia;
   names: Names;
   pictures: ReviewPictures;
 }) {
@@ -98,7 +104,13 @@ function ChangeBody({
   return change.model === "ItemSet" ? (
     <ItemSetChange change={change} />
   ) : (
-    <OperationChange change={change} compact={compact} names={names} pictures={pictures} />
+    <OperationChange
+      change={change}
+      compact={compact}
+      media={media}
+      names={names}
+      pictures={pictures}
+    />
   );
 }
 
@@ -140,11 +152,13 @@ function DeletedGrade({
 function OperationChange({
   change,
   compact,
+  media,
   names,
   pictures,
 }: {
   change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }>;
   compact: boolean;
+  media: ReviewMedia;
   names: Names;
   pictures: ReviewPictures;
 }) {
@@ -177,13 +191,17 @@ function OperationChange({
     case "setOptions":
     case "setCitation":
       return fieldChanges(change.fields);
-    case "set":
+    case "set": {
+      const icon = change.model === "LessonIcon" ? pictures.get(change.id) : null;
+
       return (
         <>
+          {icon && <IconPicture url={icon.url} />}
           {fieldChanges(change.fields)}
           <Restored change={change} />
         </>
       );
+    }
     case "replace":
       return (
         <>
@@ -214,6 +232,10 @@ function OperationChange({
           <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
         </>
       );
+    case "redraw":
+      return <IconDrawings before={change.before} item={media.get(iconMediaKey(change.id))} />;
+    case "restoreDrawing":
+      return <IconDrawings after={change.after} before={change.before} />;
     case "forget":
       return change.model === "SharedGrade" ? <DeletedGrade {...change.deleted} /> : null;
     // Only a company proposes these and it reviews them itself, so no fix staff can open holds one.
@@ -283,6 +305,7 @@ export async function ContentFixChanges({
             <ChangeBody
               change={change}
               compact={compact}
+              media={media}
               names={fix.names}
               pictures={fix.pictures}
             />

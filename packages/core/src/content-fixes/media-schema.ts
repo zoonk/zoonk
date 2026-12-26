@@ -58,6 +58,21 @@ export function clipMediaKey({
     : `${model}:${language}:${text}`;
 }
 
+export const iconDrawingSchema = z.object({
+  generatedAt: z.iso.datetime(),
+  model: z.string(),
+  promptVersion: z.string(),
+  smallUrl: z.url(),
+  styleVersion: z.int(),
+  url: z.url(),
+});
+
+export type IconDrawing = z.infer<typeof iconDrawingSchema>;
+
+export function iconMediaKey(iconId: string): string {
+  return `icon:${iconId}`;
+}
+
 const needSchema = z.discriminatedUnion("kind", [
   clipIdentity.extend({ key, kind: z.literal("clip"), orgSlug: z.string().optional() }),
   z.object({
@@ -72,7 +87,17 @@ const needSchema = z.discriminatedUnion("kind", [
     /** Set only in a language course, whose pictures carry no words. */
     withoutText: z.literal(true).optional(),
   }),
-  z.object({ key, kind: z.literal("ideaIcon"), need: iconNeedSchema }),
+  /** A library icon drawn again from its name and tags. */
+  z.object({ key, kind: z.literal("icon"), need: iconNeedSchema }),
+  z.object({
+    /** The lesson map as the fix leaves it, since each idea's icon differs from the others'. */
+    ideas: z.array(z.object({ label: z.string().nullable(), text: z.string() })),
+    index: z.int(),
+    key,
+    kind: z.literal("ideaIcon"),
+    language: z.string(),
+    lessonTitle: z.string(),
+  }),
   z.object({
     /** The quotes each screen keeps because they still fit; marking fills only the rest. */
     kept: z.array(quotes),
@@ -104,7 +129,14 @@ const producedSchema = z.discriminatedUnion("kind", [
     url: z.url(),
   }),
   z.object({ key, kind: z.literal("picture"), mediaAssetId: uuidSchema(), url: z.url() }),
-  z.object({ iconId: uuidSchema(), key, kind: z.literal("ideaIcon"), url: z.url() }),
+  iconDrawingSchema.extend({ key, kind: z.literal("icon") }),
+  /** Null when the idea goes without an icon, as one in a lesson may. */
+  z.object({
+    iconId: uuidSchema().nullable(),
+    key,
+    kind: z.literal("ideaIcon"),
+    url: z.url().nullable(),
+  }),
   z.object({ key, kind: z.literal("marks"), screens: z.array(quotes) }),
 ]);
 

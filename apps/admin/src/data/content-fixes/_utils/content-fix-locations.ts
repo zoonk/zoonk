@@ -155,7 +155,7 @@ async function loadLevelTests(ids: string[]) {
 }
 
 async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLocation][]> {
-  const [skills, sources, exams, assets, sets, maps] = await Promise.all([
+  const [skills, sources, exams, assets, sets, maps, icons] = await Promise.all([
     db.query.skills.findMany({
       columns: { id: true, language: true, name: true },
       where: { id: { in: idsOf(units, "skill") } },
@@ -180,6 +180,10 @@ async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLo
       columns: { id: true, language: true, title: true },
       where: { id: { in: idsOf(units, "mindMap") } },
     }),
+    db.query.lessonIcons.findMany({
+      columns: { id: true, name: true },
+      where: { id: { in: idsOf(units, "lessonIcon") } },
+    }),
   ]);
 
   return [
@@ -189,6 +193,7 @@ async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLo
     ...assets.map((row) => ({ ...row, title: row.alt ?? "Media asset" })),
     ...sets.map((row) => ({ ...row, title: "Question set" })),
     ...maps.map((row) => ({ ...row, title: `Mind map “${row.title}”` })),
+    ...icons.map((row) => ({ id: row.id, language: null, title: `Icon “${row.name}”` })),
   ].map((row) => [
     row.id,
     { adminHref: null, language: row.language, mainUrl: null, trail: [row.title] },

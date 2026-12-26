@@ -2,7 +2,7 @@ import { ClipPlayer } from "@/components/clip-player";
 import { StateMark } from "@/components/state-mark";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
-import { stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
+import { iconMediaKey, stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
 import Image from "next/image";
 import { CheckAgainButton } from "./check-again-button";
 import { type MediaItem, PICTURE_HEIGHT, PICTURE_WIDTH } from "./content-fix-media-item";
@@ -47,8 +47,10 @@ function mediaLabel(need: MediaItem["need"]): string {
       return `Clip of “${need.text}”`;
     case "picture":
       return need.alt ?? need.request;
+    case "icon":
+      return need.need.name;
     case "ideaIcon":
-      return need.need.description;
+      return need.ideas[need.index]?.text ?? "";
     case "marks":
       return "The example box and underline";
     default:
@@ -77,7 +79,7 @@ function MediaPreview({ item: { need, result } }: { item: MediaItem }) {
     );
   }
 
-  if (result.kind === "marks") {
+  if (result.kind === "marks" || !result.url) {
     return null;
   }
 
@@ -101,14 +103,18 @@ function MediaPreview({ item: { need, result } }: { item: MediaItem }) {
 }
 
 /**
- * Media a change shows in place: a screen's picture, a word's clip, an idea's icon, a screen's
- * example box and underline.
+ * Media a change shows in place: a screen's picture, a word's clip, an idea's icon, an icon drawn
+ * again, a screen's example box and underline.
  */
 function shownInPlace(changes: ContentFixDetail["changes"]): Set<string> {
   return new Set(
     changes.flatMap((change) => {
       if (change.model === "Lesson" && change.op === "setScreens") {
         return (change.mediaLinks ?? []).map((link) => link.key);
+      }
+
+      if (change.op === "redraw") {
+        return [iconMediaKey(change.id)];
       }
 
       return change.model === "Step" && change.op === "set" ? [stepMarksKey(change.id)] : [];
@@ -154,6 +160,7 @@ export function ContentFixMedia({
 const MEDIA_WORDS: Record<MediaItem["need"]["kind"], { one: string; many: string; verb: string }> =
   {
     clip: { many: "clips", one: "clip", verb: "record" },
+    icon: { many: "icons", one: "icon", verb: "draw" },
     ideaIcon: { many: "icons", one: "icon", verb: "draw" },
     marks: { many: "screens' examples", one: "screen's example", verb: "mark" },
     picture: { many: "pictures", one: "picture", verb: "draw" },
@@ -161,7 +168,7 @@ const MEDIA_WORDS: Record<MediaItem["need"]["kind"], { one: string; many: string
 
 /** "draw 1 picture and 1 icon, record 2 clips": the media still owed, said once per verb. */
 function mediaInWords(items: readonly MediaItem[], verb: (base: string) => string): string {
-  const counted = (["picture", "ideaIcon", "clip", "marks"] as const).flatMap((kind) => {
+  const counted = (["picture", "ideaIcon", "icon", "clip", "marks"] as const).flatMap((kind) => {
     const count = items
       .filter((item) => item.need.kind === kind)
       .reduce((sum, item) => sum + (item.need.kind === "marks" ? item.need.screens.length : 1), 0);
