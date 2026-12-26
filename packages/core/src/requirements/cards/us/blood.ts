@@ -46,8 +46,8 @@ export const usBlood: LawWithoutCourse = describeLaw({
       id: "plan",
       todo: { en: "Review your written plan", es: "Revisar tu plan por escrito" },
       words: {
-        en: "A written plan to avoid contact with blood, reviewed every year",
-        es: "Un plan por escrito para evitar el contacto con sangre, revisado cada año",
+        en: "A written plan to avoid contact with blood and other material that can infect, reviewed every year",
+        es: "Un plan por escrito para evitar el contacto con sangre y otro material que puede contagiar, revisado cada año",
       },
     },
   ],
@@ -74,8 +74,8 @@ export const usBlood: LawWithoutCourse = describeLaw({
           from: [source("(g)(2)(v)"), { article: "(g)(2)(E)", text: CA_BLOOD.id }],
           kind: "says",
           words: {
-            en: "The tasks change, or the way of doing one, and that changes who may touch blood or how",
-            es: "Cambian las tareas, o la forma de hacer una, y eso cambia quién puede tocar sangre o cómo",
+            en: "The tasks change, or the way of doing one, and with it what somebody may be exposed to",
+            es: "Cambian las tareas, o la forma de hacer una, y con eso a qué puede exponerse alguien",
           },
         },
       ],
@@ -125,8 +125,8 @@ export const usBlood: LawWithoutCourse = describeLaw({
   who: {
     from: [source("(b)"), source("(g)(2)(i)")],
     words: {
-      en: "Every company where somebody’s job can put them in contact with blood, such as a clinic, a dentist or a lab, or whoever cleans it up or gives first aid as part of the job.",
-      es: "Toda empresa donde el trabajo de alguien puede ponerle en contacto con sangre, como una clínica, un dentista o un laboratorio, o quien la limpia o da primeros auxilios como parte del trabajo.",
+      en: "Every company where somebody’s job can put them in contact with blood, or anything else from a body that can infect, such as a clinic, a dentist or a lab, or whoever cleans it up or gives first aid as part of the job.",
+      es: "Toda empresa donde el trabajo de alguien puede ponerle en contacto con sangre, u otra cosa del cuerpo que puede contagiar, como una clínica, un dentista o un laboratorio, o quien la limpia o da primeros auxilios como parte del trabajo.",
     },
   },
   work: ["bloodOrGerms"],

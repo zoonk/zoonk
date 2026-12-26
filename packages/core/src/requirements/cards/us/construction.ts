@@ -79,9 +79,16 @@ export const usConstruction: LawWithoutCourse = describeLaw({
       first: [
         {
           countedFrom: "newRole",
-          from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+          from: [
+            { article: "Local Law 196 of 2017", text: NYC_SITES.id },
+            { article: "Temporary card", text: NYC_SITES.id },
+          ],
           kind: "says",
           limits: [{ days: 0 }],
+          words: {
+            en: "Whoever has the city’s temporary card has 6 months to finish.",
+            es: "Quien tiene la tarjeta temporal de la ciudad tiene 6 meses para terminar.",
+          },
         },
       ],
       from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
@@ -147,7 +154,7 @@ export const usConstruction: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: [],
-        for: { groups: ["new-york-city", "supervisors"] },
+        for: { groups: ["new-york-city", "supervisors"], places: [NEW_YORK] },
         from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
         kind: "says",
         words: {

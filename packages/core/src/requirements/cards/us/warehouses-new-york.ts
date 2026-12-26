@@ -144,8 +144,6 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
     leavesOut: [
       {
         from: [{ article: "(2)", text: NY_WAREHOUSE_SIZES.id }],
-        quote:
-          '"employee" does not include a driver or courier to or from a warehouse distribution center.',
         words: {
           en: "Drivers who come and go, and whoever has no quota",
           es: "Choferes que van y vienen, y quien no tiene una cuota",

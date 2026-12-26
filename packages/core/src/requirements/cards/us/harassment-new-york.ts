@@ -12,8 +12,8 @@ const state = (article: string) => ({ article, text: NY_HARASSMENT_FAQ.id });
 const city = (article: string) => ({ article, text: NYC_HARASSMENT_FAQ.id });
 
 const IN_THE_CITY = {
-  en: "In New York City, with 15 people at any time last year, contractors too",
-  es: "En la ciudad de Nueva York, con 15 personas en algún momento del año pasado, también contratistas",
+  en: "In New York City, with 15 people, contractors too, or one domestic worker at any time last year",
+  es: "En la ciudad de Nueva York, con 15 personas, también contratistas, o una persona trabajadora del hogar en algún momento del año pasado",
 };
 
 export const usHarassmentNewYork: Requirement = {
@@ -289,15 +289,15 @@ export const usHarassmentNewYork: Requirement = {
         },
         place: NEW_YORK_CITY,
         words: {
-          en: "With 15 people at any time last year, contractors too",
-          es: "Con 15 personas en algún momento del año pasado, también contratistas",
+          en: "With 15 people, contractors too, or one domestic worker at any time last year",
+          es: "Con 15 personas, también contratistas, o una persona trabajadora del hogar en algún momento del año pasado",
         },
       },
     ],
     from: [law("2(c)"), state("Training, questions 1 and 6"), city("questions 1, 3 and 4")],
     words: {
-      en: "Every employer in New York State, of any size. New York City asks for more from whoever had 15 people or more at any time last year, contractors too, and trains whoever works more than 80 hours in the year and at least 90 days.",
-      es: "Todas las empresas del estado de Nueva York, de cualquier tamaño. La ciudad de Nueva York pide más a quien tuvo 15 personas o más en algún momento del año pasado, contratistas incluidos, y capacita a quien trabaja más de 80 horas en el año y al menos 90 días.",
+      en: "Every employer in New York State, of any size. New York City asks for more from whoever had 15 people or more, contractors too, or one domestic worker at any time last year, and trains whoever works more than 80 hours in the year and at least 90 days.",
+      es: "Todas las empresas del estado de Nueva York, de cualquier tamaño. La ciudad de Nueva York pide más a quien tuvo 15 personas o más, contratistas incluidos, o una persona trabajadora del hogar en algún momento del año pasado, y capacita a quien trabaja más de 80 horas en el año y al menos 90 días.",
     },
   },
 };
