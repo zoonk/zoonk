@@ -1,16 +1,19 @@
 import { useToFillWords } from "@/components/courses/to-fill-words";
 import { Day } from "@/components/given/day";
+import { ItemAction } from "@/components/today/today-list";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
 import { getRequirementPath } from "@/lib/required-paths";
 import { getDraftPath, getProposalPath, getStillRightPath } from "@/lib/training-paths";
 import { type Decision } from "@zoonk/core/teams/results/see-home";
+import { type TodayItem } from "@zoonk/core/teams/today/see-today";
 import {
   ListGroup,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
   ListRowLink,
+  ListRowLinkWithAction,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -28,6 +31,9 @@ import { useExtracted } from "next-intl";
 import { useSuggestedWords } from "./suggested-words";
 
 type OnHome = { company: string; today: Date };
+
+/** What somebody has to do of a course themselves, by its id. */
+export type OwnParts = ReadonlyMap<string | null, TodayItem>;
 
 type Row = {
   description?: string | null;
@@ -134,8 +140,9 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
 export function Decisions({
   decisions,
   more,
+  own,
   ...onHome
-}: OnHome & { decisions: readonly Decision[]; more: number }) {
+}: OnHome & { decisions: readonly Decision[]; more: number; own: OwnParts }) {
   const t = useExtracted();
   const toRow = useRow(onHome);
 
@@ -150,20 +157,38 @@ export function Decisions({
       <ListGroup>
         {decisions
           .map((decision) => toRow(decision))
-          .map(({ description, end, href, icon: Icon, key, title }) => (
-            <ListRowLink href={href} key={key}>
-              <ListRowIcon>
-                <Icon aria-hidden="true" />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
-                {description && (
-                  <ListRowDescription className="line-clamp-1">{description}</ListRowDescription>
-                )}
-              </ListRowContent>
-              {end && <ListRowTrailing>{end}</ListRowTrailing>}
-            </ListRowLink>
-          ))}
+          .map(({ description, end, href, icon: Icon, key, title }) => {
+            const mine = own.get(key);
+
+            const row = (
+              <>
+                <ListRowIcon>
+                  <Icon aria-hidden="true" />
+                </ListRowIcon>
+                <ListRowContent>
+                  <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
+                  {description && (
+                    <ListRowDescription className="line-clamp-1">{description}</ListRowDescription>
+                  )}
+                </ListRowContent>
+                {end && <ListRowTrailing className={mine && "me-2"}>{end}</ListRowTrailing>}
+              </>
+            );
+
+            return mine ? (
+              <ListRowLinkWithAction
+                action={<ItemAction company={onHome.company} item={mine} size="sm" />}
+                href={href}
+                key={key}
+              >
+                {row}
+              </ListRowLinkWithAction>
+            ) : (
+              <ListRowLink href={href} key={key}>
+                {row}
+              </ListRowLink>
+            );
+          })}
       </ListGroup>
       {more > 0 && (
         <p className="text-muted-foreground text-sm">

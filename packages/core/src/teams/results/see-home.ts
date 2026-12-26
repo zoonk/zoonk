@@ -63,7 +63,11 @@ const decisionSchema = z.discriminatedUnion("kind", [
 
 export type Decision = z.output<typeof decisionSchema>;
 
-async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
+/** One that only they still have waits for nobody else: it's with what was given to them. */
+async function readDue(
+  { db, personId: mine }: { db: PeopleDb; personId: string },
+  today: Date,
+): Promise<Decision[]> {
   const works = await db.query.teamsWorks.findMany({
     columns: { doneOn: true, dueOn: true, personId: true, startedOn: true },
     // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
@@ -80,9 +84,10 @@ async function readDue(db: PeopleDb, today: Date): Promise<Decision[]> {
 
   return [...Map.groupBy(works, ({ training }) => training?.id ?? "").values()].flatMap((them) => {
     const [first] = them;
+    const hasOthers = them.some(({ personId }) => personId !== mine);
     const { dueOn, people } = findWhoseDay(them, today);
 
-    return first?.training && first.dueOn
+    return hasOthers && first?.training && first.dueOn
       ? [
           {
             dueOn: dueOn ?? first.dueOn,
@@ -135,7 +140,7 @@ async function readDecisions(
       orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { answeredAt: { isNull: true }, toId: personId },
     }),
-    readDue(db, today),
+    readDue({ db, personId }, today),
   ]);
 
   const titles = await db.query.teamsTrainings.findMany({

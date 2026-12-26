@@ -42,13 +42,20 @@ function ItemLeft({ item: { chapter, lessons, minutes, waitsFor } }: Pick<OnToda
   );
 }
 
-function ItemAction({ company, item }: Pick<OnToday, "company" | "item">) {
+export function ItemAction({
+  company,
+  item,
+  size = "lg",
+}: Pick<OnToday, "company" | "item"> & { size?: "lg" | "sm" }) {
   const t = useExtracted();
   const href = getHref(company, item);
 
   if (href) {
     return (
-      <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
+      <LearnLink
+        className={buttonVariants({ size, variant: size === "lg" ? "default" : "outline" })}
+        href={href}
+      >
         {item.isStarted
           ? t("Continue")
           : t({
@@ -61,11 +68,13 @@ function ItemAction({ company, item }: Pick<OnToday, "company" | "item">) {
   }
 
   if (item.kind === "language" && item.language) {
-    return <LanguageButton company={company} language={item.language} size="lg" workId={item.id} />;
+    return (
+      <LanguageButton company={company} language={item.language} size={size} workId={item.id} />
+    );
   }
 
   return item.waitsForPerson ? null : (
-    <TickButton company={company} kind={item.kind} size="lg" workId={item.id} />
+    <TickButton company={company} kind={item.kind} size={size} workId={item.id} />
   );
 }
 

@@ -10,7 +10,7 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { Decisions } from "./decisions";
+import { Decisions, type OwnParts } from "./decisions";
 import { LearnedWeeks } from "./learned-weeks";
 
 type SeenHome = z.output<typeof seeHome.output>;
@@ -69,7 +69,7 @@ function NewPeople({
   );
 }
 
-export function Home({ company, ...home }: InCompany & SeenHome) {
+export function Home({ company, own, ...home }: InCompany & SeenHome & { own: OwnParts }) {
   const { decisions, more, newPeople, today, weeks } = home;
   const hasLearned = weeks.some((people) => people > 0);
 
@@ -77,7 +77,7 @@ export function Home({ company, ...home }: InCompany & SeenHome) {
     <>
       {newPeople && <NewPeople company={company} today={today} {...newPeople} />}
       {decisions.length > 0 && (
-        <Decisions company={company} decisions={decisions} more={more} today={today} />
+        <Decisions company={company} decisions={decisions} more={more} own={own} today={today} />
       )}
       {!newPeople && decisions.length === 0 && <CourseBox company={company} />}
       {hasLearned && <LearnedWeeks weeks={weeks} />}

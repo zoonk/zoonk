@@ -44,6 +44,7 @@ const itemSchema = z.object({
   nextLessonId: uuidSchema().nullable(),
   situationId: uuidSchema().nullable(),
   title: z.string().nullable(),
+  trainingId: uuidSchema().nullable(),
   waitsFor: z.enum(WORK_NEEDS).nullable(),
   waitsForPerson: z.string().nullable(),
   words: z.string().nullable(),
@@ -173,6 +174,7 @@ async function readOpenWork(
       language: assignment?.language ?? null,
       situationId: situationId ?? training?.situationId ?? null,
       title: courses.get(id)?.title ?? training?.title ?? situation?.title ?? null,
+      trainingId,
       waitsForPerson: nameOf(assignment?.checkerId),
       words: assignment?.words ?? null,
     };

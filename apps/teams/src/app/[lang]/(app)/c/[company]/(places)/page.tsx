@@ -124,10 +124,25 @@ async function WhatToDo({ params }: Pick<Props, "params">) {
     );
   }
 
+  const { decisions } = home.data;
+
+  // A course their people still have is one row, with their own part of it on the same one.
+  const own = new Map(
+    mine.data.open.flatMap((item) =>
+      decisions.some((row) => row.kind === "due" && row.id === item.trainingId)
+        ? [[item.trainingId, item] as const]
+        : [],
+    ),
+  );
+
   return (
     <>
-      <Home company={address} {...home.data} />
-      <MyTodayAfterHome company={address} {...mine.data} />
+      <Home company={address} own={own} {...home.data} />
+      <MyTodayAfterHome
+        company={address}
+        {...mine.data}
+        open={mine.data.open.filter((item) => own.get(item.trainingId) !== item)}
+      />
     </>
   );
 }
