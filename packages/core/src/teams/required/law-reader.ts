@@ -1,5 +1,5 @@
-import { type TeamsAssignment, type TeamsCompany, type TeamsTraining } from "@zoonk/db";
-import { getClock, listGroups } from "../../requirements/clocks";
+import { type TeamsCompany, type TeamsTraining } from "@zoonk/db";
+import { type Clock, findRoundEnd, getClock, listGroups } from "../../requirements/clocks";
 import { type Activity, type LawCard, isActivity } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { type LawReader, type Place, holdsIn, readAs } from "../../requirements/where";
@@ -39,15 +39,7 @@ export function toReader(
   return readAs(card, { place, ...(training && { schedule: training.lawSchedule }) });
 }
 
-/** How a law was read, as a record keeps it. */
-export function toLawRead({ place, schedule }: LawReader): string {
-  return [toPlaceCode(place), schedule].filter(Boolean).join(" ");
-}
-
-export function fromLawRead(read: string): LawReader {
-  const [code = "", schedule = null] = read.split(" ");
-  return { place: readPlaceCode(code), schedule };
-}
+export type LawRound = Pick<Clock, "everyMonths" | "monthsAtFirst" | "season">;
 
 export type ReadLaw = { card: LawCard; reader: LawReader };
 
@@ -60,7 +52,7 @@ export function findLaw(
   return card && training ? { card, reader: toReader(company, { card, training }) } : null;
 }
 
-/** Null too where the company isn't in any of the law's places, so nothing given by it before moves. */
+/** As it is today, for what comes next. Null too where the company isn't in any of the law's places. */
 export function findLawHeld(
   company: PlacedCompany,
   training: TrackedLaw | null | undefined,
@@ -87,19 +79,33 @@ export function toPersonReader(
   };
 }
 
-/** The day a law's own year opens, for what was given as often as the law asks. Null: it counts from each person's day. */
-export function findSeason(
+/** What a law says today of when somebody takes it again. Nothing, where the company isn't in any of its places. */
+export function readLawRound(
   company: PlacedCompany,
-  {
-    assignment: { everyMonths, lawGroup },
-    training,
-  }: {
-    assignment: Pick<TeamsAssignment, "everyMonths" | "lawGroup">;
-    training: TrackedLaw | null | undefined;
-  },
-): string | null {
-  const law = findLaw(company, training);
-  const clock = law && getClock(law.card, toPersonReader(law, { lawGroup, leads: false }));
+  { lawGroup, training }: { lawGroup: string | null; training: TrackedLaw | null | undefined },
+): LawRound {
+  const law = findLawHeld(company, training);
 
-  return clock?.everyMonths === everyMonths ? clock.season : null;
+  return law
+    ? getClock(law.card, toPersonReader(law, { lawGroup, leads: false }))
+    : { everyMonths: null, monthsAtFirst: null, season: null };
+}
+
+/** The day something taken on `doneOn` is good until, by the law alone. */
+export function findLawEnd(
+  { everyMonths, monthsAtFirst, season }: LawRound,
+  { doneOn, isFirst }: { doneOn: Date; isFirst: boolean },
+): Date | null {
+  const atFirst = isFirst ? monthsAtFirst : null;
+  const months = atFirst ?? everyMonths;
+  return months ? findRoundEnd(doneOn, { months, season: atFirst ? null : season }) : null;
+}
+
+/** The day the company's own round ends: with the law's own year, where it's as often as the law asks. */
+export function findOwnEnd(
+  { everyMonths, law }: { everyMonths: number | null; law: LawRound | null },
+  doneOn: Date,
+): Date | null {
+  const season = law?.everyMonths === everyMonths ? law.season : null;
+  return everyMonths ? findRoundEnd(doneOn, { months: everyMonths, season }) : null;
 }

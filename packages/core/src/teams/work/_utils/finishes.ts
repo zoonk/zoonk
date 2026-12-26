@@ -4,7 +4,9 @@ import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./
 export type Finish = CertifiedFinish & { version: number | null };
 
 function toFinish({ doneOn, trainingVersion, validUntil }: PlannedWork): Finish[] {
-  return doneOn ? [{ doneOn, isOurs: true, validUntil, version: trainingVersion }] : [];
+  return doneOn
+    ? [{ doneOn, isEndGiven: false, isOurs: true, validUntil, version: trainingVersion }]
+    : [];
 }
 
 /** A class for another of the groups a law names doesn't answer it. One for nobody in particular does. */
@@ -40,7 +42,13 @@ export function finishesOf(
             isForThem(assignment, proof) &&
             (proof.version ?? least) >= least,
         )
-        .map(({ doneOn, isOurs, validUntil }) => ({ doneOn, isOurs, validUntil, version: null })),
+        .map(({ doneOn, isEndGiven, isOurs, validUntil }) => ({
+          doneOn,
+          isEndGiven,
+          isOurs,
+          validUntil,
+          version: null,
+        })),
     ];
   }
 

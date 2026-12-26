@@ -213,6 +213,7 @@ async function restorePeople(
     changed: made.changed.slice(lot.length),
     joined: made.joined.map((member) => toWho(member)),
     left: made.left.map((member) => toWho(member)),
+    promoted: made.promoted.map((member) => toWho(member)),
   };
 }
 

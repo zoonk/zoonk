@@ -31,11 +31,11 @@ function given(
     id,
     kind: "training",
     language: null,
+    law: null,
     lawGroup: null,
     month: null,
     newsVersion: null,
     personIds: new Set(people),
-    season: null,
     situationId: null,
     trainingId: "refunds",
     whoeverJoins: true,
@@ -125,7 +125,7 @@ function spanish(id: string): PlannedAssignment {
 }
 
 function every(everyMonths: number | null, season: string | null = null): PlannedAssignment[] {
-  return [given("yearly", { everyMonths, season })];
+  return [given("yearly", { everyMonths, law: { everyMonths, monthsAtFirst: null, season } })];
 }
 
 function joins(on: Date) {
@@ -341,7 +341,15 @@ describe("next year", () => {
       const works = [{ ...done, validUntil }];
       // The same one, once they left and joined again.
       const proofs = [
-        { doneOn, isOurs: true, lawGroup: null, trainingId: "refunds", validUntil, version: 1 },
+        {
+          doneOn,
+          isEndGiven: false,
+          isOurs: true,
+          lawGroup: null,
+          trainingId: "refunds",
+          validUntil,
+          version: 1,
+        },
       ];
 
       expect(gets(asks, { today: day(today), works })).toStrictEqual([["yearly", dueOn, 2]]);
@@ -353,9 +361,9 @@ describe("next year", () => {
     const proofs = [
       {
         doneOn: day("2025-06-01"),
+        isEndGiven: true,
         isOurs: false,
         lawGroup: null,
-        season: null,
         trainingId: "refunds",
         validUntil: day("2026-05-20"),
       },
@@ -372,9 +380,9 @@ describe("next year", () => {
     const proofs = [
       {
         doneOn: GIVEN,
+        isEndGiven: false,
         isOurs: true,
         lawGroup: null,
-        season: null,
         trainingId: "refunds",
         validUntil: null,
         version: 1,
@@ -422,9 +430,9 @@ describe("next year", () => {
     const proofs = [
       {
         doneOn: day("2024-01-10"),
+        isEndGiven: true,
         isOurs: false,
         lawGroup: null,
-        season: null,
         trainingId: "refunds",
         validUntil: null,
       },
@@ -512,8 +520,11 @@ describe("another round, once its law's dates changed", () => {
     },
   );
 
-  it("keeps the time it had when the new day passed, and is only of whoever took it before", () => {
-    expect(plan(every(6), { ...soon, works: [last, open] })).toStrictEqual(NOTHING);
+  it("gives time when the new day passed, and is only of whoever took it before", () => {
+    expect(plan(every(6), { ...soon, works: [last, open] })).toStrictEqual(
+      moveTo(day("2027-04-19")),
+    );
+
     expect(plan(every(24), { ...soon, works: [open] })).toStrictEqual(NOTHING);
   });
 });

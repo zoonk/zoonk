@@ -14,6 +14,7 @@ export const COMPANY_COLUMNS = {
     forEveryone: "internal",
     givenById: "internal",
     id: "internal",
+    isRoundPicked: "internal",
     kind: "internal",
     language: "internal",
     lawGroup: "internal",

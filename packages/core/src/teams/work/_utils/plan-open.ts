@@ -23,8 +23,6 @@ export type Offer = {
   dueOn: Date | null;
   /** They took it before, and it comes around again. */
   isAgain?: boolean;
-  /** The day it was good until passed, so this one only gives them time. */
-  isLate?: boolean;
   /** Its day is the one somebody just picked for everybody who has it. */
   isRedated?: boolean;
 };
@@ -57,25 +55,23 @@ function planAgain({
 }): Partial<WorkPlan> {
   const [best] = offers;
 
-  if (!best) {
+  if (!best?.dueOn) {
     return { drop: [work.id] };
   }
 
-  const { assignment, dueOn, isLate } = best;
+  const { assignment, dueOn } = best;
 
-  return isLate || !dueOn
-    ? {}
-    : {
-        move: [
-          {
-            assignmentId: assignment.id,
-            dueOn: latest(dueOn, person.toldOn, person.since),
-            id: work.id,
-            isDayPicked: false,
-            round: assignment.id === work.assignmentId ? work.round : nextRound(person, best),
-          },
-        ],
-      };
+  return {
+    move: [
+      {
+        assignmentId: assignment.id,
+        dueOn: latest(dueOn, person.toldOn, person.since),
+        id: work.id,
+        isDayPicked: false,
+        round: assignment.id === work.assignmentId ? work.round : nextRound(person, best),
+      },
+    ],
+  };
 }
 
 export function planOpen({

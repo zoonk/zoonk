@@ -1,11 +1,11 @@
 import "server-only";
-import { foundRow } from "@zoonk/db";
+import { type TeamsAssignment, foundRow } from "@zoonk/db";
 import { z } from "zod";
 import { type DueIn, listClocks } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type LawReader } from "../../../requirements/where";
 import { type Reads } from "../../access/open-door";
-import { type TrackedLaw, findLaw } from "../../required/law-reader";
+import { type TrackedLaw, findLaw, readLawRound } from "../../required/law-reader";
 
 const dueInSchema = z
   .object({ count: z.int(), unit: z.enum(["days", "months"]) })
@@ -72,15 +72,18 @@ type Given = {
   what: { kind: string; trainingId?: string | null };
 };
 
+type Rule = Pick<TeamsAssignment, "everyMonths" | "isRoundPicked" | "lawGroup">;
+
 /**
  * Who it says they are, and every so many months as somebody said, or, when nobody did, as the law asks of them.
  * A group the law doesn't have there is nobody's. Null: once.
  */
-export async function readRule(
-  db: LawsDb,
-  { everyMonths, lawGroup, what }: Given,
-): Promise<{ everyMonths: number | null; lawGroup: string | null }> {
-  const said = { everyMonths: everyMonths ?? null, lawGroup: null };
+export async function readRule(db: LawsDb, { everyMonths, lawGroup, what }: Given): Promise<Rule> {
+  const said = {
+    everyMonths: everyMonths ?? null,
+    isRoundPicked: everyMonths !== undefined,
+    lawGroup: null,
+  };
 
   if (!what.trainingId) {
     return said;
@@ -94,10 +97,12 @@ export async function readRule(
   const law = await readLawGiving(db, training);
   const group = law?.groups.find(({ id }) => id === lawGroup) ?? law?.groups[0];
 
-  return group
-    ? {
-        everyMonths: everyMonths === undefined ? group.everyMonths : everyMonths,
-        lawGroup: group.id,
-      }
-    : said;
+  if (!group) {
+    return said;
+  }
+
+  const company = await db.query.teamsCompanies.findFirst().then(foundRow);
+  const asked = readLawRound(company, { lawGroup: group.id, training }).everyMonths;
+  const months = everyMonths === undefined ? asked : everyMonths;
+  return { everyMonths: months, isRoundPicked: months !== asked, lawGroup: group.id };
 }

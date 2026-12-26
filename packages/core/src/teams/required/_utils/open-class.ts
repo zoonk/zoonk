@@ -1,9 +1,8 @@
 import "server-only";
 import { type Filter, foundRow, tables } from "@zoonk/db";
-import { getClock } from "../../../requirements/clocks";
 import { type PeopleDb } from "../../access/company-db";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
-import { type TrackedLaw, findLaw, toPersonReader } from "../law-reader";
+import { type TrackedLaw, readLawRound } from "../law-reader";
 
 type Room = {
   db: PeopleDb;
@@ -114,15 +113,13 @@ async function openRound({ db, giverId, lawGroup, personIds, training }: Room): 
   }
 
   const company = foundRow(await db.query.teamsCompanies.findFirst());
-  const law = findLaw(company, training);
 
   const assignment = foundRow(
     await db
       .insert(tables.teamsAssignments)
       .values({
         apart: lawGroup !== null,
-        everyMonths:
-          law && getClock(law.card, toPersonReader(law, { lawGroup, leads: false })).everyMonths,
+        everyMonths: readLawRound(company, { lawGroup, training }).everyMonths,
         givenById: giverId,
         kind: "training",
         lawGroup,

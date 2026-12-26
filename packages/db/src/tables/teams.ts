@@ -694,12 +694,15 @@ export const teamsAssignments = pgTable(
     dueInDays: integer("due_in_days"),
     dueInMonths: smallint("due_in_months"),
     dueOn: date("due_on", { mode: "date" }),
+    /** Of a law's course, as often as the law asks today where the company is, but where it set its own. */
     everyMonths: smallint("every_months"),
     forEveryone: boolean("for_everyone").default(false).notNull(),
     givenById: uuid("given_by_id"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    /** The company set `everyMonths` by itself, so no change of its law's dates moves it. */
+    isRoundPicked: boolean("is_round_picked").default(false).notNull(),
     kind: teamsGivenKind().notNull(),
     language: varchar({ length: 10 }),
     /** Which of the people its law names they are, by the group's id on the law's card. */
@@ -1017,11 +1020,6 @@ export const teamsProofs = pgTable(
     lawFields: jsonb("law_fields"),
     /** Of the people its law names, the ones this class was for. Null: for all it asks of them. */
     lawGroup: text("law_group"),
-    /**
-     * Where the law was read the day it was made, and by which of its schedules: `US-NY small`. The end we worked out
-     * by one the company turned out not to be under is worked out again wherever it dates something.
-     */
-    lawRead: text("law_read"),
     /** Whether the time a law fixes was reached. Null when none does. */
     minimumMet: boolean("minimum_met"),
     organizationId: uuid("organization_id").notNull(),

@@ -7,14 +7,24 @@ export function toPlannedProofs(
   { nowOf, personId }: { nowOf: ReadonlyMap<string, string>; personId: string },
 ): PlannedPerson["proofs"] {
   return proofs.flatMap((proof) => {
-    const { doneOn, lawGroup, source, trainingId, trainingVersion, validUntil, workId } = proof;
+    const {
+      doneOn,
+      isEndGiven,
+      lawGroup,
+      source,
+      trainingId,
+      trainingVersion,
+      validUntil,
+      workId,
+    } = proof;
+
     const isEarlier = nowOf.get(proof.personId) === personId;
     const isTheirs = isEarlier || (proof.personId === personId && !workId);
     const isOurs = source === "here" || source === "inPerson";
     const version = trainingVersion ?? undefined;
 
     return trainingId && isTheirs
-      ? [{ doneOn, isOurs, lawGroup, trainingId, validUntil, version }]
+      ? [{ doneOn, isEndGiven, isOurs, lawGroup, trainingId, validUntil, version }]
       : [];
   });
 }
