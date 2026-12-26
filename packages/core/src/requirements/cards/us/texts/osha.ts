@@ -3,7 +3,7 @@ import { type OfficialText } from "../../../requirement-contract";
 export const OSHA_BLOOD: OfficialText = {
   articles: {
     "(b)":
-      "Occupational Exposure means reasonably anticipated skin, eye, mucous membrane, or parenteral contact with blood or other potentially infectious materials that may result from the performance of an employee's duties.",
+      "Occupational Exposure means reasonably anticipated skin, eye, mucous membrane, or parenteral contact with blood or other potentially infectious materials that may result from the performance of an employee's duties. … Other Potentially Infectious Materials means (1) The following human body fluids: … (2) Any unfixed tissue or organ (other than intact skin) from a human (living or dead)",
     "(c)(1)(iv)":
       "The Exposure Control Plan shall be reviewed and updated at least annually and whenever necessary",
     "(g)(2)(i)":
@@ -31,6 +31,8 @@ export const OSHA_BLOOD: OfficialText = {
 
 export const OSHA_CHEMICALS: OfficialText = {
   articles: {
+    "(b)(6)(ix)":
+      "Any consumer product or hazardous substance … where the employer can show that it is used in the workplace for the purpose intended by the chemical manufacturer or importer of the product, and the use results in a duration and frequency of exposure which is not greater than the range of exposures that could reasonably be experienced by consumers when used for the purpose intended",
     "(e)":
       "Employers shall develop, implement, and maintain at each workplace, a written hazard communication program",
     "(h)(1)":
@@ -117,7 +119,7 @@ export const OSHA_FALLS: OfficialText = {
     "(b)(1)":
       "The employer must train each employee on or before May 17, 2017 in the proper care, inspection, storage, and use of equipment covered by this subpart before an employee uses the equipment.",
     "(c)":
-      "The employer must retrain an employee when the employer has reason to believe the employee does not have the understanding and skill required by paragraphs (a) and (b) of this section.",
+      "Situations requiring retraining include, but are not limited to, the following: (1) When changes in the workplace render previous training obsolete or inadequate; (2) When changes in the types of fall protection systems or equipment to be used render previous training obsolete or inadequate; or (3) When inadequacies in an affected employee's knowledge or use of fall protection systems or equipment indicate that the employee no longer has the requisite understanding or skill necessary",
   },
   id: "osha-1910-30",
   name: "29 CFR 1910.30",
@@ -138,23 +140,16 @@ export const OSHA_FIRST_AID: OfficialText = {
   url: "https://www.ecfr.gov/current/title-29/section-1910.151",
 };
 
-export const OSHA_LADDERS: OfficialText = {
-  articles: {
-    "(a)":
-      "The employer shall provide a training program for each employee using ladders and stairways, as necessary.",
-    "(b)": "Retraining shall be provided for each employee as necessary",
-  },
-  id: "osha-1926-1060",
-  name: "29 CFR 1926.1060",
-  readOn: "2026-12-26",
-  title: "29 CFR 1926.1060, Ladder and stairway training",
-  url: "https://www.ecfr.gov/current/title-29/section-1926.1060",
-};
-
 export const OSHA_LOCKOUT: OfficialText = {
   articles: {
+    "(a)(1)(ii)(A)":
+      "This standard does not cover the following: (A) Construction and agriculture employment",
+    "(a)(2)(iii)(A)":
+      "Work on cord and plug connected electric equipment for which exposure to the hazards of unexpected energization or start up of the equipment is controlled by the unplugging of the equipment from the energy source and by the plug being under the exclusive control of the employee performing the servicing or maintenance.",
     "(c)(4)(i)":
       "Procedures shall be developed, documented and utilized for the control of potentially hazardous energy when employees are engaged in the activities covered by this section.",
+    "(c)(4)(i), the exception":
+      "The employer need not document the required procedure for a particular machine or equipment, when all of the following elements exist",
     "(c)(6)(i)":
       "The employer shall conduct a periodic inspection of the energy control procedure at least annually",
     "(c)(7)(i)":
@@ -211,51 +206,6 @@ export const OSHA_RESPIRATORS: OfficialText = {
   url: "https://www.ecfr.gov/current/title-29/section-1910.134",
 };
 
-export const OSHA_SCAFFOLDS: OfficialText = {
-  articles: {
-    "(a)":
-      "The employer shall have each employee who performs work while on a scaffold trained by a person qualified in the subject matter to recognize the hazards associated with the type of scaffold being used and to understand the procedures to control or minimize those hazards.",
-    "(b)":
-      "The employer shall have each employee who is involved in erecting, disassembling, moving, operating, repairing, maintaining, or inspecting a scaffold trained by a competent person",
-  },
-  id: "osha-1926-454",
-  name: "29 CFR 1926.454",
-  readOn: "2026-12-26",
-  title: "29 CFR 1926.454, Scaffold training",
-  url: "https://www.ecfr.gov/current/title-29/section-1926.454",
-};
-
-export const OSHA_SITE: OfficialText = {
-  articles: {
-    "(b)(2)":
-      "The employer shall instruct each employee in the recognition and avoidance of unsafe conditions and the regulations applicable to his work environment to control or eliminate any hazards or other exposure to illness or injury.",
-  },
-  id: "osha-1926-21",
-  name: "29 CFR 1926.21",
-  readOn: "2026-12-26",
-  title: "29 CFR 1926.21, Safety training and education in construction",
-  url: "https://www.ecfr.gov/current/title-29/section-1926.21",
-};
-
-export const OSHA_SITE_FALLS: OfficialText = {
-  articles: {
-    "(a)(1)":
-      "The employer shall provide a training program for each employee who might be exposed to fall hazards. The program shall enable each employee to recognize the hazards of falling and shall train each employee in the procedures to be followed in order to minimize these hazards.",
-    "(a)(2)(iii)":
-      "The use and operation of guardrail systems, personal fall arrest systems, safety net systems, warning line systems, safety monitoring systems, controlled access zones, and other protection to be used",
-    "(b)(1)":
-      "The written certification record shall contain the name or other identity of the employee trained, the date(s) of the training, and the signature of the person who conducted the training or the signature of the employer.",
-    "(b)(2)": "The latest training certification shall be maintained.",
-    "(c)":
-      "When the employer has reason to believe that any affected employee who has already been trained does not have the understanding and skill required by paragraph (a) of this section, the employer shall retrain each such employee.",
-  },
-  id: "osha-1926-503",
-  name: "29 CFR 1926.503",
-  readOn: "2026-12-26",
-  title: "29 CFR 1926.503, Fall protection training in construction",
-  url: "https://www.ecfr.gov/current/title-29/section-1926.503",
-};
-
 export const OSHA_TRUCKS: OfficialText = {
   articles: {
     "(l)(1)(i)":
@@ -298,4 +248,16 @@ export const OSHA_PROCESS: OfficialText = {
   readOn: "2026-12-26",
   title: "29 CFR 1910.119, Process safety management of highly hazardous chemicals",
   url: "https://www.ecfr.gov/current/title-29/section-1910.119",
+};
+
+export const OSHA_PREVENTION: OfficialText = {
+  articles: {
+    "(b)":
+      "A fire prevention plan must be in writing, be kept in the workplace, and be made available to employees for review. However, an employer with 10 or fewer employees may communicate the plan orally to employees.",
+  },
+  id: "osha-1910-39",
+  name: "29 CFR 1910.39",
+  readOn: "2026-12-26",
+  title: "29 CFR 1910.39, Fire prevention plans",
+  url: "https://www.ecfr.gov/current/title-29/section-1910.39",
 };

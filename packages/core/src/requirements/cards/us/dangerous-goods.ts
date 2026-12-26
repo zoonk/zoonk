@@ -48,8 +48,8 @@ export const usDangerousGoods: LawWithoutCourse = describeLaw({
           kind: "says",
           limits: [{ days: 90 }],
           words: {
-            en: "Until then, only beside somebody who’s trained.",
-            es: "Hasta entonces, solo al lado de alguien con la capacitación.",
+            en: "Until then, only with somebody trained supervising them directly.",
+            es: "Hasta entonces, solo con la supervisión directa de alguien con la capacitación.",
           },
         },
       ],

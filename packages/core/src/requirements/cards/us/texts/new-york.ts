@@ -24,6 +24,8 @@ export const NYC_SITES: OfficialText = {
       "in order to work on a site that requires a Site Safety Plan and a designated Construction Superintendent, Site Safety Coordinator, or Site Safety Manager: Workers must be able to submit a Site Safety Training (SST) card demonstrating proof that they have received a minimum of 40 hours of safety training defined by the Department.",
     Supervisors:
       "must be able to submit a Supervisor Site Safety Training (SST) card demonstrating that they have received a minimum of 62 hours of safety training defined by the Department.",
+    "Temporary card":
+      "Workers who have taken 10-Hour or 30-Hour OSHA in the past 5 years are eligible for a Site Safety Training (SST) Temporary Card, valid for 6 months, during which time the worker must complete the rest of their outstanding training for a Site Safety Training (SST) Worker Card.",
   },
   id: "nyc-site-safety",
   name: "New York City’s site safety training",
@@ -49,7 +51,7 @@ export const NY_BUSINESS_899_BB: OfficialText = {
 export const NY_HOTELS: OfficialText = {
   articles: {
     "(1)(a)":
-      "Such term shall not include an establishment treated as a dwelling unit … or an establishment located within a building that has five or less rooms for rent or hire and that is actually occupied as a residence by the proprietor",
+      "Such term shall not include an establishment treated as a dwelling unit for the purposes of any state or local law or regulation or an establishment located within a building that has five or less rooms for rent or hire and that is actually occupied as a residence by the proprietor of such establishment.",
     "(1)(b)":
       "Every lodging facility shall require all employees who are likely to interact or come into contact with guests to undergo a human trafficking recognition training program",
     "(1)(b), how": "in-person instruction, electronic and video communication, or online programs.",

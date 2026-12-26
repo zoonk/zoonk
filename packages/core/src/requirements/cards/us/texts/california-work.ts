@@ -48,7 +48,7 @@ export const CA_CLEANERS: OfficialText = {
     "(a)":
       "a biennial in-person sexual violence and harassment prevention training requirement to be provided by employers governed by this part for nonsupervisory covered workers and supervisors of nonsupervisory covered workers.",
     "(a), in place of the other":
-      "The training required under this section shall be in lieu of, and not in addition to, the requirements for training under Section 12950.1 of the Government Code",
+      "The training required under this section shall be in lieu of, and not in addition to, the requirements for training under Section 12950.1 of the Government Code, as long as the training pursuant to this section meets or exceeds the requirements for training under Section 12950.1 of the Government Code",
     "(d)":
       "to provide the training content developed by the Labor Occupational Health Program (LOHP)",
     "(e)(1)":
@@ -101,6 +101,8 @@ export const CA_HARASSMENT: OfficialText = {
       "an employer may develop its own training module or may direct employees to view the online training course referenced in subdivision (j)",
     "(k)":
       "The online training courses shall contain an interactive feature that requires the viewer to respond to a question periodically in order for the online training courses to continue to play.",
+    "(m)":
+      "An employee who has received training in compliance with this section within the prior two years either from a current, a prior, or an alternate or a joint employer, … shall be given, and required to read and to acknowledge receipt of, the employer’s anti-harassment policy within six months of assuming the employee’s new position. That employee shall then be put on a two year tracking schedule based on the employee’s last training.",
   },
   id: "ca-gov-12950-1",
   name: "Government Code 12950.1",
@@ -116,6 +118,8 @@ export const CA_HARASSMENT_ANSWERS: OfficialText = {
       "The law requires employers to keep documentation of the training it has provided its employees for a minimum of two years, including but not limited to the names of the employees trained, the date of training, the sign in sheet (if used), a copy of all certificates of attendance or completion (if issued), the type of training, a copy of all written or recorded materials that comprise the training, and the name of the training provider.",
     "independent contractors, volunteers, and unpaid interns":
       "in determining whether an employer meets the threshold of having 5 employees and is subject to the harassment prevention training requirement, independent contractors, volunteers, and unpaid interns are counted.",
+    "located outside of California":
+      "employees located outside of California are not themselves required to be trained.",
   },
   id: "ca-harassment-answers",
   name: "California Civil Rights Department",
@@ -132,7 +136,7 @@ export const CA_HEALTH_VIOLENCE: OfficialText = {
     "(f)":
       "The employer shall provide effective training to employees, as specified in subsections (f)(1) through (f)(3), that addresses the workplace violence risks that the employees are reasonably anticipated to encounter in their jobs.",
     "(f)(1)":
-      "when an employee is newly hired or newly assigned to perform duties for which the training required in this subsection was not previously provided",
+      "All employees working in the facility, unit, service, or operation shall be provided initial training as described in subsection (f)(1)(A) when the Plan is first established and when an employee is newly hired or newly assigned to perform duties for which the training required in this subsection was not previously provided",
     "(f)(1)(A)":
       "An explanation of the employer's workplace violence prevention plan … How to recognize the potential for violence, factors contributing to the escalation of violence and how to counteract them, and when and how to seek assistance to prevent or respond to violence; … Strategies to avoid physical harm",
     "(f)(1)(A)8":
@@ -284,7 +288,7 @@ export const CA_SAFETY: OfficialText = {
     "(a)(7)(F)":
       "For supervisors to familiarize themselves with the safety and health hazards to which employees under their immediate direction and control may be exposed.",
     "(b)(2)":
-      "Documentation of safety and health training required by subsection (a)(7) for each employee, including employee name or other identifier, training dates, type(s) of training, and training providers. This documentation shall be maintained for at least one (1) year. … Employers with fewer than 10 employees can substantially comply with the documentation provision by maintaining a log of instructions provided to the employee",
+      "Documentation of safety and health training required by subsection (a)(7) for each employee, including employee name or other identifier, training dates, type(s) of training, and training providers. This documentation shall be maintained for at least one (1) year. … Employers with fewer than 10 employees can substantially comply with the documentation provision by maintaining a log of instructions provided to the employee … Training records of employees who have worked for less than one (1) year for the employer need not be retained beyond the term of employment if they are provided to the employee upon termination of employment.",
   },
   id: "ca-8-ccr-3203",
   name: "8 CCR 3203",

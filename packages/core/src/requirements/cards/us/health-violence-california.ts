@@ -9,6 +9,14 @@ const source = (article: string) => ({ article, text: CA_HEALTH_VIOLENCE.id });
 /** For everybody there, whatever else their job asks. */
 const NEW_DANGER: LawWithoutCourse["groups"][number]["starts"] = [
   {
+    from: [source("(f)(1)")],
+    kind: "says",
+    words: {
+      en: "Somebody gets work there that they weren’t trained for",
+      es: "Alguien recibe allí un trabajo para el que no se capacitó",
+    },
+  },
+  {
     from: [source("(f)(1)(B)")],
     kind: "says",
     words: {

@@ -1,7 +1,8 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
-import { OSHA_FALLS, OSHA_SITE_FALLS } from "./texts/osha";
+import { OSHA_SITE_FALLS } from "./texts/building-sites";
+import { OSHA_FALLS } from "./texts/osha";
 
 export const usHeights: LawWithoutCourse = describeLaw({
   asks: [
@@ -63,8 +64,8 @@ export const usHeights: LawWithoutCourse = describeLaw({
           from: [{ article: "(c)", text: OSHA_FALLS.id }],
           kind: "says",
           words: {
-            en: "The place or the equipment changes, or somebody doesn’t know how anymore",
-            es: "Cambia el lugar o el equipo, o alguien ya no sabe cómo",
+            en: "A change makes what they learned out of date, or somebody doesn’t know how anymore",
+            es: "Un cambio deja atrás lo que aprendieron, o alguien ya no sabe cómo",
           },
         },
       ],
@@ -83,8 +84,8 @@ export const usHeights: LawWithoutCourse = describeLaw({
           from: [{ article: "(c)", text: OSHA_SITE_FALLS.id }],
           kind: "says",
           words: {
-            en: "The site or the equipment changes, or somebody doesn’t know how anymore",
-            es: "Cambia la obra o el equipo, o alguien ya no sabe cómo",
+            en: "A change makes what they learned out of date, or somebody doesn’t know how anymore",
+            es: "Un cambio deja atrás lo que aprendieron, o alguien ya no sabe cómo",
           },
         },
       ],

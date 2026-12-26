@@ -7,7 +7,7 @@ export const WA_ALCOHOL: OfficialText = {
     "(2)(d)":
       "Within sixty days of initial employment, every person whose duties include the compounding, sale, service, or handling of liquor must have a class 12 or class 13 permit.",
     "(2)(f)":
-      "Every person whose duties include the delivery of alcohol authorized under RCW 66.24.710 must have a class 12 permit before engaging in alcohol delivery.",
+      "Every person whose duties include the delivery of alcohol authorized under RCW 66.24.710 must have a class 12 permit before engaging in alcohol delivery. A delivery employee whose duties include the delivery of alcohol authorized under RCW 66.24.710 must complete an approved class 12 permit course that includes a curriculum component that covers best practices for delivery of alcohol.",
     "(3)": "for a period of five years unless suspended by the board.",
   },
   id: "wa-rcw-66-20-310",
@@ -24,10 +24,12 @@ export const WA_FOOD: OfficialText = {
       "Initial permits, including limited duty permits, shall be valid for two years from the date of issuance. Subsequent renewal permits shall be valid for three years from the date of issuance, except an employee may be granted a renewal permit that is valid for five years from the date of issuance if the employee demonstrates that he or she has obtained additional food safety training prior to renewal of the permit.",
     "69.06.010, unpackaged":
       "It shall be unlawful for any person to be employed in the handling of unwrapped or unpackaged food unless he or she shall furnish and place on file with the person in charge of such establishment, a food and beverage service worker's permit",
+    "69.06.045":
+      "Only the operator or person in charge of a temporary food service establishment shall be required to secure a food and beverage service workers' permit; and (2) The operator or person in charge of a temporary food service establishment shall secure a valid food and beverage service workers' permit before commencing the food handling operation.",
     "69.06.050":
       "Individuals under this chapter must obtain a food and beverage service workers' permit within fourteen days from commencement of employment. Individuals under this chapter may work for up to fourteen calendar days without a food and beverage service workers' permit, provided that they receive information or training regarding safe food handling practices from the employer prior to commencement of employment.",
     "69.06.050, on file":
-      "Documentation that the information or training has been provided to the individual must be kept on file by the employer.",
+      "Individuals under this chapter may work for up to fourteen calendar days without a food and beverage service workers' permit, provided that they receive information or training regarding safe food handling practices from the employer prior to commencement of employment. Documentation that the information or training has been provided to the individual must be kept on file by the employer.",
   },
   id: "wa-rcw-69-06",
   name: "RCW 69.06",
@@ -92,4 +94,17 @@ export const WA_SAFETY: OfficialText = {
   readOn: "2026-12-26",
   title: "WAC 296-800-14020, Safety and health training programs",
   url: "https://app.leg.wa.gov/wac/default.aspx?cite=296-800-14020",
+};
+
+export const WA_HEAT_SCOPE: OfficialText = {
+  articles: {
+    "(1) and (3)":
+      "Applies to all employers with employees performing work in an outdoor environment. … Does not apply to incidental exposure. Incidental exposure means an employee is not required to perform a work activity outdoors for more than 15 minutes in any 60-minute period.",
+  },
+  id: "wa-wac-296-62-09510",
+  name: "WAC 296-62-09510",
+  place: { country: "US", region: "WA" },
+  readOn: "2026-12-26",
+  title: "Washington Administrative Code 296-62-09510, Outdoor heat exposure: scope and purpose",
+  url: "https://app.leg.wa.gov/wac/default.aspx?cite=296-62-09510",
 };
