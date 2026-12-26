@@ -2225,31 +2225,6 @@ msgid "Cancel the plan"
 msgstr "プランを解約する"
 
 #: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.FrHv7x"
-msgid "Make it harder"
-msgstr "難しくする"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.JgLxsC"
-msgid "Start again"
-msgstr "最初から始める"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.JXdbo8"
-msgid "Done"
-msgstr "完了"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.6aJ7I1"
-msgid "Go back to it"
-msgstr "その場面に戻る"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.wJz2jQ"
-msgid "Only you see how it went"
-msgstr "結果を見られるのは自分だけです"
-
-#: src/demo/team-call-ends.tsx
 #: src/demo/team-course-making.tsx
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.LtN5cR"
@@ -2268,6 +2243,7 @@ msgstr "「だめ」と言われたら、どうすればよいかを聞いてみ
 
 #: src/demo/team-call-ends.tsx
 #: src/demo/team-calls.tsx
+#: src/demo/team-situations.tsx
 msgctxt "teamDemo.Uy_wCa"
 msgid "Ten days. No. No, that doesn’t work."
 msgstr "10日ですか。いえ、だめです。それでは困ります。"
@@ -2432,40 +2408,10 @@ msgid "A blank one"
 msgstr "空のコース"
 
 #: src/demo/team-course-making.tsx
-msgctxt "teamDemo.teHvS5"
-msgid "We do"
-msgstr "自社"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.DL6k_b"
-msgid "The customer"
-msgstr "お客さま"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.qm_eL5"
-msgid "Something else"
-msgstr "その他"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.veYVJB"
-msgid "Ask a colleague"
-msgstr "同僚に聞く"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.tMLAEp"
-msgid "Who pays to send it back?"
-msgstr "返送料は誰が負担しますか？"
-
-#: src/demo/team-course-making.tsx
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.PesqFL"
 msgid "The day decides"
 msgstr "日数で決まる"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.CFgeHP"
-msgid "{count} min"
-msgstr "{count}分"
 
 #: src/demo/team-course-making.tsx
 #: src/demo/team-own-ai.tsx
@@ -2480,23 +2426,25 @@ msgid "Write it on the order"
 msgstr "注文に記録を残す"
 
 #: src/demo/team-course-making.tsx
-#: src/demo/team-first-month.tsx
-#: src/demo/team-person.tsx
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.I5NMJ8"
-msgid "More"
-msgstr "その他"
+msgctxt "teamDemo.teHvS5"
+msgid "We do"
+msgstr "自社"
 
 #: src/demo/team-course-making.tsx
-msgctxt "teamDemo.wD48JX"
-msgid "Ask for a change"
-msgstr "変更を依頼する"
+msgctxt "teamDemo.DL6k_b"
+msgid "The customer"
+msgstr "お客さま"
 
 #: src/demo/team-course-making.tsx
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.rgMm5s"
-msgid "Give it to…"
-msgstr "割り当てる…"
+msgctxt "teamDemo.tMLAEp"
+msgid "Who pays to send it back?"
+msgstr "返送料は誰が負担しますか？"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.5Qin66"
+msgid "{name} wants her money back"
+msgstr "{name}さんが返金を希望"
 
 #: src/demo/team-course-making.tsx
 #: src/demo/team-courses.tsx
@@ -2507,21 +2455,10 @@ msgctxt "teamDemo.6Q6C-Z"
 msgid "Refunds after 30 days"
 msgstr "30日を過ぎた返金対応"
 
-#: src/demo/team-course-making.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.5Qin66"
-msgid "{name} wants her money back"
-msgstr "{name}さんが返金を希望"
-
 #: src/demo/team-courses.tsx
 msgctxt "teamDemo.QBN-L5"
 msgid "Zoonk’s courses"
 msgstr "Zoonkのコース"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.HngiDM"
-msgid "Any subject…"
-msgstr "学びたいこと…"
 
 #: src/demo/team-courses.tsx
 #: src/demo/team-first-month.tsx
@@ -2551,19 +2488,9 @@ msgid "Coffee together"
 msgstr "一緒にコーヒーを飲む"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.qt-z66"
-msgid "{name}, your buddy"
-msgstr "バディの{name}さん"
-
-#: src/demo/team-first-month.tsx
 msgctxt "teamDemo.JElel4"
 msgid "Listen to three calls"
 msgstr "通話を3件聞く"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.SsAHyz"
-msgid "{name} checks"
-msgstr "{name}が確認"
 
 #: src/demo/team-first-month.tsx
 msgctxt "teamDemo.msSyC_"
@@ -2571,26 +2498,19 @@ msgid "Welcome, {name}"
 msgstr "ようこそ、{name}さん"
 
 #: src/demo/team-first-month.tsx
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.mOFG3K"
-msgid "Start"
-msgstr "始める"
+msgctxt "teamDemo.hTgijj"
+msgid "Talk about the week"
+msgstr "1週間を振り返って話す"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.gUISau"
-msgid "Your first month"
-msgstr "最初の1か月"
-
-#. Over what somebody does after what's for today.
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.9-Ddtu"
-msgid "Next"
-msgstr "次にすること"
+msgctxt "teamDemo.KQAbrQ"
+msgid "Ready for calls?"
+msgstr "電話対応を始められそうですか？"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.FUA_nA"
-msgid "Jan 15"
-msgstr "1月15日"
+msgctxt "teamDemo.I5NMJ8"
+msgid "More"
+msgstr "その他"
 
 #: src/demo/team-first-month.tsx
 #: src/demo/team-person.tsx
@@ -2604,65 +2524,9 @@ msgid "{name}’s first month"
 msgstr "{name}さんの最初の1か月"
 
 #: src/demo/team-first-month.tsx
-msgctxt "teamDemo.psw7b9"
-msgid "Week {number}"
-msgstr "第{number}週"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.JQ7FYn"
-msgid "Read it"
-msgstr "読む"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.K9wo0L"
-msgid "{name} wants to show you a practice"
-msgstr "{name}さんが見せたい練習があります"
-
-#: src/demo/team-first-month.tsx
 msgctxt "teamDemo.cFldAQ"
 msgid "“Where is my order?”"
 msgstr "「注文した商品はどこですか？」"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.xEjBS7"
-msgid "For you"
-msgstr "あなた向け"
-
-#: src/demo/team-first-month.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.hFYE2M"
-msgid "Fri"
-msgstr "金曜"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.hTgijj"
-msgid "Talk about the week"
-msgstr "1週間を振り返って話す"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.BIJzu8"
-msgid "Jan 29"
-msgstr "1月29日"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.46sivw"
-msgid "You say it, after the talk"
-msgstr "面談のあとに、自分で答えます"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.KQAbrQ"
-msgid "Ready for calls?"
-msgstr "電話対応を始められそうですか？"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.kqGWx-"
-msgid "For {name}"
-msgstr "{name}さんがすること"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.oKhXjS"
-msgid "{buddy} is {name}’s buddy"
-msgstr "{buddy}さんが{name}さんのバディです"
 
 #: src/demo/team-goals.ts
 msgctxt "teamDemo.5QHliC"
@@ -2755,17 +2619,6 @@ msgctxt "teamDemo.kZjpNW"
 msgid "a conversation"
 msgstr "会話"
 
-#. Turns down a course an AI wrote.
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.oUWADl"
-msgid "No"
-msgstr "いいえ"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.WCaf5C"
-msgid "Approve"
-msgstr "承認する"
-
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.MhJLi0"
 msgid "Your AI made this"
@@ -2786,6 +2639,11 @@ msgstr "対象"
 msgctxt "teamDemo.jQX32w"
 msgid "by {day}"
 msgstr "{day}まで"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.hFYE2M"
+msgid "Fri"
+msgstr "金曜"
 
 #: src/demo/team-own-ai.tsx
 msgctxt "teamDemo.mqVbYR"
@@ -2835,58 +2693,11 @@ msgid "Nobody gets it until you approve it."
 msgstr "承認するまで、誰にも配信されません。"
 
 #: src/demo/team-person.tsx
-msgctxt "teamDemo.kjqImJ"
-msgid "by Jan 15"
-msgstr "1月15日まで"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.dA_DGP"
-msgid "passed Dec 18"
-msgstr "12月18日に合格"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.htLQ7i"
-msgid "finished Nov 12"
-msgstr "11月12日に完了"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.Y3M2sl"
-msgid "Give a course"
-msgstr "コースを割り当てる"
-
-#. Over the courses a company gave one person.
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.aJC9Hf"
-msgid "Given"
-msgstr "割り当て"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.oJ36Ce"
-msgid "What {name} picked for you"
-msgstr "{name}さんが選んだ練習"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.lX2csU"
-msgid "Certificates"
-msgstr "証明書"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.Hw6eJg"
-msgid "until Sep 2028"
-msgstr "2028年9月まで"
-
-#: src/demo/team-person.tsx
 msgctxt "teamDemo.qnK5Bx"
 msgid "First aid"
 msgstr "応急手当"
 
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.vqVP4g"
-msgid "Only {name} sees the wrong answers and the other practices"
-msgstr "間違えた解答とほかの練習は、{name}さんだけが見られます"
-
 #: src/demo/team-required-places.tsx
-#: src/demo/team-required.tsx
 msgctxt "teamDemo.2_2yg-"
 msgid "Add"
 msgstr "追加"
@@ -2899,46 +2710,9 @@ msgid "Required"
 msgstr "必須研修"
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.iMmWM-"
-msgid "Any kind of work"
-msgstr "すべての業種・職種"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.OrtkMb"
-msgid "No law asks every company for these"
-msgstr "全企業共通の法的義務ではないもの"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.HKR1dy"
-msgid "Training laws in {place}"
-msgstr "{place}の研修に関する法律"
-
-#: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"
 msgid "Proof"
 msgstr "受講証明"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.UVzEAv"
-msgid "{count, plural, one {Remind # person} other {Remind # people}}"
-msgstr "{count, plural, other {#人にリマインドする}}"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.knUfY4"
-msgid "{done} of {all} people"
-msgstr "{all}人中{done}人"
-
-#. Over what a law asks the company itself to do, such as writing its policy, which no course can.
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.1dGndm"
-msgid "Yours to do"
-msgstr "自社で対応"
-
-#. Over the people who still have a training to take.
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.lO7wKc"
-msgid "Not yet"
-msgstr "未完了"
 
 #. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
 #: src/demo/team-share-card.tsx
@@ -2953,29 +2727,14 @@ msgid "for teams"
 msgstr "チーム向け"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.Xup5P8"
-msgid "What happened"
-msgstr "何があったか"
+msgctxt "teamDemo.z6NGtI"
+msgid "She needs it by Saturday: her mother turns eighty and eleven people are coming."
+msgstr "土曜日までに必要です。母親の80歳の誕生日で、11人が集まります。"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.-q5IAw"
-msgid "Her sofa came this morning with a ripped corner."
-msgstr "今朝届いたソファの角が破れていました。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.Uwyi8U"
-msgid "What your people can offer"
-msgstr "チームが提案できること"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.jrowZd"
-msgid "A new one in ten days, or the one on display by Friday. She pays nothing."
-msgstr "新品なら10日後、展示品なら金曜日までにお届け。お客さまの負担はなし。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.PvtSfY"
-msgid "What they want"
-msgstr "相手が求めていること"
+msgctxt "teamDemo.bOOtZM"
+msgid "A sofa in her house by Friday night. After that she wants her money back."
+msgstr "金曜日の夜までに自宅にソファが届くこと。それを過ぎたら返金を希望。"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.sV9COT"
@@ -2983,9 +2742,24 @@ msgid "A sofa with nothing wrong with it, soon."
 msgstr "傷や不具合のないソファを、早く。"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.m-Ue-P"
-msgid "What makes it worse"
-msgstr "状況を悪化させること"
+msgctxt "teamDemo.KV-O0y"
+msgid "Practice"
+msgstr "練習"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.jrowZd"
+msgid "A new one in ten days, or the one on display by Friday. She pays nothing."
+msgstr "新品なら10日後、展示品なら金曜日までにお届け。お客さまの負担はなし。"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.pYd9eS"
+msgid "in a hurry, not rude"
+msgstr ""
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.-q5IAw"
+msgid "Her sofa came this morning with a ripped corner."
+msgstr "今朝届いたソファの角が破れていました。"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.w4zuLD"
@@ -3003,19 +2777,9 @@ msgid "Being asked for the order number again"
 msgstr "注文番号をもう一度聞かれること"
 
 #: src/demo/team-situations.tsx
-msgctxt "teamDemo.KV-O0y"
-msgid "Practice"
-msgstr "練習"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.jgL8u5"
-msgid "Talk to {name}"
-msgstr "{name}さんと話す"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.Frx0nw"
-msgid "{age}, in a hurry, not rude"
-msgstr "{age}歳、急いでいるが失礼ではない"
+msgctxt "teamDemo.mOFG3K"
+msgid "Start"
+msgstr "始める"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.2aXlPg"
@@ -3031,26 +2795,6 @@ msgstr "明日、佐藤さんに、希望していたポストに選ばれなか
 msgctxt "teamDemo.cz4Vhv"
 msgid "Only you see it"
 msgstr "自分だけに表示されます"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.sjtArf"
-msgid "With {name}"
-msgstr "{name}さんと一緒に"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.GlSYsg"
-msgid "You’re {name}"
-msgstr "{name}さんの役です"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.z6NGtI"
-msgid "She needs it by Saturday: her mother turns eighty and eleven people are coming."
-msgstr "土曜日までに必要です。母親の80歳の誕生日で、11人が集まります。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.bOOtZM"
-msgid "A sofa in her house by Friday night. After that she wants her money back."
-msgstr "金曜日の夜までに自宅にソファが届くこと。それを過ぎたら返金を希望。"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.AJUIVj"

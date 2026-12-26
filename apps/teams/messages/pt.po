@@ -4184,9 +4184,10 @@ msgstr "Excel para o escritório, inglês para vendas, como liderar uma equipe. 
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "8IBlT8"
-msgid "A company’s page for any subject, with courses by kind of work."
-msgstr "A página de uma empresa para qualquer matéria, com cursos por tipo de trabalho."
+#: src/components/pages/courses-page.tsx
+msgctxt "Dk0nO0"
+msgid "Zoonk’s courses: two languages, and subjects we can write."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4202,16 +4203,16 @@ msgstr "O que a lei pede, <em>já escrito.</em>"
 
 #. Under “What the law asks, already written.”
 #: src/components/home-ideas.tsx
-msgctxt "RXE_tD"
-msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. Each course shows what the law asks and the lesson that covers it. Change it, or bring your own."
-msgstr "Assédio, privacidade, phishing e mais, para o Brasil, os Estados Unidos, a Europa e o Reino Unido. Cada curso mostra o que a lei pede e a aula que cobre cada ponto. Mude o que quiser ou traga o seu."
+msgctxt "KeD3vL"
+msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
-msgctxt "KgtPPu"
-msgid "What the law asks a company, and what most companies add."
-msgstr "O que a lei exige de uma empresa e o que a maioria das empresas acrescenta."
+msgctxt "VCTm6H"
+msgid "The training laws of a place, with a button to add each."
+msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -5460,12 +5461,6 @@ msgctxt "gTuGgG"
 msgid "A month’s bill: the people, and the new lessons and practice."
 msgstr "A conta de um mês: as pessoas, as aulas novas e a prática."
 
-#. Describes a picture for people who can't see it.
-#: src/components/pages/courses-page.tsx
-msgctxt "NbrCur"
-msgid "Courses a company can give, by kind of work."
-msgstr "Cursos que uma empresa pode enviar, por tipo de trabalho."
-
 #. Under “Type a subject. Get a course.”
 #: src/components/pages/courses-page.tsx
 msgctxt "hHWk6L"
@@ -5563,27 +5558,27 @@ msgstr "Alguns lugares exigem isso por lei, e a gente não sabe se o seu exige. 
 
 #. Under the name of a law on training that Zoonk has no course on. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
-msgctxt "f8HReS"
-msgid "What the law asks of your company, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again."
-msgstr "O que a lei exige da sua empresa, em palavras simples. A gente ainda não tem um curso sobre isso, e o Zoonk guarda quem fez um em outro lugar e quando fazer de novo."
+msgctxt "VB6SQm"
+msgid "What the law asks, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again."
+msgstr ""
 
 #. Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
-msgctxt "1RT6cU"
-msgid "What the law asks of your company, in plain words. Zoonk keeps who took the training and when to do it again."
-msgstr "O que a lei exige da sua empresa, em palavras simples. O Zoonk registra quem fez o treinamento e quando fazer de novo."
+msgctxt "RsJc5d"
+msgid "What the law asks, in plain words. Zoonk keeps who took the training and when to do it again."
+msgstr ""
 
 #. Under the name of a law whose training only a person can teach. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
-msgctxt "cN1suz"
-msgid "What the law asks of your company, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
-msgstr "O que a lei exige da sua empresa, em palavras simples. O treinamento precisa ser dado por uma pessoa, e o Zoonk registra quem fez e quando fazer de novo."
+msgctxt "dCTkP_"
+msgid "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
+msgstr ""
 
 #. Under the name of a law on training, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
-msgctxt "ajQKua"
-msgid "Zoonk says what the law asks of your company in plain words, with a link to the official text."
-msgstr "O Zoonk explica o que a lei exige da sua empresa em palavras simples, com link para o texto oficial."
+msgctxt "S20y1l"
+msgid "What the law asks, in plain words, with a link to the official text."
+msgstr ""
 
 #. Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
@@ -5593,9 +5588,9 @@ msgstr "Nenhuma lei exige esse treinamento de todas as empresas. O Zoonk explica
 
 #. Under the name of a law on training.
 #: src/components/pages/law-page.tsx
-msgctxt "Se4Jvi"
-msgid "What the law asks of your company, in plain words, and a Zoonk course ready to give to your team."
-msgstr "O que a lei pede da sua empresa, em palavras simples, e um curso do Zoonk pronto para passar para sua equipe."
+msgctxt "8EP1zE"
+msgid "What the law asks, in plain words, and a Zoonk course ready to give to your team."
+msgstr ""
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
@@ -5635,9 +5630,9 @@ msgstr "{law} <em>{name}</em>"
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/law-page.tsx
-msgctxt "_24mYO"
-msgid "The training a company has to give, and how many people took each."
-msgstr "Os treinamentos que uma empresa precisa dar e quantas pessoas fizeram cada um."
+msgctxt "3EbBnm"
+msgid "The training a company requires, and how many people took each."
+msgstr ""
 
 #. Opens a law's official text, on the government's site.
 #: src/components/pages/law-page.tsx
@@ -5961,9 +5956,9 @@ msgstr "O que só a pessoa vê e, depois, o que a empresa vê."
 
 #. The page that lists the laws on training at work, in search results.
 #: src/components/pages/required-page.tsx
-msgctxt "8aZ73R"
-msgid "The training laws ask of companies in Brazil, the United States, Europe and the United Kingdom: who takes each, how often and what to keep, with a link to every law."
-msgstr "Os treinamentos que a lei exige das empresas no Brasil, nos Estados Unidos, na Europa e no Reino Unido: quem faz cada um, com que frequência e o que guardar, com link para todas as leis."
+msgctxt "Q8IX0S"
+msgid "The training laws of Brazil, the United States, Europe and the United Kingdom: who each is for, how often and what to keep, with a link to every law."
+msgstr ""
 
 #. In the site's menu and in search results: the training a law asks a company to give its people.
 #: src/components/pages/required-page.tsx
@@ -5997,17 +5992,17 @@ msgctxt "dNTBu_"
 msgid "Not every law is here. We read these in {month}. A country, state, city or licensed trade may ask for more."
 msgstr "Nem todas as leis estão aqui. A gente leu estas em {month}. Um país, estado, cidade ou profissão regulamentada pode exigir mais."
 
-#. Under “What the law asks, in plain words.”, over a list of laws.
+#. Under “Training laws, in plain words.”, over a list of laws.
 #: src/components/pages/required-page.tsx
-msgctxt "UnEA77"
-msgid "Zoonk says who takes each training, how often and what to keep. Every page links to the law, so you can check."
-msgstr "O Zoonk diz quem faz cada treinamento, com que frequência e o que guardar. Toda página tem o link da lei, para você conferir."
+msgctxt "-UAp-c"
+msgid "See who each one is for, how often and what to keep, and pick yours. Every page links to the law, so you can check."
+msgstr ""
 
 #. On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.
 #: src/components/pages/required-page.tsx
-msgctxt "gTGtmV"
-msgid "What the law asks, <em>in plain words.</em>"
-msgstr "O que a lei exige, <em>em palavras simples.</em>"
+msgctxt "wQzKC-"
+msgid "Training laws, <em>in plain words.</em>"
+msgstr ""
 
 #. The page with what a company agrees to, in search results.
 #: src/components/pages/terms/terms-page.tsx

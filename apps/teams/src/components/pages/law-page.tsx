@@ -97,7 +97,7 @@ function useLead(card: LawCard, isReady: boolean): string {
       description:
         "Under the name of a law on training that Zoonk has no course on. It says what the page and our product do.",
       message:
-        "What the law asks of your company, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again.",
+        "What the law asks, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again.",
     });
   }
 
@@ -106,7 +106,7 @@ function useLead(card: LawCard, isReady: boolean): string {
       description:
         "Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.",
       message:
-        "What the law asks of your company, in plain words. Zoonk keeps who took the training and when to do it again.",
+        "What the law asks, in plain words. Zoonk keeps who took the training and when to do it again.",
     });
   }
 
@@ -115,7 +115,7 @@ function useLead(card: LawCard, isReady: boolean): string {
       description:
         "Under the name of a law whose training only a person can teach. It says what the page and our product do.",
       message:
-        "What the law asks of your company, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again.",
+        "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again.",
     });
   }
 
@@ -123,8 +123,7 @@ function useLead(card: LawCard, isReady: boolean): string {
     return card.basis === "law"
       ? t({
           description: "Under the name of a law on training, while our course on it isn't written.",
-          message:
-            "Zoonk says what the law asks of your company in plain words, with a link to the official text.",
+          message: "What the law asks, in plain words, with a link to the official text.",
         })
       : t({
           description:
@@ -138,7 +137,7 @@ function useLead(card: LawCard, isReady: boolean): string {
     ? t({
         description: "Under the name of a law on training.",
         message:
-          "What the law asks of your company, in plain words, and a Zoonk course ready to give to your team.",
+          "What the law asks, in plain words, and a Zoonk course ready to give to your team.",
       })
     : t({
         description:
@@ -223,7 +222,7 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "The training a company has to give, and how many people took each.",
+                message: "The training a company requires, and how many people took each.",
               })}
               at={[150, 50, 380, 4]}
               eager

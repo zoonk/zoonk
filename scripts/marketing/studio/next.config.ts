@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -30,5 +31,13 @@ export default withIntl({
   devIndicators: false,
   experimental: { agentUpgrade: false },
   images: { unoptimized: true },
-  turbopack: { rules: { ...tailwindRules } },
+  turbopack: {
+    rules: {
+      ...tailwindRules,
+      "*.ts": {
+        condition: { content: /^"use server"/u },
+        loaders: [resolve(import.meta.dirname, "still-actions.mjs")],
+      },
+    },
+  },
 });

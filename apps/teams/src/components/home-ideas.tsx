@@ -28,7 +28,7 @@ export function SubjectIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A company’s page for any subject, with courses by kind of work.",
+              message: "Zoonk’s courses: two languages, and subjects we can write.",
             })}
             at={[0, 70, 330, -5]}
             cut={705}
@@ -67,17 +67,17 @@ export function RequiredIdea() {
       lead={t({
         description: "Under “What the law asks, already written.”",
         message:
-          "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. Each course shows what the law asks and the lesson that covers it. Change it, or bring your own.",
+          "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it.",
       })}
       scene={
         <Scene height={940} phone={670}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "What the law asks a company, and what most companies add.",
+              message: "The training laws of a place, with a button to add each.",
             })}
             at={[0, 70, 330, -5]}
-            cut={690}
+            cut={640}
             name="library"
             phone={[14, 20, 220, -5]}
           />

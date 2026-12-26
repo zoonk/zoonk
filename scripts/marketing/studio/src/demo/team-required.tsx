@@ -1,31 +1,24 @@
 "use client";
 
-import { useLawPlaceName } from "@/components/laws/law-words";
-import { CoveredBar } from "@/components/required/covered";
-import { LawIcon } from "@/components/required/law-icon";
-import { LawLines } from "@/components/required/law-lines";
-import { useLawOften } from "@/components/required/use-rule-words";
-import { StateMark } from "@/components/results/state-mark";
+import { LawList, LawListTitle } from "@/components/required/law-list";
+import { RequirementView } from "@/components/required/requirement";
+import { RequirementMenu } from "@/components/required/requirement-menu";
 import { readWords } from "@/lib/read-words";
-import { getClock } from "@zoonk/core/requirements/clocks";
 import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
-import { readWhoLine } from "@zoonk/core/requirements/laws-here";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { ListGroup, ListRowIcon, ListRowLeading } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { listWorkHere } from "@zoonk/core/requirements/laws-here";
+import { listDuties } from "@zoonk/core/teams/required/_utils/duties";
+import { readLaw } from "@zoonk/core/teams/required/_utils/read-law";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { formatIsoDate } from "@zoonk/utils/date-format";
-import { CalendarIcon, DownloadIcon, EllipsisIcon } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ADDRESS, Row, TODAY, TeamChildPage, toId } from "./team-frame";
-import { useLaws, useMainLaw } from "./team-local";
-import { MAYA } from "./team-people";
+import { type ComponentProps } from "react";
+import { ADDRESS, TODAY, toId } from "./team-day";
+import { TeamChildPage } from "./team-frame";
+import { OUR_LAWS, SHOP_WORK, listSections, useLaws, useMainLaw } from "./team-local";
+import { FINCH_HOME, MAYA } from "./team-people";
+
+type Required = ComponentProps<typeof RequirementView>["required"];
 
 function useRequiredTitle(): string {
   const t = useExtracted("teamDemo");
@@ -36,67 +29,37 @@ function useRequiredTitle(): string {
   });
 }
 
-function LawRow({ cardId }: { cardId: string }) {
-  const t = useExtracted("teamDemo");
-  const locale = useAppLocale();
-  const lawOften = useLawOften();
-  const { place, taken } = useLaws();
-  const card = findLawCard(cardId);
-
-  return (
-    card && (
-      <Row
-        lead={
-          <ListRowIcon>
-            <LawIcon cardId={cardId} />
-          </ListRowIcon>
-        }
-        mark={
-          taken.includes(cardId) ? (
-            <DoneMark />
-          ) : (
-            <Button size="sm" variant="outline">
-              {t("Add")}
-            </Button>
-          )
-        }
-        sub={[readWords(readWhoLine(card, place), locale), lawOften(getClock(card, { place }))]
-          .filter(Boolean)
-          .join(" · ")}
-      >
-        {readWords(card.name, locale)}
-      </Row>
-    )
-  );
-}
-
 export function RequiredLibrary() {
-  const t = useExtracted("teamDemo");
-  const { ordered, place, usual } = useLaws();
-  const here = useLawPlaceName()(place);
-
-  const groups = [
-    { cards: ordered, title: t("Any kind of work") },
-    { cards: usual, title: t("No law asks every company for these") },
-  ];
+  const { place, taken } = useLaws();
+  const region = place.region ?? null;
+  const here = { country: place.country, region };
 
   return (
     <TeamChildPage
       at="required"
       back={useRequiredTitle()}
       person={MAYA}
-      title={t("Training laws in {place}", { place: here })}
+      title={<LawListTitle asksRegion={false} place={here} />}
     >
-      {groups.map(({ cards, title }) => (
-        <PageSection key={title}>
-          <PageSectionTitle>{title}</PageSectionTitle>
-          <ListGroup>
-            {cards.map((cardId) => (
-              <LawRow cardId={cardId} key={cardId} />
-            ))}
-          </ListGroup>
-        </PageSection>
-      ))}
+      <LawList
+        company={ADDRESS}
+        facts={{
+          ...FINCH_HOME,
+          ...here,
+          city: null,
+          languages: ["en"],
+          timeZone: "UTC",
+          work: [...SHOP_WORK],
+        }}
+        list={{
+          asksRegion: false,
+          isElsewhere: false,
+          place: here,
+          sections: listSections(place, taken),
+          work: [...SHOP_WORK],
+          workHere: listWorkHere(place),
+        }}
+      />
     </TeamChildPage>
   );
 }
@@ -105,18 +68,70 @@ const TRAINED = { all: 148, done: 141 };
 
 const DAY = "2027-01-15";
 
-const MISSING = ["Aisha Bello", "Carla Mendes", "Daniel Cho"];
+const MISSING = [
+  "Aisha Bello",
+  "Carla Mendes",
+  "Daniel Cho",
+  "Elena Petrova",
+  "Grace Osei",
+  "Hugo Silva",
+  "Paula Reyes",
+];
+
+function useRequired(): Required {
+  const locale = useAppLocale();
+  const card = useMainLaw();
+  const { done, place } = useLaws();
+  const today = new Date(TODAY);
+  const law = { card, reader: { place } };
+  const ticks = Object.fromEntries(done.map((id) => [id, { byId: toId(1), on: TODAY }]));
+
+  return {
+    ...TRAINED,
+    ...readLaw(card, { ours: OUR_LAWS, reader: law.reader }),
+    canPickOther: true,
+    changesOn: card.changes?.[0]?.since ?? null,
+    duties: listDuties({
+      coverage: TRAINED,
+      law,
+      names: [{ id: toId(1), name: MAYA.name }],
+      part: { ticks, words: {} },
+      today,
+    }),
+    everyMonths: 12,
+    id: toId(1),
+    isGiven: true,
+    isOwnCourse: false,
+    isReady: true,
+    languages: ["en"],
+    lawGiving: null,
+    lawSchedule: null,
+    loose: [],
+    missing: MISSING.map((name, index) => ({
+      dueOn: DAY,
+      excused: null,
+      hasStarted: false,
+      id: toId(index + 1),
+      left: null,
+      name,
+      workId: toId(index + 1),
+    })),
+    missingNeeds: [],
+    notForHere: null,
+    part: { answerer: null, otherAnswerer: null, policy: null, words: {} },
+    selfId: null,
+    takesClass: false,
+    title: readWords(card.name, locale),
+    today,
+    untaughtIds: [],
+  };
+}
 
 export function RequiredCourse() {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
-  const card = useMainLaw();
-  const { done } = useLaws();
-  const back = useRequiredTitle();
-
-  const toDay = (isoDate: string) => formatIsoDate({ isoDate, locale, role: "row", today: TODAY });
-  const asks = card.asks.filter((ask) => !ask.for && !ask.when);
-  const [change] = card.changes ?? [];
+  const { lessons } = useMainLaw();
+  const required = useRequired();
 
   return (
     <TeamChildPage
@@ -125,100 +140,23 @@ export function RequiredCourse() {
           <Button icon={<DownloadIcon aria-hidden="true" />} size="bar" variant="outline">
             {t("Proof")}
           </Button>
-          <Button
-            aria-label={t("More")}
-            edge="end"
-            icon={<EllipsisIcon aria-hidden="true" />}
-            size="icon-bar"
-            variant="ghost"
-          />
+          <RequirementMenu company={ADDRESS} course={required} today={required.today} />
         </>
       }
       at="required"
-      back={back}
-      bar={
-        <BottomBar>
-          <BottomBarActions>
-            <EnterButton>
-              {t("{count, plural, one {Remind # person} other {Remind # people}}", {
-                count: TRAINED.all - TRAINED.done,
-              })}
-            </EnterButton>
-          </BottomBarActions>
-        </BottomBar>
-      }
+      back={useRequiredTitle()}
       person={MAYA}
-      title={readWords(card.name, locale)}
+      title={required.title}
     >
-      {change && (
-        <ListGroup>
-          <Row icon={CalendarIcon} opens>
-            {readWords(change.words, locale)}
-          </Row>
-        </ListGroup>
-      )}
-      <div className="flex flex-col gap-4">
-        <BigQuantity>
-          {t("{done} of {all} people", { all: String(TRAINED.all), done: String(TRAINED.done) })}
-        </BigQuantity>
-        <CoveredBar {...TRAINED} />
-      </div>
-      <PageSection>
-        <PageSectionTitle>
-          {t({
-            description:
-              "Over what a law asks the company itself to do, such as writing its policy, which no course can.",
-            message: "Yours to do",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          {asks.map(
-            (ask) =>
-              ask.by === "company" && (
-                <Row
-                  end={ask.since && toDay(ask.since)}
-                  key={ask.id}
-                  mark={done.includes(ask.id) ? <DoneMark /> : <StateMark state="notYet" />}
-                >
-                  {readWords(ask.todo, locale)}
-                </Row>
-              ),
-          )}
-        </ListGroup>
-      </PageSection>
-      <PageSection>
-        <PageSectionTitle>
-          {t({
-            description: "Over the people who still have a training to take.",
-            message: "Not yet",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          {MISSING.map((name) => (
-            <Row
-              end={toDay(DAY)}
-              key={name}
-              lead={
-                <ListRowLeading>
-                  <PersonAvatar person={{ name }} />
-                </ListRowLeading>
-              }
-              mark={<EllipsisIcon aria-hidden="true" className="size-4 shrink-0" />}
-            >
-              {name}
-            </Row>
-          ))}
-        </ListGroup>
-      </PageSection>
-      <LawLines
-        askIds={asks.map(({ id }) => id)}
-        card={card}
+      <RequirementView
         company={ADDRESS}
-        lessons={card.lessons.map(({ title }, index) => ({
+        lessons={lessons.map(({ title }, index) => ({
           id: toId(index),
           minutes: LAW_LESSON_MINUTES,
           title: readWords(title, locale),
         }))}
+        required={required}
+        runs
       />
     </TeamChildPage>
   );
