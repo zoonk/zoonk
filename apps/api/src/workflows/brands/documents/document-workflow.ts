@@ -9,7 +9,7 @@ import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../../_shared/run-token";
 import { reportFromWorkflow } from "../../_shared/workflow-report";
 import { readPages, sortPages } from "../../research/read-upload-workflow";
-import { settleHoldStep } from "../steps/hold-steps";
+import { underHold } from "../under-hold";
 import { checkChangedPages } from "./check-changed-pages";
 import {
   discardUnreadFileStep,
@@ -63,7 +63,7 @@ async function readScan(file: DocumentFile): Promise<ScanReading | null> {
 
   const holdId = work.status === "held" ? work.holdId : undefined;
 
-  try {
+  return underHold(holdId, async (onMade) => {
     const { failure, pages } = sortPages(await readPages(file.scan, holdId));
 
     if (failure) {
@@ -73,15 +73,16 @@ async function readScan(file: DocumentFile): Promise<ScanReading | null> {
     const whole = pages.filter((page) => !page.missingWriting);
     const wholeIndexes = new Set(whole.map((page) => page.index));
 
+    // What was read is kept, and never read again.
+    if (whole.length > 0) {
+      onMade();
+    }
+
     return {
       pages: whole.map(({ index, text }) => ({ index, text })),
       unreadPages: indices.filter((index) => !wholeIndexes.has(index)).map((index) => index + 1),
     };
-  } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
-  }
+  });
 }
 
 /** Nothing of a file is kept until every page is read or its company goes on without the rest, so a

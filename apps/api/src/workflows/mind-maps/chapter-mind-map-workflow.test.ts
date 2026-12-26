@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
@@ -24,7 +23,6 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
-import { chargeHold } from "../../../../../packages/core/src/brands/billing/charges";
 import {
   coveredLearner,
   findOwnHolds,
@@ -33,6 +31,7 @@ import {
   payingTeam,
   readMonth,
 } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { spendOn } from "../../../../../packages/core/src/teams/_test-utils/spend-on";
 import { getStartMock } from "../_test-utils/start-mock";
 import { imageProvenance } from "../images/_test-utils/image-results";
 import { mockImageUploads, serveStoredPictures } from "../images/_test-utils/mock-picture-models";
@@ -227,9 +226,20 @@ describe(chapterMindMapWorkflow, () => {
 
     const [employee, stranger] = [await studyAlone(user.id), await studyAlone(outsider.id)];
 
+    vi.mocked(generateMindMapStructure).mockImplementation(async ({ analytics }) => {
+      await (analytics?.holdId && spendOn(analytics.holdId, 20_000));
+      return taskResult(structure);
+    });
+
+    vi.mocked(checkMindMapImage).mockImplementation(async ({ analytics }) => {
+      await (analytics?.holdId && spendOn(analytics.holdId, 5000));
+      return passedMapCheck;
+    });
+
     failNextDrawing();
 
     await expect(askAndDraw(employee)).rejects.toThrow("down");
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
 
     const [first] = await findOwnHolds(user.id);
 
@@ -249,19 +259,12 @@ describe(chapterMindMapWorkflow, () => {
     expect(second).toMatchObject({ organizationId, settledAt: expect.any(Date) });
     expect(new Set(takeCallHolds())).toStrictEqual(new Set([second?.id]));
 
-    await db.transaction((tx) =>
-      chargeHold(tx, {
-        holdId: second?.id ?? "",
-        kind: "ai",
-        micros: 1_000_000,
-        occurredAt: new Date(),
-        sourceKey: randomUUID(),
-      }),
-    );
-
+    // The try that failed wrote the outline, which this one draws.
     await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { amountMicros: 1_000_000n, work: "newLesson" },
+      { amountMicros: 5000n, work: "newLesson" },
     ]);
+
+    await spendOn(second?.id ?? "", 1_000_000);
 
     const next = await libraryChapterFixture({ title: "Charts" });
     await chapterLessonFixture({ chapterId: next.id, lessonId: lesson.id, position: 0 });

@@ -1,14 +1,13 @@
+import { settleHold } from "@zoonk/core/brands/billing/charges";
 import { holdAnswerWork } from "@zoonk/core/brands/billing/hold-answer-work";
 import { holdApprovedRewrite } from "@zoonk/core/brands/billing/hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "@zoonk/core/brands/billing/hold-company-work";
 import { holdFixMedia } from "@zoonk/core/brands/billing/hold-fix-media";
 import { holdLessonUpkeep } from "@zoonk/core/brands/billing/hold-lesson-upkeep";
 import { holdLessonWriting } from "@zoonk/core/brands/billing/hold-lesson-writing";
-import { findHold, settleHold } from "@zoonk/core/brands/billing/holds";
+import { openGoalHold } from "@zoonk/core/brands/billing/waiting-hold";
 import { findRequestHold } from "@zoonk/core/brands/problems/find-request-hold";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
-
-type HeldWork = Parameters<typeof findHold>[0]["work"];
 
 export async function holdLessonWritingStep({
   analytics,
@@ -28,12 +27,11 @@ export async function holdLessonWritingStep({
   });
 }
 
-/** What a request set aside for this work when it admitted it, for the run's calls to carry. */
-export async function findHoldStep(id: string, work: HeldWork): Promise<string | null> {
+/** What a goal's company set aside for it when it admitted it, for the run's calls to carry. */
+export async function openGoalHoldStep(input: Parameters<typeof openGoalHold>[0]) {
   "use step";
 
-  const hold = await findHold({ id, work });
-  return hold?.id ?? null;
+  return openGoalHold(input);
 }
 
 export async function findRequestHoldStep(requestId: string): Promise<string | null> {
@@ -74,8 +72,9 @@ export async function holdAnswerWorkStep(courseId: string) {
   return holdAnswerWork(courseId);
 }
 
-export async function settleHoldStep(holdId: string): Promise<void> {
+/** `isMade`: what was asked is there. Without it, a company of Teams pays nothing for the run. */
+export async function settleHoldStep(holdId: string, outcome?: { isMade: boolean }): Promise<void> {
   "use step";
 
-  await settleHold(holdId);
+  await settleHold(holdId, outcome);
 }

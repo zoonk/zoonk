@@ -49,7 +49,11 @@ export function claimUsageRecordForViewer({
       viewer,
     });
 
-    const result = { decision: claim.decision, recorded: claim.recorded };
-    return claim.recorded ? result : unchanged(result);
+    const { decision, recorded } = claim;
+    const result = { decision, recorded };
+
+    // Asked again, the company they work for can set money aside again, which is written though the claim isn't.
+    const isHeld = viewer.payerId && decision.status === "allowed" && decision.holdId;
+    return recorded || isHeld ? result : unchanged(result);
   });
 }

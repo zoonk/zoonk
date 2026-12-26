@@ -1,17 +1,19 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
-import { placeHolds, settleHoldInWrite } from "../../brands/billing/holds";
+import { settleHoldInWrite } from "../../brands/billing/charges";
+import { placeHolds } from "../../brands/billing/holds";
 import { type HeldLesson, type WritingPayer } from "../jobs";
 import { USE_HOLDS } from "../money/_utils/teams-plan";
 import { type CompanyHold, holdForCompany } from "../money/hold-for-company";
+import { wasTriedEnough } from "../money/tried-enough";
 import { openSetAside } from "./write-anew";
 
 /** Naming a course's lessons and reading what its documents ask for, at what it costs us. */
 const COURSE_COST_MICROS = 120_000;
 
-/** `paused`: the company never paid a bill, and used what we let it use before that. */
-export type NotHeld = { status: "limitFull" | "noPlan" | "paused" };
+/** `paused`: the company never paid a bill, and used what we let it use before that. `tooMany`: it failed enough today. */
+export type NotHeld = { status: "limitFull" | "noPlan" | "paused" | "tooMany" };
 
 const NOT_HELD: Record<Exclude<CompanyHold["status"], "held">, NotHeld> = {
   full: { status: "limitFull" },
@@ -50,7 +52,7 @@ async function holdInOrder(
   }
 
   const hold = await holdForCompany(tx, {
-    id: `${requestId}:${lessonId}`,
+    id: `${lessonId}:${requestId}`,
     lessonId,
     now,
     organizationId,
@@ -101,10 +103,21 @@ export async function holdLessons(
   return NOT_HELD[stop === "held" ? "full" : stop];
 }
 
-/** `lessons` is how many it goes on to write, so a bill with no room for them says so at the press. */
+/**
+ * `lessons` is how many it goes on to write, so a bill with no room for them says so at the press. A look reads what's
+ * written against its rules, and fails or not apart from the writing.
+ */
 export async function holdCourse(
   tx: TransactionClient,
-  { lessons = 0, now, payer, requestId }: Asked & { lessons?: number },
+  {
+    courseId,
+    isLook = false,
+    lessons = 0,
+    now,
+    payer,
+    requestId,
+    started,
+  }: Asked & { courseId: string; isLook?: boolean; lessons?: number },
 ): Promise<NotHeld | { holdId: string | null; status: "held" }> {
   if (payer.kind !== "company") {
     return { holdId: null, status: "held" };
@@ -116,13 +129,21 @@ export async function holdCourse(
     return { status: "noPlan" };
   }
 
+  const { organizationId } = payer;
+  const about = isLook ? `look:${courseId}` : courseId;
+
+  if (await wasTriedEnough(tx, { about, now, organizationId, work: "outline" })) {
+    return { status: "tooMany" };
+  }
+
   const micros = Math.ceil(COURSE_COST_MICROS * price);
 
   const placed = await placeHolds(tx, {
-    asks: [{ id: requestId, micros, work: "outline" }],
+    asks: [{ id: `${about}:${requestId}`, micros, work: "outline" }],
     now,
-    organizationId: payer.organizationId,
+    organizationId,
     roomMicros: micros + lessons * USE_HOLDS.newLesson,
+    started,
   });
 
   if (placed.status === "held") {

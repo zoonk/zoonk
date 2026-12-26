@@ -98,7 +98,8 @@ export type CompanyHold =
 /**
  * Call it in the write that starts the AI, after any lock of a person's or the company's. The hold goes with
  * every call as `holdId`. End it when the work ends: `settleHoldInWrite` for a practice, `settleHoldStep` for
- * a workflow. One for help ends by itself with its first call.
+ * a workflow, with `isMade` once what was asked is there, or the company pays nothing. One for help ends by itself
+ * with its first call.
  *
  * `id` names the piece of work, so a retry gets the same hold: a practice's run, a lesson's writing run and
  * never the lesson, one request for help.
@@ -110,6 +111,7 @@ export async function holdForCompany(
     lessonId,
     mustStart,
     now = new Date(),
+    onceMade = false,
     organizationId,
     started,
     userId,
@@ -119,6 +121,8 @@ export async function holdForCompany(
     lessonId?: string;
     mustStart?: boolean;
     now?: Date;
+    /** A practice that's written first, which is paid once somebody can have it. */
+    onceMade?: boolean;
     organizationId: string;
     /** It belongs to something already going on, which neither a switch nor the limit stops. */
     started?: boolean;
@@ -151,7 +155,14 @@ export async function holdForCompany(
   }
 
   const placed = await placeHolds(tx, {
-    asks: [{ id: toWorkId(what, id), micros: USE_HOLDS[what], work: WORK[what] }],
+    asks: [
+      {
+        id: toWorkId(what, id),
+        micros: USE_HOLDS[what],
+        onceMade: onceMade || what === "chatTest" || undefined,
+        work: WORK[what],
+      },
+    ],
     lessonId,
     mustStart,
     now,

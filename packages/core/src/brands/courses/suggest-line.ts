@@ -6,8 +6,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getCompanyEditor } from "../../companies/get-company-editor";
 import { type BrandRefusal } from "../_utils/brand-actor";
+import { settleHold } from "../billing/charges";
 import { holdCompanyWork } from "../billing/hold-company-work";
-import { settleHold } from "../billing/holds";
 import { MAX_LINE_REQUEST, MAX_LINE_TEXT, MAX_SCREEN_WORDS } from "./line-limits";
 
 const REWRITE_MICROS = 3000;
@@ -82,7 +82,13 @@ export async function suggestLine({
     analytics: { contentScope: "personal", distinctId: editor.userId, holdId },
     language: lesson.language,
     lesson: lesson.title,
-  }).finally(() => settleHold(holdId));
+  }).catch(async (error: unknown) => {
+    await settleHold(holdId);
+    throw error;
+  });
+
+  // An answer that it can't be done was had too.
+  await settleHold(holdId, { isMade: true });
 
   return data.fits ? { status: "ready", text: data.text } : { status: "unfit" };
 }

@@ -44,9 +44,15 @@ export async function payForRun({
   actor,
   db,
   now,
+  onceMade,
   run,
   tx,
-}: Pick<InPractice, "db" | "now" | "tx"> & { actor: TeamsActor; run: PracticeRun }): Promise<void> {
+}: Pick<InPractice, "db" | "now" | "tx"> & {
+  actor: TeamsActor;
+  /** It's written first, and `payOnceMade` says when it's there. */
+  onceMade?: boolean;
+  run: PracticeRun;
+}): Promise<void> {
   const { channel, id, workId } = run;
 
   if (channel === "colleague") {
@@ -74,6 +80,7 @@ export async function payForRun({
     // Only while it still waits: once practiced, another go fits the limit like anything else.
     mustStart: Boolean(work?.dueOn && !work.practicedOn && !work.doneOn),
     now,
+    onceMade,
     organizationId,
     userId,
     what: channel === "phone" ? "call" : "chat",

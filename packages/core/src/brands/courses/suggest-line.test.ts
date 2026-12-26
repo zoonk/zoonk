@@ -6,6 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { setAiPrice } from "../../_test-utils/company-learner";
 import { companyWorld } from "../../_test-utils/company-world";
+import { signedInAs } from "../../teams/_test-utils/sign-in";
+import { readPaid, spendOn } from "../../teams/_test-utils/spend-on";
+import { makeCourse } from "../../teams/_test-utils/teams-courses";
+import { makeTeamsWorld } from "../../teams/_test-utils/teams-world";
 import { suggestLine } from "./suggest-line";
 
 vi.mock("@zoonk/ai/tasks/brands/rewrite-lesson-line", () => ({ rewriteLessonLine: vi.fn() }));
@@ -67,6 +71,26 @@ describe(suggestLine, () => {
         analytics: expect.objectContaining({ contentScope: "personal", holdId: hold?.id }),
       }),
     );
+  });
+
+  it("is paid by a company of Teams once it answers, and never when it couldn't", async () => {
+    const { organizationId, people } = await makeTeamsWorld();
+    const { lessonIds } = await makeCourse({ organizationId });
+    const ask = askAbout({ lessonId: lessonIds[0] ?? "" });
+    const press = () => signedInAs(people.maya.userId, () => suggestLine({ ask, organizationId }));
+
+    vi.mocked(rewriteLessonLine).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 4000);
+      return taskResult({ fits: true, text: REWRITTEN });
+    });
+
+    await expect(press()).resolves.toMatchObject({ status: "ready" });
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [4000], reserved: 0 });
+
+    vi.mocked(rewriteLessonLine).mockRejectedValue(new Error("Provider unavailable"));
+
+    await expect(press()).rejects.toThrow("Provider unavailable");
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [4000], reserved: 0 });
   });
 
   it("asks nothing for another company's lesson, or at a full monthly limit", async () => {

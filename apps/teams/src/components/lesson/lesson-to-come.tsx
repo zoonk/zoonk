@@ -112,7 +112,12 @@ export function LessonToCome({
               disabled={isGoing}
               onClick={() =>
                 change(() => askForLessonAction(company, { givenId, lessonId }), {
-                  refusals: { limitFull: cannot, noPlan: cannot, paused: cannot },
+                  refusals: {
+                    limitFull: cannot,
+                    noPlan: cannot,
+                    paused: cannot,
+                    tooMany: t("That’s a lot for one day. Try again tomorrow."),
+                  },
                 })
               }
             >

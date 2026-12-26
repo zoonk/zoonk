@@ -27,6 +27,11 @@ export async function writeLanguage(
 
   try {
     await nameLanguageStep({ analytics, course, workflowRunId });
+
+    if (holdId) {
+      await settleHoldStep(holdId, { isMade: true });
+    }
+
     const beside = await openStaleLessonsStep(course);
 
     if (await writeNamedLessons({ ...job, beside })) {

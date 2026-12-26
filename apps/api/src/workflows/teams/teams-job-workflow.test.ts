@@ -11,9 +11,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { HookConflictError } from "workflow/errors";
-import { getBillPeriod } from "../../../../../packages/core/src/_test-utils/company-learner";
-import { chargeHold } from "../../../../../packages/core/src/brands/billing/charges";
+import {
+  getBillPeriod,
+  listCharges,
+} from "../../../../../packages/core/src/_test-utils/company-learner";
+import { chargeHold, settleHold } from "../../../../../packages/core/src/brands/billing/charges";
 import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { spendOn } from "../../../../../packages/core/src/teams/_test-utils/spend-on";
 import { makeCourse } from "../../../../../packages/core/src/teams/_test-utils/teams-courses";
 import {
   type Brief,
@@ -23,7 +27,9 @@ import {
 } from "../../../../../packages/core/src/teams/trainings/brief";
 import { createTraining } from "../../../../../packages/core/src/teams/trainings/create-training";
 import { noteCourseChange } from "../../../../../packages/core/src/teams/trainings/note-course-change";
+import { findPointCourse } from "../../../../../packages/core/src/teams/trainings/points/read-points";
 import { openWork } from "../../../../../packages/core/src/teams/writing/course-work";
+import { holdReading } from "../../../../../packages/core/src/teams/writing/hold-reading";
 import { requestWriting } from "../../../../../packages/core/src/teams/writing/request-writing";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
@@ -323,6 +329,8 @@ describe(teamsJobWorkflow, () => {
         }),
       );
 
+      await settleHold(holdId ?? "", { isMade: true });
+
       await db
         .update(tables.lessons)
         .set({ contentStatus: "completed" })
@@ -360,6 +368,58 @@ describe(teamsJobWorkflow, () => {
       expect.any(Date),
       expect.any(Date),
     ]);
+  });
+
+  it("costs a course's plan once its lessons are named, whatever becomes of them", async () => {
+    const { job, organizationId } = await askedCourse("company");
+    await spendOn(job.holdId ?? "", 60_000);
+
+    getStartMock().mockImplementation(async (_, args) => {
+      const [{ payer }] = args as [Partial<Writing>];
+      await (payer?.holdId && spendOn(payer.holdId, 500_000));
+      return { runId: "a-run" } as never;
+    });
+
+    await teamsJobWorkflow(job);
+
+    expect(listWritings()).not.toHaveLength(0);
+
+    await expect(listCharges(organizationId)).resolves.toMatchObject([
+      { amountMicros: 60_000n, work: "newLesson" },
+    ]);
+  });
+
+  it("costs nothing for a look that failed, and each one that worked once", async () => {
+    const { job, owe, readTraining } = await changedCourse();
+    const { organizationId } = job.payer;
+    mockReading();
+
+    vi.mocked(placeDocumentPoints).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 30_000);
+      return taught();
+    });
+
+    vi.mocked(readDocumentPoints).mockImplementationOnce(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 20_000);
+      throw new Error("Both models are down");
+    });
+
+    await expect(teamsJobWorkflow(job)).rejects.toThrow("Both models are down");
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+
+    await owe("reading");
+    const requestId = randomUUID();
+    const course = await findPointCourse(job.courseId);
+    const held = await holdReading({ ...foundRow(course), requestId });
+
+    await teamsJobWorkflow({
+      ...job,
+      holdId: held.status === "held" ? held.holdId : null,
+      requestId,
+    });
+
+    await expect(readTraining()).resolves.toMatchObject({ owed: { check: null, reading: null } });
+    await expect(listCharges(organizationId)).resolves.toMatchObject([{ amountMicros: 30_000n }]);
   });
 
   it("says a free course is nobody's bill, even when the company has a plan by then", async () => {
@@ -514,13 +574,15 @@ describe(teamsJobWorkflow, () => {
     expect(getTeamsJobTurn({ ...giving, isRedated: true })).toBe(getTeamsJobTurn(giving));
   });
 
-  it("writes nothing when its lessons couldn't be named", async () => {
+  it("writes nothing when its lessons couldn't be named, and its plan costs nothing", async () => {
     const { job, organizationId } = await askedCourse("company");
+    await spendOn(job.holdId ?? "", 60_000);
     everyRunEnds("failed");
 
     await teamsJobWorkflow(job);
 
     expect(listWritings()).toStrictEqual([]);
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 
