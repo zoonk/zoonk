@@ -49,7 +49,7 @@ export function PeopleFound({
   const isNewAlone = changing.length + missing.length === 0;
   const isCounted = coming.length > 0 && (isFirst ? out.size > 0 : isNewAlone);
 
-  const isSame = [list.added, list.changed, list.missing, doubts].every(
+  const isSame = [list.added, list.changed, list.leads, list.missing, doubts].every(
     ({ length }) => length === 0,
   );
 
@@ -138,6 +138,7 @@ export function PeopleFound({
       <ListNotes
         mistyped={list.mistyped.filter((slip) => coming.some(({ name }) => name === slip.name))}
         inTeams={coming.flatMap(({ name, teams }) => (toTeams(teams).length > 1 ? [name] : []))}
+        leads={choices.leads}
         same={same}
         unread={list.unread}
       />

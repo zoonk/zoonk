@@ -15,7 +15,8 @@ import {
 import { readListToAdd } from "./_utils/known-people";
 import { UNDO_DAYS, agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
 import { readWhoStays } from "./_utils/who-stays";
-import { firstRowOf, planList } from "./list/plan-list";
+import { firstRowOf } from "./list/join-lines";
+import { planList } from "./list/plan-list";
 import { readDropped } from "./list/read-people-sheets";
 
 export const startPeopleList = defineTeamsChange({

@@ -684,6 +684,49 @@ describe("bringing people from a list", () => {
     await expect(snapshot(world)).resolves.toStrictEqual(before);
   }, 110_000);
 
+  it("lets a manager a later list names lead who was there already, and undoing takes back just that", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const company = world.address;
+    const list = "Name,Email,Team,Manager\nAda Bell,ada@finch.example,North";
+
+    const whoLeads = async () => {
+      const leads = await world.db.query.teamsGroupPeople.findMany({
+        columns: {},
+        where: { group: { name: "North" }, leads: true },
+        with: { person: { columns: { name: true } } },
+      });
+
+      return leads.map(({ person }) => person.name).toSorted();
+    };
+
+    await world.as("maya", async () => {
+      const first = await readAs(world, `${list},Leo Martins`);
+      await addPeopleFromList({ answers: {}, company, left: [], listId: first.listId });
+      const before = await snapshot(world);
+
+      const second = await readAs(
+        world,
+        `${list},Elena Petrova\nElena Petrova,elena.petrova@finch.example,Warehouse,`,
+      );
+
+      expect(second.plan).toMatchObject({
+        added: [],
+        changed: [],
+        leads: [{ name: "Elena Petrova", team: "North" }],
+        same: 1,
+      });
+
+      await addPeopleFromList({ answers: {}, company, left: [], listId: second.listId });
+
+      await expect(whoLeads()).resolves.toStrictEqual(["Elena Petrova", "Leo Martins"]);
+
+      await undoPeopleFromList({ company, listId: second.listId });
+
+      await expect(snapshot(world)).resolves.toStrictEqual(before);
+    });
+  });
+
   it("has who leads a team lead it once everybody on a long list is in", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);

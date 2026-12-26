@@ -218,7 +218,7 @@ export async function addLot(
 
   const db = systemDb(tx, organizationId);
   const { today } = await readToday(db, now);
-  const leads = await addLeads(db, { people: agreed.add, today });
+  const leads = await addLeads(db, { leads: agreed.leads, today });
 
   await giveAndTell(tx, {
     now,

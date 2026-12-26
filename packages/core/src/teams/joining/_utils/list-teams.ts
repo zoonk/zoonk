@@ -102,28 +102,14 @@ export async function addToTeams(
  */
 export async function addLeads(
   db: SystemDb,
-  {
-    people,
-    today,
-  }: {
-    people: readonly {
-      leads: readonly { lead: string; team: string }[];
-      teams: readonly string[];
-    }[];
-    today: Date;
-  },
+  { leads, today }: { leads: readonly { lead: string; team: string }[]; today: Date },
 ): Promise<{ joined: Member[]; promoted: Member[] }> {
-  // Of a team somebody took out before adding, nobody leads it either.
-  const written = people.flatMap(({ leads, teams }) =>
-    leads.filter(({ team }) => teams.includes(team)),
-  );
-
-  const leadOf = await findLeads(db, [...new Set(written.map(({ lead }) => lead))]);
+  const leadOf = await findLeads(db, [...new Set(leads.map(({ lead }) => lead))]);
 
   const { idOf } = await findTeams(db, []);
 
   const wanted = new Map(
-    written
+    leads
       .map(({ lead, team }) => ({
         groupId: idOf.get(normalizeHeader(team)),
         personId: leadOf.get(lead),

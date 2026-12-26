@@ -7507,6 +7507,12 @@ msgctxt "wGLOqd"
 msgid "In more than one team: {people}"
 msgstr "Birden fazla ekipte olanlar: {people}"
 
+#. On a list of people read from a file that has each person's manager. {people} is each manager with the team they lead from now on, such as “Ana Reis (Support)”.
+#: src/components/people/list-notes.tsx
+msgctxt "BQuCcw"
+msgid "Leading a team: {people}"
+msgstr ""
+
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"

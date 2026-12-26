@@ -9,6 +9,7 @@ import { type KnownPerson } from "./find-change";
 import { planList } from "./plan-list";
 import { readDropped, readPeopleSheets } from "./read-people-sheets";
 import { type ReadSheets, readFileRows, readPastedRows } from "./read-rows";
+import { isTime, isUnnamedSheet } from "./sheet-name";
 
 /** A Saturday. */
 const TODAY = new Date("2026-12-26");
@@ -77,6 +78,34 @@ Lee;Marcus;marcus@finch.example;Support;Leo Martins;
 Lee;Marcus;marcus@finch.example;Shops;Leo Martins;
 Total;4;;;;
 `;
+
+/** Two lines of one name, on one tab with a column of teams, and on a tab for each team. */
+async function planBothWays(columns: string, [first, second]: [string, string]) {
+  const oneTab = await readList(
+    `Name,Team,${columns}\nSam Lee,North,${first}\nSam Lee,South,${second}`,
+  );
+
+  const twoTabs = readDropped(
+    await openTabs(
+      [first, second].map((said, at) => ({
+        name: at === 0 ? "North" : "South",
+        rows: [
+          ["Name", ...columns.split(",")],
+          ["Sam Lee", ...said.split(",")],
+          [`Ana ${at === 0 ? "Dias" : "Reis"}`],
+        ],
+      })),
+    ),
+    { country: "US", known: [], today: TODAY },
+  );
+
+  return [oneTab, twoTabs.listed].map((listed) => {
+    const { added, doubts } = planList({ known: [], listed });
+    const sams = added.filter(({ name }) => name === "Sam Lee");
+
+    return { asks: doubts.map(({ isLikely }) => isLikely), teams: sams.map(({ teams }) => teams) };
+  });
+}
 
 describe("reading a list of people", () => {
   it("keeps one line about one person whole, and cuts one with many names", async () => {
@@ -160,6 +189,7 @@ describe("reading a list of people", () => {
       name: "Nina Park",
       notDay: null,
       number: null,
+      phone: null,
       place: null,
       row: 0,
       sheet: null,
@@ -386,7 +416,7 @@ describe("reading a list of people", () => {
     expect(person).toMatchObject({ firstDay: day, teams: [] });
   });
 
-  it("joins one person of two sheets, and says which sheet each came from", () => {
+  it("says which sheet each line came from, and puts one person of two sheets in both teams", () => {
     const listed = readPeopleSheets(
       [
         {
@@ -416,12 +446,24 @@ describe("reading a list of people", () => {
     expect(
       listed.map(({ email, name, sheet, teams: [team = null] }) => [name, email, team, sheet]),
     ).toStrictEqual([
-      ["Nina Park", "nina@a.example", "Cooks", "Shop"],
-      ["Leo Martins", null, null, "Shop"],
-      ["Bo Li", null, null, "Shop"],
-      ["Bo Li", null, null, "Shop"],
+      ["Nina Park", "nina@a.example", "Shop", "Shop"],
+      ["Leo Martins", null, "Shop", "Shop"],
+      ["Bo Li", null, "Shop", "Shop"],
+      ["Bo Li", null, "Shop", "Shop"],
+      ["Nina Park", null, "Cooks", "Kitchen"],
       ["Ada Cole", null, "Cooks", "Kitchen"],
       ["Bo Li", null, "Cooks", "Kitchen"],
+    ]);
+
+    const { added, doubts } = planList({ known: [], listed });
+
+    expect(doubts).toStrictEqual([]);
+
+    expect(added.map(({ name, teams }) => [name, teams])).toStrictEqual([
+      ["Nina Park", ["Shop", "Cooks"]],
+      ["Leo Martins", ["Shop"]],
+      ["Bo Li", ["Shop", "Cooks"]],
+      ["Ada Cole", ["Cooks"]],
     ]);
   });
 
@@ -562,11 +604,12 @@ describe("reading a list of people", () => {
       ["Bruna Reis", "Boa Vista - Recepção"],
       ["Caio Melo", "Boa Vista - Recepção"],
       ["Davi Rocha", "Olinda - Triagem"],
+      ["Bruna Reis", "Olinda - Triagem"],
       ["Edu Prado", null],
       ["Fabi Nunes", null],
     ]);
 
-    // One sheet of people says nothing of their teams, and neither does the same list for each month.
+    // One sheet of people says nothing of their teams, and neither does a month or the same people on every tab.
     await expect(teamsOf([tab("Equipe 2026", ["Bruna Reis"])])).resolves.toStrictEqual([
       ["Bruna Reis", null],
     ]);
@@ -574,12 +617,85 @@ describe("reading a list of people", () => {
     await expect(
       teamsOf([
         tab("Janeiro", ["Bruna Reis", "Caio Melo"]),
-        tab("Fevereiro", ["Bruna Reis", "Caio Melo"]),
+        tab("Fevereiro", ["Bruna Reis", "Davi Rocha"]),
       ]),
     ).resolves.toStrictEqual([
       ["Bruna Reis", null],
       ["Caio Melo", null],
+      ["Bruna Reis", null],
+      ["Davi Rocha", null],
     ]);
+
+    await expect(
+      teamsOf([
+        tab("Boa Vista", ["Ana Dias", "Bia Lima", "Caio Melo", "Davi Rocha", "Edu Prado"]),
+        tab("Olinda", ["Ana Dias", "Bia Lima", "Caio Melo", "Davi Rocha", "Fabi Nunes"]),
+      ]).then((people) => people.map(([, team]) => team)),
+    ).resolves.toStrictEqual([
+      ...Array.from({ length: 5 }, () => "Boa Vista"),
+      ...Array.from({ length: 5 }, () => "Olinda"),
+    ]);
+
+    await expect(
+      teamsOf([
+        tab("Férias", ["Bruna Reis", "Caio Melo"]),
+        tab("Ponto", ["Caio Melo", "Bruna Reis"]),
+      ]),
+    ).resolves.toStrictEqual([
+      ["Bruna Reis", null],
+      ["Caio Melo", null],
+      ["Caio Melo", null],
+      ["Bruna Reis", null],
+    ]);
+  });
+
+  it("knows a tab that says a time, in our ten languages, from one that says a team", () => {
+    const times = [
+      "Janeiro",
+      "Januar 2026",
+      "Jan 26",
+      "enero de 2026",
+      "Février",
+      "2025-2026",
+      "2026-01",
+      "01.02.2026",
+      "März",
+      "gennaio 2026",
+      "Ocak 2026",
+      "styczeń",
+      "stycznia 2026",
+      "1月",
+      "2026年1月",
+      "2026년 1월",
+      "Q1",
+      "Q3 2026",
+      "T2",
+      "3º trimestre",
+      "1er trimestre 2026",
+      "2. Quartal",
+      "IV kwartał",
+      "1. çeyrek",
+      "第1四半期",
+      "1분기",
+    ];
+
+    const teams = [
+      "Boa Vista - Recepção",
+      "Olinda",
+      "Loja 2",
+      "Shop 114",
+      "Team May",
+      "Lager",
+      "営業部",
+      "A1",
+    ];
+
+    expect(times.filter((name) => !isTime(name))).toStrictEqual([]);
+    expect(teams.filter((name) => isTime(name) || isUnnamedSheet(name))).toStrictEqual([]);
+
+    expect(
+      ["Planilha1", "Tabelle1", "Sheet1 (2)", "2026"].every((name) => isUnnamedSheet(name)),
+    ).toBe(true);
   });
 
   it("lets whoever leads one of somebody's teams lead that one alone", async () => {
@@ -594,46 +710,58 @@ describe("reading a list of people", () => {
       today: TODAY,
     });
 
-    expect(planList({ known: [], listed }).added.slice(0, 1)).toMatchObject([
-      {
-        leads: [
-          { lead: "Ana Reis", team: "Boa Vista" },
-          { lead: "Bia Lima", team: "Olinda" },
-        ],
-        name: "Sérgio Melo",
-        teams: ["Boa Vista", "Olinda"],
-      },
+    const managers = [
+      known({ id: "ana", name: "Ana Reis" }),
+      known({ id: "bia", name: "Bia Lima" }),
+    ];
+
+    const plan = planList({ known: managers, listed });
+
+    expect(plan.added[0]).toMatchObject({ name: "Sérgio Melo", teams: ["Boa Vista", "Olinda"] });
+
+    expect(plan.leads).toMatchObject([
+      { lead: "Ana Reis", team: "Boa Vista" },
+      { lead: "Bia Lima", team: "Olinda" },
     ]);
   });
 
-  it("puts somebody on two tabs, or on two lines, in both teams", async () => {
-    const onTabs = readDropped(
-      await openTabs([
-        tab("Boa Vista", ["Sérgio Melo", "Ana Dias", "Bia Lima", "Caio Reis"]),
-        tab("Olinda", ["Sérgio Melo", "Davi Nunes", "Eva Prado", "Gil Rocha"]),
-      ]),
-      { country: "BR", known: [], today: TODAY },
+  it("takes two lines of one name for one person only when nothing disagrees, on one tab as on two", async () => {
+    const isOne = { asks: [], teams: [["North", "South"]] };
+    const isAsked = { asks: [false], teams: [["North"], ["South"]] };
+
+    const cases: [string, [string, string], typeof isOne | typeof isAsked][] = [
+      ["Email", ["", ""], isOne],
+      ["Email", ["sam@a.example", ""], isOne],
+      ["Email", ["sam@a.example", "sam@a.example"], isOne],
+      ["Start date", ["2026-02-01", "2026-02-01"], isOne],
+      ["Phone", ["+1 415 555 0134", "415-555-0134"], isOne],
+      ["Email,Start date", ["sam@a.example,2026-02-01", "sam@a.example,2026-06-01"], isOne],
+      ["Email", ["sam@a.example", "lee@a.example"], isAsked],
+      ["Start date", ["2026-02-01", "2026-06-01"], isAsked],
+      ["Employee ID", ["1041", "1042"], isAsked],
+      ["Phone", ["415-555-0134", "415-555-0177"], isAsked],
+      ["Email,Start date", ["sam@a.example,2026-02-01", ",2026-06-01"], isAsked],
+    ];
+
+    const plans = await Promise.all(cases.map(([columns, said]) => planBothWays(columns, said)));
+
+    expect(plans).toStrictEqual(cases.map((one) => [one[2], one[2]]));
+  });
+
+  it("asks about a line that could be either of two people, whichever comes first", async () => {
+    const lines = ["Sam Lee,North,2026-02-01", "Sam Lee,South,", "Sam Lee,West,2026-06-01"];
+    const orders = [lines, lines.toReversed(), [lines[1], lines[0], lines[2]]];
+
+    const plans = await Promise.all(
+      orders.map(async (order) => {
+        const listed = await readList(["Name,Team,Start date", ...order].join("\n"));
+        const { added, doubts } = planList({ known: [], listed });
+
+        return [added.length, doubts.map(({ isLikely }) => isLikely)];
+      }),
     );
 
-    expect(onTabs.listed.filter(({ name }) => name === "Sérgio Melo")).toMatchObject([
-      { teams: ["Boa Vista", "Olinda"] },
-    ]);
-
-    const listed = await readList(
-      "Name,Team\nSam Okafor,Kitchen\nAna Dias,Kitchen\nSam Okafor,Counter",
-    );
-
-    const { doubts } = planList({ known: [], listed });
-
-    // Nothing tells the two lines apart, so the page starts with a yes.
-    expect(doubts).toMatchObject([{ into: 0, isLikely: true, row: 2 }]);
-
-    const answers = Object.fromEntries(doubts.map(({ id }) => [id, true]));
-
-    expect(planList({ answers, known: [], listed }).added).toMatchObject([
-      { name: "Sam Okafor", teams: ["Kitchen", "Counter"] },
-      { name: "Ana Dias" },
-    ]);
+    expect(plans).toStrictEqual(orders.map(() => [3, [false, false]]));
   });
 
   it("goes by a column of teams when there is one, whatever the tabs are called", async () => {
@@ -750,7 +878,7 @@ describe("what a list would do", () => {
     ]);
   });
 
-  it("keeps apart two people with one name and an email each, and one email for two names asks", async () => {
+  it("asks about one name with an email each, and about one email for two names", async () => {
     const two = await readList(
       "Name,Email\nMaria Silva,maria1@a.example\nMaria Silva,maria2@a.example\nShop One,shop@a.example\nShop Two,shop@a.example",
     );
@@ -760,7 +888,8 @@ describe("what a list would do", () => {
     expect(plan.added).toHaveLength(4);
 
     expect(plan.doubts).toMatchObject([
-      { first: { name: "Shop One" }, second: { name: "Shop Two" } },
+      { first: { name: "Maria Silva" }, isLikely: false, second: { name: "Maria Silva" } },
+      { first: { name: "Shop One" }, isLikely: false, second: { name: "Shop Two" } },
     ]);
 
     expect(plan.added.map(({ email }) => email)).toStrictEqual([
@@ -967,9 +1096,10 @@ describe("what a list would do", () => {
     );
 
     const plan = planList({ known: team, listed });
-    const [doubt] = plan.doubts;
+    const [, doubt] = plan.doubts;
 
     expect(plan.doubts).toMatchObject([
+      { first: { email: "maria@finch.example" }, second: { email: "maria2@finch.example" } },
       { first: { email: "ivy@finch.example" }, second: { email: "ivy@home.example" } },
     ]);
 
@@ -995,6 +1125,7 @@ describe("what a list would do", () => {
         name,
         notDay: null,
         number: null,
+        phone: null,
         place: null,
         row,
         sheet: null,

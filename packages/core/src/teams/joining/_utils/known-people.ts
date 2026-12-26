@@ -30,15 +30,26 @@ async function readKnown(db: PeopleDb, { role }: Pick<TeamsActor, "role">): Prom
 }
 
 async function readWhatsThere(db: PeopleDb, actor: Pick<TeamsActor, "role">) {
-  const [known, groups] = await Promise.all([
+  const [known, groups, leading] = await Promise.all([
     readKnown(db, actor),
     db.query.teamsGroups.findMany({
       columns: { name: true },
       orderBy: (row) => [asc(row.name), asc(row.id)],
     }),
+    db.query.teamsGroupPeople.findMany({
+      where: { leads: true, person: { leftOn: { isNull: true } } },
+      with: {
+        group: { columns: { name: true } },
+        person: { columns: { email: true, name: true } },
+      },
+    }),
   ]);
 
-  return { known, teams: groups.map(({ name }) => name) };
+  return {
+    known,
+    leading: leading.map(({ group, person }) => ({ ...person, team: group.name })),
+    teams: groups.map(({ name }) => name),
+  };
 }
 
 /** One nobody has added yet, beside who's there already. */

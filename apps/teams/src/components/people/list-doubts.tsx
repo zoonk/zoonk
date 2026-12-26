@@ -11,13 +11,34 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { useNames } from "./use-names";
+import { useStartWords } from "./use-start-words";
 
-type Side = { email: string | null; name: string; team: string | null };
+type Side = {
+  email: string | null;
+  firstDay: string | null;
+  name: string;
+  number: string | null;
+  phone: string | null;
+  team: string | null;
+};
 
-function toWords({ email, name, team }: Side, other: Side): string {
-  const isByEmail = email !== null && other.email !== null && email !== other.email;
-  const detail = isByEmail ? email : team;
-  return detail ? `${name}, ${detail}` : name;
+const areTwo = (one: string | null, other: string | null) =>
+  one !== null && other !== null && one !== other;
+
+/** What tells them apart, or else their team. */
+function useSideWords(): (side: Side, other: Side) => string {
+  const toStart = useStartWords();
+
+  return ({ email, firstDay, name, number, phone, team }, other) => {
+    const apart = [
+      areTwo(email, other.email) ? email : null,
+      areTwo(number, other.number) ? number : null,
+      areTwo(phone, other.phone) ? phone : null,
+      areTwo(firstDay, other.firstDay) ? toStart(firstDay) : null,
+    ].filter(Boolean);
+
+    return [name, ...(apart.length > 0 ? apart : [team])].filter(Boolean).join(", ");
+  };
 }
 
 type Doubt = { first: string; id: string; second: string };
@@ -73,6 +94,7 @@ export function ListDoubts({
 }) {
   const t = useExtracted();
   const toNames = useNames();
+  const toWords = useSideWords();
 
   return (
     <>

@@ -32,6 +32,8 @@ function listMonthWords(): (readonly [word: string, month: number])[] {
   ).filter(([word]) => word.length >= SHORTEST_MONTH);
 }
 
+const ANY_MONTH: ReadonlySet<string> = new Set(listMonthWords().map(([word]) => word));
+
 /** Less a word that means one month in one of our languages and another in the next. */
 const MONTH_BY_WORD: ReadonlyMap<string, number> = new Map(
   [...Map.groupBy(listMonthWords(), ([word]) => word)].flatMap(([word, uses]) => {
@@ -50,6 +52,11 @@ export function findMonth(text: string): number | null {
 
   const [month] = months;
   return months.size === 1 ? (month ?? null) : null;
+}
+
+/** Also one that means another month in the next language: which one doesn't matter here. */
+export function isMonthWord(word: string): boolean {
+  return ANY_MONTH.has(toPlain(word));
 }
 
 export function hasMonth(text: string): boolean {

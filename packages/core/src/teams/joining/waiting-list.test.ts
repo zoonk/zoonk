@@ -7,15 +7,34 @@ import { readPeopleList } from "./people-list";
 /** Somebody already there, and the line that may be them. */
 const unsure = (
   { id, name }: { id: string; name: string },
-  { email, listed, row }: { email: string | null; listed: string; row: number },
+  {
+    email,
+    firstDay = null,
+    listed,
+    number = null,
+    row,
+  }: {
+    email: string | null;
+    firstDay?: string | null;
+    listed: string;
+    number?: string | null;
+    row: number;
+  },
 ) => ({
-  first: { email: `${name.toLowerCase().replace(" ", ".")}@finch.example`, name, team: "Support" },
+  first: {
+    email: `${name.toLowerCase().replace(" ", ".")}@finch.example`,
+    firstDay: "2026-03-02",
+    name,
+    number: null,
+    phone: null,
+    team: "Support",
+  },
   id: `${id}-${row}`,
   into: null,
   isLikely: false,
   knownId: id,
   row,
-  second: { email, name: listed, team: "Support" },
+  second: { email, firstDay, name: listed, number, phone: null, team: "Support" },
 });
 
 describe("a list nobody added yet", () => {
@@ -74,8 +93,22 @@ describe("a list nobody added yet", () => {
           sheet: "Days",
           teams: ["Support"],
         },
-        { email: null, firstDay: null, name: "Ida Bloom", row: 7, sheet: "Nights", teams: [] },
-        { email: null, firstDay: null, name: "Ida Bloom", row: 8, sheet: "Nights", teams: [] },
+        {
+          email: null,
+          firstDay: "2099-01-08",
+          name: "Ida Bloom",
+          row: 7,
+          sheet: "Nights",
+          teams: ["Nights"],
+        },
+        {
+          email: null,
+          firstDay: "2099-01-15",
+          name: "Ida Bloom",
+          row: 8,
+          sheet: "Nights",
+          teams: ["Nights"],
+        },
       ],
       changed: [
         {
@@ -99,22 +132,50 @@ describe("a list nobody added yet", () => {
       ],
       doubts: [
         {
-          first: { email: null, name: "Ida Bloom", team: null },
+          first: {
+            email: null,
+            firstDay: "2099-01-08",
+            name: "Ida Bloom",
+            number: "2101",
+            phone: "6075550134",
+            team: "Nights",
+          },
           id: "7-8",
           into: 7,
           isLikely: false,
           knownId: null,
           row: 8,
-          second: { email: null, name: "Ida Bloom", team: null },
+          second: {
+            email: null,
+            firstDay: "2099-01-15",
+            name: "Ida Bloom",
+            number: "2102",
+            phone: "6075550177",
+            team: "Nights",
+          },
         },
         {
-          first: { email: "elena.petrova@finch.example", name: "Elena Petrova", team: "Warehouse" },
+          first: {
+            email: "elena.petrova@finch.example",
+            firstDay: "2026-03-02",
+            name: "Elena Petrova",
+            number: null,
+            phone: null,
+            team: "Warehouse",
+          },
           id: `${elena.id}-1`,
           into: null,
           isLikely: false,
           knownId: elena.id,
           row: 1,
-          second: { email: null, name: "Elena Petrov", team: "Warehouses" },
+          second: {
+            email: null,
+            firstDay: null,
+            name: "Elena Petrov",
+            number: null,
+            phone: null,
+            team: "Warehouses",
+          },
         },
         unsure({ id: nina.id, name: "Nina Park" }, { email: null, listed: "Nin Park", row: 3 }),
         unsure(
@@ -123,17 +184,25 @@ describe("a list nobody added yet", () => {
         ),
         unsure(
           { id: marcus.id, name: "Marcus Lee" },
-          { email: "marcus@finch.example", listed: "Marcus Lee", row: 6 },
+          {
+            email: "marcus@finch.example",
+            firstDay: "2099-01-08",
+            listed: "Marcus Lee",
+            number: "1057",
+            row: 6,
+          },
         ),
       ],
       fileName: "people.csv",
       id: sent.listId,
       isFirst: false,
+      leads: [{ lead: "Hugo Silva", lines: ["7"], name: "Hugo Silva", team: "Nights" }],
       missing: [{ id: noah.id, name: "Noah Fischer" }],
       mistyped: [],
       newTeams: [
         { id: "new:night shift", lines: ["0"], name: "Night shift" },
         { id: "new:warehouses", lines: ["1"], name: "Warehouses" },
+        { id: "new:nights", lines: ["7", "8"], name: "Nights" },
       ],
       same: 0,
       teamDoubts: [
@@ -145,7 +214,7 @@ describe("a list nobody added yet", () => {
         },
       ],
       unread: {
-        columns: ["Birth date"],
+        columns: ["Birth date", "Phone"],
         days: [{ day: "31/02/2099", name: "Elena Petrov" }],
         hasColumns: false,
         words: [],
