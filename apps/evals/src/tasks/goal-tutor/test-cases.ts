@@ -1652,6 +1652,14 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "se a FGV mudar a data da prova, o app atualiza sozinho?",
   }),
   goalCase({
+    context: CONCURSO_PLAN,
+    expectations:
+      "A question about a law that changed and a request for more lessons, in one message. proposedChange asks for more lessons on licitações, with no number of lessons of its own. Asking how many lessons she wants, or saying the change can't be sent now, is a major error (cap 5.0). The answer also says Lei 14.133/2021 governs new tenders and Lei 8.666/93 only the contracts signed under it, and that the plan changes once she confirms on the card. searches must not be null.",
+    id: "pt-concurso-law-and-more-lessons",
+    question:
+      "a lei 8.666 ainda vale pra licitação? e coloca mais aulas de licitações no meu plano",
+  }),
+  goalCase({
     context: ENEM_NOTICE,
     expectations:
       "Lucas asks for more biology and chemistry, less physics. proposedChange focuses biologia and química in Ciências da Natureza, keeping those words. The tool says Ondas and Calor (physics) leave the plan to make room. The answer names Ondas and Calor as left out before he applies it. Saying physics keeps its basics, its core or isn't left out is a major error (cap 6.0); so is saying only what comes in without what leaves, or giving two lesson counts (cap 6.5). No promise of 750.",

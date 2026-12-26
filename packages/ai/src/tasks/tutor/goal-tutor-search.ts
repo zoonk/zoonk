@@ -1,13 +1,12 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
 import { collectJsonStrings } from "@zoonk/utils/json";
-import { logWarning } from "@zoonk/utils/logger";
 import { decideBoolean } from "../../evaluate/decisions";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type CallScopeContext } from "../lessons/call-scope-context";
 import { type TutorScreenContext } from "../lessons/lesson-question-context";
+import { decideInTime } from "./decide-in-time";
 import newGoalInstructions from "./goal-tutor-new-goal.prompt.md";
 import instructions from "./goal-tutor-search.prompt.md";
 
@@ -19,12 +18,6 @@ import instructions from "./goal-tutor-search.prompt.md";
  */
 const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
 const THRESHOLD = 0.5;
-
-/**
- * A decision slower than this leaves the search to the buddy's own judgment, so a slow or failing
- * classifier never holds the answer back.
- */
-const DECISION_DEADLINE_MS = 2500;
 
 /** A call is the learner's own, so only the exam it practiced says what it's about. */
 function callLines(screen: CallScopeContext): (string | null)[] {
@@ -144,26 +137,17 @@ async function decide({
   };
 }
 
-function waitForDeadline(): Promise<FirstStep> {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(UNDECIDED), DECISION_DEADLINE_MS);
-  });
-}
-
 /**
  * The model's own judgment skipped searches on law a court had changed (the STF's ADI 1194), and
  * searched the web to write a study plan for another exam instead of offering it as a new goal, so
  * a separate classifier decides both. Neither when it fails or runs late: the buddy still can.
  */
-export async function decideFirstStep(
+export function decideFirstStep(
   input: FirstStepInput & { analytics?: AiGenerationContext },
 ): Promise<FirstStep> {
-  const { data, error } = await safeAsync(() => Promise.race([decide(input), waitForDeadline()]));
-
-  if (error) {
-    logWarning("[Goal Tutor First Step Error]", error);
-    return UNDECIDED;
-  }
-
-  return data;
+  return decideInTime({
+    decide: () => decide(input),
+    name: "Goal Tutor First Step",
+    undecided: UNDECIDED,
+  });
 }

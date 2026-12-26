@@ -40,7 +40,7 @@ import { type FirstStep, decideFirstStep } from "./goal-tutor-search";
 import subjectScreenPrompt from "./goal-tutor-subject.prompt.md";
 import { SEARCH_DEADLINE_MS, createSearchWebTool } from "./goal-tutor-web-search";
 import systemPrompt from "./goal-tutor.prompt.md";
-import { type LearnerNeeds, getLearnerNeedsPrompt } from "./learner-needs";
+import { type LearnerNeeds, getLearnerNeedsLines, getLearnerNeedsPrompt } from "./learner-needs";
 import learnerNeedsPrompt from "./learner-needs.prompt.md";
 
 /**
@@ -93,7 +93,14 @@ function createTools(input: GoalTutorInput) {
   const { analytics, contextSnapshot, learnerMemory, learnerNames, links, lookUp } = input;
 
   return {
-    [SEARCH_TOOL]: createSearchWebTool({ analytics, contextSnapshot, learnerMemory, learnerNames }),
+    [SEARCH_TOOL]: createSearchWebTool({
+      analytics,
+      contextSnapshot,
+      earlierMessages: input.priorTurns.flatMap((turn) => [turn.question, turn.answer]),
+      learnerMemory: [...(learnerMemory ?? []), ...getLearnerNeedsLines(input.learnerNeeds)],
+      learnerNames,
+      message: input.question,
+    }),
     ...createCardTools(input),
     [LOOKUP_TOOL]: createLookUpTool({ links, lookUp }),
   };

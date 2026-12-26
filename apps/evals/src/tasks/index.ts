@@ -61,6 +61,7 @@ import { goalConnectionsTask } from "./goal-connections/task";
 import { goalOpeningTask } from "./goal-opening/task";
 import { goalSpecificityTask } from "./goal-specificity/task";
 import { goalTutorNewGoalTask } from "./goal-tutor-new-goal/task";
+import { goalTutorSearchWordsTask } from "./goal-tutor-search-words/task";
 import { goalTutorSearchTask } from "./goal-tutor-search/task";
 import { goalTutorTask } from "./goal-tutor/task";
 import { gradeEssayTask } from "./grade-essay/task";
@@ -309,6 +310,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       questionGeneralityTask,
       goalTutorTask,
       goalTutorSearchTask,
+      goalTutorSearchWordsTask,
       goalTutorNewGoalTask,
     ],
   },

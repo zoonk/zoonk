@@ -70,6 +70,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "goal-specificity": "Splits a goal into shared and personal parts",
   "goal-tutor": "The buddy's answers about a goal and its plan",
   "goal-tutor-search": "Decides whether the buddy must search the web first",
+  "goal-tutor-search-words": "Keeps a learner's personal words out of the buddy's web searches",
   "grade-essay": "Grades an essay on the exam's criteria",
   "grade-reply": "Grades a reply built from word tiles",
   "grade-typed-answer": "Grades a typed or spoken answer",

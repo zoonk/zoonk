@@ -5,6 +5,13 @@ import { ANSWER_DEADLINE_MS } from "./answer-deadline";
 /** A model that sends nothing this long, before its first word or between two, has stalled. */
 const MODEL_SILENCE_MS = 30_000;
 
+/**
+ * OpenAI flags about 1 ordinary question in 100 (a bar exam's attorney fees, a drug ruling), and
+ * answers it when asked again. It says so after the response has started, where the gateway's
+ * fallback models no longer apply.
+ */
+const FLAGGED_PROMPT = "invalid_prompt";
+
 type ToolDeadlines = Record<`${string}Ms`, number>;
 type ToolCallEvent = { toolCall: { toolCallId: string; toolName: string } };
 
@@ -47,6 +54,8 @@ export function createAnswerStream({ task, tools }: { task: string; tools?: Tool
         statusCode: provider?.statusCode,
         task,
       });
+
+      return { retry: provider?.code === FLAGGED_PROMPT && !progress.wroteWords };
     },
     onToolExecutionEnd: ({ toolCall }: ToolCallEvent) => {
       runningTools.delete(toolCall.toolCallId);
@@ -54,6 +63,8 @@ export function createAnswerStream({ task, tools }: { task: string; tools?: Tool
     onToolExecutionStart: ({ toolCall }: ToolCallEvent) => {
       runningTools.set(toolCall.toolCallId, toolCall.toolName);
     },
+    // The SDK reads `retry` from `onError`, once per step, only when this is set.
+    streamRetries: 0,
     timeout: {
       chunkMs: MODEL_SILENCE_MS,
       firstChunkMs: MODEL_SILENCE_MS,

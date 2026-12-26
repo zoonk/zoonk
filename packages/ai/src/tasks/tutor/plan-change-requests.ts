@@ -88,7 +88,9 @@ export const planChangeRequestSchema = z.object({
     .int()
     .positive()
     .nullable()
-    .describe("deepenTopic, reviseDeepening: how many extra lessons, when the learner says"),
+    .describe(
+      "deepenTopic, reviseDeepening: how many extra lessons, only when the learner says; null otherwise, and the app picks how many",
+    ),
   mockCadence: z.enum(MOCK_CADENCES).nullable().describe("setMockCadence"),
   off: z.boolean().nullable().describe("setReview: true leaves the daily review out"),
   start: z.enum(AREA_STARTS).nullable().describe("setAreaStart"),
