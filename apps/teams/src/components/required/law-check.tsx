@@ -73,7 +73,7 @@ function LawRow({
   const wayTaught = useWayTaught();
   const wordsOf = useQuestionWords();
   const work = useWorkWords();
-  const [text] = card.texts;
+  const text = card.texts.find(({ id }) => id === law.textId);
   const [missing] = law.missing;
 
   const turnsOn =

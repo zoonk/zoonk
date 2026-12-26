@@ -188,6 +188,8 @@ const officialTextSchema = z.strictObject({
   articles: z.record(textSchema, textSchema).optional(),
   id: idSchema,
   name: textSchema,
+  /** Whose law it is, on a card of several places. Without one it's for them all. */
+  place: placeSchema.optional(),
   readOn: z.iso.date(),
   title: textSchema,
   url: z.url({ protocol: /^https$/u }),

@@ -1,7 +1,8 @@
-import { type RequirementFacts } from "./applies-to";
+import { type RequirementFacts, decidePlace } from "./applies-to";
 import { listAnswers, listSaid } from "./claims";
 import { listGroups } from "./clocks";
 import { type LawCard, type LawGroup, type RequirementCondition } from "./requirement-contract";
+import { listLawTexts } from "./requirements";
 
 type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
 
@@ -16,6 +17,8 @@ export type LawRules = {
   keepFor: Places;
   keeps: Places;
   online: Places;
+  /** The ids of those to open, the main one first. */
+  texts: string[];
 };
 
 type Pick = (claim: readonly Clause[], togetherOr: "all" | "first") => Places;
@@ -43,7 +46,10 @@ function toGroupRules(group: LawGroup, pick: Pick): GroupRules {
   };
 }
 
-function toRules(card: LawCard, { groups, pick }: { groups: LawGroup[]; pick: Pick }): LawRules {
+function toRules(
+  card: LawCard,
+  { groups, pick, texts }: { groups: LawGroup[]; pick: Pick; texts: string[] },
+): LawRules {
   return {
     before: pick(card.before, "all"),
     cost: pick(card.cost, "all"),
@@ -51,7 +57,15 @@ function toRules(card: LawCard, { groups, pick }: { groups: LawGroup[]; pick: Pi
     keepFor: pick(card.proof.keepFor, "all"),
     keeps: pick(card.proof.keeps, "all"),
     online: pick(card.online, "first"),
+    texts,
   };
+}
+
+/** Without those of other places, so nobody in Delaware is sent to the law of Connecticut. */
+export function listTextsHere(card: LawCard, facts: RequirementFacts): string[] {
+  const texts = listLawTexts(card);
+  const here = texts.filter(({ place }) => !place || decidePlace([place], facts.place) !== false);
+  return (here.length > 0 ? here : texts).map(({ id }) => id);
 }
 
 export function listRules(card: LawCard, facts: RequirementFacts): LawRules {
@@ -60,12 +74,17 @@ export function listRules(card: LawCard, facts: RequirementFacts): LawRules {
   return toRules(card, {
     groups: groups.length > 0 ? groups : card.groups.slice(0, 1),
     pick: pickFor(facts),
+    texts: listTextsHere(card, facts),
   });
 }
 
 /** For a page that isn't about one company. */
 export function listEveryRule(card: LawCard): LawRules {
-  return toRules(card, { groups: card.groups, pick: (claim) => [...claim.keys()] });
+  return toRules(card, {
+    groups: card.groups,
+    pick: (claim) => [...claim.keys()],
+    texts: listLawTexts(card).map(({ id }) => id),
+  });
 }
 
 type Source = LawGroup["from"][number];

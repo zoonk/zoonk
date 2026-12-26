@@ -47,7 +47,11 @@ export function LawFacts({
   const locale = useAppLocale();
   const format = useFormatter();
   const languages = useLanguages(card);
-  const [text, ...others] = listLawTexts(card);
+
+  const [text, ...others] = listLawTexts(card).filter(
+    ({ id }) => !rules || rules.texts.includes(id),
+  );
+
   const isoDate = text?.readOn ?? "";
 
   const facts: Fact[] = [
@@ -117,7 +121,7 @@ export function LawFacts({
           </a>
         ))}
       </div>
-      <LawQuotes card={card} />
+      <LawQuotes card={card} texts={rules?.texts} />
     </aside>
   );
 }

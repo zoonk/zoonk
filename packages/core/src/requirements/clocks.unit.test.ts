@@ -5,6 +5,7 @@ import { getClock, listGroups } from "./clocks";
 import { getNextLawQuestion, listCompanyLaws } from "./company-laws";
 import { ACTIVITIES, type Activity } from "./requirement-contract";
 import { findLawCard } from "./requirements";
+import { listTextsHere } from "./rules";
 
 function findCard(id: string) {
   const card = findLawCard(id);
@@ -159,6 +160,12 @@ describe("New York City’s own rules", () => {
     expect(decideReach(card, { ...cafe, place: { ...place, notIn: ["New York"] } }).reaches).toBe(
       "no",
     );
+  });
+
+  it("opens the city’s own text, and not another state’s", () => {
+    const there = { ...cafe, place: { ...place, city: "New York" } };
+
+    expect(listTextsHere(card, there)[0]).toBe("nyc-health-code-81");
   });
 
   it("takes the place of what we couldn’t say of the state", () => {

@@ -20,4 +20,5 @@ export const rulesSchema = z.object({
   keepFor: placesSchema,
   keeps: placesSchema,
   online: placesSchema,
+  texts: z.array(z.string()),
 }) satisfies z.ZodType<LawRules>;

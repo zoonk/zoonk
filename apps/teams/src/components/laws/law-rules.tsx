@@ -40,7 +40,8 @@ function toRow<One extends Clause>({
     isDate: isDate && said.length > 0,
     isRead: clauses.every(({ kind }) => kind !== "notRead") || said.length > 0,
     name,
-    told: say(shown),
+    // With one answer, it's the reader's own: “Connecticut” on every line would tell a company there nothing.
+    told: say(shown).map((one) => (clauses.length === 1 ? { ...one, condition: "" } : one)),
     unread,
   };
 }

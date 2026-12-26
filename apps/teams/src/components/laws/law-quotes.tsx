@@ -4,13 +4,13 @@ import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { useExtracted } from "next-intl";
 
 /** The words of each article we stand on, for whoever wants to check us without opening the whole law. */
-export function LawQuotes({ card }: { card: LawCard }) {
+export function LawQuotes({ card, texts: only }: { card: LawCard; texts?: readonly string[] }) {
   const t = useExtracted();
   const cited = new Set(listSources(card).map(({ article, text }) => `${text}:${article}`));
 
   const texts = card.texts.flatMap(({ articles = {}, id, name, url }) => {
     const quotes = Object.entries(articles).filter(([article]) => cited.has(`${id}:${article}`));
-    return quotes.length > 0 ? [{ id, name, quotes, url }] : [];
+    return quotes.length > 0 && (!only || only.includes(id)) ? [{ id, name, quotes, url }] : [];
   });
 
   return (

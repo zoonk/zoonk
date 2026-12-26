@@ -19,6 +19,7 @@ import {
   type LawCard,
   isActivity,
 } from "../../requirements/requirement-contract";
+import { listTextsHere } from "../../requirements/rules";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { companyFactsSchema } from "../company/company-facts";
 import { getCompanyDay } from "./_utils/today";
@@ -94,6 +95,8 @@ export const readLawList = defineTeamsRead({
         /** The day it starts, while that's ahead. */
         startsOn: z.iso.date().nullable(),
         taught: wayHereSchema,
+        /** The one to open, among the card's texts. */
+        textId: z.string().nullable(),
         trainingId: uuidSchema().nullable(),
       }),
     ),
@@ -132,6 +135,7 @@ export const readLawList = defineTeamsRead({
         missing: [...missing],
         startsOn: since && since > today ? since : null,
         taught: getWayHere(card, { facts, ours }),
+        textId: listTextsHere(card, facts)[0] ?? null,
         trainingId: byCard.get(card.id) ?? null,
       })),
       place: company,
