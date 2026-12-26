@@ -1399,9 +1399,9 @@ msgctxt "A-vbX9"
 msgid "{name} is showing you a practice"
 msgstr "{name} quer te mostrar uma conversa de treino"
 
-#. Ends a list of names in an email, such as “Ana, Bo and 3 more”.
+#. [more-people] Ends a list of names in an email, such as “Ana, Bo and 3 more”.
 #: src/lib/teams/to-teach-words.ts
-msgctxt "_DUZki"
+msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr ""
 
