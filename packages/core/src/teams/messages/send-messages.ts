@@ -37,12 +37,17 @@ export type TeamsEmail = {
   };
 }[TeamsMessageKind];
 
-export async function listDueMessages(now: Date): Promise<string[]> {
+/** Of every company, or of one. */
+export async function listDueMessages(now: Date, organizationId?: string): Promise<string[]> {
   const due = await everyCompanyDb(db).query.teamsMessages.findMany({
     columns: { id: true },
     limit: MOST_AT_ONCE,
     orderBy: (row) => [asc(row.notBefore), asc(row.id)],
-    where: { notBefore: { lte: now }, sentAt: { isNull: true } },
+    where: {
+      notBefore: { lte: now },
+      sentAt: { isNull: true },
+      ...(organizationId && { organizationId }),
+    },
   });
 
   return due.map(({ id }) => id);
@@ -159,7 +164,7 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
       return drop(client, id);
     }
 
-    const moment = getMessageMoment(person, now);
+    const moment = getMessageMoment(person, { after: now, kind });
 
     if (!moment || moment > now) {
       return postpone(client, id, moment ?? new Date(now.getTime() + MS_PER_DAY));

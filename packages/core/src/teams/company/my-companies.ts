@@ -8,6 +8,7 @@ import { getSession } from "../../users/get-session";
 import { isSessionOpen } from "../../users/is-session-open";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { stillHere } from "../access/still-here";
+import { wasTold } from "../joining/_utils/was-told";
 import { getNoticeVersion } from "../settings/notice-version";
 
 export type MyCompany = {
@@ -25,7 +26,11 @@ export type MyCompany = {
 };
 
 /** `yes`: somebody there has to say it. `day`: their first one is ahead. `plan`: the company isn't set up yet. */
-type WaitsFor = { day: Date; for: "day" } | { for: "plan" | "yes" };
+type WaitsFor =
+  | { day: Date; for: "day" }
+  | { for: "plan" }
+  /** `isTold`: a message about them left. */
+  | { for: "yes"; isTold: boolean };
 
 export type MyCompanies = {
   account: { email: string; image: string | null; name: string };
@@ -41,12 +46,17 @@ export type MyCompanies = {
 };
 
 /** Their first day too, until our job lets them in that morning: the company is set up, for all they know. */
-function whatFor(
-  { approvedAt, firstDay }: Pick<TeamsPerson, "approvedAt" | "firstDay">,
+async function whatFor(
+  {
+    approvedAt,
+    createdAt,
+    firstDay,
+    organizationId,
+  }: Pick<TeamsPerson, "approvedAt" | "createdAt" | "firstDay" | "organizationId">,
   timeZone: string,
-): WaitsFor {
+): Promise<WaitsFor> {
   if (!approvedAt) {
-    return { for: "yes" };
+    return { for: "yes", isTold: await wasTold({ askedAt: createdAt, organizationId }) };
   }
 
   const today = getDateInTimeZone({ date: new Date(), timeZone });
@@ -130,15 +140,17 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
         personName,
         role,
       })),
-    waiting: sorted
-      .filter((person) => !isIn(person))
-      .map((person) => ({
-        color: person.company.color,
-        id: person.look.id,
-        logo: person.look.logo,
-        name: person.look.name,
-        waitsFor: whatFor(person, person.company.timeZone),
-      })),
+    waiting: await Promise.all(
+      sorted
+        .filter((person) => !isIn(person))
+        .map(async (person) => ({
+          color: person.company.color,
+          id: person.look.id,
+          logo: person.look.logo,
+          name: person.look.name,
+          waitsFor: await whatFor(person, person.company.timeZone),
+        })),
+    ),
   };
 }
 

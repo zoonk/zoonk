@@ -39,9 +39,15 @@ export function readClock({ company, groups, timeZone }: Omit<Clock, "awayFrom" 
   };
 }
 
-export function getMessageMoment(person: Clock, after: Date): Date | null {
+/** Somebody is at the door while it waits. */
+const AT_ANY_HOUR: ReadonlySet<string> = new Set<TeamsMessageKind>(["asked"]);
+
+export function getMessageMoment(
+  person: Clock,
+  { after, kind }: { after: Date; kind: string },
+): Date | null {
   const { hours, timeZone } = readClock(person);
-  const moment = getWorkingMoment({ after, hours, timeZone });
+  const moment = AT_ANY_HOUR.has(kind) ? after : getWorkingMoment({ after, hours, timeZone });
   const day = getDateInTimeZone({ date: moment, timeZone });
   const { awayFrom, awayUntil } = person;
 
@@ -70,7 +76,7 @@ type Owed = {
 
 /**
  * The only way a message leaves. It's owed in the write that caused it, waits for the working hours of the
- * person's own time zone, and is read again when it leaves: who left, is away or has nothing to hear anymore
+ * person's own time zone unless its kind can't wait, and is read again when it leaves: who left, is away or has nothing to hear anymore
  * gets nothing. Everybody in `personIds` works at one company.
  */
 export async function oweMessages(
@@ -99,7 +105,7 @@ export async function oweMessages(
   }
 
   const owed = people.map((person) => {
-    const moment = getMessageMoment(person, notBefore) ?? notBefore;
+    const moment = getMessageMoment(person, { after: notBefore, kind }) ?? notBefore;
     const { timeZone } = readClock(person);
 
     return {

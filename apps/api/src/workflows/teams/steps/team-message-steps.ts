@@ -47,7 +47,7 @@ export async function letPeopleInStep(): Promise<number> {
   return opened.reduce((total, one) => total + one, 0);
 }
 
-export async function listDueMessagesStep(): Promise<string[]> {
+export async function listDueMessagesStep(organizationId?: string): Promise<string[]> {
   "use step";
-  return listDueMessages(new Date());
+  return listDueMessages(new Date(), organizationId);
 }

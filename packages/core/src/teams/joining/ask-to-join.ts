@@ -9,7 +9,6 @@ import { writeZoonkHistory } from "../access/history";
 import { matching } from "../access/matching";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { oweMessages } from "../messages/owe-message";
 import { openClosed } from "../money/_utils/teams-bill-settings";
 import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
@@ -20,13 +19,11 @@ import { enterInvited } from "./_utils/enter-invited";
 import { findByDomain } from "./_utils/find-by-domain";
 import { openLink } from "./_utils/links";
 import { openMine } from "./_utils/open-mine";
-import { findWhoAnswers } from "./_utils/people-who-answer";
 import { type Account, readAccount } from "./_utils/read-account";
+import { tellWhoAnswers } from "./_utils/tell-who-answers";
 import { digestToken } from "./tokens";
 
 const MAX_NAME = 80;
-
-const ASKED_TODAY = "joining";
 
 /**
  * `in`: they work there now. `waits`: somebody has to say yes, or a day or a plan has to come. `ended`: the link
@@ -144,11 +141,7 @@ async function join(
       .values({ groupId, joinedOn: today, personId: person.id });
   }
 
-  await oweMessages(tx, {
-    about: ASKED_TODAY,
-    kind: "asked",
-    personIds: await findWhoAnswers(client, groupId),
-  });
+  await tellWhoAnswers(tx, { groupId, now, organizationId, userId: account.id });
 
   return { companyId: organizationId, status: "waits" };
 }

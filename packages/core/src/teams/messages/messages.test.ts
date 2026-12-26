@@ -138,12 +138,13 @@ describe("messages of a company", () => {
 
   it("says nothing to somebody who left, outside their hours or once it isn't true anymore", async () => {
     const world = await makeTeamsWorld();
-    const { maya, nina, noah } = world.people;
+    const { nina, noah, victor } = world.people;
 
     await db.transaction(async (tx) => {
-      await oweMessage(tx, { about: "x", kind: "approved", notBefore: WORKING, personId: nina.id });
-      await oweMessage(tx, { about: "x", kind: "asked", notBefore: WORKING, personId: maya.id });
-      await oweMessage(tx, { about: "x", kind: "invite", notBefore: WORKING, personId: noah.id });
+      const x = { about: "x", notBefore: WORKING };
+      await oweMessage(tx, { ...x, kind: "approved", personId: nina.id });
+      await oweMessage(tx, { ...x, kind: "nowOwns", personId: victor.id });
+      await oweMessage(tx, { ...x, kind: "invite", personId: noah.id });
     });
 
     await world.db
@@ -152,14 +153,14 @@ describe("messages of a company", () => {
       .where(eq(tables.teamsPeople.id, nina.id));
 
     const messages = await readMessages(world);
-    const ofMaya = messages.find(({ personId }) => personId === maya.id)?.id ?? "";
+    const ofVictor = messages.find(({ personId }) => personId === victor.id)?.id ?? "";
 
-    await expect(takeMessage({ id: ofMaya, now: NIGHT })).resolves.toBeNull();
+    await expect(takeMessage({ id: ofVictor, now: NIGHT })).resolves.toBeNull();
 
     const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: MORNING })));
 
     expect(taken.filter(Boolean)).toStrictEqual([
-      expect.objectContaining({ facts: { names: ["Grace Osei"] }, id: ofMaya }),
+      expect.objectContaining({ facts: { isOwner: true }, id: ofVictor }),
     ]);
 
     await expect(readMessages(world)).resolves.toHaveLength(1);
