@@ -347,6 +347,9 @@ describe("a proof", () => {
     });
 
     expect(certificate?.topics).toHaveLength(3);
+
+    // A name of the company's own is on it as it was, whoever reads it.
+    await expect(readCertificate(code, "en")).resolves.toMatchObject({ title: certificate?.title });
     expect(JSON.stringify(certificate)).not.toMatch(/signedIn|personId|fileUrl/u);
 
     await expect(readCertificate("0000-0000-0000")).resolves.toBeNull();

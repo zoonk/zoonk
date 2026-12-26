@@ -1,19 +1,17 @@
 "use client";
 
-import { useCourseRefusals } from "@/components/courses/use-refusals";
-import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
+import { WriteInLanguage } from "@/components/courses/write-in-language";
+import { type WritingCost } from "@/components/courses/writing-price";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { useNames } from "@/components/people/use-names";
 import { OtherLanguageNotes } from "@/components/required/other-languages";
-import { useChange } from "@/components/use-change";
 import { addLanguageAction } from "@/lib/actions/training-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Button } from "@zoonk/ui/components/button";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
+import { isValidLocale } from "@zoonk/utils/locale";
 import { formatMoney } from "@zoonk/utils/math-answer";
 import {
   BanknoteIcon,
@@ -80,60 +78,6 @@ type Asking = {
   thing: Thing;
 };
 
-/** They get it once it's there. */
-function WriteLanguage({
-  company,
-  cost,
-  language,
-  lessons,
-  onAsked,
-  trainingId,
-}: Omit<Asking, "cost" | "thing"> & {
-  cost: WritingCost;
-  language: SupportedLocale;
-  lessons: number;
-  trainingId: string;
-}) {
-  const t = useExtracted();
-  const nameOf = useLanguageInSentence();
-  const toPrice = useWritingPrice(cost);
-  const refusals = useCourseRefusals();
-  const { change, pending } = useChange();
-
-  return (
-    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Button
-        busy={pending}
-        onClick={() =>
-          change(
-            async () => {
-              const asked = await addLanguageAction(company, {
-                language,
-                requestId: crypto.randomUUID(),
-                trainingId,
-              });
-
-              await onAsked();
-              return asked;
-            },
-            { refusals },
-          )
-        }
-        size="sm"
-        variant="outline"
-      >
-        {t({
-          description:
-            "A button. Has a course written in a language some people read. {language} is that language.",
-          message: "Write it in {language}",
-          values: { language: nameOf(language) },
-        })}
-      </Button>
-      {toPrice(lessons)}
-    </span>
-  );
-}
-
 function MissingLanguage({
   cost,
   instead,
@@ -188,12 +132,18 @@ function MissingLanguage({
           },
         })}
         {canWrite && (
-          <WriteLanguage
-            {...asking}
+          <WriteInLanguage
             cost={cost}
             language={language}
             lessons={lessons}
-            trainingId={thing.trainingId}
+            onAsked={asking.onAsked}
+            write={() =>
+              addLanguageAction(asking.company, {
+                language,
+                requestId: crypto.randomUUID(),
+                trainingId: thing.trainingId,
+              })
+            }
           />
         )}
       </span>

@@ -15,7 +15,6 @@ import { everyCompanyDb, systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
 import { companyPartSchema } from "../required/company-part";
 import { toPlace, toReader } from "../required/law-reader";
-import { getEditionTitles } from "../trainings/get-edition";
 
 type Company = { color: string | null; logo: string | null; name: string };
 
@@ -54,11 +53,25 @@ function readTopics(words: string | undefined): Record<string, string>[] {
     : [];
 }
 
+const nameSchema = z.object({ name: z.record(z.string(), z.string()) });
+
+/**
+ * As it was recorded, or as the card of that day says the same name in the reader's language. Never from the course,
+ * which its company can rename after.
+ */
+function readTitle(
+  title: string,
+  { language, words }: { language: string | null; words: string | undefined },
+): string {
+  const { name = {} } = (words && nameSchema.safeParse(JSON.parse(words)).data) || {};
+  return (language && Object.values(name).includes(title) && name[language]) || title;
+}
+
 /**
  * For anybody who types the code, for as long as the record is kept. It says what the paper says and whether
  * it's still good: never how somebody signed in, nor anything about who else has one. What was only told to
- * us, from another school or before Zoonk, has no certificate of ours. `language` is the reader's, which the course is
- * named in where it has it.
+ * us, from another school or before Zoonk, has no certificate of ours. `language` is the reader's, which a
+ * law's course is named in where its card has it.
  */
 export async function readCertificate(
   typed: string,
@@ -75,9 +88,7 @@ export async function readCertificate(
   const { organizationId, source } = proof;
   const client = systemDb(db, organizationId);
 
-  const { trainingId } = proof;
-
-  const [company, organization, text, correction, [theirTitle]] = await Promise.all([
+  const [company, organization, text, correction] = await Promise.all([
     client.query.teamsCompanies.findFirst().then(foundRow),
     db.query.organizations
       .findFirst({ columns: { logo: true, name: true }, where: { id: organizationId } })
@@ -89,7 +100,6 @@ export async function readCertificate(
       columns: { code: true },
       where: { correctsId: proof.id },
     }),
-    getEditionTitles({ asked: trainingId ? [{ language, trainingId }] : [], organizationId }),
   ]);
 
   const card: LawCard | null = proof.cardId ? findLawCard(proof.cardId) : null;
@@ -112,7 +122,7 @@ export async function readCertificate(
     source,
     taught: { at: proof.taughtAt, by: proof.taughtBy },
     technicalLead: companyPartSchema.safeParse(proof.lawFields).data?.technicalLead ?? null,
-    title: theirTitle ?? proof.title,
+    title: readTitle(proof.title, { language, words: text?.words }),
     topics: readTopics(text?.words),
     validUntil: proof.validUntil && toIsoDay(proof.validUntil),
     version: proof.trainingVersion,

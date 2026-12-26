@@ -95,7 +95,7 @@ function useRequired(): Required {
       coverage: TRAINED,
       law,
       names: [{ id: toId(1), name: MAYA.name }],
-      part: { ticks, words: {} },
+      part: { inOthers: {}, ticks, words: {} },
       today,
     }),
     everyMonths: 12,
@@ -118,12 +118,19 @@ function useRequired(): Required {
     })),
     missingNeeds: [],
     notForHere: null,
-    part: { answerer: null, otherAnswerer: null, policy: null, words: {} },
+    part: {
+      answerer: null,
+      otherAnswerer: null,
+      policy: null,
+      words: {},
+      worksAt: { city: null, country: "US", region: "NY", work: [] },
+    },
     selfId: null,
     takesClass: false,
     title: readWords(card.name, locale),
     today,
     untaughtIds: [],
+    words: null,
   };
 }
 

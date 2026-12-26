@@ -4,6 +4,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
+import { findLawCard } from "../../requirements/requirements";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
 import { startPaying } from "../_test-utils/paying-team";
@@ -14,6 +15,7 @@ import { addWordsLanguage } from "../languages/add-words-language";
 import { readWordsToWrite, saveWrittenWords, writeWordLines } from "../languages/write-words";
 import { endStay } from "../people/stays";
 import { readInspectorFile } from "../proof/inspector";
+import { readCertificate } from "../proof/read-certificate";
 import {
   answerCertificate,
   listSentCertificates,
@@ -260,6 +262,12 @@ describe("what her company wrote, when she reads another language", () => {
     const { policyHash, trainingId, workId, world } = await makeChicago(171);
     await startPaying(world);
     const { nina } = world.people;
+    const { name } = foundRow(findLawCard("us-harassment-illinois"));
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ title: name.en })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
     await world.db
       .update(tables.teamsPeople)
@@ -325,6 +333,8 @@ describe("what her company wrote, when she reads another language", () => {
     // Both are kept: what she read, and what her company says it said.
     expect(proof).toMatchObject({ signature: { policy: { language: "es", of: policyHash } } });
     expect(proof.textHashes).toStrictEqual(expect.arrayContaining([textHash, signed, policyHash]));
+
+    await expect(readCertificate(proof.code, "es")).resolves.toMatchObject({ title: name.es });
   });
 
   it("counts for nothing once the company changes its policy", async () => {

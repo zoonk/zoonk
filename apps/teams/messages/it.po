@@ -3308,6 +3308,12 @@ msgctxt "DfglwL"
 msgid "Take it"
 msgstr "Prendilo"
 
+#. A button. Has a course written in a language some people read. {language} is that language.
+#: src/components/courses/write-in-language.tsx
+msgctxt "MmOnaL"
+msgid "Write it in {language}"
+msgstr "Preparalo in {language}"
+
 #. Beside the button that writes a company's first course.
 #: src/components/courses/writing-price.tsx
 msgctxt "zaGnFk"
@@ -3573,13 +3579,6 @@ msgstr "Circa {amount} di IA, per {count, plural, one {# conversazione di allena
 msgctxt "SosY87"
 msgid "About {amount} of AI, for {count, plural, one {# practice chat} other {# practice chats}}"
 msgstr "Circa {amount} di IA, per {count, plural, one {# chat di allenamento} other {# chat di allenamento}}"
-
-#. A button. Has a course written in a language some people read. {language} is that language.
-#: src/components/give/give-notes.tsx
-#: src/components/required/other-languages.tsx
-msgctxt "MmOnaL"
-msgid "Write it in {language}"
-msgstr "Preparalo in {language}"
 
 #. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
