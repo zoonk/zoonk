@@ -1,6 +1,12 @@
 import { type Requirement } from "../../requirement-contract";
-import { silent } from "../unsaid";
-import { ENGLAND_AND_WALES, NORTHERN_IRELAND, UNITED_KINGDOM } from "./places";
+import { NOT_READ, silent } from "../unsaid";
+import {
+  ENGLAND_AND_WALES,
+  GREAT_BRITAIN,
+  NORTHERN_IRELAND,
+  SCOTLAND,
+  UNITED_KINGDOM,
+} from "./places";
 import {
   FIRE_ACT_SCOTLAND,
   FIRE_NORTHERN_IRELAND,
@@ -95,6 +101,7 @@ export const gbFire: Requirement = {
       words: { en: "Your look at where a fire could hurt people, in writing" },
     },
     {
+      for: { places: [SCOTLAND, NORTHERN_IRELAND] },
       from: [
         { article: "regulation 8", text: FIRE_SCOTLAND.id },
         { article: "regulation 8", text: FIRE_NORTHERN_IRELAND.id },
@@ -104,6 +111,7 @@ export const gbFire: Requirement = {
         en: "Your look at where a fire could hurt people. It’s in writing with 5 employees or more, when the place needs a licence or registration, or when the fire service asks for it",
       },
     },
+    NOT_READ,
   ],
   check: [],
   cost: [
@@ -116,6 +124,7 @@ export const gbFire: Requirement = {
       },
     },
     {
+      for: { places: GREAT_BRITAIN },
       from: [
         { article: "article 32", text: FIRE_ORDER.id },
         { article: "72", text: FIRE_ACT_SCOTLAND.id },
@@ -125,22 +134,18 @@ export const gbFire: Requirement = {
         en: "When it puts somebody at risk of death or serious injury in a fire: a fine, up to 2 years in prison, or both",
       },
     },
+    NOT_READ,
   ],
   groups: [
     {
       again: [
         {
           for: { places: ENGLAND_AND_WALES },
-          from: [
-            ...TRAINING,
-            small("Staff training"),
-            small("Fire drills"),
-            government("Fire drills and training"),
-          ],
+          from: [...TRAINING, small("Staff training")],
           kind: "says",
           months: "companySets",
           words: {
-            en: "From time to time, says the law. Typically every year, say the government’s guides, with a fire drill. A small, simple place may not need a full one.",
+            en: "From time to time, says the law. Typically every year in a small place, says the government’s guide for England.",
           },
         },
         {

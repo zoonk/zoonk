@@ -172,10 +172,14 @@ export const gbChildcare: LawWithoutCourse = describeLaw({
   who: {
     from: [framework("introduction")],
     line: [
-      { words: { en: "Nurseries on the early years register, and schools with children under 5" } },
+      {
+        words: {
+          en: "Nurseries on the early years register, and schools with a nursery or reception class",
+        },
+      },
     ],
     words: {
-      en: "In England, nurseries on Ofsted’s early years register, and schools, with children up to the 31 August after they turn 5. Childminders, and staff who qualified by experience, have rules of their own.",
+      en: "In England, nurseries on Ofsted’s early years register, and schools with a nursery or reception class: it covers children up to the 31 August after they turn 5. Childminders, and staff who qualified by experience, have rules of their own.",
     },
   },
   work: ["children"],

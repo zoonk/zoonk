@@ -118,7 +118,7 @@ const NOISE_WORDS = {
     "updated to take account of significant changes in the type of work carried out or the working methods used by the employer",
   "2(1)": "recorded music is played in a restaurant, bar, public house, discotheque or nightclub",
   "4(1)":
-    "a daily or weekly personal noise exposure of 80 dB (A-weighted); and (b) a peak sound pressure",
+    "a daily or weekly personal noise exposure of 80 dB (A-weighted); and (b) a peak sound pressure … 135 dB",
 };
 
 export const NOISE: OfficialText = {
