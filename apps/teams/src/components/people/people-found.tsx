@@ -20,6 +20,7 @@ import { ListedPeople } from "./listed-people";
 import { NewTeams } from "./new-teams";
 import { NotOnList } from "./not-on-list";
 import { useListChoices } from "./use-list-choices";
+import { WithoutEmail } from "./without-email";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
@@ -103,6 +104,7 @@ export function PeopleFound({
         onAnswer={choices.answer}
         teamDoubts={teamDoubts}
       />
+      <WithoutEmail mistyped={list.mistyped} people={coming} />
       <ComingPeople
         isFirst={isFirst}
         onChange={takeOut}
@@ -129,9 +131,6 @@ export function PeopleFound({
         mistyped={list.mistyped.filter((slip) => coming.some(({ name }) => name === slip.name))}
         same={same}
         unread={list.unread}
-        withoutEmail={coming.flatMap(({ email, name }) =>
-          email || list.mistyped.some((slip) => slip.name === name) ? [] : [name],
-        )}
       />
       <NotOnList left={choices.left} missing={missing} onChange={choices.sayLeft} />
     </StepPage>

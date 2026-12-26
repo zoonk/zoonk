@@ -125,6 +125,8 @@ export type TeamsCompany = typeof teamsCompanies.$inferSelect;
 export const teamsPeople = pgTable(
   "teams_people",
   {
+    /** The entries with a name like theirs that somebody said are other people. Plain ids: one may be gone. */
+    apartFrom: uuid("apart_from").array().notNull().default([]),
     /** Null: they asked to join and nobody answered. */
     approvedAt: timestamp("approved_at", { precision: 3 }),
     /**

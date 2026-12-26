@@ -71,8 +71,8 @@ const isForSale = (plan: Awaited<ReturnType<typeof getBill>>["plan"]) =>
 async function Bill({ params, searchParams }: Props) {
   const mine = await getMyCompany(params);
 
-  if (mine?.role === "runs") {
-    return <WhoSeesBills company={mine.address} />;
+  if (mine && mine.role !== "owns") {
+    return <WhoSeesBills company={mine} />;
   }
 
   const { company } = await params;

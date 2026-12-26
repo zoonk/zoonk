@@ -7,12 +7,14 @@ import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
 import { type CompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState } from "react";
-import { AlreadyOpen } from "./already-open";
+import { AlreadyOpen, ListedAt } from "./already-open";
 import { CheckCompany } from "./check-company";
+import { type KeptCompany, forgetCompany, keepCompany, readKeptCompany } from "./kept-company";
 import { WorkEmail } from "./work-email";
 
 type Place = Pick<CompanyFacts, "city" | "country" | "region">;
@@ -40,26 +42,52 @@ function findPlace(domain: string | null, here: Place): Place {
   return names && code !== here.country ? { city: null, country: code, region: null } : here;
 }
 
-type Step = { found: Found; name: "check" } | { name: "email" } | { name: "opened" };
+type Step =
+  | { found: Found; name: "check" }
+  | { name: "email" }
+  | { name: "listed" }
+  | { name: "opened" };
 
-export function NewCompany({
-  backHref,
-  language,
-  need,
-  place,
-  start,
-}: {
+/** Whoever a company put on its list is let in before anything else is asked. */
+function getFirstStep({ listed, opened }: CompanyStart, kept: KeptCompany | null): Step {
+  if (listed.length > 0) {
+    return { name: "listed" };
+  }
+
+  if (kept) {
+    return { found: kept.found, name: "check" };
+  }
+
+  return { name: opened.length > 0 ? "opened" : "email" };
+}
+
+type Props = {
   backHref: string;
   language: SupportedLocale;
   need: string | null;
   place: Place;
   start: CompanyStart;
-}) {
-  const router = useRouter();
+};
 
-  const [step, setStep] = useState<Step>(() => ({
-    name: start.opened.length > 0 ? "opened" : "email",
-  }));
+/**
+ * The server can't know what this tab kept, so it's read once the page is in the browser. With nothing kept nothing is
+ * drawn again, or what somebody typed before the scripts came would be gone.
+ */
+export function NewCompany(props: Props) {
+  const { owner } = props.start;
+
+  const isKept = useBrowserValue(
+    () => readKeptCompany(owner) !== null,
+    () => false,
+  );
+
+  return <Steps key={isKept ? "kept" : "new"} {...props} isKept={isKept} />;
+}
+
+function Steps({ backHref, isKept, language, need, place, start }: Props & { isKept: boolean }) {
+  const router = useRouter();
+  const [kept, setKept] = useState(() => (isKept ? readKeptCompany(start.owner) : null));
+  const [step, setStep] = useState<Step>(() => getFirstStep(start, kept));
 
   const toFound = ({
     pageId = null,
@@ -88,9 +116,20 @@ export function NewCompany({
       giveToCompanyAction({ company, locale: language, need }),
     );
 
+    forgetCompany();
     carryNeed(given?.need ?? "");
     router.push(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
   };
+
+  const toEmail = () => {
+    forgetCompany();
+    setKept(null);
+    setStep({ name: "email" });
+  };
+
+  if (step.name === "listed") {
+    return <ListedAt companies={start.listed} onOpenAnother={() => setStep({ name: "email" })} />;
+  }
 
   if (step.name === "opened") {
     return (
@@ -122,8 +161,10 @@ export function NewCompany({
   return (
     <CheckCompany
       found={step.found}
+      kept={kept}
       need={need}
-      onBack={() => setStep({ name: "email" })}
+      onBack={toEmail}
+      onKeep={(company) => keepCompany(start.owner, company)}
       onOpened={openFirst}
       personName={start.personName}
     />

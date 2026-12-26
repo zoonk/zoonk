@@ -1,5 +1,8 @@
 import { getCompanyPath } from "@/lib/company-paths";
+import { getMyCompany } from "@/lib/my-company";
+import { PLACE_PATHS, runsCompany } from "@/lib/places";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
+import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Page = React.ComponentProps<typeof PlaceChildPage>;
@@ -11,8 +14,15 @@ type Props = Omit<Page, "back"> & {
 };
 
 async function Opened({ back: { label, path }, params, ...page }: Props) {
-  const { company } = await params;
-  return <PlaceChildPage back={{ href: getCompanyPath(company, path), label }} {...page} />;
+  const [t, { company }, mine] = await Promise.all([getExtracted(), params, getMyCompany(params)]);
+
+  // Settings is no page of whoever doesn't run the company, though one of its links may have brought them.
+  const back =
+    path.startsWith(PLACE_PATHS.settings) && mine && !runsCompany(mine)
+      ? { href: getCompanyPath(company), label: t("Today") }
+      : { href: getCompanyPath(company, path), label };
+
+  return <PlaceChildPage back={back} {...page} />;
 }
 
 /**

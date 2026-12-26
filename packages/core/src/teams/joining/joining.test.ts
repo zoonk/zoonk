@@ -8,6 +8,7 @@ import { invitePerson } from "../_test-utils/invite-person";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams } from "../access/run-teams-capability";
+import { getCompanyStart } from "../company/company-start";
 import { getMyCompanies } from "../company/my-companies";
 import { give } from "../giving/give";
 import { changeBuddy } from "../path/change-buddy";
@@ -15,6 +16,7 @@ import { makePath } from "../path/make-path";
 import { changeTraining } from "../trainings/change-training";
 import { approvePeople, declinePeople } from "./answer-people";
 import { joinWithLink, readJoinLink } from "./ask-to-join";
+import { enterListed } from "./enter-listed";
 import { acceptInvitation, readInvitation } from "./invitation";
 import { listJoinLinks, makeJoinLink } from "./join-links";
 import { digestToken, newToken } from "./tokens";
@@ -77,6 +79,8 @@ async function joinTogether(names: readonly string[], token: string) {
 
   return { joined, users };
 }
+
+const listed = async () => (await getCompanyStart())?.listed.map(({ address }) => address);
 
 describe("a link in a group chat", () => {
   it("says how many came by it, to whoever runs the company, and never who", async () => {
@@ -145,6 +149,7 @@ describe("a link in a group chat", () => {
 
     await expect(readJoinLink(token)).resolves.toStrictEqual({
       company: { color: null, logo: null, name: "Finch Home" },
+      isKnown: false,
     });
 
     await expect(readJoinLink(newToken())).resolves.toBeNull();
@@ -248,6 +253,10 @@ describe("a link in a group chat", () => {
       .values({ approvedAt: new Date(), email, name: "Noah Fischer" });
 
     const [noah, pretender] = await Promise.all([provenUser({ email }), userFixture()]);
+    const knows = (userId: string) => signedInAs(userId, () => readJoinLink(token));
+
+    await expect(knows(noah.id)).resolves.toMatchObject({ isKnown: true });
+    await expect(knows(pretender.id)).resolves.toMatchObject({ isKnown: false });
 
     await expect(
       signedInAs(noah.id, () => joinWithLink({ locale: "en", name: "Noah", token })),
@@ -256,6 +265,24 @@ describe("a link in a group chat", () => {
     await expect(
       signedInAs(pretender.id, () => joinWithLink({ locale: "en", name: "Noah Fischer", token })),
     ).resolves.toStrictEqual({ companyId: world.organizationId, status: "waits" });
+  });
+
+  it("opens for whoever logs in with an email on its list, and no link at all", async () => {
+    const world = await makeTeamsWorld();
+    const email = `noah-${randomUUID()}@finch.example`;
+    await invitePerson(world, { email });
+
+    const enter = () => enterListed({ address: world.address, locale: "en" });
+    const [noah, typed] = await Promise.all([provenUser({ email }), userFixture()]);
+
+    await expect(signedInAs(typed.id, enter)).resolves.toStrictEqual({ status: "ended" });
+    await expect(signedInAs(typed.id, listed)).resolves.toStrictEqual([]);
+    await expect(signedInAs(noah.id, listed)).resolves.toStrictEqual([world.address]);
+
+    await expect(signedInAs(noah.id, enter)).resolves.toStrictEqual({
+      address: world.address,
+      status: "in",
+    });
   });
 
   it("lets whoever leads a team answer for that team alone", async () => {

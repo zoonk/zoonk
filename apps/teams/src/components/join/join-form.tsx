@@ -13,11 +13,14 @@ import { useJoin } from "./use-join";
 
 export function JoinForm({
   company,
+  isKnown,
   personName,
   title,
   token,
 }: {
   company: { color: string | null; logo: string | null; name: string };
+  /** The company has them already, so nobody is asked. */
+  isKnown: boolean;
   personName: string;
   title: string;
   token: string;
@@ -34,10 +37,10 @@ export function JoinForm({
           <BottomBarActions>
             <EnterButton
               busy={pending}
-              disabled={name.trim() === ""}
+              disabled={!isKnown && name.trim() === ""}
               onClick={() => join(() => joinWithLinkAction(token, { locale, name }))}
             >
-              {t("Ask to join")}
+              {isKnown ? t("Continue") : t("Ask to join")}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
@@ -45,7 +48,7 @@ export function JoinForm({
       mark={<CompanyName {...company} />}
       title={title}
     >
-      <KnownName accountName={personName} onChange={setName} value={name} />
+      {!isKnown && <KnownName accountName={personName} onChange={setName} value={name} />}
     </StepPage>
   );
 }

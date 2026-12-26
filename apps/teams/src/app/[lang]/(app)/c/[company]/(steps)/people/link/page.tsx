@@ -4,7 +4,7 @@ import { StepSkeleton } from "@/components/steps/step-page";
 import { getOffer } from "@/lib/billing";
 import { getMyCompany } from "@/lib/my-company";
 import { getPlaces } from "@/lib/places";
-import { getGroups } from "@/lib/reads";
+import { getGroups, getWhoNeedsLink } from "@/lib/reads";
 import { missing } from "@/lib/ready-or-missing";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -24,14 +24,17 @@ async function Link({ params }: Pick<Props, "params">) {
     return missing();
   }
 
-  const [groups, offer] = await Promise.all([
+  const runs = getPlaces(company).includes("people");
+
+  const [groups, offer, listed] = await Promise.all([
     getGroups(company.address),
-    getPlaces(company).includes("people") ? getOffer(params) : null,
+    runs ? getOffer(params) : null,
+    runs ? getWhoNeedsLink(company.address) : 0,
   ]);
 
   return (
     <FreshVisit>
-      <SendLink company={company} groups={groups} offer={offer} />
+      <SendLink company={company} groups={groups} listed={listed} offer={offer} />
     </FreshVisit>
   );
 }

@@ -13,7 +13,7 @@ function haveTwoNumbers(a: Named, b: Named): boolean {
 }
 
 /** Two different emails, or two different numbers, are two people whatever their names. */
-function areApart(a: Named, b: Named): boolean {
+export function areApart(a: Named, b: Named): boolean {
   return (a.email !== null && b.email !== null && a.email !== b.email) || haveTwoNumbers(a, b);
 }
 

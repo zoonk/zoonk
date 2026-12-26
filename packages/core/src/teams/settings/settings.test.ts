@@ -58,7 +58,7 @@ describe("a company's settings", () => {
 
       await changeTeams(changeNoticeLine, { company, input: { line: "Ask us anything." } });
 
-      await expect(changeTeams(sendNotice, { company, input: {} })).resolves.toStrictEqual({
+      await expect(changeTeams(sendNotice, { company, input: {} })).resolves.toMatchObject({
         data: { people: 9 },
         status: "ready",
       });

@@ -97,6 +97,19 @@ const companyAuthRewrites = [
   },
 ].map((rule) => ({ ...rule, destination: "/auth/:locale/:page/company" }));
 
+/** What sign-in goes back to is the page a company's own link opens (`/j/<token>` in Teams). */
+const JOINING_QUERY = {
+  key: "redirectTo",
+  type: "query" as const,
+  value: String.raw`https?://(?:[a-z0-9-]+\.)*teams\.[^/]+/.*[?&]next=(?:%2F|/)(?:[a-z]{2}(?:%2F|/))?j(?:%2F|/).*`,
+};
+
+const joiningRewrites = [
+  { has: [LOCALE_QUERY, JOINING_QUERY], source: "/auth/login" },
+  { has: [LOCALE_COOKIE_MATCH, JOINING_QUERY], source: "/auth/login" },
+  { has: [JOINING_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
+].map((rule) => ({ ...rule, destination: "/auth/:locale/login/joining" }));
+
 const REMEMBER_LOCALE = [
   { key: "Set-Cookie", value: `${LOCALE_COOKIE}=:locale; Path=/; SameSite=Lax` },
 ];
@@ -182,6 +195,7 @@ const nextConfig: NextConfig = {
       ...toLoginErrorRewrites("failed"),
       ...companyAuthRewrites,
       ...toLoginErrorRewrites("expired"),
+      ...joiningRewrites,
       ...authPageRewrites,
       { destination: OPEN_AUTH_PAGE, source: AUTH_PAGE },
     ],

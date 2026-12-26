@@ -8,6 +8,7 @@ import { matching } from "../access/matching";
 import { notThere } from "../access/teams-answer";
 import { oweMessages } from "../messages/owe-message";
 import { toNudgeAbout } from "../messages/read-work-messages";
+import { findWhoHears, hearsSchema } from "../messages/who-hears";
 
 const MAX_WORDS = 1000;
 
@@ -31,9 +32,9 @@ export const writeToPeople = defineTeamsChange({
   }),
   name: "writeToPeople",
   needs: "leads",
-  output: z.object({ people: z.int() }),
+  output: hearsSchema,
   reach: "people",
-  run: async ({ actor, db, tx }, { about, personIds, words }) => {
+  run: async ({ actor, db, now, tx }, { about, personIds, words }) => {
     const ids = [...new Set(personIds)];
 
     const [people, thing] = await Promise.all([
@@ -48,6 +49,8 @@ export const writeToPeople = defineTeamsChange({
       return notThere();
     }
 
+    const hears = await findWhoHears(db, { kind: "nudge", now, personIds: ids });
+
     await oweMessages(tx, {
       about: toNudgeAbout({ about, fromId: actor.personId, words }),
       kind: "nudge",
@@ -57,9 +60,9 @@ export const writeToPeople = defineTeamsChange({
 
     return {
       aboutId: about?.id,
-      after: { people, title: thing?.title ?? null, words },
+      after: { people: hears.people, title: thing?.title ?? null, words },
       before: null,
-      output: { people },
+      output: hears,
     };
   },
   tool: false,

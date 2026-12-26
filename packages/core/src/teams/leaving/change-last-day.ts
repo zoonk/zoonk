@@ -1,9 +1,10 @@
-import { eq, tables } from "@zoonk/db";
+import { desc, eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
+import { toWallClock } from "../messages/who-hears";
 import { findStillHere, findToChange } from "../people/_utils/find-to-change";
 import { hasOtherOwner } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
@@ -60,15 +61,34 @@ export const seePlace = defineTeamsRead({
   output: z.object({
     hasCome: z.boolean(),
     hasEmail: z.boolean(),
+    /** Null for whoever came in, or has no invitation on its way or sent. */
+    invitation: z.object({ isSent: z.boolean(), on: z.date() }).nullable(),
     lastDay: z.iso.date().nullable(),
   }),
   reach: "people",
-  run: async ({ db }, { personId }) => {
-    const person = await findStillHere(db, personId);
+  run: async ({ db, now }, { personId }) => {
+    const [person, { timeZone }] = await Promise.all([
+      findStillHere(db, personId),
+      readToday(db, now),
+    ]);
+
+    const invited = person.userId
+      ? null
+      : await db.query.teamsMessages.findFirst({
+          orderBy: (row) => [desc(row.notBefore), desc(row.id)],
+          where: { kind: "invite", personId },
+        });
 
     return {
       hasCome: person.userId !== null,
       hasEmail: person.email !== null,
+      invitation: invited
+        ? {
+            isSent: invited.sentAt !== null,
+            // Whoever never came has no clock but the company's.
+            on: toWallClock(invited.sentAt ?? invited.notBefore, timeZone),
+          }
+        : null,
       lastDay: person.leavesOn && toIsoDay(person.leavesOn),
     };
   },

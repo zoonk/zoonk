@@ -218,7 +218,7 @@ test("a list with a misspelled team asks once, and one press puts them in the ri
   await expect(page.getByRole("heading", { name: "Is this the same team?" })).toBeVisible();
   await expect(page.getByRole("checkbox", { exact: false, name: misspelled })).toHaveCount(2);
   await expect(page.getByRole("checkbox", { name: /^Night crew/u })).toBeChecked();
-  await expect(page.getByText(/^Mia Sol has no email/u)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "1 has no email" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Not on this list" })).toHaveCount(0);
 
   await page.getByRole("radiogroup").getByText("Yes", { exact: true }).click();

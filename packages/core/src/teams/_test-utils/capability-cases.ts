@@ -75,23 +75,30 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   changeWhoLearnsAlone: { can: RUN, input: () => ({ who: "nobody" }) },
   changeWorkingHours: { can: RUN, input: () => ({ groupId: null, hours: null }) },
+  countWhoNeedsLink: { can: RUN, input: () => ({}) },
   declinePeople: {
     can: LEAD,
     elsewhere: ({ people }) => ({ personIds: [people.carla.id] }),
     input: ({ people }) => ({ personIds: [people.nina.id] }),
   },
+  findOtherEntries: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   give: {
     can: LEAD.filter((persona) => persona !== "elena"),
     elsewhere: (world) => giveTo(world, "Warehouse"),
     input: (world) => giveTo(world, "Support"),
   },
   inviteAgain: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
+  joinPeople: {
+    can: RUN,
+    input: ({ people }) => ({ listedId: people.nina.id, personId: people.noah.id }),
+  },
   listCourseWords: { can: RUN, input: () => ({}) },
   listEveryProof: { can: RUN, input: () => ({}) },
   listEverythingGiven: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGiveable: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listGroups: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listJoinLinks: { can: RUN, input: () => ({}) },
+  listOwners: { can: WORK, input: () => ({}) },
   listPaidMinutes: { can: RUN, input: () => ({ month: "2026-04" }) },
   listPeople: {
     can: LEAD,
@@ -106,6 +113,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   listRolePeople: { can: RUN, input: () => ({ role: "leads" }) },
   listRoles: { can: RUN, input: () => ({}) },
+  listSamePeople: { can: RUN, input: () => ({}) },
   listSignedWords: { can: RUN, input: () => ({}) },
   listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   listToKeepRight: { can: WORK, input: () => ({}) },
@@ -220,6 +228,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   // The last owner can't leave, so whoever may ask hears why and the company stays as it was.
   takeOutPerson: { can: RUN, input: ({ people }) => ({ personId: people.victor.id }) },
+  tellPeopleApart: {
+    can: RUN,
+    input: ({ people }) => ({ listedId: people.nina.id, personId: people.noah.id }),
+  },
   undoPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   writeToPeople: {
     can: LEAD.filter((persona) => persona !== "elena"),

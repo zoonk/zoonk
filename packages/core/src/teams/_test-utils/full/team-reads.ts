@@ -74,9 +74,16 @@ const inOwnWorld = (read: Omit<FullRead, "isOwnWorld">): FullRead => ({
   isOwnWorld: true,
 });
 
+/** On the list, and never came. */
+async function placeOfCida({ db }: TeamsWorld) {
+  const cida = await db.query.teamsPeople.findFirst({ where: { name: "Cida Alves" } });
+  return { personId: foundRow(cida).id };
+}
+
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
+  seePlace: [{ input: placeOfCida }],
   seeProgress: [
     inOwnWorld({ input: finishTogether }),
     inOwnWorld({ as: "leo", input: finishTogether }),

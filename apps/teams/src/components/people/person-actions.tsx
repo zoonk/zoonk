@@ -1,6 +1,7 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useLeavesAt } from "@/components/hears/use-leaves-at";
 import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
 import {
@@ -15,10 +16,11 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { MailIcon, UserMinusIcon, UserRoundCheckIcon, UsersIcon } from "lucide-react";
+import { MailIcon, MergeIcon, UserMinusIcon, UserRoundCheckIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAway } from "./away-sheet";
+import { SameAsSheet } from "./same-as-sheet";
 import { type Team, TeamsSheet } from "./teams-sheet";
 import { useBringBack } from "./use-bring-back";
 
@@ -127,6 +129,8 @@ export function PersonActions({
   const { change, pending } = useChange();
   const [leaving, setLeaving] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
+  const [isJoining, setIsJoining] = useState(false);
+  const toLeavesAt = useLeavesAt();
   const away = useAway({ company, person });
 
   return (
@@ -143,7 +147,17 @@ export function PersonActions({
           <DropdownMenuItem
             onClick={() =>
               change(() => inviteAgainAction(company, person.id), {
-                onReady: () => showSuccessToast(t("They get a new invitation")),
+                onReady: ({ leavesAt }) =>
+                  showSuccessToast(
+                    leavesAt
+                      ? t({
+                          description:
+                            "Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
+                          message: "The new invitation leaves {when}",
+                          values: { when: toLeavesAt(leavesAt) },
+                        })
+                      : t("They get a new invitation"),
+                  ),
                 refusals: {
                   alreadyIn: t({
                     description: "Somebody was invited again who already joined the company.",
@@ -180,6 +194,14 @@ export function PersonActions({
             message: "Change teams",
           })}
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setIsJoining(true)}>
+          <MergeIcon aria-hidden="true" />
+          {t({
+            description:
+              "Menu item about somebody a company has twice: opens its people, to say which other one they are.",
+            message: "Same person as…",
+          })}
+        </DropdownMenuItem>
         {away.item}
         <DropdownMenuItem onClick={() => setLeaving(true)} variant="destructive">
           <UserMinusIcon aria-hidden="true" />
@@ -194,6 +216,9 @@ export function PersonActions({
           people={[person]}
           teams={teams}
         />
+      )}
+      {isJoining && (
+        <SameAsSheet company={company} onClose={() => setIsJoining(false)} person={person} />
       )}
       {leaving && <TakeOut company={company} onClose={() => setLeaving(false)} person={person} />}
     </>

@@ -4,6 +4,7 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { oweMessages } from "../messages/owe-message";
+import { findWhoHears, hearsSchema } from "../messages/who-hears";
 import { getNoticeVersion } from "./notice-version";
 
 const MAX_LINE = 280;
@@ -69,9 +70,9 @@ export const sendNotice = defineTeamsChange({
   input: z.strictObject({}),
   name: "sendNotice",
   needs: "runs",
-  output: z.object({ people: z.int().nonnegative() }),
+  output: hearsSchema,
   reach: "people",
-  run: async ({ actor: { personId }, db, tx }) => {
+  run: async ({ actor: { personId }, db, now, tx }) => {
     const { noticeLine } = foundRow(await db.query.teamsCompanies.findFirst());
     const version = getNoticeVersion(noticeLine);
 
@@ -84,15 +85,10 @@ export const sendNotice = defineTeamsChange({
       return refuse("everybodyRead");
     }
 
-    const people = unread.length;
-
-    await oweMessages(tx, {
-      about: version,
-      kind: "notice",
-      personIds: unread.map(({ id }) => id),
-    });
-
-    return { after: { people }, before: null, output: { people } };
+    const personIds = unread.map(({ id }) => id);
+    await oweMessages(tx, { about: version, kind: "notice", personIds });
+    const hears = await findWhoHears(db, { kind: "notice", now, personIds });
+    return { after: { people: unread.length }, before: null, output: hears };
   },
   tool: false,
 });

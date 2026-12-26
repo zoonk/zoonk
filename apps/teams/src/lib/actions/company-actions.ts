@@ -18,6 +18,11 @@ import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
+import {
+  findOtherEntries,
+  joinPeople,
+  tellPeopleApart,
+} from "@zoonk/core/teams/people/same-people";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
@@ -54,8 +59,23 @@ export async function sendLogoAction(company: Unchecked<string>, file: Unchecked
 export async function approvePeopleAction(
   company: Unchecked<string>,
   personIds: Unchecked<string[]>,
+  same: Unchecked<Record<string, string | null>>,
 ) {
-  return changeFor(approvePeople, company, { personIds });
+  return changeFor(approvePeople, company, { personIds, same });
+}
+
+export async function joinPeopleAction(
+  company: Unchecked<string>,
+  pair: Unchecked<Input<typeof joinPeople>>,
+) {
+  return changeFor(joinPeople, company, pair);
+}
+
+export async function tellPeopleApartAction(
+  company: Unchecked<string>,
+  pair: Unchecked<Input<typeof tellPeopleApart>>,
+) {
+  return changeFor(tellPeopleApart, company, pair);
 }
 
 export async function declinePeopleAction(
@@ -211,6 +231,18 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
 
 export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
   return findPeople({ company, search });
+}
+
+export async function findOtherEntriesAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof findOtherEntries>>,
+) {
+  const found =
+    typeof company === "string"
+      ? await readTeams(findOtherEntries, { company, input: trust(input) })
+      : NOT_FOUND;
+
+  return found.status === "ready" ? found.data : null;
 }
 
 export async function pickLanguageAction(

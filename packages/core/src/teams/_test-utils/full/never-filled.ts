@@ -1,5 +1,6 @@
 /** What a read has a place for and can't answer, by that place, and why. */
 export const NEVER_FILLED: Partial<Record<string, Readonly<Record<string, string>>>> = {
+  previewGiving: { "hears.leavesAt": "It's asked inside work hours, so the email leaves now" },
   seeLawChange: {
     "changes[].hearBy": "No change on our list is in the lessons of a law that asks for notice",
   },
@@ -16,4 +17,5 @@ export const NEVER_FILLED: Partial<Record<string, Readonly<Record<string, string
     "month.open[].waitsForPerson": "A month opens courses and practice, which nobody checks",
     "month.open[].words": "A month opens courses and practice, which have a title",
   },
+  seeWritten: { "[].leavesAt": "It's asked inside work hours, so the email leaves now" },
 };

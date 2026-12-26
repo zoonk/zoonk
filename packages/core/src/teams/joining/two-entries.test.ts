@@ -3,14 +3,15 @@ import { type TeamsPerson, asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { get } from "../_test-utils/ask-teams";
+import { ask, get } from "../_test-utils/ask-teams";
 import { invitePerson } from "../_test-utils/invite-person";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
-import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeLastDay } from "../leaving/change-last-day";
 import { changeGroupPeople } from "../people/change-group-people";
 import { listPeople } from "../people/list-people";
 import { listWhoLeft } from "../people/list-who-left";
+import { joinPeople, listSamePeople } from "../people/same-people";
 import { openStay } from "../people/stays";
 import { approvePeople, listWaitingPeople } from "./answer-people";
 import { joinWithLink } from "./ask-to-join";
@@ -202,6 +203,132 @@ describe("somebody who asked to join and was invited too", () => {
     });
 
     await expect(readNoahs(world)).resolves.toMatchObject({ asks: 0, people: [{}] });
+  });
+});
+
+const putOnList = async (world: TeamsWorld, name: string, attrs: Partial<TeamsPerson> = {}) =>
+  (await invite(world, { email: null, inviteDigest: null, name, ...attrs })).id;
+
+const come = async (world: TeamsWorld, name: string) => {
+  const [{ id: userId }, token] = await Promise.all([userFixture(), makeLink(world)]);
+  await signedInAs(userId, () => joinWithLink({ locale: "en", name, token }));
+  const { id } = foundRow(await world.db.query.teamsPeople.findFirst({ where: { userId } }));
+  return { id, userId };
+};
+
+const readMaybe = async (world: TeamsWorld, id: string) => {
+  const waiting = await get(world, { capability: listWaitingPeople });
+
+  return waiting.find((one) => one.id === id)?.maybe.map(({ isSure, name }) => ({ isSure, name }));
+};
+
+describe("somebody on the list who comes by the link", () => {
+  it.each([
+    { isSure: true, listed: "Wesley Santos", typed: "wesley santos" },
+    { isSure: false, listed: "Júlia Ferreira", typed: "julia fereira" },
+    { isSure: false, listed: "José Carlos Lima", typed: "José Lima" },
+    { isSure: false, listed: "Cida Alves", typed: "Cida" },
+  ])("is one person once somebody says $typed is $listed", async ({ isSure, listed, typed }) => {
+    const world = await makeTeamsWorld();
+    const listedId = await putOnList(world, listed);
+    await putOnList(world, "Roberto Nascimento");
+    const { id, userId } = await come(world, typed);
+    const before = await world.db.$count(tables.teamsStays);
+
+    await expect(readMaybe(world, id)).resolves.toStrictEqual([{ isSure, name: listed }]);
+
+    await expect(
+      get(world, {
+        capability: approvePeople,
+        sent: { personIds: [id], same: { [id]: listedId } },
+      }),
+    ).resolves.toStrictEqual({ in: 1, needsPlan: 0 });
+
+    const theirs = await world.db.query.teamsPeople.findMany({
+      where: { OR: [{ id: { in: [id, listedId] } }, { userId }] },
+      with: { stays: true, works: true },
+    });
+
+    expect(theirs).toMatchObject([{ id: listedId, name: listed, stays: [{}], userId }]);
+    // What the list's team was given, and what the link's was.
+    expect(new Set(theirs[0]?.works.map(({ trainingId }) => trainingId)).size).toBe(2);
+
+    await expect(world.db.$count(tables.teamsStays)).resolves.toBe(before);
+
+    await expect(
+      world.db.query.teamsMessages.findFirst({ where: { kind: "approved" } }),
+    ).resolves.toMatchObject({ personId: listedId });
+  });
+
+  it("stays two when somebody says they are, and nobody is asked again", async () => {
+    const world = await makeTeamsWorld();
+    await putOnList(world, "Wesley Santos");
+    const { id } = await come(world, "Wesley Santos");
+
+    await get(world, {
+      capability: approvePeople,
+      sent: { personIds: [id], same: { [id]: null } },
+    });
+
+    await expect(get(world, { capability: listSamePeople })).resolves.toStrictEqual([]);
+
+    const { total } = await get(world, { capability: listPeople, sent: { search: "Wesley" } });
+
+    expect(total).toBe(2);
+  });
+
+  it("is asked about later when whoever let them in said nothing, and joined then", async () => {
+    const world = await makeTeamsWorld();
+    const listedId = await putOnList(world, "Wesley Santos");
+    const { id: personId } = await come(world, "Wesley Santos");
+    await get(world, { as: "leo", capability: approvePeople, sent: { personIds: [personId] } });
+
+    await expect(get(world, { capability: listSamePeople })).resolves.toMatchObject([
+      { listed: { id: listedId, isSure: true }, person: { id: personId } },
+    ]);
+
+    const before = await listDays(world, [listedId, personId], new Date());
+    await get(world, { capability: joinPeople, sent: { listedId, personId } });
+    const days = await listDays(world, [listedId, personId], new Date());
+
+    expect(before).toHaveLength(days.length * 2);
+
+    await expect(get(world, { capability: listSamePeople })).resolves.toStrictEqual([]);
+
+    await expect(
+      ask(world, { capability: joinPeople, sent: { listedId, personId } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+  });
+
+  it("never becomes somebody with more to do there than whoever says so could give", async () => {
+    const world = await makeTeamsWorld();
+    const { id } = await come(world, "Wesley Santos");
+    const groups = [{ add: [] as string[], groupId: world.groupId("Support") }];
+
+    const [runs, owns] = [
+      await putOnList(world, "Wesley Santos", { role: "runs" }),
+      await putOnList(world, "Wesley Santos", { role: "owns" }),
+    ];
+
+    groups[0]?.add.push(runs, owns);
+    await get(world, { capability: changeGroupPeople, sent: { groups } });
+
+    const offered = await readMaybe(world, id);
+
+    expect(offered).toStrictEqual([{ isSure: false, name: "Wesley Santos" }]);
+
+    const say = (as: Persona, listedId: string) =>
+      ask(world, {
+        as,
+        capability: approvePeople,
+        sent: { personIds: [id], same: { [id]: listedId } },
+      });
+
+    const refused = { reason: "answered", status: "refused" };
+
+    await expect(say("leo", runs)).resolves.toStrictEqual(refused);
+    await expect(say("maya", owns)).resolves.toStrictEqual(refused);
+    await expect(say("maya", runs)).resolves.toMatchObject({ status: "ready" });
   });
 });
 

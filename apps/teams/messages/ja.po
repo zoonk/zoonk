@@ -189,6 +189,7 @@ msgstr "「{title}」の内容は今も正しいですか？"
 #: src/app/[lang]/(app)/c/[company]/(places)/people/waiting/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/questions/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/what-they-see/page.tsx
+#: src/components/app/company-child-page.tsx
 #: src/components/app/company-places.ts
 #: src/components/given/day.tsx
 msgctxt "zWgbGg"
@@ -751,6 +752,7 @@ msgstr "チームのメンバーを招待する"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/people/link/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(steps)/send/page.tsx
+#: src/components/hears/use-tell-sent.tsx
 msgctxt "mYZMh5"
 msgid "Send a link"
 msgstr "リンクを送る"
@@ -876,6 +878,12 @@ msgctxt "uGPB-f"
 msgid "Join {company}"
 msgstr "{company}に参加"
 
+#. On the page a company's link opens, for somebody who may have no email from work.
+#: src/app/[lang]/(app)/j/[token]/page.tsx
+msgctxt "ZjaYxx"
+msgid "Log in with Google, Apple or any email of your own."
+msgstr "Google、Apple、またはお持ちのメールアドレスでログインしてください。"
+
 #: src/app/[lang]/(app)/layout.tsx
 #: src/components/billing/limit-row.tsx
 #: src/components/billing/start-paying.tsx
@@ -892,8 +900,8 @@ msgstr "通知"
 
 #. Title of the page that opens a company.
 #: src/app/[lang]/(app)/new/page.tsx
-#: src/components/company/already-open.tsx
 #: src/components/company/check-company.tsx
+#: src/components/company/known-company.tsx
 msgctxt "lvutaP"
 msgid "Your company"
 msgstr "企業情報"
@@ -972,11 +980,13 @@ msgstr "チーム向けZoonk"
 #. Beside what a team has to learn: shows what it would make and its price.
 #: src/components/app/box-link.tsx
 #: src/components/app/sign-in-gate.tsx
+#: src/components/company/already-open.tsx
 #: src/components/company/check-company.tsx
 #: src/components/company/work-email.tsx
 #: src/components/courses/new-course.tsx
 #: src/components/give/give-what.tsx
 #: src/components/given/given-course.tsx
+#: src/components/join/join-form.tsx
 #: src/components/path/month-today.tsx
 #: src/components/steps/drop-list.tsx
 #: src/components/today/today-list.tsx
@@ -1226,6 +1236,8 @@ msgstr "パスキーを追加する"
 #. [pass-option] Answers a question with yes or no.
 #: src/components/approve/decision-bar.tsx
 #: src/components/lesson/did-it-help.tsx
+#: src/components/people/same-people.tsx
+#: src/components/people/same-person-question.tsx
 #: src/components/required/law-question.tsx
 #: src/components/steps/list-parts.tsx
 msgctxt "oUWADl"
@@ -1716,7 +1728,6 @@ msgid "{price} each"
 msgstr "1回あたり{price}"
 
 #: src/components/billing/start-paying.tsx
-#: src/components/people/send-link.tsx
 msgctxt "dfi7aH"
 msgid "{price} a month"
 msgstr "月額{price}"
@@ -1796,16 +1807,11 @@ msgctxt "XMarxk"
 msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
 msgstr "{count, plural, other {自分を含めて#人}}で月額{price}です。新しいレッスンと練習も付いています。"
 
-#. On a company's Plan and bills page, for somebody who runs its training. The names of whoever sees them are under it.
+#. On a company's Plan and bills page, for somebody who works there and isn't its owner. The names of whoever to ask are under it.
 #: src/components/billing/who-sees-bills.tsx
-msgctxt "89bDTb"
-msgid "{count, plural, one {Only the owner sees what your company pays.} other {Only the owners see what your company pays.}}"
-msgstr "{count, plural, other {企業の支払い額を見られるのはオーナーだけです。}}"
-
-#: src/components/company/already-open.tsx
-msgctxt "aWnToj"
-msgid "Open another company"
-msgstr "別の企業を登録する"
+msgctxt "rnjIbH"
+msgid "{count, plural, one {Only the owner sees what your company pays. Ask them:} other {Only the owners see what your company pays. Ask one of them:}}"
+msgstr "{count, plural, =1 {企業の支払い内容を見られるのはオーナーだけです。知りたいことがあれば、オーナーに聞いてください：} other {企業の支払い内容を見られるのはオーナーだけです。知りたいことがあれば、オーナーの誰かに聞いてください：}}"
 
 #: src/components/company/already-open.tsx
 #: src/components/join/join-form.tsx
@@ -1818,6 +1824,12 @@ msgstr "参加を申請する"
 msgctxt "QGEFzC"
 msgid "{company} is already here"
 msgstr "{company}はすでに登録されています"
+
+#. {company} is a company that put whoever reads this on its list of people, so they can go in.
+#: src/components/company/already-open.tsx
+msgctxt "EVcFiW"
+msgid "{company} added you"
+msgstr "{company}のメンバーに追加されました"
 
 #: src/components/company/check-company.tsx
 msgctxt "9555IQ"
@@ -1927,6 +1939,11 @@ msgctxt "2SWzEs"
 msgid "When you’re ready"
 msgstr "準備ができたら"
 
+#: src/components/company/fact-picks.tsx
+msgctxt "tPnT2y"
+msgid "Your courses are written in"
+msgstr "コースを作成する言語"
+
 #: src/components/company/fact-rows.tsx
 msgctxt "Mt0hJ4"
 msgid "What’s its name?"
@@ -2007,10 +2024,10 @@ msgctxt "3kgVpi"
 msgid "Languages your people read"
 msgstr "メンバーが読める言語"
 
-#: src/components/company/fact-sheets.tsx
-msgctxt "tPnT2y"
-msgid "Your courses are written in"
-msgstr "コースを作成する言語"
+#: src/components/company/known-company.tsx
+msgctxt "aWnToj"
+msgid "Open another company"
+msgstr "別の企業を登録する"
 
 #: src/components/company/work-email.tsx
 msgctxt "JIPTHJ"
@@ -3469,6 +3486,12 @@ msgctxt "yaE-yX"
 msgid "{count, plural, one {# person has it already} other {# people have it already}}"
 msgstr "{count, plural, other {#人がすでに受講中か受講済みです}}"
 
+#. Under who gets a course, before it's given. {names} are the ones among them who haven't come in and have no email.
+#: src/components/give/give-notes.tsx
+msgctxt "Dqa0up"
+msgid "{count, plural, one {{names} has no email here, and finds it once they come in with your link} other {{names} have no email here, and find it once they come in with your link}}"
+msgstr "{count, plural, other {メールアドレスが未登録のメンバー（{names}）は、リンクから参加すると確認できます}}"
+
 #. A field: something to do at work.
 #: src/components/give/give-what.tsx
 #: src/components/path/row-fields.tsx
@@ -3940,6 +3963,30 @@ msgstr "残りは会話1回、{length}"
 msgctxt "CHzxjj"
 msgid "{count, plural, one {# lesson} other {# lessons}}, {length}"
 msgstr "{count, plural, other {#レッスン}}、{length}"
+
+#. [date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time.
+#: src/components/hears/use-leaves-at.ts
+msgctxt "glROtB"
+msgid "{day} at {time}"
+msgstr "{day} {time}"
+
+#. A button beside when an email leaves. Opens the days and hours a company works.
+#: src/components/hears/use-tell-sent.tsx
+msgctxt "HjE08m"
+msgid "Work hours"
+msgstr "勤務時間"
+
+#. After something was given or written to people of a company, outside their work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/hears/use-tell-sent.tsx
+msgctxt "15bRzN"
+msgid "{count, plural, one {The email leaves {when}} other {The emails leave {when}}}"
+msgstr "{count, plural, other {メールは{when}に送信されます}}"
+
+#. After something was given or written to people of a company. {names} are the ones nothing we write reaches.
+#: src/components/hears/use-tell-sent.tsx
+msgctxt "hGAJe0"
+msgid "No email here: {names}"
+msgstr "メールアドレス未登録：{names}"
 
 #. On the teams' site: a company asks for training on any subject. <em> marks the part on its own line.
 #. On the page about courses: a company asks for training on any subject. <em> marks the part on its own line.
@@ -4691,6 +4738,7 @@ msgstr "このコースは役に立ちましたか？"
 #. [pass-option] How much a team knows of a subject: all they need.
 #: src/components/lesson/did-it-help.tsx
 #: src/components/path/round-tick.tsx
+#: src/components/people/same-people.tsx
 #: src/components/required/law-question.tsx
 #: src/components/results/results.tsx
 #: src/components/steps/list-parts.tsx
@@ -6362,6 +6410,7 @@ msgid "{count, plural, one {Is this the same team?} other {Are these the same te
 msgstr "{count, plural, other {同じチームですか？}}"
 
 #: src/components/people/list-doubts.tsx
+#: src/components/people/same-people.tsx
 #: src/components/required/past-found.tsx
 msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
@@ -6396,18 +6445,6 @@ msgctxt "eihCD_"
 msgid "Not used: {words}"
 msgstr "使われていない項目：{words}"
 
-#. People of a list who can't be invited by email. {names} is their names.
-#: src/components/people/list-notes.tsx
-msgctxt "2nXCwb"
-msgid "{count, plural, one {{names} has no email, and gets in with a link you send to your group chat.} other {{names} have no email, and get in with a link you send to your group chat.}}"
-msgstr "{count, plural, other {{names}さんはメールアドレスがないため、グループチャットに送るリンクから参加します。}}"
-
-#. Opens every name of the people of a list who have no email.
-#: src/components/people/list-notes.tsx
-msgctxt "Qdp1Lo"
-msgid "Everyone without an email"
-msgstr "メールアドレスがない人全員"
-
 #. How many people a new list of the company's leaves as they are.
 #: src/components/people/list-notes.tsx
 msgctxt "QUnhCK"
@@ -6424,6 +6461,30 @@ msgstr "新しいチーム"
 msgctxt "997fBe"
 msgid "{count, plural, one {New team} other {New teams}}"
 msgstr "{count, plural, other {新しいチーム}}"
+
+#. On the page of somebody with no email who never logged in: opens the page that makes a link. {name} is their first name.
+#: src/components/people/not-in-yet.tsx
+msgctxt "_5I12e"
+msgid "Send {name} a link to get in"
+msgstr "{name}さんに参加用リンクを送る"
+
+#. Under “Send Nina a link to get in”.
+#: src/components/people/not-in-yet.tsx
+msgctxt "qXpZMl"
+msgid "They log in with Google, Apple or any email of their own"
+msgstr "Google、Apple、または本人のメールアドレスでログインできます"
+
+#. On the page of somebody who never logged in. {day} is a date, such as January 5.
+#: src/components/people/not-in-yet.tsx
+msgctxt "hW3LKV"
+msgid "Invited on {day}"
+msgstr "{day}に招待"
+
+#. On the page of somebody new. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/people/not-in-yet.tsx
+msgctxt "fvPWfe"
+msgid "Their invitation leaves {when}"
+msgstr "招待メールは{when}に送信されます"
 
 #. Somebody missing on a new list still works there.
 #: src/components/people/not-on-list.tsx
@@ -6472,6 +6533,7 @@ msgstr "このリストは少し前に追加されました。"
 
 #. Over the button that adds people to a company. {price} is what they add to its bill.
 #: src/components/people/people-found.tsx
+#: src/components/people/send-link.tsx
 msgctxt "_ELOui"
 msgid "{price} more a month"
 msgstr "月々{price}の追加"
@@ -6612,6 +6674,12 @@ msgctxt "41GLEK"
 msgid "They count until today"
 msgstr "今日までの分が請求対象になります"
 
+#. Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/people/person-actions.tsx
+msgctxt "3T36ML"
+msgid "The new invitation leaves {when}"
+msgstr "新しい招待メールは{when}に送信されます"
+
 #: src/components/people/person-actions.tsx
 msgctxt "ybDHf7"
 msgid "They get a new invitation"
@@ -6644,6 +6712,12 @@ msgstr "最終日を取り消す"
 msgctxt "RpRV8e"
 msgid "Change teams"
 msgstr "チームを変更"
+
+#. Menu item about somebody a company has twice: opens its people, to say which other one they are.
+#: src/components/people/person-actions.tsx
+msgctxt "o4T1zZ"
+msgid "Same person as…"
+msgstr "同じ人を選ぶ…"
 
 #: src/components/people/person-actions.tsx
 msgctxt "3RM-aR"
@@ -6686,6 +6760,58 @@ msgstr "選択"
 msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, other {プランが始まると#人が利用できるようになります}}"
+
+#: src/components/people/same-as-sheet.tsx
+msgctxt "-D-AuX"
+msgid "Who else is {name}?"
+msgstr "{name}さんと同じ人は誰ですか？"
+
+#. A button. Makes two entries of a company's people one person.
+#: src/components/people/same-as-sheet.tsx
+msgctxt "D-zKSR"
+msgid "Make them one"
+msgstr "1人にまとめる"
+
+#: src/components/people/same-as-sheet.tsx
+msgctxt "i4PWCD"
+msgid "What each was given stays, and they count once. You can’t undo this."
+msgstr "それぞれに割り当てられたものはそのまま残り、1人として数えられます。この操作は取り消せません。"
+
+#. Asked before two entries of a company's people become one.
+#: src/components/people/same-as-sheet.tsx
+msgctxt "KMut9U"
+msgid "Are {name} and {other} the same person?"
+msgstr "{name}さんと{other}さんは同じ人ですか？"
+
+#. Under the name of somebody who came in by a link: {listed} is a name on the company's list, sometimes with a team, that nobody logged in as.
+#: src/components/people/same-people.tsx
+msgctxt "wnkNR-"
+msgid "On your list: {listed}"
+msgstr "リストでの登録：{listed}"
+
+#. Names the button “No” for a screen reader.
+#: src/components/people/same-people.tsx
+msgctxt "CU5ZxR"
+msgid "No, {person} and {listed} are two people"
+msgstr "いいえ、「{person}」と「{listed}」は別の人です"
+
+#. Names the button “Yes” for a screen reader.
+#: src/components/people/same-people.tsx
+msgctxt "FKfKNP"
+msgid "Yes, {person} and {listed} are one person"
+msgstr "はい、「{person}」と「{listed}」は同じ人です"
+
+#. Under somebody who asked to join a company, over the names of its list they may be.
+#: src/components/people/same-person-question.tsx
+msgctxt "jSIBic"
+msgid "Is this somebody on your list?"
+msgstr "リストにいる人ですか？"
+
+#. Names a choice for a screen reader. {name} asked to join a company, and the choice is who they are on its list.
+#: src/components/people/same-person-question.tsx
+msgctxt "faUuy2"
+msgid "Who {name} is on your list"
+msgstr "リストの中で{name}さんに当たる人"
 
 #: src/components/people/search-failed.tsx
 msgctxt "eFuLTR"
@@ -6733,6 +6859,12 @@ msgstr "グループチャット用のリンク"
 msgctxt "G2BS-D"
 msgid "How many people will join?"
 msgstr "何人が参加しますか？"
+
+#. Beside how many people will join by a link, when the company has that many on its list with no email and pays for them.
+#: src/components/people/send-link.tsx
+msgctxt "WGgaWy"
+msgid "On your list already, so nothing is added"
+msgstr "すでにリストにいるため、人数は増えません"
 
 #: src/components/people/send-link.tsx
 msgctxt "DdkC34"
@@ -6828,6 +6960,21 @@ msgctxt "8jTYFS"
 msgid "Somebody there now has their email or number."
 msgstr "同じメールアドレスまたは電話番号の人がすでに参加しています。"
 
+#: src/components/people/use-join-people.ts
+msgctxt "EPMmD-"
+msgid "Both of them logged in, so they stay two people."
+msgstr "どちらもログインしたことがあるため、別々のメンバーのままになります。"
+
+#: src/components/people/use-join-people.ts
+msgctxt "IHRCfb"
+msgid "Only an owner can change an owner."
+msgstr "オーナーを変更できるのはオーナーだけです。"
+
+#: src/components/people/use-join-people.ts
+msgctxt "wenUM5"
+msgid "They’re one person now"
+msgstr "1人のメンバーにまとめました"
+
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 msgctxt "HJemSB"
@@ -6906,6 +7053,36 @@ msgctxt "OshB-l"
 msgid "Left in the last 30 days"
 msgstr "過去30日間に離れた人"
 
+#. Over the people of a list who have no email on it.
+#: src/components/people/without-email.tsx
+msgctxt "HTxBBR"
+msgid "{count, plural, one {# has no email} other {# have no email}}"
+msgstr "{count, plural, other {#人はメールアドレスがありません}}"
+
+#. Opens every name of the people of a list who have no email.
+#: src/components/people/without-email.tsx
+msgctxt "Qdp1Lo"
+msgid "Everyone without an email"
+msgstr "メールアドレスがない人全員"
+
+#. How people of a company's list who have no email on it get in.
+#: src/components/people/without-email.tsx
+msgctxt "py8bdC"
+msgid "You send them a link, and they log in with Google, Apple or any email of their own."
+msgstr "リンクを送ると、Google、Apple、または自分のメールアドレスでログインできます。"
+
+#. After how people log in. Of whoever has no Google or Apple account and no email at all.
+#: src/components/people/without-email.tsx
+msgctxt "_4SSNR"
+msgid "With none of those they can’t take lessons here. You can still record what they’re taught in person."
+msgstr "どれも持っていない場合、ここでレッスンを受けることはできません。対面で教えた内容を記録することはできます。"
+
+#. Of people with no email, before a company adds them to its bill.
+#: src/components/people/without-email.tsx
+msgctxt "Eg7tK2"
+msgid "They count in the price like everyone else."
+msgstr "ほかのメンバーと同じように料金に含まれます。"
+
 #. A button. Sends a message to the people counted beside it.
 #: src/components/people/write-sheet.tsx
 #: src/components/results/write-to.tsx
@@ -6913,11 +7090,11 @@ msgctxt "UyE8CW"
 msgid "{count, plural, one {Send} other {Send to the #}}"
 msgstr "{count, plural, =1 {送信する} other {#人に送信する}}"
 
-#. A message was sent. It arrives inside people's working hours.
+#. A message was sent to people of a company.
 #: src/components/people/write-sheet.tsx
-msgctxt "Hrr0_-"
-msgid "They get it in their work hours"
-msgstr "相手の勤務時間内に届きます"
+msgctxt "fvgrox"
+msgid "{count, plural, one {Sent to # person} other {Sent to # people}}"
+msgstr "{count, plural, other {#人に送信しました}}"
 
 #. Title of a sheet that writes to several people at work.
 #: src/components/people/write-sheet.tsx
@@ -10137,17 +10314,23 @@ msgctxt "DW4XlT"
 msgid "Hi! You still have “{title}”."
 msgstr "こんにちは！「{title}」がまだ残っています。"
 
-#. A message was sent today. It arrives inside people's working hours.
+#. A message was written outside people's work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
 #: src/components/results/write-to.tsx
-msgctxt "JhWZsc"
-msgid "Sent today. They get it in their work hours"
-msgstr "今日送信しました。相手の勤務時間内に届きます"
+msgctxt "tNZ9qN"
+msgid "It leaves {when}"
+msgstr "{when}に送信されます"
 
-#. A message was sent on an earlier day and arrives inside people's working hours. {day} is a date, such as January 5.
+#. A message to people was sent today.
 #: src/components/results/write-to.tsx
-msgctxt "K-IvaR"
-msgid "Sent {day}. They get it in their work hours"
-msgstr "{day}に送信しました。相手の勤務時間内に届きます"
+msgctxt "MdSpBp"
+msgid "Sent today"
+msgstr "今日送信"
+
+#. A message to people was sent on an earlier day. {day} is a date, such as January 5.
+#: src/components/results/write-to.tsx
+msgctxt "jU6Adf"
+msgid "Sent {day}"
+msgstr "{day}に送信"
 
 #. Over a message to somebody who still has a course: when the reader last wrote about it. {day} is a date, such as January 5.
 #: src/components/results/write-to.tsx
@@ -11239,6 +11422,12 @@ msgctxt "history.6Qn-3o"
 msgid "invited {name} again"
 msgstr "{name}さんをもう一度招待しました"
 
+#. A line of a company's history, in the past: {names} were two entries of one person, and somebody made them one.
+#: src/lib/history/people-words.ts
+msgctxt "history.LA98h9"
+msgid "said {names} are one person"
+msgstr "{names}を同一人物としてまとめました"
+
 #: src/lib/history/people-words.ts
 msgctxt "history.tu5U58"
 msgid "made a team: {team}"
@@ -11289,6 +11478,12 @@ msgstr "{name}さん（最終日：{day}）を外しました"
 msgctxt "history.SVIAA-"
 msgid "took {name} out"
 msgstr "{name}さんを外しました"
+
+#. A line of a company's history, in the past: {names} have names alike, and somebody said they aren't the same person.
+#: src/lib/history/people-words.ts
+msgctxt "history.pNfUHD"
+msgid "said {names} are two people"
+msgstr "{names}を別人として登録しました"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.syxjOm"

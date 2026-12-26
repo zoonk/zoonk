@@ -4,7 +4,16 @@ import { CurrentPageLoginAnchor } from "@zoonk/learner-web/components/current-pa
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 
-export async function SignInGate({ mark, title }: { mark?: React.ReactNode; title?: string }) {
+export async function SignInGate({
+  how,
+  mark,
+  title,
+}: {
+  /** In place of the ways to log in, for whoever may think they need something else. */
+  how?: string;
+  mark?: React.ReactNode;
+  title?: string;
+}) {
   const t = await getExtracted();
 
   return (
@@ -22,7 +31,7 @@ export async function SignInGate({ mark, title }: { mark?: React.ReactNode; titl
       title={title ?? t("Log in to continue")}
     >
       <p className="text-muted-foreground">
-        {t("With Google, Apple or a code we send to your email.")}
+        {how ?? t("With Google, Apple or a code we send to your email.")}
       </p>
     </StepPage>
   );

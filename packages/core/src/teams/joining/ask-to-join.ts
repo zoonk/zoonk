@@ -16,7 +16,7 @@ import { becomeOwner } from "../people/become-owner";
 import { isClosedOnceSettled } from "../people/keep-owned";
 import { type OpenedStay } from "../people/stays";
 import { enterInvited } from "./_utils/enter-invited";
-import { findByDomain } from "./_utils/find-by-domain";
+import { findByDomain, listedBy } from "./_utils/find-by-domain";
 import { openLink } from "./_utils/links";
 import { openMine } from "./_utils/open-mine";
 import { type Account, readAccount } from "./_utils/read-account";
@@ -63,7 +63,7 @@ export async function toJoined(
 }
 
 /** They get in without a yes: the company named them itself, before or after they asked. Null for whoever is new. */
-async function enterKnown(
+export async function enterKnown(
   tx: TransactionClient,
   {
     account,
@@ -74,12 +74,7 @@ async function enterKnown(
 ): Promise<OpenedStay | null> {
   const listed = account.isEmailProven
     ? await systemDb(tx, organizationId).query.teamsPeople.findFirst({
-        where: {
-          approvedAt: { isNotNull: true },
-          email: account.email,
-          leftOn: { isNull: true },
-          userId: { isNull: true },
-        },
+        where: listedBy(account.email),
       })
     : null;
 
@@ -146,7 +141,7 @@ async function join(
   return { companyId: organizationId, status: "waits" };
 }
 
-function changed(organizationId: string, account: Account) {
+export function tellChanged(organizationId: string, account: Account) {
   revalidateCacheTags([getTeamsTag(organizationId), getUserSessionCacheTag(account.id)]);
 }
 
@@ -164,10 +159,38 @@ async function findLink(token: string, now: Date) {
     .then((row) => row ?? null);
 }
 
-/** All a stranger with a link learns: whose it is. Null once it ended, like one that never was. */
+/** Whoever this account is there, or is on the list by its email: a press lets them in, with nobody to ask. */
+async function isKnown(organizationId: string): Promise<boolean> {
+  const account = await readAccount();
+
+  if (!account) {
+    return false;
+  }
+
+  const known = await systemDb(db, organizationId).$count(
+    tables.teamsPeople,
+    matching.teamsPeople({
+      OR: [
+        { approvedAt: { isNotNull: true }, userId: account.id },
+        ...(account.isEmailProven ? [listedBy(account.email)] : []),
+      ],
+      leftOn: { isNull: true },
+    }),
+  );
+
+  return known > 0;
+}
+
+/**
+ * All a stranger with a link learns: whose it is. Null once it ended, like one that never was. `isKnown` is of whoever
+ * asks.
+ */
 export async function readJoinLink(
   token: string,
-): Promise<{ company: { color: string | null; logo: string | null; name: string } } | null> {
+): Promise<{
+  company: { color: string | null; logo: string | null; name: string };
+  isKnown: boolean;
+} | null> {
   await io();
   const link = await findLink(token, new Date());
 
@@ -178,7 +201,12 @@ export async function readJoinLink(
       where: { id: link.organizationId },
     }));
 
-  return organization ? { company: { color: link.company.color, ...organization } } : null;
+  return organization
+    ? {
+        company: { color: link.company.color, ...organization },
+        isKnown: await isKnown(link.organizationId),
+      }
+    : null;
 }
 
 /** Nothing of the company opens before somebody says yes. */
@@ -218,7 +246,7 @@ export async function joinWithLink({
         }),
   );
 
-  changed(organizationId, account);
+  tellChanged(organizationId, account);
   return joined;
 }
 
@@ -322,6 +350,6 @@ export async function joinByDomain({
     return (await isAbandoned(tx, asking)) ? takeOver(tx, asking) : { status: "ended" };
   });
 
-  changed(organizationId, account);
+  tellChanged(organizationId, account);
   return joined;
 }

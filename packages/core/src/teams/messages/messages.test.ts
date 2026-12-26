@@ -11,7 +11,7 @@ import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { digestToken } from "../joining/tokens";
 import { pickLanguage } from "../people/pick-language";
 import { changeWorkingHours } from "./change-working-hours";
-import { oweMessage, oweMessages } from "./owe-message";
+import { FIRST_DAY_CAME, oweMessage, oweMessages } from "./owe-message";
 import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
 
 const WORKING = new Date("2026-06-03T14:00:00Z");
@@ -23,6 +23,28 @@ async function readMessages(world: Awaited<ReturnType<typeof makeTeamsWorld>>) {
 }
 
 describe("messages of a company", () => {
+  it("leaves at once, at any hour, when somebody waits on it, and never before work on a first day", async () => {
+    const world = await makeTeamsWorld();
+    const { nina, noah } = world.people;
+
+    await db.transaction(async (tx) => {
+      const owed = { kind: "approved", notBefore: NIGHT } as const;
+      await oweMessage(tx, { ...owed, about: world.people.maya.id, personId: nina.id });
+      await oweMessage(tx, { ...owed, about: FIRST_DAY_CAME, personId: noah.id });
+    });
+
+    const [now, ...later] = await readMessages(world);
+
+    expect(now).toMatchObject({ notBefore: NIGHT, personId: nina.id });
+    expect(later).toMatchObject([{ notBefore: MORNING, personId: noah.id }]);
+
+    await expect(takeMessage({ id: now?.id ?? "", now: NIGHT })).resolves.toMatchObject({
+      facts: { by: "Maya Torres" },
+    });
+
+    await expect(takeMessage({ id: later[0]?.id ?? "", now: NIGHT })).resolves.toBeNull();
+  });
+
   it("owes one of a kind and subject a day, however many times it's asked, and only to who works there", async () => {
     const world = await makeTeamsWorld();
     const { former, nina, waiting } = world.people;
@@ -33,7 +55,7 @@ describe("messages of a company", () => {
         db.transaction((tx) =>
           oweMessages(tx, {
             about,
-            kind: "approved",
+            kind: "notice",
             notBefore: NIGHT,
             personIds: [nina.id, former.id, waiting.id],
           }),
@@ -66,7 +88,7 @@ describe("messages of a company", () => {
     await db.transaction((tx) =>
       oweMessages(tx, {
         about: "x",
-        kind: "approved",
+        kind: "notice",
         notBefore: NIGHT,
         personIds: [nina.id, marcus.id],
       }),

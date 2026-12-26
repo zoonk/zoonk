@@ -1,10 +1,10 @@
 "use client";
 
 import { FactSheet } from "@/components/company/fact-sheet";
+import { useTellSent } from "@/components/hears/use-tell-sent";
 import { writeToPeopleAction } from "@/components/results/lead-actions";
 import { useChange } from "@/components/use-change";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
@@ -30,6 +30,7 @@ export function WriteSheet({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange();
+  const tellSent = useTellSent(company);
   const [words, setWords] = useState(written);
 
   return (
@@ -50,12 +51,14 @@ export function WriteSheet({
               input: { about, personIds: people.map(({ id }) => id), words },
             }),
           {
-            onReady: () => {
-              showSuccessToast(
+            onReady: (hears) => {
+              tellSent(
                 t({
-                  description: "A message was sent. It arrives inside people's working hours.",
-                  message: "They get it in their work hours",
+                  description: "A message was sent to people of a company.",
+                  message: "{count, plural, one {Sent to # person} other {Sent to # people}}",
+                  values: { count: hears.people },
                 }),
+                hears,
               );
 
               onSent();

@@ -18,6 +18,7 @@ type Kind =
   | "dropPath"
   | "givePath"
   | "inviteAgain"
+  | "joinPeople"
   | "makeGroup"
   | "makeJoinLink"
   | "makePath"
@@ -27,6 +28,7 @@ type Kind =
   | "stopJoinLink"
   | "stopPath"
   | "takeOutPerson"
+  | "tellPeopleApart"
   | "undoPeopleList";
 
 type Names = Readonly<Record<string, string>>;
@@ -212,6 +214,13 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         : t("gave {title} to whoever joins", { title });
     },
     inviteAgain: ({ about }) => t("invited {name} again", { name: about ?? "" }),
+    joinPeople: ({ before }) =>
+      t({
+        description:
+          "A line of a company's history, in the past: {names} were two entries of one person, and somebody made them one.",
+        message: "said {names} are one person",
+        values: { names: format.list(toNames(before.names)) },
+      }),
     makeGroup: ({ about, after }) =>
       t("made a team: {team}", { team: about ?? toText(after.name) }),
     makeJoinLink: ({ after }) =>
@@ -239,6 +248,13 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
             values: { day: toDay(after.day), name: about ?? "" },
           })
         : t("took {name} out", { name: about ?? "" }),
+    tellPeopleApart: ({ after }) =>
+      t({
+        description:
+          "A line of a company's history, in the past: {names} have names alike, and somebody said they aren't the same person.",
+        message: "said {names} are two people",
+        values: { names: format.list(toNames(after.names)) },
+      }),
     undoPeopleList: () => t("undid a list"),
   };
 }
