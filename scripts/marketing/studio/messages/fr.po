@@ -2754,7 +2754,7 @@ msgstr "Un neuf dans dix jours, ou celui d’exposition d’ici vendredi. Elle n
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.pYd9eS"
 msgid "in a hurry, not rude"
-msgstr ""
+msgstr "du genre pressé, mais pas impoli"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"

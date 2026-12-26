@@ -2754,7 +2754,7 @@ msgstr "Ein neues in zehn Tagen oder das Ausstellungsstück bis Freitag. Sie zah
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.pYd9eS"
 msgid "in a hurry, not rude"
-msgstr ""
+msgstr "in Eile, nicht unhöflich"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"

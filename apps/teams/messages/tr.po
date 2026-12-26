@@ -4187,7 +4187,7 @@ msgstr "Ofis için Excel, satış için İngilizce, ekip yönetimi. Bir kurs ata
 #: src/components/pages/courses-page.tsx
 msgctxt "Dk0nO0"
 msgid "Zoonk’s courses: two languages, and subjects we can write."
-msgstr ""
+msgstr "Zoonk’un kursları: iki dil ve hazırlayabileceğimiz konular."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4205,14 +4205,14 @@ msgstr "Yasanın istediği eğitim, <em>şimdiden hazır.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "KeD3vL"
 msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it."
-msgstr ""
+msgstr "Brezilya, Amerika Birleşik Devletleri, Avrupa ve Birleşik Krallık için taciz, gizlilik, oltalama ve daha fazlası. Sana uygun olanları sen seçersin. Her kurs, ilgili yasanın ne istediğini ve bunu hangi dersin karşıladığını gösterir."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
 msgctxt "VCTm6H"
 msgid "The training laws of a place, with a button to add each."
-msgstr ""
+msgstr "Bir yerin eğitim yasaları ve her birinin yanında ekleme düğmesi."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -5560,25 +5560,25 @@ msgstr "Bazı yerlerde yasa bunu zorunlu tutuyor, seninkinde öyle mi bilmiyoruz
 #: src/components/pages/law-page.tsx
 msgctxt "VB6SQm"
 msgid "What the law asks, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again."
-msgstr ""
+msgstr "Yasanın ne istediği, sade bir dille. Bu konuda henüz bir kursumuz yok. Zoonk, eğitimi başka yerde kimlerin aldığını ve ne zaman yenilenmesi gerektiğini kaydeder."
 
 #. Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
 msgctxt "RsJc5d"
 msgid "What the law asks, in plain words. Zoonk keeps who took the training and when to do it again."
-msgstr ""
+msgstr "Yasanın ne istediği, sade bir dille. Zoonk, eğitimi kimlerin aldığını ve ne zaman yenilenmesi gerektiğini kaydeder."
 
 #. Under the name of a law whose training only a person can teach. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
 msgctxt "dCTkP_"
 msgid "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
-msgstr ""
+msgstr "Yasanın ne istediği, sade bir dille. Bu eğitimi bir insanın vermesi gerekir. Zoonk, eğitimi kimlerin aldığını ve ne zaman yenilenmesi gerektiğini kaydeder."
 
 #. Under the name of a law on training, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
 msgctxt "S20y1l"
 msgid "What the law asks, in plain words, with a link to the official text."
-msgstr ""
+msgstr "Yasanın ne istediği, sade bir dille ve resmî metnin bağlantısıyla."
 
 #. Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
@@ -5590,7 +5590,7 @@ msgstr "Hiçbir yasa bunu her şirket için zorunlu tutmuyor. Zoonk, resmî meti
 #: src/components/pages/law-page.tsx
 msgctxt "8EP1zE"
 msgid "What the law asks, in plain words, and a Zoonk course ready to give to your team."
-msgstr ""
+msgstr "Sade bir dille yasanın ne istediği ve ekibine atamaya hazır bir Zoonk kursu."
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
@@ -5632,7 +5632,7 @@ msgstr "{law} <em>{name}</em>"
 #: src/components/pages/law-page.tsx
 msgctxt "3EbBnm"
 msgid "The training a company requires, and how many people took each."
-msgstr ""
+msgstr "Bir şirketin zorunlu tuttuğu eğitimler ve her birini kaç kişinin aldığı."
 
 #. Opens a law's official text, on the government's site.
 #: src/components/pages/law-page.tsx
@@ -5958,7 +5958,7 @@ msgstr "Önce yalnızca kişinin gördükleri, sonra şirketin gördükleri."
 #: src/components/pages/required-page.tsx
 msgctxt "Q8IX0S"
 msgid "The training laws of Brazil, the United States, Europe and the United Kingdom: who each is for, how often and what to keep, with a link to every law."
-msgstr ""
+msgstr "Brezilya, Amerika Birleşik Devletleri, Avrupa ve Birleşik Krallık’ın eğitim yasaları: kimler için geçerli, ne sıklıkla gerekli, hangi kayıtlar saklanmalı. Her yasanın bağlantısıyla."
 
 #. In the site's menu and in search results: the training a law asks a company to give its people.
 #: src/components/pages/required-page.tsx
@@ -5996,13 +5996,13 @@ msgstr "Burada bütün yasalar yok. Bunları okuduğumuz tarih: {month}. Bir ül
 #: src/components/pages/required-page.tsx
 msgctxt "-UAp-c"
 msgid "See who each one is for, how often and what to keep, and pick yours. Every page links to the law, so you can check."
-msgstr ""
+msgstr "Her birinin kimler için geçerli olduğunu, ne sıklıkla gerektiğini ve hangi kayıtları saklaman gerektiğini gör, sana uygun olanları seç. Her sayfada yasanın bağlantısı var, böylece kontrol edebilirsin."
 
 #. On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.
 #: src/components/pages/required-page.tsx
 msgctxt "wQzKC-"
 msgid "Training laws, <em>in plain words.</em>"
-msgstr ""
+msgstr "Eğitim yasaları, <em>sade bir dille.</em>"
 
 #. The page with what a company agrees to, in search results.
 #: src/components/pages/terms/terms-page.tsx

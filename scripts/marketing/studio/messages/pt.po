@@ -2754,7 +2754,7 @@ msgstr "Um novo em dez dias, ou o do mostruário até sexta. Ela não paga nada.
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.pYd9eS"
 msgid "in a hurry, not rude"
-msgstr ""
+msgstr "com pressa, mas sem grosseria"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"

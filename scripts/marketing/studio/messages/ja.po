@@ -2754,7 +2754,7 @@ msgstr "新品なら10日後、展示品なら金曜日までにお届け。お�
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.pYd9eS"
 msgid "in a hurry, not rude"
-msgstr ""
+msgstr "急いでいるが、失礼ではない"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"

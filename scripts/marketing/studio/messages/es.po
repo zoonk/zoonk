@@ -2754,7 +2754,7 @@ msgstr "Uno nuevo en diez días, o el de exhibición para el viernes. Ella no pa
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.pYd9eS"
 msgid "in a hurry, not rude"
-msgstr ""
+msgstr "con prisa, pero sin ser grosero"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"

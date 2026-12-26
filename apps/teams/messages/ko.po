@@ -4187,7 +4187,7 @@ msgstr "사무용 엑셀, 영업용 영어, 팀을 이끄는 법까지. 코스�
 #: src/components/pages/courses-page.tsx
 msgctxt "Dk0nO0"
 msgid "Zoonk’s courses: two languages, and subjects we can write."
-msgstr ""
+msgstr "Zoonk의 코스: 두 가지 언어와 Zoonk가 만들 수 있는 과목들."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4205,14 +4205,14 @@ msgstr "법이 요구하는 교육, <em>이미 만들어 뒀어요.</em>"
 #: src/components/home-ideas.tsx
 msgctxt "KeD3vL"
 msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it."
-msgstr ""
+msgstr "괴롭힘 예방, 개인정보 보호, 피싱 등 브라질, 미국, 유럽, 영국의 법정 교육을 다뤄요. 필요한 것만 고르면 돼요. 코스마다 해당 법이 요구하는 내용과 이를 다루는 레슨을 보여 줘요."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
 msgctxt "VCTm6H"
 msgid "The training laws of a place, with a button to add each."
-msgstr ""
+msgstr "한 지역의 교육 의무 법률 목록과 각 법률을 추가하는 버튼."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -5560,25 +5560,25 @@ msgstr "법으로 의무화한 곳도 있지만, 계신 곳도 그런지는 아�
 #: src/components/pages/law-page.tsx
 msgctxt "VB6SQm"
 msgid "What the law asks, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again."
-msgstr ""
+msgstr "법이 요구하는 내용을 쉬운 말로 정리했어요. 아직 관련 코스는 없지만, 다른 곳에서 누가 교육을 받았고 언제 다시 받아야 하는지 Zoonk가 기록해 둬요."
 
 #. Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
 msgctxt "RsJc5d"
 msgid "What the law asks, in plain words. Zoonk keeps who took the training and when to do it again."
-msgstr ""
+msgstr "법이 요구하는 내용을 쉬운 말로 정리했어요. 누가 교육을 받았고 언제 다시 받아야 하는지 Zoonk가 기록해 둬요."
 
 #. Under the name of a law whose training only a person can teach. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
 msgctxt "dCTkP_"
 msgid "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
-msgstr ""
+msgstr "법이 요구하는 내용을 쉬운 말로 정리했어요. 이 교육은 사람이 직접 진행해야 하고, 누가 받았고 언제 다시 받아야 하는지는 Zoonk가 기록해 둬요."
 
 #. Under the name of a law on training, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
 msgctxt "S20y1l"
 msgid "What the law asks, in plain words, with a link to the official text."
-msgstr ""
+msgstr "법이 요구하는 내용을 쉬운 말로 정리하고, 공식 원문 링크도 담았어요."
 
 #. Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
@@ -5590,7 +5590,7 @@ msgstr "모든 기업에 의무로 정한 법은 없어요. 공식 문서에 나
 #: src/components/pages/law-page.tsx
 msgctxt "8EP1zE"
 msgid "What the law asks, in plain words, and a Zoonk course ready to give to your team."
-msgstr ""
+msgstr "법이 요구하는 내용을 쉬운 말로 정리했고, 팀에 바로 배정할 수 있는 Zoonk 코스도 있어요."
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
@@ -5632,7 +5632,7 @@ msgstr "{law} <em>{name}</em>"
 #: src/components/pages/law-page.tsx
 msgctxt "3EbBnm"
 msgid "The training a company requires, and how many people took each."
-msgstr ""
+msgstr "기업의 필수 교육 목록과 교육별 이수 인원."
 
 #. Opens a law's official text, on the government's site.
 #: src/components/pages/law-page.tsx
@@ -5958,7 +5958,7 @@ msgstr "본인에게만 보이는 내용과 그다음으로 기업에 보이는 
 #: src/components/pages/required-page.tsx
 msgctxt "Q8IX0S"
 msgid "The training laws of Brazil, the United States, Europe and the United Kingdom: who each is for, how often and what to keep, with a link to every law."
-msgstr ""
+msgstr "브라질, 미국, 유럽, 영국의 교육 의무 법률을 모았어요. 누가 대상인지, 얼마나 자주 받아야 하는지, 무엇을 보관해야 하는지 알려 드리고, 모든 법률의 링크도 담았어요."
 
 #. In the site's menu and in search results: the training a law asks a company to give its people.
 #: src/components/pages/required-page.tsx
@@ -5996,13 +5996,13 @@ msgstr "모든 법이 다 있는 건 아니에요. 여기 있는 법은 {month}�
 #: src/components/pages/required-page.tsx
 msgctxt "-UAp-c"
 msgid "See who each one is for, how often and what to keep, and pick yours. Every page links to the law, so you can check."
-msgstr ""
+msgstr "누가 대상인지, 얼마나 자주 받아야 하는지, 무엇을 보관해야 하는지 살펴보고 필요한 것을 골라 보세요. 모든 페이지에 법률 링크가 있어 직접 확인할 수 있어요."
 
 #. On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.
 #: src/components/pages/required-page.tsx
 msgctxt "wQzKC-"
 msgid "Training laws, <em>in plain words.</em>"
-msgstr ""
+msgstr "교육 의무 법률, <em>쉬운 말로.</em>"
 
 #. The page with what a company agrees to, in search results.
 #: src/components/pages/terms/terms-page.tsx

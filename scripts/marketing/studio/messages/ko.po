@@ -2754,7 +2754,7 @@ msgstr "열흘 뒤에 새 제품을 받거나, 금요일까지 전시 제품을 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.pYd9eS"
 msgid "in a hurry, not rude"
-msgstr ""
+msgstr "급하지만 무례하지는 않음"
 
 #: src/demo/team-situations.tsx
 msgctxt "teamDemo.-q5IAw"
