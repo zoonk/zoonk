@@ -999,7 +999,7 @@ msgstr "お問い合わせ"
 #: src/components/app/company-account.tsx
 #: src/components/app/my-language.tsx
 #: src/components/required/certificate-view.tsx
-#: src/components/required/part-sheet.tsx
+#: src/components/required/policy-sheet.tsx
 #: src/components/required/records-table.tsx
 #: src/components/required/sheet-to-sign.tsx
 #: src/components/site-footer.tsx
@@ -1341,6 +1341,7 @@ msgstr "{count, plural, other {#人と、今後加わる人}}"
 #: src/components/required/inspector-view.tsx
 #: src/components/required/law-fact-chips.tsx
 #: src/components/required/loose-records.tsx
+#: src/components/required/loose-trainings.tsx
 #: src/components/required/past-found.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/learned-weeks.tsx
@@ -1964,8 +1965,10 @@ msgstr "企業名"
 #: src/components/people/away-sheet.tsx
 #: src/components/people/save-sheet.tsx
 #: src/components/required/law-question.tsx
+#: src/components/required/lead-sheet.tsx
 #: src/components/required/missing-people.tsx
-#: src/components/required/part-sheet.tsx
+#: src/components/required/policy-sheet.tsx
+#: src/components/required/words-sheet.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "保存"
@@ -2050,9 +2053,34 @@ msgid "you@company.com"
 msgstr "you@company.com"
 
 #: src/components/company/work-words.ts
+msgctxt "hssd-p"
+msgid "{place, select, inside {accounting, tax advice or selling homes} other {Accounting, tax advice or selling homes}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "H-A_O0"
+msgid "{place, select, inside {alcohol, served or sold} other {Alcohol, served or sold}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "N1DIcS"
 msgid "{place, select, inside {a call center} other {A call center}}"
 msgstr "{place, select, inside {コールセンター} other {コールセンター}}"
+
+#: src/components/company/work-words.ts
+msgctxt "a92Ji9"
+msgid "{place, select, inside {strong cleaners, paint or other chemicals} other {Strong cleaners, paint or other chemicals}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "RDVkFT"
+msgid "{place, select, inside {a school or daycare} other {A school or daycare}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "4CPXRl"
+msgid "{place, select, inside {cleaning or guarding for other companies} other {Cleaning or guarding for other companies}}"
+msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "QpSKVI"
@@ -2065,6 +2093,16 @@ msgid "{place, select, inside {loans, taxes or other finance for people} other {
 msgstr "{place, select, inside {ローンや税金など個人向けの金融業務} other {ローンや税金など個人向けの金融業務}}"
 
 #: src/components/company/work-words.ts
+msgctxt "31T_BU"
+msgid "{place, select, inside {shipping batteries, paint or other dangerous goods} other {Shipping batteries, paint or other dangerous goods}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "hp7CSF"
+msgid "{place, select, inside {electrical work} other {Electrical work}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "NmTonN"
 msgid "{place, select, inside {making or serving food} other {Making or serving food}}"
 msgstr "{place, select, inside {調理や配膳} other {調理や配膳}}"
@@ -2075,9 +2113,19 @@ msgid "{place, select, inside {forklifts} other {Forklifts}}"
 msgstr "{place, select, inside {フォークリフト} other {フォークリフト}}"
 
 #: src/components/company/work-words.ts
+msgctxt "xXN0Hm"
+msgid "{place, select, inside {fuel or gas kept there} other {Fuel or gas kept there}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "fhRv5M"
 msgid "{place, select, inside {health care} other {Health care}}"
 msgstr "{place, select, inside {医療} other {医療}}"
+
+#: src/components/company/work-words.ts
+msgctxt "kc8R4p"
+msgid "{place, select, inside {work in the heat} other {Work in the heat}}"
+msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "7ZyYLb"
@@ -2090,9 +2138,24 @@ msgid "{place, select, inside {work more than 2 meters up} other {Work more than
 msgstr "{place, select, inside {2メートルを超える高所での作業} other {2メートルを超える高所での作業}}"
 
 #: src/components/company/work-words.ts
+msgctxt "jbOh-t"
+msgid "{place, select, inside {a hotel or motel} other {A hotel or motel}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "PyfB1Q"
+msgid "{place, select, inside {heavy things moved by hand} other {Heavy things moved by hand}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "sJhHko"
 msgid "{place, select, inside {machines} other {Machines}}"
 msgstr "{place, select, inside {機械} other {機械}}"
+
+#: src/components/company/work-words.ts
+msgctxt "rmDTiX"
+msgid "{place, select, inside {a nightclub or shows with drinks} other {A nightclub or shows with drinks}}"
+msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "ILNlSb"
@@ -2118,6 +2181,11 @@ msgstr "{place, select, inside {小売店} other {小売店}}"
 msgctxt "8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
 msgstr "{place, select, inside {レジのあるセルフサービス店} other {レジのあるセルフサービス店}}"
+
+#: src/components/company/work-words.ts
+msgctxt "vKHFW6"
+msgid "{place, select, inside {a warehouse} other {A warehouse}}"
+msgstr ""
 
 #. A question to a company, over a list such as shops, machines and forklifts.
 #: src/components/company/work-words.ts
@@ -3347,6 +3415,12 @@ msgctxt "VxyAQv"
 msgid "{count, plural, one {Give it to # person} other {Give it to # people}}"
 msgstr "{count, plural, other {#人に割り当てる}}"
 
+#. A button. After picking who gets a course: goes on to a few questions about the company, and then it's given.
+#: src/components/give/give-footer.tsx
+msgctxt "LYPK0R"
+msgid "{count, plural, one {Next, # question} other {Next, # questions}}"
+msgstr ""
+
 #. A switch: people take a course again every so many months.
 #: src/components/give/give-form.tsx
 msgctxt "KxZ2R-"
@@ -3967,7 +4041,6 @@ msgstr "Excelのレッスン画面。入力した数式がその場で答え合�
 
 #. On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
-#: src/components/pages/required-page.tsx
 msgctxt "QXu5_I"
 msgid "What the law asks, <em>already written.</em>"
 msgstr "法律が求める研修を、<em>もうご用意しています。</em>"
@@ -4248,6 +4321,30 @@ msgctxt "2S41Jm"
 msgid "Your company does these itself"
 msgstr "会社が自ら行うもの"
 
+#. In place of a list of the trainings laws ask for, in a country whose laws we haven't read. {place} is a country, such as Mexico.
+#: src/components/laws/law-coverage.tsx
+msgctxt "KO_r29"
+msgid "{place}: we haven’t read its laws yet, so we can’t say what they ask of you."
+msgstr ""
+
+#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026, and {place} a country of the European Union, such as Sweden.
+#: src/components/laws/law-coverage.tsx
+msgctxt "COoH3f"
+msgid "Read in {month}. This is what the European Union asks. {place} may ask for more."
+msgstr ""
+
+#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
+#: src/components/laws/law-coverage.tsx
+msgctxt "a_IGXq"
+msgid "Read in {month}. Your state, city or trade may ask for more."
+msgstr ""
+
+#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
+#: src/components/laws/law-coverage.tsx
+msgctxt "4odKl2"
+msgid "Read in {month}. Your region or trade may ask for more."
+msgstr ""
+
 #. Beside what a law asks of companies. {date} is a day, such as December 23, 2026.
 #: src/components/laws/law-questions.tsx
 msgctxt "b_tkCW"
@@ -4259,6 +4356,12 @@ msgstr "{date}に法律を確認し、求められている内容を掲載して
 msgctxt "wGFlAj"
 msgid "We read the official texts on {date} and show what they say. This isn’t legal advice."
 msgstr "{date}に公式の文書を確認し、書かれている内容を掲載しています。これは法的助言ではありません。"
+
+#. Answers “What does it have to cover?”, over the list, for a training Zoonk has no course on.
+#: src/components/laws/law-questions.tsx
+msgctxt "A2Gqr_"
+msgid "We don’t have a course on it yet. When your people take it somewhere else, record who and when, and we keep the dates."
+msgstr ""
 
 #. Answers “What does it have to cover?”, over the list.
 #: src/components/laws/law-questions.tsx
@@ -4402,9 +4505,19 @@ msgid "European Union"
 msgstr "欧州連合"
 
 #: src/components/laws/law-words.ts
+msgctxt "9KADbj"
+msgid "France"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "SKtwiU"
 msgid "United Kingdom"
 msgstr "イギリス"
+
+#: src/components/laws/law-words.ts
+msgctxt "67jBS8"
+msgid "Portugal"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "GZDSC0"
@@ -4440,6 +4553,12 @@ msgstr "ニューヨーク市"
 msgctxt "GAvyYE"
 msgid "Scotland"
 msgstr "スコットランド"
+
+#. The state, not the city of Washington, D.C.
+#: src/components/laws/law-words.ts
+msgctxt "v_PZJZ"
+msgid "Washington State"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "hN_umy"
@@ -4559,6 +4678,11 @@ msgid "Companies under California’s privacy law"
 msgstr "カリフォルニア州のプライバシー法の対象企業"
 
 #: src/components/laws/law-words.ts
+msgctxt "sZC7w3"
+msgid "Places far from a clinic or hospital"
+msgstr ""
+
+#: src/components/laws/law-words.ts
 msgctxt "UnQ0QU"
 msgid "Companies that handle health records for others"
 msgstr "他者の医療記録を代わりに取り扱う企業"
@@ -4569,10 +4693,26 @@ msgctxt "fJiHq7"
 msgid "Companies with a CIPA"
 msgstr "CIPAのある企業"
 
+#. The CSE is the staff committee people elect in France, and keeps its name.
+#: src/components/laws/law-words.ts
+msgctxt "qXLmQ5"
+msgid "Companies with a CSE"
+msgstr ""
+
 #: src/components/laws/law-words.ts
 msgctxt "EWAoZ_"
 msgid "Companies with a data protection officer"
 msgstr "データ保護責任者のいる企業"
+
+#: src/components/laws/law-words.ts
+msgctxt "d8QHfo"
+msgid "Places with extinguishers"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "agM0IX"
+msgid "Where somebody works alone"
+msgstr ""
 
 #. NR-5 is a Brazilian safety rule, and one person can represent it in a company.
 #: src/components/laws/law-words.ts
@@ -4612,6 +4752,17 @@ msgstr "応急手当の担当者が必要な企業"
 msgctxt "EZPedl"
 msgid "Places open to the public"
 msgstr "一般の人が出入りする場所"
+
+#: src/components/laws/law-words.ts
+msgctxt "NJp5XC"
+msgid "Businesses that pay the tipped wage"
+msgstr ""
+
+#. The CQC checks clinics, dentists and care homes in England.
+#: src/components/laws/law-words.ts
+msgctxt "ZuxDdo"
+msgid "Providers registered with the CQC"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "IfZ1Z_"
@@ -5208,6 +5359,18 @@ msgctxt "nkDqOP"
 msgid "{name} training, {law}"
 msgstr "{name}の研修（{law}）"
 
+#. Under the name of a training some places order by law, when we don't know which ones do.
+#: src/components/pages/law-page.tsx
+msgctxt "cVbZHx"
+msgid "Some places order it by law, and we don’t know if yours does. Here’s what we read, and where to ask."
+msgstr ""
+
+#. Under the name of a law on training that Zoonk has no course on. It says what the page and our product do.
+#: src/components/pages/law-page.tsx
+msgctxt "f8HReS"
+msgid "What the law asks of your company, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again."
+msgstr ""
+
 #. Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
 msgctxt "1RT6cU"
@@ -5243,6 +5406,12 @@ msgstr "法律が企業に求めることをわかりやすく解説。チーム
 msgctxt "ZLVHm8"
 msgid "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team."
 msgstr "すべての企業に義務づける法律はありません。公的な文書の内容をわかりやすく解説し、チームですぐに使えるZoonkのコースも用意しています。"
+
+#. Over a page about a training some places order by law, when we don't know which ones do: “Serving alcohol: does the law ask?”. <em> marks the part on its own line.
+#: src/components/pages/law-page.tsx
+msgctxt "KCGA9p"
+msgid "{name}: <em>does the law ask?</em>"
+msgstr ""
 
 #. Over a page about a training that official guides speak of and no law orders for every company: “AI at work: what the guides say”. <em> marks the part on its own line.
 #: src/components/pages/law-page.tsx
@@ -5607,17 +5776,42 @@ msgctxt "Z4QYk6"
 msgid "Mandatory training"
 msgstr "法定研修"
 
+#. Beside a training in a list of laws, when some places order it and we don't know which.
+#: src/components/pages/required-page.tsx
+msgctxt "Wj-Jg6"
+msgid "Maybe"
+msgstr ""
+
+#. Beside a training a law asks for that Zoonk has no course on.
+#: src/components/pages/required-page.tsx
+#: src/components/required/no-course.tsx
+msgctxt "hDFrMo"
+msgid "No course yet"
+msgstr ""
+
 #. In a list of laws, beside the ones of New York, Illinois and others: the same training in every state with no law of its own. {name} is the training, such as “Harassment at work”.
 #: src/components/pages/required-page.tsx
 msgctxt "1Rrwj6"
 msgid "{name}, the other states"
 msgstr "{name}（その他の州）"
 
-#. Under “What the law asks, already written.”, over a list of laws.
+#. Over a list of trainings laws ask for, by place, about how far it goes. {month} is when we read them, such as December 2026.
+#: src/components/pages/required-page.tsx
+msgctxt "dNTBu_"
+msgid "Not every law is here. We read these in {month}. A country, state, city or licensed trade may ask for more."
+msgstr ""
+
+#. Under “What the law asks, in plain words.”, over a list of laws.
 #: src/components/pages/required-page.tsx
 msgctxt "UnEA77"
 msgid "Zoonk says who takes each training, how often and what to keep. Every page links to the law, so you can check."
 msgstr "各研修の対象者、頻度、保管すべき記録をZoonkがお伝えします。どのページにも法律へのリンクがあるので、ご自身で確かめられます。"
+
+#. On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.
+#: src/components/pages/required-page.tsx
+msgctxt "gTGtmV"
+msgid "What the law asks, <em>in plain words.</em>"
+msgstr ""
 
 #. The page with what a company agrees to, in search results.
 #: src/components/pages/terms/terms-page.tsx
@@ -8084,6 +8278,19 @@ msgctxt "41JNIu"
 msgid "Send my name with it"
 msgstr "自分の名前を付けて送る"
 
+#. Title over the trainings laws ask of the company whose page this is.
+#: src/components/required/asked-row.tsx
+#: src/lib/required-words.ts
+msgctxt "vC_A-e"
+msgid "What the law asks of you"
+msgstr "法律で求められる研修"
+
+#. Beside “What the law asks of you”: how many trainings a law asks for that the company hasn't put on its list.
+#: src/components/required/asked-row.tsx
+msgctxt "t0Mpd3"
+msgid "{count, number} not on your list"
+msgstr ""
+
 #. Somebody sent a list of past training where we found no dates.
 #: src/components/required/bring-past.tsx
 msgctxt "R6hmvl"
@@ -8278,7 +8485,7 @@ msgstr "認める"
 #. [profile-or-buddy-name] A field: somebody's name.
 #. [profile-or-buddy-name] Over people's names.
 #: src/components/required/correct-record.tsx
-#: src/components/required/part-sheet.tsx
+#: src/components/required/lead-sheet.tsx
 #: src/components/required/records-table.tsx
 msgctxt "HAlOn1"
 msgid "Name"
@@ -8687,11 +8894,11 @@ msgctxt "-10_XK"
 msgid "On your list, but no law asks you for it"
 msgstr "リストにあるものの、法律上の義務はない研修"
 
-#. Under a list of trainings laws ask for, about the ones only a person can teach.
+#. Under a list of trainings laws ask for, about the ones without a course of ours and the ones only a person can teach.
 #: src/components/required/law-check.tsx
-msgctxt "oPNACC"
-msgid "For what’s taught in person, record who taught it and when, and we’ll keep the dates."
-msgstr "対面で行う研修は、誰がいつ教えたかを記録してください。日付はZoonkが管理します。"
+msgctxt "zO-VwW"
+msgid "When people take one somewhere else, record who and when, and we’ll keep the dates."
+msgstr ""
 
 #. A button. After what a company said it has, such as shops and forklifts: adds more.
 #: src/components/required/law-fact-chips.tsx
@@ -8757,6 +8964,12 @@ msgctxt "ErLNcS"
 msgid "All places"
 msgstr "すべての地域"
 
+#. Over what a training covers where some places order it by law, when we don't know if this one does.
+#: src/components/required/law-lines.tsx
+msgctxt "RZlwa7"
+msgid "What it usually covers"
+msgstr ""
+
 #. The end of a course on a law: a short test about all its lessons.
 #: src/components/required/law-lines.tsx
 msgctxt "YH1vQf"
@@ -8797,17 +9010,17 @@ msgctxt "BIU-WX"
 msgid "What’s your grade of risk?"
 msgstr "御社のリスク等級はいくつですか？"
 
-#. A question to a company in the United States, whose states have laws of their own.
-#: src/components/required/law-question.tsx
-msgctxt "jawSVN"
-msgid "Which state do you work in?"
-msgstr "どの州で事業を行っていますか？"
-
 #. A question to a company in the United Kingdom, whose nations have laws of their own.
 #: src/components/required/law-question.tsx
 msgctxt "feX9iS"
 msgid "Which nation do you work in?"
 msgstr "英国のどの地域で事業を行っていますか？"
+
+#. A question to a company in the United States or Brazil, whose states have laws of their own.
+#: src/components/required/law-question.tsx
+msgctxt "jawSVN"
+msgid "Which state do you work in?"
+msgstr "どの州で事業を行っていますか？"
 
 #. A question to a company, about its people in its own state alone.
 #: src/components/required/law-question.tsx
@@ -8839,6 +9052,12 @@ msgctxt "Oqx-ia"
 msgid "I don’t know"
 msgstr "わからない"
 
+#. Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.
+#: src/components/required/lead-sheet.tsx
+msgctxt "Du0rXy"
+msgid "Profession and registration"
+msgstr "職業と登録番号"
+
 #. Kept on a record of an old training, once somebody at the company said which course it counts for. {course} is that course.
 #: src/components/required/loose-records.tsx
 msgctxt "Tow_39"
@@ -8862,6 +9081,18 @@ msgstr "受講として認める"
 msgctxt "2Nall4"
 msgid "Do these count for this one?"
 msgstr "これらの記録をこのコースの受講として認めますか？"
+
+#. Over trainings people took before the company used Zoonk, or at another school, each by the name it was kept by.
+#: src/components/required/loose-trainings.tsx
+msgctxt "4z5Dyy"
+msgid "Taken somewhere else"
+msgstr ""
+
+#. Under the name of a training people took before the company used Zoonk. {day} is the day of the latest one.
+#: src/components/required/loose-trainings.tsx
+msgctxt "gMpixU"
+msgid "Last on {day}"
+msgstr ""
 
 #. Title of a sheet that says somebody doesn't need one training until a day, such as since they took it elsewhere. {name} is that person.
 #: src/components/required/missing-people.tsx
@@ -8956,6 +9187,12 @@ msgctxt "3wj4s3"
 msgid "Only some cities ask for that many hours. Add yours"
 msgstr "この時間数が必要なのは一部の都市だけです。都市を追加する"
 
+#. On the page of a training a law asks for that Zoonk has no course on.
+#: src/components/required/no-course.tsx
+msgctxt "V5_sRU"
+msgid "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates."
+msgstr ""
+
 #. On the page of a course on a law that we haven't finished writing.
 #: src/components/required/no-course.tsx
 msgctxt "AfgeO6"
@@ -9022,23 +9259,11 @@ msgctxt "gs5DAX"
 msgid "If you have it"
 msgstr "ある場合のみ"
 
-#. Label of a field with a document's name.
+#. A link to a government's own model of a policy or plan, for a company that has none.
 #: src/components/required/part-sheet.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "文書の名前"
-
-#. Label of the field where a company pastes the whole text of its policy, which people read and sign.
-#: src/components/required/part-sheet.tsx
-msgctxt "incX56"
-msgid "Its words, all of them"
-msgstr "文書の全文"
-
-#. Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.
-#: src/components/required/part-sheet.tsx
-msgctxt "Du0rXy"
-msgid "Profession and registration"
-msgstr "職業と登録番号"
+msgctxt "gq-Niq"
+msgid "Start from the official one"
+msgstr ""
 
 #. Somebody picked one person for both places that answer questions.
 #: src/components/required/part-sheet.tsx
@@ -9051,6 +9276,12 @@ msgstr "別々の2人を選んでください。そうすれば、質問の内�
 msgctxt "2s-ubU"
 msgid "The course needs this while people take it. Change the words instead."
 msgstr "受講中の人がいる間、この項目はコースに必要です。空にせず、文章を変更してください。"
+
+#. Which question somebody is at, of the few a company answers on the way to giving a course.
+#: src/components/required/part-sheet.tsx
+msgctxt "Itkuji"
+msgid "{at, number} of {of, number}"
+msgstr ""
 
 #. Over a list of people, to pick a second one who answers questions about a course. “The other” is the first one.
 #: src/components/required/part-sheet.tsx
@@ -9172,6 +9403,18 @@ msgctxt "wL7rhw"
 msgid "Send a photo or a PDF of up to 4 MB."
 msgstr "4MB以下の写真かPDFを送信してください。"
 
+#. Label of a field with a document's name.
+#: src/components/required/policy-sheet.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "文書の名前"
+
+#. Label of the field where a company pastes the whole text of its policy, which people read and sign.
+#: src/components/required/policy-sheet.tsx
+msgctxt "incX56"
+msgid "Its words, all of them"
+msgstr "文書の全文"
+
 #. A button. Opens the browser's own way to print a page or save it as a PDF.
 #: src/components/required/print-bar.tsx
 msgctxt "yCzfE7"
@@ -9278,6 +9521,12 @@ msgctxt "WiPqVy"
 msgid "Are you under California’s privacy law, the CCPA?"
 msgstr "カリフォルニア州のプライバシー法「CCPA」の対象ですか？"
 
+#. A question to a company in the United States. Yes means help is far, so somebody there has to know first aid.
+#: src/components/required/question-words.ts
+msgctxt "C69z5C"
+msgid "Is the nearest clinic or hospital far from where people work?"
+msgstr ""
+
 #. A question to a company that isn't a clinic or a hospital.
 #: src/components/required/question-words.ts
 msgctxt "dYkU52"
@@ -9290,11 +9539,29 @@ msgctxt "pdgM8l"
 msgid "Does your company have a CIPA?"
 msgstr "社内にCIPAはありますか？"
 
+#. A question to a company in France. The CSE is the staff committee people there elect, and keeps its name.
+#: src/components/required/question-words.ts
+msgctxt "4r-UQK"
+msgid "Does your company have a CSE?"
+msgstr ""
+
 #. A question to a company in Europe, about its data protection officer.
 #: src/components/required/question-words.ts
 msgctxt "eOatjB"
 msgid "Do you have a data protection officer?"
 msgstr "データ保護責任者はいますか？"
+
+#. A question to a company in the United States.
+#: src/components/required/question-words.ts
+msgctxt "IzBYz-"
+msgid "Do you have fire extinguishers your people may use?"
+msgstr ""
+
+#. A question to a hotel, a shop or a cleaning company in Washington State, about people whom no colleague sees while they work.
+#: src/components/required/question-words.ts
+msgctxt "zNAkyM"
+msgid "Does anybody work alone, where no colleague sees them?"
+msgstr ""
 
 #. A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.
 #: src/components/required/question-words.ts
@@ -9343,6 +9610,18 @@ msgstr "業務上、応急手当の責任者だけでなく、訓練を受けた
 msgctxt "Z7oZsJ"
 msgid "Can the public walk in where you work?"
 msgstr "職場には一般の人が自由に入れますか？"
+
+#. A question to a company in Washington, D.C., where the law allows a lower wage for people who get tips.
+#: src/components/required/question-words.ts
+msgctxt "hHPSYv"
+msgid "Do you pay anybody the lower wage for people who get tips?"
+msgstr ""
+
+#. A question to a company in England. The Care Quality Commission, or CQC, checks clinics, dentists and care homes.
+#: src/components/required/question-words.ts
+msgctxt "-AnLzg"
+msgid "Is it registered with the Care Quality Commission?"
+msgstr ""
 
 #. A question to a company, about its customers' cards.
 #: src/components/required/question-words.ts
@@ -9569,17 +9848,23 @@ msgctxt "K_nW9Y"
 msgid "{done, number} of {all, plural, one {# person} other {# people}}"
 msgstr "{all, plural, other {#人}}中{done, number}人"
 
-#. A button. Adds the trainings listed on the page to the company's own.
-#: src/components/required/set-up.tsx
-msgctxt "690n9Z"
-msgid "Set these up"
-msgstr "まとめて追加する"
-
 #. A button. Adds the training on the page to the company's own.
 #: src/components/required/set-up.tsx
 msgctxt "xcgR05"
 msgid "Set it up"
 msgstr "追加する"
+
+#. A button. Adds a training Zoonk has no course on to the company's list, to keep who took it somewhere else.
+#: src/components/required/set-up.tsx
+msgctxt "ol24_P"
+msgid "Add it to your list"
+msgstr ""
+
+#. A button. Adds the trainings listed on the page to the company's own.
+#: src/components/required/set-up.tsx
+msgctxt "690n9Z"
+msgid "Set these up"
+msgstr "まとめて追加する"
 
 #. [finished-course] On a certificate, under somebody's name. {title} is a course.
 #: src/components/required/sheet-to-sign.tsx
@@ -9655,11 +9940,17 @@ msgctxt "VW5079"
 msgid "{hours} h"
 msgstr "{hours}時間"
 
+#. On a sheet that asks a company who answers for a safety training, as Brazil's rules want on each certificate.
+#: src/components/required/use-why-asked.ts
+msgctxt "xt5PHL"
+msgid "Their name goes on each certificate. The law wants it there from the start."
+msgstr ""
+
 #. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
 #: src/components/required/use-why-asked.ts
-msgctxt "RfJKhJ"
-msgid "People read it in the course. The law wants it there from the start."
-msgstr "メンバーがコースの中で読みます。法律により、最初から用意しておく必要があります。"
+msgctxt "vrFLLy"
+msgid "The law wants it before the course."
+msgstr ""
 
 #. On a sheet that asks a company for its own policy, which can be left for another day.
 #: src/components/required/use-why-asked.ts
@@ -9720,6 +10011,36 @@ msgstr "印刷する"
 msgctxt "mH4G94"
 msgid "Who was there"
 msgstr "参加した人"
+
+#. Label of a field: where in a workplace people find a paper, such as a safety plan in a binder.
+#: src/components/required/words-sheet.tsx
+msgctxt "iIuGcM"
+msgid "Where people find it"
+msgstr ""
+
+#. Shown to whoever takes a course, about a plan the company keeps on paper. {place} is where, in its own words, such as “the binder at the front desk”.
+#: src/components/required/words-sheet.tsx
+msgctxt "Pv0FhL"
+msgid "On paper: {place}"
+msgstr ""
+
+#. A choice: a company keeps its plan in a binder or on a wall, and only says where.
+#: src/components/required/words-sheet.tsx
+msgctxt "SgAMT4"
+msgid "It’s on paper"
+msgstr ""
+
+#. A choice: a company pastes the words of its plan.
+#: src/components/required/words-sheet.tsx
+msgctxt "xNFr3J"
+msgid "Paste it here"
+msgstr ""
+
+#. An example of where a company keeps its safety plan.
+#: src/components/required/words-sheet.tsx
+msgctxt "fIKW38"
+msgid "The binder at the front desk"
+msgstr ""
 
 #: src/components/results/decisions.tsx
 msgctxt "JIUqsl"
@@ -11516,12 +11837,6 @@ msgstr "訂正内容"
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "コード"
-
-#. Title over the trainings laws ask of the company whose page this is.
-#: src/lib/required-words.ts
-msgctxt "vC_A-e"
-msgid "What the law asks of you"
-msgstr "法律で求められる研修"
 
 #. Title of the page where a company picks mandatory training for its list, opened by “Add”.
 #: src/lib/required-words.ts
