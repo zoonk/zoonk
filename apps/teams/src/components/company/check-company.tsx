@@ -13,20 +13,26 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { FactRows } from "./fact-rows";
-import { EditFact, type FactId } from "./fact-sheets";
+import { EditFact } from "./fact-sheets";
+import { type KeptCompany } from "./kept-company";
 import { type Found } from "./new-company";
 
 /** Nothing exists until "Looks right". */
 export function CheckCompany({
   found,
+  kept,
   need,
   onBack,
+  onKeep,
   onOpened,
   personName,
 }: {
   found: Found;
   need: string | null;
+  /** What this tab kept from before it was loaded again. */
+  kept: KeptCompany | null;
   onBack: () => void;
+  onKeep: (company: KeptCompany) => void;
   /** Resolves once the next page is on its way, so the button stays busy until then. */
   onOpened: (address: string) => Promise<void>;
   /** Empty for an account made with only an email. */
@@ -34,9 +40,26 @@ export function CheckCompany({
 }) {
   const t = useExtracted();
   const failed = useChangeSaveFailed();
-  const [facts, setFacts] = useState(found.facts);
-  const [me, setMe] = useState(personName);
-  const [editing, setEditing] = useState<FactId | null>(found.facts.name ? null : "name");
+
+  const [draft, setDraft] = useState<KeptCompany>(
+    () =>
+      kept ?? {
+        editing: found.facts.name ? null : "name",
+        facts: found.facts,
+        found,
+        me: personName,
+        typing: {},
+      },
+  );
+
+  const { editing, facts, me, typing } = draft;
+
+  const change = (changed: Partial<KeptCompany>) => {
+    const next = { ...draft, ...changed };
+    setDraft(next);
+    onKeep(next);
+  };
+
   const [opening, startTransition] = useTransition();
   const isRead = found.facts.name !== "";
 
@@ -85,17 +108,23 @@ export function CheckCompany({
       mark={facts.name && <CompanyName color={facts.color} logo={found.logo} name={facts.name} />}
       title={isRead ? t("Is this your company?") : t("Your company")}
     >
-      <FactRows description={found.description} facts={facts} onEdit={setEditing} />
-      {personName.trim() === "" && <NameField onChange={setMe} value={me} />}
+      <FactRows
+        description={found.description}
+        facts={facts}
+        onEdit={(fact) => change({ editing: fact, typing: {} })}
+      />
+      {personName.trim() === "" && (
+        <NameField onChange={(name) => change({ me: name })} value={me} />
+      )}
       {editing && (
         <EditFact
           fact={editing}
-          facts={facts}
-          onClose={() => setEditing(null)}
-          onSave={(changed) => {
-            setFacts({ ...facts, ...changed });
-            setEditing(null);
-          }}
+          facts={{ ...facts, ...typing }}
+          onClose={() => change({ editing: null, typing: {} })}
+          onSave={(changed) =>
+            change({ editing: null, facts: { ...facts, ...changed }, typing: {} })
+          }
+          onTyping={(changed) => change({ typing: { ...typing, ...changed } })}
         />
       )}
     </StepPage>

@@ -2,7 +2,6 @@
 
 import { getRegionName, listRegions } from "@/lib/regions";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
-import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CountryPicker } from "@zoonk/learn/country/country-picker";
 import { Button } from "@zoonk/ui/components/button";
@@ -13,6 +12,7 @@ import { getCountryName } from "@zoonk/utils/countries";
 import { LOCALE_LABELS, SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { MainLanguage, Picks } from "./fact-picks";
 import { FactSheet } from "./fact-sheet";
 import { useWorkQuestion, useWorkWords } from "./work-words";
 
@@ -23,12 +23,14 @@ export type SheetProps = {
   facts: CompanyFacts;
   onClose: () => void;
   onSave: (changed: Partial<CompanyFacts>) => void;
+  /** Before it's saved, for whoever keeps it over a reload. */
+  onTyping?: (changed: Partial<CompanyFacts>) => void;
 };
 
 const MAX_TEXT = 80;
 const DIGITS = /\D/gu;
 
-function NameSheet({ facts, onSave, ...sheet }: SheetProps) {
+function NameSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
   const id = useId();
   const [name, setName] = useState(facts.name);
@@ -49,14 +51,17 @@ function NameSheet({ facts, onSave, ...sheet }: SheetProps) {
         autoComplete="organization"
         id={id}
         maxLength={MAX_TEXT}
-        onChange={(event) => setName(event.target.value)}
+        onChange={(event) => {
+          setName(event.target.value);
+          onTyping?.({ name: event.target.value });
+        }}
         value={name}
       />
     </FactSheet>
   );
 }
 
-function PlaceSheet({ facts, onSave, ...sheet }: SheetProps) {
+function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
   const locale = useAppLocale();
   const id = useId();
@@ -103,7 +108,10 @@ function PlaceSheet({ facts, onSave, ...sheet }: SheetProps) {
           </FieldLabel>
           <NativeSelect
             id={`${id}-region`}
-            onChange={(event) => setRegion(event.target.value)}
+            onChange={(event) => {
+              setRegion(event.target.value);
+              onTyping?.({ region: event.target.value || null });
+            }}
             value={region}
           >
             <NativeSelectOption value="">{t("Pick one")}</NativeSelectOption>
@@ -121,7 +129,10 @@ function PlaceSheet({ facts, onSave, ...sheet }: SheetProps) {
           autoComplete="address-level2"
           id={`${id}-city`}
           maxLength={MAX_TEXT}
-          onChange={(event) => setCity(event.target.value)}
+          onChange={(event) => {
+            setCity(event.target.value);
+            onTyping?.({ city: event.target.value });
+          }}
           value={city}
         />
       </Field>
@@ -132,6 +143,7 @@ function PlaceSheet({ facts, onSave, ...sheet }: SheetProps) {
           setCountry(code);
           setRegion("");
           setPicking(false);
+          onTyping?.({ country: code, region: null });
         }}
         open={picking}
         suggested={[]}
@@ -142,7 +154,7 @@ function PlaceSheet({ facts, onSave, ...sheet }: SheetProps) {
   );
 }
 
-function SizeSheet({ facts, onSave, ...sheet }: SheetProps) {
+function SizeSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
   const id = useId();
   const [size, setSize] = useState(String(facts.size ?? ""));
@@ -163,42 +175,18 @@ function SizeSheet({ facts, onSave, ...sheet }: SheetProps) {
         id={id}
         inputMode="numeric"
         maxLength={7}
-        onChange={(event) => setSize(event.target.value.replaceAll(DIGITS, ""))}
+        onChange={(event) => {
+          const digits = event.target.value.replaceAll(DIGITS, "");
+          setSize(digits);
+          onTyping?.({ size: Number(digits) || null });
+        }}
         value={size}
       />
     </FactSheet>
   );
 }
 
-function Picks<Value extends string>({
-  labels,
-  onChange,
-  picked,
-  values,
-}: {
-  labels: Readonly<Record<Value, string>>;
-  onChange: (picked: Value[]) => void;
-  picked: readonly Value[];
-  values: readonly Value[];
-}) {
-  return (
-    <ChoiceChips>
-      {values.map((value) => (
-        <ChoiceChip
-          key={value}
-          onPressedChange={(isOn) =>
-            onChange(isOn ? [...picked, value] : picked.filter((other) => other !== value))
-          }
-          pressed={picked.includes(value)}
-        >
-          {labels[value]}
-        </ChoiceChip>
-      ))}
-    </ChoiceChips>
-  );
-}
-
-function WorkSheet({ facts, onSave, ...sheet }: SheetProps) {
+function WorkSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
   const question = useWorkQuestion();
   const words = useWorkWords({ country: facts.country });
@@ -214,7 +202,10 @@ function WorkSheet({ facts, onSave, ...sheet }: SheetProps) {
     >
       <Picks
         labels={words}
-        onChange={setWork}
+        onChange={(picked) => {
+          setWork(picked);
+          onTyping?.({ work: picked });
+        }}
         picked={work}
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of a record typed by them.
         values={Object.keys(words) as (keyof typeof words)[]}
@@ -223,9 +214,14 @@ function WorkSheet({ facts, onSave, ...sheet }: SheetProps) {
   );
 }
 
-function LanguagesSheet({ facts, onSave, ...sheet }: SheetProps) {
+function LanguagesSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
   const [languages, setLanguages] = useState(facts.languages);
+
+  const change = (picked: CompanyFacts["languages"]) => {
+    setLanguages(picked);
+    onTyping?.({ languages: picked });
+  };
 
   return (
     <FactSheet
@@ -237,57 +233,18 @@ function LanguagesSheet({ facts, onSave, ...sheet }: SheetProps) {
     >
       <Picks
         labels={LOCALE_LABELS}
-        onChange={setLanguages}
+        onChange={change}
         picked={languages}
         values={SUPPORTED_LOCALES}
       />
       <Field>
-        <MainLanguage languages={languages} onChange={setLanguages} />
+        <MainLanguage languages={languages} onChange={change} />
       </Field>
     </FactSheet>
   );
 }
 
-/** Courses are written in the first one, so with several it's worth asking which. */
-function MainLanguage({
-  languages,
-  onChange,
-}: {
-  languages: CompanyFacts["languages"];
-  onChange: (languages: CompanyFacts["languages"]) => void;
-}) {
-  const t = useExtracted();
-  const id = useId();
-
-  if (languages.length < 2) {
-    return null;
-  }
-
-  return (
-    <>
-      <FieldLabel htmlFor={id}>{t("Your courses are written in")}</FieldLabel>
-      <NativeSelect
-        id={id}
-        onChange={(event) =>
-          onChange(
-            languages.toSorted(
-              (a, b) => Number(b === event.target.value) - Number(a === event.target.value),
-            ),
-          )
-        }
-        value={languages[0]}
-      >
-        {languages.map((language) => (
-          <NativeSelectOption key={language} value={language}>
-            {LOCALE_LABELS[language]}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    </>
-  );
-}
-
-function ColorSheet({ facts, onSave, ...sheet }: SheetProps) {
+function ColorSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
   const id = useId();
   const [color, setColor] = useState(facts.color ?? "#18181b");
@@ -301,7 +258,10 @@ function ColorSheet({ facts, onSave, ...sheet }: SheetProps) {
       <input
         className="border-input h-24 w-full cursor-pointer rounded-xl border bg-transparent p-2"
         id={id}
-        onChange={(event) => setColor(event.target.value)}
+        onChange={(event) => {
+          setColor(event.target.value);
+          onTyping?.({ color: event.target.value });
+        }}
         type="color"
         value={color}
       />
