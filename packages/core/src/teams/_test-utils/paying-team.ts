@@ -20,8 +20,6 @@ export async function setMoney(): Promise<void> {
     .values([
       { currency: "brl", day: new Date("2999-01-01"), rate: String(REAIS_PER_DOLLAR) },
       { currency: "eur", day: new Date("2999-01-01"), rate: "1" },
-      { currency: "gbp", day: new Date("2999-01-01"), rate: "1" },
-      { currency: "mxn", day: new Date("2999-01-01"), rate: "20" },
     ])
     .onConflictDoNothing();
 }

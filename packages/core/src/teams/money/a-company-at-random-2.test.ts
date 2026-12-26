@@ -13,6 +13,7 @@ vi.mock("@zoonk/auth/stripe/client", () => ({
 
 vi.mock(import("../../companies/money/month-money"), async (load) => ({
   ...(await load()),
+  ensureRate: async () => true,
   readNewestRate: async (_, currency) => (currency === "usd" ? null : outside.usdRate),
 }));
 
