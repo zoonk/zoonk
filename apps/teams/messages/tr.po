@@ -7501,6 +7501,12 @@ msgctxt "eihCD_"
 msgid "Not used: {words}"
 msgstr "Kullanılmadı: {words}"
 
+#. On a list of people read from a file with a tab for each team, or a line for each team somebody is in. {people} is each name.
+#: src/components/people/list-notes.tsx
+msgctxt "wGLOqd"
+msgid "In more than one team: {people}"
+msgstr ""
+
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"
@@ -9979,6 +9985,7 @@ msgstr "Yüz yüze verilir"
 #. [navigation-action] Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.
 #: src/components/required/law-lines.tsx
 #: src/components/required/requirement.tsx
+#: src/components/results/to-teach.tsx
 msgctxt "UQlCmi"
 msgid "Record a class"
 msgstr "Sınıf eğitimi kaydet"
@@ -11086,6 +11093,12 @@ msgstr "Okunmaya hazır"
 msgctxt "a7AS00"
 msgid "Is it still right?"
 msgstr "Hâlâ doğru mu?"
+
+#. On the first page of whoever runs training: people who took it and whose signature isn't there yet, on a screen or on paper.
+#: src/components/results/decisions.tsx
+msgctxt "VFMvbn"
+msgid "{count, plural, one {# signature missing} other {# signatures missing}}"
+msgstr ""
 
 #. Under a course: how many people still have it.
 #: src/components/results/decisions.tsx

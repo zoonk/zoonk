@@ -1399,6 +1399,24 @@ msgctxt "A-vbX9"
 msgid "{name} is showing you a practice"
 msgstr "{name}님이 연습한 대화를 보여 주고 싶어 해요"
 
+#. Ends a list of names in an email, such as “Ana, Bo and 3 more”.
+#: src/lib/teams/to-teach-words.ts
+msgctxt "_DUZki"
+msgid "{count, number} more"
+msgstr ""
+
+#. Button in an email: opens the page where somebody records a training they taught in a room, with who was there.
+#: src/lib/teams/to-teach-words.ts
+msgctxt "H3os54"
+msgid "Record the class"
+msgstr ""
+
+#. Email subject, to whoever leads a team. {title} is a training that only a person can teach, and {day} a date, such as Friday, June 26: the day its people need it by.
+#: src/lib/teams/to-teach-words.ts
+msgctxt "HVyGWL"
+msgid "Teach “{title}” by {day}"
+msgstr ""
+
 #. Email subject. A colleague wrote and left their name off.
 #: src/lib/teams/wrong-words.ts
 msgctxt "Pnnlx-"
