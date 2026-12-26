@@ -67,6 +67,14 @@ async function askToSign(world: TeamsWorld, trainingId: string) {
     .where(eq(tables.teamsTrainings.id, trainingId));
 }
 
+/** Given to Nina alone on June 1, with nothing else due. */
+async function giveForTheTenth() {
+  const world = await makeTeamsWorld();
+  await world.db.update(tables.teamsWorks).set({ dueOn: null });
+  vi.setSystemTime(new Date("2026-06-01T08:12:00Z"));
+  return { trainingId: await giveByDay(world, { dueOn: new Date("2026-06-10") }), world };
+}
+
 const worksOfNina = (world: TeamsWorld, trainingId: string) =>
   world.db.query.teamsWorks.findMany({
     orderBy: { round: "asc" },
@@ -77,11 +85,8 @@ describe("a company's morning", () => {
   beforeEach(() => vi.useFakeTimers({ now: WEDNESDAY, toFake: ["Date"] }));
 
   it("writes a week and two days before a day, once each, and never to somebody away", async () => {
-    const world = await makeTeamsWorld();
+    const { trainingId, world } = await giveForTheTenth();
     const { organizationId, people } = world;
-    await world.db.update(tables.teamsWorks).set({ dueOn: null });
-    vi.setSystemTime(new Date("2026-06-01T08:12:00Z"));
-    const trainingId = await giveByDay(world, { dueOn: new Date("2026-06-10") });
     await askToSign(world, trainingId);
 
     const morning = async (day: string) => {
@@ -111,11 +116,8 @@ describe("a company's morning", () => {
   });
 
   it("reminds whoever teaches it of what only a person can teach, and never the one who'd be taught", async () => {
-    const world = await makeTeamsWorld();
+    const { trainingId, world } = await giveForTheTenth();
     const { organizationId, people } = world;
-    await world.db.update(tables.teamsWorks).set({ dueOn: null });
-    vi.setSystemTime(new Date("2026-06-01T08:12:00Z"));
-    const trainingId = await giveByDay(world, { dueOn: new Date("2026-06-10") });
     vi.setSystemTime(WEDNESDAY);
     await oweReminders({ now: WEDNESDAY, organizationId });
 

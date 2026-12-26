@@ -101,6 +101,7 @@ function useRequired(): Required {
     everyMonths: 12,
     id: toId(1),
     isGiven: true,
+    isInPerson: false,
     isOwnCourse: false,
     isReady: true,
     languages: ["en"],

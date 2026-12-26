@@ -19,7 +19,9 @@ export async function writeToTeach({
     ...(more > 0
       ? [
           t({
-            description: "Ends a list of names in an email, such as “Ana, Bo and 3 more”.",
+            description:
+              "[more-people] Ends a list of names in an email, such as “Ana, Bo and 3 more”.",
+            id: "morePeople",
             message: "{count, number} more",
             values: { count: more },
           }),

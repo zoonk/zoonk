@@ -3014,6 +3014,10 @@
                             "isGoing": {
                               "type": "boolean"
                             },
+                            "isInPerson": {
+                              "type": "boolean",
+                              "description": "Only a person can teach it: there is nothing of it on a screen"
+                            },
                             "keeper": {
                               "anyOf": [
                                 {
@@ -3259,6 +3263,7 @@
                             "hard",
                             "helped",
                             "isGoing",
+                            "isInPerson",
                             "keeper",
                             "languages",
                             "lawGiving",
