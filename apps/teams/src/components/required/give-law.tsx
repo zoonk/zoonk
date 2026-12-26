@@ -4,7 +4,7 @@ import { useGive } from "@/components/give/give";
 import { type NamedThing } from "@/components/give/giving";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { takeCarriedGiving } from "./carried-giving";
 import { type Part, type PartRow } from "./part-words";
 import { useAskParts } from "./use-ask-parts";
@@ -28,9 +28,18 @@ export function GiveLaw({
   const t = useExtracted();
   const { ask, left, sheet: question } = useAskParts({ company, part, rows, trainingId });
 
+  const [isFilled, setIsFilled] = useState(false);
+
+  // Once each was answered or left for later, what's left to press is who gets it.
+  const fill = (onFilled?: () => void) =>
+    ask(() => {
+      setIsFilled(true);
+      onFilled?.();
+    });
+
   const { press, sheet } = useGive({
     company,
-    from: { first: { ask, left, sheet: question }, what },
+    from: { first: { ask: fill, left: isFilled ? 0 : left, sheet: question }, what },
     today,
   });
 

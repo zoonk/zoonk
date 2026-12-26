@@ -42,7 +42,7 @@ export function WordsSheet({
     isOnPaper
       ? t({
           description:
-            "Shown to whoever takes a course, about a plan the company keeps on paper. {place} is where, in its own words, such as “the binder behind the front desk”.",
+            "Shown to whoever takes a course, about a plan the company keeps on paper. {place} is where, in its own words, such as “the binder at the front desk”.",
           message: "On paper: {place}",
           values: { place: said },
         })
@@ -87,7 +87,7 @@ export function WordsSheet({
           onChange={(event) => setWords(event.target.value)}
           placeholder={t({
             description: "An example of where a company keeps its safety plan.",
-            message: "The binder behind the front desk",
+            message: "The binder at the front desk",
           })}
           value={words}
         />

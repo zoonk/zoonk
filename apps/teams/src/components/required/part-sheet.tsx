@@ -87,7 +87,7 @@ export function PartSheet({
       ? t({
           description:
             "Which question somebody is at, of the few a company answers on the way to giving a course.",
-          message: "{at, number} of {of, number}.",
+          message: "{at, number} of {of, number}",
           values: { at: step.at, of: step.of },
         })
       : null;
@@ -118,7 +118,7 @@ export function PartSheet({
                 }),
             ]
               .filter(Boolean)
-              .join(" ")}
+              .join(" · ")}
           </p>
         )}
       </PersonPicker>
@@ -133,7 +133,7 @@ export function PartSheet({
     onClose,
     onSave: save,
     part,
-    ...(isAsked && { description: [place, whyAsked(row)].filter(Boolean).join(" ") }),
+    ...(isAsked && { description: [place, whyAsked(row)].filter(Boolean).join(" · ") }),
   };
 
   if (id === "policy") {
