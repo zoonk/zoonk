@@ -202,6 +202,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Noch einmal versuchen"
 
+#. On the login of somebody who opened the link their company sent, and may have no email from work.
+#: src/app/auth/[locale]/login/login-screen.tsx
+msgctxt "hjrjuh"
+msgid "Your own email is fine, or your phone’s Google or Apple account."
+msgstr ""
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
