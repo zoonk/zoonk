@@ -8,7 +8,7 @@ struct LoginView: View {
       VStack(spacing: 24) {
         VStack(spacing: 8) {
           Image(systemName: "person.crop.circle.badge.checkmark")
-            .typeStyle(.heroTitle.weight(.regular))
+            .typeStyle(.heroTitle.weight(.regular).symbol())
             .imageScale(.large)
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(.tint)
