@@ -28,6 +28,7 @@ import {
   MOST_AT_ONCE,
   OF_PAYMENTS,
   ONE_IN_SEVEN,
+  SHORT_WAITS,
 } from "./picks";
 import { type PlanStep } from "./plan-moves";
 import { type TimeStep } from "./time-moves";
@@ -41,8 +42,8 @@ export type Made = {
   names: string[];
   /** Whoever something happened to last, since what goes wrong often takes several things of one person. */
   last: string;
-  /** What undoes something that was done, for as long as nobody did. */
-  toUndo: readonly Step["what"][];
+  /** What the steps so far lead to, for as long as nobody did it. */
+  leadsTo: readonly Step["what"][];
   random: Random;
   steps: number;
   /** What most of this life is about, since what goes wrong often takes many steps of one kind. */
@@ -132,6 +133,15 @@ const several = (made: Made, fitting: readonly string[]) => [
 const isFailing = ({ model: { plan } }: Life) =>
   plan.card?.failsNext === true && !plan.card.failedOn;
 
+/** A card that fails does so once its month turns, and what's being made is there or dead within a day. */
+function listWaits(life: Life) {
+  if (life.making.size > 0) {
+    return SHORT_WAITS;
+  }
+
+  return isFailing(life) ? ([...DAYS_TO_WAIT, ...LONG_WAITS] as const) : DAYS_TO_WAIT;
+}
+
 /** One of every kind of thing that can happen, with what it needs picked. */
 export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
   "Stripe can't charge a last bill": ({ random }) => ({
@@ -191,8 +201,10 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
 
     const joined = whoJoinedAlone(made);
 
-    const people = Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () => {
-      const known = random.pick([true, false]) ? joined.shift() : undefined;
+    const count = random.between({ from: Math.min(1, joined.length), to: MOST_AT_ONCE });
+
+    const people = Array.from({ length: count }, () => {
+      const known = joined.shift();
 
       return {
         email: known !== undefined || random.pick([true, true, false]),
@@ -314,8 +326,7 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
   },
   "use AI": ({ random }) => ({ cents: random.between(CENTS_OF_AI), what: "use AI" }),
   wait: ({ life, random }) => ({
-    // A card that fails does so once its month turns, which few lives would get to.
-    days: random.pick(isFailing(life) ? [...DAYS_TO_WAIT, ...LONG_WAITS] : DAYS_TO_WAIT),
+    days: random.pick(listWaits(life)),
     jobs: random.pick(JOBS),
     minute: random.pick(MINUTES),
     what: "wait",

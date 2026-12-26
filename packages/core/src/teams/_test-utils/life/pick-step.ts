@@ -15,7 +15,16 @@ const EVERYTHING: Subject = [];
 const SUBJECTS: readonly [Subject, ...Subject[]] = [
   EVERYTHING,
   // Who's there.
-  ["bring a list", "bring back", "say their last day", "take out", "undo a list"],
+  [
+    "accept an invitation",
+    "answer who asked",
+    "bring a list",
+    "bring back",
+    "join by a link",
+    "say their last day",
+    "take out",
+    "undo a list",
+  ],
   // Who runs it.
   [
     "accept an invitation",
@@ -57,13 +66,13 @@ const MOSTLY = 4;
 
 export const beginMade = ({ life, random }: { life: Life; random: Random }): Made => ({
   last: "Ada",
+  leadsTo: [],
   life,
   lists: 0,
   names: [],
   random,
   steps: 0,
   subject: random.pick(SUBJECTS),
-  toUndo: [],
 });
 
 /** How often, beside one another. */
@@ -97,31 +106,34 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "write down a payment": 4,
 };
 
-/** What people do about something once it's done, which goes wrong more often than it's thought of. */
-const UNDOES: Partial<Record<Step["what"], readonly Step["what"][]>> = {
-  "bring a list": ["undo a list"],
+/** What people do about something once it's done: what it leads to, and what undoes it. */
+const NEXT: Partial<Record<Step["what"], readonly Step["what"][]>> = {
+  "answer who asked": ["bring a list"],
+  "bring a list": ["accept an invitation", "undo a list"],
   "bring back": ["take out"],
   "cancel the card": ["keep the card"],
   close: ["open again"],
+  "join by a link": ["answer who asked", "bring a list"],
   "open a payment page": ["close", "pay on the open page"],
   "open again": ["open a payment page"],
   "pause the card in Stripe": ["resume the card in Stripe"],
   "resume the card in Stripe": ["pause the card in Stripe"],
   "say their last day": ["take out"],
+  "something is being made": ["it's there or it fails"],
   "take out": ["bring back"],
   "the card fails from its next month": ["pay the month that failed"],
 };
 
 /** The kind of step that comes next: time passes two times in five, and mostly it's something that can happen now. */
-function pickKind({ life, random, subject, toUndo }: Made): Step["what"] {
+function pickKind({ life, random, subject, leadsTo }: Made): Step["what"] {
   if (random.between(FIFTHS) < 2) {
     return "wait";
   }
 
-  const [undo, ...undoes] = toUndo.filter((what) => mayHappen(life, what));
+  const [next, ...after] = leadsTo.filter((what) => mayHappen(life, what));
 
-  if (undo && random.between(ONE_IN_THREE) === 0) {
-    return random.pick([undo, ...undoes]);
+  if (next && random.between(ONE_IN_THREE) === 0) {
+    return random.pick([next, ...after]);
   }
 
   const isOdd = random.between(ONE_IN_SEVEN) === 0;
@@ -135,9 +147,11 @@ function pickKind({ life, random, subject, toUndo }: Made): Step["what"] {
   return random.pick([first, ...others]);
 }
 
-function whoOf(step: Step): string | undefined {
+function whoOf({ life }: Made, step: Step): string | undefined {
   if (step.what === "bring a list") {
-    return step.moved[0]?.name ?? step.left[0];
+    // Somebody who came by themselves before has two entries now.
+    const twice = step.people.find(({ name }) => life.model.accounts.has(name));
+    return twice?.name ?? step.moved[0]?.name ?? step.left[0];
   }
 
   return "who" in step ? step.who : undefined;
@@ -149,9 +163,9 @@ export function makeStep(made: Made): Step {
   // Nothing is there to change before somebody comes.
   const step = MAKERS[made.steps === 1 ? "bring a list" : pickKind(made)](made);
 
-  const undoes = UNDOES[step.what] ?? [];
-  made.toUndo = [...made.toUndo.filter((what) => what !== step.what), ...undoes];
-  made.last = whoOf(step) ?? made.last;
+  const next = NEXT[step.what] ?? [];
+  made.leadsTo = [...made.leadsTo.filter((what) => what !== step.what), ...next];
+  made.last = whoOf(made, step) ?? made.last;
 
   return step;
 }

@@ -4,6 +4,7 @@ import { findWhoCanAct } from "../../people/_utils/owners";
 import { checkNow } from "../check-plan";
 import { findMonth } from "../model-calendar";
 import { type CardLine, listCardLines } from "../model-money";
+import { type ModelCard } from "../model-plans";
 import { checkOwed } from "./bill-moves";
 import { type Life } from "./life";
 
@@ -41,25 +42,18 @@ export async function checkInvoices({ model, world }: Life): Promise<void> {
   const { card } = await world.readAsked();
   const { plan } = model;
 
-  const isOver = ({ from, method }: CardLine) => {
-    // One resumed with a new billing date is two to the model.
-    const one = plan.cards.findLast((other) => other.method === method && other.from <= from);
-
-    // One our team left paused begins no other month, so its last one is asked for once it ends or goes on.
-    return (
-      one !== undefined &&
-      (one.isEnded ||
-        one.isClosed ||
-        findMonth(one.from, one.pausedOn ? (one.knownFrom ?? one.from) : plan.today, one.shift)
-          .from > from)
-    );
-  };
+  // One our team left paused begins no other month, so its last one is asked for once it ends or goes on.
+  const isOver = (one: ModelCard, from: string) =>
+    one.isEnded ||
+    one.isClosed ||
+    findMonth(one.from, one.pausedOn ? (one.knownFrom ?? one.from) : plan.today, one.shift).from >
+      from;
 
   expect(
     card.map((line) => nameLine({ ...line, kind: String(line.kind) })).toSorted(),
   ).toStrictEqual(
-    listCardLines(plan)
-      .filter((line) => isOver(line))
+    plan.cards
+      .flatMap((one) => listCardLines(plan, [one]).filter(({ from }) => isOver(one, from)))
       .map((line) => nameLine(line))
       .toSorted(),
   );

@@ -143,14 +143,20 @@ export const isEndedBy = (card: ModelCard, stripeDay: string): boolean =>
 /** Our team paused it in Stripe. Another plan may have taken its place before we heard. */
 export function pauseCard(
   card: ModelCard,
-  { from, isReplaced, through }: { from: string; isReplaced: boolean; through: string },
+  {
+    from,
+    isReplaced,
+    through,
+    to,
+  }: { from: string; isReplaced: boolean; through: string; to?: string | null },
 ): void {
   card.pausedThrough = through;
 
   if (!isReplaced) {
     card.pausedOn = from;
   } else if (card.end && from < card.end) {
-    card.paused.push([from, before(card.end)]);
+    // Nobody resumed it, so its last day is the one before.
+    Object.assign(card, to ? { paused: [...card.paused, [from, before(to)]] } : { end: from });
   }
 }
 

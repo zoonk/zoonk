@@ -28,7 +28,7 @@ vi.mock("../../staff/staff-write-approval", () => ({
 
 /** So many lives that each thing that can happen does in one of them. */
 const ENOUGH = 120;
-const KINDS = toKinds(MAKERS);
+const KINDS = [...toKinds(MAKERS), "two entries became one"] as const;
 
 describe("a company at random", () => {
   // First, so there are lives to count.

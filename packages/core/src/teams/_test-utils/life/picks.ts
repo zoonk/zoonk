@@ -72,6 +72,7 @@ export const DAYS_TO_WAIT = [
   DAY.month,
 ] as const;
 
+export const SHORT_WAITS = [0, DAY.tomorrow, DAY.tomorrow, DAY.fortnight] as const;
 export const LONG_WAITS = Array.from({ length: DAYS_TO_WAIT.length }, () => DAY.month);
 
 export const JOBS = ["on time", "on time", "on time", "late", "twice"] as const;

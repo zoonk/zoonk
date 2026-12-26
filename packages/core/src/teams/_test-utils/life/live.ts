@@ -116,7 +116,10 @@ function act<What extends Step["what"]>(
 const PAYS = new Set<Step["what"]>(["add a card", "pay in vain", "pay on the open page"]);
 
 /** How often each kind of step changed anything, since a life in which nothing happens is always as promised. */
-export const happened = new Map<Step["what"], number>();
+export const happened = new Map<Step["what"] | "two entries became one", number>();
+
+const addOne = (what: Step["what"] | "two entries became one") =>
+  happened.set(what, (happened.get(what) ?? 0) + 1);
 
 const stateOf = ({ lists, making, model, owed, page, unheardPause }: Life) =>
   JSON.stringify([
@@ -181,12 +184,17 @@ const through = (life: Life, step: Step) =>
     }
 
     forgetDead(life);
+    const { joined } = life.model;
     const before = stateOf(life);
     await act(life, step);
     forgetDead(life);
 
     if (stateOf(life) !== before) {
-      happened.set(step.what, (happened.get(step.what) ?? 0) + 1);
+      addOne(step.what);
+    }
+
+    if (life.model.joined > joined) {
+      addOne("two entries became one");
     }
 
     await checkLife(life);

@@ -14,6 +14,7 @@ export function joinEntries(
   { invited, mine }: { invited: Place; mine: Place },
 ): Entered {
   const { today } = model;
+  model.joined += 1;
   // Theirs goes on once somebody let them in, and until then the one the company made does.
   const [gone, kept] = mine.isYes ? [invited, mine] : [mine, invited];
   const wasIn = model.isIn(gone);

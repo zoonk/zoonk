@@ -208,8 +208,11 @@ function listCardMonths(model: PlanModel, card: ModelCard) {
 }
 
 /** Each line of the card's invoices, for the month it was used in, once all of them went out. */
-export function listCardLines(model: PlanModel): CardLine[] {
-  return model.cards
+export function listCardLines(
+  model: PlanModel,
+  cards: readonly ModelCard[] = model.cards,
+): CardLine[] {
+  return cards
     .flatMap((card) => listCardMonths(model, card).map((one) => ({ ...one, method: card.method })))
     .flatMap(({ ai, method, month, people }) => [
       { cents: people, from: month.from, kind: "people", method, to: after(month.to, 1) },

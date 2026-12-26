@@ -32,6 +32,8 @@ export class LifeModel {
   readonly closings: number[] = [];
   /** All that happened, in order. */
   count = 1;
+  /** How many times two entries of somebody became one. */
+  joined = 0;
   lists: Listed[] = [];
   minute = MORNING;
   places: Place[];

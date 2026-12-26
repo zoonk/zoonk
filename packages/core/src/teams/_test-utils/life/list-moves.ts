@@ -100,7 +100,7 @@ function undoListed({ model }: Life, listed: Listed): void {
         stay.undone = { known, month };
       }
 
-      place.name = `${place.name} (undone)`;
+      place.name = `${place.name} (undone, ${listed.id})`;
       place.id = "undone";
       place.email = null;
     }

@@ -234,4 +234,29 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "America/Phoenix",
     },
   },
+  {
+    name: "somebody who's in, once a later entry of theirs only waits for a plan",
+    script: {
+      since: "2027-11-26",
+      steps: [
+        { by: "Ada", name: "Ed Qaa", typed: "Fay Qba", what: "join by a link" },
+        { isHeard: true, what: "add a card" },
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: true, first: null, name: "Ed Qaa" }],
+          what: "bring a list",
+        },
+        { what: "cancel the card" },
+        { days: 31, jobs: "on time", minute: 840, what: "wait" },
+        { days: 1, jobs: "on time", minute: 600, what: "wait" },
+        { by: "Ada", isYes: true, names: ["Fay Qba"], what: "answer who asked" },
+        { name: "Ed Qaa", what: "accept an invitation" },
+      ],
+      timeZone: "America/Phoenix",
+    },
+  },
 ];
