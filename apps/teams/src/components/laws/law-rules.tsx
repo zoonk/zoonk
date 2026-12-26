@@ -6,10 +6,10 @@ import { useExtracted, useFormatter } from "next-intl";
 import { type ToldClaim, useClaims } from "./claim-words";
 
 type Clause = { kind: "notRead" | "says" | "silent" };
-type Row = { isRead: boolean; name: string; told: readonly ToldClaim[] };
+type Row = { isRead: boolean; name: string; told: readonly ToldClaim[]; unread?: string };
 
 /** What an owner always hears of, also when the law says nothing. The rest is there once the law says it. */
-type Named = Row & { isAlways: boolean };
+type Named = Row & { isAlways: boolean; isDate: boolean };
 
 function pick<One>(claim: readonly One[], places: readonly number[]): One[] {
   return places.flatMap((place) => claim[place] ?? []);
@@ -18,13 +18,18 @@ function pick<One>(claim: readonly One[], places: readonly number[]): One[] {
 function toRow<One extends Clause>({
   clauses,
   isAlways = false,
+  isDate = false,
   name,
   say,
+  unread,
 }: {
   clauses: One[];
   isAlways?: boolean;
+  isDate?: boolean;
   name: string;
   say: (clauses: One[]) => ToldClaim[];
+  /** What it's called among what we haven't read. */
+  unread?: string;
 }): Named {
   const said = clauses.filter(({ kind }) => kind === "says");
   // Beside what it does say, "the law doesn't say" would only be about somebody else.
@@ -32,9 +37,11 @@ function toRow<One extends Clause>({
 
   return {
     isAlways: isAlways || said.length > 0,
+    isDate: isDate && said.length > 0,
     isRead: clauses.every(({ kind }) => kind !== "notRead") || said.length > 0,
     name,
     told: say(shown),
+    unread,
   };
 }
 
@@ -54,6 +61,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
               toRow({
                 clauses: pick(group.first, rule.first),
                 isAlways: true,
+                isDate: true,
                 name: t({
                   description: "By which day somebody has to take a training a law asks for.",
                   message: "By when",
@@ -63,6 +71,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
               toRow({
                 clauses: pick(group.again, rule.again),
                 isAlways: true,
+                isDate: true,
                 name: t({
                   description: "How often people take a training a law asks for.",
                   message: "How often",
@@ -76,6 +85,11 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
                   message: "Certificate",
                 }),
                 say: claims.holds,
+                unread: t({
+                  description:
+                    "In a list after “We haven’t read yet:”, about a training a law asks for.",
+                  message: "how long a certificate counts",
+                }),
               }),
               toRow({
                 clauses: pick(group.starts, rule.starts),
@@ -85,6 +99,11 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
                   message: "Sooner, if",
                 }),
                 say: claims.words,
+                unread: t({
+                  description:
+                    "In a list after “We haven’t read yet:”, about a training a law asks for.",
+                  message: "what brings it back sooner",
+                }),
               }),
               toRow({
                 clauses: pick(group.lasts, rule.lasts),
@@ -93,6 +112,11 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
                   message: "How long",
                 }),
                 say: claims.lasts,
+                unread: t({
+                  description:
+                    "In a list after “We haven’t read yet:”, about a training a law asks for.",
+                  message: "how long it takes",
+                }),
               }),
             ],
             who: readWords(group.who, locale),
@@ -109,6 +133,10 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
         message: "First",
       }),
       say: claims.words,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "what you need first",
+      }),
     }),
     toRow({
       clauses: pick(card.proof.keeps, rules.keeps),
@@ -126,6 +154,10 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
         message: "Kept",
       }),
       say: claims.keepFor,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "how long to keep it",
+      }),
     }),
     toRow({
       clauses: pick(card.online, rules.online),
@@ -134,6 +166,10 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
         message: "On a screen",
       }),
       say: claims.words,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "whether it can be on a screen",
+      }),
     }),
     toRow({
       clauses: pick(card.cost, rules.cost),
@@ -142,16 +178,23 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
         message: "Without it",
       }),
       say: claims.words,
+      unread: t({
+        description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
+        message: "what happens without it",
+      }),
     }),
   ];
 
   return { all, groups };
 }
 
-/** Beside the group most people are in, another says only what's its own. */
+/** Beside the group most people are in, another says its dates, even the same ones, and what else is its own. */
 function listDifferent(rows: readonly Named[], others: readonly Named[]): Named[] {
   const known = new Set(others.map(({ name, told }) => JSON.stringify({ name, told })));
-  return rows.filter(({ name, told }) => !known.has(JSON.stringify({ name, told })));
+
+  return rows.filter(
+    ({ isDate, name, told }) => isDate || !known.has(JSON.stringify({ name, told })),
+  );
 }
 
 function RuleRows({ rows }: { rows: readonly Named[] }) {
@@ -180,18 +223,18 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
   const format = useFormatter();
   const { all, groups } = useRows({ card, rules });
 
-  const unread = [
+  const notRead = [
     ...new Set(
       [...groups.flatMap(({ rows }) => rows), ...all]
         .filter(({ isAlways, isRead }) => !isRead && !isAlways)
-        .map(({ name }) => name),
+        .flatMap(({ unread }) => unread ?? []),
     ),
     ...(card.asksMore.kind === "notRead"
       ? [
           t({
             description:
               "In a list of what we haven't read of a law: whether it asks for anything besides what we list.",
-            message: "What else it may ask",
+            message: "what else it asks",
           }),
         ]
       : []),
@@ -208,13 +251,13 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
         </section>
       ))}
       <RuleRows rows={all} />
-      {unread.length > 0 && (
+      {notRead.length > 0 && (
         <p className="text-muted-foreground text-sm">
           {t({
             description:
-              "Under what a law asks. {list} are parts of it we haven't read, such as “Certificate, Kept and Without it”.",
+              "Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.",
             message: "We haven’t read yet: {list}.",
-            values: { list: format.list(unread) },
+            values: { list: format.list(notRead) },
           })}
         </p>
       )}

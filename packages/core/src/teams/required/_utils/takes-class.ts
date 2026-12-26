@@ -1,6 +1,7 @@
-import { type RequirementFacts, mayHoldFor } from "../../../requirements/applies-to";
+import { type RequirementFacts } from "../../../requirements/applies-to";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type OurTraining } from "../our-trainings";
+import { listAsks } from "./list-asks";
 import { getWayHere } from "./way-taught";
 
 /**
@@ -24,7 +25,5 @@ export function takesClass({
   // The company's own copy is its lessons on a screen too, wherever ours wouldn't be offered.
   const isOnScreen = editions.length > 0 || getWayHere(card, { facts, ours }) === "here";
 
-  return (
-    !isOnScreen || card.asks.some((line) => line.by === "person" && mayHoldFor(line.for, facts))
-  );
+  return !isOnScreen || listAsks(card, facts).some(({ by }) => by === "person");
 }
