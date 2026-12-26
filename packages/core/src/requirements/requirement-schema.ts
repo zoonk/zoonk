@@ -111,7 +111,7 @@ const rangeSchema = z.strictObject({
 });
 
 /** Every key has to hold; within a list, one is enough. */
-const conditionSchema = z.strictObject({
+export const conditionSchema = z.strictObject({
   count: rangeSchema.extend({ of: z.enum(COUNTS) }).optional(),
   does: z.array(z.enum(ACTIVITIES)).min(1).optional(),
   /** Does anything besides these. A company that says it does none of what we ask about does. */
@@ -225,6 +225,9 @@ const limitSchema = z.union([
 /** What the numbers beside it can't say. */
 const noteSchema = wordsSchema.optional();
 
+/** Whom a text leaves out. It has to be true of the whole company, which its question says. */
+const exceptSchema = z.array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema }));
+
 /** The people a text means, and their own clocks: two groups never share a date the text doesn't give both. */
 const groupSchema = z.strictObject({
   /** How often again, however long a certificate is good. */
@@ -239,10 +242,15 @@ const groupSchema = z.strictObject({
       .optional(),
     words: noteSchema,
   }),
-  /** By when somebody new has it. `newRole` is the day they take on what the group is for: a job, a machine, a seat. */
+  /** Left out of this group alone. */
+  except: exceptSchema.optional(),
+  /**
+   * By when somebody new has it. Only `firstDay` becomes a date here. `newRole` is the day they take on what the group
+   * is for: a job, a machine, a seat. `event`: anything else, such as a new owner, which its `words` say whole.
+   */
   first: claimSchema({
-    countedFrom: z.enum(["firstDay", "newRole"]),
-    /** None when the text says "soon", which its `words` then do. */
+    countedFrom: z.enum(["event", "firstDay", "newRole"]),
+    /** None when the text says "soon", or counts from an event, which its `words` then do. */
     limits: z.array(limitSchema),
     words: noteSchema,
   }),
@@ -293,8 +301,11 @@ const comingSchema = clauseSchema.omit({ since: true }).extend({ words: wordsSch
 const proofSchema = z.strictObject({
   /** Every clause that's about a company, together. */
   keepFor: claimSchema({
-    /** `leaving`: after the person's last day, so it's kept all the time they're there. */
-    after: z.enum(["expiry", "leaving", "training"]),
+    /**
+     * `leaving`: after the person's last day, so it's kept all the time they're there. `event`: from a day we don't
+     * know, such as a signature, which its `words` say whole. It's kept as if that were their last day.
+     */
+    after: z.enum(["event", "expiry", "leaving", "training"]),
     days: z.int().positive().optional(),
     words: noteSchema,
     years: z.int().nonnegative(),
@@ -305,7 +316,7 @@ const proofSchema = z.strictObject({
 
 const whoSchema = z.strictObject({
   /** The companies its text leaves out. Nothing else takes a law off a company's list. */
-  except: z.array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema })).optional(),
+  except: exceptSchema.optional(),
   from: z.array(sourceSchema).min(1),
   words: wordsSchema,
 });

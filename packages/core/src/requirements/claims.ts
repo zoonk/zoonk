@@ -1,4 +1,4 @@
-import { type RequirementFacts, decideClause, mayHoldFor } from "./applies-to";
+import { type RequirementFacts, decideClause } from "./applies-to";
 import { type RequirementCondition, type Said } from "./requirement-contract";
 
 type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
@@ -32,7 +32,7 @@ export function listSaid<Claim extends readonly Clause[]>(
 ): Said<Claim>[] {
   return claim
     .filter((clause) => isSaid<Claim>(clause))
-    .filter((clause) => mayHoldFor(clause.for, facts));
+    .filter((clause) => decideClause(clause.for, facts) !== "no");
 }
 
 export function listSaidAnswers<Claim extends readonly Clause[]>(

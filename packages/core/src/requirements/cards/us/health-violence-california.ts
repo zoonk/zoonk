@@ -4,6 +4,20 @@ import { NOT_READ } from "../unsaid";
 import { CALIFORNIA } from "./places";
 import { CA_HEALTH_VIOLENCE } from "./texts/california-work";
 
+const source = (article: string) => ({ article, text: CA_HEALTH_VIOLENCE.id });
+
+/** For everybody there, whatever else their job asks. */
+const NEW_DANGER: LawWithoutCourse["groups"][number]["starts"] = [
+  {
+    from: [source("(f)(1)(B)")],
+    kind: "says",
+    words: {
+      en: "There’s new equipment, a new way of working, or a danger nobody had seen",
+      es: "Hay equipo nuevo, una forma nueva de trabajar, o un peligro que nadie había visto",
+    },
+  },
+];
+
 const RUNS: LawWithoutCourse["groups"][number]["reaches"] = [
   { does: ["healthCare"], is: { hospitalOrHomeCare: true } },
 ];
@@ -12,7 +26,7 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [{ article: "(f)(1)(A)", text: CA_HEALTH_VIOLENCE.id }],
+      from: [source("(f)(1)(A)")],
       id: "course",
       words: {
         en: "Seeing violence coming, calming it down, getting help and staying unhurt",
@@ -21,10 +35,7 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      from: [
-        { article: "(f)(1)(A)", text: CA_HEALTH_VIOLENCE.id },
-        { article: "(f)(1)(A)8", text: CA_HEALTH_VIOLENCE.id },
-      ],
+      from: [source("(f)(1)(A)"), source("(f)(1)(A)8")],
       id: "plan",
       who: { en: "Somebody who knows your plan", es: "Alguien que conoce tu plan" },
       words: {
@@ -35,19 +46,22 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { groups: ["responders"] },
-      from: [{ article: "(f)(3)", text: CA_HEALTH_VIOLENCE.id }],
+      from: [source("(f)(3)"), source("(f)(3)(I)")],
       id: "responders",
-      who: { en: "Somebody who knows your plan", es: "Alguien que conoce tu plan" },
+      who: {
+        en: "Somebody who trains your team in it",
+        es: "Alguien que entrena a tu equipo en eso",
+      },
       words: {
-        en: "More for whoever answers alarms or holds somebody back, before they do",
-        es: "Más para quien responde a alarmas o contiene a alguien, antes de hacerlo",
+        en: "Calming and holding somebody safely, practiced with the people they work with, and talked over after",
+        es: "Calmar y contener a alguien sin riesgo, practicado con la gente con quien trabajan, y conversado después",
       },
     },
   ],
   asksMore: NOT_READ,
   before: [
     {
-      from: [{ article: "(f)(1)(A)", text: CA_HEALTH_VIOLENCE.id }],
+      from: [source("(f)(1)(A)")],
       kind: "says",
       words: { en: "Your plan against violence", es: "Tu plan contra la violencia" },
     },
@@ -57,61 +71,44 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
     {
       again: [NOT_READ],
       first: [
-        {
-          countedFrom: "firstDay",
-          from: [{ article: "(f)(1)", text: CA_HEALTH_VIOLENCE.id }],
-          kind: "says",
-          limits: [{ days: 0 }],
-        },
+        { countedFrom: "firstDay", from: [source("(f)(1)")], kind: "says", limits: [{ days: 0 }] },
       ],
-      from: [{ article: "(f)(1)", text: CA_HEALTH_VIOLENCE.id }],
+      from: [source("(f)(1)")],
       holds: [NOT_READ],
       id: "everybody",
       isEveryone: true,
       lasts: [NOT_READ],
       reaches: RUNS,
-      starts: [NOT_READ],
+      starts: NEW_DANGER,
       who: { en: "Everybody who works there", es: "Toda persona que trabaja allí" },
     },
     {
-      again: [
-        { from: [{ article: "(f)(2)", text: CA_HEALTH_VIOLENCE.id }], kind: "says", months: 12 },
-      ],
+      again: [{ from: [source("(f)(2)")], kind: "says", months: 12 }],
       first: [
-        {
-          countedFrom: "firstDay",
-          from: [{ article: "(f)(1)", text: CA_HEALTH_VIOLENCE.id }],
-          kind: "says",
-          limits: [{ days: 0 }],
-        },
+        { countedFrom: "firstDay", from: [source("(f)(1)")], kind: "says", limits: [{ days: 0 }] },
       ],
-      from: [{ article: "(f)(2)", text: CA_HEALTH_VIOLENCE.id }],
+      from: [source("(f)(2)")],
       holds: [NOT_READ],
       id: "with-patients",
       lasts: [NOT_READ],
       reaches: RUNS,
-      starts: [NOT_READ],
+      starts: NEW_DANGER,
       who: {
         en: "Whoever is in contact with patients, and whoever leads them",
         es: "Quien está en contacto con pacientes, y quien supervisa a esa gente",
       },
     },
     {
-      again: [NOT_READ],
+      again: [{ from: [source("(f)(3)")], kind: "says", months: 12 }],
       first: [
-        {
-          countedFrom: "newRole",
-          from: [{ article: "(f)(3)", text: CA_HEALTH_VIOLENCE.id }],
-          kind: "says",
-          limits: [{ days: 0 }],
-        },
+        { countedFrom: "newRole", from: [source("(f)(3)")], kind: "says", limits: [{ days: 0 }] },
       ],
-      from: [{ article: "(f)(3)", text: CA_HEALTH_VIOLENCE.id }],
+      from: [source("(f)(3)")],
       holds: [NOT_READ],
       id: "responders",
       lasts: [NOT_READ],
       reaches: RUNS,
-      starts: [NOT_READ],
+      starts: NEW_DANGER,
       who: {
         en: "Whoever answers alarms or holds somebody back",
         es: "Quien responde a alarmas o contiene a alguien",
@@ -126,24 +123,17 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
   },
   online: [
     {
-      from: [{ article: "(f)(1)(A)8", text: CA_HEALTH_VIOLENCE.id }],
+      from: [source("(f)(1)(C)")],
       kind: "says",
       words: {
-        en: "The lessons, yes. People also get their questions answered by somebody who knows your plan.",
-        es: "Las lecciones, sí. La gente también recibe respuestas de alguien que conoce tu plan.",
+        en: "The lessons, yes, if somebody who knows your plan answers questions within 1 working day. Practice is in person.",
+        es: "Las lecciones, sí, si alguien que conoce tu plan responde las preguntas en 1 día hábil. La práctica es en persona.",
       },
     },
   ],
   places: [CALIFORNIA],
   proof: {
-    keepFor: [
-      {
-        after: "training",
-        from: [{ article: "(h)(2)", text: CA_HEALTH_VIOLENCE.id }],
-        kind: "says",
-        years: 1,
-      },
-    ],
+    keepFor: [{ after: "training", from: [source("(h)(2)")], kind: "says", years: 1 }],
     keeps: [
       {
         fields: [
@@ -154,7 +144,7 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
           "personName",
           "jobTitle",
         ],
-        from: [{ article: "(h)(2)", text: CA_HEALTH_VIOLENCE.id }],
+        from: [source("(h)(2)")],
         kind: "says",
         words: {
           en: "The dates, what was taught, who taught it and why they can, and the name and job of each person.",
@@ -166,7 +156,7 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
   subject: "healthViolence",
   texts: [CA_HEALTH_VIOLENCE],
   who: {
-    from: [{ article: "(a)(1)", text: CA_HEALTH_VIOLENCE.id }],
+    from: [source("(a)(1)")],
     words: {
       en: "Hospitals, nursing homes and other places where patients stay overnight, care in people’s homes, ambulances and drug treatment in California. An ordinary clinic isn’t one of them.",
       es: "Hospitales, hogares de ancianos y otros lugares donde los pacientes pasan la noche, cuidado a domicilio, ambulancias y tratamiento de adicciones en California. Una clínica común no lo es.",

@@ -6,6 +6,7 @@ import { getNextLawQuestion, listCompanyLaws } from "./company-laws";
 import { ACTIVITIES, type Activity } from "./requirement-contract";
 import { findLawCard } from "./requirements";
 import { listTextsHere } from "./rules";
+import { type Extent } from "./where";
 
 function findCard(id: string) {
   const card = findLawCard(id);
@@ -31,7 +32,8 @@ describe("the hardest laws", () => {
     const card = findCard("us-harassment-california");
     const facts = { ...california, counts: { company: 9 } };
 
-    expect(getClock(card, { ...facts, groups: ["short-jobs"] }).dueInDays).toBe(17);
+    // Nobody but the company knows how many hours they work, so the law's words stand and no day is made up.
+    expect(getClock(card, { ...facts, groups: ["short-jobs"] }).dueInDays).toBeNull();
     expect(getClock(card, { ...facts, groups: ["everybody"] }).dueInDays).toBe(181);
 
     expect(getClock(card, { ...facts, groups: ["everybody", "managers"] })).toMatchObject({
@@ -105,7 +107,7 @@ describe("the hardest laws", () => {
     const fields = (facts: RequirementFacts) =>
       listSaid(card.proof.keeps, facts).flatMap((clause) => clause.fields);
 
-    expect(getClock(card, germany)).toMatchObject({ dueInDays: 0, everyMonths: 12 });
+    expect(getClock(card, germany)).toMatchObject({ dueInDays: null, everyMonths: 12 });
     expect(fields(germany)).toContain("personSignature");
     expect(getClock(card, spain)).toMatchObject({ everyMonths: null, often: "notRead" });
     expect(fields(spain)).toStrictEqual([]);
@@ -151,15 +153,21 @@ describe("New York City’s own rules", () => {
   const cafe = { does: only("food"), place };
   const card = findCard("us-food-managers");
 
+  function reach(cities: Record<string, Extent>) {
+    return [card, findCard("us-food-other-states")].map(
+      (one) => decideReach(one, { ...cafe, place: { ...place, cities } }).reaches,
+    );
+  }
+
   it("asks a company in the state whether it works there, and never settles it before", () => {
     expect(decideReach(card, cafe)).toStrictEqual({
       missing: [{ city: "New York", kind: "city" }],
       reaches: "maybe",
     });
 
-    expect(decideReach(card, { ...cafe, place: { ...place, notIn: ["New York"] } }).reaches).toBe(
-      "no",
-    );
+    expect(
+      decideReach(card, { ...cafe, place: { ...place, cities: { "New York": "none" } } }).reaches,
+    ).toBe("no");
   });
 
   it("opens the city’s own text, and not another state’s", () => {
@@ -169,10 +177,9 @@ describe("New York City’s own rules", () => {
   });
 
   it("takes the place of what we couldn’t say of the state", () => {
-    const there = { ...cafe, place: { ...place, city: "New York" } };
-
-    expect(decideReach(card, there).reaches).toBe("yes");
-    expect(decideReach(findCard("us-food-other-states"), there).reaches).toBe("no");
+    expect(reach({ "New York": "all" })).toStrictEqual(["yes", "no"]);
+    expect(reach({ "New York": "some" })).toStrictEqual(["yes", "yes"]);
+    expect(reach({ "New York": "none" })).toStrictEqual(["no", "yes"]);
   });
 });
 
