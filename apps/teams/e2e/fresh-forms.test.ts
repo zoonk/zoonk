@@ -51,7 +51,11 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
 }) => {
   const phone = await browser.newContext();
 
-  const { company, group, trainingId } = await openShop({ baseURL, lead: context, worker: phone });
+  const { company, group, trainingId, worker } = await openShop({
+    baseURL,
+    lead: context,
+    worker: phone,
+  });
 
   const tag = uniqueTag();
   const [ana, bo, cy] = [`Ana ${tag}`, `Bo ${tag}`, `Cy ${tag}`];
@@ -65,8 +69,9 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await addTeam(page, group);
-  // Cy wasn’t there.
+  // They come ticked, and two of them weren’t there.
   await tick(cy);
+  await tick(worker);
   await page.getByRole("button", { name: "Record 2 people" }).click();
 
   await expect(page.getByRole("heading", { name: "2 of 2" })).toBeVisible();
@@ -89,6 +94,7 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
 
   await page.getByLabel("Taught by").fill("Ruth Adler");
   await addTeam(page, group);
+  await page.getByRole("button", { name: "Nobody" }).click();
   await tick(cy);
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
