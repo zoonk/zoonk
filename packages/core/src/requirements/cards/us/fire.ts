@@ -88,9 +88,11 @@ export const usFire: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [silent(OSHA_EXTINGUISHERS)],
-      reaches: [{ is: { hasExtinguishers: true } }],
       starts: [silent(OSHA_EXTINGUISHERS)],
-      who: { en: "Everybody", es: "Todo el personal" },
+      who: {
+        en: "Everybody, about the extinguishers there are for them to use",
+        es: "Todo el personal, sobre los extintores que hay para que los use",
+      },
     },
     {
       again: [
@@ -108,7 +110,6 @@ export const usFire: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "fire-fighters",
       lasts: [silent(OSHA_EXTINGUISHERS)],
-      reaches: [{ is: { hasExtinguishers: true } }],
       starts: [silent(OSHA_EXTINGUISHERS)],
       who: {
         en: "Whoever your plan picks to fight a fire",
@@ -133,7 +134,6 @@ export const usFire: LawWithoutCourse = describeLaw({
       id: "everybody-leaves",
       isEveryone: true,
       lasts: [silent(OSHA_EMERGENCY)],
-      reaches: [{ is: { hasExtinguishers: false } }],
       starts: [
         {
           from: [{ article: "(f)", text: OSHA_EMERGENCY.id }],
@@ -156,7 +156,6 @@ export const usFire: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "helpers",
       lasts: [silent(OSHA_EMERGENCY)],
-      reaches: [{ is: { hasExtinguishers: false } }],
       starts: [silent(OSHA_EMERGENCY)],
       who: { en: "Whoever helps others out", es: "Quien ayuda a los demás a salir" },
     },
@@ -180,6 +179,7 @@ export const usFire: LawWithoutCourse = describeLaw({
       { article: "(a)(1)", text: OSHA_PROCESS.id },
       { article: "(n)", text: OSHA_PROCESS.id },
     ],
+    line: [{ words: { en: "Every company", es: "Toda empresa" } }],
     words: {
       en: "Every company. With extinguishers for your people to use, everybody learns about them. Without them, the rule wants a written policy that everybody leaves at the alarm, and people who know the plan. Plants with large amounts of dangerous chemicals have a rule of their own.",
       es: "Toda empresa. Con extintores para que los use tu personal, todos aprenden sobre ellos. Sin ellos, la norma pide una política por escrito de que todos salen al sonar la alarma, y gente que conozca el plan. Las plantas con grandes cantidades de químicos peligrosos tienen una regla propia.",

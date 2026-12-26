@@ -1,4 +1,5 @@
 import { readWords } from "@/lib/read-words";
+import { type LawView } from "@zoonk/core/requirements/law-views";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
@@ -8,7 +9,7 @@ import { listLessons } from "./list-lessons";
 type Ask = LawCard["asks"][number];
 
 /** `course` is ours once it's written: only then is a lesson beside what the law asks. */
-type OfLaw = { card: LawCard; course: Requirement | null };
+type OfLaw = { card: LawCard; course: Requirement | null; view: LawView };
 
 function Where({ ask, course }: Pick<OfLaw, "course"> & { ask: Ask }) {
   const t = useExtracted();
@@ -36,13 +37,9 @@ function Where({ ask, course }: Pick<OfLaw, "course"> & { ask: Ask }) {
   );
 }
 
-function AskList({
-  asks,
-  course,
-  groups,
-}: Pick<OfLaw, "course"> & { asks: readonly Ask[]; groups: LawCard["groups"] }) {
+function AskList({ asks, card, course, view }: OfLaw & { asks: readonly Ask[] }) {
   const locale = useAppLocale();
-  const words = useConditionWords();
+  const words = useConditionWords(view.rules.place);
 
   return (
     <ul className="teams-law-asks">
@@ -50,7 +47,7 @@ function AskList({
         <li key={ask.id}>
           <span>
             {readWords(ask.words, locale)}
-            {ask.for && <small>{words(ask.for, groups)}</small>}
+            {words(ask, card) && <small>{words(ask, card)}</small>}
           </span>
           <Where ask={ask} course={course} />
         </li>
@@ -59,21 +56,23 @@ function AskList({
   );
 }
 
-export function LawAsks({ card, course }: OfLaw) {
+export function LawAsks({ card, course, view }: OfLaw) {
   const t = useExtracted();
-  const company = card.asks.filter(({ by }) => by === "company");
+  const asks = card.asks.filter(({ id }) => view.askIds.includes(id));
+  const company = asks.filter(({ by }) => by === "company");
 
   return (
     <>
       <AskList
-        asks={card.asks.filter(({ by }) => by !== "company")}
+        asks={asks.filter(({ by }) => by !== "company")}
+        card={card}
         course={course}
-        groups={card.groups}
+        view={view}
       />
       {company.length > 0 && (
         <>
           <p className="teams-law-yours">{t("Your company does these itself")}</p>
-          <AskList asks={company} course={course} groups={card.groups} />
+          <AskList asks={company} card={card} course={course} view={view} />
         </>
       )}
     </>

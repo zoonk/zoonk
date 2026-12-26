@@ -3,16 +3,15 @@ import { db, eq, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
-import {
-  ACTIVITIES,
-  type Activity,
-  COMPANY_FACTS,
-} from "../../../requirements/requirement-contract";
+import { type GivenBy } from "../../giving/_utils/give-contract";
 import { payloadSchema } from "../../proposals/proposal-contract";
+import { changeLawSchedule } from "../../required/add-law";
 import { tickDuty } from "../../required/tick-duty";
 import { get } from "../ask-teams";
+import { SHOPS } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
+import { takeUpLaw } from "./law-reads";
 
 const MANY = 210;
 const MONTH = "2026-01";
@@ -91,17 +90,25 @@ const inOwnWorld = (input: FullRead["input"], more: Partial<FullRead> = {}): Ful
   ...more,
 });
 
-const SAID_NO = Object.fromEntries(COMPANY_FACTS.map((fact) => [fact, false]));
-
-function without(done: Activity): Activity[] {
-  return ACTIVITIES.filter((activity) => activity !== done);
+function placedIn(place: Partial<typeof tables.teamsCompanies.$inferInsert>) {
+  return inOwnWorld(async (world) => {
+    await world.db.update(tables.teamsCompanies).set(place);
+    return {};
+  });
 }
 
-/** Each stops at another question, or waits for another answer. */
-function askedWith(said: Partial<typeof tables.teamsCompanies.$inferInsert>) {
-  return inOwnWorld(async (world) => {
-    await world.db.update(tables.teamsCompanies).set({ size: null, ...said });
-    return {};
+function proposeBy(by: GivenBy) {
+  return inOwnWorld(async ({ db: client, draft: { proposalId }, refunds: { trainingId } }) => {
+    await client
+      .update(tables.teamsProposals)
+      .set({
+        payload: payloadSchema.parse({
+          give: { by, to: { kind: "everyone" }, what: { kind: "training", trainingId } },
+        }),
+      })
+      .where(eq(tables.teamsProposals.id, proposalId));
+
+    return { proposalId };
   });
 }
 
@@ -147,24 +154,21 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     },
   ],
   readLawList: [
-    askedWith({ region: null }),
-    askedWith({}),
-    askedWith({ lawFacts: { not: [...ACTIVITIES] } }),
-    askedWith({ lawFacts: { not: without("food") }, work: ["food"] }),
-    askedWith({
-      lawFacts: { cities: { "New York": "none" }, is: SAID_NO, not: without("retail") },
-      work: ["retail"],
-    }),
+    placedIn({ region: null }),
+    placedIn({ work: ["food", "retail"] }),
     // Its permits last less the first time.
-    askedWith({ lawFacts: { is: SAID_NO, not: without("food") }, region: "WA", work: ["food"] }),
-    // What's left to ask is about an amount that moves.
-    askedWith({
-      lawFacts: { is: { ...SAID_NO, coveredByCcpa: undefined }, not: [...ACTIVITIES] },
-      region: "TX",
-    }),
-    askedWith({ country: "DE", lawFacts: { is: { usesHiringAi: true } }, region: null }),
+    placedIn({ region: "WA", work: ["food"] }),
+    placedIn({ country: "DE", region: null }),
+    { input: () => ({ place: "PT" }) },
   ],
-  readRequired: [inOwnWorld(tickForklifts)],
+  readRequired: [
+    inOwnWorld(tickForklifts),
+    inOwnWorld(async (world) => {
+      const trainingId = await takeUpLaw(world, SHOPS);
+      await get(world, { capability: changeLawSchedule, sent: { schedule: "small", trainingId } });
+      return { trainingId };
+    }),
+  ],
   searchMade: [{ input: () => ({ search: "refund" }) }, { input: () => ({ search: "forklift" }) }],
   seeCourseChanges: [
     inOwnWorld(async ({ db: client, draft, practice }) => {
@@ -213,21 +217,7 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     }),
   ],
   seeProposal: [
-    inOwnWorld(async ({ db: client, draft: { proposalId }, refunds: { trainingId } }) => {
-      await client
-        .update(tables.teamsProposals)
-        .set({
-          payload: payloadSchema.parse({
-            give: {
-              by: { days: 14, kind: "daysIn" },
-              to: { kind: "everyone" },
-              what: { kind: "training", trainingId },
-            },
-          }),
-        })
-        .where(eq(tables.teamsProposals.id, proposalId));
-
-      return { proposalId };
-    }),
+    proposeBy({ days: 14, kind: "daysIn" }),
+    proposeBy({ kind: "monthsIn", months: 6 }),
   ],
 };

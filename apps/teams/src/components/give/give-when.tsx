@@ -1,6 +1,7 @@
 "use client";
 
 import { useDateWords } from "@/components/given/day";
+import { type DueIn } from "@zoonk/core/requirements/clocks";
 import { getDueForThere } from "@zoonk/core/teams/work/due-for-there";
 import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { Input } from "@zoonk/ui/components/input";
@@ -9,13 +10,30 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type When, getProposedDay, getThisFriday } from "./giving";
+import { type When, getDueIn, getProposedDay, getThisFriday, toDueWhen } from "./giving";
 
 const DAYS_IN: readonly number[] = [1, 7, 14, 30, 60, 90];
 const FIRST_MONTH = 30;
 
+function useDueInName(): (dueIn: DueIn) => string {
+  const t = useExtracted();
+
+  return ({ count, unit }) => {
+    if (unit === "months") {
+      return t("{count, plural, one {# month} other {# months}}", { count });
+    }
+
+    return count === 0
+      ? t({
+          description: "By when a new person has to do something: the day they start there.",
+          message: "The day they start",
+        })
+      : t("{days, plural, one {# day} other {# days}}", { days: count });
+  };
+}
+
 export function GiveWhen({
-  lawDays,
+  lawDueIn,
   onChange,
   there = 0,
   today,
@@ -23,8 +41,8 @@ export function GiveWhen({
   when,
   withDaysIn,
 }: {
-  /** So many days as a law gives somebody new. 0 is before they start. */
-  lawDays: number | null;
+  /** So long as a law gives somebody new. 0 days is before they start. */
+  lawDueIn: DueIn | null;
   onChange: (when: When) => void;
   /** Of whoever gets it, how many are there already. */
   there?: number;
@@ -36,6 +54,7 @@ export function GiveWhen({
 }) {
   const t = useExtracted();
   const words = useDateWords(today);
+  const nameOf = useDueInName();
   const [isPicking, setIsPicking] = useState(false);
 
   const label = t({
@@ -45,8 +64,13 @@ export function GiveWhen({
 
   const thisFriday = getThisFriday({ today, toldOn });
 
-  const daysIn = [...new Set([...DAYS_IN, ...(lawDays === null ? [] : [lawDays])])].toSorted(
-    (a, b) => a - b,
+  const dueIn = getDueIn(when);
+
+  const choices = new Map(
+    [
+      ...(lawDueIn ? [lawDueIn] : []),
+      ...DAYS_IN.map((count): DueIn => ({ count, unit: "days" })),
+    ].map((one) => [JSON.stringify(one), one]),
   );
 
   const day = when.kind === "day" ? when.day : getProposedDay(toldOn);
@@ -54,7 +78,8 @@ export function GiveWhen({
   const pick = (kind: When["kind"]) => {
     const picked: Record<When["kind"], When> = {
       day: { day, kind: "day" },
-      daysIn: { days: lawDays ?? FIRST_MONTH, kind: "daysIn" },
+      daysIn: toDueWhen(lawDueIn ?? { count: FIRST_MONTH, unit: "days" }),
+      monthsIn: toDueWhen(lawDueIn ?? { count: FIRST_MONTH, unit: "days" }),
       none: { kind: "none" },
       week: { day: thisFriday ?? day, kind: "week" },
     };
@@ -104,7 +129,7 @@ export function GiveWhen({
             value: "none",
           },
         ]}
-        value={when.kind}
+        value={when.kind === "monthsIn" ? "daysIn" : when.kind}
       />
       {when.kind === "day" && isPicking && (
         <Input
@@ -118,36 +143,33 @@ export function GiveWhen({
           value={when.day}
         />
       )}
-      {when.kind === "daysIn" && (
+      {dueIn && (
         <NativeSelect
           aria-label={label}
-          onChange={(event) => onChange({ days: Number(event.target.value), kind: "daysIn" })}
-          value={String(when.days)}
+          onChange={(event) => {
+            const picked = choices.get(event.target.value);
+
+            if (picked) {
+              onChange(toDueWhen(picked));
+            }
+          }}
+          value={JSON.stringify(dueIn)}
         >
-          {daysIn.map((days) => (
-            <NativeSelectOption key={days} value={String(days)}>
-              {days === 0
-                ? t({
-                    description:
-                      "By when a new person has to do something: the day they start there.",
-                    message: "The day they start",
-                  })
-                : t("{days, plural, one {# day} other {# days}}", { days })}
+          {[...choices].map(([value, choice]) => (
+            <NativeSelectOption key={value} value={value}>
+              {nameOf(choice)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
       )}
-      {when.kind === "daysIn" && there > 0 && (
+      {dueIn && there > 0 && (
         <p className="text-muted-foreground text-sm">
           {t({
             description:
               "Under “The day they start”, for the people who started long ago and get the same course now. {day} is a date, such as Monday, January 4.",
             message:
               "{count, plural, one {# person is here already, and has until {day}} other {# people are here already, and have until {day}}}",
-            values: {
-              count: there,
-              day: words(toIsoDay(getDueForThere({ days: when.days, toldOn }))),
-            },
+            values: { count: there, day: words(toIsoDay(getDueForThere({ dueIn, toldOn }))) },
           })}
         </p>
       )}

@@ -135,7 +135,6 @@ export const brElectricity: LawWithoutCourse = describeLaw({
         { from: [source("Anexo III, 1")], kind: "says", minutes: COURSE_MINUTES, round: "first" },
         silent(NR_10),
       ],
-      reaches: [{ does: ["electricity"] }],
       starts: [
         {
           from: [source("10.8.8.2, a")],
@@ -186,9 +185,19 @@ export const brElectricity: LawWithoutCourse = describeLaw({
   texts: [NR_10, NR_1, NR_10_NEXT, ORDINANCE_737, ...NR_COST_TEXTS],
   who: {
     from: [source("10.1.2 e 10.8.8"), source("10.14.6")],
+    leavesOut: [
+      {
+        from: [{ article: "10.14.6", text: NR_10.id }],
+        words: {
+          en: "Very low voltage: up to 50 volts, or 120 of direct current",
+          pt: "Extra-baixa tensão: até 50 volts, ou 120 em corrente contínua",
+        },
+      },
+    ],
     words: {
-      en: "Every company where somebody installs, repairs or runs electrical installations, or works close to them. Very low voltage is out: up to 50 volts, or 120 of direct current.",
-      pt: "Toda empresa em que alguém monta, conserta ou opera instalações elétricas, ou trabalha perto delas. A extra-baixa tensão fica de fora: até 50 volts, ou 120 em corrente contínua.",
+      en: "Every company where somebody installs, repairs or runs electrical installations, or works close to them.",
+      pt: "Toda empresa em que alguém monta, conserta ou opera instalações elétricas, ou trabalha perto delas.",
     },
   },
+  work: ["electricity"],
 });

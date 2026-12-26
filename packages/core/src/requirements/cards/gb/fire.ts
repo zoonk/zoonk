@@ -156,7 +156,6 @@ export const gbFire: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(...READ)],
-      reaches: [],
       starts: [
         {
           from: TRAINING,
@@ -175,7 +174,6 @@ export const gbFire: Requirement = {
       holds: [silent(...READ)],
       id: "fire-wardens",
       lasts: [silent(...READ)],
-      reaches: [],
       starts: [silent(...READ)],
       who: { en: "The people you choose to lead others out, or to use an extinguisher" },
     },
@@ -227,13 +225,28 @@ export const gbFire: Requirement = {
   subject: "fire",
   texts: [...READ, GOV_FIRE, GOV_SMALL_FIRE, FIRE_ACT_SCOTLAND, FIRE_ORDER_NORTHERN_IRELAND],
   who: {
+    alsoIn: [
+      {
+        places: [
+          { country: "GB", region: "SCT" },
+          { country: "GB", region: "NIR" },
+        ],
+        words: {
+          en: "Scotland and Northern Ireland have their own rules, and ask for the same training.",
+        },
+      },
+    ],
     from: [
       { article: "article 6(1)(c)", text: FIRE_ORDER.id },
       ...TRAINING,
       government("Fire drills and training"),
     ],
-    words: {
-      en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training. A ship’s crew has others.",
-    },
+    leavesOut: [
+      {
+        from: [{ article: "article 6(1)(c)", text: FIRE_ORDER.id }],
+        words: { en: "A ship, for its crew’s normal work on board" },
+      },
+    ],
+    words: { en: "Every employer with a workplace in the United Kingdom." },
   },
 };

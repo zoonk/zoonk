@@ -165,7 +165,7 @@ export const seeProgress = defineTeamsRead({
           }
         : null,
       languages: training.editions.map(({ language }) => language),
-      lawGiving: await readLawGiving(client, training.cardId),
+      lawGiving: await readLawGiving(client, training),
       news,
       notYet: waiting.length - started,
       people: all,

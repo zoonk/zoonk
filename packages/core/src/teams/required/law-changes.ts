@@ -2,9 +2,10 @@ import { foundRow, tables } from "@zoonk/db";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type RequirementFacts, holdsFor, pickClause } from "../../requirements/applies-to";
 import { type LawCard, type LawCardChange } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
+import { listTextsHere } from "../../requirements/rules";
+import { holdsFor } from "../../requirements/where";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
@@ -13,20 +14,20 @@ import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { getCompanyDay } from "./_utils/today";
 import { readCompanyPart } from "./company-part";
-import { readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { type ReadLaw, findLaw } from "./law-reader";
 import { findOurTrainings } from "./our-trainings";
 
 const SHOWN_AFTER_MONTHS = 2;
 
 export function listCardChanges(
-  { changes = [] }: LawCard,
-  { facts, today }: { facts: RequirementFacts; today: Date },
+  { card: { changes = [] }, reader }: ReadLaw,
+  today: Date,
 ): LawCardChange[] {
   return changes
     .filter(
       (change) =>
         addMonths(new Date(change.since), SHOWN_AFTER_MONTHS) >= today &&
-        (!change.for || holdsFor(change.for, facts)),
+        holdsFor(change, reader) !== "no",
     )
     .toSorted((one, two) => one.since.localeCompare(two.since));
 }
@@ -51,12 +52,14 @@ export const seeLawChange = defineTeamsRead({
     changes: z.array(changeSchema),
     hasNews: z.boolean(),
     people: z.int().nonnegative(),
+    /** Of the card's texts, those of the law's own place. */
+    textIds: z.array(z.string()),
     title: z.string(),
   }),
   reach: "people",
   run: async ({ db, now }, { trainingId }) => {
     const [company, training, ours] = await Promise.all([
-      readPlacedCompany(db),
+      db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findFirst({
         where: { id: trainingId, state: { ne: "retired" } },
         with: { editions: { columns: { id: true } } },
@@ -64,22 +67,21 @@ export const seeLawChange = defineTeamsRead({
       findOurTrainings(),
     ]);
 
-    const card = training?.cardId ? findLawCard(training.cardId) : null;
+    const law = findLaw(company, training);
 
-    if (!training || !card) {
+    if (!training || !law) {
       return notThere();
     }
 
-    const facts = toRequirementFacts(company);
+    const { card, reader } = law;
     const today = getCompanyDay(company, now);
     const coverage = await readCoverage(db, { today, trainingIds: [trainingId] });
-    const notice = pickClause(card.notice, facts);
+    const notice = card.notice.find((clause) => holdsFor(clause, reader) === "yes");
     const part = readCompanyPart(training);
 
     const duties = listDuties({
-      card,
       coverage: coverage(trainingId),
-      facts,
+      law,
       names: await db.names.findMany({ where: { id: { in: listTickers(part) } } }),
       part,
       today,
@@ -90,7 +92,7 @@ export const seeLawChange = defineTeamsRead({
 
     return {
       cardId: card.id,
-      changes: listCardChanges(card, { facts, today }).map(({ inLessons, since }) => ({
+      changes: listCardChanges({ card, reader }, today).map(({ inLessons, since }) => ({
         duties: duties.filter(({ id }) => isNewOn(id, since)),
         hearBy: notice && inLessons ? toIsoDay(addDays(new Date(since), -notice.days)) : null,
         since,
@@ -99,6 +101,7 @@ export const seeLawChange = defineTeamsRead({
       hasNews:
         training.editions.length === 0 && (ours.get(card.id)?.version ?? 0) > training.version,
       people: coverage(trainingId).all,
+      textIds: listTextsHere(card, reader),
       title: training.title,
     };
   },

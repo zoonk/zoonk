@@ -1,5 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
-import { SAO_PAULO, SAO_PAULO_CITY } from "./places";
+import { SAO_PAULO } from "./places";
 import { CVS_3_NEXT, CVS_5, CVS_9, SP_CITY_FOOD } from "./texts/health-surveillance";
 
 const state = (article: string) => ({ article, text: CVS_5.id });
@@ -23,9 +23,10 @@ export const SAO_PAULO_FOOD_ASKS = [
   },
   {
     by: "person",
-    for: { groups: ["in-charge"], places: [SAO_PAULO_CITY] },
+    for: { groups: ["in-charge"], places: [SAO_PAULO] },
     from: [city("16.1.4")],
     id: "sao-paulo-city-lead",
+    when: { en: "In the city of São Paulo", pt: "Na cidade de São Paulo" },
     who: {
       en: "Health inspectors, or a school the state or the Ministry of Education recognizes",
       pt: "A vigilância sanitária, ou uma escola reconhecida pelo MEC ou pelo estado",

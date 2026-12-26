@@ -8133,22 +8133,6 @@
       "row": {
         "schema": "public",
         "table": "teams_companies",
-        "name": "law_facts",
-        "type": "jsonb",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": "'{}'",
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "teams_companies",
         "name": "notice_line",
         "type": "text",
         "typeSchema": null,
@@ -8199,22 +8183,6 @@
         "table": "teams_companies",
         "name": "region",
         "type": "varchar(3)",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "teams_companies",
-        "name": "size",
-        "type": "integer",
         "typeSchema": null,
         "notNull": false,
         "dimensions": 0,

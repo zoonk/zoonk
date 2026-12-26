@@ -92,6 +92,21 @@ export const brFuel: LawWithoutCourse = describeLaw({
   ],
   places: [{ country: "BR" }],
   proof: NR_OTHERS_PROOF,
+  schedules: [
+    {
+      from: [source("20.4.1, tabela 1")],
+      id: "class-1",
+      words: {
+        en: "Class I: a gas station, or up to 60 tons of gas and 5,000 m³ of fuel",
+        pt: "Classe I: posto, ou até 60 toneladas de gás e 5.000 m³ de combustível",
+      },
+    },
+    {
+      from: [source("20.4.1, tabela 1"), source("anexo I, tabela 1")],
+      id: "larger",
+      words: { en: "Class II or III", pt: "Classe II ou III" },
+    },
+  ],
   subject: "fuel",
   texts: [NR_20, NR_1, ...NR_COST_TEXTS],
   who: {
@@ -101,9 +116,18 @@ export const brFuel: LawWithoutCourse = describeLaw({
       source("anexo II, 2 e 2.1"),
       source("anexo I, tabela 1"),
     ],
+    line: [
+      {
+        words: {
+          en: "Gas stations, and places with more than 1 ton of gas or 1 m³ of fuel",
+          pt: "Postos, e locais com mais de 1 tonelada de gás ou 1 m³ de combustível",
+        },
+      },
+    ],
     words: {
       en: "Gas stations, and places that bottle or pipe gas or keep more than 1 ton of flammable gas or 1 m³ (1,000 liters) of fuel. Shops of closed containers and larger sites (classes II and III) have tables of their own.",
       pt: "Postos, quem engarrafa gás ou distribui por tubulação, e lugares com mais de 1 tonelada de gás inflamável ou 1 m³ (mil litros) de combustível. Loja que só vende recipiente fechado e instalações maiores (classes II e III) têm tabelas próprias.",
     },
   },
+  work: ["fuel"],
 });

@@ -13,6 +13,15 @@ export type Question = {
   question: string;
 };
 
+export function QuestionList({ items }: { items: readonly Question[] }) {
+  return items.map(({ answer, isInMore, more, open, question }, index) => (
+    <Disclosure key={question} open={open ?? index === 0} summary={question}>
+      {!isInMore && <p>{answer}</p>}
+      {more}
+    </Disclosure>
+  ));
+}
+
 export function Questions({
   help,
   items,
@@ -40,12 +49,7 @@ export function Questions({
           })
         }
       >
-        {items.map(({ answer, isInMore, more, open, question }, index) => (
-          <Disclosure key={question} open={open ?? index === 0} summary={question}>
-            {!isInMore && <p>{answer}</p>}
-            {more}
-          </Disclosure>
-        ))}
+        <QuestionList items={items} />
       </SiteQuestions>
     </>
   );

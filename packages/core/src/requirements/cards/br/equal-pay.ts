@@ -46,7 +46,6 @@ export const brEqualPay: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [silent(DECREE_11795)],
-      reaches: [{ count: { min: 100, of: "company" }, is: { hasPayGap: true } }],
       starts: [silent(DECREE_11795)],
       who: {
         en: "Managers, whoever leads, and employees",
@@ -64,6 +63,14 @@ export const brEqualPay: LawWithoutCourse = describeLaw({
   texts: [DECREE_11795],
   who: {
     from: [{ article: "art. 1º, parágrafo único", text: DECREE_11795.id }, ...PLAN],
+    line: [
+      {
+        words: {
+          en: "From 100 employees, where the ministry found a pay gap",
+          pt: "A partir de 100 empregados, onde o ministério achou diferença de salário",
+        },
+      },
+    ],
     words: {
       en: "Private companies with 100 employees or more where the Ministry of Labor found that women and men aren’t paid the same.",
       pt: "Empresas privadas com 100 ou mais empregados em que o Ministério do Trabalho encontrou desigualdade salarial entre mulheres e homens.",

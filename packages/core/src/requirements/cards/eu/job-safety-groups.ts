@@ -90,14 +90,6 @@ const NEW_JOB = {
   pt: "Um posto novo, um equipamento novo ou uma técnica nova",
 };
 
-const OFFICE_ONLY = ["accountsOrHomes", "office", "screens", "usesAi"] as const;
-
-/** Whoever only sits in an office has a card of their own. Only France asks who recruits for others. */
-const BEYOND_AN_OFFICE: LawGroup["reaches"] = [
-  { doesMoreThan: [...OFFICE_ONLY], places: [{ country: "EU", except: ["FR"] }] },
-  { ...FRANCE, doesMoreThan: [...OFFICE_ONLY, "recruitsForOthers"] },
-];
-
 const EVERYBODY_AT_WORK: LawGroup = {
   again: [
     { for: GERMANY, from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")], kind: "says", months: 12 },
@@ -196,7 +188,6 @@ const EVERYBODY_AT_WORK: LawGroup = {
     { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
     NOT_READ,
   ],
-  reaches: BEYOND_AN_OFFICE,
   starts: [
     FRANCE_AFTER_ABSENCE,
     { from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")], kind: "says", words: NEW_JOB },
@@ -220,7 +211,7 @@ const GERMANY_UNDER_18: LawGroup = {
   holds: [silent(GERMANY_YOUNG_PEOPLE)],
   id: "germany-under-18",
   lasts: [silent(GERMANY_YOUNG_PEOPLE)],
-  reaches: [{ ...GERMANY, is: { hasPeopleUnder18: true } }],
+  places: GERMANY.places,
   starts: [
     {
       from: [
@@ -293,7 +284,7 @@ const ITALY_SUPERVISORS: LawGroup = {
     },
   ],
   leads: true,
-  reaches: [ITALY],
+  places: ITALY.places,
   starts: [
     { from: [cite(ITALY_SAFETY, "art. 37, comma 7-ter")], kind: "says", words: NEW_DANGERS },
   ],
@@ -362,7 +353,7 @@ const ITALY_DIRECTORS: LawGroup = {
       },
     },
   ],
-  reaches: [ITALY],
+  places: ITALY.places,
   starts: [NOT_READ],
   who: {
     de: "Der Arbeitgeber und die leitenden Angestellten (dirigenti)",
@@ -389,7 +380,7 @@ const POLAND_DANGEROUS: LawGroup = {
   holds: [NOT_READ],
   id: "poland-dangerous",
   lasts: [NOT_READ],
-  reaches: [{ ...POLAND, does: ["buildingWork", "chemicals", "couldFall", "electricity"] }],
+  places: POLAND.places,
   starts: [{ from: [cite(POLAND_SAFETY, "§ 11 ust. 3")], kind: "says", words: NEW_JOB }],
   who: {
     de: "Wer besonders gefährliche Arbeiten macht, etwa in der Höhe",
@@ -431,7 +422,7 @@ const POLAND_LEADERS: LawGroup = {
   from: [cite(POLAND_LABOR_CODE, "art. 237³ § 2¹"), cite(POLAND_SAFETY, "§ 15 ust. 2")],
   id: "poland-leaders",
   leads: true,
-  reaches: [POLAND],
+  places: POLAND.places,
   who: {
     de: "Der Arbeitgeber und alle, die andere leiten",
     en: "The employer and whoever leads others",
@@ -465,7 +456,7 @@ const POLAND_OTHERS: LawGroup = {
   ],
   from: [cite(POLAND_SAFETY, "§ 15 ust. 2")],
   id: "poland-others",
-  reaches: [{ ...POLAND, doesMoreThan: [...OFFICE_ONLY] }],
+  places: POLAND.places,
   who: {
     de: "Technisches Personal und andere, die Gefahren ausgesetzt sind, ohne mit den Händen zu arbeiten",
     en: "Engineers and others who face dangers without working with their hands",

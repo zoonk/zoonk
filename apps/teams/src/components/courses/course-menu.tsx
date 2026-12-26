@@ -18,7 +18,7 @@ const MAX_TITLE = 80;
 
 export function CourseMenu({
   company,
-  training: { id: trainingId, isAsked, isOpen, keeper, state, title },
+  training: { id: trainingId, isOpen, keeper, state, title },
 }: {
   company: string;
   training: SeenTraining;
@@ -32,7 +32,7 @@ export function CourseMenu({
   const takeOff = useTakeOff({
     back: getCompanyPath(company, "/courses"),
     company,
-    course: { id: trainingId, isAsked, title },
+    course: { id: trainingId, title },
   });
 
   return (

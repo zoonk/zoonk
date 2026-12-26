@@ -1,4 +1,4 @@
-import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { type Requirement } from "../../requirement-contract";
 import {
   HIPAA_ACCESS_2026,
   HIPAA_BREACH,
@@ -11,14 +11,10 @@ const privacy = (article: string) => ({ article, text: HIPAA_PRIVACY.id });
 const security = (article: string) => ({ article, text: HIPAA_SECURITY.id });
 const definitions = (article: string) => ({ article, text: HIPAA_DEFINITIONS.id });
 const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
+const WORKFORCE = definitions("covered entity, business associate and workforce");
 
-/** Whoever cares for people or insures them, and not whoever only handles their records. */
-const healthCare: RequirementCondition = {
-  does: ["healthCare"],
-  is: { dealsWithInsurersOnline: true },
-};
-
-const covered: RequirementCondition = { groups: ["everybody"] };
+const SOONER = { article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id };
+const covered = { groups: ["everybody"] };
 
 export const usHealthPrivacy: Requirement = {
   asks: [
@@ -109,7 +105,7 @@ export const usHealthPrivacy: Requirement = {
     {
       by: "company",
       for: covered,
-      from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
+      from: [SOONER],
       id: "faster-access",
       since: "2027-07-19",
       todo: {
@@ -128,7 +124,7 @@ export const usHealthPrivacy: Requirement = {
   changes: [
     {
       for: covered,
-      from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
+      from: [SOONER],
       inLessons: false,
       means: {
         en: "When patients ask for their records, you normally have 15 days to hand them over, not 30.",
@@ -158,15 +154,11 @@ export const usHealthPrivacy: Requirement = {
           },
         },
       ],
-      from: [
-        privacy("164.530(b)(1)"),
-        definitions("covered entity, business associate and workforce"),
-      ],
+      from: [privacy("164.530(b)(1)"), WORKFORCE],
       holds: [{ kind: "notRead" }],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [HIPAA_PRIVACY.id] }],
-      reaches: [healthCare],
       starts: [
         {
           from: [privacy("164.530(b)(2)(i)(C)")],
@@ -185,14 +177,10 @@ export const usHealthPrivacy: Requirement = {
     {
       again: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
       first: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
-      from: [
-        security("164.308(a)(5)(i)"),
-        definitions("covered entity, business associate and workforce"),
-      ],
+      from: [security("164.308(a)(5)(i)"), WORKFORCE],
       holds: [{ kind: "notRead" }],
       id: "records",
       lasts: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
-      reaches: [{ is: { handlesHealthRecords: true } }],
       starts: [{ kind: "notRead" }],
       who: {
         en: "Everybody at a company that handles health records for them",
@@ -263,7 +251,7 @@ export const usHealthPrivacy: Requirement = {
     keepFor: [
       {
         after: "training",
-        for: healthCare,
+        for: covered,
         from: [privacy("164.530(b)(2)(ii) and (j)(2)")],
         kind: "says",
         words: {
@@ -292,12 +280,21 @@ export const usHealthPrivacy: Requirement = {
     from: [
       privacy("164.530(b)(1)"),
       security("164.308(a)(5)(i)"),
-      { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
-      { article: "transaction", text: HIPAA_DEFINITIONS.id },
+      WORKFORCE,
+      definitions("transaction"),
+    ],
+    line: [
+      {
+        words: {
+          en: "Health care that deals with insurers by computer, and whoever handles records for it",
+          es: "Servicios de salud que tratan con aseguradoras por computadora, y quien maneja historiales para ellos",
+        },
+      },
     ],
     words: {
       en: "Clinics, dentists, pharmacies and others that bill health insurers or ask them for anything by computer, and the insurers. Companies that handle health records for them give the security part.",
       es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud o les piden algo por computadora, y los seguros. Las empresas que manejan expedientes por encargo de ellos dan la parte de seguridad.",
     },
   },
+  work: ["healthCare"],
 };

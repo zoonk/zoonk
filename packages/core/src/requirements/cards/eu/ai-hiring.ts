@@ -254,7 +254,6 @@ export const euAiHiring: Requirement = {
       holds: [silent(AI_ACT)],
       id: "ai-overseer",
       lasts: [silent(AI_ACT)],
-      reaches: [{ does: ["usesAi"], is: { usesHiringAi: true } }],
       since,
       starts: [silent(AI_ACT)],
       who: {
@@ -381,6 +380,19 @@ export const euAiHiring: Requirement = {
       source("Annex III, point 4(a)"),
       source("art. 111(2) and 113(c)"),
     ],
+    line: [
+      {
+        words: {
+          de: "Unternehmen, die mit KI einstellen",
+          en: "Companies that hire with AI",
+          es: "Empresas que contratan con IA",
+          fr: "Les entreprises qui recrutent avec l’IA",
+          it: "Aziende che assumono con l’IA",
+          pl: "Firmy, które rekrutują z użyciem AI",
+          pt: "Empresas que contratam com IA",
+        },
+      },
+    ],
     words: {
       de: "Firmen, deren KI Stellenanzeigen gezielt ausspielt, Bewerbungen filtert oder Menschen bewertet. Kleine Hilfen, etwa zum Ordnen, zählen nicht, wenn sie Menschen nicht ernsthaft schaden können und keine Profile von ihnen erstellen. Diese Regeln gelten ab dem 2. Dezember 2027. Ein Tool, das schon vorher auf dem Markt oder in Betrieb war, fällt erst darunter, wenn es stark verändert wird.",
       en: "Companies whose AI targets job ads, filters applications or rates candidates. Small helpers, such as one that sorts files, don’t count when they can’t seriously harm people and build no profile of them. These rules start on December 2, 2027. A tool already on the market or in use by then is only included once its design changes in a big way.",
@@ -391,4 +403,5 @@ export const euAiHiring: Requirement = {
       pt: "Empresas cuja IA dirige anúncios de emprego, filtra candidaturas ou avalia candidatos. As pequenas ajudas, como ordenar ficheiros, não contam se não puderem prejudicar seriamente as pessoas nem criarem perfis delas. Estas regras começam a 2 de dezembro de 2027. Uma ferramenta que já estava no mercado ou em uso só fica abrangida se a sua conceção mudar muito.",
     },
   },
+  work: ["ai"],
 };

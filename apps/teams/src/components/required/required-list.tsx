@@ -1,13 +1,14 @@
 import { readWords } from "@/lib/read-words";
 import {
+  getLawsPath,
   getReadyLawPath,
   getRequiredPath,
   getRequirementPath,
   withFrom,
 } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
-import { type readLawList } from "@zoonk/core/teams/required/law-list";
+import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { type readLawList } from "@zoonk/core/teams/required/list-laws";
 import { type listRequired } from "@zoonk/core/teams/required/list-required";
 import {
   ListGroup,
@@ -26,7 +27,6 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { AwardIcon, DownloadIcon, type LucideIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { AskedRow } from "./asked-row";
 import { Covered } from "./covered";
 import { LawIcon } from "./law-icon";
 import { LooseTrainings } from "./loose-trainings";
@@ -34,7 +34,7 @@ import { useNoCourseLabel } from "./no-course";
 import { useEvery, useLawOften } from "./use-rule-words";
 
 type Seen = z.output<typeof listRequired.output>;
-type Laws = z.output<typeof readLawList.output>["laws"];
+type Sections = z.output<typeof readLawList.output>["sections"];
 type InCompany = { company: string };
 
 const READY_SHOWN = 2;
@@ -85,12 +85,9 @@ function useWhoseRule() {
 
   return ({
     card,
-    isOrdered,
+    isLaw,
     taught,
-  }: { card: LawCard | null } & Pick<
-    Seen["trainings"][number],
-    "isOrdered" | "taught"
-  >): string => {
+  }: { card: LawCard | null } & Pick<Seen["trainings"][number], "isLaw" | "taught">): string => {
     if (!card) {
       return t({
         description: "Under a course a company made and asks its people to take.",
@@ -102,7 +99,7 @@ function useWhoseRule() {
       return noCourse(taught);
     }
 
-    if (!isOrdered) {
+    if (!isLaw) {
       return t({
         description: "Under a training no law orders: the company decided its people take it.",
         message: "Your rule",
@@ -121,15 +118,15 @@ function useOrigin(): (training: Seen["trainings"][number]) => string {
   const every = useEvery();
   const lawOften = useLawOften();
 
-  return ({ all, cardId, everyMonths, isOrdered, monthsAtFirst, often: kind, taught }) => {
+  return ({ all, cardId, everyMonths, isLaw, monthsAtFirst, often: kind, taught }) => {
     const card = cardId ? findLawCard(cardId) : null;
 
     const often =
-      card && (isOrdered || all === 0)
+      card && (isLaw || all === 0)
         ? lawOften({ everyMonths, monthsAtFirst, often: kind })
         : every(everyMonths);
 
-    return [originOf({ card, isOrdered, taught }), often].filter(Boolean).join(", ");
+    return [originOf({ card, isLaw, taught }), often].filter(Boolean).join(", ");
   };
 }
 
@@ -184,13 +181,15 @@ function RequiredRow({
   );
 }
 
-export function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
+export function ReadyToGive({ company, sections }: InCompany & { sections: Sections }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  // The list has what a law orders first.
-  const ready = laws.filter(
-    ({ isUnsure, taught, trainingId }) => !isUnsure && taught === "here" && !trainingId,
+  // What the company ticked comes first, and a city's part of a law is on the list already.
+  const laws = sections.flatMap((section) => section.laws);
+
+  const ready = [...new Map(laws.map((law) => [law.cardId, law])).values()].filter(
+    ({ lessons, trainingId }) => lessons !== null && !trainingId,
   );
 
   if (ready.length === 0) {
@@ -207,38 +206,25 @@ export function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
           })}
         </PageSectionTitle>
         {ready.length > READY_SHOWN && (
-          <PageSectionLink href={getRequiredPath(company, "/library")}>
+          <PageSectionLink href={getLawsPath(company)}>
             {t("{count, plural, one {# course} other {# courses}}", { count: ready.length })}
           </PageSectionLink>
         )}
       </PageSectionHeader>
       <ListGroup>
-        {ready.slice(0, READY_SHOWN).map(({ cardId }) => {
-          const card = findLawCard(cardId);
-
-          return (
-            card && (
-              <ListRowLink
-                href={withFrom(getReadyLawPath(company, cardId), "required")}
-                key={cardId}
-              >
-                <ListRowIcon>
-                  <LawIcon cardId={cardId} />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
-                </ListRowContent>
-                {hasLessons(card) && (
-                  <ListRowTrailing>
-                    {t("{count, plural, one {# lesson} other {# lessons}}", {
-                      count: card.lessons.length,
-                    })}
-                  </ListRowTrailing>
-                )}
-              </ListRowLink>
-            )
-          );
-        })}
+        {ready.slice(0, READY_SHOWN).map(({ cardId, lessons, name }) => (
+          <ListRowLink href={withFrom(getReadyLawPath(company, cardId), "required")} key={cardId}>
+            <ListRowIcon>
+              <LawIcon cardId={cardId} />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>{readWords(name, locale)}</ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>
+              {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons ?? 0 })}
+            </ListRowTrailing>
+          </ListRowLink>
+        ))}
       </ListGroup>
     </PageSection>
   );
@@ -301,13 +287,13 @@ export function RecordRows({ company, sent }: InCompany & { sent: number }) {
 
 export function RequiredList({
   company,
-  laws,
   loose,
   next,
+  sections,
   sent,
   today,
   trainings,
-}: InCompany & Omit<Seen, "given"> & { laws: Laws; sent: number }) {
+}: InCompany & Omit<Seen, "given"> & { sections: Sections; sent: number }) {
   return (
     <>
       {next && <NextPeople next={next} today={today} />}
@@ -316,9 +302,8 @@ export function RequiredList({
           <RequiredRow company={company} key={training.id} today={today} training={training} />
         ))}
       </ListGroup>
-      <AskedRow company={company} laws={laws} />
       <LooseTrainings company={company} loose={loose} today={today} />
-      <ReadyToGive company={company} laws={laws} />
+      <ReadyToGive company={company} sections={sections} />
       <RecordRows company={company} sent={sent} />
     </>
   );

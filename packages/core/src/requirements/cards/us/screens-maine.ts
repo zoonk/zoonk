@@ -17,7 +17,6 @@ export const usScreensMaine: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      for: { count: { min: 5, of: "screensInPlace" } },
       from: [{ article: "(1)", text: ME_SCREENS.id }],
       id: "aloud",
       who: { en: "Somebody at the company", es: "Alguien de la empresa" },
@@ -57,7 +56,6 @@ export const usScreensMaine: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "operators",
       lasts: [silent(ME_SCREENS)],
-      reaches: [{ count: { min: 2, of: "screensInPlace" }, does: ["longScreenDays"] }],
       starts: [silent(ME_SCREENS)],
       who: {
         en: "Whoever works on a screen for more than 4 hours in a row, every day",
@@ -90,9 +88,18 @@ export const usScreensMaine: LawWithoutCourse = describeLaw({
       { article: "(4)", text: ME_SCREEN_WORDS.id },
       { article: "(5)", text: ME_SCREEN_WORDS.id },
     ],
+    line: [
+      {
+        words: {
+          en: "From 2 screens in one place, whoever is on one for more than 4 hours in a row",
+          es: "Desde 2 pantallas en un lugar, quien pasa más de 4 horas seguidas en una",
+        },
+      },
+    ],
     words: {
       en: "Companies in Maine with 2 screens or more in one place, where somebody’s main task is on one for more than 4 hours in a row, every day. Breaks don’t count.",
       es: "Empresas de Maine con 2 pantallas o más en un lugar, donde la tarea principal de alguien es frente a una por más de 4 horas seguidas, cada día. Los descansos no cuentan.",
     },
   },
+  work: ["screens"],
 });

@@ -46,7 +46,6 @@ export const gbNoise: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "exposed",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["loudNoise"] }],
       starts: [
         {
           from: regulation("10(3)"),
@@ -75,4 +74,5 @@ export const gbNoise: LawWithoutCourse = describeLaw({
       en: "Every company where somebody works in 80 decibels or more, on average over a day or a week, or hears very loud bangs. A sign of it: people 2 metres apart have to raise their voices for part of the day. Bars and clubs with loud music count.",
     },
   },
+  work: ["noise"],
 });

@@ -57,7 +57,6 @@ export const usDangerousGoods: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "handlers",
       lasts: [silent(DOT_HAZMAT)],
-      reaches: [{ does: ["dangerousGoods"] }],
       starts: [
         {
           from: [{ article: "(c)(1)", text: DOT_HAZMAT.id }],
@@ -118,4 +117,5 @@ export const usDangerousGoods: LawWithoutCourse = describeLaw({
       es: "Toda empresa que envía materiales peligrosos. Baterías de litio, pintura, perfume y limpiadores fuertes pueden serlo.",
     },
   },
+  work: ["dangerousGoods"],
 });

@@ -13,6 +13,16 @@ const whistleblowers = (article: string) => ({ article, text: WHISTLEBLOWER_DIRE
 
 const PROGRAM = directive("art. 16(c)");
 
+const FROM_50 = {
+  de: "Ab 50 Beschäftigten",
+  en: "From 50 workers",
+  es: "Desde 50 trabajadores",
+  fr: "À partir de 50 travailleurs",
+  it: "Da 50 lavoratori",
+  pl: "Od 50 pracowników",
+  pt: "A partir de 50 trabalhadores",
+};
+
 export const euCorruption: Requirement = {
   asks: [
     {
@@ -127,14 +137,15 @@ export const euCorruption: Requirement = {
       from: [whistleblowers("art. 8(1) to (3)"), whistleblowers("art. 8(4)")],
       id: "reporting",
       todo: {
-        de: "Einen Weg zum Melden einrichten, ab 50 Beschäftigten",
-        en: "Open a way to report, from 50 workers",
-        es: "Abrir un canal de denuncias, desde 50 personas",
-        fr: "Ouvrir un moyen de signaler, dès 50 salariés",
-        it: "Aprire un canale per segnalare, da 50 lavoratori",
-        pl: "Uruchomić sposób zgłaszania, od 50 pracowników",
-        pt: "Abrir um canal de denúncia, a partir de 50 pessoas",
+        de: "Einen Weg zum Melden einrichten",
+        en: "Open a way to report",
+        es: "Abrir un canal de denuncias",
+        fr: "Ouvrir un moyen de signaler",
+        it: "Aprire un canale per segnalare",
+        pl: "Uruchomić sposób zgłaszania",
+        pt: "Abrir um canal de denúncia",
       },
+      when: FROM_50,
       words: {
         de: "Ein Weg, Verstöße zu melden, ab 50 Beschäftigten. Im Finanzbereich und in einigen anderen Bereichen in jeder Größe",
         en: "A way to report wrongdoing, from 50 workers. In finance and a few other fields, at any size",
@@ -195,7 +206,6 @@ export const euCorruption: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [NOT_READ],
-      reaches: [],
       starts: [NOT_READ],
       who: EVERYBODY,
     },
@@ -304,7 +314,7 @@ export const euCorruption: Requirement = {
   online: [NOT_READ],
   orderedFor: [
     {
-      for: { count: { min: 50, of: "company" }, places: [{ country: "PT" }] },
+      for: { places: [{ country: "PT" }] },
       from: [{ article: "art. 2.º, n.º 1, e art. 9.º, n.os 1 e 2", text: PORTUGAL_RGPC.id }],
       words: {
         de: "Portugal: Firmen ab 50 Beschäftigten müssen alle zu ihren eigenen Regeln gegen Korruption schulen, auch die Leitung.",
@@ -317,7 +327,7 @@ export const euCorruption: Requirement = {
       },
     },
     {
-      for: { is: { inSapin2Scope: true }, places: [{ country: "FR" }] },
+      for: { places: [{ country: "FR" }] },
       from: [{ article: "§ 93, 179 et 180", text: FRANCE_AFA.id }],
       words: {
         de: "Frankreich: Firmen ab 500 Beschäftigten mit über 100 Millionen Euro Umsatz, und die Firmen eines so großen Konzerns mit Sitz in Frankreich, müssen Führungskräfte und besonders gefährdete Personen schulen.",
@@ -341,19 +351,48 @@ export const euCorruption: Requirement = {
     FRANCE_AFA,
   ],
   who: {
+    alsoIn: [
+      {
+        places: [{ country: "ES" }],
+        words: {
+          de: "In Spanien kann ein solches Programm die Firma ganz von der Strafe befreien.",
+          en: "In Spain, a program like that can clear the company.",
+          es: "En España, un programa así puede librar a la empresa de la pena.",
+          fr: "En Espagne, un tel programme peut exempter l’entreprise de peine.",
+          it: "In Spagna, un programma così può esentare l’azienda dalla pena.",
+          pl: "W Hiszpanii taki program może uwolnić firmę od kary.",
+          pt: "Em Espanha, um programa assim pode livrar a empresa da pena.",
+        },
+      },
+    ],
     from: [
       PROGRAM,
       directive("art. 37(1)"),
       { article: "art. 31 bis.2 y 4", text: SPAIN_PENAL_CODE.id },
     ],
+    line: [
+      { for: { places: [{ country: "PT" }] }, words: FROM_50 },
+      {
+        for: { places: [{ country: "FR" }] },
+        words: {
+          de: "Ab 500 Beschäftigten und über 100 Millionen Euro Umsatz",
+          en: "From 500 employees and over €100 million in sales",
+          es: "Desde 500 empleados y más de 100 millones de euros en ventas",
+          fr: "À partir de 500 salariés et de plus de 100 millions d’euros de chiffre d’affaires",
+          it: "Da 500 dipendenti e oltre 100 milioni di euro di fatturato",
+          pl: "Od 500 pracowników i ponad 100 mln euro obrotu",
+          pt: "A partir de 500 empregados e mais de 100 milhões de euros em vendas",
+        },
+      },
+    ],
     words: {
-      de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. In Spanien kann es sie ganz davon befreien. Die Länder haben bis zum 1. Juni 2028 Zeit, den größten Teil der neuen EU-Richtlinie umzusetzen. Für Dänemark gilt sie nicht.",
-      en: "No European law orders this training. If a crime happens, a program against corruption that really works can lower the company’s penalty, and in Spain it can clear the company. Countries have until June 1, 2028 to bring in most of the new European directive. It doesn’t bind Denmark.",
-      es: "Ninguna ley europea obliga a esta formación. Si ocurre un delito, un programa contra la corrupción que funcione de verdad puede reducir la pena de la empresa, y en España puede librarla de ella. Los países tienen hasta el 1 de junio de 2028 para aplicar la mayor parte de la nueva directiva europea. A Dinamarca no la obliga.",
-      fr: "Aucune loi européenne n’impose cette formation. En cas d’infraction, un programme anticorruption vraiment efficace peut réduire la peine de l’entreprise, et en Espagne il peut l’en exempter. Les pays ont jusqu’au 1er juin 2028 pour appliquer l’essentiel de la nouvelle directive européenne. Elle ne lie pas le Danemark.",
-      it: "Nessuna legge europea impone questa formazione. Se avviene un reato, un programma anticorruzione che funziona davvero può ridurre la pena dell’azienda, e in Spagna può esentarla. I Paesi hanno tempo fino al 1º giugno 2028 per applicare gran parte della nuova direttiva europea. Non vincola la Danimarca.",
-      pl: "Żadne prawo UE nie nakazuje tego szkolenia. Jeśli dojdzie do przestępstwa, naprawdę działający program antykorupcyjny może zmniejszyć karę dla firmy, a w Hiszpanii może ją od niej uwolnić. Kraje mają czas do 1 czerwca 2028 r. na wdrożenie większości nowej dyrektywy UE. Danii ona nie wiąże.",
-      pt: "Nenhuma lei europeia obriga a dar esta formação. Se houver um crime, um programa contra a corrupção que funcione mesmo pode reduzir a pena da empresa, e em Espanha pode livrá-la dela. Os países têm até 1 de junho de 2028 para aplicar a maior parte da nova diretiva europeia, que não se aplica à Dinamarca.",
+      de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. Die Länder haben bis zum 1. Juni 2028 Zeit, den größten Teil der neuen EU-Richtlinie umzusetzen. Für Dänemark gilt sie nicht.",
+      en: "No European law orders this training. If a crime happens, a program against corruption that really works can lower the company’s penalty. Countries have until June 1, 2028 to bring in most of the new European directive. It doesn’t bind Denmark.",
+      es: "Ninguna ley europea obliga a esta formación. Si ocurre un delito, un programa contra la corrupción que funcione de verdad puede reducir la pena de la empresa. Los países tienen hasta el 1 de junio de 2028 para aplicar la mayor parte de la nueva directiva europea. A Dinamarca no la obliga.",
+      fr: "Aucune loi européenne n’impose cette formation. En cas d’infraction, un programme anticorruption vraiment efficace peut réduire la peine de l’entreprise. Les pays ont jusqu’au 1er juin 2028 pour appliquer l’essentiel de la nouvelle directive européenne. Elle ne lie pas le Danemark.",
+      it: "Nessuna legge europea impone questa formazione. Se avviene un reato, un programma anticorruzione che funziona davvero può ridurre la pena dell’azienda. I Paesi hanno tempo fino al 1º giugno 2028 per applicare gran parte della nuova direttiva europea. Non vincola la Danimarca.",
+      pl: "Żadne prawo UE nie nakazuje tego szkolenia. Jeśli dojdzie do przestępstwa, naprawdę działający program antykorupcyjny może zmniejszyć karę dla firmy. Kraje mają czas do 1 czerwca 2028 r. na wdrożenie większości nowej dyrektywy UE. Danii ona nie wiąże.",
+      pt: "Nenhuma lei europeia obriga a dar esta formação. Se houver um crime, um programa contra a corrupção que funcione mesmo pode reduzir a pena da empresa. Os países têm até 1 de junho de 2028 para aplicar a maior parte da nova diretiva europeia, que não se aplica à Dinamarca.",
     },
   },
 };

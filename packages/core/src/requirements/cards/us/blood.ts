@@ -69,7 +69,6 @@ export const usBlood: LawWithoutCourse = describeLaw({
       holds: [{ kind: "notRead" }],
       id: "exposed",
       lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["touchesBlood"] }],
       starts: [
         {
           from: [source("(g)(2)(v)"), { article: "(g)(2)(E)", text: CA_BLOOD.id }],
@@ -130,4 +129,5 @@ export const usBlood: LawWithoutCourse = describeLaw({
       es: "Toda empresa donde el trabajo de alguien puede ponerle en contacto con sangre, como una clínica, un dentista o un laboratorio, o quien la limpia o da primeros auxilios como parte del trabajo.",
     },
   },
+  work: ["bloodOrGerms"],
 });

@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { getWayTaught, lawCourses } from "./course-hours";
 import { findLawCard } from "./requirements";
+import { type Place } from "./where";
 
-function way(cardId: string, place: { city?: string; country: string; region?: string }) {
+function way(cardId: string, place: Place, schedule?: string | null) {
   const card = findLawCard(cardId);
-  return card && getWayTaught(card, { place });
+  return card && getWayTaught(card, { place, schedule });
 }
 
 describe("a law’s hours and our course", () => {
   it("is offered in Illinois outside Chicago, and nowhere its city or state asks for more than it has", () => {
     const illinois = { country: "US", region: "IL" };
 
-    expect(way("us-harassment-illinois", { ...illinois, city: "Springfield" })).toBe("here");
-    expect(way("us-harassment-illinois", { ...illinois, city: "Chicago" })).toBe("elsewhere");
-    expect(way("us-harassment-illinois", illinois)).toBe("elsewhere");
+    expect(way("us-harassment-illinois", illinois, "illinois")).toBe("here");
+    expect(way("us-harassment-illinois", illinois, "chicago")).toBe("elsewhere");
+    // They were asked and don't know, so it may be the city's. Nobody was asked before it's on a list.
+    expect(way("us-harassment-illinois", illinois, null)).toBe("elsewhere");
+    expect(way("us-harassment-illinois", illinois)).toBe("here");
 
     const states = "us-harassment-connecticut-delaware-maine";
 

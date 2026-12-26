@@ -1,9 +1,10 @@
-import { type Filter, tables } from "@zoonk/db";
+import { type Filter, foundRow, tables } from "@zoonk/db";
 import "server-only";
-import { addMonths } from "@zoonk/utils/calendar-day";
+import { findRoundEnd } from "../../../requirements/clocks";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
 import { isAwayOn } from "../../people/_utils/is-away";
+import { type PlacedCompany, findSeason } from "../law-reader";
 
 /**
  * `isAway`: they're out, from everything, until the day they're back or until somebody says so (null).
@@ -29,7 +30,28 @@ export type Coverage = {
   missing: MissingPerson[];
 };
 
+const WHO_IS_THERE = {
+  approvedAt: { isNotNull: true },
+  leftOn: { isNull: true },
+  stays: { toDay: { isNull: true } },
+} satisfies Filter<"teamsPeople">;
+
 const NOBODY: Coverage = { all: 0, coveredIds: [], done: 0, missing: [] };
+
+/** One with no last day of its own is good for as long as the company's round is. Null: for good. */
+function findUntil(
+  doneOn: Date | null,
+  {
+    company,
+    round,
+  }: { company: PlacedCompany; round: Parameters<typeof findSeason>[1] | undefined },
+): Date | null {
+  const months = round?.assignment.everyMonths;
+
+  return doneOn && round && months
+    ? findRoundEnd(doneOn, { months, season: findSeason(company, round) })
+    : null;
+}
 
 /** Whoever is in two of the groups a law names has a record for each. One for nobody in particular is for any. */
 function hasEach(
@@ -57,14 +79,11 @@ export async function readCoverage(
 
   const where = { correctedBy: false, trainingId: { in: ids } } satisfies Filter<"teamsProofs">;
 
-  const [people, inGroups, given, works, dated, undated] = await Promise.all([
+  const [company, people, inGroups, given, works, dated, undated] = await Promise.all([
+    db.query.teamsCompanies.findFirst().then(foundRow),
     db.query.teamsPeople.findMany({
       columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
-      where: {
-        approvedAt: { isNotNull: true },
-        leftOn: { isNull: true },
-        stays: { toDay: { isNull: true } },
-      },
+      where: WHO_IS_THERE,
     }),
     db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
     db.query.teamsAssignments.findMany({
@@ -89,7 +108,10 @@ export async function readCoverage(
         trainingId: true,
       },
       where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
-      with: { assignment: { columns: { everyMonths: true } } },
+      with: {
+        assignment: { columns: { everyMonths: true, lawGroup: true } },
+        training: { columns: { cardId: true, lawPlace: true, lawSchedule: true } },
+      },
     }),
     db.$groups(
       tables.teamsProofs,
@@ -178,10 +200,11 @@ export async function readCoverage(
         personId,
         until,
       })),
-      ...(undatedOf.get(trainingId) ?? []).map(({ lawGroup, max: doneOn, personId }) => {
-        const every = openOf.get(personId)?.assignment.everyMonths;
-        return { lawGroup, personId, until: doneOn && every ? addMonths(doneOn, every) : null };
-      }),
+      ...(undatedOf.get(trainingId) ?? []).map(({ lawGroup, max: doneOn, personId }) => ({
+        lawGroup,
+        personId,
+        until: findUntil(doneOn, { company, round: openOf.get(personId) }),
+      })),
     ];
 
     const reached = [

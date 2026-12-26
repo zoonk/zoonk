@@ -18,7 +18,6 @@ export function readCompanies(client: TransactionClient) {
       country: true,
       createdAt: true,
       organizationId: true,
-      size: true,
       timeZone: true,
     },
     where: { address: { ne: ZOONK_TEAMS_SLUG } },

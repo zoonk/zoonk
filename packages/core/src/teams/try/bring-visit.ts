@@ -2,13 +2,14 @@ import "server-only";
 import { type Filter, db, foundRow, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { addReadySituation } from "../../practice/situations";
+import { findLawCard } from "../../requirements/requirements";
 import { findCompanyId } from "../access/find-company";
 import { matching } from "../access/matching";
 import { changeTeams, readTeams } from "../access/run-teams-capability";
 import { getTeamsActor } from "../access/teams-actor";
 import { type WayHere } from "../required/_utils/way-taught";
+import { addLaw } from "../required/add-law";
 import { seeLaw } from "../required/see-law";
-import { setUpLaws } from "../required/set-up-laws";
 import { takeLibraryCourse } from "../trainings/take-library-course";
 import { type Visit } from "./tried";
 import { readVisitor } from "./visitor";
@@ -85,7 +86,8 @@ const NOT_OURS_YET: ReadonlySet<WayHere> = new Set(["noCourse", "soon"]);
 
 /**
  * What a visitor picked was for a place we guessed, so it's picked again for the company's own. The law's page
- * asks for its state while that could change it, and says so while we're still writing the right one. Null:
+ * asks for its state while that could change it, asks which schedule is theirs, and says so while we're still writing
+ * the right one. Null:
  * its place has a law of its own that we have no course for, or none we know of.
  */
 async function bringLaw({
@@ -101,21 +103,25 @@ async function bringLaw({
     return null;
   }
 
-  const { asksRegionOf, isCityMissing, notForHere, taught } = seen.data;
-
-  if (asksRegionOf !== null || isCityMissing || (!notForHere && NOT_OURS_YET.has(taught))) {
-    return { cardId, kind: "lawPage" };
-  }
+  const { asksRegionOf, notForHere, taught } = seen.data;
+  const asksSchedule = findLawCard(cardId)?.schedules !== undefined;
 
   if (notForHere) {
     return notForHere.right && bringLaw({ cardId: notForHere.right.cardId, company });
   }
 
-  const added = await changeTeams(setUpLaws, { company, input: { cardIds: [cardId] } });
-  const [training] = added.status === "ready" ? added.data.trainings : [];
+  if (asksRegionOf !== null || asksSchedule || NOT_OURS_YET.has(taught)) {
+    return { cardId, kind: "lawPage" };
+  }
 
-  return training
-    ? { isReady: training.isReady && training.isTaughtHere, kind: "law", trainingId: training.id }
+  const added = await changeTeams(addLaw, { company, input: { cardId } });
+
+  return added.status === "ready"
+    ? {
+        isReady: added.data.isReady && added.data.isTaughtHere,
+        kind: "law",
+        trainingId: added.data.id,
+      }
     : { cardId, kind: "lawPage" };
 }
 

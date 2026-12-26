@@ -32,8 +32,8 @@ function listTopicIds(card: LawCard | null): string[] {
 }
 
 function toSheet(open: OpenWork) {
-  const { card, company, facts, isFirstTime, today, work } = open;
-  const least = leastSeconds({ card, facts, isFirstTime });
+  const { card, company, isFirstTime, reader, today, work } = open;
+  const least = leastSeconds({ card, isFirstTime, reader });
 
   return {
     at: work.taughtAt ?? company.city,

@@ -216,7 +216,6 @@ export const euPersonalData: Requirement = {
       holds: [silent(GDPR)],
       id: "them",
       lasts: [silent(GDPR)],
-      reaches: [],
       starts: [silent(GDPR)],
       who: {
         de: "Wer bei der Arbeit mit personenbezogenen Daten zu tun hat",
@@ -346,7 +345,6 @@ export const euPersonalData: Requirement = {
   online: [silent(GDPR)],
   orderedFor: [
     {
-      for: { is: { hasDataOfficer: true } },
       from: [TRAINING, source("art. 39(1)(b)")],
       words: {
         de: "Firmen mit einer oder einem Datenschutzbeauftragten: Diese Person muss alle, die mit Daten arbeiten, über ihre Pflichten unterrichten und ihre Schulung im Blick behalten.",
@@ -365,6 +363,19 @@ export const euPersonalData: Requirement = {
   texts: [GDPR],
   who: {
     from: [TRAINING, INSTRUCTIONS, source("art. 3(1)")],
+    line: [
+      {
+        words: {
+          de: "Gesetzlich nur, wo es Datenschutzbeauftragte gibt",
+          en: "By law, only where there’s a data protection officer",
+          es: "Por ley, solo donde hay delegado de protección de datos",
+          fr: "La loi ne l’impose que là où il y a un délégué à la protection des données",
+          it: "Per legge, solo dove c’è un responsabile della protezione dei dati",
+          pl: "Z mocy prawa tylko tam, gdzie jest inspektor ochrony danych",
+          pt: "Por lei, só onde há encarregado de proteção de dados",
+        },
+      },
+    ],
     words: {
       de: "Jede Firma, die Daten über Menschen speichert, über Kundschaft oder das eigene Team. Sie muss sicherstellen, dass alle damit nur tun, was sie vorgibt. Einen Kurs schreibt das Gesetz nicht vor. Mit einer oder einem Datenschutzbeauftragten muss diese Person alle unterrichten.",
       en: "Every company that keeps data about people, customers or its own team. It has to make sure people do with it only what it says. The law doesn’t order a course. Where there’s a data protection officer, that person has to tell people their duties.",

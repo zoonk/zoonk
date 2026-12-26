@@ -1,12 +1,12 @@
-import { type Filter, asc, desc, tables } from "@zoonk/db";
+import { type Filter, asc, desc, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { listCompanyLaws } from "../../requirements/company-laws";
+import { listLawsHere } from "../../requirements/laws-here";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { findLawCourses } from "../library/find-law-courses";
 import { getWayHere } from "../required/_utils/way-taught";
-import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { listWork, toPlace } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
 
 const FACES = 5;
@@ -24,6 +24,7 @@ export const seeDayOne = defineTeamsRead({
       law: z
         .object({ cardId: z.string(), title: z.string(), trainingId: uuidSchema().nullable() })
         .nullable(),
+      /** Courses of ours on the laws of its place. */
       laws: z.int().nonnegative(),
       need: z.string().nullable(),
       others: z.object({ names: z.array(z.string()), total: z.int().nonnegative() }),
@@ -44,7 +45,7 @@ export const seeDayOne = defineTeamsRead({
 
     const [company, opened, courses, lawCourses, situation, names, total, ours] = await Promise.all(
       [
-        readPlacedCompany(db),
+        db.query.teamsCompanies.findFirst().then(foundRow),
         db.query.teamsHistories.findFirst({ where: { what: "openCompany" } }),
         db.query.teamsTrainings.findMany({
           limit: 1,
@@ -71,7 +72,7 @@ export const seeDayOne = defineTeamsRead({
     const need = openedSchema.safeParse(opened?.after).data?.need ?? null;
 
     const [law] = need ? await findLawCourses(db, { isSure: true, mayAdd: true, words: need }) : [];
-    const facts = toRequirementFacts(company);
+    const place = toPlace(company);
 
     return {
       course: course
@@ -79,10 +80,11 @@ export const seeDayOne = defineTeamsRead({
         : null,
       hasLaws: lawCourses > 0,
       law: law ?? null,
-      laws: listCompanyLaws(facts).filter(
-        // The same ones Required has as ready to give.
-        ({ card, isUnsure }) => !isUnsure && getWayHere(card, { facts, ours }) === "here",
-      ).length,
+      laws: new Set(
+        listLawsHere(place, listWork(company)).flatMap(({ cards }) =>
+          cards.filter((card) => getWayHere(card, { ours, reader: { place } }) === "here"),
+        ),
+      ).size,
       need,
       others: { names: names.map(({ name }) => name), total },
       situation: situation ? { id: situation.id, title: situation.title } : null,

@@ -1,7 +1,7 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { silent } from "../unsaid";
 import { SAO_PAULO_FOOD_ASKS, SAO_PAULO_FOOD_CHANGES } from "./food-sao-paulo";
-import { SAO_PAULO, SAO_PAULO_CITY } from "./places";
+import { SAO_PAULO } from "./places";
 import {
   CVS_3_NEXT,
   CVS_5,
@@ -31,7 +31,6 @@ const shared = {
   from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
   holds: [silent(RDC_216)],
   lasts: [{ from: [source("4.11.8")], kind: "says", minutes: "companySets" }],
-  reaches: [{ does: ["food", "restaurantOrBar"] }],
   starts: [
     {
       for: { places: [SAO_PAULO] },
@@ -230,9 +229,10 @@ export const brFood: Requirement = {
     keeps: [
       {
         fields: ["personName", "content", "hours"],
-        for: { places: [SAO_PAULO_CITY] },
+        for: { places: [SAO_PAULO] },
         from: [state("art. 19"), city("17.2, VII"), city("17.3, II, 17.8 e 17.10")],
         kind: "says",
+        when: { en: "In the city of São Paulo", pt: "Na cidade de São Paulo" },
         words: {
           en: "In the city of São Paulo, the latest proof of the team’s training and, in a small company, the certificate of whoever is in charge, forever.",
           pt: "Na capital paulista, o último comprovante da equipe e, em empresa pequena, o certificado do responsável, para sempre.",
@@ -263,9 +263,21 @@ export const brFood: Requirement = {
       { article: "art. 2º", text: RDC_52.id },
       city("15.37 e 15.38"),
     ],
+    leavesOut: [
+      {
+        from: [{ article: "art. 2º", text: RDC_52.id }],
+        quote:
+          "Excluem-se deste Regulamento os lactários, as unidades de Terapia de Nutrição Enteral - TNE, os bancos de leite humano e os estabelecimentos industriais",
+        words: {
+          en: "Food factories, milk banks, and a hospital’s milk and tube-feeding rooms",
+          pt: "Indústria de alimentos, banco de leite, lactário e terapia enteral",
+        },
+      },
+    ],
     words: {
-      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. Food factories, milk banks and a hospital’s milk and tube-feeding rooms follow other rules. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
-      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. Indústria de alimentos, banco de leite, lactário e terapia enteral seguem outras regras. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
+      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
+      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
     },
   },
+  work: ["food", "restaurantOrBar"],
 };

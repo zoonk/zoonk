@@ -37,25 +37,46 @@ type Kind =
   | "writeToPeople"
   | "writeWhatFailed";
 
-export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind>> {
-  const [t, format] = await Promise.all([
-    getExtracted({ locale, namespace: "history" }),
-    getFormatter({ locale }),
-  ]);
+function readMonths(by: unknown): number | null {
+  return typeof by === "object" && by && "months" in by ? Number(by.months) : null;
+}
 
-  const languages = new Intl.DisplayNames(locale, { type: "language" });
-  const toLanguage = (code: unknown) => (toText(code) ? (languages.of(toText(code)) ?? "") : "");
+/** By when, as the history kept it: a day, or so long after somebody's first day. */
+async function getDueWords(locale: SupportedLocale): Promise<(by: unknown) => string | null> {
+  const t = await getExtracted({ locale, namespace: "history" });
 
-  const toDay = (by: unknown) => {
+  const toWords = (by: unknown) => {
     if (typeof by === "number") {
       return t("{days, plural, one {# day after they start} other {# days after they start}}", {
         days: by,
       });
     }
 
+    const months = readMonths(by);
+
+    if (months) {
+      return t(
+        "{count, plural, one {# month after they start} other {# months after they start}}",
+        { count: months },
+      );
+    }
+
     const isoDate = toText(by);
     return isoDate ? formatIsoDate({ isoDate, locale, role: "sentence", today: isoDate }) : null;
   };
+
+  return toWords;
+}
+
+export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind>> {
+  const [t, format, toDay] = await Promise.all([
+    getExtracted({ locale, namespace: "history" }),
+    getFormatter({ locale }),
+    getDueWords(locale),
+  ]);
+
+  const languages = new Intl.DisplayNames(locale, { type: "language" });
+  const toLanguage = (code: unknown) => (toText(code) ? (languages.of(toText(code)) ?? "") : "");
 
   const toStart = ({ about, after }: HistoryEntry) =>
     t("started a course: {title}", { title: about ?? toText(after.title) });

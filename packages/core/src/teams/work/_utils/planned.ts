@@ -6,6 +6,7 @@ export type PlannedAssignment = Pick<
   | "apart"
   | "createdAt"
   | "dueInDays"
+  | "dueInMonths"
   | "dueOn"
   | "everyMonths"
   | "forEveryone"
@@ -23,6 +24,8 @@ export type PlannedAssignment = Pick<
   givenOn: Date;
   groupIds: ReadonlySet<string>;
   month: MonthRow | null;
+  /** The month and day its law's own year opens for everybody, where it has one. */
+  season: string | null;
   personIds: ReadonlySet<string>;
 };
 

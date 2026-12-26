@@ -1,4 +1,4 @@
-import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { type Requirement } from "../../requirement-contract";
 import { WHERE_THEY_WORK, WHO_TO_TURN_TO } from "./harassment-needs";
 import { newYorkHarassmentGroups } from "./harassment-new-york-groups";
 import { EEOC_TIME_LIMITS, NYC_COMPLAINTS, NY_MODEL_POLICY, NY_REPORT } from "./lesson-texts";
@@ -11,9 +11,9 @@ const law = (article: string) => ({ article, text: NY_LABOR_201_G.id });
 const state = (article: string) => ({ article, text: NY_HARASSMENT_FAQ.id });
 const city = (article: string) => ({ article, text: NYC_HARASSMENT_FAQ.id });
 
-const inTheCity: RequirementCondition = {
-  count: { min: 15, of: "peopleWithContractors" },
-  places: [NEW_YORK_CITY],
+const IN_THE_CITY = {
+  en: "In New York City, with 15 people at any time last year, contractors too",
+  es: "En la ciudad de Nueva York, con 15 personas en algún momento del año pasado, también contratistas",
 };
 
 export const usHarassmentNewYork: Requirement = {
@@ -59,9 +59,9 @@ export const usHarassmentNewYork: Requirement = {
     },
     {
       by: "lesson",
-      for: inTheCity,
-      from: [city("question 11")],
+      from: [city("question 11"), city("questions 1, 3 and 4")],
       id: "retaliation",
+      when: IN_THE_CITY,
       words: {
         en: "No punishing somebody who complains, with examples",
         es: "No castigar a quien denuncia, con ejemplos",
@@ -69,9 +69,9 @@ export const usHarassmentNewYork: Requirement = {
     },
     {
       by: "lesson",
-      for: inTheCity,
-      from: [city("question 11")],
+      from: [city("question 11"), city("questions 1, 3 and 4")],
       id: "bystanders",
+      when: IN_THE_CITY,
       words: {
         en: "How to step in when it happens to somebody else",
         es: "Cómo intervenir cuando le pasa a otra persona",
@@ -79,9 +79,9 @@ export const usHarassmentNewYork: Requirement = {
     },
     {
       by: "lesson",
-      for: inTheCity,
-      from: [city("question 11")],
+      from: [city("question 11"), city("questions 1, 3 and 4")],
       id: "complain-here",
+      when: IN_THE_CITY,
       words: {
         en: "How to complain inside your company",
         es: "Cómo denunciar dentro de tu empresa",
@@ -128,10 +128,10 @@ export const usHarassmentNewYork: Requirement = {
     },
     {
       by: "company",
-      for: { places: [NEW_YORK_CITY] },
       from: [city("questions 28, 31 and 33")],
       id: "city-poster",
       todo: { en: "Hang the city’s poster", es: "Colgar el cartel de la ciudad" },
+      when: { en: "In New York City", es: "En la ciudad de Nueva York" },
       words: {
         en: "The city’s poster in English and Spanish, and its fact sheet for everybody you hire",
         es: "El cartel de la ciudad en inglés y español, y su hoja informativa para cada persona que contratas",
@@ -241,9 +241,9 @@ export const usHarassmentNewYork: Requirement = {
     keepFor: [
       {
         after: "training",
-        for: inTheCity,
-        from: [city("question 12")],
+        from: [city("question 12"), city("questions 1, 3 and 4")],
         kind: "says",
+        when: IN_THE_CITY,
         words: { en: "The record of the training", es: "El registro de la capacitación" },
         years: 3,
       },
@@ -280,6 +280,20 @@ export const usHarassmentNewYork: Requirement = {
     EEOC_TIME_LIMITS,
   ],
   who: {
+    cities: [
+      {
+        from: [city("questions 1, 3 and 4")],
+        name: {
+          en: "Sexual harassment at work, New York City",
+          es: "Acoso sexual en el trabajo, ciudad de Nueva York",
+        },
+        place: NEW_YORK_CITY,
+        words: {
+          en: "With 15 people at any time last year, contractors too",
+          es: "Con 15 personas en algún momento del año pasado, también contratistas",
+        },
+      },
+    ],
     from: [law("2(c)"), state("Training, questions 1 and 6"), city("questions 1, 3 and 4")],
     words: {
       en: "Every employer in New York State, of any size. New York City asks for more from whoever had 15 people or more at any time last year, contractors too, and trains whoever works more than 80 hours in the year and at least 90 days.",

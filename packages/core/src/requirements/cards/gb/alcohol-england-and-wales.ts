@@ -48,7 +48,6 @@ export const gbAlcoholEnglandAndWales: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "supervisor",
       lasts: [NOT_READ],
-      reaches: [{ does: ["alcohol"] }],
       starts: [NOT_READ],
       who: { en: "Whoever is in charge of alcohol there, with a personal licence" },
     },
@@ -63,8 +62,15 @@ export const gbAlcoholEnglandAndWales: LawWithoutCourse = describeLaw({
   texts: [LICENSING_ACT, LICENSING_ACT_QUALIFICATION, GOV_ALCOHOL],
   who: {
     from: [act("19(2)"), { article: "Designated premises supervisors", text: GOV_ALCOHOL.id }],
+    leavesOut: [
+      {
+        from: [{ article: "Designated premises supervisors", text: GOV_ALCOHOL.id }],
+        words: { en: "Members’ clubs and some community halls" },
+      },
+    ],
     words: {
-      en: "Places with a licence to sell alcohol, except members’ clubs and some community halls. The parts of the Act we read ask for a trained person in charge, and say nothing of the others who serve. Your own licence may ask for more: read its conditions.",
+      en: "Places with a licence to sell alcohol. The parts of the Act we read ask for a trained person in charge, and say nothing of the others who serve. Your own licence may ask for more: read its conditions.",
     },
   },
+  work: ["alcohol"],
 });

@@ -2886,6 +2886,7 @@ msgid "Only {name} sees the wrong answers and the other practices"
 msgstr "間違えた解答とほかの練習は、{name}さんだけが見られます"
 
 #: src/demo/team-required-places.tsx
+#: src/demo/team-required.tsx
 msgctxt "teamDemo.2_2yg-"
 msgid "Add"
 msgstr "追加"
@@ -2897,31 +2898,20 @@ msgctxt "teamDemo.Seanpx"
 msgid "Required"
 msgstr "必須研修"
 
-#. Beside a course's name: how many lessons it has.
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {#レッスン}}"
+msgctxt "teamDemo.iMmWM-"
+msgid "Any kind of work"
+msgstr ""
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.AitrJM"
-msgid "What the law asks in {place}"
-msgstr "{place}の法律で求められる研修"
+msgctxt "teamDemo.OrtkMb"
+msgid "No law asks every company for these"
+msgstr ""
 
 #: src/demo/team-required.tsx
-msgctxt "teamDemo.84xnPG"
-msgid "Most companies add these"
-msgstr "多くの企業が追加している研修"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.R8hWeF"
-msgid "Add training"
-msgstr "研修を追加"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.ErLNcS"
-msgid "All places"
-msgstr "すべての地域"
+msgctxt "teamDemo.HKR1dy"
+msgid "Training laws in {place}"
+msgstr ""
 
 #: src/demo/team-required.tsx
 msgctxt "teamDemo.-K_-HP"

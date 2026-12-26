@@ -19,10 +19,6 @@ const shared = {
   first: [silent(RD_1026_2024)],
   holds: [silent(RD_1026_2024)],
   lasts: [silent(RD_1026_2024)],
-  reaches: [
-    { count: { min: 51, of: "company" } },
-    { count: { min: 51, of: "countedInSpain" }, is: { endedContracts: true } },
-  ],
   starts: [silent(RD_1026_2024)],
 } satisfies Partial<LawGroup>;
 
@@ -211,6 +207,9 @@ export const esLgbtiEquality: Requirement = {
   texts: [RD_1026_2024, LEY_4_2023, LEY_15_2022],
   who: {
     from: [law("art. 15.1"), ...COUNTED, decree("art. 2.3")],
+    line: [
+      { words: { en: "From 51 people in the company", es: "Desde 51 personas en la empresa" } },
+    ],
     words: {
       en: "Companies with more than 50 people, counting every workplace and every kind of contract on the last day of June and of December. Somebody part-time counts as one, and so does each 100 days, or part of 100, worked under fixed-term contracts that ended in the last six months. Once talks have begun, dropping to 50 doesn’t end it. People an agency lends you get your measures while they work with you.",
       es: "Empresas de más de 50 personas, sumando todos los centros y todos los tipos de contrato el último día de junio y de diciembre. Quien trabaja a tiempo parcial cuenta como una persona, y también cada 100 días, o fracción, trabajados con contratos temporales que terminaron en los últimos seis meses. Una vez empezada la negociación, bajar a 50 no la termina. A quien te cede una empresa de trabajo temporal se le aplican tus medidas mientras trabaja contigo.",

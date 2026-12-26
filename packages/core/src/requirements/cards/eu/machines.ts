@@ -46,6 +46,20 @@ export const euMachines: LawWithoutCourse = describeLaw({
       },
     },
     {
+      alsoIn: [
+        {
+          places: [{ country: "IT" }, { country: "PL" }],
+          who: {
+            de: "Italien und Polen wollen für Stapler einen eigenen Schein",
+            en: "For forklifts, Italy and Poland want a license of their own",
+            es: "Para carretillas, Italia y Polonia piden su propio permiso",
+            fr: "Pour les chariots, l’Italie et la Pologne veulent leur propre permis",
+            it: "Per i muletti, Italia e Polonia vogliono un’abilitazione propria",
+            pl: "Do wózków Włochy i Polska wymagają własnych uprawnień",
+            pt: "Para empilhadores, a Itália e a Polónia pedem uma habilitação própria",
+          },
+        },
+      ],
       by: "person",
       for: DRIVERS,
       from: [
@@ -58,13 +72,13 @@ export const euMachines: LawWithoutCourse = describeLaw({
       ],
       id: "driving",
       who: {
-        de: "Eine Staplerschule oder jemand, der es lehren darf. Italien und Polen wollen für Stapler einen eigenen Schein",
-        en: "A forklift school, or somebody who may teach it. For forklifts, Italy and Poland want a license of their own",
-        es: "Una escuela de carretillas, o alguien que pueda enseñarlo. Para carretillas, Italia y Polonia piden su propio permiso",
-        fr: "Une école de conduite de chariots, ou une personne habilitée. Pour les chariots, l’Italie et la Pologne veulent leur propre permis",
-        it: "Una scuola per carrellisti, o chi può insegnarlo. Per i muletti, Italia e Polonia vogliono un’abilitazione propria",
-        pl: "Szkoła operatorów wózków albo osoba uprawniona do szkolenia. Do wózków Włochy i Polska wymagają własnych uprawnień",
-        pt: "Uma escola de empilhadores, ou alguém que possa ensinar. Para empilhadores, a Itália e a Polónia pedem uma habilitação própria",
+        de: "Eine Staplerschule oder jemand, der es lehren darf",
+        en: "A forklift school, or somebody who may teach it",
+        es: "Una escuela de carretillas, o alguien que pueda enseñarlo",
+        fr: "Une école de conduite de chariots, ou une personne habilitée",
+        it: "Una scuola per carrellisti, o chi può insegnarlo",
+        pl: "Szkoła operatorów wózków albo osoba uprawniona do szkolenia",
+        pt: "Uma escola de empilhadores, ou alguém que possa ensinar",
       },
       words: {
         de: "Stapler und andere Fahrzeuge fahren: nur, wer es gelernt hat",
@@ -224,7 +238,6 @@ export const euMachines: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_EQUIPMENT), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["couldFall", "forklifts", "machines", "tools"] }],
       starts: [
         {
           from: [
@@ -292,6 +305,20 @@ export const euMachines: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_EQUIPMENT), for: PORTUGAL },
         NOT_READ,
       ],
+      alsoIn: [
+        {
+          places: [{ country: "PL" }],
+          who: {
+            de: "In Polen ab 18",
+            en: "In Poland, from 18",
+            es: "En Polonia, desde los 18",
+            fr: "En Pologne, dès 18 ans",
+            it: "In Polonia, da 18 anni",
+            pl: "W Polsce od 18 lat",
+            pt: "Na Polónia, a partir dos 18",
+          },
+        },
+      ],
       first: [
         {
           countedFrom: "newRole",
@@ -316,16 +343,15 @@ export const euMachines: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_EQUIPMENT), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["forklifts"] }],
       starts: [NOT_READ],
       who: {
-        de: "Wer Stapler oder andere Fahrzeuge im Betrieb fährt. In Polen ab 18",
-        en: "Whoever drives forklifts or other vehicles at work. In Poland, from 18",
-        es: "Quien conduce carretillas u otros vehículos en el trabajo. En Polonia, desde los 18",
-        fr: "Qui conduit des chariots ou d’autres engins au travail. En Pologne, dès 18 ans",
-        it: "Chi guida muletti o altri mezzi al lavoro. In Polonia, da 18 anni",
-        pl: "Osoby kierujące wózkami lub innymi pojazdami w pracy. W Polsce od 18 lat",
-        pt: "Quem conduz empilhadores ou outros veículos no trabalho. Na Polónia, a partir dos 18",
+        de: "Wer Stapler oder andere Fahrzeuge im Betrieb fährt",
+        en: "Whoever drives forklifts or other vehicles at work",
+        es: "Quien conduce carretillas u otros vehículos en el trabajo",
+        fr: "Qui conduit des chariots ou d’autres engins au travail",
+        it: "Chi guida muletti o altri mezzi al lavoro",
+        pl: "Osoby kierujące wózkami lub innymi pojazdami w pracy",
+        pt: "Quem conduz empilhadores ou outros veículos no trabalho",
       },
     },
   ],
@@ -412,7 +438,7 @@ export const euMachines: LawWithoutCourse = describeLaw({
       },
       {
         fields: [],
-        for: { does: ["forklifts"], ...FRANCE },
+        for: { groups: ["drivers"], ...FRANCE },
         from: [cite(FRANCE_DRIVING_PERMIT, "R4323-56")],
         kind: "says",
         words: {
@@ -462,4 +488,5 @@ export const euMachines: LawWithoutCourse = describeLaw({
       pt: "Todas as empresas onde alguém trabalha com máquinas, ferramentas, empilhadores ou escadas, mesmo pequenos.",
     },
   },
+  work: ["forklifts", "heights", "machines"],
 });

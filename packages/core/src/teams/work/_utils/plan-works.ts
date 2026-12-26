@@ -1,7 +1,7 @@
 import { type TeamsWork } from "@zoonk/db";
 import { addDays, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
 import { type HeldRow, findMonthStart, findRowDay } from "../../path/_utils/month-start";
-import { getDueForThere } from "../due-for-there";
+import { addDueIn, getDueForThere, readDueIn } from "../due-for-there";
 import { findNextDay } from "./find-next-day";
 import { type Finish, finishesOf, isNews } from "./finishes";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
@@ -66,18 +66,18 @@ function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date
 
 /**
  * Whoever joins after its day was picked has as many days as everybody had then, but for somebody it was picked for by
- * name, while it's still ahead when they start. A number of days counts from somebody's first one, for whoever is new.
+ * name, while it's still ahead when they start. A number of days or months counts from somebody's first one, for whoever is new.
  */
 function firstDue(
-  { datedOn, dueInDays, dueOn, personIds }: PlannedAssignment,
+  { datedOn, dueInDays, dueInMonths, dueOn, personIds }: PlannedAssignment,
   { from, person: { id, since: firstDay, toldOn } }: { from: Date; person: PlannedPerson },
 ): Date | null {
   const since = latest(from, datedOn);
 
-  if (dueInDays !== null) {
-    return firstDay < datedOn
-      ? getDueForThere({ days: dueInDays, toldOn })
-      : addDays(since, dueInDays);
+  const dueIn = readDueIn({ dueInDays, dueInMonths });
+
+  if (dueIn) {
+    return firstDay < datedOn ? getDueForThere({ dueIn, toldOn }) : addDueIn(since, dueIn);
   }
 
   const isTheirDay = dueOn !== null && personIds.has(id) && dueOn >= since;
@@ -101,7 +101,11 @@ function nextOffer({
   person: PlannedPerson;
   today: Date;
 }): Offer | null {
-  const next = findNextDay({ ...finish, everyMonths: assignment.everyMonths });
+  const next = findNextDay({
+    ...finish,
+    everyMonths: assignment.everyMonths,
+    season: assignment.season,
+  });
 
   if (!next || addDays(next, -ROUND_AHEAD_DAYS) > today) {
     return null;

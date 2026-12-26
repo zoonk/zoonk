@@ -113,7 +113,6 @@ export const usJobSafety: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [silent(CA_SAFETY, WA_SAFETY)],
-      reaches: [],
       starts: STARTS,
       who: { en: "Everybody", es: "Todo el personal" },
     },
@@ -125,12 +124,27 @@ export const usJobSafety: LawWithoutCourse = describeLaw({
       id: "managers",
       lasts: [silent(CA_SAFETY)],
       leads: true,
-      reaches: [{ places: [CALIFORNIA] }],
+      places: [CALIFORNIA],
       starts: STARTS,
       who: { en: "Whoever leads people", es: "Quien tiene gente a cargo" },
     },
   ],
   id: "us-job-safety",
+  inPlace: [
+    {
+      name: { en: "Safety in each job, California", es: "Seguridad en cada puesto, California" },
+      place: CALIFORNIA,
+      who: { en: "Every company, offices too.", es: "Toda empresa, también las oficinas." },
+    },
+    {
+      name: {
+        en: "Safety in each job, Washington State",
+        es: "Seguridad en cada puesto, estado de Washington",
+      },
+      place: WASHINGTON_STATE,
+      who: { en: "Every company, offices too.", es: "Toda empresa, también las oficinas." },
+    },
+  ],
   languages: ["es"],
   name: {
     en: "Safety in each job, California and Washington State",

@@ -1,21 +1,19 @@
 import { readWords } from "@/lib/read-words";
-import {
-  type LawCard,
-  type RequirementCondition,
-} from "@zoonk/core/requirements/requirement-contract";
+import { type LawCard, type LawCondition } from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
-import { type ToldClaim, useClaims } from "./claim-words";
+import { useClaims } from "./claim-words";
 import { useConditionWords } from "./law-words";
+import { type ToldClaim } from "./use-told";
 
-type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
+type Clause = { for?: LawCondition; kind: "notRead" | "says" | "silent"; when?: unknown };
 type Row = { isRead: boolean; name: string; told: readonly ToldClaim[]; unread?: string };
 
 /** What an owner always hears of, also when the law says nothing. The rest is there once the law says it. */
 type Named = Row & { isAlways: boolean; isDate: boolean };
 
-function pick<One>(claim: readonly One[], places: readonly number[]): One[] {
+export function pickClauses<One>(claim: readonly One[], places: readonly number[]): One[] {
   return places.flatMap((place) => claim[place] ?? []);
 }
 
@@ -49,7 +47,9 @@ function toRow<One extends Clause>({
     isRead: clauses.every(({ kind }) => kind !== "notRead") || said.length > 0,
     name,
     // With one answer, it's the reader's own: “Connecticut” on every line would tell a company there nothing.
-    told: say(shown).map((one) => (clauses.length === 1 ? { ...one, condition: "" } : one)),
+    told: say(shown).map((one) =>
+      clauses.length === 1 && !clauses[0]?.when ? { ...one, condition: "" } : one,
+    ),
     unread,
   };
 }
@@ -57,17 +57,11 @@ function toRow<One extends Clause>({
 function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const claims = useClaims(card);
-  const conditionOf = useConditionWords();
+  const claims = useClaims(card, rules.place);
+  const conditionOf = useConditionWords(rules.place);
 
-  // On the page for everybody, a country's own group says whose it is. A company is only shown those of its own.
-  const isForEverybody = rules.groups.length === card.groups.length;
-
-  const toPlace = ({ reaches }: LawCard["groups"][number]) => {
-    const places = reaches.map((reach) => reach.places);
-    const isAnywhere = !isForEverybody || places.length === 0 || places.some((some) => !some);
-    return isAnywhere ? "" : conditionOf({ places: places.flatMap((some) => some ?? []) });
-  };
+  const toPlace = ({ places }: LawCard["groups"][number]) =>
+    places ? conditionOf({ for: { places } }, card) : "";
 
   const groups = rules.groups.flatMap((rule) => {
     const group = card.groups.find(({ id }) => id === rule.id);
@@ -79,7 +73,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
             place: toPlace(group),
             rows: [
               toRow({
-                clauses: pick(group.first, rule.first),
+                clauses: pickClauses(group.first, rule.first),
                 isAlways: true,
                 isDate: true,
                 name: t({
@@ -89,7 +83,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
                 say: claims.first,
               }),
               toRow({
-                clauses: pick(group.again, rule.again),
+                clauses: pickClauses(group.again, rule.again),
                 isAlways: true,
                 isDate: true,
                 name: t({
@@ -99,7 +93,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
                 say: claims.again,
               }),
               toRow({
-                clauses: pick(group.holds, rule.holds),
+                clauses: pickClauses(group.holds, rule.holds),
                 name: t({
                   description: "Beside until when the certificate of a training is good.",
                   message: "Certificate",
@@ -112,7 +106,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
                 }),
               }),
               toRow({
-                clauses: pick(group.starts, rule.starts),
+                clauses: pickClauses(group.starts, rule.starts),
                 name: t({
                   description:
                     "Over what brings a training back before its time, such as a new machine or a mistake somebody saw.",
@@ -126,7 +120,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
                 }),
               }),
               toRow({
-                clauses: pick(group.lasts, rule.lasts),
+                clauses: pickClauses(group.lasts, rule.lasts),
                 name: t({
                   description: "How long a training a law asks for takes.",
                   message: "How long",
@@ -147,7 +141,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
 
   const all = [
     toRow({
-      clauses: pick(card.before, rules.before),
+      clauses: pickClauses(card.before, rules.before),
       name: t({
         description: "Over what a company needs before it gives a training a law asks for.",
         message: "First",
@@ -159,7 +153,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
       }),
     }),
     toRow({
-      clauses: pick(card.proof.keeps, rules.keeps),
+      clauses: pickClauses(card.proof.keeps, rules.keeps),
       isAlways: true,
       name: t({
         description: "Over the papers and records a law wants a company to keep of a training.",
@@ -168,7 +162,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
       say: claims.keeps,
     }),
     toRow({
-      clauses: pick(card.proof.keepFor, rules.keepFor),
+      clauses: pickClauses(card.proof.keepFor, rules.keepFor),
       name: t({
         description: "For how long a law wants the record of a training kept.",
         message: "Kept",
@@ -180,7 +174,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
       }),
     }),
     toRow({
-      clauses: pick(card.online, rules.online),
+      clauses: pickClauses(card.online, rules.online),
       name: t({
         description: "Whether a training a law asks for can be given on a screen.",
         message: "On a screen",
@@ -192,7 +186,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
       }),
     }),
     toRow({
-      clauses: pick(card.cost, rules.cost),
+      clauses: pickClauses(card.cost, rules.cost),
       name: t({
         description: "Over what a company risks when it doesn't give a training a law asks for.",
         message: "Without it",

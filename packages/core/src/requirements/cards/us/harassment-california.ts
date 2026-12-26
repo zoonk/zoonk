@@ -15,7 +15,6 @@ const shared = {
   from: [source("(a)(1)")],
   holds: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
   lasts: [{ from: [source("(a)(1)")], kind: "says", minutes: HOUR }],
-  reaches: [{ count: { min: 5, of: "countedInCalifornia" } }],
   starts: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
 } satisfies Partial<LawGroup>;
 
@@ -161,6 +160,14 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
       {
         article: "independent contractors, volunteers, and unpaid interns",
         text: CA_HARASSMENT_ANSWERS.id,
+      },
+    ],
+    line: [
+      {
+        words: {
+          en: "From 5 people, contractors, volunteers and interns too",
+          es: "Desde 5 personas, también contratistas, voluntarios y pasantes",
+        },
       },
     ],
     words: {

@@ -1,9 +1,8 @@
 import "server-only";
-import { type TransactionClient, tables } from "@zoonk/db";
+import { type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
@@ -18,7 +17,7 @@ import { takesClass } from "./_utils/takes-class";
 import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
 import { WHATS_LEFT, toWhatsLeft } from "./_utils/whats-left";
-import { readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { findLaw } from "./law-reader";
 import { findOurTrainings } from "./our-trainings";
 
 const MAX_ROOM = 200;
@@ -91,7 +90,7 @@ export const recordTaught = defineTeamsChange({
     const taughtOn = new Date(day);
 
     const [company, here, training, ours] = await Promise.all([
-      readPlacedCompany(db),
+      db.query.teamsCompanies.findFirst().then(foundRow),
       db.$count(
         tables.teamsPeople,
         matching.teamsPeople({ id: { in: [...ids] }, leftOn: { isNull: true } }),
@@ -109,15 +108,13 @@ export const recordTaught = defineTeamsChange({
       return notThere();
     }
 
-    const card = training.cardId ? findLawCard(training.cardId) : null;
+    const law = findLaw(company, training);
 
-    if (lawGroups.some((group) => !card?.groups.some(({ id }) => id === group))) {
+    if (lawGroups.some((group) => !law?.card.groups.some(({ id }) => id === group))) {
       return notThere();
     }
 
-    if (
-      !takesClass({ law: card && { card, facts: toRequirementFacts(company), ours }, training })
-    ) {
+    if (!takesClass({ law: law && { ...law, ours }, training })) {
       return refuse("notInRoom");
     }
 
@@ -151,7 +148,7 @@ export const recordTaught = defineTeamsChange({
 
       const what =
         answer?.status === "open"
-          ? toWhatsLeft(answer.waitsFor, { isLaw: card !== null, wasTaught: true })
+          ? toWhatsLeft(answer.waitsFor, { isLaw: law !== null, wasTaught: true })
           : null;
 
       return what ? [{ personId, what }] : [];

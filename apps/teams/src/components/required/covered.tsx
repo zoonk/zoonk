@@ -1,3 +1,4 @@
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 
@@ -25,5 +26,22 @@ export function CoveredBar({ all, done }: { all: number; done: number }) {
     <Meter>
       <MeterFill className="bg-success" share={all === 0 ? 0 : done / all} />
     </Meter>
+  );
+}
+
+export function PeopleCovered({ all, done }: { all: number; done: number }) {
+  const t = useExtracted();
+
+  return (
+    <div className="flex flex-col gap-4">
+      <BigQuantity>
+        {t({
+          description: "A big number: how many of the people who have to take a training took it.",
+          message: "{done, number} of {all, plural, one {# person} other {# people}}",
+          values: { all, done },
+        })}
+      </BigQuantity>
+      <CoveredBar all={all} done={done} />
+    </div>
   );
 }

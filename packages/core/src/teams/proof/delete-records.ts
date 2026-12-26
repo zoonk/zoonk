@@ -68,8 +68,8 @@ function listFiles(proofs: readonly TeamsProof[]): string[] {
 }
 
 /**
- * All the company has of what somebody who left learned there. What a law may still ask for stays until its day, which
- * the page says beside it, and nothing else ever deletes a record.
+ * All the company has of what somebody who left learned there. What a law may still ask for stays until its day, or
+ * while nobody knows that day, which the page says beside it. Nothing else ever deletes a record.
  */
 export const deleteRecords = defineTeamsChange({
   // Nobody brings them back meanwhile.
@@ -85,8 +85,8 @@ export const deleteRecords = defineTeamsChange({
 
     const db = systemDb(tx, organizationId);
     const records = await readKeptRecords(client, { now, personIds });
-    const kept = records.filter(({ askedUntil }) => askedUntil).flatMap(({ chain }) => chain);
-    const going = records.filter(({ askedUntil }) => !askedUntil).flatMap(({ chain }) => chain);
+    const kept = records.filter(({ stays }) => stays).flatMap(({ chain }) => chain);
+    const going = records.filter(({ stays }) => !stays).flatMap(({ chain }) => chain);
 
     await db
       .delete(tables.teamsProofs)
@@ -121,14 +121,14 @@ export const deleteRecords = defineTeamsChange({
       userId: actor.userId,
     });
 
-    const stays = records.filter(({ askedUntil }) => askedUntil).length;
+    const count = records.filter(({ stays }) => stays).length;
 
     return {
       aboutId: personId,
-      after: { kept: stays },
+      after: { kept: count },
       before: { records: records.length },
       isRepeat: going.length + works.length + sent.length === 0,
-      output: { deleted: records.length - stays, kept: stays },
+      output: { deleted: records.length - count, kept: count },
     };
   },
   tool: false,

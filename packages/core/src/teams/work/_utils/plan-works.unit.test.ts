@@ -22,6 +22,7 @@ function given(
     createdAt: givenOn,
     datedOn: givenOn,
     dueInDays: null,
+    dueInMonths: null,
     dueOn: null,
     everyMonths: null,
     forEveryone: groups.length === 0 && people.length === 0,
@@ -34,6 +35,7 @@ function given(
     month: null,
     newsVersion: null,
     personIds: new Set(people),
+    season: null,
     situationId: null,
     trainingId: "refunds",
     whoeverJoins: true,
@@ -193,6 +195,14 @@ describe("whoever joins later", () => {
     ]);
   });
 
+  it("counts months by the calendar, as a law says them", () => {
+    const newcomerIn = joins(day("2026-03-10"));
+
+    expect(gets([given("law", { dueInMonths: 3 })], newcomerIn)).toStrictEqual([
+      ["law", "2026-06-10", 1],
+    ]);
+  });
+
   it("has as many days as somebody new from their first one, and whoever was there a week from being told", () => {
     const toldOn = day("2026-03-04");
 
@@ -322,6 +332,7 @@ describe("next year", () => {
         doneOn: day("2025-06-01"),
         isOurs: false,
         lawGroup: null,
+        season: null,
         trainingId: "refunds",
         validUntil: day("2026-05-20"),
       },
@@ -340,6 +351,7 @@ describe("next year", () => {
         doneOn: GIVEN,
         isOurs: true,
         lawGroup: null,
+        season: null,
         trainingId: "refunds",
         validUntil: null,
         version: 1,
@@ -389,6 +401,7 @@ describe("next year", () => {
         doneOn: day("2024-01-10"),
         isOurs: false,
         lawGroup: null,
+        season: null,
         trainingId: "refunds",
         validUntil: null,
       },

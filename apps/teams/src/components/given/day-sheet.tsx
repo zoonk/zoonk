@@ -2,17 +2,20 @@
 
 import { FactSheet } from "@/components/company/fact-sheet";
 import { GiveWhen } from "@/components/give/give-when";
-import { type When, getProposedDay } from "@/components/give/giving";
+import { type When, getProposedDay, toDueWhen } from "@/components/give/giving";
+import { readDueIn } from "@zoonk/core/teams/work/due-for-there";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-export type GivenDay = { dueInDays: number | null; dueOn: Date | null };
+export type GivenDay = Parameters<typeof readDueIn>[0] & { dueOn: Date | null };
 
 /** One that passed can't be picked again, so it starts from a week from now. */
-function toWhen({ dueInDays, dueOn }: GivenDay, today: Date): When {
-  if (dueInDays !== null) {
-    return { days: dueInDays, kind: "daysIn" };
+function toWhen({ dueOn, ...day }: GivenDay, today: Date): When {
+  const dueIn = readDueIn(day);
+
+  if (dueIn) {
+    return toDueWhen(dueIn);
   }
 
   return dueOn
@@ -51,7 +54,7 @@ export function DaySheet({
       title={title}
     >
       <GiveWhen
-        lawDays={day.dueInDays}
+        lawDueIn={readDueIn(day)}
         onChange={setWhen}
         today={today}
         when={when}

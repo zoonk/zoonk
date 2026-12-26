@@ -3063,12 +3063,29 @@
                                       "items": {
                                         "type": "object",
                                         "properties": {
-                                          "days": {
+                                          "dueIn": {
                                             "anyOf": [
                                               {
-                                                "type": "integer",
-                                                "minimum": -9007199254740991,
-                                                "maximum": 9007199254740991
+                                                "type": "object",
+                                                "properties": {
+                                                  "count": {
+                                                    "type": "integer",
+                                                    "minimum": -9007199254740991,
+                                                    "maximum": 9007199254740991
+                                                  },
+                                                  "unit": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "days",
+                                                      "months"
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "count",
+                                                  "unit"
+                                                ],
+                                                "additionalProperties": false
                                               },
                                               {
                                                 "type": "null"
@@ -3093,6 +3110,9 @@
                                           "isEveryone": {
                                             "type": "boolean"
                                           },
+                                          "isUndecided": {
+                                            "type": "boolean"
+                                          },
                                           "who": {
                                             "type": "object",
                                             "propertyNames": {
@@ -3104,10 +3124,11 @@
                                           }
                                         },
                                         "required": [
-                                          "days",
+                                          "dueIn",
                                           "everyMonths",
                                           "id",
                                           "isEveryone",
+                                          "isUndecided",
                                           "who"
                                         ],
                                         "additionalProperties": false
@@ -3434,9 +3455,6 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
-                        "isAsked": {
-                          "type": "boolean"
-                        },
                         "isOpen": {
                           "type": "boolean"
                         },
@@ -3588,6 +3606,21 @@
                                         "maximum": 9007199254740991
                                       }
                                     },
+                                    "place": {
+                                      "type": "object",
+                                      "properties": {
+                                        "country": {
+                                          "type": "string"
+                                        },
+                                        "region": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "country"
+                                      ],
+                                      "additionalProperties": false
+                                    },
                                     "texts": {
                                       "type": "array",
                                       "items": {
@@ -3602,6 +3635,7 @@
                                     "keepFor",
                                     "keeps",
                                     "online",
+                                    "place",
                                     "texts"
                                   ],
                                   "additionalProperties": false
@@ -3644,12 +3678,29 @@
                                   "items": {
                                     "type": "object",
                                     "properties": {
-                                      "days": {
+                                      "dueIn": {
                                         "anyOf": [
                                           {
-                                            "type": "integer",
-                                            "minimum": -9007199254740991,
-                                            "maximum": 9007199254740991
+                                            "type": "object",
+                                            "properties": {
+                                              "count": {
+                                                "type": "integer",
+                                                "minimum": -9007199254740991,
+                                                "maximum": 9007199254740991
+                                              },
+                                              "unit": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "days",
+                                                  "months"
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "count",
+                                              "unit"
+                                            ],
+                                            "additionalProperties": false
                                           },
                                           {
                                             "type": "null"
@@ -3674,6 +3725,9 @@
                                       "isEveryone": {
                                         "type": "boolean"
                                       },
+                                      "isUndecided": {
+                                        "type": "boolean"
+                                      },
                                       "who": {
                                         "type": "object",
                                         "propertyNames": {
@@ -3685,10 +3739,11 @@
                                       }
                                     },
                                     "required": [
-                                      "days",
+                                      "dueIn",
                                       "everyMonths",
                                       "id",
                                       "isEveryone",
+                                      "isUndecided",
                                       "who"
                                     ],
                                     "additionalProperties": false
@@ -4030,7 +4085,6 @@
                         "documents",
                         "editions",
                         "id",
-                        "isAsked",
                         "isOpen",
                         "isOwn",
                         "isRequired",
@@ -4812,6 +4866,40 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "everyMonths": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "monthsAtFirst": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "often": {
+                            "type": "string",
+                            "enum": [
+                              "companysChoice",
+                              "notRead",
+                              "says",
+                              "silent",
+                              "undecided"
+                            ]
+                          },
                           "all": {
                             "type": "integer",
                             "minimum": 0,
@@ -4841,49 +4929,17 @@
                             "maximum": 9007199254740991,
                             "description": "People it still counts for today"
                           },
-                          "everyMonths": {
-                            "anyOf": [
-                              {
-                                "type": "integer",
-                                "minimum": -9007199254740991,
-                                "maximum": 9007199254740991
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
-                          "isOrdered": {
-                            "type": "boolean"
+                          "isLaw": {
+                            "type": "boolean",
+                            "description": "A law orders it of somebody, whether or not of this company"
                           },
                           "isWaiting": {
                             "type": "boolean"
-                          },
-                          "monthsAtFirst": {
-                            "anyOf": [
-                              {
-                                "type": "integer",
-                                "minimum": -9007199254740991,
-                                "maximum": 9007199254740991
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "often": {
-                            "type": "string",
-                            "enum": [
-                              "companysChoice",
-                              "notRead",
-                              "says",
-                              "silent"
-                            ]
                           },
                           "taught": {
                             "type": "string",
@@ -4900,16 +4956,16 @@
                           }
                         },
                         "required": [
+                          "everyMonths",
+                          "monthsAtFirst",
+                          "often",
                           "all",
                           "cardId",
                           "changesOn",
                           "done",
-                          "everyMonths",
                           "id",
-                          "isOrdered",
+                          "isLaw",
                           "isWaiting",
-                          "monthsAtFirst",
-                          "often",
                           "taught",
                           "title"
                         ],
@@ -6073,6 +6129,25 @@
                                 "required": [
                                   "days",
                                   "kind"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "monthsIn"
+                                  },
+                                  "months": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 12
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "months"
                                 ],
                                 "additionalProperties": false
                               }

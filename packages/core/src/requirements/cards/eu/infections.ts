@@ -72,6 +72,20 @@ export const euInfections: LawWithoutCourse = describeLaw({
       },
     },
     {
+      alsoIn: [
+        {
+          places: [{ country: "IT" }],
+          words: {
+            de: "In Italien außerdem gut sichtbare Schilder",
+            en: "In Italy, also signs that are easy to see",
+            es: "En Italia, además, carteles bien visibles",
+            fr: "En Italie, aussi des panneaux bien visibles",
+            it: "In Italia, anche cartelli ben visibili",
+            pl: "We Włoszech również dobrze widoczne tablice",
+            pt: "Em Itália, também avisos bem visíveis",
+          },
+        },
+      ],
       by: "company",
       from: [
         cite(INFECTIONS_DIRECTIVE, "article 10(1)"),
@@ -90,13 +104,13 @@ export const euInfections: LawWithoutCourse = describeLaw({
         pt: "Escrever o que fazer depois de um acidente",
       },
       words: {
-        de: "Schriftliche Anweisungen am Arbeitsplatz, auch für schwere Unfälle. In Italien außerdem gut sichtbare Schilder",
-        en: "Written instructions where people work, a serious accident included. In Italy, also signs that are easy to see",
-        es: "Instrucciones escritas en el lugar de trabajo, también para un accidente grave. En Italia, además, carteles bien visibles",
-        fr: "Des instructions écrites sur le lieu de travail, accident grave compris. En Italie, aussi des panneaux bien visibles",
-        it: "Istruzioni scritte sul posto di lavoro, anche per un incidente grave. In Italia, anche cartelli ben visibili",
-        pl: "Pisemne instrukcje w miejscu pracy, także na wypadek poważnego zdarzenia. We Włoszech również dobrze widoczne tablice",
-        pt: "Instruções escritas no local de trabalho, também para um acidente grave. Em Itália, também avisos bem visíveis",
+        de: "Schriftliche Anweisungen am Arbeitsplatz, auch für schwere Unfälle",
+        en: "Written instructions where people work, a serious accident included",
+        es: "Instrucciones escritas en el lugar de trabajo, también para un accidente grave",
+        fr: "Des instructions écrites sur le lieu de travail, accident grave compris",
+        it: "Istruzioni scritte sul posto di lavoro, anche per un incidente grave",
+        pl: "Pisemne instrukcje w miejscu pracy, także na wypadek poważnego zdarzenia",
+        pt: "Instruções escritas no local de trabalho, também para um acidente grave",
       },
     },
   ],
@@ -214,7 +228,6 @@ export const euInfections: LawWithoutCourse = describeLaw({
         { ...silent(GERMANY_INFECTIONS), for: GERMANY },
         NOT_READ,
       ],
-      reaches: [{ does: ["animalsOrWaste", "healthCare", "touchesBlood"] }],
       starts: [
         {
           for: FRANCE,
@@ -320,15 +333,30 @@ export const euInfections: LawWithoutCourse = describeLaw({
     POLAND_LABOR_CODE,
   ],
   who: {
+    alsoIn: [
+      {
+        places: [{ country: "FR" }],
+        words: {
+          de: "In Frankreich ist diese Schulung nicht verlangt, wenn niemand gezielt mit Erregern arbeitet und eure Bewertung keine besondere Gefahr findet.",
+          en: "In France, this training isn’t asked for when nobody works with germs on purpose and your look at the risks finds no special danger.",
+          es: "En Francia no se pide esta formación si nadie trabaja con gérmenes a propósito y tu evaluación no encuentra un peligro especial.",
+          fr: "En France, cette formation n’est pas exigée si personne n’utilise de germes volontairement et si votre évaluation ne trouve pas de risque spécifique.",
+          it: "In Francia questa formazione non è richiesta se nessuno lavora con germi di proposito e la vostra valutazione non trova un pericolo particolare.",
+          pl: "We Francji to szkolenie nie jest wymagane, gdy nikt nie pracuje z zarazkami celowo, a ocena ryzyka nie wykazuje szczególnego zagrożenia.",
+          pt: "Em França, esta formação não é pedida quando ninguém trabalha com germes de propósito e a vossa avaliação não encontra um perigo especial.",
+        },
+      },
+    ],
     from: [cite(INFECTIONS_DIRECTIVE, "article 3(1)"), cite(FRANCE_INFECTIONS_SCOPE, "R4421-1")],
     words: {
-      de: "Praxen, Pflegeheime, Labore und andere Orte, wo man mit Krankheitserregern in Kontakt kommen kann, etwa durch Tiere, Abfall oder Abwasser. In Frankreich ist diese Schulung nicht verlangt, wenn niemand gezielt mit Erregern arbeitet und eure Bewertung keine besondere Gefahr findet.",
-      en: "Clinics, care homes, labs and other places where people can come into contact with germs that make them ill, such as from animals, waste or sewage. In France, this training isn’t asked for when nobody works with germs on purpose and your look at the risks finds no special danger.",
-      es: "Clínicas, residencias, laboratorios y otros lugares donde se puede entrar en contacto con gérmenes que enferman, por ejemplo de animales, residuos o aguas residuales. En Francia no se pide esta formación si nadie trabaja con gérmenes a propósito y tu evaluación no encuentra un peligro especial.",
-      fr: "Les cliniques, maisons de retraite, laboratoires et autres lieux où l’on peut être en contact avec des germes qui rendent malade, par exemple par des animaux, des déchets ou des eaux usées. En France, cette formation n’est pas exigée si personne n’utilise de germes volontairement et si votre évaluation ne trouve pas de risque spécifique.",
-      it: "Cliniche, case di cura, laboratori e altri luoghi dove si può entrare in contatto con germi che fanno ammalare, per esempio da animali, rifiuti o acque di scarico. In Francia questa formazione non è richiesta se nessuno lavora con germi di proposito e la vostra valutazione non trova un pericolo particolare.",
-      pl: "Przychodnie, domy opieki, laboratoria i inne miejsca, gdzie można mieć kontakt z zarazkami, które wywołują choroby, np. od zwierząt, z odpadów lub ścieków. We Francji to szkolenie nie jest wymagane, gdy nikt nie pracuje z zarazkami celowo, a ocena ryzyka nie wykazuje szczególnego zagrożenia.",
-      pt: "Clínicas, lares, laboratórios e outros locais onde se pode ter contacto com germes que causam doenças, por exemplo de animais, resíduos ou esgotos. Em França, esta formação não é pedida quando ninguém trabalha com germes de propósito e a vossa avaliação não encontra um perigo especial.",
+      de: "Praxen, Pflegeheime, Labore und andere Orte, wo man mit Krankheitserregern in Kontakt kommen kann, etwa durch Tiere, Abfall oder Abwasser.",
+      en: "Clinics, care homes, labs and other places where people can come into contact with germs that make them ill, such as from animals, waste or sewage.",
+      es: "Clínicas, residencias, laboratorios y otros lugares donde se puede entrar en contacto con gérmenes que enferman, por ejemplo de animales, residuos o aguas residuales.",
+      fr: "Les cliniques, maisons de retraite, laboratoires et autres lieux où l’on peut être en contact avec des germes qui rendent malade, par exemple par des animaux, des déchets ou des eaux usées.",
+      it: "Cliniche, case di cura, laboratori e altri luoghi dove si può entrare in contatto con germi che fanno ammalare, per esempio da animali, rifiuti o acque di scarico.",
+      pl: "Przychodnie, domy opieki, laboratoria i inne miejsca, gdzie można mieć kontakt z zarazkami, które wywołują choroby, np. od zwierząt, z odpadów lub ścieków.",
+      pt: "Clínicas, lares, laboratórios e outros locais onde se pode ter contacto com germes que causam doenças, por exemplo de animais, resíduos ou esgotos.",
     },
   },
+  work: ["bloodOrGerms", "healthCare"],
 });

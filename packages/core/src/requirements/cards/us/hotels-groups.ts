@@ -64,7 +64,7 @@ export const hotelGroups: LawGroup[] = [
       },
       silent(NY_HOTELS, VA_HOTELS),
     ],
-    reaches: [{ does: ["hotel"], places: [CALIFORNIA, NEW_YORK, VIRGINIA] }],
+    places: [CALIFORNIA, NEW_YORK, VIRGINIA],
     starts: [NOT_READ],
     who: {
       en: "Whoever may meet guests or go into their rooms",
@@ -85,7 +85,7 @@ export const hotelGroups: LawGroup[] = [
     holds: [silent(FL_HOTELS)],
     id: "rooms-and-desk",
     lasts: [silent(FL_HOTELS)],
-    reaches: [{ does: ["hotel"], places: [FLORIDA] }],
+    places: [FLORIDA],
     starts: [silent(FL_HOTELS)],
     who: {
       en: "Whoever cleans the rented rooms, or works at the front desk or where guests check in",
@@ -136,11 +136,7 @@ export const hotelGroups: LawGroup[] = [
       },
       NOT_READ,
     ],
-    reaches: [
-      { count: { min: 4, of: "hotelRooms" }, does: ["hotel"], places: [MARYLAND] },
-      { does: ["hotel"], places: [MINNESOTA] },
-      { count: { min: 11, of: "hotelRooms" }, does: ["hotel"], places: [TEXAS] },
-    ],
+    places: [MARYLAND, MINNESOTA, TEXAS],
     starts: [NOT_READ],
     who: { en: "Everybody you employ there", es: "Toda persona que empleas allí" },
   },

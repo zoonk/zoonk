@@ -277,6 +277,20 @@ export const euOfficeSafety: Requirement = {
       },
     },
     {
+      alsoIn: [
+        {
+          places: [{ country: "ES" }],
+          words: {
+            de: "In Spanien geht es auch zu anderen Zeiten, die dann von der Arbeitszeit abgehen",
+            en: "Spain also allows other hours, taken off the working day",
+            es: "En España también valen otras horas, si se descuentan de la jornada",
+            fr: "L’Espagne permet aussi d’autres heures, déduites du temps de travail",
+            it: "La Spagna ammette anche altre ore, tolte dall’orario di lavoro",
+            pl: "W Hiszpanii możliwe są też inne godziny, odliczane od czasu pracy",
+            pt: "Em Espanha também são possíveis outras horas, descontadas no horário",
+          },
+        },
+      ],
       by: "company",
       from: [safety("art. 12(4)"), cite(SPAIN_SAFETY, "art. 19.2")],
       id: "work-time",
@@ -290,13 +304,13 @@ export const euOfficeSafety: Requirement = {
         pt: "Formar dentro do horário",
       },
       words: {
-        de: "Die Schulung in der Arbeitszeit, ohne Kosten für die Beschäftigten. In Spanien geht es auch zu anderen Zeiten, die dann von der Arbeitszeit abgehen",
-        en: "Training in working hours, at no cost to the worker. Spain also allows other hours, taken off the working day",
-        es: "La formación en horario de trabajo y gratis para quien trabaja. En España también valen otras horas, si se descuentan de la jornada",
-        fr: "La formation pendant le temps de travail, sans frais pour le salarié. L’Espagne permet aussi d’autres heures, déduites du temps de travail",
-        it: "La formazione in orario di lavoro, senza costi per chi lavora. La Spagna ammette anche altre ore, tolte dall’orario di lavoro",
-        pl: "Szkolenie w godzinach pracy, bez kosztów dla pracownika. W Hiszpanii możliwe są też inne godziny, odliczane od czasu pracy",
-        pt: "A formação no horário de trabalho, sem custos para quem trabalha. Em Espanha também são possíveis outras horas, descontadas no horário",
+        de: "Die Schulung in der Arbeitszeit, ohne Kosten für die Beschäftigten",
+        en: "Training in working hours, at no cost to the worker",
+        es: "La formación en horario de trabajo y gratis para quien trabaja",
+        fr: "La formation pendant le temps de travail, sans frais pour le salarié",
+        it: "La formazione in orario di lavoro, senza costi per chi lavora",
+        pl: "Szkolenie w godzinach pracy, bez kosztów dla pracownika",
+        pt: "A formação no horário de trabalho, sem custos para quem trabalha",
       },
     },
     {
@@ -437,7 +451,6 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["office"] }],
       starts: [
         FRANCE_AFTER_ABSENCE,
         {
@@ -484,6 +497,32 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SCREENS), for: PORTUGAL },
         NOT_READ,
       ],
+      alsoIn: [
+        {
+          places: [{ country: "PL" }],
+          who: {
+            de: "In Polen ab der Hälfte des Arbeitstags",
+            en: "In Poland, from half the working day",
+            es: "En Polonia, desde la mitad de la jornada",
+            fr: "En Pologne, dès la moitié de la journée",
+            it: "In Polonia, da metà giornata",
+            pl: "W Polsce od połowy dnia pracy",
+            pt: "Na Polónia, a partir de metade do dia",
+          },
+        },
+        {
+          places: [{ country: "IT" }],
+          who: {
+            de: "In Italien ab 20 Stunden pro Woche",
+            en: "In Italy, from 20 hours a week",
+            es: "En Italia, desde 20 horas a la semana",
+            fr: "En Italie, dès 20 heures par semaine",
+            it: "In Italia, da 20 ore a settimana",
+            pl: "We Włoszech od 20 godzin w tygodniu",
+            pt: "Em Itália, a partir de 20 horas por semana",
+          },
+        },
+      ],
       first: [
         ...AS_EVERY_JOB.filter(({ for: where }) => where === ITALY || where === POLAND),
         {
@@ -513,7 +552,6 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SCREENS), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["screens"] }],
       starts: [
         {
           for: PORTUGAL,
@@ -548,13 +586,13 @@ export const euOfficeSafety: Requirement = {
         },
       ],
       who: {
-        de: "Wer regelmäßig am Bildschirm arbeitet. In Polen ab der Hälfte des Arbeitstags, in Italien ab 20 Stunden pro Woche",
-        en: "Whoever regularly works on a screen. In Poland, from half the working day. In Italy, from 20 hours a week",
-        es: "Quien trabaja habitualmente con una pantalla. En Polonia, desde la mitad de la jornada. En Italia, desde 20 horas a la semana",
-        fr: "Qui travaille habituellement sur écran. En Pologne, dès la moitié de la journée. En Italie, dès 20 heures par semaine",
-        it: "Chi lavora abitualmente a uno schermo. In Polonia, da metà giornata. In Italia, da 20 ore a settimana",
-        pl: "Osoby stale pracujące przy ekranie. W Polsce od połowy dnia pracy, we Włoszech od 20 godzin w tygodniu",
-        pt: "Quem trabalha habitualmente com um ecrã. Na Polónia, a partir de metade do dia. Em Itália, a partir de 20 horas por semana",
+        de: "Wer regelmäßig am Bildschirm arbeitet",
+        en: "Whoever regularly works on a screen",
+        es: "Quien trabaja habitualmente con una pantalla",
+        fr: "Qui travaille habituellement sur écran",
+        it: "Chi lavora abitualmente a uno schermo",
+        pl: "Osoby stale pracujące przy ekranie",
+        pt: "Quem trabalha habitualmente com um ecrã",
       },
     },
   ],
@@ -676,6 +714,32 @@ export const euOfficeSafety: Requirement = {
   ],
   online: [
     {
+      alsoIn: [
+        {
+          places: [{ country: "DE" }],
+          words: {
+            de: "In Deutschland müssen alle nachfragen können.",
+            en: "In Germany people have to be able to ask.",
+            es: "En Alemania hay que poder preguntar.",
+            fr: "En Allemagne, il faut pouvoir poser des questions.",
+            it: "In Germania si deve poter chiedere.",
+            pl: "W Niemczech trzeba móc zadawać pytania.",
+            pt: "Na Alemanha é preciso poder perguntar.",
+          },
+        },
+        {
+          places: [{ country: "FR" }, { country: "ES" }],
+          words: {
+            de: "Frankreich und Spanien wollen auch Praxis.",
+            en: "France and Spain want practice too.",
+            es: "Francia y España piden también práctica.",
+            fr: "La France et l’Espagne veulent aussi de la pratique.",
+            it: "Francia e Spagna vogliono anche la pratica.",
+            pl: "Francja i Hiszpania chcą też praktyki.",
+            pt: "A França e a Espanha querem também prática.",
+          },
+        },
+      ],
       from: [
         TRAINING,
         cite(GERMANY_PREVENTION_GUIDE, "2.3.1"),
@@ -684,13 +748,13 @@ export const euOfficeSafety: Requirement = {
       ],
       kind: "says",
       words: {
-        de: "Zum Teil. Die EU-Richtlinie will Anweisungen zum eigenen Arbeitsplatz. In Deutschland müssen alle nachfragen können, Frankreich und Spanien wollen auch Praxis.",
-        en: "In part. The European directive wants instructions about the person’s own workplace. In Germany people have to be able to ask, and France and Spain want practice too.",
-        es: "En parte. La directiva europea pide instrucciones sobre el propio puesto. En Alemania hay que poder preguntar, y Francia y España piden también práctica.",
-        fr: "En partie. La directive européenne veut des instructions sur le poste de chacun. En Allemagne, il faut pouvoir poser des questions. La France et l’Espagne veulent aussi de la pratique.",
-        it: "In parte. La direttiva europea vuole istruzioni sul proprio posto di lavoro. In Germania si deve poter chiedere, e Francia e Spagna vogliono anche la pratica.",
-        pl: "Częściowo. Dyrektywa UE chce wskazówek o własnym miejscu pracy. W Niemczech trzeba móc zadawać pytania, a Francja i Hiszpania chcą też praktyki.",
-        pt: "Em parte. A diretiva europeia quer instruções sobre o próprio posto de trabalho. Na Alemanha é preciso poder perguntar, e a França e a Espanha querem também prática.",
+        de: "Zum Teil. Die EU-Richtlinie will Anweisungen zum eigenen Arbeitsplatz.",
+        en: "In part. The European directive wants instructions about the person’s own workplace.",
+        es: "En parte. La directiva europea pide instrucciones sobre el propio puesto.",
+        fr: "En partie. La directive européenne veut des instructions sur le poste de chacun.",
+        it: "In parte. La direttiva europea vuole istruzioni sul proprio posto di lavoro.",
+        pl: "Częściowo. Dyrektywa UE chce wskazówek o własnym miejscu pracy.",
+        pt: "Em parte. A diretiva europeia quer instruções sobre o próprio posto de trabalho.",
       },
     },
   ],
@@ -727,14 +791,29 @@ export const euOfficeSafety: Requirement = {
   ],
   who: {
     from: [TRAINING, screens("art. 2(c)"), screens("art. 1(3)")],
+    leavesOut: [
+      {
+        from: [{ article: "art. 1(3)", text: SCREEN_DIRECTIVE.id }],
+        words: {
+          de: "Kassen, Taschenrechner und in den meisten Ländern Laptops, die nicht lange am selben Platz benutzt werden",
+          en: "Cash registers, calculators and, in most countries, laptops not used for long in one place",
+          es: "Cajas registradoras, calculadoras y, en la mayoría de los países, portátiles que no se usan de forma continuada en un puesto",
+          fr: "Les caisses, les calculatrices et, dans la plupart des pays, les portables qui ne servent pas longtemps au même poste",
+          it: "Casse, calcolatrici e, nella maggior parte dei Paesi, portatili che non si usano a lungo nella stessa postazione",
+          pl: "Kasy, kalkulatory i, w większości krajów, laptopy, których nie używa się długo w jednym miejscu",
+          pt: "Caixas registadoras, calculadoras e, na maioria dos países, portáteis que não se usam muito tempo no mesmo posto",
+        },
+      },
+    ],
     words: {
-      de: "Jede Firma mit einem Büro, und jede, in der jemand regelmäßig am Bildschirm arbeitet. Eine Kasse zählt nicht, und ein Laptop meist nur, wenn er lange am selben Platz benutzt wird.",
-      en: "Every company with an office, and every one where somebody regularly works on a screen. A cash register doesn’t count, and in most countries a laptop only when it’s used for long in one place.",
-      es: "Toda empresa con oficina, y toda aquella donde alguien trabaja habitualmente con pantalla. Una caja registradora no cuenta, y en la mayoría de los países un portátil solo si se usa de forma continuada en un puesto.",
-      fr: "Toute entreprise qui a un bureau, et toutes celles où quelqu’un travaille habituellement sur écran. Une caisse ne compte pas, et dans la plupart des pays un portable seulement s’il sert longtemps au même poste.",
-      it: "Ogni azienda con un ufficio, e ogni azienda dove qualcuno lavora abitualmente a uno schermo. Una cassa non conta, e nella maggior parte dei Paesi un portatile solo se si usa a lungo nella stessa postazione.",
-      pl: "Każda firma z biurem oraz każda, w której ktoś stale pracuje przy ekranie. Kasa się nie liczy, a laptop w większości krajów tylko wtedy, gdy długo używa się go w jednym miejscu.",
-      pt: "Todas as empresas com escritório, e todas onde alguém trabalha habitualmente com um ecrã. Uma caixa registadora não conta, e na maioria dos países um portátil só se for usado muito tempo no mesmo posto.",
+      de: "Jede Firma mit einem Büro, und jede, in der jemand regelmäßig am Bildschirm arbeitet.",
+      en: "Every company with an office, and every one where somebody regularly works on a screen.",
+      es: "Toda empresa con oficina, y toda aquella donde alguien trabaja habitualmente con pantalla.",
+      fr: "Toute entreprise qui a un bureau, et toutes celles où quelqu’un travaille habituellement sur écran.",
+      it: "Ogni azienda con un ufficio, e ogni azienda dove qualcuno lavora abitualmente a uno schermo.",
+      pl: "Każda firma z biurem oraz każda, w której ktoś stale pracuje przy ekranie.",
+      pt: "Todas as empresas com escritório, e todas onde alguém trabalha habitualmente com um ecrã.",
     },
   },
+  work: ["office", "screens"],
 };

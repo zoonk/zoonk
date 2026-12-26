@@ -11,7 +11,7 @@ import { startList } from "../full/fill-people";
 import { YORK, takeUpLaw } from "../full/law-reads";
 import { payForPeople } from "../full/money-reads";
 import { invitePerson } from "../invite-person";
-import { moveOurVersion } from "../our-trainings";
+import { SHOPS, moveOurVersion } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type Try } from "./try";
 
@@ -75,6 +75,7 @@ async function listNoah(world: TeamsWorld) {
 }
 
 export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
+  addLaw: { input: () => ({ cardId: SHOPS, schedule: "small" }) },
   addPastTraining: { input: readPast },
   applyPeopleList: { input: startList },
   approvePeople: { as: "maya", input: askedToJoin },
@@ -86,6 +87,9 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
     }),
   },
   changeLawCourse: { input: takeUp },
+  changeLawSchedule: {
+    input: async (world) => ({ schedule: "small", trainingId: await takeUpLaw(world, SHOPS) }),
+  },
   correctProof: {
     input: ({ warehouseProofId }) => ({
       changes: { taughtBy: "Sam B. Okafor" },

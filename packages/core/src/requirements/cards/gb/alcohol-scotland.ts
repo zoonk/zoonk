@@ -63,7 +63,6 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
       holds: [silent(SCOTLAND_ALCOHOL_TRAINING)],
       id: "servers",
       lasts: [{ from: [training("3")], kind: "says", minutes: 120 }],
-      reaches: [{ does: ["alcohol"] }],
       starts: [silent(SCOTLAND_ALCOHOL_TRAINING)],
       who: { en: "Whoever sells or serves alcohol without a personal licence, paid or not" },
     },
@@ -85,7 +84,6 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
       holds: [silent(SCOTLAND_LICENCE_HOLDERS)],
       id: "licence-holders",
       lasts: [silent(SCOTLAND_LICENCE_HOLDERS)],
-      reaches: [{ does: ["alcohol"] }],
       starts: [silent(SCOTLAND_LICENCE_HOLDERS)],
       who: { en: "Whoever has a personal licence" },
     },
@@ -127,4 +125,5 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
     from: [act("paragraph 6(1)"), act("paragraph 6(2)")],
     words: { en: "Bars, restaurants, shops and others in Scotland that sell alcohol." },
   },
+  work: ["alcohol"],
 });

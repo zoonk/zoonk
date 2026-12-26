@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
-import { foodHandlerGroups } from "./food-handlers-groups";
+import { FOOD_LEAVES_OUT, foodHandlerGroups } from "./food-handlers-groups";
 import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "./places";
 import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
@@ -114,6 +114,50 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
   cost: [NOT_READ],
   groups: foodHandlerGroups,
   id: "us-food-handlers",
+  inPlace: [
+    {
+      place: CALIFORNIA,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food. Some have rules of their own, such as clinics, school kitchens and stands at fairs. Some counties have a card of their own.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida. Algunos tienen sus propias normas, como clínicas, cocinas de escuelas y puestos de feria. Algunos condados tienen su propia tarjeta.",
+      },
+    },
+    {
+      place: FLORIDA,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: ILLINOIS,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: OREGON,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: TEXAS,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+    {
+      place: WASHINGTON_STATE,
+      who: {
+        en: "Restaurants, cafes and others that make, serve or store food.",
+        es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida.",
+      },
+    },
+  ],
   languages: ["es"],
   name: { en: "Food safety", es: "Seguridad de los alimentos" },
   online: [
@@ -208,9 +252,11 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       { article: "69.06.045", text: WA_FOOD.id },
       { article: "69.06.010, unpackaged", text: WA_FOOD.id },
     ],
+    leavesOut: FOOD_LEAVES_OUT,
     words: {
       en: "Restaurants, cafes and others that make, serve or store food in California, Florida, Illinois, Oregon, Texas and Washington State. Some have rules of their own: grocery stores, clinics, school kitchens, stands at fairs, and places where all the food comes packaged or can’t spoil. Some counties have a card of their own.",
       es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida en California, Florida, Illinois, Oregon, Texas y el estado de Washington. Algunos tienen sus propias normas: supermercados, clínicas, cocinas de escuelas, puestos de feria, y lugares donde toda la comida viene empacada o no se echa a perder. Algunos condados tienen su propia tarjeta.",
     },
   },
+  work: ["food"],
 });

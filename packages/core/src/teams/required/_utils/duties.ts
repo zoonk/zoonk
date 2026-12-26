@@ -1,10 +1,10 @@
 import { addMonths } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
-import { type RequirementFacts } from "../../../requirements/applies-to";
+import { listAsks } from "../../../requirements/list-asks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type CompanyPart } from "../company-part";
+import { type ReadLaw } from "../law-reader";
 import { type Coverage } from "./coverage";
-import { listAsks } from "./list-asks";
 
 type Ask = LawCard["asks"][number];
 export type CompanyAsk = Extract<Ask, { by: "company" }>;
@@ -47,16 +47,15 @@ export function isTickGood(
  * it's said.
  */
 export function listDuties({
-  card,
   coverage: { all, done },
-  facts,
+  law,
   names,
   part: { ticks },
   today,
 }: {
-  card: LawCard | null;
   coverage: Pick<Coverage, "all" | "done">;
-  facts: RequirementFacts;
+  /** Null for a course of the company's own, which has none. */
+  law: ReadLaw | null;
   names: readonly { id: string; name: string }[];
   part: CompanyPart;
   today: Date;
@@ -77,7 +76,7 @@ export function listDuties({
       : null;
   };
 
-  return (card ? listAsks(card, facts) : [])
+  return (law ? listAsks(law.card, law.reader) : [])
     .filter((ask) => isCompanyAsk(ask))
     .filter(({ keptAs }) => keptAs !== "part")
     .map((ask) => ({ done: toDone(ask), id: ask.id }));

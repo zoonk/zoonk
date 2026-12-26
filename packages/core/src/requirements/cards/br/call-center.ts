@@ -100,7 +100,6 @@ export const brCallCenter: Requirement = {
         },
         silent(NR_17_CALL_CENTER),
       ],
-      reaches: [{ does: ["callCenter"] }],
       starts: [
         {
           from: [source("7.2")],
@@ -181,4 +180,5 @@ export const brCallCenter: Requirement = {
       pt: "Toda empresa em que alguém atende clientes a distância, por telefone ou mensagem, com fone e computador ao mesmo tempo, mesmo que seja só um dos setores.",
     },
   },
+  work: ["callCenter"],
 };

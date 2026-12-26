@@ -3,78 +3,19 @@ import { readWords } from "@/lib/read-words";
 import {
   type LawCard,
   type LawGroup,
-  type RequirementCondition,
   type Said,
 } from "@zoonk/core/requirements/requirement-contract";
+import { type Place } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MONTHS_PER_YEAR, addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
-import { useConditionWords } from "./law-words";
+import { useTold } from "./use-told";
 
 const MINUTES_PER_HOUR = 60;
 const ANY_YEAR = 2025;
 
 type Limit = Said<LawGroup["first"]>["limits"][number];
-type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
-type Told = { condition: string; text: string };
-
-/** What a claim tells, each line with whom it's about. One we didn't read says so, never that the law asks nothing. */
-function useTold(card: LawCard) {
-  const t = useExtracted();
-  const conditionOf = useConditionWords();
-
-  return <One extends Clause>(
-    clauses: readonly One[],
-    say: (clause: Extract<One, { kind: "says" }>) => string,
-    { areTogether = false }: { areTogether?: boolean } = {},
-  ): Told[] => {
-    const isByPlace = clauses.some((clause) => clause.for?.places);
-
-    const isSaid = (clause: One): clause is Extract<One, { kind: "says" }> =>
-      clause.kind === "says";
-
-    const toText = (clause: One) => {
-      if (isSaid(clause)) {
-        return say(clause);
-      }
-
-      return clause.kind === "silent"
-        ? t({
-            description: "What a law's text says of something, when we read all of it.",
-            message: "The law doesn’t say.",
-          })
-        : t({
-            description:
-              "In place of what a law says of something, when we haven't read that part of it.",
-            message: "We haven’t read this yet.",
-          });
-    };
-
-    const isForAll = (clause: One) => !clause.for && areTogether && clause.kind === "says";
-
-    const toCondition = (clause: One) => {
-      if (clause.for) {
-        return conditionOf(clause.for, card.groups);
-      }
-
-      return isByPlace && !isForAll(clause)
-        ? t({
-            description:
-              "Over what a law asks in every place not named above it, such as after “Germany” and “Italy”.",
-            message: "Everywhere else",
-          })
-        : "";
-    };
-
-    // Under a country's name, what holds in all of them would read as that country's.
-    const inOrder = isByPlace
-      ? clauses.toSorted((one, other) => Number(isForAll(other)) - Number(isForAll(one)))
-      : clauses;
-
-    return inOrder.map((clause) => ({ condition: toCondition(clause), text: toText(clause) }));
-  };
-}
 
 function useLimit(): (limit: Limit) => string {
   const t = useExtracted();
@@ -286,15 +227,16 @@ function useKept(): (clause: Said<LawCard["proof"]["keepFor"]>) => string {
 }
 
 /** Everything a card says, in words made from its own numbers, so a screen never tells another date than ours. */
-export function useClaims(card: LawCard) {
+export function useClaims(card: LawCard, place: Place) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const told = useTold(card);
+  const told = useTold(card, place);
   const firstOf = useFirst();
   const againOf = useAgain();
   const lastsOf = useLasts();
   const keptOf = useKept();
   const every = useEvery();
+  const spanOf = useSpan();
 
   const withNote = (text: string, words?: LawCard["name"]) =>
     [text, words && readWords(words, locale)].filter(Boolean).join(". ");
@@ -305,14 +247,21 @@ export function useClaims(card: LawCard) {
     first: (clauses: LawGroup["first"]) =>
       told(clauses, (clause) => withNote(firstOf(clause), clause.words)),
     holds: (clauses: LawGroup["holds"]) =>
-      told(clauses, ({ months, words }) =>
+      told(clauses, ({ months, monthsAtFirst, words }) =>
         withNote(
-          t({
-            description:
-              "Until when a certificate a law asks for is good. {often} is such as “every 3 years”.",
-            message: "Renewed {often}",
-            values: { often: every(months) },
-          }),
+          monthsAtFirst
+            ? t({
+                description:
+                  "Until when a certificate a law asks for is good, when the first one runs out sooner: “2 years, then 3 years each time”.",
+                message: "{first}, then {time} each time",
+                values: { first: spanOf(monthsAtFirst), time: spanOf(months) },
+              })
+            : t({
+                description:
+                  "Until when a certificate a law asks for is good. {often} is such as “every 3 years”.",
+                message: "Renewed {often}",
+                values: { often: every(months) },
+              }),
           words,
         ),
       ),
@@ -331,5 +280,3 @@ export function useClaims(card: LawCard) {
       }),
   };
 }
-
-export type ToldClaim = Told;

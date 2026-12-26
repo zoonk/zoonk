@@ -141,7 +141,13 @@ async function fillGiven(world: TeamsWorld): Promise<void> {
     .insert(tables.teamsAssignments)
     .values([
       { atTime: "10:00", dueInDays: 5, givenById, kind: "language", language: "es" },
-      { everyMonths: 12, givenById, kind: "training", trainingId: world.lifting.trainingId },
+      {
+        dueInMonths: 6,
+        everyMonths: 12,
+        givenById,
+        kind: "training",
+        trainingId: world.lifting.trainingId,
+      },
       { dueOn: FAR_OFF, givenById, kind: "situation", situationId: practice.situationId },
       { checkerId: people.leo.id, givenById, kind: "task", words: "Show Leo your notes" },
       {

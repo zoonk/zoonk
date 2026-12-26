@@ -90,7 +90,6 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
           },
         },
       ],
-      reaches: [{ does: ["alcohol"], is: { drinksThere: true } }],
       starts: [silent(FRANCE_ALCOHOL)],
       who: {
         en: "Whoever runs a place where people drink alcohol",
@@ -104,7 +103,6 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "night",
       lasts: [NOT_READ],
-      reaches: [{ does: ["alcohol"], is: { sellsAlcoholAtNight: true } }],
       starts: [NOT_READ],
       who: {
         en: "Whoever runs a shop that sells alcohol to take away between 10 pm and 8 am",
@@ -146,9 +144,18 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
   texts: [FRANCE_ALCOHOL],
   who: {
     from: [PERMIT, NIGHT],
+    line: [
+      {
+        words: {
+          en: "Where people drink alcohol, and shops that sell it at night",
+          fr: "Là où l’on boit de l’alcool, et les magasins qui en vendent la nuit",
+        },
+      },
+    ],
     words: {
       en: "Bars, restaurants and other places in France where people drink alcohol. A shop that sells it to take away needs a permit only for sales at night.",
       fr: "Les bars, les restaurants et les autres lieux où l’on consomme de l’alcool sur place. Un commerce qui le vend à emporter n’a besoin d’un permis que pour la vente de nuit.",
     },
   },
+  work: ["alcohol"],
 });

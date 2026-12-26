@@ -74,7 +74,6 @@ export const brChildrensFirstAid: LawWithoutCourse = describeLaw({
       holds: [silent(LEI_13722)],
       id: "them",
       lasts: [silent(LEI_13722)],
-      reaches: [{ does: ["children"] }],
       starts: [silent(LEI_13722)],
       who: { en: "Part of the teachers and staff", pt: "Parte dos professores e funcionários" },
     },
@@ -107,4 +106,5 @@ export const brChildrensFirstAid: LawWithoutCourse = describeLaw({
       pt: "Escolas de educação básica, públicas ou particulares, creches também, e espaços particulares de recreação infantil. A quantidade de pessoas depende de quantos funcionários e crianças há, e quem define é um regulamento, que não lemos.",
     },
   },
+  work: ["children"],
 });

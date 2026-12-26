@@ -76,7 +76,6 @@ export const usChemicals: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "exposed",
       lasts: [silent(OSHA_CHEMICALS)],
-      reaches: [{ does: ["chemicals"] }],
       starts: [
         {
           from: [{ article: "(h)(1)", text: OSHA_CHEMICALS.id }],
@@ -103,9 +102,19 @@ export const usChemicals: LawWithoutCourse = describeLaw({
       { article: "(h)(1)", text: OSHA_CHEMICALS.id },
       { article: "(b)(6)(ix)", text: OSHA_CHEMICALS.id },
     ],
+    leavesOut: [
+      {
+        from: [{ article: "(b)(6)(ix)", text: OSHA_CHEMICALS.id }],
+        words: {
+          en: "A product used the way and as much as at home",
+          es: "Un producto que se usa igual y tanto como en casa",
+        },
+      },
+    ],
     words: {
-      en: "Every company whose people work with dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them. A product used the way and as much as at home isn’t.",
-      es: "Toda empresa cuyo personal trabaja con químicos peligrosos. Limpiadores fuertes, pintura, pegamento y productos para el cabello pueden serlo. Un producto que se usa igual y tanto como en casa no lo es.",
+      en: "Every company whose people work with dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them.",
+      es: "Toda empresa cuyo personal trabaja con químicos peligrosos. Limpiadores fuertes, pintura, pegamento y productos para el cabello pueden serlo.",
     },
   },
+  work: ["chemicals"],
 });

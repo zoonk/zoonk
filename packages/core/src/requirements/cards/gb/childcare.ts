@@ -10,7 +10,6 @@ const RATIO = { article: "Early years", text: SCHOOLS_FIRST_AID.id };
 
 const shared = {
   holds: [silent(EARLY_YEARS)],
-  reaches: [{ does: ["children"], is: { caresForUnderFives: true } }],
   starts: [silent(EARLY_YEARS)],
 } satisfies Partial<LawGroup>;
 
@@ -172,8 +171,12 @@ export const gbChildcare: LawWithoutCourse = describeLaw({
   texts: [EARLY_YEARS, SCHOOLS_FIRST_AID],
   who: {
     from: [framework("introduction")],
+    line: [
+      { words: { en: "Nurseries on the early years register, and schools with children under 5" } },
+    ],
     words: {
       en: "In England, nurseries on Ofsted’s early years register, and schools, with children up to the 31 August after they turn 5. Childminders, and staff who qualified by experience, have rules of their own.",
     },
   },
+  work: ["children"],
 });

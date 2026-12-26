@@ -1,6 +1,6 @@
-import { type LawCard, type RequirementPlace } from "./requirement-contract";
+import { type LawCard } from "./requirement-contract";
 import { lawCards } from "./requirements";
-import { decidePlace } from "./where";
+import { type Place, holdsIn } from "./where";
 
 /** Members of the European Union whose own laws on training we read, beside what the Union asks everywhere. */
 const OWN_LAWS_READ: ReadonlySet<string> = new Set(["DE", "ES", "FR", "IT", "PL", "PT"]);
@@ -9,8 +9,8 @@ const OWN_LAWS_READ: ReadonlySet<string> = new Set(["DE", "ES", "FR", "IT", "PL"
  * What our list for a place holds, so no page lets it pass for all the law there is. `unionOnly`: what the European
  * Union asks, and nothing of what the country adds. `none`: we read no law of that place.
  */
-export function getLawCoverage(place: RequirementPlace): "none" | "ownLaws" | "unionOnly" {
-  const here = lawCards.filter(({ places }) => decidePlace(places, place) !== false);
+export function getLawCoverage(place: Place): "none" | "ownLaws" | "unionOnly" {
+  const here = lawCards.filter(({ places }) => holdsIn(places, place) !== "no");
 
   if (here.length === 0) {
     return "none";

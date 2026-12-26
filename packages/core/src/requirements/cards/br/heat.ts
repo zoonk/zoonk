@@ -83,7 +83,6 @@ export const brHeat: LawWithoutCourse = describeLaw({
       holds: [silent(NR_9)],
       id: "in-the-heat",
       lasts: [silent(NR_9)],
-      reaches: [{ does: ["heat"] }],
       starts: [silent(NR_9)],
       who: {
         en: "Whoever works in the heat, by an oven or under the sun",
@@ -119,4 +118,5 @@ export const brHeat: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que o calor do trabalho pode fazer mal: forno, fogão, lavanderia ou trabalho debaixo do sol.",
     },
   },
+  work: ["heat"],
 });

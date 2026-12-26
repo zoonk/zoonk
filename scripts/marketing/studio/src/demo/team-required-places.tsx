@@ -4,7 +4,7 @@ import { RequiredList } from "@/components/required/required-list";
 import { readWords } from "@/lib/read-words";
 import { getClock } from "@zoonk/core/requirements/clocks";
 import { getWayTaught } from "@zoonk/core/requirements/course-hours";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { findLawCard, findRequirement } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
@@ -39,7 +39,7 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       // Where the law leaves it to the company, this one asks for it every year.
       everyMonths: often === "companysChoice" ? YEAR : everyMonths,
       id: cardId,
-      isOrdered: card.basis === "law",
+      isLaw: card.basis === "law",
       isWaiting: false,
       monthsAtFirst,
       often: "says" as const,
@@ -49,20 +49,22 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
   };
 }
 
-function toReady(card: string): ListProps["laws"][number] {
+function toReady(cardId: string): ListProps["sections"][number]["laws"][number] {
+  const card = findRequirement(cardId);
+
+  if (!card) {
+    throw new Error(`No course on ${cardId}`);
+  }
+
   return {
-    cardId: card,
-    everyMonths: null,
-    groupId: "",
-    isOrdered: false,
-    isUnsure: false,
-    missing: [],
-    monthsAtFirst: null,
-    often: "companysChoice",
+    cardId,
+    isRead: true,
+    lessons: card.lessons.length,
+    name: card.name,
+    rounds: [],
     startsOn: null,
-    taught: "here",
-    textId: null,
     trainingId: null,
+    who: card.who.words,
   };
 }
 
@@ -100,12 +102,12 @@ function RequiredPlace({
       <RequiredList
         company={ADDRESS}
         loose={[]}
-        laws={ready.map((card) => toReady(card))}
         next={{
           day: DAY,
           isLate: false,
           people: Math.max(...laws.map(({ all, done }) => all - done)),
         }}
+        sections={[{ about: { kind: "everybody" }, laws: ready.map((card) => toReady(card)) }]}
         sent={0}
         today={TODAY}
         trainings={laws.map((law) => {

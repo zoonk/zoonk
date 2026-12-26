@@ -1,13 +1,11 @@
 import { z } from "zod";
-import { type Clock } from "../../requirements/clocks";
 
-/**
- * What stands behind how often a law's training comes around. Only `silent` is a law that says nothing: `notRead`
- * is us not knowing, and no screen may show one for the other.
- */
-export const oftenSchema = z.enum([
-  "companysChoice",
-  "notRead",
-  "says",
-  "silent",
-]) satisfies z.ZodType<Clock["often"]>;
+/** `undecided`: it turns on which of the law's schedules is the company's, and nobody said. */
+const oftenSchema = z.enum(["companysChoice", "notRead", "says", "silent", "undecided"]);
+
+export const roundSchema = z.object({
+  everyMonths: z.int().nullable(),
+  /** Until the second time, where the law sets another number for it. */
+  monthsAtFirst: z.int().nullable(),
+  often: oftenSchema,
+});

@@ -183,4 +183,5 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       pt: "Todo serviço de saúde: clínicas, consultórios, laboratórios, hospitais. As regras do lixo valem também para veterinários, farmácias, salões de beleza, estúdios de tatuagem e atendimento em casa. Produtos químicos, quimioterapia e manutenção têm treinamento próprio.",
     },
   },
+  work: ["healthCare"],
 });

@@ -47,7 +47,6 @@ function describeGroup(
       { from: TABLE, kind: "says", minutes: hours * HOUR, round: "first" },
       { from: TABLE, kind: "says", minutes: YEARLY_HOURS * HOUR, round: "again" },
     ],
-    reaches: [{ does: ["confinedSpaces"] }],
     starts: [
       {
         from: [source("anexo III, quadro 1, eventual")],
@@ -176,4 +175,5 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que alguém entra num lugar que não foi feito para ficar, difícil de entrar e sair, com ar que pode ser perigoso ou material que pode soterrar ou afogar: tanque, silo, bueiro. A equipe de resgate tem horas próprias.",
     },
   },
+  work: ["confinedSpaces"],
 });

@@ -25,7 +25,6 @@ const shared = {
     },
   ],
   holds: [silent(NR_20, NR_1)],
-  reaches: [{ does: ["fuel"], is: { keepsMuchFuel: true } }],
   starts: NR_TRAINING_STARTS,
 } satisfies Partial<LawGroup>;
 
@@ -50,7 +49,7 @@ const UPDATE = {
 } satisfies LawGroup["lasts"][number];
 
 /** Classes II and III have a course and a term for each job, which nobody asks a company about: the table says them. */
-const LARGER = { is: { bigFuelSite: true } };
+const LARGER = { schedules: ["larger"] };
 
 export const FUEL_GROUPS: LawGroup[] = [
   {

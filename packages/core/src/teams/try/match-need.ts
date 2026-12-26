@@ -1,8 +1,8 @@
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { decideReach } from "../../requirements/applies-to";
-import { listNearSubjects } from "../../requirements/company-laws";
+import { listNearSubjects } from "../../requirements/laws-here";
 import { type LawCard, type RequirementPlace } from "../../requirements/requirement-contract";
 import { hasLessons, lawCards } from "../../requirements/requirements";
+import { holdsIn } from "../../requirements/where";
 import { isTheirOwn, listLawSubjects, toPlainWords } from "../library/law-words";
 
 export type VisitorPlace = Pick<RequirementPlace, "city" | "country" | "region">;
@@ -44,13 +44,13 @@ const TALKS: readonly (readonly [readyId: string, said: RegExp])[] = [
   ],
 ];
 
-const REACHES = { maybe: 1, no: 2, yes: 0 } as const;
+const RANKS = { maybe: 1, no: 2, yes: 0 } as const;
 
 /** In a country whose states have laws of their own, a visitor whose state we don't know may be in any. */
 function rankIn(place: VisitorPlace, card: LawCard): number {
   return !place.region && card.places.some(({ country }) => country === place.country)
-    ? REACHES.maybe
-    : REACHES[decideReach(card, { place }).reaches];
+    ? RANKS.maybe
+    : RANKS[holdsIn(card.places, place)];
 }
 
 function speaks(card: LawCard, locale: SupportedLocale): boolean {
@@ -112,9 +112,7 @@ export function matchNeed(asked: Asked): Matched | null {
     .flatMap(
       (subject) =>
         pickCard(
-          lawCards.filter(
-            (one) => one.subject === subject && rankIn(asked.place, one) < REACHES.no,
-          ),
+          lawCards.filter((one) => one.subject === subject && rankIn(asked.place, one) < RANKS.no),
           asked,
         ) ?? [],
     );
@@ -124,6 +122,6 @@ export function matchNeed(asked: Asked): Matched | null {
 
 export function listLawsIn({ locale, place }: Omit<Asked, "need">) {
   return lawCards
-    .filter((card) => hasLessons(card) && rankIn(place, card) < REACHES.no)
+    .filter((card) => hasLessons(card) && rankIn(place, card) < RANKS.no)
     .map(({ id, name }) => ({ cardId: id, title: name[locale] ?? name.en }));
 }

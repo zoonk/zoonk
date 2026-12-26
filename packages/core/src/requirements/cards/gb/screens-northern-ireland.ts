@@ -72,7 +72,6 @@ export const gbScreensNorthernIreland: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "screen-user",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["office", "callCenter", "dailyScreens"] }],
       starts: [
         {
           from: [regulation("8(2)")],
@@ -102,4 +101,5 @@ export const gbScreensNorthernIreland: LawWithoutCourse = describeLaw({
       en: "Every company in Northern Ireland whose people use screens as a big part of their job, at a desk or at home. A till doesn’t count, nor a laptop used now and then.",
     },
   },
+  work: ["callCenter", "office", "screens"],
 });

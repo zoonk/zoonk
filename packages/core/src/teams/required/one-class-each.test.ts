@@ -2,9 +2,9 @@ import { type Filter, asc, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
+import { addLaw } from "./add-law";
 import { readRequired } from "./read-required";
 import { recordTaught } from "./record-taught";
-import { setUpLaws } from "./set-up-laws";
 
 const HOSPITAL = "us-health-violence-california";
 const CLASS = { at: "Fresno", by: "Dana Reyes", day: "2026-04-07" };
@@ -19,19 +19,9 @@ describe("somebody in two of the groups a law names", () => {
 
     await world.db
       .update(tables.teamsCompanies)
-      .set({
-        country: "US",
-        lawFacts: { is: { hospitalOrHomeCare: "some" } },
-        region: "CA",
-        work: ["healthCare", "retail"],
-      });
+      .set({ country: "US", region: "CA", work: ["healthCare", "retail"] });
 
-    const { trainings } = await get(world, {
-      capability: setUpLaws,
-      sent: { cardIds: [HOSPITAL] },
-    });
-
-    trainingId = trainings[0]?.id ?? "";
+    ({ id: trainingId } = await get(world, { capability: addLaw, sent: { cardId: HOSPITAL } }));
   });
 
   const teach = (sent: { day?: string; lawGroups: string[] }) =>

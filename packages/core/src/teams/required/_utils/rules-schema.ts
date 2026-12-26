@@ -20,5 +20,6 @@ export const rulesSchema = z.object({
   keepFor: placesSchema,
   keeps: placesSchema,
   online: placesSchema,
+  place: z.object({ country: z.string(), region: z.string().optional() }),
   texts: z.array(z.string()),
 }) satisfies z.ZodType<LawRules>;

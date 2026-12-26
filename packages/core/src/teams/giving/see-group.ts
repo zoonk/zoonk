@@ -12,6 +12,7 @@ const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const givenSchema = z.object({
   dueInDays: z.int().nullable(),
+  dueInMonths: z.int().nullable(),
   dueOn: z.date().nullable(),
   everyMonths: z.int().nullable(),
   forEveryone: z.boolean(),
@@ -53,7 +54,12 @@ export const seeGroup = defineTeamsRead({
         },
       }),
       db.query.teamsAssignments.findMany({
-        orderBy: (row) => [asc(row.dueInDays), asc(row.createdAt), asc(row.id)],
+        orderBy: (row) => [
+          asc(row.dueInDays),
+          asc(row.dueInMonths),
+          asc(row.createdAt),
+          asc(row.id),
+        ],
         where: {
           OR: [{ forEveryone: true }, { targets: { groupId } }],
           kind: { ne: "news" },

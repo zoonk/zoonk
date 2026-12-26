@@ -41,7 +41,6 @@ export const usSafetyCommitteesNewYork: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "members",
       lasts: [silent(NY_SAFETY_COMMITTEES)],
-      reaches: [{ count: { min: 10, of: "inState" }, is: { hasSafetyCommittee: true } }],
       starts: [silent(NY_SAFETY_COMMITTEES)],
       who: {
         en: "Members of the safety committee, when they want to go",
@@ -64,6 +63,14 @@ export const usSafetyCommitteesNewYork: LawWithoutCourse = describeLaw({
     from: [
       { article: "1(a)", text: NY_SAFETY_COMMITTEES.id },
       { article: "(5)", text: NY_SAFETY_COMMITTEES.id },
+    ],
+    line: [
+      {
+        words: {
+          en: "From 10 people in New York, where they set up a safety committee",
+          es: "Desde 10 personas en Nueva York, donde formaron un comité de seguridad",
+        },
+      },
     ],
     words: {
       en: "Companies with 10 people or more in New York whose people set up a safety committee. You let its members go to a training, and nobody else has to take one.",

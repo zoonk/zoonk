@@ -182,3 +182,40 @@ test("a law's course asks who gets it first, and then what it needs from the com
   await expect(page.getByText("0 of 2 people")).toBeVisible();
   await expect(sheet.getByRole("textbox", { name: "Link" })).toHaveValue(/\/j\//u);
 });
+
+test("a company finds the laws of its place by what its people do, and says later which dates are its own", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+  const shops = "Violence in shops, New York";
+
+  await page.goto(`/c/${address}/required/laws`);
+
+  await expect(page.getByRole("heading", { name: "Training laws in New York" })).toBeVisible();
+  await expect(page.getByRole("link", { name: shops })).toBeHidden();
+
+  await page.getByRole("button", { name: "What do your people do?" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Shops" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByRole("heading", { name: "Shops" })).toBeVisible();
+
+  await page.getByRole("button", { name: `Add ${shops}` }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
+  await page.getByRole("link", { name: `${shops} ` }).click();
+  await page.getByRole("button", { name: "Which is yours?" }).click();
+
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "50 or more people in shops" })
+    .click();
+
+  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
+  await expect(page.getByText("every 2 years", { exact: true })).toBeHidden();
+
+  await page.reload();
+
+  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
+});

@@ -100,7 +100,6 @@ export const gbDataProtection: Requirement = {
       holds: [silent(UK_GDPR)],
       id: "them",
       lasts: [silent(UK_GDPR)],
-      reaches: [],
       starts: [silent(UK_GDPR)],
       who: { en: "Whoever works with personal data" },
     },

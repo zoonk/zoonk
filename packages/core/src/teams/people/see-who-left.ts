@@ -8,6 +8,7 @@ import { systemDb } from "../access/system-db";
 import { isOnMonthAlone } from "../path/_utils/in-a-month";
 import { readKeptRecords } from "../proof/_utils/kept-records";
 import { getProofFile } from "../proof/_utils/proof-file";
+import { UNKNOWN_DAYS } from "../work/_utils/kept-for";
 import { findWhoLeft } from "./_utils/find-who-left";
 import { readToday } from "./_utils/read-today";
 import { findWhoIsGone } from "./forget-who-left";
@@ -33,6 +34,10 @@ async function readOtherWorks(
 }
 
 /** Whoever left, and all the company has of what they learned there, until it deletes it. */
+const staysSchema = z
+  .object({ until: z.date().nullable(), waitsFor: z.enum(UNKNOWN_DAYS).nullable() })
+  .nullable();
+
 export const seeWhoLeft = defineTeamsRead({
   input: z.strictObject({ personId: uuidSchema() }),
   name: "seeWhoLeft",
@@ -53,12 +58,12 @@ export const seeWhoLeft = defineTeamsRead({
     name: z.string(),
     records: z.array(
       z.object({
-        /** The last day a law may still ask for it, which it can't be deleted before. */
-        askedUntil: z.date().nullable(),
         code: z.string().nullable(),
         doneOn: z.date(),
         hasFile: z.boolean(),
         id: uuidSchema(),
+        /** A law may still ask for it, until a day or until one nobody told us, so it can't be deleted. */
+        stays: staysSchema,
         title: z.string(),
       }),
     ),
@@ -95,12 +100,12 @@ export const seeWhoLeft = defineTeamsRead({
       id: person.id,
       leftOn,
       name: person.name,
-      records: records.map(({ askedUntil, proof }) => ({
-        askedUntil,
+      records: records.map(({ proof, stays }) => ({
         code: proof.source === "here" || proof.source === "inPerson" ? proof.code : null,
         doneOn: proof.doneOn,
         hasFile: getProofFile(proof) !== null,
         id: proof.id,
+        stays,
         title: proof.title,
       })),
       today,

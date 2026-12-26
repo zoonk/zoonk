@@ -1,4 +1,4 @@
-import { type LawCard, type RequirementCondition } from "../requirement-contract";
+import { type LawCard } from "../requirement-contract";
 
 type Unit = "day" | "hour" | "minute" | "month";
 
@@ -271,38 +271,37 @@ export function listUnquotedAmounts(card: LawCard): string[] {
   );
 }
 
-/** "Fewer than 50" is at most 49, and "more than 10" is 11 or more. */
-function listUnquotedIn({ count }: RequirementCondition, quote: string): number[] {
-  const numbers = listNumbers(quote);
+type Line = { claim: Pick<Claim, "from">; words: string };
+
+/** Whom a law is for, and the conditions beside its lines. */
+function listConditions(card: LawCard): Line[] {
+  const { asks, changes = [], schedules = [], who } = card;
+  const groups = card.groups.flatMap(({ from }) => from);
 
   return [
-    ...(count?.min !== undefined && !numbers.has(count.min) && !numbers.has(count.min - 1)
-      ? [count.min]
-      : []),
-    ...(count?.max !== undefined && !numbers.has(count.max) && !numbers.has(count.max + 1)
-      ? [count.max]
-      : []),
+    ...(who.line ?? []).map(({ words }) => ({
+      claim: {
+        from: [...who.from, ...groups, ...(card.orderedFor ?? []).flatMap(({ from }) => from)],
+      },
+      words: words.en,
+    })),
+    ...[...(who.cities ?? []), ...(who.leavesOut ?? []), ...schedules].map((clause) => ({
+      claim: clause,
+      words: clause.words.en,
+    })),
+    ...[...asks, ...changes, ...card.groups.flatMap(({ first, lasts }) => [...first, ...lasts])]
+      .filter((clause) => "when" in clause && clause.when !== undefined)
+      .map((clause) => ({
+        claim: "from" in clause ? clause : {},
+        words: "when" in clause ? (clause.when?.en ?? "") : "",
+      })),
   ];
 }
 
-/** Every number of people a card counts that the words it cites don't have. */
-export function listUnquotedCounts(card: LawCard): string[] {
-  const ofExceptions = (card.who.except ?? []).flatMap((clause) =>
-    listUnquotedIn(clause.for, quoteOf(card, clause)),
-  );
-
-  const reached = card.groups.flatMap((group) =>
-    group.reaches.flatMap((condition) =>
-      listUnquotedIn(condition, `${quoteOf(card, group)} ${quoteOf(card, card.who)}`),
-    ),
-  );
-
-  return [...ofExceptions, ...reached].map((count) => `counts ${count} people`);
-}
-
-/** Digits in our own words, such as "up to 4 hours". */
+/** Digits in our own words, such as "up to 4 hours". "Fewer than 50" is at most 49, and "more than 10" is from 11. */
 export function listUnquotedDigits(card: LawCard): string[] {
-  const lines = [
+  const lines: Line[] = [
+    ...listConditions(card),
     ...card.asks.map((ask) => ({ claim: ask, words: ask.words.en })),
     ...[
       ...card.before,
@@ -323,10 +322,12 @@ export function listUnquotedDigits(card: LawCard): string[] {
       `${quoteOf(card, claim)} ${(claim.from ?? []).map(({ article }) => article).join(" ")}`,
     );
 
-    const said = [...words.replaceAll(/(?<=\d),(?=\d{3})/gu, "").matchAll(/\d+/gu)].map(
+    const said = [...words.replaceAll(/(?<=\d),(?=\d{3})/gu, "").matchAll(/(?<!NIS)\d+/gu)].map(
       ([digits]) => Number(digits),
     );
 
-    return said.filter((count) => !quoted.has(count)).map((count) => `“${words}”: ${count}`);
+    return said
+      .filter((count) => ![count - 1, count, count + 1].some((near) => quoted.has(near)))
+      .map((count) => `“${words}”: ${count}`);
   });
 }

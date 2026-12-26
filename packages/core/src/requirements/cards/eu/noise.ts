@@ -176,7 +176,6 @@ export const euNoise: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_NOISE), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["loudNoise"] }],
       starts: [GERMANY_STARTS, NOT_READ],
       who: {
         de: "Wer im Lärm arbeitet: ab 80 Dezibel am Tag oder bei plötzlichen Spitzen ab 135",
@@ -199,7 +198,6 @@ export const euNoise: LawWithoutCourse = describeLaw({
         { ...silent(GERMANY_NOISE), for: GERMANY },
         NOT_READ,
       ],
-      reaches: [{ does: ["vibration"] }],
       starts: [GERMANY_STARTS, NOT_READ],
       who: {
         de: "Wer mit Werkzeugen oder Fahrzeugen arbeitet, die stark vibrieren, wo eure Bewertung eine Gefahr findet",
@@ -267,4 +265,5 @@ export const euNoise: LawWithoutCourse = describeLaw({
       pt: "Todas as empresas onde o dia de trabalho é ruidoso ou alguém trabalha com coisas que vibram, também bares com música. Uma medição, ou um especialista, diz se os níveis são atingidos.",
     },
   },
+  work: ["machines", "noise"],
 });

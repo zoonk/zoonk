@@ -14,7 +14,7 @@ const DONE = new Date("2026-04-08");
 /** One more than a page. */
 const MANY = 51;
 
-/** Paula left with a course, a law's record with its photo, a practice and a language. */
+/** Paula left with a course, a law's records, a practice and a language. */
 async function leaveRecords(world: TeamsWorld): Promise<{ personId: string }> {
   const { db, organizationId, people, refunds } = world;
   const { id: personId } = people.former;
@@ -23,6 +23,8 @@ async function leaveRecords(world: TeamsWorld): Promise<{ personId: string }> {
   await db.insert(tables.teamsProofs).values([
     { ...record, code: randomUUID(), keepUntil: FAR, title: "Forklifts" },
     { ...record, code: randomUUID(), fileUrl: sheetOf(organizationId), title: "First aid" },
+    // Its law counts from a signature, and nobody told us the day of it.
+    { ...record, cardId: "us-health-privacy-texas", code: randomUUID(), title: "Health data" },
   ]);
 
   const given = await db

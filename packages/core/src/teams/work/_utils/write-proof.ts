@@ -6,17 +6,17 @@ import {
   foundRow,
   tables,
 } from "@zoonk/db";
-import { MONTHS_PER_YEAR, addDays, addMonths } from "@zoonk/utils/calendar-day";
+import { earliest } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
-import { type RequirementFacts } from "../../../requirements/applies-to";
-import { listSaid } from "../../../requirements/claims";
-import { getClock } from "../../../requirements/clocks";
+import { findRoundEnd, getClock } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
+import { type LawReader } from "../../../requirements/where";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { keepText } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
+import { getKeptFor } from "./kept-for";
 import { countSeconds, leastSeconds } from "./list-needs";
 import { WITH_ITS_RULES } from "./open-works";
 
@@ -28,44 +28,27 @@ export function readFinished(db: SystemDb, workId: string) {
     .then((row) => row ?? null);
 }
 
-type Law = { card: LawCard | null; facts: RequirementFacts };
+type Law = { card: LawCard | null; reader: LawReader };
 
-function validUntil({
+/** Counted from the day they did it. While nobody said which of a law's schedules is the company's, there's none. */
+function findEnd({
   assignment,
   card,
   doneOn,
-  facts,
   isFirstTime,
-}: Law & Pick<Finished, "assignment" | "doneOn"> & { isFirstTime: boolean }): Date | null {
-  const clock = card && getClock(card, facts);
+  reader,
+}: Law & Pick<Finished, "assignment"> & { doneOn: Date; isFirstTime: boolean }): Date | null {
+  const clock = card && getClock(card, reader);
+  const season = clock?.season ?? null;
   const byLaw = (isFirstTime ? clock?.monthsAtFirst : null) ?? clock?.everyMonths ?? null;
 
-  const months = [byLaw, assignment.everyMonths].filter((some) => some !== null);
+  const ends = [byLaw, assignment.everyMonths]
+    .filter((months) => months !== null)
+    .map((months) =>
+      findRoundEnd(doneOn, { months, season: months === clock?.everyMonths ? season : null }),
+    );
 
-  return doneOn && months.length > 0 ? addMonths(doneOn, Math.min(...months)) : null;
-}
-
-type Kept = { doneOn: Date; until: Date | null };
-
-/**
- * The longest a law may want any part of it kept, counting whatever the company didn't rule out. `leftOn` is the
- * person's last day, for a law that counts from it. Null: no law we know asks, and it goes with the person.
- */
-export function getKeepUntil({
-  card,
-  doneOn,
-  facts,
-  leftOn = null,
-  until,
-}: Kept & Law & { leftOn?: Date | null }): Date | null {
-  const last = leftOn ?? doneOn;
-  const starts = { event: last, expiry: until ?? doneOn, leaving: last, training: doneOn };
-
-  const days = listSaid(card?.proof.keepFor ?? [], facts).map(({ after, days: more = 0, years }) =>
-    addDays(addMonths(starts[after], years * MONTHS_PER_YEAR), more),
-  );
-
-  return days.length > 0 ? new Date(Math.max(...days.map(Number))) : null;
+  return ends.length > 0 ? earliest(...ends) : null;
 }
 
 /** What a law's card said that day, since a card has no version. Returns its hash. */
@@ -83,10 +66,10 @@ export async function writeProof(
   tx: TransactionClient,
   {
     card,
-    facts,
     isFirstTime,
     organizationId,
     parts,
+    reader,
     withoutPractice,
     work,
   }: Law & {
@@ -104,8 +87,9 @@ export async function writeProof(
   }
 
   const db = systemDb(tx, organizationId);
-  const until = validUntil({ assignment: work.assignment, card, doneOn, facts, isFirstTime });
-  const least = leastSeconds({ card, facts, isFirstTime });
+  const { assignment } = work;
+  const validUntil = findEnd({ assignment, card, doneOn, isFirstTime, reader });
+  const least = leastSeconds({ card, isFirstTime, reader });
   const signature = signatureSchema.safeParse(work.signature).data;
   const cardHash = card && (await keepCard(db, card));
   const isInPerson = parts.length === 0 && work.taughtOn !== null;
@@ -118,7 +102,7 @@ export async function writeProof(
       code: createRandomCode(CERTIFICATE_CODE_LENGTH),
       doneOn,
       fileUrl: signature?.sheet?.fileUrl,
-      keepUntil: getKeepUntil({ card, doneOn, facts, until }),
+      keepUntil: getKeptFor({ card, doneOn, place: reader.place, validUntil }).until,
       language: work.language,
       lawFields: (card && training.companyFacts) ?? undefined,
       lawGroup: work.lawGroup,
@@ -144,7 +128,7 @@ export async function writeProof(
       title: training.title,
       trainingId: training.id,
       trainingVersion: work.trainingVersion,
-      validUntil: until,
+      validUntil,
       withoutPractice,
       workId: work.id,
     })

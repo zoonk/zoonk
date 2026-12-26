@@ -25,7 +25,6 @@ export const frFairHiring: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "them",
       lasts: [NOT_READ],
-      reaches: [{ does: ["recruitsForOthers"] }, { count: { min: 300, of: "company" } }],
       starts: [NOT_READ],
       who: { en: "Employees whose job includes hiring", fr: "Les salariés chargés de recruter" },
     },
@@ -40,6 +39,14 @@ export const frFairHiring: LawWithoutCourse = describeLaw({
   texts: [FRANCE_FAIR_HIRING],
   who: {
     from: source,
+    line: [
+      {
+        words: {
+          en: "From 300 people, and recruiting companies of any size",
+          fr: "À partir de 300 personnes, et les cabinets de recrutement de toute taille",
+        },
+      },
+    ],
     words: {
       en: "Companies in France with 300 employees or more, and companies that specialize in recruiting, of any size.",
       fr: "Les entreprises d’au moins 300 salariés, et celles qui sont spécialisées dans le recrutement, quelle que soit leur taille.",

@@ -87,7 +87,6 @@ export const usForklifts: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "drivers",
       lasts: [silent(OSHA_TRUCKS)],
-      reaches: [{ does: ["forklifts"] }],
       starts: [
         {
           from: [{ article: "(l)(4)(ii)(A) to (C)", text: OSHA_TRUCKS.id }],
@@ -146,4 +145,5 @@ export const usForklifts: LawWithoutCourse = describeLaw({
       es: "Toda empresa donde alguien maneja un montacargas u otro vehículo con motor que mueve mercancía. Los estados con su propio programa de seguridad pueden pedir más.",
     },
   },
+  work: ["forklifts"],
 });

@@ -2,113 +2,18 @@ import { type TeamsTraining, eq, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
-import { findLawCard, lawCards } from "../../requirements/requirements";
-import { type CompanyDb } from "../access/company-db";
+import { NEEDS } from "../../requirements/requirement-contract";
+import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { type Counts } from "../access/open-door";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { keepText } from "../work/texts";
-import { getWayHere } from "./_utils/way-taught";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
-import { readPlacedCompany, toRequirementFacts } from "./law-facts";
-import { findOurTrainings } from "./our-trainings";
-import { toLawState, toLawTraining } from "./to-law-training";
 
 const MAX_POLICY = 60_000;
 const MAX_TITLE = 200;
-
-async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void> {
-  const retired = await db.query.teamsTrainings.findMany({
-    where: { cardId: { in: cards.map(({ id }) => id) }, state: "retired" },
-  });
-
-  await Promise.all(
-    retired.map(async (training) => {
-      const card = cards.find(({ id }) => id === training.cardId);
-
-      return (
-        card &&
-        db
-          .update(tables.teamsTrainings)
-          .set({ state: toLawState(card, training) })
-          .where(eq(tables.teamsTrainings.id, training.id))
-      );
-    }),
-  );
-}
-
-/**
- * Each one follows ours. Of a course we haven't finished writing the company records who took it another way,
- * until it's there. One that's on its list already stays as it is.
- */
-export const setUpLaws = defineTeamsChange({
-  input: z.strictObject({ cardIds: z.array(z.string()).min(1).max(lawCards.length) }),
-  name: "setUpLaws",
-  needs: "runs",
-  output: z.object({
-    trainings: z.array(
-      z.object({
-        cardId: z.string(),
-        id: uuidSchema(),
-        isReady: z.boolean(),
-        isTaughtHere: z.boolean(),
-      }),
-    ),
-  }),
-  reach: "company",
-  run: async ({ db, tx }, { cardIds }) => {
-    const cards = [...new Set(cardIds)].map((id) => findLawCard(id));
-    const known = cards.filter((card) => card !== null);
-
-    if (known.length < cards.length) {
-      return notThere();
-    }
-
-    const [company, ours] = await Promise.all([readPlacedCompany(db), findOurTrainings(tx)]);
-
-    const facts = toRequirementFacts(company);
-
-    const made =
-      known.length === 0
-        ? []
-        : await db
-            .insert(tables.teamsTrainings)
-            .values(known.map((card) => toLawTraining(card, { company, ours: ours.get(card.id) })))
-            .onConflictDoNothing()
-            .returning();
-
-    await bringBack(db, known);
-
-    const trainings = await db.query.teamsTrainings.findMany({
-      where: { cardId: { in: known.map(({ id }) => id) } },
-    });
-
-    return {
-      after: { cardIds: made.flatMap(({ cardId }) => cardId ?? []) },
-      before: null,
-      output: {
-        trainings: trainings.flatMap(({ cardId, id, state }) => {
-          const card = known.find((one) => one.id === cardId);
-
-          return card
-            ? [
-                {
-                  cardId: card.id,
-                  id,
-                  isReady: state === "ready",
-                  isTaughtHere: getWayHere(card, { facts, ours }) === "here",
-                },
-              ]
-            : [];
-        }),
-      },
-    };
-  },
-  tool: false,
-});
 
 async function checkAnswerers(
   db: Counts<"teamsPeople">,

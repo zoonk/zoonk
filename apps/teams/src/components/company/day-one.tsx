@@ -2,6 +2,7 @@ import { NowCard, NowTitle } from "@/components/given/now-card";
 import { PlanWaitsRow } from "@/components/people/plan-waits-row";
 import { type Offer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getLawsTitle } from "@/lib/required-words";
 import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { type getDayOne, isForChat } from "@/lib/today-reads";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
@@ -130,7 +131,7 @@ async function readNow({
 type Row = { end?: string; icon: LucideIcon; label: string; path: string };
 
 async function readRows({ course, hasLaws, laws, need, others, situation }: Day) {
-  const t = await getExtracted();
+  const [t, lawsTitle] = await Promise.all([getExtracted(), getLawsTitle()]);
 
   const rows: (Row | false)[] = [
     others.total === 0 &&
@@ -144,13 +145,15 @@ async function readRows({ course, hasLaws, laws, need, others, situation }: Day)
       label: t("Any subject, from Excel to English"),
       path: "/courses",
     },
-    !hasLaws &&
-      laws > 0 && {
-        end: t("{count, plural, one {# course} other {# courses}}", { count: laws }),
-        icon: ShieldCheckIcon,
-        label: t("Required training, ready to give"),
-        path: "/required/library",
-      },
+    !hasLaws && {
+      end:
+        laws > 0
+          ? t("{count, plural, one {# course} other {# courses}}", { count: laws })
+          : undefined,
+      icon: ShieldCheckIcon,
+      label: lawsTitle,
+      path: "/required/laws",
+    },
     !situation && {
       icon: MessagesSquareIcon,
       label: t("Hard conversations to practice"),

@@ -1,3 +1,4 @@
+import { findCommonText } from "@/lib/laws";
 import { readWords } from "@/lib/read-words";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type readSheets } from "@zoonk/core/teams/required/read-sheets";
@@ -80,7 +81,7 @@ function SheetToSign({ sheet, ...training }: { sheet: Sheet } & Omit<Sheets, "sh
     <article className="border-border flex min-h-[70vh] break-after-page flex-col gap-8 rounded-3xl border p-7 sm:p-12 print:min-h-dvh print:border-0 print:p-0">
       <header className="flex items-baseline justify-between gap-6">
         <span className="font-semibold">{company}</span>
-        <span className="text-muted-foreground text-xs">{card?.texts[0]?.name}</span>
+        <span className="text-muted-foreground text-xs">{card && findCommonText(card)?.name}</span>
       </header>
       <div className="flex flex-col gap-2">
         <h2 className="text-3xl font-semibold tracking-[-0.03em]">{sheet.name}</h2>
