@@ -11,6 +11,7 @@ import { failCard } from "../_test-utils/fail-card";
 import { startPaying } from "../_test-utils/paying-team";
 import { signedInAs } from "../_test-utils/sign-in";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
+import { inviteNewEmails } from "../joining/_utils/invite-new-email";
 import { readInvitation, sendNewInvitation } from "../joining/invitation";
 import { NO_INVITATION, digestToken } from "../joining/tokens";
 import { pickLanguage } from "../people/pick-language";
@@ -327,12 +328,21 @@ describe("messages of a company", () => {
       status: "old",
     });
 
-    // At an email put right since, whoever holds the old one gets nothing.
+    // Whoever holds one that went to a wrong email gets nothing, also once the right one was invited.
     await world.db
       .update(tables.teamsPeople)
       .set({ ...NO_INVITATION, email: "marcus.right@finch.example" })
       .where(eq(tables.teamsPeople.id, marcus.id));
 
+    await db.transaction((tx) =>
+      inviteNewEmails(tx, {
+        about: "email",
+        organizationId: world.organizationId,
+        personIds: [marcus.id],
+      }),
+    );
+
+    await expect(leave(new Date("2099-01-05T15:00:00Z"))).resolves.toHaveLength(1);
     await expect(openLink(first)).resolves.toStrictEqual({ status: "ended" });
     await expect(askForAnother(first)).resolves.toBe(false);
   });

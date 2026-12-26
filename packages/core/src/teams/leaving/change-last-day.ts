@@ -10,6 +10,7 @@ import { findStillHere, findToChange } from "../people/_utils/find-to-change";
 import { hasOtherOwner } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { hasInvitedToday } from "../people/invite-again";
+import { tellOnLastDay } from "./left-message";
 
 /**
  * They go on until then, with a page of what goes with them. The company's morning ends their stay once it
@@ -26,7 +27,7 @@ export const changeLastDay = defineTeamsChange({
   run: async ({ actor, db, now, tx }, { day, personId }) => {
     const person = await findToChange(db, { actor, personId });
 
-    const { today } = await readToday(db, now);
+    const { timeZone, today } = await readToday(db, now);
     const leavesOn = day ? new Date(day) : null;
 
     if (leavesOn && leavesOn < today) {
@@ -45,6 +46,10 @@ export const changeLastDay = defineTeamsChange({
       .update(tables.teamsPeople)
       .set({ leavesOn })
       .where(eq(tables.teamsPeople.id, personId));
+
+    if (leavesOn && person.userId) {
+      await tellOnLastDay(tx, { leavesOn, now, personId, timeZone });
+    }
 
     return {
       aboutId: personId,

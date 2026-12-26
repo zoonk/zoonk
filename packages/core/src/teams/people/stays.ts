@@ -5,6 +5,7 @@ import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
+import { tellWhoLeft } from "../leaving/left-message";
 import { FIRST_DAY_CAME, oweMessages } from "../messages/owe-message";
 import { giveMissing } from "../work/give-missing";
 import { findWhoHolds } from "./_utils/find-who-holds";
@@ -372,6 +373,9 @@ export async function endStays(
   const toDay = setAhead && setAhead < today ? toUTCMidnight(setAhead) : today;
   const leftOn = saidLate && saidLate < toDay ? toUTCMidnight(saidLate) : toDay;
   const holders = await findWhoHolds(db, ids);
+
+  // Of a last day somebody set, they heard that morning.
+  await (setAhead ? null : tellWhoLeft(tx, { now, people }));
 
   // Closed first, so nothing is handed to somebody leaving in the same write.
   await closeStays(db, { leftOn, personIds: ids, toDay });

@@ -1257,6 +1257,7 @@
     "./teams/languages/write-language": "./src/teams/languages/write-language.ts",
     "./teams/leaving/change-last-day": "./src/teams/leaving/change-last-day.ts",
     "./teams/leaving/see-leaving": "./src/teams/leaving/see-leaving.ts",
+    "./teams/leaving/see-left": "./src/teams/leaving/see-left.ts",
     "./teams/lessons/answer-given": "./src/teams/lessons/answer-given.ts",
     "./teams/lessons/ask-help": "./src/teams/lessons/ask-help.ts",
     "./teams/lessons/count-alone": "./src/teams/lessons/count-alone.ts",

@@ -1,7 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ListedAt } from "@/components/company/already-open";
 import { StepPage } from "@/components/steps/step-page";
-import { NEXT_PARAM, getPathNext, getWaitingPath } from "@/lib/company-paths";
+import { NEXT_PARAM, getLeftPath, getPathNext, getWaitingPath } from "@/lib/company-paths";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { findDoor } from "@zoonk/core/teams/joining/find-door";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -41,6 +41,10 @@ async function Door({ params, searchParams }: Props) {
 
   if (!door) {
     notFound();
+  }
+
+  if (door.status === "left") {
+    return redirect({ href: getLeftPath(address), locale });
   }
 
   return door.status === "waits" ? (

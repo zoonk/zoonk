@@ -59,3 +59,14 @@ export async function findCompaniesThatListed(
 
   return people.map(({ company, organizationId }) => ({ ...company, organizationId }));
 }
+
+/** Where they are now, or were: nobody asks to join what's theirs. */
+export async function findTheirs(client: TransactionClient, userId: string): Promise<Set<string>> {
+  const people = await everyCompanyDb(client).query.teamsPeople.findMany({
+    columns: { id: true },
+    where: { approvedAt: { isNotNull: true }, userId },
+    with: { company: { columns: { address: true } } },
+  });
+
+  return new Set(people.map(({ company }) => company.address));
+}

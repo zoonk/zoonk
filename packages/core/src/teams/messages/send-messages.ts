@@ -25,6 +25,9 @@ const MOST_AT_ONCE = 5000;
 const RETRY_MINUTES = 15;
 const GIVE_UP_DAYS = 3;
 
+/** The one message for whoever isn't there anymore. */
+const TO_LEAVERS = "left" satisfies TeamsMessageKind;
+
 export type TeamsEmail = {
   [Kind in TeamsMessageKind]: {
     company: { address: string; color: string | null; logo: string | null; name: string };
@@ -158,6 +161,10 @@ async function findTurn(
     return { notBefore: moment ?? new Date(now.getTime() + MS_PER_DAY), status: "wait" };
   }
 
+  if (kind === TO_LEAVERS) {
+    return { status: "send" };
+  }
+
   if (kind === "invite" && (await findNewerInvitation(client, { message, now }))) {
     return { status: "drop" };
   }
@@ -186,15 +193,18 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
     const { kind, organizationId } = message;
     const client = systemDb(tx, organizationId);
 
+    const isLeaving = kind === TO_LEAVERS;
+
     const [to, here] = await Promise.all([
-      findAddress(tx, person),
+      // Their mailbox at the company may close with their last day, and it's their account that opens the page.
+      findAddress(tx, isLeaving ? { ...person, email: null } : person),
       client.query.teamsPeople.findFirst({
         columns: { id: true },
         where: { id: person.id, leftOn: { isNull: true } },
       }),
     ]);
 
-    if (!here || person.company.closedAt || !to || !isKind(kind)) {
+    if ((!here && !isLeaving) || person.company.closedAt || !to || !isKind(kind)) {
       return drop(client, id);
     }
 

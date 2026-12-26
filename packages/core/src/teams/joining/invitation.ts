@@ -110,13 +110,12 @@ async function findOwn(token: string): Promise<Accepted | null> {
     : { companyId: person.organizationId, status: "waits" };
 }
 
-/** Whose it was, whatever ended it. Their email may have been put right since, and then it's nobody's. */
+/** Whose it was, whatever ended it. One that went to an email put right since is nobody's (`inviteNewEmails`). */
 async function findOld(client: TransactionClient, token: string) {
   const message = await everyCompanyDb(client).query.teamsMessages.findFirst({
     where: {
       inviteDigest: digestToken(token),
       person: {
-        OR: [{ inviteDigest: { isNotNull: true } }, { userId: { isNotNull: true } }],
         approvedAt: { isNotNull: true },
         company: { closedAt: { isNull: true } },
         leftOn: { isNull: true },

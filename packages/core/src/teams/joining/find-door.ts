@@ -2,6 +2,7 @@ import "server-only";
 import { db, foundRow } from "@zoonk/db";
 import { stillHere } from "../access/still-here";
 import { everyCompanyDb } from "../access/system-db";
+import { findLeft } from "../leaving/see-left";
 import { findCompaniesThatListed } from "./_utils/find-by-domain";
 import { readAccount } from "./_utils/read-account";
 
@@ -11,6 +12,8 @@ export type Door =
       company: { address: string; color: string | null; logo: string | null; name: string };
       status: "listed";
     }
+  /** They worked there, and what they finished is still theirs to save. */
+  | { status: "left" }
   /** Somebody has to say yes, or a day or a plan has to come. */
   | { companyId: string; status: "waits" };
 
@@ -51,5 +54,10 @@ export async function findDoor(address: string): Promise<Door | null> {
     return { company: { address, color: company.color, ...look }, status: "listed" };
   }
 
-  return mine ? { companyId: mine.organizationId, status: "waits" } : null;
+  if (mine) {
+    return { companyId: mine.organizationId, status: "waits" };
+  }
+
+  const left = await findLeft({ address, userId: account.id });
+  return left.length > 0 ? { status: "left" } : null;
 }

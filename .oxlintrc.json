@@ -687,6 +687,7 @@
         "packages/core/src/teams/lessons/finish-lesson.ts",
         "packages/core/src/teams/lessons/go-on-without.ts",
         "packages/core/src/teams/lessons/read-needs.ts",
+        "packages/core/src/teams/leaving/see-left.ts",
         "packages/core/src/teams/messages/message-facts.ts",
         "packages/core/src/teams/messages/owe-message.ts",
         "packages/core/src/teams/messages/send-messages.ts",
