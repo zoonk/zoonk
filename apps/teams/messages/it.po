@@ -1337,11 +1337,11 @@ msgstr "{count, plural, one {# persona, più chi si aggiungerà in seguito} othe
 #: src/components/billing/bill-lines.tsx
 #: src/components/billing/people-bill.tsx
 #: src/components/company/fact-rows.tsx
-#: src/components/people/people-found.tsx
+#: src/components/people/new-teams.tsx
 #: src/components/required/inspector-view.tsx
 #: src/components/required/law-fact-chips.tsx
 #: src/components/required/loose-records.tsx
-#: src/components/required/past-found.tsx
+#: src/components/required/past-kind.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/learned-weeks.tsx
 #: src/components/results/results.tsx
@@ -1368,7 +1368,7 @@ msgstr "{count, plural, one {# giorno dopo l’inizio} other {# giorni dopo l’
 
 #. A button. Marks every person of a list.
 #: src/components/approve/proposal.tsx
-#: src/components/required/who-was-there.tsx
+#: src/components/people/listed-people.tsx
 msgctxt "9pxiR4"
 msgid "Everybody"
 msgstr "Tutti"
@@ -3536,7 +3536,9 @@ msgid "After they start"
 msgstr "Dopo l’assunzione"
 
 #. Something with no day to be done by.
+#. Beside somebody a list says took a training, without the day.
 #: src/components/give/give-when.tsx
+#: src/components/required/past-kind.tsx
 msgctxt "065UXh"
 msgid "No date"
 msgstr "Nessuna data"
@@ -4740,6 +4742,7 @@ msgstr "Fai pratica"
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/returns-player.tsx
 #: src/components/people/message-ready.tsx
+#: src/components/people/person-picker.tsx
 #: src/components/practice/practice-end.tsx
 #: src/components/practice/practice-help.tsx
 #: src/components/required/after-room.tsx
@@ -4898,7 +4901,7 @@ msgstr "Quali team"
 #. Who at a company may do something.
 #. A button. Unmarks every person of a list.
 #: src/components/library/who-words.ts
-#: src/components/required/who-was-there.tsx
+#: src/components/people/listed-people.tsx
 msgctxt "ZPunf4"
 msgid "Nobody"
 msgstr "Nessuno"
@@ -6297,6 +6300,17 @@ msgctxt "XoVOJz"
 msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
 msgstr "Giulia Rossi, giulia@azienda.it, Vendite\nMarco Bianchi, marco@azienda.it"
 
+#: src/components/people/coming-people.tsx
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr ""
+
+#. [list-will-do] Over the people a new list adds to a company.
+#: src/components/people/coming-people.tsx
+msgctxt "SWSSNW"
+msgid "{count, number} new"
+msgstr "{count, number} da aggiungere"
+
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
 #: src/components/people/group-menu.tsx
@@ -6342,6 +6356,17 @@ msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
 msgstr "Chi apre il tuo link compare qui"
 
+#: src/components/people/list-doubts.tsx
+msgctxt "lkqd2O"
+msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
+msgstr "{count, plural, one {È lo stesso team?} other {Sono gli stessi team?}}"
+
+#: src/components/people/list-doubts.tsx
+#: src/components/required/past-found.tsx
+msgctxt "JkJX3R"
+msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
+msgstr "{count, plural, one {È la stessa persona?} other {Sono le stesse persone?}}"
+
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #. [more-people] Opens the rest of a list of people who left a company.
@@ -6352,12 +6377,6 @@ msgstr "Chi apre il tuo link compare qui"
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "Ancora {count, number}"
-
-#. Teams a list of people makes, which the company doesn't have yet.
-#: src/components/people/list-notes.tsx
-msgctxt "Buoxje"
-msgid "{count, plural, one {New team: {names}} other {New teams: {names}}}"
-msgstr "{count, plural, one {Nuovo team: {names}} other {Nuovi team: {names}}}"
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -6400,25 +6419,31 @@ msgctxt "xGiyeB"
 msgid "New team"
 msgstr "Nuovo team"
 
+#. Over the teams a list of people makes, which the company doesn't have yet.
+#: src/components/people/new-teams.tsx
+msgctxt "997fBe"
+msgid "{count, plural, one {New team} other {New teams}}"
+msgstr ""
+
 #. Somebody missing on a new list still works there.
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "04_Zvy"
 msgid "Still here"
 msgstr "Ancora qui"
 
 #. Somebody missing on a new list stopped working there.
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "lJEnpw"
 msgid "Left"
 msgstr "Non più qui"
 
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "g1979I"
 msgid "Not on this list"
 msgstr "Non in questo elenco"
 
 #. Opens the people a company has who aren't on its new list, to say who left. Everybody stays unless somebody says so.
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "CGEWIz"
 msgid "{count, plural, one {# person. Did they leave?} other {# people. Did any leave?}}"
 msgstr "{count, plural, one {# persona. Ha lasciato l’azienda?} other {# persone. Qualcuna ha lasciato l’azienda?}}"
@@ -6466,23 +6491,6 @@ msgctxt "Jto3BZ"
 msgid "Nothing changed"
 msgstr "Non è cambiato nulla"
 
-#: src/components/people/people-found.tsx
-msgctxt "lkqd2O"
-msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
-msgstr "{count, plural, one {È lo stesso team?} other {Sono gli stessi team?}}"
-
-#: src/components/people/people-found.tsx
-#: src/components/required/past-found.tsx
-msgctxt "JkJX3R"
-msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
-msgstr "{count, plural, one {È la stessa persona?} other {Sono le stesse persone?}}"
-
-#. [list-will-do] Over the people a new list adds to a company.
-#: src/components/people/people-found.tsx
-msgctxt "SWSSNW"
-msgid "{count, number} new"
-msgstr "{count, number} da aggiungere"
-
 #. [list-will-do] Over the people a new list changes, such as their team or email.
 #: src/components/people/people-found.tsx
 msgctxt "j9ByGc"
@@ -6495,9 +6503,9 @@ msgid "Search people"
 msgstr "Cerca persone"
 
 #: src/components/people/people-lists.tsx
-msgctxt "YN6X3n"
-msgid "{done, number} of {total, number} are in"
-msgstr "Persone aggiunte: {done, number} su {total, number}"
+msgctxt "HmRIaw"
+msgid "{done, plural, one {# of {total, number} is in} other {# of {total, number} are in}}"
+msgstr ""
 
 #: src/components/people/people-lists.tsx
 msgctxt "HrA0-p"
@@ -7964,6 +7972,7 @@ msgstr "Hai già inviato questa foto."
 
 #. Somebody recorded a training with a day in the future.
 #: src/components/required/add-certificate.tsx
+#: src/components/required/past-found.tsx
 #: src/components/required/record-taught.tsx
 msgctxt "AeQylB"
 msgid "That day hasn’t come yet."
@@ -9070,36 +9079,6 @@ msgctxt "E3wJro"
 msgid "Somebody else to ask"
 msgstr "Un’altra persona a cui chiedere"
 
-#. Stands for a training on a list with no name.
-#: src/components/required/past-found.tsx
-msgctxt "tR_daq"
-msgid "Training with no name"
-msgstr "Formazione senza nome"
-
-#. Beside training people took before: the last day any of it is good.
-#: src/components/required/past-found.tsx
-msgctxt "xOEBkr"
-msgid "good until {day}"
-msgstr "validità fino al {day}"
-
-#. Names a choice: which course a training on a list counts for.
-#: src/components/required/past-found.tsx
-msgctxt "ChhVHl"
-msgid "{name} counts for"
-msgstr "{name} vale per"
-
-#. A choice for a training on a list that no course of the company answers: it's kept as a record by its own name.
-#: src/components/required/past-found.tsx
-msgctxt "lCWQEJ"
-msgid "Keep it by its own name"
-msgstr "Mantieni con il suo nome"
-
-#. A choice for a training on a list: it isn't added.
-#: src/components/required/past-found.tsx
-msgctxt "poB_pL"
-msgid "Leave it out"
-msgstr "Escludi"
-
 #. A list of past training can be taken back for 30 days only.
 #: src/components/required/past-found.tsx
 msgctxt "kYh35B"
@@ -9136,6 +9115,42 @@ msgctxt "oNcvYC"
 msgid "Add them"
 msgstr "Aggiungi"
 
+#. Beside training people took before: the last day any of it is good.
+#: src/components/required/past-kind.tsx
+msgctxt "xOEBkr"
+msgid "good until {day}"
+msgstr "validità fino al {day}"
+
+#. Over a field for a day. The list somebody sent says these people took a training, with a tick in place of the day. Without one, they aren't added.
+#: src/components/required/past-kind.tsx
+msgctxt "B27G_q"
+msgid "{count, plural, one {# person has no date. Pick one, or they’re left out} other {# people have no date. Pick one, or they’re left out}}"
+msgstr ""
+
+#. Stands for a training on a list with no name.
+#: src/components/required/past-kind.tsx
+msgctxt "tR_daq"
+msgid "Training with no name"
+msgstr "Formazione senza nome"
+
+#. Names a choice: which course a training on a list counts for.
+#: src/components/required/past-kind.tsx
+msgctxt "ChhVHl"
+msgid "{name} counts for"
+msgstr "{name} vale per"
+
+#. A choice for a training on a list that no course of the company answers: it's kept as a record by its own name.
+#: src/components/required/past-kind.tsx
+msgctxt "lCWQEJ"
+msgid "Keep it by its own name"
+msgstr "Mantieni con il suo nome"
+
+#. A choice for a training on a list: it isn't added.
+#: src/components/required/past-kind.tsx
+msgctxt "poB_pL"
+msgid "Leave it out"
+msgstr "Escludi"
+
 #. Over the names on a list of past training that weren't used.
 #: src/components/required/past-left-out.tsx
 msgctxt "heQRrf"
@@ -9153,6 +9168,12 @@ msgstr "Non presenti nella tua azienda su Zoonk"
 msgctxt "h3GFf9"
 msgid "No date, or one that hasn’t come yet"
 msgstr "Data mancante o non ancora arrivata"
+
+#. Under the names of columns of a spreadsheet of past training that held no dates, such as “Notes”.
+#: src/components/required/past-left-out.tsx
+msgctxt "m9vSXa"
+msgid "Columns with no dates"
+msgstr ""
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -9753,9 +9774,9 @@ msgstr "Dopo queste, ancora {count, number}"
 
 #. By when a new person has to do something: so many days after they start there.
 #: src/components/results/group.tsx
-msgctxt "mFOd2x"
-msgid "{days, number} days after they start"
-msgstr "{days, number} giorni dopo l’inizio"
+msgctxt "8lonZC"
+msgid "{days, plural, one {# day after they start} other {# days after they start}}"
+msgstr ""
 
 #. Title over the courses each person of a team is given.
 #: src/components/results/group.tsx
@@ -9799,11 +9820,11 @@ msgctxt "pn6VKI"
 msgid "Who keeps it right"
 msgstr "Chi lo mantiene corretto"
 
-#. Under a count of people at a company, as in 71 people.
+#. Under a count of people at a company, as in 71 people. {count} is that count, for the verb to agree with, and isn't shown again.
 #: src/components/results/learned-weeks.tsx
-msgctxt "ADrZQf"
-msgid "learned something this week"
-msgstr "hanno imparato qualcosa questa settimana"
+msgctxt "44RXnl"
+msgid "{count, plural, one {learned something this week} other {learned something this week}}"
+msgstr ""
 
 #. Row that opens a practice somebody picked to show to whoever leads them. {name} is that person.
 #: src/components/results/my-team.tsx
@@ -9917,9 +9938,9 @@ msgstr "Sta arrivando anche agli altri. Ci vuole qualche minuto."
 
 #. How many people read what changed in a course they took, of everybody who was told: 7 of 9.
 #: src/components/results/progress.tsx
-msgctxt "GKNQCu"
-msgid "{done, number} of {people, number} know what changed"
-msgstr "{done, number} su {people, number} al corrente delle modifiche"
+msgctxt "E9bqzZ"
+msgid "{done, plural, one {# of {people, number} knows what changed} other {# of {people, number} know what changed}}"
+msgstr ""
 
 #. How long it took until everybody who took a course read what changed in it.
 #: src/components/results/progress.tsx
@@ -9998,9 +10019,9 @@ msgstr "{count, plural, one {ha formazione obbligatoria da completare} other {ha
 
 #. Beside how many people learned something at a company lately.
 #: src/components/results/results.tsx
-msgctxt "7WY2GB"
-msgid "Learned in the last 30 days"
-msgstr "Hanno imparato qualcosa negli ultimi 30 giorni"
+msgctxt "VXi-c_"
+msgid "Learners in the last 30 days"
+msgstr ""
 
 #. Beside how much training with a date people finished lately, which is paid work.
 #: src/components/results/results.tsx
@@ -10260,9 +10281,9 @@ msgid "Got it"
 msgstr "Capito"
 
 #: src/components/settings/notice-settings.tsx
-msgctxt "C5kHqR"
-msgid "{read, number} of {people, number} have read it"
-msgstr "Letta da {read, number} su {people, number}"
+msgctxt "BOaUHL"
+msgid "{read, plural, one {# of {people, number} has read it} other {# of {people, number} have read it}}"
+msgstr ""
 
 #: src/components/settings/notice-settings.tsx
 msgctxt "naACUx"
@@ -10759,9 +10780,9 @@ msgid "made {name} the owner, by the company’s email"
 msgstr "ha assegnato a {name} il ruolo di proprietario, tramite l’email dell’azienda"
 
 #: src/lib/history/company-words.ts
-msgctxt "history.jOp1u5"
-msgid "sent what people are told to {count} people"
-msgstr "ha inviato la comunicazione a {count} persone"
+msgctxt "history.S6ar2k"
+msgid "sent what people are told to {count, plural, one {# person} other {# people}}"
+msgstr ""
 
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
@@ -11224,9 +11245,9 @@ msgid "made a team: {team}"
 msgstr "ha creato un team: {team}"
 
 #: src/lib/history/people-words.ts
-msgctxt "history.7qPBnA"
-msgid "made a link for {count} people"
-msgstr "ha creato un link per {count} persone"
+msgctxt "history.WdWxpb"
+msgid "made a link for {count, plural, one {# person} other {# people}}"
+msgstr ""
 
 #: src/lib/history/people-words.ts
 msgctxt "history.djTL41"

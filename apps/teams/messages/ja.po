@@ -1337,11 +1337,11 @@ msgstr "{count, plural, other {#人と、今後加わる人}}"
 #: src/components/billing/bill-lines.tsx
 #: src/components/billing/people-bill.tsx
 #: src/components/company/fact-rows.tsx
-#: src/components/people/people-found.tsx
+#: src/components/people/new-teams.tsx
 #: src/components/required/inspector-view.tsx
 #: src/components/required/law-fact-chips.tsx
 #: src/components/required/loose-records.tsx
-#: src/components/required/past-found.tsx
+#: src/components/required/past-kind.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/learned-weeks.tsx
 #: src/components/results/results.tsx
@@ -1368,7 +1368,7 @@ msgstr "{count, plural, other {開始から#日後}}"
 
 #. A button. Marks every person of a list.
 #: src/components/approve/proposal.tsx
-#: src/components/required/who-was-there.tsx
+#: src/components/people/listed-people.tsx
 msgctxt "9pxiR4"
 msgid "Everybody"
 msgstr "全員"
@@ -3536,7 +3536,9 @@ msgid "After they start"
 msgstr "入社後"
 
 #. Something with no day to be done by.
+#. Beside somebody a list says took a training, without the day.
 #: src/components/give/give-when.tsx
+#: src/components/required/past-kind.tsx
 msgctxt "065UXh"
 msgid "No date"
 msgstr "期限なし"
@@ -4740,6 +4742,7 @@ msgstr "練習する"
 #: src/components/lesson/lesson-end.tsx
 #: src/components/lesson/returns-player.tsx
 #: src/components/people/message-ready.tsx
+#: src/components/people/person-picker.tsx
 #: src/components/practice/practice-end.tsx
 #: src/components/practice/practice-help.tsx
 #: src/components/required/after-room.tsx
@@ -4898,7 +4901,7 @@ msgstr "対象のチーム"
 #. Who at a company may do something.
 #. A button. Unmarks every person of a list.
 #: src/components/library/who-words.ts
-#: src/components/required/who-was-there.tsx
+#: src/components/people/listed-people.tsx
 msgctxt "ZPunf4"
 msgid "Nobody"
 msgstr "該当者なし"
@@ -6297,6 +6300,17 @@ msgctxt "XoVOJz"
 msgid "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"
 msgstr "佐藤 美咲, misaki@company.com, 営業\n田中 健太, kenta@company.com"
 
+#: src/components/people/coming-people.tsx
+msgctxt "B3tW-p"
+msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
+msgstr ""
+
+#. [list-will-do] Over the people a new list adds to a company.
+#: src/components/people/coming-people.tsx
+msgctxt "SWSSNW"
+msgid "{count, number} new"
+msgstr "新規{count, number}人"
+
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
 #: src/components/people/group-menu.tsx
@@ -6342,6 +6356,17 @@ msgctxt "gWk_Tz"
 msgid "Whoever opens your link shows up here"
 msgstr "リンクを開いた人がここに表示されます"
 
+#: src/components/people/list-doubts.tsx
+msgctxt "lkqd2O"
+msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
+msgstr "{count, plural, other {同じチームですか？}}"
+
+#: src/components/people/list-doubts.tsx
+#: src/components/required/past-found.tsx
+msgctxt "JkJX3R"
+msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
+msgstr "{count, plural, other {同じメンバーですか？}}"
+
 #. [more-people] Ends a list of names that goes on.
 #. [more-people] Opens the rest of a list of people.
 #. [more-people] Opens the rest of a list of people who left a company.
@@ -6352,12 +6377,6 @@ msgstr "リンクを開いた人がここに表示されます"
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "ほか{count, number}人"
-
-#. Teams a list of people makes, which the company doesn't have yet.
-#: src/components/people/list-notes.tsx
-msgctxt "Buoxje"
-msgid "{count, plural, one {New team: {names}} other {New teams: {names}}}"
-msgstr "{count, plural, other {新しいチーム：{names}}}"
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -6400,25 +6419,31 @@ msgctxt "xGiyeB"
 msgid "New team"
 msgstr "新しいチーム"
 
+#. Over the teams a list of people makes, which the company doesn't have yet.
+#: src/components/people/new-teams.tsx
+msgctxt "997fBe"
+msgid "{count, plural, one {New team} other {New teams}}"
+msgstr ""
+
 #. Somebody missing on a new list still works there.
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "04_Zvy"
 msgid "Still here"
 msgstr "在籍中"
 
 #. Somebody missing on a new list stopped working there.
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "lJEnpw"
 msgid "Left"
 msgstr "退職済み"
 
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "g1979I"
 msgid "Not on this list"
 msgstr "このリストにないメンバー"
 
 #. Opens the people a company has who aren't on its new list, to say who left. Everybody stays unless somebody says so.
-#: src/components/people/people-found.tsx
+#: src/components/people/not-on-list.tsx
 msgctxt "CGEWIz"
 msgid "{count, plural, one {# person. Did they leave?} other {# people. Did any leave?}}"
 msgstr "{count, plural, other {#人。退職したメンバーはいますか？}}"
@@ -6466,23 +6491,6 @@ msgctxt "Jto3BZ"
 msgid "Nothing changed"
 msgstr "変更はありません"
 
-#: src/components/people/people-found.tsx
-msgctxt "lkqd2O"
-msgid "{count, plural, one {Is this the same team?} other {Are these the same team?}}"
-msgstr "{count, plural, other {同じチームですか？}}"
-
-#: src/components/people/people-found.tsx
-#: src/components/required/past-found.tsx
-msgctxt "JkJX3R"
-msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
-msgstr "{count, plural, other {同じメンバーですか？}}"
-
-#. [list-will-do] Over the people a new list adds to a company.
-#: src/components/people/people-found.tsx
-msgctxt "SWSSNW"
-msgid "{count, number} new"
-msgstr "新規{count, number}人"
-
 #. [list-will-do] Over the people a new list changes, such as their team or email.
 #: src/components/people/people-found.tsx
 msgctxt "j9ByGc"
@@ -6495,9 +6503,9 @@ msgid "Search people"
 msgstr "メンバーを検索"
 
 #: src/components/people/people-lists.tsx
-msgctxt "YN6X3n"
-msgid "{done, number} of {total, number} are in"
-msgstr "{total, number}人中{done, number}人を追加済み"
+msgctxt "HmRIaw"
+msgid "{done, plural, one {# of {total, number} is in} other {# of {total, number} are in}}"
+msgstr ""
 
 #: src/components/people/people-lists.tsx
 msgctxt "HrA0-p"
@@ -7964,6 +7972,7 @@ msgstr "この写真は送信済みです。"
 
 #. Somebody recorded a training with a day in the future.
 #: src/components/required/add-certificate.tsx
+#: src/components/required/past-found.tsx
 #: src/components/required/record-taught.tsx
 msgctxt "AeQylB"
 msgid "That day hasn’t come yet."
@@ -9070,36 +9079,6 @@ msgctxt "E3wJro"
 msgid "Somebody else to ask"
 msgstr "ほかに質問できる人"
 
-#. Stands for a training on a list with no name.
-#: src/components/required/past-found.tsx
-msgctxt "tR_daq"
-msgid "Training with no name"
-msgstr "名前のない研修"
-
-#. Beside training people took before: the last day any of it is good.
-#: src/components/required/past-found.tsx
-msgctxt "xOEBkr"
-msgid "good until {day}"
-msgstr "{day}まで有効"
-
-#. Names a choice: which course a training on a list counts for.
-#: src/components/required/past-found.tsx
-msgctxt "ChhVHl"
-msgid "{name} counts for"
-msgstr "{name}の対応先"
-
-#. A choice for a training on a list that no course of the company answers: it's kept as a record by its own name.
-#: src/components/required/past-found.tsx
-msgctxt "lCWQEJ"
-msgid "Keep it by its own name"
-msgstr "元の名前のまま残す"
-
-#. A choice for a training on a list: it isn't added.
-#: src/components/required/past-found.tsx
-msgctxt "poB_pL"
-msgid "Leave it out"
-msgstr "追加しない"
-
 #. A list of past training can be taken back for 30 days only.
 #: src/components/required/past-found.tsx
 msgctxt "kYh35B"
@@ -9136,6 +9115,42 @@ msgctxt "oNcvYC"
 msgid "Add them"
 msgstr "追加する"
 
+#. Beside training people took before: the last day any of it is good.
+#: src/components/required/past-kind.tsx
+msgctxt "xOEBkr"
+msgid "good until {day}"
+msgstr "{day}まで有効"
+
+#. Over a field for a day. The list somebody sent says these people took a training, with a tick in place of the day. Without one, they aren't added.
+#: src/components/required/past-kind.tsx
+msgctxt "B27G_q"
+msgid "{count, plural, one {# person has no date. Pick one, or they’re left out} other {# people have no date. Pick one, or they’re left out}}"
+msgstr ""
+
+#. Stands for a training on a list with no name.
+#: src/components/required/past-kind.tsx
+msgctxt "tR_daq"
+msgid "Training with no name"
+msgstr "名前のない研修"
+
+#. Names a choice: which course a training on a list counts for.
+#: src/components/required/past-kind.tsx
+msgctxt "ChhVHl"
+msgid "{name} counts for"
+msgstr "{name}の対応先"
+
+#. A choice for a training on a list that no course of the company answers: it's kept as a record by its own name.
+#: src/components/required/past-kind.tsx
+msgctxt "lCWQEJ"
+msgid "Keep it by its own name"
+msgstr "元の名前のまま残す"
+
+#. A choice for a training on a list: it isn't added.
+#: src/components/required/past-kind.tsx
+msgctxt "poB_pL"
+msgid "Leave it out"
+msgstr "追加しない"
+
 #. Over the names on a list of past training that weren't used.
 #: src/components/required/past-left-out.tsx
 msgctxt "heQRrf"
@@ -9153,6 +9168,12 @@ msgstr "Zoonkの企業メンバーに未登録"
 msgctxt "h3GFf9"
 msgid "No date, or one that hasn’t come yet"
 msgstr "日付がないか、未来の日付になっています"
+
+#. Under the names of columns of a spreadsheet of past training that held no dates, such as “Notes”.
+#: src/components/required/past-left-out.tsx
+msgctxt "m9vSXa"
+msgid "Columns with no dates"
+msgstr ""
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -9753,9 +9774,9 @@ msgstr "ほかに{count, number}件あります"
 
 #. By when a new person has to do something: so many days after they start there.
 #: src/components/results/group.tsx
-msgctxt "mFOd2x"
-msgid "{days, number} days after they start"
-msgstr "入社から{days, number}日以内"
+msgctxt "8lonZC"
+msgid "{days, plural, one {# day after they start} other {# days after they start}}"
+msgstr ""
 
 #. Title over the courses each person of a team is given.
 #: src/components/results/group.tsx
@@ -9799,11 +9820,11 @@ msgctxt "pn6VKI"
 msgid "Who keeps it right"
 msgstr "内容の管理担当者"
 
-#. Under a count of people at a company, as in 71 people.
+#. Under a count of people at a company, as in 71 people. {count} is that count, for the verb to agree with, and isn't shown again.
 #: src/components/results/learned-weeks.tsx
-msgctxt "ADrZQf"
-msgid "learned something this week"
-msgstr "が今週何かを学びました"
+msgctxt "44RXnl"
+msgid "{count, plural, one {learned something this week} other {learned something this week}}"
+msgstr ""
 
 #. Row that opens a practice somebody picked to show to whoever leads them. {name} is that person.
 #: src/components/results/my-team.tsx
@@ -9917,9 +9938,9 @@ msgstr "ほかの人にも順次届いています。数分かかります。"
 
 #. How many people read what changed in a course they took, of everybody who was told: 7 of 9.
 #: src/components/results/progress.tsx
-msgctxt "GKNQCu"
-msgid "{done, number} of {people, number} know what changed"
-msgstr "{people, number}人中{done, number}人が変更点を把握"
+msgctxt "E9bqzZ"
+msgid "{done, plural, one {# of {people, number} knows what changed} other {# of {people, number} know what changed}}"
+msgstr ""
 
 #. How long it took until everybody who took a course read what changed in it.
 #: src/components/results/progress.tsx
@@ -9998,9 +10019,9 @@ msgstr "{count, plural, other {に未完了の必須研修があります}}"
 
 #. Beside how many people learned something at a company lately.
 #: src/components/results/results.tsx
-msgctxt "7WY2GB"
-msgid "Learned in the last 30 days"
-msgstr "過去30日間に学習"
+msgctxt "VXi-c_"
+msgid "Learners in the last 30 days"
+msgstr ""
 
 #. Beside how much training with a date people finished lately, which is paid work.
 #: src/components/results/results.tsx
@@ -10260,9 +10281,9 @@ msgid "Got it"
 msgstr "OK"
 
 #: src/components/settings/notice-settings.tsx
-msgctxt "C5kHqR"
-msgid "{read, number} of {people, number} have read it"
-msgstr "{people, number}人中{read, number}人が既読"
+msgctxt "BOaUHL"
+msgid "{read, plural, one {# of {people, number} has read it} other {# of {people, number} have read it}}"
+msgstr ""
 
 #: src/components/settings/notice-settings.tsx
 msgctxt "naACUx"
@@ -10759,9 +10780,9 @@ msgid "made {name} the owner, by the company’s email"
 msgstr "企業のメールアドレスを通じて、{name}さんをオーナーにしました"
 
 #: src/lib/history/company-words.ts
-msgctxt "history.jOp1u5"
-msgid "sent what people are told to {count} people"
-msgstr "メンバー{count}人に案内を送信しました"
+msgctxt "history.S6ar2k"
+msgid "sent what people are told to {count, plural, one {# person} other {# people}}"
+msgstr ""
 
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
@@ -11224,9 +11245,9 @@ msgid "made a team: {team}"
 msgstr "チームを作成しました：{team}"
 
 #: src/lib/history/people-words.ts
-msgctxt "history.7qPBnA"
-msgid "made a link for {count} people"
-msgstr "{count}人用のリンクを作成しました"
+msgctxt "history.WdWxpb"
+msgid "made a link for {count, plural, one {# person} other {# people}}"
+msgstr ""
 
 #: src/lib/history/people-words.ts
 msgctxt "history.djTL41"
