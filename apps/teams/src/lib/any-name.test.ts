@@ -19,8 +19,10 @@ function readOurs(app: string, locale: keyof typeof BENDS) {
 
   return [...catalog.matchAll(MESSAGE)].flatMap(({ groups }) => {
     const { id = "", refs = "", words = "" } = groups ?? {};
+
     const isOurs =
       app === "teams" || (refs.includes("lib/teams/") && !refs.includes("lib/brands/"));
+
     return isOurs ? [`${id}: ${words}`] : [];
   });
 }
