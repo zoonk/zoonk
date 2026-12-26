@@ -9,6 +9,7 @@ import { getUserSessionCacheTag } from "../../cache/tags";
 import { matching } from "../access/matching";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
+import { readToday } from "../people/_utils/read-today";
 import { isClosedOnceSettled } from "../people/keep-owned";
 import { enterInvited } from "./_utils/enter-invited";
 import { findInviter } from "./_utils/find-inviter";
@@ -27,6 +28,8 @@ export type Invitation =
       name: string;
       signedInAs: string | null;
       status: "ready";
+      /** Their first day, while it's ahead: nothing opens before it. */
+      startsOn: Date | null;
       waits: Waiting[];
       who: { by: string | null; team: string | null } | null;
     }
@@ -120,10 +123,14 @@ export async function readInvitation(token: string): Promise<Invitation> {
       .then(foundRow),
   ]);
 
+  const { firstDay } = person;
+  const { today } = await readToday(systemDb(db, person.organizationId), new Date());
+
   return {
     company: { color: person.company.color, logo, name },
     name: person.name,
     signedInAs: account && account.email !== person.email?.toLowerCase() ? account.email : null,
+    startsOn: firstDay && firstDay > today ? firstDay : null,
     status: "ready",
     waits,
     who: waits.length > 0 ? null : await findWho(person),

@@ -35,6 +35,8 @@ import { useId, useState } from "react";
 import { usePathRefusals } from "./row-words";
 
 type Named = { id: string; name: string };
+/** `firstDay` is only of somebody who hasn't started. */
+type Newcomer = Named & { firstDay?: Date | null };
 type Who = Pick<Draft, "everyone" | "groupIds">;
 
 type Props = {
@@ -42,7 +44,7 @@ type Props = {
   onClose: () => void;
   path: { id: string; title: string };
   group?: Named;
-  person?: Named;
+  person?: Newcomer;
   today: Date;
 };
 
@@ -81,11 +83,11 @@ function ForPerson({
   person,
   today,
   ...props
-}: Omit<Props, "group" | "person"> & { onBack?: () => void; person: Named }) {
+}: Omit<Props, "group" | "person"> & { onBack?: () => void; person: Newcomer }) {
   const t = useExtracted();
   const id = useId();
   const first = toIsoDay(today);
-  const [day, setDay] = useState(first);
+  const [day, setDay] = useState(person.firstDay ? toIsoDay(person.firstDay) : first);
   const { give, pending } = useGive(props);
 
   return (

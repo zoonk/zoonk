@@ -3,6 +3,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { toWallClock } from "../messages/who-hears";
 import { findStillHere, findToChange } from "../people/_utils/find-to-change";
@@ -64,12 +65,15 @@ export const seePlace = defineTeamsRead({
     /** Null for whoever came in, or has no invitation on its way or sent. */
     invitation: z.object({ isSent: z.boolean(), on: z.date() }).nullable(),
     lastDay: z.iso.date().nullable(),
+    /** What they may do there. */
+    role: z.enum(["leads", "learns", "writes", "runs", "owns"]),
   }),
   reach: "people",
   run: async ({ db, now }, { personId }) => {
-    const [person, { timeZone }] = await Promise.all([
+    const [person, { timeZone }, leading] = await Promise.all([
       findStillHere(db, personId),
       readToday(db, now),
+      db.$count(tables.teamsGroupPeople, matching.teamsGroupPeople({ leads: true, personId })),
     ]);
 
     const invited = person.userId
@@ -90,6 +94,7 @@ export const seePlace = defineTeamsRead({
           }
         : null,
       lastDay: person.leavesOn && toIsoDay(person.leavesOn),
+      role: person.role === "learns" && leading > 0 ? ("leads" as const) : person.role,
     };
   },
   tool: false,

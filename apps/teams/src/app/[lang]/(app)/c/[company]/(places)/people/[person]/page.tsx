@@ -5,6 +5,7 @@ import { LedPersonMenu } from "@/components/people/led-person-menu";
 import { LeftPersonRecords, LetBackIn } from "@/components/people/left-person";
 import { NotInYet } from "@/components/people/not-in-yet";
 import { PersonActions } from "@/components/people/person-actions";
+import { PersonRole } from "@/components/people/person-role";
 import { SamePeople } from "@/components/people/same-people";
 import { OpenedPerson } from "@/components/results/opened-person";
 import { Person, PersonFacts } from "@/components/results/person";
@@ -132,7 +133,12 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
     <PlaceChildPage
       actions={
         <>
-          <Give company={address} from={{ people: [{ id, name }] }} size="bar" today={today} />
+          <Give
+            company={address}
+            from={{ people: [{ firstDay: seen.data.firstDay, id, name }] }}
+            size="bar"
+            today={today}
+          />
           {place?.status === "ready" ? (
             <PersonActions
               company={address}
@@ -160,6 +166,7 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
       <SamePeople company={address} openId={id} pairs={same} />
       {hasMonth && <FirstMonthRow company={address} personId={id} />}
       <Person company={address} runs={runsCompany(mine)} {...seen.data} />
+      {place?.status === "ready" && <PersonRole company={address} role={place.data.role} />}
       <OpenedPerson company={address} personId={id} />
     </PlaceChildPage>
   );

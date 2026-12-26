@@ -23,7 +23,8 @@ export type GiveFrom = {
   group?: { id: string; name: string };
   /** Makes what's given, such as a course of ours that isn't the company's yet, before the sheet opens on it. */
   take?: (onReady: (what: NamedThing) => void) => void;
-  people?: readonly { id: string; name: string }[];
+  /** `firstDay` is only of somebody who hasn't started. */
+  people?: readonly { firstDay?: Date | null; id: string; name: string }[];
   what?: NamedThing;
 };
 

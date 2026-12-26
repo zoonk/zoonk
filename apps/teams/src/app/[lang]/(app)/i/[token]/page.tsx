@@ -43,6 +43,7 @@ async function Invitation({ params }: Pick<Props, "params">) {
       name={invitation.name}
       pageHref={getPathname({ href: `/i/${token}`, locale })}
       signedInAs={invitation.signedInAs}
+      startsOn={invitation.startsOn}
       token={token}
       waits={invitation.waits}
       who={invitation.who}
