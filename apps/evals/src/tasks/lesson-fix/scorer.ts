@@ -47,6 +47,23 @@ function checkLesson(input: FixLessonDraftParams, lesson: WrittenLesson) {
   });
 }
 
+type FoundProblem = Pick<FixLessonDraftParams["problems"][number], "problem" | "screen">;
+
+/** Without what the draft already had on a screen no problem named: the fixer keeps those as they are. */
+function newProblems(input: FixLessonDraftParams, found: readonly FoundProblem[]): string[] {
+  const told = new Set(input.problems.map(({ screen }) => screen));
+
+  const untold = new Set(
+    checkLesson(input, input.lesson).problems.flatMap(({ problem, screen }) =>
+      told.has(screen) || told.has(null) ? [] : [`${screen}: ${problem}`],
+    ),
+  );
+
+  return found
+    .filter(({ problem, screen }) => !untold.has(`${screen}: ${problem}`))
+    .map(({ problem, screen }) => `Screen ${screen === null ? "-" : screen + 1}: ${problem}`);
+}
+
 function lostBases({
   after,
   input,
@@ -137,9 +154,9 @@ export const scoreLessonFix: TaskScorer<LessonFixExpected> = async ({ output, te
 
   const checked = checkLesson(input, lesson);
 
-  const problems = [...checked.problems, ...(await checkLessonPrograms(checked.screens))].map(
-    (problem) => `Screen ${problem.screen === null ? "-" : problem.screen + 1}: ${problem.problem}`,
-  );
+  const programs = await checkLessonPrograms(checked.screens);
+
+  const problems = newProblems(input, [...checked.problems, ...programs]);
 
   problems.push(
     ...findKeptClaims({ absent: expected.absent ?? [], lesson }),

@@ -981,24 +981,31 @@ struct GenerationWaitBar: View {
   }
 }
 
+/// About how long a wait has left, on its own ("2 min") and in words ("About 2 min left").
+struct WaitTimeLeft {
+  let duration: String
+  let words: String
+}
+
 /// About how long a run has left, in steps of 15 seconds; nothing once it's nearly done.
-func waitTimeLeft(weights: [Double], share: Double) -> String? {
+func waitTimeLeft(weights: [Double], share: Double) -> WaitTimeLeft? {
   let remaining = weights.reduce(0, +) * (1 - share)
   guard remaining >= 15 else { return nil }
   let duration = progressLearningTime(Int((remaining / 15).rounded()) * 15)
-  return String(localized: "About \(duration) left", table: "Mock")
+  return WaitTimeLeft(
+    duration: duration, words: String(localized: "About \(duration) left", table: "Mock"))
 }
 
-/// Main's `WaitLine`: the step a run is on, shimmering while it works, over about how long is left.
-struct WaitLine: View {
+/// Main's `WaitLine`: the labels under a run's bar, the step it's on, shimmering while it works, over
+/// about how long is left.
+private struct WaitLine: View {
   var step: Text?
   var time: String?
   var isWorking: Bool
-  var alignment: HorizontalAlignment = .leading
 
   var body: some View {
     if step != nil || time != nil {
-      VStack(alignment: alignment, spacing: 2) {
+      VStack(alignment: .leading, spacing: 2) {
         step?.shimmering(isWorking)
         if let time {
           Text(time).foregroundStyle(.mutedForeground)
@@ -1025,7 +1032,8 @@ struct GenerationMeter: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: share)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-      WaitLine(step: step, time: waitTimeLeft(weights: weights, share: share), isWorking: share < 1)
+      WaitLine(
+        step: step, time: waitTimeLeft(weights: weights, share: share)?.words, isWorking: share < 1)
     }
   }
 }

@@ -1,3 +1,4 @@
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleAlertIcon } from "lucide-react";
@@ -34,20 +35,26 @@ function TileMark({
 
 const RING_RADIUS = 42;
 
+/** An activity being written: what the wait is called, how far it got (0–100) and how long is left. */
+export type StopWritingProgress = {
+  label: string;
+  time: { duration: string; words: string } | null;
+  value: number;
+};
+
 /**
- * An activity being written: its mark, smaller, inside a ring that fills as the writing goes. The
- * ring takes the tile's place, so the tile that replaces it once it's written stands where it did.
+ * An activity being written: about how long is left, inside a ring that fills as the writing goes,
+ * and its mark for the last seconds. The ring takes the tile's place, so the tile that replaces it
+ * once it's written stands where it did.
  */
 function WritingTile({
   className,
   kind,
-  label,
-  value,
+  writing: { label, time, value },
 }: {
   className?: string;
   kind: LearnKind;
-  label: string;
-  value: number;
+  writing: StopWritingProgress;
 }) {
   return (
     <span
@@ -55,6 +62,7 @@ function WritingTile({
       aria-valuemax={100}
       aria-valuemin={0}
       aria-valuenow={Math.round(value)}
+      aria-valuetext={time?.words}
       className={cn(
         "relative flex size-22 items-center justify-center [@media(height<36em)]:size-16",
         className,
@@ -89,7 +97,13 @@ function WritingTile({
           strokeWidth="3"
         />
       </svg>
-      <TileMark failed={false} kind={kind} writing />
+      {time ? (
+        <BigQuantity className="text-2xl [@media(height<36em)]:text-lg">
+          {time.duration}
+        </BigQuantity>
+      ) : (
+        <TileMark failed={false} kind={kind} writing />
+      )}
     </span>
   );
 }
@@ -105,8 +119,8 @@ function getTone({ failed, kind }: { failed: boolean; kind: LearnKind }): string
 
 /**
  * One activity as a screen's object: its kind's mark, large on its hue. While the activity is
- * written (`writing`), the mark sits small inside a ring that fills as it goes, and it turns to a
- * warning when that failed. `label` names the kind where the screen's title doesn't.
+ * written (`writing`), a ring fills around the time left, and the mark turns to a warning when that
+ * failed. `label` names the kind where the screen's title doesn't.
  */
 export function StopTile({
   className,
@@ -119,13 +133,10 @@ export function StopTile({
   failed?: boolean;
   kind: LearnKind;
   label?: string;
-  /** How far the writing is (0–100) and the ring's name. */
-  writing?: { label: string; value: number };
+  writing?: StopWritingProgress;
 }) {
   if (writing && !failed) {
-    return (
-      <WritingTile className={className} kind={kind} label={writing.label} value={writing.value} />
-    );
+    return <WritingTile className={className} kind={kind} writing={writing} />;
   }
 
   return (

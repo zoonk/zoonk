@@ -17,7 +17,7 @@
       "comment" : "Under the time a study reminder goes out: how often it does."
     },
     "News and offers" : {
-      "comment" : "A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it."
+      "comment" : "A switch on the Reminders page: Zoonk's newsletter, sent by email."
     },
     "Notifications are off for Zoonk." : {
       "comment" : "The system blocks the app's notifications, so push reminders can't show"
