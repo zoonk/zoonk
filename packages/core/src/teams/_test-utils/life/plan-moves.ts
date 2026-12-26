@@ -5,11 +5,12 @@ import { openAgain } from "../../data/close-company";
 import { after } from "../model-calendar";
 import { listExpected } from "../model-money";
 import { type ModelContract } from "../model-plans";
-import { MICROS_PER_CENT, cancelCard, endPlan, keepCard } from "../plan-steps";
+import { cancelCard, endPlan, keepCard } from "../plan-steps";
 import { type PayEvery } from "../sent-contract";
 import { hearBills } from "./bill-moves";
 import { type Life, saidOf, turnOf } from "./life";
 import { type Said } from "./life-model";
+import { buryDead } from "./life-money";
 
 export type PlanStep =
   | {
@@ -24,7 +25,6 @@ export type PlanStep =
     }
   | { by: string; what: "close" }
   | { by: string; what: "open again" }
-  | { cents: number; what: "use AI" }
   | { isHeard: boolean; what: "add a card" }
   | { isHeard: boolean; what: "pause the card in Stripe" }
   | { isHeard: boolean; isRestart: boolean; what: "resume the card in Stripe" }
@@ -98,7 +98,10 @@ export async function openPage(life: Life): Promise<void> {
 
     // One paid that we hadn't heard of is asked for before another page opens.
     if (model.plan.cards.some(({ isHeard }) => !isHeard)) {
+      // Our job does it, for this company alone.
+      buryDead(life);
       hear(life);
+      model.plan.runJob();
     }
 
     life.page = { at: foundRow(at), count: model.count };
@@ -174,6 +177,8 @@ export async function agree(
   expect({ status }).toStrictEqual({ status: isGiven ? "given" : "invalid" });
 
   if (isGiven) {
+    // Our team knows who it is.
+    life.hasCeiling = false;
     plan.agree(contract);
 
     // A card nobody told us of gave nobody anything, so the day is the contract's.
@@ -221,13 +226,6 @@ export async function writePayment(
     received?.delete(`${kind} ${dueOn}`);
   } else if (mayBePaid) {
     received?.set(`${kind} ${dueOn}`, model.today);
-  }
-}
-
-export async function spendAi({ model, world }: Life, { cents }: Of<"use AI">): Promise<void> {
-  if (model.plan.isOpen()) {
-    await world.spendOnAi(cents * MICROS_PER_CENT);
-    model.plan.spend(cents);
   }
 }
 

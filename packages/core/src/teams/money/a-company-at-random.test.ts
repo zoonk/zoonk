@@ -23,7 +23,11 @@ vi.mock(import("../../companies/money/month-money"), async (load) => ({
 }));
 
 vi.mock("../../follow-ups/ask-api", () => ({
-  askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
+  askApi: async ({ input }: { input: unknown }) => {
+    // It never answers in the same moment it's asked.
+    vi.setSystemTime(Date.now() + 1);
+    return answerBilling(billingAskSchema.parse(input));
+  },
 }));
 
 // copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.

@@ -3,11 +3,17 @@ import { isHourPast, isTurning, listNews } from "../model-plans";
 import { hearBills } from "./bill-moves";
 import { addOne } from "./happened";
 import { type Life } from "./life";
-import { buryDead } from "./make-moves";
+import { buryDead } from "./life-money";
 import { rateOn } from "./places";
 
+/**
+ * What of ours and of Stripe's happens while days pass. `late`: only Stripe tells us, in the morning. `cut`: the same,
+ * and Stripe stops answering once we saved what it said, before any bill. `none`: nobody tells us of anything.
+ */
+type Jobs = "cut" | "late" | "none" | "on time" | "twice";
+
 export type TimeStep =
-  | { days: number; jobs: "late" | "on time" | "twice"; minute: number; what: "wait" }
+  | { days: number; jobs: Jobs; minute: number; what: "wait" }
   | { isTwice: boolean; what: "our jobs run" };
 
 const JUST_AFTER_MIDNIGHT = 20;
@@ -46,8 +52,19 @@ export const passSeconds = (life: Life): void =>
   passMinutes(life, SECONDS.toBuy / SECONDS.inMinute);
 
 /** What Stripe did by now, and its news of it. */
-async function hearStripe({ model, world }: Life): Promise<void> {
-  const { data: isNews } = await world.tellNews();
+async function hearStripe({ model, world }: Life, { isCut }: { isCut: boolean }): Promise<void> {
+  const { data: isNews, error } = await world.tellNews({ isCut });
+
+  // Its months are ours to know from then on, and nothing else was done about them.
+  if (error) {
+    // Of one we don't know yet, all of theirs are read first, and that's where it stops.
+    model.plan.hear(
+      model.plan.cards.filter(({ isHeard }) => isHeard),
+      { isBilled: false },
+    );
+
+    addOne("news of a month came and its bill didn't");
+  }
 
   if (isNews) {
     model.plan.hear(listNews(model.plan.cards, model.plan.getStripeDay()));
@@ -85,10 +102,14 @@ export async function runJobs(life: Life, { isTwice }: { isTwice: boolean }): Pr
     !model.plan.isHourPast && model.plan.cards.some((card) => isTurning(card, model.today));
 }
 
-async function look(life: Life, minute: number, jobs: "late" | "on time" | "twice") {
-  if (jobs === "late") {
+async function look(life: Life, minute: number, jobs: Jobs) {
+  if (jobs === "none") {
+    return;
+  }
+
+  if (jobs === "cut" || jobs === "late") {
     if (minute === MORNING) {
-      await hearStripe(life);
+      await hearStripe(life, { isCut: jobs === "cut" });
     }
 
     return;
@@ -122,10 +143,10 @@ function turnDay({ model, world }: Life): boolean {
 
 async function passUntil(
   life: Life,
-  { jobs, minute }: { jobs: "late" | "on time" | "twice"; minute: number },
+  { jobs, minute }: { jobs: Jobs; minute: number },
 ): Promise<void> {
   // Every hour, also on a day with nothing else to find.
-  if (jobs !== "late" && minute >= JUST_AFTER_MIDNIGHT) {
+  if ((jobs === "on time" || jobs === "twice") && minute >= JUST_AFTER_MIDNIGHT) {
     life.ratedOn = life.model.today;
   }
 
@@ -143,7 +164,7 @@ export async function wait(
   { days, jobs: picked, minute }: Extract<TimeStep, { what: "wait" }>,
 ): Promise<void> {
   // Of a pause nobody told us of, only our job knows.
-  const jobs = life.unheardPause && picked === "late" ? "on time" : picked;
+  const jobs = life.unheardPause && picked !== "twice" ? "on time" : picked;
 
   for (let day = 0; day < days; day += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Days come one after the other.

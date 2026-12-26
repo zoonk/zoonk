@@ -13,6 +13,9 @@ export type ModelStay = {
   undone?: { known: string[]; month: { from: string; plan: string } | null };
 };
 
+/** Cents of a dollar that AI cost each month. */
+type Dollars = Map<number, number>;
+
 /** What a dollar was in the company's currency the day each month opened. */
 type Rates = Map<number, number>;
 
@@ -20,6 +23,7 @@ type Rates = Map<number, number>;
 type Closed = { closedAt?: number };
 
 export type ModelContract = Closed & {
+  aiDollars?: Dollars;
   /** What a price has inside it each month, and null when AI is on the bill. */
   aiInside: number | null;
   /** Cents of AI by month, in the company's currency, with what's under a cent. */
@@ -41,6 +45,7 @@ export type ModelContract = Closed & {
 };
 
 export type ModelCard = Closed & {
+  aiDollars?: Dollars;
   aiUsed: Map<number, number>;
   /** The moment, when a test's clocks can change: without it, each month begins on the same day of one. */
   bought?: Bought;

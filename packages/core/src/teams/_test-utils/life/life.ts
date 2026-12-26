@@ -3,8 +3,8 @@ import { type Turn } from "../plan-steps";
 import { type Brand } from "./brand-beside";
 import { type LifeModel, type Said } from "./life-model";
 import { type LifeWorld } from "./life-world";
-import { type Work } from "./make-moves";
 import { type Country } from "./places";
+import { type Work } from "./work";
 
 /** What isn't ours, which each test file puts in our code's way: Stripe, and what the bank says a dollar is. */
 export type Outside = { client: Record<string, unknown>; usdRate: string };
@@ -13,11 +13,15 @@ export type Life = {
   /** A company with a public page beside it, from the first time it asks our AI for something. */
   brand: Brand | null;
   country: Country;
+  /** Ours, until its first bill is paid or our team gives it a contract. */
+  hasCeiling: boolean;
   hearPauses: () => void;
   /** Our jobs have something to find. */
   isDirty: boolean;
   /** Lists somebody agreed to that our job still has to move, by the name of the step that brought each. */
   lists: Map<string, { id: string; isMoving: boolean }>;
+  /** The most its AI may cost each month, in its own cents. */
+  limit: number | null;
   model: LifeModel;
   outside: Outside;
   /** The last day our job stored what the bank says a dollar is. While it's down, that doesn't move. */

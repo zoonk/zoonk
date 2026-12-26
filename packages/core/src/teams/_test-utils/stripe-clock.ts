@@ -1,6 +1,7 @@
 import { foundRow } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type createFakeStripe } from "../../_test-utils/fake-stripe";
+import { STRIPE_DOWN } from "../../_test-utils/fake-stripe-failures";
 import { inTurn } from "../../_utils/in-turn";
 import { syncCompanySubscription } from "../../brands/billing/handle-company-event";
 
@@ -29,14 +30,40 @@ export function makeStripeClock({
     return isTurned;
   }
 
+  /** What it says of one is saved, and the next time we ask about it nobody answers. */
+  async function cutShort(id: string): Promise<void> {
+    const { retrieve } = fake.client.subscriptions;
+    let asked = 0;
+
+    fake.client.subscriptions.retrieve = async (...given) => {
+      asked += 1;
+
+      if (asked > 1) {
+        throw new Error(STRIPE_DOWN);
+      }
+
+      return retrieve(...given);
+    };
+
+    try {
+      await syncCompanySubscription(id);
+    } finally {
+      fake.client.subscriptions.retrieve = retrieve;
+    }
+  }
+
   const listCards = () => fake.rows.subscriptions.map(({ id }) => id);
 
   return {
-    /** Of all it did since the last time. It answers whether there was any. */
-    tellNews: async (): Promise<boolean> => {
+    /** Of all it did since the last time. It answers whether there was any. `isCut`: it stops answering after that. */
+    tellNews: async ({ isCut = false } = {}): Promise<boolean> => {
       const ids = [...turned];
       turned.clear();
-      await inTurn(ids, (id) => syncCompanySubscription(id));
+
+      await inTurn(ids, (id) =>
+        isCut && ids.length === 1 ? cutShort(id) : syncCompanySubscription(id),
+      );
+
       return ids.length > 0;
     },
     /** Each month closes the one before, and we hear of each. */

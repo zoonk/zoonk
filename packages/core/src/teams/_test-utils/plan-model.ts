@@ -1,4 +1,4 @@
-import { addAi, getAiUsed, openMonths } from "./model-ai";
+import { addAi, getAiUsed, getRate, isAlmostFull, openMonths } from "./model-ai";
 import { after, before, findMonth, listMonths } from "./model-calendar";
 import {
   CARD_CENTS,
@@ -197,11 +197,15 @@ export class PlanModel {
   /** Every month of a contract there was until now. */
   openNow = (): void => openMonths(this.contracts, { until: this.today, usdRate: this.usdRate });
 
+  rateOf = (plan: ModelCard | ModelContract | null): number => getRate(plan, this);
+
+  isAlmostFull = (limitCents: number): boolean => isAlmostFull(this.findPayer(), limitCents, this);
+
   getAiUsed = (): number => getAiUsed(this.findPayer(), this.today);
 
-  /** On this plan's month, or nobody's once it's over. It answers what it came to there. */
-  spend(cents: number, plan = this.findPayer(), most = Number.POSITIVE_INFINITY): number {
-    return addAi(plan, { cents, most, today: this.today, usdRate: this.usdRate });
+  /** On this plan's month. False once it's over, when it's on nobody's. */
+  spend(cents: number, plan = this.findPayer()): boolean {
+    return addAi(plan, { cents, today: this.today, usdRate: this.usdRate });
   }
 
   /** What began on a plan goes on with it: a card that isn't paid has its month still, and one resumed is the same. */
@@ -258,9 +262,7 @@ export class PlanModel {
     return this.cards.some((card) => card.isClosed && this.hadToday(card));
   }
 
-  open(): void {
-    this.isClosed = false;
-  }
+  open = () => Object.assign(this, { isClosed: false });
 
   /** Today is still its day, unless a payment that failed had closed it. One that would have later closes nothing. */
   endToday(): void {
@@ -360,8 +362,8 @@ export class PlanModel {
    * What Stripe did by ten in the morning, when each of the card's months began, and told us. A month is asked for by
    * the days it had here, however late we hear of it. One that was canceled has no other month.
    */
-  hear(cards: readonly ModelCard[] = this.cards): void {
-    if (billOver(this.cards, this.today)) {
+  hear(cards: readonly ModelCard[] = this.cards, { isBilled = true } = {}): void {
+    if (isBilled && billOver(this.cards, this.today)) {
       this.openNow();
     }
 

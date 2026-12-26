@@ -55,6 +55,8 @@ const SUBJECTS: readonly [Subject, ...Subject[]] = [
     "another call comes",
     "end a contract",
     "it's there or it fails",
+    "set a limit",
+    "use AI",
   ],
   // Its card.
   [
@@ -118,6 +120,7 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "resume the card in Stripe": 6,
   "say their last day": 4,
   "say two are one": 3,
+  "set a limit": 3,
   "something is being made": 8,
   "take out": 3,
   "the card fails from its next month": 3,
@@ -140,6 +143,7 @@ const NEXT: Partial<Record<Step["what"], readonly Step["what"][]>> = {
   "pause the card in Stripe": ["resume the card in Stripe"],
   "resume the card in Stripe": ["pause the card in Stripe"],
   "say their last day": ["take out"],
+  "set a limit": ["something is being made"],
   "something is being made": ["it's there or it fails"],
   "take out": ["bring back"],
   "the card fails from its next month": ["pay the month that failed"],

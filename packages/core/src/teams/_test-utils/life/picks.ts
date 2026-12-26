@@ -3,6 +3,12 @@ export const CARD_CENTS = 500;
 export const FIXED_CENTS = 90_000;
 export const AI_INSIDE = [null, null, 100] as const;
 export const CENTS_OF_AI = { from: 1, to: 90 };
+const DEAR = { from: 1500, to: 4500 };
+/** Now and then one costs so much that our own ceiling is near. */
+export const COSTS = [...Array.from({ length: 11 }, () => CENTS_OF_AI), DEAR];
+/** What a company lets its AI cost each month, in cents of a dollar: room for a lesson or two. */
+const LIMIT = { ofAFew: 300, ofALesson: 100, ofTwo: 200 };
+export const LIMITS = [null, LIMIT.ofALesson, LIMIT.ofTwo, LIMIT.ofAFew] as const;
 /** A lesson costs the most and has the most rules. */
 export const KINDS_OF_WORK = [
   "lesson",
@@ -91,7 +97,7 @@ export const SHORT_WAITS = [0, DAY.tomorrow, DAY.tomorrow, DAY.fortnight] as con
 export const SLOW_WAITS = [0, DAY.tomorrow, DAY.fortnight, DAY.month, DAY.month] as const;
 export const LONG_WAITS = Array.from({ length: DAYS_TO_WAIT.length }, () => DAY.month);
 
-export const JOBS = ["on time", "on time", "on time", "late", "twice"] as const;
+export const JOBS = ["on time", "on time", "on time", "late", "twice", "none", "cut"] as const;
 
 export const DAYS_TO_START = [
   DAY.yesterday,

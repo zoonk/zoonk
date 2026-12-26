@@ -154,7 +154,7 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
           unit: "personMonth",
           what: "agree on a contract",
         },
-        { cents: 82, what: "use AI" },
+        { cents: 82, name: "m1", what: "use AI" },
       ],
       timeZone: "Pacific/Kiritimati",
     },

@@ -11,6 +11,7 @@ import {
   AI_INSIDE,
   CARD_CENTS,
   CENTS_OF_AI,
+  COSTS,
   DAY,
   DAYS_AROUND,
   DAYS_LONG,
@@ -21,6 +22,7 @@ import {
   FIXED_CENTS,
   JOBS,
   KINDS_OF_WORK,
+  LIMITS,
   LONG_WAITS,
   MINUTES,
   MOST_AT_ONCE,
@@ -42,6 +44,7 @@ import {
   whoJoins,
   whoMay,
 } from "./who-does";
+import { isDead } from "./work";
 
 export type Step = BillStep | MakeStep | PeopleStep | PlanStep | TimeStep;
 
@@ -82,7 +85,7 @@ function listWaits({ life, pace }: Made) {
 }
 
 export const listGoing = ({ works }: Life) =>
-  [...works].flatMap(([name, { state }]) => (state === "going" ? [name] : []));
+  [...works].flatMap(([name, work]) => (work.isDone || isDead(work) ? [] : [name]));
 
 /** What failed today or yesterday, which somebody asks for again. */
 export const listFailed = ({ model: { today }, works }: Life) =>
@@ -266,6 +269,11 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
       who: oneOf(made, namesOf(true)),
     };
   },
+  "set a limit": (made) => ({
+    by: whoMay(made),
+    cents: made.random.pick(LIMITS),
+    what: "set a limit",
+  }),
   "something is being made": ({ life, random, steps }) => {
     const failed = listFailed(life).at(-1);
 
@@ -279,7 +287,7 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
       about,
       // An AI that never answered cost nothing.
       cents: Array.from({ length: random.pick([0, 1, 1, 2, MOST_AT_ONCE]) }, () =>
-        random.between(CENTS_OF_AI),
+        random.between(random.pick([CENTS_OF_AI, ...COSTS])),
       ),
       kind,
       name: `m${steps}`,
@@ -303,7 +311,11 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
       what: "undo a list",
     };
   },
-  "use AI": ({ random }) => ({ cents: random.between(CENTS_OF_AI), what: "use AI" }),
+  "use AI": ({ random, steps }) => ({
+    cents: random.between(CENTS_OF_AI),
+    name: `m${steps}`,
+    what: "use AI",
+  }),
   wait: (made) => ({
     days: made.random.pick(listWaits(made)),
     jobs: made.random.pick(JOBS),

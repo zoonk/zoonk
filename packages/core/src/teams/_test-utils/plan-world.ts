@@ -294,7 +294,7 @@ export async function makePlanWorld({
     runJob: () => runJob(organizationId),
     runJobTwice: () => runTwice(organizationId),
     spendOnAi: (micros: number) => chargeAi(organizationId, micros),
-    tellNews: () => unlessDown(tellNews),
+    tellNews: (how?: { isCut: boolean }) => unlessDown(() => tellNews(how)),
     turnSilently,
   };
 }

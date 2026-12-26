@@ -170,7 +170,7 @@ async function checkTheirs(model: PlanModel, reads: Reads): Promise<void> {
   }).toStrictEqual({
     ai: {
       cents: model.getAiUsed(),
-      isFull: ai.limitCents !== null && model.getAiUsed() >= ai.limitCents,
+      isFull: ai.limitCents !== null && model.isAlmostFull(ai.limitCents),
     },
     bills: listRows(listBills(model)),
     plan: { isPaused: !model.getRunning() && model.isPaused(), ...describePlan(model) },
