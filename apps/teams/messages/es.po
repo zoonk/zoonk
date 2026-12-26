@@ -9665,7 +9665,7 @@ msgstr "Se lee en el curso. La ley exige que esté ahí desde el principio."
 #: src/components/required/use-why-asked.ts
 msgctxt "vYJRtj"
 msgid "People read and sign it in the course. You can add it later. Whoever finishes before that won’t have signed it."
-msgstr "Se lee y se firma en el curso. Puedes agregarla después. Quien termine antes de eso no la habrá firmado."
+msgstr "Se lee y se firma en el curso. Puedes dejarlo para después. Quien termine antes no habrá firmado."
 
 #. On a sheet that asks a company for something of its own, such as its manual, which can be left for another day.
 #: src/components/required/use-why-asked.ts
