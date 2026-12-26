@@ -138,20 +138,30 @@ function joinPart(lines: readonly Line[], part: string): string {
     .trim();
 }
 
-/** Internal workflow bridge. Words the company changed meanwhile are left out: these say the ones before. */
+/**
+ * Internal workflow bridge. Words the company changed meanwhile are left out: these say the ones before. Whether any
+ * were kept, since a company pays only for words it got.
+ */
 export async function saveWrittenWords({
   asked: { policyHash, wordsHash },
   lines,
   ...given
-}: Asked & { asked: Omit<WordsToWrite, "calls">; lines: readonly Line[] }): Promise<void> {
+}: Asked & { asked: Omit<WordsToWrite, "calls">; lines: readonly Line[] }): Promise<boolean> {
   const { language, organizationId } = given;
 
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const training = await lockTraining(tx, given);
     const client = systemDb(tx, organizationId);
 
     if (!training) {
-      return;
+      return false;
+    }
+
+    const isPolicyKept = policyHash !== null && policyHash === training.policyHash;
+    const areWordsKept = wordsHash !== null && wordsHash === readCompanyWords(training)?.hash;
+
+    if (!isPolicyKept && !areWordsKept) {
+      return false;
     }
 
     const needs = Object.fromEntries(
@@ -164,22 +174,18 @@ export async function saveWrittenWords({
       language,
       said: {
         askedAt: null,
-        ...(policyHash &&
-          policyHash === training.policyHash && {
-            policy: {
-              hash: await keepText(client, {
-                kind: "policy",
-                language,
-                title: joinPart(lines, TITLE) || null,
-                words: joinPart(lines, POLICY),
-              }),
-              of: policyHash,
-            },
-          }),
-        ...(wordsHash &&
-          wordsHash === readCompanyWords(training)?.hash && {
-            words: { of: wordsHash, words: needs },
-          }),
+        ...(isPolicyKept && {
+          policy: {
+            hash: await keepText(client, {
+              kind: "policy",
+              language,
+              title: joinPart(lines, TITLE) || null,
+              words: joinPart(lines, POLICY),
+            }),
+            of: policyHash,
+          },
+        }),
+        ...(areWordsKept && { words: { of: wordsHash, words: needs } }),
       },
     });
 
@@ -187,6 +193,8 @@ export async function saveWrittenWords({
       .update(tables.teamsTrainings)
       .set({ companyFacts })
       .where(eq(tables.teamsTrainings.id, training.id));
+
+    return true;
   });
 }
 

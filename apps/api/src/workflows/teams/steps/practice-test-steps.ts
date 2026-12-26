@@ -23,5 +23,5 @@ export async function answerTraineeStep(input: Parameters<typeof answerTrainee>[
 
 export async function saveSituationTestStep(input: Parameters<typeof saveSituationTest>[0]) {
   "use step";
-  await saveSituationTest(input);
+  return saveSituationTest(input);
 }

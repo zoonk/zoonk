@@ -106,26 +106,27 @@ export async function planSituationTest({
     : null;
 }
 
+/** Whether it says something of the page as it is now: a company pays for no other. */
 export async function saveSituationTest({
   hash,
   organizationId,
   result,
   situationId,
-}: AskedTest & { result: PracticeTestResult }): Promise<void> {
-  await db.transaction(async (tx) => {
+}: AskedTest & { result: PracticeTestResult }): Promise<boolean> {
+  return db.transaction(async (tx) => {
     const client = systemDb(tx, organizationId);
     const situation = await lockSituation(client, { id: situationId, now: new Date() });
     const page = situation && readWritten(situation);
 
-    if (page && hashPage(page) === hash) {
-      await client
-        .update(tables.teamsSituations)
-        .set({
-          test: result,
-          testedHash: hash,
-          ...(result.problems.length === 0 && putInUse(page)),
-        })
-        .where(eq(tables.teamsSituations.id, situationId));
+    if (!page || hashPage(page) !== hash) {
+      return false;
     }
+
+    await client
+      .update(tables.teamsSituations)
+      .set({ test: result, testedHash: hash, ...(result.problems.length === 0 && putInUse(page)) })
+      .where(eq(tables.teamsSituations.id, situationId));
+
+    return true;
   });
 }

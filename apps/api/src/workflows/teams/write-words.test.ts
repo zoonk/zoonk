@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { translateCompanyWords } from "@zoonk/ai/tasks/teams/translate-company-words";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { describe, expect, it, vi } from "vitest";
 import { listCharges } from "../../../../../packages/core/src/_test-utils/company-learner";
@@ -20,6 +20,11 @@ const POLICY = ["Tell Leo.", "", ...Array.from({ length: 3 }, () => "word ".repe
   "\n",
 );
 
+function toFacts(reportingChannel: string) {
+  const inOthers = { es: { askedAt: new Date().toISOString() } };
+  return { inOthers, words: { reportingChannel } };
+}
+
 async function pressWrite() {
   const { db: client, organizationId } = await payingTeam();
 
@@ -34,7 +39,7 @@ async function pressWrite() {
     await client
       .insert(tables.teamsTrainings)
       .values({
-        companyFacts: { inOthers: { es: { askedAt: new Date().toISOString() } } },
+        companyFacts: toFacts("Tell Leo."),
         policyHash,
         state: "ready",
         title: "Harassment",
@@ -75,6 +80,26 @@ async function pressWrite() {
 
 type Written = Awaited<ReturnType<typeof translateCompanyWords>>;
 
+/** What it costs, and what's kept, when the company changes this while its words are written. */
+async function chargesAfter(changed: Partial<typeof tables.teamsTrainings.$inferInsert>) {
+  vi.mocked(translateCompanyWords).mockImplementation(async ({ analytics, lines }) => {
+    const holdId = analytics?.holdId ?? "";
+    await spendOn(holdId, 500);
+    const hold = foundRow(await db.query.brandHolds.findFirst({ where: { id: holdId } }));
+
+    await db
+      .update(tables.teamsTrainings)
+      .set(changed)
+      .where(eq(tables.teamsTrainings.organizationId, hold.organizationId));
+
+    return { data: { lines: lines.map((line) => `es ${line}`) } } as Written;
+  });
+
+  const { error, organizationId, said } = await pressWrite();
+  const charges = await listCharges(organizationId);
+  return { charges: charges.length, error, said };
+}
+
 describe("what a company wrote, in another language", () => {
   it("is whole in it, line by line, on the company's bill", async () => {
     vi.mocked(translateCompanyWords).mockImplementation(async ({ analytics, lines }) => {
@@ -99,6 +124,21 @@ describe("what a company wrote, in another language", () => {
     ]);
 
     await expect(listCharges(organizationId)).resolves.not.toHaveLength(0);
+  });
+
+  it("costs nothing when all it wrote changed meanwhile, and is paid for the part that didn't", async () => {
+    const none = await chargesAfter({ companyFacts: toFacts("Tell Ana."), policyHash: null });
+    const one = await chargesAfter({ policyHash: null });
+
+    expect(none).toMatchObject({ charges: 0, error: null });
+    expect(none.said).toMatchObject({ askedAt: null, policy: null, words: null });
+    expect(one).toMatchObject({ charges: 1, error: null });
+
+    expect(one.said).toMatchObject({
+      askedAt: null,
+      policy: null,
+      words: { words: { reportingChannel: "es Tell Leo." } },
+    });
   });
 
   it("can be asked for again when it couldn't be written, and costs nothing", async () => {

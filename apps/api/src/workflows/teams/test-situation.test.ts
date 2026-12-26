@@ -4,7 +4,7 @@ import { playPracticeTrainee } from "@zoonk/ai/tasks/practice/play-practice-trai
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { writePracticeLine } from "@zoonk/ai/tasks/practice/write-practice-line";
 import { hashPage } from "@zoonk/core/practice/situations";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listCharges } from "../../../../../packages/core/src/_test-utils/company-learner";
@@ -153,6 +153,33 @@ describe("a situation's own test", () => {
 
     expect(failed.error).not.toBeNull();
     await expect(listCharges(failed.organizationId)).resolves.toStrictEqual([]);
+  });
+
+  it("costs nothing when its page was rewritten meanwhile, since it says nothing of the new one", async () => {
+    fakeModels({ lazyWins: false });
+
+    const play = vi.mocked(playPracticeTrainee).getMockImplementation();
+    const rewritten = { ...page, offer: "A new one on Monday, free." };
+
+    vi.mocked(playPracticeTrainee).mockImplementation(async (input) => {
+      const holdId = input.analytics?.holdId ?? "";
+      await spendOn(holdId, 1000);
+      const hold = foundRow(await db.query.brandHolds.findFirst({ where: { id: holdId } }));
+
+      await db
+        .update(tables.teamsSituations)
+        .set({ page: rewritten })
+        .where(eq(tables.teamsSituations.organizationId, hold.organizationId));
+
+      return foundRow(play)(input);
+    });
+
+    const { after, error, hold, organizationId } = await askTest();
+
+    expect(error).toBeNull();
+    expect(after).toMatchObject({ page: rewritten, state: "draft", testedHash: null });
+    expect(hold.settledAt).not.toBeNull();
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
   });
 
   it("keeps one that anybody wins as a draft, and says why", async () => {

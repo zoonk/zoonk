@@ -61,7 +61,10 @@ export function testSituation(job: SituationTest): Promise<void> {
 
     const played = await play(first);
     const rest = isTooClose(played) ? await play(more) : [];
-    await saveSituationTestStep({ ...job, result: judgeSelfTest([...played, ...rest]) });
-    onMade();
+    const result = judgeSelfTest([...played, ...rest]);
+
+    if (await saveSituationTestStep({ ...job, result })) {
+      onMade();
+    }
   });
 }

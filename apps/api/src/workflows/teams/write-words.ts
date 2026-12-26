@@ -40,8 +40,9 @@ export async function writeWords({
         ),
       );
 
-      await saveWrittenWordsStep({ ...given, asked: of, lines: written.flat() });
-      onMade();
+      if (await saveWrittenWordsStep({ ...given, asked: of, lines: written.flat() })) {
+        onMade();
+      }
     });
   } finally {
     await endWordsWritingStep(given);
