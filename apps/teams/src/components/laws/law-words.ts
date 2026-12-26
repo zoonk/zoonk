@@ -80,7 +80,8 @@ function useCompanyNames(): Record<CompanyFact, string> {
   return {
     billsElectronically: t("Health care that bills insurers by computer"),
     coveredByCcpa: t("Companies under California’s privacy law"),
-    endedContracts: t("Companies with contracts that ended"),
+    drinksThere: t("Places where people drink alcohol"),
+    endedContracts: t("Companies with fixed-term contracts that ended"),
     followsSafetyProgram: t("Companies that follow a safety program"),
     handlesHealthRecords: t("Companies that handle health records for others"),
     hasCipa: t({
@@ -98,6 +99,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "NR-5 is a Brazilian safety rule, and one person can represent it in a company.",
       message: "Companies with an NR-5 representative",
     }),
+    hasPeopleUnder18: t("Companies with people under 18"),
     hasSafetyCommittee: t("Companies with a safety committee"),
     helpNearby: t("Places near a clinic or hospital"),
     hospitalOrHomeCare: t("Hospitals, care homes, home care and ambulances"),
@@ -122,6 +124,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "The CQC checks clinics, dentists and care homes in England.",
       message: "Providers registered with the CQC",
     }),
+    sellsAlcoholAtNight: t("Shops that sell alcohol at night"),
     takesCards: t("Companies that take cards"),
     usesHiringAi: t("Companies that hire with AI"),
   };

@@ -16,11 +16,11 @@ export function useCountQuestions(): Record<Count, { detail?: string; question: 
       detail: t({
         description: "Under a question to a company in Spain about how many people its law counts.",
         message:
-          "Add up everybody who works for you today, people from an agency too. Then add the days that contracts which ended in the last 6 months lasted in that time: each 100 days, or part of 100, is 1 more person.",
+          "Count on the last day of June and of December. Add up everybody with a contract of yours, part-time too. People an agency lends you count there, not here. Then add the days people worked on fixed-term contracts that ended in the last 6 months: each 100 days, or part of 100, is 1 more person.",
       }),
       question: t({
         description:
-          "A question to a company in Spain, whose law counts ended contracts and people from agencies too.",
+          "A question to a company in Spain, whose law counts fixed-term contracts that ended too.",
         message: "How many people does the law count?",
       }),
     },
@@ -54,6 +54,13 @@ export function useCountQuestions(): Record<Count, { detail?: string; question: 
         description:
           "A question to a small company in the United States, whose law counts contractors too.",
         message: "How many people is it, with the contractors you use regularly?",
+      }),
+    },
+    peopleWithVisitors: {
+      question: t({
+        description:
+          "A question to a company in France, whose fire rules count customers and visitors beside its own people.",
+        message: "At its fullest, how many people are in your place, customers too?",
       }),
     },
     screensInPlace: {

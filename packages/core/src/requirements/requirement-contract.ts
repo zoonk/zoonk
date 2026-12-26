@@ -7,6 +7,8 @@ export const COMPANY_FACTS = [
   "billsElectronically",
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
+  /** People drink alcohol at its place. A shop that sells it to take away says no. */
+  "drinksThere",
   /** Within the last six months. Spain counts them. */
   "endedContracts",
   "followsSafetyProgram",
@@ -20,6 +22,8 @@ export const COMPANY_FACTS = [
   "hasExtinguishers",
   "hasLoneWorkers",
   "hasNr5Representative",
+  /** Germany teaches them about dangers twice as often. */
+  "hasPeopleUnder18",
   /** New York's, which people there set up themselves. */
   "hasSafetyCommittee",
   /** A clinic or hospital near work treats whoever gets hurt there. */
@@ -42,6 +46,8 @@ export const COMPANY_FACTS = [
   "paysTippedWage",
   /** With England's Care Quality Commission. */
   "registeredWithCqc",
+  /** To take away, between 10 pm and 8 am, which France gives a permit of its own. */
+  "sellsAlcoholAtNight",
   "takesCards",
   "usesHiringAi",
 ] as const;
@@ -63,6 +69,8 @@ const WORKPLACES = [
 const TASKS = [
   "accountsOrHomes",
   "alcohol",
+  /** Where germs come from besides people who are ill. */
+  "animalsOrWaste",
   "buildingWork",
   "chemicals",
   "cleansBuildings",
@@ -70,6 +78,8 @@ const TASKS = [
   "couldFall",
   "dangerousGoods",
   "electricity",
+  /** More than fuel: solvents and gas too. */
+  "flammables",
   "food",
   "forklifts",
   "fuel",
@@ -83,9 +93,20 @@ const TASKS = [
   /** 85 decibels, where people beside each other have to shout. */
   "loudNoise",
   "machines",
+  /** Meat, milk, fish, eggs, ice cream and the like, which a sealed package keeps from their hands. */
+  "openFood",
   "protectiveEquipment",
+  /** For other companies, as a business. */
+  "recruitsForOthers",
   "respirators",
+  /** A big part of the day, wherever that is. A cash register isn't one. */
+  "screens",
+  /** What Europe calls work equipment, down to a stepladder. */
+  "tools",
   "touchesBlood",
+  "usesAi",
+  /** A tool in their hands or a seat that shakes them. */
+  "vibration",
 ] as const;
 
 /** What somebody there does. */
@@ -95,7 +116,7 @@ export const ACTIVITIES = [...WORKPLACES, ...TASKS] as const;
 export const COUNTS = [
   /** Everybody who works for the company. */
   "company",
-  /** Spain's: contracts of the last six months and people from agencies count too. */
+  /** Spain's: fixed-term contracts that ended in the last six months count too. */
   "countedInSpain",
   "hotelRooms",
   "inState",
@@ -104,6 +125,8 @@ export const COUNTS = [
   "inWorkplaceAtOnce",
   /** California's: contractors it uses regularly count too. */
   "peopleWithContractors",
+  /** At the fullest moment, customers too. France's fire rules count whoever is there. */
+  "peopleWithVisitors",
   "screensInPlace",
   /** Whoever works in a shop, and not in the office behind it. */
   "shopStaffInState",

@@ -17,6 +17,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {serving or selling alcohol} other {Serving or selling alcohol}}",
       { place },
     ),
+    animalsOrWaste: t(
+      "{place, select, inside {handling animals, waste or sewage} other {Handling animals, waste or sewage}}",
+      { place },
+    ),
     buildingWork: t(
       "{place, select, inside {building, repairing or painting buildings} other {Building, repairing or painting buildings}}",
       { place },
@@ -46,6 +50,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       { place },
     ),
     electricity: t("{place, select, inside {electrical work} other {Electrical work}}", { place }),
+    flammables: t(
+      "{place, select, inside {handling things that burn easily: fuel, solvents, gas} other {Handling things that burn easily: fuel, solvents, gas}}",
+      { place },
+    ),
     food: t(
       "{place, select, inside {making, serving or storing food} other {Making, serving or storing food}}",
       { place },
@@ -92,8 +100,16 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       { place },
     ),
     office: t("{place, select, inside {an office} other {An office}}", { place }),
+    openFood: t(
+      "{place, select, inside {touching unpacked food such as meat, fish, milk, ice cream or salads} other {Touching unpacked food such as meat, fish, milk, ice cream or salads}}",
+      { place },
+    ),
     protectiveEquipment: t(
       "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}",
+      { place },
+    ),
+    recruitsForOthers: t(
+      "{place, select, inside {finding staff for other companies} other {Finding staff for other companies}}",
       { place },
     ),
     respirators: t("{place, select, inside {wearing a respirator} other {Wearing a respirator}}", {
@@ -107,12 +123,28 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {a shop, cleaning or guarding it too} other {A shop, cleaning or guarding it too}}",
       { place },
     ),
+    screens: t(
+      "{place, select, inside {working on a computer for a big part of the day} other {Working on a computer for a big part of the day}}",
+      { place },
+    ),
     selfServiceStore: t(
       "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}",
       { place },
     ),
+    tools: t(
+      "{place, select, inside {using tools, small ones too: knives, drills, a stepladder} other {Using tools, small ones too: knives, drills, a stepladder}}",
+      { place },
+    ),
     touchesBlood: t(
       "{place, select, inside {work where they could touch blood: cleaning it up, first aid, needles} other {Work where they could touch blood: cleaning it up, first aid, needles}}",
+      { place },
+    ),
+    usesAi: t(
+      "{place, select, inside {using AI, such as ChatGPT} other {Using AI, such as ChatGPT}}",
+      { place },
+    ),
+    vibration: t(
+      "{place, select, inside {working with tools or vehicles that shake them} other {Working with tools or vehicles that shake them}}",
       { place },
     ),
     warehouse: t("{place, select, inside {a warehouse} other {A warehouse}}", { place }),

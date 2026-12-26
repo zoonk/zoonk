@@ -117,12 +117,18 @@ function useOtherQuestions() {
   const t = useExtracted();
 
   return {
+    drinksThere: {
+      question: t({
+        description:
+          "A question to a company in France that serves or sells alcohol. A shop that sells it to take away says no.",
+        message: "Do people drink the alcohol at your place?",
+      }),
+    },
     endedContracts: {
       question: t({
         description:
-          "A question to a company in Spain, whose law on LGBTI equality counts them. An agency lends people to companies.",
-        message:
-          "Did anybody’s contract end in the last 6 months, or do you have people from an agency?",
+          "A question to a company in Spain, whose law on LGBTI equality counts them. A fixed-term contract has its last day in it.",
+        message: "Did anybody’s fixed-term contract end in the last 6 months?",
       }),
     },
     hasCipa: {
@@ -152,24 +158,31 @@ function useOtherQuestions() {
         message: "Did you name somebody for NR-5, in place of a CIPA?",
       }),
     },
+    hasPeopleUnder18: {
+      question: t({
+        description:
+          "A question to a company in Germany, whose law teaches young people about dangers at work more often.",
+        message: "Does anybody under 18 work there, an apprentice too?",
+      }),
+    },
     inNis2Scope: {
       detail: t({
         description:
           "Under a question on whether Europe's cybersecurity law, NIS2, covers a company.",
         message:
-          "Mostly energy, transport, banks, health, water, digital services, food and some factories, with 50 people or more or over 10 million euros in sales.",
+          "Energy, transport, banks, health, water, waste, post, chemicals, digital services, food factories and wholesalers, and some other factories. They count from 50 people, or from 10 million euros a year in sales and assets. Some digital services count at any size. The law is called NIS2.",
       }),
       question: t({
-        description:
-          "A question to a company in Europe. NIS2 is a law on cybersecurity, and keeps its name.",
-        message: "Is your company under NIS2?",
+        description: "A question to a company in Europe, about the European law on cybersecurity.",
+        message: "Are you one of the companies Europe asks for stronger cybersecurity?",
       }),
     },
     inSapin2Scope: {
       question: t({
         description:
           "A question to a company in France, about the size its law against corruption starts at.",
-        message: "Do you have 500 people or more, and sell over 100 million euros a year?",
+        message:
+          "With the other companies of your group, are you 500 people or more, with over 100 million euros a year in sales?",
       }),
     },
     isFirstCipa: {
@@ -198,6 +211,13 @@ function useOtherQuestions() {
         description:
           "A question to a company in England. The Care Quality Commission, or CQC, checks clinics, dentists and care homes.",
         message: "Is it registered with the Care Quality Commission?",
+      }),
+    },
+    sellsAlcoholAtNight: {
+      question: t({
+        description:
+          "A question to a company in France that sells alcohol, whose law asks a permit for it.",
+        message: "Do you sell alcohol to take away between 10 at night and 8 in the morning?",
       }),
     },
     usesHiringAi: {
