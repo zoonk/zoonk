@@ -1,12 +1,7 @@
 import "server-only";
-import {
-  type TeamsOwnPart,
-  type TeamsProof,
-  type TransactionClient,
-  foundRow,
-  tables,
-} from "@zoonk/db";
+import { type TeamsOwnPart, type TeamsProof, type TransactionClient, tables } from "@zoonk/db";
 import { earliest } from "@zoonk/utils/calendar-day";
+import { inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { findRoundEnd, getClock } from "../../../requirements/clocks";
@@ -61,43 +56,54 @@ export function keepCard(db: SystemDb, card: LawCard): Promise<string> {
   });
 }
 
-/** The only place a proof of something done here is made, from a work that was just finished. */
-export async function writeProof(
-  tx: TransactionClient,
+export type ToProve = Law & {
+  isFirstTime: boolean;
+  parts: readonly Pick<TeamsOwnPart, "doneAt" | "seconds" | "signedInWith" | "textHash">[];
+  withoutPractice: boolean;
+  work: Finished;
+};
+
+/** One card said the same to everybody who finished together. */
+async function keepCards(
+  db: SystemDb,
+  proving: readonly ToProve[],
+): Promise<ReadonlyMap<string, string>> {
+  const cards = new Map(proving.flatMap(({ card }) => (card ? [[card.id, card] as const] : [])));
+  const hashes = new Map<string, string>();
+
+  await inTurn(cards.values(), async (card) => {
+    hashes.set(card.id, await keepCard(db, card));
+  });
+
+  return hashes;
+}
+
+async function toProof(
+  db: SystemDb,
   {
     card,
+    hashes,
     isFirstTime,
-    organizationId,
     parts,
     reader,
     withoutPractice,
     work,
-  }: Law & {
-    isFirstTime: boolean;
-    organizationId: string;
-    parts: readonly Pick<TeamsOwnPart, "doneAt" | "seconds" | "signedInWith" | "textHash">[];
-    withoutPractice: boolean;
-    work: Finished;
-  },
-): Promise<TeamsProof | null> {
-  const { doneOn, person, training } = work;
+  }: ToProve & { hashes: ReadonlyMap<string, string> },
+) {
+  const { assignment, doneOn, person, training } = work;
 
   if (!doneOn || !training) {
-    return null;
+    return [];
   }
 
-  const db = systemDb(tx, organizationId);
-  const { assignment } = work;
   const validUntil = findEnd({ assignment, card, doneOn, isFirstTime, reader });
   const least = leastSeconds({ card, isFirstTime, reader });
   const signature = signatureSchema.safeParse(work.signature).data;
-  const cardHash = card && (await keepCard(db, card));
   const isInPerson = parts.length === 0 && work.taughtOn !== null;
 
-  return db
-    .insert(tables.teamsProofs)
-    .values({
-      cardHash,
+  return [
+    {
+      cardHash: (card && hashes.get(card.id)) ?? null,
       cardId: card?.id,
       code: createRandomCode(CERTIFICATE_CODE_LENGTH),
       doneOn,
@@ -114,7 +120,7 @@ export async function writeProof(
       result: work.result,
       signature: signature ?? undefined,
       signedInWith: isInPerson ? null : await findSignIn(db, { parts, work }),
-      source: isInPerson ? "inPerson" : "here",
+      source: isInPerson ? ("inPerson" as const) : ("here" as const),
       startedOn: work.startedOn,
       taughtAt: work.taughtAt,
       taughtBy: work.taughtBy,
@@ -131,7 +137,19 @@ export async function writeProof(
       validUntil,
       withoutPractice,
       workId: work.id,
-    })
-    .returning()
-    .then(foundRow);
+    },
+  ];
+}
+
+/** The only place a proof of something done here is made, from works that were just finished. */
+export async function writeProofs(
+  tx: TransactionClient,
+  { organizationId, proving }: { organizationId: string; proving: readonly ToProve[] },
+): Promise<TeamsProof[]> {
+  const db = systemDb(tx, organizationId);
+  const hashes = await keepCards(db, proving);
+  const proofs = await Promise.all(proving.map((one) => toProof(db, { ...one, hashes })));
+  const rows = proofs.flat();
+
+  return rows.length === 0 ? [] : db.insert(tables.teamsProofs).values(rows).returning();
 }
