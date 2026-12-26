@@ -25,7 +25,12 @@ export function LawQuotes({ card, texts: only }: { card: LawCard; texts?: readon
         <div className="flex flex-col gap-6 text-sm">
           {texts.map(({ id, name, quotes, url }) => (
             <section className="flex flex-col gap-3" key={id}>
-              <a className="soft-link font-medium" href={url} rel="noreferrer" target="_blank">
+              <a
+                className="soft-link -my-3 py-3 font-medium sm:-my-2 sm:py-2"
+                href={url}
+                rel="noreferrer"
+                target="_blank"
+              >
                 {name}
               </a>
               {quotes.map(([article, words]) => (

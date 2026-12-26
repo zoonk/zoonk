@@ -62,14 +62,16 @@ export async function readWhatWaits(
 
     if (training) {
       const edition = editionOf.get(training.id);
-      const minutes = countMinutes(edition?.lessons ?? []) || null;
+
+      const minutes =
+        countMinutes(edition?.lessons ?? []) + (training.situationId ? PRACTICE_MINUTES : 0);
 
       return [
         {
           id: training.id,
           isRequired: training.cardId !== null,
           kind: "training",
-          minutes,
+          minutes: minutes || null,
           title: edition?.title ?? training.title,
         },
       ];

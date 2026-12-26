@@ -1478,7 +1478,7 @@ msgctxt "JJozf_"
 msgid "Help inside a lesson"
 msgstr "레슨 중 도움"
 
-#. Under “Help inside a lesson”. {price} is the smallest amount of money.
+#. Under “Help inside a lesson”. {price} is a very small amount, such as $0.01.
 #: src/components/billing/ai-lines.tsx
 msgctxt "RUjR4B"
 msgid "Less than {price} each"
@@ -9172,7 +9172,7 @@ msgctxt "zGfGsE"
 msgid "You can turn off calls, chats and questions."
 msgstr "대화, 채팅, 질문 기능은 끌 수 있어요."
 
-#. Beside “A question in a lesson”. {price} is the smallest amount of money.
+#. Beside “A question in a lesson”. {price} is a very small amount, such as $0.01.
 #: src/components/prices.tsx
 msgctxt "Ju5JXH"
 msgid "Under {price}"

@@ -28,7 +28,7 @@ export function PeopleChecks({
             <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center">
               <span className="sm:flex-1">{person.name}</span>
               {person.description && (
-                <span className="text-muted-foreground truncate text-xs font-normal sm:w-64 sm:text-sm">
+                <span className="text-muted-foreground text-xs font-normal wrap-break-word sm:w-64 sm:text-sm">
                   {person.description}
                 </span>
               )}
