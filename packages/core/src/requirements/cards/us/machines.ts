@@ -8,8 +8,8 @@ const STARTS: LawWithoutCourse["groups"][number]["starts"] = [
     from: [{ article: "(c)(7)(iii)(A)", text: OSHA_LOCKOUT.id }],
     kind: "says",
     words: {
-      en: "The job, the machine or the steps change",
-      es: "Cambia el trabajo, la máquina o los pasos",
+      en: "Somebody’s job changes, a machine brings a new danger, or the steps change",
+      es: "Cambia el trabajo de alguien, una máquina trae un peligro nuevo, o cambian los pasos",
     },
   },
   {
@@ -49,13 +49,14 @@ export const usMachines: LawWithoutCourse = describeLaw({
       everyMonths: 12,
       from: [
         { article: "(c)(4)(i)", text: OSHA_LOCKOUT.id },
+        { article: "(c)(4)(i), the exception", text: OSHA_LOCKOUT.id },
         { article: "(c)(6)(i)", text: OSHA_LOCKOUT.id },
       ],
       id: "steps",
       todo: { en: "Check your steps for each machine", es: "Revisar tus pasos de cada máquina" },
       words: {
-        en: "Written steps to lock off each machine, checked every year",
-        es: "Los pasos por escrito para bloquear cada máquina, revisados cada año",
+        en: "The steps to lock off each machine, in writing but for some simple ones, checked every year",
+        es: "Los pasos para bloquear cada máquina, por escrito salvo en algunas sencillas, revisados cada año",
       },
     },
   ],
@@ -65,8 +66,8 @@ export const usMachines: LawWithoutCourse = describeLaw({
       from: [{ article: "(c)(4)(i)", text: OSHA_LOCKOUT.id }],
       kind: "says",
       words: {
-        en: "The written steps to lock off each machine",
-        es: "Los pasos por escrito para bloquear cada máquina",
+        en: "The steps to lock off each machine",
+        es: "Los pasos para bloquear cada máquina",
       },
     },
   ],
@@ -117,10 +118,14 @@ export const usMachines: LawWithoutCourse = describeLaw({
   subject: "machines",
   texts: [OSHA_LOCKOUT],
   who: {
-    from: [{ article: "(c)(7)(i)", text: OSHA_LOCKOUT.id }],
+    from: [
+      { article: "(c)(7)(i)", text: OSHA_LOCKOUT.id },
+      { article: "(a)(1)(ii)(A)", text: OSHA_LOCKOUT.id },
+      { article: "(a)(2)(iii)(A)", text: OSHA_LOCKOUT.id },
+    ],
     words: {
-      en: "Every company where somebody repairs or cleans a machine that could start by itself. Pulling a plug that stays in your hand is enough for a small one.",
-      es: "Toda empresa donde alguien repara o limpia una máquina que podría encenderse sola. Para una pequeña basta desenchufarla y tener el enchufe en la mano.",
+      en: "Every company where somebody repairs or cleans a machine that could start by itself, unless they just unplug it and keep the plug with them. Farms and building sites are left out.",
+      es: "Toda empresa donde alguien repara o limpia una máquina que podría encenderse sola, salvo si basta con desenchufarla y tener el enchufe consigo. Las granjas y las obras quedan fuera.",
     },
   },
 });

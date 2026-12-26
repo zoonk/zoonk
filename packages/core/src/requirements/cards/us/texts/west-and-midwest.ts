@@ -82,6 +82,8 @@ export const MN_HOTELS: OfficialText = {
       "the operator of each hotel and motel shall conduct an ongoing awareness campaign for employees",
     "subdivision 2(c)":
       "what sex trafficking is in order to raise awareness of it; … how to recognize potential victims of sex trafficking",
+    "subdivision 3":
+      "The training requirements in subdivision 2 do not apply to employees who: (1) are under the age of 16 years unless they clean guest rooms; (2) work exclusively in a restaurant, providing catering services, or both; or (3) do not have direct contact with either guests or guest rooms.",
   },
   id: "mn-157-177",
   name: "Minnesota Statutes 157.177",
@@ -143,4 +145,19 @@ export const IL_ALCOHOL_CARDS: OfficialText = {
   readOn: "2026-12-26",
   title: "Illinois Liquor Control Commission, BASSET Bulletin, May 2026",
   url: "https://ilcc.illinois.gov/content/dam/soi/en/web/ilcc/divisions/basset---industry-education/basset-bulletin/BASSET%20Bulletin%20May%202026.pdf",
+};
+
+export const IL_FOOD_ANSWERS: OfficialText = {
+  articles: {
+    "How long is the certificate valid?":
+      "Those taking other types of trainings who work in restaurants and other non-restaurant facilities, such as nursing homes, licensed day care homes and facilities, hospitals, schools, and long-term care facilities, are also good for three years. Those working in non-restaurants, other than those listed above, are not required to take another food handler training unless they go to work for another employer.",
+    "Proof of training":
+      "proof of training must be available in the facility upon the request of an inspector. Proof of training can be in the form of a written or electronic list that contains the food handler’s name, training received, and date of training.",
+  },
+  id: "il-food-faq",
+  name: "Illinois Department of Public Health",
+  place: { country: "US", region: "IL" },
+  readOn: "2026-12-26",
+  title: "Illinois Department of Public Health, Food handler training: frequently asked questions",
+  url: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
 };

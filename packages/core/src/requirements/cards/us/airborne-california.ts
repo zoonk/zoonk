@@ -41,16 +41,6 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
           months: 12,
         },
       ],
-      except: [
-        {
-          for: { does: ["healthCare"], is: { screensForInfections: true } },
-          from: [{ article: "(a)(2)", text: CA_AIRBORNE.id }],
-          words: {
-            en: "Dentists and specialists who send elsewhere whoever may have one of these illnesses, by a written procedure their people are trained in",
-            es: "Dentistas y especialistas que envían a otro lugar a quien puede tener una de estas enfermedades, con un procedimiento escrito que su gente conoce",
-          },
-        },
-      ],
       first: [
         {
           countedFrom: "newRole",
@@ -134,8 +124,8 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
       { article: "(a)(2)", text: CA_AIRBORNE.id },
     ],
     words: {
-      en: "Clinics, medical offices, care homes and other health care in California, and homeless shelters, jails and drug treatment. A dentist, or a specialist who doesn’t treat these illnesses, is out by meeting every condition the rule lists.",
-      es: "Clínicas, consultorios, hogares de cuidado y otros servicios de salud en California, y también refugios, cárceles y tratamiento de adicciones. Un dentista, o un especialista que no trata estas enfermedades, queda fuera si cumple todas las condiciones de la norma.",
+      en: "Clinics, care homes and other health care in California, whoever drives patients too, and homeless shelters, jails and drug treatment. Dentists, and specialists who don’t treat these illnesses, have a rule of their own.",
+      es: "Clínicas, hogares de cuidado y otros servicios de salud en California, también quien traslada pacientes, y refugios, cárceles y tratamiento de adicciones. Los dentistas, y los especialistas que no tratan estas enfermedades, tienen una regla propia.",
     },
   },
 });

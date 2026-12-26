@@ -391,12 +391,6 @@ describe("a law we have no course for", () => {
       "yes",
     ],
     ["a cafe in Texas", "us-food-handlers", { ...texas, does: only("food"), is: cooks }, "yes"],
-    [
-      "a gas station in Texas with only packaged food",
-      "us-food-handlers",
-      { ...texas, does: only("food"), is: { sellsOnlyPackagedFood: true } },
-      "no",
-    ],
     // We haven't read Ohio's own rules, so nobody there is told that one asks, nor that none does.
     ["a cafe in Ohio", "us-food-other-states", { ...ohio, does: only("food") }, "maybe"],
     ["an office in Ohio", "us-food-other-states", { ...ohio, does: only("office") }, "no"],

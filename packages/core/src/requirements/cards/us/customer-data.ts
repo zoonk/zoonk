@@ -96,12 +96,12 @@ export const usCustomerData: Requirement = {
       from: [{ article: "7100(b)", text: CA_PRIVACY_7100.id }],
       id: "training-policy",
       todo: {
-        en: "With 10 million people’s data, write how you train",
-        es: "Con datos de 10 millones de personas, escribir cómo capacitas",
+        en: "With the data of 10 million Californians, write how you train",
+        es: "Con datos de 10 millones de californianos, escribir cómo capacitas",
       },
       words: {
-        en: "A written policy on this training, once you buy, sell or share the data of 10 million people or more in a year",
-        es: "Una política por escrito sobre esta capacitación, si compras, vendes o compartes datos de 10 millones de personas o más en un año",
+        en: "A written policy on this training, once you get, sell or share the data of 10 million Californians or more in a year",
+        es: "Una política por escrito sobre esta capacitación, si recibes, vendes o compartes datos de 10 millones de californianos o más en un año",
       },
     },
     {
@@ -191,10 +191,11 @@ export const usCustomerData: Requirement = {
       from: [
         { article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id },
         { article: "17.02, personal information", text: MA_201_CMR_17.id },
+        { article: "17.02, public information", text: MA_201_CMR_17.id },
       ],
       words: {
-        en: "Companies anywhere that keep or handle the names of people in Massachusetts with their card, account or ID numbers: ongoing training, temporary staff too",
-        es: "Empresas de cualquier lugar que guardan o manejan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación: capacitación continua, también para el personal temporal",
+        en: "Companies anywhere that keep or handle the names of people in Massachusetts with card, account or ID numbers that aren’t public: ongoing training, temporary staff too",
+        es: "Empresas de cualquier lugar que guardan o manejan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación que no son públicos: capacitación continua, también para el personal temporal",
       },
     },
     {
@@ -209,8 +210,8 @@ export const usCustomerData: Requirement = {
       for: answersInCalifornia,
       from: [CALIFORNIA_RULE, { article: "(d)(1)", text: CA_CONSUMER_PRIVACY.id }],
       words: {
-        en: "In companies under California’s privacy law, whoever answers questions about people’s data: all of that law’s rules",
-        es: "En empresas sujetas a la ley de privacidad de California, quien responde preguntas sobre datos personales: todas las reglas de esa ley",
+        en: "In for-profit companies under California’s privacy law, the CCPA, whoever answers questions about people’s data: all of that law’s rules",
+        es: "En empresas con fines de lucro sujetas a la ley de privacidad de California, la CCPA, quien responde preguntas sobre datos personales: todas las reglas de esa ley",
       },
     },
   ],

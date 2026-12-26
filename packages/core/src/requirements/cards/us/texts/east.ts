@@ -63,7 +63,7 @@ export const DC_TIPPED: OfficialText = {
     "(c)":
       "Owners or operators of businesses that employ an employee who is paid in accordance with § 32-1003(f) shall attend training either in person or online at least once every 2 years.",
     "(d)":
-      "the employer shall submit a certification to the Office that the employee, manager, owner, or operator has completed the training required in subsection (a) of this section and shall do so no later than 30 business days after completion of the training.",
+      "participates in training from a provider certified by the Office, the employer shall submit a certification to the Office that the employee, manager, owner, or operator has completed the training required in subsection (a) of this section and shall do so no later than 30 business days after completion of the training.",
   },
   id: "dc-tipped",
   name: "D.C. Code 2-1411.05a",
@@ -127,6 +127,8 @@ export const MA_201_CMR_17: OfficialText = {
   articles: {
     "17.02, personal information":
       "a Massachusetts resident's first name and last name or first initial and last name in combination with any one or more of the following data elements that relate to such resident: (a) Social Security number; (b) driver's license number or state-issued identification card number; or (c) financial account number, or credit or debit card number",
+    "17.02, public information":
+      "“Personal information” shall not include information that is lawfully obtained from publicly available information, or from federal, state or local government records lawfully made available to the general public.",
     "17.03(2)(b)(1) and 17.04(8)":
       "Every person that owns or licenses personal information about a resident of the Commonwealth shall develop, implement, and maintain a comprehensive information security program … including temporary and contract employee) training … Education and training of employees on the proper use of the computer security system and the importance of personal information security.",
   },
@@ -140,11 +142,11 @@ export const MA_201_CMR_17: OfficialText = {
 export const MA_FOOD: OfficialText = {
   articles: {
     "590.002":
-      "who by being a certified food protection manager has shown proficiency of required information through passing a certification examination",
+      "each food establishment shall employ at least one person in charge who shall be an on-site manager or supervisor and is 18 years of age or older and who by being a certified food protection manager has shown proficiency of required information through passing a certification examination that is part of an accredited program recognized by the Department.",
     "590.002, the certificate":
       "shall be prominently posted in the establishment next to the food establishment permit.",
     "590.011(A)":
-      "Have on its premises, while food is being served, an employee trained in manual procedures approved by the Department to remove food lodged in a person's throat",
+      "Have on its premises, while food is being served, an employee trained in manual procedures approved by the Department to remove food lodged in a person's throat; and (b) Make adequate provision for insurance to cover employees trained in rendering such assistance.",
     "590.011(C)(3)(a)":
       "a certified food protection manager who has been issued a Massachusetts certificate of allergen awareness training by an allergen awareness training verification program recognized by the Department. The certificate will be valid for five years.",
     "590.011(C)(3)(b)":
@@ -230,7 +232,7 @@ export const ME_SCREEN_WORDS: OfficialText = {
 export const VA_HOTELS: OfficialText = {
   articles: {
     "(A)":
-      "has frequent or regular interactions with guests, such as front desk staff, hotel porters, hotel concierge, restaurant waiting and bartending staff, or room service staff; … is in a management position; or … has access to the guest's room, including housekeeping staff.",
+      '"Employee" means any person employed by a hotel that (i) has frequent or regular interactions with guests, such as front desk staff, hotel porters, hotel concierge, restaurant waiting and bartending staff, or room service staff; (ii) is in a management position; or (iii) has access to the guest\'s room, including housekeeping staff. "Hotel" does not include a short-term rental property',
     "(B)":
       "Such training course shall be an online course provided by the Department of Criminal Justice Services at no cost … or an alternative online or in-person training course approved by the Department of Criminal Justice Services.",
     "(C)":
