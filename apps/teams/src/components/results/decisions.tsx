@@ -1,5 +1,5 @@
 import { useToFillWords } from "@/components/courses/to-fill-words";
-import { Day } from "@/components/given/day";
+import { ByDay } from "@/components/given/day";
 import { ItemAction } from "@/components/today/today-list";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTrainingPath } from "@/lib/lead-paths";
@@ -116,10 +116,10 @@ function useRow({ company, today }: OnHome): (decision: Decision) => Row {
       return {
         description: t({
           description: "Under a course: how many people still have it.",
-          message: "{count, number} to go",
+          message: "{count, plural, one {# person to go} other {# people to go}}",
           values: { count: decision.toGo },
         }),
-        end: decision.dueOn >= today && <Day day={decision.dueOn} today={today} />,
+        end: <ByDay day={decision.dueOn} today={today} />,
         href: getTrainingPath(company, decision.id),
         icon: ShieldCheckIcon,
         key: decision.id,

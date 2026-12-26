@@ -1,4 +1,4 @@
-import { ByDay, Day, ExcusedMark } from "@/components/given/day";
+import { ByDay, ExcusedMark } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { useGivenTitle } from "@/components/given/given-title";
 import { NowCard, NowTitle } from "@/components/given/now-card";
@@ -93,7 +93,7 @@ export function TodayNow({ company, item, today }: OnToday) {
 
   return (
     <NowCard action={<ItemAction company={company} item={item} />}>
-      {item.dueOn && item.dueOn >= today && (
+      {item.dueOn && !item.isExcused && (
         <Eyebrow>
           <ByDay day={item.dueOn} today={today} />
         </Eyebrow>
@@ -136,9 +136,9 @@ function TodayRow({ company, item, today }: OnToday) {
           </ListRowDescription>
         )}
       </ListRowContent>
-      {item.dueOn && item.dueOn >= today && (
+      {item.dueOn && !item.isExcused && (
         <ListRowTrailing>
-          <Day day={item.dueOn} today={today} />
+          <ByDay day={item.dueOn} today={today} />
         </ListRowTrailing>
       )}
       {item.isExcused && (

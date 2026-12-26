@@ -12,7 +12,7 @@ export function Covered({ all, done }: { all: number; done: number }) {
       <span className="min-w-20 text-end">
         {t({
           description: "How many people have a training, beside its name.",
-          message: "{done, number} of {all, number}",
+          message: "{done, number} of {all, plural, one {# person} other {# people}}",
           values: { all, done },
         })}
       </span>

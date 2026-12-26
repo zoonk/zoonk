@@ -1,4 +1,4 @@
-import { getRequiredPath } from "@/lib/required-paths";
+import { getProofPath } from "@/lib/shown-proof";
 import { type listRequired } from "@zoonk/core/teams/required/list-required";
 import {
   ListGroup,
@@ -37,7 +37,7 @@ export function LooseTrainings({
         </PageSectionTitle>
         <ListGroup>
           {loose.map(({ lastDoneOn, people, title }) => (
-            <ListRowLink href={getRequiredPath(company, "/inspector")} key={title}>
+            <ListRowLink href={getProofPath(company, { looseTitle: title })} key={title}>
               <ListRowIcon>
                 <UploadIcon aria-hidden="true" />
               </ListRowIcon>

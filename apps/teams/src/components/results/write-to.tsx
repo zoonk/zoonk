@@ -187,7 +187,7 @@ function Message({
       }
     >
       <Faces more={people.length - FACES} people={people.slice(0, FACES)} size="lg" />
-      {dueOn && dueOn >= today && (
+      {dueOn && (
         <Eyebrow>
           <ByDay day={dueOn} today={today} />
         </Eyebrow>

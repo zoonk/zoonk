@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { ByDay, useDayWords } from "@/components/given/day";
 import { GivenIcon } from "@/components/given/given-icon";
 import { GivenMenuSpace } from "@/components/given/given-menu";
 import { useGivenTitle } from "@/components/given/given-title";
@@ -31,23 +31,15 @@ import { StateMark } from "./state-mark";
 type SeenPerson = z.output<typeof seePerson.output>;
 type Work = SeenPerson["works"][number];
 
-/** Its mark says when it's done, so that day stands alone. A day that went by isn't said. */
+/** Its mark says when it's done, so that day stands alone. */
 function WorkDay({ today, work: { doneOn, dueOn } }: { today: Date; work: Work }) {
-  const t = useExtracted();
   const words = useDayWords(today);
 
   if (doneOn) {
     return words(doneOn);
   }
 
-  return dueOn && dueOn >= today
-    ? t({
-        description:
-          "At the end of a row: the day something is for. {day} is a weekday or a date, such as Jan 15.",
-        message: "by {day}",
-        values: { day: words(dueOn) },
-      })
-    : null;
+  return <ByDay day={dueOn} today={today} />;
 }
 
 /** What's done is done, a first month is changed in it, and what everybody has is for whoever runs the company. */

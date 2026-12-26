@@ -182,14 +182,14 @@ async function fillProofs(world: TeamsWorld): Promise<void> {
 }
 
 const PEOPLE_ROWS = [
-  ["Name", "Email", "Team", "Employee number", "Office"],
-  ["Hugo Silva", "hugo@finch.example", "Night shift", "2001", "Ithaca"],
+  ["Name", "Email", "Team", "Employee number", "Office", "First day"],
+  ["Hugo Silva", "hugo@finch.example", "Night shift", "2001", "Ithaca", "2099-01-08"],
   ["Elena Petrov", "", "Warehouses", "", "Albany"],
-  ["Leo Martins", "leo.martins@finch.example", "Warehouse", "1007", "Albany"],
+  ["Leo Martins", "leo.martins@finch.example", "Warehouse", "1007", "Albany", "2099-01-08"],
   ["Nin Park", "", "Support", "", ""],
-  ["Aisha Bello", "aisha.bello@finch.example", "Support", "1099", ""],
+  ["Aisha Bello", "aisha.bello@finch.example", "Support", "1099", "", "2099-01-08"],
   ["Ines Raman", "priya.raman@finch.example", "Support", "", "Ithaca"],
-  ["Marcus Lee", "marcus@finch.example", "Support", "1057", "Troy"],
+  ["Marcus Lee", "marcus@finch.example", "Support", "1057", "Troy", "2099-01-08"],
 ];
 
 const NIGHT_ROWS = [["Name"], ["Ida Bloom"]];

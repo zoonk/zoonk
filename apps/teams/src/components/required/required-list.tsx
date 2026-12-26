@@ -41,7 +41,7 @@ const READY_SHOWN = 2;
 
 /** Never how much of a law is met: there may be more to it than what's here. */
 function NextPeople({
-  next: { day, people },
+  next: { day, isLate, people },
   today,
 }: { next: NonNullable<Seen["next"]> } & Pick<Seen, "today">) {
   const t = useExtracted();
@@ -53,18 +53,27 @@ function NextPeople({
         {t("{count, plural, one {# person} other {# people}}", { count: people })}
       </BigQuantity>
       <span className="text-muted-foreground">
-        {day
-          ? t({
-              description:
-                "After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.",
-              message: "by {day}",
-              values: { day: formatIsoDate({ isoDate: day, locale, role: "sentence", today }) },
-            })
-          : t({
-              description:
-                "After a big number of people who still have a training with no day, as in “13 people to go”.",
-              message: "to go",
-            })}
+        {day &&
+          isLate &&
+          t({
+            description:
+              "After a big number of people who still have a training whose day passed, as in “13 people late since January 5”. {day} is a date.",
+            message: "late since {day}",
+            values: { day: formatIsoDate({ isoDate: day, locale, role: "sentence", today }) },
+          })}
+        {!isLate &&
+          (day
+            ? t({
+                description:
+                  "After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.",
+                message: "by {day}",
+                values: { day: formatIsoDate({ isoDate: day, locale, role: "sentence", today }) },
+              })
+            : t({
+                description:
+                  "After a big number of people who still have a training with no day, as in “13 people to go”.",
+                message: "to go",
+              }))}
       </span>
     </p>
   );

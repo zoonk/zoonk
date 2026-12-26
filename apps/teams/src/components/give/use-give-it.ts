@@ -93,7 +93,7 @@ export function useGiveIt({
       : t({
           description:
             "A course was just given to people who haven't started yet, each on another day. {names} is their names.",
-          message: "{names} get it on their first day",
+          message: "{names} get it the day each of them starts",
           values: { names },
         });
   };

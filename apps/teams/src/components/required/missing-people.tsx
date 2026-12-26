@@ -1,7 +1,7 @@
 "use client";
 
 import { FactSheet } from "@/components/company/fact-sheet";
-import { Day, useDayWords } from "@/components/given/day";
+import { ByDay, useDayWords } from "@/components/given/day";
 import { MoreMenu } from "@/components/more-menu";
 import { useAway } from "@/components/people/away-sheet";
 import { AwayUntil } from "@/components/results/person";
@@ -220,10 +220,9 @@ function MissingRow({ company, person, today }: { company: string; person: Perso
           </ListRowDescription>
         )}
       </ListRowContent>
-      {/* A day that passed isn't said: it's theirs to do, and never late. */}
-      {due && due >= today && (
+      {due && (
         <ListRowTrailing>
-          <Day day={due} today={today} />
+          <ByDay day={due} today={today} />
         </ListRowTrailing>
       )}
       <PersonMenu company={company} person={person} today={today} />

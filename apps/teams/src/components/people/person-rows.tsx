@@ -35,7 +35,7 @@ function useNote() {
     return toGo > 0
       ? t({
           description: "At the end of a person's row: how many things they have left to do.",
-          message: "{count, number} to go",
+          message: "{count, number} to do",
           values: { count: toGo },
         })
       : "";

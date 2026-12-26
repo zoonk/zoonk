@@ -78,6 +78,27 @@ describe("records kept by their own name", () => {
     );
   });
 
+  it("open alone, with whoever is there and has none", async () => {
+    const world = await makeTeamsWorld();
+    await keepByName(world);
+
+    const { trainings } = await get(world, {
+      capability: readInspectorFile,
+      sent: { shown: { looseTitle: TITLE } },
+    });
+
+    expect(trainings).toHaveLength(1);
+    expect(trainings[0]?.records.map(({ name }) => name)).toStrictEqual([
+      "Nina Park",
+      "Noah Fischer",
+    ]);
+
+    const missing = trainings[0]?.missing.map(({ name }) => name);
+    expect(missing).toContain("Marcus Lee");
+    expect(missing).not.toContain("Nina Park");
+    expect(missing).not.toContain("Paula Reyes");
+  });
+
   it("count for the law's course added later once somebody says so, and go with their list", async () => {
     const world = await makeTeamsWorld();
     const listId = await keepByName(world);

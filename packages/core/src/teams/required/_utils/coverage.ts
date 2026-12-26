@@ -23,11 +23,13 @@ type MissingPerson = {
 export type Coverage = {
   /** Everybody there who's asked for it, or whose record is still good, but whoever is excused. */
   all: number;
+  /** Whose record is still good, by the row they have now. */
+  coveredIds: string[];
   done: number;
   missing: MissingPerson[];
 };
 
-const NOBODY: Coverage = { all: 0, done: 0, missing: [] };
+const NOBODY: Coverage = { all: 0, coveredIds: [], done: 0, missing: [] };
 
 /**
  * A proof that's still good counts through the month its next round is open. One with no last day of its own is good
@@ -168,7 +170,8 @@ export async function readCoverage(
         .map(({ personId }) => personId),
     );
 
-    const done = reached.filter(({ id }) => covered.has(id)).length;
+    const coveredIds = reached.filter(({ id }) => covered.has(id)).map(({ id }) => id);
+    const done = coveredIds.length;
 
     const missing = reached
       // Whoever changed teams isn't asked again, so theirs only ends.
@@ -181,7 +184,7 @@ export async function readCoverage(
 
     const excused = missing.filter((person) => person.excused).length;
 
-    return { all: done + missing.length - excused, done, missing };
+    return { all: done + missing.length - excused, coveredIds, done, missing };
   };
 
   const counted = new Map(ids.map((id) => [id, count(id)]));

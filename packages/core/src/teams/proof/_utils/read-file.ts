@@ -8,6 +8,7 @@ import { type LawCard } from "../../../requirements/requirement-contract";
 import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
+import { WORKS_THERE } from "../../people/_utils/find-by-name";
 import { readCoverage } from "../../required/_utils/coverage";
 import { listTickers } from "../../required/_utils/duties";
 import { readWhatsLeft } from "../../required/_utils/read-whats-left";
@@ -24,6 +25,8 @@ const daySchema = z.iso.date();
 /** All that `TeamsLink.shows` holds. Everything left out is everything there is. */
 export const shownSchema = z.strictObject({
   from: daySchema.nullable().default(null),
+  /** One training kept by its own name, which no training of the company's is. */
+  looseTitle: z.string().trim().min(1).nullable().default(null),
   to: daySchema.nullable().default(null),
   trainingIds: z.array(uuidSchema()).default([]),
 });
@@ -174,8 +177,12 @@ async function readTicked(
  */
 async function pickTrainings(
   db: PeopleDb,
-  { trainingIds }: Shown,
+  { looseTitle, trainingIds }: Shown,
 ): Promise<{ hasLoose: boolean; where: Filter<"teamsTrainings"> }> {
+  if (looseTitle) {
+    return { hasLoose: true, where: { id: { in: [] } } };
+  }
+
   if (trainingIds.length > 0) {
     return { hasLoose: false, where: { id: { in: [...trainingIds] } } };
   }
@@ -212,9 +219,13 @@ async function pickTrainings(
 type Kept = Awaited<ReturnType<typeof readKept>>;
 
 /** Each by the name somebody typed, under its own, after the trainings. */
-function toLoose(proofs: Kept["proofs"]): InspectorFile["trainings"] {
+function toLoose(proofs: Kept["proofs"], title: string | null): InspectorFile["trainings"] {
+  const only = title && normalizeString(title);
+
   const byName = Map.groupBy(
-    proofs.filter(({ trainingId }) => trainingId === null),
+    proofs.filter(
+      (proof) => proof.trainingId === null && (!only || normalizeString(proof.title) === only),
+    ),
     ({ title }) => normalizeString(title),
   );
 
@@ -238,6 +249,34 @@ function toLoose(proofs: Kept["proofs"]): InspectorFile["trainings"] {
   });
 }
 
+/** Asked for one training alone: whoever is there with no record of it by that name. */
+async function listWithoutLoose(
+  db: PeopleDb,
+  { proofs, title }: { proofs: Kept["proofs"]; title: string | null },
+): Promise<z.output<typeof missingSchema>[]> {
+  if (!title) {
+    return [];
+  }
+
+  const people = await db.query.teamsPeople.findMany({
+    columns: { id: true, name: true, userId: true },
+    orderBy: (row) => [asc(row.name), asc(row.id)],
+    where: { ...WORKS_THERE, stays: { toDay: { isNull: true } } },
+  });
+
+  const nowOf = await db.findEarlier(people);
+
+  const having = new Set(
+    proofs
+      .filter((proof) => normalizeString(proof.title) === normalizeString(title))
+      .map(({ personId }) => nowOf.get(personId) ?? personId),
+  );
+
+  return people
+    .filter(({ id }) => !having.has(id))
+    .map(({ name }) => ({ excused: null, left: null, name }));
+}
+
 export async function readFile(
   db: PeopleDb,
   { now, organizationId, shown }: { now: Date; organizationId: string; shown: Shown },
@@ -250,6 +289,7 @@ export async function readFile(
   ]);
 
   const { from, to } = shown;
+  const without = await listWithoutLoose(db, { proofs, title: shown.looseTitle });
 
   return {
     company: name,
@@ -273,7 +313,7 @@ export async function readFile(
           .map((proof) => toProofRecord(proof)),
         title,
       })),
-      ...toLoose(proofs),
+      ...toLoose(proofs, shown.looseTitle).map((training) => ({ ...training, missing: without })),
     ],
     words: texts.map((text) => ({
       ...text,
