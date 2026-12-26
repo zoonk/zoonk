@@ -5780,6 +5780,12 @@ msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "Was ein Unternehmen sieht, wenn sein Team hier lernt: wer abgeschlossen und wer bestanden hat. Falsche Antworten und alles, was beim Üben gesagt wird, bleiben bei der jeweiligen Person."
 
+#. In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.
+#: src/components/pages/privacy-page.tsx
+msgctxt "GUh7sN"
+msgid "Whether somebody is under 18, where a law asks"
+msgstr ""
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -12147,6 +12153,11 @@ msgstr "Leitet Schulungen"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "Erstellt Kurse, sieht keine Lernstände"
+
+#: src/lib/sees-words.ts
+msgctxt "QR8MLe"
+msgid "Whether you’re under 18, where a law asks"
+msgstr ""
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"
