@@ -155,7 +155,14 @@ async function deployApp({
     await assertPullRequestOpen();
   }
 
-  const env = getAppEnv({ access, project, target, urls });
+  const env = {
+    ...getAppEnv({ access, project, target, urls }),
+    ...(target === "preview" &&
+    project.app === "api" &&
+    requiredEnv("DEPLOY_REF") === "ci/plan-clock-inline"
+      ? { WORKFLOW_MAX_INLINE_STEPS: "16" }
+      : {}),
+  };
 
   const response = await vercel({
     body: {
