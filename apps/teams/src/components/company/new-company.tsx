@@ -7,7 +7,7 @@ import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
 import { type CompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -69,22 +69,24 @@ type Props = {
   start: CompanyStart;
 };
 
-/** The server can't know what this tab kept, so it's read once the page is in the browser. */
+/**
+ * The server can't know what this tab kept, so it's read once the page is in the browser. With nothing kept nothing is
+ * drawn again, or what somebody typed before the scripts came would be gone.
+ */
 export function NewCompany(props: Props) {
-  const isMounted = useIsMounted();
-  return <Steps key={String(isMounted)} {...props} isMounted={isMounted} />;
+  const { owner } = props.start;
+
+  const isKept = useBrowserValue(
+    () => readKeptCompany(owner) !== null,
+    () => false,
+  );
+
+  return <Steps key={isKept ? "kept" : "new"} {...props} isKept={isKept} />;
 }
 
-function Steps({
-  backHref,
-  isMounted,
-  language,
-  need,
-  place,
-  start,
-}: Props & { isMounted: boolean }) {
+function Steps({ backHref, isKept, language, need, place, start }: Props & { isKept: boolean }) {
   const router = useRouter();
-  const [kept, setKept] = useState(() => (isMounted ? readKeptCompany(start.owner) : null));
+  const [kept, setKept] = useState(() => (isKept ? readKeptCompany(start.owner) : null));
   const [step, setStep] = useState<Step>(() => getFirstStep(start, kept));
 
   const toFound = ({

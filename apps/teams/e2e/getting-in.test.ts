@@ -17,6 +17,12 @@ async function openCompany(page: Page): Promise<{ address: string; name: string 
 
   const asked = page.getByRole("dialog", { name: "Company name" });
   await asked.getByRole("textbox").fill(name);
+
+  // A phone loads the page again after another app.
+  await page.reload();
+
+  await expect(asked.getByRole("textbox")).toHaveValue(name);
+
   await asked.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
 
