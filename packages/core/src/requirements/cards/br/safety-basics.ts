@@ -44,7 +44,6 @@ export const brSafetyBasics: Requirement = {
     },
     {
       by: "person",
-      for: { does: ["buildingWork", "forklifts", "machines"] },
       from: [{ article: "Anexo I, 6.1, b", text: NR_9.id }],
       id: "vibration",
       who: { en: "Somebody who knows the tool", pt: "Alguém que conheça a ferramenta" },
@@ -93,7 +92,6 @@ export const brSafetyBasics: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [NR_1.id] }],
-      reaches: [],
       starts: [
         {
           from: [source("1.4.4")],

@@ -24,7 +24,7 @@ async function fillCompany({ db: client, groupId, organizationId }: TeamsWorld):
       noticeLine: "Ask Maya anything.",
       wordsItAvoids: ["client"],
       wordsItUses: ["guest"],
-      work: ["selfServiceStore"],
+      work: ["retail"],
       workingHours: HOURS,
     });
 

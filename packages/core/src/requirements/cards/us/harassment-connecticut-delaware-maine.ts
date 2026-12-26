@@ -63,9 +63,10 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     },
     {
       by: "lesson",
-      for: { count: { min: 50, of: "company" }, groups: ["managers"], places: [CONNECTICUT] },
-      from: [CONNECTICUT_CONTENT],
+      for: { groups: ["managers"], places: [CONNECTICUT] },
+      from: [CONNECTICUT_CONTENT, connecticutRules("46a-54-204(b)")],
       id: "prevention",
+      when: { en: "From 50 people", es: "Desde 50 personas" },
       words: {
         en: "How to prevent it, and what can happen to whoever does it, in court too",
         es: "Cómo prevenirlo, y lo que le puede pasar a quien lo hace, también ante la justicia",
@@ -219,6 +220,25 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   ],
   who: {
     from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("(3)")],
+    line: [
+      {
+        for: { places: [CONNECTICUT] },
+        words: {
+          en: "From 3 people. In smaller companies, only whoever leads people",
+          es: "Desde 3 personas. En empresas más pequeñas, solo quien dirige a otros",
+        },
+      },
+      {
+        for: { places: [DELAWARE] },
+        words: { en: "From 50 people in the state", es: "Desde 50 personas en el estado" },
+      },
+      {
+        words: {
+          en: "From 15 people in one workplace",
+          es: "Desde 15 personas en un lugar de trabajo",
+        },
+      },
+    ],
     words: {
       en: "In Connecticut, everybody from 3 employees, and only the managers in smaller companies. In Delaware, companies with 50 or more people in the state, except for whoever has been there under 6 months. In Maine, new hires in a workplace of 15 or more.",
       es: "En Connecticut, todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas. En Delaware, empresas con 50 personas o más en el estado, salvo quien lleva menos de 6 meses. En Maine, quien entra a un lugar de trabajo de 15 personas o más.",

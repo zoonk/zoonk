@@ -68,7 +68,6 @@ export const brMotorcycleCouriers: LawWithoutCourse = describeLaw({
           minutes: COURSE_MINUTES,
         },
       ],
-      reaches: [{ does: ["motorcycleDeliveries"] }],
       starts: [silent(LEI_12009, CONTRAN_1020)],
       who: {
         en: "Whoever delivers by motorcycle, employed or hired again and again",
@@ -100,4 +99,5 @@ export const brMotorcycleCouriers: LawWithoutCourse = describeLaw({
       pt: "Toda empresa que entrega de moto, padaria e farmácia também. A medida provisória que tinha tirado esse curso em 2026 perdeu a validade, e a lei voltou a pedir.",
     },
   },
+  work: ["motorcycleDeliveries"],
 });

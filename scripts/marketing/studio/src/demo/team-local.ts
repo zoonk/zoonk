@@ -35,10 +35,10 @@ type Laws = {
 const NEW_YORK: Laws = {
   done: ["policy", "written-notice"],
   main: "us-harassment-new-york",
-  ordered: ["us-harassment-new-york", "us-shop-violence-new-york", "us-forklifts"],
+  ordered: ["us-harassment-new-york", "us-fire", "us-safety-committees-new-york"],
   place: { country: "US", region: "NY" },
-  taken: ["us-harassment-new-york", "us-forklifts"],
-  usual: ["us-phishing-cards", "us-customer-data", "us-ai-at-work"],
+  taken: ["us-harassment-new-york", "us-fire"],
+  usual: ["us-ai-at-work"],
 };
 
 const BRAZIL: Laws = {
@@ -54,10 +54,10 @@ function inEurope(country: string): Laws {
   return {
     done: ["risk-assessment", "helpers"],
     main: "eu-office-safety",
-    ordered: ["eu-office-safety", "eu-personal-data", "eu-ai-at-work"],
+    ordered: ["eu-job-safety", "eu-personal-data", "eu-first-aid"],
     place: { country },
-    taken: ["eu-office-safety", "eu-personal-data"],
-    usual: ["eu-phishing", "eu-corruption"],
+    taken: ["eu-job-safety", "eu-personal-data"],
+    usual: ["eu-corruption"],
   };
 }
 

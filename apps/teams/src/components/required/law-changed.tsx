@@ -139,6 +139,7 @@ export function LawChanged({
           card={card}
           company={company}
           duties={change.changes.flatMap(({ duties }) => duties)}
+          textIds={change.textIds}
           trainingId={trainingId}
         />
         <OurLines change={change} />

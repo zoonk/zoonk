@@ -5,22 +5,22 @@ import { keepPastList, startStrangers } from "@zoonk/core/teams/proof/keep-past-
 import { countLooseRecords } from "@zoonk/core/teams/proof/loose-records";
 import { addPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { undoPastTraining } from "@zoonk/core/teams/proof/undo-past-training";
+import { addLaw, changeLawSchedule } from "@zoonk/core/teams/required/add-law";
 import { changeLawCourse } from "@zoonk/core/teams/required/change-law-course";
 import { excusePerson } from "@zoonk/core/teams/required/excuse";
 import { tellLawChange } from "@zoonk/core/teams/required/law-changes";
-import { answerLawQuestion } from "@zoonk/core/teams/required/law-list";
-import { saveLawPart, setUpLaws } from "@zoonk/core/teams/required/set-up-laws";
+import { saveLawPart } from "@zoonk/core/teams/required/save-law-part";
 import { tickDuty } from "@zoonk/core/teams/required/tick-duty";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { findPeople } from "../find-people";
 import { type Sent, changeSent } from "./change-for";
 
-export async function answerLawQuestionAction(sent: Unchecked<Sent<typeof answerLawQuestion>>) {
-  return changeSent(answerLawQuestion, sent);
+export async function addLawAction(sent: Unchecked<Sent<typeof addLaw>>) {
+  return changeSent(addLaw, sent);
 }
 
-export async function setUpLawsAction(sent: Unchecked<Sent<typeof setUpLaws>>) {
-  return changeSent(setUpLaws, sent);
+export async function changeLawScheduleAction(sent: Unchecked<Sent<typeof changeLawSchedule>>) {
+  return changeSent(changeLawSchedule, sent);
 }
 
 export async function saveLawPartAction(sent: Unchecked<Sent<typeof saveLawPart>>) {

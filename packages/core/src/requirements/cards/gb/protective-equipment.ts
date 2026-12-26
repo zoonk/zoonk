@@ -51,7 +51,6 @@ export const gbProtectiveEquipment: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "wearers",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["protectiveEquipment"] }],
       starts: [silent(...READ)],
       who: { en: "Whoever wears it" },
     },
@@ -74,4 +73,5 @@ export const gbProtectiveEquipment: LawWithoutCourse = describeLaw({
       en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection. In England, Scotland and Wales, casual workers have to get it and learn it too, not only employees.",
     },
   },
+  work: ["protectiveEquipment"],
 });

@@ -14,9 +14,10 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { type ToldClaim, useClaims } from "./claim-words";
 import { LawAsks } from "./law-asks";
+import { LawWhomMore } from "./law-leaves-out";
 import { LawQuotes } from "./law-quotes";
 import { LawRuleList } from "./law-rules";
-import { useLawPlaceName } from "./law-words";
+import { useConditionWords } from "./law-words";
 
 function LawSources({ card }: { card: LawCard }) {
   const t = useExtracted();
@@ -164,24 +165,24 @@ function useCourseQuestions({ card, course }: OfLaw): Question[] {
 function CourseLength({ course }: { course: Requirement }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const nameOf = useLawPlaceName();
+  const conditionOf = useConditionWords();
   const minutes = countCourseMinutes(course);
 
-  const places = new Set(
-    listLongerHours(course).flatMap((hours) =>
-      (hours.for?.places ?? []).map((place) => nameOf(place)),
+  const longer = new Set(
+    listLongerHours(course).flatMap(
+      (hours) => conditionOf({ for: { ...hours.for, groups: undefined } }, course) || [],
     ),
   );
 
   return (
     <p>
-      {places.size > 0
+      {longer.size > 0
         ? t({
             description:
-              "Under the hours a law sets. {places} are the places that ask for more than our course has, such as Chicago.",
+              "Under the hours a law sets. {places} are those that ask for more than our course has, such as “Connecticut” or “People work in Chicago”.",
             message:
-              "Our course is about {minutes, number} minutes, which isn’t enough in {places}. There, give it another way and record who took it and when.",
-            values: { minutes, places: new Intl.ListFormat(locale).format(places) },
+              "Our course is about {minutes, number} minutes, which isn’t enough for some: {places}. There, give it another way and record who took it and when.",
+            values: { minutes, places: new Intl.ListFormat(locale).format(longer) },
           })
         : t({
             description: "Under the hours a law sets, on a page about the course we have on it.",
@@ -222,8 +223,6 @@ export function LawQuestions({ card, course }: OfLaw) {
   const locale = useAppLocale();
   const aboutCourse = useCourseQuestions({ card, course });
 
-  const ordered = (card.orderedFor ?? []).map(({ words }) => readWords(words, locale));
-
   const [first, ...rest] = [
     ...(card.changes ?? []).map((change) => readWords(change.words, locale)),
     ...(card.coming ?? []).map((change) => readWords(change.words, locale)),
@@ -249,25 +248,10 @@ export function LawQuestions({ card, course }: OfLaw) {
   const items: Question[] = [
     {
       answer: readWords(card.who.words, locale),
-      more: ordered.length > 0 && (
-        <>
-          <p className="teams-law-yours">
-            {t({
-              description:
-                "Over a list of the companies a law obliges, on a page about a training most companies aren't obliged to give.",
-              message: "A law does order it for some",
-            })}
-          </p>
-          <ul className="teams-law-asks">
-            {ordered.map((words) => (
-              <li key={words}>{words}</li>
-            ))}
-          </ul>
-        </>
-      ),
+      more: (card.who.leavesOut ?? card.orderedFor) && <LawWhomMore card={card} />,
       question: t({
-        description: "A company asking whether it has to give a training.",
-        message: "Does my company need it?",
+        description: "Over whom a law on training is for, and whom it leaves out.",
+        message: "Whom is it for?",
       }),
     },
     {

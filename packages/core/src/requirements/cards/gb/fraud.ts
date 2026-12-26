@@ -25,7 +25,6 @@ const shared = {
   from: [act("section 199(1)"), SIZE, GROUPS, guidance("2.6"), TRAINING],
   holds: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
   lasts: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
-  reaches: [{ is: { largeUkOrganization: true } }],
   starts: [{ from: [TRAINING], kind: "says", words: { en: "Somebody moves to another job" } }],
 } satisfies Partial<LawGroup>;
 
@@ -140,6 +139,13 @@ export const gbFraud: Requirement = {
   texts: [FRAUD_ACT, FRAUD_ACT_SIZE, FRAUD_ACT_GROUPS, FRAUD_GUIDANCE],
   who: {
     from: [act("section 199(1)"), SIZE, GROUPS, guidance("1.1"), guidance("2.6"), TRAINING],
+    line: [
+      {
+        words: {
+          en: "Companies with two of these: over 250 employees, £36 million in sales, £18 million in assets",
+        },
+      },
+    ],
     words: {
       en: "Large companies: two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. Parent companies count their whole group. Since 1 September 2025, they answer for fraud by their people unless they had reasonable ways to prevent it.",
     },

@@ -180,7 +180,6 @@ export const euChemicals: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_CHEMICALS), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["chemicals"] }],
       starts: [
         {
           for: POLAND,
@@ -329,4 +328,5 @@ export const euChemicals: LawWithoutCourse = describeLaw({
       pt: "Todas as empresas onde alguém trabalha com produtos perigosos. Detergentes fortes, tinta, cola e produtos para o cabelo podem ser: o rótulo diz.",
     },
   },
+  work: ["chemicals"],
 });

@@ -1,15 +1,12 @@
 import { readWords } from "@/lib/read-words";
-import {
-  type LawCard,
-  type RequirementCondition,
-} from "@zoonk/core/requirements/requirement-contract";
+import { type LawCard, type LawCondition } from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
 import { type ToldClaim, useClaims } from "./claim-words";
 import { useConditionWords } from "./law-words";
 
-type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
+type Clause = { for?: LawCondition; kind: "notRead" | "says" | "silent"; when?: unknown };
 type Row = { isRead: boolean; name: string; told: readonly ToldClaim[]; unread?: string };
 
 /** What an owner always hears of, also when the law says nothing. The rest is there once the law says it. */
@@ -49,7 +46,9 @@ function toRow<One extends Clause>({
     isRead: clauses.every(({ kind }) => kind !== "notRead") || said.length > 0,
     name,
     // With one answer, it's the reader's own: “Connecticut” on every line would tell a company there nothing.
-    told: say(shown).map((one) => (clauses.length === 1 ? { ...one, condition: "" } : one)),
+    told: say(shown).map((one) =>
+      clauses.length === 1 && !clauses[0]?.when ? { ...one, condition: "" } : one,
+    ),
     unread,
   };
 }
@@ -63,11 +62,8 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
   // On the page for everybody, a country's own group says whose it is. A company is only shown those of its own.
   const isForEverybody = rules.groups.length === card.groups.length;
 
-  const toPlace = ({ reaches }: LawCard["groups"][number]) => {
-    const places = reaches.map((reach) => reach.places);
-    const isAnywhere = !isForEverybody || places.length === 0 || places.some((some) => !some);
-    return isAnywhere ? "" : conditionOf({ places: places.flatMap((some) => some ?? []) });
-  };
+  const toPlace = ({ places }: LawCard["groups"][number]) =>
+    isForEverybody && places ? conditionOf({ for: { places } }, card) : "";
 
   const groups = rules.groups.flatMap((rule) => {
     const group = card.groups.find(({ id }) => id === rule.id);

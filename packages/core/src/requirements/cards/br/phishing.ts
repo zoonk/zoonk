@@ -117,7 +117,6 @@ export const brPhishing: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
-      reaches: [],
       starts: [silent(ANPD_SECURITY_GUIDE)],
       who: { en: "Everybody", pt: "Todo mundo" },
     },

@@ -1,8 +1,4 @@
-import {
-  type LawGroup,
-  type Requirement,
-  type RequirementCondition,
-} from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { COMPLAINTS_POLICY, HOW_TO_COMPLAIN, WHO_TO_TURN_TO } from "./harassment-needs";
 import { IL_FILING, IL_HELPLINE, IL_OFFICES } from "./lesson-texts";
 import { CHICAGO, ILLINOIS } from "./places";
@@ -14,8 +10,8 @@ const state = (article: string) => ({ article, text: IL_HARASSMENT.id });
 const restaurants = (article: string) => ({ article, text: IL_RESTAURANTS.id });
 const city = (article: string) => ({ article, text: CHICAGO_HARASSMENT.id });
 
-const inChicago: RequirementCondition = { places: [CHICAGO] };
-const inRestaurants: RequirementCondition = { does: ["restaurantOrBar"] };
+const inChicago = { schedules: ["chicago"] };
+const IN_RESTAURANTS = { en: "In restaurants and bars", es: "En restaurantes y bares" };
 const TRAINING = city("Training Requirements & Materials");
 
 const shared = {
@@ -46,7 +42,6 @@ const shared = {
     { for: inChicago, from: [TRAINING], kind: "says", minutes: 2 * HOUR },
     { kind: "silent", read: [IL_HARASSMENT.id] },
   ],
-  reaches: [],
   starts: [{ kind: "notRead" }],
 } satisfies Partial<LawGroup>;
 
@@ -106,9 +101,9 @@ export const usHarassmentIllinois: Requirement = {
     },
     {
       by: "lesson",
-      for: inRestaurants,
       from: [restaurants("2-110(C)")],
       id: "restaurants",
+      when: IN_RESTAURANTS,
       words: {
         en: "What happens in restaurants and bars, and what a manager answers for",
         es: "Lo que pasa en restaurantes y bares, y de qué responde quien los administra",
@@ -139,13 +134,13 @@ export const usHarassmentIllinois: Requirement = {
     },
     {
       by: "company",
-      for: inRestaurants,
       from: [restaurants("2-110(B)")],
       id: "restaurant-policy",
       todo: {
         en: "Give new people the policy in two languages",
         es: "Dar la política en dos idiomas a quien entra",
       },
+      when: IN_RESTAURANTS,
       words: {
         en: "In a restaurant or bar, the policy in English and Spanish, to each person in their first week",
         es: "En un restaurante o bar, la política en inglés y español, a cada persona en su primera semana",
@@ -234,7 +229,7 @@ export const usHarassmentIllinois: Requirement = {
     },
   ],
   notice: [],
-  offeredIn: [{ for: inRestaurants, from: [restaurants("2-110(C)")], languages: ["en", "es"] }],
+  offeredIn: [{ from: [restaurants("2-110(C)")], languages: ["en", "es"], when: IN_RESTAURANTS }],
   online: [
     {
       from: [state("Option 2: Create your own training")],
@@ -269,9 +264,31 @@ export const usHarassmentIllinois: Requirement = {
       },
     ],
   },
+  schedules: [
+    {
+      from: [city("Frequently Asked Questions")],
+      id: "chicago",
+      words: { en: "People work in Chicago", es: "Hay gente que trabaja en Chicago" },
+    },
+    {
+      from: [state("Sexual Harassment Prevention Requirements")],
+      id: "illinois",
+      words: { en: "Nobody works in Chicago", es: "Nadie trabaja en Chicago" },
+    },
+  ],
   subject: "harassment",
   texts: [IL_HARASSMENT, IL_RESTAURANTS, CHICAGO_HARASSMENT, IL_HELPLINE, IL_FILING, IL_OFFICES],
   who: {
+    cities: [
+      {
+        from: [city("Frequently Asked Questions")],
+        place: CHICAGO,
+        words: {
+          en: "Whoever works there, and their managers anywhere",
+          es: "Quien trabaja allí, y quienes los supervisan desde cualquier lugar",
+        },
+      },
+    ],
     from: [
       state("Sexual Harassment Prevention Requirements"),
       restaurants("Minimum Standards; Definitions"),

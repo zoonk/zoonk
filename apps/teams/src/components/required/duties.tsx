@@ -165,6 +165,7 @@ function DutySheet({
   card,
   done,
   onClose,
+  textIds,
   ...where
 }: {
   ask: Ask;
@@ -172,15 +173,16 @@ function DutySheet({
   company: string;
   done: Done;
   onClose: () => void;
+  textIds: readonly string[];
   trainingId?: string;
 }) {
   const locale = useAppLocale();
-  const conditionOf = useConditionWords();
   const doneWords = useDoneWords();
   const { company, trainingId } = where;
-  const condition = ask.for && conditionOf(ask.for);
-  const [source] = ask.from;
-  const text = card.texts.find(({ id }) => id === source?.text);
+  const cited = new Set(ask.from.map(({ text: id }) => id));
+  const mine = card.texts.filter(({ id }) => cited.has(id));
+  // On a card of several states, the first one it cites may be another state's.
+  const text = mine.find(({ id }) => textIds.includes(id)) ?? mine[0];
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
@@ -190,8 +192,6 @@ function DutySheet({
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-3 pt-2 text-sm">
           <p>{readWords(ask.words, locale)}</p>
-          {/* Once it's on their list, it's there since it's asked of them. */}
-          {!trainingId && condition && <p className="text-muted-foreground">{condition}</p>}
           {done && <p className="text-muted-foreground">{doneWords(done)}</p>}
           {text && (
             <a
@@ -224,6 +224,7 @@ export function Duties({
   card,
   company,
   duties,
+  textIds,
   today,
   trainingId,
 }: {
@@ -232,6 +233,8 @@ export function Duties({
   card: LawCard;
   company: string;
   duties?: Requirement["duties"];
+  /** Of the card's texts, those of the law's own place. */
+  textIds: readonly string[];
   today?: string;
   trainingId?: string;
 }) {
@@ -271,9 +274,8 @@ export function Duties({
               >
                 <ListRowContent>
                   <ListRowTitle>{readWords(ask.todo, locale)}</ListRowTitle>
-                  {/* Asked only there, and a company may not have said its city. */}
-                  {ask.for?.places && (
-                    <ListRowDescription>{conditionOf(ask.for, card.groups)}</ListRowDescription>
+                  {(ask.for ?? ask.when) && (
+                    <ListRowDescription>{conditionOf(ask, card)}</ListRowDescription>
                   )}
                 </ListRowContent>
                 {today && ask.since && ask.since > today && (
@@ -295,6 +297,7 @@ export function Duties({
             company={company}
             done={opened.done}
             onClose={() => setOpenId(null)}
+            textIds={textIds}
             trainingId={trainingId}
           />
         )}

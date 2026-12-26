@@ -33,7 +33,6 @@ export const newYorkHarassmentGroups: LawGroup[] = [
     id: "everybody",
     isEveryone: true,
     lasts: [{ kind: "silent", read: [NY_LABOR_201_G.id] }],
-    reaches: [],
     starts: [{ kind: "notRead" }],
     who: { en: "Every employee, managers too", es: "Todo el personal, también quien supervisa" },
   },

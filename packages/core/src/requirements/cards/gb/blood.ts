@@ -57,7 +57,6 @@ export const gbBlood: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "exposed",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["touchesBlood"] }],
       starts: [
         {
           from: coshh("12(3)(a)"),
@@ -74,7 +73,6 @@ export const gbBlood: LawWithoutCourse = describeLaw({
       holds: [silent(SHARPS, SHARPS_NORTHERN_IRELAND)],
       id: "sharps-users",
       lasts: [silent(SHARPS, SHARPS_NORTHERN_IRELAND)],
-      reaches: [{ does: ["healthCare"], is: { usesSharps: true } }],
       starts: [silent(SHARPS, SHARPS_NORTHERN_IRELAND)],
       who: { en: "In health care, whoever could be pricked by a needle or another sharp" },
     },
@@ -97,4 +95,5 @@ export const gbBlood: LawWithoutCourse = describeLaw({
       en: "Every company where somebody could catch something from blood or body fluids at work. Health care has rules of its own on needles too, and so does a care home whose main purpose is health care, such as nursing. One that only gives residential care doesn’t.",
     },
   },
+  work: ["bloodOrGerms", "healthCare"],
 });

@@ -170,7 +170,6 @@ export const euPhishing: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(ENISA_HYGIENE)],
-      reaches: [],
       starts: [silent(ENISA_HYGIENE)],
       who: EVERYBODY,
     },
@@ -255,7 +254,6 @@ export const euPhishing: Requirement = {
   online: [silent(ENISA_HYGIENE)],
   orderedFor: [
     {
-      for: { is: { inNis2Scope: true } },
       from: [{ article: "art. 21(2)(g)", text: NIS_2.id }],
       words: {
         de: "Für Firmen unter der NIS2-Richtlinie gehört eine Schulung zur Cybersicherheit zu den Pflichten, durch das Gesetz ihres Landes.",
@@ -274,6 +272,19 @@ export const euPhishing: Requirement = {
   texts: [ENISA_HYGIENE, ENISA_SMALL_COMPANIES, GDPR, NIS_2],
   who: {
     from: [TRAINING, { article: "art. 32(1)", text: GDPR.id }],
+    line: [
+      {
+        words: {
+          de: "Gesetzlich nur für Unternehmen unter NIS2",
+          en: "By law, only companies under NIS2",
+          es: "Por ley, solo las empresas bajo la NIS2",
+          fr: "La loi ne l’impose qu’aux entreprises soumises à NIS2",
+          it: "Per legge, solo le aziende soggette alla NIS2",
+          pl: "Z mocy prawa tylko firmy objęte NIS2",
+          pt: "Por lei, só as empresas abrangidas pela NIS2",
+        },
+      },
+    ],
     words: {
       de: "Für die meisten Firmen schreibt kein EU-Gesetz diese Schulung vor. Jede muss aber die personenbezogenen Daten schützen, die sie hat, und die EU-Agentur für Cybersicherheit rät, alle zu schulen.",
       en: "No European law orders this training for most companies. Every company does have to protect the personal data it keeps, and the European Union’s cybersecurity agency suggests training everybody.",

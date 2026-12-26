@@ -1,5 +1,5 @@
 import { type LawGroup } from "../../requirement-contract";
-import { CONNECTICUT, DELAWARE, MAINE } from "./places";
+import { CONNECTICUT, DELAWARE } from "./places";
 import { CT_HARASSMENT_FAQ, DE_711A, ME_807 } from "./texts/east";
 
 const HOUR = 60;
@@ -9,11 +9,6 @@ const delaware = (article: string) => ({ article, text: DE_711A.id });
 const maine = (article: string) => ({ article, text: ME_807.id });
 
 const WHO_IN_CONNECTICUT = connecticut("Who needs to receive this training?");
-
-const BIG_ENOUGH: LawGroup["reaches"] = [
-  { count: { min: 50, of: "inState" }, places: [DELAWARE] },
-  { count: { min: 15, of: "inWorkplace" }, places: [MAINE] },
-];
 
 const shared = {
   again: [
@@ -60,7 +55,6 @@ export const harassmentGroups: LawGroup[] = [
     ...shared,
     id: "everybody",
     isEveryone: true,
-    reaches: [{ count: { min: 3, of: "company" }, places: [CONNECTICUT] }, ...BIG_ENOUGH],
     who: { en: "Everybody", es: "Todo el personal" },
   },
   {
@@ -82,7 +76,6 @@ export const harassmentGroups: LawGroup[] = [
     ],
     id: "managers",
     leads: true,
-    reaches: [{ places: [CONNECTICUT] }, ...BIG_ENOUGH],
     who: { en: "Whoever leads people", es: "Quien tiene gente a cargo" },
   },
 ];

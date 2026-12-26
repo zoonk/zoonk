@@ -28,7 +28,6 @@ const shared = {
   from: [act("sections 109 and 217"), TRAINING],
   holds: [silent(EQUALITY_ACT, ACAS_PREVENTING_DISCRIMINATION)],
   lasts: [silent(EQUALITY_ACT)],
-  reaches: [],
   starts: [silent(EQUALITY_ACT, ACAS_PREVENTING_DISCRIMINATION)],
 } satisfies Partial<LawGroup>;
 

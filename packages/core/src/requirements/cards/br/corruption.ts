@@ -118,7 +118,6 @@ export const brCorruption: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [DECRETO_11129.id] }],
-      reaches: [],
       starts: [silent(DECRETO_11129)],
       who: { en: "Everybody, directors included", pt: "Todo mundo, a diretoria também" },
     },

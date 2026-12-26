@@ -91,7 +91,6 @@ export const euLifting: LawWithoutCourse = describeLaw({
         { ...silent(GERMANY_LIFTING), for: GERMANY },
         NOT_READ,
       ],
-      reaches: [{ does: ["lifting"] }],
       starts: [NOT_READ],
       who: {
         de: "Alle, die schwere Lasten bewegen",
@@ -228,4 +227,5 @@ export const euLifting: LawWithoutCourse = describeLaw({
       pt: "Todas as empresas onde alguém levanta, carrega, empurra ou puxa à mão e pode magoar as costas. Sobre Portugal só lemos o que a União Europeia pede.",
     },
   },
+  work: ["lifting"],
 });

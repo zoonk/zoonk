@@ -57,7 +57,6 @@ export const usHeights: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "could-fall",
       lasts: [silent(OSHA_FALLS)],
-      reaches: [{ does: ["couldFall"] }],
       starts: [
         {
           from: [{ article: "(c)", text: OSHA_FALLS.id }],
@@ -77,7 +76,6 @@ export const usHeights: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "on-sites",
       lasts: [silent(OSHA_SITE_FALLS)],
-      reaches: [{ does: ["buildingWork"] }],
       starts: [
         {
           from: [{ article: "(c)", text: OSHA_SITE_FALLS.id }],
@@ -100,7 +98,7 @@ export const usHeights: LawWithoutCourse = describeLaw({
     keepFor: [
       {
         after: "leaving",
-        for: { does: ["buildingWork"] },
+        for: { groups: ["on-sites"] },
         from: [{ article: "(b)(2)", text: OSHA_SITE_FALLS.id }],
         kind: "says",
         words: {
@@ -114,7 +112,7 @@ export const usHeights: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: ["personName", "date"],
-        for: { does: ["buildingWork"] },
+        for: { groups: ["on-sites"] },
         from: [{ article: "(b)(1)", text: OSHA_SITE_FALLS.id }],
         kind: "says",
         words: {
@@ -138,4 +136,5 @@ export const usHeights: LawWithoutCourse = describeLaw({
       es: "Toda empresa donde alguien puede caerse mientras trabaja y usa arnés, escalera u otro equipo para eso. No se trata solo de techos: un andén de carga cuenta. En las obras, toda persona que puede caerse.",
     },
   },
+  work: ["buildingWork", "heights"],
 });

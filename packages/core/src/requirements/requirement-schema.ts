@@ -1,7 +1,7 @@
 import { isCountryCode } from "@zoonk/utils/countries";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
-import { ACTIVITIES, COMPANY_FACTS, COUNTS, NEEDS } from "./requirement-contract";
+import { ACTIVITIES, NEEDS } from "./requirement-contract";
 
 const SUBJECTS = [
   "aiAtWork",
@@ -113,23 +113,13 @@ const placeSchema = z.strictObject({
   region: textSchema.optional(),
 });
 
-const rangeSchema = z.strictObject({
-  max: z.int().positive().optional(),
-  min: z.int().positive().optional(),
-});
-
-/** Every key has to hold; within a list, one is enough. @internal */
+/** Every key has to hold; within a list, one is enough. A place is a country or its state: a city is only named. @internal */
 export const conditionSchema = z.strictObject({
-  count: rangeSchema.extend({ of: z.enum(COUNTS) }).optional(),
-  does: z.array(z.enum(ACTIVITIES)).min(1).optional(),
-  /** Does anything besides these. A company that says it does none of what we ask about does. */
-  doesMoreThan: z.array(z.enum(ACTIVITIES)).min(1).optional(),
   /** Of this card's own `groups`. */
   groups: z.array(idSchema).min(1).optional(),
-  is: z.partialRecord(z.enum(COMPANY_FACTS), z.boolean()).optional(),
   places: z.array(placeSchema).min(1).optional(),
-  /** Brazil's NR-4 grade of the workplace's main activity, from 1 to 4. */
-  riskGrade: rangeSchema.optional(),
+  /** Of this card's own `schedules`. */
+  schedules: z.array(idSchema).min(1).optional(),
 });
 
 /** The article's own words are in its text's `articles`, so a claim always has them. */
@@ -141,6 +131,11 @@ const clauseSchema = z.strictObject({
   from: z.array(sourceSchema).min(1),
   /** The day it starts to apply, while that's ahead of the day the text was read. */
   since: z.iso.date().optional(),
+  /**
+   * A condition nobody is asked about, such as “25 seats or more”. Every screen says it beside the clause, and no
+   * date is made of one that has it.
+   */
+  when: wordsSchema.optional(),
 });
 
 /**
@@ -236,9 +231,6 @@ const limitSchema = z.union([
 /** What the numbers beside it can't say. */
 const noteSchema = wordsSchema.optional();
 
-/** Whom a text leaves out. It has to be true of the whole company, which its question says. */
-const exceptSchema = z.array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema }));
-
 /** The people a text means, and their own clocks: two groups never share a date the text doesn't give both. */
 const groupSchema = z.strictObject({
   /** How often again, however long a certificate is good. */
@@ -253,8 +245,6 @@ const groupSchema = z.strictObject({
       .optional(),
     words: noteSchema,
   }),
-  /** Left out of this group alone. */
-  except: exceptSchema.optional(),
   /**
    * By when somebody new has it. Only `firstDay` becomes a date here. `newRole` is the day they take on what the group
    * is for: a job, a machine, a seat. `event`: anything else, such as a new owner, which its `words` say whole.
@@ -284,8 +274,8 @@ const groupSchema = z.strictObject({
   }),
   /** Whoever leads people, whom we know without asking. */
   leads: z.literal(true).optional(),
-  /** One is enough. A company of any kind when there's none. */
-  reaches: z.array(conditionSchema),
+  /** Where a text names them, when it isn't everywhere the card is for. */
+  places: z.array(placeSchema).min(1).optional(),
   /** The day the whole duty starts, while that's ahead. */
   since: z.iso.date().optional(),
   /** What brings it back before its time: a new danger, a mistake somebody saw. */
@@ -326,9 +316,41 @@ const proofSchema = z.strictObject({
 });
 
 const whoSchema = z.strictObject({
-  /** The companies its text leaves out. Nothing else takes a law off a company's list. */
-  except: exceptSchema.optional(),
+  /** Those with a law of their own, whom it's for there, and nothing decides who's in one. */
+  cities: z
+    .array(
+      z.strictObject({
+        from: z.array(sourceSchema).min(1),
+        place: placeSchema.extend({ city: textSchema }),
+        words: wordsSchema,
+      }),
+    )
+    .min(1)
+    .optional(),
   from: z.array(sourceSchema).min(1),
+  /** Whom it leaves out, said near the top of its page. */
+  leavesOut: z
+    .array(clauseSchema.omit({ since: true, when: true }).extend({ words: wordsSchema }))
+    .min(1)
+    .optional(),
+  /**
+   * Whom it's for with its number, for a row of a list: the first one that's about the place. The first group's `who`
+   * stands there when there's none.
+   */
+  line: z
+    .array(z.strictObject({ for: conditionSchema.optional(), words: wordsSchema }))
+    .min(1)
+    .optional(),
+  words: wordsSchema,
+});
+
+/**
+ * One of the ways a law treats a company, by its size or where its people work, each with dates of its own. The
+ * company picks which is its own as it adds the law, and says "I don't know yet" while it can't.
+ */
+const scheduleSchema = z.strictObject({
+  from: z.array(sourceSchema).min(1),
+  id: idSchema,
   words: wordsSchema,
 });
 
@@ -381,14 +403,17 @@ export const requirementSchema = z.strictObject({
   online: claimSchema({ words: wordsSchema }),
   /** The companies a law does order to train, on a card whose `basis` is weaker for the rest. */
   orderedFor: z
-    .array(clauseSchema.extend({ for: conditionSchema, words: wordsSchema }))
+    .array(clauseSchema.omit({ when: true }).extend({ words: wordsSchema }))
     .min(1)
     .optional(),
   places: z.array(placeSchema).min(1),
   proof: proofSchema,
+  schedules: z.array(scheduleSchema).min(2).optional(),
   subject: z.enum(SUBJECTS),
   texts: z.array(officialTextSchema).min(1),
   who: whoSchema,
+  /** What it's listed under. Left out, it's for people whatever they do. */
+  work: z.array(z.enum(ACTIVITIES)).min(1).optional(),
 });
 
 /** A law we have no course for. Its lines still say what a screen may teach and what a person has to. */

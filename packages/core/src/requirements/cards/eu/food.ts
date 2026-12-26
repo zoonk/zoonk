@@ -1,5 +1,5 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
-import { type LawWithoutCourse, type RequirementCondition } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { GERMANY_FOOD_HYGIENE, GERMANY_FOOD_ILLNESS, GERMANY_FOOD_JOBS } from "../de/texts";
 import { FRANCE_FOOD } from "../fr/texts";
 import { describeLaw } from "../law-without-course";
@@ -9,14 +9,6 @@ import { POLAND_FOOD } from "./poland-texts";
 import { cite } from "./safety-claims";
 import { FOOD_REGULATION } from "./texts";
 import { UNION_LANGUAGES } from "./words";
-
-/** The jobs § 42 names. Whoever only sells sealed food isn’t in them. */
-const BRIEFED = {
-  ...GERMANY,
-  does: ["openFood", "restaurantOrBar"],
-} satisfies RequirementCondition;
-
-const HANDLES_FOOD: RequirementCondition[] = [{ does: ["food", "restaurantOrBar"] }, BRIEFED];
 
 const FRENCH_COURSE = cite(FRANCE_FOOD, "Formation obligatoire en hygiène alimentaire");
 
@@ -180,7 +172,7 @@ export const euFood: LawWithoutCourse = describeLaw({
   asksMore: NOT_READ,
   before: [
     {
-      for: { ...BRIEFED, groups: ["germany-briefed"] },
+      for: { ...GERMANY, groups: ["germany-briefed"] },
       from: [cite(GERMANY_FOOD_ILLNESS, "§ 43 Abs. 1")],
       kind: "says",
       words: {
@@ -204,7 +196,6 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "them",
       lasts: [silent(FOOD_REGULATION)],
-      reaches: HANDLES_FOOD,
       starts: [silent(FOOD_REGULATION)],
       who: {
         de: "Alle, die mit Lebensmitteln arbeiten",
@@ -245,7 +236,7 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "germany-briefed",
       lasts: [NOT_READ],
-      reaches: [BRIEFED],
+      places: GERMANY.places,
       starts: [NOT_READ],
       who: {
         de: "Alle in Gaststätten- und Gemeinschaftsküchen, und wer unverpackt etwa Fleisch, Milch, Fisch, Eis oder Salate anfasst",
@@ -264,7 +255,6 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "plan",
       lasts: [silent(FOOD_REGULATION)],
-      reaches: HANDLES_FOOD,
       starts: [silent(FOOD_REGULATION)],
       who: {
         de: "Wer den Hygieneplan (HACCP) führt",
@@ -283,7 +273,7 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [silent(FRANCE_FOOD)],
       id: "france-one",
       lasts: [{ from: [FRENCH_COURSE], kind: "says", minutes: 840 }],
-      reaches: [{ ...FRANCE, does: ["restaurantOrBar"] }],
+      places: FRANCE.places,
       starts: [silent(FRANCE_FOOD)],
       who: {
         de: "Eine Person im Restaurant. Bäckereien, Metzgereien, Caterer und Hotels, die nur Frühstück servieren, brauchen das nicht",
@@ -330,7 +320,7 @@ export const euFood: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: ["date", "personName"],
-        for: BRIEFED,
+        for: GERMANY,
         from: [
           cite(GERMANY_FOOD_ILLNESS, "§ 43 Abs. 4"),
           cite(GERMANY_FOOD_ILLNESS, "§ 43 Abs. 5"),
@@ -385,4 +375,5 @@ export const euFood: LawWithoutCourse = describeLaw({
       pt: "Todas as empresas que preparam, servem ou vendem alimentos, de qualquer tamanho. Um país ou uma região pode pedir mais: em Itália cada região define o seu curso, e não lemos essas regras.",
     },
   },
+  work: ["food", "restaurantOrBar"],
 });

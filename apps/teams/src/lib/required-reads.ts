@@ -7,7 +7,7 @@ import { readPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { listSentCertificates, seeMyCertificates } from "@zoonk/core/teams/proof/sent-certificates";
 import { seeCompanyWords, seeWhatsLeft } from "@zoonk/core/teams/required/finish-mine";
 import { seeLawChange } from "@zoonk/core/teams/required/law-changes";
-import { readLawList } from "@zoonk/core/teams/required/law-list";
+import { readLawList } from "@zoonk/core/teams/required/list-laws";
 import { listRequired } from "@zoonk/core/teams/required/list-required";
 import { readRequired } from "@zoonk/core/teams/required/read-required";
 import { readSheets } from "@zoonk/core/teams/required/read-sheets";
@@ -19,14 +19,14 @@ export async function getRequired(company: string) {
   return readyOrMissing(await askTeams(listRequired, { company, input: {} }));
 }
 
-export async function getLawList(company: string) {
+export async function getLawList(company: string, place?: string) {
   "use cache: private";
-  return readyOrMissing(await askTeams(readLawList, { company, input: {} }));
+  return readyOrMissing(await askTeams(readLawList, { company, input: { place } }));
 }
 
-export async function getLaw(company: string, cardId: string) {
+export async function getLaw(company: string, cardId: string, place?: string) {
   "use cache: private";
-  return readyOrMissing(await askTeams(seeLaw, { company, input: { cardId } }));
+  return readyOrMissing(await askTeams(seeLaw, { company, input: { cardId, place } }));
 }
 
 export async function getRequirement(company: string, trainingId: string) {

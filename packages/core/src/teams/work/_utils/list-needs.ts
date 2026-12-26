@@ -5,11 +5,12 @@ import {
   type TeamsTraining,
   type TeamsWork,
 } from "@zoonk/db";
-import { type RequirementFacts, holdsFor, pickClause } from "../../../requirements/applies-to";
 import { isSignedOnPaper } from "../../../requirements/certificate-fields";
+import { listAnswers } from "../../../requirements/claims";
 import { listGroups } from "../../../requirements/clocks";
 import { isTaughtHere } from "../../../requirements/course-hours";
 import { type LawCard } from "../../../requirements/requirement-contract";
+import { type LawReader, holdsFor } from "../../../requirements/where";
 import { readCompanyWords } from "../../required/company-part";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 
@@ -25,13 +26,13 @@ export type NeedsInput = {
   card: LawCard | null;
   company: Pick<TeamsCompany, "callsOn" | "chatsOn">;
   channels: readonly string[] | null;
-  facts: RequirementFacts;
   hasEditions: boolean;
   isFirstTime: boolean;
   isTicked: boolean;
   /** False for a law's course we're still writing, which somebody teaches in a room until then. */
   isWritten: boolean;
   parts: readonly Pick<TeamsOwnPart, "doneAt" | "isCheck" | "isOptional" | "seconds">[];
+  reader: LawReader;
   training: Pick<TeamsTraining, "companyFacts" | "mark" | "policyHash"> | null;
   work: FinishedWork;
 };
@@ -46,20 +47,20 @@ function canPractice({
 
 export function leastSeconds({
   card,
-  facts,
   isFirstTime,
-}: Pick<NeedsInput, "card" | "facts" | "isFirstTime">): number | null {
+  reader,
+}: Pick<NeedsInput, "card" | "isFirstTime" | "reader">): number | null {
   const other = isFirstTime ? "again" : "first";
 
   // Whoever is in two groups, as whoever leads people is, takes the longer of the two.
-  const minutes = (card ? listGroups(card, facts) : []).flatMap(({ lasts }) => {
-    const clause = pickClause(
+  const minutes = (card ? listGroups(card, reader) : []).flatMap(({ lasts }) =>
+    listAnswers(
       lasts.filter((one) => one.kind !== "says" || one.round !== other),
-      facts,
-    );
-
-    return clause?.kind === "says" && typeof clause.minutes === "number" ? [clause.minutes] : [];
-  });
+      reader,
+    ).flatMap((clause) =>
+      clause.kind === "says" && typeof clause.minutes === "number" ? [clause.minutes] : [],
+    ),
+  );
 
   return minutes.length > 0 ? Math.max(...minutes) * SECONDS_PER_MINUTE : null;
 }
@@ -98,26 +99,26 @@ function listLessonNeeds(input: NeedsInput): (WorkNeed | false)[] {
   ];
 }
 
-function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNeed | false)[] {
+function listSigningNeeds({ card, reader, training, work }: NeedsInput): (WorkNeed | false)[] {
   const signature = signatureSchema.safeParse(work.signature).data;
   const policy = training?.policyHash ?? null;
 
   return [
     policy !== null && signature?.policy?.textHash !== policy && "signature",
-    isSignedOnPaper(card, facts) && !signature?.sheet && "signedSheet",
+    isSignedOnPaper(card, reader) && !signature?.sheet && "signedSheet",
   ];
 }
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
-  const { card, facts, hasEditions, isWritten, training, work } = input;
+  const { card, hasEditions, isWritten, reader, training, work } = input;
   // Whoever was in the room had the lessons of a company's own course there. A law's still asks for the ones on it.
   const hadItThere = card === null && Boolean(work.taughtOn);
-  const isRead = hasEditions || (card !== null && isWritten && isTaughtHere(card, facts));
+  const isRead = hasEditions || (card !== null && isWritten && isTaughtHere(card, reader));
   // A handbook to sign is the document alone.
   const isOnlySigned = !hasEditions && card === null && Boolean(training?.policyHash);
 
   const inPerson = card?.asks.some(
-    (line) => line.by === "person" && (!line.for || holdsFor(line.for, facts)),
+    (line) => line.by === "person" && holdsFor(line, reader) === "yes",
   );
 
   const practice = canPractice(input) && !work.practicedOn && "practice";

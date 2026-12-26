@@ -1,10 +1,9 @@
 import "server-only";
 import { type Filter, foundRow, tables } from "@zoonk/db";
 import { getClock } from "../../../requirements/clocks";
-import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
-import { readPlacedCompany, toPersonFacts } from "../law-facts";
+import { type TrackedLaw, findLaw, toPersonReader } from "../law-reader";
 
 type Room = {
   db: PeopleDb;
@@ -12,7 +11,7 @@ type Room = {
   /** Of the people its law names, whom this class was for. Null: its law names only one, or none. */
   lawGroup: string | null;
   personIds: readonly string[];
-  training: { cardId: string | null; id: string };
+  training: TrackedLaw & { id: string };
 };
 
 type Asked = Pick<Room, "lawGroup" | "personIds"> & { trainingId: string };
@@ -114,8 +113,8 @@ async function openRound({ db, giverId, lawGroup, personIds, training }: Room): 
     return;
   }
 
-  const company = await readPlacedCompany(db);
-  const card = training.cardId ? findLawCard(training.cardId) : null;
+  const company = foundRow(await db.query.teamsCompanies.findFirst());
+  const law = findLaw(company, training);
 
   const assignment = foundRow(
     await db
@@ -123,8 +122,7 @@ async function openRound({ db, giverId, lawGroup, personIds, training }: Room): 
       .values({
         apart: lawGroup !== null,
         everyMonths:
-          card &&
-          getClock(card, toPersonFacts(company, { card, lawGroup, leads: false })).everyMonths,
+          law && getClock(law.card, toPersonReader(law, { lawGroup, leads: false })).everyMonths,
         givenById: giverId,
         kind: "training",
         lawGroup,

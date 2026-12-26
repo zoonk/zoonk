@@ -1,4 +1,4 @@
-import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { type Requirement } from "../../requirement-contract";
 import {
   HIPAA_ACCESS_2026,
   HIPAA_BREACH,
@@ -11,10 +11,7 @@ const privacy = (article: string) => ({ article, text: HIPAA_PRIVACY.id });
 const security = (article: string) => ({ article, text: HIPAA_SECURITY.id });
 const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
 
-const healthCare: RequirementCondition = {
-  does: ["healthCare"],
-  is: { dealsWithInsurersOnline: true },
-};
+const healthCare = { schedules: ["care"] };
 
 export const usHealthPrivacy: Requirement = {
   asks: [
@@ -165,7 +162,6 @@ export const usHealthPrivacy: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [HIPAA_PRIVACY.id] }],
-      reaches: [healthCare, { is: { handlesHealthRecords: true } }],
       starts: [
         {
           for: healthCare,
@@ -266,6 +262,29 @@ export const usHealthPrivacy: Requirement = {
       },
     ],
   },
+  schedules: [
+    {
+      from: [
+        { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
+        { article: "transaction", text: HIPAA_DEFINITIONS.id },
+      ],
+      id: "care",
+      words: {
+        en: "Health care or a health plan, dealing with insurers by computer",
+        es: "Servicio o seguro de salud que trata con aseguradoras por computadora",
+      },
+    },
+    {
+      from: [
+        { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
+      ],
+      id: "records",
+      words: {
+        en: "Only handling health records for one of those",
+        es: "Solo maneja expedientes para uno de esos",
+      },
+    },
+  ],
   subject: "healthPrivacy",
   texts: [HIPAA_PRIVACY, HIPAA_SECURITY, HIPAA_BREACH, HIPAA_DEFINITIONS, HIPAA_ACCESS_2026],
   who: {
@@ -275,9 +294,18 @@ export const usHealthPrivacy: Requirement = {
       { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
       { article: "transaction", text: HIPAA_DEFINITIONS.id },
     ],
+    line: [
+      {
+        words: {
+          en: "Health care that deals with insurers by computer, and whoever handles records for it",
+          es: "Servicios de salud que tratan con aseguradoras por computadora, y quien maneja historiales para ellos",
+        },
+      },
+    ],
     words: {
       en: "Clinics, dentists, pharmacies and others that bill health plans by computer, or ask them by computer whether a patient is covered or something is approved, and the health plans. Companies that handle health records for them have to give the security part.",
       es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud por computadora, o les preguntan por computadora si cubren a un paciente o aprueban algo, y los seguros de salud. Las empresas que manejan expedientes por encargo de ellos tienen que dar la parte de seguridad.",
     },
   },
+  work: ["healthCare"],
 };

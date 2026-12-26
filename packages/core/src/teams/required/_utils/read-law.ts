@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { findLawCard } from "../../../requirements/requirements";
+import { type LawCard } from "../../../requirements/requirement-contract";
 import { listRules } from "../../../requirements/rules";
-import { toRequirementFacts } from "../law-facts";
+import { type LawReader } from "../../../requirements/where";
 import { type OurTraining } from "../our-trainings";
 import { listAsks } from "./list-asks";
 import { rulesSchema } from "./rules-schema";
@@ -15,24 +15,13 @@ export const lawSchema = z.object({
 });
 
 export function readLaw(
-  { cardId }: { cardId: string },
-  {
-    company,
-    ours,
-  }: { company: Parameters<typeof toRequirementFacts>[0]; ours: ReadonlyMap<string, OurTraining> },
-): z.input<typeof lawSchema> | null {
-  const card = findLawCard(cardId);
-
-  if (!card) {
-    return null;
-  }
-
-  const facts = toRequirementFacts(company);
-
+  card: LawCard,
+  { ours, reader }: { ours: ReadonlyMap<string, OurTraining>; reader: LawReader },
+): z.input<typeof lawSchema> {
   return {
-    askIds: listAsks(card, facts).map(({ id }) => id),
-    cardId,
-    rules: listRules(card, facts),
-    taught: getWayHere(card, { facts, ours }),
+    askIds: listAsks(card, reader).map(({ id }) => id),
+    cardId: card.id,
+    rules: listRules(card, reader),
+    taught: getWayHere(card, { ours, reader }),
   };
 }

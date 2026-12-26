@@ -206,9 +206,23 @@ export const usHotels: LawWithoutCourse = describeLaw({
       { article: "114.0051(a)", text: TX_HOTELS.id },
       { article: "(B)", text: VA_HOTELS.id },
     ],
+    line: [
+      {
+        for: { places: [MARYLAND] },
+        words: { en: "Everybody, from 4 rooms", es: "Todos, desde 4 habitaciones" },
+      },
+      {
+        for: { places: [TEXAS] },
+        words: {
+          en: "Everybody you employ yourself, from 11 rooms",
+          es: "Todas las personas que empleas directamente, desde 11 habitaciones",
+        },
+      },
+    ],
     words: {
       en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms. In Texas from 11, and only for whoever you employ yourself. In New York not in a home with 5 rooms or fewer. In California a bed and breakfast is out, and in Virginia a short-term rental.",
       es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones. En Texas desde 11, y solo para quien empleas tú directamente. En Nueva York no en una casa con 5 habitaciones o menos. En California queda fuera una posada con desayuno, y en Virginia un alquiler por temporada corta.",
     },
   },
+  work: ["hotel"],
 });

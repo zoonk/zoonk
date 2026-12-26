@@ -21,7 +21,7 @@ const rays = (article: string) => ({ article, text: RDC_611.id });
 /** What every group here shares: before the work starts, and again by a plan the clinic sets. */
 function describeGroup(
   group: Pick<LawGroup, "from" | "id" | "who"> &
-    Partial<Pick<LawGroup, "again" | "first" | "isEveryone" | "reaches" | "starts">>,
+    Partial<Pick<LawGroup, "again" | "first" | "isEveryone" | "starts">>,
 ): LawGroup {
   return {
     again: [
@@ -40,7 +40,6 @@ function describeGroup(
     ],
     holds: [silent(NR_32, RDC_63, RDC_222, RDC_611)],
     lasts: [silent(NR_32, RDC_63, RDC_222, RDC_611)],
-    reaches: [{ does: ["healthCare"] }],
     starts: NR_TRAINING_STARTS,
     ...group,
   };
@@ -216,7 +215,6 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       ],
       from: [rays("art. 2º"), rays("art. 15")],
       id: "x-rays",
-      reaches: [{ does: ["healthCare"], is: { usesXrays: true } }],
       starts: [
         {
           from: [rays("art. 15, § 1º, II")],
@@ -284,4 +282,5 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       pt: "Clínicas, consultórios, laboratórios, hospitais e qualquer outro serviço de saúde, público ou particular. As regras do lixo valem também para veterinários e atendimento em casa.",
     },
   },
+  work: ["healthCare"],
 });

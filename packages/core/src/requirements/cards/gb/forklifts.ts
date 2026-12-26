@@ -16,10 +16,7 @@ const TEACHER = {
   en: "An instructor trained and experienced on that kind of truck, from your company or from outside. In Northern Ireland, only from outside",
 };
 
-const shared = {
-  holds: [silent(...READ)],
-  reaches: [{ does: ["forklifts"] }],
-} satisfies Partial<LawGroup>;
+const shared = { holds: [silent(...READ)] } satisfies Partial<LawGroup>;
 
 export const gbForklifts: LawWithoutCourse = describeLaw({
   asks: [
@@ -176,4 +173,5 @@ export const gbForklifts: LawWithoutCourse = describeLaw({
       en: "Every employer whose people drive a lift truck, even as a small part of the job. The law orders the training. What it holds is the safety agency’s guidance, written for England, Scotland and Wales.",
     },
   },
+  work: ["forklifts"],
 });

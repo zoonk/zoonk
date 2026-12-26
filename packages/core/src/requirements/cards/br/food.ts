@@ -31,7 +31,6 @@ const shared = {
   from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
   holds: [silent(RDC_216)],
   lasts: [{ from: [source("4.11.8")], kind: "says", minutes: "companySets" }],
-  reaches: [{ does: ["food", "restaurantOrBar"] }],
   starts: [
     {
       for: { places: [SAO_PAULO] },
@@ -255,4 +254,5 @@ export const brFood: Requirement = {
       pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Indústria de alimentos e lactário de hospital seguem outras regras. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
     },
   },
+  work: ["food", "restaurantOrBar"],
 };

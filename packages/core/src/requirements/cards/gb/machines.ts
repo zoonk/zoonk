@@ -28,7 +28,6 @@ const shared = {
   ],
   holds: [silent(...READ)],
   lasts: [silent(...READ)],
-  reaches: [{ does: ["machines", "tools"] }],
   starts: [silent(...READ)],
 } satisfies Partial<LawGroup>;
 
@@ -82,4 +81,5 @@ export const gbMachines: LawWithoutCourse = describeLaw({
       en: "Every company where somebody works with equipment of any kind. Hammers, knives, ladders and lifting equipment such as a hoist all count. The training only has to be as much as the tool needs.",
     },
   },
+  work: ["machines"],
 });

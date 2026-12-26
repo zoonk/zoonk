@@ -20,7 +20,7 @@ const STATE_COURSE = {
   first: [SILENT_THERE],
   holds: [SILENT_THERE],
   lasts: [{ from: [COURSE], kind: "says", minutes: COURSE_MINUTES }],
-  reaches: [{ does: ["restaurantOrBar", "nightlife"], places: [SAO_PAULO] }],
+  places: [SAO_PAULO],
   starts: [SILENT_THERE],
 } satisfies Partial<LawWithoutCourse["groups"][number]>;
 
@@ -135,7 +135,6 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       holds: [silent(LEI_14786)],
       id: "protocol",
       lasts: [silent(LEI_14786)],
-      reaches: [{ does: ["nightlife"] }],
       starts: [silent(LEI_14786)],
       who: {
         en: "In nightclubs and indoor shows with alcohol, at least one person",
@@ -175,4 +174,5 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica, menos eventos religiosos. Outros estados podem ter leis próprias, e não lemos essas leis.",
     },
   },
+  work: ["nightlife", "restaurantOrBar"],
 });

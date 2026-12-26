@@ -7,10 +7,9 @@ import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
 import { give } from "../giving/give";
 import { bringVisit } from "../try/bring-visit";
-import { answerLawQuestion } from "./law-list";
+import { addLaw } from "./add-law";
 import { readRequired } from "./read-required";
 import { seeLaw } from "./see-law";
-import { setUpLaws } from "./set-up-laws";
 
 const YORK = "us-harassment-new-york";
 const ILLINOIS = "us-harassment-illinois";
@@ -18,7 +17,7 @@ const NORTHEAST = "us-harassment-connecticut-delaware-maine";
 const OTHERS = "us-harassment-other-states";
 
 type Place = Partial<
-  Pick<typeof tables.teamsCompanies.$inferInsert, "city" | "country" | "lawFacts" | "region">
+  Pick<typeof tables.teamsCompanies.$inferInsert, "city" | "country" | "region">
 >;
 
 async function makeCompanyIn(place: Place): Promise<TeamsWorld> {
@@ -45,8 +44,8 @@ async function readCard(world: TeamsWorld, { trainingId }: { trainingId: string 
 }
 
 async function setUp(world: TeamsWorld, cardId: string): Promise<string> {
-  const { trainings } = await get(world, { capability: setUpLaws, sent: { cardIds: [cardId] } });
-  return trainings[0]?.id ?? "";
+  const { id } = await get(world, { capability: addLaw, sent: { cardId } });
+  return id;
 }
 
 const say = (
@@ -87,7 +86,7 @@ describe("a law's course picked before the company's place was known", () => {
       kind: "lawPage",
     });
 
-    // Chicago asks for more hours than ours has, and it may be there.
+    // Chicago has dates and hours of its own, so its page asks which is theirs before it's on a list.
     await expect(bring(unsaid, OTHERS)).resolves.toStrictEqual({
       cardId: ILLINOIS,
       kind: "lawPage",
@@ -107,33 +106,12 @@ describe("a law's course picked before the company's place was known", () => {
     await expect(bring(world, OTHERS)).resolves.toStrictEqual({ cardId: OTHERS, kind: "lawPage" });
     await expect(see()).resolves.toMatchObject({ asksRegionOf: "US", notForHere: null });
 
-    await get(world, {
-      capability: answerLawQuestion,
-      sent: { answer: { kind: "region", region: "NY" } },
-    });
+    await moveTo(world, { region: "NY" });
 
     await expect(see()).resolves.toMatchObject({
       asksRegionOf: null,
-      notForHere: { region: "NY", right: { cardId: YORK, isOrdered: true, trainingId: null } },
+      notForHere: { region: "NY", right: { cardId: YORK, trainingId: null } },
     });
-  });
-});
-
-describe("what a city alone asks", () => {
-  it.each<[Place, boolean]>([
-    // Its office is there, and a shop of its may be in the city.
-    [{ city: "Albany", country: "US", region: "NY" }, true],
-    [
-      { city: "Albany", country: "US", lawFacts: { cities: { "New York": "none" } }, region: "NY" },
-      false,
-    ],
-    [{ city: "Brooklyn", country: "US", region: "NY" }, true],
-    [{ country: "US", region: "NY" }, true],
-  ])("is on the law's page for %o: %s", async (place, isAsked) => {
-    const world = await makeCompanyIn(place);
-    const { askIds } = await get(world, { capability: seeLaw, sent: { cardId: YORK } });
-
-    expect(askIds.includes("city-poster")).toBe(isAsked);
   });
 });
 
@@ -185,9 +163,8 @@ describe("a company that moves", () => {
     await expect(
       get(world, { capability: readRequired, sent: { trainingId } }),
     ).resolves.toMatchObject({
-      isAsked: false,
       isGiven: true,
-      notForHere: { right: { cardId: YORK, isOrdered: true, trainingId: null } },
+      notForHere: { right: { cardId: YORK, trainingId: null } },
     });
 
     const right = await setUp(world, YORK);
@@ -199,7 +176,15 @@ describe("a company that moves", () => {
 
   it("leaves alone the course it added for people of its own in another state", async () => {
     const world = await makeCompanyIn({ country: "US", region: "TX" });
-    const trainingId = await setUp(world, YORK);
+
+    const { id: trainingId } = await get(world, {
+      capability: addLaw,
+      sent: { cardId: YORK, place: "US-NY" },
+    });
+
+    await expect(
+      get(world, { capability: readRequired, sent: { trainingId } }),
+    ).resolves.toMatchObject({ notForHere: null });
 
     await moveTo(world, { region: "FL" });
 

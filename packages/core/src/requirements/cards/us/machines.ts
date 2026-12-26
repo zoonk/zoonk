@@ -79,7 +79,6 @@ export const usMachines: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "repairers",
       lasts: [silent(OSHA_LOCKOUT)],
-      reaches: [{ does: ["machines"] }],
       starts: STARTS,
       who: { en: "Whoever repairs or cleans machines", es: "Quien repara o limpia máquinas" },
     },
@@ -90,7 +89,6 @@ export const usMachines: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "near-them",
       lasts: [silent(OSHA_LOCKOUT)],
-      reaches: [{ does: ["machines"] }],
       starts: STARTS,
       who: { en: "Whoever runs one, or works near it", es: "Quien opera una, o trabaja cerca" },
     },
@@ -123,4 +121,5 @@ export const usMachines: LawWithoutCourse = describeLaw({
       es: "Toda empresa donde alguien repara o limpia una máquina que podría encenderse sola. Para una pequeña basta desenchufarla y tener el enchufe en la mano.",
     },
   },
+  work: ["machines"],
 });

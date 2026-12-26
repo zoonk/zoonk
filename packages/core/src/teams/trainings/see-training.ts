@@ -1,4 +1,4 @@
-import { asc, db, eq, tables } from "@zoonk/db";
+import { asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -8,9 +8,8 @@ import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
 import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
-import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
-import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { findLaw } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
 import { readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
@@ -53,7 +52,6 @@ export const seeTraining = defineTeamsRead({
     ),
     editions: z.array(editionSchema),
     id: uuidSchema(),
-    isAsked: z.boolean(),
     isOpen: z.boolean(),
     isOwn: z.boolean(),
     isRequired: z.boolean(),
@@ -88,7 +86,7 @@ export const seeTraining = defineTeamsRead({
     const { organizationId, seesNames } = actor;
 
     const [company, training, left, points, ours] = await Promise.all([
-      readPlacedCompany(client),
+      client.query.teamsCompanies.findFirst().then(foundRow),
       client.query.teamsTrainings.findFirst({
         where: { id: trainingId },
         with: {
@@ -163,7 +161,8 @@ export const seeTraining = defineTeamsRead({
     const untoldWords = new Map(untoldPoints.map((point) => [point.key, point.words]));
 
     const counts = new Map(points.map(({ count, state }) => [state, count]));
-    const { cardId, id, isOpen, keeper, situation, state, title, version } = training;
+    const { id, isOpen, keeper, situation, state, title, version } = training;
+    const law = findLaw(company, training);
 
     return {
       documents: documents.map((document) => ({
@@ -190,13 +189,12 @@ export const seeTraining = defineTeamsRead({
         waitingToWrite: course.waitingToWrite,
       })),
       id,
-      isAsked: isAsked(company, training),
       isOpen,
       isOwn: editions.every(({ isOwn }) => isOwn),
       isRequired: training.cardId !== null,
       keeper: seesNames ? keeper : null,
-      law: cardId && editions.length === 0 ? readLaw({ cardId }, { company, ours }) : null,
-      lawGiving: getLawGiving(cardId, toRequirementFacts(company)),
+      law: law && editions.length === 0 ? readLaw(law.card, { ours, reader: law.reader }) : null,
+      lawGiving: law && getLawGiving(law.card, law.reader),
       left: {
         isEmpty: left.isEmpty,
         isLaw: left.isLaw,

@@ -115,7 +115,6 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       holds: HOLDS,
       id: "servers",
       lasts: [NOT_READ],
-      reaches: [{ does: ["alcohol"] }],
       starts: [NOT_READ],
       who: {
         en: "Whoever serves, mixes or sells it, or checks age, at the door too",
@@ -135,7 +134,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       id: "managers",
       lasts: [NOT_READ],
       leads: true,
-      reaches: [{ does: ["alcohol"], places: [CALIFORNIA, DELAWARE, WASHINGTON_STATE] }],
+      places: [CALIFORNIA, DELAWARE, WASHINGTON_STATE],
       starts: [NOT_READ],
       who: { en: "Whoever leads them", es: "Quien supervisa a esa gente" },
     },
@@ -153,7 +152,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       holds: HOLDS,
       id: "deliverers",
       lasts: [NOT_READ],
-      reaches: [{ does: ["alcohol"], places: [WASHINGTON_STATE] }],
+      places: [WASHINGTON_STATE],
       starts: [NOT_READ],
       who: { en: "Whoever delivers it to customers", es: "Quien lo entrega a clientes" },
     },
@@ -216,4 +215,5 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       es: "Bares, restaurantes y otros lugares que sirven alcohol en California, Delaware, Illinois, Oregon y el estado de Washington, y en el estado de Washington también quien lo entrega. En Delaware, quien lleva 30 días y trabaja 10 horas por semana o más. La ley de Delaware también alcanza a las tiendas que lo venden. De Illinois leímos lo que dice su comisión de licores, y no la ley misma, así que tu ciudad o condado puede pedir más.",
     },
   },
+  work: ["alcohol"],
 });

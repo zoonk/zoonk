@@ -64,7 +64,6 @@ export const brChemicals: LawWithoutCourse = describeLaw({
       holds: [silent(NR_26, NR_1)],
       id: "them",
       lasts: [silent(NR_26, NR_1)],
-      reaches: [{ does: ["chemicals"] }],
       starts: NR_TRAINING_STARTS,
       who: { en: "Whoever uses chemicals", pt: "Quem usa produtos químicos" },
     },
@@ -94,4 +93,5 @@ export const brChemicals: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que alguém usa produtos químicos. Produto de limpeza forte, tinta, cola e produto de cabelo entram. Um produto de limpeza registrado na Anvisa pode vir sem o rótulo de perigo, e quem usa precisa do treinamento do mesmo jeito.",
     },
   },
+  work: ["chemicals"],
 });

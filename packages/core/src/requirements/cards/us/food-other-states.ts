@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { NEW_YORK_CITY, listOtherStates } from "./places";
+import { NEW_YORK, listOtherStates } from "./places";
 import { FDA_STATE_CODES } from "./texts/federal";
 import { NYC_FOOD } from "./texts/new-york";
 
@@ -30,7 +30,6 @@ export const usFoodOtherStates: LawWithoutCourse = describeLaw({
       holds: [{ kind: "notRead" }],
       id: "them",
       lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["food"] }],
       starts: [{ kind: "notRead" }],
       who: {
         en: "One person in charge, or everybody",
@@ -47,9 +46,10 @@ export const usFoodOtherStates: LawWithoutCourse = describeLaw({
   subject: "food",
   texts: [FDA_STATE_CODES, NYC_FOOD],
   who: {
-    except: [
+    from: source,
+    leavesOut: [
       {
-        for: { places: [NEW_YORK_CITY] },
+        for: { places: [NEW_YORK] },
         from: [{ article: "81.15(a)", text: NYC_FOOD.id }],
         words: {
           en: "New York City, whose own rule we read",
@@ -57,10 +57,11 @@ export const usFoodOtherStates: LawWithoutCourse = describeLaw({
         },
       },
     ],
-    from: source,
+
     words: {
       en: "We haven’t read the food rules of every state. Many ask for training, and some leave it to the county or the city. Ask your local health department.",
       es: "No leímos las reglas de alimentos de cada estado. Muchos piden capacitación, y algunos lo dejan al condado o a la ciudad. Pregunta en tu departamento de salud local.",
     },
   },
+  work: ["food"],
 });

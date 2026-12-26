@@ -196,7 +196,6 @@ export const euMachines: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_EQUIPMENT), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["couldFall", "forklifts", "machines", "tools"] }],
       starts: [
         {
           from: [
@@ -288,7 +287,6 @@ export const euMachines: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_EQUIPMENT), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["forklifts"] }],
       starts: [NOT_READ],
       who: {
         de: "Wer Stapler oder andere Fahrzeuge bei der Arbeit fährt. In Polen erst ab 18",
@@ -384,7 +382,7 @@ export const euMachines: LawWithoutCourse = describeLaw({
       },
       {
         fields: [],
-        for: { does: ["forklifts"], ...FRANCE },
+        for: { groups: ["drivers"], ...FRANCE },
         from: [cite(FRANCE_DRIVING_PERMIT, "R4323-56")],
         kind: "says",
         words: {
@@ -433,4 +431,5 @@ export const euMachines: LawWithoutCourse = describeLaw({
       pt: "Todas as empresas onde alguém trabalha com máquinas, ferramentas, empilhadores ou escadas, mesmo pequenos.",
     },
   },
+  work: ["forklifts", "heights", "machines"],
 });

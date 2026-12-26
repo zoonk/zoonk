@@ -43,9 +43,8 @@ const OAKMERE: SeededCompany = {
     { email: at("lena"), firstDay: 800, group: "Shop 1", leads: true, name: "Lena Voss" },
   ],
   region: "OH",
-  size: PEOPLE,
   timeZone: "America/New_York",
-  work: ["selfServiceStore"],
+  work: ["retail"],
 };
 
 type Given = { assignmentId: string; daysAgo: number; title: string; trainingId: string };

@@ -10,12 +10,12 @@ export async function getRequiredTitle(): Promise<string> {
   });
 }
 
-export async function getCheckTitle(): Promise<string> {
+export async function getLawsTitle(): Promise<string> {
   const t = await getExtracted();
 
   return t({
-    description: "Title over the trainings laws ask of the company whose page this is.",
-    message: "What the law asks of you",
+    description: "The page that lists the laws on training at work, of the place a company is in.",
+    message: "Training laws",
   });
 }
 
@@ -26,15 +26,5 @@ export async function getInspectorTitle(): Promise<string> {
     description:
       "Row that opens what a company hands to a government inspector who asks for proof of training.",
     message: "Proof for an inspector",
-  });
-}
-
-export async function getLibraryTitle(): Promise<string> {
-  const t = await getExtracted();
-
-  return t({
-    description:
-      "Title of the page where a company picks mandatory training for its list, opened by “Add”.",
-    message: "Add training",
   });
 }

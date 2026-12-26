@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b40fd595-5ecc-48a0-9905-4153cce401bc",
+  "prevIds": ["527637e8-58fb-48ce-9686-fcdedae5c2e7", "9ef20ed2-2a7d-4368-a41c-1cf64ac56eb0"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_trainings", "law_place"],
+      "writes": [
+        "s|col|public.teams_trainings.law_place",
+        "n|col|public.teams_trainings.law_place",
+        "e|col|public.teams_trainings.law_place"
+      ],
+      "reads": ["n|tbl|public.teams_trainings", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_trainings", "law_schedule"],
+      "writes": [
+        "s|col|public.teams_trainings.law_schedule",
+        "n|col|public.teams_trainings.law_schedule",
+        "e|col|public.teams_trainings.law_schedule"
+      ],
+      "reads": ["n|tbl|public.teams_trainings", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_trainings",
+        "name": "law_place",
+        "type": "varchar(6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_trainings",
+        "name": "law_schedule",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

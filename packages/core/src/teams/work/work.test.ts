@@ -499,7 +499,7 @@ describe("the law a training answers", () => {
     await giveTo(world, [world.people.nina.id, world.people.noah.id]);
 
     const finishIn = async (region: string, persona: Persona) => {
-      await world.db.update(tables.teamsCompanies).set({ region, size: 148 });
+      await world.db.update(tables.teamsCompanies).set({ region });
       const workId = await openWork(world, { persona, trainingId });
       await readLessons(world, { persona, trainingId, workId });
       await finish(world, workId);

@@ -1,6 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
 import { silent } from "../unsaid";
-import { HAS_CIPA } from "./committee-size";
 import { NR_COST } from "./nr-training";
 import {
   CLT,
@@ -111,7 +110,6 @@ export const brHarassment: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [LEI_14457.id] }],
-      reaches: HAS_CIPA,
       starts: [silent(LEI_14457)],
       who: { en: "Everybody, at every level", pt: "Todas as pessoas, de todos os níveis" },
     },
@@ -220,6 +218,14 @@ export const brHarassment: Requirement = {
       { article: "5.8.1", text: NR_5.id },
       { article: "5.7.4.2", text: NR_5.id },
       { article: "5.7.4.3 e 5.7.4.4", text: NR_5.id },
+    ],
+    line: [
+      {
+        words: {
+          en: "From 20 people in a workplace at risk grade 3 or 4, 51 at grade 2, 81 at grade 1",
+          pt: "A partir de 20 pessoas no local com grau de risco 3 ou 4, 51 com grau 2, 81 com grau 1",
+        },
+      },
     ],
     words: {
       en: "Every company with a CIPA, the safety committee. A workplace needs one from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. A company that works at its clients’, such as a cleaning company, counts everybody in the state.",

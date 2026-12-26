@@ -56,7 +56,6 @@ describe("a null character in what somebody sends", () => {
         pageId: null,
         personName: TYPED,
         region: "NY",
-        size: 12,
         timeZone: "America/New_York",
         work: ["retail"],
       }),

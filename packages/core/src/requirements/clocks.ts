@@ -1,7 +1,7 @@
-import { MONTHS_PER_YEAR, addMonths, daysBetween } from "@zoonk/utils/calendar-day";
-import { type RequirementFacts, decideClause, decideGroup } from "./applies-to";
-import { type ClaimKind, getClaimKind, listSaidAnswers } from "./claims";
+import { MONTHS_PER_YEAR, addDays, addMonths, daysBetween } from "@zoonk/utils/calendar-day";
+import { type ClaimKind, listAnswers } from "./claims";
 import { type LawCard, type LawGroup, type Said } from "./requirement-contract";
+import { type LawReader, holdsIn } from "./where";
 
 type Limit = Said<LawGroup["first"]>["limits"][number];
 
@@ -32,14 +32,17 @@ function least(numbers: readonly number[]): number | null {
 }
 
 /**
- * How many days somebody new has. Only what counts from the day they started is a date here: from any other day, or
- * when hours of work may come first, the law's words stand alone.
+ * How many days somebody new has. Only what counts from the day they started is a date here: from any other day, when
+ * hours of work may come first, or with two answers left, the law's words stand alone.
  */
-function countDays(first: readonly Said<LawGroup["first"]>[]): number | null {
-  const days = first.flatMap(({ countedFrom, limits }) =>
-    countedFrom === "firstDay" ? limits.map((limit) => toDays(limit)) : [null],
-  );
+function countDays(first: LawGroup["first"], reader: LawReader): number | null {
+  const [only, ...others] = listAnswers(first, reader);
 
+  if (!only || others.length > 0 || only.kind !== "says" || only.countedFrom !== "firstDay") {
+    return null;
+  }
+
+  const days = only.limits.map((limit) => toDays(limit));
   const known = days.filter((some) => some !== null);
   return known.length === days.length ? least(known) : null;
 }
@@ -52,93 +55,112 @@ export type Clock = {
   groupId: string;
   /** Until the second time, where a text sets another number for it. */
   monthsAtFirst: number | null;
-  often: ClaimKind | "companysChoice";
+  /** `undecided`: it turns on something nobody said, such as which of the law's schedules is the company's. */
+  often: ClaimKind | "companysChoice" | "undecided";
+  /** The month and day the law's own year opens for everybody, where it has one. */
+  season: string | null;
 };
 
-/** With an answer still open, the soonest day and the shortest time are the ones that can't be missed. */
-function getGroupClock(group: LawGroup, company: RequirementFacts): Clock {
-  const facts = { ...company, groups: [group.id] };
-  const again = listSaidAnswers(group.again, facts);
-  const holds = listSaidAnswers(group.holds, facts);
-  const often = getClaimKind(group.again, facts);
+type Round = Pick<Clock, "everyMonths" | "monthsAtFirst" | "often" | "season">;
 
-  const months = [...again, ...holds].flatMap(({ months: some, monthsAtFirst }) =>
-    typeof some === "string" ? [] : [{ atFirst: monthsAtFirst ?? some, later: some }],
-  );
+const NO_ROUND = { everyMonths: null, monthsAtFirst: null, season: null };
 
-  const everyMonths = least(months.map(({ later }) => later));
-  const atFirst = least(months.map((one) => one.atFirst));
+/** One answer, or none: two that say the same are one. */
+function readRound(claim: LawGroup["again"] | LawGroup["holds"], reader: LawReader): Round {
+  const answers = listAnswers<(typeof claim)[number]>(claim, reader).map((clause): Round => {
+    if (clause.kind !== "says") {
+      return { ...NO_ROUND, often: clause.kind };
+    }
+
+    const { months, monthsAtFirst = null } = clause;
+    const season = "windowOpens" in clause ? (clause.windowOpens ?? null) : null;
+
+    return typeof months === "number"
+      ? { everyMonths: months, monthsAtFirst, often: "says", season }
+      : { ...NO_ROUND, often: months === "companySets" ? "companysChoice" : "says" };
+  });
+
+  const [first, ...others] = answers;
+  const isOne = others.every((other) => JSON.stringify(other) === JSON.stringify(first));
+  return first && isOne ? first : { ...NO_ROUND, often: "undecided" };
+}
+
+function toSoonest<One extends Round>(rounds: readonly One[]): One | undefined {
+  return rounds.toSorted(
+    (one, other) => (one.everyMonths ?? Infinity) - (other.everyMonths ?? Infinity),
+  )[0];
+}
+
+function getGroupClock(group: LawGroup, company: LawReader): Clock {
+  const reader = { ...company, groups: [group.id] };
+  const again = readRound(group.again, reader);
+  const holds = readRound(group.holds, reader);
+  const isOpen = [again, holds].some(({ often }) => often === "undecided");
+  const round = toSoonest([again, holds]) ?? again;
 
   return {
-    dueInDays: countDays(listSaidAnswers(group.first, facts)),
-    everyMonths,
+    dueInDays: countDays(group.first, reader),
     groupId: group.id,
-    monthsAtFirst: atFirst === everyMonths ? null : atFirst,
-    often:
-      everyMonths === null && again.some((clause) => clause.months === "companySets")
-        ? "companysChoice"
-        : often,
+    ...(isOpen
+      ? { ...NO_ROUND, often: "undecided" as const }
+      : { ...round, often: round.everyMonths === null ? again.often : round.often }),
   };
 }
 
-/** Those a company may have anybody in. */
-export function listGroups({ groups }: LawCard, facts: RequirementFacts): LawGroup[] {
-  const { groups: only, ...company } = facts;
-
+/** Those a law names in this place. */
+export function listGroups({ groups }: LawCard, { groups: only, place }: LawReader): LawGroup[] {
   return groups.filter(
-    (group) => (!only || only.includes(group.id)) && decideGroup(group, company).reaches !== "no",
+    ({ id, places }) =>
+      (!only || only.includes(id)) && (!places || holdsIn(places, place) !== "no"),
   );
 }
 
-/** Of a company, the ones a law orders it for come first, where it's only good advice for the rest. */
-function withOrderedFirst(
-  { orderedFor = [] }: LawCard,
-  { facts, groups }: { facts: RequirementFacts; groups: readonly LawGroup[] },
-): LawGroup[] {
-  const orders = orderedFor.filter((clause) => decideClause(clause.for, facts) !== "no");
-  const isForAll = facts.groups !== undefined || orders.some((clause) => !clause.for.groups);
-  const named = new Set(isForAll ? [] : orders.flatMap((clause) => clause.for.groups ?? []));
-  return groups.toSorted((one, other) => Number(named.has(other.id)) - Number(named.has(one.id)));
-}
-
-/** For each group its own. A company the law doesn't reach is told the first one's. */
-export function listClocks(card: LawCard, facts: RequirementFacts): Clock[] {
-  const groups = withOrderedFirst(card, { facts, groups: listGroups(card, facts) });
-
-  return (groups.length > 0 ? groups : card.groups.slice(0, 1)).map((group) =>
-    getGroupClock(group, facts),
-  );
+/** For each group its own. */
+export function listClocks(card: LawCard, reader: LawReader): Clock[] {
+  return listGroups(card, reader).map((group) => getGroupClock(group, reader));
 }
 
 function joinClocks(clocks: readonly Clock[]): Clock {
-  const [first] = clocks;
-
-  const pick = (find: (clock: Clock) => number | null) =>
-    least(clocks.flatMap((clock) => find(clock) ?? []));
-
-  const soonest = clocks.toSorted(
-    (a, b) => (a.everyMonths ?? Infinity) - (b.everyMonths ?? Infinity),
-  )[0];
+  const soonest = toSoonest(clocks);
 
   return {
-    dueInDays: pick(({ dueInDays }) => dueInDays),
-    everyMonths: pick(({ everyMonths }) => everyMonths),
-    groupId: first?.groupId ?? "",
-    monthsAtFirst: pick(({ monthsAtFirst }) => monthsAtFirst),
+    dueInDays: least(clocks.flatMap(({ dueInDays }) => dueInDays ?? [])),
+    everyMonths: soonest?.everyMonths ?? null,
+    groupId: clocks[0]?.groupId ?? "",
+    monthsAtFirst: least(clocks.flatMap(({ monthsAtFirst }) => monthsAtFirst ?? [])),
     often: soonest?.often ?? "notRead",
+    season: soonest?.season ?? null,
   };
 }
 
 /**
- * Of somebody in `facts.groups`, the soonest of all they're in: whoever leads people is also one of everybody.
+ * Of somebody in `reader.groups`, the soonest of all they're in: whoever leads people is also one of everybody.
  * Of the company, its first group's.
  */
-export function getClock(card: LawCard, facts: RequirementFacts): Clock {
-  const clocks = listClocks(card, facts);
-  return joinClocks(facts.groups ? clocks : clocks.slice(0, 1));
+export function getClock(card: LawCard, reader: LawReader): Clock {
+  const clocks = listClocks(card, reader);
+  return joinClocks(reader.groups ? clocks : clocks.slice(0, 1));
 }
 
 /** For somebody whose group nobody said, so nothing they may owe comes late. */
-export function getSoonestClock(card: LawCard, facts: RequirementFacts): Clock {
-  return joinClocks(listClocks(card, facts));
+export function getSoonestClock(card: LawCard, reader: LawReader): Clock {
+  return joinClocks(listClocks(card, reader));
+}
+
+/**
+ * The last day something taken on `doneOn` is good. A law with a year of its own asks for it once in each, so it's
+ * good until the next one ends, and never for twelve months from the day.
+ */
+export function findRoundEnd(
+  doneOn: Date,
+  { months, season }: { months: number; season: string | null },
+): Date {
+  if (!season) {
+    return addMonths(doneOn, months);
+  }
+
+  const opensIn = (year: number) => new Date(`${year}-${season}`);
+  const year = doneOn.getUTCFullYear();
+  const opened = opensIn(year) <= doneOn ? year : year - 1;
+  return addDays(opensIn(opened + 2), -1);
 }

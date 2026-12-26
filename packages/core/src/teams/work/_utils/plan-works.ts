@@ -101,7 +101,11 @@ function nextOffer({
   person: PlannedPerson;
   today: Date;
 }): Offer | null {
-  const next = findNextDay({ ...finish, everyMonths: assignment.everyMonths });
+  const next = findNextDay({
+    ...finish,
+    everyMonths: assignment.everyMonths,
+    season: assignment.season,
+  });
 
   if (!next || addDays(next, -ROUND_AHEAD_DAYS) > today) {
     return null;

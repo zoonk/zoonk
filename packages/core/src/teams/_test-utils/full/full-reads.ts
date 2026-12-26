@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { setUpLaws } from "../../required/set-up-laws";
+import { addLaw } from "../../required/add-law";
 import { get } from "../ask-teams";
 import { placeAt, playAs } from "../given-course";
 import { writeOurTrainings } from "../our-trainings";
@@ -67,7 +67,7 @@ async function startLesson(world: TeamsWorld): Promise<{ givenId: string; lesson
 /** A course on a law of the company's country, on its list. */
 async function addPhishing(world: TeamsWorld): Promise<void> {
   await writeOurTrainings(PHISHING);
-  await get(world, { capability: setUpLaws, sent: { cardIds: [PHISHING] } });
+  await get(world, { capability: addLaw, sent: { cardId: PHISHING } });
 }
 
 const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {

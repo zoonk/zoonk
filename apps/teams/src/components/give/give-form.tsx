@@ -132,10 +132,13 @@ function GiveTo({
 
 function GiveMore({
   draft,
+  isUndecided,
   onChange,
   withPractice,
 }: {
   draft: Draft;
+  /** Its law has more than one schedule, and nobody said which is the company's. */
+  isUndecided: boolean;
   onChange: (change: Partial<Draft>) => void;
   withPractice: boolean;
 }) {
@@ -147,6 +150,15 @@ function GiveMore({
         everyMonths={draft.everyMonths}
         onChange={(everyMonths) => onChange({ everyMonths })}
       />
+      {isUndecided && (
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.",
+            message: "The law’s own dates come once you say which is yours, on its page.",
+          })}
+        </p>
+      )}
       {withPractice && (
         <SwitchSettingRow
           checked={draft.showOne}
@@ -273,7 +285,12 @@ export function GiveForm({
           />
         )}
         {isCourse && (
-          <GiveMore draft={draft} onChange={update} withPractice={Boolean(preview?.practice)} />
+          <GiveMore
+            draft={draft}
+            isUndecided={law?.groups.find(({ id }) => id === draft.lawGroup)?.isUndecided ?? false}
+            onChange={update}
+            withPractice={Boolean(preview?.practice)}
+          />
         )}
         <GiveNotes
           company={company}

@@ -41,7 +41,6 @@ export const gbChildcareWales: LawWithoutCourse = describeLaw({
       holds: [silent(DAY_CARE_WALES)],
       id: "child-carers",
       lasts: [silent(DAY_CARE_WALES)],
-      reaches: [{ does: ["children"], is: { runsDayCare: true } }],
       starts: [silent(DAY_CARE_WALES)],
       who: { en: "Whoever looks after the children" },
     },
@@ -56,8 +55,10 @@ export const gbChildcareWales: LawWithoutCourse = describeLaw({
   texts: [DAY_CARE_WALES],
   who: {
     from: [regulation("29(3)(a)")],
+    line: [{ words: { en: "Childminders and day care that have to register" } }],
     words: {
       en: "In Wales, childminders and day care that have to register. The government’s standards for them may ask for more, and we haven’t read those.",
     },
   },
+  work: ["children"],
 });

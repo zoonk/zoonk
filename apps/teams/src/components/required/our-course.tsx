@@ -4,7 +4,7 @@ import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
-import { NoCourseNote, OpenQuestionNote } from "./no-course";
+import { NoCourseNote } from "./no-course";
 
 /**
  * Who has it, and what the company says of its own, are on its page in Required, for whoever runs
@@ -28,7 +28,6 @@ export async function OurCourse({
   return (
     card && (
       <LawColumns aside={<LawFacts card={card} rules={rules} />}>
-        <OpenQuestionNote card={card} />
         <LawLines
           askIds={askIds}
           card={card}

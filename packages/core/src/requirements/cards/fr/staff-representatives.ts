@@ -71,7 +71,6 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
           words: { en: "At least five days.", fr: "Au moins cinq jours." },
         },
       ],
-      reaches: [{ is: { hasCse: true } }],
       starts: [NOT_READ],
       who: {
         en: "People elected to the CSE for the first time, and its contact on harassment",
@@ -92,7 +91,6 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
           words: { en: "At least three days.", fr: "Au moins trois jours." },
         },
       ],
-      reaches: [{ is: { hasCse: true } }],
       starts: [NOT_READ],
       who: {
         en: "People elected to the CSE again",
@@ -113,7 +111,6 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
           words: { en: "At least five days.", fr: "Au moins cinq jours." },
         },
       ],
-      reaches: [{ count: { min: 300, of: "company" }, is: { hasCse: true } }],
       starts: [NOT_READ],
       who: {
         en: "People elected again who sit on its health and safety commission (CSSCT), from 300 employees",
@@ -131,6 +128,7 @@ export const frStaffRepresentatives: LawWithoutCourse = describeLaw({
   texts: [FRANCE_COMMITTEE, FRANCE_COMMITTEE_WHEN, FRANCE_COMMITTEE_AGAIN, FRANCE_COMMITTEE_WHO],
   who: {
     from: [committee("L2315-18")],
+    line: [{ words: { en: "Companies with a CSE", fr: "Les entreprises qui ont un CSE" } }],
     words: {
       en: "Every company in France with a CSE, the elected staff committee.",
       fr: "Toute entreprise qui a un CSE.",

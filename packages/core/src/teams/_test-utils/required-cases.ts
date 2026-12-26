@@ -8,6 +8,7 @@ const THEIR_LEAD = ["leo", ...RUN] as const;
 const ROOM = { at: "Albany", by: "Sam Okafor", day: "2026-04-07" };
 
 export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
+  addLaw: { can: RUN, input: () => ({ cardId: "us-forklifts" }) },
   addPastTraining: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId, places: {} }) },
   addSignedSheet: {
     can: THEIR_LEAD,
@@ -24,12 +25,13 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
     can: RUN,
     input: ({ sentCertificateId }) => ({ certificateId: sentCertificateId, counts: null }),
   },
-  answerLawQuestion: {
-    can: RUN,
-    input: () => ({ answer: { fact: "takesCards", is: true, kind: "is" } }),
-  },
   // One of a law only a person teaches, which has no course of ours to change.
   changeLawCourse: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  // It has only one, so whoever may hears why.
+  changeLawSchedule: {
+    can: RUN,
+    input: ({ forklifts }) => ({ schedule: null, trainingId: forklifts.trainingId }),
+  },
   correctProof: {
     can: RUN,
     input: ({ correctedProofId }) => ({
@@ -111,7 +113,6 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
-  setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
   startPastTraining: {
     can: RUN,
     input: () => ({

@@ -82,7 +82,6 @@ export const gbScreens: Requirement = {
       holds: [silent(SCREEN_REGULATIONS)],
       id: "screen-user",
       lasts: [silent(SCREEN_REGULATIONS)],
-      reaches: [{ does: ["office", "callCenter", "dailyScreens"] }],
       starts: [
         {
           from: [regulation("6(2)")],
@@ -130,4 +129,5 @@ export const gbScreens: Requirement = {
       en: "Every employer in England, Wales and Scotland whose people use screens as a big part of their job, at a desk, on the move or at home. Northern Ireland has its own rules.",
     },
   },
+  work: ["callCenter", "office", "screens"],
 };

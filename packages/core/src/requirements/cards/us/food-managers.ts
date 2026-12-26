@@ -1,15 +1,17 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
-import { MASSACHUSETTS, NEW_YORK_CITY, WASHINGTON_DC } from "./places";
+import { MASSACHUSETTS, NEW_YORK, NEW_YORK_CITY, WASHINGTON_DC } from "./places";
 import { DC_FOOD, MA_CHOKING, MA_FOOD } from "./texts/east";
 import { NYC_FOOD } from "./texts/new-york";
+
+const SEATS = { en: "25 seats or more", es: "Con 25 asientos o más" };
 
 export const usFoodManagers: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      for: { places: [NEW_YORK_CITY] },
+      for: { places: [NEW_YORK] },
       from: [{ article: "81.15(a)", text: NYC_FOOD.id }],
       id: "course",
       words: {
@@ -58,12 +60,13 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      for: { count: { min: 25, of: "restaurantSeats" }, places: [MASSACHUSETTS] },
+      for: { places: [MASSACHUSETTS] },
       from: [
         { article: "590.011(A)", text: MA_FOOD.id },
         { article: "605.004", text: MA_CHOKING.id },
       ],
       id: "choking",
+      when: SEATS,
       who: {
         en: "A trainer in a method the state approved",
         es: "Alguien que enseña un método aprobado por el estado",
@@ -75,13 +78,14 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: { count: { min: 25, of: "restaurantSeats" }, places: [MASSACHUSETTS] },
+      for: { places: [MASSACHUSETTS] },
       from: [{ article: "605.004", text: MA_CHOKING.id }],
       id: "choking-list",
       todo: {
         en: "Keep the list of who can help somebody choking",
         es: "Tener la lista de quién sabe ayudar a quien se atraganta",
       },
+      when: SEATS,
       words: {
         en: "A list of who was trained in it, in restaurants with 25 seats or more",
         es: "Una lista de quién tomó esa capacitación, en restaurantes con 25 asientos o más",
@@ -97,7 +101,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       first: [
         {
           countedFrom: "newRole",
-          for: { places: [NEW_YORK_CITY] },
+          for: { places: [NEW_YORK] },
           from: [{ article: "81.15(a)", text: NYC_FOOD.id }],
           kind: "says",
           limits: [{ days: 0 }],
@@ -121,7 +125,6 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       ],
       id: "in-charge",
       lasts: [NOT_READ],
-      reaches: [{ does: ["food"] }],
       starts: [NOT_READ],
       who: { en: "Whoever is in charge", es: "Quien está a cargo" },
     },
@@ -132,7 +135,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "staff",
       lasts: [NOT_READ],
-      reaches: [{ does: ["food"], places: [MASSACHUSETTS] }],
+      places: [MASSACHUSETTS],
       starts: [NOT_READ],
       who: {
         en: "Everybody who works with food in Massachusetts",
@@ -163,7 +166,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       },
       {
         fields: [],
-        for: { places: [NEW_YORK_CITY] },
+        for: { places: [NEW_YORK] },
         from: [{ article: "81.15(b)", text: NYC_FOOD.id }],
         kind: "says",
         words: {
@@ -188,4 +191,5 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       es: "Lugares que preparan o sirven comida en Massachusetts, la ciudad de Nueva York y Washington, D. C. En la ciudad de Nueva York y en Washington, D. C., esa persona está todas las horas en que abres.",
     },
   },
+  work: ["food"],
 });

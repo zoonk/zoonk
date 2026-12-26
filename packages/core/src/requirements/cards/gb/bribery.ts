@@ -79,7 +79,6 @@ export const gbBribery: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(BRIBERY_ACT)],
-      reaches: [],
       starts: [silent(BRIBERY_ACT)],
       who: { en: "Everybody, with more for whoever buys, sells or works in riskier countries" },
     },

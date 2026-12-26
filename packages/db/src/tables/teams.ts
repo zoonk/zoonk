@@ -86,8 +86,6 @@ export const teamsCompanies = pgTable(
     helpOn: boolean("help_on").default(true).notNull(),
     /** The main one first. Its courses are written in that one. */
     languages: text().array().notNull().default([]),
-    /** What else decides if a law reaches it: core's `RequirementFacts`. */
-    lawFacts: jsonb("law_facts").default({}).notNull(),
     noticeLine: text("notice_line"),
     /** The organization's id, of kind `teams`. A trigger refuses any other, and the row goes with it. */
     organizationId: uuid("organization_id").primaryKey(),
@@ -96,8 +94,6 @@ export const teamsCompanies = pgTable(
       .notNull(),
     /** The code after the country's in ISO 3166-2, for a state's own law. */
     region: varchar({ length: 3 }),
-    /** As the company said, whoever is on the list. Some laws start at a size. */
-    size: integer(),
     timeZone: text("time_zone").notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -462,6 +458,10 @@ export const teamsTrainings = pgTable(
     /** Anybody at the company may take it alone, and the company isn't told. */
     isOpen: boolean("is_open").default(false).notNull(),
     keeperId: uuid("keeper_id"),
+    /** Where its law was picked for, such as "US-CA", when the company is somewhere else. */
+    lawPlace: varchar("law_place", { length: 6 }),
+    /** Which of its law's schedules the company says is its own. Null: it doesn't know yet, or there's only one. */
+    lawSchedule: text("law_schedule"),
     /** In percent. Null: it has no check. */
     mark: smallint(),
     organizationId: uuid("organization_id").notNull(),

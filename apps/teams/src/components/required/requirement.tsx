@@ -1,11 +1,13 @@
 import { Give } from "@/components/give/give";
 import { type GiveFrom, type NamedThing } from "@/components/give/giving";
+import { readWords } from "@/lib/read-words";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
@@ -19,9 +21,10 @@ import { GiveLaw } from "./give-law";
 import { LawChangeRow } from "./law-change-row";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
+import { LawSchedule } from "./law-schedule";
 import { LooseRecords } from "./loose-records";
 import { MissingPeople } from "./missing-people";
-import { AddCity, NoCourseNote, OpenQuestionNote } from "./no-course";
+import { NoCourseNote } from "./no-course";
 import { NotForHere } from "./not-for-here";
 import { PartRows } from "./part-rows";
 import { type PartRow, type Requirement, usePartRows } from "./part-words";
@@ -226,8 +229,7 @@ function Learned({
   required,
   runs,
 }: OfLaw & { lessons: readonly OurLesson[] | null }) {
-  const { askIds, id, isCityMissing, isOwnCourse, isReady, takesClass, taught, untaughtIds } =
-    required;
+  const { askIds, id, isOwnCourse, isReady, takesClass, taught, untaughtIds } = required;
 
   const isHere = isTaughtHere(required);
   const canChange = runs && isHere && isReady;
@@ -247,8 +249,23 @@ function Learned({
         untaughtIds={isOwnCourse ? untaughtIds : undefined}
       />
       {!isHere && <NoCourseNote taught={taught} />}
-      {isCityMissing && !isHere && <AddCity company={company} />}
     </>
+  );
+}
+
+function Schedule({ card: { schedules }, company, required, runs }: OfLaw) {
+  const locale = useAppLocale();
+
+  return (
+    runs &&
+    schedules && (
+      <LawSchedule
+        company={company}
+        picked={required.lawSchedule}
+        schedules={schedules.map(({ id, words }) => ({ id, words: readWords(words, locale) }))}
+        trainingId={required.id}
+      />
+    )
   );
 }
 
@@ -268,10 +285,10 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
         }
       >
         {/* One it added for people of its own in another state is right beside the one for here. */}
-        {notForHere && !notForHere.right?.trainingId && notForHere.right?.isOrdered !== false && (
+        {notForHere && !notForHere.right?.trainingId && (
           <NotForHere company={company} notForHere={notForHere} />
         )}
-        <OpenQuestionNote card={card} />
+        <Schedule {...given} />
         {!isReady && <CompanyPart {...given} />}
         <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}
@@ -283,6 +300,7 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
             card={card}
             company={company}
             duties={duties}
+            textIds={rules?.texts ?? []}
             today={toIsoDay(today)}
             trainingId={id}
           />

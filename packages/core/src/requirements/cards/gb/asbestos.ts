@@ -20,7 +20,6 @@ const shared = {
   from: regulation("10(1)"),
   holds: [silent(...READ)],
   lasts: [silent(...READ)],
-  reaches: [{ does: ["oldBuildings"] }],
   starts: [
     {
       from: regulation("10(2)(b)"),
@@ -123,4 +122,5 @@ export const gbAsbestos: LawWithoutCourse = describeLaw({
       en: "Every company where somebody drills, cuts or repairs the fabric of a building from before 2000: a caretaker or a shop fitter as much as a builder.",
     },
   },
+  work: ["buildingWork"],
 });

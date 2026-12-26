@@ -82,7 +82,6 @@ export const brAiAtWork: Requirement = {
       holds: [silent(CERT_AI)],
       id: "them",
       lasts: [{ kind: "silent", read: [CERT_AI.id] }],
-      reaches: [],
       starts: [silent(CERT_AI)],
       who: { en: "Whoever uses AI at work", pt: "Quem usa IA no trabalho" },
     },

@@ -1,4 +1,5 @@
-import { addMonths, earliest } from "@zoonk/utils/calendar-day";
+import { earliest } from "@zoonk/utils/calendar-day";
+import { findRoundEnd } from "../../../requirements/clocks";
 
 /** `isOurs`: done here. */
 export type CertifiedFinish = { doneOn: Date; isOurs: boolean; validUntil: Date | null };
@@ -11,9 +12,11 @@ export function findNextDay({
   doneOn,
   everyMonths,
   isOurs,
+  season,
   validUntil,
-}: CertifiedFinish & { everyMonths: number | null }): Date | null {
-  const picked = everyMonths === null ? null : addMonths(doneOn, everyMonths);
+}: CertifiedFinish & { everyMonths: number | null; season: string | null }): Date | null {
+  const picked =
+    everyMonths === null ? null : findRoundEnd(doneOn, { months: everyMonths, season });
 
   if (!validUntil || !picked) {
     return validUntil ?? picked;

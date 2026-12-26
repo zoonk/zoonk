@@ -38,7 +38,6 @@ export const brDangerousGoods: LawWithoutCourse = describeLaw({
           minutes: COURSE_MINUTES,
         },
       ],
-      reaches: [{ does: ["dangerousGoods"] }],
       starts: [silent(CONTRAN_1020)],
       who: { en: "Whoever drives with them", pt: "Quem dirige com a carga" },
     },
@@ -67,4 +66,5 @@ export const brDangerousGoods: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que alguém dirige com produtos perigosos, como combustível, gás, tinta ou baterias. Cargas pequenas podem ficar de fora: quem diz quais é a ANTT, e não lemos essa norma. Quem embala ou carrega também pode ter regras lá.",
     },
   },
+  work: ["dangerousGoods"],
 });

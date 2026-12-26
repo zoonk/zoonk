@@ -1,17 +1,23 @@
+import { AddLawBar } from "@/components/required/add-law";
 import { Duties } from "@/components/required/duties";
 import { LawColumns, LawFacts } from "@/components/required/law-facts";
 import { LawLines } from "@/components/required/law-lines";
-import { LawQuestion } from "@/components/required/law-question";
-import { AddCity, NoCourseNote, OpenQuestionNote } from "@/components/required/no-course";
+import { AskState } from "@/components/required/law-picks";
+import { LawWhom } from "@/components/required/law-whom";
+import { NoCourseNote } from "@/components/required/no-course";
 import { NotForHere } from "@/components/required/not-for-here";
-import { SetUp } from "@/components/required/set-up";
 import { getMyPlace } from "@/lib/my-company";
 import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
 import { getRequiredBack } from "@/lib/required-back";
-import { getReadyLawPath, getRequirementPath, isPickedLaw } from "@/lib/required-paths";
+import {
+  getReadyLawPath,
+  getRequirementPath,
+  isPickedLaw,
+  readPlaceParam,
+} from "@/lib/required-paths";
 import { getLaw } from "@/lib/required-reads";
-import { getLibraryTitle } from "@/lib/required-words";
+import { getLawsTitle } from "@/lib/required-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
@@ -34,22 +40,24 @@ async function getName(params: Props["params"]): Promise<string> {
 }
 
 /** One read for the page and the tab's name: whichever came first would hold back the other. */
-async function readLaw(params: Props["params"]) {
-  const [locale, { address }, card] = await Promise.all([
+async function readLaw({ params, searchParams }: Props) {
+  const [locale, { address }, card, query] = await Promise.all([
     getAppLocale(),
     getMyPlace({ params, place: "required" }),
     getCard(params),
+    searchParams,
   ]);
 
-  const law = await getLaw(address, card.id);
+  const place = readPlaceParam(query);
+  const law = await getLaw(address, card.id, place);
 
   const lessons = law.taught === "here" ? await listOurLessons({ cardId: card.id, locale }) : null;
 
-  return { address, card, law, lessons, locale };
+  return { address, card, law, lessons, locale, place: place ?? null, query };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const [title] = await Promise.all([getName(params), readLaw(params)]);
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const [title] = await Promise.all([getName(props.params), readLaw(props)]);
   return { title };
 }
 
@@ -57,13 +65,9 @@ async function Title({ params }: Pick<Props, "params">) {
   return getName(params);
 }
 
-async function ReadyLaw({ params, searchParams }: Props) {
-  const [{ address, card, law, lessons, locale }, query] = await Promise.all([
-    readLaw(params),
-    searchParams,
-  ]);
-
-  const { askIds, asksRegionOf, isCityMissing, notForHere, rules, taught, trainingId } = law;
+async function ReadyLaw(props: Props) {
+  const { address, card, law, lessons, locale, place, query } = await readLaw(props);
+  const { askIds, asksRegionOf, notForHere, rules, taught, trainingId } = law;
 
   if (notForHere?.right && isPickedLaw(query)) {
     redirect({ href: getReadyLawPath(address, notForHere.right.cardId), locale });
@@ -77,10 +81,10 @@ async function ReadyLaw({ params, searchParams }: Props) {
     <>
       <LawColumns aside={<LawFacts card={card} rules={rules} />}>
         {asksRegionOf && (
-          <LawQuestion company={address} question={{ country: asksRegionOf, kind: "region" }} />
+          <AskState company={address} country={asksRegionOf} isElsewhere={place !== null} />
         )}
         {notForHere && <NotForHere company={address} notForHere={notForHere} />}
-        <OpenQuestionNote card={card} />
+        <LawWhom card={card} textIds={rules.texts} />
         <LawLines
           askIds={askIds}
           card={card}
@@ -88,16 +92,19 @@ async function ReadyLaw({ params, searchParams }: Props) {
           isTaughtHere={taught === "here" || taught === "soon"}
           lessons={lessons}
         />
-        <Duties askIds={askIds} card={card} company={address} />
+        <Duties askIds={askIds} card={card} company={address} textIds={rules.texts} />
         <NoCourseNote taught={taught} />
-        {isCityMissing && <AddCity company={address} />}
       </LawColumns>
       {!asksRegionOf && (
-        <SetUp
-          cardIds={[card.id]}
+        <AddLawBar
+          cardId={card.id}
           company={address}
           hasCourse={taught === "here"}
-          isGiving={taught === "here"}
+          place={place}
+          schedules={card.schedules?.map(({ id, words }) => ({
+            id,
+            words: readWords(words, locale),
+          }))}
         />
       )}
     </>
@@ -109,7 +116,7 @@ async function ReadyLawFrame({ params, searchParams }: Props) {
 
   return (
     <PlaceChildPage
-      back={await getRequiredBack({ company, query, usual: "library" })}
+      back={await getRequiredBack({ company, query, usual: "laws" })}
       title={<Title params={params} />}
     >
       <ReadyLaw params={params} searchParams={searchParams} />
@@ -119,7 +126,7 @@ async function ReadyLawFrame({ params, searchParams }: Props) {
 
 export default async function ReadyLawPage(props: Props) {
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton back={await getLibraryTitle()} />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={await getLawsTitle()} />}>
       <ReadyLawFrame {...props} />
     </Suspense>
   );

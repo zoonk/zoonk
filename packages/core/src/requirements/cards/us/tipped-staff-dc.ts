@@ -52,7 +52,6 @@ export const usTippedStaffDc: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [silent(DC_TIPPED)],
-      reaches: [{ is: { paysTippedWage: true } }],
       starts: [silent(DC_TIPPED)],
       who: { en: "Everybody who works there", es: "Toda persona que trabaja allí" },
     },
@@ -71,7 +70,6 @@ export const usTippedStaffDc: LawWithoutCourse = describeLaw({
       id: "managers",
       lasts: [silent(DC_TIPPED)],
       leads: true,
-      reaches: [{ is: { paysTippedWage: true } }],
       starts: [silent(DC_TIPPED)],
       who: { en: "Whoever leads people", es: "Quien tiene gente a cargo" },
     },
@@ -82,7 +80,6 @@ export const usTippedStaffDc: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "owners",
       lasts: [silent(DC_TIPPED)],
-      reaches: [{ is: { paysTippedWage: true } }],
       starts: [silent(DC_TIPPED)],
       who: { en: "Owners and operators", es: "Dueños y operadores" },
     },
@@ -125,6 +122,14 @@ export const usTippedStaffDc: LawWithoutCourse = describeLaw({
   texts: [DC_TIPPED],
   who: {
     from: [{ article: "(a) and (b)", text: DC_TIPPED.id }],
+    line: [
+      {
+        words: {
+          en: "Businesses that pay the lower wage for people who get tips",
+          es: "Negocios que pagan el salario más bajo de quienes reciben propinas",
+        },
+      },
+    ],
     words: {
       en: "Businesses in Washington, D.C., that pay anybody the lower wage for people who get tips.",
       es: "Negocios de Washington, D.C., que pagan a alguien el salario más bajo para quien recibe propinas.",

@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
-import { foodHandlerGroups } from "./food-handlers-groups";
+import { FOOD_LEAVES_OUT, foodHandlerGroups } from "./food-handlers-groups";
 import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "./places";
 import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
@@ -200,9 +200,11 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       { article: "exempt from food handler training", text: TX_FOOD_ANSWERS.id },
       { article: "69.06.010, unpackaged", text: WA_FOOD.id },
     ],
+    leavesOut: FOOD_LEAVES_OUT,
     words: {
       en: "Places that make, serve, display or store food in California, Florida, Illinois, Oregon, Texas and Washington State. In California the staff’s card isn’t for grocery stores, clinics or school kitchens, and the manager’s is only where food isn’t already packaged. Texas and Washington leave out places with only packaged food. Some counties have a card of their own.",
       es: "Lugares que preparan, sirven, exhiben o guardan comida en California, Florida, Illinois, Oregon, Texas y el estado de Washington. En California la tarjeta del personal no es para supermercados, clínicas ni cocinas de escuelas, y la del gerente es solo donde la comida no viene empacada. Texas y Washington dejan fuera a los lugares con comida solo empacada. Algunos condados tienen su propia tarjeta.",
     },
   },
+  work: ["food"],
 });

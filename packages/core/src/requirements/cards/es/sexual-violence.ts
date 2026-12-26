@@ -104,7 +104,6 @@ export const esSexualViolence: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(LO_10_2022)],
-      reaches: [],
       starts: [silent(LO_10_2022)],
       who: { en: "Everybody who works for the company", es: "Todo el personal de la empresa" },
     },

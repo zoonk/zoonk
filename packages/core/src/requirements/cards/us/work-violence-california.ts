@@ -143,7 +143,6 @@ export const usWorkViolenceCalifornia: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [CA_LABOR_6401_9.id] }],
-      reaches: [],
       starts: [
         {
           from: [law("(e)(3)")],
@@ -248,9 +247,9 @@ export const usWorkViolenceCalifornia: Requirement = {
   subject: "workViolence",
   texts: [CA_LABOR_6401_9, CA_VIOLENCE_GUIDE, CA_VIOLENCE_DRAFTS],
   who: {
-    except: [
+    from: [law("(b)"), law("(b)(2)(E)")],
+    leavesOut: [
       {
-        for: { does: ["healthCare", "shelterOrJail"], is: { hospitalOrHomeCare: true } },
         from: [law("(b)(2)(A)")],
         words: {
           en: "Hospitals, care homes, home care, driving patients, drug treatment and care for people in jail, which have a rule of their own",
@@ -258,10 +257,6 @@ export const usWorkViolenceCalifornia: Requirement = {
         },
       },
       {
-        for: {
-          count: { max: 9, of: "inWorkplaceAtOnce" },
-          is: { followsSafetyProgram: true, openToPublic: false },
-        },
         from: [law("(b)(2)(F)")],
         words: {
           en: "Places where fewer than 10 people work at the same time, the public can’t enter, and the state’s basic safety program is followed",
@@ -269,7 +264,14 @@ export const usWorkViolenceCalifornia: Requirement = {
         },
       },
     ],
-    from: [law("(b)"), law("(b)(2)(E)")],
+    line: [
+      {
+        words: {
+          en: "Everybody, but for hospitals and some small places closed to the public",
+          es: "Todos, menos los hospitales y algunos lugares pequeños cerrados al público",
+        },
+      },
+    ],
     words: {
       en: "Almost every workplace in California, an ordinary clinic too. A place is out only when fewer than 10 people work there at the same time, the public can’t enter and you follow the state’s basic safety program. Out too is whoever works from a place they chose.",
       es: "Casi todos los lugares de trabajo de California, también una clínica común. Un lugar queda fuera solo cuando trabajan allí menos de 10 personas al mismo tiempo, no entra el público y sigues el programa básico de seguridad del estado. También queda fuera quien trabaja desde un lugar que eligió.",

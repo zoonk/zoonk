@@ -60,8 +60,8 @@ function useRowDetail(): (card: LawCard, course: Requirement | null) => string {
     if (card.basis === "maybe") {
       return t({
         description:
-          "Beside a training in a list of laws, when some places order it and we don't know which.",
-        message: "Maybe",
+          "Beside a training in a list of laws, when some states order it and we haven't read each one's rule.",
+        message: "Not read yet",
       });
     }
 

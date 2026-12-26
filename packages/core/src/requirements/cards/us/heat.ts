@@ -144,7 +144,6 @@ export const usHeat: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "exposed",
       lasts: [silent(CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT)],
-      reaches: [{ does: ["heat"] }],
       starts: [silent(CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT)],
       who: { en: "Whoever works in the heat", es: "Quien trabaja con calor" },
     },
@@ -171,7 +170,6 @@ export const usHeat: LawWithoutCourse = describeLaw({
       id: "managers",
       lasts: [silent(CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT)],
       leads: true,
-      reaches: [{ does: ["heat"] }],
       starts: [silent(CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT)],
       who: { en: "Whoever leads them", es: "Quien supervisa a esa gente" },
     },
@@ -202,4 +200,5 @@ export const usHeat: LawWithoutCourse = describeLaw({
       es: "Empresas cuyo personal trabaja al aire libre con calor. En California también bajo techo, como una cocina o un almacén que llega a 82 °F. Bajo techo, menos de 15 minutos por hora a menos de 95 °F no cuenta, salvo en un vehículo sin aire acondicionado o al cargar o descargar un contenedor.",
     },
   },
+  work: ["heat"],
 });

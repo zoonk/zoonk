@@ -96,7 +96,6 @@ export const brPreventiveHealth: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [LEI_15377.id] }],
-      reaches: [],
       starts: [silent(LEI_15377)],
       who: { en: "Every employee", pt: "Quem tem carteira assinada" },
     },

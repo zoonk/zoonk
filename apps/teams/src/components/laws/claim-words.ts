@@ -2,8 +2,8 @@ import { useEvery } from "@/components/required/use-rule-words";
 import { readWords } from "@/lib/read-words";
 import {
   type LawCard,
+  type LawCondition,
   type LawGroup,
-  type RequirementCondition,
   type Said,
 } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -16,7 +16,7 @@ const MINUTES_PER_HOUR = 60;
 const ANY_YEAR = 2025;
 
 type Limit = Said<LawGroup["first"]>["limits"][number];
-type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
+type Clause = { for?: LawCondition; kind: "notRead" | "says" | "silent"; when?: LawCard["name"] };
 type Told = { condition: string; text: string };
 
 /** What a claim tells, each line with whom it's about. One we didn't read says so, never that the law asks nothing. */
@@ -51,11 +51,12 @@ function useTold(card: LawCard) {
           });
     };
 
-    const isForAll = (clause: One) => !clause.for && areTogether && clause.kind === "says";
+    const isForAll = (clause: One) =>
+      !clause.for && !clause.when && areTogether && clause.kind === "says";
 
     const toCondition = (clause: One) => {
-      if (clause.for) {
-        return conditionOf(clause.for, card.groups);
+      if (clause.for ?? clause.when) {
+        return conditionOf(clause, card);
       }
 
       return isByPlace && !isForAll(clause)
@@ -295,6 +296,7 @@ export function useClaims(card: LawCard) {
   const lastsOf = useLasts();
   const keptOf = useKept();
   const every = useEvery();
+  const spanOf = useSpan();
 
   const withNote = (text: string, words?: LawCard["name"]) =>
     [text, words && readWords(words, locale)].filter(Boolean).join(". ");
@@ -305,14 +307,21 @@ export function useClaims(card: LawCard) {
     first: (clauses: LawGroup["first"]) =>
       told(clauses, (clause) => withNote(firstOf(clause), clause.words)),
     holds: (clauses: LawGroup["holds"]) =>
-      told(clauses, ({ months, words }) =>
+      told(clauses, ({ months, monthsAtFirst, words }) =>
         withNote(
-          t({
-            description:
-              "Until when a certificate a law asks for is good. {often} is such as “every 3 years”.",
-            message: "Renewed {often}",
-            values: { often: every(months) },
-          }),
+          monthsAtFirst
+            ? t({
+                description:
+                  "Until when a certificate a law asks for is good, when the first one runs out sooner: “2 years, then 3 years each time”.",
+                message: "{first}, then {time} each time",
+                values: { first: spanOf(monthsAtFirst), time: spanOf(months) },
+              })
+            : t({
+                description:
+                  "Until when a certificate a law asks for is good. {often} is such as “every 3 years”.",
+                message: "Renewed {often}",
+                values: { often: every(months) },
+              }),
           words,
         ),
       ),

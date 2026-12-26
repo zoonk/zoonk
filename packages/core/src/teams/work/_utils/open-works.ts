@@ -1,12 +1,12 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, foundRow } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { findLawCard } from "../../../requirements/requirements";
 import { type SystemDb } from "../../access/system-db";
 import { findSetAside } from "../../lessons/_utils/set-aside";
 import { findPlaces } from "../../path/_utils/find-who";
 import { getCompanyDay } from "../../required/_utils/today";
-import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
+import { findLaw, toPersonReader, toPlace } from "../../required/law-reader";
 import { findOurTrainings } from "../../required/our-trainings";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 import { type FinishedWork, listNeeds } from "./list-needs";
@@ -46,7 +46,7 @@ export async function addTheirs(
   const nowOf = await client.findEarlier(works.map(({ person }) => person));
 
   const [company, parts, proofs, places] = await Promise.all([
-    readPlacedCompany(client),
+    client.query.teamsCompanies.findFirst().then(foundRow),
     client.query.teamsOwnParts.findMany({
       orderBy: { position: "asc" },
       where: { workId: { in: works.map(({ id }) => id) } },
@@ -100,15 +100,21 @@ export async function addTheirs(
   const cardOf = ({ training }: (typeof works)[number]) =>
     training?.cardId ? findLawCard(training.cardId) : null;
 
+  const readerOf = (work: (typeof works)[number]) => {
+    const law = findLaw(company, work.training);
+
+    return law
+      ? toPersonReader(law, {
+          lawGroup: work.lawGroup ?? work.assignment.lawGroup,
+          leads: work.lawGroup === null && work.person.groups.some(({ leads }) => leads),
+        })
+      : { place: toPlace(company) };
+  };
+
   return works.map((work) => ({
     card: cardOf(work),
     channels: work.training?.situation?.channels ?? null,
     company,
-    facts: toPersonFacts(company, {
-      card: cardOf(work),
-      lawGroup: work.lawGroup ?? work.assignment.lawGroup,
-      leads: work.lawGroup === null && work.person.groups.some(({ leads }) => leads),
-    }),
     isFirstTime: !proofs.some(
       ({ lawGroup, personId, trainingId, workId }) =>
         (lawGroup ?? work.lawGroup) === work.lawGroup &&
@@ -123,6 +129,7 @@ export async function addTheirs(
       ({ doneAt, lessonId, workId }) =>
         workId === work.id && (doneAt !== null || !setAside.has(lessonId)),
     ),
+    reader: readerOf(work),
     today: getCompanyDay(company, now),
     work: {
       ...work,
@@ -156,7 +163,7 @@ export function findLastDay({
 }
 
 export function listWorkNeeds(
-  { card, channels, company, facts, isFirstTime, isWritten, parts, work }: OpenWork,
+  { card, channels, company, isFirstTime, isWritten, parts, reader, work }: OpenWork,
   { isTicked = false, saved = {} }: { isTicked?: boolean; saved?: Partial<FinishedWork> } = {},
 ): WorkNeed[] {
   return listNeeds({
@@ -164,12 +171,12 @@ export function listWorkNeeds(
     card,
     channels,
     company,
-    facts,
     hasEditions: Boolean(work.training?.editions.length),
     isFirstTime,
     isTicked,
     isWritten,
     parts,
+    reader,
     training: work.training,
     work: { ...work, ...saved },
   });

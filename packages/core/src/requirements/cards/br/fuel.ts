@@ -50,10 +50,9 @@ const STARTS = [
 function describeCourse({
   hours,
   id,
-  isBig,
   months,
   who,
-}: Pick<LawGroup, "id" | "who"> & { hours: number; isBig: boolean; months: number }): LawGroup {
+}: Pick<LawGroup, "id" | "who"> & { hours: number; months: number }): LawGroup {
   return {
     again: [
       {
@@ -75,7 +74,6 @@ function describeCourse({
         round: "again",
       },
     ],
-    reaches: [{ does: ["fuel"], is: { keepsMuchFuel: true, ...(isBig && { bigFuelSite: true }) } }],
     starts: STARTS,
     who,
   };
@@ -161,7 +159,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
     describeCourse({
       hours: 12,
       id: "operation",
-      isBig: false,
       months: THREE_YEARS,
       who: {
         en: "Whoever runs or maintains a gas station or a storage area (class I)",
@@ -172,7 +169,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
       ...describeCourse({
         hours: SHORTEST_HOURS,
         id: "benzene",
-        isBig: false,
         months: TWO_YEARS,
         who: {
           en: "At a gas station, whoever handles gasoline: the benzene training",
@@ -193,7 +189,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
       ...describeCourse({
         hours: SHORTEST_HOURS,
         id: "short-jobs",
-        isBig: false,
         months: THREE_YEARS,
         who: {
           en: "Whoever does one short job there",
@@ -205,7 +200,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
       ...describeCourse({
         hours: SHORTEST_HOURS,
         id: "small-places",
-        isBig: false,
         months: THREE_YEARS,
         who: {
           en: "In a place with 1 to 2 tons of gas or 1 to 10 m³ of fuel: at least 3 people who handle it",
@@ -221,7 +215,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
       holds: [silent(NR_20, NR_1)],
       id: "passers-by",
       lasts: [{ from: [source("anexo I, a")], kind: "says", minutes: FIRST_COURSE_HOURS * HOUR }],
-      reaches: [{ does: ["fuel"], is: { keepsMuchFuel: true } }],
       starts: STARTS,
       who: {
         en: "Whoever goes into the area and doesn’t touch the fuel",
@@ -231,7 +224,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
     describeCourse({
       hours: 14,
       id: "larger-maintenance",
-      isBig: true,
       months: TWO_YEARS,
       who: {
         en: "Whoever maintains or inspects a larger site (class II or III)",
@@ -241,7 +233,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
     describeCourse({
       hours: 20,
       id: "class-2",
-      isBig: true,
       months: TWO_YEARS,
       who: {
         en: "Whoever runs a larger site (class II)",
@@ -251,7 +242,6 @@ export const brFuel: LawWithoutCourse = describeLaw({
     describeCourse({
       hours: 32,
       id: "class-3",
-      isBig: true,
       months: A_YEAR,
       who: {
         en: "Whoever runs one of the largest (class III)",
@@ -279,9 +269,18 @@ export const brFuel: LawWithoutCourse = describeLaw({
   texts: [NR_20, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("20.4.1, tabela 1"), source("anexo II, 1 e 1.1"), source("anexo II, 2 e 2.1")],
+    line: [
+      {
+        words: {
+          en: "Gas stations, and places with more than 1 ton of gas or 1 m³ of fuel",
+          pt: "Postos, e locais com mais de 1 tonelada de gás ou 1 m³ de combustível",
+        },
+      },
+    ],
     words: {
       en: "Gas stations, and places that keep more than 1 ton of flammable gas or 1 m³ (1,000 liters) of fuel. A shop that only sells closed containers of up to 20 liters trains fewer people, by a table.",
       pt: "Postos, e lugares que guardam mais de 1 tonelada de gás inflamável ou 1 m³ (mil litros) de combustível. Loja que só vende recipiente fechado de até 20 litros treina menos gente, por uma tabela.",
     },
   },
+  work: ["fuel"],
 });

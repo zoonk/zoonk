@@ -49,7 +49,7 @@ const FINCH_HOME: SeededCompany = {
   ],
   region: "NY",
   timeZone: "America/New_York",
-  work: ["selfServiceStore"],
+  work: ["retail"],
 };
 
 function listSupportMonth({

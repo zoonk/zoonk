@@ -144,7 +144,6 @@ export const euMoneyLaundering: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "them",
       lasts: [{ ...silent(SPAIN_MONEY, SPAIN_MONEY_RULES), for: SPAIN }, NOT_READ],
-      reaches: [{ does: ["accountsOrHomes"] }],
       starts: [NOT_READ],
       who: {
         de: "Alle, die mit Kundengeschäften zu tun haben",
@@ -246,4 +245,5 @@ export const euMoneyLaundering: LawWithoutCourse = describeLaw({
       pt: "Contabilistas, consultores fiscais, imobiliárias, notários e outros que a lei refere. Cada país tem a sua própria lei, e ainda não lemos a de França.",
     },
   },
+  work: ["moneyOrHomes"],
 });

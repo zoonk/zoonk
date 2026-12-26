@@ -8,7 +8,6 @@ const framework = (article: string) => ({ article, text: EARLY_YEARS.id });
 
 const shared = {
   holds: [silent(EARLY_YEARS)],
-  reaches: [{ does: ["children"], is: { caresForUnderFives: true } }],
   starts: [silent(EARLY_YEARS)],
 } satisfies Partial<LawGroup>;
 
@@ -160,8 +159,12 @@ export const gbChildcare: LawWithoutCourse = describeLaw({
   texts: [EARLY_YEARS],
   who: {
     from: [framework("introduction")],
+    line: [
+      { words: { en: "Nurseries on the early years register, and schools with children under 5" } },
+    ],
     words: {
       en: "In England, nurseries on Ofsted’s early years register, and schools with children under 5. Childminders have their own version.",
     },
   },
+  work: ["children"],
 });

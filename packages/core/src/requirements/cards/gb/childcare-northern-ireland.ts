@@ -29,7 +29,6 @@ export const gbChildcareNorthernIreland: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "child-carers",
       lasts: [NOT_READ],
-      reaches: [{ does: ["children"], is: { runsDayCare: true } }],
       starts: [NOT_READ],
       who: { en: "Whoever looks after the children" },
     },
@@ -44,8 +43,10 @@ export const gbChildcareNorthernIreland: LawWithoutCourse = describeLaw({
   texts: [SAFETY_NORTHERN_IRELAND],
   who: {
     from: RULE,
+    line: [{ words: { en: "Childminders and day care" } }],
     words: {
       en: "Northern Ireland has its own standards for childminders and day care, and we couldn’t open them. Ask the social services trust that registers you what training they want. The general rule on safety training holds meanwhile.",
     },
   },
+  work: ["children"],
 });

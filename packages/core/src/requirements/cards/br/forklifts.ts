@@ -85,7 +85,6 @@ export const brForklifts: LawWithoutCourse = {
       holds: [silent(NR_11, NR_12, NR_1)],
       id: "forklift-driver",
       lasts: [{ from: [machines("12.16.3, c")], kind: "says", minutes: "companySets" }],
-      reaches: [{ does: ["forklifts"] }],
       starts: [
         {
           from: [machines("12.16.8")],
@@ -141,4 +140,5 @@ export const brForklifts: LawWithoutCourse = {
       pt: "Toda empresa em que alguém opera empilhadeira ou outro equipamento de transporte com motor próprio.",
     },
   },
+  work: ["forklifts"],
 };

@@ -420,7 +420,6 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["office"] }],
       starts: [
         {
           from: [TRAINING],
@@ -490,7 +489,6 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SCREENS), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["screens"] }],
       starts: [
         {
           from: [
@@ -692,4 +690,5 @@ export const euOfficeSafety: Requirement = {
       pt: "Todas as empresas com escritório, e todas onde alguém trabalha com ecrã boa parte do dia. Uma caixa registadora não conta, e um portátil só se for usado muito tempo no mesmo posto.",
     },
   },
+  work: ["office", "screens"],
 };

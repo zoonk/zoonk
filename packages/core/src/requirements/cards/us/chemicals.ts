@@ -76,7 +76,6 @@ export const usChemicals: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "exposed",
       lasts: [silent(OSHA_CHEMICALS)],
-      reaches: [{ does: ["chemicals"] }],
       starts: [
         {
           from: [{ article: "(h)(1)", text: OSHA_CHEMICALS.id }],
@@ -105,4 +104,5 @@ export const usChemicals: LawWithoutCourse = describeLaw({
       es: "Toda empresa cuyo personal trabaja con químicos peligrosos. Limpiadores fuertes, pintura, pegamento y productos para el cabello pueden serlo: lo dice la etiqueta.",
     },
   },
+  work: ["chemicals"],
 });

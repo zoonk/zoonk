@@ -54,7 +54,6 @@ export const usProtectiveEquipment: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "wearers",
       lasts: [silent(OSHA_EQUIPMENT)],
-      reaches: [{ does: ["protectiveEquipment"] }],
       starts: [
         {
           from: [{ article: "(f)(3)(i) and (ii)", text: OSHA_EQUIPMENT.id }],
@@ -88,7 +87,6 @@ export const usProtectiveEquipment: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "respirators",
       lasts: [silent(OSHA_RESPIRATORS)],
-      reaches: [{ does: ["respirators"] }],
       starts: [
         {
           from: [{ article: "(k)(5)", text: OSHA_RESPIRATORS.id }],
@@ -129,4 +127,5 @@ export const usProtectiveEquipment: LawWithoutCourse = describeLaw({
       es: "Toda empresa donde el trabajo pide guantes, lentes, casco, respirador u otra protección.",
     },
   },
+  work: ["protectiveEquipment"],
 });

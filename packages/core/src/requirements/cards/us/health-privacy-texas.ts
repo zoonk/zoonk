@@ -35,11 +35,6 @@ export const usHealthPrivacyTexas: LawWithoutCourse = describeLaw({
       id: "employees",
       isEveryone: true,
       lasts: [silent(TX_HEALTH_PRIVACY)],
-      reaches: [
-        { does: ["healthCare"] },
-        { is: { handlesHealthRecords: true } },
-        { is: { keepsHealthInformation: true } },
-      ],
       starts: [
         {
           from: [{ article: "181.101(c)", text: TX_HEALTH_PRIVACY.id }],
@@ -94,9 +89,18 @@ export const usHealthPrivacyTexas: LawWithoutCourse = describeLaw({
       { article: "181.101(a)", text: TX_HEALTH_PRIVACY.id },
       { article: "181.051", text: TX_HEALTH_PRIVACY.id },
     ],
+    line: [
+      {
+        words: {
+          en: "Whoever keeps or uses people’s health information for their work",
+          es: "Quien guarda o usa información de salud de otras personas para su trabajo",
+        },
+      },
+    ],
     words: {
       en: "Anybody in Texas who keeps or uses people’s health information for their work, a site or an app too, not only clinics that bill health plans. It comes on top of the federal rule. The law leaves out insurers under their own code and “an employer”, which we read as the files on its own staff.",
       es: "Toda persona o empresa de Texas que guarda o usa información de salud en su trabajo, también un sitio o una app, no solo las clínicas que cobran a seguros. Se suma a la norma federal. La ley deja fuera a las aseguradoras con su propio código y a “un empleador”, que leemos como los expedientes de su propio personal.",
     },
   },
+  work: ["healthCare"],
 });

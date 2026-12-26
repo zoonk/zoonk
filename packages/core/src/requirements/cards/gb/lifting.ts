@@ -103,7 +103,6 @@ export const gbLifting: LawWithoutCourse = describeLaw({
       ...shared,
       from: [...general("regulation 13"), training],
       id: "moves-things",
-      reaches: [{ does: ["lifting"] }],
       starts: [CHANGES],
       who: { en: "Whoever moves heavy things by hand" },
     },
@@ -111,7 +110,6 @@ export const gbLifting: LawWithoutCourse = describeLaw({
       ...shared,
       from: [...general("regulation 13"), careHomes("3.22"), careHomes("3.23")],
       id: "moves-people",
-      reaches: [{ does: ["careForPeople"] }],
       starts: [
         CHANGES,
         {
@@ -150,4 +148,5 @@ export const gbLifting: LawWithoutCourse = describeLaw({
       en: "Every company where somebody moves heavy things, or people, by hand. The order to train is in the general safety law. The rules on lifting only ask you to look at what each person knows and was taught, and what the training holds is the safety agency’s guidance.",
     },
   },
+  work: ["careForPeople", "lifting"],
 });

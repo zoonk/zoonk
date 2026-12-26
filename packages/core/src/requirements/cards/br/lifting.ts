@@ -44,7 +44,6 @@ export const brLifting: LawWithoutCourse = describeLaw({
       holds: [silent(NR_17)],
       id: "lifters",
       lasts: [silent(NR_17)],
-      reaches: [{ does: ["lifting"] }],
       starts: [silent(NR_17)],
       who: {
         en: "Whoever carries loads by hand as part of the job",
@@ -67,4 +66,5 @@ export const brLifting: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que alguém carrega peso à mão, e não só de vez em quando. A norma pede orientação, não um curso. Ela não fala de mover pessoas, como pacientes.",
     },
   },
+  work: ["lifting"],
 });

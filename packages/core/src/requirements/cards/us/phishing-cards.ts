@@ -1,4 +1,4 @@
-import { type Requirement, type RequirementCondition } from "../../requirement-contract";
+import { type Requirement } from "../../requirement-contract";
 import { CISA_PASSWORDS, CISA_SOCIAL } from "./lesson-texts";
 import { MA_201_CMR_17 } from "./texts/east";
 import {
@@ -14,7 +14,7 @@ const ftc = (article: string) => ({ article, text: FTC_PERSONAL_INFORMATION.id }
 const basics = (article: string) => ({ article, text: FTC_CYBERSECURITY.id });
 const pci = (article: string) => ({ article, text: PCI_AWARENESS.id });
 
-const takesCards: RequirementCondition = { is: { takesCards: true } };
+const TAKING_CARDS = { en: "If you take cards", es: "Si aceptas tarjetas" };
 
 export const usPhishingCards: Requirement = {
   asks: [
@@ -65,9 +65,9 @@ export const usPhishingCards: Requirement = {
     },
     {
       by: "lesson",
-      for: takesCards,
       from: [pci("section 3.1"), ftc("2. Scale down")],
       id: "card-data",
+      when: TAKING_CARDS,
       words: {
         en: "Card numbers: never keep, write down or send one without a reason",
         es: "Números de tarjeta: nunca guardar, anotar ni enviar uno sin motivo",
@@ -75,9 +75,9 @@ export const usPhishingCards: Requirement = {
     },
     {
       by: "lesson",
-      for: takesCards,
       from: [pci("section 3.3.1"), ftc("Physical Security")],
       id: "terminals",
+      when: TAKING_CARDS,
       words: {
         en: "Checking the card reader before each shift, and who’s allowed to swap it",
         es: "Revisar la terminal antes de cada turno, y quién puede cambiarla",
@@ -110,7 +110,6 @@ export const usPhishingCards: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [CISA_PHISHING.id] }],
-      reaches: [],
       starts: [
         {
           from: [ftc("Employee Training")],
@@ -174,7 +173,6 @@ export const usPhishingCards: Requirement = {
   online: [{ kind: "silent", read: [CISA_PHISHING.id] }],
   orderedFor: [
     {
-      for: { does: ["consumerFinance"] },
       from: [{ article: "314.4(e)(1)", text: FTC_SAFEGUARDS.id }],
       words: {
         en: "Companies that lend, prepare taxes, lease cars or do other financial work for people: security training that’s kept up to date",
@@ -182,7 +180,6 @@ export const usPhishingCards: Requirement = {
       },
     },
     {
-      for: { is: { keepsMassachusettsData: true } },
       from: [
         { article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id },
         { article: "17.02, personal information", text: MA_201_CMR_17.id },
@@ -211,6 +208,14 @@ export const usPhishingCards: Requirement = {
   ],
   who: {
     from: [ftc("Employee Training"), pci("sections 1 and 3.1")],
+    line: [
+      {
+        words: {
+          en: "By law, whoever lends, prepares taxes, or keeps card or ID numbers of people in Massachusetts",
+          es: "Por ley, quien presta dinero, prepara impuestos o guarda números de tarjeta o de identidad de gente de Massachusetts",
+        },
+      },
+    ],
     words: {
       en: "No federal law orders it for every company, and some have to give it. If you take cards, the PCI card standard asks for security training too: get its current text from your bank or card processor.",
       es: "Ninguna ley federal la exige a todas las empresas, y algunas sí tienen que darla. Si aceptas tarjetas, el estándar PCI también pide capacitación en seguridad: pide el texto vigente a tu banco o procesador de pagos.",

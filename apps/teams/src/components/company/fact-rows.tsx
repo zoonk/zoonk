@@ -18,9 +18,8 @@ import {
   MapPinIcon,
   PencilIcon,
   StoreIcon,
-  UsersIcon,
 } from "lucide-react";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { type FactId } from "./fact-sheets";
 import { getPlaceName } from "./fact-words";
 import { useWorkWords } from "./work-words";
@@ -70,10 +69,8 @@ export function FactRows({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const format = useFormatter();
-  const { color, languages, name, size, work } = facts;
+  const { color, languages, name, work } = facts;
   const words = useWorkWords();
-  const later = useWorkWords({ place: "inside" });
 
   return (
     <ListGroup>
@@ -88,14 +85,9 @@ export function FactRows({
       <FactRow mark={icon(MapPinIcon)} onEdit={() => onEdit("place")}>
         {getPlaceName({ facts, locale })}
       </FactRow>
-      <FactRow isMissing={!size} mark={icon(UsersIcon)} onEdit={() => onEdit("size")}>
-        {size
-          ? t("{count, plural, one {# person} other {# people}}", { count: size })
-          : t("How many people work there?")}
-      </FactRow>
       <FactRow isMissing={work.length === 0} mark={icon(StoreIcon)} onEdit={() => onEdit("work")}>
         {work.length > 0
-          ? format.list(work.map((kind, index) => (index === 0 ? words : later)[kind]))
+          ? work.map((kind) => words[kind]).join(", ")
           : t("Do you have shops, an office, forklifts…?")}
       </FactRow>
       <FactRow mark={icon(LanguagesIcon)} onEdit={() => onEdit("languages")}>

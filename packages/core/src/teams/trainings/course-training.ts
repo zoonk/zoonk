@@ -2,8 +2,6 @@ import "server-only";
 import { type TransactionClient, sameAs, tables } from "@zoonk/db";
 import { type FixScope } from "../../content-fixes/_utils/fix-scope";
 import { systemDb } from "../access/system-db";
-import { isAsked } from "../required/_utils/is-asked";
-import { readPlacedCompany } from "../required/law-facts";
 import { addEdition, createTraining } from "./create-training";
 
 function isTeams(scope: FixScope) {
@@ -32,8 +30,7 @@ export async function findJoinProblem(
 }
 
 /**
- * The law asks the company for it, or people have it and whoever asks doesn't run the company. Null when it
- * can be taken out.
+ * It's on a law, or people have it, and whoever asks doesn't run the company. Null when it can be taken out.
  */
 export async function findArchiveProblem(
   db: TransactionClient,
@@ -54,11 +51,15 @@ export async function findArchiveProblem(
     return null;
   }
 
-  if (isAsked(await readPlacedCompany(teams), training)) {
-    return "A law asks the company for this course, so it stays. If that law isn't about the company, somebody who runs it changes its answers in Required.";
+  if (scope.runs) {
+    return null;
   }
 
-  return training.works.length > 0 && !scope.runs
+  if (training.cardId) {
+    return "This is one of the company's required trainings, so only somebody who runs the company takes it out.";
+  }
+
+  return training.works.length > 0
     ? "People at the company have this course, so only somebody who runs the company takes it out."
     : null;
 }

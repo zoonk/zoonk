@@ -12,8 +12,26 @@ export function getRequirementPath(company: string, trainingId: string, path = "
   return getRequiredPath(company, `/${trainingId}${path}`);
 }
 
-export function getReadyLawPath(company: string, cardId: string): string {
-  return getRequiredPath(company, `/law/${cardId}`);
+const PLACE_PARAM = "place";
+
+/** `place`: a law seen for somewhere else than where the company is, such as "US-CA". */
+function withPlace(path: string, place?: string | null): string {
+  return place ? `${path}?${PLACE_PARAM}=${place}` : path;
+}
+
+export function getLawsPath(company: string, place?: string | null): string {
+  return withPlace(getRequiredPath(company, "/laws"), place);
+}
+
+export function getReadyLawPath(company: string, cardId: string, place?: string | null): string {
+  return withPlace(getRequiredPath(company, `/law/${cardId}`), place);
+}
+
+export function readPlaceParam(
+  query: Record<string, string[] | string | undefined>,
+): string | undefined {
+  const place = query[PLACE_PARAM];
+  return typeof place === "string" ? place : undefined;
 }
 
 /** One of ours on a law: where it's kept once it's on the company's list, and until then where it's put there. */
@@ -25,13 +43,13 @@ export function getLawCoursePath(
 }
 
 const FROM_PARAM = "from";
-const FROM_PLACES = ["check", "library", "required"] as const;
+const FROM_PLACES = ["laws", "required"] as const;
 
 export type FromPlace = (typeof FROM_PLACES)[number];
 
 /** So the way back leads to the list a law was opened from. */
 export function withFrom(path: string, from: FromPlace): string {
-  return `${path}?${FROM_PARAM}=${from}`;
+  return `${path}${path.includes("?") ? "&" : "?"}${FROM_PARAM}=${from}`;
 }
 
 export function readFrom(

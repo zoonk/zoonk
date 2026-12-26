@@ -149,7 +149,7 @@ async function readRows({ course, hasLaws, laws, need, others, situation }: Day)
         end: t("{count, plural, one {# course} other {# courses}}", { count: laws }),
         icon: ShieldCheckIcon,
         label: t("Required training, ready to give"),
-        path: "/required/library",
+        path: "/required/laws",
       },
     !situation && {
       icon: MessagesSquareIcon,

@@ -63,7 +63,6 @@ export const gbScreensNorthernIreland: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "screen-user",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["office", "callCenter", "dailyScreens"] }],
       starts: [
         {
           from: [regulation("8(2)")],
@@ -93,4 +92,5 @@ export const gbScreensNorthernIreland: LawWithoutCourse = describeLaw({
       en: "Every company in Northern Ireland whose people work on a screen every day for an hour or more at a time, in an office, behind a reception desk or at home.",
     },
   },
+  work: ["callCenter", "office", "screens"],
 });

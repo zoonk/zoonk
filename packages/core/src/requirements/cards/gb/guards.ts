@@ -75,7 +75,6 @@ export const gbGuards: LawWithoutCourse = describeLaw({
       ],
       id: "guards",
       lasts: [NOT_READ],
-      reaches: [{ does: ["guards", "nightlife"], is: { guardsNeedLicence: true } }],
       starts: [silent(SECURITY_TRAINING)],
       who: { en: "Guards who work for other companies, and door staff where alcohol is sold" },
     },
@@ -94,4 +93,5 @@ export const gbGuards: LawWithoutCourse = describeLaw({
       en: "Companies that guard other companies’ places, and places that sell alcohol and have door staff. A guard you employ yourself, for your own place, usually needs no licence.",
     },
   },
+  work: ["guards", "nightlife"],
 });

@@ -164,15 +164,6 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
         { ...NOT_READ, for: IN_NORTHERN_IRELAND },
         silent(CARE_ENGLAND, CQC_STAFFING, CARE_SCOTLAND, CARE_WALES),
       ],
-      reaches: [
-        {
-          does: ["healthCare", "careForPeople"],
-          is: { registeredWithCqc: true },
-          places: [ENGLAND],
-        },
-        { does: ["careForPeople"], places: [SCOTLAND, WALES, NORTHERN_IRELAND] },
-        { does: ["children"], is: { runsDayCare: true }, places: [SCOTLAND] },
-      ],
       starts: [NOT_READ],
       who: { en: "Everybody who works in the care you give" },
     },
@@ -237,8 +228,20 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       homes("20(1)(c)(i)"),
       atHome("16(2)(a)"),
     ],
+    line: [
+      {
+        for: { places: [ENGLAND] },
+        words: { en: "Everybody registered with the Care Quality Commission" },
+      },
+      {
+        for: { places: [SCOTLAND] },
+        words: { en: "Care homes, care at home, nurse agencies and day care for children" },
+      },
+      { words: { en: "Care homes and care at home" } },
+    ],
     words: {
       en: "Whoever gives care. In England, everybody registered with the Care Quality Commission: care homes, care at home, clinics, dentists. In Scotland, care homes, care at home, nurse agencies and day care for children. In Wales and Northern Ireland, care homes and care at home. Each has its own rules, and none names one course for everybody.",
     },
   },
+  work: ["careForPeople", "children", "healthCare"],
 });

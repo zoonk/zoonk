@@ -135,7 +135,6 @@ export const deEqualTreatment: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(AGG)],
-      reaches: [],
       starts: [silent(AGG)],
       who: {
         de: "Alle, auch Auszubildende, in einer Schulung oder auf anderem geeigneten Weg",

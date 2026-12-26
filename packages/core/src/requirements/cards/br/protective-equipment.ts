@@ -105,7 +105,6 @@ export const brProtectiveEquipment: Requirement = {
       holds: [silent(NR_6, NR_1)],
       id: "equipment-wearer",
       lasts: [silent(NR_6, NR_1)],
-      reaches: [{ does: ["protectiveEquipment"] }],
       starts: NR_TRAINING_STARTS,
       who: { en: "Whoever wears it", pt: "Quem usa o equipamento" },
     },
@@ -161,4 +160,5 @@ export const brProtectiveEquipment: Requirement = {
       pt: "Toda empresa que fornece equipamento de proteção. Todo mundo que usa recebe as informações. O treinamento vem junto quando o equipamento exige.",
     },
   },
+  work: ["protectiveEquipment"],
 };

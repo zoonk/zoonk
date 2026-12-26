@@ -171,7 +171,6 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_PROTECTION), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["protectiveEquipment"] }],
       starts: [NOT_READ],
       who: {
         de: "Alle, die sie tragen",
@@ -270,4 +269,5 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
       pt: "Todas as empresas onde o trabalho pede luvas, óculos, capacete, máscara ou outra proteção.",
     },
   },
+  work: ["protectiveEquipment"],
 });

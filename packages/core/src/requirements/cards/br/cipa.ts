@@ -1,6 +1,5 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { silent } from "../unsaid";
-import { HAS_CIPA, TOO_SMALL_FOR_CIPA } from "./committee-size";
 import {
   NR_COST,
   NR_COST_TEXTS,
@@ -35,11 +34,11 @@ const shared = {
   holds: [silent(NR_5, NR_1)],
   lasts: [
     ...HOURS_BY_RISK_GRADE.map(({ article, grade, hours }) => ({
-      for: { riskGrade: { max: grade, min: grade } },
       from: [source(article), source("5.7.4.1")],
       kind: "says" as const,
       minutes: hours * HOUR,
       mostPerDay: MOST_HOURS_A_DAY * HOUR,
+      when: { en: `At risk grade ${grade}`, pt: `No grau de risco ${grade}` },
     })),
     { kind: "notRead" },
   ],
@@ -161,10 +160,10 @@ export const brCipa: Requirement = {
       first: [
         {
           countedFrom: "newRole",
-          for: { is: { isFirstCipa: true } },
           from: [source("5.7.1.1")],
           kind: "says",
           limits: [{ days: 30 }],
+          when: { en: "A workplace’s first CIPA", pt: "Na primeira CIPA do local" },
           words: {
             en: "Counted from the day its members take their seats.",
             pt: "Contados a partir da posse.",
@@ -173,7 +172,6 @@ export const brCipa: Requirement = {
         BEFORE_THE_SEAT,
       ],
       id: "members",
-      reaches: HAS_CIPA,
       who: { en: "CIPA members", pt: "Quem é da CIPA" },
     },
     {
@@ -189,21 +187,9 @@ export const brCipa: Requirement = {
           },
         },
       ],
-      except: [
-        {
-          // A SESMT starts at 50 people, so nobody with fewer is asked about one.
-          for: { count: { min: 50, of: "company" }, is: { servedBySesmt: true } },
-          from: [source("5.4.13 e 5.4.13.1"), { article: "Quadro II", text: NR_4.id }],
-          words: {
-            en: "Where a safety team (SESMT) looks after the workplace, it does this job.",
-            pt: "Onde um SESMT atende o local, é ele que faz esse papel.",
-          },
-        },
-      ],
       first: [BEFORE_THE_SEAT],
       from: [source("5.4.13 e 5.4.13.1"), ...shared.from],
       id: "representative",
-      reaches: [{ is: { hasNr5Representative: true } }, ...TOO_SMALL_FOR_CIPA],
       who: {
         en: "The NR-5 representative, where there’s no CIPA",
         pt: "O representante da NR-5, onde não há CIPA",
@@ -253,7 +239,6 @@ export const brCipa: Requirement = {
   offeredIn: [],
   online: [
     {
-      for: { riskGrade: { max: 1 } },
       from: [source("5.7.4.3 e 5.7.4.4"), general("1.7.9")],
       kind: "says",
       words: {
@@ -295,6 +280,23 @@ export const brCipa: Requirement = {
       source("5.7.4.2"),
       source("5.7.4.3 e 5.7.4.4"),
       source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I"),
+    ],
+    leavesOut: [
+      {
+        from: [source("5.4.13 e 5.4.13.1"), { article: "Quadro II", text: NR_4.id }],
+        words: {
+          en: "Where a safety team (SESMT) looks after the workplace, nobody is named: it does the representative’s job.",
+          pt: "Onde um SESMT atende o local, ninguém é nomeado: é ele que faz o papel do representante.",
+        },
+      },
+    ],
+    line: [
+      {
+        words: {
+          en: "A committee from 20, 51 or 81 people in a workplace, by its risk grade. One person below that",
+          pt: "Uma comissão a partir de 20, 51 ou 81 pessoas no local, pelo grau de risco. Abaixo disso, uma pessoa",
+        },
+      },
     ],
     words: {
       en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, from 51 at grade 2 and from 81 at grade 1. One with fewer names a representative instead, unless a safety team (SESMT) already looks after it. An owner registered as MEI doesn’t have to name one, and people on the SESMT don’t take this training. A company that works at its clients’, such as a cleaning company, counts everybody in the state. Whoever sends 5 or more people to a client’s workplace names one there too, and trains by the client’s grade. Construction sites have rules of their own.",

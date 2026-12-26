@@ -122,7 +122,6 @@ export const gbSafetyBasics: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(...READ)],
-      reaches: [],
       starts: [
         {
           from: CHANGES,

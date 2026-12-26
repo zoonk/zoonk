@@ -129,7 +129,7 @@ async function saveFinished(
     saved,
   }: { now: Date; organizationId: string; read: OpenWork; saved: ReturnType<typeof toColumns> },
 ): Promise<string | null> {
-  const { card, channels, facts, isFirstTime, parts, today, work } = read;
+  const { card, channels, isFirstTime, parts, reader, today, work } = read;
   const { id: workId, plannedMinutes, training } = work;
   const lastDay = findLastDay({ ...read, work: { ...work, ...saved } });
   const doneOn = (work.kind === "training" && lastDay) || today;
@@ -154,10 +154,10 @@ async function saveFinished(
     work.kind === "training"
       ? await writeProof(tx, {
           card,
-          facts,
           isFirstTime,
           organizationId,
           parts,
+          reader,
           withoutPractice: channels !== null && !saved.practicedOn && !work.practicedOn,
           work: { ...work, ...finished },
         })

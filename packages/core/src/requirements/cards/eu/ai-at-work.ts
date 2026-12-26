@@ -172,7 +172,6 @@ export const euAiAtWork: Requirement = {
       holds: [silent(AI_ACT)],
       id: "them",
       lasts: [silent(AI_ACT)],
-      reaches: [{ does: ["usesAi"] }],
       starts: [silent(AI_ACT)],
       who: {
         de: "Wer bei der Arbeit KI nutzt, auch Externe",
@@ -350,4 +349,5 @@ export const euAiAtWork: Requirement = {
       pt: "Todas as empresas que usam ou oferecem IA, de qualquer dimensão. Têm de ajudar as pessoas a compreender a IA, sem que a lei exija um nível.",
     },
   },
+  work: ["ai"],
 };

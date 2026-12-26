@@ -116,12 +116,12 @@ function useCourseLines({
 
     return covered.length === 0
       ? [{ href, key: `lesson-${number}`, number, title }]
-      : covered.map(({ for: condition, id, words }, line) => ({
-          detail: condition && conditionOf(condition, card.groups),
+      : covered.map((ask, line) => ({
+          detail: conditionOf(ask, card),
           href,
-          key: id,
+          key: ask.id,
           number: line === 0 ? number : null,
-          title: readWords(words, locale),
+          title: readWords(ask.words, locale),
         }));
   });
 }
@@ -154,15 +154,15 @@ function CourseLines({
   );
 }
 
-function usePlainLine(groups: LawCard["groups"]): (ask: Ask) => Line {
+function usePlainLine(card: LawCard): (ask: Ask) => Line {
   const locale = useAppLocale();
   const conditionOf = useConditionWords();
 
-  return ({ for: condition, id, words }) => ({
-    detail: condition && conditionOf(condition, groups),
+  return (ask) => ({
+    detail: conditionOf(ask, card),
     href: null,
-    key: id,
-    title: readWords(words, locale),
+    key: ask.id,
+    title: readWords(ask.words, locale),
   });
 }
 
@@ -179,7 +179,7 @@ function PlainLines({
 }) {
   const t = useExtracted();
   const title = useLawTitle();
-  const toLine = usePlainLine(card.groups);
+  const toLine = usePlainLine(card);
 
   return (
     asks.length > 0 && (
@@ -212,15 +212,15 @@ function PlainLines({
 
 function PersonLines({
   asks,
-  groups,
+  card,
   recordHref,
 }: {
   asks: readonly Ask[];
-  groups: LawCard["groups"];
+  card: LawCard;
   recordHref?: string;
 }) {
   const t = useExtracted();
-  const toLine = usePlainLine(groups);
+  const toLine = usePlainLine(card);
 
   return (
     asks.length > 0 && (
@@ -295,7 +295,7 @@ export function LawLines({
       )}
       <PersonLines
         asks={asks.filter(({ by }) => by === "person")}
-        groups={card.groups}
+        card={card}
         recordHref={recordFor && getRequirementPath(company, recordFor, "/taught")}
       />
     </>

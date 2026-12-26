@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
-import { NEW_YORK_CITY } from "./places";
+import { NEW_YORK, NEW_YORK_CITY } from "./places";
 import { NYC_SITES } from "./texts/new-york";
 import { OSHA_LADDERS, OSHA_SCAFFOLDS, OSHA_SITE } from "./texts/osha";
 
@@ -32,7 +32,7 @@ export const usConstruction: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      for: { places: [NEW_YORK_CITY] },
+      for: { groups: ["new-york-city", "supervisors"] },
       from: [
         { article: "Local Law 196 of 2017", text: NYC_SITES.id },
         { article: "Supervisors", text: NYC_SITES.id },
@@ -54,37 +54,11 @@ export const usConstruction: LawWithoutCourse = describeLaw({
   groups: [
     {
       again: [silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS)],
-      first: [
-        {
-          countedFrom: "newRole",
-          for: { places: [NEW_YORK_CITY] },
-          from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
-          kind: "says",
-          limits: [{ days: 0 }],
-        },
-        silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS),
-      ],
+      first: [silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS)],
       from: [{ article: "(b)(2)", text: OSHA_SITE.id }],
-      holds: [
-        {
-          for: { places: [NEW_YORK_CITY] },
-          from: [{ article: "How long a card is good", text: NYC_SITES.id }],
-          kind: "says",
-          months: 60,
-        },
-        NOT_READ,
-      ],
+      holds: [NOT_READ],
       id: "workers",
-      lasts: [
-        {
-          for: { places: [NEW_YORK_CITY] },
-          from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
-          kind: "says",
-          minutes: 2400,
-        },
-        silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS),
-      ],
-      reaches: [{ does: ["buildingWork"] }],
+      lasts: [silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS)],
       starts: [
         {
           from: [{ article: "(b)", text: OSHA_LADDERS.id }],
@@ -96,6 +70,39 @@ export const usConstruction: LawWithoutCourse = describeLaw({
         },
       ],
       who: { en: "Everybody on the site", es: "Toda la gente de la obra" },
+    },
+    {
+      again: [NOT_READ],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+      holds: [
+        {
+          from: [{ article: "How long a card is good", text: NYC_SITES.id }],
+          kind: "says",
+          months: 60,
+        },
+      ],
+      id: "new-york-city",
+      lasts: [
+        {
+          from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+          kind: "says",
+          minutes: 2400,
+        },
+      ],
+      places: [NEW_YORK],
+      starts: [NOT_READ],
+      who: {
+        en: "Whoever works on New York City’s bigger sites",
+        es: "Quien trabaja en las obras más grandes de la ciudad de Nueva York",
+      },
     },
     {
       again: [NOT_READ],
@@ -119,7 +126,7 @@ export const usConstruction: LawWithoutCourse = describeLaw({
       lasts: [
         { from: [{ article: "Supervisors", text: NYC_SITES.id }], kind: "says", minutes: 3720 },
       ],
-      reaches: [{ does: ["buildingWork"], places: [NEW_YORK_CITY] }],
+      places: [NEW_YORK],
       starts: [NOT_READ],
       who: {
         en: "Supervisors on New York City’s bigger sites",
@@ -137,7 +144,7 @@ export const usConstruction: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: [],
-        for: { places: [NEW_YORK_CITY] },
+        for: { groups: ["new-york-city", "supervisors"] },
         from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
         kind: "says",
         words: {
@@ -151,10 +158,21 @@ export const usConstruction: LawWithoutCourse = describeLaw({
   subject: "construction",
   texts: [OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS, NYC_SITES],
   who: {
+    cities: [
+      {
+        from: [{ article: "Local Law 196 of 2017", text: NYC_SITES.id }],
+        place: NEW_YORK_CITY,
+        words: {
+          en: "On sites with a safety plan and somebody in charge of safety",
+          es: "En obras con un plan y alguien a cargo de la seguridad",
+        },
+      },
+    ],
     from: [{ article: "(b)(2)", text: OSHA_SITE.id }],
     words: {
       en: "Every company that builds, repairs or paints buildings.",
       es: "Toda empresa que construye, repara o pinta edificios.",
     },
   },
+  work: ["buildingWork"],
 });

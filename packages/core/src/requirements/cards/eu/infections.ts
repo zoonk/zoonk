@@ -214,7 +214,6 @@ export const euInfections: LawWithoutCourse = describeLaw({
         { ...silent(GERMANY_INFECTIONS), for: GERMANY },
         NOT_READ,
       ],
-      reaches: [{ does: ["animalsOrWaste", "healthCare", "touchesBlood"] }],
       starts: [
         {
           from: [cite(INFECTIONS_DIRECTIVE, "article 9(2)"), cite(SPAIN_INFECTIONS, "art. 12.2")],
@@ -317,4 +316,5 @@ export const euInfections: LawWithoutCourse = describeLaw({
       pt: "Clínicas, lares, laboratórios e outros locais onde as pessoas podem ter contacto com germes, como os de animais, lixo ou esgotos. Em França não se aplica se a avaliação de riscos não mostrar um perigo específico.",
     },
   },
+  work: ["bloodOrGerms", "healthCare"],
 });

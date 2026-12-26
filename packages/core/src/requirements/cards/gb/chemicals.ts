@@ -43,7 +43,6 @@ export const gbChemicals: LawWithoutCourse = describeLaw({
       holds: [silent(COSHH, COSHH_NORTHERN_IRELAND)],
       id: "exposed",
       lasts: [silent(COSHH, COSHH_NORTHERN_IRELAND)],
-      reaches: [{ does: ["chemicals"] }],
       starts: [
         {
           from: regulation("12(3)(a)"),
@@ -82,4 +81,5 @@ export const gbChemicals: LawWithoutCourse = describeLaw({
       en: "Every company where somebody works with something bad for their health. Strong cleaners, paint, glue, hair products and dust can be among them.",
     },
   },
+  work: ["chemicals"],
 });

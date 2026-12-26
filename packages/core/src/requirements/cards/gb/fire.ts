@@ -149,7 +149,6 @@ export const gbFire: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(...READ)],
-      reaches: [],
       starts: [
         {
           from: TRAINING,
@@ -171,7 +170,6 @@ export const gbFire: Requirement = {
       holds: [silent(...READ)],
       id: "fire-wardens",
       lasts: [silent(...READ)],
-      reaches: [],
       starts: [silent(...READ)],
       who: { en: "The people you choose to lead others out, or to use an extinguisher" },
     },

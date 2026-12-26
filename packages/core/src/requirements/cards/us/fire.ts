@@ -3,12 +3,6 @@ import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
 import { OSHA_EMERGENCY, OSHA_EXTINGUISHERS, OSHA_PROCESS } from "./texts/osha";
 
-/** Without extinguishers for people to use, or beside enough of a dangerous chemical, whatever else is there. */
-const WITH_PLAN: LawWithoutCourse["groups"][number]["reaches"] = [
-  { is: { hasExtinguishers: false } },
-  { does: ["tonsOfChemicals"] },
-];
-
 export const usFire: LawWithoutCourse = describeLaw({
   asks: [
     {
@@ -87,9 +81,11 @@ export const usFire: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [silent(OSHA_EXTINGUISHERS)],
-      reaches: [{ is: { hasExtinguishers: true } }],
       starts: [silent(OSHA_EXTINGUISHERS)],
-      who: { en: "Everybody", es: "Todo el personal" },
+      who: {
+        en: "Everybody, about the extinguishers there are for them to use",
+        es: "Todo el personal, sobre los extintores que hay para que los use",
+      },
     },
     {
       again: [
@@ -107,7 +103,6 @@ export const usFire: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "fire-fighters",
       lasts: [silent(OSHA_EXTINGUISHERS)],
-      reaches: [{ is: { hasExtinguishers: true } }],
       starts: [silent(OSHA_EXTINGUISHERS)],
       who: {
         en: "Whoever your plan picks to fight a fire",
@@ -133,7 +128,6 @@ export const usFire: LawWithoutCourse = describeLaw({
       id: "everybody-leaves",
       isEveryone: true,
       lasts: [silent(OSHA_EMERGENCY)],
-      reaches: WITH_PLAN,
       starts: [
         {
           from: [{ article: "(f)", text: OSHA_EMERGENCY.id }],
@@ -156,7 +150,6 @@ export const usFire: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "helpers",
       lasts: [silent(OSHA_EMERGENCY)],
-      reaches: WITH_PLAN,
       starts: [silent(OSHA_EMERGENCY)],
       who: { en: "Whoever helps others out", es: "Quien ayuda a los demás a salir" },
     },
@@ -179,6 +172,14 @@ export const usFire: LawWithoutCourse = describeLaw({
       { article: "(a)", text: OSHA_EMERGENCY.id },
       { article: "(a)(1)", text: OSHA_PROCESS.id },
       { article: "(n)", text: OSHA_PROCESS.id },
+    ],
+    line: [
+      {
+        words: {
+          en: "Every company, with or without extinguishers",
+          es: "Toda empresa, con o sin extintores",
+        },
+      },
     ],
     words: {
       en: "Every company. With extinguishers for your people to use, everybody learns about them. Without them, or beside tons of dangerous chemicals, the rules want a plan that gets everybody out, and people who know it. Other federal rules may ask for that plan too, and we haven’t read them all.",

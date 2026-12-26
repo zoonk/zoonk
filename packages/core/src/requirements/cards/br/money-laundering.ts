@@ -53,7 +53,6 @@ export const brMoneyLaundering: LawWithoutCourse = describeLaw({
       id: "employees",
       isEveryone: true,
       lasts: [silent(COFECI_1336)],
-      reaches: [{ does: ["accountsOrHomes"], is: { sellsManyHomes: true } }],
       starts: [silent(COFECI_1336)],
       who: { en: "The agency’s employees", pt: "Quem trabalha na imobiliária" },
     },
@@ -73,9 +72,18 @@ export const brMoneyLaundering: LawWithoutCourse = describeLaw({
       source("art. 3º, § 2º"),
       { article: "art. 5º", text: CFC_1721.id },
     ],
+    line: [
+      {
+        words: {
+          en: "Who sells homes, with more than 10 employees, R$ 1 million a year or 5 sales a month",
+          pt: "Quem vende imóveis, com mais de 10 empregados, R$ 1 milhão por ano ou 5 vendas por mês",
+        },
+      },
+    ],
     words: {
       en: "Whoever sells or brokers property, with more than 10 employees, R$ 1 million a year in sales or 5 deals a month. Accountants have rules of their own on this, which don’t speak of training.",
       pt: "Quem vende ou intermedeia imóveis, com mais de 10 funcionários, faturamento de R$ 1 milhão por ano ou 5 transações por mês. Contadores têm regras próprias sobre isso, que não falam em treinamento.",
     },
   },
+  work: ["moneyOrHomes"],
 });

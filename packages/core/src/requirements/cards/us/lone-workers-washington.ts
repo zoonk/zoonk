@@ -4,10 +4,6 @@ import { NOT_READ, silent } from "../unsaid";
 import { WASHINGTON_STATE } from "./places";
 import { WA_ISOLATED } from "./texts/washington";
 
-const LONE: LawWithoutCourse["groups"][number]["reaches"] = [
-  { does: ["cleansBuildings", "guards", "hotel", "retail"], is: { hasLoneWorkers: true } },
-];
-
 export const usLoneWorkersWashington: LawWithoutCourse = describeLaw({
   asks: [
     {
@@ -67,7 +63,6 @@ export const usLoneWorkersWashington: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "alone",
       lasts: [silent(WA_ISOLATED)],
-      reaches: LONE,
       starts: [silent(WA_ISOLATED)],
       who: {
         en: "Cleaners, guards, housekeepers and room service who work alone",
@@ -82,7 +77,6 @@ export const usLoneWorkersWashington: LawWithoutCourse = describeLaw({
       id: "managers",
       lasts: [silent(WA_ISOLATED)],
       leads: true,
-      reaches: LONE,
       starts: [silent(WA_ISOLATED)],
       who: { en: "Whoever leads people", es: "Quien tiene gente a cargo" },
     },
@@ -130,4 +124,5 @@ export const usLoneWorkersWashington: LawWithoutCourse = describeLaw({
       es: "Hoteles, tiendas y empresas de seguridad y limpieza del estado de Washington donde alguien de limpieza, seguridad, habitaciones o servicio al cuarto trabaja donde dos colegas no pueden llegar enseguida sin que les llamen, o a solas la mitad del tiempo o más. Una persona sola en la caja no cuenta.",
     },
   },
+  work: ["cleaning", "guards", "hotel", "retail"],
 });

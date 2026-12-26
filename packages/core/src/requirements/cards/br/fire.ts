@@ -89,7 +89,6 @@ export const brFire: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [silent(NR_23)],
-      reaches: [],
       starts: [silent(NR_23)],
       who: { en: "Everybody", pt: "Todas as pessoas" },
     },
@@ -112,7 +111,7 @@ export const brFire: LawWithoutCourse = describeLaw({
         },
         { kind: "notRead" },
       ],
-      reaches: [{ is: { inLargeBuilding: true }, places: [SAO_PAULO] }],
+      places: [SAO_PAULO],
       starts: [
         {
           from: [brigade("4.4.1.4.1")],
@@ -134,7 +133,7 @@ export const brFire: LawWithoutCourse = describeLaw({
   },
   online: [
     {
-      for: { is: { inLargeBuilding: true }, places: [SAO_PAULO] },
+      for: { places: [SAO_PAULO] },
       from: [brigade("4.4.1.1")],
       kind: "says",
       words: {

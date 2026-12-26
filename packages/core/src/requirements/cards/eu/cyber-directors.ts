@@ -231,7 +231,6 @@ export const euCyberDirectors: Requirement = {
       holds: [NOT_READ],
       id: "directors",
       lasts: [NOT_READ],
-      reaches: [{ is: { inNis2Scope: true } }],
       starts: [NOT_READ],
       who: {
         de: "Die Geschäftsleitung",
@@ -400,6 +399,19 @@ export const euCyberDirectors: Requirement = {
       source("art. 2(1) and (2)"),
       source("art. 3(1) and (2)"),
       source("art. 41(1)"),
+    ],
+    line: [
+      {
+        words: {
+          de: "Unternehmen unter NIS2",
+          en: "Companies under NIS2",
+          es: "Empresas bajo la NIS2",
+          fr: "Les entreprises soumises à NIS2",
+          it: "Aziende soggette alla NIS2",
+          pl: "Firmy objęte NIS2",
+          pt: "Empresas abrangidas pela NIS2",
+        },
+      },
     ],
     words: {
       de: "Meist Firmen ab mittlerer Größe in Bereichen wie Energie, Verkehr, Gesundheit, Lebensmittel, Industrie oder digitale Dienste. Einige digitale Anbieter zählen in jeder Größe. Es gilt durch das Gesetz jedes Landes: Wir haben die von Deutschland und Polen gelesen.",

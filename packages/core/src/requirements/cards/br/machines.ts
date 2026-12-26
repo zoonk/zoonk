@@ -165,7 +165,6 @@ export const brMachines: LawWithoutCourse = {
       holds: [silent(NR_12, NR_1)],
       id: "them",
       lasts: [{ from: [source("12.16.3, c")], kind: "says", minutes: "companySets" }],
-      reaches: [{ does: ["machines"] }],
       starts: [
         {
           from: [source("12.16.8")],
@@ -233,4 +232,5 @@ export const brMachines: LawWithoutCourse = {
       pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Máquinas movidas à mão, eletrodomésticos e algumas ferramentas elétricas portáteis ficam de fora. Empilhadeiras, outras máquinas autopropelidas e injetoras pedem treinamento próprio.",
     },
   },
+  work: ["machines"],
 };

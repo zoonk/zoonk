@@ -5,8 +5,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { isAsked } from "../required/_utils/is-asked";
-import { readPlacedCompany } from "../required/law-facts";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { findCourseTest } from "./course-test";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -169,8 +167,8 @@ export const changeTraining = defineTeamsChange({
 });
 
 /**
- * Nobody new gets it, it leaves whoever hasn't started, and whoever has finishes. One a law asks of the company stays:
- * its answers in Required decide which laws do. Asked twice, the second time changes nothing.
+ * Nobody new gets it, it leaves whoever hasn't started, and whoever has finishes. Asked twice, the second time changes
+ * nothing.
  */
 export const retireTraining = defineTeamsChange({
   input: z.strictObject({ trainingId: uuidSchema() }),
@@ -178,7 +176,7 @@ export const retireTraining = defineTeamsChange({
   needs: "runs",
   output: z.object({ trainingId: uuidSchema() }),
   reach: "company",
-  run: async ({ actor: { organizationId, userId }, db, now, tx }, { trainingId }) => {
+  run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
     const training = await lockTraining(tx, { organizationId, trainingId });
     const output = { trainingId };
 
@@ -190,10 +188,6 @@ export const retireTraining = defineTeamsChange({
 
     if (training.state === "retired") {
       return { aboutId: trainingId, after: null, before, output };
-    }
-
-    if (isAsked(await readPlacedCompany(db), training)) {
-      return refuse("required");
     }
 
     await putAway(tx, { now, organizationId, trainingId, userId });

@@ -53,7 +53,6 @@ export const gbMoneyLaundering: LawWithoutCourse = describeLaw({
       holds: [silent(MONEY_LAUNDERING)],
       id: "clients",
       lasts: [silent(MONEY_LAUNDERING)],
-      reaches: [{ does: ["accountsOrHomes"] }],
       starts: [silent(MONEY_LAUNDERING)],
       who: { en: "Whoever deals with clients’ business, or could notice something wrong in it" },
     },
@@ -82,4 +81,5 @@ export const gbMoneyLaundering: LawWithoutCourse = describeLaw({
       en: "Accountants, tax advisers, lawyers, estate agents, casinos and others the regulations name.",
     },
   },
+  work: ["moneyOrHomes"],
 });

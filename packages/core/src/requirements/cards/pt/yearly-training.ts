@@ -35,7 +35,6 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: { count: { min: 50, of: "company" } },
       from: [
         { article: "art. 9.º, n.º 3", text: PORTUGAL_RGPC.id },
         { article: "art. 2.º, n.º 1, e art. 9.º, n.os 1 e 2", text: PORTUGAL_RGPC.id },
@@ -45,6 +44,7 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
         en: "Count the hours on corruption too",
         pt: "Contar também as horas sobre corrupção",
       },
+      when: { en: "From 50 workers", pt: "A partir de 50 trabalhadores" },
       words: {
         en: "The hours of the training on corruption, which companies with 50 workers or more owe, count here",
         pt: "As horas da formação sobre corrupção, que as empresas com 50 ou mais trabalhadores devem dar, contam aqui",
@@ -122,7 +122,6 @@ export const ptYearlyTraining: LawWithoutCourse = describeLaw({
           },
         },
       ],
-      reaches: [],
       starts: [silent(PORTUGAL_LABOR_CODE, PORTUGAL_LABOR_CODE_HOURS)],
       who: {
         en: "Everybody. On a fixed-term contract, from three months",

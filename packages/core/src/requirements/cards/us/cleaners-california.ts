@@ -47,7 +47,6 @@ export const usCleanersCalifornia: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "cleaners",
       lasts: [NOT_READ],
-      reaches: [{ does: ["cleansBuildings"] }],
       starts: [NOT_READ],
       who: { en: "Whoever cleans", es: "Quien limpia" },
     },
@@ -59,7 +58,6 @@ export const usCleanersCalifornia: LawWithoutCourse = describeLaw({
       id: "managers",
       lasts: [NOT_READ],
       leads: true,
-      reaches: [{ does: ["cleansBuildings"] }],
       starts: [NOT_READ],
       who: { en: "Whoever leads them", es: "Quien supervisa a esa gente" },
     },
@@ -107,4 +105,5 @@ export const usCleanersCalifornia: LawWithoutCourse = describeLaw({
       es: "Empresas cuyo personal limpia edificios de otras empresas. Un guardia no es personal de limpieza. Reemplaza la otra capacitación del estado sobre acoso.",
     },
   },
+  work: ["cleaning"],
 });

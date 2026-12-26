@@ -112,7 +112,6 @@ export const brPersonalData: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [LGPD.id] }],
-      reaches: [],
       starts: [silent(LGPD)],
       who: {
         en: "Employees and contractors",

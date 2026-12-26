@@ -1,21 +1,19 @@
-import { type RequirementFacts, mayHoldFor } from "../../../requirements/applies-to";
 import { listGroups } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
+import { type LawReader, holdsFor } from "../../../requirements/where";
 
 /**
- * What isn't known yet stays on the list, a line for one city included while the company didn't say its own.
- * A line about people it has none of goes.
+ * What may be asked there, a line with a condition of its own included, since the company is the one that knows. A
+ * line about people the law doesn't name there goes.
  */
 export function listAsks<Card extends LawCard>(
   card: Card,
-  facts: RequirementFacts,
+  reader: LawReader,
 ): Card["asks"][number][] {
-  const here = listGroups(card, facts).map(({ id }) => id);
-
-  const hasNobodyOf = (ids: readonly string[]) =>
-    here.length > 0 && !ids.some((id) => here.includes(id));
+  const here = new Set(listGroups(card, reader).map(({ id }) => id));
 
   return card.asks.filter(
-    (ask) => mayHoldFor(ask.for, facts) && !hasNobodyOf(ask.for?.groups ?? here),
+    (ask) =>
+      holdsFor(ask, reader) !== "no" && (ask.for?.groups?.some((group) => here.has(group)) ?? true),
   );
 }

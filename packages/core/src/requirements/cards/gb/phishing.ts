@@ -70,7 +70,6 @@ export const gbPhishing: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [silent(NCSC_TRAINING)],
-      reaches: [],
       starts: [silent(NCSC_TRAINING)],
       who: { en: "Everybody, senior leaders too" },
     },

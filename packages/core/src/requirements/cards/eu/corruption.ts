@@ -13,6 +13,16 @@ const whistleblowers = (article: string) => ({ article, text: WHISTLEBLOWER_DIRE
 
 const PROGRAM = directive("art. 16(c)");
 
+const FROM_50 = {
+  de: "Ab 50 Beschäftigten",
+  en: "From 50 workers",
+  es: "Desde 50 trabajadores",
+  fr: "À partir de 50 travailleurs",
+  it: "Da 50 lavoratori",
+  pl: "Od 50 pracowników",
+  pt: "A partir de 50 trabalhadores",
+};
+
 export const euCorruption: Requirement = {
   asks: [
     {
@@ -124,7 +134,6 @@ export const euCorruption: Requirement = {
     },
     {
       by: "company",
-      for: { count: { min: 50, of: "company" } },
       from: [whistleblowers("art. 8(1) to (3)")],
       id: "reporting",
       todo: {
@@ -136,6 +145,7 @@ export const euCorruption: Requirement = {
         pl: "Uruchomić kanał zgłoszeń",
         pt: "Abrir um canal de denúncia",
       },
+      when: FROM_50,
       words: {
         de: "Ein Weg, Verstöße zu melden, ab 50 Beschäftigten",
         en: "A way to report wrongdoing, from 50 workers",
@@ -196,7 +206,6 @@ export const euCorruption: Requirement = {
       id: "everybody",
       isEveryone: true,
       lasts: [NOT_READ],
-      reaches: [],
       starts: [NOT_READ],
       who: EVERYBODY,
     },
@@ -305,7 +314,7 @@ export const euCorruption: Requirement = {
   online: [NOT_READ],
   orderedFor: [
     {
-      for: { count: { min: 50, of: "company" }, places: [{ country: "PT" }] },
+      for: { places: [{ country: "PT" }] },
       from: [{ article: "art. 2.º, n.º 1, e art. 9.º, n.os 1 e 2", text: PORTUGAL_RGPC.id }],
       words: {
         de: "Portugal: Firmen ab 50 Beschäftigten müssen alle schulen, auch die Leitung.",
@@ -318,7 +327,7 @@ export const euCorruption: Requirement = {
       },
     },
     {
-      for: { is: { inSapin2Scope: true }, places: [{ country: "FR" }] },
+      for: { places: [{ country: "FR" }] },
       from: [{ article: "§ 93, 179 et 180", text: FRANCE_AFA.id }],
       words: {
         de: "Frankreich: Firmen und Konzerne ab 500 Beschäftigten und mit über 100 Millionen Euro Umsatz müssen Führungskräfte und besonders gefährdete Personen schulen.",
@@ -346,6 +355,21 @@ export const euCorruption: Requirement = {
       PROGRAM,
       directive("art. 37(1)"),
       { article: "art. 31 bis.2 y 4", text: SPAIN_PENAL_CODE.id },
+    ],
+    line: [
+      { for: { places: [{ country: "PT" }] }, words: FROM_50 },
+      {
+        for: { places: [{ country: "FR" }] },
+        words: {
+          de: "Ab 500 Beschäftigten und über 100 Millionen Euro Umsatz",
+          en: "From 500 employees and over €100 million in sales",
+          es: "Desde 500 empleados y más de 100 millones de euros en ventas",
+          fr: "À partir de 500 salariés et de plus de 100 millions d’euros de chiffre d’affaires",
+          it: "Da 500 dipendenti e oltre 100 milioni di euro di fatturato",
+          pl: "Od 500 pracowników i ponad 100 mln euro obrotu",
+          pt: "A partir de 500 empregados e mais de 100 milhões de euros em vendas",
+        },
+      },
     ],
     words: {
       de: "Kein EU-Gesetz schreibt diese Schulung vor. Kommt es zu einer Straftat, kann ein wirksames Programm gegen Korruption die Strafe der Firma senken. In Spanien kann es sie ganz davon befreien. Die Länder haben bis zum 1. Juni 2028 Zeit, die neue EU-Richtlinie umzusetzen. Für Dänemark gilt sie nicht.",

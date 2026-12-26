@@ -117,7 +117,6 @@ export const brHeights: LawWithoutCourse = {
       holds: [silent(NR_35, NR_1)],
       id: "height-worker",
       lasts: [{ from: [source("35.4.2.1 e 35.4.2.2")], kind: "says", minutes: 480 }],
-      reaches: [{ does: ["heightsOver2Meters"] }],
       starts: NR_TRAINING_STARTS,
       who: {
         en: "Whoever works more than 2 meters up",
@@ -152,4 +151,5 @@ export const brHeights: LawWithoutCourse = {
       pt: "Toda empresa em que alguém trabalha a mais de 2 metros do nível inferior, com risco de queda.",
     },
   },
+  work: ["heights"],
 };

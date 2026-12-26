@@ -1,10 +1,16 @@
 import "server-only";
-import { type TeamsEdition, type TransactionClient, asc, db } from "@zoonk/db";
+import {
+  type TeamsCompany,
+  type TeamsEdition,
+  type TransactionClient,
+  asc,
+  db,
+  foundRow,
+} from "@zoonk/db";
 import { isTaughtHere } from "../../requirements/course-hours";
-import { findLawCard } from "../../requirements/requirements";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
-import { type PlacedCompany, readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { type PlacedCompany, type TrackedLaw, findLaw } from "../required/law-reader";
 import { type TeachableCourse, findTeachableCourses } from "./find-teachable-course";
 
 export type Edition = Pick<TeamsEdition, "chapterIds" | "courseId" | "id" | "language"> & {
@@ -57,18 +63,15 @@ async function findOurs(tx: TransactionClient, cardIds: string[]): Promise<Map<s
 }
 
 /** Where a law sets more hours than our lessons fill, taking them would count for nothing. */
-function isOursEnough(cardId: string, company: PlacedCompany): boolean {
-  const card = findLawCard(cardId);
-  return card !== null && isTaughtHere(card, toRequirementFacts(company));
+function isOursEnough(training: TrackedLaw, company: PlacedCompany): boolean {
+  const law = findLaw(company, training);
+  return law !== null && isTaughtHere(law.card, law.reader);
 }
 
 /** A law's course that the company took as it is has no editions, and ours answer. */
 async function findHolders(
   tx: TransactionClient,
-  {
-    company,
-    trainingIds,
-  }: { company: Awaited<ReturnType<typeof readPlacedCompany>>; trainingIds: string[] },
+  { company, trainingIds }: { company: TeamsCompany; trainingIds: string[] },
 ): Promise<Map<string, Holder>> {
   const { organizationId } = company;
   const client = systemDb(tx, organizationId);
@@ -80,8 +83,10 @@ async function findHolders(
 
   const ours = await findOurs(
     tx,
-    trainings.flatMap(({ cardId, id }) =>
-      cardId && !editions.has(id) && isOursEnough(cardId, company) ? cardId : [],
+    trainings.flatMap((training) =>
+      training.cardId && !editions.has(training.id) && isOursEnough(training, company)
+        ? training.cardId
+        : [],
     ),
   );
 
@@ -108,7 +113,7 @@ type AskedOf = { asked: readonly Asked[]; organizationId: string };
 async function pickEditions(tx: TransactionClient, { asked, organizationId }: AskedOf) {
   const trainingIds = [...new Set(asked.map(({ trainingId }) => trainingId))];
 
-  const company = await readPlacedCompany(systemDb(tx, organizationId));
+  const company = foundRow(await systemDb(tx, organizationId).query.teamsCompanies.findFirst());
   const holders = await findHolders(tx, { company, trainingIds });
   const main = company.languages[0];
 

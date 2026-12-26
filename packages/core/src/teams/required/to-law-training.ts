@@ -34,6 +34,7 @@ export function toLawTraining(
 ) {
   return {
     cardId: card.id,
+    lawSchedule: null,
     mark: ours?.mark ?? (hasLessons(card) ? getMark(card) : null),
     state: toLawState(card, said),
     title: card.name[toLocale(company.languages[0])] ?? card.name.en,

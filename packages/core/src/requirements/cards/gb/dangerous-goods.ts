@@ -30,7 +30,6 @@ export const gbDangerousGoods: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "senders",
       lasts: [NOT_READ],
-      reaches: [{ does: ["dangerousGoods"] }],
       starts: [NOT_READ],
       who: { en: "Whoever packs, sends or drives them" },
     },
@@ -49,4 +48,5 @@ export const gbDangerousGoods: LawWithoutCourse = describeLaw({
       en: "Every company that sends or carries dangerous goods, such as loose batteries, paint or gas. The rules differ by road, by sea and by air, and we haven’t read them. Your carrier can say which hold.",
     },
   },
+  work: ["dangerousGoods"],
 });

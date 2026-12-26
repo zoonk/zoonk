@@ -102,7 +102,6 @@ export const brConstruction: LawWithoutCourse = {
       holds: [silent(NR_18, NR_1)],
       id: "construction-worker",
       lasts: [{ from: [source("Anexo I, Quadro 1")], kind: "says", minutes: COURSE_MINUTES }],
-      reaches: [{ does: ["buildingWork"] }],
       starts: NR_TRAINING_STARTS,
       who: {
         en: "Whoever builds, repairs, paints, maintains or cleans buildings",
@@ -151,4 +150,5 @@ export const brConstruction: LawWithoutCourse = {
       pt: "Empresas de construção, e quem faz demolição, reparo, pintura, limpeza ou manutenção de edifícios em geral. A norma não diz se a limpeza do dia a dia dentro de um escritório entra: pergunte a quem faz o seu PGR.",
     },
   },
+  work: ["buildingWork"],
 };

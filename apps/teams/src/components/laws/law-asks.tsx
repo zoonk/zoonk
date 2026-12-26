@@ -36,11 +36,7 @@ function Where({ ask, course }: Pick<OfLaw, "course"> & { ask: Ask }) {
   );
 }
 
-function AskList({
-  asks,
-  course,
-  groups,
-}: Pick<OfLaw, "course"> & { asks: readonly Ask[]; groups: LawCard["groups"] }) {
+function AskList({ asks, card, course }: OfLaw & { asks: readonly Ask[] }) {
   const locale = useAppLocale();
   const words = useConditionWords();
 
@@ -50,7 +46,7 @@ function AskList({
         <li key={ask.id}>
           <span>
             {readWords(ask.words, locale)}
-            {ask.for && <small>{words(ask.for, groups)}</small>}
+            {(ask.for ?? ask.when) && <small>{words(ask, card)}</small>}
           </span>
           <Where ask={ask} course={course} />
         </li>
@@ -65,15 +61,11 @@ export function LawAsks({ card, course }: OfLaw) {
 
   return (
     <>
-      <AskList
-        asks={card.asks.filter(({ by }) => by !== "company")}
-        course={course}
-        groups={card.groups}
-      />
+      <AskList asks={card.asks.filter(({ by }) => by !== "company")} card={card} course={course} />
       {company.length > 0 && (
         <>
           <p className="teams-law-yours">{t("Your company does these itself")}</p>
-          <AskList asks={company} course={course} groups={card.groups} />
+          <AskList asks={company} card={card} course={course} />
         </>
       )}
     </>

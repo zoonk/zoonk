@@ -47,7 +47,6 @@ export const gbConstruction: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "on-site",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["buildingWork"] }],
       starts: [silent(...READ)],
       who: { en: "Everybody who works on the site" },
     },
@@ -66,4 +65,5 @@ export const gbConstruction: LawWithoutCourse = describeLaw({
       en: "Every company that builds, repairs, decorates or knocks down. The regulations name no card and no course, though a site may ask for one.",
     },
   },
+  work: ["buildingWork"],
 });

@@ -88,7 +88,6 @@ export const gbFirstAid: LawWithoutCourse = describeLaw({
       ],
       id: "first-aider",
       lasts: [silent(FIRST_AID_REGULATIONS)],
-      reaches: [{ is: { needsFirstAiders: true } }],
       starts: [silent(FIRST_AID_REGULATIONS)],
       who: { en: "The people you choose as first-aiders" },
     },
@@ -133,6 +132,7 @@ export const gbFirstAid: LawWithoutCourse = describeLaw({
   texts: [FIRST_AID_REGULATIONS, HSE_FIRST_AID, HSE_FIRST_AID_PROVIDERS, SAFETY_ACT],
   who: {
     from: [regulation("3(2)"), regulation("3(4)"), agency("7"), agency("70")],
+    line: [{ words: { en: "Where your look at first aid says you need trained people" } }],
     words: {
       en: "Every employer has to look at what first aid its workplace needs. When that calls for trained first-aiders, they take this. A small, low-risk workplace may only need somebody in charge of the kit and of calling for help. Doctors, nurses and paramedics who can show their first aid is up to date don’t need the certificate.",
     },

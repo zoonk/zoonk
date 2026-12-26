@@ -10,9 +10,9 @@ import { getEdition } from "../trainings/get-edition";
 import { reopenUntaughtPoints } from "../trainings/points/place-points";
 import { settlePoints } from "../trainings/settle-points";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
+import { addLaw } from "./add-law";
 import { changeLawCourse } from "./change-law-course";
 import { readRequired } from "./read-required";
-import { setUpLaws } from "./set-up-laws";
 
 const YORK = "us-harassment-new-york";
 const WRITER = { model: "code", promptVersion: "test", runId: "test" };
@@ -81,9 +81,8 @@ describe("a law’s course a company changes", () => {
     const [world, other] = [await makeTeamsWorld(), await makeTeamsWorld()];
 
     const setUp = async (company: TeamsWorld) => {
-      const sent = { cardIds: [YORK] };
-      const { trainings } = await get(company, { capability: setUpLaws, sent });
-      return trainings[0]?.id ?? "";
+      const { id } = await get(company, { capability: addLaw, sent: { cardId: YORK } });
+      return id;
     };
 
     const [trainingId, otherId] = [await setUp(world), await setUp(other)];

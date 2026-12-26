@@ -38,7 +38,6 @@ export const gbHeights: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "could-fall",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["couldFall"] }],
       starts: [silent(...READ)],
       who: { en: "Whoever works, plans or supervises there" },
     },
@@ -57,4 +56,5 @@ export const gbHeights: LawWithoutCourse = describeLaw({
       en: "Every company where somebody could fall and get hurt, however low it is: a stepladder counts. The regulations don’t name a course. They say each person has to know how to do it, or be watched by somebody who does while they learn.",
     },
   },
+  work: ["heights"],
 });

@@ -316,13 +316,6 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [
-        OTHERS,
-        {
-          ...FRANCE,
-          does: ["buildingWork", "chemicals", "electricity", "flammables", "forklifts", "machines"],
-        },
-      ],
       starts: [NOT_READ],
       who: {
         de: "Wen der Betrieb für Erste Hilfe benennt",
@@ -369,7 +362,7 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
         { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [OTHERS],
+      places: OTHERS.places,
       starts: [NOT_READ],
       who: {
         de: "Wen der Betrieb für Feuer und Räumung benennt",
@@ -389,10 +382,7 @@ export const euFirstAid: LawWithoutCourse = describeLaw({
       id: "france-drills",
       isEveryone: true,
       lasts: [NOT_READ],
-      reaches: [
-        { ...FRANCE, count: { min: 51, of: "peopleWithVisitors" } },
-        { ...FRANCE, does: ["flammables"] },
-      ],
+      places: FRANCE.places,
       starts: [NOT_READ],
       who: {
         de: "Alle, wo mehr als 50 Menschen zusammenkommen oder mit leicht Entzündlichem gearbeitet wird",

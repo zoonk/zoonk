@@ -1,7 +1,11 @@
 "use client";
 
 import { getRegionName, listRegions } from "@/lib/regions";
-import { ACTIVITIES } from "@zoonk/core/requirements/requirement-contract";
+import {
+  ACTIVITIES,
+  type Activity,
+  isWorkplace,
+} from "@zoonk/core/requirements/requirement-contract";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CountryPicker } from "@zoonk/learn/country/country-picker";
@@ -17,7 +21,7 @@ import { MainLanguage, Picks } from "./fact-picks";
 import { FactSheet } from "./fact-sheet";
 import { useWorkQuestion, useWorkWords } from "./work-words";
 
-export type FactId = "color" | "languages" | "name" | "place" | "size" | "work";
+export type FactId = "color" | "languages" | "name" | "place" | "work";
 
 export type SheetProps = {
   busy?: boolean;
@@ -29,7 +33,6 @@ export type SheetProps = {
 };
 
 const MAX_TEXT = 80;
-const DIGITS = /\D/gu;
 
 function NameSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   const t = useExtracted();
@@ -62,29 +65,22 @@ function NameSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
   );
 }
 
-function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
+/** A country, and its state where it has laws of its own. */
+export function PlaceFields({
+  onChange,
+  place: { country, region },
+}: {
+  onChange: (place: Pick<CompanyFacts, "country" | "region">) => void;
+  place: Pick<CompanyFacts, "country" | "region">;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const id = useId();
   const [picking, setPicking] = useState(false);
-  const [country, setCountry] = useState(facts.country);
-  const [region, setRegion] = useState(facts.region ?? "");
-  const [city, setCity] = useState(facts.city ?? "");
   const regions = listRegions(country);
 
   return (
-    <FactSheet
-      {...sheet}
-      done={t("Save")}
-      onDone={() =>
-        onSave({
-          city: city.trim() || null,
-          country,
-          region: getRegionName({ country, region }) ? region : null,
-        })
-      }
-      title={t("Where you work")}
-    >
+    <>
       <Field>
         <FieldLabel>{t("Country")}</FieldLabel>
         <Button
@@ -99,7 +95,7 @@ function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
       </Field>
       {regions.length > 0 && (
         <Field>
-          <FieldLabel htmlFor={`${id}-region`}>
+          <FieldLabel htmlFor={id}>
             {country === "GB"
               ? t({
                   description: "Label: one of the nations of the United Kingdom.",
@@ -108,12 +104,9 @@ function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
               : t("State")}
           </FieldLabel>
           <NativeSelect
-            id={`${id}-region`}
-            onChange={(event) => {
-              setRegion(event.target.value);
-              onTyping?.({ region: event.target.value || null });
-            }}
-            value={region}
+            id={id}
+            onChange={(event) => onChange({ country, region: event.target.value || null })}
+            value={region ?? ""}
           >
             <NativeSelectOption value="">{t("Pick one")}</NativeSelectOption>
             {regions.map(({ code, name }) => (
@@ -124,11 +117,53 @@ function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
           </NativeSelect>
         </Field>
       )}
+      <CountryPicker
+        language={locale}
+        onOpenChange={setPicking}
+        onPick={({ code }) => {
+          setPicking(false);
+          onChange({ country: code, region: null });
+        }}
+        open={picking}
+        suggested={[]}
+        title={t("Country")}
+        value={country}
+      />
+    </>
+  );
+}
+
+function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
+  const t = useExtracted();
+  const id = useId();
+  const [place, setPlace] = useState({ country: facts.country, region: facts.region });
+  const [city, setCity] = useState(facts.city ?? "");
+
+  return (
+    <FactSheet
+      {...sheet}
+      done={t("Save")}
+      onDone={() =>
+        onSave({
+          city: city.trim() || null,
+          country: place.country,
+          region: getRegionName(place) ? place.region : null,
+        })
+      }
+      title={t("Where you work")}
+    >
+      <PlaceFields
+        onChange={(changed) => {
+          setPlace(changed);
+          onTyping?.(changed);
+        }}
+        place={place}
+      />
       <Field>
-        <FieldLabel htmlFor={`${id}-city`}>{t("City")}</FieldLabel>
+        <FieldLabel htmlFor={id}>{t("City")}</FieldLabel>
         <Input
           autoComplete="address-level2"
-          id={`${id}-city`}
+          id={id}
           maxLength={MAX_TEXT}
           onChange={(event) => {
             setCity(event.target.value);
@@ -137,81 +172,60 @@ function PlaceSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
           value={city}
         />
       </Field>
-      <CountryPicker
-        language={locale}
-        onOpenChange={setPicking}
-        onPick={({ code }) => {
-          setCountry(code);
-          setRegion("");
-          setPicking(false);
-          onTyping?.({ country: code, region: null });
-        }}
-        open={picking}
-        suggested={[]}
-        title={t("Country")}
-        value={country}
-      />
     </FactSheet>
   );
 }
 
-function SizeSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
+/** Where they work first, and then what they do. `shown` is the part a page has something about. */
+export function WorkSheet({
+  facts,
+  onSave,
+  onTyping,
+  shown = ACTIVITIES,
+  ...sheet
+}: SheetProps & { shown?: readonly Activity[] }) {
   const t = useExtracted();
-  const id = useId();
-  const [size, setSize] = useState(String(facts.size ?? ""));
-  const label = t("How many people work there?");
-
-  return (
-    <FactSheet
-      {...sheet}
-      disabled={Number(size) < 1}
-      done={t("Save")}
-      onDone={() => onSave({ size: Number(size) })}
-      title={label}
-    >
-      <label className="sr-only" htmlFor={id}>
-        {label}
-      </label>
-      <Input
-        id={id}
-        inputMode="numeric"
-        maxLength={7}
-        onChange={(event) => {
-          const digits = event.target.value.replaceAll(DIGITS, "");
-          setSize(digits);
-          onTyping?.({ size: Number(digits) || null });
-        }}
-        value={size}
-      />
-    </FactSheet>
-  );
-}
-
-function WorkSheet({ facts, onSave, onTyping, ...sheet }: SheetProps) {
-  const t = useExtracted();
-  const question = useWorkQuestion();
   const words = useWorkWords();
+  const title = useWorkQuestion();
   const [work, setWork] = useState(facts.work);
-  // Each country hears of falling as its own law tells it.
-  const otherHeights = facts.country === "BR" ? "couldFall" : "heightsOver2Meters";
+  const values = ACTIVITIES.filter((one) => shown.includes(one) || facts.work.includes(one));
+
+  const parts = [
+    {
+      name: t({
+        description: "Over a list of places such as shops, offices and warehouses, to tick some.",
+        message: "Where they work",
+      }),
+      values: values.filter((one) => isWorkplace(one)),
+    },
+    {
+      name: t({
+        description: "Over a list of work such as food, forklifts and cleaning, to tick some.",
+        message: "What they do there",
+      }),
+      values: values.filter((one) => !isWorkplace(one)),
+    },
+  ];
 
   return (
-    <FactSheet
-      {...sheet}
-      disabled={work.length === 0}
-      done={t("Save")}
-      onDone={() => onSave({ work })}
-      title={question}
-    >
-      <Picks
-        labels={words}
-        onChange={(picked) => {
-          setWork(picked);
-          onTyping?.({ work: picked });
-        }}
-        picked={work}
-        values={ACTIVITIES.filter((activity) => activity !== otherHeights)}
-      />
+    <FactSheet {...sheet} done={t("Save")} onDone={() => onSave({ work })} title={title}>
+      {parts.map(
+        (part) =>
+          part.values.length > 0 && (
+            <div className="flex flex-col gap-2" key={part.name}>
+              <h3 className="text-muted-foreground text-sm">{part.name}</h3>
+              <Picks
+                labels={words}
+                onChange={(picked) => {
+                  setWork(picked);
+                  onTyping?.({ work: picked });
+                }}
+                picked={work}
+                values={part.values}
+              />
+            </div>
+          ),
+      )}
     </FactSheet>
   );
 }
@@ -276,7 +290,6 @@ const SHEETS: Record<FactId, React.ComponentType<SheetProps>> = {
   languages: LanguagesSheet,
   name: NameSheet,
   place: PlaceSheet,
-  size: SizeSheet,
   work: WorkSheet,
 };
 

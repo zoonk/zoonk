@@ -2,7 +2,7 @@ import { CompanyRootPage } from "@/components/app/company-page";
 import { LooseTrainings } from "@/components/required/loose-trainings";
 import { ReadyToGive, RecordRows, RequiredList } from "@/components/required/required-list";
 import { getMyPlace } from "@/lib/my-company";
-import { getRequiredPath } from "@/lib/required-paths";
+import { getLawsPath } from "@/lib/required-paths";
 import { getLawList, getRequired, getSentCertificates } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -25,29 +25,29 @@ async function Required({ params }: Pick<Props, "params">) {
     getMyPlace({ params, place: "required" }),
   ]);
 
-  const [{ given: _given, ...required }, { laws }, sent] = await Promise.all([
+  const [{ given: _given, ...required }, { sections }, sent] = await Promise.all([
     getRequired(address),
     getLawList(address),
     getSentCertificates(address),
   ]);
 
   if (required.trainings.length > 0) {
-    return <RequiredList company={address} laws={laws} sent={sent.length} {...required} />;
+    return <RequiredList company={address} sections={sections} sent={sent.length} {...required} />;
   }
 
   return (
     <>
       <LearnLink
         className={buttonVariants({ className: "self-start", size: "lg" })}
-        href={getRequiredPath(address, "/check")}
+        href={getLawsPath(address)}
       >
         {t({
-          description: "A button. Opens the list of trainings laws ask of this company.",
-          message: "See what the law asks",
+          description: "A button. Opens the list of the laws on training where a company is.",
+          message: "See the training laws",
         })}
       </LearnLink>
       <LooseTrainings company={address} loose={required.loose} today={required.today} />
-      <ReadyToGive company={address} laws={laws} />
+      <ReadyToGive company={address} sections={sections} />
       <RecordRows company={address} sent={sent.length} />
     </>
   );
@@ -65,11 +65,11 @@ async function Add({ params }: Pick<Props, "params">) {
   return (
     <LearnLink
       className={buttonVariants({ size: "sm", variant: "outline" })}
-      href={getRequiredPath(address, "/library")}
+      href={getLawsPath(address)}
     >
       <PlusIcon aria-hidden="true" data-icon="inline-start" />
       {t({
-        description: "A button. Opens the mandatory courses a company can add to its list.",
+        description: "A button. Opens the laws on training a company can add to its list.",
         message: "Add",
       })}
     </LearnLink>

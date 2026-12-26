@@ -126,7 +126,6 @@ export const brElectricity: LawWithoutCourse = describeLaw({
         { from: [source("Anexo III, 1")], kind: "says", minutes: COURSE_MINUTES, round: "first" },
         silent(NR_10),
       ],
-      reaches: [{ does: ["electricity"] }],
       starts: [
         {
           from: [source("10.8.8.2, a")],
@@ -185,4 +184,5 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que alguém monta, conserta ou opera instalações elétricas, ou trabalha perto delas.",
     },
   },
+  work: ["electricity"],
 });
