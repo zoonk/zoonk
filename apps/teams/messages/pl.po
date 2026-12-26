@@ -4197,7 +4197,7 @@ msgstr "Wnętrze lekcji Excela: wpisana formuła, sprawdzona od razu."
 #: src/components/home-ideas.tsx
 msgctxt "kEizrx"
 msgid "Training laws, <em>already read.</em>"
-msgstr ""
+msgstr "Przepisy o szkoleniach? <em>Już przeczytane.</em>"
 
 #. Under “Training laws, already read.”
 #: src/components/home-ideas.tsx
@@ -5464,7 +5464,7 @@ msgstr "lepszej znajomości Excela"
 #: src/components/pages/home-page.tsx
 msgctxt "lltMw4"
 msgid "Training for your team on any subject, courses on training laws, and practice calls with an AI. See who finished. Start free."
-msgstr ""
+msgstr "Szkolenia dla twojego zespołu na każdy temat, kursy z przepisów o szkoleniach i rozmowy z AI dla wprawy. Sprawdzaj, kto ukończył naukę. Zacznij za darmo."
 
 #. The teams' site's title in search results and the browser tab.
 #: src/components/pages/home-page.tsx
