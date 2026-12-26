@@ -1,6 +1,9 @@
 import { type Requirement } from "../../requirement-contract";
-import { NR_23, SAMU } from "./lesson-texts";
-import { NR_1 } from "./texts";
+import { silent } from "../unsaid";
+import { NR_COST, NR_COST_TEXTS } from "./nr-training";
+import { SAMU } from "./texts/health-pages";
+import { NR_23, NR_9 } from "./texts/work-places";
+import { NR_1 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_1.id });
 
@@ -40,6 +43,17 @@ export const brSafetyBasics: Requirement = {
       },
     },
     {
+      by: "person",
+      for: { does: ["buildingWork", "forklifts", "machines"] },
+      from: [{ article: "Anexo I, 6.1, b", text: NR_9.id }],
+      id: "vibration",
+      who: { en: "Somebody who knows the tool", pt: "Alguém que conheça a ferramenta" },
+      words: {
+        en: "For whoever uses tools or drives machines that shake a lot: what that does to the body, how to use them, and the right to say it’s worse than usual",
+        pt: "Para quem usa ferramenta ou dirige máquina que vibra muito: o que isso faz com o corpo, como usar, e o direito de avisar quando vibra mais que o normal",
+      },
+    },
+    {
       by: "company",
       from: [source("1.4.1, c")],
       id: "work-orders",
@@ -65,9 +79,9 @@ export const brSafetyBasics: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(NR_1)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ kind: "silent", read: [NR_1.id] }],
@@ -75,7 +89,7 @@ export const brSafetyBasics: Requirement = {
         { countedFrom: "firstDay", from: [source("1.4.4")], kind: "says", limits: [{ days: 0 }] },
       ],
       from: [source("1.4.4")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_1)],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [NR_1.id] }],
@@ -114,7 +128,7 @@ export const brSafetyBasics: Requirement = {
       title: { en: "When you can stop work", pt: "Quando você pode parar o trabalho" },
     },
   ],
-  name: { en: "Safety on day one", pt: "Segurança no primeiro dia" },
+  name: { en: "NR-1: Safety on day one", pt: "NR-1: Segurança no primeiro dia" },
   needs: [
     {
       id: "risks",
@@ -153,7 +167,7 @@ export const brSafetyBasics: Requirement = {
     keeps: [{ kind: "silent", read: [NR_1.id] }],
   },
   subject: "safetyBasics",
-  texts: [NR_1, NR_23, SAMU],
+  texts: [NR_1, NR_23, NR_9, SAMU, ...NR_COST_TEXTS],
   who: {
     from: [source("1.4.4")],
     words: {

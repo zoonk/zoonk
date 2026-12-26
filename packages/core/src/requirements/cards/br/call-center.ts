@@ -1,5 +1,8 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import {
+  NR_COST,
+  NR_COST_TEXTS,
   NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_ASKS,
   NR_TRAINING_NEEDS,
@@ -7,7 +10,8 @@ import {
   NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
-import { NR_1, NR_17_CALL_CENTER } from "./texts";
+import { NR_17_CALL_CENTER } from "./texts/work-places";
+import { NR_1 } from "./texts/work-rules";
 
 const FIRST_TRAINING_MINUTES = 240;
 
@@ -74,7 +78,7 @@ export const brCallCenter: Requirement = {
   basis: "law",
   before: [NR_TECHNICAL_LEAD_FIRST],
   check: [NR_TRAINING_TEST],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: [source("7.1.2.1")], kind: "says", months: 6 }],
@@ -82,7 +86,7 @@ export const brCallCenter: Requirement = {
         { countedFrom: "firstDay", from: [source("7.1.2.1")], kind: "says", limits: [{ days: 0 }] },
       ],
       from: [source("2.1, 2.1.1.1, 7.1 e 7.1.1")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_17_CALL_CENTER, NR_1)],
       id: "them",
       lasts: [
         {
@@ -91,6 +95,7 @@ export const brCallCenter: Requirement = {
           minutes: FIRST_TRAINING_MINUTES,
           round: "first",
         },
+        silent(NR_17_CALL_CENTER),
       ],
       reaches: [{ does: ["callCenter"] }],
       starts: [
@@ -132,7 +137,7 @@ export const brCallCenter: Requirement = {
     },
     { covers: ["workstation"], title: { en: "Set up your desk", pt: "Ajuste o seu posto" } },
   ],
-  name: { en: "Health in the call center", pt: "Saúde na central de atendimento" },
+  name: { en: "NR-17: Health in the call center", pt: "NR-17: Saúde na central de atendimento" },
   needs: [
     {
       id: "equipment",
@@ -165,7 +170,7 @@ export const brCallCenter: Requirement = {
   places: [{ country: "BR" }],
   proof: NR_TRAINING_PROOF,
   subject: "callCenter",
-  texts: [NR_17_CALL_CENTER, NR_1],
+  texts: [NR_17_CALL_CENTER, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("2.1, 2.1.1.1, 7.1 e 7.1.1")],
     words: {

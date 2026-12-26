@@ -1,5 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
-import { ANPD_SECURITY_GUIDE, CERT_SCAMS, CERT_SIGN_IN, CMN_4893, LGPD } from "./texts";
+import { silent } from "../unsaid";
+import { ANPD_SECURITY_GUIDE, CERT_SCAMS, CERT_SIGN_IN, CMN_4893, LGPD } from "./texts/data";
 
 const guide = (article: string) => ({ article, text: ANPD_SECURITY_GUIDE.id });
 const scams = (article: string) => ({ article, text: CERT_SCAMS.id });
@@ -88,9 +89,21 @@ export const brPhishing: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "goodPractice",
-  before: [{ kind: "notRead" }],
+  before: [silent(ANPD_SECURITY_GUIDE)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [
+        { article: "art. 46", text: LGPD.id },
+        { article: "art. 52", text: LGPD.id },
+      ],
+      kind: "says",
+      words: {
+        en: "Nothing for not giving it. A company that doesn’t protect people’s data can be warned, or fined up to 2% of its sales.",
+        pt: "Nada por não dar o treinamento. A empresa que não protege os dados das pessoas pode levar advertência, ou multa de até 2% do faturamento.",
+      },
+    },
+  ],
   groups: [
     {
       again: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
@@ -100,12 +113,12 @@ export const brPhishing: Requirement = {
         { article: "art. 46", text: LGPD.id },
         { article: "art. 1º e art. 3º, VI, a", text: CMN_4893.id },
       ],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(ANPD_SECURITY_GUIDE)],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [ANPD_SECURITY_GUIDE.id] }],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(ANPD_SECURITY_GUIDE)],
       who: { en: "Everybody", pt: "Todo mundo" },
     },
   ],
@@ -153,8 +166,8 @@ export const brPhishing: Requirement = {
       { article: "art. 1º e art. 3º, VI, a", text: CMN_4893.id },
     ],
     words: {
-      en: "Data protection law asks every company to protect the personal data it keeps, without ordering this training. The data protection agency suggests it, to small companies too. Banks have a rule of their own that orders it.",
-      pt: "A LGPD pede que toda empresa proteja os dados pessoais que guarda, sem obrigar este treinamento. A ANPD sugere que ele aconteça, também nas empresas pequenas. Bancos têm uma norma própria, que obriga.",
+      en: "Data protection law asks every company to protect the personal data it keeps, without ordering this training. The data protection agency suggests it, to small companies too. Banks and other companies the Central Bank authorizes have a rule of their own that orders it.",
+      pt: "A LGPD pede que toda empresa proteja os dados pessoais que guarda, sem obrigar este treinamento. A ANPD sugere que ele aconteça, também nas empresas pequenas. Bancos e outras instituições autorizadas pelo Banco Central têm uma norma própria, que obriga.",
     },
   },
 };

@@ -1,5 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
-import { NR_1 } from "./texts";
+import { CLT } from "./texts/work-laws";
+import { NR_1, NR_28 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_1.id });
 
@@ -112,11 +113,46 @@ export const NR_TRAINING_STARTS = [
   },
 ] satisfies Requirement["groups"][number]["starts"];
 
-const NR_CERTIFICATE_WORDS = {
-  en: "A certificate for the person and a copy for the company: name and signature, content, hours, date, place, instructors, and the signature of who answers for the training. The test result stays with it, and the access records for 2 years after it expires. Note the training in the person’s employee file too.",
-  pt: "Um certificado para a pessoa e uma cópia para a empresa: nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento. Guarde junto o resultado do teste e, por 2 anos depois do vencimento, os registros de acesso. Anote o treinamento também nos documentos funcionais da pessoa.",
-};
+/** Every training an NR asks for ends in this one, whoever teaches it. */
+export const NR_CERTIFICATE = {
+  fields: [
+    "personName",
+    "personSignature",
+    "content",
+    "hours",
+    "date",
+    "place",
+    "instructors",
+    "instructorQualifications",
+    "technicalLeadSignature",
+  ],
+  from: [source("1.7.1.1"), source("1.7.3 e 1.7.4")],
+  kind: "says",
+  words: {
+    en: "A certificate for the person and a copy for the company, with name and signature, content, hours, date, place, who taught it and why they could, and the signature of who answers for the training. Note it in the person’s employee file too.",
+    pt: "Um certificado para a pessoa e uma cópia para a empresa, com nome e assinatura, conteúdo, carga horária, data, local, instrutores e a qualificação deles, e a assinatura do responsável técnico. Anote também na ficha da pessoa.",
+  },
+} satisfies Requirement["proof"]["keeps"][number];
 
+export const NR_COST = [
+  {
+    from: [
+      source("1.9.1"),
+      { article: "28.3.1 e Anexo I", text: NR_28.id },
+      { article: "art. 201", text: CLT.id },
+    ],
+    kind: "says",
+    words: {
+      en: "A labor inspector can fine the company. The fine depends on what’s missing and on how many people it employs.",
+      pt: "A fiscalização do trabalho pode multar a empresa. O valor depende do que falta e de quantas pessoas ela emprega.",
+    },
+  },
+] satisfies Requirement["cost"];
+
+/** Each card that takes these names them among its texts. */
+export const NR_COST_TEXTS = [NR_28, CLT];
+
+/** The proof of a training on a screen. The certificate itself is kept for as long as nobody says. */
 export const NR_TRAINING_PROOF = {
   keepFor: [
     {
@@ -129,25 +165,19 @@ export const NR_TRAINING_PROOF = {
       },
       years: 2,
     },
-    { kind: "notRead" },
+    { kind: "silent", read: [NR_1.id] },
   ],
   keeps: [
-    {
-      fields: [
-        "personName",
-        "personSignature",
-        "content",
-        "hours",
-        "date",
-        "place",
-        "instructors",
-        "technicalLeadSignature",
-      ],
-      from: [source("1.7.1.1")],
-      kind: "says",
-      words: NR_CERTIFICATE_WORDS,
-    },
+    NR_CERTIFICATE,
     { fields: ["reusedTraining"], from: [source("1.7.6.1 e 1.7.8")], kind: "says" },
-    { fields: ["testResult", "accessLog"], from: [source("Anexo II, 4.7")], kind: "says" },
+    {
+      fields: ["testResult", "accessLog"],
+      from: [source("Anexo II, 4.7")],
+      kind: "says",
+      words: {
+        en: "The test result, and who opened the course and when.",
+        pt: "O resultado do teste, e quem abriu o curso e quando.",
+      },
+    },
   ],
 } satisfies Requirement["proof"];

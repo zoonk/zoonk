@@ -1,12 +1,25 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { NR_26 } from "./new-texts";
+import { silent } from "../unsaid";
+import {
+  NR_CERTIFICATE,
+  NR_COST,
+  NR_COST_TEXTS,
+  NR_TECHNICAL_LEAD,
+  NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_STARTS,
+} from "./nr-training";
+import { NR_26 } from "./texts/work-places";
+import { NR_1 } from "./texts/work-rules";
+
+const source = (article: string) => ({ article, text: NR_26.id });
+const general = (article: string) => ({ article, text: NR_1.id });
 
 export const brChemicals: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [{ article: "26.5.2, a", text: NR_26.id }],
+      from: [source("26.5.2, a")],
       id: "labels",
       words: {
         en: "Reading the label and the safety data sheet",
@@ -15,7 +28,7 @@ export const brChemicals: LawWithoutCourse = describeLaw({
     },
     {
       by: "lesson",
-      from: [{ article: "26.5.2, b", text: NR_26.id }],
+      from: [source("26.5.2, b")],
       id: "dangers",
       words: {
         en: "What’s dangerous, how to use it safely and what to do in an emergency",
@@ -24,7 +37,7 @@ export const brChemicals: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      from: [{ article: "26.5.1", text: NR_26.id }],
+      from: [source("26.5.1")],
       id: "sheets",
       todo: { en: "Leave the data sheets within reach", pt: "Deixar as fichas de segurança à mão" },
       words: {
@@ -34,34 +47,51 @@ export const brChemicals: LawWithoutCourse = describeLaw({
     },
   ],
   asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  before: [NR_TECHNICAL_LEAD_FIRST],
+  cost: NR_COST,
   groups: [
     {
-      again: [{ kind: "silent", read: [NR_26.id] }],
-      first: [{ kind: "notRead" }],
-      from: [{ article: "26.5.2", text: NR_26.id }],
-      holds: [{ kind: "notRead" }],
+      again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], kind: "says", months: "companySets" }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [general("1.7.1.2.1")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [source("26.5.2")],
+      holds: [silent(NR_26, NR_1)],
       id: "them",
-      lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["chemicals", "cleansBuildings"] }],
-      starts: [{ kind: "notRead" }],
+      lasts: [silent(NR_26, NR_1)],
+      reaches: [{ does: ["chemicals"] }],
+      starts: NR_TRAINING_STARTS,
       who: { en: "Whoever uses chemicals", pt: "Quem usa produtos químicos" },
     },
   ],
   id: "br-chemicals",
   languages: ["pt"],
-  name: { en: "Chemicals at work", pt: "Produtos químicos no trabalho" },
-  online: [{ kind: "notRead" }],
+  name: { en: "NR-26: Chemicals at work", pt: "NR-26: Produtos químicos no trabalho" },
+  needs: [NR_TECHNICAL_LEAD],
+  online: [
+    {
+      from: [general("1.7.9")],
+      kind: "says",
+      words: {
+        en: "Yes, following NR-1’s rules for distance training.",
+        pt: "Sim, seguindo as regras da NR-1 para o ensino a distância.",
+      },
+    },
+  ],
   places: [{ country: "BR" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: { keepFor: [silent(NR_26, NR_1)], keeps: [NR_CERTIFICATE] },
   subject: "chemicals",
-  texts: [NR_26],
+  texts: [NR_26, NR_1, ...NR_COST_TEXTS],
   who: {
-    from: [{ article: "26.5.2", text: NR_26.id }],
+    from: [source("26.5.2"), source("26.4.2.4")],
     words: {
-      en: "Every company where somebody uses dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them: the label says so.",
-      pt: "Toda empresa onde alguém usa produtos perigosos. Produtos de limpeza fortes, tinta, cola e produtos de cabelo podem ser: o rótulo diz.",
+      en: "Every company where somebody uses chemicals. Strong cleaners, paint, glue and hair products can be among them. A cleaner registered with Anvisa may come without the danger label, and whoever uses it still has to be trained.",
+      pt: "Toda empresa em que alguém usa produtos químicos. Produto de limpeza forte, tinta, cola e produto de cabelo entram. Um produto de limpeza registrado na Anvisa pode vir sem o rótulo de perigo, e quem usa precisa do treinamento do mesmo jeito.",
     },
   },
 });

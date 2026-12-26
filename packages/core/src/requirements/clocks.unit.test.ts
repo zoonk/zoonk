@@ -63,7 +63,7 @@ describe("the hardest laws", () => {
 
     const ids = (inWorkplace: number, riskGrade: number) =>
       listGroups(card, {
-        counts: { inWorkplace },
+        counts: { company: inWorkplace, inWorkplace },
         is: { hasCipa: false, hasNr5Representative: false },
         place,
         riskGrade,
@@ -189,9 +189,13 @@ describe("a question somebody can’t answer", () => {
   });
 
   it("asks by itself for what goes with something somebody picked", () => {
-    const does = { ...only("restaurantOrBar"), alcohol: undefined, food: undefined };
+    const does = { ...only("cleansBuildings"), buildingWork: undefined, chemicals: undefined };
     const question = getNextLawQuestion({ does, place: { country: "BR", region: "SP" } });
 
-    expect(question).toMatchObject({ about: "more", kind: "does", options: ["food"] });
+    expect(question).toMatchObject({
+      about: "more",
+      kind: "does",
+      options: expect.arrayContaining(["buildingWork", "chemicals"]),
+    });
   });
 });

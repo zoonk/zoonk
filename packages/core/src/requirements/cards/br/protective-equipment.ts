@@ -1,5 +1,8 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import {
+  NR_COST,
+  NR_COST_TEXTS,
   NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_ASKS,
   NR_TRAINING_NEEDS,
@@ -7,7 +10,7 @@ import {
   NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
-import { NR_1, NR_6 } from "./texts";
+import { NR_1, NR_6 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_6.id });
 const general = (article: string) => ({ article, text: NR_1.id });
@@ -82,7 +85,7 @@ export const brProtectiveEquipment: Requirement = {
   basis: "law",
   before: [NR_TECHNICAL_LEAD_FIRST],
   check: [NR_TRAINING_TEST],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], kind: "says", months: "companySets" }],
@@ -92,12 +95,16 @@ export const brProtectiveEquipment: Requirement = {
           from: [source("6.7.2"), general("1.7.1.2.1")],
           kind: "says",
           limits: [{ days: 0 }],
+          words: {
+            en: "Information, when the equipment is handed out. Training, before using it.",
+            pt: "A informação, na entrega do equipamento. O treinamento, antes de usar.",
+          },
         },
       ],
       from: [source("6.2.1 e 6.7.2")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_6, NR_1)],
       id: "equipment-wearer",
-      lasts: [{ kind: "silent", read: [NR_6.id] }],
+      lasts: [silent(NR_6, NR_1)],
       reaches: [{ does: ["protectiveEquipment"] }],
       starts: NR_TRAINING_STARTS,
       who: { en: "Whoever wears it", pt: "Quem usa o equipamento" },
@@ -120,7 +127,7 @@ export const brProtectiveEquipment: Requirement = {
       title: { en: "Clean it, store it, swap it", pt: "Limpar, guardar e trocar" },
     },
   ],
-  name: { en: "Protective equipment", pt: "Equipamento de proteção" },
+  name: { en: "NR-6: Protective equipment", pt: "NR-6: Equipamento de proteção (EPI)" },
   needs: [
     {
       id: "equipment",
@@ -146,7 +153,7 @@ export const brProtectiveEquipment: Requirement = {
   places: [{ country: "BR" }],
   proof: NR_TRAINING_PROOF,
   subject: "protectiveEquipment",
-  texts: [NR_6, NR_1],
+  texts: [NR_6, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("6.2.1 e 6.7.2")],
     words: {

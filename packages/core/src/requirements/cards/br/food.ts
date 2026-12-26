@@ -1,16 +1,50 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
-import { RDC_216, RDC_52 } from "./texts";
+import { silent } from "../unsaid";
+import { SAO_PAULO_FOOD_ASKS, SAO_PAULO_FOOD_CHANGES } from "./food-sao-paulo";
+import { SAO_PAULO } from "./places";
+import {
+  CVS_3_NEXT,
+  CVS_5,
+  CVS_9,
+  LEI_6437,
+  RDC_216,
+  RDC_52,
+  SP_CITY_FOOD,
+} from "./texts/health-surveillance";
 
 const source = (article: string) => ({ article, text: RDC_216.id });
+const state = (article: string) => ({ article, text: CVS_5.id });
+const city = (article: string) => ({ article, text: SP_CITY_FOOD.id });
 
 const shared = {
   again: [{ from: [source("4.6.7 e 4.11.8")], kind: "says", months: "companySets" }],
-  first: [{ kind: "silent", read: [RDC_216.id] }],
+  first: [
+    {
+      countedFrom: "firstDay",
+      for: { places: [SAO_PAULO] },
+      from: [state("art. 19")],
+      kind: "says",
+      limits: [{ days: 0 }],
+      words: { en: "In São Paulo, on hiring.", pt: "Em São Paulo, na admissão." },
+    },
+    silent(RDC_216),
+  ],
   from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
-  holds: [{ kind: "notRead" }],
+  holds: [silent(RDC_216)],
   lasts: [{ from: [source("4.11.8")], kind: "says", minutes: "companySets" }],
-  reaches: [{ does: ["food"] }],
-  starts: [{ kind: "notRead" }],
+  reaches: [{ does: ["food", "restaurantOrBar"] }],
+  starts: [
+    {
+      for: { places: [SAO_PAULO] },
+      from: [state("art. 19")],
+      kind: "says",
+      words: {
+        en: "In São Paulo, whenever it’s needed",
+        pt: "Em São Paulo, sempre que for preciso",
+      },
+    },
+    silent(RDC_216),
+  ],
 } satisfies Partial<LawGroup>;
 
 export const brFood: Requirement = {
@@ -95,23 +129,35 @@ export const brFood: Requirement = {
         pt: "O dono ou alguém treinado, responsável pela manipulação",
       },
     },
+    ...SAO_PAULO_FOOD_ASKS,
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(RDC_216)],
+  changes: SAO_PAULO_FOOD_CHANGES,
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [source("art. 6º"), { article: "art. 2º", text: LEI_6437.id }],
+      kind: "says",
+      words: {
+        en: "Health inspectors can warn the company, fine it or close part or all of it.",
+        pt: "A vigilância sanitária pode advertir, multar ou interditar parte ou todo o lugar.",
+      },
+    },
+  ],
   groups: [
     {
       ...shared,
       id: "handlers",
       who: {
-        en: "Whoever handles food, cleans the kitchen or is in charge",
-        pt: "Quem manipula alimentos, limpa a cozinha ou é responsável por ela",
+        en: "Whoever makes, serves or touches food",
+        pt: "Quem prepara, serve ou mexe com os alimentos",
       },
     },
     {
       ...shared,
+      from: [source("4.12.2")],
       id: "in-charge",
       who: {
         en: "Whoever is in charge of the food",
@@ -120,6 +166,7 @@ export const brFood: Requirement = {
     },
     {
       ...shared,
+      from: [source("4.2.1 a 4.2.7")],
       id: "cleaners",
       who: { en: "Whoever cleans the kitchen", pt: "Quem limpa a cozinha" },
     },
@@ -173,8 +220,8 @@ export const brFood: Requirement = {
       from: [source("art. 2º")],
       kind: "says",
       words: {
-        en: "The rule doesn’t say. States and cities can ask for more, so check with your local health inspector.",
-        pt: "A norma não diz. Estados e municípios podem pedir mais, então confira com a vigilância sanitária da sua cidade.",
+        en: "The national rule doesn’t say. States and cities can ask for more, so check with your local health inspector.",
+        pt: "A norma nacional não diz. Estados e municípios podem pedir mais, então confira com a vigilância sanitária da sua cidade.",
       },
     },
   ],
@@ -184,22 +231,32 @@ export const brFood: Requirement = {
     keeps: [
       {
         fields: ["personName", "content", "hours"],
+        for: { places: [SAO_PAULO] },
+        from: [state("art. 19"), city("17.2, VII")],
+        kind: "says",
+      },
+      {
+        fields: ["personName", "content", "hours"],
         from: [source("4.6.7, 4.11.8 e 4.12.2")],
         kind: "says",
         words: {
-          en: "Documents that show the training, and a file with the name of everybody who took part. The rule doesn’t say for how long.",
-          pt: "Documentos que comprovem o treinamento e um arquivo com o nome de quem participou. A norma não diz por quanto tempo.",
+          en: "Documents that show the training, and a file with the name of everybody who took part.",
+          pt: "Documentos que comprovem o treinamento e um arquivo com o nome de quem participou.",
         },
       },
     ],
   },
   subject: "food",
-  texts: [RDC_216, RDC_52],
+  texts: [RDC_216, RDC_52, LEI_6437, CVS_5, SP_CITY_FOOD, CVS_3_NEXT, CVS_9],
   who: {
-    from: [source("2.10, 4.2.1, 4.6.7 e 4.12.2"), { article: "art. 2º", text: RDC_52.id }],
+    from: [
+      source("2.10, 4.2.1, 4.6.7 e 4.12.2"),
+      { article: "art. 2º", text: RDC_52.id },
+      city("15.37 e 15.38"),
+    ],
     words: {
-      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. Food factories follow other rules.",
-      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Indústrias de alimentos seguem outras regras.",
+      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
+      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
     },
   },
 };

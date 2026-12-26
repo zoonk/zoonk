@@ -2,19 +2,27 @@ import { brAiAtWork } from "./cards/br/ai-at-work";
 import { brCallCenter } from "./cards/br/call-center";
 import { brCheckout } from "./cards/br/checkout";
 import { brChemicals } from "./cards/br/chemicals";
+import { brChildProtection } from "./cards/br/child-protection";
 import { brChildrensFirstAid } from "./cards/br/childrens-first-aid";
 import { brCipa } from "./cards/br/cipa";
+import { brConfinedSpaces } from "./cards/br/confined-spaces";
 import { brConstruction } from "./cards/br/construction";
 import { brCorruption } from "./cards/br/corruption";
+import { brDangerousGoods } from "./cards/br/dangerous-goods";
 import { brElectricity } from "./cards/br/electricity";
+import { brEqualPay } from "./cards/br/equal-pay";
 import { brFire } from "./cards/br/fire";
 import { brFood } from "./cards/br/food";
 import { brForklifts } from "./cards/br/forklifts";
 import { brFuel } from "./cards/br/fuel";
 import { brHarassment } from "./cards/br/harassment";
 import { brHealthServices } from "./cards/br/health-services";
+import { brHeat } from "./cards/br/heat";
 import { brHeights } from "./cards/br/heights";
+import { brLifting } from "./cards/br/lifting";
 import { brMachines } from "./cards/br/machines";
+import { brMoneyLaundering } from "./cards/br/money-laundering";
+import { brMotorcycleCouriers } from "./cards/br/motorcycle-couriers";
 import { brPersonalData } from "./cards/br/personal-data";
 import { brPhishing } from "./cards/br/phishing";
 import { brPreventiveHealth } from "./cards/br/preventive-health";
@@ -170,6 +178,14 @@ const lawsWithoutCourse: readonly LawWithoutCourse[] = [
   brFuel,
   brHealthServices,
   brWomenAtRisk,
+  brChildProtection,
+  brConfinedSpaces,
+  brDangerousGoods,
+  brEqualPay,
+  brHeat,
+  brLifting,
+  brMoneyLaundering,
+  brMotorcycleCouriers,
   euChemicals,
   euFirstAid,
   euFood,

@@ -1,6 +1,15 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
-import { NR_TECHNICAL_LEAD, NR_TECHNICAL_LEAD_FIRST, NR_TRAINING_STARTS } from "./nr-training";
-import { NR_1, NR_11, NR_12 } from "./texts";
+import { silent } from "../unsaid";
+import {
+  NR_CERTIFICATE,
+  NR_COST,
+  NR_COST_TEXTS,
+  NR_TECHNICAL_LEAD,
+  NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_STARTS,
+} from "./nr-training";
+import { NR_11, NR_12 } from "./texts/risky-work";
+import { NR_1 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_11.id });
 const machines = (article: string) => ({ article, text: NR_12.id });
@@ -60,7 +69,7 @@ export const brForklifts: LawWithoutCourse = {
   basis: "law",
   before: [NR_TECHNICAL_LEAD_FIRST],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], kind: "says", months: "companySets" }],
@@ -73,17 +82,27 @@ export const brForklifts: LawWithoutCourse = {
         },
       ],
       from: [source("11.1.5 e 11.1.6"), machines("12.16.1 e 12.16.2")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_11, NR_12, NR_1)],
       id: "forklift-driver",
       lasts: [{ from: [machines("12.16.3, c")], kind: "says", minutes: "companySets" }],
       reaches: [{ does: ["forklifts"] }],
-      starts: NR_TRAINING_STARTS,
+      starts: [
+        {
+          from: [machines("12.16.8")],
+          kind: "says",
+          words: {
+            en: "When the place, the machine or the way of working changes and brings new risks",
+            pt: "Quando o local, a máquina ou o jeito de trabalhar muda e traz novos riscos",
+          },
+        },
+        ...NR_TRAINING_STARTS.slice(1),
+      ],
       who: { en: "Whoever drives one", pt: "Quem opera uma" },
     },
   ],
   id: "br-forklifts",
   languages: ["pt"],
-  name: { en: "Forklifts", pt: "Empilhadeiras" },
+  name: { en: "NR-11: Forklifts", pt: "NR-11: Empilhadeiras" },
   needs: [NR_TECHNICAL_LEAD],
   notice: [],
   offeredIn: [],
@@ -99,35 +118,22 @@ export const brForklifts: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: [{ kind: "notRead" }],
+    keepFor: [silent(NR_11, NR_12, NR_1)],
     keeps: [
-      {
-        fields: [
-          "personName",
-          "personSignature",
-          "content",
-          "hours",
-          "date",
-          "place",
-          "instructors",
-          "technicalLeadSignature",
-        ],
-        from: [general("1.7.1.1")],
-        kind: "says",
-        words: {
-          en: "The certificate or the attendance list, the course material, the instructors’ resumes and each person’s test. The labor inspector can ask for all of it.",
-          pt: "O certificado ou a lista de presença, o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização pode pedir tudo isso.",
-        },
-      },
+      NR_CERTIFICATE,
       {
         fields: ["attendanceList", "courseMaterial", "instructorResume", "testResult"],
         from: [machines("12.16.5")],
         kind: "says",
+        words: {
+          en: "The course material, the instructors’ resumes and each person’s test too. The labor inspector can ask for them.",
+          pt: "Também o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização pode pedir.",
+        },
       },
     ],
   },
   subject: "forklifts",
-  texts: [NR_11, NR_12, NR_1],
+  texts: [NR_11, NR_12, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("11.1.5 e 11.1.6"), machines("12.16.1 e 12.16.2")],
     words: {

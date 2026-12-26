@@ -1,6 +1,15 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
-import { NR_TECHNICAL_LEAD, NR_TECHNICAL_LEAD_FIRST, NR_TRAINING_STARTS } from "./nr-training";
-import { NR_1, NR_12 } from "./texts";
+import { silent } from "../unsaid";
+import {
+  NR_CERTIFICATE,
+  NR_COST,
+  NR_COST_TEXTS,
+  NR_TECHNICAL_LEAD,
+  NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_STARTS,
+} from "./nr-training";
+import { NR_12 } from "./texts/risky-work";
+import { NR_1 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_12.id });
 const general = (article: string) => ({ article, text: NR_1.id });
@@ -140,7 +149,7 @@ export const brMachines: LawWithoutCourse = {
       },
     },
   ],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: [general("1.7.1.2 e 1.7.1.2.2")], kind: "says", months: "companySets" }],
@@ -153,7 +162,7 @@ export const brMachines: LawWithoutCourse = {
         },
       ],
       from: [source("12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11"), source("Anexo II, 1.1")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_12, NR_1)],
       id: "them",
       lasts: [{ from: [source("12.16.3, c")], kind: "says", minutes: "companySets" }],
       reaches: [{ does: ["machines"] }],
@@ -176,7 +185,7 @@ export const brMachines: LawWithoutCourse = {
   ],
   id: "br-machines",
   languages: ["pt"],
-  name: { en: "Machines", pt: "Máquinas" },
+  name: { en: "NR-12: Machines", pt: "NR-12: Máquinas" },
   needs: [
     {
       id: "machines",
@@ -201,35 +210,22 @@ export const brMachines: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: [{ kind: "notRead" }],
+    keepFor: [silent(NR_12, NR_1)],
     keeps: [
-      {
-        fields: [
-          "personName",
-          "personSignature",
-          "content",
-          "hours",
-          "date",
-          "place",
-          "instructors",
-          "technicalLeadSignature",
-        ],
-        from: [general("1.7.1.1")],
-        kind: "says",
-        words: {
-          en: "The certificate or the attendance list, the course material, the instructors’ resumes and each person’s test. The labor inspector can ask for all of it. With few exceptions, it’s only good at the company that gave it.",
-          pt: "O certificado ou a lista de presença, o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização do trabalho pode pedir tudo isso. Com poucas exceções, só vale na empresa que deu o treinamento.",
-        },
-      },
+      NR_CERTIFICATE,
       {
         fields: ["attendanceList", "courseMaterial", "instructorResume", "testResult"],
         from: [source("12.16.5 e 12.16.6")],
         kind: "says",
+        words: {
+          en: "The course material, the instructors’ resumes and each person’s test too. The labor inspector can ask for them. With few exceptions, the training is only good at the company that gave it.",
+          pt: "Também o material do curso, o currículo dos instrutores e a avaliação de cada pessoa. A fiscalização pode pedir. Com poucas exceções, o treinamento só vale na empresa que deu.",
+        },
       },
     ],
   },
   subject: "machines",
-  texts: [NR_12, NR_1],
+  texts: [NR_12, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11"), source("Anexo II, 1.1")],
     words: {

@@ -1,5 +1,8 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import {
+  NR_COST,
+  NR_COST_TEXTS,
   NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_ASKS,
   NR_TRAINING_NEEDS,
@@ -7,7 +10,8 @@ import {
   NR_TRAINING_STARTS,
   NR_TRAINING_TEST,
 } from "./nr-training";
-import { NR_1, NR_17_CHECKOUT } from "./texts";
+import { NR_17_CHECKOUT } from "./texts/work-places";
+import { NR_1 } from "./texts/work-rules";
 
 const TRAINING_MINUTES = 120;
 
@@ -93,7 +97,7 @@ export const brCheckout: Requirement = {
   basis: "law",
   before: [NR_TECHNICAL_LEAD_FIRST],
   check: [NR_TRAINING_TEST],
-  cost: [{ kind: "notRead" }],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: [source("7.2.1")], kind: "says", months: 12 }],
@@ -101,7 +105,7 @@ export const brCheckout: Requirement = {
         { countedFrom: "firstDay", from: [source("7.2.1")], kind: "says", limits: [{ days: 30 }] },
       ],
       from: [source("2.1 e 7.1")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_17_CHECKOUT, NR_1)],
       id: "checkout-operator",
       lasts: [{ from: [source("7.2.1")], kind: "says", minutes: TRAINING_MINUTES }],
       reaches: [{ does: ["selfServiceStore"] }],
@@ -127,7 +131,7 @@ export const brCheckout: Requirement = {
     },
     { covers: ["psychosocial"], title: { en: "Respect at the checkout", pt: "Respeito no caixa" } },
   ],
-  name: { en: "Health at the checkout", pt: "Saúde no caixa do supermercado" },
+  name: { en: "NR-17: Health at the checkout", pt: "NR-17: Saúde no caixa do supermercado" },
   needs: [
     {
       id: "equipment",
@@ -160,7 +164,7 @@ export const brCheckout: Requirement = {
   places: [{ country: "BR" }],
   proof: NR_TRAINING_PROOF,
   subject: "checkout",
-  texts: [NR_17_CHECKOUT, NR_1],
+  texts: [NR_17_CHECKOUT, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("2.1 e 7.1")],
     words: {

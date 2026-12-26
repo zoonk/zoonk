@@ -1,51 +1,91 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { LEI_13722 } from "./new-texts";
+import { silent } from "../unsaid";
+import { LEI_13722 } from "./texts/people-protection";
+
+const source = (article: string) => ({ article, text: LEI_13722.id });
 
 export const brChildrensFirstAid: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "person",
-      from: [{ article: "art. 1º e 2º", text: LEI_13722.id }],
+      from: [source("art. 2º")],
       id: "course",
       who: { en: "A qualified professional", pt: "Um profissional habilitado" },
       words: {
-        en: "What to do in an accident until help comes",
-        pt: "O que fazer num acidente até a ajuda chegar",
+        en: "What to do in an accident until medical help comes, for the age of the children there",
+        pt: "O que fazer num acidente até o socorro médico chegar, para a idade das crianças dali",
       },
+    },
+    {
+      by: "company",
+      from: [source("art. 3º")],
+      id: "posted",
+      todo: { en: "Hang the certificate and the names", pt: "Pendurar o certificado e os nomes" },
+      words: {
+        en: "In a school: the certificate and the names of who was trained, where everybody sees them",
+        pt: "Na escola: o certificado e o nome de quem fez o curso, em lugar visível",
+      },
+    },
+    {
+      by: "company",
+      from: [source("art. 2º, § 2º")],
+      id: "kit",
+      todo: { en: "Have a first aid kit", pt: "Ter um kit de primeiros socorros" },
+      words: { en: "A first aid kit", pt: "Um kit de primeiros socorros" },
     },
   ],
   asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  before: [silent(LEI_13722)],
+  cost: [
+    {
+      from: [source("art. 4º")],
+      kind: "says",
+      words: {
+        en: "A notice, then a fine, doubled the second time. After that, a private school can lose its license.",
+        pt: "Notificação e depois multa, em dobro se repetir. Se continuar, a escola particular pode perder o alvará.",
+      },
+    },
+  ],
   groups: [
     {
-      again: [
-        { from: [{ article: "art. 1º, § 1º", text: LEI_13722.id }], kind: "says", months: 12 },
-      ],
-      first: [{ kind: "notRead" }],
-      from: [{ article: "art. 1º", text: LEI_13722.id }],
-      holds: [{ kind: "notRead" }],
+      again: [{ from: [source("art. 1º, § 1º")], kind: "says", months: 12 }],
+      first: [silent(LEI_13722)],
+      from: [source("art. 1º"), source("art. 1º, § 1º")],
+      holds: [silent(LEI_13722)],
       id: "them",
-      lasts: [{ kind: "notRead" }],
+      lasts: [silent(LEI_13722)],
       reaches: [{ does: ["children"] }],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(LEI_13722)],
       who: { en: "Part of the teachers and staff", pt: "Parte dos professores e funcionários" },
     },
   ],
   id: "br-childrens-first-aid",
   languages: ["pt"],
-  name: { en: "First aid in schools", pt: "Primeiros socorros em escolas" },
-  online: [{ kind: "notRead" }],
+  name: { en: "Lei Lucas: First aid in schools", pt: "Lei Lucas: Primeiros socorros em escolas" },
+  online: [silent(LEI_13722)],
   places: [{ country: "BR" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: {
+    keepFor: [silent(LEI_13722)],
+    keeps: [
+      {
+        fields: ["personName"],
+        from: [source("art. 3º")],
+        kind: "says",
+        words: {
+          en: "In a school, the certificate and the names on the wall.",
+          pt: "Na escola, o certificado e os nomes na parede.",
+        },
+      },
+    ],
+  },
   subject: "childrensFirstAid",
   texts: [LEI_13722],
   who: {
-    from: [{ article: "art. 1º", text: LEI_13722.id }],
+    from: [source("art. 1º"), source("art. 1º, § 2º")],
     words: {
-      en: "Schools and places where children play. The law says the number of people depends on how many children and staff there are.",
-      pt: "Escolas e espaços de recreação infantil. A lei diz que a quantidade de pessoas depende de quantas crianças e funcionários há.",
+      en: "Schools and private places where children play. How many people depends on how many staff and children there are, and a regulation sets it. We haven’t read that one.",
+      pt: "Escolas e espaços particulares de recreação infantil. A quantidade de pessoas depende de quantos funcionários e crianças há, e quem define é um regulamento, que não lemos.",
     },
   },
 });

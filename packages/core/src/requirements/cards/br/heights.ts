@@ -1,9 +1,17 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
-import { NR_TECHNICAL_LEAD, NR_TECHNICAL_LEAD_FIRST, NR_TRAINING_STARTS } from "./nr-training";
-import { NR_1, NR_35 } from "./texts";
+import { silent } from "../unsaid";
+import {
+  NR_CERTIFICATE,
+  NR_COST,
+  NR_COST_TEXTS,
+  NR_TECHNICAL_LEAD,
+  NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_STARTS,
+} from "./nr-training";
+import { NR_35, ORDINANCE_1259 } from "./texts/risky-work";
+import { NR_1 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_35.id });
-const general = (article: string) => ({ article, text: NR_1.id });
 
 const TEACHER = {
   en: "An instructor who can show they know the subject, with a safety professional answering for the training",
@@ -69,8 +77,32 @@ export const brHeights: LawWithoutCourse = {
   asksMore: { kind: "notRead" },
   basis: "law",
   before: [NR_TECHNICAL_LEAD_FIRST],
-  check: [],
-  cost: [{ kind: "notRead" }],
+  changes: [
+    {
+      from: [{ article: "art. 8º", text: ORDINANCE_1259.id }, source("35.4.5")],
+      inLessons: false,
+      means: {
+        en: "Whoever took the first NR-35 training on a screen has to take it again in person, or make up the missing hours, until this day.",
+        pt: "Quem fez o treinamento inicial da NR-35 a distância precisa refazer presencialmente, ou completar as horas que faltam, até este dia.",
+      },
+      since: "2027-07-16",
+      words: {
+        en: "July 16, 2027: last day to take NR-35 again in person",
+        pt: "16 de julho de 2027: último dia para refazer a NR-35 presencialmente",
+      },
+    },
+  ],
+  check: [
+    {
+      from: [source("35.4.2")],
+      mark: null,
+      words: {
+        en: "The person has to pass before working up high.",
+        pt: "A pessoa precisa ser aprovada antes de trabalhar em altura.",
+      },
+    },
+  ],
+  cost: NR_COST,
   groups: [
     {
       again: [{ from: [source("35.4.2.2")], kind: "says", months: 24 }],
@@ -78,7 +110,7 @@ export const brHeights: LawWithoutCourse = {
         { countedFrom: "newRole", from: [source("35.4.2.1")], kind: "says", limits: [{ days: 0 }] },
       ],
       from: [source("35.2.1 e 35.4.1")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(NR_35, NR_1)],
       id: "height-worker",
       lasts: [{ from: [source("35.4.2.1 e 35.4.2.2")], kind: "says", minutes: 480 }],
       reaches: [{ does: ["heightsOver2Meters"] }],
@@ -91,7 +123,7 @@ export const brHeights: LawWithoutCourse = {
   ],
   id: "br-heights",
   languages: ["pt"],
-  name: { en: "Working at height", pt: "Trabalho em altura" },
+  name: { en: "NR-35: Working at height", pt: "NR-35: Trabalho em altura" },
   needs: [NR_TECHNICAL_LEAD],
   notice: [],
   offeredIn: [],
@@ -100,37 +132,15 @@ export const brHeights: LawWithoutCourse = {
       from: [source("35.4.5")],
       kind: "says",
       words: {
-        en: "No. Since July 2026 the rule wants all of it in person.",
-        pt: "Não. Desde julho de 2026, a norma exige que ele seja todo presencial.",
+        en: "No. The rule wants all of it in person.",
+        pt: "Não. A norma exige que ele seja todo presencial.",
       },
     },
   ],
   places: [{ country: "BR" }],
-  proof: {
-    keepFor: [{ kind: "notRead" }],
-    keeps: [
-      {
-        fields: [
-          "personName",
-          "personSignature",
-          "content",
-          "hours",
-          "date",
-          "place",
-          "instructors",
-          "technicalLeadSignature",
-        ],
-        from: [general("1.7.1.1")],
-        kind: "says",
-        words: {
-          en: "A certificate with name and signature, content, hours, date, place, instructors, and the signature of who answers for the training.",
-          pt: "Um certificado com nome e assinatura, conteúdo, horas, data, local, instrutores e a assinatura de quem responde pelo treinamento.",
-        },
-      },
-    ],
-  },
+  proof: { keepFor: [silent(NR_35, NR_1)], keeps: [NR_CERTIFICATE] },
   subject: "heights",
-  texts: [NR_35, NR_1],
+  texts: [NR_35, NR_1, ORDINANCE_1259, ...NR_COST_TEXTS],
   who: {
     from: [source("35.2.1 e 35.4.1")],
     words: {

@@ -1,6 +1,14 @@
 import { type Requirement } from "../../requirement-contract";
-import { CGU_REPORTING, LEI_13608, PENAL_CODE } from "./lesson-texts";
-import { DECRETO_10889, DECRETO_11129, LEI_12846, LEI_14133 } from "./texts";
+import { silent } from "../unsaid";
+import {
+  CGU_REPORTING,
+  DECRETO_10889,
+  DECRETO_11129,
+  LEI_12846,
+  LEI_13608,
+  LEI_14133,
+} from "./texts/integrity";
+import { PENAL_CODE } from "./texts/work-laws";
 
 const decree = (article: string) => ({ article, text: DECRETO_11129.id });
 const law = (article: string) => ({ article, text: LEI_12846.id });
@@ -85,9 +93,18 @@ export const brCorruption: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "defense",
-  before: [{ kind: "notRead" }],
+  before: [silent(DECRETO_11129)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [decree("art. 23, V")],
+      kind: "says",
+      words: {
+        en: "Nothing for not giving it. A company punished for corruption without a program like this misses a discount on the fine, of up to 5% of the sales the fine is worked out from.",
+        pt: "Nada por não dar o treinamento. Uma empresa punida por corrupção sem um programa assim perde um desconto na multa, de até 5% do faturamento usado no cálculo.",
+      },
+    },
+  ],
   groups: [
     {
       again: [{ from: [TRAINING], kind: "says", months: "companySets" }],
@@ -97,12 +114,12 @@ export const brCorruption: Requirement = {
         law("art. 7º, VIII"),
         { article: "art. 6º, XXII, art. 25, § 4º, e art. 182", text: LEI_14133.id },
       ],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(DECRETO_11129)],
       id: "everybody",
       isEveryone: true,
       lasts: [{ kind: "silent", read: [DECRETO_11129.id] }],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(DECRETO_11129)],
       who: { en: "Everybody, directors included", pt: "Todo mundo, a diretoria também" },
     },
   ],
@@ -159,8 +176,8 @@ export const brCorruption: Requirement = {
       { article: "art. 6º, XXII, art. 25, § 4º, e art. 182", text: LEI_14133.id },
     ],
     words: {
-      en: "This decree orders no company to give it. When one is punished for corruption, a program like this, already in use, can lower the fine, and regular training is one of the things that’s judged. Whoever wins one of the largest public contracts has to have a program.",
-      pt: "Este decreto não obriga nenhuma empresa. Quando uma é punida por corrupção, um programa assim, já em uso, pode diminuir a multa, e o treinamento periódico é um dos pontos avaliados. Quem ganha um contrato público de grande vulto, os de maior valor, precisa ter um programa.",
+      en: "This decree orders no company to give it. When one is punished for corruption, a program like this, already in use, can lower the fine, and regular training is one of the things that’s judged. Whoever wins one of the largest public contracts, above R$ 200 million adjusted every year, has to have a program within 6 months.",
+      pt: "Este decreto não obriga nenhuma empresa. Quando uma é punida por corrupção, um programa assim, já em uso, pode diminuir a multa, e o treinamento periódico é um dos pontos avaliados. Quem ganha um contrato público de grande vulto, acima de R$ 200 milhões corrigidos todo ano, precisa ter um programa em até 6 meses.",
     },
   },
 };

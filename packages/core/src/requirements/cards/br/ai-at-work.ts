@@ -1,5 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
-import { CERT_AI, LGPD } from "./texts";
+import { silent } from "../unsaid";
+import { CERT_AI, LGPD } from "./texts/data";
 
 const leaflet = (article: string) => ({ article, text: CERT_AI.id });
 
@@ -67,9 +68,9 @@ export const brAiAtWork: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "goodPractice",
-  before: [{ kind: "notRead" }],
+  before: [silent(CERT_AI)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [silent(CERT_AI)],
   groups: [
     {
       again: [{ kind: "silent", read: [CERT_AI.id] }],
@@ -78,11 +79,11 @@ export const brAiAtWork: Requirement = {
         leaflet("Respeite as regras da empresa para uso de IA"),
         { article: "art. 1º e 6º", text: LGPD.id },
       ],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(CERT_AI)],
       id: "them",
       lasts: [{ kind: "silent", read: [CERT_AI.id] }],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(CERT_AI)],
       who: { en: "Whoever uses AI at work", pt: "Quem usa IA no trabalho" },
     },
   ],
