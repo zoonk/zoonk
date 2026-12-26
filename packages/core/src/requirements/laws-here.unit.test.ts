@@ -101,7 +101,8 @@ describe(asksRegion, () => {
     expect(asksRegion({ country: "US" })).toBe(true);
     expect(asksRegion({ country: "GB" })).toBe(true);
     expect(asksRegion(NEW_YORK)).toBe(false);
-    expect(asksRegion({ country: "BR" })).toBe(false);
+    expect(asksRegion({ country: "BR" })).toBe(true);
+    expect(asksRegion({ country: "PT" })).toBe(false);
   });
 });
 

@@ -45,7 +45,7 @@ const BRAZIL: Laws = {
   done: ["conduct-rules", "reporting"],
   main: "br-harassment",
   ordered: ["br-harassment", "br-safety-basics", "br-personal-data"],
-  place: { country: "BR" },
+  place: { country: "BR", region: "PR" },
   taken: ["br-harassment", "br-safety-basics"],
   usual: ["br-phishing", "br-ai-at-work", "br-corruption"],
 };

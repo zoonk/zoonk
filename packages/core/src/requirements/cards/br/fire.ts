@@ -102,8 +102,8 @@ export const brFire: LawWithoutCourse = describeLaw({
           kind: "says",
           months: "inWords",
           words: {
-            en: "In São Paulo, from time to time: the decree doesn’t say how often.",
-            pt: "Em São Paulo, periodicamente: o decreto não diz de quanto em quanto tempo.",
+            en: "From time to time: the decree doesn’t say how often.",
+            pt: "Periodicamente: o decreto não diz de quanto em quanto tempo.",
           },
         },
         silent(NR_23),
@@ -154,6 +154,15 @@ export const brFire: LawWithoutCourse = describeLaw({
     },
   ],
   id: "br-fire",
+  inPlace: [
+    {
+      place: SAO_PAULO,
+      who: {
+        en: "Every company. Most buildings over 750 m² or 12 meters tall need a trained fire brigade, and so do smaller places where the public gathers, such as a restaurant or a theater, for more than 250 people. A hospital or a place where people live in care needs one at any size.",
+        pt: "Toda empresa. A maioria dos prédios com mais de 750 m² ou 12 metros de altura precisa de uma brigada treinada, e também os lugares menores que reúnem público, como restaurante ou teatro, para mais de 250 pessoas. Hospital e casa de cuidados precisam em qualquer tamanho.",
+      },
+    },
+  ],
   languages: ["pt"],
   name: {
     en: "NR-23: Fire, what everybody has to know",
@@ -193,8 +202,8 @@ export const brFire: LawWithoutCourse = describeLaw({
   who: {
     from: [...INFORM, { article: "23.3.1", text: NR_23.id }, saoPaulo("tabela 5"), brigade("2.1")],
     words: {
-      en: "Every company. Each state’s fire department can also ask for a trained brigade. In São Paulo, that’s most buildings over 750 m² or 12 meters tall, and smaller places where the public gathers, such as a restaurant or a theater, for more than 250 people. A hospital or a place where people live in care needs one at any size. We haven’t read the other states’ rules.",
-      pt: "Toda empresa. O Corpo de Bombeiros de cada estado também pode pedir uma brigada treinada. Em São Paulo, é o caso da maioria dos prédios com mais de 750 m² ou 12 metros de altura, e dos lugares menores que reúnem público, como restaurante ou teatro, para mais de 250 pessoas. Hospital e casa de cuidados precisam em qualquer tamanho. Não lemos as regras dos outros estados.",
+      en: "Every company. Your state’s fire department can also ask for a trained brigade, and we haven’t read its rules.",
+      pt: "Toda empresa. O Corpo de Bombeiros do seu estado também pode pedir uma brigada treinada, e não lemos as regras dele.",
     },
   },
 });

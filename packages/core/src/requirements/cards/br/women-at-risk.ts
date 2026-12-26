@@ -114,8 +114,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       who: {
-        en: "In São Paulo, everybody who works at a bar, restaurant, nightclub or event",
-        pt: "Em São Paulo, todo mundo que trabalha em bar, restaurante, casa noturna ou evento",
+        en: "Everybody who works at a bar, restaurant, nightclub or event",
+        pt: "Todo mundo que trabalha em bar, restaurante, casa noturna ou evento",
       },
     },
     {
@@ -132,8 +132,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
         },
       ],
       who: {
-        en: "In São Paulo, who helps the woman: at least one person at every hour",
-        pt: "Em São Paulo, quem ajuda a mulher: pelo menos uma pessoa em cada horário",
+        en: "Who helps the woman: at least one person at every hour",
+        pt: "Quem ajuda a mulher: pelo menos uma pessoa em cada horário",
       },
     },
     {
@@ -151,6 +151,15 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
     },
   ],
   id: "br-women-at-risk",
+  inPlace: [
+    {
+      place: SAO_PAULO,
+      who: {
+        en: "Bars, restaurants, nightclubs, event venues and organizers, and the like. A bakery with tables may be one: the law says “similar activity” and doesn’t explain it. Nightclubs, indoor music shows and other shows that sell alcohol follow a national law too.",
+        pt: "Bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. Padaria com mesas pode entrar: a lei fala em “atividade similar” e não explica. Casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica seguem também uma lei nacional.",
+      },
+    },
+  ],
   languages: ["pt"],
   name: {
     en: "Women at risk in bars and nightclubs",
@@ -189,8 +198,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. A bakery with tables may be one: the law says “similar activity” and doesn’t explain it. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol. Other states can have laws of their own, and we haven’t read them.",
-      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. Padaria com mesas pode entrar: a lei fala em “atividade similar” e não explica. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica. Outros estados podem ter leis próprias, e não lemos essas leis.",
+      en: "Nightclubs, indoor music shows and other shows that sell alcohol. Your state can have a law of its own, for bars and restaurants too, and we haven’t read it.",
+      pt: "Casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica. Seu estado pode ter uma lei própria, também para bares e restaurantes, e não lemos essa lei.",
     },
   },
   work: ["nightlife", "restaurantOrBar"],

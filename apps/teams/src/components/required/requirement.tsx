@@ -4,6 +4,7 @@ import { LawLeavesOut } from "@/components/laws/law-leaves-out";
 import { readWords } from "@/lib/read-words";
 import { getRequirementPath } from "@/lib/required-paths";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
+import { asksStateFor } from "@zoonk/core/requirements/law-views";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
@@ -22,6 +23,7 @@ import { GiveLaw } from "./give-law";
 import { LawChangeRow } from "./law-change-row";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
+import { AskState } from "./law-picks";
 import { LawSchedule } from "./law-schedule";
 import { LooseRecords } from "./loose-records";
 import { MissingPeople } from "./missing-people";
@@ -281,6 +283,9 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
         {/* One it added for people of its own in another state is right beside the one for here. */}
         {notForHere && !notForHere.right?.trainingId && (
           <NotForHere company={company} notForHere={notForHere} />
+        )}
+        {runs && rules && asksStateFor(card, rules.place) && (
+          <AskState company={company} country={rules.place.country} isElsewhere={false} />
         )}
         <Schedule {...ofLaw} />
         {!isReady && <CompanyPart {...given} />}
