@@ -82,7 +82,13 @@ function loadsAtOnce({ eager, placed }: { eager?: boolean; placed: Placed }) {
 }
 
 type ShotFile = { height: number; src: string; width: number };
-type Shots = { dark: ShotFile; light: ShotFile };
+
+type Shots = {
+  dark: ShotFile;
+  /** Where nothing is drawn, from the top down, as a start and an end for each, at the screen's own 360 width. */
+  gaps?: readonly number[];
+  light: ShotFile;
+};
 
 /** A site's `pieces.json`, which `marketing:stills` and `marketing:site-stills` write. A tool has no words in it. */
 export type Pieces = {
@@ -104,9 +110,28 @@ export function findShots(
   return shots;
 }
 
+/** Room under the last line, in a gap that's taller than two of it. */
+const ROOM_UNDER = 20;
+
+/** One language's words take more lines than another's, so the end moves to the nearest place between two lines. */
+function findEnd(cut: number, gaps: readonly number[] = []): number {
+  const ends = gaps.flatMap((from, index) => {
+    const to = gaps[index + 1];
+
+    if (index % 2 > 0 || to === undefined) {
+      return [];
+    }
+
+    const room = Math.min((to - from) / 2, ROOM_UNDER);
+    return [Math.min(Math.max(cut, from + room), to - room)];
+  });
+
+  return ends.toSorted((one, other) => Math.abs(one - cut) - Math.abs(other - cut))[0] ?? cut;
+}
+
 /**
  * A real product screen as a card on the field, dark on a dark device. `alt` says what the screen
- * shows; one that only repeats another beside it leaves it out. `cut` ends a tall one at that height,
+ * shows; one that only repeats another beside it leaves it out. `cut` ends a tall one about there,
  * counted at the screen's own 360 width. `device` draws the phone around a whole screen, where the
  * page is about the phone itself.
  */
@@ -115,7 +140,7 @@ export function Shot({
   cut,
   device,
   eager,
-  shots: { dark, light },
+  shots: { dark, gaps, light },
   ...placed
 }: Placed & {
   alt?: string;
@@ -124,7 +149,8 @@ export function Shot({
   eager?: boolean;
   shots: Shots;
 }) {
-  const shown = Math.min(light.height, ((cut ?? Infinity) * light.width) / SHOT_WIDTH);
+  const end = cut === undefined ? Infinity : findEnd(cut, gaps);
+  const shown = Math.min(light.height, (end * light.width) / SHOT_WIDTH);
 
   return (
     <div
