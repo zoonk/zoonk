@@ -14,13 +14,14 @@ import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
 import {
+  READY_LESSON_KINDS,
   type ReadyLesson,
   type ReadyLessonsPage,
   type ReadyLessonsQuery,
   readReadyCursor,
   writeReadyCursor,
 } from "./ready-lesson-contract";
-import { findSampleStart, listPopularOpenings } from "./sample-lessons";
+import { findSampleStarts, listPopularOpenings } from "./sample-lessons";
 
 const PAGE_SIZE = 12;
 
@@ -35,29 +36,34 @@ function toKind({ format }: Pick<Course, "format">): ReadyLesson["kind"] {
 }
 
 async function toReadyLessons(courses: readonly PageCourse[]): Promise<ReadyLesson[]> {
-  const starts = await Promise.all(
-    courses.map(async (course) => ({
-      course,
-      start: await findSampleStart({ courseId: course.id, kind: toKind(course) }),
-    })),
+  const byKind = await Promise.all(
+    READY_LESSON_KINDS.map((kind) =>
+      findSampleStarts({
+        courseIds: courses.filter((course) => toKind(course) === kind).map(({ id }) => id),
+        kind,
+      }),
+    ),
   );
+
+  const starts = new Map(byKind.flatMap((found) => [...found]));
+  const lessonIds = [...starts.values()].map(({ id }) => id);
 
   cacheTag(
     ...courses.map(({ id }) => getCourseCurriculumCacheTag(id)),
-    ...starts.flatMap(({ start }) => (start ? [getLibraryLessonCacheTag(start.lesson.id)] : [])),
+    ...lessonIds.map((id) => getLibraryLessonCacheTag(id)),
   );
-
-  const lessonIds = starts.flatMap(({ start }) => start?.lesson.id ?? []);
 
   const startable = await db.query.lessons.findMany({
     columns: { id: true },
-    where: { AND: [startableLessonWhere(null), { id: { in: [...lessonIds] } }] },
+    where: { AND: [startableLessonWhere(null), { id: { in: lessonIds } }] },
   });
 
   const written = new Set(startable.map(({ id }) => id));
 
-  return starts.flatMap(({ course, start }) =>
-    start && written.has(start.lesson.id)
+  return courses.flatMap((course) => {
+    const lesson = starts.get(course.id);
+
+    return lesson && written.has(lesson.id)
       ? [
           {
             course: {
@@ -67,11 +73,11 @@ async function toReadyLessons(courses: readonly PageCourse[]): Promise<ReadyLess
               title: course.title,
             },
             kind: toKind(course),
-            lesson: { id: start.lesson.id, title: start.lesson.title },
+            lesson,
           },
         ]
-      : [],
-  );
+      : [];
+  });
 }
 
 /** One page of courses in title order, after the cursor, leaving out the popular ones already shown. */

@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  type Filter,
   type GoalKind,
   asc,
   count,
@@ -19,8 +20,9 @@ import {
   getCourseCurriculumCacheTag,
   getLibraryLessonCacheTag,
 } from "../cache/tags";
-import { findBandOpening, findChapterStart } from "../goals/_utils/chapter-start";
+import { openingChapters } from "../goals/_utils/chapter-start";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
+import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { READY_LESSON_KINDS, type ReadyLesson } from "./ready-lesson-contract";
 
 type SampleKind = ReadyLesson["kind"];
@@ -66,16 +68,88 @@ async function listFollowedCourses({
   );
 }
 
-export function findSampleStart({ courseId, kind }: { courseId: string; kind: SampleKind }) {
+type Openings = ReadonlyMap<string, ReadyLesson["lesson"]>;
+
+async function findOpenings({
+  courseIds,
+  where,
+}: {
+  courseIds: readonly string[];
+  where: Filter<"courseChapters">;
+}): Promise<Openings> {
+  const visible = libraryRowsVisibleTo(null);
+
+  const courses = await db.query.courses.findMany({
+    columns: { id: true },
+    where: { id: { in: [...courseIds] } },
+    with: {
+      courseChapters: {
+        ...openingChapters({ userId: null, where }),
+        columns: {},
+        limit: 1,
+        with: {
+          chapter: {
+            columns: { outlineStatus: true },
+            with: {
+              goalSkills: { columns: { skillId: true }, limit: 1, where: { skill: visible } },
+              lessons: {
+                columns: {},
+                limit: 1,
+                orderBy: { position: "asc" },
+                where: { lesson: { ...visible, setAsideAt: { isNull: true } } },
+                with: { lesson: { columns: { id: true, title: true } } },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return new Map(
+    courses.flatMap(({ courseChapters: [first], id }) => {
+      const opening = first?.chapter.lessons[0]?.lesson;
+
+      // A later chapter never stands in for the course's start.
+      return opening &&
+        first.chapter.outlineStatus === "completed" &&
+        first.chapter.goalSkills.length > 0
+        ? [[id, opening] as const]
+        : [];
+    }),
+  );
+}
+
+export async function findSampleStarts({
+  courseIds,
+  kind,
+}: {
+  courseIds: readonly string[];
+  kind: SampleKind;
+}): Promise<Openings> {
+  if (courseIds.length === 0) {
+    return new Map();
+  }
+
   // An exam's goals follow its subjects' courses, which start in whatever band the exam asks for.
-  return kind === "exam"
-    ? findChapterStart({ userId: null, where: { courseId } })
-    : findBandOpening({
-        courseId,
-        isLanguage: kind === "language",
-        level: "beginner",
-        userId: null,
-      });
+  if (kind === "exam") {
+    return findOpenings({ courseIds, where: {} });
+  }
+
+  const [first, spoken] = await Promise.all([
+    findOpenings({ courseIds, where: { level: "beginner" } }),
+    kind === "language"
+      ? findOpenings({
+          courseIds,
+          where: {
+            chapter: { goalSkills: { skill: { mainMode: "spokenInteraction" } } },
+            level: "beginner",
+          },
+        })
+      : null,
+  ]);
+
+  return new Map([...first, ...(spoken ?? [])]);
 }
 
 async function listKindCandidates({
@@ -89,13 +163,12 @@ async function listKindCandidates({
 }) {
   const courses = await listFollowedCourses({ kind, language, since });
 
-  return Promise.all(
-    courses.map(async (course) => ({
-      ...course,
-      kind,
-      start: await findSampleStart({ courseId: course.courseId, kind }),
-    })),
-  );
+  const starts = await findSampleStarts({
+    courseIds: courses.map((course) => course.courseId),
+    kind,
+  });
+
+  return courses.map((course) => ({ ...course, kind, lesson: starts.get(course.courseId) }));
 }
 
 type SampleCourse = Awaited<ReturnType<typeof listKindCandidates>>[number];
@@ -149,7 +222,7 @@ async function toSampleOpenings(found: readonly SampleCourse[]): Promise<SampleO
       where: {
         AND: [
           startableLessonWhere(null),
-          { id: { in: found.flatMap(({ start }) => start?.lesson.id ?? []) } },
+          { id: { in: found.flatMap(({ lesson }) => lesson?.id ?? []) } },
         ],
       },
     }),
@@ -162,19 +235,11 @@ async function toSampleOpenings(found: readonly SampleCourse[]): Promise<SampleO
   const startableIds = new Set(startable.map(({ id }) => id));
   const courseById = new Map(courses.map((course) => [course.id, course]));
 
-  return found.flatMap(({ courseId, goals, kind, start }) => {
+  return found.flatMap(({ courseId, goals, kind, lesson }) => {
     const course = courseById.get(courseId);
 
-    return course && start
-      ? [
-          {
-            course,
-            goals,
-            kind,
-            lesson: { id: start.lesson.id, title: start.lesson.title },
-            written: startableIds.has(start.lesson.id),
-          },
-        ]
+    return course && lesson
+      ? [{ course, goals, kind, lesson, written: startableIds.has(lesson.id) }]
       : [];
   });
 }
@@ -189,9 +254,9 @@ async function loadPopularOpenings(language: string): Promise<ReadyLesson[]> {
   // A course with no written start is tagged too, so writing one can bring it here.
   cacheTag(
     ...new Set(
-      found.flatMap(({ courseId, start }) => [
+      found.flatMap(({ courseId, lesson }) => [
         getCourseCurriculumCacheTag(courseId),
-        ...(start ? [getLibraryLessonCacheTag(start.lesson.id)] : []),
+        ...(lesson ? [getLibraryLessonCacheTag(lesson.id)] : []),
       ]),
     ),
   );
