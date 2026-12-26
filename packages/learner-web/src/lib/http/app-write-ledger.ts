@@ -15,6 +15,12 @@ const reads = new Map<
   { ok: boolean | null; succeeded: Promise<boolean>; version: number }
 >();
 
+/**
+ * The writes counted when each page's oldest copy was asked for, prefetches included. A navigation
+ * reads only the parts Next has no whole copy of, so its own read can't replace an older one.
+ */
+const oldestCopies = new Map<string, number>();
+
 /** Tells the browser's other tabs; a channel never hears its own messages. */
 let channel: BroadcastChannel | null | undefined;
 
@@ -26,6 +32,11 @@ function getChannel(): BroadcastChannel | null {
 export function noteSettledAppWrite() {
   changed += 1;
   getChannel()?.postMessage(null);
+}
+
+/** The read that has every write on its page: sent after them, with no older copy for Next to show. */
+function findCoveringRead(page: string) {
+  return oldestCopies.get(page) === changed ? reads.get(page) : undefined;
 }
 
 /** Counts from the moment it's sent: a write whose answer never came may have saved. */
@@ -61,15 +72,16 @@ export async function takeSettledAppWrites({
     return false;
   }
 
-  const read = to === undefined ? undefined : reads.get(to);
+  const read = to === undefined ? undefined : findCoveringRead(to);
 
   // Next can commit the prefetched shell before this navigation's live response arrives.
-  if (read?.version === changed && (await read.succeeded) && read.version === changed) {
+  if ((await read?.succeeded) && read?.version === changed) {
     return false;
   }
 
   refreshed = changed;
   reads.clear();
+  oldestCopies.clear();
   return true;
 }
 
@@ -79,10 +91,9 @@ export async function takeSettledAppWrites({
  */
 export function hasUntakenAppWrites({ to }: { to: string }): boolean {
   const sending = [...writes].some((write) => !write.settled);
-  const read = reads.get(to);
 
   // A read still on its way covers nothing yet: the router can show its older copy meanwhile.
-  return sending || (changed !== refreshed && !(read?.version === changed && read.ok));
+  return sending || (changed !== refreshed && !findCoveringRead(to)?.ok);
 }
 
 export function onOtherTabWrite(onWrite: () => void): () => void {
@@ -108,6 +119,26 @@ function isAppWrite(input: RequestInfo | URL, init?: RequestInit): boolean {
   );
 }
 
+/** Next's `Next-Router-Prefetch` for a page's static parts, which hold nothing of the learner's. */
+const SHELL_PREFETCH = "1";
+
+/** A Server Action that expired tags answers "1", and Next then drops every copy it holds. */
+async function forgetDroppedCopies(response: Promise<Response>): Promise<void> {
+  const { headers } = await response;
+
+  if (headers.get("x-action-revalidated") === "1") {
+    oldestCopies.clear();
+  }
+}
+
+/** Next keeps a read that lands after a refresh, so one sent before the refreshed writes is an old copy again. */
+function noteLateRead({ page, version }: { page: string; version: number }) {
+  if (version < refreshed) {
+    oldestCopies.set(page, version);
+    changed += 1;
+  }
+}
+
 /** Next draws a page as its body streams in, so only the whole body says the page has it. */
 async function arrivesWhole(response: Promise<Response>): Promise<boolean> {
   const result = await response;
@@ -129,6 +160,9 @@ async function arrivesWhole(response: Promise<Response>): Promise<boolean> {
 export function noteAppWritesSent(): void {
   const send = globalThis.fetch;
 
+  // Next keeps the page this document came with, too.
+  oldestCopies.set(location.pathname, changed);
+
   globalThis.fetch = (input, init) => {
     const readVersion = changed;
     const response = send(input, init);
@@ -139,22 +173,37 @@ export function noteAppWritesSent(): void {
 
     const url = new URL(input instanceof Request ? input.url : input, location.href);
 
-    if (
+    const prefetch = headers.get("Next-Router-Prefetch");
+
+    const copiesPage =
       url.origin === location.origin &&
       headers.get("RSC") === "1" &&
-      !headers.has("Next-Router-Prefetch") &&
-      !headers.get("Next-Router-State-Tree")?.includes("metadata-only")
-    ) {
+      prefetch !== SHELL_PREFETCH &&
+      !headers.get("Next-Router-State-Tree")?.includes("metadata-only");
+
+    if (copiesPage && !oldestCopies.has(url.pathname)) {
+      oldestCopies.set(url.pathname, readVersion);
+    }
+
+    if (copiesPage && prefetch === null) {
       const read: { ok: boolean | null; succeeded: Promise<boolean>; version: number } = {
         ok: null,
         succeeded: arrivesWhole(response).then(
-          (ok) => (read.ok = ok),
+          (ok) => {
+            noteLateRead({ page: url.pathname, version: readVersion });
+            return (read.ok = ok);
+          },
           () => (read.ok = false),
         ),
         version: readVersion,
       };
 
       reads.set(url.pathname, read);
+    }
+
+    if (headers.has("Next-Action")) {
+      // oxlint-disable-next-line zoonk/no-silent-catch -- The code that called the action handles its failure.
+      forgetDroppedCopies(response).catch(() => null);
     }
 
     if (isAppWrite(input, init)) {

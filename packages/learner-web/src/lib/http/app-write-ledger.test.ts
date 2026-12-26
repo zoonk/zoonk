@@ -73,11 +73,11 @@ describe("app write ledger", () => {
   });
 
   describe("requests the page sends", () => {
+    const sendFetch = vi.fn<typeof fetch>();
+
     beforeEach(() => {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn(() => Promise.resolve(new Response(null))),
-      );
+      sendFetch.mockReset().mockImplementation(async () => new Response(null));
+      vi.stubGlobal("fetch", sendFetch);
 
       noteAppWritesSent();
     });
@@ -128,12 +128,7 @@ describe("app write ledger", () => {
     it("tells a page before the take whether its copy predates the writes", async () => {
       expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(false);
 
-      const write = heldWrite();
-      await fetch("/en/today", { headers: { RSC: "1" } });
-
-      expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(true);
-
-      write.save();
+      heldWrite().save();
       await Promise.resolve();
       await fetch("/en/today", { headers: { RSC: "1" } });
 
@@ -143,6 +138,42 @@ describe("app write ledger", () => {
 
       await expect(takeSettledAppWrites({ to: "/en/plan" })).resolves.toBe(true);
       expect(hasUntakenAppWrites({ to: "/en/plan" })).toBe(false);
+
+      const write = heldWrite();
+      await fetch("/en/today", { headers: { RSC: "1" } });
+
+      expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(true);
+
+      write.save();
+    });
+
+    it("refreshes when a copy loaded ahead of the write is still there to show", async () => {
+      await fetch("/en/today", { headers: { "Next-Router-Prefetch": "2", RSC: "1" } });
+      heldWrite().save();
+      await Promise.resolve();
+      await fetch("/en/today", { headers: { RSC: "1" } });
+
+      expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(true);
+      await expect(takeSettledAppWrites({ to: "/en/today" })).resolves.toBe(true);
+    });
+
+    it("refreshes again when a read sent before the write lands after its refresh", async () => {
+      const answer = Promise.withResolvers<Response>();
+      sendFetch.mockReturnValueOnce(answer.promise);
+
+      const read = fetch("/en/today", { headers: { RSC: "1" } });
+      heldWrite().save();
+
+      await expect(takeSettledAppWrites({ to: "/en/today" })).resolves.toBe(true);
+      expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(false);
+
+      answer.resolve(new Response(null));
+      await read;
+
+      await vi.waitFor(() => expect(hasUntakenAppWrites({ to: "/en/today" })).toBe(true));
+      await fetch("/en/today", { headers: { RSC: "1" } });
+
+      await expect(takeSettledAppWrites({ to: "/en/today" })).resolves.toBe(true);
     });
 
     it("does not mistake a prefetch for the navigation's fresh read", async () => {
