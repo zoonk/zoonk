@@ -9,9 +9,14 @@ function rankKey(key: string): number {
   return rank === -1 ? KEY_ORDER.length : rank;
 }
 
+/** Bold is how a lesson looks, never what it says. */
+export function dropMarks(words: string): string {
+  return words.replaceAll(/\*\*?(?=\S)(?<words>.+?)(?<=\S)\*\*?/gu, "$<words>");
+}
+
 function listLines(value: unknown, groups: ReadonlyMap<string, string>): string[] {
   if (typeof value === "string") {
-    return [value.replaceAll(/\*\*?(?=\S)(?<words>.+?)(?<=\S)\*\*?/gu, "$<words>")];
+    return [dropMarks(value)];
   }
 
   if (Array.isArray(value)) {

@@ -136,7 +136,7 @@ export function useConditionWords(): (condition: RequirementCondition) => string
   const companies = useCompanyNames();
   const roles = useRoleNames();
   const work = useWorkWords();
-  const later = useWorkWords("inside");
+  const later = useWorkWords({ place: "inside" });
 
   return ({ company, people, places, roles: only, work: kinds }) =>
     [

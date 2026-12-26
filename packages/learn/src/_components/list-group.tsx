@@ -276,7 +276,8 @@ export function ListRowDescription({ className, ...props }: React.ComponentProps
   );
 }
 
-export function ListRowNumber({ children }: { children: number }) {
+/** With none, the row goes on with the number above it and keeps its place. */
+export function ListRowNumber({ children }: { children: number | null }) {
   return (
     <ListRowLeading className="text-muted-foreground font-mono text-xs tabular-nums">
       {children}

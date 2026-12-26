@@ -8,12 +8,8 @@ import { SetUp } from "@/components/required/set-up";
 import { readWords } from "@/lib/laws";
 import { getMyPlace } from "@/lib/my-company";
 import { missing } from "@/lib/ready-or-missing";
-import {
-  getReadyLawPath,
-  getRequiredPath,
-  getRequirementPath,
-  isPickedLaw,
-} from "@/lib/required-paths";
+import { getRequiredBack } from "@/lib/required-back";
+import { getReadyLawPath, getRequirementPath, isPickedLaw } from "@/lib/required-paths";
 import { getLaw } from "@/lib/required-reads";
 import { getLibraryTitle } from "@/lib/required-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
@@ -103,11 +99,11 @@ async function ReadyLaw({ params, searchParams }: Props) {
 }
 
 async function ReadyLawFrame({ params, searchParams }: Props) {
-  const [library, { company }] = await Promise.all([getLibraryTitle(), params]);
+  const [{ company }, query] = await Promise.all([params, searchParams]);
 
   return (
     <PlaceChildPage
-      back={{ href: getRequiredPath(company, "/library"), label: library }}
+      back={await getRequiredBack({ company, query, usual: "library" })}
       title={<Title params={params} />}
     >
       <ReadyLaw params={params} searchParams={searchParams} />

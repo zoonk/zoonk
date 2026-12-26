@@ -44,9 +44,9 @@ export function LawFactChips({
   placeName: string;
 }) {
   const t = useExtracted();
-  const words = useWorkWords();
   const [editing, setEditing] = useState<LawFact | null>(null);
-  const { size, work } = facts;
+  const { country, size, work } = facts;
+  const words = useWorkWords({ country });
 
   return (
     <div className="flex flex-wrap gap-2">

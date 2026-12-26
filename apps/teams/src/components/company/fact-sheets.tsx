@@ -201,7 +201,7 @@ function Picks<Value extends string>({
 function WorkSheet({ facts, onSave, ...sheet }: SheetProps) {
   const t = useExtracted();
   const question = useWorkQuestion();
-  const words = useWorkWords();
+  const words = useWorkWords({ country: facts.country });
   const [work, setWork] = useState(facts.work);
 
   return (

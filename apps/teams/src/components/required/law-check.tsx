@@ -1,6 +1,6 @@
 import { useLawPlaceName } from "@/components/laws/law-words";
 import { readWords } from "@/lib/laws";
-import { getReadyLawPath, getRequirementPath } from "@/lib/required-paths";
+import { getReadyLawPath, getRequirementPath, withFrom } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type readCompanySettings } from "@zoonk/core/teams/company/change-company";
@@ -69,11 +69,12 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
           </a>
         )
       }
-      href={
+      href={withFrom(
         law.trainingId
           ? getRequirementPath(company, law.trainingId)
-          : getReadyLawPath(company, card.id)
-      }
+          : getReadyLawPath(company, card.id),
+        "check",
+      )}
     >
       <ListRowContent>
         <ListRowTitle>{readWords(card.name, locale)}</ListRowTitle>
@@ -132,7 +133,7 @@ export function LawCheck({
   const toSetUp = ordered.filter(({ taught, trainingId }) => taught !== "soon" && !trainingId);
 
   return (
-    <>
+    <div className="group/check contents">
       <LawFactChips
         company={company}
         facts={companyFactsSchema.strip().parse(settings)}
@@ -173,7 +174,7 @@ export function LawCheck({
           </PageSectionTitle>
           <ListGroup>
             {unasked.map(({ id, title }) => (
-              <ListRowLink href={getRequirementPath(company, id)} key={id}>
+              <ListRowLink href={withFrom(getRequirementPath(company, id), "check")} key={id}>
                 <ListRowContent>
                   <ListRowTitle>{title}</ListRowTitle>
                 </ListRowContent>
@@ -193,8 +194,11 @@ export function LawCheck({
         </p>
       )}
       {toSetUp.length > 0 && (
-        <SetUp cardIds={toSetUp.map(({ cardId }) => cardId)} company={company} />
+        // What somebody picked in the question isn't saved yet, and its own button is there instead.
+        <div className="contents group-has-data-unsaved/check:hidden">
+          <SetUp cardIds={toSetUp.map(({ cardId }) => cardId)} company={company} />
+        </div>
       )}
-    </>
+    </div>
   );
 }

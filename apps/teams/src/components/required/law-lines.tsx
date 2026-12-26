@@ -27,15 +27,15 @@ type Line = {
   detail?: string;
   href: string | null;
   key: string;
-  /** The lesson's, from 1. Null where no lesson of ours stands behind it. */
-  number: number | null;
+  /** The lesson's, from 1, on the first line about it. Undefined where no lesson of ours stands behind it. */
+  number?: number | null;
   title: string;
 };
 
 function LawLine({ line: { detail, href, number, title }, note }: { line: Line; note?: string }) {
   const inside = (
     <>
-      {number !== null && <ListRowNumber>{number}</ListRowNumber>}
+      {number !== undefined && <ListRowNumber>{number}</ListRowNumber>}
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {detail && <ListRowDescription>{detail}</ListRowDescription>}
@@ -70,8 +70,8 @@ function useLawTitle(): (card: LawCard) => string {
 }
 
 /**
- * Each line wears the number of the first lesson that covers it. A lesson no line is about stands
- * there by its own name, so every one can be read, the last questions too.
+ * Each line follows the first lesson that covers it, whose number stands once. A lesson no line is about
+ * stands there by its own name, so every one can be read, the last questions too.
  */
 function useCourseLines({
   asks,
@@ -96,7 +96,7 @@ function useCourseLines({
     }),
   ];
 
-  return titles.flatMap((title, index) => {
+  return titles.flatMap((title, index): Line[] => {
     const number = index + 1;
 
     const href = lessons?.[index]?.id
@@ -107,11 +107,11 @@ function useCourseLines({
 
     return covered.length === 0
       ? [{ href, key: `lesson-${number}`, number, title }]
-      : covered.map(({ for: condition, id, words }) => ({
+      : covered.map(({ for: condition, id, words }, line) => ({
           detail: condition && conditionOf(condition),
           href,
           key: id,
-          number,
+          number: line === 0 ? number : null,
           title: readWords(words, locale),
         }));
   });
@@ -153,7 +153,6 @@ function usePlainLine(): (ask: Ask) => Line {
     detail: condition && conditionOf(condition),
     href: null,
     key: id,
-    number: null,
     title: readWords(words, locale),
   });
 }

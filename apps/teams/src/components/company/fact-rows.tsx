@@ -71,9 +71,9 @@ export function FactRows({
   const t = useExtracted();
   const locale = useAppLocale();
   const format = useFormatter();
-  const words = useWorkWords();
-  const later = useWorkWords("inside");
-  const { color, languages, name, size, work } = facts;
+  const { color, country, languages, name, size, work } = facts;
+  const words = useWorkWords({ country });
+  const later = useWorkWords({ country, place: "inside" });
 
   return (
     <ListGroup>

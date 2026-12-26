@@ -15,6 +15,7 @@ import { getCompanyDay } from "../../required/_utils/today";
 import { WHATS_LEFT } from "../../required/_utils/whats-left";
 import { readCompanyPart } from "../../required/company-part";
 import { REQUIRED_TRAININGS } from "../../required/list-required";
+import { dropMarks } from "../../trainings/points/plain-words";
 import { LOOSE_RECORDS } from "../loose-records";
 import { proofRecordSchema, toProofRecord } from "./proof-record";
 
@@ -274,6 +275,9 @@ export async function readFile(
       })),
       ...toLoose(proofs),
     ],
-    words: texts,
+    words: texts.map((text) => ({
+      ...text,
+      words: text.kind === "lesson" ? dropMarks(text.words) : text.words,
+    })),
   };
 }

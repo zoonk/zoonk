@@ -11,6 +11,7 @@ import { Surface } from "@zoonk/learn/_components/surface";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
@@ -167,7 +168,10 @@ function WorkAnswer({
   const [work, setWork] = useState<typeof options>([]);
 
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div
+      className="flex w-full flex-col items-start gap-4"
+      data-unsaved={work.length > 0 ? "" : undefined}
+    >
       <ChoiceChips>
         {options.map((kind) => (
           <ChoiceChip
@@ -181,14 +185,22 @@ function WorkAnswer({
           </ChoiceChip>
         ))}
       </ChoiceChips>
-      <Button busy={busy} onClick={() => onAnswer({ kind: "work", work })} size="lg">
-        {work.length > 0
-          ? t("Save")
-          : t({
-              description: "A button. Answers that a company has nothing on a list.",
-              message: "We have none of these",
-            })}
-      </Button>
+      {/* The list can be longer than a phone, so what somebody picked never hides that it isn't saved. */}
+      <div
+        className={cn(
+          "w-full",
+          work.length > 0 && "bg-background sticky bottom-(--page-dock) z-10 -mb-3 py-3",
+        )}
+      >
+        <Button busy={busy} onClick={() => onAnswer({ kind: "work", work })} size="lg">
+          {work.length > 0
+            ? t("Save")
+            : t({
+                description: "A button. Answers that a company has nothing on a list.",
+                message: "We have none of these",
+              })}
+        </Button>
+      </div>
     </div>
   );
 }

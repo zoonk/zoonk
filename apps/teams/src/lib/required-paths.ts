@@ -12,6 +12,22 @@ export function getReadyLawPath(company: string, cardId: string): string {
   return getRequiredPath(company, `/law/${cardId}`);
 }
 
+const FROM_PARAM = "from";
+const FROM_PLACES = ["check", "library", "required"] as const;
+
+export type FromPlace = (typeof FROM_PLACES)[number];
+
+/** So the way back leads to the list a law was opened from. */
+export function withFrom(path: string, from: FromPlace): string {
+  return `${path}?${FROM_PARAM}=${from}`;
+}
+
+export function readFrom(
+  query: Record<string, string[] | string | undefined>,
+): FromPlace | undefined {
+  return FROM_PLACES.find((place) => place === query[FROM_PARAM]);
+}
+
 const PICKED_PARAM = "picked";
 
 /**
