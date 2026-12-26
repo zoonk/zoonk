@@ -16,6 +16,11 @@ export type PartRow = {
   isMissing: boolean;
   isOptional: boolean;
   label: string;
+  /** People only have to be able to get to it, so where it is can be said in its place. */
+  mayStayOnPaper?: boolean;
+  /** An official one to start from. */
+  template?: { name: string; url: string };
+  without?: string;
   /** Null while nobody said. */
   said: string | null;
 };
@@ -82,10 +87,21 @@ export function usePartRows(
 
   return [
     ...answerers.filter((other) => other !== null),
-    ...card.needs.flatMap(({ id, isOptional = false, wantedFirst, words }) =>
-      id === "contacts" || id === "questionsContact"
-        ? []
-        : [row({ canWait: !wantedFirst, id, isOptional, label: readWords(words, locale) })],
+    ...card.needs.flatMap(
+      ({ id, isOptional = false, mayStayOnPaper, template, wantedFirst, without, words }) =>
+        id === "contacts" || id === "questionsContact"
+          ? []
+          : [
+              row({
+                canWait: !wantedFirst,
+                id,
+                isOptional,
+                label: readWords(words, locale),
+                mayStayOnPaper: mayStayOnPaper !== undefined,
+                template: card.texts.find((text) => text.id === template?.text),
+                without: without && readWords(without.words, locale),
+              }),
+            ],
     ),
   ];
 }

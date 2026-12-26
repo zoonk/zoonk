@@ -198,7 +198,15 @@ export const usHarassmentNewYork: Requirement = {
   needs: [
     {
       id: "policy",
+      template: { article: "Model policy", text: NY_MODEL_POLICY.id },
       wantedFirst: [law("2-a(a) and 2-a(c)")],
+      without: {
+        from: [law("2-a(a)")],
+        words: {
+          en: "New York wants each person to get it in writing when they start, and again at each yearly training.",
+          es: "Nueva York pide que cada persona la reciba por escrito al empezar, y otra vez en cada capacitación anual.",
+        },
+      },
       words: { en: "Your policy on sexual harassment", es: "Tu política sobre acoso sexual" },
     },
     {

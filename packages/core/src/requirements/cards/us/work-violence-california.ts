@@ -130,7 +130,16 @@ export const usWorkViolenceCalifornia: Requirement = {
   needs: [
     {
       id: "emergencyPlan",
+      mayStayOnPaper: [law("(c)(1)(B)")],
+      template: { article: "Model written plan", text: CA_VIOLENCE_GUIDE.id },
       wantedFirst: [law("(e)(1)"), law("(e)(2)(A)")],
+      without: {
+        from: [law("(g)")],
+        words: {
+          en: "Without one, California can fine the company.",
+          es: "Sin uno, California puede multar a la empresa.",
+        },
+      },
       words: {
         en: "Your plan against violence at work",
         es: "Tu plan contra la violencia en el trabajo",

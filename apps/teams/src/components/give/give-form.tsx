@@ -79,6 +79,12 @@ function GiveAgain({
   );
 }
 
+const NOTHING_FIRST: NonNullable<GiveFrom["first"]> = {
+  ask: (goOn) => goOn(),
+  left: 0,
+  sheet: null,
+};
+
 function canLink({ draft, from }: { draft: Draft; from: GiveFrom }): boolean {
   return Boolean(from.group) || draft.everyone || draft.groupIds.length === 1;
 }
@@ -228,6 +234,7 @@ export function GiveForm({
   const { giveByLink, giveIt, link, pending } = useGiveIt({ company, onDone, preview, waiting });
 
   const giving = toGiving(draft, { from, thing });
+  const { ask, left, sheet: question } = from.first ?? NOTHING_FIRST;
   const isCourse = thing.kind === "training" || thing.kind === "situation";
 
   const update = (next: Partial<Draft>) => {
@@ -257,7 +264,7 @@ export function GiveForm({
               busy={pending}
               className="w-fit"
               edge="start"
-              onClick={() => giveByLink(giving)}
+              onClick={() => ask(() => giveByLink(giving))}
               variant="ghost"
             >
               <LinkIcon aria-hidden="true" data-icon="inline-start" />
@@ -295,11 +302,13 @@ export function GiveForm({
       <GiveFooter
         canGive={hasTargets(draft, from)}
         onBack={onBack}
-        onGive={() => giveIt(giving)}
+        left={left}
+        onGive={() => ask(() => giveIt(giving))}
         pending={pending}
         people={preview?.people ?? 0}
         whoeverJoins={giving.whoeverJoins}
       />
+      {question}
     </>
   );
 }

@@ -1,219 +1,35 @@
 "use client";
 
-import { FactSheet } from "@/components/company/fact-sheet";
 import { PersonPicker } from "@/components/people/person-picker";
 import { useChange } from "@/components/use-change";
 import { findAnswerersAction, saveLawPartAction } from "@/lib/actions/required-actions";
-import { type saveLawPart } from "@zoonk/core/teams/required/set-up-laws";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
-import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { Textarea } from "@zoonk/ui/components/textarea";
-import { LOCALE_LABELS, SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
-import { type z } from "zod";
+import { LeadSheet } from "./lead-sheet";
+import { type Said } from "./part-sheet-contract";
 import { type Part, type PartRow } from "./part-words";
+import { PolicySheet } from "./policy-sheet";
 import { useWhyAsked } from "./use-why-asked";
+import { WordsSheet } from "./words-sheet";
 
-const MAX_NAME = 120;
-const MAX_WORDS = 4000;
-const MAX_POLICY = 60_000;
-
-type Said = Omit<z.input<typeof saveLawPart.input>, "trainingId">;
-
-type SheetProps = {
-  busy: boolean;
-  /** Null while it can't be left for another day. */
-  later: React.ReactNode;
-  description?: string;
-  label: string;
-  onClose: () => void;
-  onSave: (said: Said) => void;
-  part: Part;
-};
-
-function PolicySheet({
-  busy,
-  description,
-  label,
-  later,
-  onClose,
-  onSave,
-  part: { policy },
-}: SheetProps) {
+function ExampleLink({ template }: Pick<PartRow, "template">) {
   const t = useExtracted();
-  const id = useId();
-  const locale = useAppLocale();
-  const [title, setTitle] = useState(policy?.title ?? "");
-  const [words, setWords] = useState(policy?.words ?? "");
-
-  const [language, setLanguage] = useState<SupportedLocale>(
-    SUPPORTED_LOCALES.find((known) => known === policy?.language) ?? locale,
-  );
 
   return (
-    <FactSheet
-      busy={busy}
-      description={description}
-      disabled={title.trim() === "" || words.trim() === ""}
-      done={t("Save")}
-      later={later}
-      onClose={onClose}
-      onDone={() => onSave({ policy: { language, title: title.trim(), words: words.trim() } })}
-      title={label}
-    >
-      <Field>
-        <FieldLabel htmlFor={`${id}-title`}>
-          {t({ description: "Label of a field with a document's name.", message: "Its name" })}
-        </FieldLabel>
-        <Input
-          id={`${id}-title`}
-          maxLength={MAX_NAME}
-          onChange={(event) => setTitle(event.target.value)}
-          value={title}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-words`}>
-          {t({
-            description:
-              "Label of the field where a company pastes the whole text of its policy, which people read and sign.",
-            message: "Its words, all of them",
-          })}
-        </FieldLabel>
-        <Textarea
-          className="max-h-[40dvh] min-h-48"
-          id={`${id}-words`}
-          maxLength={MAX_POLICY}
-          onChange={(event) => setWords(event.target.value)}
-          value={words}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-language`}>
-          {t({
-            description: "[language-label] Label over the language a text is in.",
-            message: "Language",
-          })}
-        </FieldLabel>
-        <NativeSelect
-          id={`${id}-language`}
-          onChange={(event) =>
-            setLanguage(SUPPORTED_LOCALES.find((known) => known === event.target.value) ?? language)
-          }
-          value={language}
-        >
-          {SUPPORTED_LOCALES.map((known) => (
-            <NativeSelectOption key={known} value={known}>
-              {LOCALE_LABELS[known]}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
-    </FactSheet>
-  );
-}
-
-/** Who answers for the training, as Brazil's rules want on each certificate. */
-function LeadSheet({
-  busy,
-  description,
-  label,
-  later,
-  onClose,
-  onSave,
-  part: { technicalLead },
-}: SheetProps) {
-  const t = useExtracted();
-  const id = useId();
-  const [name, setName] = useState(technicalLead?.name ?? "");
-  const [qualification, setQualification] = useState(technicalLead?.qualification ?? "");
-
-  return (
-    <FactSheet
-      busy={busy}
-      description={description}
-      disabled={name.trim() === "" || qualification.trim() === ""}
-      done={t("Save")}
-      later={later}
-      onClose={onClose}
-      onDone={() =>
-        onSave({ technicalLead: { name: name.trim(), qualification: qualification.trim() } })
-      }
-      title={label}
-    >
-      <Field>
-        <FieldLabel htmlFor={`${id}-name`}>
-          {t({ description: "[profile-or-buddy-name] A field: somebody's name.", message: "Name" })}
-        </FieldLabel>
-        <Input
-          id={`${id}-name`}
-          maxLength={MAX_NAME}
-          onChange={(event) => setName(event.target.value)}
-          value={name}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-qualification`}>
-          {t({
-            description:
-              "Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.",
-            message: "Profession and registration",
-          })}
-        </FieldLabel>
-        <Input
-          id={`${id}-qualification`}
-          maxLength={MAX_NAME}
-          onChange={(event) => setQualification(event.target.value)}
-          value={qualification}
-        />
-      </Field>
-    </FactSheet>
-  );
-}
-
-type WrittenId = Exclude<PartRow["id"], "answerer" | "otherAnswerer" | "policy" | "technicalLead">;
-
-function WordsSheet({
-  busy,
-  description,
-  id,
-  label,
-  later,
-  onClose,
-  onSave,
-  part,
-}: SheetProps & { id: WrittenId }) {
-  const t = useExtracted();
-  const field = useId();
-  const before = part.words[id] ?? "";
-  const [words, setWords] = useState(before);
-
-  return (
-    <FactSheet
-      busy={busy}
-      description={description}
-      disabled={words.trim() === "" && before === ""}
-      done={t("Save")}
-      later={later}
-      onClose={onClose}
-      onDone={() => onSave({ words: { [id]: words.trim() } })}
-      title={label}
-    >
-      <label className="sr-only" htmlFor={field}>
-        {label}
-      </label>
-      <Textarea
-        className="min-h-32"
-        id={field}
-        maxLength={MAX_WORDS}
-        onChange={(event) => setWords(event.target.value)}
-        value={words}
-      />
-    </FactSheet>
+    template && (
+      <a
+        className="hit-area relative self-start text-sm font-medium underline underline-offset-4"
+        href={template.url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        {t({
+          description:
+            "A link to a government's own model of a policy or plan, for a company that has none.",
+          message: "Start from the official one",
+        })}
+      </a>
+    )
   );
 }
 
@@ -224,7 +40,8 @@ export function PartSheet({
   onLater,
   onSaved = onClose,
   part,
-  row: { canWait, id, label },
+  row,
+  step,
   trainingId,
 }: {
   company: string;
@@ -235,8 +52,11 @@ export function PartSheet({
   onSaved?: () => void;
   part: Part;
   row: PartRow;
+  /** Which of how many questions this is. */
+  step?: { at: number; of: number };
   trainingId: string;
 }) {
+  const { id, label, mayStayOnPaper = false, template } = row;
   const t = useExtracted();
   const { change, pending } = useChange();
   const whyAsked = useWhyAsked();
@@ -262,6 +82,16 @@ export function PartSheet({
     </Button>
   );
 
+  const place =
+    step && step.of > 1
+      ? t({
+          description:
+            "Which question somebody is at, of the few a company answers on the way to giving a course.",
+          message: "{at, number} of {of, number}.",
+          values: { at: step.at, of: step.of },
+        })
+      : null;
+
   if (id === "answerer" || id === "otherAnswerer") {
     return (
       <PersonPicker
@@ -276,13 +106,19 @@ export function PartSheet({
         title={label}
         withoutId={(id === "answerer" ? part.otherAnswerer : part.answerer)?.id}
       >
-        {later && (
+        {(place || later) && (
           <p className="text-muted-foreground text-sm">
-            {t({
-              description:
-                "Over a list of people, to pick a second one who answers questions about a course. “The other” is the first one.",
-              message: "For whoever can’t ask the other, since it may be about them.",
-            })}
+            {[
+              place,
+              later &&
+                t({
+                  description:
+                    "Over a list of people, to pick a second one who answers questions about a course. “The other” is the first one.",
+                  message: "For whoever can’t ask the other, since it may be about them.",
+                }),
+            ]
+              .filter(Boolean)
+              .join(" ")}
           </p>
         )}
       </PersonPicker>
@@ -291,17 +127,22 @@ export function PartSheet({
 
   const sheet = {
     busy: pending,
+    example: <ExampleLink template={template} />,
     label,
     later,
     onClose,
     onSave: save,
     part,
-    ...(isAsked && { description: whyAsked({ canWait, id }) }),
+    ...(isAsked && { description: [place, whyAsked(row)].filter(Boolean).join(" ") }),
   };
 
   if (id === "policy") {
     return <PolicySheet {...sheet} />;
   }
 
-  return id === "technicalLead" ? <LeadSheet {...sheet} /> : <WordsSheet {...sheet} id={id} />;
+  return id === "technicalLead" ? (
+    <LeadSheet {...sheet} />
+  ) : (
+    <WordsSheet {...sheet} id={id} mayStayOnPaper={mayStayOnPaper} />
+  );
 }

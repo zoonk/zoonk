@@ -9,7 +9,7 @@ import { takeCarriedGiving } from "./carried-giving";
 import { type Part, type PartRow } from "./part-words";
 import { useAskParts } from "./use-ask-parts";
 
-/** One press, whatever the course still needs from the company: it's asked on the way to who gets it. */
+/** Who gets it comes first, as the button says, and what the course still needs from the company right after. */
 export function GiveLaw({
   company,
   part,
@@ -26,11 +26,11 @@ export function GiveLaw({
   what: NamedThing;
 }) {
   const t = useExtracted();
-  const { ask, sheet: question } = useAskParts({ company, part, rows, trainingId });
+  const { ask, left, sheet: question } = useAskParts({ company, part, rows, trainingId });
 
   const { press, sheet } = useGive({
     company,
-    from: { take: (onReady) => ask(() => onReady(what)) },
+    from: { first: { ask, left, sheet: question }, what },
     today,
   });
 
@@ -51,7 +51,6 @@ export function GiveLaw({
           message: "Give it to…",
         })}
       </EnterButton>
-      {question}
       {sheet}
     </>
   );
