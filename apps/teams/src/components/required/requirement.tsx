@@ -19,6 +19,7 @@ import { GiveLaw } from "./give-law";
 import { LawChangeRow } from "./law-change-row";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
+import { LooseRecords } from "./loose-records";
 import { MissingPeople } from "./missing-people";
 import { AddCity, NoCourseNote } from "./no-course";
 import { NotForHere } from "./not-for-here";
@@ -273,6 +274,7 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
           <NotForHere company={company} notForHere={notForHere} />
         )}
         {!isReady && <CompanyPart {...given} />}
+        <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}
         {runs && <Coming card={card} />}
         {isGiven && <PeopleCovered required={required} />}

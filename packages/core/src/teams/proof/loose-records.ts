@@ -1,0 +1,114 @@
+import { type Filter, asc } from "@zoonk/db";
+import { normalizeString } from "@zoonk/utils/string";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { inTurn } from "../../_utils/in-turn";
+import { type LawCard } from "../../requirements/requirement-contract";
+import { findLawCard } from "../../requirements/requirements";
+import { type PeopleDb } from "../access/company-db";
+import { defineTeamsChange } from "../access/define-teams-capability";
+import { notThere } from "../access/teams-answer";
+import { lockKeptTraining } from "../trainings/lock-training";
+import { addOutsideProofs } from "./_utils/outside-proof";
+import { findLikeliest } from "./past/find-likeliest";
+
+/** Kept by its own name, since no course of the company's was the one: a list from before, or another school's. */
+export const LOOSE_RECORDS = {
+  correctedBy: false,
+  source: { in: ["beforeZoonk" as const, "elsewhere" as const] },
+  trainingId: { isNull: true },
+} satisfies Filter<"teamsProofs">;
+
+export const looseSchema = z.object({ people: z.int().positive(), title: z.string() });
+
+/** By their name, the ones that sound like this training. A person says whether they count for it. */
+export async function listLooseFor(
+  db: PeopleDb,
+  { card, title }: { card: LawCard | null; title: string },
+): Promise<z.output<typeof looseSchema>[]> {
+  const loose = await db.query.teamsProofs.findMany({
+    columns: { personId: true, title: true },
+    orderBy: (row) => [asc(row.title), asc(row.id)],
+    where: LOOSE_RECORDS,
+  });
+
+  const words = [title, ...Object.values(card?.name ?? {})];
+
+  return [...Map.groupBy(loose, (proof) => normalizeString(proof.title)).values()].flatMap(
+    ([first, ...others]) =>
+      first && findLikeliest(first.title, [{ id: title, words }])
+        ? [
+            {
+              people: new Set([first, ...others].map(({ personId }) => personId)).size,
+              title: first.title,
+            },
+          ]
+        : [],
+  );
+}
+
+/**
+ * Each one gets a new row that counts for the training, by its law's own dates, and the one by its own name stays
+ * behind it.
+ */
+export const countLooseRecords = defineTeamsChange({
+  input: z.strictObject({
+    title: z.string().trim().min(1),
+    trainingId: uuidSchema(),
+    /** Read on each record, like a correction's. */
+    why: z.string().trim().min(1),
+  }),
+  name: "countLooseRecords",
+  needs: "runs",
+  output: z.object({ added: z.int().nonnegative() }),
+  reach: "people",
+  run: async ({ actor, db, now, tx }, { title, trainingId, why }) => {
+    const { organizationId } = actor;
+    // Held, so two presses at once count them once.
+    const training = await lockKeptTraining(tx, { organizationId, trainingId });
+
+    if (!training.cardId || !findLawCard(training.cardId)) {
+      return notThere();
+    }
+
+    const loose = await db.query.teamsProofs.findMany({
+      orderBy: { id: "asc" },
+      where: LOOSE_RECORDS,
+    });
+
+    const same = loose.filter((proof) => normalizeString(proof.title) === normalizeString(title));
+
+    await inTurn(["beforeZoonk", "elsewhere"] as const, (source) =>
+      addOutsideProofs(tx, {
+        confirmedBy: actor.name,
+        importId: null,
+        now,
+        organizationId,
+        proofs: same
+          .filter((proof) => proof.source === source)
+          .map((proof) => ({
+            correctsId: proof.id,
+            doneOn: proof.doneOn,
+            fileName: proof.fileName,
+            fileUrl: proof.fileUrl,
+            importId: proof.importId,
+            personId: proof.personId,
+            taughtBy: proof.taughtBy,
+            title: proof.title,
+            trainingId,
+            validUntil: proof.validUntil,
+            why,
+          })),
+        source,
+      }),
+    );
+
+    return {
+      aboutId: trainingId,
+      after: { added: same.length, title },
+      before: null,
+      output: { added: same.length },
+    };
+  },
+  tool: false,
+});

@@ -32,8 +32,9 @@ export function ProofFilters({
   const year = shown.from?.slice(0, "2027".length) ?? "";
 
   const everything = t({
-    description: "Shows the records of every training laws ask a company for.",
-    message: "Everything the law asks",
+    description:
+      "Shows the records of every training people have to take, by law or by the company's own rule.",
+    message: "Everything required",
   });
 
   const show = (next: { training: string; year: string }) =>

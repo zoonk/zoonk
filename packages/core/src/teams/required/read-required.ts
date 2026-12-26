@@ -9,6 +9,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
+import { listLooseFor, looseSchema } from "../proof/loose-records";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { isAsked } from "./_utils/is-asked";
@@ -93,6 +94,7 @@ export const readRequired = defineTeamsRead({
     keepYears: z.int().nullable(),
     languages: z.array(z.string()),
     lawGiving: lawGivingSchema,
+    loose: z.array(looseSchema),
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
     notForHere: notForHereSchema,
@@ -139,7 +141,7 @@ export const readRequired = defineTeamsRead({
     const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, named, left, notForHere, there] = await Promise.all([
+    const [coverage, named, left, notForHere, there, loose] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
       readWhatsLeft(db, {
@@ -149,6 +151,7 @@ export const readRequired = defineTeamsRead({
       }),
       card && runs ? readNotForHere(db, { card, facts, ours }) : null,
       db.countThere(),
+      card && runs ? listLooseFor(db, { card, title: training.title }) : [],
     ]);
 
     const { all, done, missing } = coverage(trainingId);
@@ -175,6 +178,7 @@ export const readRequired = defineTeamsRead({
       isReady: training.state === "ready",
       languages: [...((card && ours.get(card.id)?.languages) ?? [])],
       lawGiving: getLawGiving(training.cardId, facts),
+      loose,
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),

@@ -18,14 +18,18 @@ import { getKeepUntil, keepCard } from "../../work/_utils/write-proof";
 import { giveMissing } from "../../work/give-missing";
 
 type OutsideProof = {
+  /** One kept by its own name, which this one stands for once it counts for a training. */
+  correctsId?: string;
   doneOn: Date;
   fileName?: string | null;
   fileUrl?: string | null;
+  importId?: string | null;
   personId: string;
   taughtBy: string | null;
   title: string;
   trainingId: string | null;
   validUntil: Date | null;
+  why?: string;
 };
 
 type Asked = {
@@ -96,7 +100,7 @@ export async function addOutsideProofs(
             cardId: card?.id ?? null,
             code: createRandomCode(CERTIFICATE_CODE_LENGTH),
             confirmedBy,
-            importId,
+            importId: proof.importId ?? importId,
             isEndGiven: proof.validUntil !== null,
             keepUntil: getKeepUntil({ card, doneOn: proof.doneOn, facts, until: validUntil }),
             personId,

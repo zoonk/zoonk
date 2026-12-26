@@ -177,6 +177,18 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
       input: async (world) => {
         const trainingId = await fillLaw(world);
         await takeUpLaw(world, "us-harassment-illinois");
+
+        await world.db
+          .insert(tables.teamsProofs)
+          .values({
+            code: "harassment-2025",
+            doneOn: new Date("2025-10-04"),
+            personId: world.people.noah.id,
+            personName: "Noah Fischer",
+            source: "beforeZoonk",
+            title: "Sexual harassment 2025",
+          });
+
         await world.db.update(tables.teamsCompanies).set({ region: "IL" });
         return { trainingId };
       },

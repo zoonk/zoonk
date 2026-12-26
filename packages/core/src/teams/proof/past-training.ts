@@ -25,7 +25,8 @@ import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
 import { giveMissing } from "../work/give-missing";
 import { addOutsideProofs } from "./_utils/outside-proof";
-import { type PastPlace, planPast } from "./past/plan-past";
+import { type NamedTraining } from "./past/find-likeliest";
+import { planPast } from "./past/plan-past";
 import { readPast } from "./past/read-past";
 
 const daySchema = z.iso.date();
@@ -50,7 +51,7 @@ async function findList(db: PeopleDb, listId: string) {
   return list && read.success ? { lines: read.data.lines, list } : null;
 }
 
-async function readPlaces(db: PeopleDb): Promise<PastPlace[]> {
+async function readPlaces(db: PeopleDb): Promise<NamedTraining[]> {
   const trainings = await db.query.teamsTrainings.findMany({
     orderBy: (row) => [asc(row.title), asc(row.id)],
     where: { state: { ne: "retired" } },

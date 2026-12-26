@@ -3,6 +3,7 @@
 import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
+import { countLooseRecords } from "@zoonk/core/teams/proof/loose-records";
 import { addPastTraining, undoPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { changeLawCourse } from "@zoonk/core/teams/required/change-law-course";
 import { excusePerson } from "@zoonk/core/teams/required/excuse";
@@ -64,6 +65,10 @@ export async function stopInspectorLinkAction(sent: Unchecked<Sent<typeof stopIn
 
 export async function addPastTrainingAction(sent: Unchecked<Sent<typeof addPastTraining>>) {
   return changeSent(addPastTraining, sent);
+}
+
+export async function countLooseRecordsAction(sent: Unchecked<Sent<typeof countLooseRecords>>) {
+  return changeSent(countLooseRecords, sent);
 }
 
 export async function undoPastTrainingAction(sent: Unchecked<Sent<typeof undoPastTraining>>) {

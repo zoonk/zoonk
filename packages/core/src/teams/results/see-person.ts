@@ -1,4 +1,4 @@
-import { asc, desc } from "@zoonk/db";
+import { type TeamsProof, asc, desc } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -51,6 +51,12 @@ function toBy(work: Given): z.output<typeof workSchema>["by"] {
   return work.assignment.targets.length > 0 ? "name" : "team";
 }
 
+/** We vouch for no other, so it has no page of its own. */
+const OWN_CODES: ReadonlySet<string> = new Set([
+  "here",
+  "inPerson",
+] satisfies TeamsProof["source"][]);
+
 /** What they were given and the day they finished each. How it went is theirs. */
 export const seePerson = defineTeamsRead({
   input: z.strictObject({ personId: uuidSchema() }),
@@ -63,6 +69,8 @@ export const seePerson = defineTeamsRead({
         code: z.string().nullable(),
         hasFile: z.boolean(),
         id: uuidSchema(),
+        /** The company wrote it down from a list of its own. */
+        isFromBefore: z.boolean(),
         title: z.string(),
         validUntil: z.date().nullable(),
       }),
@@ -111,8 +119,8 @@ export const seePerson = defineTeamsRead({
         orderBy: { doneOn: "desc" },
         where: {
           OR: [
-            { personId, source: { in: ["elsewhere", "inPerson"] } },
-            { personId: { in: [...earlier.keys()] }, source: { ne: "beforeZoonk" } },
+            { personId, source: { in: ["beforeZoonk", "elsewhere", "inPerson"] } },
+            { personId: { in: [...earlier.keys()] } },
           ],
           correctedBy: false,
         },
@@ -124,14 +132,18 @@ export const seePerson = defineTeamsRead({
       return notThere();
     }
 
-    const good = proofs.filter(({ validUntil }) => !validUntil || validUntil >= today);
+    // One that ended is still what somebody typed from an old list, so it says until when it was good.
+    const kept = proofs.filter(
+      ({ source, validUntil }) => source === "beforeZoonk" || !validUntil || validUntil >= today,
+    );
 
     return {
       awayUntil: person.awayUntil,
-      certificates: good.map((proof) => ({
-        code: proof.source === "elsewhere" ? null : proof.code,
+      certificates: kept.map((proof) => ({
+        code: OWN_CODES.has(proof.source) ? proof.code : null,
         hasFile: getProofFile(proof) !== null,
         id: proof.id,
+        isFromBefore: proof.source === "beforeZoonk",
         title: proof.title,
         validUntil: proof.validUntil,
       })),

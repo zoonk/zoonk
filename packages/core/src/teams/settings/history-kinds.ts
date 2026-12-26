@@ -43,6 +43,7 @@ export const HISTORY_KINDS = [
   "checkCourse",
   "closeOwnerless",
   "correctProof",
+  "countLooseRecords",
   "declinePeople",
   "declineProposal",
   "dropCourseChanges",

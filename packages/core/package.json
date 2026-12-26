@@ -1300,6 +1300,7 @@
     "./teams/proof/correct-proof": "./src/teams/proof/correct-proof.ts",
     "./teams/proof/forgotten-files": "./src/teams/proof/forgotten-files.ts",
     "./teams/proof/inspector": "./src/teams/proof/inspector.ts",
+    "./teams/proof/loose-records": "./src/teams/proof/loose-records.ts",
     "./teams/proof/open-file": "./src/teams/proof/open-file.ts",
     "./teams/proof/past-training": "./src/teams/proof/past-training.ts",
     "./teams/proof/proof-files": "./src/teams/proof/proof-files.ts",

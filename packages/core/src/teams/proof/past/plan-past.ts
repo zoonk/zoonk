@@ -1,11 +1,9 @@
-import { toPairs } from "../../../library/sources/title-match";
 import { normalizeHeader } from "../../joining/list/column-words";
-import { isUnspaced, isWholeName, normalizeName } from "../../joining/list/person-name";
+import { isWholeName, normalizeName } from "../../joining/list/person-name";
+import { type NamedTraining, findLikeliest } from "./find-likeliest";
 import { type PastLine } from "./read-past";
 
 export type PastPerson = { email: string | null; id: string; name: string; number: string | null };
-
-export type PastPlace = { id: string; words: readonly string[] };
 
 type PastKind = {
   from: string | null;
@@ -27,42 +25,9 @@ export type PastPlan = {
 };
 
 const WHOLE_LIST = "list";
-const MIN_WORD = 4;
-const ENOUGH = 0.5;
 
 function toKey({ training }: PastLine): string {
   return training ? normalizeHeader(training) || WHOLE_LIST : WHOLE_LIST;
-}
-
-/** A Japanese or Korean title has short words or none, so its characters are compared in pairs. */
-function toWords(text: string): string[] {
-  return normalizeHeader(text)
-    .split(" ")
-    .flatMap((word) => {
-      if (isUnspaced(word)) {
-        return toPairs(word);
-      }
-
-      return word.length >= MIN_WORD ? [word] : [];
-    });
-}
-
-function suggest(title: string | null, places: readonly PastPlace[]): string | null {
-  const said = new Set(toWords(title ?? ""));
-
-  const [best] = places
-    .map(({ id, words }) => {
-      const shares = words.map((name) => {
-        const all = toWords(name);
-        const shared = all.filter((word) => said.has(word)).length;
-        return all.length === 0 ? 0 : shared / Math.min(all.length, Math.max(1, said.size));
-      });
-
-      return { id, share: Math.max(0, ...shares) };
-    })
-    .toSorted((a, b) => b.share - a.share);
-
-  return best && best.share >= ENOUGH ? best.id : null;
 }
 
 function isShortOf(short: string, whole: string): boolean {
@@ -133,7 +98,7 @@ export function planPast({
   answers?: Readonly<Record<string, boolean>>;
   lines: readonly PastLine[];
   people: readonly PastPerson[];
-  places: readonly PastPlace[];
+  places: readonly NamedTraining[];
 }): PastPlan {
   const dated = lines.filter(({ doneOn }) => doneOn !== null);
   const byLastName = Map.groupBy(people, ({ name }) => getLastName(name));
@@ -175,7 +140,7 @@ export function planPast({
       from: ends[0] ?? null,
       key,
       people: new Set(some.map(({ personId }) => personId)).size,
-      suggestedId: suggest(title, places),
+      suggestedId: findLikeliest(title, places),
       title,
       until: ends.at(-1) ?? null,
     };

@@ -14,6 +14,7 @@ import {
   ListRow,
   ListRowChevronSpace,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -155,7 +156,7 @@ export function PersonFacts({
 }
 
 function CertificateRow({
-  certificate: { code, hasFile, id, title, validUntil },
+  certificate: { code, hasFile, id, isFromBefore, title, validUntil },
   company,
   hasLinks,
   today,
@@ -175,6 +176,15 @@ function CertificateRow({
       </ListRowIcon>
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
+        {isFromBefore && (
+          <ListRowDescription>
+            {t({
+              description:
+                "What a record of training shows: it's from before the company used Zoonk.",
+              message: "From before Zoonk",
+            })}
+          </ListRowDescription>
+        )}
       </ListRowContent>
       {validUntil && (
         <ListRowTrailing>

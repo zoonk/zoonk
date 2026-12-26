@@ -38,6 +38,14 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
       why: "The name was wrong",
     }),
   },
+  countLooseRecords: {
+    can: RUN,
+    input: ({ forklifts }) => ({
+      title: "Forklift basics",
+      trainingId: forklifts.trainingId,
+      why: "It counts for Forklifts",
+    }),
+  },
   excusePerson: {
     can: THEIR_LEAD,
     elsewhere: ({ lifting }) => ({
