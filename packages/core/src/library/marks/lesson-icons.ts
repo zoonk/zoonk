@@ -1,33 +1,51 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait } from "@zoonk/ai/provider-options";
-import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
-import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { type IconCandidate, matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
+import { type IconNeed, toExactNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { db, jsonAt, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
-import { type IconRow, findIconsByName, searchIconCandidates } from "../icons/lesson-icon-library";
+import {
+  type LibraryIcon,
+  findIconsByName,
+  searchIconCandidates,
+} from "../icons/lesson-icon-library";
 import { readSavedLessonMap } from "../lessons/lesson-map";
 import { toPreparedVersion } from "../lessons/lesson-versions";
 import { readSavedStepMarks } from "./step-marks";
 import { type LessonIconRequest, savePreparedMap } from "./tag-lesson-marks";
 
-/** `iconId` is the library icon to reuse, or null for one to draw. */
+/**
+ * `iconId` is the library icon to reuse, or null for one to draw from `need`. `name` is what the
+ * lesson's marks asked for, which `need` leaves only when the library has it for something else.
+ */
 export type PickedIcon = { iconId: string | null; name: string; need: IconNeed };
+
+type NamedIcons = ReadonlyMap<string, LibraryIcon>;
+
+/** The icon of the need's own name goes first, but another can fit better: a word can mean two things. */
+async function findCandidates(named: NamedIcons, need: IconNeed): Promise<IconCandidate[]> {
+  const found = await searchIconCandidates(need);
+  const own = named.get(need.name);
+  return own ? [own, ...found.filter((icon) => icon.id !== own.id)] : found;
+}
 
 async function decideReuse({
   analytics,
+  named,
   requests,
   wait,
 }: {
   analytics?: AiGenerationContext;
+  named: NamedIcons;
   requests: readonly LessonIconRequest[];
   wait?: CallWait;
 }): Promise<Map<string, string>> {
   const searched = await Promise.all(
     requests.map(async (request) => ({
       ...request,
-      candidates: await searchIconCandidates(request.need),
+      candidates: await findCandidates(named, request.need),
     })),
   );
 
@@ -48,37 +66,40 @@ async function decideReuse({
 }
 
 /**
- * The map shows the ideas side by side to tell them apart, so a library icon goes to one idea: an
- * idea that has it by name keeps it, and a later idea the reuse check sends to it draws its own.
+ * The map shows the ideas side by side to tell them apart, so a library icon goes to one idea: the
+ * one that asked for it by name, or else the first. The others draw their own.
  */
 function keepIdeasApart({
   named,
   requests,
   reused,
 }: {
-  named: ReadonlyMap<string, IconRow>;
+  named: NamedIcons;
   requests: readonly LessonIconRequest[];
   reused: ReadonlyMap<string, string>;
 }): Map<string, string> {
-  const ideas = requests.filter((request) => request.forIdea);
-  const namedIds = new Set(ideas.flatMap(({ need }) => named.get(need.name)?.id ?? []));
-  const ideaReuse = ideas.map(({ need }) => reused.get(need.name));
+  const ideas = requests.flatMap(({ forIdea, need: { name } }) => {
+    const iconId = forIdea ? reused.get(name) : undefined;
+    return iconId ? [{ iconId, isItsName: named.get(name)?.id === iconId, name }] : [];
+  });
 
-  const taken = new Set(
-    ideas.flatMap(({ need }, index) => {
-      const reuse = ideaReuse[index];
-      const isTaken = reuse && (namedIds.has(reuse) || ideaReuse.slice(0, index).includes(reuse));
-      return isTaken ? [need.name] : [];
-    }),
+  const byIcon = Map.groupBy(
+    ideas.toSorted((left, right) => Number(right.isItsName) - Number(left.isItsName)),
+    (idea) => idea.iconId,
   );
 
-  return new Map([...reused].filter(([name]) => !taken.has(name)));
+  const apart = new Set(
+    ideas.flatMap(({ iconId, name }) => (byIcon.get(iconId)?.[0]?.name === name ? [] : [name])),
+  );
+
+  return new Map([...reused].filter(([name]) => !apart.has(name)));
 }
 
 /**
- * Internal workflow bridge: an icon of the same name is reused as is, even one another lesson is
- * still drawing, and a name that failed before is skipped; otherwise a text search finds candidates
- * and one model call decides reuse or draw.
+ * Internal workflow bridge: a name another lesson is still drawing is linked as it is, and one that
+ * failed before is skipped. For the rest, a text search finds candidates and one model call decides
+ * reuse or draw. A name the library has for something else is drawn under the exact one among the
+ * need's own words; without one, the library's icon stays.
  */
 export async function pickLessonIcons({
   analytics,
@@ -92,24 +113,33 @@ export async function pickLessonIcons({
   const existing = await findIconsByName(requests.map((request) => request.need.name));
   const named = new Map(existing.map((icon) => [icon.name, icon]));
 
-  const reused = keepIdeasApart({
+  const decided = await decideReuse({
+    analytics,
     named,
-    requests,
-    reused: await decideReuse({
-      analytics,
-      requests: requests.filter((request) => !named.has(request.need.name)),
-      wait,
-    }),
+    requests: requests.filter(
+      ({ need }) => (named.get(need.name)?.status ?? "completed") === "completed",
+    ),
+    wait,
   });
 
-  return requests.flatMap(({ need }) => {
-    const icon = named.get(need.name);
+  const reused = keepIdeasApart({ named, requests, reused: decided });
 
-    if (icon) {
-      return icon.status === "failed" ? [] : [{ iconId: icon.id, name: need.name, need }];
+  return requests.flatMap(({ need }): PickedIcon[] => {
+    const { name } = need;
+    const own = named.get(name);
+
+    if (own?.status === "failed") {
+      return [];
     }
 
-    return [{ iconId: reused.get(need.name) ?? null, name: need.name, need }];
+    const iconId = own?.status === "running" ? own.id : reused.get(name);
+
+    if (iconId) {
+      return [{ iconId, name, need }];
+    }
+
+    const exact = own ? toExactNeed(need) : null;
+    return [exact ? { iconId: null, name, need: exact } : { iconId: own?.id ?? null, name, need }];
   });
 }
 

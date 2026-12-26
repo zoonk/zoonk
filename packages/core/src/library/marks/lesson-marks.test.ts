@@ -25,8 +25,8 @@ function uniqueName(base: string) {
   return `${base} ${randomUUID().replaceAll(/[\d-]/gu, "").slice(0, 8)}`;
 }
 
-function need(name: string) {
-  return { description: `A drawing of a ${name}`, name, searchWords: [] };
+function need(name: string, searchWords: string[] = []) {
+  return { name, searchWords };
 }
 
 function taggedAs({ cloud, nucleus }: { cloud: string; nucleus: string }) {
@@ -257,10 +257,15 @@ describe(pickLessonIcons, () => {
     ]);
 
     const fresh = need(uniqueName("rubber stamp"));
-    const synonym = { ...need(uniqueName("scales of justice")), searchWords: ["justice"] };
+    const synonym = need(uniqueName("scales of justice"), ["justice"]);
+
+    const serves = new Map([
+      [sameName.name, sameName.id],
+      [synonym.name, similar.id],
+    ]);
 
     vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
-      taskResult(needs.map((item) => (item.need.name === synonym.name ? similar.id : null))),
+      taskResult(needs.map((item) => serves.get(item.need.name) ?? null)),
     );
 
     const picked = await pickLessonIcons({
@@ -276,10 +281,32 @@ describe(pickLessonIcons, () => {
       { iconId: null, name: fresh.name, need: fresh },
       { iconId: similar.id, name: synonym.name, need: synonym },
     ]);
+  });
 
-    expect(
-      vi.mocked(matchLessonIcons).mock.calls[0]?.[0].needs.map((item) => item.need.name),
-    ).not.toContain(sameName.name);
+  it("draws a word's other meaning under its exact name, and keeps the library's icon when no word tells them apart", async () => {
+    const [compass, printer] = await Promise.all([
+      lessonIconFixture({ name: uniqueName("compass"), tags: ["navigation"] }),
+      lessonIconFixture({ name: uniqueName("printer"), tags: ["office equipment"] }),
+    ]);
+
+    vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
+      taskResult(needs.map(() => null)),
+    );
+
+    const words = [`drawing ${compass.name}`, "geometry"];
+    const printed = need(printer.name, ["printout"]);
+
+    await expect(
+      pickLessonIcons({
+        requests: [
+          { forIdea: true, need: need(compass.name, words), usedFor: "drawing a circle" },
+          { forIdea: true, need: printed, usedFor: "the print command" },
+        ],
+      }),
+    ).resolves.toStrictEqual([
+      { iconId: null, name: compass.name, need: need(`drawing ${compass.name}`, words) },
+      { iconId: printer.id, name: printer.name, need: printed },
+    ]);
   });
 
   it("links a name another lesson is still drawing and skips one that failed, without paying for either", async () => {

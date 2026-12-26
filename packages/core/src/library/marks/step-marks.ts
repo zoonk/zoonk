@@ -9,11 +9,7 @@ import { type LessonIcon } from "../icons/lesson-icon-contract";
 import { type StepContentByKind, safeParseStepContent } from "../steps/contract/step-contract";
 import { type StepMarks } from "./step-marks-contract";
 
-export const iconNeedSchema = z.object({
-  description: z.string(),
-  name: z.string(),
-  searchWords: z.array(z.string()),
-});
+export const iconNeedSchema = z.object({ name: z.string(), searchWords: z.array(z.string()) });
 
 /** `Step.marks`: what tagging found, with the icon linked once it's drawn. */
 const savedStepMarksSchema = z.object({

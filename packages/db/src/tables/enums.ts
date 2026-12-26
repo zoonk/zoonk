@@ -143,6 +143,7 @@ export const contentFixUnit = namedEnum("ContentFixUnit", ContentFixUnit, {
   examSkillGraph: "exam_skill_graph",
   itemSet: "item_set",
   languageSkillGraph: "language_skill_graph",
+  lessonIcon: "lesson_icon",
   levelTest: "level_test",
   mediaAsset: "media_asset",
   mindMap: "mind_map",

@@ -62,9 +62,10 @@ export async function lessonIconFixture(attrs: Partial<LessonIcon> = {}) {
   return db
     .insert(tables.lessonIcons)
     .values({
-      description: "A test drawing.",
       generatedAt: new Date(),
+      model: "openai/gpt-image-2.5-flare",
       name: `test icon ${key}`,
+      promptVersion: "icon-style-v1-test",
       runId: "test",
       smallUrl: `https://example.test/icons/${key}-96.webp`,
       status: "completed",

@@ -177,6 +177,7 @@ export const ContentFixUnit = {
   product: "product",
   organization: "organization",
   mindMap: "mindMap",
+  lessonIcon: "lessonIcon",
   brandPage: "brandPage",
   brandDocument: "brandDocument",
   brandOpening: "brandOpening",

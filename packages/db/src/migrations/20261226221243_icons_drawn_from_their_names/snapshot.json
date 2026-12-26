@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "437ab18c-1ae9-4516-b885-a5122c60ccfa",
+  "prevIds": ["82e9455f-c4ad-44e7-abd0-dba28da82801", "a4618ed6-7880-43db-8fb8-5072fd5b854e"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "ContentFixUnit"],
+      "writes": ["s|enum|public.ContentFixUnit"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "lesson_icons", "description"],
+      "writes": ["s|colprop|public.lesson_icons.description.notNull"],
+      "reads": [
+        "n|tbl|public.lesson_icons",
+        "n|sch|public",
+        "n|col|public.lesson_icons.description"
+      ],
+      "sqlHash": "118aad19e59cb730"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"ContentFixUnit\"]",
+      "set": {
+        "values": [
+          "course",
+          "chapter",
+          "lesson",
+          "item",
+          "level_test",
+          "skill",
+          "source",
+          "media_asset",
+          "exam_blueprint",
+          "item_set",
+          "word",
+          "sentence",
+          "exam_skill_graph",
+          "language_skill_graph",
+          "product",
+          "organization",
+          "mind_map",
+          "lesson_icon",
+          "brand_page",
+          "brand_document",
+          "brand_opening",
+          "brand_problem"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"lesson_icons\",\"description\"]",
+      "set": { "notNull": false }
+    }
+  ]
+}

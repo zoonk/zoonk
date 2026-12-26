@@ -149,6 +149,10 @@ describe(lessonMarksWorkflow, () => {
 
     vi.mocked(generateLessonIconImage).mockClear();
 
+    vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
+      taskResult(needs.map(({ candidates }) => candidates[0]?.id ?? null)),
+    );
+
     await expect(lessonMarksWorkflow({ lessonId: next.id })).resolves.toStrictEqual({
       drawn: 0,
       failed: 0,
