@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
@@ -163,11 +164,7 @@ const nextConfig: NextConfig = {
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [
-      "../../packages/core/node_modules/pdfjs-dist/package.json",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/@napi-rs/canvas",
-      "../../node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs/**",
-      "../../node_modules/.pnpm/@napi-rs+canvas-*@*/node_modules/@napi-rs/**",
+      ...DOCUMENT_READER_FILES,
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
@@ -186,7 +183,7 @@ const nextConfig: NextConfig = {
     ],
     fallback: [],
   }),
-  serverExternalPackages: ["pdfjs-dist"],
+  serverExternalPackages: DOCUMENT_READERS,
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),
