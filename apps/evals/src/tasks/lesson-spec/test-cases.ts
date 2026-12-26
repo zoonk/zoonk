@@ -1762,4 +1762,36 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       ],
     },
   },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese, an overview
+      - Every deadline is invented, so it's a day and month, a month or a length of time ("até 30 de novembro", "em quatro meses"), never a calendar year, in the briefs and the skill's example alike. A regression to avoid (production, 26 Dec 2026): the plan gave deadlines such as "até 30/11/2026" and "um passeio em 15/08/2026", the writer copied them, and a lesson about setting a deadline ahead of you came out with every date already past
+      - A deadline still says when the money has to be ready: "um dia" or "em breve" is what the lesson teaches to avoid
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: { inventedDates: true },
+    id: "pt-metas-financeiras-deadlines",
+    origin: "production",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: [
+          "Dinheiro para metas",
+          "Função da reserva de emergência",
+          "Formação da reserva de emergência",
+          "Uso e reposição da reserva",
+        ],
+      }),
+      chapterTitle: "Metas e reserva de emergência",
+      courseTitle: "Educação Financeira",
+      language: "pt",
+      lessonCanDo: "Definir para que juntar dinheiro, até quando e o que vem primeiro",
+      lessonDescription:
+        "Transformar desejos em objetivos com valor, prioridade e prazo para orientar as escolhas com dinheiro.",
+      lessonTitle: "Metas financeiras",
+      level: "overview",
+      skills: ["Definir metas financeiras"],
+    },
+  },
 ];
