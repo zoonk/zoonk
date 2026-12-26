@@ -1,5 +1,6 @@
 import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
+import { runInNewContext } from "node:vm";
 import { logWarning } from "@zoonk/utils/logger";
 import { Client, DatabaseError, Pool, defaults, types } from "pg";
 
@@ -10,7 +11,14 @@ const MAX_CONNECTIONS = 10;
  * `attachDatabasePool` keeps a function billed while pg's idle timer runs. Two seconds spans
  * the common 1.7s gap between lesson requests without waiting through a six-second poll.
  */
-const IDLE_TIMEOUT_MS = 2000;
+const HOLDS_MS = [2000, 1000, 500, 250];
+const HOLD_BLOCK_MS = 45_000;
+
+/** Next refuses its own `Date.now` in a prerender, and `performance` stops while an instance sleeps. */
+const wallClock = runInNewContext("Date.now") as () => number;
+
+/** Every instance reads the same clock, so all of them change value together. */
+const currentHold = () => HOLDS_MS[Math.floor(wallClock() / HOLD_BLOCK_MS) % HOLDS_MS.length] ?? 2000;
 
 /**
  * `next build` prerenders on many workers, each with its own pool: at 10 connections each, their
@@ -127,6 +135,17 @@ function dropQuotedValues(error: unknown) {
 }
 
 class PrivateClient extends Client {
+  override connect(...args: unknown[]): never {
+    const started = performance.now();
+    const hold = currentHold();
+    const report = () =>
+      // oxlint-disable-next-line eslint/no-console -- Read back from the preview's logs.
+      console.log(JSON.stringify({ connectMs: performance.now() - started, hold, probe: "connect" }));
+    this.once("connect", report);
+    // oxlint-disable-next-line typescript/unbound-method -- `Reflect.apply` passes `this`.
+    return Reflect.apply(super.connect as Run, this, args) as never;
+  }
+
   override query(...args: unknown[]): never {
     // oxlint-disable-next-line typescript/unbound-method -- `Reflect.apply` passes `this`.
     const run: Run = (...query) => Reflect.apply(super.query, this, query);
@@ -161,9 +180,15 @@ export function createDatabasePool(connectionString: string | undefined) {
     Client: PrivateClient,
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
-    idleTimeoutMillis: IDLE_TIMEOUT_MS,
+    idleTimeoutMillis: HOLDS_MS[0],
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
     types: rawTypes,
+  });
+
+  Object.defineProperty((pool as unknown as { options: object }).options, "idleTimeoutMillis", {
+    configurable: true,
+    enumerable: true,
+    get: currentHold,
   });
 
   // A connection the server dropped while idle. pg has already let go of it, and without a listener the
@@ -175,6 +200,21 @@ export function createDatabasePool(connectionString: string | undefined) {
   if (process.env.ZOONK_QUERY_LOG && !building) {
     logQueries(pool, process.env.ZOONK_QUERY_LOG);
   }
+
+  (globalThis as { poolProbe?: unknown }).poolProbe = {
+    fresh: async () => {
+      const client = new PrivateClient({ connectionString });
+      const at = performance.now();
+      await client.connect();
+      const connected = performance.now();
+      await client.query("select 1");
+      const first = performance.now();
+      await client.query("select 1");
+      const second = performance.now();
+      await client.end();
+      return { connect: connected - at, first: first - connected, warm: second - first };
+    },
+  };
 
   return pool;
 }

@@ -22,36 +22,6 @@ export const PROJECTS = [
     productionDomain: "www.zoonk.com",
     stagingDomain: "main.zoonk.dev",
   },
-  {
-    app: "admin",
-    database: true,
-    get id() {
-      return requiredEnv("VERCEL_PROJECT_ID_ADMIN");
-    },
-    name: "zoonk-admin",
-    productionDomain: "admin.zoonk.com",
-    stagingDomain: "admin.zoonk.dev",
-  },
-  {
-    app: "brands",
-    database: false,
-    get id() {
-      return requiredEnv("VERCEL_PROJECT_ID_BRANDS");
-    },
-    name: "zoonk-brands",
-    productionDomain: "brands.zoonk.com",
-    stagingDomain: "brands.zoonk.dev",
-  },
-  {
-    app: "sites",
-    database: true,
-    get id() {
-      return requiredEnv("VERCEL_PROJECT_ID_SITES");
-    },
-    name: "zoonk-sites",
-    productionDomain: "sites.zoonk.app",
-    stagingDomain: "sites.zoonk.dev",
-  },
 ] as const;
 
 export function requiredEnv(name: string): string {

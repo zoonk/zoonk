@@ -91,6 +91,7 @@ export function getAppEnv({
   const makesBrandPages = project.app === "api" || project.app === "brands";
 
   const shared = {
+    ZOONK_NO_AI_SPEND: "1",
     NEXT_PUBLIC_API_URL: target === "preview" && project.app === "api" ? "" : apiUrl,
     NEXT_PUBLIC_APP_DOMAIN: getOwnDomain({ mainAppUrl, project, target }),
     ...(access && makesBrandPages ? { BRAND_PAGES_SECRET: access.brandPagesSecret } : {}),
