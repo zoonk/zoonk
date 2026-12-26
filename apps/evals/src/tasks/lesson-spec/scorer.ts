@@ -1,4 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
+import { getCalendarYearProblem } from "@/lib/calendar-years";
 import { type TaskCodeChecks } from "@/lib/types";
 import {
   type LessonScreen,
@@ -276,12 +277,14 @@ export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ outp
 
   const passing = results.filter((result) => result.problems.length === 0);
   const expectedChecks = checkExpected({ expected, lessons });
+  const yearProblem = expected?.inventedDates ? getCalendarYearProblem(output) : null;
 
   return {
     blockingProblems,
     criteria: [
       ...(passing.length === lessons.length && lessons.length > 0 ? [] : ["screenPlan"]),
       ...(expectedChecks.problems.length > 0 ? ["activitiesAndVisuals"] : []),
+      ...(yearProblem ? ["levelAndScope"] : []),
     ],
     ...answerKeyEvidence((label) => ({
       lessons: lessons.map((lesson, lessonIndex) => ({
@@ -296,11 +299,18 @@ export const checkLessonSpecOutput: TaskCodeChecks<LessonSpecExpected> = ({ outp
     passed:
       passing.length === 0
         ? 0
-        : passing.length + expectedChecks.count - expectedChecks.problems.length,
+        : passing.length +
+          expectedChecks.count -
+          expectedChecks.problems.length +
+          (expected?.inventedDates && !yearProblem ? 1 : 0),
     problems:
       lessons.length === 0
         ? ["The output has no valid lesson specs."]
-        : [...results.flatMap((result) => result.problems), ...expectedChecks.problems],
-    total: Math.max(lessons.length, 1) + expectedChecks.count,
+        : [
+            ...results.flatMap((result) => result.problems),
+            ...expectedChecks.problems,
+            ...(yearProblem ? [yearProblem] : []),
+          ],
+    total: Math.max(lessons.length, 1) + expectedChecks.count + (expected?.inventedDates ? 1 : 0),
   };
 };
