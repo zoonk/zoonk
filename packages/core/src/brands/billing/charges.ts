@@ -1,5 +1,4 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import {
@@ -23,7 +22,7 @@ import {
 } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { noteBill } from "./_utils/note-bill";
-import { findNextPeriod, findPlanPeriod, getLimitInDollars } from "./_utils/period";
+import { findNextPeriod } from "./_utils/period";
 import { changeHold, endHold, lockHold, spendHold } from "./holds";
 
 /** The hold's own bill, or the same plan's next one when it went on into another month while the work ran. */
@@ -33,11 +32,10 @@ async function findChargePeriod(
 ) {
   const period = foundRow(await tx.query.brandPeriods.findFirst({ where: { id: hold.periodId } }));
 
-  if (terms.product === "teams") {
-    return findPlanPeriod(tx, { now, ...period });
-  }
-
-  return period.closedAt ? findNextPeriod(tx, { now, period }) : period;
+  // A month of Teams can be over before our job closes it.
+  return period.closedAt || terms.product === "teams"
+    ? findNextPeriod(tx, { now, period })
+    : period;
 }
 
 const MOST_TIMES_THE_PRICE = 2;
@@ -60,34 +58,42 @@ function capToLimit({
   return left <= 0n ? 0 : Math.min(micros, Number(left));
 }
 
+/** The line of all that something took to make, once it's there. */
+const toMadeKey = ({ id }: BrandHold) => `made:${id}`;
+
 /**
- * We say "about" a price before a lesson is written, in the company's own currency. It never pays more than twice that
- * for all of it, however many drafts it took and whatever comes once it opened, such as its pictures.
+ * We say "about" a price before a lesson is written, once, in the company's own currency. It never pays more than twice
+ * that for all of it, however many drafts it took and whatever comes once it opened, such as its pictures. What comes
+ * in another month than the lesson is ours, since a dollar is something else in each.
  */
-function capToLesson({
-  hold,
-  micros,
-  terms: { currency, product },
-  usdRate,
-}: {
-  hold: BrandHold;
-  micros: number;
-  terms: BillTerms;
-  usdRate: BrandPeriod["usdRate"];
-}): number {
+async function capToLesson(
+  tx: TransactionClient,
+  {
+    hold,
+    micros,
+    period,
+    terms: { currency, product },
+  }: { hold: BrandHold; micros: number; period: BrandPeriod; terms: BillTerms },
+): Promise<number> {
   if (product !== "teams" || !hold.workKey.startsWith(toWorkKey("lesson", ""))) {
     return micros;
   }
 
-  const said = BILL_CURRENCIES.find((code) => code === currency);
-  const cents = TEAM_PRICES[said ?? "usd"].lesson * MOST_TIMES_THE_PRICE;
-
-  const most = getLimitInDollars({
-    limitMicros: BigInt(cents * MICROS_PER_CENT),
-    usdRate: said ? usdRate : null,
+  const made = await tx.query.brandCharges.findFirst({
+    columns: { periodId: true },
+    where: { kind: "ai", organizationId: hold.organizationId, sourceKey: toMadeKey(hold) },
   });
 
-  return Math.max(0, Math.min(micros, Number(most) - (hold.settledMicros ?? 0)));
+  if (made && made.periodId !== period.id) {
+    return 0;
+  }
+
+  const said = BILL_CURRENCIES.find((code) => code === currency);
+  const cents = TEAM_PRICES[said ?? "usd"].lesson * MOST_TIMES_THE_PRICE;
+  // Rounded up, or a bill, which rounds down, would say a cent less than the most.
+  const most = Math.ceil((cents * MICROS_PER_CENT) / Number((said && period.usdRate) ?? 1));
+
+  return Math.max(0, Math.min(micros, most - (hold.settledMicros ?? 0)));
 }
 
 const PRACTICES = ["call", "chat"] as const;
@@ -133,7 +139,7 @@ async function addLine(
     return;
   }
 
-  const micros = capToLesson({ hold, micros: used, terms, usdRate: period.usdRate });
+  const micros = await capToLesson(tx, { hold, micros: used, period, terms });
   const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
   const count =
@@ -214,7 +220,7 @@ export async function payOnceMade(tx: TransactionClient, holdId: string): Promis
       kind: "ai",
       micros,
       occurredAt: new Date(),
-      sourceKey: `made:${randomUUID()}`,
+      sourceKey: toMadeKey(hold),
     });
   }
 }
