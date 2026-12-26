@@ -86,6 +86,8 @@ overrides:
   katex: "catalog:"
   # Better Auth's passkey plugin asks for SimpleWebAuthn 13, whose certificate library loads before its Reflect polyfill in a Turbopack build ("tsyringe requires a reflect polyfill") and fails every app that imports auth. 14 loads the polyfill itself, is what the approval check already verifies with, and keeps the four functions the plugin 1.7.29 calls. The plugin stays on 1.7.29 until 1.8 ships: 1.7.30 also imports supportedCOSEAlgorithmIdentifiers, which 14 removed, and 1.8 moves the plugin to 14 itself.
   "@better-auth/passkey>@simplewebauthn/server": 14.2.1
+  # drizzle-kit loads oxc-parser only to compile procedure() declarations, which our tables don't use, and rc.6 asks for ^0.157.0 while the design checks need the current one.
+  "drizzle-kit>oxc-parser:peer": 0.164.0
   # Audit remediation (Neon CLI 9.25.0 pins 5.2.0): diff 5.2.2 stops parsePatch and applyPatch from looping on crafted patches.
   diff@>=5.0.0 <5.2.2: ^5.2.2
   # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): 11.0.8 fixes the globparts DoS, the pattern-cache memory exhaustion and the proto-key cache bypass; these callers only use minimatch(), which 11 keeps.
@@ -96,8 +98,3 @@ overrides:
   semver@>=7.0.0 <7.8.6: ^7.8.6
   # Audit remediation (Neon CLI 9.25.0's file tracer, @vercel/nft, reaches @mapbox/node-pre-gyp 2.0.3, which asks for ^7.4): 8.0.2 covers the symlink escapes, PAX header injections and decompression DoS advisories in 7.x. The tracer only calls node-pre-gyp's find(), which never loads tar.
   tar@<8.0.2: ^8.0.2
-
-peerDependencyRules:
-  allowedVersions:
-    # drizzle-kit loads oxc-parser only to compile procedure() declarations, which our tables don't use, and rc.6 asks for ^0.157.0 while the design checks need the current one.
-    "drizzle-kit>oxc-parser": 0.164.0
