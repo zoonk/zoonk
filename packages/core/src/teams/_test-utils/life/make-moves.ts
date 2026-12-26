@@ -170,10 +170,13 @@ export function findDead({ model: { minute, today }, works }: Life): void {
   }
 }
 
-/** Our job gives up on whoever is. */
-export function buryDead({ model: { today }, works }: Life): void {
-  for (const work of works.values()) {
-    if (work.state === "dead") {
+/** Our job gives up on whoever is, but not while their card is paused. */
+export function buryDead(life: Life): void {
+  const { plan, today } = life.model;
+  findDead(life);
+
+  for (const work of life.works.values()) {
+    if (work.state === "dead" && (plan.isOpen() || !plan.findStill(work.plan))) {
       work.failedOn ??= today;
     }
   }
