@@ -7,7 +7,6 @@ import { type EntitlementTier } from "../../entitlements/contract";
 import { getEstimatedCostMicros, getExamPrepAccess } from "../../entitlements/limits";
 import { getSpeakingMockExam } from "../../exams/language-exam";
 import { getMockOptions } from "../../exams/mocks/get-mock-options";
-import { areLiveCallsAvailable } from "../../language/conversations/_utils/live-call-providers";
 import { readGoalSpeakingFormat } from "../../language/exam-speaking/_utils/exam-speaking-setup";
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -18,6 +17,7 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readUsageTotals } from "../../learner/facts/usage-totals";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
+import { areLiveCallsAvailable } from "../../live-calls/_utils/live-call-providers";
 import { listGoalMindMaps } from "../../mind-maps/list-goal-mind-maps";
 import { hasChapterMindMaps } from "../../mind-maps/mind-map-contract";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
@@ -228,10 +228,15 @@ const ALWAYS_OFFERED: Offers = {
 export async function loadCollectionOffers({
   goal,
   owned,
+  sponsorId,
   tier,
   userId,
-}: Pick<GoalScope, "owned" | "tier" | "userId"> & { goal: Goal | null }): Promise<Offers> {
-  const [now, usage] = await Promise.all([getRequestInstant(), readUsageTotals(userId, null)]);
+}: Pick<GoalScope, "owned" | "tier" | "userId"> & {
+  goal: Goal | null;
+  /** The company that pays for what they do, whose uses count. */
+  sponsorId: string | null;
+}): Promise<Offers> {
+  const [now, usage] = await Promise.all([getRequestInstant(), readUsageTotals(userId, sponsorId)]);
 
   const canUse: CanUse = (kind, required = 1, seconds = 0) =>
     evaluateUsage({

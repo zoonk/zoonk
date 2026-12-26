@@ -95,7 +95,7 @@ export function AnswersSaveError({
         {onRetry && (
           <>
             {space}
-            <Button className="ms-1 px-1" onClick={onRetry} ref={retry} variant="link">
+            <Button className="-mx-1 px-1" onClick={onRetry} ref={retry} variant="link">
               {t("Try again")}
             </Button>
           </>

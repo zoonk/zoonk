@@ -9,13 +9,16 @@ import { getUserSessionCacheTag } from "../cache/tags";
 export async function getSession() {
   "use cache: private";
 
-  const [requestHeaders, { auth }] = await Promise.all([headers(), import("@zoonk/auth")]);
+  const [requestHeaders, { sessionReader }] = await Promise.all([
+    headers(),
+    import("@zoonk/auth/session-reader"),
+  ]);
 
   if (requestSiteHost(requestHeaders) !== null) {
     return null;
   }
 
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  const session = await sessionReader.api.getSession({ headers: requestHeaders });
 
   if (session) {
     cacheTag(getUserSessionCacheTag(session.user.id));

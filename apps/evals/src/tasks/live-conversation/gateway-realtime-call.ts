@@ -1,6 +1,6 @@
 import { zoonkGateway } from "@zoonk/ai/gateway";
 import { toLocalGatewayHeaders } from "@zoonk/ai/local-spend/local-gateway";
-import { getGeminiLiveVoice } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { getGeminiLiveVoice } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 import {
@@ -184,7 +184,7 @@ export async function openGatewayRealtimeCall({
       outputModalities: ["audio"],
       providerOptions: { gateway: { disallowPromptTraining: true } },
       ...(modelId.startsWith("google/") && {
-        voice: getGeminiLiveVoice({ targetLanguage, targetRegion }).voice,
+        voice: getGeminiLiveVoice({ language: targetLanguage, region: targetRegion ?? null }).voice,
       }),
     },
     type: "session-update",

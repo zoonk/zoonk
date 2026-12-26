@@ -1,6 +1,9 @@
 import "server-only";
 import { type Lesson, type Source, type TransactionClient, asc, db, sql, tables } from "@zoonk/db";
+import { getLanguageCountry } from "@zoonk/utils/countries";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { loadCompanySources } from "../../brands/problems/_utils/company-sources";
+import { findAnsweringCompany } from "../../brands/problems/company-pages";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { toPrivateTo } from "../private-to";
@@ -13,6 +16,8 @@ import { toLessonPromptContext } from "./_utils/lesson-prompt-context";
 
 export type LessonLawsPrompt = {
   chapterTitle: string;
+  /** Where a company's people work. Null for a lesson of the library. */
+  country?: string | null;
   courseTitle: string;
   isPrivate: boolean;
   language: string;
@@ -32,7 +37,9 @@ async function findLessonToCheck(lessonId: string) {
     columns: { heldBackDrafts: false, spec: false, stagedSummary: false, summary: false },
     where: { id: lessonId },
     with: {
-      homeChapter: { with: { homeCourse: { columns: { productId: true, title: true } } } },
+      homeChapter: {
+        with: { homeCourse: { columns: { country: true, productId: true, title: true } } },
+      },
       skills: {
         orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
         with: { skill: { columns: { name: true } } },
@@ -48,10 +55,25 @@ function skipsLawResearch(lesson: LessonToCheck): boolean {
   return (
     lesson.targetLanguage !== null ||
     isSecondTakeIdentityKey(lesson.identityKey) ||
-    // What a company wrote is what its team is taught.
-    toPrivateTo(lesson).teamId !== null ||
     Boolean(lesson.homeChapter?.homeCourse?.productId)
   );
+}
+
+/**
+ * What a company wrote is what its team is taught. A course for Teams that no document was picked for has nothing of
+ * the company's, so it reads official texts as the library does, never a model's memory.
+ */
+async function isTaughtFromCompany(lesson: LessonToCheck): Promise<boolean> {
+  if (toPrivateTo(lesson).teamId === null) {
+    return false;
+  }
+
+  const reading = lesson.homeChapter?.homeCourseId
+    ? await findAnsweringCompany(lesson.homeChapter.homeCourseId)
+    : null;
+
+  const documents = reading?.pickedOnly ? await loadCompanySources(reading) : null;
+  return documents === null || documents.length > 0;
 }
 
 /**
@@ -65,7 +87,7 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
     return null;
   }
 
-  if (await hasLessonMaterial(lessonId)) {
+  if ((await hasLessonMaterial(lessonId)) || (await isTaughtFromCompany(lesson))) {
     return null;
   }
 
@@ -73,7 +95,14 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
 
   return {
     ownerId: lesson.ownerId,
-    prompt: { ...prompt, chapterTitle: prompt.chapterTitle ?? lesson.title },
+    prompt: {
+      ...prompt,
+      chapterTitle: prompt.chapterTitle ?? lesson.title,
+      country:
+        toPrivateTo(lesson).teamId === null
+          ? null
+          : (lesson.homeChapter?.homeCourse?.country ?? getLanguageCountry(lesson.language)),
+    },
     visibility: lesson.visibility,
   };
 }

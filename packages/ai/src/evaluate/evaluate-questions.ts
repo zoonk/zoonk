@@ -3,7 +3,6 @@ import { Experimental_DecisionLanguageModel } from "@ai-sdk/provider-utils/exper
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import {
   type Experimental_DecisionModel,
   type Experimental_DecisionQuestion,
@@ -17,10 +16,9 @@ import { NO_PROMPT_TRAINING } from "../data-protection";
 import { zoonkGateway } from "../gateway";
 import { computeCallCostUsd } from "../pricing/call-cost";
 import { type AiGenerationContext } from "../provenance/ai-generation-event";
-import { captureAiGeneration } from "../provenance/ai-generation-sink";
 import { billedCallMiddleware } from "../provenance/billed-calls";
 import { readGatewayMetadata } from "../provenance/gateway-metadata";
-import { startTaskRun } from "../provenance/run-task-generation";
+import { type TaskRun, startTaskRun } from "../provenance/run-task-generation";
 import { toEvaluationRunRecord } from "./evaluation-event";
 import { fitsTokenLimit } from "./evaluation-limits";
 import {
@@ -154,7 +152,7 @@ async function runModel<QUESTIONS extends EvaluationQuestions>({
     answers: result.answers,
     model,
     providerMetadata: result.providerMetadata,
-    runId: taskRun.runId,
+    taskRun,
     usage: result.usage,
   };
 }
@@ -164,19 +162,17 @@ async function logEvaluation({
   input,
   keepInput,
   providerMetadata,
-  questions,
   run,
-  runId,
   task,
+  taskRun,
 }: {
   analytics?: AiGenerationContext;
   input: Readonly<Record<string, string>>;
   keepInput: boolean;
   providerMetadata: Readonly<Record<string, unknown>> | undefined;
-  questions: EvaluationQuestions;
-  runId: string;
   run: EvaluationRunDetails & { answers: Readonly<Record<string, EvaluationRunAnswer>> };
   task: string;
+  taskRun: TaskRun;
 }): Promise<void> {
   const gateway = readGatewayMetadata(providerMetadata);
 
@@ -192,16 +188,16 @@ async function logEvaluation({
     generatedAt: new Date().toISOString(),
     latencyMs: run.latencyMs,
     model: run.model,
-    promptVersion: getPromptVersion({ systemPrompt: JSON.stringify(questions) }),
+    promptVersion: taskRun.promptVersion,
     provider: gateway.servedProvider ?? getModelFamily(run.model),
     requestedModel: run.requestedModel,
-    runId,
+    runId: taskRun.runId,
     serviceTier: gateway.serviceTier,
     usage: run.usage,
   };
 
   await Promise.all([
-    captureAiGeneration({ context: analytics, provenance, task }),
+    taskRun.finish(() => provenance),
     captureEvaluationRun(
       toEvaluationRunRecord({
         analytics,
@@ -293,10 +289,9 @@ export async function evaluateQuestions<const QUESTIONS extends EvaluationQuesti
     input,
     keepInput,
     providerMetadata: result.providerMetadata,
-    questions,
     run,
-    runId: result.runId,
     task,
+    taskRun: result.taskRun,
   });
 
   return run;

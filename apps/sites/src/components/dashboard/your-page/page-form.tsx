@@ -1,18 +1,19 @@
 "use client";
 
 import { publishPageAction } from "@/lib/dashboard/change-actions";
+import { changeLogoAction } from "@/lib/dashboard/page-actions";
 import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LogoField } from "@zoonk/learn/company/logo-field";
 import { useExtracted } from "next-intl";
 import { PagePreview } from "../page-preview";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";
-import { LogoField } from "./logo-field";
 import { PageLanguages } from "./page-languages";
 
 type PageWords = { color: string | null; example: string; line: string | null; name: string };
@@ -84,7 +85,15 @@ export function PageForm({
         <fieldset className="contents" disabled={publishing}>
           {canManage && (
             <>
-              <LogoField color={words.color} logo={company.logo} name={words.name} />
+              <LogoField
+                color={words.color}
+                logo={company.logo}
+                name={words.name}
+                onChange={async (file) => {
+                  const { status } = await changeLogoAction(file);
+                  return status;
+                }}
+              />
               {!company.logo && (
                 <ColorField onChange={(color) => edit({ color })} value={words.color} />
               )}

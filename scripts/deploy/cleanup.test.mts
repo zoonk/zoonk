@@ -81,6 +81,7 @@ describe("Closed PR cleanup", () => {
               "api.vercel.com/v2/aliases/id-of-zoonk-brands-pr-42-zoonk.vercel.app",
               "api.vercel.com/v2/aliases/id-of-zoonk-pr-42-zoonk.vercel.app",
               "api.vercel.com/v2/aliases/id-of-zoonk-sites-pr-42-zoonk.vercel.app",
+              "api.vercel.com/v2/aliases/id-of-zoonk-teams-pr-42-zoonk.vercel.app",
               "console.neon.tech/api/v2/projects/test-project/branches/br-preview",
             ]
           : [],

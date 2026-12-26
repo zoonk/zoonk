@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -112,7 +113,7 @@ export async function readProductPages({
   useFallback = true,
 }: ReadProductPagesParams) {
   const hasRelease = hints.release !== null;
-  const userPrompt = `TODAY: ${new Date().toISOString().slice(0, 10)}\nPRODUCT:\n${JSON.stringify(hints, null, 2)}`;
+  const userPrompt = `TODAY: ${toIsoDay(new Date())}\nPRODUCT:\n${JSON.stringify(hints, null, 2)}`;
   const providerOptions = buildProviderOptions({ fallbackModels, model, serviceTier, useFallback });
 
   const systemPrompt = selectPromptVariants({

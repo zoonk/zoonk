@@ -52,7 +52,7 @@ export async function getGoalGenerationAccess({
     return ready();
   }
 
-  const usage = await claimAssist();
+  const usage = await claimAssist({ goalId });
 
   if (usage.status === "unauthorized") {
     return usage;

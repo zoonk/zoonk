@@ -46,8 +46,9 @@
 - “You've reached today's study time”: “Deine Lernzeit für heute ist aufgebraucht”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus behalten”
 - “Zoonk for Brands” (our service for companies): “Zoonk für Unternehmen”; beside the logo, “for brands”: “für Unternehmen”
+- “Zoonk for Teams” (employee training for companies): “Zoonk für Teams”; beside the logo, “for teams”: “für Teams”
 - “claim” (a company's page, by proving the website is theirs): “übernehmen”; “take down” (a page): “entfernen”
-- “owner” / “admin” (of a company's page): “Inhaber” / “Admin”; name the page the first time (“Inhaber der Seite”), since “Inhaber” alone reads as the owner of the business
+- “owner” / “admin” (of a company's page): “Inhaber” / “Admin”; name the page the first time (“Inhaber der Seite”), since “Inhaber” alone reads as the owner of the business. In the Teams app a company has an account, not a page: “Inhaber des Kontos”
 - On a company's bill, “finished lesson”: “abgeschlossene Lektion”; “AI usage”: “KI-Nutzung”; “billing month”: “Abrechnungsmonat”
 - “approve” (a change someone suggested): “genehmigen”, never “bestätigen”, which is “confirm”; “monthly limit”: “Monatslimit”
 - New lessons “use each learner's own Zoonk plan”: “laufen über den eigenen Zoonk-Tarif jeder Person”, never “abgerechnet”, which reads as a charge

@@ -615,12 +615,16 @@ private struct LessonUnavailableBody: View {
     if isNotice {
       // Once a dated limit opens, the words that go keep their room.
       HeldSlot(gated: refusal.limit?.isOpen(at: now) == false) {
-        VStack(alignment: .leading, spacing: 8) {
-          GateWords(title: Text(title), line: noticeLine.map(Text.init))
+        if let limit = refusal.limit, limit.comesBackDay(now: now) != nil {
+          LimitNotice(limit: limit, kind: .lessons)
+        } else {
+          VStack(alignment: .leading, spacing: 8) {
+            GateWords(title: Text(title), line: noticeLine.map(Text.init))
 
-          action
-            .buttonStyle(.outline)
-            .controlSize(.small)
+            action
+              .buttonStyle(.outline)
+              .controlSize(.small)
+          }
         }
       }
     } else if case .limitReached(tier: .free, let period) = refusal {

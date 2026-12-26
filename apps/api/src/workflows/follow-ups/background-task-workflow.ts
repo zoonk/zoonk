@@ -15,6 +15,7 @@ import {
   endWebPlusBesideStoreStep,
   gradeMockEssayStep,
   proposeOnboardingMemoryStep,
+  removeStoredFilesStep,
   resolveMistakeCauseStep,
   updateLessonsShowingStep,
 } from "./steps/background-task-steps";
@@ -51,6 +52,7 @@ export type BackgroundTask = Exclude<
       | "settleMock"
       | "settleSessionDay"
       | "settleTestOutPlans"
+      | "teams"
       | "reviewAlphabetLesson"
       | "rewriteLessons"
       | "writeAcademy"
@@ -83,6 +85,12 @@ async function suggestProfileTools(
   );
 
   await finishProfileToolSuggestionsStep({ result, task });
+}
+
+/** Its row stays until they're gone, so what a run couldn't delete is there for the daily sweep. */
+async function removeFiles(task: Extract<BackgroundTask, { kind: "removeFiles" }>): Promise<void> {
+  await removeStoredFilesStep(task.input);
+  await endFollowUpStep({ id: task.id, revision: task.revision });
 }
 
 async function voiceWord({ userId, wordId }: { userId: string; wordId: string }): Promise<void> {
@@ -120,6 +128,8 @@ async function runTask(task: BackgroundTask): Promise<void> {
   switch (task.kind) {
     case "gradeMockEssays":
       return gradeMockEssays(task);
+    case "removeFiles":
+      return removeFiles(task);
     case "classifyMistakeCause":
       return resolveMistakeCauseStep({ ...task.input, userId });
     case "judgeGoalAudience":

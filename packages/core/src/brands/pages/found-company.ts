@@ -1,15 +1,16 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type BrandDescription, describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { holdsPassage } from "./brand-page-claims";
-import { type PageRun, type PageToPublish, sourceKey } from "./generation";
+import { type PageRun, type PageToPublish } from "./generation";
 import { type BrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
+import { sourceKey } from "./source-key";
 
 type Reading = PageRun & { site: BrandSite };
 
@@ -63,7 +64,7 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
       .insert(tables.sources)
       .values({
         ...identity,
-        contentHash: createHash("sha256").update(site.pages).digest("hex"),
+        contentHash: sha256(site.pages),
         extractedText: site.pages,
         fetchedAt: new Date(),
         kind: "official",

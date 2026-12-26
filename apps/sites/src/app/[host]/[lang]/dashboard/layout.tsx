@@ -11,6 +11,7 @@ import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -73,9 +74,9 @@ export default function DashboardLayout({ children }: LayoutProps<"/[host]/[lang
       >
         <TeamDashboard>{children}</TeamDashboard>
       </Suspense>
-      <Suspense fallback={null}>
+      <AfterHydration>
         <RefreshStalePages everyPage />
-      </Suspense>
+      </AfterHydration>
     </TeamSiteProvider>
   );
 }

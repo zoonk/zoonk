@@ -2,7 +2,7 @@
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { CALL_MARK_CLASS } from "@zoonk/learn/language/conversation/conversation-parts";
+import { CALL_MARK_CLASS } from "@zoonk/learn/live-call/character-row";
 import { SLOW_RATE } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";

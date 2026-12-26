@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -10,6 +9,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
+import { sha256 } from "@zoonk/utils/sha256";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
 import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
@@ -191,7 +191,7 @@ function findLanguageGraphKey({
     ...(scope.audience ? [scope.audience] : []),
   ];
 
-  return createHash("sha256").update(JSON.stringify(answers)).digest("hex");
+  return sha256(JSON.stringify(answers));
 }
 
 type StoredGraph = Pick<

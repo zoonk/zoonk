@@ -1,6 +1,7 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
-import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
+import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
+import { em } from "@zoonk/ui/components/poster-field";
+import { SitePrice, SitePriceLines, SitePricesField } from "@zoonk/ui/components/site-prices";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -47,21 +48,10 @@ function PriceCard() {
 
   return (
     <div className="st-card st-plan">
-      <p className="st-price" data-long={month.price.length > SHORT_PRICE || undefined}>
-        <span className="st-price-amount">
-          <b>{month.price}</b>
-        </span>
-        <span className="st-price-per">{month.per}</span>
-      </p>
-      <dl className="brands-lines">
-        {[lesson, ai].map((line) => (
-          <div key={line.name}>
-            <dt>{line.name}</dt>
-            <dd>{line.price}</dd>
-            <dd className="brands-note">{line.note}</dd>
-          </div>
-        ))}
-      </dl>
+      <SitePrice isLong={month.price.length > SHORT_PRICE} per={month.per}>
+        <b>{month.price}</b>
+      </SitePrice>
+      <SitePriceLines lines={[lesson, ai]} />
       <StartLink id={WEBSITE_AGAIN_ID}>
         {t({
           description:
@@ -87,25 +77,19 @@ export function Prices({ first = false }: { first?: boolean }) {
   const t = useExtracted();
 
   return (
-    <Field first={first} tone="peach">
-      <div className="st-wrap st-room">
-        <Headline
-          as={first ? "h1" : "h2"}
-          className="text-center"
-          size={first ? "wide" : "section"}
-        >
-          {t.rich({
-            description:
-              "Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.",
-            message: "Pay as <em>they learn.</em>",
-            values: { em },
-          })}
-        </Headline>
-        <div className="brands-plans">
-          <PriceCard />
-          <BillCard />
-        </div>
+    <SitePricesField
+      first={first}
+      headline={t.rich({
+        description:
+          "Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.",
+        message: "Pay as <em>they learn.</em>",
+        values: { em },
+      })}
+    >
+      <div className="st-two-plans">
+        <PriceCard />
+        <BillCard />
       </div>
-    </Field>
+    </SitePricesField>
   );
 }

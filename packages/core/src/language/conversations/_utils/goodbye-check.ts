@@ -3,7 +3,7 @@ import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { type LanguageConversation } from "@zoonk/db";
 import { toError, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { type ConversationTurn } from "../conversation-contract";
+import { type ConversationTurn } from "../../../live-calls/conversation-turn-contract";
 
 /** A model failure keeps the call going. */
 export async function saidGoodbye({

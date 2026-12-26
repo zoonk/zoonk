@@ -22,7 +22,7 @@ import { getSignInCompany } from "./sign-in-company";
 vi.unmock("../../users/get-session");
 
 const account = vi.hoisted(() => vi.fn());
-vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
+vi.mock("@zoonk/auth/session-reader", () => ({ sessionReader: { api: { getSession: account } } }));
 
 const language = "en";
 

@@ -5,6 +5,7 @@ import {
   type TypedGrading,
   findSharedGrade,
   gradeForEveryone,
+  gradeForOne,
 } from "../../learner/_utils/shared-grades";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import {
@@ -96,11 +97,13 @@ export async function gradeTypedStep(input: OpenAnswerGrade): Promise<LessonAnsw
     return typed && gradeTypedByCode(typed);
   }
 
-  const grade = await gradeForEveryone({
-    analytics: { contentScope: "personal", distinctId: input.userId },
+  const asked = {
+    analytics: { contentScope: "personal", distinctId: input.userId } as const,
     grading: toTypedGrading(typed),
     question: { stepId: input.step.id },
-  });
+  };
+
+  const grade = input.staysPrivate ? await gradeForOne(asked) : await gradeForEveryone(asked);
 
   return toTypedVerdict({ ...typed, grade });
 }

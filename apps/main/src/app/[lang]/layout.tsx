@@ -12,6 +12,7 @@ import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usag
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
 import { RenamedEntries } from "@zoonk/learner-web/onboarding/renamed-entries";
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -28,7 +29,6 @@ import { type Metadata, type Viewport } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { Suspense } from "react";
 import { AccountDeletedToast } from "./account-deleted-toast";
 import { AppAnalytics } from "./app-analytics";
 import { AppCommandPalette } from "./app-command-palette";
@@ -142,9 +142,9 @@ export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 function AppCommandPaletteSlot() {
   return (
     <>
-      <Suspense fallback={null}>
+      <AfterHydration>
         <PaletteRequestReset />
-      </Suspense>
+      </AfterHydration>
       <AppCommandPalette />
       <AppKeyboardShortcuts />
     </>
@@ -198,11 +198,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <AuthChangeReload />
         <InPageLinkHistory />
         <HeldPressCommit />
-        <Suspense fallback={null}>
+        <AfterHydration>
           <LearnerSummarySync />
           <RefreshStalePages />
           <RenamedEntries />
-        </Suspense>
+        </AfterHydration>
         <AppAnalytics locale={locale} />
       </body>
     </html>

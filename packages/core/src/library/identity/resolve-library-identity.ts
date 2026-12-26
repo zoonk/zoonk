@@ -134,12 +134,19 @@ type IdentityEntry = {
   search: IdentityKindSearch;
 };
 
+/** Two courses of a team can have different rules for the same thing, so none takes another's lesson. */
+function isTeamsOwn(request: LibraryIdentityRequest): boolean {
+  return (
+    (request.kind === "lesson" && Boolean(request.course?.contentOwner.teamOnly)) ||
+    (request.kind === "skill" && Boolean(request.teamId))
+  );
+}
+
 function isSearched(entry: IdentityEntry): boolean {
   const { request } = entry;
   const isNewLesson = request.kind === "lesson" && request.newSkills === true;
-  const isTeamSkill = request.kind === "skill" && Boolean(request.teamId);
 
-  return !entry.exactId && !request.ownerId && !isNewLesson && !isTeamSkill;
+  return !entry.exactId && !request.ownerId && !isNewLesson && !isTeamsOwn(request);
 }
 
 function resolveUnsearched(entry: IdentityEntry): LibraryIdentityResolution {

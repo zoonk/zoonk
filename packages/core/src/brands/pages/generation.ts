@@ -1,8 +1,8 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { type BrandSite as SiteRow, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
@@ -14,12 +14,10 @@ import { decideBrandPage } from "./brand-page-policy";
 import { type BrandSite, readBrandSite, searchForBrandSite } from "./read-brand-site";
 import { type PageJob } from "./request-page";
 import { saveProducts } from "./save-products";
+import { sourceKey } from "./source-key";
 
 export type PageRun = PageJob & { runId: string };
 type Reading = PageRun & { site: BrandSite };
-/** Names the text a company's page was made from. */
-export const sourceKey = (id: string) => `brand-site:${id}`;
-
 export async function beginPage(run: PageRun) {
   const { organizationId, language, runId } = run;
 
@@ -217,7 +215,7 @@ export async function publishPage(input: PageToPublish): Promise<boolean> {
       .insert(tables.sources)
       .values({
         ...identity,
-        contentHash: createHash("sha256").update(site.pages).digest("hex"),
+        contentHash: sha256(site.pages),
         extractedText: site.pages,
         fetchedAt: new Date(),
         kind: "official",

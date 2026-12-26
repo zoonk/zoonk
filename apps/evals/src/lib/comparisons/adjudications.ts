@@ -1,6 +1,6 @@
 import path from "node:path";
+import { sha256 } from "@zoonk/utils/sha256";
 import { acceptedReads, canAdjudicate, caseVotes } from "./evidence";
-import { hash } from "./identity";
 import { type Adjudication, adjudicationSchema } from "./schemas";
 import { directory, loadComparison, writeRecord } from "./storage";
 
@@ -34,7 +34,7 @@ export async function importAdjudication({ taskId, id, ...ruling }: ImportArgs) 
   const file = path.join(
     directory(taskId, id),
     "adjudications",
-    `${hash(adjudication.caseId)}.json`,
+    `${sha256(adjudication.caseId)}.json`,
   );
 
   return writeRecord(

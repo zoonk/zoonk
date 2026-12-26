@@ -3,6 +3,7 @@ import { type Lesson, type TransactionClient, db, matching, tables } from "@zoon
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
+import { goOnWithout } from "../../teams/lessons/go-on-without";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
 
@@ -175,7 +176,13 @@ export async function releaseStaleLessonClaims({
         .where(matching.lessons({ id: lessonId, specRunId: staleRunId, specStatus: "running" })),
     ]);
 
-    const tags = content.rowCount && setAside ? await releaseUnplayedLessons(tx, lessonId) : [];
+    const isSetAside = Boolean(content.rowCount) && setAside;
+
+    if (isSetAside) {
+      await goOnWithout(tx, lessonId);
+    }
+
+    const tags = isSetAside ? await releaseUnplayedLessons(tx, lessonId) : [];
     return { released: Boolean(content.rowCount || spec.rowCount), tags };
   });
 

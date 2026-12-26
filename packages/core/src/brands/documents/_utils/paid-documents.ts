@@ -1,6 +1,6 @@
 import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
-import { findSubscribedBrands } from "../../sites/subscription";
+import { findReadingCompanies } from "./reading-companies";
 
 const MAX_DOCUMENTS = 200;
 
@@ -14,18 +14,14 @@ export async function listPaidDocuments({
   orderBy: Query["orderBy"];
   where: Filter<"brandDocuments">;
 }): Promise<string[]> {
-  const owed = {
-    ...where,
-    archivedAt: { isNull: true },
-    organization: { brandSite: { removedAt: { isNull: true } } },
-  } satisfies Filter<"brandDocuments">;
+  const owed = { ...where, archivedAt: { isNull: true } } satisfies Filter<"brandDocuments">;
 
   const companies = await db
     .selectDistinct({ organizationId: tables.brandDocuments.organizationId })
     .from(tables.brandDocuments)
     .where(matching.brandDocuments(owed));
 
-  const paying = await findSubscribedBrands(companies.map((company) => company.organizationId));
+  const paying = await findReadingCompanies(companies.map((company) => company.organizationId));
 
   const documents = await db.query.brandDocuments.findMany({
     columns: { id: true },

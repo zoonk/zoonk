@@ -1,4 +1,5 @@
 import "server-only";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
@@ -50,10 +51,9 @@ export type FindDataTableParams = {
 };
 
 function buildUserPrompt(request: DataTableSearchRequest): string {
-  return [
-    `TODAY: ${new Date().toISOString().slice(0, 10)}`,
-    `REQUEST:\n${JSON.stringify(request, null, 2)}`,
-  ].join("\n");
+  return [`TODAY: ${toIsoDay(new Date())}`, `REQUEST:\n${JSON.stringify(request, null, 2)}`].join(
+    "\n",
+  );
 }
 
 export async function findDataTable({

@@ -49,6 +49,7 @@ export async function waitForBlockedStatement(
   }
 }
 
+/** A write that stays open until it's released, as one that takes long does. */
 export function holdLock({
   beforeCommit,
   lock,

@@ -1,13 +1,13 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { db, matching, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { getBrandActor } from "../_utils/brand-actor";
 import { countOnceToday } from "../_utils/daily-count";
 import { getRequestTeamSite, sitePageTags } from "../sites/get-site";
-import { sourceKey } from "./generation";
 import { type PageJob } from "./request-page";
+import { sourceKey } from "./source-key";
 
 const MAX_WORDS = 2000;
 const MAX_CHARACTERS = 60_000;
@@ -109,7 +109,7 @@ export async function describeBrandPage(description: Description): Promise<Descr
     }
 
     const written = {
-      contentHash: createHash("sha256").update(text).digest("hex"),
+      contentHash: sha256(text),
       extractedText: text,
       fetchedAt: now,
       readState: "read",

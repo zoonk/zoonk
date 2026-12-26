@@ -25,6 +25,7 @@ function linkTo(href: string) {
 export async function LoginScreen({
   company,
   expired,
+  isJoining = false,
   searchParams,
 }: {
   /** The company whose site sent the person, with how its own screen starts. */
@@ -37,6 +38,8 @@ export async function LoginScreen({
     title: string;
   };
   expired: boolean;
+  /** They came by the link their company sent. */
+  isJoining?: boolean;
   searchParams: Promise<{ redirectTo?: string | string[] }>;
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
@@ -56,6 +59,16 @@ export async function LoginScreen({
           )}
           <AuthTitle>{company?.title ?? t("Log in or create an account")}</AuthTitle>
           {company?.notice}
+
+          {isJoining && (
+            <AuthDescription>
+              {t({
+                description:
+                  "On the login of somebody who opened the link their company sent, and may have no email from work.",
+                message: "Your own email is fine, or your phone’s Google or Apple account.",
+              })}
+            </AuthDescription>
+          )}
 
           {expired && (
             <AuthDescription className="text-destructive-text" role="status">

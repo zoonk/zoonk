@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9ef20ed2-2a7d-4368-a41c-1cf64ac56eb0",
+  "prevIds": ["0be6d62f-25f0-4136-8019-3147a5adce0f"],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": ["index", "public", "teams_proofs", "teams_proofs_keep_until_idx"],
+      "writes": [
+        "s|idx|public.teams_proofs_keep_until_idx",
+        "n|idx|public.teams_proofs_keep_until_idx",
+        "e|idx|public.teams_proofs_keep_until_idx",
+        "n|rel|public.teams_proofs_keep_until_idx"
+      ],
+      "reads": [
+        "e|tbl|public.teams_proofs",
+        "n|sch|public",
+        "e|col|public.teams_proofs.keep_until"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "teams_companies", "files_to_remove"],
+      "writes": [
+        "s|col|public.teams_companies.files_to_remove",
+        "n|col|public.teams_companies.files_to_remove",
+        "e|col|public.teams_companies.files_to_remove"
+      ],
+      "reads": ["n|tbl|public.teams_companies", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    { "op": "drop", "key": "columns\u0000[\"public\",\"teams_companies\",\"files_to_remove\"]" },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"teams_proofs_keep_until_idx\"]" }
+  ]
+}

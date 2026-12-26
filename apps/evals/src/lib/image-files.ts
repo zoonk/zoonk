@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { optimizeImage } from "@zoonk/core/images/optimize-image";
-import { hash } from "./comparisons/identity";
+import { sha256 } from "@zoonk/utils/sha256";
 import { writeBytes } from "./comparisons/storage";
 
 const IMAGES_DIR = path.join(process.cwd(), "eval-results", "images");
@@ -57,7 +57,7 @@ export async function saveEvalImage({
   const relativePath = path.join(
     taskId,
     modelId.replaceAll("/", "-"),
-    `${runId}-${hash(optimized)}.webp`,
+    `${runId}-${sha256(optimized)}.webp`,
   );
 
   const file = evalImageFile(relativePath);

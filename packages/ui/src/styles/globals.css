@@ -496,8 +496,11 @@
     color-scheme: light dark;
   }
 
-  /* An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. */
-  :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])) {
+  /*
+   * An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. A
+   * public page keeps none, since its colors reach the edge and the kept room would be a white strip.
+   */
+  :root:has([data-slot="learn-shell"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
   }
 
@@ -508,6 +511,15 @@
   @media (width >= 64rem) {
     :root:has([data-aside], [data-slot="writing-result"]) {
       scrollbar-gutter: stable;
+    }
+  }
+
+  /* An open overlay stops the page's scrollbar, and its room, drawn by the root, dims with the page. */
+  :root:has(.overlay-dim[data-open]) {
+    background: color-mix(in srgb, black 50%, var(--background));
+
+    @variant dark {
+      background: color-mix(in srgb, black 70%, var(--background));
     }
   }
 
@@ -597,6 +609,8 @@
     @apply bg-background text-foreground;
     letter-spacing: -0.006em;
     text-wrap-style: pretty;
+    /* An address or a long name somebody typed breaks at the edge, never past it. */
+    overflow-wrap: break-word;
   }
 
   /* Preflight sets bold text to `bolder`, which is 700; the heaviest weight here is 600. */
@@ -622,6 +636,11 @@
   :lang(ko) {
     word-break: keep-all;
     overflow-wrap: break-word;
+  }
+
+  /* A Japanese title breaks between phrases, never inside a word. */
+  :is(h1, h2, h3):lang(ja) {
+    word-break: auto-phrase;
   }
 }
 

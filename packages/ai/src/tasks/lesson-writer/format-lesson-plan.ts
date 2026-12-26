@@ -1,5 +1,7 @@
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
+import { type HouseWords, formatHouseWords } from "../_utils/house-words";
 import { formatLocalContext, formatMoneyContext } from "../_utils/language-context";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
@@ -34,9 +36,13 @@ export type LessonWritingContext = {
   spec: LessonSpec;
   activityTemplates: LessonActivityTemplate[];
   chapterLessons?: ChapterLesson[];
+  /** What a course's lessons say, whole, when this is the test at its end. */
+  courseLessons?: string;
   material?: string;
   /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
   team?: string;
+  /** The words that company uses and avoids. */
+  houseWords?: HouseWords;
   sources?: string;
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
@@ -167,7 +173,7 @@ ${formatMoneyContext({ country: context.country, language: context.language })}
 ${formatCast({ country: context.country, language: context.language, seed: `${context.courseTitle}:${spec.title}` })}
 ${formatLessonLens(context.lens)}LEVEL: ${context.level}
 ${formatReadersKnow(context.readersKnow)}COURSE_TITLE: ${context.courseTitle}
-${context.team ? `TEAM (the company the learner works at): ${context.team}\n` : ""}CHAPTER_TITLE: ${context.chapterTitle}
+${context.team ? `TEAM (the company the learner works at): ${context.team}\n${formatHouseWords(context.houseWords)}` : ""}CHAPTER_TITLE: ${context.chapterTitle}
 LESSON_TITLE: ${spec.title}
 LESSON_DESCRIPTION: ${spec.description}
 CAN_DO: ${spec.canDo}
@@ -182,7 +188,7 @@ ${screens.join("\n")}
 
 ACTIVITY_TEMPLATES:
 ${formatTemplates(context.activityTemplates)}
-${formatThematicMaps(context.thematicMaps)}${formatLessonDocuments({ data: formatDataTables(context.data ?? []), material: context.material, sources: context.sources })}`;
+${formatThematicMaps(context.thematicMaps)}${formatLessonDocuments({ data: formatDataTables(context.data ?? []), material: context.material, sources: context.sources })}${context.courseLessons ? `\n${formatUntrustedInput({ COURSE_LESSONS: context.courseLessons })}` : ""}`;
 }
 
 export function formatLesson(lesson: { screens: readonly object[]; summary: unknown }): string {

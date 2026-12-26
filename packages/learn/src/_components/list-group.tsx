@@ -6,7 +6,7 @@ import { SURFACE_CLASS } from "./surface";
 import { TITLE_ROW_CLASS } from "./title-row";
 
 /** Rows are direct children, or the items of one `ol`/`ul` directly inside. */
-const LIST_GROUP_CLASS = "divided-rows flex flex-col";
+const LIST_GROUP_CLASS = "divided-rows person-marks flex flex-col";
 
 /**
  * `overflow-clip`, not `overflow-hidden`: a scroll container would shrink to a line in a sheet's
@@ -276,15 +276,39 @@ export function ListRowDescription({ className, ...props }: React.ComponentProps
   );
 }
 
-export function ListRowTrailing({ className, ...props }: React.ComponentProps<"span">) {
+/** With none, the row goes on with the number above it and keeps its place. */
+export function ListRowNumber({ children }: { children: number | null }) {
+  return (
+    <ListRowLeading className="text-muted-foreground font-mono text-xs tabular-nums">
+      {children ?? (
+        <span aria-hidden="true" className="invisible">
+          {0}
+        </span>
+      )}
+    </ListRowLeading>
+  );
+}
+
+const DIGIT = /\p{N}/u;
+
+/**
+ * What a row says at its end: a number, a day or a price in the number face, and words ("Being
+ * written") in the text face. The row draws its own chevron after it (`ListRowLink`).
+ */
+export function ListRowTrailing({ children, className, ...props }: React.ComponentProps<"span">) {
+  const isWords = typeof children === "string" && !DIGIT.test(children);
+
   return (
     <span
       className={cn(
-        "text-muted-foreground flex min-w-0 items-center gap-2 font-mono text-xs tabular-nums",
+        "text-muted-foreground flex min-w-0 items-center gap-2 font-mono text-xs tabular-nums empty:hidden",
+        isWords && "font-sans",
         className,
       )}
       data-slot="list-row-trailing"
       {...props}
-    />
+    >
+      {children}
+    </span>
   );
 }

@@ -15,6 +15,7 @@ import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { Toggle } from "@zoonk/ui/components/toggle";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type SyntheticEvent, useState } from "react";
@@ -56,9 +57,9 @@ export function StatsPeriodPicker({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [customRangeError, setCustomRangeError] = useState<string>();
-  const startValue = statsPeriod.current.start.toISOString().slice(0, 10);
-  const endValue = statsPeriod.chartEnd.toISOString().slice(0, 10);
-  const latestCustomDate = statsPeriod.today.toISOString().slice(0, 10);
+  const startValue = toIsoDay(statsPeriod.current.start);
+  const endValue = toIsoDay(statsPeriod.chartEnd);
+  const latestCustomDate = toIsoDay(statsPeriod.today);
   const canPage = statsPeriod.period === "month" || statsPeriod.period === "year";
 
   const presetHref = (period: AdminStatsPeriod) =>

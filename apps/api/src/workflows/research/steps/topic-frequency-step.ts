@@ -5,6 +5,7 @@ import {
 import { findSubjectFrequency } from "@zoonk/core/library/exams/research-topic-frequency";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { publishWithExamWords } from "../publish-exam-words";
 
 async function readTopicLookupStep(examBlueprintId: string) {
@@ -35,7 +36,7 @@ export async function lookUpTopicFrequencyStep({
     return;
   }
 
-  const today = new Date().toISOString().slice(0, "YYYY-MM-DD".length);
+  const today = toIsoDay(new Date());
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- The subjects found are saved, then the first failure is rethrown below.
   const results = await Promise.allSettled(

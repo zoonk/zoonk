@@ -1,5 +1,5 @@
+import { daysBetween, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { daysBetween } from "../../plans/path/plan-date";
 
 const QUIET_AFTER_DAYS = 7;
 
@@ -22,6 +22,6 @@ export function isReminderQuiet({
     return false;
   }
 
-  const since = new Date(Math.max(...days.map((day) => day.getTime())));
+  const since = latest(...days);
   return daysBetween(since, getDateInTimeZone({ date: now, timeZone })) > QUIET_AFTER_DAYS;
 }

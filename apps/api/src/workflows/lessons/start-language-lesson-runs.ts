@@ -6,15 +6,15 @@ import {
 } from "../language/sentence-orders-workflow";
 import { getLessonClipsToken, lessonClipsWorkflow } from "./lesson-clips-workflow";
 
-/** What a published language lesson owes once a learner can open it: its word orders and clips. */
+/** What a published language lesson owes once a learner can open it: its word orders and clips, each by its run. */
 export async function startLanguageLessonRuns({
   analytics,
   lessonId,
 }: {
   analytics?: ContentAnalytics;
   lessonId: string;
-}): Promise<void> {
-  await Promise.all([
+}): Promise<string[]> {
+  return Promise.all([
     startOnce(
       sentenceOrdersWorkflow,
       [{ analytics, lessonId, wait: "soon" }],

@@ -52,6 +52,20 @@ msgctxt "MgRkLo"
 msgid "For professionals"
 msgstr "전문가용"
 
+#: src/_components/cap-words.ts
+#: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
+#: src/writing/writing-start.tsx
+msgctxt "8vWw5H"
+msgid "This needs a free account"
+msgstr "무료 계정이 필요해요"
+
+#: src/_components/cap-words.ts
+#: src/language/conversation/call-limit-message.tsx
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "지금은 일시 중지됐어요"
+
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -241,6 +255,19 @@ msgctxt "eFx_I9"
 msgid "Not enough free lessons for this map yet"
 msgstr "이 마인드맵을 만들기에는 아직 무료 레슨이 부족해요"
 
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "복사됨"
+
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "복사"
+
 #: src/_components/coverage-bar.tsx
 msgctxt "kP0umu"
 msgid "Already knew"
@@ -392,13 +419,14 @@ msgstr "다운로드할 파일을 준비하지 못했어요. 다시 시도해 �
 #: src/buddies/delete-conversation.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
-#: src/language/conversation/call-control.tsx
+#: src/live-call/call-control.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
 #: src/plan/plan-change-dialog.tsx
+#: src/shell/palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "취소"
@@ -515,14 +543,6 @@ msgid "This isn’t available here"
 msgstr "여기서는 이용할 수 없어요"
 
 #: src/_components/help-limit-notice.tsx
-#: src/speech/record-note.tsx
-#: src/writing/writing-rewrite.tsx
-#: src/writing/writing-start.tsx
-msgctxt "8vWw5H"
-msgid "This needs a free account"
-msgstr "무료 계정이 필요해요"
-
-#: src/_components/help-limit-notice.tsx
 msgctxt "oT5H08"
 msgid "That’s all you can try without an account"
 msgstr "계정 없이 체험할 수 있는 건 여기까지예요"
@@ -601,6 +621,16 @@ msgstr "무료 계정으로 계속하기"
 msgctxt "YfDe19"
 msgid "You’ve used your free lessons"
 msgstr "무료 레슨을 모두 이용했어요"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "05Jnek"
+msgid "New lessons are paused for now"
+msgstr "새 레슨이 지금은 일시 중지됐어요"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "0ruHIx"
+msgid "New lessons are back"
+msgstr "새 레슨을 다시 시작할 수 있어요"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "5SLMld"
@@ -693,11 +723,12 @@ msgstr "내 계획에 포함"
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/call-problem.tsx
-#: src/language/conversation/dropped-call-screen.tsx
+#: src/language/conversation/call-limit-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/live-call/call-intro-footer.tsx
+#: src/live-call/call-problem.tsx
+#: src/live-call/dropped-call-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -903,6 +934,27 @@ msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
 msgstr "{correct, plural, =0 {맞힌 문제는 <number>#</number>개예요 (전체 {answered}개)} other {문제 <number>#</number>개를 맞혔어요 (전체 {answered}개)}}"
 
+#: src/_components/movable-rows.tsx
+msgctxt "fefU-9"
+msgid "{item} dropped at {place}."
+msgstr "{item} 항목을 {place} 자리에 놓았어요."
+
+#: src/_components/movable-rows.tsx
+msgctxt "tJkMxK"
+msgid "{item} is over {place}."
+msgstr "{item} 항목이 {place} 위에 있어요."
+
+#: src/_components/movable-rows.tsx
+msgctxt "eW8Xrz"
+msgid "Picked up {item}."
+msgstr "{item} 항목을 집었어요."
+
+#. A button. Drags a row of a list to another place. {item} is the row.
+#: src/_components/movable-rows.tsx
+msgctxt "scB-9e"
+msgid "Move {item}"
+msgstr "{item} 이동"
+
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
@@ -982,7 +1034,7 @@ msgstr "결과 보기"
 
 #. Sends the learner's reply in a lesson's conversation to be checked.
 #: src/_components/question-actions.tsx
-#: src/language/conversation/call-reply.tsx
+#: src/live-call/call-reply.tsx
 #: src/research/request-material-box.tsx
 msgctxt "9WRlF4"
 msgid "Send"
@@ -1057,6 +1109,7 @@ msgstr "저장되지 않았어요. 다시 시도해 보세요."
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "닫기"
@@ -1079,11 +1132,6 @@ msgid "Take a short break. You can try again in {minutes, plural, one {# minute}
 msgstr "잠깐 쉬어 보세요. {minutes, plural, other {#분}} 후에 다시 시도해 보세요."
 
 #: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "{item} 항목의 이동을 취소했어요. 원래 위치에 그대로 있어요."
-
-#: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
 msgid "{item} dropped at position {position}."
 msgstr "{item} 항목을 {position}번째 위치에 놓았어요."
@@ -1097,11 +1145,6 @@ msgstr "{item} 항목이 {position}번째 위치 위에 있어요."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "{item} 항목을 {position}번째 위치에서 집어 들었어요."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "항목을 옮기려면 Space 또는 Enter를 누르고, 방향키로 위치를 정한 뒤 Space 또는 Enter를 다시 눌러 놓으세요. 취소하려면 Escape를 누르세요."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx
@@ -1169,7 +1212,8 @@ msgstr "건너뛰기"
 #: src/_components/steps-bar.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/_components/verdict-explain.tsx
-#: src/language/conversation/call-problem.tsx
+#: src/language/conversation/call-limit-screen.tsx
+#: src/live-call/call-problem.tsx
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/onboarding-bar.tsx
@@ -1307,11 +1351,13 @@ msgid "Leave"
 msgstr "나가기"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "사이드바 접기"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "사이드바 펼치기"
@@ -1399,6 +1445,16 @@ msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "삭제"
 
+#: src/_components/use-drag-words.ts
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "{item} 항목의 이동을 취소했어요. 원래 위치에 그대로 있어요."
+
+#: src/_components/use-drag-words.ts
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "항목을 옮기려면 Space 또는 Enter를 누르고, 방향키로 위치를 정한 뒤 Space 또는 Enter를 다시 눌러 놓으세요. 취소하려면 Escape를 누르세요."
+
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
 msgid "Unmatched {left} and {right}."
@@ -1436,6 +1492,11 @@ msgstr "{count, plural, other {트릭스터와 대결까지 레슨 #개}}"
 msgctxt "FvhRwo"
 msgid "{count, plural, one {# lesson left} other {# lessons left}}"
 msgstr "{count, plural, other {앞으로 레슨 #개}}"
+
+#: src/_components/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "PDF, Word, PowerPoint, 텍스트 또는 이미지 파일을 사용해 주세요. 파일은 20MB 이하여야 해요."
 
 #. [session-progress] Read aloud for a line of study steps: how many of them are done, such as “1 of 4 done”.
 #: src/_components/use-set-progress-text.ts
@@ -2247,17 +2308,6 @@ msgstr "{buddy}(이)가 훌쩍 자랐어요!"
 
 #: src/certificates/certificate-copy-button.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "복사됨"
-
-#: src/certificates/certificate-copy-button.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "복사"
-
-#: src/certificates/certificate-copy-button.tsx
-#: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "링크 복사"
@@ -2486,6 +2536,7 @@ msgstr "인증서"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "{page} 화면으로 돌아가기"
@@ -2622,7 +2673,7 @@ msgstr "실시간 대화에서 하고 싶은 말을 전해 보세요. 말하거�
 #. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #: src/challenge/challenge-call-intro.tsx
 #: src/language-aim/language-focus-words.ts
-#: src/language/conversation/conversation-live.tsx
+#: src/live-call/live-call-screen.tsx
 msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "대화"
@@ -3068,6 +3119,37 @@ msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "승리한 대결"
 
+#: src/company/logo-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
+
+#: src/company/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
+
+#: src/company/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "로고 변경"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "로고 추가"
+
+#. [company-content] Takes a company's logo off.
+#: src/company/logo-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "삭제"
+
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
@@ -3385,6 +3467,12 @@ msgstr "구독"
 msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "관리"
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/conversation/tutor-identity.tsx
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "도움말"
 
 #: src/conversation/tutor-mock-rows.tsx
 #: src/journey/plan-sections.tsx
@@ -5413,160 +5501,6 @@ msgctxt "M010uo"
 msgid ", not yet"
 msgstr ", 아직이에요"
 
-#: src/language/conversation/call-control.tsx
-msgctxt "9PtnbA"
-msgid "All goals done. {name} will wrap up after your answer."
-msgstr "모든 목표를 달성했어요. 대답을 마치면 {name}(이)가 대화를 마무리할 거예요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "QK4WCr"
-msgid "Almost time. {name} will say goodbye after your answer."
-msgstr "곧 대화를 마칠 시간이에요. 대답을 마치면 {name}(이)가 작별 인사를 할 거예요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "5Xm82-"
-msgid "Take your time."
-msgstr "천천히 해도 괜찮아요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "Rg43lU"
-msgid "Answer {name} out loud."
-msgstr "{name}에게 소리 내어 답해 보세요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "hNhwvz"
-msgid "Tip: {goal}"
-msgstr "힌트: {goal}"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "Yyp8xw"
-msgid "Reconnecting…"
-msgstr "다시 연결하고 있어요…"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "TFeaSI"
-msgid "{name} answers first."
-msgstr "{name}(이)가 먼저 말해요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "qAF84R"
-msgid "Calling {name}…"
-msgstr "{name}에게 연결하고 있어요…"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "f4awpI"
-msgid "{name} is saying goodbye"
-msgstr "{name}(이)가 작별 인사를 하고 있어요"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "-Uxg8O"
-msgid "Listen, then answer."
-msgstr "먼저 듣고 대답하세요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "0YrKIJ"
-msgid "{name} is talking"
-msgstr "{name}(이)가 말하고 있어요"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "IDdLoL"
-msgid "Unmute to answer out loud, or type your reply."
-msgstr "소리 내어 답하려면 음소거를 해제하세요. 글로 답해도 돼요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "HOzFdo"
-msgid "Muted"
-msgstr "음소거됨"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "t7GzWJ"
-msgid "Type your reply below."
-msgstr "아래에 답변을 입력하세요."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "HcxmJB"
-msgid "Your turn"
-msgstr "대답할 차례예요"
-
-#. Call status while Zoonk hears the learner speak.
-#: src/language/conversation/call-control.tsx
-msgctxt "GdiyKL"
-msgid "Listening…"
-msgstr "듣고 있어요…"
-
-#: src/language/conversation/call-control.tsx
-#: src/language/conversation/call-problem.tsx
-#: src/language/conversation/conversation-result.tsx
-msgctxt "eisS9Z"
-msgid "Call ended"
-msgstr "대화 종료"
-
-#. [call-hints] The control that reveals suggested phrases during a practice call.
-#: src/language/conversation/call-control.tsx
-msgctxt "callHintsHelp"
-msgid "Help"
-msgstr "도움말"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "x82IOl"
-msgid "Mute"
-msgstr "음소거"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "3JVa6k"
-msgid "End"
-msgstr "끝내기"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "RMqmiK"
-msgid "Allow the microphone to talk with {name}."
-msgstr "{name}와(과) 대화하려면 마이크 사용을 허용해 주세요."
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "KBc0tZ"
-msgid "Type instead"
-msgstr "글로 답하기"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "aUNKrh"
-msgid "Check that a microphone is connected and no other app is using it, or do this call by typing."
-msgstr "마이크가 연결되어 있고 다른 앱에서 사용 중이지 않은지 확인해 보세요. 글을 입력해 대화할 수도 있어요."
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "K_5HK9"
-msgid "We can’t use your microphone"
-msgstr "마이크를 사용할 수 없어요"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "doNUkv"
-msgid "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing."
-msgstr "브라우저 설정에서 Zoonk의 마이크 사용을 허용해 {name}와(과) 말로 대화하거나, 글로 대화해 보세요."
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "lLV_X_"
-msgid "Your microphone is off"
-msgstr "마이크가 꺼져 있어요"
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/call-preview.tsx
-msgctxt "XOvOCR"
-msgid "The call didn’t start. Try again in a moment."
-msgstr "대화를 시작하지 못했어요. 잠시 후 다시 시도해 보세요."
-
-#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/use-unit-call-name.ts
-msgctxt "7YNWfY"
-msgid "Call {name}"
-msgstr "{name}와(과) 대화하기"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "dCb7CD"
-msgid "Start call"
-msgstr "대화 시작하기"
-
 #: src/language/conversation/call-limit-message.tsx
 msgctxt "ZJuJDK"
 msgid "No more calls today"
@@ -5601,6 +5535,12 @@ msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, =1 {쓸 수 있는 표현 한 가지} other {쓸 수 있는 표현들}}"
 
 #: src/language/conversation/call-preview.tsx
+#: src/live-call/call-intro-footer.tsx
+msgctxt "XOvOCR"
+msgid "The call didn’t start. Try again in a moment."
+msgstr "대화를 시작하지 못했어요. 잠시 후 다시 시도해 보세요."
+
+#: src/language/conversation/call-preview.tsx
 msgctxt "3qV6d_"
 msgid "Get the call ready"
 msgstr "대화 준비하기"
@@ -5626,82 +5566,6 @@ msgstr "약 30초가 걸려요."
 msgctxt "Qm5B78"
 msgid "A short voice call with an AI character, about this unit."
 msgstr "이 단원을 주제로 AI 캐릭터와 짧은 음성 대화를 나눠요."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "OheLSd"
-msgid "This happens sometimes. Try again in a moment."
-msgstr "가끔 이런 일이 생겨요. 잠시 후 다시 시도해 보세요."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "pAnIgK"
-msgid "The call didn’t connect"
-msgstr "대화가 연결되지 않았어요"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "qxVLmW"
-msgid "Still rating your speaking. This is taking longer than usual."
-msgstr "아직 말하기를 평가하고 있어요. 평소보다 오래 걸리고 있어요."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "-SDjOU"
-msgid "Rating your speaking on the exam’s criteria. It usually takes about half a minute."
-msgstr "시험 기준에 따라 말하기를 평가하고 있어요. 보통 30초 정도 걸려요."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "pUiJI5"
-msgid "Still writing your feedback. This is taking longer than usual."
-msgstr "아직 피드백을 만들고 있어요. 평소보다 오래 걸리고 있어요."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "isO0rt"
-msgid "Writing your feedback…"
-msgstr "피드백을 만들고 있어요…"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "MwxQTf"
-msgid "We couldn’t save the call."
-msgstr "대화를 저장하지 못했어요."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "yAly4X"
-msgid "It’s open in another tab or on another device. End it there first."
-msgstr "다른 탭이나 기기에서 열려 있어요. 먼저 거기서 대화를 끝내 주세요."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "7yTNWI"
-msgid "You’re in another call"
-msgstr "다른 대화가 진행 중이에요"
-
-#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "Nla-By"
-msgid "It’s the same for everyone right now. Try again later."
-msgstr "지금은 모두 같은 상황이에요. 나중에 다시 시도해 보세요."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "hFgARl"
-msgid "Calls are paused"
-msgstr "대화 기능이 일시 중지됐어요"
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "bSm8pu"
-msgid "Start a new call to keep practicing."
-msgstr "새 대화를 시작해서 계속 연습해 보세요."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "ZXosfu"
-msgid "This call has ended"
-msgstr "이 대화는 끝났어요"
-
-#: src/language/conversation/call-reply.tsx
-msgctxt "pEugDB"
-msgid "Type your reply"
-msgstr "답변 입력"
-
-#: src/language/conversation/call-reply.tsx
-msgctxt "Gh0GOH"
-msgid "Or type your reply"
-msgstr "또는 답변을 입력하세요"
 
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"
@@ -5798,34 +5662,6 @@ msgid "Repeating sentences"
 msgstr "문장 따라 말하기"
 
 #: src/language/conversation/conversation-live.tsx
-msgctxt "hYkLAU"
-msgid "You:"
-msgstr "나:"
-
-#. The name of a study step: a live voice call in the language being learned.
-#: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/use-unit-call-name.ts
-msgctxt "f-GKc4"
-msgid "Call"
-msgstr "대화"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "E6r0bc"
-msgid "Scroll to latest"
-msgstr "최신 메시지로 이동"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "HmaKic"
-msgid "{time} left"
-msgstr "남은 시간: {time}"
-
-#. [call-timer] Labels the timer or time progress for the current voice call.
-#: src/language/conversation/conversation-live.tsx
-msgctxt "6klpOH"
-msgid "Call time"
-msgstr "대화 시간"
-
-#: src/language/conversation/conversation-live.tsx
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "7UDjVv"
 msgid "Your task"
@@ -5835,11 +5671,6 @@ msgstr "과제"
 msgctxt "Dxp-r-"
 msgid "Call goals and phrases"
 msgstr "대화 목표와 표현"
-
-#: src/language/conversation/conversation-parts.tsx
-msgctxt "faIr2X"
-msgid "Listen to {text}"
-msgstr "{text} 듣기"
 
 #. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
@@ -5870,25 +5701,12 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "복습"
 
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "VCAZn4"
-msgid "The call dropped"
-msgstr "대화 연결이 끊겼어요"
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "253hZZ"
-msgid "Call again, or end the call to get feedback on what you said."
-msgstr "다시 연결하거나 대화를 끝내고 지금까지 말한 내용에 대한 피드백을 받아 보세요."
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "vxEY29"
-msgid "Leave call"
-msgstr "대화 나가기"
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "다시 연결하기"
+#: src/language/conversation/conversation-result.tsx
+#: src/live-call/call-control.tsx
+#: src/live-call/call-problem.tsx
+msgctxt "eisS9Z"
+msgid "Call ended"
+msgstr "대화 종료"
 
 #: src/language/conversation/focus-step.tsx
 #: src/language/conversation/speaking-mock-result.tsx
@@ -5901,6 +5719,31 @@ msgstr "먼저 연습할 부분"
 msgctxt "0NsJN4"
 msgid "Call length"
 msgstr "대화 시간"
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "qxVLmW"
+msgid "Still rating your speaking. This is taking longer than usual."
+msgstr "아직 말하기를 평가하고 있어요. 평소보다 오래 걸리고 있어요."
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "-SDjOU"
+msgid "Rating your speaking on the exam’s criteria. It usually takes about half a minute."
+msgstr "시험 기준에 따라 말하기를 평가하고 있어요. 보통 30초 정도 걸려요."
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "pUiJI5"
+msgid "Still writing your feedback. This is taking longer than usual."
+msgstr "아직 피드백을 만들고 있어요. 평소보다 오래 걸리고 있어요."
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "isO0rt"
+msgid "Writing your feedback…"
+msgstr "피드백을 만들고 있어요…"
+
+#: src/language/conversation/speak-button.tsx
+msgctxt "faIr2X"
+msgid "Listen to {text}"
+msgstr "{text} 듣기"
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "UVsIGR"
@@ -5950,6 +5793,20 @@ msgstr "이번 모의고사는 점수가 없어요"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "준비되면 다른 모의고사에 도전해 보세요."
+
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
+#: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/call-intro-footer.tsx
+msgctxt "7YNWfY"
+msgid "Call {name}"
+msgstr "{name}에 전화하기"
+
+#. The name of a study step: a live voice call in the language being learned.
+#: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/live-call-screen.tsx
+msgctxt "f-GKc4"
+msgid "Call"
+msgstr "대화"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6643,6 +6500,12 @@ msgctxt "1GaF7i"
 msgid "We couldn’t hear the whole sentence. Try again."
 msgstr "문장 전체를 듣지 못했어요. 다시 시도해 보세요."
 
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/live-call/call-intro-footer.tsx
+msgctxt "K_5HK9"
+msgid "We can’t use your microphone"
+msgstr "마이크를 사용할 수 없어요"
+
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -6857,6 +6720,236 @@ msgstr "다시 재생할 수 없어요. 모의고사는 실제 시험의 규칙�
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "대본"
+
+#: src/live-call/call-control.tsx
+msgctxt "9PtnbA"
+msgid "All goals done. {name} will wrap up after your answer."
+msgstr "모든 목표를 달성했어요. 대답을 마치면 {name}(이)가 대화를 마무리할 거예요."
+
+#: src/live-call/call-control.tsx
+msgctxt "QK4WCr"
+msgid "Almost time. {name} will say goodbye after your answer."
+msgstr "곧 대화를 마칠 시간이에요. 대답을 마치면 {name}(이)가 작별 인사를 할 거예요."
+
+#: src/live-call/call-control.tsx
+msgctxt "5Xm82-"
+msgid "Take your time."
+msgstr "천천히 해도 괜찮아요."
+
+#: src/live-call/call-control.tsx
+msgctxt "Rg43lU"
+msgid "Answer {name} out loud."
+msgstr "{name}에게 소리 내어 답해 보세요."
+
+#: src/live-call/call-control.tsx
+msgctxt "hNhwvz"
+msgid "Tip: {goal}"
+msgstr "힌트: {goal}"
+
+#: src/live-call/call-control.tsx
+msgctxt "Yyp8xw"
+msgid "Reconnecting…"
+msgstr "다시 연결하고 있어요…"
+
+#: src/live-call/call-control.tsx
+msgctxt "TFeaSI"
+msgid "{name} answers first."
+msgstr "{name}(이)가 먼저 말해요."
+
+#: src/live-call/call-control.tsx
+msgctxt "qAF84R"
+msgid "Calling {name}…"
+msgstr "{name}에게 연결하고 있어요…"
+
+#: src/live-call/call-control.tsx
+msgctxt "dPEkC0"
+msgid "{name} is hanging up"
+msgstr "{name}의 대화가 곧 끝나요"
+
+#: src/live-call/call-control.tsx
+msgctxt "f4awpI"
+msgid "{name} is saying goodbye"
+msgstr "{name}(이)가 작별 인사를 하고 있어요"
+
+#: src/live-call/call-control.tsx
+msgctxt "-Uxg8O"
+msgid "Listen, then answer."
+msgstr "먼저 듣고 대답하세요."
+
+#: src/live-call/call-control.tsx
+msgctxt "0YrKIJ"
+msgid "{name} is talking"
+msgstr "{name}(이)가 말하고 있어요"
+
+#: src/live-call/call-control.tsx
+msgctxt "IDdLoL"
+msgid "Unmute to answer out loud, or type your reply."
+msgstr "소리 내어 답하려면 음소거를 해제하세요. 글로 답해도 돼요."
+
+#: src/live-call/call-control.tsx
+msgctxt "HOzFdo"
+msgid "Muted"
+msgstr "음소거됨"
+
+#: src/live-call/call-control.tsx
+msgctxt "t7GzWJ"
+msgid "Type your reply below."
+msgstr "아래에 답변을 입력하세요."
+
+#: src/live-call/call-control.tsx
+msgctxt "HcxmJB"
+msgid "Your turn"
+msgstr "대답할 차례예요"
+
+#. Call status while Zoonk hears the learner speak.
+#: src/live-call/call-control.tsx
+msgctxt "GdiyKL"
+msgid "Listening…"
+msgstr "듣고 있어요…"
+
+#. [call-hints] The control that reveals suggested phrases during a practice call.
+#: src/live-call/call-control.tsx
+msgctxt "callHintsHelp"
+msgid "Help"
+msgstr "도움말"
+
+#: src/live-call/call-control.tsx
+msgctxt "x82IOl"
+msgid "Mute"
+msgstr "음소거"
+
+#: src/live-call/call-control.tsx
+msgctxt "3JVa6k"
+msgid "End"
+msgstr "끝내기"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "RMqmiK"
+msgid "Allow the microphone to talk with {name}."
+msgstr "{name}와(과) 대화하려면 마이크 사용을 허용해 주세요."
+
+#: src/live-call/call-intro-footer.tsx
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "KBc0tZ"
+msgid "Type instead"
+msgstr "글로 답하기"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "aUNKrh"
+msgid "Check that a microphone is connected and no other app is using it, or do this call by typing."
+msgstr "마이크가 연결되어 있고 다른 앱에서 사용 중이지 않은지 확인해 보세요. 글을 입력해 대화할 수도 있어요."
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "doNUkv"
+msgid "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing."
+msgstr "브라우저 설정에서 Zoonk의 마이크 사용을 허용해 {name}와(과) 말로 대화하거나, 글로 대화해 보세요."
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "lLV_X_"
+msgid "Your microphone is off"
+msgstr "마이크가 꺼져 있어요"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "dCb7CD"
+msgid "Start call"
+msgstr "대화 시작하기"
+
+#: src/live-call/call-problem.tsx
+msgctxt "OheLSd"
+msgid "This happens sometimes. Try again in a moment."
+msgstr "가끔 이런 일이 생겨요. 잠시 후 다시 시도해 보세요."
+
+#: src/live-call/call-problem.tsx
+msgctxt "pAnIgK"
+msgid "The call didn’t connect"
+msgstr "대화가 연결되지 않았어요"
+
+#: src/live-call/call-problem.tsx
+msgctxt "MwxQTf"
+msgid "We couldn’t save the call."
+msgstr "대화를 저장하지 못했어요."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "다른 탭이나 기기에서 열려 있어요. 먼저 거기서 대화를 끝내 주세요."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "7yTNWI"
+msgid "You’re in another call"
+msgstr "다른 대화가 진행 중이에요"
+
+#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
+#: src/live-call/call-refusal-copy.ts
+msgctxt "Nla-By"
+msgid "It’s the same for everyone right now. Try again later."
+msgstr "지금은 모두 같은 상황이에요. 나중에 다시 시도해 보세요."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "hFgARl"
+msgid "Calls are paused"
+msgstr "대화 기능이 일시 중지됐어요"
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "bSm8pu"
+msgid "Start a new call to keep practicing."
+msgstr "새 대화를 시작해서 계속 연습해 보세요."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "ZXosfu"
+msgid "This call has ended"
+msgstr "이 대화는 끝났어요"
+
+#: src/live-call/call-reply.tsx
+msgctxt "pEugDB"
+msgid "Type your reply"
+msgstr "답변 입력"
+
+#: src/live-call/call-reply.tsx
+msgctxt "Gh0GOH"
+msgid "Or type your reply"
+msgstr "또는 답변을 입력하세요"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "253hZZ"
+msgid "Call again, or end the call to get feedback on what you said."
+msgstr "다시 연결하거나 대화를 끝내고 지금까지 말한 내용에 대한 피드백을 받아 보세요."
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "VCAZn4"
+msgid "The call dropped"
+msgstr "대화 연결이 끊겼어요"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "vxEY29"
+msgid "Leave call"
+msgstr "대화 나가기"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "다시 연결하기"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "hYkLAU"
+msgid "You:"
+msgstr "나:"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "E6r0bc"
+msgid "Scroll to latest"
+msgstr "최신 메시지로 이동"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "HmaKic"
+msgid "{time} left"
+msgstr "남은 시간: {time}"
+
+#. [call-timer] Labels the timer or time progress for the current voice call.
+#: src/live-call/live-call-screen.tsx
+msgctxt "6klpOH"
+msgid "Call time"
+msgstr "대화 시간"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -9293,6 +9386,11 @@ msgid "No more new goals today"
 msgstr "오늘은 새 목표를 더 시작할 수 없어요"
 
 #: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.4_RbDS"
+msgid "This is paused for now"
+msgstr "지금은 일시 중지됐어요"
+
+#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "시작할 수 있는 새 목표를 다 시작했어요"
@@ -9424,6 +9522,12 @@ msgstr "시작하기"
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "이미 어느 정도 알고 있나요?"
+
+#. Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. {company} is that company.
+#: src/onboarding/paid-by-note.tsx
+msgctxt "M1_s5d"
+msgid "{company} pays for this and can’t see it"
+msgstr "비용은 {company}에서 내지만 내용은 볼 수 없어요"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "iPwPtj"
@@ -11851,7 +11955,7 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "내림 괄호"
 
-#. Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#. [math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
 #: src/rich-text/use-spoken-text.ts
 msgctxt "AMoKX0"
 msgid "from {lower} to {upper}"
@@ -12572,6 +12676,47 @@ msgstr "또는 구독하면 목표를 더 많이 동시에 공부할 수 있어�
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
+
+#: src/shell/palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "닫기"
+
+#: src/shell/palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "이동"
+
+#: src/shell/palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "열기"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "로그아웃"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}님, 계정"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "본문으로 바로 가기"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "사이드바"
+
+#. [more-tab] The last tab of a phone's tab bar, for the pages it has no room for. One short word.
+#: src/shell/place-more-tab.tsx
+msgctxt "moreTab"
+msgid "More"
+msgstr "더 보기"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

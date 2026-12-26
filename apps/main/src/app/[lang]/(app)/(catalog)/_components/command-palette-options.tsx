@@ -1,14 +1,10 @@
 "use client";
 
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
+import { PaletteGroupRows } from "@zoonk/learn/shell/palette";
 import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
-import {
-  CommandCollection,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandItem,
-} from "@zoonk/ui/components/command";
+import { CommandItem } from "@zoonk/ui/components/command";
 import { ShortcutKbd } from "@zoonk/ui/components/kbd";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BookOpenIcon, LibraryIcon, type LucideIcon } from "lucide-react";
@@ -16,7 +12,6 @@ import { type ChapterPaletteItem, type CoursePaletteItem } from "./command-palet
 import { getPaletteItemHref } from "./command-palette-href";
 import { type PaletteGroup, type PaletteItem } from "./command-palette-items";
 
-/** Base UI's collection primitive keeps keyboard order matching the visible grouped list. */
 export function PaletteResultGroup({
   group,
   onSelectItem,
@@ -25,14 +20,9 @@ export function PaletteResultGroup({
   onSelectItem: (item: PaletteItem) => void;
 }) {
   return (
-    <CommandGroup items={group.items}>
-      <CommandGroupLabel>{group.label}</CommandGroupLabel>
-      <CommandCollection>
-        {(item: PaletteItem) => (
-          <PaletteOption item={item} key={item.id} onSelectItem={onSelectItem} />
-        )}
-      </CommandCollection>
-    </CommandGroup>
+    <PaletteGroupRows items={group.items} label={group.label}>
+      {(item) => <PaletteOption item={item} key={item.id} onSelectItem={onSelectItem} />}
+    </PaletteGroupRows>
   );
 }
 

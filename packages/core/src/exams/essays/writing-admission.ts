@@ -8,11 +8,12 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
 import { ESSAY_GRADE_COST_MICROS } from "../../entitlements/limits";
 import { getAnswerAttemptId } from "../../learner/_utils/answer-once";
-import { addDays, toIsoDate } from "../../plans/path/plan-date";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { writtenAnswerSchema } from "./writing-contract";

@@ -1,5 +1,6 @@
 import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type CompanyProduct } from "../../companies/get-company-editor";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { academyCourseHide, academyCourseSet, academyCourseShow } from "./academy-course";
@@ -173,30 +174,63 @@ export const FIX_HANDLERS = [
 
 type FixableModels = ReadonlyMap<
   string,
-  (Omit<NonNullable<FixHandler["proposal"]>, "company"> & { operation: string })[]
+  (Omit<NonNullable<FixHandler["proposal"]>, "company" | "teams"> & { operation: string })[]
 >;
 
-function describeOperation({ op, proposal }: FixHandler, scope: FixScope["kind"]) {
+/** Whose list of what can change: staff's, a public page's or a team's. */
+type Reader = CompanyProduct | "staff";
+
+/** A public page and what's sold or asked there. A company that trains its people has none of it. */
+const PUBLIC_PAGE_MODELS: ReadonlySet<string> = new Set([
+  "BrandOpening",
+  "BrandPage",
+  "BrandProblem",
+  "BrandSite",
+  "Organization",
+  "Product",
+]);
+
+/** What people type at work is never kept with a grade, so a company that trains its people has none to delete. */
+const NEVER_KEPT_MODELS: ReadonlySet<string> = new Set(["SharedGrade"]);
+
+function toReader(scope: FixScope): Reader {
+  return scope.kind === "company" ? scope.product : "staff";
+}
+
+function describeOperation({ op, proposal }: FixHandler, reader: Reader) {
   if (!proposal) {
     return [];
   }
 
-  const { company, ...staff } = proposal;
-  return [{ ...staff, ...(scope === "company" && company), operation: op }];
+  const { company, teams, ...staff } = proposal;
+
+  return [
+    {
+      ...staff,
+      ...(reader !== "staff" && company),
+      ...(reader === "teams" && teams),
+      operation: op,
+    },
+  ];
 }
 
-function isOpenTo({ audience }: FixHandler, scope: FixScope["kind"]): boolean {
-  return audience === "everyone" || audience === scope;
+function isOpenTo({ audience, model }: FixHandler, reader: Reader): boolean {
+  if (reader === "staff") {
+    return audience !== "company";
+  }
+
+  const isHidden = PUBLIC_PAGE_MODELS.has(model) || NEVER_KEPT_MODELS.has(model);
+  return audience !== "staff" && !(reader === "teams" && isHidden);
 }
 
-function listFixableModels(scope: FixScope["kind"]): FixableModels {
-  const open = FIX_HANDLERS.filter((handler: FixHandler) => isOpenTo(handler, scope));
+function listFixableModels(reader: Reader): FixableModels {
+  const open = FIX_HANDLERS.filter((handler: FixHandler) => isOpenTo(handler, reader));
 
   return new Map(
     [...new Set(open.map((handler) => handler.model))].map((model) => [
       model,
       open.flatMap((handler: FixHandler) =>
-        handler.model === model ? describeOperation(handler, scope) : [],
+        handler.model === model ? describeOperation(handler, reader) : [],
       ),
     ]),
   );
@@ -206,7 +240,10 @@ function listFixableModels(scope: FixScope["kind"]): FixableModels {
 export const FIXABLE_MODELS = listFixableModels("staff");
 
 /** What a company's team, or its AI, may change of its own. */
-export const COMPANY_MODELS = listFixableModels("company");
+export const COMPANY_MODELS = {
+  brands: listFixableModels("brands"),
+  teams: listFixableModels("teams"),
+} as const satisfies Record<CompanyProduct, FixableModels>;
 
 export function findStoredHandler(change: { model: string; op: string }): FixHandler {
   const handler = FIX_HANDLERS.find(
@@ -221,7 +258,7 @@ export function findStoredHandler(change: { model: string; op: string }): FixHan
 }
 
 function describeOperations(model: string, scope: FixScope): string {
-  const models = scope.kind === "staff" ? FIXABLE_MODELS : COMPANY_MODELS;
+  const models = scope.kind === "staff" ? FIXABLE_MODELS : COMPANY_MODELS[scope.product];
   const operations = models.get(model)?.map((operation) => operation.operation) ?? [];
 
   if (operations.length > 0) {
@@ -248,7 +285,7 @@ export function prepareProposedChange(
   const handlers = FIX_HANDLERS.filter(
     (handler: FixHandler) =>
       handler.model === model &&
-      isOpenTo(handler, scope.kind) &&
+      isOpenTo(handler, toReader(scope)) &&
       handler.proposal &&
       handler.op in change,
   );

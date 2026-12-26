@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import {
   type BrandOpening,
   type Source,
@@ -8,6 +7,7 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { lockBrandProducts } from "../../../library/products/brand-lock";
 
@@ -22,7 +22,7 @@ export function getPostingKey({
   organizationId: string;
   url: string;
 }): string {
-  return `${getPostingKeys(organizationId)}${createHash("sha256").update(url).digest("hex")}`;
+  return `${getPostingKeys(organizationId)}${sha256(url)}`;
 }
 
 /** Inside `lockBrandProducts`, so two readings of a new posting make one opening. */

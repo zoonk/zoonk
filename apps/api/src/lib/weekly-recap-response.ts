@@ -1,6 +1,6 @@
 import { type getWeeklyRecap } from "@zoonk/core/milestones/get-weekly-recap";
 import { serializeMilestone } from "@zoonk/core/sessions/completion-contract";
-import { serializeLogicalDate } from "./progress-serializers";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 
 type WeeklyRecap = Extract<
   Awaited<ReturnType<typeof getWeeklyRecap>>,
@@ -8,27 +8,27 @@ type WeeklyRecap = Extract<
 >["recap"];
 
 function serializeWeekNumbers(week: WeeklyRecap["week"]) {
-  return { ...week, daysStudied: week.daysStudied.map((date) => serializeLogicalDate(date)) };
+  return { ...week, daysStudied: week.daysStudied.map((date) => toIsoDay(date)) };
 }
 
 export function serializeWeeklyRecap(recap: WeeklyRecap) {
   return {
     ...recap,
     badges: recap.badges.map((badge) => serializeMilestone(badge)),
-    days: recap.days.map((day) => ({ ...day, date: serializeLogicalDate(day.date) })),
+    days: recap.days.map((day) => ({ ...day, date: toIsoDay(day.date) })),
     lastWeek: serializeWeekNumbers(recap.lastWeek),
     turnaround: recap.turnaround
       ? {
           ...recap.turnaround,
           points: recap.turnaround.points.map((point) => ({
             ...point,
-            date: serializeLogicalDate(point.date),
+            date: toIsoDay(point.date),
           })),
-          rememberedOn: recap.turnaround.rememberedOn.map((date) => serializeLogicalDate(date)),
+          rememberedOn: recap.turnaround.rememberedOn.map((date) => toIsoDay(date)),
         }
       : null,
     week: serializeWeekNumbers(recap.week),
-    weekEnd: serializeLogicalDate(recap.weekEnd),
-    weekStart: serializeLogicalDate(recap.weekStart),
+    weekEnd: toIsoDay(recap.weekEnd),
+    weekStart: toIsoDay(recap.weekStart),
   };
 }

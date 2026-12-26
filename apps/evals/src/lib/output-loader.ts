@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { isProcessRunning } from "@zoonk/utils/process";
-import { hash } from "./comparisons/identity";
+import { sha256 } from "@zoonk/utils/sha256";
 import { entries, readOptionalText, writeBytes } from "./comparisons/storage";
 import { getBaseTestCaseId } from "./test-case-runs";
 import { type ModelOutputs, type RegisteredTask, type TestCase } from "./types";
@@ -32,7 +32,7 @@ export async function withImageGeneration<T>(
   generate: () => Promise<T>,
 ) {
   const locks = path.join(os.tmpdir(), "zoonk-eval-image-generations");
-  const prefix = `${hash(getOutputsFilePath(taskId, modelId))}-`;
+  const prefix = `${sha256(getOutputsFilePath(taskId, modelId))}-`;
   const owner = `${prefix}${process.pid}`;
   const marker = path.join(locks, owner);
 

@@ -1,0 +1,18 @@
+import { db } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { findPresentNames } from "./_utils/present-names";
+
+const MAX_SEARCH = 80;
+
+export const findColleagues = defineTeamsRead({
+  input: z.strictObject({ search: z.string().trim().max(MAX_SEARCH) }),
+  name: "findColleagues",
+  needs: "writes",
+  output: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+  reach: "company",
+  run: ({ actor: { organizationId } }, { search }) =>
+    findPresentNames(db, { organizationId, search }),
+  tool: false,
+});

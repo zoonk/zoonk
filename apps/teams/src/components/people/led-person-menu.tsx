@@ -1,0 +1,27 @@
+"use client";
+
+import { MoreMenu } from "@/components/more-menu";
+import { useExtracted } from "next-intl";
+import { type AwayPerson, useAway } from "./away-sheet";
+
+/** What whoever leads somebody may say of them, and nothing about their place at the company. */
+export function LedPersonMenu({ company, person }: { company: string; person: AwayPerson }) {
+  const t = useExtracted();
+  const away = useAway({ company, person });
+
+  return (
+    <>
+      <MoreMenu
+        busy={away.pending}
+        label={t({
+          description: "Names a menu about one person of a company.",
+          message: "More about {name}",
+          values: { name: person.name },
+        })}
+      >
+        {away.item}
+      </MoreMenu>
+      {away.sheet}
+    </>
+  );
+}

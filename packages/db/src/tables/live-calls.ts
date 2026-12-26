@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { users } from "./accounts";
 import { appNow } from "./column-types";
-import { liveCallEndReason, liveCallState } from "./enums";
+import { liveCallEndReason, liveCallPurpose, liveCallState } from "./enums";
 
 /**
  * `costMicros` is the reservation while open and the settled cost once ended. It lives here, not on
@@ -30,6 +30,7 @@ export const liveCallConnections = pgTable(
     endReason: liveCallEndReason("end_reason"),
     endedAt: timestamp("ended_at", { precision: 3 }),
     heldSeconds: integer("held_seconds").notNull(),
+    holdId: uuid("hold_id"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -37,7 +38,13 @@ export const liveCallConnections = pgTable(
     lastActiveAt: timestamp("last_active_at", { precision: 3 }),
     /** The model it was reserved for. Null: a GPT-Live call from before the column. */
     liveModel: text("live_model"),
+    /**
+     * The company that pays, whose calls don't use up the person's own, and the money it set aside for it. Plain
+     * ids. Null: Zoonk pays.
+     */
+    payerOrganizationId: uuid("payer_organization_id"),
     providerSessionId: text("provider_session_id"),
+    purpose: liveCallPurpose().default("conversation").notNull(),
     /** When the app got its answer: Google bills nothing before. */
     startedAt: timestamp("started_at", { precision: 3 }),
     state: liveCallState().default("reserved").notNull(),

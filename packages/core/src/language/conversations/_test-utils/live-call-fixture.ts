@@ -37,6 +37,21 @@ export async function liveCallFixture({
   return { conversation, user };
 }
 
+/** A Spanish call of one of their goals. */
+export async function goalCallFixture({
+  goalId,
+  ...call
+}: Parameters<typeof anotherLiveConversation>[0] & { goalId: string }) {
+  const made = await anotherLiveConversation(call);
+
+  await db
+    .update(tables.languageConversations)
+    .set({ goalId, targetLanguage: "es" })
+    .where(eq(tables.languageConversations.id, made.id));
+
+  return made;
+}
+
 export function anotherLiveConversation({
   kind = "practice",
   minutes = 2,

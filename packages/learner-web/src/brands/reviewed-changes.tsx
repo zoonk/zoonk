@@ -1,5 +1,5 @@
-import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
-import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
+import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
+import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import {
   type BrandChangeReview,
   type NewMedia,

@@ -5,8 +5,8 @@ import {
 } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { type CourseLevel, type GenerationStatus, asc, db, matching, sql, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getCompanyReader } from "../../companies/get-company-reader";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getBrandReader } from "../_utils/brand-reader";
 import { academyPlanSchema } from "../academy/academy-plan";
 
 type OutlineLesson = {
@@ -125,10 +125,10 @@ export async function getBrandCourse({
 }): Promise<BrandRefusal | { course: BrandCourseDetail; status: "ready"; subscribed: boolean }> {
   "use cache: private";
 
-  const reader = await getBrandReader(organizationId);
+  const editor = await getCompanyReader(organizationId);
 
-  if (reader.status !== "ready") {
-    return reader;
+  if (editor.status !== "ready") {
+    return editor;
   }
 
   const course = isUuid(courseId)
@@ -136,7 +136,7 @@ export async function getBrandCourse({
         where: {
           archivedAt: { isNull: true },
           id: courseId,
-          organizationId: reader.organizationId,
+          organizationId: editor.organizationId,
           userId: { isNull: true },
         },
         with: {
@@ -178,7 +178,7 @@ export async function getBrandCourse({
       .from(tables.contentFixes)
       .where(
         matching.contentFixes({
-          organizationId: reader.organizationId,
+          organizationId: editor.organizationId,
           status: "proposed",
           unitId: { in: [...lessonIds] },
         }),
@@ -219,6 +219,6 @@ export async function getBrandCourse({
       title: course.title,
     },
     status: "ready",
-    subscribed: reader.subscribed,
+    subscribed: editor.subscribed,
   };
 }

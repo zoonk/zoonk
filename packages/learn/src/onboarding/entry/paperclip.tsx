@@ -1,11 +1,12 @@
 "use client";
 
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ACCEPTED_FILES } from "./use-attach-material";
 
 const PAPERCLIP_CLASS = "text-muted-foreground me-auto shrink-0 @xl:me-0";
 
@@ -58,15 +59,13 @@ export function Paperclip({
   // A file chosen before hydration is still on the input. Clear it before a replayed change.
   const take = (input: HTMLInputElement | null) => {
     if (input?.files?.length) {
-      const files = [...input.files];
-      input.value = "";
-      onFiles(files);
+      onFiles(takeFiles(input));
     }
   };
 
   return (
     <FileButton
-      accept={ACCEPTED_FILES}
+      accept={SOURCE_UPLOAD_ACCEPT}
       aria-label={children ? undefined : label}
       className={
         children

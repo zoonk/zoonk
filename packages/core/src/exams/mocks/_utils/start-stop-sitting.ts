@@ -8,9 +8,9 @@ import {
   tables,
 } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { findActiveSubscriptionForUser } from "../../../auth/subscription";
 import { lockUsageForViewer } from "../../../entitlements/_utils/usage-lock";
 import { type OweFollowUps } from "../../../follow-ups/owe-follow-ups";
+import { findPlus } from "../../../plus/find-plus";
 import { readBlockPayload } from "../../../sessions/block-payload";
 import { findMockOption } from "../mock-options";
 import { listMockWrittenRequests } from "../written-parts";
@@ -54,7 +54,7 @@ export async function startStopSitting({
       : { status: "blockFinished" as const };
   }
 
-  if (!(await findActiveSubscriptionForUser({ client: tx, now, userId }))) {
+  if (!(await findPlus({ db: tx, now, subject: { goalId: goal.id }, userId }))) {
     return { status: "plusRequired" as const };
   }
 

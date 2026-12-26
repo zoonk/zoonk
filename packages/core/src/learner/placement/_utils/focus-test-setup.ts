@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type Goal } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type ExamAreaColor, getExamAreaColor } from "../../../exams/exam-area-colors";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
@@ -80,7 +80,7 @@ export function summaryInputsKey({ goal, graph, settings }: SummaryInputs): stri
     ),
   };
 
-  return createHash("sha256").update(JSON.stringify(inputs)).digest("hex");
+  return sha256(JSON.stringify(inputs));
 }
 
 /** Only an exam goal's placement is a Focus test. */

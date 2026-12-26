@@ -143,7 +143,10 @@ describe("a company's plan", () => {
       );
 
     vi.mocked(answerBrandProblem).mockReset().mockImplementation(writtenPath);
-    vi.mocked(writeTeamPath).mockReset().mockImplementation(writtenPath);
+
+    vi.mocked(writeTeamPath)
+      .mockReset()
+      .mockImplementation(async () => ({ ...(await writtenPath()), taughtIn: [] }));
 
     vi.mocked(generateQuickExplanation)
       .mockReset()

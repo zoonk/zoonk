@@ -3,11 +3,11 @@ import {
   type PlanChangeReason,
   type PlanChangeRequest,
 } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { db } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, isCalendarDate } from "@zoonk/utils/date";
-import { findActiveSubscriptionForUser } from "../../auth/subscription";
+import { findPlus } from "../../plus/find-plus";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
-import { addDays, toIsoDate } from "../path/plan-date";
+import { toIsoDate } from "../path/plan-date";
 import { isReviewOff, readPracticeAmount } from "../path/study-choices";
 import { type PlanOperation } from "../plan-contract";
 import { type PlanContext } from "./plan-context";
@@ -111,16 +111,13 @@ async function resolveMockCadence(
     return { reason: "invalid" };
   }
 
-  const subscription =
-    request.mockCadence === "weekly"
-      ? await findActiveSubscriptionForUser({
-          client: db,
-          now: new Date(),
-          userId: context.goal.userId,
-        })
-      : true;
+  const { id: goalId, userId } = context.goal;
 
-  if (!subscription) {
+  const isAllowed =
+    request.mockCadence !== "weekly" ||
+    (await findPlus({ now: new Date(), subject: { goalId }, userId })) !== null;
+
+  if (!isAllowed) {
     return { reason: "plusRequired" };
   }
 

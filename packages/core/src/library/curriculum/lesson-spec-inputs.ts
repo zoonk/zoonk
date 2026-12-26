@@ -3,6 +3,8 @@ import "server-only";
 import { db, sameAs } from "@zoonk/db";
 import { loadCourseReadersKnow } from "../../brands/problems/readers-know";
 import { loadLessonLens } from "../../profile/sayings/_utils/lesson-lens";
+import { readHouseWords } from "../../teams/company/house-words";
+import { readTeamLessonBrief } from "../../teams/trainings/team-lesson-brief";
 import { getContentOwner } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
@@ -233,34 +235,47 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     lessonId,
   };
 
-  const [{ material, sources }, chapterLessons, exams, shortAnswers, lens, data, readersKnow] =
-    await Promise.all([
-      loadLessonDocuments({
-        ...goalsOf,
-        query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
-      }),
-      loadChapterLessons({
-        chapterId: getSiblingsChapterId(lesson),
-        lessonId,
-        readers: toPrivateTo(lesson),
-      }),
-      loadLessonExams({ ...goalsOf, language: lesson.language }),
-      loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
-      loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
-      loadLessonDataTables(lessonId),
-      loadCourseReadersKnow(goalsOf.courseId),
-    ]);
+  const [
+    { material, sources },
+    chapterLessons,
+    exams,
+    shortAnswers,
+    lens,
+    data,
+    readersKnow,
+    teamBrief,
+    houseWords,
+  ] = await Promise.all([
+    loadLessonDocuments({
+      ...goalsOf,
+      query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
+    }),
+    loadChapterLessons({
+      chapterId: getSiblingsChapterId(lesson),
+      lessonId,
+      readers: toPrivateTo(lesson),
+    }),
+    loadLessonExams({ ...goalsOf, language: lesson.language }),
+    loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
+    loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
+    loadLessonDataTables(lessonId),
+    loadCourseReadersKnow(goalsOf.courseId),
+    readTeamLessonBrief(lesson),
+    readHouseWords(toPrivateTo(lesson).teamId),
+  ]);
 
   return {
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,
+      ...(teamBrief && { lessonDescription: `${prompt.lessonDescription}\n\n${teamBrief}` }),
       activityTemplates: listPlannerTemplates(),
       chapterLessons,
       chapterTitle: prompt.chapterTitle ?? lesson.title,
       country,
       data: data.length > 0 ? data : undefined,
       exams: material.length > 0 ? [] : exams,
+      houseWords,
       lens,
       level: lesson.level,
       material: material.length > 0 ? formatMaterialPages(material) : undefined,

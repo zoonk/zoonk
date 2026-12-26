@@ -1,14 +1,21 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import { isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
-import { reportFailure } from "@zoonk/utils/logger";
+import { getLatestInvoice, isUnpaid, toDate } from "@zoonk/auth/stripe/stop-web-plus";
+import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { pauseCard, resumeCard } from "../../companies/money/card-pause";
+import { type Card } from "../../contracts/card";
+import { readPlans } from "../../contracts/read-plans";
+import { getTeamsTag } from "../../teams/access/run-teams-capability";
+import { fixTeamsCurrency } from "../../teams/money/_utils/teams-bill-settings";
+import { PERSON_CENTS_KEY } from "../../teams/money/_utils/teams-plan";
 import { sitePageTags } from "../sites/get-site";
-import { COMPANY_PLAN } from "./_utils/company-plan";
+import { readBillTerms } from "./_utils/bill-terms";
+import { openCardMonths } from "./_utils/card-months";
 import { lockBill, lockPlan } from "./_utils/lock-bill";
 import { openPeriod } from "./_utils/period";
+import { getStripeId } from "./_utils/stripe-id";
 import type Stripe from "stripe";
 
 /**
@@ -29,7 +36,31 @@ export function readCompanyId(object: { metadata: Stripe.Metadata | null }): str
   return object.metadata?.kind === COMPANY_KIND ? (object.metadata.organizationId ?? null) : null;
 }
 
-function toRow(subscription: Stripe.Subscription) {
+const UNCONFIRMED = new Set(["incomplete", "incomplete_expired"]);
+
+/**
+ * When its first payment went through, which its days start with: a bank can take a day to confirm it. Null when it
+ * never did, though Stripe calls one like that canceled too once somebody cancels it.
+ */
+function findFirstWorked(subscription: Stripe.Subscription): Date | null {
+  const { start_date: start, status } = subscription;
+  const first = getLatestInvoice(subscription);
+
+  if (UNCONFIRMED.has(status)) {
+    return null;
+  }
+
+  // Only its first month says it. After that it worked, since another month came.
+  if (first?.billing_reason !== "subscription_create") {
+    return toDate(start);
+  }
+
+  const { paid_at: paidAt } = first.status_transitions;
+  return first.status === "paid" || status !== "canceled" ? toDate(paidAt ?? start) : null;
+}
+
+function toRow(subscription: Stripe.Subscription, known: Date | null) {
+  const startedAt = known ?? findFirstWorked(subscription);
   const item = subscription.items.data[0];
 
   if (!item) {
@@ -43,7 +74,12 @@ function toRow(subscription: Stripe.Subscription) {
     endedAt: subscription.ended_at ? toDate(subscription.ended_at) : null,
     periodEnd: toDate(item.current_period_end),
     periodStart: toDate(item.current_period_start),
-    status: subscription.status,
+    startedAt,
+    // One that never worked has no day here, whatever Stripe calls it since.
+    status:
+      startedAt || UNCONFIRMED.has(subscription.status)
+        ? subscription.status
+        : "incomplete_expired",
     stripeCustomerId:
       typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id,
   };
@@ -52,51 +88,123 @@ function toRow(subscription: Stripe.Subscription) {
 /** Stripe is read inside the write, so it gets longer than a query alone. */
 const READ_STRIPE = { timeoutMs: 30_000 };
 
+export type SavedSubscription = {
+  /** Null until its first payment goes through, which our days start with. */
+  card: Card | null;
+  /** Nobody ever got in with it, so it's asked for nothing and what it cost goes back. */
+  isUnused: boolean;
+  organizationId: string;
+  subscription: Stripe.Subscription;
+};
+
+/** It says it's a company's, and no company of ours has its customer. */
+type Unplaced = { organizationId: null; subscription: Stripe.Subscription };
+
 /**
  * Makes our copy of a company's subscription match Stripe's, as it is now rather than as an event
- * saw it, and opens the bill of its period. Null for a subscription that isn't a company's.
+ * saw it, and opens the bills of its months. Null for a subscription that isn't a company's.
  */
 export async function saveCompanySubscription(
   subscriptionId: string,
-): Promise<{ organizationId: string; subscription: Stripe.Subscription } | null> {
+): Promise<SavedSubscription | Unplaced | null> {
   const saved = await db.transaction(async (tx) => {
     await lockPlan(tx, subscriptionId);
-    const subscription = await stripeClient.subscriptions.retrieve(subscriptionId);
+
+    const subscription = await stripeClient.subscriptions.retrieve(subscriptionId, {
+      expand: ["latest_invoice"],
+    });
+
     return readCompanyId(subscription) ? saveRead(tx, subscription) : null;
   }, READ_STRIPE);
 
-  if (!saved) {
-    return null;
+  if (saved?.organizationId && saved.changed) {
+    const { organizationId } = saved;
+    revalidateCourseContent([...sitePageTags(organizationId), getTeamsTag(organizationId)]);
   }
 
-  const { changed, organizationId, subscription } = saved;
-
-  if (changed) {
-    revalidateCourseContent(sitePageTags(organizationId));
-  }
-
-  return { organizationId, subscription };
+  return saved;
 }
 
-async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription) {
-  const row = toRow(subscription);
-  const organizationId = await findPayer(tx, row.stripeCustomerId);
+/** Null when it wasn't bought on a page of ours. */
+async function findPageOpening(subscription: string): Promise<Date | null> {
+  const { data } = await stripeClient.checkout.sessions.list({ limit: 1, subscription });
+  return data[0] ? toDate(data[0].created) : null;
+}
 
-  if (!organizationId) {
-    reportFailure("A subscription named a company it doesn't belong to", {
-      tags: { "stripe.subscription": subscription.id },
-    });
+/** Agreed at the checkout, so a price that changes later isn't theirs. */
+function readPersonCents({ metadata }: Stripe.Subscription): number | undefined {
+  const cents = metadata[PERSON_CENTS_KEY];
+  return cents === undefined ? undefined : Number(cents);
+}
 
-    return null;
+/** Its months until its last day here, then whether each was paid: late or twice, the news ends in the same place. */
+async function followTeamsMonths(
+  tx: TransactionClient,
+  { card, now, subscription }: { card: Card; now: Date; subscription: Stripe.Subscription },
+): Promise<void> {
+  const { id: subscriptionId, periodStart } = card;
+  const { status } = subscription;
+  const month = { now, startsAt: foundRow(periodStart), status, subscriptionId };
+
+  await openCardMonths(tx, {
+    card,
+    currency: subscription.currency,
+    personCents: readPersonCents(subscription),
+    subscription: subscription.id,
+  });
+
+  if (isUnpaid(subscription) || status === "paused") {
+    await pauseCard(tx, month);
+  } else if (status === "active" || status === "trialing") {
+    await resumeCard(tx, month);
   }
+}
 
-  await lockBill(tx, organizationId);
+async function noteFailure(
+  tx: TransactionClient,
+  { startsAt, subscriptionId }: { startsAt: Date; subscriptionId: string },
+): Promise<void> {
+  const period = await tx.query.brandPeriods.findFirst({
+    columns: { id: true },
+    where: { startsAt: { eq: startsAt }, subscriptionId },
+  });
 
+  if (period) {
+    await tx
+      .insert(tables.brandBillNotices)
+      .values([{ kind: "paymentFailed", periodId: period.id }])
+      .onConflictDoNothing();
+  }
+}
+
+async function saveRead(
+  tx: TransactionClient,
+  subscription: Stripe.Subscription,
+): Promise<(SavedSubscription & { changed: boolean }) | Unplaced> {
   const saved = await tx.query.subscriptions.findFirst({
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
-  await (saved
+  // One we know stays whose it was, also once they have another customer.
+  const organizationId =
+    saved?.referenceId ?? (await findPayer(tx, foundRow(getStripeId(subscription.customer))));
+
+  if (!organizationId) {
+    return { organizationId: null, subscription };
+  }
+
+  await lockBill(tx, organizationId);
+  const terms = await readBillTerms(tx, organizationId);
+
+  const row = toRow(subscription, saved?.startedAt ?? null);
+  const now = new Date();
+  const isTeams = terms.product === "teams";
+
+  if (isTeams) {
+    await fixTeamsCurrency(tx, { currency: subscription.currency, organizationId });
+  }
+
+  const { id: subscriptionId } = await (saved
     ? tx
         .update(tables.subscriptions)
         .set(row)
@@ -108,7 +216,8 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
         .values({
           ...row,
           billingInterval: "month",
-          plan: COMPANY_PLAN.name,
+          pageOpenedAt: isTeams ? await findPageOpening(subscription.id) : null,
+          plan: terms.planName,
           provider: "stripe",
           referenceId: organizationId,
           stripeSubscriptionId: subscription.id,
@@ -116,19 +225,32 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
         .returning()
         .then(foundRow));
 
-  const period = await openPeriod(tx, { now: new Date(), organizationId });
+  const { cards } = await readPlans({
+    db: tx,
+    now,
+    organizationIds: [organizationId],
+    product: terms.product,
+  });
 
-  if (period && isUnpaid(subscription)) {
-    await tx
-      .insert(tables.brandBillNotices)
-      .values([{ kind: "paymentFailed", periodId: period.id }])
-      .onConflictDoNothing();
+  const card = cards.find(({ id }) => id === subscriptionId) ?? null;
+  const unpaid = isUnpaid(subscription);
+
+  if (card && isTeams) {
+    await followTeamsMonths(tx, { card, now, subscription });
+  } else if (card && !card.isOver) {
+    await openPeriod(tx, { now, organizationId });
+  }
+
+  if (unpaid) {
+    await noteFailure(tx, { startsAt: row.periodStart, subscriptionId });
   }
 
   return {
+    card,
     // An unpaid plan stops counting a week later with no event to say so, so each hourly look counts.
-    changed:
-      !saved || saved.status !== row.status || row.endedAt !== null || isUnpaid(subscription),
+    changed: !saved || saved.status !== row.status || row.endedAt !== null || unpaid,
+    isUnused:
+      (await tx.$count(tables.brandPeriods, matching.brandPeriods({ subscriptionId }))) === 0,
     organizationId,
     subscription,
   };

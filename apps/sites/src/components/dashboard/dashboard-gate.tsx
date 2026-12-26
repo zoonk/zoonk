@@ -1,3 +1,4 @@
+import { UseAnotherAccount } from "@zoonk/learner-web/company/use-another-account";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -13,7 +14,6 @@ import {
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { LogInIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { UseAnotherAccount } from "./use-another-account";
 
 /**
  * What someone who isn't on the team gets, whole page: a way to log in, or, already logged in, a way
@@ -59,7 +59,7 @@ export async function DashboardGate({
               {t("Log in")}
             </PendingLink>
           ) : (
-            <UseAnotherAccount loginHref={loginHref} />
+            <UseAnotherAccount nextHref={loginHref} />
           )}
         </EmptyContent>
       </Empty>

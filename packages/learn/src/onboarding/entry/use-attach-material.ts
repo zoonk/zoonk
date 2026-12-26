@@ -27,10 +27,6 @@ function attachmentFailure(current: AttachFailure | null, next: AttachFailure | 
   return !next && current?.status === "limitReached" ? current : next;
 }
 
-/** What the uploads route reads. */
-export const ACCEPTED_FILES =
-  ".pdf,.docx,.pptx,.txt,.md,.csv,.jpg,.jpeg,.png,.webp,application/pdf,text/plain,text/markdown,text/csv,image/jpeg,image/png,image/webp";
-
 /**
  * The box's material: a file picked, dropped or pasted, a lone link, or a paste too long for the
  * words. Files and links are added as they come; pasted text stays on this device until the goal is

@@ -31,8 +31,8 @@ describe("no AI spend", () => {
       await Promise.all([
         import("./gateway"),
         import("./direct-providers"),
-        import("./tasks/language/gemini-live/gemini-live-availability"),
-        import("./tasks/language/gemini-live/gemini-live-api"),
+        import("./tasks/live-calls/gemini-live/gemini-live-availability"),
+        import("./tasks/live-calls/gemini-live/gemini-live-api"),
       ]);
 
     expect(isGeminiLiveAvailable()).toBe(true);
@@ -72,8 +72,8 @@ describe("no AI spend", () => {
         await Promise.all([
           import("./gateway"),
           import("./direct-providers"),
-          import("./tasks/language/gemini-live/gemini-live-availability"),
-          import("./tasks/language/gemini-live/gemini-live-api"),
+          import("./tasks/live-calls/gemini-live/gemini-live-availability"),
+          import("./tasks/live-calls/gemini-live/gemini-live-api"),
         ]);
 
       expect(isGeminiLiveAvailable()).toBe(false);

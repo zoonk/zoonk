@@ -290,7 +290,8 @@
 /* ================= words ================= */
 .st-headline {
   --fit: 1;
-  font-size: calc(var(--size) * var(--fit) * var(--u));
+  --long: 1;
+  font-size: calc(var(--size) * var(--fit) * var(--long) * var(--u));
   font-weight: 730;
   line-height: 1.01;
   letter-spacing: -0.056em;
@@ -336,6 +337,13 @@
 
   &:lang(de) {
     --fit: 0.8;
+  }
+
+  /* Its longest word stays whole beside a picture. On a phone it has the whole column. */
+  &[data-long] {
+    @media (width >= 64rem) {
+      --long: 0.9;
+    }
   }
 
   &:is(:lang(ja), :lang(ko)) {

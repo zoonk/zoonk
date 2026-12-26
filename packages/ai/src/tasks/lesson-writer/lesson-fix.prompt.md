@@ -55,6 +55,10 @@ Follow the same rules the writer followed:
 - Every amount of money in one format through the lesson, one of the two `MONEY` shows: the same currency mark and thousands separator, and cents on every amount or on none.
 - Every learner-facing word in `LANGUAGE`.
 
+{{#test}}
+This lesson is the test at the end of a course: every screen stays one `check` that teaches nothing, is settled by `COURSE_LESSONS` alone and is a case those lessons never used. Its `basis` is null and its `standsAlone` is true.
+
+{{/test}}
 # Final check
 
 Before answering, make sure each confirmed problem in `PROBLEMS` is fixed, no fix breaks another rule, and every screen you return is complete.

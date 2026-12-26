@@ -9,7 +9,7 @@ import {
   TAB_SCROLL_ROW_CLASS,
 } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { LearnLink } from "../learn-link";
 import { TAB_ROW_GAP_CLASS } from "./page";
 
@@ -85,6 +85,8 @@ export function PageTab({
   /** A row of `PageTabsColumn`: its count ends the row. */
   row?: boolean;
 }) {
+  const format = useFormatter();
+
   return (
     <li
       className="[--tab-edge:min(25cqi,max(64px,2.25rem))] first:[--tab-start:var(--scroll-inset)] last:[--tab-end:var(--scroll-inset)]"
@@ -116,7 +118,7 @@ export function PageTab({
         {row ? <span className="truncate">{children}</span> : children}
         {count !== undefined && (
           <span className={row ? TAB_ROW_COUNT_CLASS : "shrink-0 font-mono text-xs tabular-nums"}>
-            {count}
+            {format.number(count)}
           </span>
         )}
       </LearnLink>

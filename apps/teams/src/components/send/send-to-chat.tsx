@@ -1,0 +1,140 @@
+"use client";
+
+import { StartPaying } from "@/components/billing/start-paying";
+import { useTeamPrice } from "@/components/billing/use-price";
+import { sendToChatAction } from "@/components/give/give-actions";
+import { type MadeLink } from "@/components/people/message-ready";
+import { CompanyName } from "@/components/steps/company-name";
+import { StepPage } from "@/components/steps/step-page";
+import { useChange } from "@/components/use-change";
+import { type Offer } from "@/lib/billing";
+import { getCompanyPath } from "@/lib/company-paths";
+import { getSendPath } from "@/lib/send-paths";
+import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Input } from "@zoonk/ui/components/input";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import { LinkSent } from "./link-sent";
+import { SendParts } from "./send-parts";
+import { type Sending } from "./sending";
+
+const DIGITS = /\D/gu;
+/** Counts whoever sends it. */
+const USUAL = 8;
+const MOST = 5000;
+
+export function SendToChat({
+  company,
+  confirming,
+  offer,
+  people: asked,
+  sending,
+}: {
+  company: MyCompany;
+  confirming: React.ReactNode;
+  offer: Offer;
+  people: number | null;
+  sending: Sending;
+}) {
+  const t = useExtracted();
+  const id = useId();
+  const { change, pending } = useChange();
+  const [typed, setTyped] = useState(String(asked ?? Math.max(offer.people, USUAL)));
+  const [made, setMade] = useState<MadeLink | null>(null);
+  const [isPaying, setIsPaying] = useState(false);
+  const people = Math.min(Number(typed), MOST);
+  const canSend = people >= 2;
+
+  const priceLine = useTeamPrice(offer, people);
+
+  if (made) {
+    return <LinkSent company={company} made={made} priceLine={priceLine} sending={sending} />;
+  }
+
+  const makeLink = () =>
+    change(
+      () =>
+        sendToChatAction({
+          company: company.address,
+          input: {
+            // Whoever sends it doesn't come in by the link.
+            maxPeople: people - 1,
+            teamName: t({
+              description:
+                "The name a small company's one team gets when its owner sends the first link to a group chat.",
+              message: "Team",
+            }),
+            what: sending.what,
+          },
+        }),
+      {
+        onReady: ({ endsAt, path }) =>
+          setMade({ endsAt, url: new URL(path, globalThis.location.origin).href }),
+        refusals: {
+          notReady: t({
+            description: "A course or practice isn't approved yet.",
+            message: "Somebody has to say yes to it first.",
+          }),
+        },
+      },
+    );
+
+  return (
+    <StepPage
+      bar={
+        confirming === null && (
+          <BottomBar>
+            <BottomBarActions>
+              <EnterButton
+                busy={pending}
+                disabled={!canSend}
+                onClick={() => (offer.isPaying ? makeLink() : setIsPaying(true))}
+              >
+                {offer.isPaying ? t("Make the link") : t("Bring your team in")}
+              </EnterButton>
+            </BottomBarActions>
+          </BottomBar>
+        )
+      }
+      end={{
+        href: getCompanyPath(company.address),
+        label: t({ description: "[button] Leaves a step for another day.", message: "Later" }),
+      }}
+      mark={<CompanyName {...company} />}
+      title={sending.title}
+    >
+      <SendParts company={company.address} sending={sending} />
+      {confirming ?? (
+        <Field>
+          <FieldLabel htmlFor={id}>
+            {t({
+              description:
+                "Label of a number: how many people a small company's group chat has, whoever types it included.",
+              message: "How many people, counting you?",
+            })}
+          </FieldLabel>
+          <Input
+            className="max-w-32"
+            id={id}
+            inputMode="numeric"
+            maxLength={4}
+            onChange={(event) => setTyped(event.target.value.replaceAll(DIGITS, ""))}
+            value={typed}
+          />
+          {priceLine && <p className="text-muted-foreground text-sm">{priceLine}</p>}
+        </Field>
+      )}
+      <StartPaying
+        company={company.address}
+        offer={offer}
+        onOpenChange={setIsPaying}
+        open={isPaying}
+        page={getSendPath(sending.what, people)}
+        people={people}
+      />
+    </StepPage>
+  );
+}

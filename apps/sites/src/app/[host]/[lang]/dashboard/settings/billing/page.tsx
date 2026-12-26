@@ -11,7 +11,6 @@ import { MonthLines, MonthTotal } from "@/components/dashboard/billing/month-bil
 import { PaymentFailed } from "@/components/dashboard/billing/payment-failed";
 import { PlanTerms } from "@/components/dashboard/billing/plan-terms";
 import { PublicAddress } from "@/components/dashboard/billing/public-address";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getViewerDay } from "@/lib/viewer-day";
@@ -20,6 +19,7 @@ import { getCompanyBill } from "@zoonk/core/brands/billing/get-company-bill";
 import { CHECKOUT_PARAM } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -54,7 +54,7 @@ async function Canceled() {
   ]);
 
   return (
-    <SettingsPage bar={<SubscribeBar />} className="gap-9" title={t("Subscription canceled")}>
+    <SettingsPage bar={<SubscribeBar />} title={t("Subscription canceled")}>
       <PublicAddress address={`${company.slug}.zoonk.app`} />
       <Suspense fallback={null}>
         <InvoiceList />
@@ -72,7 +72,7 @@ async function PastDue({ month, sponsorEndsAt }: Pick<Bill, "month"> & { sponsor
   const t = await getExtracted();
 
   return (
-    <SettingsPage bar={<UpdatePaymentBar />} className="gap-9" title={t("Billing")}>
+    <SettingsPage bar={<UpdatePaymentBar />} title={t("Billing")}>
       <PaymentFailed sponsorEndsAt={sponsorEndsAt} />
       {month && (
         <>
@@ -92,7 +92,7 @@ async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
   const endsAt = plan.status === "canceling" ? new Date(plan.endsAt) : null;
 
   return (
-    <SettingsPage bar={endsAt && <SubscribeBar resumes />} className="gap-9" title={t("Billing")}>
+    <SettingsPage bar={endsAt && <SubscribeBar resumes />} title={t("Billing")}>
       {endsAt && (
         <p className="text-sm">
           {t(

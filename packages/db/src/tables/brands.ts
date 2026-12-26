@@ -7,11 +7,13 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   smallint,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -23,6 +25,7 @@ import {
   academyCourseKind,
   brandBillNoticeKind,
   brandChargeKind,
+  brandChargeWork,
   brandClaimOutcome,
   brandClaimProof,
   brandDocumentAudience,
@@ -601,8 +604,7 @@ export const brandDocumentSources = pgTable(
 export type BrandDocumentSource = typeof brandDocumentSources.$inferSelect;
 
 /**
- * `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
- * cost. A company with a bill can't be deleted.
+ * What admitted work may still cost is in `brandHolds`. A company with a bill can't be deleted.
  */
 export const brandPeriods = pgTable(
   "brand_periods",
@@ -612,12 +614,28 @@ export const brandPeriods = pgTable(
     /** When nothing more could be added to it. */
     closedAt: timestamp("closed_at", { precision: 3 }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /**
+     * What it's billed in, and what a dollar was in it the day the month opened, so every page and the invoice
+     * turn AI's dollars into the same number. Null: dollars.
+     */
+    currency: varchar({ length: 3 }),
     endsAt: timestamp("ends_at", { precision: 3 }).notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
     organizationId: uuid("organization_id").notNull(),
-    reservedMicros: bigint("reserved_micros", { mode: "bigint" }).default(0n).notNull(),
+    /**
+     * Each time a card that failed closed the plan that month, or our team paused it in Stripe, and each time it
+     * opened again, one after the other. The days between are charged to nobody. A week after the month it didn't
+     * pay began, so the last one can be still to come, and gone when it's paid in time.
+     */
+    pauses: timestamp({ precision: 3 }).array().notNull().default([]),
+    /**
+     * The price of a person that month, in its currency's cents: copied as it opens from what was agreed at
+     * checkout or in the contract. Null where people aren't what's paid for.
+     */
+    personCents: integer("person_cents"),
+    /** What finished work cost. What's still going on is counted from its holds. */
     settledMicros: bigint("settled_micros", { mode: "bigint" }).default(0n).notNull(),
     startsAt: timestamp("starts_at", { precision: 3 }).notNull(),
     /** The plan it's a month of. Work a plan admitted is never on another plan's bill. */
@@ -627,6 +645,10 @@ export const brandPeriods = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    usdRate: numeric("usd_rate", { precision: 18, scale: 8 }),
+    ...unused({
+      reservedMicros: bigint("reserved_micros", { mode: "bigint" }).default(0n).notNull(),
+    }),
   },
   (t) => [
     foreignKey({
@@ -674,6 +696,38 @@ export const brandBillNotices = pgTable(
 export type BrandBillNotice = typeof brandBillNotices.$inferSelect;
 
 /**
+ * What's still owed of each month a card pays, by invoice: a month's lines can be on several, and an invoice can have
+ * the lines of several months. A row goes once its invoice is paid or taken back.
+ */
+export const brandUnpaidInvoices = pgTable(
+  "brand_unpaid_invoices",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    periodId: uuid("period_id").notNull(),
+    /** The day the invoice was sent, however late we hear that its card was refused. */
+    since: timestamp({ precision: 3 }).notNull(),
+    /** Null when it could never be sent, since the customer was deleted in Stripe. */
+    stripeInvoiceId: text("stripe_invoice_id"),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.periodId],
+      foreignColumns: [brandPeriods.id],
+      name: "brand_unpaid_invoices_period_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
+    index("brand_unpaid_invoices_stripe_invoice_id_idx").on(t.stripeInvoiceId),
+    unique("brand_unpaid_invoices_period_id_stripe_invoice_id_key")
+      .on(t.periodId, t.stripeInvoiceId)
+      .nullsNotDistinct(),
+  ],
+);
+export type BrandUnpaidInvoice = typeof brandUnpaidInvoices.$inferSelect;
+
+/**
  * Admitted work a company pays for, made before the work starts. The person, goal and lesson are
  * plain ids, so the bill outlives them. Deleting an account clears the person and goal, and the
  * person inside `workKey`.
@@ -688,6 +742,13 @@ export const brandHolds = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     lessonId: uuid("lesson_id"),
+    /** What a law or a date asks for: admitted on a full limit, and billed above it. */
+    mustStart: boolean("must_start").default(false).notNull(),
+    /**
+     * Its calls wait here until the work they're for is there, and then go on the bill together. Never when it isn't:
+     * what failed is ours to pay.
+     */
+    onceMade: boolean("once_made").default(false).notNull(),
     organizationId: uuid("organization_id").notNull(),
     periodId: uuid("period_id").notNull(),
     /** When the work ended and gave back what it didn't use. A late call still adds to the bill. */
@@ -721,7 +782,8 @@ export type BrandHold = typeof brandHolds.$inferSelect;
 export const brandCharges = pgTable(
   "brand_charges",
   {
-    amountMicros: integer("amount_micros").notNull(),
+    /** Of a dollar for AI and lessons, of the month's own currency for `people`. */
+    amountMicros: bigint("amount_micros", { mode: "bigint" }).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     id: uuid()
       .default(sql`uuidv7()`)
@@ -732,6 +794,8 @@ export const brandCharges = pgTable(
     organizationId: uuid("organization_id").notNull(),
     periodId: uuid("period_id").notNull(),
     sourceKey: text("source_key").notNull(),
+    /** Null for a public page's company, whose bill doesn't say. */
+    work: brandChargeWork(),
   },
   (t) => [
     foreignKey({
@@ -1045,3 +1109,17 @@ export const academyWrites = pgTable(
   ],
 );
 export type AcademyWrite = typeof academyWrites.$inferSelect;
+
+/** What a dollar was that day, from a central bank's public file. A month copies the newest when it opens. */
+export const exchangeRates = pgTable(
+  "exchange_rates",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    currency: varchar({ length: 3 }).notNull(),
+    day: date({ mode: "date" }).notNull(),
+    /** How much of `currency` one dollar was. */
+    rate: numeric({ precision: 18, scale: 8 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.currency, t.day], name: "exchange_rates_pkey" })],
+);
+export type ExchangeRate = typeof exchangeRates.$inferSelect;

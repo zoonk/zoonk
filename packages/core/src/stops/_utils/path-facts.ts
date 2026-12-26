@@ -8,7 +8,6 @@ import {
   sql,
 } from "@zoonk/db";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
-import { findActiveSubscriptionForUser } from "../../auth/subscription";
 import { keepWritingTasks } from "../../exams/essays/_utils/kept-writing-tasks";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
@@ -32,6 +31,7 @@ import {
   parsePlanSettings,
 } from "../../plans/path/plan-state";
 import { listHiddenPractices, passHiddenPractices } from "../../plans/path/practice-choice";
+import { findPlus } from "../../plus/find-plus";
 import { longTaskSchema } from "../../sessions/block-identity";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { type TurnState, isHeldForTurn, loadTurnStates } from "./dated-mocks";
@@ -298,7 +298,9 @@ export async function loadPathFacts({
     known ? known.path : loadPathItems({ client, goalId: goal.id, saved: plan }),
     loadActiveBlocks({ client, goalId: goal.id }),
     known?.subscribed ??
-      findActiveSubscriptionForUser({ client, now, userId: goal.userId }).then(Boolean),
+      findPlus({ db: client, now, subject: { goalId: goal.id }, userId: goal.userId }).then(
+        Boolean,
+      ),
     goal.kind === "exam"
       ? loadTurnStates({ client, settings, targetDate: goal.targetDate, today })
       : [],

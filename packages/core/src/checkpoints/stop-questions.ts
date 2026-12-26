@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import "server-only";
 import { type Goal, db, matching, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
@@ -124,10 +124,7 @@ export async function loadFightSkillIds({
 const KEY_LENGTH = 32;
 
 function toSkillsKey(skillIds: readonly string[]): string {
-  return createHash("sha256")
-    .update(skillIds.toSorted().join(","))
-    .digest("hex")
-    .slice(0, KEY_LENGTH);
+  return sha256(skillIds.toSorted().join(",")).slice(0, KEY_LENGTH);
 }
 
 async function claimWriting({

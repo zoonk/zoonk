@@ -1,13 +1,18 @@
 import "server-only";
+import { type HouseWords, hasHouseWords, toHouseWordsInput } from "../_utils/house-words";
 import { MAX_ANSWER_LESSONS, findPathFlaws } from "./brand-answer-rules";
-import { type BrandPathOptions, writeBrandPath } from "./write-brand-path";
+import { type BrandPathOptions, writePathWithRules } from "./write-brand-path";
 import template from "./write-team-path.prompt.md";
 
 export type WriteTeamPathParams = BrandPathOptions & {
   company: string;
+  /** The words that company uses and avoids. */
+  houseWords?: HouseWords;
   need: { summary: string; title: string };
   /** What the company wrote, its private documents included. */
   pages: string;
+  /** Every rule of those pages, when they were listed first, so none is left to be noticed. */
+  rules?: readonly string[];
 };
 
 /**
@@ -21,8 +26,15 @@ const CHAIN = ["openai/gpt-6.1-terra", "openai/gpt-6-luna", "anthropic/claude-ha
 const MIN_LESSONS = 2;
 
 /** Read by one company's team alone, since its input holds what only they may know. */
-export function writeTeamPath({ company, need, pages, ...options }: WriteTeamPathParams) {
-  return writeBrandPath({
+export function writeTeamPath({
+  company,
+  houseWords,
+  need,
+  pages,
+  rules = [],
+  ...options
+}: WriteTeamPathParams) {
+  return writePathWithRules({
     ...options,
     chain: CHAIN,
     findFlaws: ({ lessons }) =>
@@ -31,10 +43,16 @@ export function writeTeamPath({ company, need, pages, ...options }: WriteTeamPat
       COMPANY: company,
       NEED: need.title,
       PAGES: pages || "(The company has written nothing about this.)",
+      ...(rules.length > 0 && {
+        RULES: rules.map((rule, index) => `${index + 1}. ${rule}`).join("\n"),
+      }),
       SITUATION: need.summary,
+      ...toHouseWordsInput(houseWords),
     },
     maxLessons: MAX_ANSWER_LESSONS,
+    rules,
     task: "write-team-path",
     template,
+    variants: { houseWords: hasHouseWords(houseWords), rules: rules.length > 0 },
   });
 }

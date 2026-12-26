@@ -13,7 +13,13 @@ export async function askApi({
   timeoutMs,
 }: {
   input: unknown;
-  path: "brand-pages/start" | "company-billing" | "follow-ups" | "mind-map-run" | "outline-run";
+  path:
+    | "brand-pages/start"
+    | "company-billing"
+    | "follow-ups"
+    | "live-call-deadline"
+    | "mind-map-run"
+    | "outline-run";
   timeoutMs?: number;
 }): Promise<unknown> {
   const secret = process.env.APP_FOLLOW_UP_SECRET;

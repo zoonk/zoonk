@@ -164,6 +164,7 @@ async function voiceClip({
       })),
       holdId: getCurrentHold(),
     }),
+    subject: { language },
   });
 
   if (result.status !== "ready") {

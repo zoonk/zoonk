@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./change-item": "./src/change-item.tsx",
     "./changed-list": "./src/changed-list.tsx",
     "./changed-sides": "./src/changed-sides.tsx",
     "./changed-text": "./src/changed-text.tsx",

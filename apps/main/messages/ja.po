@@ -351,44 +351,20 @@ msgid "We couldn’t switch goals. Try again."
 msgstr "目標を切り替えられませんでした。もう一度試してください。"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "検索・質問"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "ページを開いたり、操作を実行したり、質問したりできます。"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-#: src/app/[lang]/continue/page.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "キャンセル"
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "検索・質問"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "検索・質問…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "閉じる"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "移動"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "開く"
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -453,6 +429,14 @@ msgstr "{count, plural, other {#件}}"
 msgctxt "IPuXf7"
 msgid "Log in again"
 msgstr "もう一度ログインする"
+
+#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
+#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
+#: src/app/[lang]/continue/page.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "キャンセル"
 
 #. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
 #. Shown on a certificate where the learner's name goes, until they add one to their profile.
@@ -2399,18 +2383,6 @@ msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "ブラウザからZoonkアプリを開けませんでした。このページを閉じて、アプリでもう一度Appleでサインインしてください。"
 
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "ログインできませんでした。"
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "もう一度試す"
-
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
@@ -3969,7 +3941,7 @@ msgctxt "marketing.Gi58au"
 msgid "A course on anything you’re curious about"
 msgstr "気になることを何でも学べるコース"
 
-#. A page for people learning any subject out of curiosity.
+#. [any-topic] A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Icxn6f"
 msgid "Any subject"
@@ -7074,11 +7046,6 @@ msgid "Get updates"
 msgstr "最新情報を受け取る"
 
 #: src/components/public/public-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/public/public-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "フッター"
@@ -7208,6 +7175,11 @@ msgstr "マインドマップを作成"
 msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "このマップの元になったファイルは、もうライブラリにありません。マップを作成するには、もう一度追加してください。"
+
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "もう一度試す"
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"

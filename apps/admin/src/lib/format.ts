@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate, formatIsoDateRange } from "@zoonk/utils/date-format";
 
 export function capitalize(value: string): string {
@@ -12,10 +13,6 @@ export function toWords(code: string): string {
       .replaceAll(/[_-]+/gu, " ")
       .toLowerCase(),
   );
-}
-
-function toIsoDay(date: Date): string {
-  return date.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
 /**

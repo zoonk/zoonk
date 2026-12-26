@@ -1,6 +1,7 @@
 import { FirstShape } from "@/components/first-shape";
 import { SiteFrame } from "@/components/site-frame";
 import { RefreshStalePages } from "@zoonk/learner-web/lib/http/refresh-stale-pages";
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import { Suspense } from "react";
 
 /** One frame for the whole site, so going between its pages never draws the company again. */
@@ -17,9 +18,9 @@ export default function SiteLayout({ children }: LayoutProps<"/[host]/[lang]">) 
       >
         <SiteFrame>{children}</SiteFrame>
       </Suspense>
-      <Suspense fallback={null}>
+      <AfterHydration>
         <RefreshStalePages />
-      </Suspense>
+      </AfterHydration>
     </>
   );
 }

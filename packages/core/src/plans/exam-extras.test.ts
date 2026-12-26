@@ -1,5 +1,6 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getPathSyllabusView } from "../view-models/syllabus/get-syllabus-view";
@@ -8,7 +9,6 @@ import { EXAM_FIXTURE_DATE } from "./_test-utils/read-plan-screen";
 import { createSetUpGoalPlan } from "./_test-utils/set-up-plan";
 import { changeGoalPath } from "./change-goal-plan";
 import { decidePathChange } from "./path/decide-path-change";
-import { addDays } from "./path/plan-date";
 import { parsePlanSettings } from "./path/plan-state";
 
 describe("exam strategy", () => {

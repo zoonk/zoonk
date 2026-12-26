@@ -13,11 +13,29 @@ const pressSchema = z.strictObject({
   userId: uuidSchema(),
 });
 
+/** The same, on the bill of a company of Teams. */
+const teamsPressSchema = z.discriminatedUnion("ask", [
+  z.strictObject({
+    ask: z.enum(["cancelTeamsPlan", "openTeamsPortal", "resumeTeamsPlan"]),
+    organizationId: uuidSchema(),
+  }),
+  z.strictObject({
+    ask: z.literal("openTeamsCheckout"),
+    email: z.email(),
+    locale: z.string(),
+    organizationId: uuidSchema(),
+    /** The page of the company's that asked, to come back to. Its bill's when left out. */
+    page: z.string().optional(),
+    words: z.string(),
+  }),
+]);
+
 /** What the apps ask the API about a company's bill, since only the API needs Stripe for it. */
-export const billingAskSchema = z.union([questionSchema, pressSchema]);
+export const billingAskSchema = z.union([questionSchema, pressSchema, teamsPressSchema]);
 
 export type BillingQuestion = z.infer<typeof questionSchema>;
 export type BillingPress = z.infer<typeof pressSchema>;
+export type TeamsBillingPress = z.infer<typeof teamsPressSchema>;
 
 export const billingAnswerSchema = z.object({
   invoices: z
@@ -26,6 +44,7 @@ export const billingAnswerSchema = z.object({
         amountCents: z.number(),
         createdAt: z.string(),
         id: z.string(),
+        periodIds: z.array(z.string()).default([]),
         status: z.enum(["due", "paid", "void"]),
         url: z.string().nullable(),
       }),

@@ -15,11 +15,18 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { readHouseWords } from "../../teams/company/house-words";
+import { listCourseRules } from "../../teams/trainings/training-need";
 import { academyPlanSchema } from "../academy/academy-plan";
 import { type Asked, readAsked } from "./_utils/asked";
 import { readAnswerCourse } from "./answer-course";
 import { type AnswerTarget } from "./brand-request-contract";
-import { loadAnswerPages, loadCulturePages, loadOpeningMaterial } from "./company-pages";
+import {
+  findAnsweringCompany,
+  loadAnswerPages,
+  loadCulturePages,
+  loadOpeningMaterial,
+} from "./company-pages";
 import { loadCustomersKnow } from "./readers-know";
 
 /**
@@ -79,6 +86,7 @@ async function loadAnswerPrompt({
   >
 > {
   const productIds = asked.products.map((product) => product.productId);
+  const reading = asked.teamId ? await findAnsweringCompany(courseId) : null;
 
   const [organization, customersKnow, products] = await Promise.all([
     db.query.organizations
@@ -106,6 +114,7 @@ async function loadAnswerPrompt({
       courseId,
       forTeam: asked.teamId !== null,
       organizationId: asked.organizationId,
+      pickedOnly: reading?.pickedOnly,
       productIds,
       query: [
         asked.need.title,
@@ -120,7 +129,43 @@ async function loadAnswerPrompt({
 
 type AnswerScope = Pick<CurriculumScope, "ownerId" | "teamId">;
 
-export type WrittenAnswer = { answer: BrandAnswer; provenance: LibraryProvenance };
+export type WrittenAnswer = {
+  answer: BrandAnswer;
+  provenance: LibraryProvenance;
+  /** The rules a team's course is held to, each with its lesson's place in `answer`. */
+  rules: { id: string; lesson: number }[];
+};
+
+async function writeForTeam({
+  asked,
+  courseId,
+  options,
+  prompt,
+}: {
+  asked: Asked;
+  courseId: string;
+  options: Pick<AnswerBrandProblemParams, "analytics" | "language" | "model">;
+  prompt: Awaited<ReturnType<typeof loadAnswerPrompt>>;
+}) {
+  const rules = await listCourseRules(asked, courseId);
+
+  const written = await writeTeamPath({
+    ...options,
+    company: prompt.company,
+    houseWords: await readHouseWords(asked.organizationId),
+    need: prompt.problem,
+    pages: prompt.pages,
+    rules: rules.map(({ words }) => words),
+  });
+
+  return {
+    ...written,
+    rules: rules.flatMap(({ id }, index) => {
+      const lesson = written.taughtIn[index] ?? null;
+      return lesson === null ? [] : [{ id, lesson }];
+    }),
+  };
+}
 
 /** Each kind has its own writer, and each reads only what the company published. */
 async function writeFor({
@@ -136,7 +181,8 @@ async function writeFor({
 }) {
   if (target.kind === "culture") {
     const pages = await loadCulturePages({ courseId, organizationId: asked.organizationId });
-    return writeBrandCulture({ ...options, company: asked.need.title, pages });
+    const written = await writeBrandCulture({ ...options, company: asked.need.title, pages });
+    return { ...written, rules: [] };
   }
 
   if (target.kind === "opening") {
@@ -145,11 +191,13 @@ async function writeFor({
       listCultureLessons({ asked }),
     ]);
 
-    return writeOpeningPath({
+    const written = await writeOpeningPath({
       ...options,
       ...material,
       cultureLessons: culture.map(({ lesson }) => lesson.title),
     });
+
+    return { ...written, rules: [] };
   }
 
   const prompt = await loadAnswerPrompt({ asked, courseId });
@@ -159,7 +207,7 @@ async function writeFor({
       await db.query.academyCourses.findFirst({ where: { courseId: target.id } }),
     );
 
-    return writeAcademyLessons({
+    const written = await writeAcademyLessons({
       ...options,
       company: prompt.company,
       customersKnow: prompt.customersKnow,
@@ -169,16 +217,13 @@ async function writeFor({
       product: prompt.products[0] ?? null,
       title: prompt.problem.title,
     });
+
+    return { ...written, rules: [] };
   }
 
   return target.kind === "team"
-    ? writeTeamPath({
-        ...options,
-        company: prompt.company,
-        need: prompt.problem,
-        pages: prompt.pages,
-      })
-    : answerBrandProblem({ ...prompt, ...options });
+    ? writeForTeam({ asked, courseId, options, prompt })
+    : { ...(await answerBrandProblem({ ...prompt, ...options })), rules: [] };
 }
 
 export async function writeAnswer({
@@ -207,5 +252,5 @@ export async function writeAnswer({
   };
 
   const written = await writeFor({ asked, courseId, options, target });
-  return { answer: written.data, provenance: written.provenance };
+  return { answer: written.data, provenance: written.provenance, rules: written.rules };
 }

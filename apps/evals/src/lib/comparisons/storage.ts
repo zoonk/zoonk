@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { sha256 } from "@zoonk/utils/sha256";
 import z from "zod";
 import { applyCheckPolicy } from "./check-policy";
-import { caseRunKey, hash } from "./identity";
+import { caseRunKey } from "./identity";
 import {
   type Comparison,
   type Manifest,
@@ -162,7 +163,7 @@ async function records<T>(dir: string, schema: z.ZodType<T>) {
 export async function readBlob(dir: string, key: string) {
   const bytes = await fs.readFile(path.join(dir, "outputs", digest.parse(key)));
 
-  if (hash(bytes) !== key) {
+  if (sha256(bytes) !== key) {
     throw new Error("Compared output no longer matches its sealed digest.");
   }
 

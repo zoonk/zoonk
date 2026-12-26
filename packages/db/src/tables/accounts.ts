@@ -41,6 +41,7 @@ export const users = pgTable(
   (t) => [
     uniqueIndex("users_email_key").on(t.email),
     index("users_is_anonymous_created_at_idx").on(t.isAnonymous, t.createdAt),
+    uniqueIndex("users_stripe_customer_id_key").on(t.stripeCustomerId),
     uniqueIndex("users_username_key").on(t.username),
   ],
 );
@@ -57,6 +58,8 @@ export const sessions = pgTable(
       .primaryKey(),
     impersonatedBy: uuid("impersonated_by"),
     ipAddress: text("ip_address"),
+    /** How they signed in, for a proof of training that has to say it. Null: a session from before the column. */
+    signedInWith: text("signed_in_with"),
     token: text().notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 }).notNull().$onUpdate(appNow),
     userAgent: text("user_agent"),
@@ -200,6 +203,7 @@ export const organizations = pgTable(
   (t) => [
     uniqueIndex("organizations_domain_key").on(t.domain),
     uniqueIndex("organizations_slug_key").on(t.slug),
+    uniqueIndex("organizations_stripe_customer_id_key").on(t.stripeCustomerId),
   ],
 );
 export type Organization = typeof organizations.$inferSelect;
@@ -298,9 +302,19 @@ export const subscriptions = pgTable(
      * one Zoonk owner per subscription.
      */
     providerSubscriptionId: text("provider_subscription_id"),
+    /**
+     * When the page a company's card was bought on was opened, and null for older ones. Stripe leaves a page open for
+     * a day, and one from before the company closed gives no plan.
+     */
+    pageOpenedAt: timestamp("page_opened_at", { precision: 3 }),
     providerTransactionId: text("provider_transaction_id"),
     referenceId: uuid("reference_id").notNull(),
     seats: integer(),
+    /**
+     * When a company's card first worked, which `periodStart` stops saying after a month. Null for older ones, and
+     * until its first payment goes through.
+     */
+    startedAt: timestamp("started_at", { precision: 3 }),
     status: text().default("incomplete"),
     stripeCustomerId: text("stripe_customer_id"),
     stripeScheduleId: text("stripe_schedule_id"),
@@ -327,6 +341,7 @@ export const subscriptions = pgTable(
     ),
     index("subscriptions_reference_id_idx").on(t.referenceId),
     index("subscriptions_status_idx").on(t.status),
+    uniqueIndex("subscriptions_stripe_subscription_id_key").on(t.stripeSubscriptionId),
     index("subscriptions_user_id_idx").on(t.userId),
     check(
       "subscriptions_apple_provider_subscription_id_check",

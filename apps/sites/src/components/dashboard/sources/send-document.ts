@@ -6,21 +6,9 @@ import {
   createDocumentUploadAction,
 } from "@/lib/dashboard/document-actions";
 import { type DocumentUse } from "@zoonk/core/brands/documents/contract";
-import {
-  MAX_SOURCE_UPLOAD_BYTES,
-  isSourceUploadContentType,
-} from "@zoonk/core/library/sources/source-limits";
+import { sendToStorage } from "@zoonk/utils/send-to-storage";
 
-export type FileMaterial = { file: File; kind: "file" };
-
-export type Material = FileMaterial | { kind: "address"; url: string };
-
-/** Some systems give a Markdown file no type; storage checks what it gets either way. */
-export function isReadableFile(file: File): boolean {
-  return (
-    file.size <= MAX_SOURCE_UPLOAD_BYTES && (!file.type || isSourceUploadContentType(file.type))
-  );
-}
+export type Material = { file: File; kind: "file" } | { kind: "address"; url: string };
 
 async function sendFile({
   documentId,
@@ -37,11 +25,10 @@ async function sendFile({
     return { status: answer.status };
   }
 
-  const { upload } = answer;
-  const stored = await fetch(upload.url, { body: file, headers: upload.headers, method: "PUT" });
+  const pathname = await sendToStorage({ file, place: answer.upload });
 
-  return stored.ok
-    ? addDocumentFileAction({ documentId, fileName: file.name, pathname: upload.pathname, use })
+  return pathname
+    ? addDocumentFileAction({ documentId, fileName: file.name, pathname, use })
     : { status: "failed" as const };
 }
 

@@ -294,6 +294,16 @@ export function getContentCurrency(country: string): string | null {
   return isCountryCode(country) ? (CONTENT_CURRENCIES[country] ?? null) : null;
 }
 
+export function getCountryName({
+  country,
+  userLanguage,
+}: {
+  country: string;
+  userLanguage: string;
+}): string {
+  return new Intl.DisplayNames([userLanguage], { type: "region" }).of(country) ?? country;
+}
+
 export function getCountryChoices({ userLanguage }: { userLanguage: string }): CountryChoice[] {
   const names = new Intl.DisplayNames([userLanguage], { type: "region" });
   const collator = new Intl.Collator(userLanguage);

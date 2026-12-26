@@ -1,7 +1,7 @@
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { AddSource } from "@/components/dashboard/sources/add-source";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -14,7 +14,7 @@ export default async function NewSourcePage() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/sources", label: t({ id: "companySources", message: "Sources" }) }}
       measure="column"
       title={t("Add a source")}
@@ -22,6 +22,6 @@ export default async function NewSourcePage() {
       <Suspense fallback={null}>
         <NewSource />
       </Suspense>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

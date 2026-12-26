@@ -29,24 +29,20 @@ import { type TutorBuddy, useTutorBuddy } from "./tutor-buddy";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
 import { useTutorSuggestions } from "./use-tutor-suggestions";
+import { useTutorWords } from "./use-tutor-words";
 
 function useComposerLabel({ context, identity }: TutorBuddy): string {
-  const t = useExtracted();
-  const { name } = identity;
+  const words = useTutorWords(identity);
 
   if (isAboutCheckedAnswer(context)) {
-    return t("Ask {name} about your answer", { name });
+    return words.askAboutAnswer;
   }
 
-  if (context.kind === "item") {
-    return t("Ask {name} about this question", { name });
-  }
-
-  return t("Ask {name} about this screen", { name });
+  return context.kind === "item" ? words.askAboutQuestion : words.askAboutScreen;
 }
 
 function DockComposer({ buddy }: { buddy: TutorBuddy }) {
-  const t = useExtracted();
+  const { ask } = useTutorWords(buddy.identity);
   const controller = useLessonQuestionController();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const label = useComposerLabel(buddy);
@@ -79,7 +75,7 @@ function DockComposer({ buddy }: { buddy: TutorBuddy }) {
       controller={dockController}
       inputRef={inputRef}
       label={label}
-      placeholder={t("Ask {name}", { name: buddy.identity.name })}
+      placeholder={ask}
     />
   );
 }
@@ -117,6 +113,7 @@ function useDockSuggestions(buddy: TutorBuddy): OfferedSuggestion[] {
 
 function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
   const t = useExtracted();
+  const { questions } = useTutorWords(buddy.identity);
 
   const back = () => {
     buddy.close();
@@ -125,7 +122,7 @@ function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
 
   return (
     <section
-      aria-label={t("Questions to {name}", { name: buddy.identity.name })}
+      aria-label={questions}
       className={cn(
         "bg-background with-aside:top-(--task-top) with-aside:bottom-(--task-aside-inset) with-aside:z-40 with-aside:flex with-aside:flex-col hidden",
         TASK_ASIDE_PLACE_CLASS,
@@ -264,27 +261,23 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
  * buddy's face alone, leaving the row's room to the main action.
  */
 export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
-  const t = useExtracted();
   const buddy = useTutorBuddy();
-  const descriptionId = useId();
 
   if (!buddy) {
     return null;
   }
 
-  const { name } = buddy.identity;
   const offers = offer !== undefined && !buddy.opened;
 
-  const ask = t("Ask {name}", { name });
+  return <AskButton buddy={buddy} offer={offers ? offer : undefined} />;
+}
 
-  const label = offers
-    ? t({
-        description:
-          "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.",
-        message: "Ask {name}. {name} can explain this another way.",
-        values: { name },
-      })
-    : ask;
+function AskButton({ buddy, offer }: { buddy: TutorBuddy; offer?: LessonScreenSuggestion }) {
+  const t = useExtracted();
+  const descriptionId = useId();
+  const words = useTutorWords(buddy.identity);
+  const { isHelp, name } = buddy.identity;
+  const offers = offer !== undefined;
 
   return (
     <Tooltip>
@@ -302,8 +295,8 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         }
       >
         <AskTutorFace identity={buddy.identity} offers={offers} />
-        <span className="max-lg:hidden">{t("Ask")}</span>
-        <span className="sr-only lg:hidden">{ask}</span>
+        <span className="max-lg:hidden">{isHelp ? words.button : t("Ask")}</span>
+        <span className="sr-only lg:hidden">{words.button}</span>
         {offers && (
           <span
             aria-hidden="true"
@@ -313,13 +306,11 @@ export function TutorAskButton({ offer }: { offer?: LessonScreenSuggestion }) {
         )}
       </TooltipTrigger>
       <span className="sr-only" id={descriptionId}>
-        {offers ? (
-          t("{name} can explain this another way.", { name })
-        ) : (
-          <span className="max-lg:hidden">{name}</span>
-        )}
+        {offers ? words.another : !isHelp && <span className="max-lg:hidden">{name}</span>}
       </span>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent>
+        {offers ? [words.button, words.another].join(". ") : words.button}
+      </TooltipContent>
     </Tooltip>
   );
 }

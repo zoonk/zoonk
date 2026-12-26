@@ -1,6 +1,7 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { noteCourseChange } from "../../teams/trainings/note-course-change";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { findStoredHandler } from "../handlers/registry";
 import {
@@ -10,6 +11,7 @@ import {
 } from "../media-schema";
 import { applyFixChanges, lockFixPlans, lockFixRows } from "./apply-content-fix";
 import { changedSince } from "./changed-since";
+import { cacheUnits } from "./fix-cache-units";
 import { type FixScope, ofScope, toWriter } from "./fix-scope";
 import { readFixedQuestions, refreshMistakesAfterFix } from "./fixed-questions";
 import { resolveContentFix, storedChange } from "./prepare-content-fix";
@@ -225,6 +227,17 @@ async function writeFix(
   });
 
   await refreshMistakesAfterFix(tx, fixedQuestions);
+
+  if (scope.kind === "company" && scope.product === "teams") {
+    await noteCourseChange(tx, {
+      byHand: scope.byHand === true,
+      changes: prepared.changes,
+      deciderId,
+      now,
+      organizationId: scope.organizationId,
+      units: cacheUnits({ changes: prepared.changes, unit }),
+    });
+  }
 
   return { changes: prepared.changes, status: "applied", unit };
 }

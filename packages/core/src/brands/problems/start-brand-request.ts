@@ -14,7 +14,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { findOwnSources, giveSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
-import { settleHoldInWrite } from "../billing/holds";
+import { settleHoldInWrite } from "../billing/charges";
 import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { claimRequest } from "./_utils/claim-request";
 import { findAnsweringProblemId } from "./_utils/merged-problems";

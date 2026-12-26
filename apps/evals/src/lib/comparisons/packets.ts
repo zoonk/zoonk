@@ -1,8 +1,9 @@
 import { randomInt, randomUUID } from "node:crypto";
 import path from "node:path";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type RegisteredTask } from "../types";
 import { containsExcerpt, matchingControls } from "./controls";
-import { hash, hashJson } from "./identity";
+import { hashJson } from "./identity";
 import {
   type Attempt,
   type Comparison,
@@ -387,7 +388,10 @@ async function ownerPacketToRead({
   }
 
   if (
-    await readOptional(path.join(dir, "adjudications", `${hash(caseId)}.json`), adjudicationSchema)
+    await readOptional(
+      path.join(dir, "adjudications", `${sha256(caseId)}.json`),
+      adjudicationSchema,
+    )
   ) {
     throw new Error("The owner has already ruled on this case.");
   }
@@ -448,7 +452,7 @@ export async function saveResponse(
     failures: failures.map(({ reason }) => reason),
     packetId: sealed.id,
     passed: failures.length === 0,
-    protocolHash: hash(manifest.protocols.reader),
+    protocolHash: sha256(manifest.protocols.reader),
     reader: { ...sealed.reader, channel },
     recordedAt: ownerTimestamp(channel),
     response,

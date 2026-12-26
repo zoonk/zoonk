@@ -10,7 +10,7 @@ export function MainActionBar({ children, href }: { children: React.ReactNode; h
   return (
     <BottomBar>
       <BottomBarActions>
-        <EnterLink href={href} link={Link} size="xl">
+        <EnterLink href={href} link={Link}>
           {children}
         </EnterLink>
       </BottomBarActions>

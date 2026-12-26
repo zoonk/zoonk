@@ -10,11 +10,15 @@ import { type CheckPreviewAnswer, PreviewPlayer } from "./preview-player";
 export async function LessonPreview({
   check,
   exitHref,
+  isHelp,
+  isVisitor,
   preview,
 }: {
   check: CheckPreviewAnswer;
   /** Where the lesson is edited, which its ✕ and its end go back to. */
   exitHref: string;
+  isHelp?: boolean;
+  isVisitor?: boolean;
   preview: Preview;
 }) {
   return (
@@ -22,6 +26,8 @@ export async function LessonPreview({
       <PreviewPlayer
         check={check}
         exitHref={exitHref}
+        isHelp={isHelp}
+        isVisitor={isVisitor}
         preview={preview}
         words={await wordLessonTutor(preview.lesson.language)}
       />

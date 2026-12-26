@@ -3,7 +3,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type CallWait, type Reasoning, chooseServiceTier } from "../../provider-options";
-import { formatLocalContext, formatMoneyForms, getCountryName } from "../_utils/language-context";
+import { formatLocalContext, formatMoneyForms, toPromptCountry } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { runObjectTask } from "../_utils/run-object-task";
 import { toBullets } from "../_utils/to-bullets";
@@ -60,7 +60,7 @@ function formatHomeCountry({ language, learnerHomeCountry }: GenerateExampleLine
   }
 
   const money = formatMoneyForms({ country: learnerHomeCountry, language });
-  const name = getCountryName(learnerHomeCountry);
+  const name = toPromptCountry(learnerHomeCountry);
   return money ? `${name}, money written ${money}` : name;
 }
 

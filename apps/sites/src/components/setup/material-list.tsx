@@ -4,14 +4,17 @@ import {
   type AcademyMaterial,
   type AcademySource,
 } from "@zoonk/core/brands/pages/get-academy-material";
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
 import {
   CircleHelpIcon,
@@ -26,7 +29,6 @@ import { useState, useTransition } from "react";
 import { BeingReadSpinner } from "../being-read-spinner";
 import { ORIGIN_ICONS, usePageCount } from "../dashboard/sources/document-words";
 import { useAddDocument } from "../dashboard/sources/use-add-document";
-import { ACCEPTED, useReadableFiles } from "../dashboard/sources/use-readable-files";
 import { type Company } from "../dashboard/sources/website-mark";
 import { AddQuestions } from "./add-questions";
 import { KnownSoFar } from "./known-so-far";
@@ -146,20 +148,20 @@ export function useSendFiles() {
   const [, startTransition] = useTransition();
 
   const send = (files: readonly File[]) => {
-    const picked = readFiles(files).map((material) => ({ id: crypto.randomUUID(), material }));
+    const picked = readFiles(files).map((file) => ({ file, id: crypto.randomUUID() }));
     const ids = new Set(picked.map(({ id }) => id));
 
     setSending((current) => [
       ...current,
-      ...picked.map(({ id, material }) => ({ id, name: material.file.name })),
+      ...picked.map(({ file, id }) => ({ id, name: file.name })),
     ]);
 
     startTransition(async () => {
       await safeAsync(() =>
         Promise.all(
-          picked.map(async ({ id, material }) => {
-            if (!(await addDocument(material, "product"))) {
-              setSending((current) => current.filter((file) => file.id !== id));
+          picked.map(async ({ file, id }) => {
+            if (!(await addDocument({ file, kind: "file" }, "product"))) {
+              setSending((current) => current.filter((sent) => sent.id !== id));
             }
           }),
         ),
@@ -257,13 +259,10 @@ function AddRows({
         title={files}
       >
         <FileButton
-          accept={ACCEPTED}
+          accept={SOURCE_UPLOAD_ACCEPT}
           aria-label={files}
           multiple
-          onChange={(event) => {
-            onFiles([...(event.target.files ?? [])]);
-            event.target.value = "";
-          }}
+          onChange={(event) => onFiles(takeFiles(event.target))}
           size="icon-bar"
         >
           <PlusIcon aria-hidden="true" />

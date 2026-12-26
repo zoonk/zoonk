@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "./sha256";
 import { removeAccents, spellOutSymbols } from "./string";
 
 /** Keys stay well under Postgres' btree row limit; longer ones are replaced by their hash. */
@@ -9,7 +9,7 @@ const WORD_PATTERN = /[\p{L}\p{M}\p{N}]+/gu;
 const TRACKING_PARAM_PATTERN = /^(?:utm_|fbclid$|gclid$|mc_cid$|mc_eid$)/u;
 
 function hashText(value: string): string {
-  return createHash("sha256").update(value).digest("hex").slice(0, HASH_LENGTH);
+  return sha256(value).slice(0, HASH_LENGTH);
 }
 
 function boundIdentityKey(key: string): string {

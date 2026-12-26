@@ -1,0 +1,30 @@
+{
+  "name": "@zoonk/usage-data",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./browser-usage-data": "./src/browser-usage-data.ts",
+    "./country-route": "./src/country-route.ts",
+    "./use-usage-data-sharing": "./src/use-usage-data-sharing.ts",
+    "./visit-count": "./src/visit-count.tsx"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@vercel/analytics": "catalog:",
+    "@zoonk/utils": "workspace:*",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@zoonk/tsconfig": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "catalog:"
+  }
+}

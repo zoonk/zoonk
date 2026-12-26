@@ -183,7 +183,7 @@ async function deployApp({
     },
     method: "POST",
     path: "/v13/deployments",
-    query: { forceNew: "1", withCache: "1" },
+    query: { forceNew: "1", ...(project.fromNothing ? {} : { withCache: "1" }) },
   });
 
   const deployment = z.object({ id: z.string(), target: z.string().nullish() }).parse(response);
@@ -309,6 +309,7 @@ export async function deploy(target: Target): Promise<void> {
     apiUrl: getAppUrl({ app: "api", target, teamSlug }),
     mainAppUrl: getAppUrl({ app: "main", target, teamSlug }),
     sitesAppUrl: getAppUrl({ app: "sites", target, teamSlug }),
+    teamsAppUrl: getAppUrl({ app: "teams", target, teamSlug }),
   };
 
   const results = await Promise.allSettled(

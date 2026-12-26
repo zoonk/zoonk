@@ -53,6 +53,7 @@ export function CourseActions({
       {onPage && <ShownAction onPage={onPage} />}
       {canEdit && (!onPage || onOrder) && (
         <PartMenu
+          isPage
           label={t("Change “{title}”", { title })}
           onDelete={onPage ? undefined : onDelete}
           onEdit={onPage ? undefined : onEdit}

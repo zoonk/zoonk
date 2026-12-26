@@ -3,7 +3,7 @@ import { Prices } from "@/components/prices";
 import { SitePage } from "@/components/site-page";
 import { getAppLocale } from "@/i18n/locale";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

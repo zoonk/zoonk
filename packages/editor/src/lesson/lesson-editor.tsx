@@ -154,11 +154,13 @@ function useLessonPublish({
 function Editor({
   canEdit: mayEdit,
   coursePath,
+  hasReview,
   lesson,
   started,
 }: {
   canEdit: boolean;
   coursePath: string;
+  hasReview: boolean;
   lesson: BrandLessonDetail;
   started: LessonDraft;
 }) {
@@ -204,7 +206,7 @@ function Editor({
             views={views}
             written={written}
           />
-          {views.length > 0 && (
+          {hasReview && views.length > 0 && (
             <PracticeQuestions
               answers={{ canEdit, draft, language, update }}
               askFor={askFor.question}
@@ -238,7 +240,7 @@ function Editor({
         <BottomBar note={preparing && t("Making the new pictures and audio. It takes a minute.")}>
           <BottomBarActions>
             {isChanged && !publishing && (
-              <Button onClick={discard} size="xl" variant="outline">
+              <Button onClick={discard} variant="outline">
                 {t({ description: "Throws away edits that aren't live yet.", message: "Discard" })}
               </Button>
             )}
@@ -260,12 +262,14 @@ export function LessonEditor({
   actions,
   canEdit,
   coursePath,
+  hasReview = true,
   lesson,
 }: {
   actions: LessonEditorActions;
   canEdit: boolean;
   /** Where the app shows the lesson's course; each lesson is one step below it, by its id. */
   coursePath: string;
+  hasReview?: boolean;
   lesson: BrandLessonDetail;
 }) {
   const isMounted = useIsMounted();
@@ -280,6 +284,7 @@ export function LessonEditor({
       <Editor
         canEdit={canEdit}
         coursePath={coursePath}
+        hasReview={hasReview}
         key={kept ? "kept" : "new"}
         lesson={lesson}
         started={kept ?? NO_DRAFT}

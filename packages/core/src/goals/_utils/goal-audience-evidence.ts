@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { type PractitionerAudienceParams } from "@zoonk/ai/tasks/profile/practitioner-audience";
 import {
   type Filter,
@@ -9,6 +8,7 @@ import {
   jsonAt,
 } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { sha256 } from "@zoonk/utils/sha256";
 import {
   type ProfileQuestionState,
   getStateProfileSteps,
@@ -112,7 +112,7 @@ ${goal.prompt}`;
     return { evidence: null, hasBackground, hash: null, state };
   }
 
-  const hash = createHash("sha256").update(JSON.stringify(evidence)).digest("hex");
+  const hash = sha256(JSON.stringify(evidence));
   return { evidence, hasBackground, hash, state };
 }
 

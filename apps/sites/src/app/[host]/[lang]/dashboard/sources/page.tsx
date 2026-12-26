@@ -1,10 +1,10 @@
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { DocumentRows } from "@/components/dashboard/sources/document-rows";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { listBrandDocuments } from "@zoonk/core/brands/documents/list-brand-documents";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { buttonVariants } from "@zoonk/ui/components/button";

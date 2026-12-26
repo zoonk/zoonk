@@ -1,0 +1,237 @@
+"use client";
+
+import { useQuestionsFirst } from "@/components/required/use-questions-first";
+import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
+import { Button } from "@zoonk/ui/components/button";
+import { DrawerContent } from "@zoonk/ui/components/drawer";
+import { LinkIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { AskedGroups } from "./asked-groups";
+import { type GiveChoices } from "./give-actions";
+import { GiveFooter } from "./give-footer";
+import { GiveLink } from "./give-link";
+import { GiveMore } from "./give-more";
+import { GiveNotes } from "./give-notes";
+import { GiveWhen } from "./give-when";
+import { GiveWho } from "./give-who";
+import {
+  type Draft,
+  type GiveFrom,
+  type NamedThing,
+  getDueIn,
+  getProposedDay,
+  hasTargets,
+  toGiving,
+} from "./giving";
+import { PickLawGroup } from "./pick-law-group";
+import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
+import { useGiveIt } from "./use-give-it";
+import {
+  type Preview,
+  countArriving,
+  countPeople,
+  countWaiting,
+  getToldOn,
+  knowsDay,
+  usePreview,
+} from "./use-preview";
+
+function canLink({ draft, from }: { draft: Draft; from: GiveFrom }): boolean {
+  return Boolean(from.group) || draft.everyone || draft.groupIds.length === 1;
+}
+
+function GiveTo({
+  company,
+  draft,
+  from,
+  law,
+  linkButton,
+  onChange,
+  preview,
+  targets,
+}: Pick<NamedThing, "law"> & {
+  company: string;
+  draft: Draft;
+  from: GiveFrom;
+  linkButton: React.ReactNode;
+  onChange: (change: Partial<Draft>) => void;
+  preview: Preview | null;
+  targets: GiveChoices["targets"] | null;
+}) {
+  const t = useExtracted();
+
+  const [onlyGroup] = from.group
+    ? [from.group]
+    : (targets?.groups.filter(
+        ({ id }) => draft.groupIds.length === 1 && draft.groupIds[0] === id,
+      ) ?? []);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <GiveWho draft={draft} from={from} onChange={onChange} targets={targets} />
+      <AskedGroups
+        asked={law?.asked ?? []}
+        company={company}
+        onChange={(ticked) => onChange({ ticked })}
+        people={from.people}
+        said={preview?.saidGroups ?? []}
+        ticked={draft.ticked}
+      />
+      {!from.people && (
+        <SwitchSettingRow
+          checked={draft.whoeverJoins}
+          label={
+            onlyGroup && !draft.everyone
+              ? t({
+                  description:
+                    "A switch: people who join a team later get it too. {name} is the team.",
+                  message: "And whoever joins {name}",
+                  values: { name: onlyGroup.name },
+                })
+              : t({
+                  description: "A switch: people who join later get it too.",
+                  message: "And whoever joins later",
+                })
+          }
+          onCheckedChange={(whoeverJoins) => onChange({ whoeverJoins })}
+        />
+      )}
+      {!from.people && canLink({ draft, from }) && linkButton}
+    </div>
+  );
+}
+
+export function GiveForm({
+  choices,
+  company,
+  from,
+  onBack,
+  onDone,
+  today,
+  what,
+}: {
+  choices: GiveChoices | null;
+  company: string;
+  from: GiveFrom;
+  onBack?: () => void;
+  onDone: () => void;
+  today: Date;
+  what: NamedThing;
+}) {
+  const t = useExtracted();
+  const { law, minutes, thing } = what;
+  const [draft, setDraft] = useDraft({ from, what });
+  const { isRead, preview, read } = usePreview({ company, draft, from, thing });
+
+  const arriving = countArriving(preview, { from, whoeverJoins: draft.whoeverJoins });
+
+  const { giveByLink, giveIt, link, pending } = useGiveIt({
+    arriving,
+    company,
+    onDone,
+    preview,
+    waiting: countWaiting(preview),
+  });
+
+  const isDayKnown = knowsDay({ choices, isRead });
+  const toldOn = getToldOn({ choices, preview, today });
+  const when = draft.when ?? { day: getProposedDay(toldOn), kind: "day" };
+  const giving = toGiving(draft, { from, thing, when });
+  const { askFirst, left, question } = useQuestionsFirst(company, from.first);
+  const isCourse = thing.kind === "training" || thing.kind === "situation";
+
+  const update = (next: Partial<Draft>) => {
+    const changed = { ...draft, ...next };
+
+    // Days after somebody starts are only for whoever joins.
+    const isLost = !changed.whoeverJoins && getDueIn(changed.when) !== null;
+    setDraft(isLost ? { ...changed, when: getFirstWhen({ minutes, thing }) } : changed);
+
+    if ("everyone" in next || "groupIds" in next) {
+      void read(changed);
+    }
+  };
+
+  if (link) {
+    return <GiveLink offer={choices?.offer ?? null} path={link} />;
+  }
+
+  return (
+    <>
+      <DrawerContent className="flex flex-col gap-7 pt-2">
+        <PickLawGroup
+          groups={law?.groups}
+          onPick={(group) => update(toGroup({ draft, from, group, minutes, thing }))}
+          picked={draft.lawGroup ? [draft.lawGroup] : []}
+        />
+        <GiveTo
+          company={company}
+          draft={draft}
+          from={from}
+          law={law}
+          preview={preview}
+          linkButton={
+            <Button
+              busy={pending}
+              className="w-fit"
+              edge="start"
+              onClick={() => askFirst(() => giveByLink(giving))}
+              variant="ghost"
+            >
+              <LinkIcon aria-hidden="true" data-icon="inline-start" />
+              {t({
+                description:
+                  "A button. Gives a course and makes a link that brings people to it, for a group chat.",
+                message: "Give it with a link for a group chat",
+              })}
+            </Button>
+          }
+          onChange={update}
+          targets={choices?.targets ?? null}
+        />
+        {thing.kind !== "language" && (
+          <GiveWhen
+            isKnown={isDayKnown}
+            onChange={(picked) => update({ when: picked })}
+            there={preview?.people}
+            today={today}
+            toldOn={toldOn}
+            when={when}
+            lawDueIn={getLawDueIn({ draft, law })}
+            withDaysIn={giving.whoeverJoins}
+          />
+        )}
+        {isCourse && (
+          <GiveMore
+            draft={draft}
+            isUndecided={law?.groups.find(({ id }) => id === draft.lawGroup)?.isUndecided ?? false}
+            onChange={update}
+            withPractice={Boolean(preview?.practice)}
+          />
+        )}
+        <GiveNotes
+          arriving={arriving}
+          company={company}
+          cost={choices?.cost ?? null}
+          hasDate={isCourse && when.kind !== "none"}
+          onAsked={() => read(draft)}
+          preview={preview}
+          thing={thing}
+        />
+      </DrawerContent>
+      <GiveFooter
+        canGive={hasTargets(draft, from)}
+        isDayKnown={isDayKnown}
+        onBack={onBack}
+        left={left}
+        // What was just written may be in a language some of them don't read.
+        onGive={() => (left > 0 ? askFirst(() => read(draft)) : giveIt(giving))}
+        pending={pending}
+        people={countPeople(preview) + arriving}
+        preview={preview}
+        whoeverJoins={giving.whoeverJoins}
+      />
+      {question}
+    </>
+  );
+}

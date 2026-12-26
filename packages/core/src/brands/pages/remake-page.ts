@@ -1,9 +1,9 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
@@ -16,9 +16,9 @@ import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { keepProductClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
-import { sourceKey } from "./generation";
 import { type BrandSite, readBrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
+import { sourceKey } from "./source-key";
 import { startPages } from "./start-pages";
 
 /**
@@ -212,7 +212,7 @@ export async function swapProducts({
     const identityKey = sourceKey(organizationId);
 
     const text = {
-      contentHash: createHash("sha256").update(site.pages).digest("hex"),
+      contentHash: sha256(site.pages),
       extractedText: site.pages,
       fetchedAt: new Date(),
     };

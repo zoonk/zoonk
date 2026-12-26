@@ -4,6 +4,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writeSecondTakeInputSchema } from "../library/second-takes/second-take-follow-up";
+import { teamsJobSchema } from "../teams/jobs";
 
 export const FOLLOW_UP_SECRET_HEADER = "x-zoonk-follow-up-secret";
 
@@ -57,6 +58,14 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("readJobsPage") }),
   z.object({ input: z.object({ organizationId: uuidSchema() }), kind: z.literal("writeAcademy") }),
   z.object({ input: z.object({ lessonId: uuidSchema() }), kind: z.literal("writeSentenceOrders") }),
+  z.object({
+    input: z.object({
+      files: z.array(z.string()),
+      folders: z.array(z.string()),
+      publicFolders: z.array(z.string()),
+    }),
+    kind: z.literal("removeFiles"),
+  }),
   z.object({
     input: z.object({ id: uuidSchema(), kind: z.enum(["sentence", "word"]) }),
     kind: z.literal("updateLessonsShowing"),
@@ -214,6 +223,7 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ documentId: uuidSchema(), skipUnread: z.boolean().optional() }),
     kind: z.literal("readBrandDocument"),
   }),
+  z.object({ input: teamsJobSchema, kind: z.literal("teams") }),
   z.object({ input: z.object({}), kind: z.literal("endWebPlusBesideStore") }),
   z.object({
     input: z.object({

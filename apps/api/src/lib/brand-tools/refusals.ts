@@ -1,5 +1,6 @@
 import { httpStatus } from "@/lib/api-errors";
 import { type RunRefusal } from "@zoonk/core/brands/capabilities/run-capability";
+import { type CompanyProduct } from "@zoonk/core/companies/get-company-editor";
 
 export type ToolRefusal = {
   code: string;
@@ -14,6 +15,12 @@ function describeForbidden(needs: string | undefined): string {
     ? `This connection can't do that: it wasn't allowed ${needs}. The person can connect again and allow it.`
     : "This person's role in the company can't do that. An owner can change it.";
 }
+
+const NO_PLAN: Record<CompanyProduct, string> = {
+  brands: "This company's page has no active plan, which this needs. An owner can see it at",
+  teams:
+    "This company has no active plan, which this needs. Whoever runs the company can see it at",
+};
 
 /** The same words over the API, MCP and the command line, for an AI or a person to act on. */
 export function describeRefusal(refusal: RunRefusal): ToolRefusal {
@@ -36,7 +43,7 @@ export function describeRefusal(refusal: RunRefusal): ToolRefusal {
   if (refusal.status === "subscriptionNeeded") {
     return {
       code: "PLAN_REQUIRED",
-      message: `This company's page has no active plan, which this needs. An owner can see it at ${refusal.billingUrl}`,
+      message: `${NO_PLAN[refusal.product]} ${refusal.billingUrl}`,
       status: httpStatus.paymentRequired,
       url: refusal.billingUrl,
     };

@@ -629,17 +629,17 @@ msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
 msgstr "모의 면접"
 
-#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
-#: src/demo/brand-share-card.tsx
-msgctxt "brandDemo.sNPsH1"
-msgid "for brands"
-msgstr "기업용"
-
 #. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.lQDr1k"
 msgid "Type your website. <em>Get your academy.</em>"
 msgstr "웹사이트를 입력하세요. <em>아카데미를 만드세요.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.sNPsH1"
+msgid "for brands"
+msgstr "기업용"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
@@ -2198,3 +2198,609 @@ msgstr "명확하고 정확해요. 모르는 사람에게는 조금 더 부드�
 msgctxt "marketing.vZa8Q4"
 msgid "Soften the request"
 msgstr "요청을 더 부드럽게"
+
+#: src/demo/team-billing.tsx
+msgctxt "teamDemo.D3idYv"
+msgid "Settings"
+msgstr "설정"
+
+#: src/demo/team-billing.tsx
+msgctxt "teamDemo.bNyQ8N"
+msgid "Plan and bills"
+msgstr "요금제 및 청구서"
+
+#: src/demo/team-billing.tsx
+msgctxt "teamDemo.xokkbK"
+msgid "Bills"
+msgstr "청구서"
+
+#: src/demo/team-billing.tsx
+msgctxt "teamDemo.jW2zfy"
+msgid "Card and billing details"
+msgstr "카드 및 청구 정보"
+
+#: src/demo/team-billing.tsx
+msgctxt "teamDemo.xcdnrF"
+msgid "Cancel the plan"
+msgstr "요금제 해지"
+
+#: src/demo/team-call-ends.tsx
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.LtN5cR"
+msgid "Say no and still help"
+msgstr "거절하면서도 도와주기"
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.MrQK5s"
+msgid "She was telling you there’s a date. Nobody asked which one."
+msgstr "꼭 받아야 하는 날이 있다는 말이었어요. 그런데 그게 언제인지 아무도 묻지 않았어요."
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.sSXcAR"
+msgid "When someone says no, ask what would work."
+msgstr "상대가 안 된다고 하면 어떻게 하면 괜찮을지 물어보세요."
+
+#: src/demo/team-call-ends.tsx
+#: src/demo/team-calls.tsx
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.Uy_wCa"
+msgid "Ten days. No. No, that doesn’t work."
+msgstr "열흘이라니요. 안 돼요. 아니, 그렇게는 안 돼요."
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.KdP6nK"
+msgid "It’s the earliest we have."
+msgstr "저희가 가장 빨리 해 드릴 수 있는 날짜예요."
+
+#: src/demo/team-call-ends.tsx
+#: src/demo/team-calls.tsx
+#: src/demo/team-person.tsx
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.B0HfGM"
+msgid "The sofa arrived torn"
+msgstr "찢어진 채로 배송된 소파"
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.rVCyp0"
+msgid "Say your price and wait"
+msgstr "가격을 말하고 기다리기"
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.wK3dx_"
+msgid "She didn’t say no. Your price fell {amount} anyway."
+msgstr "상대는 거절하지 않았어요. 그런데도 가격을 {amount} 내렸어요."
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.xSbaPO"
+msgid "{name} signed, with {amount} off"
+msgstr "{name}님이 {amount} 할인된 가격에 계약했어요"
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.i7rwz6"
+msgid "After you say a number, wait."
+msgstr "금액을 말한 다음에는 기다리세요."
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.L-TG7H"
+msgid "I could do forty-four."
+msgstr "4만 4천 달러까지는 해 드릴 수 있어요."
+
+#: src/demo/team-call-ends.tsx
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.QpvHst"
+msgid "Hmm."
+msgstr "음."
+
+#: src/demo/team-call-ends.tsx
+msgctxt "teamDemo.nWG8Lo"
+msgid "Okay. Forty-one, and we close today."
+msgstr "좋아요. 4만 1천 달러로 하고 오늘 계약하시죠."
+
+#: src/demo/team-call-ends.tsx
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.D1a1lO"
+msgid "A hotel wants {share} off"
+msgstr "{share} 할인을 원하는 호텔"
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.eWFRsF"
+msgid "When do you need it by?"
+msgstr "언제까지 필요하세요?"
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.wuQR5n"
+msgid "Saturday. My mother turns eighty and eleven people are coming to my house."
+msgstr "토요일이요. 어머니 팔순이라 저희 집에 열한 명이 오기로 했어요."
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.sexWcy"
+msgid "Then ten days is no use to you. The same sofa is on display in our shop. It could be with you on Friday."
+msgstr "그럼 열흘은 너무 늦겠네요. 저희 매장에 똑같은 소파가 전시되어 있어요. 그 소파는 금요일에 받으실 수 있어요."
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.KcNDMV"
+msgid "On display? So people have been sitting on it?"
+msgstr "전시품이요? 그럼 사람들이 앉아 보던 거잖아요?"
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.rlSW07"
+msgid "A customer"
+msgstr "고객"
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.YrLIOb"
+msgid "It’s simple. Twenty percent, or I go with the other shop."
+msgstr "간단해요. 20% 할인해 주지 않으시면 다른 업체와 계약할게요."
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.azOYEw"
+msgid "What would going with them look like?"
+msgstr "그 업체와 계약하시면 어떻게 진행되나요?"
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.bJKgVd"
+msgid "Well. They can’t deliver before April, and we open on March 1."
+msgstr "글쎄요. 거긴 4월 전에는 배송이 안 된다는데, 저희는 3월 1일에 문을 열어요."
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.F-XO_O"
+msgid "We can have all forty in the rooms by February 20. I could do forty-four."
+msgstr "저희는 2월 20일까지 40개 모두 객실에 넣어 드릴 수 있어요. 가격은 4만 4천 달러까지 해 드릴 수 있어요."
+
+#: src/demo/team-calls.tsx
+msgctxt "teamDemo.qDhta5"
+msgid "Buys for the Alder Hotel"
+msgstr "앨더 호텔 구매 담당"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-courses.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.R85gsW"
+msgid "Courses"
+msgstr "코스"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.m826WB"
+msgid "New course"
+msgstr "새 코스"
+
+#. A file's name.
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.43Ed0o"
+msgid "Refund policy 2027.pdf"
+msgstr "환불 규정 2027.pdf"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.acrOoz"
+msgid "Continue"
+msgstr "계속하기"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.Ee2twu"
+msgid "Or start from"
+msgstr "다른 방법으로 시작하기"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.rKmDgR"
+msgid "Your documents"
+msgstr "내 문서"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.ioXsUm"
+msgid "Your own AI"
+msgstr "자체 AI"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.OW9Dpx"
+msgid "A blank one"
+msgstr "빈 코스"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.PesqFL"
+msgid "The day decides"
+msgstr "기준은 날짜"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.ZN-HIR"
+msgid "Damaged, changed their mind, or never came"
+msgstr "파손, 단순 변심, 미배송"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.7aZkyM"
+msgid "Write it on the order"
+msgstr "주문서에 기록하기"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.teHvS5"
+msgid "We do"
+msgstr "우리"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.DL6k_b"
+msgid "The customer"
+msgstr "고객"
+
+#: src/demo/team-course-making.tsx
+msgctxt "teamDemo.tMLAEp"
+msgid "Who pays to send it back?"
+msgstr "반품 배송비는 누가 내나요?"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.5Qin66"
+msgid "{name} wants her money back"
+msgstr "환불을 원하는 {name}님"
+
+#: src/demo/team-course-making.tsx
+#: src/demo/team-courses.tsx
+#: src/demo/team-first-month.tsx
+#: src/demo/team-own-ai.tsx
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.6Q6C-Z"
+msgid "Refunds after 30 days"
+msgstr "30일이 지난 주문의 환불"
+
+#: src/demo/team-courses.tsx
+msgctxt "teamDemo.QBN-L5"
+msgid "Zoonk’s courses"
+msgstr "Zoonk 코스"
+
+#: src/demo/team-courses.tsx
+#: src/demo/team-first-month.tsx
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.JHSjdn"
+msgid "How we answer customers"
+msgstr "우리의 고객 응대 방식"
+
+#: src/demo/team-courses.tsx
+msgctxt "teamDemo.cJ8BqD"
+msgid "Our woods and fabrics"
+msgstr "우리가 쓰는 목재와 원단"
+
+#: src/demo/team-courses.tsx
+msgctxt "teamDemo.XqHZUX"
+msgid "Load a van so nothing moves"
+msgstr "흔들리지 않게 밴에 짐 싣기"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.Xb3laa"
+msgid "Get your headset from {name}"
+msgstr "{name}님에게 헤드셋 받기"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.TgjeBr"
+msgid "Coffee together"
+msgstr "함께 커피 마시기"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.JElel4"
+msgid "Listen to three calls"
+msgstr "고객 통화 3건 들어 보기"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.msSyC_"
+msgid "Welcome, {name}"
+msgstr "{name}님, 환영해요"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.hTgijj"
+msgid "Talk about the week"
+msgstr "한 주 돌아보며 이야기하기"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.KQAbrQ"
+msgid "Ready for calls?"
+msgstr "고객 전화를 받을 준비가 됐나요?"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.I5NMJ8"
+msgid "More"
+msgstr "더 보기"
+
+#: src/demo/team-first-month.tsx
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.wEL7-k"
+msgid "My team"
+msgstr "내 팀"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.Hk84y4"
+msgid "{name}’s first month"
+msgstr "{name}님의 첫 달"
+
+#: src/demo/team-first-month.tsx
+msgctxt "teamDemo.cFldAQ"
+msgid "“Where is my order?”"
+msgstr "“제 주문은 어디쯤 왔나요?”"
+
+#: src/demo/team-goals.ts
+msgctxt "teamDemo.5QHliC"
+msgid "Find out what she needs"
+msgstr "고객에게 필요한 것 알아내기"
+
+#: src/demo/team-goals.ts
+msgctxt "teamDemo.R2i9og"
+msgid "Say only what’s true"
+msgstr "사실만 말하기"
+
+#: src/demo/team-goals.ts
+msgctxt "teamDemo.nywjJ9"
+msgid "Agree on a day"
+msgstr "날짜 합의하기"
+
+#: src/demo/team-goals.ts
+msgctxt "teamDemo.p9KbKU"
+msgid "Ask why {share}"
+msgstr "왜 {share}인지 물어보기"
+
+#: src/demo/team-goals.ts
+msgctxt "teamDemo.ts1lir"
+msgid "Get something for every step down"
+msgstr "양보할 때마다 대가 받아 내기"
+
+#: src/demo/team-goals.ts
+msgctxt "teamDemo.O5dQS6"
+msgid "Agree on a next step"
+msgstr "다음 단계 합의하기"
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.16LB-r"
+msgid "Excel for everyday work"
+msgstr "매일 쓰는 실무 엑셀"
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.3XObsT"
+msgid "The customer pays the price minus the discount: {formula}."
+msgstr "고객이 내는 금액은 정가에서 할인액을 뺀 값이에요: {formula}."
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.1lQOqD"
+msgid "That’s only the discount. Take it from the price."
+msgstr "그건 할인액이에요. 정가에서 할인액을 빼 보세요."
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.tC7sDx"
+msgid "{price} is the price and {discount} the discount. What does the customer pay?"
+msgstr "{price}에는 정가, {discount}에는 할인율이 있어요. 고객은 얼마를 내야 할까요?"
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.W8rfYJ"
+msgid "You sent a quote for 40 beds. Now each one gets a discount."
+msgstr "침대 40개의 견적을 보냈어요. 이제 침대마다 할인이 들어가요."
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.dRaL5X"
+msgid "Start with the price."
+msgstr "정가부터 시작해 보세요."
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.vMsh1n"
+msgid "Write the formula for {cell}."
+msgstr "{cell}에 들어갈 수식을 써 보세요."
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.1LenOo"
+msgid "The percentage is a part of the price, so the price has to be in both halves: the whole price, minus that part of it."
+msgstr "할인율은 정가의 일부를 나타내요. 그래서 정가가 양쪽에 다 들어가야 해요. 정가 전체에서 그 일부를 빼는 거예요."
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.k5iwHG"
+msgid "A {price} chair with {share} off: {price} minus {part} is {paid}. The same as {price} times {rest}."
+msgstr "정가 {price}짜리 의자를 {share} 할인하면 {price} 빼기 {part}, 즉 {paid}이에요. {price} 곱하기 {rest}의 결과와 같아요."
+
+#: src/demo/team-lesson.tsx
+msgctxt "teamDemo.5bBTZO"
+msgid "First find the discount in money. Then take it from the price."
+msgstr "먼저 할인되는 금액을 구하세요. 그런 다음 정가에서 빼세요."
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.l7QcPv"
+msgid "{count} screens"
+msgstr "화면 {count}개"
+
+#. Beside a course's part: it's a conversation to practice.
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.kZjpNW"
+msgid "a conversation"
+msgstr "대화"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.MhJLi0"
+msgid "Your AI made this"
+msgstr "내 AI가 만들었어요"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.ktkff8"
+msgid "You read it all"
+msgstr "모두 읽었어요"
+
+#. Over who gets a course.
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.olByc0"
+msgid "For"
+msgstr "대상"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.jQX32w"
+msgid "by {day}"
+msgstr "{day}까지"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.hFYE2M"
+msgid "Fri"
+msgstr "금요일"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.mqVbYR"
+msgid "{count} people"
+msgstr "{count}명"
+
+#. A team that answers customers.
+#: src/demo/team-own-ai.tsx
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.HqRNN8"
+msgid "Support"
+msgstr "고객지원팀"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.nqfEb9"
+msgid "Our return policy changed (it’s in Drive). Make a short course for Support with a practice call at the end, and give it to them by Friday."
+msgstr "반품 정책이 바뀌었어요(Drive에 있어요). 마지막에 대화 연습이 들어간 짧은 코스를 고객지원팀용으로 만들어서 금요일까지 하도록 배정해 주세요."
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.sIgDlR"
+msgid "I read the new policy and your notes from Monday’s meeting. The course has four short lessons and one call with a customer who wants her money back on day 41."
+msgstr "새 정책과 월요일 회의 메모를 읽었어요. 코스는 짧은 레슨 4개와 41일째에 환불을 요구하는 고객과의 대화 1개로 구성했어요."
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.iqLF8D"
+msgid "Lessons"
+msgstr "레슨"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.waQKY7"
+msgid "Practice call"
+msgstr "연습 대화"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.2k3zvD"
+msgid "{count} people, by Fri"
+msgstr "{count}명, 금요일까지"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.5RhgQL"
+msgid "Read and approve in {name}"
+msgstr "{name}에서 읽고 승인하기"
+
+#: src/demo/team-own-ai.tsx
+msgctxt "teamDemo.pT2FEt"
+msgid "Nobody gets it until you approve it."
+msgstr "승인하기 전에는 아무에게도 배정되지 않아요."
+
+#: src/demo/team-person.tsx
+msgctxt "teamDemo.qnK5Bx"
+msgid "First aid"
+msgstr "응급처치"
+
+#: src/demo/team-required-places.tsx
+msgctxt "teamDemo.2_2yg-"
+msgid "Add"
+msgstr "추가"
+
+#. The page of training a law or the company makes everybody do.
+#: src/demo/team-required-places.tsx
+#: src/demo/team-required.tsx
+msgctxt "teamDemo.Seanpx"
+msgid "Required"
+msgstr "필수 교육"
+
+#: src/demo/team-required.tsx
+msgctxt "teamDemo.-K_-HP"
+msgid "Proof"
+msgstr "증빙"
+
+#. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.1zzjMF"
+msgid "Train your team <em>on anything.</em>"
+msgstr "우리 팀 교육, <em>어떤 주제든.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.Z2k88g"
+msgid "for teams"
+msgstr "팀용"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.z6NGtI"
+msgid "She needs it by Saturday: her mother turns eighty and eleven people are coming."
+msgstr "토요일까지 소파가 필요해요. 어머니 팔순이라 손님이 열한 명 오거든요."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.bOOtZM"
+msgid "A sofa in her house by Friday night. After that she wants her money back."
+msgstr "금요일 밤까지 집에 소파가 와야 해요. 그 뒤에는 환불을 원해요."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.sV9COT"
+msgid "A sofa with nothing wrong with it, soon."
+msgstr "흠 없는 소파를 빨리 받는 것."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.KV-O0y"
+msgid "Practice"
+msgstr "연습"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.jrowZd"
+msgid "A new one in ten days, or the one on display by Friday. She pays nothing."
+msgstr "열흘 뒤에 새 제품을 받거나, 금요일까지 전시 제품을 받을 수 있어요. 고객이 내는 비용은 없어요."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.pYd9eS"
+msgid "in a hurry, not rude"
+msgstr "급하지만 무례하지는 않음"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.-q5IAw"
+msgid "Her sofa came this morning with a ripped corner."
+msgstr "오늘 아침에 받은 소파의 모서리가 찢어져 있었어요."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.w4zuLD"
+msgid "“Unfortunately”"
+msgstr "“유감스럽지만”"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.cC9Hfw"
+msgid "A second sorry with nothing after it"
+msgstr "대책 없이 되풀이하는 사과"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.zGhNv3"
+msgid "Being asked for the order number again"
+msgstr "주문 번호를 또 물어보는 것"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.mOFG3K"
+msgid "Start"
+msgstr "시작"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.2aXlPg"
+msgid "What do you have coming up?"
+msgstr "곧 어떤 대화를 앞두고 있나요?"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.dXiMYx"
+msgid "Tomorrow I have to tell Rafa he didn’t get the job. He can lead the Albany project instead."
+msgstr "내일 민수 님에게 그 자리에 뽑히지 않았다고 말해야 해요. 대신 부산 프로젝트를 이끌어 달라고 제안할 수 있어요."
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.cz4Vhv"
+msgid "Only you see it"
+msgstr "나만 볼 수 있어요"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.AJUIVj"
+msgid "We’re done"
+msgstr "연습 마치기"
+
+#: src/demo/team-situations.tsx
+msgctxt "teamDemo.CH4F54"
+msgid "A new one takes ten days. The shop has the same one on display, and a driver free on Friday."
+msgstr "새 제품은 열흘 걸려요. 매장에 같은 제품이 전시되어 있고, 금요일에 배송 가능한 기사님이 있어요."
+
+#: src/demo/team-who-sees-what.tsx
+msgctxt "teamDemo.zWgbGg"
+msgid "Today"
+msgstr "오늘"
+
+#: src/demo/team-who-sees-what.tsx
+msgctxt "teamDemo.J8y4uJ"
+msgid "Who sees what"
+msgstr "정보 공개 범위"

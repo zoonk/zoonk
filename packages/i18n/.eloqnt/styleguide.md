@@ -37,6 +37,8 @@ Zoonk helps anyone learn anything, especially first-time learners in small towns
 
 ## Placeholders
 
+- A company, a team, a person or words somebody typed can start with anything and have any gender, so nothing that bends to it stands right before the placeholder: no preposition your language joins to an article or shortens before a vowel (“na {company}”, “de {name}” in French), and no guessed article. Put the kind of thing between them (“na empresa {company}”, “l’équipe {team}”), use a word that never changes (“chez”, “par”, “presso”), or end with a colon (“Ce qu’il faut à ton équipe : {need}”).
+- “Our team needs” and “Your team needs {need}” go before a thing (“English”, “a first-week plan”) and an action (“to calm angry customers”) alike. Every example that ends the sentence reads right after it, with no word said twice.
 - Buddy names and goal names are the learner's choice, with unknown gender and number: use neutral wording around them. A goal's name is a short label, such as “CGU”, “Italiano” or “Física quântica”, so build the sentence around it the way the English does (“your {goal} plan”).
 - The learner's gender is unknown: prefer wording that doesn't mark it.
 - Duration placeholders such as `{time}` already include their unit.

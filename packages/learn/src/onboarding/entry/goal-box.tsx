@@ -1,11 +1,12 @@
 "use client";
 
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
+import { useFileDrop } from "@zoonk/ui/hooks/use-file-drop";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { takeKeptPastes } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { useEffectEvent, useId, useLayoutEffect, useState } from "react";
+import { useEffectEvent, useId, useLayoutEffect } from "react";
 import {
   GoalField,
   GoalFieldExample,
@@ -22,10 +23,6 @@ export type GoalPaste = { files: File[]; selectionLength: number; text: string; 
 
 /** True when the material took it, so it never lands in the words. */
 export type GoalPasteHandler = (paste: GoalPaste) => boolean;
-
-function hasFiles(transfer: DataTransfer | null): boolean {
-  return Boolean(transfer?.types.includes("Files"));
-}
 
 function toPaste(field: HTMLTextAreaElement, transfer: DataTransfer): GoalPaste {
   return {
@@ -167,7 +164,7 @@ export function ComposerBox({
 }: ComposerBoxProps) {
   const inputId = useId();
   const exampleId = useId();
-  const [dragging, setDragging] = useState(false);
+  const drop = useFileDrop(onDropFiles);
 
   const { maxLength, sendEarlyPaste } = useEarlyPaste({
     goal,
@@ -184,35 +181,11 @@ export function ComposerBox({
         }
       }}
       aria-busy={readOnly || undefined}
-      className={cn(
-        "data-dragging:inset-ring-ring data-dragging:ring-ring/50 @container grid grid-cols-[minmax(0,1fr)_auto] data-dragging:ring-[3px]",
-        classNames?.form,
-      )}
-      data-dragging={dragging || undefined}
+      className={cn("@container grid grid-cols-[minmax(0,1fr)_auto]", classNames?.form)}
       id={id}
       // Words that arrived before the limit did can be past it; sending them carries them to Start.
       noValidate
-      onDragLeave={(event) => {
-        const into = event.relatedTarget;
-
-        if (!(into instanceof Node && event.currentTarget.contains(into))) {
-          setDragging(false);
-        }
-      }}
-      onDragOver={(event) => {
-        if (onDropFiles && hasFiles(event.dataTransfer)) {
-          event.preventDefault();
-          setDragging(true);
-        }
-      }}
-      onDrop={(event) => {
-        setDragging(false);
-
-        if (onDropFiles && hasFiles(event.dataTransfer)) {
-          event.preventDefault();
-          onDropFiles([...event.dataTransfer.files]);
-        }
-      }}
+      {...drop}
     >
       <div
         className={cn(

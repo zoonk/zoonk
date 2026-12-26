@@ -133,6 +133,8 @@ export function startModelRun({
   };
 }
 
+export type TaskRun = ReturnType<typeof startModelRun>;
+
 /** Output validation can fail after a billed stream ends. Keep its usage available either way. */
 export function streamTaskGeneration<
   TGeneration extends StreamedGeneration & {

@@ -1,7 +1,7 @@
 import path from "node:path";
+import { sha256 } from "@zoonk/utils/sha256";
 import { containsExcerpt, matchingControls } from "./controls";
 import { type VerifiedClaim, verifiedClaims } from "./evidence";
-import { hash } from "./identity";
 import { imageContent, readPacket } from "./readers";
 import {
   type Comparison,
@@ -25,7 +25,7 @@ function verificationControls(bank: Manifest["controls"]["pairs"][number], id: s
     },
     { claim: bank.defect, finding: "holds", kind: "planted", output: cleanFirst ? "B" : "A" },
   ]
-    .map(({ kind, ...entry }) => ({ ...entry, claimId: hash(id + kind).slice(0, 16) }))
+    .map(({ kind, ...entry }) => ({ ...entry, claimId: sha256(id + kind).slice(0, 16) }))
     .toSorted((first, second) => first.claimId.localeCompare(second.claimId));
 
   return {
@@ -70,7 +70,7 @@ async function verifyBatch(
 
   const { manifest } = comparison;
 
-  const id = hash(
+  const id = sha256(
     JSON.stringify([
       claims.map((claim) => claim.id),
       related.map((claim) => claim.id),
@@ -102,7 +102,7 @@ async function verifyBatch(
   const { expected, pair: control } = verificationControls(bank, id);
   const real = first.pair;
 
-  const claimId = (claim: VerifiedClaim) => hash(id + claim.id).slice(0, 16);
+  const claimId = (claim: VerifiedClaim) => sha256(id + claim.id).slice(0, 16);
 
   const stored = claims.map((claim) => ({
     caseId: claim.caseId,
@@ -190,7 +190,7 @@ async function verifyBatch(
     packet,
     passed,
     ...(passed && { plantedDefectPassed: true }),
-    protocolHash: hash(manifest.protocols.verifier),
+    protocolHash: sha256(manifest.protocols.verifier),
     reader: { ...reader, channel },
     response,
     seatContext,

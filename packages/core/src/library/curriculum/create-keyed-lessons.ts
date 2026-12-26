@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import { buildLessonIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
+import { sha256 } from "@zoonk/utils/sha256";
 import { createHomeChapterLessons } from "../lessons/create-library-lesson";
 import { createSkill } from "../skills/create-skill";
 import {
@@ -14,7 +14,7 @@ const TITLE_HASH_LENGTH = 12;
 
 /** The identity builder drops punctuation, so "Use C++" and "Use C#" keep apart by a hash of their own. */
 function toLiteralTitle(title: string): string {
-  return `${title} ${createHash("sha256").update(title).digest("hex").slice(0, TITLE_HASH_LENGTH)}`;
+  return `${title} ${sha256(title).slice(0, TITLE_HASH_LENGTH)}`;
 }
 
 export async function createKeyedLessons({

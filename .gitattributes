@@ -12,6 +12,7 @@ apps/evals/eval-results/**/*.md !filter !diff !merge !text !linguist-generated
 # The public sites' product pictures. Each redesign replaces most of them, so Git keeps pointers.
 apps/brands/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 apps/main/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
+apps/teams/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 
 # Web catalogs extracted by next-intl and translated by Eloqnt.
 apps/*/messages/*.po linguist-generated=true

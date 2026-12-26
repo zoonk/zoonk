@@ -5,8 +5,6 @@ import {
   languageConversationSetupSchema,
   languageConversationStartInputSchema,
   languageConversationViewSchema,
-  liveCallSdpInputSchema,
-  liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
 import {
   gptLiveConnectInputSchema,
@@ -15,6 +13,10 @@ import {
   gptLiveSdpResponseSchema,
   gptLiveSetupSchema,
 } from "@zoonk/core/language/conversations/gpt-live/gpt-live-contract";
+import {
+  liveCallSdpInputSchema,
+  liveCallSdpResponseSchema,
+} from "@zoonk/core/live-calls/live-call-setup-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { contentWritingResponse } from "../schemas/content-writing";
 import {

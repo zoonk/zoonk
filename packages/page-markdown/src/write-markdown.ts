@@ -189,7 +189,7 @@ export async function writeMarkdown({
 
   const pages = await Promise.all(
     getPages(site).flatMap((page) => {
-      const locales = page.oneLanguage ? [first] : (site.locales ?? [undefined]);
+      const locales = page.oneLanguage ? [first] : (page.locales ?? site.locales ?? [undefined]);
       return locales.map(async (locale) => readPage({ build, locale, page }));
     }),
   );

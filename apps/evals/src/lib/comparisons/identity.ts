@@ -1,7 +1,4 @@
-import { createHash } from "node:crypto";
-
-export const hash = (value: string | Uint8Array) =>
-  createHash("sha256").update(value).digest("hex");
+import { sha256 } from "@zoonk/utils/sha256";
 
 export const caseRunKey = ({ caseId, run }: { caseId: string; run: number }) => `${caseId}-${run}`;
 
@@ -22,5 +19,5 @@ export function hashJson(value: unknown) {
     return Object.fromEntries(entries);
   });
 
-  return hash(canonical);
+  return sha256(canonical);
 }

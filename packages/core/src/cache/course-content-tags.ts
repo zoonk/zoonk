@@ -17,6 +17,14 @@ export function isCourseContentTag(tag: string): boolean {
   );
 }
 
+/**
+ * What one app tells the others to read again: course content, and what the API saves about a company, such as its
+ * plan. The Teams app still expires its own copy of a company alone, so only the first is refused there.
+ */
+export function isSharedTag(tag: string): boolean {
+  return isCourseContentTag(tag) || /^teams:[a-f0-9-]+$/u.test(tag);
+}
+
 export const courseContentTagsSchema = z.object({
-  tags: z.array(z.string().max(MAX_CACHE_TAG_LENGTH).refine(isCourseContentTag)).min(1),
+  tags: z.array(z.string().max(MAX_CACHE_TAG_LENGTH).refine(isSharedTag)).min(1),
 });

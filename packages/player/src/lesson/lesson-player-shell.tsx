@@ -31,6 +31,7 @@ import { type PlayableLibraryStep } from "./lesson-player-types";
 import { LessonPrompt } from "./lesson-prompt";
 import { LessonSounds } from "./lesson-sounds";
 import { LessonStage } from "./lesson-stage";
+import { useHasAside } from "./use-has-aside";
 import { getScreenRef, useKeptScreens } from "./use-kept-screens";
 import { useLessonKeyboard } from "./use-lesson-keyboard";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
@@ -279,11 +280,13 @@ function LessonPlayerFrame() {
   const mainRef = useRef<HTMLElement>(null);
   const hostDrawsEnd = state.phase === "completed" && Boolean(slots.completion);
 
+  const hasAside = useHasAside();
+
   // Both hands are on the instrument, so nothing sits beside the set.
   const isPlaying = getPlayStep(screen) !== null && screen.practice?.view === "exercise";
 
   const asideRoot =
-    state.run.status === "refused" || hostDrawsEnd || isPlaying
+    state.run.status === "refused" || hostDrawsEnd || isPlaying || !hasAside
       ? undefined
       : getTaskAsideRootProps();
 

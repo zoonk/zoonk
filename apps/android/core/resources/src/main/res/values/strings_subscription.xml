@@ -3,6 +3,8 @@
     <string name="subscription_plus">Plus</string>
     <string name="subscription_active">Active</string>
     <string name="subscription_ending">Ending</string>
+    <!-- Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. %1$s is that company. -->
+    <string name="subscription_paid_by">%1$s pays for this and can’t see it</string>
     <!-- %1$s is a date. -->
     <string name="subscription_ends_on">Plus ends on %1$s.</string>
     <!-- %1$s is a date. -->

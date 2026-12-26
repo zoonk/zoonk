@@ -4,9 +4,10 @@ import { GatewayError } from "@ai-sdk/gateway";
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type BilledCall } from "@zoonk/ai/provenance/billed-calls";
 import { logInfo, logWarning, reportFailure } from "@zoonk/utils/logger";
+import { sha256 } from "@zoonk/utils/sha256";
 import { APICallError, NoObjectGeneratedError, RetryError } from "ai";
 import { generationSourceHash } from "./comparisons/generation-source";
-import { hash, hashJson } from "./comparisons/identity";
+import { hashJson } from "./comparisons/identity";
 import { settleWithCheckpoints } from "./concurrency";
 import { getFailedRunsCost, priceAtProductionTier } from "./cost";
 import { getImageRunsToReplace } from "./eval-runner";
@@ -178,8 +179,8 @@ async function generateOutputForTestCase({
     },
     initialPromptHashes: result.initialPrompt
       ? {
-          system: hash(result.initialPrompt.systemPrompt),
-          user: hash(result.initialPrompt.userPrompt),
+          system: sha256(result.initialPrompt.systemPrompt),
+          user: sha256(result.initialPrompt.userPrompt),
         }
       : undefined,
     output: JSON.stringify(data, null, 2),

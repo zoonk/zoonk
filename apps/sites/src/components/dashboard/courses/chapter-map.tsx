@@ -113,7 +113,7 @@ export function ChapterMapDrawer({ map, onClose }: { map: ChapterMap; onClose: (
   return (
     <PartDrawer
       busy={publishing}
-      footer={
+      actions={
         <>
           <EnterButton busy={publishing} disabled={!isReady} size="lg" type="submit">
             {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}

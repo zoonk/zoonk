@@ -45,7 +45,7 @@ function PickLine({ line, words }: { line: ReviewLine; words: ReviewWords }) {
       <span
         aria-hidden="true"
         className={cn(
-          "mt-1 grid size-4 shrink-0 place-items-center rounded-full border",
+          "border-foreground/50 contrast-more:border-foreground mt-1 grid size-4 shrink-0 place-items-center rounded-full border",
           isPicked && look,
         )}
       >

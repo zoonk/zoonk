@@ -1,7 +1,8 @@
 import { db } from "@zoonk/db";
 import "server-only";
-import { hasActiveSubscription } from "../../auth/subscription";
 import { type AllowanceLimit } from "../../entitlements/contract";
+import { areLiveCallsAvailable } from "../../live-calls/_utils/live-call-providers";
+import { findPlus } from "../../plus/find-plus";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { saveDayBeforeActivity } from "../../sessions/save-day-before-activity";
 import { getLearnerSession } from "../../users/get-session";
@@ -16,7 +17,6 @@ import {
 } from "./_utils/checkpoint-call";
 import { createConversation } from "./_utils/create-conversation";
 import { isPlusOnlyLiveCall } from "./_utils/live-call-plus";
-import { areLiveCallsAvailable } from "./_utils/live-call-providers";
 import { practiceSource } from "./_utils/practice-source";
 import { scopeCall } from "./_utils/site-call";
 import { findSpeakingMockSetup, findWaitingSpeakingMock } from "./_utils/speaking-mock";
@@ -67,14 +67,16 @@ async function startPractice({
   const { scenario, goal, targetLanguage, level, chapterId, language, writing } = data;
 
   if (input.kind === "personal" || input.previewId || !scenario) {
+    const subject = { goalId: input.goalId, language: targetLanguage };
+
     if (
       isPlusOnlyLiveCall({ kind: "practice", minutes: input.minutes }) &&
-      !(await hasActiveSubscription())
+      (await findPlus({ now: new Date(), subject, userId })) === null
     ) {
       return { status: "plusRequired" };
     }
 
-    const limit = await findCallStartLimit();
+    const limit = await findCallStartLimit({ subject });
 
     if (limit) {
       return { limit, status: "limitReached" };
@@ -184,7 +186,7 @@ async function startSpeakingMock({
   const waiting = await findWaitingSpeakingMock(setup);
 
   if (!waiting) {
-    const limit = await findCallStartLimit();
+    const limit = await findCallStartLimit({ subject: { goalId } });
 
     if (limit) {
       return { limit, status: "limitReached" };

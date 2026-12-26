@@ -1,7 +1,6 @@
 "use client";
 
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
-import { markAppEntry } from "@zoonk/learn/shell/app-history";
 import {
   LearnBottomNavigation,
   LearnSideNavigation,
@@ -12,7 +11,7 @@ import { type LearnTab } from "@zoonk/learn/shell/learn-tabs";
 import { useGoalSwitchPending } from "@zoonk/learn/shell/use-goal-switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
-import { Suspense, useLayoutEffect } from "react";
+import { Suspense } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { VisitorLook } from "../components/learner/visitor-look";
@@ -207,30 +206,6 @@ export function TabRootOnly({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<div className={OWN_BAR_FIRST_PAINT_CLASS}>{children}</div>}>
       <TabRootContent>{children}</TabRootContent>
-    </Suspense>
-  );
-}
-
-/** Sections leave as a whole; onboarding's way out skips its own screens, which would only lead back into it. */
-const APP_SECTIONS = new Set(["(settings)", "(stats)", "(catalog)", "(onboarding)"]);
-
-function MarkAppEntry() {
-  const pathname = usePathname();
-  const section = useSelectedLayoutSegments().find((segment) => APP_SECTIONS.has(segment));
-
-  // In the commit that writes the page's history entry, so no tap finds the entry unmarked.
-  useLayoutEffect(() => {
-    markAppEntry(section);
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Each page is a new history entry to mark.
-  }, [pathname, section]);
-
-  return null;
-}
-
-export function AppPageHistory() {
-  return (
-    <Suspense fallback={null}>
-      <MarkAppEntry />
     </Suspense>
   );
 }

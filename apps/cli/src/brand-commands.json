@@ -2,51 +2,52 @@
   {
     "arguments": [],
     "command": "show",
-    "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "",
-    "summary": "Your company's page, plan and links"
+    "summary": "Your company's page, plan and links",
+    "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "page",
-    "description": "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in get_academy.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/page",
-    "summary": "The words on your page, by language"
+    "summary": "The words on your page, by language",
+    "description": "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in `zoonk brand academy`.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "academy",
-    "description": "The courses on the company's page in the page's order: a group for each kind of customer, how to use each product after the group it's for, a few first courses together at the end, and the ones the company hid. Read it before changing their order, words or whether they show.",
-    "file": false,
     "method": "GET",
+    "path": "/academy",
+    "summary": "The courses on your page, in order",
+    "description": "The courses on the company's page in the page's order: a group for each kind of customer, how to use each product after the group it's for, a few first courses together at the end, and the ones the company hid. Read it before changing their order, words or whether they show.",
     "options": [
       {
-        "about": "One of the page's languages; its main one when left out",
         "name": "language",
-        "type": "string"
+        "type": "string",
+        "about": "One of the page's languages; its main one when left out"
       }
     ],
-    "path": "/academy",
-    "summary": "The courses on your page, in order"
+    "request": null
   },
   {
     "arguments": [],
     "command": "products",
-    "description": "The company's products, with the ids other tools take.",
-    "file": false,
     "method": "GET",
+    "path": "/products",
+    "summary": "Your products",
+    "description": "The company's products, with the ids other tools take.",
     "options": [
       {
-        "about": "true: the ones the company archived, which can be restored",
         "fallback": false,
         "name": "archived",
-        "type": "boolean"
+        "type": "boolean",
+        "about": "true: the ones the company archived, which can be restored"
       },
       {
         "fallback": 1,
@@ -54,26 +55,26 @@
         "type": "integer"
       }
     ],
-    "path": "/products",
-    "summary": "Your products"
+    "request": null
   },
   {
     "arguments": [],
     "command": "problems",
-    "description": "What customers struggle with, the most common first: each problem in general words, with how many people brought it and whether a course answers it. Use days: 7 for this week and answered: false for the ones that still need a course.",
-    "file": false,
     "method": "GET",
+    "path": "/problems",
+    "summary": "What customers struggle with, most common first",
+    "description": "What customers struggle with, the most common first: each problem in general words, with how many people brought it and whether a course answers it. Use days: 7 for this week and answered: false for the ones that still need a course.",
     "options": [
       {
-        "about": "Leave it out for both",
         "name": "answered",
-        "type": "boolean"
+        "type": "boolean",
+        "about": "Leave it out for both"
       },
       {
-        "about": "How many days back to count; 7 for this week",
         "fallback": 30,
         "name": "days",
-        "type": "integer"
+        "type": "integer",
+        "about": "How many days back to count; 7 for this week"
       },
       {
         "fallback": 1,
@@ -81,23 +82,23 @@
         "type": "integer"
       }
     ],
-    "path": "/problems",
-    "summary": "What customers struggle with, most common first"
+    "request": null
   },
   {
     "arguments": [
       "problemId"
     ],
     "command": "problem",
-    "description": "One problem: the products that help with it, the course that answers it, and what people wrote, from those who agreed the company sees it.",
-    "file": false,
     "method": "GET",
+    "path": "/problems/{problemId}",
+    "summary": "One problem, and what people wrote about it",
+    "description": "One problem: the products that help with it, the course that answers it, and what people wrote, from those who agreed the company sees it.",
     "options": [
       {
-        "about": "How many days back to count; 7 for this week",
         "fallback": 30,
         "name": "days",
-        "type": "integer"
+        "type": "integer",
+        "about": "How many days back to count; 7 for this week"
       },
       {
         "fallback": 1,
@@ -105,21 +106,21 @@
         "type": "integer"
       }
     ],
-    "path": "/problems/{problemId}",
-    "summary": "One problem, and what people wrote about it"
+    "request": null
   },
   {
     "arguments": [],
     "command": "courses",
-    "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
-    "file": false,
     "method": "GET",
+    "path": "/courses",
+    "summary": "Your courses, and how many people started each",
+    "description": "The company's courses, newest first, with how many people started each. Read one with `zoonk brand course` before changing it.",
     "options": [
       {
-        "about": "true: the archived ones",
         "fallback": false,
         "name": "archived",
-        "type": "boolean"
+        "type": "boolean",
+        "about": "true: the archived ones"
       },
       {
         "fallback": 1,
@@ -127,41 +128,41 @@
         "type": "integer"
       }
     ],
-    "path": "/courses",
-    "summary": "Your courses, and how many people started each"
+    "request": null
   },
   {
     "arguments": [
       "courseId"
     ],
     "command": "course",
-    "description": "One course's chapters and lessons, in order, with their ids.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/courses/{courseId}",
-    "summary": "One course's chapters and lessons"
+    "summary": "One course's chapters and lessons",
+    "description": "One course's chapters and lessons, in order, with their ids.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "lessonId"
     ],
     "command": "lesson",
-    "description": "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/lessons/{lessonId}",
-    "summary": "One lesson's screens"
+    "summary": "One lesson's screens",
+    "description": "Everything in one lesson, as it is now: its screens, what's behind them, and the questions asked later. Each has the id a change names. Read it before proposing a change, since a change sends whole fields.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "lessonId"
     ],
     "command": "lesson questions",
-    "description": "What practice and review ask about one lesson, a page at a time. get_lesson has the first page; ask here for the others when its nextQuestionsPage isn't null.",
-    "file": false,
     "method": "GET",
+    "path": "/lessons/{lessonId}/questions",
+    "summary": "One lesson's practice questions",
+    "description": "What practice and review ask about one lesson, a page at a time. `zoonk brand lesson` has the first page; ask here for the others when its nextQuestionsPage isn't null.",
     "options": [
       {
         "fallback": 1,
@@ -169,33 +170,33 @@
         "type": "integer"
       }
     ],
-    "path": "/lessons/{lessonId}/questions",
-    "summary": "One lesson's practice questions"
+    "request": null
   },
   {
     "arguments": [
       "chapterId"
     ],
     "command": "chapter map",
-    "description": "The map of a chapter, which people see after finishing it: its words, branch by branch. Many chapters have none, since it's drawn when someone asks.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/chapters/{chapterId}/map",
-    "summary": "One chapter's map"
+    "summary": "One chapter's map",
+    "description": "The map of a chapter, which people see after finishing it: its words, branch by branch. Many chapters have none, since it's drawn when someone asks.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "sources",
-    "description": "The company's websites, and the help pages, folders and files its lessons are written from: who may read each, and what a website offers that isn't on the page yet. Connect another website with BrandDocument.create.",
-    "file": false,
     "method": "GET",
+    "path": "/sources",
+    "summary": "Your websites, and what your lessons are written from",
+    "description": "The company's websites, and the help pages, folders and files its lessons are written from: who may read each, and what a website offers that isn't on the page yet. Connect another website with BrandDocument.create.",
     "options": [
       {
-        "about": "true: the ones the company archived, which can be restored",
         "fallback": false,
         "name": "archived",
-        "type": "boolean"
+        "type": "boolean",
+        "about": "true: the ones the company archived, which can be restored"
       },
       {
         "fallback": 1,
@@ -203,15 +204,15 @@
         "type": "integer"
       }
     ],
-    "path": "/sources",
-    "summary": "Your websites, and what your lessons are written from"
+    "request": null
   },
   {
     "arguments": [],
     "command": "openings",
-    "description": "The company's job openings, and how many people are preparing for each.",
-    "file": false,
     "method": "GET",
+    "path": "/openings",
+    "summary": "Your job openings",
+    "description": "The company's job openings, and how many people are preparing for each.",
     "options": [
       {
         "fallback": 1,
@@ -228,15 +229,15 @@
         "type": "string"
       }
     ],
-    "path": "/openings",
-    "summary": "Your job openings"
+    "request": null
   },
   {
     "arguments": [],
     "command": "people",
-    "description": "The people who agreed the company sees them, newest first: name, email, what they're learning and how many lessons they finished. Someone who only follows it shared their name and email, nothing they learn. get_numbers counts the rest. Someone exports the whole list in the dashboard.",
-    "file": false,
     "method": "GET",
+    "path": "/people",
+    "summary": "People who agreed you see them",
+    "description": "The people who agreed the company sees them, newest first: name, email, what they're learning and how many lessons they finished. Someone who only follows it shared their name and email, nothing they learn. `zoonk brand numbers` counts the rest. Someone exports the whole list in the dashboard.",
     "options": [
       {
         "fallback": 1,
@@ -244,12 +245,11 @@
         "type": "integer"
       },
       {
-        "about": "Part of a name or email",
         "name": "search",
-        "type": "string"
+        "type": "string",
+        "about": "Part of a name or email"
       },
       {
-        "about": "team: its own members. jobs: people preparing for an opening",
         "choices": [
           "everyone",
           "following",
@@ -258,99 +258,100 @@
         ],
         "fallback": "everyone",
         "name": "view",
-        "type": "string"
+        "type": "string",
+        "about": "team: its own members. jobs: people preparing for an opening"
       }
     ],
-    "path": "/people",
-    "summary": "People who agreed you see them"
+    "request": null
   },
   {
     "arguments": [
       "personId"
     ],
     "command": "person",
-    "description": "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/people/{personId}",
-    "summary": "One person, and how far they are"
+    "summary": "One person, and how far they are",
+    "description": "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "numbers",
-    "description": "How the company's page is doing: how many people finished a lesson in each of the last eight weeks, the newest last, and how many people learn with it or follow it.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/numbers",
-    "summary": "How many people learn, week by week"
+    "summary": "How many people learn, week by week",
+    "description": "How the company's page is doing: how many people finished a lesson in each of the last eight weeks, the newest last, and how many people learn with it or follow it.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "bill",
-    "description": "This month's bill so far, for an owner. Amounts are in US cents. A person changes the plan or the limit at links.billing in get_company.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/bill",
-    "summary": "This month's bill so far"
+    "summary": "This month's bill so far",
+    "description": "This month's bill so far, for an owner. Amounts are in US cents. A person changes the plan or the limit at links.billing in `zoonk brand show`.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "changes options",
-    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
-    "file": false,
     "method": "GET",
+    "path": "/change-options",
+    "summary": "What can change, and how",
+    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before `zoonk brand changes check` or `zoonk brand changes propose`. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
     "options": [
       {
-        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out",
         "choices": [
           "lesson"
         ],
         "name": "guide",
-        "type": "string"
+        "type": "string",
+        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out"
       },
       {
-        "about": "Only these, by comma, such as Course,Lesson; all when left out",
         "name": "models",
-        "type": "string"
+        "type": "string",
+        "about": "Only these, by comma, such as Course,Lesson; all when left out"
       }
     ],
-    "path": "/change-options",
-    "summary": "What can change, and how"
+    "request": null
   },
   {
     "arguments": [],
     "command": "changes check",
-    "description": "Says what changes would do, storing nothing. Use it to fix a mistake before propose_changes, with the same input.",
-    "file": true,
     "method": "POST",
-    "options": [],
     "path": "/change-checks",
-    "summary": "What changes would do, storing nothing"
+    "summary": "What changes would do, storing nothing",
+    "description": "Says what changes would do, storing nothing. Use it to fix a mistake before `zoonk brand changes propose`, with the same input.",
+    "options": [],
+    "request": "{\n  // Each is approved with the others and applied alone\n  fixes: [{\n    // Changes to one thing: a lesson with its screens, a page, a product\n    // { model, id, <operation> }, or { model, create } to add something\n    changes: [{\n      id?: uuid,\n      model: string,\n      …\n    }, …],\n    reason?: string\n  }, …],\n  // Why, in one line the approver reads\n  reason?: string,\n  // Send the same key again to get the same batch instead of a second one\n  requestKey?: string\n}"
   },
   {
     "arguments": [],
     "command": "changes propose",
-    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
-    "file": true,
     "method": "POST",
-    "options": [],
     "path": "/changes",
-    "summary": "Suggest changes for an admin to approve"
+    "summary": "Suggest changes for an admin to approve",
+    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "options": [],
+    "request": "{\n  // Each is approved with the others and applied alone\n  fixes: [{\n    // Changes to one thing: a lesson with its screens, a page, a product\n    // { model, id, <operation> }, or { model, create } to add something\n    changes: [{\n      id?: uuid,\n      model: string,\n      …\n    }, …],\n    reason?: string\n  }, …],\n  // Why, in one line the approver reads\n  reason?: string,\n  // Send the same key again to get the same batch instead of a second one\n  requestKey?: string\n}"
   },
   {
     "arguments": [],
     "command": "changes",
-    "description": "Suggested and past changes, newest first: what waits for approval, or everything that happened, and who asked for it.",
-    "file": false,
     "method": "GET",
+    "path": "/changes",
+    "summary": "Changes waiting, or everything that happened",
+    "description": "Suggested and past changes, newest first: what waits for approval, or everything that happened, and who asked for it.",
     "options": [
       {
-        "about": "The `next` of the page before",
         "name": "after",
-        "type": "string"
+        "type": "string",
+        "about": "The `next` of the page before"
       },
       {
         "choices": [
@@ -362,29 +363,29 @@
         "type": "string"
       }
     ],
-    "path": "/changes",
-    "summary": "Changes waiting, or everything that happened"
+    "request": null
   },
   {
     "arguments": [
       "batchId"
     ],
     "command": "changes status",
-    "description": "Whether suggested changes were approved. Ask when the person says they decided, not in a loop: approving can take days.",
-    "file": false,
     "method": "GET",
-    "options": [],
     "path": "/changes/{batchId}",
-    "summary": "Whether suggested changes were approved"
+    "summary": "Whether suggested changes were approved",
+    "description": "Whether suggested changes were approved. Ask when the person says they decided, not in a loop: approving can take days.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [
       "batchId"
     ],
     "command": "changes undo",
-    "description": "Suggests putting back what published changes replaced. It waits for approval like any change, and leaves alone anything edited since.",
-    "file": false,
     "method": "POST",
+    "path": "/changes/{batchId}/undo",
+    "summary": "Suggest putting back what changes replaced",
+    "description": "Suggests putting back what published changes replaced. It waits for approval like any change, and leaves alone anything edited since.",
     "options": [
       {
         "fallback": "",
@@ -392,61 +393,60 @@
         "type": "string"
       },
       {
-        "about": "Send the same key again to get the same batch instead of a second one",
         "name": "requestKey",
-        "type": "string"
+        "type": "string",
+        "about": "Send the same key again to get the same batch instead of a second one"
       }
     ],
-    "path": "/changes/{batchId}/undo",
-    "summary": "Suggest putting back what changes replaced"
+    "request": null
   },
   {
     "arguments": [
       "batchId"
     ],
     "command": "changes withdraw",
-    "description": "Takes back changes this person or their tools suggested that nobody approved yet. Published ones stay.",
-    "file": false,
     "method": "POST",
-    "options": [],
     "path": "/changes/{batchId}/withdraw",
-    "summary": "Take back suggestions nobody approved yet"
+    "summary": "Take back suggestions nobody approved yet",
+    "description": "Takes back changes this person or their tools suggested that nobody approved yet. Published ones stay.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "limit",
-    "description": "Prepares a new limit for the company's whole monthly bill, the subscription included. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
-    "file": false,
     "method": "POST",
+    "path": "/monthly-limit",
+    "summary": "Prepare a monthly limit for your bill, for an owner to approve",
+    "description": "Prepares a new limit for the company's whole monthly bill, the subscription included. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
     "options": [
       {
-        "about": "In US cents: 7500 is $75 a month. The page alone is 4900 of it, so that's the lowest and leaves nothing for lessons. 0 takes the limit away",
         "name": "limitCents",
-        "type": "integer"
+        "type": "integer",
+        "about": "In US cents: 7500 is $75 a month. The page alone is 4900 of it, so that's the lowest and leaves nothing for lessons. 0 takes the limit away"
       }
     ],
-    "path": "/monthly-limit",
-    "summary": "Prepare a monthly limit for your bill, for an owner to approve"
+    "request": null
   },
   {
     "arguments": [],
     "command": "openings pay",
-    "description": "Prepares paying for everyone who prepares for the company's jobs. It spends the company's money, so nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link. get_company says whether it's on; an admin turns it off in the dashboard, under Jobs.",
-    "file": false,
     "method": "POST",
-    "options": [],
     "path": "/openings/pay",
-    "summary": "Prepare paying for people who prepare for your jobs, for an owner to approve"
+    "summary": "Prepare paying for people who prepare for your jobs, for an owner to approve",
+    "description": "Prepares paying for everyone who prepares for the company's jobs. It spends the company's money, so nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link. `zoonk brand show` says whether it's on; an admin turns it off in the dashboard, under Jobs.",
+    "options": [],
+    "request": null
   },
   {
     "arguments": [],
     "command": "page language",
-    "description": "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
-    "file": false,
     "method": "POST",
+    "path": "/page/languages",
+    "summary": "Prepare your page in one more language, for an admin to approve",
+    "description": "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
     "options": [
       {
-        "about": "Such as es for Spanish",
         "choices": [
           "en",
           "es",
@@ -460,26 +460,26 @@
           "pl"
         ],
         "name": "language",
-        "type": "string"
+        "type": "string",
+        "about": "Such as es for Spanish"
       }
     ],
-    "path": "/page/languages",
-    "summary": "Prepare your page in one more language, for an admin to approve"
+    "request": null
   },
   {
     "arguments": [],
     "command": "page address",
-    "description": "Prepares another address for the company's page: the name before .zoonk.app. The one it has goes on opening the page. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
-    "file": false,
     "method": "POST",
+    "path": "/page/address",
+    "summary": "Prepare another address for your page, for an owner to approve",
+    "description": "Prepares another address for the company's page: the name before .zoonk.app. The one it has goes on opening the page. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
     "options": [
       {
-        "about": "The name before .zoonk.app, such as acme for acme.zoonk.app: lowercase letters, numbers and dashes. A name from the company's own website is always fine; no other company's name works",
         "name": "name",
-        "type": "string"
+        "type": "string",
+        "about": "The name before .zoonk.app, such as acme for acme.zoonk.app: lowercase letters, numbers and dashes. A name from the company's own website is always fine; no other company's name works"
       }
     ],
-    "path": "/page/address",
-    "summary": "Prepare another address for your page, for an owner to approve"
+    "request": null
   }
 ]

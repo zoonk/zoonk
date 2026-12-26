@@ -2,7 +2,6 @@ import { OtherCourses } from "@/components/dashboard/courses/other-courses";
 import { PageCourses } from "@/components/dashboard/courses/page-courses";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { PageLanguages } from "@/components/dashboard/your-page/page-languages";
 import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
 import { type BrandAcademy, getBrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
@@ -16,6 +15,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PackageIcon, PlusIcon } from "lucide-react";
@@ -116,21 +116,19 @@ async function NewCourseAction() {
 
 export default async function CoursesPage({ searchParams }: Props) {
   const t = await getExtracted();
+  const title = t("Courses");
 
   return (
-    <DashboardRootPage
-      action={
-        <Suspense fallback={null}>
-          <NewCourseAction />
-        </Suspense>
+    <Suspense
+      fallback={
+        <DashboardRootPage measure="column" title={title}>
+          <RowsSkeleton />
+        </DashboardRootPage>
       }
-      className="gap-10"
-      measure="column"
-      title={t("Courses")}
     >
-      <Suspense fallback={<RowsSkeleton />}>
+      <DashboardRootPage action={<NewCourseAction />} measure="column" title={title}>
         <Courses searchParams={searchParams} />
-      </Suspense>
-    </DashboardRootPage>
+      </DashboardRootPage>
+    </Suspense>
   );
 }

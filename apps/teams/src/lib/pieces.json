@@ -1,0 +1,4026 @@
+{
+  "screens": {
+    "approve": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/de-dark-492cb0cc.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 165, 187, 217, 509, 537, 556, 580, 617, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/de-light-196deaaf.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/en-dark-ce6e0a83.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 132, 153, 184, 475, 504, 522, 547, 583, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/en-light-d1a101a0.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/es-dark-a7e6e082.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 165, 187, 217, 527, 555, 574, 598, 635, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/es-light-82094791.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/fr-dark-029f29cf.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 165, 187, 217, 509, 537, 556, 580, 617, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/fr-light-94141c30.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/it-dark-d1982e73.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 132, 153, 184, 457, 486, 504, 529, 565, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/it-light-d8c819b2.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/ja-dark-41fe3c3d.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 132, 153, 184, 439, 468, 486, 511, 547, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/ja-light-982d9c18.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/ko-dark-87e551b5.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 132, 153, 184, 439, 468, 486, 511, 547, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/ko-light-c86f9edc.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/pl-dark-98cbe4cb.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 132, 153, 184, 457, 486, 504, 529, 565, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/pl-light-3844a515.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/pt-dark-2a3ee0ec.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 165, 187, 217, 509, 537, 556, 580, 617, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/pt-light-d8e9d1b3.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/tr-dark-2352d41d.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 165, 187, 217, 491, 519, 538, 562, 599, 655, 699, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/approve/tr-light-54004062.webp",
+          "width": 1080
+        }
+      }
+    },
+    "billing": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/de-dark-849d3c0f.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/de-light-d445790c.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/en-dark-a7468484.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/en-light-bad1748d.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/es-dark-53a3b50e.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/es-light-56178dfe.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/fr-dark-c92d52ce.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 307, 345, 398, 416, 441, 479, 504, 542, 567, 605,
+          670, 688, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/fr-light-06782086.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/it-dark-1869f547.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/it-light-e44c339b.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/ja-dark-1341bf4e.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/ja-light-7d63023d.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/ko-dark-0172237a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/ko-light-ed8e1afa.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/pl-dark-c744e8c9.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/pl-light-ca2bac35.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/pt-dark-27d1e244.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 299, 324, 342, 396, 414, 439, 497, 522, 580, 605, 643,
+          708
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/pt-light-0112eb6c.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/tr-dark-5e36ee1c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 125, 194, 247, 283, 308, 326, 380, 398, 423, 461, 486, 524, 549, 587,
+          652, 670, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/billing/tr-light-c8546564.webp",
+          "width": 1080
+        }
+      }
+    },
+    "call": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/de-dark-28cc988b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 207, 229, 250, 273, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/de-light-bf5ddf93.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/en-dark-0c76d6a0.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 207, 229, 250, 273, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/en-light-78716119.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/es-dark-761128e4.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 207, 229, 250, 273, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/es-light-d2c7662e.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/fr-dark-341621a4.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 207, 229, 250, 273, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/fr-light-201c4ba0.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/it-dark-3cc5ec5c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 210, 232, 253, 276, 321, 343, 432, 454, 500, 521, 551, 567,
+          585, 610
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/it-light-dff8d74d.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/ja-dark-8d1f5c5e.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 231, 254, 274, 297, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/ja-light-73493cfc.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/ko-dark-29d0809d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 234, 257, 277, 300, 345, 368, 434, 456, 502, 540, 570, 586,
+          604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/ko-light-cf15f3ea.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/pl-dark-bc22f9e0.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 207, 229, 250, 273, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/pl-light-d57d26f5.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/pt-dark-c1e818f5.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 207, 229, 250, 273, 342, 365, 453, 476, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/pt-light-670c230c.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/call/tr-dark-f33ea8d7.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 210, 232, 253, 276, 321, 343, 432, 454, 500, 540, 570, 586,
+          604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/call/tr-light-a615c0d9.webp",
+          "width": 1080
+        }
+      }
+    },
+    "callEnded": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/de-dark-fedb563e.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 134, 160, 178, 204, 222, 249, 267, 294, 312, 370, 388, 407, 451, 474, 517,
+          543, 602, 647
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/de-light-02c44ec3.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/en-dark-234191db.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 134, 160, 178, 204, 222, 249, 267, 294, 312, 370, 388, 407, 426, 450, 470,
+          496, 535, 580, 661, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/en-light-b59a0111.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/es-dark-6106625a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 134, 160, 178, 204, 222, 249, 267, 294, 312, 370, 388, 407, 426, 450, 492,
+          519, 558, 603
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/es-light-b97d4893.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/fr-dark-c454b13d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 154, 180, 198, 224, 242, 269, 287, 314, 332, 390, 408, 427, 446, 470, 490,
+          516, 555, 600
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/fr-light-7f9fdb2f.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/it-dark-bc545346.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 134, 160, 178, 204, 222, 249, 267, 294, 312, 370, 388, 407, 451, 474, 494,
+          521, 560, 605, 686, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/it-light-ea08bad0.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/ja-dark-803b32c5.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 485, 508, 528,
+          555, 614, 659
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/ja-light-22ea9f09.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/ko-dark-dca3e889.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 485, 508, 551,
+          577, 616, 661
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/ko-light-0507eb5c.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/pl-dark-bee38fd5.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 134, 160, 178, 204, 222, 249, 267, 294, 312, 370, 388, 407, 451, 474, 517,
+          543, 582, 627
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/pl-light-f4603056.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/pt-dark-16ad55aa.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 134, 160, 178, 204, 222, 249, 267, 294, 312, 370, 388, 407, 426, 450, 492,
+          519, 558, 603
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/pt-light-ff59275a.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/tr-dark-0c730d3f.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 134, 160, 178, 204, 222, 249, 267, 294, 312, 370, 388, 407, 451, 474, 517,
+          543, 602, 647
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/callEnded/tr-light-1a02a5ff.webp",
+          "width": 1080
+        }
+      }
+    },
+    "colleagueAnswers": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/de-dark-ef9119c7.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 181, 205, 322, 351, 519, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/de-light-eb517fba.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/en-dark-5def1f91.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 147, 171, 239, 269, 437, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/en-light-d0c2ce75.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/es-dark-fa988d3d.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 147, 171, 264, 293, 461, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/es-light-f28ebe4c.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/fr-dark-9d57af4c.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 181, 205, 298, 327, 495, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/fr-light-1eadd095.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/it-dark-6e5e39b1.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 181, 205, 298, 327, 495, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/it-light-40dedb98.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/ja-dark-615bf6ad.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 181, 205, 273, 303, 471, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/ja-light-1b7e6fba.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/ko-dark-68cbf55e.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 147, 171, 239, 269, 437, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/ko-light-d7bbfc09.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/pl-dark-8ce69877.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 181, 205, 298, 327, 495, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/pl-light-313a373b.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/pt-dark-989dab8a.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 147, 171, 264, 293, 461, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/pt-light-663ba4d8.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/tr-dark-4cad6a43.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 80, 147, 171, 239, 269, 437, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleagueAnswers/tr-light-89864ede.webp",
+          "width": 1080
+        }
+      }
+    },
+    "colleaguePlays": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/de-dark-4da7b8e2.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 285, 304, 369, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/de-light-4b413b7c.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/en-dark-0bd756c4.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 285, 304, 369, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/en-light-0eee0dcd.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/es-dark-c5d53ac5.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 285, 304, 393, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/es-light-5a03163d.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/fr-dark-b6c008c3.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 309, 328, 393, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/fr-light-4826bdc9.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/it-dark-32bcae17.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 285, 304, 369, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/it-light-d1fec81a.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/ja-dark-f8359974.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 285, 304, 369, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/ja-light-db2435d1.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/ko-dark-1ffca9a0.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 285, 304, 369, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/ko-light-30915330.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/pl-dark-f27c0ef9.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 309, 328, 393, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/pl-light-dc8c70e4.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/pt-dark-e058aa16.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 285, 304, 369, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/pt-light-9939c0b8.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/tr-dark-4f3324c9.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 134, 160, 201, 220, 309, 328, 393, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/colleaguePlays/tr-light-a3e0e2df.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courseDraft": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/de-dark-577efcc8.webp",
+          "width": 1080
+        },
+        "gaps": [140, 177, 199, 225, 408, 454, 485, 505, 524, 549, 588, 613, 632, 655],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/de-light-015049f3.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/en-dark-666e83b4.webp",
+          "width": 1080
+        },
+        "gaps": [106, 144, 188, 215, 345, 392, 422, 443, 461, 487, 525, 551, 569, 596],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/en-light-2763c62e.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/es-dark-69ea2c77.webp",
+          "width": 1080
+        },
+        "gaps": [140, 177, 222, 248, 454, 500, 531, 551, 570, 595, 634, 655],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/es-light-b1b1bb7a.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/fr-dark-61e7f5a2.webp",
+          "width": 1080
+        },
+        "gaps": [140, 177, 222, 248, 431, 477, 508, 528, 547, 572],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/fr-light-7216fcad.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/it-dark-d5d84503.webp",
+          "width": 1080
+        },
+        "gaps": [106, 144, 188, 215, 397, 444, 474, 495, 513, 539, 577, 603, 621, 648],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/it-light-3465f721.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/ja-dark-e5773845.webp",
+          "width": 1080
+        },
+        "gaps": [106, 144, 188, 215, 345, 392, 422, 443, 461, 488, 506, 533, 551, 578],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/ja-light-4cbd348e.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/ko-dark-908f414b.webp",
+          "width": 1080
+        },
+        "gaps": [106, 144, 165, 192, 322, 369, 399, 420, 438, 465, 483, 510, 528, 555],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/ko-light-49481f51.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/pl-dark-d0a9b34a.webp",
+          "width": 1080
+        },
+        "gaps": [106, 144, 188, 215, 345, 392, 422, 443, 461, 487, 525, 551, 569, 596],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/pl-light-69e63fd9.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/pt-dark-75742e3a.webp",
+          "width": 1080
+        },
+        "gaps": [140, 177, 222, 248, 431, 477, 508, 528, 547, 572, 611, 636],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/pt-light-2f5e72a6.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/tr-dark-7bccebac.webp",
+          "width": 1080
+        },
+        "gaps": [140, 177, 199, 225, 356, 402, 433, 453, 472, 497, 536, 561, 580, 606],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseDraft/tr-light-0494a270.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courses": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/de-dark-4f311a3c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 231, 255, 291, 331, 349, 374, 393, 420, 438, 464, 502, 555,
+          573, 626, 662, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/de-light-21276278.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/en-dark-3637544b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 211, 235, 291, 331, 349, 374, 393, 420, 438, 465, 483, 537,
+          555, 608, 644, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/en-light-b05d4087.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/es-dark-ca504989.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 247, 271, 347, 387, 405, 430, 512, 538, 576, 629, 647, 700
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/es-light-6ad4ba48.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/fr-dark-b0d54513.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 247, 271, 327, 367, 385, 410, 492, 518, 556, 609, 627, 680
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/fr-light-1b2866f9.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/it-dark-7a533b3b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 227, 251, 287, 327, 345, 370, 389, 416, 434, 460, 498, 551,
+          569, 622, 658, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/it-light-5af47ac9.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/ja-dark-eb30255e.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 211, 235, 291, 331, 349, 374, 393, 420, 438, 465, 483, 537,
+          555, 608, 644, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/ja-light-fca8d819.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/ko-dark-a10ba3cf.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 211, 235, 291, 331, 349, 374, 393, 420, 438, 465, 483, 537,
+          555, 608, 644, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/ko-light-70eb3c66.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/pl-dark-95792c69.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 211, 235, 291, 331, 349, 374, 393, 420, 438, 464, 502, 555,
+          573, 626, 662, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/pl-light-662e86f7.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/pt-dark-13f43170.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 231, 255, 311, 351, 369, 394, 476, 502, 540, 593, 611, 664
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/pt-light-a1fcf519.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/tr-dark-252d6d67.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 132, 150, 175, 231, 255, 311, 351, 369, 394, 413, 440, 458, 484, 522, 575,
+          593, 646, 682, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courses/tr-light-5fb3cd61.webp",
+          "width": 1080
+        }
+      }
+    },
+    "courseStart": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/de-dark-dfa52371.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/de-light-09529f61.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/en-dark-2c9735ba.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/en-light-2b321580.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/es-dark-fefeae11.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/es-light-b688cfc8.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/fr-dark-5f79b153.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 365, 406, 424, 450, 468, 495, 513, 540, 558, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/fr-light-f87d08df.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/it-dark-777c721b.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/it-light-09542fa2.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/ja-dark-37d1e161.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/ja-light-7c703bf7.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/ko-dark-b7625c59.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 317, 358, 376, 402, 420, 447, 465, 492, 510, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/ko-light-1c9801c6.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/pl-dark-41d4c48b.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/pl-light-95e66150.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/pt-dark-d58c8c72.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/pt-light-865d32d2.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/tr-dark-939e8ea8.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 153, 341, 382, 400, 426, 444, 471, 489, 516, 534, 715],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/courseStart/tr-light-936433d2.webp",
+          "width": 1080
+        }
+      }
+    },
+    "firstDay": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/de-dark-6973815b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 202, 220, 247, 265, 291, 327, 351, 387, 435, 453, 495, 513, 539,
+          557, 610, 646, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/de-light-9ac397c3.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/en-dark-fd8c3f9a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 202, 220, 246, 284, 309, 345, 369, 405, 453, 471, 513, 531, 556,
+          594, 646, 682, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/en-light-cd80f18c.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/es-dark-a2c7d333.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 140, 178, 195, 234, 273, 297, 336, 360, 397, 420, 457, 504, 523, 564, 583, 607,
+          666, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/es-light-302e54d6.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/fr-dark-ead5d9e8.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 201, 239, 264, 302, 327, 363, 387, 423, 471, 489, 531, 549, 574,
+          612, 664
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/fr-light-b90f2aaa.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/it-dark-ca2430da.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 140, 178, 195, 235, 254, 280, 299, 324, 361, 384, 421, 468, 487, 528, 547, 572,
+          591, 643, 680, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/it-light-98e2b410.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/ja-dark-871c845c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 201, 239, 265, 283, 309, 345, 369, 405, 453, 471, 513, 531, 556,
+          594, 646, 682, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/ja-light-fc32feb2.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/ko-dark-4d7ce682.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 202, 220, 247, 265, 291, 327, 351, 387, 435, 453, 495, 513, 538,
+          576, 628, 664, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/ko-light-8c43655e.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/pl-dark-56a7d6e6.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 201, 239, 264, 302, 327, 363, 387, 423, 471, 489, 531, 549, 574,
+          612, 664
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/pl-light-f301e2a4.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/pt-dark-6967d19d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 202, 220, 246, 284, 309, 345, 369, 405, 453, 471, 513, 531, 556,
+          594, 646, 682, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/pt-light-f7c2543d.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/tr-dark-2b39244b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 145, 161, 202, 220, 246, 284, 309, 345, 369, 405, 453, 471, 513, 531, 556,
+          594, 646, 682, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/firstDay/tr-light-7bd4b38b.webp",
+          "width": 1080
+        }
+      }
+    },
+    "library": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/de-dark-b347745a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 261, 289, 308, 332, 401, 424, 477, 500, 537, 560, 617, 673, 693,
+          715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/de-light-bf97f413.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/en-dark-f0cea7b9.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 261, 289, 308, 332, 369, 392, 429, 452, 521, 544, 617, 656, 675,
+          699
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/en-light-1da19bea.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/es-dark-50fe9575.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 261, 289, 308, 332, 385, 408, 445, 468, 537, 560, 633, 672, 691,
+          715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/es-light-a6df1e2b.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/fr-dark-11167bb4.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 261, 289, 308, 332, 401, 424, 461, 484, 557, 580, 649, 672
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/fr-light-2a044599.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/it-dark-b63e6a67.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 209, 237, 256, 280, 333, 356, 393, 416, 469, 525, 545, 577, 691,
+          714
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/it-light-ea134a11.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/ja-dark-68a2b3d3.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 261, 289, 308, 332, 369, 392, 429, 452, 521, 544, 617, 656, 675,
+          699
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/ja-light-85839d61.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/ko-dark-9905c80b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 131, 175, 204, 222, 247, 283, 307, 343, 367, 435, 459, 531, 571, 589,
+          614, 666, 706
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/ko-light-daf425d9.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/pl-dark-182f7790.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 261, 289, 308, 332, 405, 428, 465, 488, 525, 581, 601, 633, 666,
+          690
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/pl-light-9c469be3.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/pt-dark-2cfcd128.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 209, 237, 256, 280, 353, 376, 413, 436, 473, 496, 553, 576, 629,
+          652
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/pt-light-064712c2.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/library/tr-dark-4a070765.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 140, 164, 261, 289, 308, 332, 369, 392, 429, 452, 521, 544, 617, 656, 675,
+          699
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/library/tr-light-06c6d8a3.webp",
+          "width": 1080
+        }
+      }
+    },
+    "newHire": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/de-dark-37fa94d4.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 146, 191, 208, 255, 351, 387, 407, 468, 487, 506, 537, 556, 593, 632, 651, 676,
+          695, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/de-light-be8629c5.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/en-dark-6ac06577.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 112, 157, 174, 221, 317, 353, 373, 434, 453, 472, 503, 522, 559, 598, 617, 642,
+          661, 687
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/en-light-9ceb2685.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/es-dark-b913c83d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 146, 191, 208, 255, 351, 387, 407, 468, 487, 506, 537, 556, 593, 632, 651, 675
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/es-light-02ffe87f.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/fr-dark-793b665d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 112, 157, 174, 221, 317, 353, 373, 434, 453, 472, 503, 522, 559, 598, 617, 642,
+          661, 687
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/fr-light-9f904022.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/it-dark-73b61ef1.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 112, 157, 174, 221, 317, 353, 373, 434, 453, 472, 503, 522, 559, 598, 617, 642,
+          661, 687
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/it-light-54e64f9a.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/ja-dark-76566c7e.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 146, 191, 208, 255, 351, 387, 407, 468, 487, 506, 537, 556, 593, 632, 651, 676,
+          695, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/ja-light-d8b3ed96.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/ko-dark-90224299.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 112, 157, 174, 221, 317, 353, 373, 434, 453, 472, 503, 522, 559, 598, 617, 642,
+          661, 687
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/ko-light-c97af28d.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/pl-dark-b536521f.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 146, 191, 208, 255, 351, 387, 407, 468, 487, 506, 537, 556, 593, 632, 651, 675
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/pl-light-2b76be9c.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/pt-dark-390257c1.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 146, 191, 208, 255, 351, 387, 407, 468, 487, 506, 537, 556, 593, 632, 651, 676,
+          695, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/pt-light-b30812dd.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/tr-dark-bc4db6f5.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 112, 157, 174, 221, 317, 353, 373, 434, 453, 472, 503, 522, 559, 598, 617, 642,
+          661, 687
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/newHire/tr-light-502dcad7.webp",
+          "width": 1080
+        }
+      }
+    },
+    "ownAi": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/de-dark-9fdd6b4e.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 165, 201, 294, 345, 364, 393, 412, 438, 457, 483, 502, 530, 575, 619],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/de-light-234d9609.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/en-dark-c95a4479.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 120, 156, 249, 300, 319, 348, 367, 393, 412, 438, 457, 485, 530, 574],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/en-light-37424cbf.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/es-dark-c7b0d0c9.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 142, 178, 271, 323, 341, 371, 389, 416, 434, 460, 498, 526, 570, 615],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/es-light-b9ac91c5.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/fr-dark-1416c3b6.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 142, 178, 271, 323, 341, 371, 389, 416, 434, 460, 498, 526, 570, 615],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/fr-light-e86be23c.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/it-dark-244c27fe.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 142, 178, 271, 323, 341, 371, 389, 416, 434, 461, 479, 508, 552, 597],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/it-light-2212a338.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/ja-dark-776547f4.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 142, 178, 247, 298, 317, 346, 365, 391, 410, 436, 455, 483, 528, 572],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/ja-light-a27b788f.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/ko-dark-c17ee285.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 120, 156, 224, 276, 295, 324, 343, 369, 388, 414, 433, 461, 506, 550],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/ko-light-1b5967d0.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/pl-dark-43eaed13.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 142, 178, 271, 323, 341, 371, 389, 416, 434, 461, 479, 508, 552, 597],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/pl-light-a0f4d06f.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/pt-dark-9d44449a.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 142, 178, 271, 323, 341, 371, 389, 416, 434, 461, 479, 508, 552, 597],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/pt-light-fe62a29a.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/tr-dark-76a80f8a.webp",
+          "width": 1080
+        },
+        "gaps": [0, 33, 120, 156, 249, 300, 319, 348, 367, 393, 412, 438, 457, 485, 530, 574],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownAi/tr-light-a7edf0fa.webp",
+          "width": 1080
+        }
+      }
+    },
+    "ownCourses": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/de-dark-d1c7deb4.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 139, 173, 241, 271, 287, 326, 364, 390, 619, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/de-light-530533d1.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/en-dark-81c0a580.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 139, 173, 241, 271, 287, 326, 344, 370, 576, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/en-light-fca1728e.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/es-dark-4cc38c74.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 105, 139, 207, 237, 253, 292, 310, 336, 565, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/es-light-cdf0f142.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/fr-dark-2034130d.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 139, 173, 241, 271, 287, 326, 364, 390, 642, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/fr-light-b2502925.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/it-dark-538bd722.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 105, 139, 207, 237, 253, 292, 330, 356, 585, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/it-light-5056656b.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/ja-dark-60504d2e.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 105, 139, 231, 261, 277, 316, 354, 380, 609, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/ja-light-92ba71d2.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/ko-dark-b2adceb3.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 105, 139, 183, 213, 229, 268, 286, 312, 518, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/ko-light-101627c4.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/pl-dark-b26d7e5e.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 139, 173, 241, 271, 287, 326, 344, 370, 599, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/pl-light-aaec513a.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/pt-dark-f25e4ff8.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 139, 173, 217, 247, 263, 302, 340, 366, 595, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/pt-light-cc4fd3ab.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/tr-dark-bda97b5c.webp",
+          "width": 1080
+        },
+        "gaps": [0, 24, 139, 173, 241, 271, 287, 326, 364, 390, 596, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownCourses/tr-light-c21ccaf1.webp",
+          "width": 1080
+        }
+      }
+    },
+    "ownSituation": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/de-dark-ee49fa8e.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/de-light-a3e4928f.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/en-dark-133ccbd1.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/en-light-ec0fc881.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/es-dark-316164e4.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/es-light-a81a613b.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/fr-dark-0e8f1d5e.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/fr-light-5e4e823f.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/it-dark-2287e689.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/it-light-3eeae6c0.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/ja-dark-72e398bd.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/ja-light-8f9c42a0.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/ko-dark-66910d4f.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/ko-light-ee0454b0.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/pl-dark-e3e5c2f4.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/pl-light-9fa35d38.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/pt-dark-eda5d716.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 147, 169, 344, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/pt-light-fa8bed4c.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/tr-dark-5c5c0d98.webp",
+          "width": 1080
+        },
+        "gaps": [0, 20, 49, 74, 181, 203, 378, 720],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/ownSituation/tr-light-97634847.webp",
+          "width": 1080
+        }
+      }
+    },
+    "person": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/de-dark-ffb66d8b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 216, 235, 261, 280, 306, 325, 366, 385, 410, 429, 470, 489, 514,
+          533, 574, 613, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/de-light-7836aa7a.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/en-dark-0e744f33.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 254, 279, 298, 324, 343, 384, 403, 428, 447, 488, 507, 532,
+          551, 592, 631, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/en-light-1785833e.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/es-dark-b2e1eaf7.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 274, 299, 318, 344, 363, 404, 423, 448, 467, 508, 527, 552,
+          571, 612, 651, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/es-light-37ab9fa0.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/fr-dark-bb7d2529.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 254, 279, 298, 323, 362, 402, 421, 446, 465, 506, 525, 549,
+          588, 628, 667, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/fr-light-c9c991af.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/it-dark-826bc243.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 216, 235, 261, 280, 306, 325, 366, 385, 410, 429, 470, 489, 514,
+          533, 574, 613, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/it-light-50f98d92.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/ja-dark-f038ad71.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 254, 279, 298, 324, 343, 384, 403, 428, 447, 488, 507, 532,
+          551, 592, 631, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/ja-light-c922fd72.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/ko-dark-58a941a6.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 254, 279, 298, 324, 343, 384, 403, 428, 447, 488, 507, 532,
+          551, 592, 611, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/ko-light-8404ad10.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/pl-dark-a07447ab.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 254, 279, 298, 324, 343, 384, 403, 428, 447, 488, 507, 532,
+          551, 592, 631, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/pl-light-c733c93e.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/pt-dark-d72b5c61.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 254, 278, 317, 341, 380, 420, 439, 464, 483, 524, 543, 567,
+          606, 646, 685, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/pt-light-e56e6049.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/person/tr-dark-e0dd5b5f.webp",
+          "width": 1080
+        },
+        "gaps": [
+          56, 72, 143, 172, 191, 215, 254, 279, 298, 324, 343, 384, 403, 428, 447, 488, 507, 532,
+          551, 592, 631, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/person/tr-light-af5e590c.webp",
+          "width": 1080
+        }
+      }
+    },
+    "required": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/de-dark-2f4d1a0a.webp",
+          "width": 1080
+        },
+        "gaps": [106, 125, 177, 222, 432, 461, 479, 499],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/de-light-d92eb76a.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/en-dark-f9bd95ce.webp",
+          "width": 1080
+        },
+        "gaps": [140, 176, 215, 248, 301, 345, 544, 572, 591, 610],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/en-light-f4af1fe5.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/es-dark-81836550.webp",
+          "width": 1080
+        },
+        "gaps": [140, 176, 215, 248, 301, 345, 544, 572, 591, 610],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/es-light-ac33333c.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/fr-dark-15586b12.webp",
+          "width": 1080
+        },
+        "gaps": [106, 125, 177, 222, 387, 416, 434, 454],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/fr-light-1cf1b353.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/it-dark-f937bd07.webp",
+          "width": 1080
+        },
+        "gaps": [106, 125, 177, 222, 432, 461, 479, 499],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/it-light-d6b003b6.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/ja-dark-8c0b975e.webp",
+          "width": 1080
+        },
+        "gaps": [140, 176, 215, 248, 301, 345, 544, 572, 591, 610],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/ja-light-9291fa9b.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/ko-dark-cabb722b.webp",
+          "width": 1080
+        },
+        "gaps": [140, 176, 215, 248, 301, 345, 544, 572, 591, 610],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/ko-light-e8978311.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/pl-dark-1bf98025.webp",
+          "width": 1080
+        },
+        "gaps": [140, 158, 211, 255, 484, 512, 531, 550],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/pl-light-ce15359c.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/pt-dark-5878d5a4.webp",
+          "width": 1080
+        },
+        "gaps": [140, 158, 211, 255, 376, 404, 423, 442],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/pt-light-efb18c17.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/required/tr-dark-89e0ef3d.webp",
+          "width": 1080
+        },
+        "gaps": [140, 176, 215, 248, 301, 345, 544, 572, 591, 610],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/required/tr-light-2f4dd806.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredBrazil": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/de-dark-0017fe80.webp",
+          "width": 1080
+        },
+        "gaps": [0, 16, 149, 171, 223, 258, 346, 370, 442, 466, 518, 542, 614, 638],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/de-light-0e034347.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/en-dark-a87c0cb2.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 432, 488, 512, 568, 592, 628, 673,
+          691, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/en-light-ef0115e3.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/es-dark-b3268224.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 424, 448, 520, 544, 600, 624, 676, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/es-light-bc3f205d.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/fr-dark-f14f9fff.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 284, 308, 364, 388, 440, 464, 536, 560, 616, 640, 692, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/fr-light-52cdb64b.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/it-dark-36990b49.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 432, 504, 528, 584, 608, 644, 689
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/it-light-8f60ac5c.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/ja-dark-5c50c7d3.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 432, 468, 492, 528, 552, 588, 633,
+          651, 682
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/ja-light-1953631f.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/ko-dark-edf31ffd.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 432, 468, 492, 528, 552, 588, 633,
+          651, 682
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/ko-light-530efe04.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/pl-dark-5c832e81.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 432, 468, 492, 528, 552, 588, 633,
+          651, 682
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/pl-light-74ae18cc.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/pt-dark-233954c1.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 368, 392, 428, 452, 508, 532, 588, 612, 648, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/pt-light-f72771c9.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/tr-dark-badfcaa0.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 432, 484, 508, 544, 568, 604, 649,
+          667, 698
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredBrazil/tr-light-7912c418.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredEurope": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/de-dark-90f6b10c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 149, 171, 223, 258, 310, 334, 390, 414, 482, 527, 545, 575, 613, 638, 676, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/de-light-9bf0420d.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/en-dark-f59a99b0.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 328, 352, 388, 433, 451, 482, 500, 527, 545, 599,
+          617, 644, 662, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/en-light-cf81a5dd.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/es-dark-f5afb70f.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 328, 352, 408, 453, 471, 501, 539, 565, 583, 637,
+          655, 682
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/es-light-999b8e3a.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/fr-dark-cbff68e7.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 364, 388, 444, 489, 507, 537, 575, 601, 619, 673,
+          691, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/fr-light-e2c5973e.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/it-dark-35d7e501.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 344, 368, 420, 465, 483, 513, 551, 576, 614, 667,
+          685, 712
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/it-light-95c68b30.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/ja-dark-bf0ad015.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 368, 413, 431, 462, 480, 507, 525, 579,
+          597, 624, 642, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/ja-light-6bb3a24e.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/ko-dark-82b0cb35.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 368, 413, 431, 462, 480, 507, 525, 579,
+          597, 624, 642, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/ko-light-721bc00d.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/pl-dark-f04ce14f.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 344, 368, 404, 449, 467, 497, 535, 561, 579, 633,
+          651, 678, 696, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/pl-light-9bd1897f.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/pt-dark-813ca378.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 344, 368, 424, 469, 487, 518, 536, 563, 581, 635,
+          653, 680, 698, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/pt-light-9b0611a2.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/tr-dark-f77822e1.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 368, 413, 431, 462, 480, 507, 525, 579,
+          597, 624, 642, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredEurope/tr-light-fcb840e4.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredKingdom": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/de-dark-a2fc1a70.webp",
+          "width": 1080
+        },
+        "gaps": [0, 16, 149, 171, 223, 258, 326, 350, 418, 442, 514, 538, 590, 614, 666, 711],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/de-light-6e1da20d.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/en-dark-d13e7855.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 388, 412, 448, 472, 508, 553, 571, 601,
+          639, 665, 683, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/en-light-19defd88.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/es-dark-0a674b22.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 388, 412, 464, 488, 540, 585, 603, 633,
+          671, 697
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/es-light-c996312e.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/fr-dark-76f79650.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 264, 288, 340, 364, 420, 444, 496, 520, 572, 617, 635, 665
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/fr-light-4693c73f.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/it-dark-4bc3bc91.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 388, 412, 448, 472, 508, 553, 571, 601,
+          639, 665, 683, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/it-light-ef5a144a.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/ja-dark-7ffc4cb8.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 368, 392, 428, 452, 488, 533, 551, 581,
+          619, 645, 663, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/ja-light-6df87dbb.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/ko-dark-18743d49.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 368, 392, 428, 452, 488, 533, 551, 581,
+          619, 645, 663, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/ko-light-0a67f881.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/pl-dark-9e9c09ea.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 368, 392, 428, 452, 488, 533, 551, 581,
+          619, 645, 663, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/pl-light-b70d3f80.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/pt-dark-42447b98.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 388, 412, 448, 472, 508, 553, 571, 601,
+          639, 665, 683, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/pt-light-4c21788d.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/tr-dark-6bc830e1.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 248, 272, 308, 332, 368, 392, 428, 452, 488, 533, 551, 581,
+          619, 645, 663, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredKingdom/tr-light-6168374c.webp",
+          "width": 1080
+        }
+      }
+    },
+    "requiredStates": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/de-dark-baf1bbc0.webp",
+          "width": 1080
+        },
+        "gaps": [0, 16, 149, 171, 223, 258, 366, 390, 462, 486, 538, 583, 601, 631, 669, 694],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/de-light-46071e52.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/en-dark-74d75dfd.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 284, 308, 364, 388, 424, 469, 487, 517, 555, 581, 599, 653,
+          671, 698
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/en-light-12475edc.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/es-dark-86bd7f5d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 304, 328, 384, 408, 460, 505, 523, 553, 591, 616, 654, 707
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/es-light-92ae1e46.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/fr-dark-404d9e6a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 304, 328, 384, 408, 460, 505, 523, 554, 572, 599, 617, 671,
+          689, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/fr-light-63f89d3b.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/it-dark-4b467ce1.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 284, 308, 364, 388, 424, 469, 487, 517, 555, 581, 599, 653,
+          671, 698
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/it-light-3b775184.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/ja-dark-c392a17e.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 453, 471, 502, 520, 547, 565, 619,
+          637, 664, 682, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/ja-light-539f708b.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/ko-dark-8e4a5ce4.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 268, 292, 348, 372, 408, 453, 471, 502, 520, 547, 565, 619,
+          637, 664, 682, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/ko-light-081e3083.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/pl-dark-76ece8db.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 284, 308, 364, 388, 424, 469, 487, 518, 536, 563, 581, 635,
+          653, 680, 698, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/pl-light-0760a17e.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/pt-dark-213422ae.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 284, 308, 364, 388, 424, 469, 487, 518, 536, 563, 581, 635,
+          653, 680, 698, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/pt-light-7e429104.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/tr-dark-cb0a0f02.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 16, 106, 125, 177, 212, 284, 308, 364, 388, 424, 469, 487, 518, 536, 563, 581, 635,
+          653, 680, 698, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/requiredStates/tr-light-24aa5e2f.webp",
+          "width": 1080
+        }
+      }
+    },
+    "salesCall": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/de-dark-5b6879bf.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 164, 188, 233, 256, 299, 322, 367, 389, 478, 500, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/de-light-e38a51a6.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/en-dark-749f05c8.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 234, 257, 300, 323, 368, 390, 456, 479, 500, 540, 570, 586,
+          604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/en-light-4b1335c4.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/es-dark-71aeeb3c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 234, 257, 277, 300, 345, 368, 456, 479, 500, 540, 570, 586,
+          604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/es-light-b6887cbc.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/fr-dark-d0670e82.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 164, 188, 233, 256, 299, 322, 367, 389, 478, 500, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/fr-light-581698a0.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/it-dark-c5e67700.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 234, 257, 300, 323, 368, 390, 456, 479, 500, 521, 551, 567,
+          585, 610
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/it-light-e70ad5f3.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/ja-dark-0bf594c0.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 234, 257, 300, 323, 368, 390, 456, 479, 500, 540, 570, 586,
+          604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/ja-light-fff9e042.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/ko-dark-9623854b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 113, 129, 165, 189, 234, 257, 300, 323, 368, 390, 456, 479, 500, 540, 570, 586,
+          604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/ko-light-877d2dd6.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/pl-dark-c7ecffbd.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 164, 188, 233, 256, 299, 322, 367, 389, 478, 500, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/pl-light-452657c6.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/pt-dark-e03170e6.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 231, 254, 274, 297, 367, 389, 478, 500, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/pt-light-c47e56f5.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/tr-dark-bd2b9588.webp",
+          "width": 1080
+        },
+        "gaps": [
+          47, 69, 162, 186, 255, 278, 321, 344, 389, 412, 478, 500, 521, 540, 570, 586, 604, 629
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesCall/tr-light-7dce31f5.webp",
+          "width": 1080
+        }
+      }
+    },
+    "salesEnd": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/de-dark-df65d43a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 202, 228, 246, 272, 290, 317, 335, 362, 380, 438, 456, 475, 494, 518, 560,
+          587, 626, 671
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/de-light-f3b34ff5.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/en-dark-046a98ef.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526,
+          553, 592, 637, 690, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/en-light-12707c65.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/es-dark-18655a19.webp",
+          "width": 1080
+        },
+        "gaps": [
+          49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526, 553,
+          592, 637, 690, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/es-light-41a2e5ac.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/fr-dark-84d8be2a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 188, 214, 232, 258, 276, 303, 321, 348, 366, 424, 442, 461, 480, 504, 546,
+          573, 612, 657
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/fr-light-10573826.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/it-dark-55436dfa.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526,
+          553, 592, 637, 690, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/it-light-00f9cb21.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/ja-dark-1e450c56.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526,
+          553, 592, 637, 690, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/ja-light-ac374aa7.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/ko-dark-d1eca239.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526,
+          553, 592, 637, 690, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/ko-light-1830cc06.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/pl-dark-79f094e1.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526,
+          553, 592, 637, 690, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/pl-light-08aa1e08.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/pt-dark-a0b5024d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526,
+          553, 592, 637, 690, 720
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/pt-light-b4944e4a.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/tr-dark-3e6a6790.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 20, 49, 74, 168, 194, 212, 238, 256, 283, 301, 328, 346, 404, 422, 441, 460, 484, 526,
+          553, 572, 617, 670, 706
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/salesEnd/tr-light-80980951.webp",
+          "width": 1080
+        }
+      }
+    },
+    "situation": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/de-dark-4d88022d.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 167, 210, 261, 338, 374, 479, 515, 564, 600],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/de-light-2e890077.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/en-dark-5bd625bb.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 134, 176, 228, 304, 341, 417, 454, 502, 539],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/en-light-2ad23f84.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/es-dark-329486b1.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 134, 176, 228, 304, 341, 445, 482, 530, 567],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/es-light-1e00aa73.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/fr-dark-97f1a331.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 167, 210, 261, 338, 374, 479, 515, 564, 600],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/fr-light-0ee8a48c.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/it-dark-9eaa0e87.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 167, 210, 261, 338, 374, 479, 515, 564, 600],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/it-light-e029cb3b.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/ja-dark-8fe0a94a.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 167, 210, 261, 338, 374, 451, 487, 536, 572],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/ja-light-fc801b89.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/ko-dark-fecbe3db.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 134, 176, 228, 304, 341, 445, 482, 530, 567],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/ko-light-ea2d458d.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/pl-dark-5b5c857e.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 140, 167, 210, 261, 338, 374, 479, 515, 564, 600],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/pl-light-81c54c19.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/pt-dark-61abca5d.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 134, 176, 228, 304, 341, 445, 482, 530, 567],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/pt-light-1e5289ff.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/tr-dark-f5454116.webp",
+          "width": 1080
+        },
+        "gaps": [0, 25, 43, 66, 106, 134, 176, 228, 276, 313, 389, 426, 474, 511, 615, 652],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/situation/tr-light-53044f44.webp",
+          "width": 1080
+        }
+      }
+    },
+    "whatTheySee": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/de-dark-b6d8734d.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 203, 241, 267, 285, 312, 330, 357, 375, 437, 455, 480, 518,
+          543, 601, 627, 645, 671
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/de-light-75d9f5d1.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/en-dark-fc74482a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 249, 267, 294, 312, 339, 357, 419, 437, 462, 500,
+          525, 563, 589, 607, 634, 652, 678
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/en-light-b3163e8f.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/es-dark-82f0a33c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 249, 267, 294, 312, 339, 357, 419, 437, 462, 500,
+          525, 563, 589, 607, 634, 652, 678
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/es-light-bc36c8b4.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/fr-dark-625b7ba2.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 248, 286, 312, 330, 357, 375, 437, 455, 480, 518,
+          543, 581, 607, 625, 651, 689, 714
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/fr-light-0037b2dd.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/it-dark-efc54dac.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 248, 286, 312, 330, 357, 375, 437, 455, 480, 518,
+          543, 581, 607, 625, 652, 670, 696
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/it-light-86b39ad1.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/ja-dark-78ba5bd0.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 249, 267, 294, 312, 339, 357, 419, 437, 463, 481,
+          507, 545, 571, 589, 616, 634, 660, 698, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/ja-light-04c8a574.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/ko-dark-a4aba88a.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 249, 267, 294, 312, 339, 357, 419, 437, 463, 481,
+          508, 526, 553, 571, 598, 616, 643, 661, 688
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/ko-light-d30d0d32.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/pl-dark-2a8f8ad2.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 249, 267, 294, 312, 339, 357, 419, 437, 462, 500,
+          525, 563, 589, 607, 634, 652, 678
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/pl-light-0142542c.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/pt-dark-cd0c6206.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 249, 267, 294, 312, 339, 357, 419, 437, 462, 500,
+          525, 563, 589, 607, 634, 652, 678
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/pt-light-a288ea00.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/tr-dark-bd10cd6c.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 152, 178, 204, 222, 249, 267, 294, 312, 339, 357, 419, 437, 463, 481,
+          507, 545, 571, 589, 616, 634, 660, 698, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/whatTheySee/tr-light-f4587b3c.webp",
+          "width": 1080
+        }
+      }
+    },
+    "zoonkCourses": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/de-dark-6d9e34ac.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 402, 443, 468, 487, 513, 532, 558, 577, 603, 622,
+          648, 667, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/de-light-26848e21.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/en-dark-f69b9bf3.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 404, 423, 450, 469, 495, 514, 540, 559, 585, 604,
+          630, 649, 675, 694, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/en-light-c1aead31.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/es-dark-b16eed00.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 402, 443, 468, 487, 513, 532, 558, 577, 603, 622,
+          648, 667, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/es-light-0c44027e.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/fr-dark-08e56ee4.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 402, 443, 468, 487, 513, 532, 558, 577, 603, 622,
+          648, 667, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/fr-light-f637a029.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/it-dark-51574585.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 402, 443, 468, 487, 513, 532, 558, 577, 603, 622,
+          648, 667, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/it-light-fd19a937.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/ja-dark-3a5d3ed5.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 404, 423, 450, 469, 495, 514, 540, 559, 585, 604,
+          630, 649, 675, 694, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/ja-light-ed6f5e04.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/ko-dark-2a95aec6.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 404, 423, 450, 469, 495, 514, 540, 559, 585, 604,
+          630, 649, 675, 694, 715
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/ko-light-e4d73e06.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/pl-dark-bb875598.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 402, 443, 468, 487, 513, 532, 558, 577, 603, 622,
+          648, 667, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/pl-light-9b0e4759.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/pt-dark-97128e3b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 402, 443, 468, 487, 513, 532, 558, 577, 603, 622,
+          648, 667, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/pt-light-7d00698c.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/tr-dark-791b9b9b.webp",
+          "width": 1080
+        },
+        "gaps": [
+          0, 25, 43, 66, 106, 147, 181, 216, 374, 402, 443, 468, 487, 513, 532, 558, 577, 603, 622,
+          648, 667, 693
+        ],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkCourses/tr-light-90f31f14.webp",
+          "width": 1080
+        }
+      }
+    },
+    "zoonkLesson": {
+      "de": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/de-dark-4d646ec5.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 443, 466, 484, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/de-light-496774af.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/en-dark-a5fa5c76.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 353, 407, 430, 448, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/en-light-84b4736b.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/es-dark-b6884476.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 427, 450, 468, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/es-light-17aa474a.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/fr-dark-ae8ee6a0.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 443, 466, 484, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/fr-light-2f3475a0.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/it-dark-6b277a21.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 443, 466, 484, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/it-light-6152751f.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/ja-dark-2025faba.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 427, 450, 468, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/ja-light-410d7fa4.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/ko-dark-31d32e95.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 427, 450, 468, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/ko-light-dfe19244.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/pl-dark-3835b4fd.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 443, 466, 484, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/pl-light-1df6acb0.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/pt-dark-f6ec0b65.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 443, 466, 484, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/pt-light-a26b249f.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/tr-dark-867d0cff.webp",
+          "width": 1080
+        },
+        "gaps": [52, 85, 111, 144, 187, 204, 300, 317, 335, 373, 427, 450, 468, 577, 650, 668],
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/zoonkLesson/tr-light-ff5dcc8c.webp",
+          "width": 1080
+        }
+      }
+    }
+  },
+  "shareCards": {
+    "de": "/marketing/share-card/de.jpg",
+    "en": "/marketing/share-card/en.jpg",
+    "es": "/marketing/share-card/es.jpg",
+    "fr": "/marketing/share-card/fr.jpg",
+    "it": "/marketing/share-card/it.jpg",
+    "ja": "/marketing/share-card/ja.jpg",
+    "ko": "/marketing/share-card/ko.jpg",
+    "pl": "/marketing/share-card/pl.jpg",
+    "pt": "/marketing/share-card/pt.jpg",
+    "tr": "/marketing/share-card/tr.jpg"
+  }
+}

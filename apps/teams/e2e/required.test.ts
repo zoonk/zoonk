@@ -1,0 +1,222 @@
+import { expect, test } from "@zoonk/e2e/fixtures";
+import { db, foundRow, tables } from "../../../packages/db/src/index";
+import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
+import { openOwnCompany } from "./_test-utils/own-company";
+
+/** What was wrong in each record of a person, and whether it's the one that counts. */
+function listWhatCounts(spreadsheet: string, name: string): (string | undefined)[][] {
+  const [head = [], ...rows] = spreadsheet
+    .trim()
+    .split("\r\n")
+    .map((line) => line.slice(1, -1).split('","'));
+
+  const read = (row: readonly string[], column: string) => row[head.indexOf(column)];
+
+  return rows
+    .filter((row) => read(row, "name")?.startsWith(name))
+    .map((row) => [read(row, "corrected"), read(row, "counts")])
+    .toSorted((a, b) => a.join(",").localeCompare(b.join(",")));
+}
+
+test("a company sets up what a law asks, corrects a record and hands an inspector one link", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+  const required = `/c/${address}/required`;
+
+  await page.goto(`${required}/law/us-forklifts`);
+  await page.getByRole("button", { name: "Add it to your list" }).click();
+  await page.getByRole("link", { name: "Record a class" }).click();
+  await page.getByLabel("Taught at").fill("Syracuse warehouse");
+  await page.getByLabel("Taught by").fill("Raymond Cole");
+  await page.getByRole("button", { name: "Add people" }).click();
+  await page.getByRole("dialog").getByRole("checkbox", { name: "Carla Mendes" }).click();
+
+  // The list stays for the rest of the class.
+  await expect(
+    page.getByRole("dialog").getByRole("checkbox", { name: "Maya Torres" }),
+  ).toBeVisible();
+
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Record 1 person" }).click();
+
+  // Nobody was asked to take it, so there's only who has a record.
+  await expect(page.getByText("1 person has a record")).toBeVisible();
+
+  await page.goto(`${required}/past`);
+
+  await page
+    .getByRole("textbox", { name: "Paste your list" })
+    .fill("Maya Torres, Forklifts, 2025-11-04");
+
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Add them" }).click();
+
+  await expect(page.getByText("2 have a record")).toBeVisible();
+
+  await page.goto(`${required}/past`);
+  await page.getByRole("link", { name: "Pasted list" }).click();
+
+  await expect(page.getByRole("button", { name: "Take this list back" })).toBeVisible();
+
+  await page.goto(`${required}/inspector`);
+
+  await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
+
+  await page.getByRole("button", { name: "Correct Carla Mendes’s record" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Name").fill("Carla M. Mendes");
+  await sheet.getByLabel("What was wrong?").fill("Her whole name");
+  await sheet.getByRole("button", { name: "Correct it" }).click();
+
+  await expect(page.getByText("Corrected: Her whole name")).toBeVisible();
+
+  await page.getByRole("button", { name: "Correct Carla M. Mendes’s record" }).click();
+  await sheet.getByLabel("Taught by").fill("Raymond J. Cole");
+  await sheet.getByLabel("What was wrong?").fill("His initial");
+  await sheet.getByRole("button", { name: "Correct it" }).click();
+
+  await expect(page.getByText("Corrected: His initial")).toBeVisible();
+
+  // The one that was wrong stays, and only what took its place counts.
+  const spreadsheet = await page.request.get(`/api/data/${address}/proof`);
+
+  expect(listWhatCounts(await spreadsheet.text(), "Carla")).toStrictEqual([
+    ["", "no"],
+    ["Her whole name", "no"],
+    ["His initial", "yes"],
+  ]);
+
+  await page.getByRole("button", { name: "Share for 7 days" }).click();
+  const link = await page.getByText(/\/inspect\//u).innerText();
+  const path = new URL(link).pathname;
+
+  const outside = await browser.newContext();
+  const inspector = await outside.newPage();
+  await inspector.goto(path);
+
+  await expect(inspector.getByText("Carla M. Mendes")).toHaveCount(0);
+
+  await inspector.getByLabel("Your name").fill("Ines Duarte");
+  await inspector.getByRole("button", { name: "See the records" }).click();
+
+  await expect(inspector.getByRole("row", { name: /Carla M. Mendes/u })).toBeVisible();
+  await expect(inspector.getByRole("button", { name: /^Correct/u })).toHaveCount(0);
+
+  await page.reload();
+
+  await expect(page.getByText(/Opened by Ines Duarte/u)).toBeVisible();
+
+  await page.getByRole("button", { name: "Stop it" }).click();
+
+  await expect(page.getByText("Ended")).toBeVisible();
+
+  await inspector.reload();
+
+  await expect(inspector.getByText("Carla M. Mendes")).toHaveCount(0);
+});
+
+/** Zoonk's own course on it, with every lesson written. */
+async function writeOurCourse(cardId: string): Promise<void> {
+  const { id: organizationId } = foundRow(
+    await db.query.organizations.findFirst({ where: { slug: "teams-zoonk" } }),
+  );
+
+  const [training] = await db
+    .insert(tables.teamsTrainings)
+    .values({ cardId, organizationId, state: "ready", title: cardId })
+    .onConflictDoNothing()
+    .returning();
+
+  if (training) {
+    const { id: courseId } = await courseFixture({ organizationId, visibility: "private" });
+
+    await db
+      .insert(tables.teamsEditions)
+      .values({
+        courseId,
+        language: "en",
+        organizationId,
+        readyAt: new Date(),
+        trainingId: training.id,
+      });
+  }
+}
+
+test("a law's course asks who gets it first, and then what it needs from the company", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await writeOurCourse("us-ai-at-work");
+  const address = await openOwnCompany({ baseURL, context });
+
+  await page.goto(`/c/${address}/required/law/us-ai-at-work`);
+  await page.getByRole("button", { name: "Give it to…" }).click();
+
+  const sheet = page.getByRole("dialog");
+
+  // Only whoever uses AI at work takes it, so nobody is picked for them.
+  await sheet.getByText("Everyone").click();
+  await page.getByRole("button", { name: "Next, 3 questions" }).click();
+
+  await expect(sheet.getByRole("heading", { name: "Who answers questions" })).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Carla Mendes" }).click();
+
+  await expect(sheet.getByRole("heading", { name: "Somebody else to ask" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Maya Torres" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Carla Mendes" })).toBeHidden();
+
+  await sheet.getByRole("button", { name: "Maya Torres" }).click();
+
+  // Nothing it has to write stands in the way: this can come when it has it.
+  await expect(sheet.getByRole("textbox", { name: "The AI tools" })).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Later" }).click();
+  await sheet.getByRole("button", { name: "Give it with a link for a group chat" }).click();
+
+  // The page behind it has no button to give it anymore, and the link is still there to copy.
+  await expect(page.getByText("0 of 2 people")).toBeVisible();
+  await expect(sheet.getByRole("textbox", { name: "Link" })).toHaveValue(/\/j\//u);
+});
+
+test("a company finds the laws of its place by what its people do, and says later which dates are its own", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+  const shops = "Violence in shops, New York";
+
+  await page.goto(`/c/${address}/required/laws`);
+
+  await expect(page.getByRole("heading", { name: "Training laws in New York" })).toBeVisible();
+  await expect(page.getByRole("link", { name: shops })).toBeHidden();
+
+  await page.getByRole("button", { name: "What do your people do?" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Shops" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByRole("heading", { name: "Shops" })).toBeVisible();
+
+  await page.getByRole("button", { name: `Add ${shops}` }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
+  await page.getByRole("link", { name: `${shops} ` }).click();
+  await page.getByRole("button", { name: "Which is yours?" }).click();
+
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "50 or more people in shops" })
+    .click();
+
+  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
+  await expect(page.getByText("every 2 years", { exact: true })).toBeHidden();
+
+  await page.reload();
+
+  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
+});

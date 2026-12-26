@@ -66,7 +66,7 @@
           {
             "name": "next/cache",
             "importNames": ["refresh"],
-            "message": "Use showChange from apps/sites/src/lib/dashboard/show-change.ts: refresh keeps what the browser prefetched, so a page that reads `use cache: private` goes on showing what it did before the press."
+            "message": "Use showChange from @zoonk/core/cache/show-change: refresh keeps what the browser prefetched, so a page that reads `use cache: private` goes on showing what it did before the press."
           }
         ]
       }
@@ -189,6 +189,7 @@
     "vitest/require-top-level-describe": "off",
     "vitest/valid-title": "off",
 
+    "zoonk/bar-decides-size": "error",
     "zoonk/buddy-in-ask": "error",
     "zoonk/caller-slot-wins": "error",
     "zoonk/disable-reason": "error",
@@ -202,6 +203,7 @@
     "zoonk/no-network-idle": "error",
     "zoonk/no-t-function-as-argument": "error",
     "zoonk/no-uncaught-transition-await": "error",
+    "zoonk/no-valueless-search-param": "error",
     "zoonk/no-wordmark": "error",
     "zoonk/no-page-top-spacing": "error",
     "zoonk/no-plus-badge": "error",
@@ -212,12 +214,16 @@
     "zoonk/one-glyph-button": "error",
     "zoonk/one-question-action-bar": "error",
     "zoonk/one-stage": "error",
+    "zoonk/row-draws-chevron": "error",
     "zoonk/shortcut-keys": "error",
     "zoonk/static-failure-operation": "error",
     "unicorn/no-await-expression-member": "off",
     "zoonk/ordered-sort": "error",
     "zoonk/padding-around-multiline-statements": "error",
     "zoonk/tailwind-canonical-classes": "error",
+    "zoonk/contract-rows": "error",
+    "zoonk/teams-doors": "error",
+    "zoonk/teams-matching": "error",
     "zoonk/unchecked-action-input": "error",
     "zoonk/unique-sibling-keys": "error"
   },
@@ -228,6 +234,7 @@
         "apps/brands/src/**",
         "apps/main/src/**",
         "apps/sites/src/**",
+        "apps/teams/src/**",
         "packages/learner-web/src/**"
       ],
       "rules": { "zoonk/app-link": "error" }
@@ -277,6 +284,58 @@
                 "name": "next/navigation",
                 "importNames": ["notFound"],
                 "message": "Draw a missing page with NotFoundPage and getNotFoundMetadata from @zoonk/learner-web/components/errors/not-found-page. An app keeps no not-found.tsx under [lang], since Next ships it in every page under it, so a bare notFound() draws Next's unstyled 404."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/teams/src/app/*/*/c/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/font/google",
+                "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+              },
+              {
+                "name": "next/font/local",
+                "message": "Use FONT_VARIABLES from @zoonk/ui/fonts: it preloads only the text face's Latin subset, and a loader elsewhere preloads its own files on every page that imports it."
+              },
+              {
+                "name": "next-intl",
+                "importNames": ["useLocale"],
+                "allowTypeImports": true,
+                "message": "Use useAppLocale from @zoonk/learn/_utils/locale for routing and content. next-intl's locale is for formatting."
+              },
+              {
+                "name": "lucide-react",
+                "importNames": ["LucideSend", "Send", "SendIcon"],
+                "message": "Use SendIcon from @zoonk/ui/components/send-icon: it centers Lucide's paper plane, which sits half a unit low in its box."
+              },
+              {
+                "name": "next-intl/server",
+                "importNames": ["getLocale"],
+                "allowTypeImports": true,
+                "message": "Use getAppLocale from @zoonk/learner-web/i18n/locale for routing and content. next-intl's locale is for formatting."
+              },
+              {
+                "name": "@sentry/nextjs",
+                "importNames": ["captureException", "captureMessage"],
+                "message": "Report a failure with reportFailure from @zoonk/utils/logger: it opens one Sentry issue per operation and key, in the browser and on the server."
+              },
+              {
+                "name": "next/cache",
+                "importNames": ["refresh"],
+                "message": "Use showChange from @zoonk/core/cache/show-change: refresh keeps what the browser prefetched, so a page that reads `use cache: private` goes on showing what it did before the press."
+              },
+              {
+                "name": "next/navigation",
+                "importNames": ["notFound"],
+                "message": "Use missing from @/lib/ready-or-missing: it asks whoever's session ended to log in, where notFound says the page doesn't exist."
               }
             ]
           }
@@ -381,6 +440,7 @@
     {
       "files": [
         "apps/brands/src/components/home-*.tsx",
+        "apps/teams/src/components/**/*.tsx",
         "apps/main/src/components/brands/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx"
@@ -513,7 +573,8 @@
         "packages/editor/**/*.tsx",
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
-        "apps/brands/**/*.tsx"
+        "apps/brands/**/*.tsx",
+        "apps/teams/**/*.tsx"
       ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
@@ -526,6 +587,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -541,6 +603,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -558,6 +621,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
@@ -570,12 +634,196 @@
     },
     { "files": ["packages/core/src/**"], "rules": { "zoonk/visible-mistakes": "error" } },
     {
+      "files": ["apps/teams/src/**", "packages/core/src/practice/**", "packages/core/src/teams/**"],
+      "rules": { "zoonk/no-own-zoonk-in-teams": "error" }
+    },
+    {
+      "files": [
+        "packages/core/src/practice/_utils/claim-free-practice.ts",
+        "packages/core/src/practice/close-left-practice.ts",
+        "packages/core/src/practice/forget-old-practice.ts",
+        "packages/core/src/practice/join-colleague.ts",
+        "packages/core/src/practice/team-topics.ts",
+        "packages/core/src/practice/test-situation.ts",
+        "packages/core/src/teams/access/find-company.ts",
+        "packages/core/src/teams/access/history.ts",
+        "packages/core/src/teams/access/still-here.ts",
+        "packages/core/src/teams/access/teams-actor.ts",
+        "packages/core/src/teams/access/teams-editor.ts",
+        "packages/core/src/teams/ai/count-teams.ts",
+        "packages/core/src/teams/company/first-language.ts",
+        "packages/core/src/teams/company/my-companies.ts",
+        "packages/core/src/teams/company/open-company.ts",
+        "packages/core/src/teams/documents/changed-document.ts",
+        "packages/core/src/teams/documents/link-picked-documents.ts",
+        "packages/core/src/teams/giving/give-and-tell.ts",
+        "packages/core/src/teams/giving/give-out.ts",
+        "packages/core/src/teams/giving/give-what-waited.ts",
+        "packages/core/src/teams/is-alone.ts",
+        "packages/core/src/teams/joining/_utils/add-lot.ts",
+        "packages/core/src/teams/joining/_utils/enter-invited.ts",
+        "packages/core/src/teams/joining/_utils/find-by-domain.ts",
+        "packages/core/src/teams/joining/_utils/find-month-now.ts",
+        "packages/core/src/teams/joining/_utils/join-days.ts",
+        "packages/core/src/teams/joining/_utils/join-entries.ts",
+        "packages/core/src/teams/joining/_utils/open-mine.ts",
+        "packages/core/src/teams/joining/_utils/people-who-answer.ts",
+        "packages/core/src/teams/joining/_utils/invite-new-email.ts",
+        "packages/core/src/teams/joining/_utils/tell-who-answers.ts",
+        "packages/core/src/teams/joining/_utils/remove-people.ts",
+        "packages/core/src/teams/joining/_utils/undo-lot.ts",
+        "packages/core/src/teams/joining/_utils/was-told.ts",
+        "packages/core/src/teams/joining/ask-to-join.ts",
+        "packages/core/src/teams/cover/find-covers.ts",
+        "packages/core/src/teams/cover/list-accounts.ts",
+        "packages/core/src/teams/joining/find-door.ts",
+        "packages/core/src/teams/joining/forget-old-lists.ts",
+        "packages/core/src/teams/joining/invitation.ts",
+        "packages/core/src/teams/joining/let-in.ts",
+        "packages/core/src/teams/joining/move-people.ts",
+        "packages/core/src/teams/languages/language-pair.ts",
+        "packages/core/src/teams/languages/write-language.ts",
+        "packages/core/src/teams/languages/write-words.ts",
+        "packages/core/src/teams/lessons/_utils/own-part.ts",
+        "packages/core/src/teams/lessons/finish-lesson.ts",
+        "packages/core/src/teams/lessons/go-on-without.ts",
+        "packages/core/src/teams/lessons/read-needs.ts",
+        "packages/core/src/teams/leaving/see-left.ts",
+        "packages/core/src/teams/messages/message-facts.ts",
+        "packages/core/src/teams/messages/owe-message.ts",
+        "packages/core/src/teams/messages/send-messages.ts",
+        "packages/core/src/teams/money/_utils/ai-ceiling.ts",
+        "packages/core/src/teams/money/_utils/opened-by.ts",
+        "packages/core/src/teams/money/_utils/teams-bill-settings.ts",
+        "packages/core/src/teams/data/copy-for-person.ts",
+        "packages/core/src/teams/data/delete-company.ts",
+        "packages/core/src/teams/notes/find-notes.ts",
+        "packages/core/src/teams/notes/send-question.ts",
+        "packages/core/src/teams/path/_utils/path-givings.ts",
+        "packages/core/src/teams/path/change-path.ts",
+        "packages/core/src/teams/path/for-new-people.ts",
+        "packages/core/src/teams/path/give-path.ts",
+        "packages/core/src/teams/path/month-messages.ts",
+        "packages/core/src/teams/path/my-month.ts",
+        "packages/core/src/teams/path/see-first-month.ts",
+        "packages/core/src/teams/path/see-paths.ts",
+        "packages/core/src/teams/people/_utils/hand-over.ts",
+        "packages/core/src/teams/people/_utils/lock-company.ts",
+        "packages/core/src/teams/people/_utils/owners.ts",
+        "packages/core/src/teams/people/_utils/present-names.ts",
+        "packages/core/src/teams/people/away.ts",
+        "packages/core/src/teams/people/_utils/read-hand-over.ts",
+        "packages/core/src/teams/people/_utils/read-today.ts",
+        "packages/core/src/teams/people/become-owner.ts",
+        "packages/core/src/teams/people/end-passed-days.ts",
+        "packages/core/src/teams/people/forget-who-left.ts",
+        "packages/core/src/teams/people/keep-owned.ts",
+        "packages/core/src/teams/people/leave-with-account.ts",
+        "packages/core/src/teams/people/list-who-left.ts",
+        "packages/core/src/teams/people/see-who-left.ts",
+        "packages/core/src/teams/people/name-accounts.ts",
+        "packages/core/src/teams/people/stays.ts",
+        "packages/core/src/teams/people/take-out.ts",
+        "packages/core/src/teams/people/what-they-held.ts",
+        "packages/core/src/teams/proof/_utils/outside-proof.ts",
+        "packages/core/src/teams/proof/correct-proof.ts",
+        "packages/core/src/teams/proof/delete-records.ts",
+        "packages/core/src/teams/proof/inspector.ts",
+        "packages/core/src/teams/proof/undo-past-training.ts",
+        "packages/core/src/teams/proof/read-certificate.ts",
+        "packages/core/src/teams/proof/sent-certificates.ts",
+        "packages/core/src/teams/proposals/apply-part.ts",
+        "packages/core/src/teams/proposals/approve-proposal.ts",
+        "packages/core/src/teams/proposals/close-proposal.ts",
+        "packages/core/src/teams/proposals/find-proposal.ts",
+        "packages/core/src/teams/proposals/propose.ts",
+        "packages/core/src/teams/proposals/ready-new-course.ts",
+        "packages/core/src/teams/required/_utils/read-whats-left.ts",
+        "packages/core/src/teams/company/house-words.ts",
+        "packages/core/src/teams/required/change-law-course.ts",
+        "packages/core/src/teams/required/finish-mine.ts",
+        "packages/core/src/teams/required/keep-our-trainings.ts",
+        "packages/core/src/teams/required/our-trainings.ts",
+        "packages/core/src/teams/required/_utils/follow-law.ts",
+        "packages/core/src/teams/required/pick-laws-again.ts",
+        "packages/core/src/teams/required/questions.ts",
+        "packages/core/src/teams/required/read-excuse.ts",
+        "packages/core/src/teams/required/read-sheets.ts",
+        "packages/core/src/teams/results/make-topics.ts",
+        "packages/core/src/teams/seed/write-company.ts",
+        "packages/core/src/teams/settings/own-notice.ts",
+        "packages/core/src/teams/staff/open-teams-company.ts",
+        "packages/core/src/teams/staff/teams-customers-db.ts",
+        "packages/core/src/teams/today/company-day.ts",
+        "packages/core/src/teams/try/bring-visit.ts",
+        "packages/core/src/teams/try/our-lessons.ts",
+        "packages/core/src/teams/try/try-lesson.ts",
+        "packages/core/src/teams/trainings/answer-question.ts",
+        "packages/core/src/teams/trainings/brief.ts",
+        "packages/core/src/teams/trainings/course-test.ts",
+        "packages/core/src/teams/trainings/course-training.ts",
+        "packages/core/src/teams/trainings/create-training.ts",
+        "packages/core/src/teams/trainings/get-edition.ts",
+        "packages/core/src/teams/trainings/lock-training.ts",
+        "packages/core/src/teams/trainings/note-course-change.ts",
+        "packages/core/src/teams/trainings/points/give-rules.ts",
+        "packages/core/src/teams/trainings/points/place-points.ts",
+        "packages/core/src/teams/trainings/points/point-pages.ts",
+        "packages/core/src/teams/trainings/points/read-points.ts",
+        "packages/core/src/teams/trainings/policy-document.ts",
+        "packages/core/src/teams/trainings/publish-waiting-lessons.ts",
+        "packages/core/src/teams/trainings/put-away.ts",
+        "packages/core/src/teams/trainings/sort-need.ts",
+        "packages/core/src/teams/trainings/team-lesson-brief.ts",
+        "packages/core/src/teams/trainings/tested-lessons.ts",
+        "packages/core/src/teams/trainings/training-need.ts",
+        "packages/core/src/teams/trainings/whats-left.ts",
+        "packages/core/src/teams/work/_utils/lock-people.ts",
+        "packages/core/src/teams/work/_utils/may-give.ts",
+        "packages/core/src/teams/work/_utils/open-works.ts",
+        "packages/core/src/teams/work/_utils/write-proof.ts",
+        "packages/core/src/teams/work/count-earlier.ts",
+        "packages/core/src/teams/work/finish-waiting.ts",
+        "packages/core/src/teams/work/finish-work.ts",
+        "packages/core/src/teams/work/give-missing.ts",
+        "packages/core/src/teams/writing/claim-free-course.ts",
+        "packages/core/src/teams/writing/course-work.ts",
+        "packages/core/src/teams/writing/settle-editions.ts",
+        "packages/core/src/teams/writing/write-anew.ts",
+        "packages/db/src/anonymous-records.ts",
+        "packages/db/src/teams-tables.ts"
+      ],
+      "rules": { "zoonk/teams-doors": "off" }
+    },
+    {
+      "files": [
+        "packages/core/src/contracts/**",
+        "packages/core/src/teams/seed/**",
+        "packages/db/src/**"
+      ],
+      "rules": { "zoonk/contract-rows": "off" }
+    },
+    {
+      "files": [
+        "packages/core/src/brands/billing/**",
+        "packages/core/src/companies/**",
+        "packages/core/src/contracts/**",
+        "packages/core/src/teams/**"
+      ],
+      "rules": { "zoonk/whole-order": "error" }
+    },
+    {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
       "rules": {
+        "zoonk/contract-rows": "off",
         "zoonk/no-workflow-ai-task": "off",
         "zoonk/no-custom-retry": "off",
+        "zoonk/no-own-zoonk-in-teams": "off",
         "zoonk/no-silent-catch": "off",
-        "zoonk/visible-mistakes": "off"
+        "zoonk/teams-doors": "off",
+        "zoonk/teams-matching": "off",
+        "zoonk/visible-mistakes": "off",
+        "zoonk/whole-order": "off"
       }
     },
     {
@@ -584,6 +832,7 @@
         "apps/api/src/**",
         "apps/cli/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/core/src/**",
@@ -598,6 +847,7 @@
       "files": [
         "apps/brands/**",
         "apps/main/**",
+        "apps/teams/**",
         "packages/editor/**",
         "packages/learner-web/**",
         "apps/api/**",
@@ -620,6 +870,7 @@
       "files": [
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",
@@ -670,6 +921,7 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/learn/src/**",
@@ -684,6 +936,7 @@
     {
       "files": [
         "apps/main/src/**",
+        "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**",
@@ -700,7 +953,7 @@
         "packages/ui/src/lib/held-press-script.ts",
         "packages/learn/src/speech/use-voice-recorder.ts",
         "packages/learn/src/speech/speech-player-provider.tsx",
-        "packages/learn/src/language/conversation/use-call-microphone.ts",
+        "packages/learn/src/live-call/use-call-microphone.ts",
         "packages/player/src/use-word-audio.ts",
         "packages/player/src/activities/_utils/activity-audio.ts",
         "packages/player/src/listening/microphone.ts",

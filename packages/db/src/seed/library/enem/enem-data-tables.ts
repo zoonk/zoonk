@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type TransactionClient, tables } from "../../../index";
 import { libraryIds } from "../library-ids";
 
@@ -108,7 +108,7 @@ export const censoLiteracyTable = {
   population: "Pessoas de 15 anos ou mais de idade",
   publication: "Censo Demográfico 2022",
   publisher: "IBGE",
-  sourceHash: createHash("sha256").update(artifactText).digest("hex"),
+  sourceHash: sha256(artifactText),
   sourceId,
   title: TITLE,
   unit: "%",

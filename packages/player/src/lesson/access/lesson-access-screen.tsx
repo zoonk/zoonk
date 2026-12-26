@@ -28,6 +28,21 @@ function PageLink({ children, ...props }: React.ComponentProps<"a">) {
 
 type ReachedLimit = Extract<LessonLimit, { status: "limitReached" }>;
 
+/** Once new lessons open, a gate offers to start the lesson; the server decides again. */
+function StartAgainButton() {
+  const t = useExtracted();
+  const { actions } = useLessonPlayer();
+
+  return (
+    <EnterButton onClick={actions.retryStart}>
+      {t({
+        description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
+        message: "Start",
+      })}
+    </EnterButton>
+  );
+}
+
 /** The free way on beside the gate's main action: the mistakes, which need no new lesson. */
 function PracticeMistakesLink() {
   const t = useExtracted();
@@ -98,21 +113,14 @@ function SubscribeGateScreen({ limit, total }: { limit: ReachedLimit; total: num
   const t = useExtracted();
   const { title = "" } = useLessonLimitWords(limit);
   const ready = useFreeLessonReady(limit);
-  const { actions } = useLessonPlayer();
   const { linkComponent: LinkComponent, routes, track } = useLessonPlayerConfig();
 
   useEffect(() => {
     track({ name: "Subscription Gate Shown" });
   }, [track]);
 
-  // Once the next free lesson opens, the gate offers to start it; the server decides again.
   const action = ready ? (
-    <EnterButton onClick={actions.retryStart}>
-      {t({
-        description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
-        message: "Start",
-      })}
-    </EnterButton>
+    <StartAgainButton />
   ) : (
     routes.upgrade && (
       <EnterLink href={routes.upgrade} link={LinkComponent}>
@@ -129,16 +137,23 @@ function SubscribeGateScreen({ limit, total }: { limit: ReachedLimit; total: num
 function SubscriberLimitReached({ limit }: { limit: ReachedLimit }) {
   const t = useExtracted();
   const { line = "", title = "" } = useLessonLimitWords(limit);
+  const ready = useFreeLessonReady(limit);
   const { linkComponent: LinkComponent, routes } = useLessonPlayerConfig();
 
   return (
     <AccessLayout
       actions={
-        <EnterLink href={routes.exit} link={LinkComponent}>
-          {t("Back")}
-        </EnterLink>
+        ready ? (
+          <StartAgainButton />
+        ) : (
+          <EnterLink href={routes.exit} link={LinkComponent}>
+            {t("Back")}
+          </EnterLink>
+        )
       }
-      description={`${t("You can still review and practice your mistakes.")} ${line}`}
+      description={
+        ready ? undefined : `${t("You can still review and practice your mistakes.")} ${line}`
+      }
       icon={<HourglassIcon aria-hidden="true" />}
       title={title}
     />
@@ -171,8 +186,14 @@ type LimitRefusal = Extract<LessonRunRefusal, { reason: "limitReached" }>;
 
 function LimitReached({ refusal }: { refusal: LimitRefusal }) {
   if ("period" in refusal) {
-    const { reason: _reason, total, ...limit } = refusal;
-    return <SubscribeGateScreen limit={{ ...limit, status: "limitReached" }} total={total} />;
+    const { reason: _reason, total, ...rolling } = refusal;
+    const limit: ReachedLimit = { ...rolling, status: "limitReached" };
+
+    return limit.tier === "plus" ? (
+      <SubscriberLimitReached limit={limit} />
+    ) : (
+      <SubscribeGateScreen limit={limit} total={total} />
+    );
   }
 
   const { reason: _reason, ...rest } = refusal;

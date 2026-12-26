@@ -3,7 +3,7 @@ import {
   getContentFormattingLocale,
   resolveContentCountry,
 } from "@zoonk/utils/content-place";
-import { getContentCurrency } from "@zoonk/utils/countries";
+import { getContentCurrency, getCountryName } from "@zoonk/utils/countries";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
 import { COUNTRY_PACKS, type CountryPack, MUSIC_NAMES, getRegister } from "./country-packs";
 import { getPromptVarietyName } from "./prompt-language";
@@ -88,7 +88,7 @@ function formatPackLines({
 
 /** Only what's known for sure of a country without a written pack: no rates, laws or names. */
 function formatDerivedLines({ country, locale }: { country: string; locale: SupportedLocale }) {
-  const place = getCountryName(country);
+  const place = toPromptCountry(country);
   const formattingLocale = getContentFormattingLocale({ country, language: locale });
   const money = formatMoneyLine({ country, formattingLocale });
 
@@ -113,7 +113,7 @@ function getWritingVariety({
   locale: SupportedLocale;
 }) {
   const name = country ? getPromptVarietyName({ language: locale, region: country }) : null;
-  return country && name ? { code: country, name, place: getCountryName(country) } : null;
+  return country && name ? { code: country, name, place: toPromptCountry(country) } : null;
 }
 
 /**
@@ -121,7 +121,7 @@ function getWritingVariety({
  * and never a rule that changes across borders, unless the subject itself is about one country.
  */
 function formatReadersLine(country: string): string {
-  const place = COUNTRY_PACKS[country]?.place ?? getCountryName(country);
+  const place = COUNTRY_PACKS[country]?.place ?? toPromptCountry(country);
 
   return `- Readers: learners in every country share this content, so ${place} gives its examples their money, names and places, never the rules it teaches. A rule that differs between countries (a law, regulation, tax, license, benefit, deadline or public body) is taught as what most countries' rules share, and the learner finds out how it works where they are. No question, worked example or answer depends on one country's rule, and a named law, agency, form or rate appears only in passing, labeled with its country. When the course's subject itself depends on a country (personal finance, taxes, a country's law, driving, its school system or national exams), it teaches the rules of ${place}`;
 }
@@ -205,6 +205,6 @@ export function formatMoneyContext(place: ContentPlace): string {
 }
 
 /** A country's name as prompts read it, in English like the rest of their inputs. */
-export function getCountryName(country: string): string {
-  return new Intl.DisplayNames(["en"], { type: "region" }).of(country) ?? country;
+export function toPromptCountry(country: string): string {
+  return getCountryName({ country, userLanguage: "en" });
 }

@@ -21,15 +21,20 @@ import { PREVIEW_LEARNER_ID } from "@zoonk/player/preview/preview-lesson";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { getPreparedTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-words";
+import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { createKeptReader, keepVisit, readKeptVisit } from "./kept-visit";
 
 export type CheckPreviewAnswer = (answer: PreviewAnswer) => Promise<PreviewCheck>;
 
 type PreviewProps = {
   check: CheckPreviewAnswer;
   exitHref: string;
+  /** Where people learn for work, the helper is a plain button and never the buddy. */
+  isHelp?: boolean;
+  isVisitor?: boolean;
   preview: LessonPreview;
   words: LessonTutorWords;
 };
@@ -89,14 +94,22 @@ function usePreviewAdapters({
 
 function usePreviewTutor({
   exitHref,
+  isHelp = false,
+  isVisitor = false,
   preview: { readyAnswers },
   words: { suggestions, walkThrough },
 }: PreviewProps): LessonTutorConfig {
   const t = useExtracted();
 
-  const notHere = t(
-    "Learners can ask anything about this screen. This preview only has the answers already written for it.",
-  );
+  const notHere = isVisitor
+    ? t({
+        description:
+          "In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.",
+        message: "With an account you can ask anything about this screen.",
+      })
+    : t(
+        "People can ask anything about this screen. This preview only has the answers already written for it.",
+      );
 
   return useMemo(
     () => ({
@@ -108,11 +121,12 @@ function usePreviewTutor({
 
         return (suggestion && ready?.[suggestion]) ?? notHere;
       }),
+      isHelp,
       navigation: { linkComponent: ReturnLink, loginHref: exitHref },
       prompts: { walkThrough },
       suggestions,
     }),
-    [exitHref, notHere, readyAnswers, suggestions, walkThrough],
+    [exitHref, isHelp, notHere, readyAnswers, suggestions, walkThrough],
   );
 }
 
@@ -132,21 +146,34 @@ function tellStory(story: React.ReactNode, soundsEnabled: boolean) {
   );
 }
 
-function PreviewVisit(props: PreviewProps) {
+function PreviewVisit(props: PreviewProps & { isKept: boolean }) {
   const t = useExtracted();
 
   const {
     check,
     exitHref,
+    isKept,
+    isVisitor = false,
     preview: { lesson },
   } = props;
 
-  const adapters = usePreviewAdapters({ check, lesson });
+  const kept = useMemo(() => (isKept ? readKeptVisit(lesson.id) : null), [isKept, lesson.id]);
+  const played = usePreviewAdapters({ check, lesson });
+
+  const adapters = useMemo(
+    () => (isVisitor ? keepVisit(played, lesson.id) : played),
+    [isVisitor, lesson.id, played],
+  );
+
   const tutor = usePreviewTutor(props);
 
-  const uncheckedReason = t(
-    "Learners’ answers get checked. This preview can’t check what someone writes or says.",
-  );
+  const uncheckedReason = isVisitor
+    ? t({
+        description:
+          "Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.",
+        message: "Compare it with this one",
+      })
+    : t("People’s answers get checked. This preview can’t check what someone writes or says.");
 
   const slots = useMemo(
     () => ({ completionProviders: tellStory, uncheckedReason }),
@@ -170,6 +197,8 @@ function PreviewVisit(props: PreviewProps) {
             adapters={adapters}
             lesson={lesson}
             linkComponent={ReturnLink}
+            place={kept?.place}
+            resume={kept?.answers}
             routes={routes}
             slots={slots}
             soundsEnabled
@@ -184,8 +213,16 @@ function PreviewVisit(props: PreviewProps) {
   );
 }
 
-/** Each time it's opened, the lesson starts over as it's live now. */
+/**
+ * Each time it's opened, the lesson starts over as it's live now, except for a visitor who began it in this tab. The
+ * server can't know that, so it's read once the page is in the browser.
+ */
 export function PreviewPlayer(props: PreviewProps) {
   const { bfcacheId } = useRouter();
-  return <PreviewVisit key={bfcacheId} {...props} />;
+  const { isVisitor = false, preview } = props;
+
+  const lessonId = isVisitor ? preview.lesson.id : null;
+  const readOnce = useMemo(() => createKeptReader(lessonId, bfcacheId), [bfcacheId, lessonId]);
+  const isKept = useBrowserValue(readOnce, () => false);
+  return <PreviewVisit key={`${bfcacheId}:${isKept}`} {...props} isKept={isKept} />;
 }

@@ -38,9 +38,9 @@ export function ProblemWordsList({
         {words.map(({ id, person, words: written }) => (
           <ListRowLink href={`/dashboard/people/${person.id}`} key={id}>
             <ListRowLeading>
-              <PersonAvatar person={person} size="default" />
+              <PersonAvatar person={person} />
             </ListRowLeading>
-            <ListRowContent className="py-2.5">
+            <ListRowContent>
               <ListRowTitle className="line-clamp-4 whitespace-pre-line">{written}</ListRowTitle>
               <ListRowDescription>{person.name}</ListRowDescription>
             </ListRowContent>

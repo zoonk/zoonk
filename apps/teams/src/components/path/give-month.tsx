@@ -1,0 +1,291 @@
+"use client";
+
+import { type GiveChoices } from "@/components/give/give-actions";
+import { GiveWho } from "@/components/give/give-who";
+import { type Draft } from "@/components/give/giving";
+import { PersonPicker } from "@/components/people/person-picker";
+import { useChange } from "@/components/use-change";
+import { givePathAction } from "@/lib/actions/path-actions";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import {
+  ListGroup,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { Button } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Input } from "@zoonk/ui/components/input";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { getFirstName } from "@zoonk/utils/first-name";
+import { UserIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import { usePathRefusals } from "./row-words";
+
+type Named = { id: string; name: string };
+/** `firstDay` is only of somebody who hasn't started. */
+type Newcomer = Named & { firstDay?: Date | null };
+type Who = Pick<Draft, "everyone" | "groupIds">;
+
+type Props = {
+  company: string;
+  onClose: () => void;
+  path: { id: string; title: string };
+  group?: Named;
+  person?: Newcomer;
+  today: Date;
+};
+
+function useGive({ company, onClose, path }: Pick<Props, "company" | "onClose" | "path">) {
+  const t = useExtracted();
+  const refusals = usePathRefusals();
+  const { change, pending } = useChange();
+
+  return {
+    give: (
+      to: Parameters<typeof givePathAction>[1] extends infer Sent
+        ? Sent extends { to: infer To }
+          ? To
+          : never
+        : never,
+    ) =>
+      change(() => givePathAction(company, { pathId: path.id, to }), {
+        onReady: () => {
+          showSuccessToast(
+            t({
+              description: "A toast: somebody gave a new person's first month.",
+              message: "It’s given",
+            }),
+          );
+
+          onClose();
+        },
+        refusals,
+      }),
+    pending,
+  };
+}
+
+function ForPerson({
+  onBack,
+  person,
+  today,
+  ...props
+}: Omit<Props, "group" | "person"> & { onBack?: () => void; person: Newcomer }) {
+  const t = useExtracted();
+  const id = useId();
+  const first = toIsoDay(today);
+  const [day, setDay] = useState(person.firstDay ? toIsoDay(person.firstDay) : first);
+  const { give, pending } = useGive(props);
+
+  return (
+    <>
+      <DrawerContent className="flex flex-col gap-6 pt-2">
+        <div className="flex items-center gap-3 text-sm font-medium">
+          <PersonAvatar person={person} size="default" />
+          {person.name}
+        </div>
+        <Field>
+          <FieldLabel htmlFor={id}>
+            {t({
+              description: "Label over the day somebody's first month starts.",
+              message: "It starts on",
+            })}
+          </FieldLabel>
+          <Input
+            className="w-44"
+            id={id}
+            min={first}
+            onChange={({ target }) => target.value && setDay(target.value)}
+            type="date"
+            value={day}
+          />
+        </Field>
+      </DrawerContent>
+      <DrawerFooter>
+        {onBack && (
+          <Button disabled={pending} onClick={onBack} size="lg" variant="outline">
+            {t("Back")}
+          </Button>
+        )}
+        <EnterButton
+          busy={pending}
+          onClick={() => give({ day, kind: "person", personId: person.id })}
+          size="lg"
+        >
+          {t({
+            description: "A button. Gives one person a first month. {name} is that person.",
+            message: "Give it to {name}",
+            values: { name: getFirstName(person.name) },
+          })}
+        </EnterButton>
+      </DrawerFooter>
+    </>
+  );
+}
+
+function ForGroup({
+  group,
+  ...props
+}: Omit<Props, "group" | "person" | "today"> & { group: Named }) {
+  const t = useExtracted();
+  const { give, pending } = useGive(props);
+
+  return (
+    <>
+      <DrawerContent className="pt-2">
+        <p>
+          {t({
+            description:
+              "In a sheet that gives a first month to a team. Nobody who is there already gets it. {name} is the team.",
+            message: "Whoever joins {name} from now on gets it, starting the day they join.",
+            values: { name: group.name },
+          })}
+        </p>
+      </DrawerContent>
+      <DrawerFooter>
+        <EnterButton
+          busy={pending}
+          onClick={() => give({ groupIds: [group.id], kind: "groups" })}
+          size="lg"
+        >
+          {t({
+            description: "A button. Gives a course to whoever joins later.",
+            message: "Give it to whoever joins",
+          })}
+        </EnterButton>
+      </DrawerFooter>
+    </>
+  );
+}
+
+function ForWhoeverJoins({
+  onPerson,
+  targets,
+  ...props
+}: Omit<Props, "group" | "person" | "today"> & {
+  onPerson: () => void;
+  targets: GiveChoices["targets"] | null;
+}) {
+  const t = useExtracted();
+  const [who, setWho] = useState<Who>({ everyone: false, groupIds: [] });
+  const { give, pending } = useGive(props);
+
+  return (
+    <>
+      <DrawerContent className="flex flex-col gap-6 pt-2">
+        <GiveWho
+          draft={who}
+          from={{}}
+          label={t({
+            description:
+              "Label over the teams whose new people get a first month, the day they join.",
+            message: "Whoever joins",
+          })}
+          onChange={(next) => setWho({ ...who, ...next })}
+          targets={targets}
+        />
+        <ListGroup>
+          <ListRowButton onClick={onPerson}>
+            <ListRowIcon>
+              <UserIcon aria-hidden="true" />
+            </ListRowIcon>
+            <ListRowContent>
+              <ListRowTitle>
+                {t({
+                  description: "Row: gives a first month to one person, from a day somebody picks.",
+                  message: "One person, from a day",
+                })}
+              </ListRowTitle>
+            </ListRowContent>
+          </ListRowButton>
+        </ListGroup>
+      </DrawerContent>
+      <DrawerFooter>
+        <EnterButton
+          busy={pending}
+          disabled={!who.everyone && who.groupIds.length === 0}
+          onClick={() =>
+            give(
+              who.everyone ? { kind: "everyone" } : { groupIds: [...who.groupIds], kind: "groups" },
+            )
+          }
+          size="lg"
+        >
+          {t({
+            description: "A button. Gives a course to whoever joins later.",
+            message: "Give it to whoever joins",
+          })}
+        </EnterButton>
+      </DrawerFooter>
+    </>
+  );
+}
+
+export function GiveMonthSheet({
+  group,
+  person,
+  targets,
+  today,
+  ...props
+}: Props & {
+  /** Null while they're read. */
+  targets: GiveChoices["targets"] | null;
+}) {
+  const t = useExtracted();
+  const [picked, setPicked] = useState<Named | null>(null);
+  const [isPicking, setIsPicking] = useState(false);
+  const one = person ?? picked;
+
+  if (isPicking) {
+    return (
+      <PersonPicker
+        busy={false}
+        company={props.company}
+        onClose={() => setIsPicking(false)}
+        onPick={(found) => {
+          setPicked(found);
+          setIsPicking(false);
+        }}
+        title={t({
+          description: "Title of a sheet that picks one person of a company by name.",
+          message: "Pick somebody",
+        })}
+      />
+    );
+  }
+
+  return (
+    <Drawer onOpenChange={(open) => !open && props.onClose()} open>
+      <DrawerPopup>
+        <SheetHeader>
+          <DrawerTitle>{props.path.title}</DrawerTitle>
+        </SheetHeader>
+        {one && (
+          <ForPerson
+            {...props}
+            onBack={person ? undefined : () => setPicked(null)}
+            person={one}
+            today={today}
+          />
+        )}
+        {group && <ForGroup {...props} group={group} />}
+        {!one && !group && (
+          <ForWhoeverJoins {...props} onPerson={() => setIsPicking(true)} targets={targets} />
+        )}
+      </DrawerPopup>
+    </Drawer>
+  );
+}

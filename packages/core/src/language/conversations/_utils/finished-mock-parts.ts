@@ -1,6 +1,6 @@
 import { SPEAKING_MOCK_CLOSING } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import { normalizeString } from "@zoonk/utils/string";
-import { type ConversationTurn } from "../conversation-contract";
+import { type ConversationTurn } from "../../../live-calls/conversation-turn-contract";
 
 export type MockPart = { label: string; lines: string[] };
 

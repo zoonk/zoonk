@@ -5,10 +5,10 @@ import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { type PageReading, pageReadingsSchema } from "../../library/sources/_utils/page-readings";
 import { SETUP_LIMITS, isInSetup } from "../_utils/setup";
-import { findBrandSubscription } from "../sites/subscription";
 import { isOwnWebsite } from "../websites/own-websites";
 import { countSources } from "./_utils/count-sources";
 import { listPaidDocuments } from "./_utils/paid-documents";
+import { isReadingCompany } from "./_utils/reading-companies";
 import { MAX_DOCUMENT_PAGES, isWebsite } from "./contract";
 
 export const NOTHING_UNREAD = { pagesRead: null, unreadPages: [] };
@@ -59,16 +59,13 @@ export async function startDocumentReading({
       }),
       archivedAt: { isNull: true },
       id: documentId,
-      organization: { brandSite: { removedAt: { isNull: true } } },
+      organization: { OR: [{ kind: "teams" }, { brandSite: { removedAt: { isNull: true } } }] },
     },
     with: {
       organization: { columns: { domain: true } },
       sources: { columns: {}, with: { source: { columns: { url: true } } } },
     },
   });
-
-  const subscription =
-    document && (await findBrandSubscription({ organizationId: document.organizationId }));
 
   const isSite = document !== undefined && isWebsite(document);
 
@@ -81,7 +78,8 @@ export async function startDocumentReading({
       ? SETUP_LIMITS.pages
       : 0;
 
-  const maxPages = subscription ? MAX_DOCUMENT_PAGES : setupPages;
+  const isPaying = document !== undefined && (await isReadingCompany(document.organizationId));
+  const maxPages = isPaying ? MAX_DOCUMENT_PAGES : setupPages;
 
   if (!document || (maxPages === 0 && !isSite)) {
     return null;
@@ -181,10 +179,10 @@ export async function finishDocumentReading({
   documentId: string;
   outcome: ReadingOutcome;
   runId: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const now = new Date();
 
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const owned =
       (
         await tx
@@ -194,7 +192,7 @@ export async function finishDocumentReading({
       ).rowCount ?? 0;
 
     if (owned === 0) {
-      return;
+      return false;
     }
 
     if (outcome.status === "read" && outcome.gone.length > 0) {
@@ -206,7 +204,7 @@ export async function finishDocumentReading({
     }
 
     if (outcome.status === "waiting") {
-      return;
+      return true;
     }
 
     const { kept, origin } = foundRow(
@@ -229,6 +227,8 @@ export async function finishDocumentReading({
         .where(eq(tables.brandDocuments.id, documentId))
         .returning({ id: tables.brandDocuments.id }),
     );
+
+    return true;
   });
 }
 

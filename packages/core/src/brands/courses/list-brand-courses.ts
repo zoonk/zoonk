@@ -1,7 +1,7 @@
 import "server-only";
 import { db, sql } from "@zoonk/db";
+import { getCompanyReader } from "../../companies/get-company-reader";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getBrandReader } from "../_utils/brand-reader";
 import { LIST_PAGE_SIZE, countPages, getPageOffset, toListPage } from "../_utils/list-page";
 
 export type ListedCourse = {
@@ -28,7 +28,7 @@ export async function listBrandCourses({
 > {
   "use cache: private";
 
-  const reader = await getBrandReader(organizationId);
+  const reader = await getCompanyReader(organizationId);
 
   if (reader.status !== "ready") {
     return reader;

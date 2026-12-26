@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type CreateLessonQuestionInput, type LessonQuestionContextInput } from "../contract";
 
 const REQUEST_FINGERPRINT_VERSION = 1;
@@ -73,5 +73,5 @@ export function getLessonQuestionRequestFingerprint(
     ...("mistakeId" in input.context && input.context.mistakeId ? [input.context.mistakeId] : []),
   ];
 
-  return createHash("sha256").update(JSON.stringify(normalizedRequest)).digest("hex");
+  return sha256(JSON.stringify(normalizedRequest));
 }

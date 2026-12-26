@@ -350,3 +350,27 @@ export function writeSheetSources({
   writeList({ text, to });
   return found;
 }
+
+/** A public site's sheet, at `at` under the app's `src`, and what writes the list it imports. */
+export function createSiteSheet({ app, at }: { app: string; at: string }) {
+  const source = join(app, "src");
+  const full = join(source, "app/utilities.css");
+  const sheet = join(source, `${at}.css`);
+  const siteSheetList = join(source, `${at}.sources.css`);
+
+  return {
+    siteSheetList,
+    writeSiteSheetSources: ({ everything = false }: { everything?: boolean } = {}) => {
+      const found = writeSheetSources({
+        app: join(source, "app"),
+        everything,
+        full,
+        scans: join(source, "app/sources.css"),
+        sheet,
+        to: siteSheetList,
+      });
+
+      return { ...found, full, sheet };
+    },
+  };
+}

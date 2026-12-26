@@ -3,7 +3,6 @@
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { TimerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterLink } from "../_components/enter-button";
 import { ListRowIconLink } from "../_components/list-group";
 import { type MockEntryHrefs, getMockEntryTarget } from "./mock-entry-target";
@@ -57,9 +56,5 @@ export function MockEntryButton({
     return null;
   }
 
-  return (
-    <EnterLink className={DETAIL_PRIMARY_CLASS} href={target.href} size="lg">
-      {label(target.resume)}
-    </EnterLink>
-  );
+  return <EnterLink href={target.href}>{label(target.resume)}</EnterLink>;
 }

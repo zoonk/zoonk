@@ -1,5 +1,5 @@
-import { createGeminiLiveSession } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
-import { createGptLiveSession } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+import { createGeminiLiveSession } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
+import { createGptLiveSession } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { vi } from "vitest";
 
 /** What the character was told in each call that started, in order, whichever model is the default. */

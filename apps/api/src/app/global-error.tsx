@@ -1,13 +1,10 @@
 "use client";
 
-import { reportError } from "@zoonk/core/analytics/sentry-browser";
+import { useReportError } from "@zoonk/core/analytics/use-report-error";
 import NextError from "next/error";
-import { useEffect } from "react";
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
-  useEffect(() => {
-    reportError(error);
-  }, [error]);
+  useReportError(error);
 
   return (
     <html lang="en">

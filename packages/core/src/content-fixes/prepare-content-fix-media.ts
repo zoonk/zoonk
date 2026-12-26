@@ -1,4 +1,5 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 import { toIconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
@@ -41,6 +42,7 @@ export async function listPendingFixMedia(fixId: string): Promise<ContentFixMedi
   );
 }
 
+/** Whether the change has it. One withdrawn meanwhile takes nothing. */
 export async function recordFixMedia({
   fixId,
   key,
@@ -51,23 +53,24 @@ export async function recordFixMedia({
   key: string;
   problems?: string[];
   result: ProducedContentFixMedia | "failed";
-}): Promise<void> {
-  await db.transaction(async (tx) => {
+}): Promise<boolean> {
+  return db.transaction(async (tx) => {
     const [fix] = (
-      await tx.execute<{ media: unknown }>(sql`
-      SELECT media FROM content_fixes WHERE id = ${fixId}::uuid
-        AND status = 'proposed' AND voice_owed_at IS NOT NULL FOR UPDATE`)
+      await tx.execute<{ isOwed: boolean; media: unknown }>(sql`
+      SELECT media, voice_owed_at IS NOT NULL AS "isOwed" FROM content_fixes
+        WHERE id = ${fixId}::uuid AND status = 'proposed' FOR UPDATE`)
     ).rows;
 
     if (!fix) {
-      return;
+      return false;
     }
 
     const media = readContentFixMedia(fix.media);
     const item = media.find(({ need }) => need.key === key);
 
-    if (!item || item.result !== null) {
-      return;
+    // Saved again after its answer was lost, it's there already.
+    if (!fix.isOwed || !item || item.result !== null) {
+      return result !== "failed" && isDeepStrictEqual(item?.result, result);
     }
 
     if (result !== "failed" && (result.key !== key || result.kind !== item.need.kind)) {
@@ -90,6 +93,8 @@ export async function recordFixMedia({
         .where(eq(tables.contentFixes.id, fixId))
         .returning({ id: tables.contentFixes.id }),
     );
+
+    return true;
   });
 }
 
@@ -147,7 +152,7 @@ async function findSavedFixClipUrl({ fixId, key }: { fixId: string; key: string 
 
 /**
  * Internal workflow bridge: saves a voiced clip on the fix. A clip the fix no longer takes is
- * deleted; a replay of a save that already went through finds its own clip and keeps it.
+ * deleted; a replay of a save that already went through finds its own clip and keeps it. Whether it's kept.
  */
 export async function saveFixClip({
   candidate,
@@ -157,7 +162,7 @@ export async function saveFixClip({
   candidate: ClipCandidate;
   fixId: string;
   need: ClipNeed;
-}): Promise<void> {
+}): Promise<boolean> {
   const { generatedAt, model, promptVersion, runId } = candidate.provenance;
 
   await recordFixMedia({
@@ -171,9 +176,12 @@ export async function saveFixClip({
     },
   });
 
-  if ((await findSavedFixClipUrl({ fixId, key: need.key })) !== candidate.url) {
-    await deleteStoredFile({ url: candidate.url });
+  if ((await findSavedFixClipUrl({ fixId, key: need.key })) === candidate.url) {
+    return true;
   }
+
+  await deleteStoredFile({ url: candidate.url });
+  return false;
 }
 
 function iconRunId({ fixId, key }: { fixId: string; key: string }): string {

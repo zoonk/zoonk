@@ -147,28 +147,40 @@ function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined
 type DemoLessonProps = {
   answered: boolean | "selected";
   back: string;
+  isHelp?: boolean;
   language: string;
   lesson: DemoLessonStory;
   tutor: DemoLessonTutor;
 };
 
 /** The buddy beside the lesson, as a learner has it, answering its suggestions from the story. */
-function useDemoTutor({ answers, suggestions }: DemoLessonTutor): LessonTutorConfig {
+function useDemoTutor(
+  { answers, suggestions }: DemoLessonTutor,
+  isHelp: boolean,
+): LessonTutorConfig {
   return useMemo(
     () => ({
-      buddy: DEMO_BUDDY,
+      buddy: isHelp ? null : DEMO_BUDDY,
       canAsk: true,
       connection: getExampleTutorConnection(answers),
+      isHelp,
       navigation: { linkComponent: Link, loginHref: "/start", subscriptionHref: "/pricing" },
       suggestions,
       suggestionsOnly: true,
     }),
-    [answers, suggestions],
+    [answers, isHelp, suggestions],
   );
 }
 
-function DemoLessonPlayer({ answered, back, language, lesson, tutor }: DemoLessonProps) {
-  const lessonTutor = useDemoTutor(tutor);
+function DemoLessonPlayer({
+  answered,
+  back,
+  isHelp = false,
+  language,
+  lesson,
+  tutor,
+}: DemoLessonProps) {
+  const lessonTutor = useDemoTutor(tutor, isHelp);
 
   const playable = useMemo(
     (): PlayableLibraryLesson => ({

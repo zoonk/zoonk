@@ -4,18 +4,12 @@ import {
   type Announcements,
   DndContext,
   type DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
   type ScreenReaderInstructions,
-  TouchSensor,
   closestCenter,
-  useSensor,
-  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
-  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -29,9 +23,8 @@ import {
   type SortableRow,
   SortableRows,
 } from "./sortable-list";
-
-const POINTER_DISTANCE = 5;
-const TOUCH_DELAY_MS = 200;
+import { useDragSensors } from "./use-drag-sensors";
+import { useDragWords } from "./use-drag-words";
 
 function useSortableAnnouncements(items: readonly SortableItem[]): {
   announcements: Announcements;
@@ -39,6 +32,7 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
 } {
   const t = useExtracted();
   const spoken = useSpokenText();
+  const { cancelled, instructions } = useDragWords();
 
   const labelOf = (id: string | number) =>
     spoken.inline(items.find((item) => item.id === String(id))?.label ?? "");
@@ -47,8 +41,7 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
 
   return {
     announcements: {
-      onDragCancel: ({ active }) =>
-        t("Stopped moving {item}. It stays where it was.", { item: labelOf(active.id) }),
+      onDragCancel: ({ active }) => cancelled(labelOf(active.id)),
       onDragEnd: ({ active, over }) =>
         t("{item} dropped at position {position}.", {
           item: labelOf(active.id),
@@ -65,11 +58,7 @@ function useSortableAnnouncements(items: readonly SortableItem[]): {
           position: String(positionOf(active.id)),
         }),
     },
-    instructions: {
-      draggable: t(
-        "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel.",
-      ),
-    },
+    instructions,
   };
 }
 
@@ -103,13 +92,7 @@ export function DraggableList({ onReorder, ...props }: SortableListProps) {
   const dndId = useId();
   const { announcements, instructions } = useSortableAnnouncements(items);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: TOUCH_DELAY_MS, tolerance: POINTER_DISTANCE },
-    }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const sensors = useDragSensors();
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     const ids = items.map((item) => item.id);

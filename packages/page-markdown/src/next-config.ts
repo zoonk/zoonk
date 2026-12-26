@@ -73,6 +73,7 @@ function getPageAddresses({
   const { file, oneLanguage, variantOf } = first;
   // A file we wrote is one page's, and its own address names no page.
   const kept = variantOf ?? (file ? first.path : "/:page");
+  const isHome = kept === "/";
   const pattern = `/:page(${pages.map(({ path }) => path.slice(1)).join("|")})`;
 
   return getPrefixes(site.locales).map(({ canonical, folder, page }) => {
@@ -80,7 +81,7 @@ function getPageAddresses({
     const written = `/${MARKDOWN_FOLDER}${oneLanguage ? getPrefixes(site.locales)[0]?.folder : folder}/:page.md`;
 
     return {
-      canonical: `${language}${kept}`,
+      canonical: isHome ? language || "/" : `${language}${kept}`,
       file: file ?? written,
       markdown: `${page}${pattern}.md`,
       page: `${page}${pattern}`,

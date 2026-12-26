@@ -13,7 +13,7 @@ import { toSiteResult } from "../sessions/_utils/site-results";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getLearnerSession } from "../users/get-session";
-import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
+import { loadCompletionSteps, tallyCompletion } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
 import { isOwnExplanation } from "./_utils/lesson-rows";
 import { findCountedGoals, findLessonRun, toSittings } from "./_utils/lesson-runs";
@@ -30,7 +30,6 @@ import { sumBrainPower } from "./_utils/site-study";
 import { readDeferredStepIds } from "./_utils/unchecked-answers";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
 import { type LibraryLessonCompletion } from "./contract";
-import { tallyLessonRun } from "./lesson-run";
 import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
 export type LibraryLessonCompletionOutcome =
@@ -159,25 +158,6 @@ async function prepareCompletion({
   return completionSteps
     ? { completionSteps, lesson, sittings, skippedWritingStepIds, status: "ready" as const }
     : { status: "invalid" as const };
-}
-
-function tallyCompletion({
-  attempts,
-  completedStepIds,
-  completionSteps,
-}: {
-  attempts: Awaited<ReturnType<typeof loadLessonAttempts>>;
-  completedStepIds: ReadonlySet<string>;
-  completionSteps: NonNullable<Awaited<ReturnType<typeof loadCompletionSteps>>>;
-}) {
-  const optionalStepIds = findOptionalStepIds({ answers: attempts, completionSteps });
-
-  return tallyLessonRun({
-    attempts,
-    completedStepIds,
-    optionalStepIds,
-    steps: completionSteps.steps,
-  });
 }
 
 /** Requires all answerable screens completed or a valid skip; late numbered-picture screens are optional. Retries return the saved outcome without recounting. */
