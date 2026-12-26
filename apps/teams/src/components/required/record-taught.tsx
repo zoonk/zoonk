@@ -1,6 +1,6 @@
 "use client";
 
-import { type LawGroup, PickLawGroup } from "@/components/give/pick-law-group";
+import { type LawGroup, PickLawGroups } from "@/components/give/pick-law-group";
 import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
 import { recordTaughtAction } from "@/lib/actions/proof-actions";
@@ -108,7 +108,7 @@ export function RecordTaught({
   const router = useRouter();
   const { change, pending } = useChange();
   const [taught, setTaught] = useState({ at: "", by: "", day: today });
-  const [lawGroup, setLawGroup] = useState(lawGroups[0]?.id);
+  const [pickedGroups, setPickedGroups] = useState(lawGroups.slice(0, 1).map(({ id }) => id));
   const [added, setAdded] = useState<readonly Person[]>([]);
   const [here, setHere] = useState<ReadonlySet<string>>(new Set());
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -134,7 +134,7 @@ export function RecordTaught({
           at: at.trim(),
           by: by.trim(),
           day,
-          lawGroup,
+          lawGroups: lawGroups.length > 1 ? pickedGroups : [],
           personIds: [...ids],
           sheet: photo?.url,
           trainingId,
@@ -195,7 +195,7 @@ export function RecordTaught({
         today={today}
         value={taught}
       />
-      <PickLawGroup groups={lawGroups} onPick={({ id }) => setLawGroup(id)} picked={lawGroup} />
+      <PickLawGroups groups={lawGroups} onPick={setPickedGroups} picked={pickedGroups} />
       <WhoWasThere
         company={company}
         groups={groups}
@@ -220,7 +220,13 @@ export function RecordTaught({
         <BottomBarActions>
           <EnterButton
             busy={pending}
-            disabled={there.length === 0 || !at.trim() || !by.trim() || !day}
+            disabled={
+              (lawGroups.length > 0 && pickedGroups.length === 0) ||
+              there.length === 0 ||
+              !at.trim() ||
+              !by.trim() ||
+              !day
+            }
             onClick={record}
           >
             {t({

@@ -43,6 +43,7 @@ const PROOF_COLUMNS: readonly [string, (proof: Proof) => string | null | undefin
   ["name", ({ name }) => name],
   ["number", ({ number }) => number],
   ["title", ({ title }) => title],
+  ["trained_as", ({ trainedAs }) => trainedAs?.en],
   ["version", ({ trainingVersion }) => trainingVersion?.toString()],
   ["language", ({ language }) => language],
   ["started", ({ startedOn }) => startedOn],

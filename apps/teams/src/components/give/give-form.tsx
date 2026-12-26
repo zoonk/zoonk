@@ -207,7 +207,7 @@ export function GiveForm({
         <PickLawGroup
           groups={law?.groups}
           onPick={(group) => update(toGroup({ draft, from, group, minutes, thing, today }))}
-          picked={draft.lawGroup}
+          picked={draft.lawGroup ? [draft.lawGroup] : []}
         />
         <GiveTo
           draft={draft}

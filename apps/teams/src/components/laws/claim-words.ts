@@ -7,10 +7,13 @@ import {
   type Said,
 } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useConditionWords } from "./law-words";
 
 const MINUTES_PER_HOUR = 60;
+const ANY_YEAR = 2025;
 
 type Limit = Said<LawGroup["first"]>["limits"][number];
 type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
@@ -85,7 +88,8 @@ function useFirst(): (clause: Said<LawGroup["first"]>) => string {
   return ({ countedFrom, limits: [first, second] }) => {
     const from = countedFrom === "firstDay" ? "firstDay" : "newRole";
 
-    if (!first) {
+    // Counted from anything else, the law's own words say it whole.
+    if (!first || countedFrom === "event") {
       return "";
     }
 
@@ -167,15 +171,36 @@ function useLasts(): (clause: Said<LawGroup["lasts"]>) => string {
   };
 }
 
+/** The first and the last day of a law's own year. */
+function useWindow(): (opens: string) => { first: string; last: string } {
+  const locale = useAppLocale();
+  const dayOf = (isoDate: string) => formatIsoDate({ isoDate, locale, today: isoDate });
+
+  return (opens) => {
+    const first = `${ANY_YEAR}-${opens}`;
+    return { first: dayOf(first), last: dayOf(toIsoDay(addDays(new Date(first), -1))) };
+  };
+}
+
 function useAgain(): (clause: Said<LawGroup["again"]>) => string {
   const t = useExtracted();
   const every = useEvery();
+  const windowOf = useWindow();
 
-  return ({ months, monthsAtFirst }) => {
+  return ({ months, monthsAtFirst, windowOpens }) => {
     if (months === "companySets") {
       return t({
         description: "How often a training comes around, where a law leaves it to the company.",
         message: "As often as you decide",
+      });
+    }
+
+    if (windowOpens) {
+      return t({
+        description:
+          "How often a training comes around, when a law's own twelve months start on one day for everybody: “every year, between July 1 and June 30”.",
+        message: "{often}, between {first} and {last}",
+        values: { often: every(months), ...windowOf(windowOpens) },
       });
     }
 
@@ -200,6 +225,10 @@ function useKept(): (clause: Said<LawCard["proof"]["keepFor"]>) => string {
   const yearsOf = useYears();
 
   return ({ after, days, years }) => {
+    if (after === "event") {
+      return "";
+    }
+
     const time = [
       years > 0 && yearsOf(years),
       days && t("{count, plural, one {# day} other {# days}}", { count: days }),

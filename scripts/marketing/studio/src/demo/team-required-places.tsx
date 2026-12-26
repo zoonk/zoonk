@@ -28,7 +28,7 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
     throw new Error(`No law card ${cardId}`);
   }
 
-  const { everyMonths, often } = getClock(card, { place });
+  const { everyMonths, monthsAtFirst, often } = getClock(card, { place });
 
   return {
     row: {
@@ -41,6 +41,7 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       id: cardId,
       isOrdered: card.basis === "law",
       isWaiting: false,
+      monthsAtFirst,
       often: "says" as const,
       taught: getWayTaught(card, { place }),
     },
@@ -56,6 +57,7 @@ function toReady(card: string): ListProps["laws"][number] {
     isOrdered: false,
     isUnsure: false,
     missing: [],
+    monthsAtFirst: null,
     often: "companysChoice",
     startsOn: null,
     taught: "here",

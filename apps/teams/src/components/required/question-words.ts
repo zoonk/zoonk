@@ -1,5 +1,5 @@
 import { type CompanyFact } from "@zoonk/core/requirements/requirement-contract";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 
 type Asked = { detail?: string; question: string };
 
@@ -14,15 +14,10 @@ function useAmericanQuestions() {
       }),
     },
     coveredByCcpa: {
-      detail: t({
-        description: "Under a question on whether California's privacy law covers a company.",
-        message:
-          "It covers you when you do business there and make over 28 million dollars a year, buy, sell or share the data of 100,000 people or homes there, or get half of your money or more from selling or sharing it.",
-      }),
       question: t({
         description:
-          "A question to a company in the United States, about California's privacy law.",
-        message: "Are you under California’s privacy law, the CCPA?",
+          "A question to a company in the United States, whichever its state, about California's privacy law.",
+        message: "Do you do business in California, and does its privacy law, the CCPA, cover you?",
       }),
     },
     followsSafetyProgram: {
@@ -211,4 +206,35 @@ function useOtherQuestions() {
 
 export function useFactQuestions(): Record<CompanyFact, Asked> {
   return { ...useAmericanQuestions(), ...useOtherQuestions() };
+}
+
+/** Under a question about an amount a law moves every so often, as it is today. */
+export function useAmountDetail(): (asked: {
+  amount?: number | null;
+  fact: CompanyFact;
+}) => string {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  return (asked) => {
+    const { amount, fact } = asked;
+
+    if (!amount || fact !== "coveredByCcpa") {
+      return "";
+    }
+
+    return t({
+      description:
+        "Under a question on whether California's privacy law covers a company. Each of the three is enough. {amount} is in dollars, such as $26,625,000, and changes every two years.",
+      message:
+        "Any one is enough: over {amount} in sales last year, the data of 100,000 people or homes there bought, sold or shared in a year, or half of your money or more from selling or sharing data.",
+      values: {
+        amount: format.number(amount, {
+          currency: "USD",
+          maximumFractionDigits: 0,
+          style: "currency",
+        }),
+      },
+    });
+  };
 }
