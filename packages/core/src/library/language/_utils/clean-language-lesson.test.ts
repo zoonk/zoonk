@@ -54,6 +54,8 @@ describe(cleanLanguageLesson, () => {
         summary: [
           "“Is that right?” — pergunte se você entendeu.",
           "'It's next to the bank' — diga que fica ao lado do banco.",
+          "`Is that right?` — pergunte se você entendeu.",
+          "“Could you…?” — mesmo entre amigos — soa educado.",
           "“Actually” corrige: em “Monday—actually, Tuesday”, o dia é terça.",
         ],
       }),
@@ -65,6 +67,8 @@ describe(cleanLanguageLesson, () => {
     expect(summary).toStrictEqual([
       "“Is that right?”: pergunte se você entendeu.",
       "'It's next to the bank': diga que fica ao lado do banco.",
+      "`Is that right?`: pergunte se você entendeu.",
+      "“Could you…?” — mesmo entre amigos — soa educado.",
       "“Actually” corrige: em “Monday—actually, Tuesday”, o dia é terça.",
     ]);
   });

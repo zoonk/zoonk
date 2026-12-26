@@ -312,7 +312,7 @@ export function cleanLanguageActivities(
   };
 }
 
-const RECAP_PHRASE_DASH = /^(?<phrase>["'“‘„«「『][^—]*["'”’“»」』])\s*—+\s*/u;
+const RECAP_PHRASE_DASH = /^(?<phrase>["'`“‘„«»「『][^—]*["'`”’“»«」』])\s*—\s*(?=[^—]*$)/u;
 
 /**
  * A recap line is a quoted phrase and what it means, so a dash between them becomes a colon. The
