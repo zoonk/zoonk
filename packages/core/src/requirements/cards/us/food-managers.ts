@@ -26,8 +26,8 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       ],
       id: "exam",
       who: {
-        en: "New York City itself, or a certifier your state accepts",
-        es: "La propia ciudad de Nueva York, o una entidad que tu estado acepta",
+        en: "The health department itself, or a certifier it accepts",
+        es: "El propio departamento de salud, o una entidad que este acepta",
       },
       words: {
         en: "An exam on food safety that the place accepts",

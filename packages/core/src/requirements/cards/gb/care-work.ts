@@ -38,13 +38,17 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       words: { en: "What each person’s job needs" },
     },
     {
+      alsoIn: [
+        {
+          places: [NORTHERN_IRELAND],
+          words: { en: "In Northern Ireland, training is one way to prevent it" },
+        },
+      ],
       by: "lesson",
       for: { places: [ENGLAND, NORTHERN_IRELAND] },
       from: [SAFEGUARDING, homes("14(4)"), atHome("15(9)")],
       id: "safeguarding",
-      words: {
-        en: "Noticing abuse, and who to tell. In Northern Ireland, training is one way to prevent it",
-      },
+      words: { en: "Noticing abuse, and who to tell" },
     },
     {
       by: "person",
@@ -63,12 +67,13 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       words: { en: "Giving medicines, for whoever does, checked again from time to time" },
     },
     {
+      alsoIn: [{ places: [ENGLAND], words: { en: "In England, in care at home too" } }],
       by: "person",
       for: { places: [ENGLAND, NORTHERN_IRELAND] },
       from: [cqc("First aid"), homes("14(2)(d)")],
       id: "first-aid",
       who: { en: "A first aid school" },
-      words: { en: "First aid, in care homes. In England, in care at home too" },
+      words: { en: "First aid, in care homes" },
     },
     {
       by: "person",
@@ -281,7 +286,7 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       },
       { words: { en: "Care homes and care at home" } },
     ],
-    words: { en: "Whoever gives care. None names one course for everybody." },
+    words: { en: "Whoever gives care. The law doesn’t name one course for everybody." },
   },
   work: ["careForPeople", "children", "healthCare"],
 });
