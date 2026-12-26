@@ -103,6 +103,8 @@ function toLimitFailure(limit: AllowanceLimit | null): CourseStartFailure | null
 
 /** The picked chapter and the course from there, by the few names the page shows and its totals. */
 async function loadStartChapter({ chapterId, courseId }: { chapterId: string; courseId: string }) {
+  "use cache: private";
+
   const chapters = await listLibraryCourseChapters({ courseId });
   const at = chapters.findIndex((item) => item.id === chapterId && item.lessonCount > 0);
   const chapter = chapters[at];
@@ -125,15 +127,7 @@ async function loadStartChapter({ chapterId, courseId }: { chapterId: string; co
 }
 
 /** Kept for the browser so the page opens from its prefetch; starting checks both learner facts again. */
-async function loadCourseStart({
-  chapterId,
-  courseId,
-  language,
-}: {
-  chapterId: string | null;
-  courseId: string;
-  language: string;
-}) {
+async function loadCourseStart(courseId: string, language: string) {
   "use cache: private";
 
   const session = await getLearnerSession();
@@ -165,8 +159,6 @@ async function loadCourseStart({
     : null;
 
   return {
-    chapter:
-      chapterId && start?.kind === "same" ? await loadStartChapter({ chapterId, courseId }) : null,
     course,
     existing,
     hasAccount: Boolean(session && !session.user.isAnonymous),
@@ -217,8 +209,9 @@ async function CourseStartContent({ params, searchParams }: Props) {
   const t = await getExtracted();
   const [{ courseId, lang }, query] = await Promise.all([params, searchParams]);
 
-  const { chapter, course, existing, hasAccount, hasSession, limit, start } = await loadCourseStart(
-    { chapterId: readParam(query[CHAPTER_PARAM]), courseId, language: lang },
+  const { course, existing, hasAccount, hasSession, limit, start } = await loadCourseStart(
+    courseId,
+    lang,
   );
 
   if (!course || !start) {
@@ -240,8 +233,10 @@ async function CourseStartContent({ params, searchParams }: Props) {
     redirect({ href: getCourseStartHref({ courseId: start.edition.id }), locale: lang });
   }
 
+  const chapterId = start.kind === "same" ? readParam(query[CHAPTER_PARAM]) : null;
+
   const screen: CourseStartViewProps["screen"] = {
-    chapter,
+    chapter: chapterId ? await loadStartChapter({ chapterId, courseId }) : null,
     course: {
       id: course.id,
       instrument: course.instrument,
