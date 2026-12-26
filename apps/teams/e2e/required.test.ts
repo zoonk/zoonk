@@ -206,7 +206,11 @@ test("a company finds the laws of its place by what its people do, and says late
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
   await page.getByRole("link", { name: `${shops} ` }).click();
   await page.getByRole("button", { name: "Which is yours?" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "50 or more people in shops" }).click();
+
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "50 or more people in shops" })
+    .click();
 
   await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
   await expect(page.getByText("every 2 years", { exact: true })).toBeHidden();
