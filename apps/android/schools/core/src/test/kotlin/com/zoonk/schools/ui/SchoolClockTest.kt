@@ -22,12 +22,14 @@ class SchoolClockTest {
     }
 
     @Test
-    fun noonAndMidnightAreTwelveOnATwelveHourClock() {
-        fun shown(time: String) = LocalTime.parse(time).onTwelveHours().toString()
+    fun aMorningAndAnEveningClassNeverShowTheSameHour() {
+        fun shown(time: String) =
+            formatClockTime(LocalTime.parse(time), Locale.US, is24Hour = false).replace(Regex("\\p{Z}"), " ")
 
-        assertEquals("09:30", shown("09:30"))
+        assertEquals("7:30", shown("07:30"))
         assertEquals("12:00", shown("12:00"))
-        assertEquals("01:30", shown("13:30"))
-        assertEquals("12:05", shown("00:05"))
+        assertEquals("1:30", shown("13:30"))
+        assertEquals("7:30 PM", shown("19:30"))
+        assertEquals("19:30", formatClockTime(LocalTime.parse("19:30"), Locale.US, is24Hour = true))
     }
 }

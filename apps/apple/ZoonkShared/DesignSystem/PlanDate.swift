@@ -132,9 +132,12 @@ enum PlanDate {
     ).withFullSpaces
   }
 
-  /// An hour of a timetable, such as "9:30": they all fall in one day, so none says AM or PM.
+  /// An hour of a timetable, such as "9:30". From 7:00 to 18:59 no two hours look alike, so AM and PM go;
+  /// an evening class keeps them.
   static func clockTime(minutes: Int) -> String {
-    Date(timeIntervalSince1970: Double(minutes) * 60).formatted(
+    guard (7..<19).contains(minutes / 60) else { return timeOfDay(minutes: minutes) }
+
+    return Date(timeIntervalSince1970: Double(minutes) * 60).formatted(
       Date.FormatStyle(locale: .appLanguage, timeZone: .gmt)
         .hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits))
   }

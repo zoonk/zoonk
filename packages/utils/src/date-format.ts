@@ -127,21 +127,24 @@ export function formatIsoDate({
   return getDateFormatter(locale, getIsoDateOptions(date)).format(isoDateToUtc(date.isoDate));
 }
 
+/** Node and browsers disagree on the space around a range's dash or before PM, and React won't hydrate over it. */
+const THIN_SPACES = /[\u2009\u202F]/gu;
+
 /**
- * A school's or an exam's own clock ("13:30") as the language writes it, without AM or PM: a timetable's
- * hours all fall in one day.
+ * A timetable's hour ("13:30") as the language writes it. From 7:00 to 18:59 no two hours look alike, so
+ * AM and PM go; an evening class keeps them.
  */
 export function formatClockTime({ locale, time }: { locale: string; time: string }): string {
+  const isDaytime = time >= "07:00" && time < "19:00";
+
   return getDateFormatter(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
     .formatToParts(new Date(`1970-01-01T${time}:00Z`))
-    .filter(({ type }) => type !== "dayPeriod")
+    .filter(({ type }) => type !== "dayPeriod" || !isDaytime)
     .map(({ value }) => value)
     .join("")
+    .replaceAll(THIN_SPACES, " ")
     .trim();
 }
-
-/** Node and browsers disagree on the space around a range's dash, and React won't hydrate over it. */
-const THIN_SPACES = /[\u2009\u202F]/gu;
 
 export function formatIsoDateRange({
   locale,
