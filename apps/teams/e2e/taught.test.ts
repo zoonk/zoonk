@@ -64,13 +64,16 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   await expect(theirs.getByText(`Nothing from ${company} today`)).toBeVisible();
 });
 
+/** One word to a browser, and wider than a phone. */
+const ADDRESS = "www.nyc.gov/html/cchr/html/home/home.shtml/what-to-lift-and-what-to-leave";
+
 test("a class that still has to be signed says so, with a message for whoever was there", async ({
   baseURL,
   browser,
   context,
   page,
 }) => {
-  const { company, group, trainingId, worker } = await openClass({
+  const { company, group, phone, trainingId, worker } = await openClass({
     baseURL,
     browser,
     lead: context,
@@ -84,7 +87,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
 
   await db
     .insert(tables.teamsTexts)
-    .values({ ...rules, organizationId, words: "Two people for anything over 50 pounds." });
+    .values({ ...rules, organizationId, words: `Two people over 50 pounds: ${ADDRESS}` });
 
   await db
     .update(tables.teamsTrainings)
@@ -108,4 +111,19 @@ test("a class that still has to be signed says so, with a message for whoever wa
   await page.goto(`/c/${company}/required/${trainingId}`);
 
   await expect(page.getByText("Signature left")).toBeVisible();
+
+  const { id: workId } = foundRow(await db.query.teamsWorks.findFirst({ where: { trainingId } }));
+  const theirs = await phone.newPage();
+  await theirs.setViewportSize({ height: 740, width: 360 });
+  await theirs.goto(`/c/${company}/finish/${workId}`);
+  await theirs.getByRole("button", { name: "Got it" }).click();
+
+  await expect(theirs.getByRole("button", { name: "I read it and I sign" })).toBeVisible();
+
+  // A phone draws a page as wide as its widest word, and the button goes past the edge with it.
+  const past = await theirs.evaluate(
+    () => document.documentElement.scrollWidth - globalThis.innerWidth,
+  );
+
+  expect(past).toBeLessThanOrEqual(0);
 });

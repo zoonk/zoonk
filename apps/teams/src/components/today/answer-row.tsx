@@ -75,8 +75,12 @@ export function AnswerRow({ answer, company }: { answer: Answer; company: string
             <DrawerTitle>{title}</DrawerTitle>
           </SheetHeader>
           <DrawerContent className="flex flex-col gap-3 pt-2">
-            {asked && <p className="text-muted-foreground text-sm whitespace-pre-line">{asked}</p>}
-            <p className="whitespace-pre-line">{words}</p>
+            {asked && (
+              <p className="text-muted-foreground text-sm wrap-anywhere whitespace-pre-line">
+                {asked}
+              </p>
+            )}
+            <p className="wrap-anywhere whitespace-pre-line">{words}</p>
           </DrawerContent>
           <DrawerFooter>
             <EnterButton

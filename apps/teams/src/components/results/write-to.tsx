@@ -230,7 +230,7 @@ function Message({
               <PencilIcon aria-hidden="true" />
             </Button>
           )}
-          <p className="text-sm leading-6 whitespace-pre-line">{words}</p>
+          <p className="min-w-0 text-sm leading-6 wrap-anywhere whitespace-pre-line">{words}</p>
         </div>
       )}
     </NowCard>

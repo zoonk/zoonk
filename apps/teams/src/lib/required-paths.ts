@@ -85,6 +85,9 @@ export function getLawLessonPath({
   return `${getReadyLawPath(company, cardId)}/lessons/${place}`;
 }
 
+/** Where a law's page has the press that writes the company's words in another language. */
+export const OTHER_LANGUAGES_ID = "other-languages";
+
 export function getFinishPath(company: string, workId: string): string {
   return getCompanyPath(company, `/finish/${workId}`);
 }

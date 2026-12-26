@@ -243,7 +243,9 @@ function SaidRows({ said }: Pick<SeenProgress, "said">) {
         <li key={words}>
           <ListRow>
             <ListRowContent>
-              <ListRowTitle className="font-normal whitespace-pre-line">{words}</ListRowTitle>
+              <ListRowTitle className="font-normal wrap-anywhere whitespace-pre-line">
+                {words}
+              </ListRowTitle>
             </ListRowContent>
           </ListRow>
         </li>
