@@ -93,10 +93,8 @@ export function getChargedDays({
     };
   }
 
-  const card = cards.find(({ id }) => id === subscriptionId);
-  // The week a failed payment gives can end after the plan did, and then nothing closed that day.
-  const until = card?.endsAt ? earliest(card.endsAt, now) : now;
   // A card has the day it ended on, which may be past its last month, and one bought that day starts on the next.
+  const card = cards.find(({ id }) => id === subscriptionId);
   const from = card?.startsOn ? latest(month.from, card.startsOn) : month.from;
   const next = findNextMonth(card, period);
 
@@ -109,7 +107,7 @@ export function getChargedDays({
   return {
     ...leaveOut(
       { from, to },
-      listClosedDays(card?.brandPeriods ?? [], { month: { from, to }, now: until, toDay }),
+      listClosedDays(card?.brandPeriods ?? [], { month: { from, to }, now, toDay }),
     ),
     closedAt: findClosing(closings, card?.startedAt ?? null),
     isLast: false,

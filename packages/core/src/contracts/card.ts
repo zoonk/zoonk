@@ -84,6 +84,16 @@ function findLastDay(card: StoredCard, closedAt: Date | null, toDay: ToDay): Dat
   return end && toDay(new Date(end.getTime() - JUST_BEFORE_MS));
 }
 
+/** The week a failed payment gives can end after its plan did, and then it closes nothing. */
+const dropLaterPauses = (
+  { brandPeriods }: StoredCard,
+  endsAt: Date | null,
+): StoredCard["brandPeriods"] =>
+  brandPeriods.map(({ pauses, ...month }) => ({
+    ...month,
+    pauses: pauses.filter((moment) => !endsAt || moment <= endsAt),
+  }));
+
 /** One bought after another plan ended, on a day that one still has, has the days after it. */
 function findFirstDay(
   { startedAt }: StoredCard,
@@ -183,10 +193,12 @@ function describeCard(
   const lastDay = findLastDay(card, closedAt, toDay);
   const taken = hasNone ? addDays(bought ?? toDay(now), -1) : findTaken(bought, others);
   const stopsOn = findEarliest(lastDay, taken);
+  const endsAt = findEarliest(getEnd(card), closedAt);
 
   return {
     ...card,
-    endsAt: findEarliest(getEnd(card), closedAt),
+    brandPeriods: dropLaterPauses(card, endsAt),
+    endsAt,
     isOver: (stopsOn !== null && stopsOn < toDay(now)) || (closedAt !== null && closedAt <= now),
     isTaken: stopsOn !== null && (ownDay === null || stopsOn < ownDay),
     lastDay,
