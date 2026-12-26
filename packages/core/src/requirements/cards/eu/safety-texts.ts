@@ -9,6 +9,8 @@ export const SAFETY_DIRECTIVE: OfficialText = {
     "art. 10(1)(b)": "the measures taken pursuant to Article 8 (2).",
     "art. 12(1)":
       "The employer shall ensure that each worker receives adequate safety and health training, in particular in the form of information and instructions specific to his workstation or job: … on recruitment … in the event of a transfer or a change of job … in the event of the introduction of new work equipment or a change in equipment … in the event of the introduction of any new technology. … adapted to take account of new or changed risks … repeated periodically if necessary.",
+    "art. 12(3)":
+      "Workers' representatives with a specific role in protecting the safety and health of workers shall be entitled to appropriate training.",
     "art. 12(4)":
       "may not be at the workers' expense or at that of the workers' representatives. … must take place during working hours.",
     "art. 13(2)(d)":
@@ -111,6 +113,7 @@ export const EQUIPMENT_DIRECTIVE: OfficialText = {
     "article 2(a)": "any machine, apparatus, tool or installation used at work",
     "article 9(a)":
       "workers given the task of using work equipment receive adequate training, including training on any risks which such use may entail",
+    "article 9(b)": "workers referred to in Article 6(b) receive adequate specific training.",
   },
   id: "work-equipment-directive",
   name: "Directive 2009/104",
@@ -121,6 +124,8 @@ export const EQUIPMENT_DIRECTIVE: OfficialText = {
 
 export const PROTECTION_DIRECTIVE: OfficialText = {
   articles: {
+    "article 2(2)(a)":
+      "ordinary working clothes and uniforms not specifically designed to protect the safety and health of the worker",
     "article 4(7)":
       "The employer shall first inform the worker of the risks against which the wearing of the personal protective equipment protects him.",
     "article 4(8)":

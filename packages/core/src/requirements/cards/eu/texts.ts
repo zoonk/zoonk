@@ -23,7 +23,7 @@ export const AI_ACT: OfficialText = {
     "art. 26(2)":
       "Deployers shall assign human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support.",
     "art. 26(4) and (5)":
-      "to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system. … Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers",
+      "to the extent the deployer exercises control over the input data, that deployer shall ensure that input data is relevant and sufficiently representative in view of the intended purpose of the high-risk AI system. … Deployers shall monitor the operation of the high-risk AI system on the basis of the instructions for use and, where relevant, inform providers … they shall, without undue delay, inform the provider or distributor and the relevant market surveillance authority, and shall suspend the use of that system.",
     "art. 26(7)":
       "Before putting into service or using a high-risk AI system at the workplace, deployers who are employers shall inform workers’ representatives and the affected workers that they will be subject to the use of the high-risk AI system.",
     "art. 3(4)":
@@ -33,7 +33,7 @@ export const AI_ACT: OfficialText = {
     "art. 4(1)":
       "Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf, taking into account their technical knowledge, experience, education and training and the context the AI systems are to be used in, and considering the persons or groups of persons on whom the AI systems are to be used. This obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual.",
     "art. 5(1)":
-      "The following AI practices shall be prohibited: … generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts … without that person’s freely-given, specific, informed, unambiguous and explicit consent … to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons",
+      "The following AI practices shall be prohibited: … generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts, or of an identifiable natural person engaged in sexually explicit activities, without that person’s freely-given, specific, informed, unambiguous and explicit consent … to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons",
     "art. 5(1)(f)":
       "to infer emotions of a natural person in the areas of workplace and education institutions, except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons",
     "art. 50(4) and (5)":
@@ -47,7 +47,7 @@ export const AI_ACT: OfficialText = {
     "art. 99(1)":
       "Member States shall lay down the rules on penalties and other enforcement measures, which may also include administrative fines, warnings and non-monetary measures, applicable to any infringement of this Regulation by operators",
     "art. 99(4) and (6)":
-      "shall be subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher: … obligations of deployers pursuant to Article 26 … In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount referred to in paragraphs 3, 4 and 5, whichever thereof is lower.",
+      "shall be subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher: … obligations of deployers pursuant to Article 26 … In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount referred to in paragraphs 3, 4 and 5, whichever thereof is lower. … In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower.",
   },
   id: "ai-act",
   name: "AI Act",
@@ -168,7 +168,7 @@ export const NIS_2: OfficialText = {
       "supply chain security, including security-related aspects concerning the relationships between each entity and its direct suppliers or service providers … entities take into account the vulnerabilities specific to each direct supplier and service provider",
     "art. 21(2)(g)": "basic cyber hygiene practices and cybersecurity training",
     "art. 23(1), (3) and (4)":
-      "notify, without undue delay, its CSIRT or, where applicable, its competent authority … An incident shall be considered to be significant if … without undue delay and in any event within 24 hours of becoming aware of the significant incident, an early warning … within 72 hours of becoming aware of the significant incident, an incident notification … a final report not later than one month after the submission of the incident notification",
+      "notify, without undue delay, its CSIRT or, where applicable, its competent authority … An incident shall be considered to be significant if … without undue delay and in any event within 24 hours of becoming aware of the significant incident, an early warning … within 72 hours of becoming aware of the significant incident, an incident notification … a final report not later than one month after the submission of the incident notification … a trust service provider shall, with regard to significant incidents that have an impact on the provision of its trust services, notify the CSIRT or, where applicable, the competent authority, without undue delay and in any event within 24 hours",
     "art. 3(1) and (2)":
       "the following entities shall be considered to be essential entities … which do not qualify as essential entities pursuant to paragraph 1 of this Article shall be considered to be important entities.",
     "art. 32(5)(b)":
@@ -219,6 +219,8 @@ export const WHISTLEBLOWER_DIRECTIVE: OfficialText = {
       "they had reasonable grounds to believe that the information on breaches reported was true at the time of reporting … information on breaches may be reported through the internal reporting channels … prohibit any form of retaliation against persons referred to in Article 4",
     "art. 8(1) to (3)":
       "establish channels and procedures for internal reporting and for follow-up … shall enable the entity's workers to report information on breaches. … Paragraph 1 shall apply to legal entities in the private sector with 50 or more workers.",
+    "art. 8(4)":
+      "The threshold laid down in paragraph 3 shall not apply to the entities falling within the scope of Union acts referred to in Parts I.B and II of the Annex.",
   },
   id: "whistleblower-directive",
   name: "Directive 2019/1937",
@@ -237,6 +239,8 @@ export const FOOD_REGULATION: OfficialText = {
       "that those responsible for the development and maintenance of the procedure referred to in Article 5(1) of this Regulation or for the operation of relevant guides have received adequate training in the application of the HACCP principles",
     "article 5(1)":
       "Food business operators shall put in place, implement and maintain a permanent procedure or procedures based on the HACCP principles.",
+    "article 5(3)":
+      "Paragraph 1 shall apply only to food business operators carrying out any stage of production, processing and distribution of food after primary production",
   },
   id: "food-regulation",
   name: "Regulation 852/2004",

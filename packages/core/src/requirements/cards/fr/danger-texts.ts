@@ -4,6 +4,19 @@ const READ_ON = "2026-12-26";
 
 const PLACE = { country: "FR" };
 
+export const FRANCE_PROTECTION_PAGE: OfficialText = {
+  articles: {
+    "R4323-105":
+      "L'employeur élabore une consigne d'utilisation reprenant de manière compréhensible les informations mentionnées aux 1° et 2° de l'article R. 4323-104. Il tient cette consigne à la disposition des membres du comité social et économique",
+  },
+  id: "france-protection-page",
+  name: "Code du travail, R4323-105",
+  place: PLACE,
+  readOn: READ_ON,
+  title: "Code du travail, article R4323-105",
+  url: "https://code.travail.gouv.fr/code-du-travail/r4323-105",
+};
+
 export const FRANCE_PROTECTION_FACTS: OfficialText = {
   articles: {
     "R4323-104":
@@ -46,7 +59,7 @@ export const FRANCE_CHEMICALS: OfficialText = {
 export const FRANCE_CHEMICALS_NOTICE: OfficialText = {
   articles: {
     "R4412-39":
-      "L'employeur établit une notice, dénommée notice de poste, pour chaque poste de travail ou situation de travail exposant les travailleurs à des agents chimiques dangereux.",
+      "L'employeur établit une notice, dénommée notice de poste, pour chaque poste de travail ou situation de travail exposant les travailleurs à des agents chimiques dangereux. Cette notice, actualisée en tant que de besoin",
   },
   id: "france-chemicals-notice",
   name: "Code du travail, R4412-39",
@@ -85,7 +98,7 @@ export const FRANCE_INFECTIONS_CONTENT: OfficialText = {
 export const FRANCE_INFECTIONS: OfficialText = {
   articles: {
     "R4425-7":
-      "La formation à la sécurité est dispensée avant que les travailleurs n'exercent une activité impliquant un contact avec des agents biologiques. … Elle est répétée régulièrement et est adaptée à l'évolution des risques ainsi que lors de la modification significative des procédés de travail.",
+      "La formation à la sécurité est dispensée avant que les travailleurs n'exercent une activité impliquant un contact avec des agents biologiques. Elle est répétée régulièrement et est adaptée à l'évolution des risques ainsi que lors de la modification significative des procédés de travail.",
   },
   id: "france-biological-agents",
   name: "Code du travail, R4425-7",
