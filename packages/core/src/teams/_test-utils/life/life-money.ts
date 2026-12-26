@@ -78,13 +78,10 @@ function getCeiling(life: Life, { kind, works }: Asked): { isMet: boolean; isMet
   };
 }
 
-/** Its own limit comes first, since that one it can raise. What died gives its part back before anything is refused. */
+/** Its own limit comes first, since that one it can raise. What died gives its part back before that. */
 export function mayBegin(life: Life, kind: Kind): "full" | "held" | "paused" {
+  buryDead(life);
   const asked = { kind, works: [...life.works.values()] };
-
-  if (isFull(life, asked) || getCeiling(life, asked).isMet) {
-    buryDead(life);
-  }
 
   if (isFull(life, asked)) {
     return "full";

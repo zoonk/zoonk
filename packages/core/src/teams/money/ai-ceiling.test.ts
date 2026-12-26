@@ -151,6 +151,26 @@ describe("a company whose card never paid", () => {
     });
   });
 
+  it("counts what a run that died had cost before it starts anything else", async () => {
+    const { organizationId } = await payingTeam();
+
+    const held = await db.transaction((tx) =>
+      holdForCompany(tx, { id: randomUUID(), organizationId, started: true, what: "newLesson" }),
+    );
+
+    const { holdId } = held.status === "held" ? held : { holdId: "" };
+    await savePaidCall({ holdId, row: toCall({ costUsd: 101, failed: false }) });
+
+    await db
+      .update(tables.brandHolds)
+      .set({ createdAt: new Date(Date.now() - 2 * MS_PER_DAY) })
+      .where(eq(tables.brandHolds.id, holdId));
+
+    await expect(chat(organizationId, { started: true })).resolves.toStrictEqual({
+      status: "paused",
+    });
+  });
+
   it("grows with who came in, up to $500", async () => {
     const company = await payingTeam();
     const { organizationId } = company;

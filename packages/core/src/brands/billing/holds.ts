@@ -1,7 +1,6 @@
 import "server-only";
 import {
   type BrandHold,
-  type BrandPeriod,
   type TransactionClient,
   db,
   eq,
@@ -82,22 +81,6 @@ function findStop({ micros, ...room }: Asked): "full" | "paused" | null {
 function findLastStop({ micros, ...room }: Asked): "paused" | null {
   const left = getCeilingRoom(room, { last: true });
   return left !== null && left < BigInt(micros) ? "paused" : null;
-}
-
-/** What's set aside is read under the bill's lock. What died gives its part back before anything is refused for it. */
-async function readRoom(
-  tx: TransactionClient,
-  { now, ...asked }: Pick<Asked, "micros" | "terms"> & { now: Date; period: BrandPeriod },
-): Promise<Asked> {
-  const { organizationId } = asked.period;
-  const room = { ...asked, held: await listHeld(tx, [organizationId]) };
-
-  if (!findStop(room)) {
-    return room;
-  }
-
-  await releaseStaleHolds(tx, { now, organizationId });
-  return { ...room, held: await listHeld(tx, [organizationId]) };
 }
 
 type HoldInput = {
@@ -209,17 +192,17 @@ export async function placeHolds(
   }
 
   const period = await openPeriod(tx, { now, organizationId });
-  const terms = await readTermsToHold(tx, organizationId);
 
   if (!period) {
     return { status: "unpaid" };
   }
 
+  // First, so what died gives its part back and what it cost is ours in the same sums.
+  await releaseStaleHolds(tx, { now, organizationId });
+  const terms = await readTermsToHold(tx, organizationId);
+  const held = await listHeld(tx, [organizationId]);
   const micros = fresh.reduce((sum, ask) => sum + ask.micros, 0);
-
-  const needed = Math.max(micros, roomMicros);
-
-  const asked = await readRoom(tx, { micros: needed, now, period, terms });
+  const asked = { held, micros: Math.max(micros, roomMicros), period, terms };
   const stop = findStop(asked);
 
   const goesOn = started || mustStart;
