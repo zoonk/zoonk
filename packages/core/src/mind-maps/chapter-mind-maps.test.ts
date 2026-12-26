@@ -453,6 +453,40 @@ describe("chapter mind maps", () => {
     ).resolves.toMatchObject({ costMicros: 0, countedAt: expect.any(Date), generated: false });
   });
 
+  it("spends again for a played lesson a map has to write again, without a second start", async () => {
+    const { current, goal, lessons, user } = await finishedChapter();
+    const targetId = lessons[2]!.id;
+
+    await db
+      .insert(tables.usageRecords)
+      .values({
+        costMicros: 200_000,
+        countedAt: new Date(),
+        kind: "lessonStart",
+        targetId,
+        userId: user.id,
+      });
+
+    await requestChapterMindMap({ chapterId: current, goalId: goal.id });
+
+    const rows = await db.query.usageRecords.findMany({
+      columns: { costMicros: true, generated: true, releasedAt: true, targetId: true },
+      where: { kind: "lessonStart", userId: user.id },
+    });
+
+    expect(rows).toHaveLength(3);
+    expect(rows.find((row) => row.targetId === targetId)).toMatchObject({ generated: true });
+
+    expect(rows.filter((row) => row.releasedAt)).toStrictEqual([
+      {
+        costMicros: 200_000,
+        generated: true,
+        releasedAt: expect.any(Date),
+        targetId: expect.any(String),
+      },
+    ]);
+  });
+
   it("claims the map and each lesson it writes first together, or none of them", async () => {
     const { current, goal, lessons, user } = await finishedChapter();
     const [writing, unstarted] = lessons.slice(2).map((lesson) => lesson.id);

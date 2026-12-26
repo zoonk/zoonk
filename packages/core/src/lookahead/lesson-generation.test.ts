@@ -244,7 +244,7 @@ describe(requestLessonGeneration, () => {
     const spent = await db.query.usageRecords.findMany({
       columns: { releasedAt: true, userId: true },
       orderBy: { id: "asc" },
-      where: { generated: true, userId: { in: [writer.id, capped.id, joining.id] } },
+      where: { costMicros: { gt: 0 }, userId: { in: [writer.id, capped.id, joining.id] } },
     });
 
     expect(spent).toStrictEqual([
@@ -519,6 +519,20 @@ describe(requestLessonGeneration, () => {
         where: { userId: guest.id },
       }),
     ).resolves.toStrictEqual([{ generated: true, targetId: first.id }]);
+  });
+
+  it("still moves a guest's one new lesson after a failed attempt was prepared again", async () => {
+    const guest = await signInLearner({ guest: true });
+    const [failed, next] = await Promise.all([libraryLessonFixture(), libraryLessonFixture()]);
+
+    const request = (lessonId: string) =>
+      requestLessonGenerationFor({ lessonId, userId: guest.id });
+
+    await request(failed.id);
+    await failWriting(failed.id);
+
+    await expect(request(failed.id)).resolves.toMatchObject({ status: "start" });
+    await expect(request(next.id)).resolves.toMatchObject({ status: "start" });
   });
 
   it("moves a guest's one new lesson once to the lesson their path starts with instead", async () => {

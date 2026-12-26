@@ -23,15 +23,14 @@ export async function releaseUnplayedLessons(tx: TransactionClient, lessonId: st
 
 /**
  * A run that wrote nothing ends what admitted it, so no one follows it for free. A learner who
- * played an earlier version keeps that start, but asking for the lesson again spends again.
+ * played an earlier version keeps that start, but asking for the lesson again spends again. The
+ * mark goes first, so a guest's failed attempt never counts as their path's one move.
  */
 export async function endLessonWriting(tx: TransactionClient, lessonId: string) {
-  const tags = await releaseUnplayedLessons(tx, lessonId);
-
   await tx
     .update(tables.usageRecords)
     .set({ generated: false })
     .where(matching.usageRecords({ generated: true, kind: "lessonStart", targetId: lessonId }));
 
-  return tags;
+  return releaseUnplayedLessons(tx, lessonId);
 }
