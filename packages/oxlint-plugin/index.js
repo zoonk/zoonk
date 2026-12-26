@@ -54,6 +54,7 @@ import teamsMatching from "./rules/teams-matching.js";
 import uncheckedActionInput from "./rules/unchecked-action-input.js";
 import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
 import visibleMistakes from "./rules/visible-mistakes.js";
+import wholeOrder from "./rules/whole-order.js";
 
 /** @public */
 export default eslintCompatPlugin({
@@ -114,5 +115,6 @@ export default eslintCompatPlugin({
     "unchecked-action-input": uncheckedActionInput,
     "unique-sibling-keys": uniqueSiblingKeys,
     "visible-mistakes": visibleMistakes,
+    "whole-order": wholeOrder,
   },
 });

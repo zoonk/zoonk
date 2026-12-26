@@ -1,7 +1,7 @@
 import "server-only";
 import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
-import { db } from "@zoonk/db";
+import { db, desc } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { z } from "zod";
 import { toCents } from "../../brands/billing/_utils/bill-amounts";
@@ -56,7 +56,7 @@ export const seeOffer = defineTeamsRead({
       plan?.provider === "stripe"
         ? await db.query.brandPeriods.findFirst({
             columns: { personCents: true },
-            orderBy: { startsAt: "desc" },
+            orderBy: (row) => [desc(row.startsAt), desc(row.id)],
             where: { subscriptionId: plan.id },
           })
         : null;

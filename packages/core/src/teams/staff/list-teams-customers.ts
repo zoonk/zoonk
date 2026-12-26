@@ -1,5 +1,5 @@
 import "server-only";
-import { type BrandPeriod, db } from "@zoonk/db";
+import { type BrandPeriod, db, desc } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
@@ -107,7 +107,7 @@ const readCustomers = cache(async (): Promise<TeamsCustomer[]> => {
     readCeilings(now, companies),
     db.query.brandUnpaidInvoices.findMany({
       columns: { since: true },
-      orderBy: { since: "desc" },
+      orderBy: (row) => [desc(row.since), desc(row.id)],
       where: { period: { organization: { kind: "teams" } } },
       with: { period: { columns: { organizationId: true } } },
     }),

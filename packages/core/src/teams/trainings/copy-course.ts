@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, asc, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { chunk } from "@zoonk/utils/chunk";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
@@ -25,7 +25,10 @@ const LESSON = {
 const COURSE = {
   with: {
     courseChapters: {
-      orderBy: { position: "asc" },
+      orderBy: (row: Pick<typeof tables.courseChapters, "level" | "position">) => [
+        asc(row.level),
+        asc(row.position),
+      ],
       with: {
         chapter: {
           with: { lessons: { orderBy: { position: "asc" }, with: { lesson: { ...LESSON } } } },

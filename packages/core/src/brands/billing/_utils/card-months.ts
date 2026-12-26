@@ -1,7 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { type BrandPeriod, type TransactionClient, tables } from "@zoonk/db";
+import { type BrandPeriod, type TransactionClient, desc, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { readCardPrice, readNewestRate } from "../../../companies/money/month-money";
 import { type Card } from "../../../contracts/card";
@@ -63,7 +63,7 @@ export async function openCardMonths(
 
   const newest = await tx.query.brandPeriods.findFirst({
     columns: { startsAt: true },
-    orderBy: { startsAt: "desc" },
+    orderBy: (row) => [desc(row.startsAt), desc(row.id)],
     where: { subscriptionId },
   });
 

@@ -790,6 +790,15 @@
       "rules": { "zoonk/contract-rows": "off" }
     },
     {
+      "files": [
+        "packages/core/src/brands/billing/**",
+        "packages/core/src/companies/**",
+        "packages/core/src/contracts/**",
+        "packages/core/src/teams/**"
+      ],
+      "rules": { "zoonk/whole-order": "error" }
+    },
+    {
       "files": ["*.test.ts", "*.test.tsx", "*.test.mts", "**/_test-utils/**"],
       "rules": {
         "zoonk/contract-rows": "off",
@@ -799,7 +808,8 @@
         "zoonk/no-silent-catch": "off",
         "zoonk/teams-doors": "off",
         "zoonk/teams-matching": "off",
-        "zoonk/visible-mistakes": "off"
+        "zoonk/visible-mistakes": "off",
+        "zoonk/whole-order": "off"
       }
     },
     {

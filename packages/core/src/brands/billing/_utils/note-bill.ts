@@ -3,6 +3,7 @@ import {
   type BrandBillNoticeKind,
   type BrandPeriod,
   type TransactionClient,
+  desc,
   tables,
 } from "@zoonk/db";
 import { sumOtherMonths } from "../../../teams/money/_utils/ai-ceiling";
@@ -39,7 +40,7 @@ async function isFarAboveLast(
 
   const last = await tx.query.brandPeriods.findFirst({
     columns: { settledMicros: true },
-    orderBy: { startsAt: "desc" },
+    orderBy: (row) => [desc(row.startsAt), desc(row.id)],
     where: { organizationId: period.organizationId, startsAt: { lt: period.startsAt } },
   });
 

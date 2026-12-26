@@ -56,9 +56,12 @@ export type TeamMonth = {
   usdRate: number;
 };
 
-/** Each use rounds down alone, so the cents that are left go on the largest one. */
+/** Each use rounds down alone, so the cents that are left go on the largest one: of two alike, always the same. */
 function splitKinds(sums: readonly { cents: number; work: BrandChargeWork }[], total: number) {
-  const [largest, ...others] = sums.toSorted((a, b) => b.cents - a.cents);
+  const [largest, ...others] = sums.toSorted(
+    (a, b) => b.cents - a.cents || a.work.localeCompare(b.work),
+  );
+
   const rest = others.reduce((added, { cents }) => added + cents, 0);
 
   return Object.fromEntries([

@@ -86,7 +86,8 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
   const [coverage, proofs] = await Promise.all([
     readCoverage(db, { today, trainingIds: ids }),
     db.query.teamsProofs.findMany({
-      orderBy: (row) => [asc(row.personName), desc(row.doneOn)],
+      // Two people of one name are never mixed.
+      orderBy: (row) => [asc(row.personName), asc(row.personId), desc(row.doneOn), desc(row.id)],
       where: {
         correctedBy: false,
         doneOn: { ...(from && { gte: new Date(from) }), ...(to && { lte: new Date(to) }) },

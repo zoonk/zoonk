@@ -86,7 +86,13 @@ async function readTested(
   const [rows, points] = [
     await tx.query.lessons.findMany({
       where: { id: { in: lessons.map(({ id }) => id) } },
-      with: { skills: { limit: 1, orderBy: { createdAt: "asc" }, with: { skill: true } } },
+      with: {
+        skills: {
+          limit: 1,
+          orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
+          with: { skill: true },
+        },
+      },
     }),
     await systemDb(tx, edition.organizationId).query.teamsPoints.findMany({
       orderBy: (row) => [asc(row.createdAt), asc(row.id)],

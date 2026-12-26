@@ -83,7 +83,7 @@ export async function linkPickedDocuments(input: {
   const [training, chapter] = await Promise.all([
     systemDb(db, organizationId).query.teamsTrainings.findFirst({ where: { id: trainingId } }),
     db.query.chapters.findFirst({
-      orderBy: { createdAt: "asc" },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: { homeCourseId: courseId },
     }),
   ]);

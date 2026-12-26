@@ -28,7 +28,11 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
           organizationId: { in: [...organizationIds] },
         }),
       )
-      .orderBy(tables.brandPeriods.organizationId, desc(tables.brandPeriods.startsAt)),
+      .orderBy(
+        tables.brandPeriods.organizationId,
+        desc(tables.brandPeriods.startsAt),
+        desc(tables.brandPeriods.id),
+      ),
   ]);
 
   const running = new Map(periods.map((period) => [period.organizationId, period]));

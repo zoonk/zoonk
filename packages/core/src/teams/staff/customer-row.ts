@@ -204,5 +204,5 @@ export function compareTeamsCustomers(a: TeamsCustomer, b: TeamsCustomer): numbe
   const rank = ({ needs: [first], stage }: TeamsCustomer) =>
     first ? NEED_ORDER.indexOf(first.kind) : NEED_ORDER.length + STAGE_ORDER.indexOf(stage);
 
-  return rank(a) - rank(b) || a.name.localeCompare(b.name);
+  return rank(a) - rank(b) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
 }

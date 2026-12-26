@@ -6,6 +6,7 @@ import {
   type Subscription,
   count,
   db,
+  desc,
   eq,
   matching,
   sum,
@@ -131,11 +132,11 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
   const [live, last, period, terms] = await Promise.all([
     findLiveSubscription(actor.organizationId),
     db.query.subscriptions.findFirst({
-      orderBy: (row, { desc, sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
+      orderBy: (row, { sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
       where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: actor.organizationId },
     }),
     db.query.brandPeriods.findFirst({
-      orderBy: { startsAt: "desc" },
+      orderBy: (row) => [desc(row.startsAt), desc(row.id)],
       where: { organizationId: actor.organizationId },
     }),
     readBillTerms(db, actor.organizationId),

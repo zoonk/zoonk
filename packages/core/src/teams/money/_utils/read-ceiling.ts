@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
+import { type TransactionClient, desc } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { z } from "zod";
 import { toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
@@ -28,7 +28,7 @@ export async function readShownCeiling(
     readBillTerms(db, organizationId),
     db.query.brandPeriods.findMany({
       limit: 2,
-      orderBy: { startsAt: "desc" },
+      orderBy: (row) => [desc(row.startsAt), desc(row.id)],
       where: { organizationId },
     }),
   ]);

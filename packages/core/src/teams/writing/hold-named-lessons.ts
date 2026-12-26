@@ -26,8 +26,8 @@ async function listUnwritten({
 
   const placed = await db.query.chapterLessons.findMany({
     columns: { lessonId: true },
-    // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
-    orderBy: { chapter: { createdAt: "asc" }, position: "asc" },
+    // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
+    orderBy: { chapter: { createdAt: "asc" }, position: "asc", lessonId: "asc" },
     where: { chapter: { courses: { courseId } } },
   });
 
