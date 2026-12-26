@@ -600,7 +600,6 @@ struct LessonUnavailableView: View {
 private struct LessonUnavailableBody: View {
   @Environment(\.lessonPlayerRoutes) private var routes
   @Environment(AppRouter.self) private var router
-  @Environment(\.dismiss) private var dismiss
 
   let refusal: LessonRunRefusal
   let isNotice: Bool
@@ -729,7 +728,7 @@ private struct LessonUnavailableBody: View {
     case .limitReached(tier: .plus, _), .notFound:
       if !isNotice {
         Button {
-          dismiss()
+          router.leaveTask()
         } label: {
           Text("Back", tableName: "Player")
         }

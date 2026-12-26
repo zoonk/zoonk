@@ -61,7 +61,7 @@ struct ConversationScreen: View {
           ToolbarItem(placement: .cancellationAction) {
             Button(role: .close) {
               intent = nil
-              dismiss()
+              leave()
             }
           }
         }
@@ -153,7 +153,7 @@ struct ConversationScreen: View {
     ConversationLoad(
       conversationId: conversationId, intent: $intent, isInCall: $isInCall,
       checkpointBlockId: checkpointBlockId, day: $day, onSaved: onSaved,
-      onRunningMock: openRunningMock
+      onRunningMock: openRunningMock, leave: leave
     ) { source in
       day = nil
       intent = nil
@@ -161,6 +161,15 @@ struct ConversationScreen: View {
       refresh(source)
     }
     .id(conversationId)
+  }
+
+  /// A mock shows its calls in a cover of its own, which the router doesn't know.
+  private func leave() {
+    if case .preview(.checkpoint) = source {
+      router.leaveTask()
+    } else {
+      dismiss()
+    }
   }
 
   /// Main's redirect: a finished task of a mock still running opens the mock, which it closes back
@@ -186,6 +195,7 @@ private struct ConversationLoad: View {
   @Binding var day: DayResult?
   let onSaved: (() -> Void)?
   let onRunningMock: (String) -> Void
+  let leave: () -> Void
   let openNextTask: (CallSource) -> Void
 
   var body: some View {
@@ -220,7 +230,7 @@ private struct ConversationLoad: View {
       } else {
         LiveCallRun(
           conversation: value, isInCall: $isInCall, intent: $intent,
-          checkpointBlockId: checkpointBlockId
+          checkpointBlockId: checkpointBlockId, leave: leave
         ) { saved in
           if let onSaved {
             // The mock's result reopens this call for its feedback.
@@ -319,7 +329,6 @@ struct ConversationTitle {
 
 private struct LiveCallRun: View {
   @Environment(VoiceServices.self) private var voice
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   @State private var call: LiveCall?
   @State private var saving: LiveCallSaveState?
@@ -330,6 +339,7 @@ private struct LiveCallRun: View {
   @Environment(\.isCoveredByTask) private var covered
   @State private var connecting: Task<Void, Never>?
   let checkpointBlockId: String?
+  let leave: () -> Void
   let onSaved: (DayResult?) async -> Void
 
   var body: some View {
@@ -526,7 +536,7 @@ private struct LiveCallRun: View {
     case .end:
       save()
     case .back:
-      dismiss()
+      leave()
     }
   }
 

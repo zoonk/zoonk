@@ -137,6 +137,34 @@ final class AppNavigationTests: XCTestCase {
   }
 
   @MainActor
+  func testLeavingAStepLandsWhereItStartedAndALookedUpLessonOnItsQuestion() {
+    let steps: [AppRoute] = [
+      .lesson(lessonId: "l1", sessionId: "s1"),
+      .lesson(lessonId: "l1", activated: true, stop: StopPlace(goalID: "g1", stopKey: "k1")),
+      .mistakePractice(.block("b1")),
+      .challenge(planItemId: "p1", sessionId: "s1"),
+      .checkpoint(blockId: "b1", sessionId: "s1"),
+      .essay(blockId: "b1"),
+      .mock(blockId: "b1", sessionId: "s1"),
+    ]
+
+    for step in steps {
+      let router = AppRouter()
+      router.open(.session)
+      router.open(step)
+      router.leaveTask()
+      XCTAssertEqual(router.tasks, [], "\(step)")
+    }
+
+    let router = AppRouter()
+    router.openStudy(.questionBlock(blockID: "b1", sessionID: "s1"))
+    router.open(.lesson(lessonId: "l1"))
+    router.leaveTask()
+    XCTAssertEqual(router.tasks, [.session])
+    XCTAssertEqual(router.playback.playing?.blockID, "b1")
+  }
+
+  @MainActor
   func testOpeningATaskAlreadyOpenGoesBackToItInsteadOfStackingACopy() {
     let router = AppRouter()
     router.open(.focusTest(goalId: "g1"))

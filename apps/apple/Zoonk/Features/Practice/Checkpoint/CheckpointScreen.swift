@@ -4,6 +4,7 @@ struct CheckpointScreen: View {
   let blockId: String
   var sessionId: String?
 
+  @Environment(AppRouter.self) private var router
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
   @Environment(\.practiceHooks) private var hooks
@@ -98,7 +99,7 @@ struct CheckpointScreen: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar(removing: state == nil ? nil : .title)
       .taskClose {
-        PracticeCloseButton { dismiss() }
+        PracticeCloseButton { router.leaveTask() }
       }
     }
   }

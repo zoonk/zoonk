@@ -58,7 +58,7 @@ struct WritingStartView: View {
     .toolbar(removing: isRefused ? .title : nil)
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
-        Button(role: .close) { dismiss() }
+        Button(role: .close) { router.leaveTask() }
       }
     }
     .onDisappear { asking.leave() }
