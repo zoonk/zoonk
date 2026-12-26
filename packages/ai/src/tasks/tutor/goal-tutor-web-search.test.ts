@@ -7,6 +7,11 @@ import { type GoalTutorSearchResult, createSearchWebTool } from "./goal-tutor-we
 import type * as Ai from "ai";
 
 vi.mock("./goal-tutor-web-search.prompt.md", () => ({ default: "Search these queries." }));
+
+vi.mock("./goal-tutor-search-words", () => ({
+  findPersonalWords: vi.fn(async ({ words }: { words: string[] }) => new Set(words)),
+}));
+
 vi.mock("@zoonk/utils/logger", () => ({ logWarning: vi.fn() }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -58,7 +63,12 @@ function searchResult(output: unknown = FOUND) {
 }
 
 function searchTool() {
-  return createSearchWebTool({ contextSnapshot: PLAN, learnerMemory: ["Trabalha no BNDES"] });
+  return createSearchWebTool({
+    contextSnapshot: PLAN,
+    earlierMessages: [],
+    learnerMemory: ["Trabalha no BNDES"],
+    message: "Sou a Sofia, nascida em 1990, sofia@gmail.com",
+  });
 }
 
 function callSearch({
@@ -186,6 +196,7 @@ describe(createSearchWebTool, () => {
     );
 
     const searching = search(["ADI 1194 STF"], deadline.signal);
+    await vi.waitFor(() => expect(generateText).toHaveBeenCalledOnce());
     deadline.abort(new DOMException("The operation timed out.", "TimeoutError"));
 
     await expect(searching).resolves.toStrictEqual({ status: "unavailable" });

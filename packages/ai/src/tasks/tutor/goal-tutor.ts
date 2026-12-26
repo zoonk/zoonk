@@ -93,7 +93,14 @@ function createTools(input: GoalTutorInput) {
   const { analytics, contextSnapshot, learnerMemory, learnerNames, links, lookUp } = input;
 
   return {
-    [SEARCH_TOOL]: createSearchWebTool({ analytics, contextSnapshot, learnerMemory, learnerNames }),
+    [SEARCH_TOOL]: createSearchWebTool({
+      analytics,
+      contextSnapshot,
+      earlierMessages: input.priorTurns.map((turn) => turn.question),
+      learnerMemory,
+      learnerNames,
+      message: input.question,
+    }),
     ...createCardTools(input),
     [LOOKUP_TOOL]: createLookUpTool({ links, lookUp }),
   };
