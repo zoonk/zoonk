@@ -53,7 +53,7 @@ export function findLaw(
 }
 
 /** As it is today, for what comes next. Null too where the company isn't in any of the law's places. */
-export function findLawHeld(
+function findLawHeld(
   company: PlacedCompany,
   training: TrackedLaw | null | undefined,
 ): ReadLaw | null {
