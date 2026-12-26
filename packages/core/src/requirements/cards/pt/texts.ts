@@ -52,9 +52,9 @@ export const PORTUGAL_LABOR_CODE_HOURS: OfficialText = {
 export const PORTUGAL_TRAINING_PLAN: OfficialText = {
   articles: {
     "artigo 13.º":
-      "O empregador deve elaborar o plano de formação, anual ou plurianual, com base no diagnóstico das necessidades de qualificação dos trabalhadores. … O disposto nos números anteriores não se aplica às microempresas.",
+      "O empregador deve elaborar o plano de formação … anual ou plurianual, com base no diagnóstico das … O disposto nos números anteriores não se aplica … às microempresas.",
     "artigo 14.º, n.º 2":
-      "podem emitir parecer sobre o diagnóstico de necessidades de qualificação e o projecto de plano de formação, no prazo de 15 dias.",
+      "diagnóstico de necessidades de qualificação e o projecto … de plano de formação, no prazo de 15 dias.",
   },
   id: "lei-105-2009",
   name: "Lei 105/2009",

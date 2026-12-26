@@ -5,7 +5,7 @@ import { describeLaw } from "../law-without-course";
 import { PORTUGAL_MONEY } from "../pt/texts";
 import { NOT_READ, silent } from "../unsaid";
 import { ITALY_MONEY } from "./italy-texts";
-import { GERMANY, PORTUGAL, SPAIN } from "./places";
+import { PORTUGAL, SPAIN } from "./places";
 import { POLAND_MONEY } from "./poland-texts";
 import { cite } from "./safety-claims";
 import { MONEY_DIRECTIVE } from "./texts";
