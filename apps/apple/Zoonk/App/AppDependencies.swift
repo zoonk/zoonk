@@ -37,6 +37,7 @@ struct AppDependencies {
   let readyLessonsStore: ReadyLessonsStore
   let onboardingMissionsStore: OnboardingMissionsStore
   let missionMoments: MissionMomentInbox
+  let messageLanguage: MessageLanguage
 
   static func live(configuration: AppConfiguration = .current) -> AppDependencies {
     let clients = APIClientFactory.live(baseURL: configuration.apiBaseURL)
@@ -132,6 +133,7 @@ struct AppDependencies {
     sessionStore = session
     studyRemindersStore = StudyRemindersStore(
       api: StudyRemindersAPI(clients: clients), cache: cache, push: PushNotifications.shared)
+    messageLanguage = MessageLanguage(clients: clients, cache: cache)
     self.subscriptionStore = subscriptionStore
     tutorStore = TutorStore(
       api: tutorAPI ?? TutorAPI(clients: clients), cache: cache, moments: moments,
@@ -170,6 +172,7 @@ extension View {
       .environment(dependencies.progressStore)
       .environment(dependencies.savedLessonsStore)
       .environment(session)
+      .environment(dependencies.messageLanguage)
       .environment(dependencies.settingsStore)
       .environment(dependencies.studyRemindersStore)
       .environment(PushNotifications.shared)
