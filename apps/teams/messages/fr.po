@@ -3882,13 +3882,13 @@ msgstr "Personne d’autre ne l’aura."
 #: src/components/given/use-whats-left.ts
 msgctxt "uqzyJL"
 msgid "1 conversation, {count, plural, one {# lesson} other {# lessons}}, {length}"
-msgstr ""
+msgstr "1 conversation, {count, plural, one {# leçon} other {# leçons}}, {length}"
 
 #. All a course has left, once its lessons are done: a conversation to practice. {length} is how long it takes, such as 5 min.
 #: src/components/given/use-whats-left.ts
 msgctxt "HvGCbw"
 msgid "1 conversation left, {length}"
-msgstr ""
+msgstr "Encore 1 conversation, {length}"
 
 #. What a course takes.
 #: src/components/given/use-whats-left.ts
@@ -4810,7 +4810,7 @@ msgstr "Quelle part du cours attribuer"
 #: src/components/library/course-ideas.tsx
 msgctxt "Vo6EPn"
 msgid "We can write these"
-msgstr ""
+msgstr "On peut préparer ces cours"
 
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
@@ -4839,7 +4839,7 @@ msgstr "N’importe quelle matière…"
 #: src/components/library/library-search.tsx
 msgctxt "languagesToLearn"
 msgid "Languages"
-msgstr ""
+msgstr "Langues"
 
 #: src/components/library/who-form.tsx
 msgctxt "NZ2-gI"
@@ -7606,7 +7606,7 @@ msgstr "Démarrer la discussion"
 #: src/components/practice/situation-screen.tsx
 msgctxt "pPbvco"
 msgid "{count, plural, one {Before the lesson} other {Before the # lessons}}"
-msgstr ""
+msgstr "{count, plural, =1 {Avant la leçon} one {Avant # leçon} other {Avant les # leçons}}"
 
 #. A switch before a practice: the other person is angrier from the start.
 #: src/components/practice/situation-screen.tsx
@@ -9879,25 +9879,25 @@ msgstr "{tool} propose {count, plural, one {# chose} many {# de choses} other {#
 #: src/components/results/use-still-has.ts
 msgctxt "ItBN8i"
 msgid "{name} still has it"
-msgstr ""
+msgstr "{name} a encore ce cours à terminer"
 
 #. One person hasn't finished a course. {name} is that person and {title} the course.
 #: src/components/results/use-still-has.ts
 msgctxt "p6SV-p"
 msgid "{name} still has “{title}”"
-msgstr ""
+msgstr "{name} a encore « {title} » à terminer"
 
 #. On a course's page: how many people haven't finished it.
 #: src/components/results/use-still-has.ts
 msgctxt "bwY9r-"
 msgid "{count, plural, one {# person still has} other {# people still have}} it"
-msgstr ""
+msgstr "{count, plural, one {# personne a encore} other {# personnes ont encore}} ce cours à terminer"
 
 #. How many people haven't finished a course. {title} is the course.
 #: src/components/results/use-still-has.ts
 msgctxt "JaH0iT"
 msgid "{count, plural, one {# person still has} other {# people still have}} “{title}”"
-msgstr ""
+msgstr "{count, plural, one {# personne a encore} other {# personnes ont encore}} « {title} » à terminer"
 
 #. Ends a short message from whoever leads somebody.
 #: src/components/results/write-to.tsx
@@ -9927,19 +9927,19 @@ msgstr "Salut ! Tu as encore « {title} » à faire."
 #: src/components/results/write-to.tsx
 msgctxt "JhWZsc"
 msgid "Sent today. They get it in their work hours"
-msgstr ""
+msgstr "Envoyé aujourd’hui. Le message arrive pendant les heures de travail"
 
 #. A message was sent on an earlier day and arrives inside people's working hours. {day} is a date, such as January 5.
 #: src/components/results/write-to.tsx
 msgctxt "K-IvaR"
 msgid "Sent {day}. They get it in their work hours"
-msgstr ""
+msgstr "Envoyé le {day}. Le message arrive pendant les heures de travail"
 
 #. Over a message to somebody who still has a course: when the reader last wrote about it. {day} is a date, such as January 5.
 #: src/components/results/write-to.tsx
 msgctxt "peYEdX"
 msgid "You wrote on {day}"
-msgstr ""
+msgstr "Tu as écrit le {day}"
 
 #. A button. Lets somebody change the words of a message.
 #: src/components/results/write-to.tsx

@@ -3882,13 +3882,13 @@ msgstr "새로 배정받는 사람은 없어요."
 #: src/components/given/use-whats-left.ts
 msgctxt "uqzyJL"
 msgid "1 conversation, {count, plural, one {# lesson} other {# lessons}}, {length}"
-msgstr ""
+msgstr "대화 1회, {count, plural, other {레슨 #개}}, {length}"
 
 #. All a course has left, once its lessons are done: a conversation to practice. {length} is how long it takes, such as 5 min.
 #: src/components/given/use-whats-left.ts
 msgctxt "HvGCbw"
 msgid "1 conversation left, {length}"
-msgstr ""
+msgstr "대화 1회 남음, {length}"
 
 #. What a course takes.
 #: src/components/given/use-whats-left.ts
@@ -4810,7 +4810,7 @@ msgstr "배정할 범위"
 #: src/components/library/course-ideas.tsx
 msgctxt "Vo6EPn"
 msgid "We can write these"
-msgstr ""
+msgstr "이런 코스도 만들 수 있어요"
 
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
@@ -4839,7 +4839,7 @@ msgstr "어떤 주제든…"
 #: src/components/library/library-search.tsx
 msgctxt "languagesToLearn"
 msgid "Languages"
-msgstr ""
+msgstr "언어"
 
 #: src/components/library/who-form.tsx
 msgctxt "NZ2-gI"
@@ -7606,7 +7606,7 @@ msgstr "채팅 시작"
 #: src/components/practice/situation-screen.tsx
 msgctxt "pPbvco"
 msgid "{count, plural, one {Before the lesson} other {Before the # lessons}}"
-msgstr ""
+msgstr "{count, plural, =1 {레슨 시작 전} other {레슨 #개 시작 전}}"
 
 #. A switch before a practice: the other person is angrier from the start.
 #: src/components/practice/situation-screen.tsx
@@ -9879,25 +9879,25 @@ msgstr "{tool}의 제안 {count, plural, other {#건}}"
 #: src/components/results/use-still-has.ts
 msgctxt "ItBN8i"
 msgid "{name} still has it"
-msgstr ""
+msgstr "{name}님은 아직 완료 전이에요"
 
 #. One person hasn't finished a course. {name} is that person and {title} the course.
 #: src/components/results/use-still-has.ts
 msgctxt "p6SV-p"
 msgid "{name} still has “{title}”"
-msgstr ""
+msgstr "{name}님은 아직 “{title}” 완료 전이에요"
 
 #. On a course's page: how many people haven't finished it.
 #: src/components/results/use-still-has.ts
 msgctxt "bwY9r-"
 msgid "{count, plural, one {# person still has} other {# people still have}} it"
-msgstr ""
+msgstr "{count, plural, other {#명이 아직 완료 전이에요}}"
 
 #. How many people haven't finished a course. {title} is the course.
 #: src/components/results/use-still-has.ts
 msgctxt "JaH0iT"
 msgid "{count, plural, one {# person still has} other {# people still have}} “{title}”"
-msgstr ""
+msgstr "{count, plural, other {#명이 아직 “{title}” 완료 전이에요}}"
 
 #. Ends a short message from whoever leads somebody.
 #: src/components/results/write-to.tsx
@@ -9927,19 +9927,19 @@ msgstr "안녕하세요! “{title}” 코스가 아직 남아 있어요."
 #: src/components/results/write-to.tsx
 msgctxt "JhWZsc"
 msgid "Sent today. They get it in their work hours"
-msgstr ""
+msgstr "오늘 보냈어요. 받는 사람의 근무 시간에 전달돼요"
 
 #. A message was sent on an earlier day and arrives inside people's working hours. {day} is a date, such as January 5.
 #: src/components/results/write-to.tsx
 msgctxt "K-IvaR"
 msgid "Sent {day}. They get it in their work hours"
-msgstr ""
+msgstr "{day}에 보냈어요. 받는 사람의 근무 시간에 전달돼요"
 
 #. Over a message to somebody who still has a course: when the reader last wrote about it. {day} is a date, such as January 5.
 #: src/components/results/write-to.tsx
 msgctxt "peYEdX"
 msgid "You wrote on {day}"
-msgstr ""
+msgstr "{day}에 메시지를 보냈어요"
 
 #. A button. Lets somebody change the words of a message.
 #: src/components/results/write-to.tsx
