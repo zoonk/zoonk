@@ -110,4 +110,28 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "America/Sao_Paulo",
     },
   },
+  {
+    name: "AI used on the day a second card is bought, before a contract starts",
+    script: {
+      since: "2027-04-15",
+      steps: [
+        { isHeard: true, what: "add a card" },
+        { by: "Ada", what: "close" },
+        { by: "Ada", what: "open again" },
+        { isHeard: true, what: "add a card" },
+        {
+          aiInside: 100,
+          every: 3,
+          from: 1,
+          long: 16,
+          name: "c5",
+          price: 400,
+          unit: "personMonth",
+          what: "agree on a contract",
+        },
+        { cents: 82, what: "use AI" },
+      ],
+      timeZone: "Pacific/Kiritimati",
+    },
+  },
 ];

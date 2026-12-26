@@ -315,5 +315,6 @@ export async function changeCard(life: Life, { what }: CardStep): Promise<void> 
   } else if (what === "Stripe stops trying" && card.failedOn) {
     await world.stopTrying();
     plan.endToday();
+    model.letWaitingIn();
   }
 }
