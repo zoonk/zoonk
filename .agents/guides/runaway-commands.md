@@ -3,7 +3,7 @@
 One command that never ends can fill the disk or the memory for everyone on the machine. `cat a?.log > all.log` is harmless; `cat a?.log > ab.log` reads the file it writes and never stops. On macOS, `pnpm dev:guard install` stops such a command early. It sets up two things, and `pnpm dev:guard uninstall` removes both:
 
 - **A limit macOS holds:** a program started from zsh can't write a single file over 200 GB. It ends with exit code 153 or "File too large". A job that needs more starts with `ulimit -S -f unlimited`.
-- **A watcher that starts with the Mac:** once a second it looks at every command an agent started, with everything that came out of it, background jobs included (in a terminal where an agent runs, a person's background jobs count too). It stops one that uses over two thirds of the memory, runs over 1,000 programs, or fills the disk with 100 GB within ten minutes (a quarter of the free space when that's less).
+- **A watcher that starts with the Mac:** once a second it looks at every command an agent started, with everything that came out of it, background jobs included (in a terminal where an agent runs, a person's background jobs count too). It stops one that uses over two thirds of the memory (never under 32 GB, since every development server at once takes 15 GB), runs over 1,000 programs, or fills the disk with 100 GB within ten minutes (half of what's left free when that's less).
 
 When a command ends by itself, the reason is at the end of its error output, where a hook puts it for Codex when that's a pipe, and in `~/.cache/zoonk/machine-guard.log`. Fix the command instead of running it again, and delete what it wrote.
 

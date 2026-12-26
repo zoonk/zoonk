@@ -3,10 +3,13 @@ import Foundation
 
 let gigabyte: UInt64 = 1_000_000_000
 let harnesses: Set = ["agy", "claude", "codex"]
+let secondsBetweenMoments = 5
 let windowSeconds: UInt64 = 600
 
 struct Limits {
-  var memory = ProcessInfo.processInfo.physicalMemory / 3 * 2
+  /// Every app's development server at once takes 15 GB, so a small Mac gets the same floor as a big
+  /// one: a runaway passes it within seconds anyway.
+  var memory = max(ProcessInfo.processInfo.physicalMemory / 3 * 2, 32 * gigabyte)
   var processes = 1000
   var written = 100 * gigabyte
 }
@@ -212,6 +215,13 @@ final class Guard {
 
   init(options: Options) { self.options = options }
 
+  /// Whether the last minute took a hundredth of the free space, which a busy hour of builds doesn't.
+  var isDiskFillingFast: Bool {
+    let free = freeBytes(options.volume)
+    let lastMinute = history.suffix(60 / secondsBetweenMoments).map(\.free)
+    return (lastMinute.max() ?? 0) > free + free / 100
+  }
+
   func check() {
     let programs = readPrograms(options: options)
     let commands = groupByCommand(programs)
@@ -233,7 +243,7 @@ final class Guard {
       commands[key] != nil || history.contains { $0.written[key] != nil }
     }
 
-    remember()
+    remember(commands)
   }
 
   /// A command is what an agent started directly, with everything that came out of it.
@@ -287,7 +297,7 @@ final class Guard {
 
     if command.footprint > limits.memory {
       return
-        "it was using \(inGigabytes(command.footprint)) of memory, more than this Mac can give one command."
+        "it was using \(inGigabytes(command.footprint)) of memory, more than one command may take."
         + " Work on less at a time, or in smaller pieces."
     }
 
@@ -297,7 +307,7 @@ final class Guard {
 
     let free = freeBytes(options.volume)
     // With little room left, less is already too much.
-    let limit = min(limits.written, free / 4)
+    let limit = min(limits.written, free / 2)
 
     // A command that rewrites its own files writes a lot and fills nothing, so the disk also has to
     // have lost it. A cleanup hides that loss from the moments before it, so any moment will do.
@@ -354,25 +364,22 @@ final class Guard {
     for program in command.programs { kill(program.key.pid, number) }
   }
 
-  private func remember() {
+  private func remember(_ commands: [Key: Command]) {
     let now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1_000_000_000
-    if let last = history.last, now - last.at < 5 { return }
-    history.append(Moment(at: now, free: freeBytes(options.volume), written: written))
+    if let last = history.last, now - last.at < UInt64(secondsBetweenMoments) { return }
+    let running = written.filter { commands[$0.key] != nil }
+    history.append(Moment(at: now, free: freeBytes(options.volume), written: running))
     history.removeAll { now - $0.at > windowSeconds }
   }
 }
 
 let options = readOptions()
 let machineGuard = Guard(options: options)
-var free = freeBytes(options.volume)
 
 while true {
-  let before = free
-  free = freeBytes(options.volume)
-
   // A program's writes are gone from the counters once it exits, so while the disk fills fast, look
   // often enough to see the ones a loop starts and ends within a moment.
-  let isFillingFast = before > free + free / 7000
+  let isFillingFast = machineGuard.isDiskFillingFast
 
   for _ in 0..<(isFillingFast ? 50 : 1) {
     autoreleasepool { machineGuard.check() }
