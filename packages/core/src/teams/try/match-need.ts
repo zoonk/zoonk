@@ -72,16 +72,26 @@ function pickCard(cards: readonly LawCard[], { locale, place }: Asked): LawCard 
   return card ?? null;
 }
 
+function listNamed(need: string): LawCard[] {
+  const words = toPlainWords(need);
+
+  return lawCards.filter(({ name }) =>
+    Object.values(name).some((said) => toPlainWords(said) === words),
+  );
+}
+
 /** Somebody came from a law's own page, whose button sends the course's name. Wherever they are, that's the one. */
 function findNamed(asked: Asked): LawCard | null {
-  const need = toPlainWords(asked.need);
+  return pickCard(listNamed(asked.need), asked);
+}
 
-  return pickCard(
-    lawCards.filter(({ name }) =>
-      Object.values(name).some((words) => toPlainWords(words) === need),
-    ),
-    asked,
-  );
+/** Whoever pressed the course of one state said which state is theirs. One of several states says nothing yet. */
+export function findPickedState(need: string): { country: string; region: string } | null {
+  const [place, ...others] = listNamed(need).flatMap(({ places }) => places);
+
+  return place?.region && others.length === 0
+    ? { country: place.country, region: place.region }
+    : null;
 }
 
 /**

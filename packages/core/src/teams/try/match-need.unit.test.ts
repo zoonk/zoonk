@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type VisitorPlace, matchNeed } from "./match-need";
+import { type VisitorPlace, findPickedState, matchNeed } from "./match-need";
 
 const NEW_YORK = { country: "US", region: "NY" };
 const BRAZIL = { country: "BR", region: "MG" };
@@ -56,5 +56,17 @@ describe(matchNeed, () => {
     const need = "Assédio e violência no trabalho";
 
     expect(matchNeed({ locale: "pt", need, place: NEW_YORK })).toStrictEqual(law("br-harassment"));
+  });
+});
+
+describe(findPickedState, () => {
+  it.each([
+    ["Sexual harassment at work, New York", { country: "US", region: "NY" }],
+    ["Acoso sexual en el trabajo, Nueva York", { country: "US", region: "NY" }],
+    ["Sexual harassment at work, Connecticut, Delaware and Maine", null],
+    ["Harassment at work", null],
+    ["harassment training", null],
+  ])("reads the state of a course somebody picked, and guesses none: “%s”", (need, state) => {
+    expect(findPickedState(need)).toStrictEqual(state);
   });
 });
