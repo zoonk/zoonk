@@ -3,6 +3,7 @@
 import { runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
 import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { addLanguage, updateLanguage } from "@zoonk/core/teams/languages/add-language";
+import { addWordsLanguage } from "@zoonk/core/teams/languages/add-words-language";
 import { approveEdition } from "@zoonk/core/teams/languages/approve-edition";
 import { askColleague } from "@zoonk/core/teams/notes/ask-colleague";
 import { findColleagues } from "@zoonk/core/teams/people/find-colleagues";
@@ -220,6 +221,13 @@ export async function addLanguageAction(
   input: Unchecked<Input<typeof addLanguage>>,
 ) {
   return changeFor(addLanguage, company, input);
+}
+
+export async function addWordsLanguageAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof addWordsLanguage>>,
+) {
+  return changeFor(addWordsLanguage, company, input);
 }
 
 export async function updateLanguageAction(

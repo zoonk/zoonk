@@ -106,6 +106,7 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeLaw: { can: RUN, input: () => ({ cardId: "us-forklifts" }) },
   seeLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
+  seeModelText: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },
   seeProofFile: {
     can: THEIR_LEAD,
     elsewhere: ({ warehouseProofId }) => ({ id: warehouseProofId }),

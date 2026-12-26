@@ -1,6 +1,6 @@
 "use client";
 
-import { useLanguageName } from "@/components/given/given-title";
+import { useLanguageInSentence } from "@/components/given/given-title";
 import { useChange } from "@/components/use-change";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
@@ -37,7 +37,7 @@ export function LanguageButton({
   workId,
 }: Props & { language: string }) {
   const t = useExtracted();
-  const nameOf = useLanguageName();
+  const nameOf = useLanguageInSentence();
   const { change, pending } = useChange();
 
   const goal = t({

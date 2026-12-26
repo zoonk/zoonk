@@ -1,7 +1,7 @@
 "use client";
 
 import { useCompany } from "@/components/app/company-context";
-import { useNames } from "@/components/people/list-notes";
+import { useNames } from "@/components/people/use-names";
 import { getCompanyPath } from "@/lib/company-paths";
 import { runsCompany } from "@/lib/places";
 import { type Hears } from "@zoonk/core/teams/messages/who-hears";

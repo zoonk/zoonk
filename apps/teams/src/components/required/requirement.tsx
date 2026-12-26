@@ -1,3 +1,4 @@
+import { type WritingCost } from "@/components/courses/writing-price";
 import { Give } from "@/components/give/give";
 import { type GiveFrom, type NamedThing } from "@/components/give/giving";
 import { LawLeavesOut } from "@/components/laws/law-leaves-out";
@@ -14,33 +15,32 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
-import { ChangeCourse } from "./change-course";
 import { Coming } from "./coming";
+import { CompanyPart } from "./company-part";
 import { PeopleCovered } from "./covered";
 import { Duties } from "./duties";
 import { FillNext } from "./fill-next";
 import { GiveLaw } from "./give-law";
 import { LawChangeRow } from "./law-change-row";
 import { LawColumns, LawFacts } from "./law-facts";
-import { LawLines } from "./law-lines";
 import { AskState } from "./law-picks";
 import { LawSchedule } from "./law-schedule";
+import { Learned, isTaughtHere } from "./learned";
 import { LooseRecords } from "./loose-records";
 import { MissingPeople } from "./missing-people";
-import { NoCourseNote } from "./no-course";
 import { NotForHere } from "./not-for-here";
-import { PartRows } from "./part-rows";
+import { OtherLanguages } from "./other-languages";
 import { type PartRow, type Requirement, usePartRows } from "./part-words";
 import { RecordRow } from "./record-row";
 import { Reminder } from "./reminder";
 import { WaitingSheets } from "./waiting-sheets";
 
-type Shown = { company: string; required: Requirement };
-
-/** A company's own copy is as long as the company makes it. */
-function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
-  return taught === "here" || isOwnCourse;
-}
+type Shown = {
+  company: string;
+  /** What writing costs, only while something isn't in a language some of them read. */
+  cost?: WritingCost | null;
+  required: Requirement;
+};
 
 function listOpen({ missing }: Requirement) {
   return missing.filter(({ excused, left }) => !excused && left !== "sheet");
@@ -140,10 +140,18 @@ function OpenPeople({ company, required: { id: trainingId, missing, today } }: S
   );
 }
 
-function OwnTraining({ company, required }: Shown) {
+function OwnTraining({ company, cost = null, required }: Shown) {
   return (
     <>
       {required.isGiven && <PeopleCovered all={required.all} done={required.done} />}
+      {required.words && (
+        <OtherLanguages
+          company={company}
+          cost={cost}
+          gap={required.words}
+          trainingId={required.id}
+        />
+      )}
       {required.takesClass && (
         <RecordRow href={getRequirementPath(company, required.id, "/taught")} />
       )}
@@ -160,16 +168,6 @@ function OwnTraining({ company, required }: Shown) {
 }
 
 type OfLaw = Shown & { card: LawCard; runs: boolean };
-
-function CompanyPart({ card, company, required, runs }: OfLaw) {
-  const { id, part } = required;
-  const rows = usePartRows(card, required);
-
-  return (
-    runs &&
-    rows.length > 0 && <PartRows company={company} part={part} rows={rows} trainingId={id} />
-  );
-}
 
 function MainAction({ card, company, required, runs }: OfLaw) {
   const { id, isGiven, isReady, part, today } = required;
@@ -208,38 +206,6 @@ function MainAction({ card, company, required, runs }: OfLaw) {
   );
 }
 
-function Learned({
-  card,
-  company,
-  lessons,
-  required,
-  runs,
-}: OfLaw & { lessons: readonly OurLesson[] | null }) {
-  const { askIds, id, isOwnCourse, isReady, takesClass, taught, untaughtIds } = required;
-
-  const isHere = isTaughtHere(required);
-  const canChange = runs && isHere && isReady;
-
-  return (
-    <>
-      <LawLines
-        action={
-          canChange && <ChangeCourse company={company} isOwnCourse={isOwnCourse} trainingId={id} />
-        }
-        askIds={askIds}
-        card={card}
-        company={company}
-        isTaughtHere={isHere}
-        lessons={lessons}
-        place={required.rules?.place}
-        recordFor={takesClass && isHere ? id : undefined}
-        untaughtIds={isOwnCourse ? untaughtIds : undefined}
-      />
-      {!isHere && <NoCourseNote taught={taught} />}
-    </>
-  );
-}
-
 function Schedule({ card: { schedules }, company, required, runs }: OfLaw) {
   const locale = useAppLocale();
 
@@ -265,7 +231,7 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
   };
 
   const given = { ...ofLaw, card };
-  const { duties, id, isGiven, isReady, notForHere, part, rules, today } = required;
+  const { duties, id, isGiven, notForHere, part, rules, today } = required;
 
   return (
     <>
@@ -288,7 +254,7 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
           <AskState company={company} country={rules.place.country} isElsewhere={false} />
         )}
         <Schedule {...ofLaw} />
-        {!isReady && <CompanyPart {...given} />}
+        <CompanyPart {...given} isOpen />
         <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}
         {runs && <Coming card={card} />}
@@ -307,7 +273,7 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
         )}
         <OpenPeople company={company} required={required} />
         <Learned lessons={lessons} {...given} />
-        {isReady && <CompanyPart {...given} />}
+        <CompanyPart {...given} isOpen={false} />
       </LawColumns>
       <MainAction {...given} />
     </>
@@ -316,6 +282,7 @@ function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesso
 
 export function RequirementView({
   company,
+  cost,
   lessons,
   required,
   runs,
@@ -327,8 +294,15 @@ export function RequirementView({
   const card = required.cardId ? findLawCard(required.cardId) : null;
 
   return card ? (
-    <LawTraining card={card} company={company} lessons={lessons} required={required} runs={runs} />
+    <LawTraining
+      card={card}
+      company={company}
+      cost={cost}
+      lessons={lessons}
+      required={required}
+      runs={runs}
+    />
   ) : (
-    <OwnTraining company={company} required={required} />
+    <OwnTraining company={company} cost={cost} required={required} />
   );
 }

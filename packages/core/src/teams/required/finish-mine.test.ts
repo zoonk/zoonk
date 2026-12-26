@@ -1,13 +1,21 @@
 import { randomUUID } from "node:crypto";
+import { translateCompanyWords } from "@zoonk/ai/tasks/teams/translate-company-words";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { listOwed } from "../../_test-utils/follow-ups";
+import { findLawCard } from "../../requirements/requirements";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
+import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { companyDb } from "../access/company-db";
+import { previewGiving } from "../giving/preview-giving";
+import { addWordsLanguage } from "../languages/add-words-language";
+import { readWordsToWrite, saveWrittenWords, writeWordLines } from "../languages/write-words";
 import { endStay } from "../people/stays";
 import { readInspectorFile } from "../proof/inspector";
+import { readCertificate } from "../proof/read-certificate";
 import {
   answerCertificate,
   listSentCertificates,
@@ -20,6 +28,7 @@ import { keepText } from "../work/texts";
 import { sayWordsRead, seeCompanyWords, seeWhatsLeft, signPolicy } from "./finish-mine";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./questions";
 import { readRequired } from "./read-required";
+import { saveLawPart } from "./save-law-part";
 
 const MINUTE = 60;
 const POLICY = "Tell Leo or Elena, in person or in writing. Nobody can punish you for telling.";
@@ -214,6 +223,143 @@ describe("what’s left after the lessons", () => {
 
     // On its own, since a random code or id can hold the same digits.
     expect(JSON.stringify([seen, proof])).not.toMatch(/\b(?:171|10260)\b/u);
+  });
+});
+
+const SPANISH =
+  "Cuéntaselo a Leo o a Elena, en persona o por escrito. Nadie puede castigarte por contarlo.";
+
+function mockSpanish() {
+  vi.mocked(translateCompanyWords).mockImplementation(
+    async ({ lines }) =>
+      taskResult({
+        lines: lines.map((line) => (line === POLICY ? SPANISH : `es ${line}`)),
+      }) as unknown as Awaited<ReturnType<typeof translateCompanyWords>>,
+  );
+}
+
+async function writeInSpanish({ trainingId, world }: { trainingId: string; world: TeamsWorld }) {
+  const given = { language: "es" as const, organizationId: world.organizationId, trainingId };
+  const asked = foundRow(await readWordsToWrite(given));
+
+  const lines = await Promise.all(
+    asked.calls.map((call) =>
+      writeWordLines({
+        language: "es",
+        lines: call,
+        organizationId: world.organizationId,
+        workflowRunId: "run",
+      }),
+    ),
+  );
+
+  await saveWrittenWords({ ...given, asked, lines: lines.flat() });
+}
+
+describe("what her company wrote, when she reads another language", () => {
+  it("is told to whoever gives the course, is written with one press, and is what she signs", async () => {
+    mockSpanish();
+    const { policyHash, trainingId, workId, world } = await makeChicago(171);
+    await startPaying(world);
+    const { nina } = world.people;
+    const { name } = foundRow(findLawCard("us-harassment-illinois"));
+
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ title: name.en })
+      .where(eq(tables.teamsTrainings.id, trainingId));
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ language: "es" })
+      .where(eq(tables.teamsPeople.id, nina.id));
+
+    const preview = () =>
+      get(world, {
+        capability: previewGiving,
+        sent: { to: { kind: "everyone" }, what: { kind: "training", trainingId } },
+      });
+
+    const readers = [{ language: "es", names: ["Nina Park"], people: 1, state: "missing" }];
+
+    await expect(preview()).resolves.toMatchObject({
+      words: { hasPolicy: true, language: "en", readers },
+    });
+
+    const home = await get(world, { capability: seeHome, sent: {} });
+
+    expect(home.decisions).toContainEqual(
+      expect.objectContaining({ id: trainingId, kind: "otherLanguage" }),
+    );
+
+    // Until it's there she has the company's own words, which say which language they're in.
+    await expect(whatsLeft(world, workId)).resolves.toMatchObject({
+      ownPolicy: null,
+      policy: { language: "en", words: POLICY },
+    });
+
+    const press = () =>
+      get(world, { capability: addWordsLanguage, sent: { language: "es", trainingId } });
+
+    await expect(press()).resolves.toStrictEqual({ state: "onItsWay" });
+    await expect(press()).resolves.toStrictEqual({ state: "onItsWay" });
+    await expect(listOwed(world.people.maya.userId)).resolves.toHaveLength(1);
+
+    await writeInSpanish({ trainingId, world });
+
+    await expect(preview()).resolves.toMatchObject({ words: null });
+
+    const left = await whatsLeft(world, workId);
+
+    expect(left).toMatchObject({
+      ownPolicy: { language: "en", words: POLICY },
+      part: { language: "es", words: { reportingChannel: "es The form by the lockers" } },
+      policy: { language: "es", words: SPANISH },
+    });
+
+    const { textHash } = await readTheirWords(world, workId);
+    const signed = left.policy?.hash ?? "";
+
+    await expect(
+      get(world, {
+        as: "nina",
+        capability: signPolicy,
+        sent: { how: "tap", name: "Nina Park", textHash: signed, workId },
+      }),
+    ).resolves.toStrictEqual({ isDone: true });
+
+    const proof = foundRow(await world.db.query.teamsProofs.findFirst({ where: { workId } }));
+
+    // Both are kept: what she read, and what her company says it said.
+    expect(proof).toMatchObject({ signature: { policy: { language: "es", of: policyHash } } });
+    expect(proof.textHashes).toStrictEqual(expect.arrayContaining([textHash, signed, policyHash]));
+
+    await expect(readCertificate(proof.code, "es")).resolves.toMatchObject({ title: name.es });
+  });
+
+  it("counts for nothing once the company changes its policy", async () => {
+    mockSpanish();
+    const { trainingId, workId, world } = await makeChicago(171);
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ language: "es" })
+      .where(eq(tables.teamsPeople.id, world.people.nina.id));
+
+    await writeInSpanish({ trainingId, world });
+
+    await get(world, {
+      capability: saveLawPart,
+      sent: {
+        policy: { language: "en", title: "Respect", words: "Tell Maya from now on." },
+        trainingId,
+      },
+    });
+
+    await expect(whatsLeft(world, workId)).resolves.toMatchObject({
+      ownPolicy: null,
+      policy: { language: "en", words: "Tell Maya from now on." },
+    });
   });
 });
 

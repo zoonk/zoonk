@@ -4,7 +4,7 @@ import { type previewGiving } from "@zoonk/core/teams/giving/preview-giving";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useRef, useState } from "react";
 import { type z } from "zod";
-import { previewGivingAction } from "./give-actions";
+import { type GiveChoices, previewGivingAction } from "./give-actions";
 import { type Draft, type GiveFrom, type Thing, hasTargets, toTargets } from "./giving";
 
 export type Preview = z.output<typeof previewGiving.output>;
@@ -26,6 +26,18 @@ export function countWaiting(preview: Preview | null): number {
     .reduce((sum, { people }) => sum + people, 0);
 }
 
+/** The day turns on when the email leaves, so none is shown or given before that's known. */
+export function knowsDay({
+  choices,
+  isRead,
+}: {
+  choices: GiveChoices | null;
+  isRead: boolean;
+}): boolean {
+  return choices !== null && isRead;
+}
+
+/** `isRead` once whoever the sheet opened with was looked up. */
 export function usePreview({
   company,
   draft,
@@ -38,6 +50,7 @@ export function usePreview({
   thing: Thing;
 }) {
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [isRead, setIsRead] = useState(() => !hasTargets(draft, from));
   const latest = useRef(0);
 
   const read = async (asking: Draft) => {
@@ -54,6 +67,7 @@ export function usePreview({
 
     if (asked === latest.current) {
       setPreview(answer?.status === "ready" ? answer.data : null);
+      setIsRead(true);
     }
   };
 
@@ -64,5 +78,5 @@ export function usePreview({
     }
   });
 
-  return { preview, read };
+  return { isRead, preview, read };
 }

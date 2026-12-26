@@ -1,6 +1,6 @@
 import "server-only";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { type TeamsEdition, type TeamsPerson, asc, db, eq, foundRow, tables } from "@zoonk/db";
+import { type TeamsEdition, type TeamsPerson, asc, db, foundRow, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import { matching } from "../access/matching";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { findLanguagesOnTheirWay, findNotReadyYet } from "../languages/language-on-its-way";
+import { findWordsGap, readOwnWords, wordsGapSchema } from "../languages/words-gap";
 import { findWhoHears, hearsSchema } from "../messages/who-hears";
 import { getWorkingMoment, pickWorkingHours } from "../messages/working-hours";
 import { BY_NAME } from "../people/_utils/after-person";
@@ -238,12 +239,14 @@ export const previewGiving = defineTeamsRead({
     /** Whoever was picked by name and starts on a day ahead, which is when they get it. */
     starting: z.array(namedSchema.extend({ firstDay: z.date(), hasIt: z.boolean() })),
     whoHaveIt: z.int(),
+    /** Whoever reads a language that what the company wrote about the course isn't in. */
+    words: wordsGapSchema.nullable(),
   }),
   reach: "people",
   run: async ({ actor, db: client, now }, { to, what }) => {
     await checkTargets({ actor, db: client }, to);
 
-    const [people, company, editions, channels] = await Promise.all([
+    const [people, company, editions, ownWords, channels] = await Promise.all([
       client.query.teamsPeople.findMany({
         columns: { id: true, language: true, name: true },
         orderBy: BY_NAME,
@@ -260,10 +263,11 @@ export const previewGiving = defineTeamsRead({
             where: { trainingId: what.trainingId },
           })
         : [],
+      what.kind === "training" ? readOwnWords(client, what.trainingId) : null,
       readChannels(client, what),
     ]);
 
-    if (what.kind === "training" && !(await isTheirs(client, what.trainingId))) {
+    if (what.kind === "training" && !ownWords) {
       return notThere();
     }
 
@@ -338,11 +342,8 @@ export const previewGiving = defineTeamsRead({
       saidGroups,
       starting,
       whoHaveIt: having,
+      words: ownWords && findWordsGap(ownWords, { main, now, people }),
     };
   },
   tool: false,
 });
-
-async function isTheirs(client: PeopleDb, trainingId: string): Promise<boolean> {
-  return (await client.$count(tables.teamsTrainings, eq(tables.teamsTrainings.id, trainingId))) > 0;
-}

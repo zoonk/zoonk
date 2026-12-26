@@ -8,6 +8,7 @@ import { type Preview } from "./use-preview";
 
 export function GiveFooter({
   canGive,
+  isDayKnown,
   left,
   onBack,
   onGive,
@@ -17,6 +18,7 @@ export function GiveFooter({
   whoeverJoins,
 }: {
   canGive: boolean;
+  isDayKnown: boolean;
   /** Questions to the company that come before it's given. */
   left: number;
   onBack?: () => void;
@@ -75,7 +77,7 @@ export function GiveFooter({
           {t("Back")}
         </Button>
       )}
-      <EnterButton busy={pending} disabled={isDisabled} onClick={onGive} size="lg">
+      <EnterButton busy={pending} disabled={isDisabled || !isDayKnown} onClick={onGive} size="lg">
         {label}
       </EnterButton>
     </DrawerFooter>

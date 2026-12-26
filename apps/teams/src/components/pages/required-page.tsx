@@ -1,4 +1,5 @@
 import { useReadMonth } from "@/components/laws/law-coverage";
+import { useLawTitle } from "@/components/laws/law-titles";
 import { useLawPlaceName, usePlaceNames } from "@/components/laws/law-words";
 import { Piece } from "@/components/pieces";
 import { SitePage } from "@/components/site-page";
@@ -11,7 +12,6 @@ import {
   listUnnamedStates,
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { readWords } from "@/lib/read-words";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
@@ -86,11 +86,11 @@ function useRowDetail(): (card: LawCard, course: Requirement | null) => string {
 
 function useRowName(): (card: LawCard) => string {
   const t = useExtracted();
-  const locale = useAppLocale();
   const placeOf = useLawPlaceName();
+  const titleOf = useLawTitle();
 
   return (card) => {
-    const name = readWords(card.name, locale);
+    const name = titleOf(card.id, card.name);
     const states = listUnnamedStates(card);
 
     if (isForOtherStates(card)) {

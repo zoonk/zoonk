@@ -2,6 +2,7 @@ import { RequirementView, canGive, getGiveFrom } from "@/components/required/req
 import { RequirementMenu } from "@/components/required/requirement-menu";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
+import { getWritingCost } from "@/lib/my-trainings";
 import { runsCompany } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
 import { getRequiredBack } from "@/lib/required-back";
@@ -47,6 +48,8 @@ async function Requirement({ params, searchParams }: Props) {
       ? await listOurLessons({ cardId, locale: await getAppLocale() })
       : null;
 
+  const cost = required.words ? await getWritingCost(address) : null;
+
   return (
     <PlaceChildPage
       actions={
@@ -80,7 +83,13 @@ async function Requirement({ params, searchParams }: Props) {
       }
       title={required.title}
     >
-      <RequirementView company={address} lessons={lessons} required={required} runs={runs} />
+      <RequirementView
+        company={address}
+        cost={cost?.status === "ready" ? cost.data : null}
+        lessons={lessons}
+        required={required}
+        runs={runs}
+      />
     </PlaceChildPage>
   );
 }

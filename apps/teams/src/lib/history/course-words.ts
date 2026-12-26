@@ -6,6 +6,7 @@ import { type HistoryEntry, type Said, toNames, toText } from "./history-entry";
 
 type Kind =
   | "addLanguage"
+  | "addWordsLanguage"
   | "addPoints"
   | "answerCourseQuestion"
   | "approveEdition"
@@ -88,6 +89,11 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         language: toLanguage(after.language),
       }),
     addPoints: ({ about }) => t("added what was missing to {course}", { course: about ?? "" }),
+    addWordsLanguage: ({ about, after }) =>
+      t("had what the company wrote for {course} written in {language}", {
+        course: about ?? "",
+        language: toLanguage(after.language),
+      }),
     answerCourseQuestion: ({ about }) =>
       t("answered a question about {course}", { course: about ?? "" }),
     approveEdition: ({ about }) =>

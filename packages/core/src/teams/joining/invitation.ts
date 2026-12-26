@@ -109,7 +109,8 @@ async function findWho({ groups, id: personId, organizationId }: Invited) {
   };
 }
 
-export async function readInvitation(token: string): Promise<Invitation> {
+/** `language` is the page's, which its courses are named in where they have it. */
+export async function readInvitation(token: string, language?: string): Promise<Invitation> {
   await io();
   const person = await findInvited(token, new Date());
 
@@ -119,7 +120,10 @@ export async function readInvitation(token: string): Promise<Invitation> {
 
   const [account, waits, { logo, name }] = await Promise.all([
     readAccount(),
-    readWhatWaits({ client: systemDb(db, person.organizationId), tx: db }, person),
+    readWhatWaits(
+      { client: systemDb(db, person.organizationId), tx: db },
+      { ...person, language: language ?? person.language },
+    ),
     db.query.organizations
       .findFirst({ columns: { logo: true, name: true }, where: { id: person.organizationId } })
       .then(foundRow),

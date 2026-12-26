@@ -9,6 +9,8 @@ const wordsSchema = z.record(z.string(), z.string());
 
 const keptLawSchema = z.object({
   law: z.object({ name: z.string(), url: z.string() }).nullable(),
+  /** Its course's, in every language the card has. */
+  name: wordsSchema,
   place: z.object({ country: z.string(), region: z.string().optional() }),
   taught: z.array(wordsSchema),
 });
@@ -32,6 +34,7 @@ export function keepLaw(
     title: card.name.en,
     words: JSON.stringify({
       law: nameLaw(card, reader),
+      name: card.name,
       place: reader.place,
       taught,
     } satisfies KeptLaw),

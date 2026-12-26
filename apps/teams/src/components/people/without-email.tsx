@@ -4,7 +4,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { BanknoteIcon, LinkIcon, type LucideIcon, PresentationIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { NAMED, useNames } from "./list-notes";
+import { NAMED, useNames } from "./use-names";
 
 function Line({ children, icon: Icon }: { children: React.ReactNode; icon: LucideIcon }) {
   return (

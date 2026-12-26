@@ -10,7 +10,7 @@ import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
-import { useNames } from "./list-notes";
+import { useNames } from "./use-names";
 
 const LOOK_AGAIN_MS = 3000;
 

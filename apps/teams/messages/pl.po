@@ -2289,6 +2289,7 @@ msgstr "Magazyny"
 #: src/components/courses/add-document.tsx
 #: src/components/courses/bring-documents.tsx
 #: src/components/courses/document-menu.tsx
+#: src/components/required/policy-file.tsx
 #: src/components/steps/drop-list.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
@@ -3307,6 +3308,12 @@ msgctxt "DfglwL"
 msgid "Take it"
 msgstr "Weź"
 
+#. A button. Has a course written in a language some people read. {language} is that language.
+#: src/components/courses/write-in-language.tsx
+msgctxt "MmOnaL"
+msgid "Write it in {language}"
+msgstr "Przygotuj wersję językową: {language}"
+
 #. Beside the button that writes a company's first course.
 #: src/components/courses/writing-price.tsx
 msgctxt "zaGnFk"
@@ -3454,30 +3461,6 @@ msgctxt "ZPunf4"
 msgid "Nobody"
 msgstr "Nikt"
 
-#. A switch: people take a course again every so many months.
-#: src/components/give/give-again.tsx
-msgctxt "KxZ2R-"
-msgid "Do it again"
-msgstr "Kurs jest powtarzany"
-
-#. How often people take a course again.
-#. How often people take a training a law asks for.
-#: src/components/give/give-again.tsx
-#: src/components/laws/law-rules.tsx
-msgctxt "dJ-iiX"
-msgid "How often"
-msgstr "Jak często"
-
-#: src/components/give/give-again.tsx
-msgctxt "dvuVNf"
-msgid "{count, plural, one {Every year} other {Every # years}}"
-msgstr "{count, plural, one {Co rok} few {Co # lata} many {Co # lat} other {Co # roku}}"
-
-#: src/components/give/give-again.tsx
-msgctxt "1RMATr"
-msgid "{count, plural, one {Every month} other {Every # months}}"
-msgstr "{count, plural, one {Co miesiąc} few {Co # miesiące} many {Co # miesięcy} other {Co # miesiąca}}"
-
 #. A button. Gives a course to whoever joins later.
 #: src/components/give/give-footer.tsx
 #: src/components/path/give-month.tsx
@@ -3527,18 +3510,6 @@ msgctxt "ez_1ZX"
 msgid "And whoever joins later"
 msgstr "Także osoby, które dołączą później"
 
-#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
-#: src/components/give/give-form.tsx
-msgctxt "s8LmE3"
-msgid "The law’s own dates come once you say which is yours, on its page."
-msgstr "Terminy z przepisów pojawią się, gdy na stronie kursu wskażesz, które dotyczą twojej firmy."
-
-#. A switch: each person is asked to show whoever leads them one practice, which they pick.
-#: src/components/give/give-form.tsx
-msgctxt "J1Edmh"
-msgid "Ask each one to show me a practice they pick"
-msgstr "Każda osoba pokazuje mi jedno wybrane przez siebie ćwiczenie"
-
 #. A button. Gives a course and makes a link that brings people to it, for a group chat.
 #: src/components/give/give-form.tsx
 msgctxt "sabdTk"
@@ -3571,6 +3542,42 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Skopiuj link"
 
+#. A switch: people take a course again every so many months.
+#: src/components/give/give-more.tsx
+msgctxt "KxZ2R-"
+msgid "Do it again"
+msgstr "Kurs jest powtarzany"
+
+#. How often people take a course again.
+#. How often people take a training a law asks for.
+#: src/components/give/give-more.tsx
+#: src/components/laws/law-rules.tsx
+msgctxt "dJ-iiX"
+msgid "How often"
+msgstr "Jak często"
+
+#: src/components/give/give-more.tsx
+msgctxt "dvuVNf"
+msgid "{count, plural, one {Every year} other {Every # years}}"
+msgstr "{count, plural, one {Co rok} few {Co # lata} many {Co # lat} other {Co # roku}}"
+
+#: src/components/give/give-more.tsx
+msgctxt "1RMATr"
+msgid "{count, plural, one {Every month} other {Every # months}}"
+msgstr "{count, plural, one {Co miesiąc} few {Co # miesiące} many {Co # miesięcy} other {Co # miesiąca}}"
+
+#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
+#: src/components/give/give-more.tsx
+msgctxt "s8LmE3"
+msgid "The law’s own dates come once you say which is yours, on its page."
+msgstr "Terminy z przepisów pojawią się, gdy na stronie kursu wskażesz, które dotyczą twojej firmy."
+
+#. A switch: each person is asked to show whoever leads them one practice, which they pick.
+#: src/components/give/give-more.tsx
+msgctxt "J1Edmh"
+msgid "Ask each one to show me a practice they pick"
+msgstr "Każda osoba pokazuje mi jedno wybrane przez siebie ćwiczenie"
+
 #. What giving a course costs in AI, about. {amount} is money, such as $2.50.
 #: src/components/give/give-notes.tsx
 msgctxt "b8h5Hu"
@@ -3582,12 +3589,6 @@ msgstr "Około {amount} za użycie AI w {count, plural, one {# rozmowie ćwicze
 msgctxt "SosY87"
 msgid "About {amount} of AI, for {count, plural, one {# practice chat} other {# practice chats}}"
 msgstr "Około {amount} za użycie AI w {count, plural, one {# czacie ćwiczeniowym} other {# czatach ćwiczeniowych}}"
-
-#. A button. Has a course written in a language some people read. {language} is that language.
-#: src/components/give/give-notes.tsx
-msgctxt "MmOnaL"
-msgid "Write it in {language}"
-msgstr "Przygotuj wersję językową: {language}"
 
 #. A course isn't ready yet in {language}, a language some people read. They get it once it is.
 #: src/components/give/give-notes.tsx
@@ -4870,6 +4871,591 @@ msgstr "czego jeszcze wymaga prawo"
 msgctxt "qk_IQ9"
 msgid "We haven’t read yet: {list}."
 msgstr "Jeszcze nie sprawdziliśmy: {list}."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.szoDhP"
+msgid "AI at work"
+msgstr "AI w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Gmfd5Y"
+msgid "NR-17: Health in the call center"
+msgstr "NR-17: Zdrowie w call center"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.rqv3qB"
+msgid "NR-17: Health at the checkout"
+msgstr "NR-17: Zdrowie przy kasie"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.v36JdT"
+msgid "NR-26: Chemicals at work"
+msgstr "NR-26: Chemikalia w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R1xNc1"
+msgid "Protecting children"
+msgstr "Ochrona dzieci"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.48LbkK"
+msgid "Lei Lucas: First aid in schools"
+msgstr "Lei Lucas: Pierwsza pomoc w szkołach"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.StP6uh"
+msgid "NR-5: CIPA, the safety committee"
+msgstr "NR-5: CIPA, czyli komisja bezpieczeństwa"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4skS9A"
+msgid "NR-33: Tanks, silos and other tight spaces"
+msgstr "NR-33: Zbiorniki, silosy i inne ciasne przestrzenie"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.p7dJWw"
+msgid "NR-18: Basic safety in construction"
+msgstr "NR-18: Podstawy bezpieczeństwa na budowie"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EdAYLW"
+msgid "Gifts and corruption"
+msgstr "Prezenty i korupcja"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ylrdjY"
+msgid "MOPP: Driving with dangerous goods"
+msgstr "MOPP: Przewóz towarów niebezpiecznych"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tavQ5d"
+msgid "NR-10: Work with electricity"
+msgstr "NR-10: Praca przy instalacjach elektrycznych"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hosdM9"
+msgid "Equal pay for women and men"
+msgstr "Równa płaca dla kobiet i mężczyzn"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kpn7wE"
+msgid "NR-23: Fire, what everybody has to know"
+msgstr "NR-23: Pożar, co każdy musi wiedzieć"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.n58Ch2"
+msgid "Handling food"
+msgstr "Praca z żywnością"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sAskMf"
+msgid "NR-11: Forklifts"
+msgstr "NR-11: Wózki widłowe"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LcEhkC"
+msgid "NR-20: Fuel and gas"
+msgstr "NR-20: Paliwa i gaz"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zlhT_A"
+msgid "Harassment and violence at work"
+msgstr "Molestowanie i przemoc w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mFaohE"
+msgid "NR-32: Safety in clinics and infections"
+msgstr "NR-32: Bezpieczeństwo w przychodniach i zakażenia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lv4yDH"
+msgid "NR-9: Working in the heat"
+msgstr "NR-9: Praca w upale"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ciCgp5"
+msgid "NR-35: Working at height"
+msgstr "NR-35: Praca na wysokości"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UZXfjk"
+msgid "NR-17: Lifting and carrying"
+msgstr "NR-17: Podnoszenie i przenoszenie"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8O2u5e"
+msgid "NR-12: Machines"
+msgstr "NR-12: Maszyny"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.D2ppPB"
+msgid "Money laundering, in real estate"
+msgstr "Pranie pieniędzy w branży nieruchomości"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1PPaQp"
+msgid "Motorcycle couriers"
+msgstr "Kurierzy na motocyklach"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.V0kng4"
+msgid "LGPD: Personal data every day"
+msgstr "LGPD: Dane osobowe na co dzień"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.IA7-l-"
+msgid "Phishing and passwords"
+msgstr "Phishing i hasła"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.MlZXAI"
+msgid "Vaccines, HPV and cancer"
+msgstr "Szczepienia, HPV i rak"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.m1U1FN"
+msgid "NR-6: Protective equipment"
+msgstr "NR-6: Środki ochrony indywidualnej"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.f33qcd"
+msgid "NR-1: Safety on day one"
+msgstr "NR-1: Bezpieczeństwo od pierwszego dnia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TiC_P5"
+msgid "Women at risk in bars and nightclubs"
+msgstr "Kobiety w sytuacji zagrożenia w barach i klubach nocnych"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iLqhV8"
+msgid "Equal treatment at work"
+msgstr "Równe traktowanie w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bfdxel"
+msgid "LGBTI equality at work"
+msgstr "Równość osób LGBTI w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BIwKXD"
+msgid "Sexual violence and respect at work"
+msgstr "Przemoc seksualna i szacunek w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.L6RDWg"
+msgid "Switching off after work"
+msgstr "Odłączenie się po pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cpxEi1"
+msgid "Overseeing AI in hiring"
+msgstr "Nadzór nad AI w rekrutacji"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.R-qziz"
+msgid "Chemicals at work"
+msgstr "Chemikalia w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l2CSMu"
+msgid "Gifts and bribes"
+msgstr "Prezenty i łapówki"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qmIkiy"
+msgid "Cybersecurity for directors"
+msgstr "Cyberbezpieczeństwo dla członków zarządu"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.AeF4TS"
+msgid "First aid and fire"
+msgstr "Pierwsza pomoc i pożar"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.YIF4cX"
+msgid "Food hygiene"
+msgstr "Higiena żywności"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.d0Wiql"
+msgid "Infections and needles"
+msgstr "Zakażenia i igły"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.TwhvIl"
+msgid "Safety in each job"
+msgstr "Bezpieczeństwo na każdym stanowisku"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.UwaSUq"
+msgid "Lifting and carrying"
+msgstr "Podnoszenie i przenoszenie"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.3Nl4f1"
+msgid "Machines, tools, forklifts and ladders"
+msgstr "Maszyny, narzędzia, wózki widłowe i drabiny"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.mNiYUR"
+msgid "Money laundering"
+msgstr "Pranie pieniędzy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.i4zQZN"
+msgid "Noise and vibration"
+msgstr "Hałas i drgania"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.cfOjba"
+msgid "Office safety"
+msgstr "Bezpieczeństwo w biurze"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Bg1MaH"
+msgid "Personal data every day"
+msgstr "Dane osobowe na co dzień"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zawfqh"
+msgid "Protective equipment"
+msgstr "Środki ochrony indywidualnej"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ZpYt64"
+msgid "Permit to serve alcohol"
+msgstr "Uprawnienia do podawania alkoholu"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.fGSaBa"
+msgid "Hiring without discrimination"
+msgstr "Rekrutacja bez dyskryminacji"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Oe4OIV"
+msgid "Members of the CSE"
+msgstr "Członkowie CSE"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wyUmQv"
+msgid "Selling alcohol in England and Wales"
+msgstr "Sprzedaż alkoholu w Anglii i Walii"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.8XR68F"
+msgid "Selling alcohol in Scotland"
+msgstr "Sprzedaż alkoholu w Szkocji"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lJNJGz"
+msgid "Asbestos"
+msgstr "Azbest"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B4DpXR"
+msgid "Blood and needles"
+msgstr "Krew i igły"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.XLYnbq"
+msgid "Bribery and gifts"
+msgstr "Łapówki i prezenty"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.bbBmiS"
+msgid "Training for care staff"
+msgstr "Szkolenie dla personelu opiekuńczego"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k90i0s"
+msgid "Chemicals at work (COSHH)"
+msgstr "Chemikalia w pracy (COSHH)"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.6YjGp2"
+msgid "Looking after young children in England"
+msgstr "Opieka nad małymi dziećmi w Anglii"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kRK-Yu"
+msgid "Looking after children in Northern Ireland"
+msgstr "Opieka nad dziećmi w Irlandii Północnej"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hE0QXD"
+msgid "Looking after children in Wales"
+msgstr "Opieka nad dziećmi w Walii"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.l9c6n1"
+msgid "Building sites"
+msgstr "Place budowy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jeMbnD"
+msgid "Sending dangerous goods"
+msgstr "Wysyłka towarów niebezpiecznych"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.47Sr2J"
+msgid "Data protection"
+msgstr "Ochrona danych"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nF4DQX"
+msgid "Learning disability and autism"
+msgstr "Niepełnosprawność intelektualna i autyzm"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hAcTJ8"
+msgid "Electrical work"
+msgstr "Prace elektryczne"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qlHR5Y"
+msgid "Equality and inclusion"
+msgstr "Równość i integracja"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.DRhooh"
+msgid "Equality and harassment in Northern Ireland"
+msgstr "Równość i molestowanie w Irlandii Północnej"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lr9vL8"
+msgid "Fire safety"
+msgstr "Bezpieczeństwo pożarowe"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.qnK5Bx"
+msgid "First aid"
+msgstr "Pierwsza pomoc"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.1myYUi"
+msgid "First aid in Northern Ireland"
+msgstr "Pierwsza pomoc w Irlandii Północnej"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.PDWlrt"
+msgid "Lift trucks"
+msgstr "Wózki widłowe"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BBUqzT"
+msgid "Fraud prevention"
+msgstr "Zapobieganie oszustwom"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.k0Maqv"
+msgid "Fuel, gas and what can explode"
+msgstr "Paliwo, gaz i to, co może wybuchnąć"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.negwul"
+msgid "Guards and door staff"
+msgstr "Ochroniarze i bramkarze"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.B1V6oF"
+msgid "Harassment at work, customers included"
+msgstr "Molestowanie w pracy, także ze strony klientów"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sVO0fp"
+msgid "Working up high"
+msgstr "Praca na wysokości"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.KKUzbM"
+msgid "Moving heavy things and people"
+msgstr "Przenoszenie ciężarów i osób"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hVuEAQ"
+msgid "Machines, tools and ladders"
+msgstr "Maszyny, narzędzia i drabiny"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.9EhkFv"
+msgid "Loud noise at work"
+msgstr "Hałas w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.LTW5du"
+msgid "Safety basics"
+msgstr "Podstawy bezpieczeństwa"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.nT6JAG"
+msgid "Desk and home working"
+msgstr "Praca przy biurku i w domu"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.EVkp8m"
+msgid "Working on a screen in Northern Ireland"
+msgstr "Praca przy ekranie w Irlandii Północnej"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.kLDH_h"
+msgid "Tools and machines that shake"
+msgstr "Narzędzia i maszyny, które wibrują"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.hunhNc"
+msgid "40 hours of training a year"
+msgstr "40 godzin szkoleń rocznie"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pussZa"
+msgid "Infections that travel by air, California"
+msgstr "Zakażenia przenoszone drogą powietrzną, Kalifornia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.xziSiG"
+msgid "Serving alcohol"
+msgstr "Podawanie alkoholu"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zacDaS"
+msgid "Harassment: cleaning companies, California"
+msgstr "Molestowanie: firmy sprzątające, Kalifornia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zszKSb"
+msgid "Safety on a building site"
+msgstr "Bezpieczeństwo na budowie"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.VaUiBG"
+msgid "Customers’ data"
+msgstr "Dane klientów"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.ukV4Kt"
+msgid "Shipping dangerous goods"
+msgstr "Transport towarów niebezpiecznych"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5L2up2"
+msgid "Fire and emergencies"
+msgstr "Pożar i sytuacje awaryjne"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Uw4Ix1"
+msgid "Food safety"
+msgstr "Bezpieczeństwo żywności"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tNE9Mr"
+msgid "Food safety: Massachusetts, New York City and Washington, D.C."
+msgstr "Bezpieczeństwo żywności: Massachusetts, Nowy Jork (miasto) i Waszyngton"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.jnv1ab"
+msgid "Forklifts"
+msgstr "Wózki widłowe"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iWJ2gP"
+msgid "Harassment at work, California"
+msgstr "Molestowanie w pracy, Kalifornia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.5gEGcK"
+msgid "Sexual harassment at work, Connecticut, Delaware and Maine"
+msgstr "Molestowanie seksualne w pracy, Connecticut, Delaware i Maine"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.Qg5Xtm"
+msgid "Sexual harassment at work, Illinois"
+msgstr "Molestowanie seksualne w pracy, Illinois"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws._PPSyc"
+msgid "Sexual harassment at work, New York"
+msgstr "Molestowanie seksualne w pracy, Nowy Jork"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.13Oyyw"
+msgid "Harassment at work"
+msgstr "Molestowanie w pracy"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.pKTLxN"
+msgid "Health information and privacy"
+msgstr "Informacje o zdrowiu i prywatność"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.BZ1_1T"
+msgid "Health information and privacy, Texas"
+msgstr "Informacje o zdrowiu i prywatność, Teksas"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.zNYwqO"
+msgid "Violence in hospitals and home care, California"
+msgstr "Przemoc w szpitalach i opiece domowej, Kalifornia"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.wsBPe-"
+msgid "Working in the heat, California and Washington State"
+msgstr "Praca w upale, Kalifornia i stan Waszyngton"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.typFGa"
+msgid "Human trafficking, for hotels"
+msgstr "Handel ludźmi, dla hoteli"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.sb-iSR"
+msgid "Safety in each job, California and Washington State"
+msgstr "Bezpieczeństwo na każdym stanowisku, Kalifornia i stan Waszyngton"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.t_n3By"
+msgid "Harassment: people who work alone, Washington State"
+msgstr "Molestowanie: osoby pracujące w pojedynkę, stan Waszyngton"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.QLcEiH"
+msgid "Repairing machines safely"
+msgstr "Bezpieczna naprawa maszyn"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.q3SAUv"
+msgid "Phishing and card payments"
+msgstr "Phishing i płatności kartą"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.iFd9NF"
+msgid "Paid time for the safety committee, New York"
+msgstr "Płatny czas na prace komisji bezpieczeństwa, stan Nowy Jork"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.OKk9LS"
+msgid "Working on a screen, Maine"
+msgstr "Praca przy ekranie, Maine"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.lqiPuI"
+msgid "Violence in shops, New York"
+msgstr "Przemoc w sklepach, stan Nowy Jork"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.U4VYH-"
+msgid "Harassment: businesses with tips, Washington, D.C."
+msgstr "Molestowanie: firmy, w których dostaje się napiwki, Waszyngton, D.C."
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.4JPhHN"
+msgid "Lifting in a warehouse, New York"
+msgstr "Podnoszenie ciężarów w magazynie, stan Nowy Jork"
+
+#: src/components/laws/law-titles.ts
+msgctxt "laws.tySNlV"
+msgid "Violence at work, California"
+msgstr "Przemoc w pracy, Kalifornia"
 
 #: src/components/laws/law-words.ts
 msgctxt "zJ-Qdi"
@@ -6833,17 +7419,6 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, one {Czy to ta sama osoba?} other {Czy to te same osoby?}}"
 
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Opens the rest of a list of people who left a company.
-#: src/components/people/list-notes.tsx
-#: src/components/people/listed-people.tsx
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "jeszcze {count, number}"
-
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"
@@ -6867,6 +7442,17 @@ msgstr "Nieużyte: {words}"
 msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, one {# osoba pozostaje bez zmian} few {# osoby pozostają bez zmian} many {# osób pozostaje bez zmian} other {# osoby pozostaje bez zmian}}"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/listed-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "jeszcze {count, number}"
 
 #: src/components/people/new-team.tsx
 msgctxt "xGiyeB"
@@ -7397,6 +7983,12 @@ msgstr "To teraz jedna osoba"
 msgctxt "HJemSB"
 msgid "Couldn’t copy it. Select the text and copy it."
 msgstr "Nie udało się skopiować. Zaznacz tekst i skopiuj go."
+
+#. In a person's row: {day} is their first one at the company, which they've been at for years, such as January 1, 2005.
+#: src/components/people/use-start-words.ts
+msgctxt "vqrk7W"
+msgid "there since {day}"
+msgstr "w firmie od {day}"
 
 #. At the end of a person's row: {day} is their first one at the company.
 #: src/components/people/use-start-words.ts
@@ -9576,6 +10168,18 @@ msgctxt "xhWEIe"
 msgid "We read them {day}"
 msgstr "Przeczytaliśmy je {day}"
 
+#. Two sentences: {who} is “Rosa reads Spanish” and {what} is “Your policy is in English”.
+#: src/components/required/other-languages.tsx
+msgctxt "DKPVkN"
+msgid "{who}. {what}."
+msgstr "{who}. {what}."
+
+#. After “Your policy is in English”: it's being written in {language}, which some people read.
+#: src/components/required/other-languages.tsx
+msgctxt "7mFqkR"
+msgid "It’s being written in {language}."
+msgstr "Tłumaczymy to na {language}."
+
 #. Over what a company said about a law's course, such as its policy and who to tell.
 #: src/components/required/part-rows.tsx
 msgctxt "GC0sk_"
@@ -9773,17 +10377,47 @@ msgctxt "wL7rhw"
 msgid "Send a photo or a PDF of up to 4 MB."
 msgstr "Wyślij zdjęcie lub plik PDF o rozmiarze do 4 MB."
 
-#. Label of a field with a document's name.
-#: src/components/required/policy-sheet.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "Nazwa dokumentu"
+#. Somebody brought a file with their policy that's too big or too long.
+#: src/components/required/policy-file.tsx
+msgctxt "70JyWv"
+msgid "That file is too big. Paste the words of your policy instead."
+msgstr "Ten plik jest za duży. Zamiast tego wklej treść polityki firmy."
+
+#. Somebody brought a file with their policy, such as a scan, and we couldn't read all its words.
+#: src/components/required/policy-file.tsx
+msgctxt "REhJ7t"
+msgid "We couldn’t read all of that file. Paste the words of your policy instead."
+msgstr "Nie udało nam się odczytać całego pliku. Zamiast tego wklej treść polityki firmy."
 
 #. Label of the field where a company pastes the whole text of its policy, which people read and sign.
 #: src/components/required/policy-sheet.tsx
 msgctxt "incX56"
 msgid "Its words, all of them"
 msgstr "Cała treść dokumentu"
+
+#. Label of a field with a document's name.
+#: src/components/required/policy-sheet.tsx
+msgctxt "4FJLCf"
+msgid "Its name"
+msgstr "Nazwa dokumentu"
+
+#. Over a policy's text, filled in from a government's own model of it, with the company's name where it had a blank. A link to that model comes after it.
+#: src/components/required/policy-sheet.tsx
+msgctxt "pbOVVC"
+msgid "Your names are in it already."
+msgstr "Twoje dane są już wpisane."
+
+#. A choice: a company takes the policy a government wrote for everybody.
+#: src/components/required/policy-sheet.tsx
+msgctxt "coPUYJ"
+msgid "The official one"
+msgstr "Oficjalna"
+
+#. A choice: a company brings the policy it has already.
+#: src/components/required/policy-sheet.tsx
+msgctxt "SJxfD9"
+msgid "Your own"
+msgstr "Własna"
 
 #. A button. Opens the browser's own way to print a page or save it as a PDF.
 #: src/components/required/print-bar.tsx
@@ -10127,6 +10761,24 @@ msgctxt "s0s9cE"
 msgid "Show all {count, number}"
 msgstr "Pokaż wszystkie {count, number}"
 
+#. After “Rosa reads Spanish”: the policy a company wrote and asks its people to sign is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "RsGSzW"
+msgid "Your policy is in {language}"
+msgstr "Język polityki twojej firmy: {language}"
+
+#. After “Rosa reads Spanish”: what a company wrote for its people about a course is in another language. {language} is that one, such as English.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xHlnKC"
+msgid "What you wrote for them is in {language}"
+msgstr "Język twojego tekstu dla nich: {language}"
+
+#. {names} is one name or more, of people at a company. {language} is the language they read, such as Spanish.
+#: src/components/required/use-other-language-words.ts
+msgctxt "xanXmV"
+msgid "{count, plural, one {{names} reads {language}} other {{names} read {language}}}"
+msgstr "{count, plural, one {Język, w którym czyta {names}: {language}} other {Język, w którym czytają {names}: {language}}}"
+
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
 msgctxt "_GXWnz"
@@ -10177,11 +10829,17 @@ msgctxt "xt5PHL"
 msgid "Their name goes on each certificate. The law wants it there from the start."
 msgstr "Nazwisko tej osoby znajdzie się na każdym certyfikacie. Prawo wymaga go od samego początku."
 
-#. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
+#. On a sheet that asks a company for its own policy or plan, on the way to giving a law's course.
 #: src/components/required/use-why-asked.ts
 msgctxt "vrFLLy"
 msgid "The law wants it before the course."
 msgstr "Prawo wymaga tego przed rozpoczęciem kursu."
+
+#. On a sheet that asks a company for its policy, after what its law says of it. It can be left for another day, and people sign it in the course only once it's there.
+#: src/components/required/use-why-asked.ts
+msgctxt "sghpUL"
+msgid "Nobody signs it until it’s here."
+msgstr "Dopóki jej tu nie ma, nikt jej nie podpisuje."
 
 #. On a sheet that asks a company for its own policy, which can be left for another day.
 #: src/components/required/use-why-asked.ts
@@ -10278,6 +10936,18 @@ msgstr "Wkleję go tutaj"
 msgctxt "fIKW38"
 msgid "The binder at the front desk"
 msgstr "Segregator w recepcji"
+
+#. Over a company's own policy, for somebody who reads another language. {company} wrote it in {language}, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "WJR13o"
+msgid "{company} wrote this in {language}."
+msgstr "To tekst firmy {company}. Język oryginału: {language}."
+
+#. A button. Shows the same words in another language. {language} is that language, such as English.
+#: src/components/required/written-in.tsx
+msgctxt "a706DX"
+msgid "Read it in {language}"
+msgstr "Zmień język na {language}"
 
 #: src/components/results/decisions.tsx
 msgctxt "JIUqsl"
@@ -11359,6 +12029,11 @@ msgstr "dodaje {language} do kursu {course}"
 msgctxt "history.y0oKYg"
 msgid "added what was missing to {course}"
 msgstr "uzupełnia braki w kursie {course}"
+
+#: src/lib/history/course-words.ts
+msgctxt "history.uBskKH"
+msgid "had what the company wrote for {course} written in {language}"
+msgstr "zleca tłumaczenie na {language} tekstu firmy do kursu {course}"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.UOd2Bu"

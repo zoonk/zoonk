@@ -161,6 +161,7 @@ export const TASK_WAITS = {
   "transcribe-material": "learner",
   "transcribe-speech": "learner",
   "translate-academy": "learner",
+  "translate-company-words": "soon",
   "translate-course-outline": "soon",
   "translate-exam-words": "learner",
   "understand-brand-need": "learner",

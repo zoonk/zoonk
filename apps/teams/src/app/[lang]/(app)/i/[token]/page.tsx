@@ -31,7 +31,8 @@ async function Invitation({ params, searchParams }: Props) {
   const next = typeof asked === "string" ? asked : undefined;
   const here = `/i/${token}${next ? `?${NEXT_PARAM}=${encodeURIComponent(next)}` : ""}`;
 
-  const [invitation, locale] = await Promise.all([readInvitation(token), getAppLocale()]);
+  const locale = await getAppLocale();
+  const invitation = await readInvitation(token, locale);
 
   if (invitation.status === "in") {
     return redirect({

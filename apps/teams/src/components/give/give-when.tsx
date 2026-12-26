@@ -6,6 +6,7 @@ import { getDueForThere } from "@zoonk/core/teams/work/due-for-there";
 import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { CalendarIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -32,7 +33,17 @@ function useDueInName(): (dueIn: DueIn) => string {
   };
 }
 
+function WhenSkeleton() {
+  return (
+    <div className="flex flex-col gap-3">
+      <Skeleton className="h-5 w-16" />
+      <Skeleton className="h-11 w-full rounded-lg" />
+    </div>
+  );
+}
+
 export function GiveWhen({
+  isKnown = true,
   lawDueIn,
   onChange,
   there = 0,
@@ -41,6 +52,8 @@ export function GiveWhen({
   when,
   withDaysIn,
 }: {
+  /** False while the day it proposes is worked out. */
+  isKnown?: boolean;
   /** So long as a law gives somebody new. 0 days is before they start. */
   lawDueIn: DueIn | null;
   onChange: (when: When) => void;
@@ -56,6 +69,10 @@ export function GiveWhen({
   const words = useDateWords(today);
   const nameOf = useDueInName();
   const [isPicking, setIsPicking] = useState(false);
+
+  if (!isKnown) {
+    return <WhenSkeleton />;
+  }
 
   const label = t({
     description: "Label over the day something has to be done.",

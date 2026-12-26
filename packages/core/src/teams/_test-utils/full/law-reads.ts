@@ -20,7 +20,7 @@ export async function takeUpLaw(world: TeamsWorld, cardId = YORK): Promise<strin
 }
 
 /** A law's course with everything the company says for it, given to a team whose lead was excused. */
-async function fillLaw(world: TeamsWorld): Promise<string> {
+export async function fillLaw(world: TeamsWorld): Promise<string> {
   const { db, groupId, people } = world;
   const trainingId = await takeUpLaw(world);
 

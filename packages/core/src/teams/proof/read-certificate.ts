@@ -42,14 +42,29 @@ export type Certificate = {
 };
 
 /** Of a course of the company's own. */
-const NO_LAW = { law: null, place: null, taught: [] };
+const NO_LAW = { law: null, name: {}, place: null, taught: [] };
+
+/**
+ * As it was recorded, or as the card of that day says the same name in the reader's language. Never from the course,
+ * which its company can rename after.
+ */
+function readTitle(
+  title: string,
+  { language, name }: { language: string | null; name: Record<string, string> },
+): string {
+  return (language && Object.values(name).includes(title) && name[language]) || title;
+}
 
 /**
  * For anybody who types the code, for as long as the record is kept. It says what the paper says and whether
  * it's still good: never how somebody signed in, nor anything about who else has one. What was only told to
- * us, from another school or before Zoonk, has no certificate of ours.
+ * us, from another school or before Zoonk, has no certificate of ours. `language` is the reader's, which a
+ * law's course is named in where its card has it.
  */
-export async function readCertificate(typed: string): Promise<Certificate | null> {
+export async function readCertificate(
+  typed: string,
+  language: string | null = null,
+): Promise<Certificate | null> {
   await io();
   const code = normalizeCertificateCode(typed);
   const proof = code && (await everyCompanyDb(db).query.teamsProofs.findFirst({ where: { code } }));
@@ -76,7 +91,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
   ]);
 
   const card: LawCard | null = proof.cardId ? findLawCard(proof.cardId) : null;
-  const { law, place, taught } = readKeptLaw(text?.words) ?? NO_LAW;
+  const { law, name, place, taught } = readKeptLaw(text?.words) ?? NO_LAW;
   const reader = { place: place ?? toPlace(company) };
   const isGood = !proof.validUntil || proof.validUntil >= getCompanyDay(company, new Date());
 
@@ -96,7 +111,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
     source,
     taught: { at: proof.taughtAt, by: proof.taughtBy },
     technicalLead: companyPartSchema.safeParse(proof.lawFields).data?.technicalLead ?? null,
-    title: proof.title,
+    title: readTitle(proof.title, { language, name }),
     topics: taught,
     validUntil: proof.validUntil && toIsoDay(proof.validUntil),
     version: proof.trainingVersion,

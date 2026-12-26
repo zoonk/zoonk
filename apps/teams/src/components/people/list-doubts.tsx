@@ -10,7 +10,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
-import { useNames } from "./list-notes";
+import { useNames } from "./use-names";
 
 type Side = { email: string | null; name: string; team: string | null };
 

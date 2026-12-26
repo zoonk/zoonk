@@ -15,6 +15,7 @@ import { listTaught } from "../../../requirements/taught";
 import { type LawReader } from "../../../requirements/where";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { toLawPointKey } from "../../required/_utils/law-lessons";
+import { readCompanyPart } from "../../required/company-part";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
 import { getKeptFor } from "./kept-for";
@@ -83,6 +84,12 @@ async function keepWhatWasTaught(
   return keepLaw(db, { card, reader, taught });
 }
 
+/** What people read of it in another language is in the texts they signed. */
+function readLawFields(training: NonNullable<Finished["training"]>) {
+  const { inOthers: _, ...said } = readCompanyPart(training);
+  return said;
+}
+
 /** The only place a proof of something done here is made, from a work that was just finished. */
 export async function writeProof(
   tx: TransactionClient,
@@ -126,7 +133,7 @@ export async function writeProof(
       fileUrl: signature?.sheet?.fileUrl,
       keepUntil: getKeptFor({ card, doneOn, place: reader.place, validUntil }).until,
       language: work.language,
-      lawFields: (card && training.companyFacts) ?? undefined,
+      lawFields: card && training.companyFacts ? readLawFields(training) : undefined,
       lawGroup: work.lawGroup,
       minimumMet: least === null || parts.length === 0 ? null : countSeconds(parts) >= least,
       personId: person.id,
@@ -144,7 +151,9 @@ export async function writeProof(
       textHashes: [
         ...new Set([
           ...parts.flatMap(({ textHash }) => textHash ?? []),
-          ...[signature?.words, signature?.policy].flatMap((read) => read?.textHash ?? []),
+          ...[signature?.words, signature?.policy].flatMap((read) =>
+            [read?.textHash, read?.of].flatMap((hash) => hash ?? []),
+          ),
         ]),
       ],
       title: training.title,

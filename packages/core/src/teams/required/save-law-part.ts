@@ -12,7 +12,7 @@ import { lockKeptTraining } from "../trainings/lock-training";
 import { keepText } from "../work/texts";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 
-const MAX_POLICY = 60_000;
+export const MAX_POLICY = 60_000;
 const MAX_TITLE = 200;
 
 async function checkAnswerers(

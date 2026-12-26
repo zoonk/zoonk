@@ -16,6 +16,8 @@ const policySignatureSchema = z.strictObject({
   how: z.enum(["drawn", "tap", "typed"]),
   language: z.enum(SUPPORTED_LOCALES),
   name: z.string().trim().min(1),
+  /** The hash of the company's own words, when they signed them said in another language. */
+  of: z.string().min(1).optional(),
   /** What that instant was where the company is, kept as it was said then. */
   on: z.iso.date(),
   /** How they had logged in where they signed. Null: not known. */
@@ -27,7 +29,12 @@ const policySignatureSchema = z.strictObject({
 const signedSheetSchema = z.strictObject({ cameOn: z.iso.date(), fileUrl: z.url() });
 
 /** What the company wrote for its people about the course. They only say they read it. */
-const wordsReadSchema = z.strictObject({ on: z.iso.date(), textHash: z.string().min(1) });
+const wordsReadSchema = z.strictObject({
+  /** The hash of the company's own words, when they read them said in another language. */
+  of: z.string().min(1).optional(),
+  on: z.iso.date(),
+  textHash: z.string().min(1),
+});
 
 export const signatureSchema = z.strictObject({
   policy: policySignatureSchema.optional(),

@@ -24,11 +24,17 @@ export function WordsSheet({
   onClose,
   onSave,
   part,
-}: PartSheetProps & { id: WrittenId; mayStayOnPaper: boolean }) {
+  start = "",
+}: PartSheetProps & {
+  id: WrittenId;
+  mayStayOnPaper: boolean;
+  /** What the company said of it already, for a field that would be empty. */
+  start?: string;
+}) {
   const t = useExtracted();
   const field = useId();
   const before = part.words[id] ?? "";
-  const [words, setWords] = useState(before);
+  const [words, setWords] = useState(before || start);
   const [isOnPaper, setIsOnPaper] = useState(mayStayOnPaper && before === "");
 
   const where = t({

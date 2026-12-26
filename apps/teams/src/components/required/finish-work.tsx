@@ -21,6 +21,7 @@ import { type z } from "zod";
 import { AskQuestion } from "./ask-question";
 import { FromCompany } from "./from-company";
 import { SignatureBox } from "./signature-box";
+import { WrittenIn, useWrittenIn } from "./written-in";
 
 type Left = z.output<typeof seeWhatsLeft.output>;
 type Shown = { company: string; left: Left; workId: string };
@@ -36,8 +37,13 @@ const THEIRS: ReadonlySet<Left["waitsFor"][number]> = new Set([
   "time",
 ]);
 
-function Policy({ policy }: { policy: NonNullable<Left["policy"]> }) {
+type Signed = NonNullable<Left["policy"]>;
+
+const NO_POLICY: Signed = { hash: "", language: "", title: null, words: "" };
+
+function Policy(written: ReturnType<typeof useWrittenIn<Signed>>) {
   const t = useExtracted();
+  const { said: policy } = written;
 
   return (
     <article className="flex flex-col gap-3">
@@ -47,7 +53,10 @@ function Policy({ policy }: { policy: NonNullable<Left["policy"]> }) {
           message: "Read and sign",
         })}
       </Eyebrow>
-      <h1 className="text-title text-balance">{policy.title}</h1>
+      <h1 className="text-title text-balance" lang={policy.language}>
+        {policy.title}
+      </h1>
+      <WrittenIn {...written} />
       <p className="whitespace-pre-line" lang={policy.language}>
         {policy.words}
       </p>
@@ -150,13 +159,23 @@ function Done({ code }: Pick<Left, "code">) {
   );
 }
 
-function FinishAction({ company, drawing, left, workId }: Shown & { drawing: string }) {
+function FinishAction({
+  company,
+  drawing,
+  left,
+  textHash,
+  workId,
+}: Shown & {
+  drawing: string;
+  /** Of the words on their screen, in whichever language. Empty with nothing to sign. */
+  textHash: string;
+}) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
-  const { isDone, name, policy, waitsFor } = left;
+  const { isDone, name, waitsFor } = left;
 
-  if (!isDone && policy && waitsFor.includes("signature")) {
+  if (!isDone && textHash && waitsFor.includes("signature")) {
     return (
       <EnterButton
         busy={pending}
@@ -169,7 +188,7 @@ function FinishAction({ company, drawing, left, workId }: Shown & { drawing: str
                   ...(drawing && { drawing }),
                   how: drawing ? "drawn" : "tap",
                   name,
-                  textHash: policy.hash,
+                  textHash,
                   workId,
                 },
               }),
@@ -220,7 +239,9 @@ function FinishAction({ company, drawing, left, workId }: Shown & { drawing: str
 export function FinishWork({ company, left, workId }: Shown) {
   const t = useExtracted();
   const [drawing, setDrawing] = useState("");
-  const { answerers, code, isDone, name, part, policy, time, title, trainingId, waitsFor } = left;
+  const { answerers, code, isDone, name, ownPolicy, part, policy, time, title, waitsFor } = left;
+  const { trainingId } = left;
+  const written = useWrittenIn({ own: ownPolicy, shown: policy ?? NO_POLICY });
   const isToSign = !isDone && policy !== null && waitsFor.includes("signature");
   const isInLessons = waitsFor.includes("lessons") || waitsFor.includes("check");
 
@@ -230,7 +251,15 @@ export function FinishWork({ company, left, workId }: Shown) {
   return (
     <TaskFrame
       exitHref={getGivenPath(company, workId)}
-      footer={<FinishAction company={company} drawing={drawing} left={left} workId={workId} />}
+      footer={
+        <FinishAction
+          company={company}
+          drawing={drawing}
+          left={left}
+          textHash={written.said.hash}
+          workId={workId}
+        />
+      }
       headerTitle={title}
       progress={
         isShort
@@ -248,7 +277,7 @@ export function FinishWork({ company, left, workId }: Shown) {
       {isShort && <TimeLeft time={time} />}
       {isToSign && (
         <>
-          <Policy policy={policy} />
+          <Policy {...written} />
           <SignatureBox drawing={drawing} name={name} onChange={setDrawing} />
         </>
       )}
