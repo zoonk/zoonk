@@ -202,13 +202,15 @@ export const usHotels: LawWithoutCourse = describeLaw({
       { article: "(1)(a)", text: FL_HOTELS.id },
       { article: "Training requirements", text: MD_HOTELS.id },
       { article: "subdivision 2(a)", text: MN_HOTELS.id },
+      { article: "subdivision 3", text: MN_HOTELS.id },
+      { article: "(1)(a)", text: NY_HOTELS.id },
       { article: "(1)(b)", text: NY_HOTELS.id },
       { article: "114.0051(a)", text: TX_HOTELS.id },
-      { article: "(B)", text: VA_HOTELS.id },
+      { article: "(A)", text: VA_HOTELS.id },
     ],
     words: {
-      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms. In Texas from 11, and only for whoever you employ yourself. In New York not in a home with 5 rooms or fewer. In California a bed and breakfast is out, and in Virginia a short-term rental.",
-      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones. En Texas desde 11, y solo para quien empleas tú directamente. En Nueva York no en una casa con 5 habitaciones o menos. En California queda fuera una posada con desayuno, y en Virginia un alquiler por temporada corta.",
+      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms, in Texas from 11. In Virginia, every manager is in too. Minnesota leaves out whoever only works in the restaurant or never meets guests. Small inns where the owner lives, and homes rented by the night, have rules of their own.",
+      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones, en Texas desde 11. En Virginia entra también todo gerente. Minnesota deja fuera a quien solo trabaja en el restaurante o nunca trata con huéspedes. Las posadas pequeñas donde vive el dueño, y las casas rentadas por noche, tienen sus propias normas.",
     },
   },
 });

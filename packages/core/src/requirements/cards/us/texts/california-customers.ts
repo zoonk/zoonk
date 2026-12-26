@@ -68,7 +68,7 @@ export const CA_FOOD: OfficialText = {
     "(c)":
       "The food handler training course and examination may be offered through a trainer-led class and examination, through the use of a computer program or the internet",
     "(e)":
-      'This section shall not apply to a food handler who is employed by any of the following: … Grocery stores, except for separately owned food facilities to which this section otherwise applies that are located in the grocery store. … "Grocery store" includes convenience stores. … Licensed health care facilities. … Public and private school cafeterias. … Restricted food service facilities.',
+      "This section shall not apply to a food handler who is employed by any of the following: … Grocery stores, except for separately owned food facilities to which this section otherwise applies that are located in the grocery store. … Licensed health care facilities. … Public and private school cafeterias. … Restricted food service facilities.",
     "(i)":
       "An employer shall consider the time that it takes for the employee to complete the training and the examination as compensable “hours worked,” for which the employer shall pay and, pursuant to Section 2802 of the Labor Code, shall pay the employee for any necessary expenditures or losses associated with the employee obtaining a food handler card. An employer shall relieve an employee of all other work duties while the employee is taking the training course and examination.",
   },
@@ -84,6 +84,8 @@ export const CA_FOOD_MANAGER: OfficialText = {
   articles: {
     "(a)":
       "Food facilities that prepare, handle, or serve nonprepackaged potentially hazardous food, except temporary food facilities, shall have an owner or employee who has successfully passed an approved and accredited food safety certification examination … There shall be at least one food safety certified owner or employee at each food facility. … The certified owner or employee need not be present at the food facility during all hours of operation.",
+    "(b) and (c)":
+      "Food facilities that are not subject to the requirements of subdivision (a) that prepare, handle, or serve nonprepackaged, nonpotentially hazardous foods, except temporary food facilities, shall do one of the following: … Demonstrate to the enforcement officer that the employees have an adequate knowledge of food safety principles … temporary food facilities that prepare, handle, or serve nonprepackaged food shall have an owner or person in charge who can demonstrate to the enforcement officer that he or she has an adequate knowledge of food safety principles",
     "(e)":
       "A food facility that commences operation, changes ownership, or no longer has a certified owner or employee pursuant to this section shall have 60 days to comply with this subdivision.",
     "(g)":
@@ -124,7 +126,7 @@ export const CA_PRIVACY_7100: OfficialText = {
     "7100(a)":
       "All individuals responsible for handling consumer inquiries about the business's information practices or the business's compliance with the CCPA shall be informed of all of the requirements in the CCPA and these regulations and how to direct consumers to exercise their rights",
     "7100(b)":
-      "sells, or shares for commercial purposes the personal information of 10,000,000 or more consumers in a calendar year shall establish, document, and comply with a training policy",
+      "A business that knows or reasonably should know that it, alone or in combination, buys, receives for the business’s commercial purposes, sells, or shares for commercial purposes the personal information of 10,000,000 or more consumers in a calendar year shall establish, document, and comply with a training policy",
   },
   id: "ca-privacy-7100",
   name: "California’s privacy regulations",

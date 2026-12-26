@@ -76,15 +76,18 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     {
       by: "company",
       for: { count: { min: 25, of: "restaurantSeats" }, places: [MASSACHUSETTS] },
-      from: [{ article: "605.004", text: MA_CHOKING.id }],
+      from: [
+        { article: "605.004", text: MA_CHOKING.id },
+        { article: "590.011(A)", text: MA_FOOD.id },
+      ],
       id: "choking-list",
       todo: {
-        en: "Keep the list of who can help somebody choking",
-        es: "Tener la lista de quién sabe ayudar a quien se atraganta",
+        en: "With 25 seats or more, list who can help somebody choking",
+        es: "Con 25 asientos o más, tener la lista de quién sabe ayudar a quien se atraganta",
       },
       words: {
-        en: "A list of who was trained in it, in restaurants with 25 seats or more",
-        es: "Una lista de quién tomó esa capacitación, en restaurantes con 25 asientos o más",
+        en: "With 25 seats or more, a list of who was trained in it, and insurance that covers them",
+        es: "Con 25 asientos o más, una lista de quién tomó esa capacitación, y un seguro que cubra a esas personas",
       },
     },
   ],
@@ -184,8 +187,8 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       { article: "Certified food protection manager", text: DC_FOOD.id },
     ],
     words: {
-      en: "Places that make or serve food in Massachusetts, New York City and Washington, D.C. In New York City and Washington, D.C., that person is there all the hours you’re open.",
-      es: "Lugares que preparan o sirven comida en Massachusetts, la ciudad de Nueva York y Washington, D. C. En la ciudad de Nueva York y en Washington, D. C., esa persona está todas las horas en que abres.",
+      en: "Places that make or serve food in Massachusetts, New York City and Washington, D.C. In New York City and Washington, D.C., that person is there all the hours you’re open. In Massachusetts it’s a manager or supervisor, 18 or older.",
+      es: "Lugares que preparan o sirven comida en Massachusetts, la ciudad de Nueva York y Washington, D. C. En la ciudad de Nueva York y en Washington, D. C., esa persona está todas las horas en que abres. En Massachusetts es quien dirige o supervisa el lugar, de 18 años o más.",
     },
   },
 });

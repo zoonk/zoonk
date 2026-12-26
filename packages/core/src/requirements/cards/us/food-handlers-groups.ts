@@ -4,40 +4,11 @@ import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "
 import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
 import { WA_FOOD } from "./texts/washington";
-import { IL_FOOD, OR_FOOD } from "./texts/west-and-midwest";
+import { IL_FOOD, IL_FOOD_ANSWERS, OR_FOOD } from "./texts/west-and-midwest";
 
 export const foodHandlerGroups: LawGroup[] = [
   {
-    again: [
-      {
-        for: { places: [ILLINOIS] },
-        from: [{ article: "Training for food handlers", text: IL_FOOD.id }],
-        kind: "says",
-        months: 36,
-      },
-      NOT_READ,
-    ],
-    except: [
-      {
-        for: { is: { isGroceryStore: true }, places: [CALIFORNIA] },
-        from: [{ article: "(e)", text: CA_FOOD.id }],
-        words: {
-          en: "California’s grocery and convenience stores",
-          es: "Los supermercados y tiendas de conveniencia de California",
-        },
-      },
-      {
-        for: { is: { sellsOnlyPackagedFood: true }, places: [TEXAS, WASHINGTON_STATE] },
-        from: [
-          { article: "exempt from food handler training", text: TX_FOOD_ANSWERS.id },
-          { article: "69.06.010, unpackaged", text: WA_FOOD.id },
-        ],
-        words: {
-          en: "Places in Texas and Washington State with only packaged food",
-          es: "Lugares de Texas y del estado de Washington con comida solo empacada",
-        },
-      },
-    ],
+    again: [NOT_READ],
     first: [
       {
         countedFrom: "firstDay",
@@ -93,10 +64,11 @@ export const foodHandlerGroups: LawGroup[] = [
         },
       },
       {
-        for: { places: [CALIFORNIA, FLORIDA, OREGON] },
+        for: { places: [CALIFORNIA, FLORIDA, ILLINOIS, OREGON] },
         from: [
           { article: "(a)(2)", text: CA_FOOD.id },
           { article: "(5)", text: FL_FOOD.id },
+          { article: "How long is the certificate valid?", text: IL_FOOD_ANSWERS.id },
           { article: "Food handler card", text: OR_FOOD.id },
         ],
         kind: "says",
@@ -112,25 +84,12 @@ export const foodHandlerGroups: LawGroup[] = [
     reaches: [{ does: ["food"] }],
     starts: [NOT_READ],
     who: {
-      en: "Whoever makes, serves, displays or stores food",
-      es: "Quien prepara, sirve, exhibe o guarda comida",
+      en: "Whoever makes, serves or stores food, but the certified manager",
+      es: "Quien prepara, sirve o guarda comida, menos el gerente certificado",
     },
   },
   {
     again: [NOT_READ],
-    except: [
-      {
-        for: { is: { sellsOnlyPackagedFood: true }, places: [CALIFORNIA, TEXAS] },
-        from: [
-          { article: "(a)", text: CA_FOOD_MANAGER.id },
-          { article: "(c)", text: TX_FOOD.id },
-        ],
-        words: {
-          en: "Places in California and Texas with only packaged food. In Texas the inspector decides it",
-          es: "Lugares de California y Texas con comida solo empacada. En Texas lo decide el inspector",
-        },
-      },
-    ],
     first: [
       {
         countedFrom: "event",
