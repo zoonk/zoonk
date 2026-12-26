@@ -93,7 +93,12 @@ async function ReadyLaw({ params, searchParams }: Props) {
         {isCityMissing && <AddCity company={address} />}
       </LawColumns>
       {!asksRegionOf && (
-        <SetUp cardIds={[card.id]} company={address} isGiving={taught === "here"} />
+        <SetUp
+          cardIds={[card.id]}
+          company={address}
+          hasCourse={taught === "here"}
+          isGiving={taught === "here"}
+        />
       )}
     </>
   );

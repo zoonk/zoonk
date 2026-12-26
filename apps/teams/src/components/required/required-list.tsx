@@ -26,6 +26,7 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { AwardIcon, DownloadIcon, type LucideIcon, UploadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
+import { AskedRow } from "./asked-row";
 import { Covered } from "./covered";
 import { LawIcon } from "./law-icon";
 import { LooseTrainings } from "./loose-trainings";
@@ -306,6 +307,7 @@ export function RequiredList({
           <RequiredRow company={company} key={training.id} today={today} training={training} />
         ))}
       </ListGroup>
+      <AskedRow company={company} laws={laws} />
       <LooseTrainings company={company} loose={loose} today={today} />
       <ReadyToGive company={company} laws={laws} />
       <RecordRows company={company} sent={sent} />

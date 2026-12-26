@@ -227,7 +227,7 @@ function AllLaws({ company, laws }: { company: string; laws: List["laws"] }) {
 export function LawLibrary({
   company,
   laws,
-  place: { city, country, region },
+  place: { country, region },
   question,
   shown,
 }: {
@@ -239,7 +239,7 @@ export function LawLibrary({
 }) {
   const t = useExtracted();
   const nameOf = useLawPlaceName();
-  const name = nameOf({ country, ...(region && { region }), ...(!region && city && { city }) });
+  const name = nameOf({ country, ...(region && { region }) });
   const path = getRequiredPath(company, "/library");
 
   return (

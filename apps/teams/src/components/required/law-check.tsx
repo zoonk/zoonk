@@ -160,7 +160,7 @@ export function LawCheck({
       )}
       <LawCoverage
         cards={laws.flatMap(({ cardId }) => findLawCard(cardId) ?? [])}
-        name={placeName}
+        name={nameOf(here)}
         place={here}
       />
       <LawRows company={company} laws={ordered} />
