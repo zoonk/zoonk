@@ -12,6 +12,9 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useOtherLanguageWords } from "./use-other-language-words";
 
+/** A policy is a page or a few, which costs about a tenth of what a lesson does at the most. */
+const WORDS_IN_LESSONS = 0.1;
+
 function WriteWords({
   company,
   cost,
@@ -29,7 +32,7 @@ function WriteWords({
     <WriteInLanguage
       cost={cost}
       language={language}
-      lessons={1}
+      lessons={WORDS_IN_LESSONS}
       onAsked={onAsked}
       write={() => addWordsLanguageAction(company, { language, trainingId })}
     />
