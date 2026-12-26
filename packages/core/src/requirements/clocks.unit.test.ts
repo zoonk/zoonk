@@ -107,7 +107,7 @@ describe("the hardest laws", () => {
 
     expect(getClock(card, germany)).toMatchObject({ dueInDays: 0, everyMonths: 12 });
     expect(fields(germany)).toContain("personSignature");
-    expect(getClock(card, spain)).toMatchObject({ everyMonths: null, often: "notRead" });
+    expect(getClock(card, spain)).toMatchObject({ everyMonths: null, often: "says" });
     expect(fields(spain)).toStrictEqual([]);
   });
 

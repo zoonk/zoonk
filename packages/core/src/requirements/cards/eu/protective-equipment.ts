@@ -1,47 +1,178 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
+import { GERMANY_PREVENTION, GERMANY_PROTECTION, GERMANY_SAFETY } from "../de/safety-texts";
+import { SPAIN_FINES, SPAIN_PROTECTION, SPAIN_SAFETY } from "../es/safety-texts";
+import { FRANCE_PROTECTION, FRANCE_PROTECTION_FACTS } from "../fr/danger-texts";
+import { FRANCE_FINES, FRANCE_SAFETY_WHEN } from "../fr/safety-texts";
 import { describeLaw } from "../law-without-course";
-import { PROTECTION_DIRECTIVE } from "./new-texts";
-import { UNION_LANGUAGES } from "./words";
+import { PORTUGAL_PROTECTION } from "../pt/safety-texts";
+import { NOT_READ, silent } from "../unsaid";
+import { ITALY_PROTECTION, ITALY_SAFETY } from "./italy-texts";
+import { FRANCE, GERMANY, ITALY, PORTUGAL, SPAIN } from "./places";
+import { POLAND_LABOR_CODE, POLAND_SAFETY } from "./poland-texts";
+import { AS_EVERY_JOB, SAFETY_COST, SPAIN_WHEN_NEEDED, cite } from "./safety-claims";
+import { PROTECTION_DIRECTIVE } from "./safety-texts";
+import { UNION_LANGUAGES, WHO_KNOWS_THE_WORK } from "./words";
 
 export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
   asks: [
     {
+      by: "lesson",
+      from: [
+        cite(PROTECTION_DIRECTIVE, "article 4(7)"),
+        cite(SPAIN_PROTECTION, "art. 8.2"),
+        cite(FRANCE_PROTECTION_FACTS, "R4323-104"),
+        cite(ITALY_PROTECTION, "art. 77, comma 4"),
+        cite(POLAND_LABOR_CODE, "art. 237⁶ § 1"),
+      ],
+      id: "why",
+      words: {
+        de: "Wovor sie schützt, und wann man sie trägt",
+        en: "What it protects from, and when to wear it",
+        es: "De qué protege, y cuándo usarlo",
+        fr: "De quoi elle protège, et quand la porter",
+        it: "Da che cosa proteggono, e quando usarli",
+        pl: "Przed czym chronią i kiedy ich używać",
+        pt: "De que protege, e quando se usa",
+      },
+    },
+    {
       by: "person",
-      from: [{ article: "article 4(8)", text: PROTECTION_DIRECTIVE.id }],
+      from: [
+        cite(PROTECTION_DIRECTIVE, "article 4(8)"),
+        cite(SPAIN_PROTECTION, "art. 8.3"),
+        cite(GERMANY_PROTECTION, "§ 3 Abs. 1"),
+        cite(FRANCE_PROTECTION, "R4323-106"),
+        cite(ITALY_PROTECTION, "art. 77, comma 4"),
+        cite(PORTUGAL_PROTECTION, "artigo 6.º, alínea d)"),
+      ],
       id: "wearing",
-      who: {
-        de: "Jemand, der die Arbeit kennt",
-        en: "Somebody who knows the work",
-        es: "Alguien que conoce el trabajo",
-        fr: "Une personne qui connaît le travail",
-        it: "Chi conosce il lavoro",
-        pl: "Osoba, która zna tę pracę",
-        pt: "Alguém que conhece o trabalho",
+      who: WHO_KNOWS_THE_WORK,
+      words: {
+        de: "Die Ausrüstung richtig tragen, bei Bedarf mit Übung",
+        en: "Wearing it the right way, with practice when it’s needed",
+        es: "Usarlo bien, con práctica si hace falta",
+        fr: "Bien la porter, avec un entraînement si besoin",
+        it: "Indossarli bene, con una prova pratica se serve",
+        pl: "Prawidłowe noszenie, w razie potrzeby z ćwiczeniem",
+        pt: "Usá-lo bem, com prática se for preciso",
+      },
+    },
+    {
+      by: "person",
+      for: GERMANY,
+      from: [cite(GERMANY_PREVENTION, "§ 31")],
+      id: "germany-deadly",
+      who: WHO_KNOWS_THE_WORK,
+      words: {
+        de: "Mit Übungen, wenn sie vor tödlichen Gefahren oder bleibenden Schäden schützt, etwa ein Gurt gegen Absturz oder Gehörschutz",
+        en: "With practice, when it protects from death or lasting harm, such as a harness or hearing protection",
+        es: "Con prácticas, si protege de la muerte o de daños permanentes, como un arnés o protección auditiva",
+        fr: "Avec des exercices, si elle protège d’un danger mortel ou de séquelles durables, comme un harnais ou une protection auditive",
+        it: "Con esercitazioni, se proteggono da pericoli mortali o danni permanenti, come un’imbracatura o le cuffie antirumore",
+        pl: "Z ćwiczeniami, jeśli chronią przed śmiercią lub trwałym uszczerbkiem, np. szelki lub ochrona słuchu",
+        pt: "Com exercícios, se protege da morte ou de danos permanentes, como um arnês ou proteção auditiva",
+      },
+    },
+    {
+      by: "person",
+      for: ITALY,
+      from: [cite(ITALY_PROTECTION, "art. 77, comma 5"), cite(ITALY_SAFETY, "art. 37, comma 5")],
+      id: "italy-practice",
+      who: WHO_KNOWS_THE_WORK,
+      words: {
+        de: "Immer mit Übung bei Ausrüstung der dritten Kategorie und bei Gehörschutz",
+        en: "Always with practice, for equipment of the third category and for hearing protection",
+        es: "Siempre con práctica, para equipos de la tercera categoría y protección auditiva",
+        fr: "Toujours avec un entraînement, pour les équipements de troisième catégorie et la protection auditive",
+        it: "Sempre con addestramento, per i DPI di terza categoria e la protezione dell’udito",
+        pl: "Zawsze z ćwiczeniem, w przypadku środków trzeciej kategorii i ochrony słuchu",
+        pt: "Sempre com prática, para equipamento da terceira categoria e proteção auditiva",
+      },
+    },
+    {
+      by: "company",
+      from: [
+        cite(SPAIN_PROTECTION, "art. 8.2"),
+        cite(GERMANY_PROTECTION, "§ 3 Abs. 2"),
+        cite(PROTECTION_DIRECTIVE, "article 4(7)"),
+      ],
+      id: "instructions",
+      todo: {
+        de: "Die Anleitung bereithalten",
+        en: "Keep its instructions at hand",
+        es: "Tener a mano las instrucciones",
+        fr: "Garder la notice à portée",
+        it: "Tenere le istruzioni a portata",
+        pl: "Mieć instrukcję pod ręką",
+        pt: "Ter as instruções à mão",
       },
       words: {
-        de: "Die Ausrüstung richtig tragen, bei Bedarf mit Vorführung",
-        en: "Wearing it the right way, with a demonstration when it helps",
-        es: "Usarlo bien, con una demostración si hace falta",
-        fr: "Bien la porter, avec une démonstration si besoin",
-        it: "Indossarli bene, con una dimostrazione se serve",
-        pl: "Prawidłowe noszenie, w razie potrzeby z pokazem",
-        pt: "Usá-lo bem, com uma demonstração se for preciso",
+        de: "Die Anleitung zu jeder Ausrüstung, in einer Sprache, die alle verstehen",
+        en: "The instructions of each piece, in a language everybody understands",
+        es: "Las instrucciones de cada equipo, en un idioma que entienda todo el mundo",
+        fr: "La notice de chaque équipement, dans une langue que chacun comprend",
+        it: "Le istruzioni di ogni dispositivo, in una lingua che tutti capiscono",
+        pl: "Instrukcja do każdego środka, w języku zrozumiałym dla wszystkich",
+        pt: "As instruções de cada equipamento, numa língua que todos entendam",
       },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: SAFETY_COST,
   groups: [
     {
-      again: [{ kind: "silent", read: [PROTECTION_DIRECTIVE.id] }],
-      first: [{ kind: "notRead" }],
-      from: [{ article: "article 4(8)", text: PROTECTION_DIRECTIVE.id }],
-      holds: [{ kind: "notRead" }],
+      again: [
+        { for: GERMANY, from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")], kind: "says", months: 12 },
+        SPAIN_WHEN_NEEDED,
+        {
+          for: FRANCE,
+          from: [cite(FRANCE_PROTECTION, "R4323-106")],
+          kind: "says",
+          months: "inWords",
+          words: {
+            de: "So oft es nötig ist, damit sie richtig benutzt wird.",
+            en: "As often as it takes for people to use it as its instructions say.",
+            es: "Tantas veces como haga falta para que se use como dicen sus instrucciones.",
+            fr: "Aussi souvent que nécessaire pour qu’elle soit utilisée conformément à la consigne.",
+            it: "Ogni volta che serve perché siano usati come dicono le istruzioni.",
+            pl: "Tak często, jak trzeba, by używano ich zgodnie z instrukcją.",
+            pt: "Sempre que for preciso para que se use como dizem as instruções.",
+          },
+        },
+        { ...silent(PORTUGAL_PROTECTION), for: PORTUGAL },
+        NOT_READ,
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: GERMANY,
+          from: [cite(GERMANY_SAFETY, "§ 12 Abs. 1")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        {
+          countedFrom: "newRole",
+          for: SPAIN,
+          from: [cite(SPAIN_PROTECTION, "art. 8.2")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        ...AS_EVERY_JOB,
+        { ...silent(PORTUGAL_PROTECTION), for: PORTUGAL },
+        NOT_READ,
+      ],
+      from: [cite(PROTECTION_DIRECTIVE, "article 4(8)")],
+      holds: [NOT_READ],
       id: "them",
-      lasts: [{ kind: "notRead" }],
+      lasts: [
+        { ...silent(SPAIN_PROTECTION), for: SPAIN },
+        { ...silent(GERMANY_PROTECTION), for: GERMANY },
+        { ...silent(PORTUGAL_PROTECTION), for: PORTUGAL },
+        NOT_READ,
+      ],
       reaches: [{ does: ["protectiveEquipment"] }],
-      starts: [{ kind: "notRead" }],
+      starts: [NOT_READ],
       who: {
         de: "Alle, die sie tragen",
         en: "Whoever wears it",
@@ -64,13 +195,71 @@ export const euProtectiveEquipment: LawWithoutCourse = describeLaw({
     pl: "Środki ochrony",
     pt: "Equipamento de proteção",
   },
-  online: [{ kind: "notRead" }],
+  online: [
+    { ...silent(GERMANY_PROTECTION), for: GERMANY },
+    { ...silent(SPAIN_PROTECTION), for: SPAIN },
+    NOT_READ,
+  ],
   places: [{ country: "EU" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: {
+    keepFor: [NOT_READ],
+    keeps: [
+      {
+        fields: ["date", "personName"],
+        for: ITALY,
+        from: [cite(ITALY_SAFETY, "art. 37, comma 5")],
+        kind: "says",
+        words: {
+          de: "Die Übung in einem eigenen Verzeichnis, auch digital.",
+          en: "The practice, in a register of its own, digital or not.",
+          es: "La práctica, en un registro propio, también digital.",
+          fr: "La pratique, dans un registre à part, numérique ou non.",
+          it: "L’addestramento, in un apposito registro, anche informatizzato.",
+          pl: "Ćwiczenia w osobnym rejestrze, także elektronicznym.",
+          pt: "A prática, num registo próprio, também digital.",
+        },
+      },
+      {
+        fields: [],
+        for: GERMANY,
+        from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")],
+        kind: "says",
+        words: {
+          de: "Jede Unterweisung wird dokumentiert.",
+          en: "Every talk goes on record.",
+          es: "Cada instrucción queda por escrito.",
+          fr: "Chaque instruction est consignée.",
+          it: "Ogni istruzione va documentata.",
+          pl: "Każdy instruktaż trzeba udokumentować.",
+          pt: "Cada instrução fica registada.",
+        },
+      },
+      { ...silent(SPAIN_PROTECTION), for: SPAIN },
+      { ...silent(PORTUGAL_PROTECTION), for: PORTUGAL },
+      NOT_READ,
+    ],
+  },
   subject: "protectiveEquipment",
-  texts: [PROTECTION_DIRECTIVE],
+  texts: [
+    SPAIN_PROTECTION,
+    GERMANY_PROTECTION,
+    GERMANY_PREVENTION,
+    GERMANY_SAFETY,
+    FRANCE_PROTECTION,
+    FRANCE_PROTECTION_FACTS,
+    ITALY_PROTECTION,
+    ITALY_SAFETY,
+    PORTUGAL_PROTECTION,
+    POLAND_LABOR_CODE,
+    POLAND_SAFETY,
+    PROTECTION_DIRECTIVE,
+    SPAIN_SAFETY,
+    FRANCE_SAFETY_WHEN,
+    SPAIN_FINES,
+    FRANCE_FINES,
+  ],
   who: {
-    from: [{ article: "article 4(8)", text: PROTECTION_DIRECTIVE.id }],
+    from: [cite(PROTECTION_DIRECTIVE, "article 4(8)")],
     words: {
       de: "Jeder Betrieb, in dem die Arbeit Handschuhe, Brille, Helm, Maske oder andere Ausrüstung verlangt.",
       en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection.",

@@ -1,15 +1,9 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
+import { NOT_READ } from "../unsaid";
+import { FRANCE_FAIR_HIRING } from "./texts";
 
-const LAW: LawWithoutCourse["texts"][number] = {
-  id: "code-du-travail-l1131-2",
-  name: "Code du travail L1131-2",
-  readOn: "2026-12-26",
-  title: "Code du travail, article L1131-2",
-  url: "https://code.travail.gouv.fr/code-du-travail/l1131-2",
-};
-
-const source = [{ article: "L1131-2", text: LAW.id }];
+const source = [{ article: "L1131-2", text: FRANCE_FAIR_HIRING.id }];
 
 export const frFairHiring: LawWithoutCourse = describeLaw({
   asks: [
@@ -20,30 +14,30 @@ export const frFairHiring: LawWithoutCourse = describeLaw({
       words: { en: "Hiring without discrimination", fr: "Recruter sans discriminer" },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: [NOT_READ],
   groups: [
     {
       again: [{ from: source, kind: "says", months: 60 }],
-      first: [{ kind: "notRead" }],
+      first: [NOT_READ],
       from: source,
-      holds: [{ kind: "notRead" }],
+      holds: [NOT_READ],
       id: "them",
-      lasts: [{ kind: "notRead" }],
-      reaches: [{ count: { min: 300, of: "company" } }],
-      starts: [{ kind: "notRead" }],
+      lasts: [NOT_READ],
+      reaches: [{ does: ["recruitsForOthers"] }, { count: { min: 300, of: "company" } }],
+      starts: [NOT_READ],
       who: { en: "Whoever recruits", fr: "Les personnes qui recrutent" },
     },
   ],
   id: "fr-fair-hiring",
   languages: ["fr"],
   name: { en: "Hiring without discrimination", fr: "Recruter sans discriminer" },
-  online: [{ kind: "notRead" }],
+  online: [NOT_READ],
   places: [{ country: "FR" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "fairHiring",
-  texts: [LAW],
+  texts: [FRANCE_FAIR_HIRING],
   who: {
     from: source,
     words: {

@@ -1,11 +1,13 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
+import { NOT_READ, silent } from "../unsaid";
 import { GDPR } from "./texts";
 import { UNION_LANGUAGES } from "./words";
 
 const source = (article: string) => ({ article, text: GDPR.id });
 
-const TRAINING = source("art. 39(1)(a) and (b)");
+/** What its data protection officer tells people, in a company that has one. */
+const TRAINING = source("art. 39(1)(a)");
 const INSTRUCTIONS = source("art. 32(4)");
 
 export const euPersonalData: Requirement = {
@@ -96,6 +98,29 @@ export const euPersonalData: Requirement = {
     },
     {
       by: "company",
+      from: [INSTRUCTIONS],
+      id: "instructions",
+      todo: {
+        de: "Festlegen, wie mit Daten umgegangen wird",
+        en: "Say how people may use data",
+        es: "Decir cómo se pueden usar los datos",
+        fr: "Dire comment utiliser les données",
+        it: "Dire come si possono usare i dati",
+        pl: "Określić, jak używać danych",
+        pt: "Dizer como se podem usar os dados",
+      },
+      words: {
+        de: "Dafür sorgen, dass alle, die an Daten kommen, sie nur nach euren Anweisungen verwenden. Eine Schulung ist ein Weg dafür",
+        en: "Making sure whoever can see data uses it only as you say. Training is one way to do that",
+        es: "Asegurarte de que quien accede a los datos los use solo como tú digas. La formación es una forma de hacerlo",
+        fr: "Veiller à ce que quiconque accède aux données ne les utilise que selon vos instructions. Une formation est un moyen d’y arriver",
+        it: "Fare in modo che chi accede ai dati li usi solo secondo le vostre istruzioni. La formazione è un modo per farlo",
+        pl: "Dopilnować, by każdy, kto ma dostęp do danych, używał ich tylko według waszych poleceń. Szkolenie to jeden ze sposobów",
+        pt: "Garantir que quem acede aos dados os usa só como vocês dizem. A formação é uma forma de o fazer",
+      },
+    },
+    {
+      by: "company",
       from: [source("art. 24(2)")],
       id: "data-rules",
       todo: {
@@ -164,21 +189,35 @@ export const euPersonalData: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
-  basis: "law",
-  before: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  basis: "defense",
+  before: [silent(GDPR)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [source("art. 83(4)(a)"), source("art. 83(2)(d)")],
+      kind: "says",
+      words: {
+        de: "Für mangelnden Schutz der Daten bis zu 10 Millionen Euro oder 2 % des weltweiten Jahresumsatzes, je nachdem, was mehr ist. Was ihr zum Schutz getan habt, zählt bei der Höhe mit.",
+        en: "For not keeping data safe, up to €10 million or 2% of the year’s worldwide sales, whichever is higher. What you did to protect it counts when they set the amount.",
+        es: "Por no proteger los datos, hasta 10 millones de euros o el 2 % de las ventas mundiales del año, lo que sea más alto. Lo que hiciste para protegerlos cuenta al fijar la cantidad.",
+        fr: "Pour des données mal protégées, jusqu’à 10 millions d’euros ou 2 % du chiffre d’affaires mondial annuel, le plus élevé des deux. Ce que vous avez fait pour les protéger compte dans le montant.",
+        it: "Per dati non protetti, fino a 10 milioni di euro o al 2% del fatturato mondiale annuo, se superiore. Quello che avete fatto per proteggerli conta nel fissare l’importo.",
+        pl: "Za brak ochrony danych do 10 milionów euro lub 2% rocznego światowego obrotu, w zależności od tego, co jest wyższe. Przy ustalaniu kwoty liczy się to, co zrobiliście dla ich ochrony.",
+        pt: "Por não proteger os dados, até 10 milhões de euros ou 2% das vendas mundiais do ano, o que for mais alto. O que fizeram para os proteger conta na hora de fixar o valor.",
+      },
+    },
+  ],
   groups: [
     {
-      again: [{ kind: "silent", read: [GDPR.id] }],
-      first: [{ kind: "silent", read: [GDPR.id] }],
+      again: [silent(GDPR)],
+      first: [silent(GDPR)],
       from: [TRAINING, INSTRUCTIONS, source("art. 3(1)")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(GDPR)],
       id: "them",
-      lasts: [{ kind: "silent", read: [GDPR.id] }],
+      lasts: [silent(GDPR)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(GDPR)],
       who: {
         de: "Wer bei der Arbeit mit personenbezogenen Daten zu tun hat",
         en: "Whoever works with personal data",
@@ -206,7 +245,7 @@ export const euPersonalData: Requirement = {
       },
     },
     {
-      covers: ["only-what-is-needed", "as-told"],
+      covers: ["only-what-is-needed", "as-told", "instructions"],
       title: {
         de: "Frag nur, was du brauchst",
         en: "Ask only for what you need",
@@ -304,24 +343,36 @@ export const euPersonalData: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [GDPR.id] }],
+  online: [silent(GDPR)],
+  orderedFor: [
+    {
+      for: { is: { hasDataOfficer: true } },
+      from: [TRAINING, source("art. 39(1)(b)")],
+      words: {
+        de: "Firmen mit einer oder einem Datenschutzbeauftragten: Diese Person muss alle, die mit Daten arbeiten, über ihre Pflichten unterrichten, und darauf achten, dass sie geschult werden.",
+        en: "Companies with a data protection officer: that person has to tell whoever works with data about their duties, and check that they’re trained.",
+        es: "Empresas con delegado de protección de datos: esa persona debe informar de sus obligaciones a quien trabaja con datos, y supervisar su formación.",
+        fr: "Entreprises qui ont un délégué à la protection des données : il doit informer de leurs obligations ceux qui traitent des données, et contrôler leur formation.",
+        it: "Aziende con un responsabile della protezione dei dati: deve informare dei loro obblighi le persone che trattano dati e controllare che siano formate.",
+        pl: "Firmy z inspektorem ochrony danych: musi on informować osoby pracujące z danymi o ich obowiązkach i sprawdzać, czy są szkolone.",
+        pt: "Empresas com encarregado da proteção de dados: essa pessoa tem de informar quem trabalha com dados sobre as suas obrigações, e verificar a sua formação.",
+      },
+    },
+  ],
   places: [{ country: "EU" }],
-  proof: {
-    keepFor: [{ kind: "silent", read: [GDPR.id] }],
-    keeps: [{ kind: "silent", read: [GDPR.id] }],
-  },
+  proof: { keepFor: [silent(GDPR)], keeps: [silent(GDPR)] },
   subject: "customerData",
   texts: [GDPR],
   who: {
     from: [TRAINING, INSTRUCTIONS, source("art. 3(1)")],
     words: {
-      de: "Jede Firma, die Daten über Menschen hat, ob Kundschaft oder eigenes Team. Sie muss dafür sorgen, dass die Leute damit nur tun, was sie vorgibt. Gibt es Datenschutzbeauftragte, achten sie darauf, dass geschult wird.",
-      en: "Every company that keeps data about people, customers or its own team. It has to make sure people do with it only what it says. Where there’s a data protection officer, they check that people are trained.",
-      es: "Toda empresa que guarda datos de personas, sean clientes o su propio equipo. Tiene que asegurarse de que cada uno haga con ellos solo lo que ella indica. Si hay delegado de protección de datos, comprueba que haya formación.",
-      fr: "Toute entreprise qui garde des données sur des personnes, clients ou équipe. Elle doit s’assurer que chacun n’en fait que ce qu’elle demande. S’il y a un délégué à la protection des données, il vérifie que les gens sont formés.",
-      it: "Ogni azienda che conserva dati su persone, clienti o il proprio team. Deve assicurarsi che ognuno ne faccia solo ciò che lei indica. Se c’è un responsabile della protezione dei dati, controlla che ci sia formazione.",
-      pl: "Każda firma, która ma dane o ludziach, klientach lub własnym zespole. Musi dbać o to, by robiono z nimi tylko to, co poleca. Jeśli jest inspektor ochrony danych, sprawdza, czy ludzie są szkoleni.",
-      pt: "Todas as empresas que guardam dados de pessoas, sejam clientes ou a própria equipa. Têm de fazer com que cada pessoa só os use como a empresa indica. Quando há um encarregado da proteção de dados, essa pessoa verifica se há formação.",
+      de: "Jede Firma, die Daten über Menschen speichert, über Kundschaft oder das eigene Team. Sie muss sicherstellen, dass alle damit nur tun, was sie vorgibt. Einen Kurs schreibt das Gesetz nicht vor. Mit einer oder einem Datenschutzbeauftragten muss diese Person alle unterrichten.",
+      en: "Every company that keeps data about people, customers or its own team. It has to make sure people do with it only what it says. The law doesn’t order a course. Where there’s a data protection officer, that person has to tell people their duties.",
+      es: "Toda empresa que guarda datos de personas, clientes o su propio equipo. Tiene que asegurarse de que se usen solo como ella dice. La ley no ordena un curso. Si hay delegado de protección de datos, esa persona debe informar a todos.",
+      fr: "Toute entreprise qui garde des données sur des personnes, clients ou équipe. Elle doit veiller à ce qu’on n’en fasse que ce qu’elle dit. La loi n’impose pas de cours. S’il y a un délégué à la protection des données, il doit informer chacun de ses obligations.",
+      it: "Ogni azienda che conserva dati su persone, clienti o il proprio team. Deve fare in modo che siano usati solo come dice lei. La legge non ordina un corso. Se c’è un responsabile della protezione dei dati, deve informare tutti dei loro obblighi.",
+      pl: "Każda firma, która przechowuje dane o ludziach, klientach lub własnym zespole. Musi dopilnować, by używano ich tylko tak, jak ona wskaże. Prawo nie nakazuje kursu. Jeśli jest inspektor ochrony danych, musi informować wszystkich o ich obowiązkach.",
+      pt: "Todas as empresas que guardam dados de pessoas, clientes ou da própria equipa. Têm de garantir que só se usam como elas dizem. A lei não manda dar um curso. Se houver encarregado da proteção de dados, essa pessoa tem de informar todos.",
     },
   },
 };

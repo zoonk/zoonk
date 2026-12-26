@@ -1,13 +1,15 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
 import { GERMANY_CYBERSECURITY } from "../de/texts";
-import { NIS_2, POLAND_CYBERSECURITY } from "./texts";
-import { UNION_LANGUAGES } from "./words";
+import { NOT_READ } from "../unsaid";
+import { GERMANY, POLAND } from "./places";
+import { POLAND_CYBERSECURITY } from "./poland-texts";
+import { NIS_2 } from "./texts";
+import { REGULARLY, UNION_LANGUAGES } from "./words";
 
 const source = (article: string) => ({ article, text: NIS_2.id });
 
 const TRAINING = source("art. 20(2)");
-const POLAND = { places: [{ country: "PL" }] };
 
 export const euCyberDirectors: Requirement = {
   asks: [
@@ -157,29 +159,58 @@ export const euCyberDirectors: Requirement = {
         pt: "Guardar um registro do treinamento",
       },
       words: {
-        de: "Polen: ein Nachweis über die Schulung",
-        en: "Poland: a record of the training",
-        es: "Polonia: un registro de la formación",
-        fr: "Pologne : une trace de la formation",
-        it: "Polonia: una registrazione della formazione",
-        pl: "Polska: dokumentacja udziału w szkoleniu",
-        pt: "Polónia: um registo da formação",
+        de: "Ein Nachweis über die Schulung",
+        en: "A record of the training",
+        es: "Un registro de la formación",
+        fr: "Une trace de la formation",
+        it: "Una registrazione della formazione",
+        pl: "Dokumentacja udziału w szkoleniu",
+        pt: "Um registo da formação",
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: NOT_READ,
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [NOT_READ],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      for: GERMANY,
+      from: [{ article: "§ 38 Abs. 2", text: GERMANY_CYBERSECURITY.id }],
+      kind: "says",
+      words: {
+        de: "Wer die Maßnahmen nicht umsetzt und überwacht, haftet der eigenen Firma für den Schaden.",
+        en: "Directors who don’t put the measures in place and oversee them answer to their own company for the damage.",
+        es: "Quien dirige y no aplica ni supervisa las medidas responde ante su propia empresa por el daño.",
+        fr: "Les dirigeants qui n’appliquent ni ne surveillent les mesures répondent du dommage envers leur propre entreprise.",
+        it: "I dirigenti che non attuano e non controllano le misure rispondono del danno verso la propria azienda.",
+        pl: "Kierownictwo, które nie wdraża i nie nadzoruje środków, odpowiada za szkodę wobec własnej firmy.",
+        pt: "Quem dirige e não aplica nem vigia as medidas responde perante a própria empresa pelos danos.",
+      },
+    },
+    {
+      from: [source("art. 34(4) and (5)")],
+      kind: "says",
+      words: {
+        de: "Für fehlende Sicherheitsmaßnahmen lässt jedes Land Strafen bis zu mindestens 10 Millionen Euro oder 2 % des Umsatzes zu, bei wichtigen Einrichtungen 7 Millionen oder 1,4 %.",
+        en: "For missing security measures, each country allows fines of up to at least €10 million or 2% of sales, or €7 million or 1.4% for entities called important.",
+        es: "Por falta de medidas de seguridad, cada país permite multas de hasta al menos 10 millones de euros o el 2 % de las ventas, o 7 millones o el 1,4 % para las entidades importantes.",
+        fr: "Pour des mesures de sécurité manquantes, chaque pays prévoit des amendes jusqu’à au moins 10 millions d’euros ou 2 % du chiffre d’affaires, ou 7 millions ou 1,4 % pour les entités importantes.",
+        it: "Per misure di sicurezza mancanti, ogni Paese prevede multe fino ad almeno 10 milioni di euro o al 2% del fatturato, oppure 7 milioni o 1,4% per i soggetti importanti.",
+        pl: "Za brak środków bezpieczeństwa każdy kraj przewiduje kary do co najmniej 10 milionów euro lub 2% obrotu, a dla podmiotów ważnych 7 milionów lub 1,4%.",
+        pt: "Por falta de medidas de segurança, cada país prevê multas até pelo menos 10 milhões de euros ou 2% das vendas, ou 7 milhões ou 1,4% para as entidades importantes.",
+      },
+    },
+  ],
   groups: [
     {
       again: [
         {
-          for: { places: [{ country: "DE" }] },
+          for: GERMANY,
           from: [{ article: "§ 38 Abs. 3", text: GERMANY_CYBERSECURITY.id }],
           kind: "says",
-          months: "companySets",
+          months: "inWords",
+          words: REGULARLY,
         },
         {
           for: POLAND,
@@ -188,20 +219,20 @@ export const euCyberDirectors: Requirement = {
           months: 12,
           windowOpens: "01-01",
         },
-        { kind: "silent", read: [NIS_2.id] },
+        NOT_READ,
       ],
-      first: [{ kind: "silent", read: [NIS_2.id] }],
+      first: [NOT_READ],
       from: [
         TRAINING,
         source("art. 2(1) and (2)"),
         source("art. 3(1) and (2)"),
         source("art. 41(1)"),
       ],
-      holds: [{ kind: "notRead" }],
+      holds: [NOT_READ],
       id: "directors",
-      lasts: [{ kind: "silent", read: [NIS_2.id] }],
+      lasts: [NOT_READ],
       reaches: [{ is: { inNis2Scope: true } }],
-      starts: [{ kind: "notRead" }],
+      starts: [NOT_READ],
       who: {
         de: "Die Geschäftsleitung",
         en: "Directors and whoever runs the company",
@@ -338,11 +369,28 @@ export const euCyberDirectors: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [NIS_2.id] }],
+  online: [NOT_READ],
   places: [{ country: "EU" }],
   proof: {
-    keepFor: [{ kind: "silent", read: [NIS_2.id] }],
-    keeps: [{ kind: "silent", read: [NIS_2.id] }],
+    keepFor: [NOT_READ],
+    keeps: [
+      {
+        fields: ["date", "personName"],
+        for: POLAND,
+        from: [{ article: "art. 8e ust. 3", text: POLAND_CYBERSECURITY.id }],
+        kind: "says",
+        words: {
+          de: "Ein Nachweis der Teilnahme. Die Form lässt das Gesetz offen.",
+          en: "A record of who took part. The law leaves the form open.",
+          es: "Una prueba de la participación. La ley no fija la forma.",
+          fr: "Une preuve de la participation. La loi n’en fixe pas la forme.",
+          it: "Una prova della partecipazione. La legge non ne fissa la forma.",
+          pl: "Dokument potwierdzający udział. Ustawa nie określa formy.",
+          pt: "Uma prova da participação. A lei não fixa a forma.",
+        },
+      },
+      NOT_READ,
+    ],
   },
   subject: "cyberDirectors",
   texts: [NIS_2, GERMANY_CYBERSECURITY, POLAND_CYBERSECURITY],
@@ -354,13 +402,13 @@ export const euCyberDirectors: Requirement = {
       source("art. 41(1)"),
     ],
     words: {
-      de: "Meist Firmen ab mittlerer Größe in Bereichen wie Energie, Verkehr, Gesundheit, Lebensmittel, Industrie oder digitale Dienste. Einige digitale Anbieter zählen in jeder Größe. Es gilt durch das Gesetz jedes Landes.",
-      en: "Mostly companies of medium size and up in areas such as energy, transport, health, food, manufacturing or digital services. Some digital providers count at any size. It applies through each country’s own law.",
-      es: "Sobre todo empresas medianas y grandes en áreas como energía, transporte, salud, alimentación, industria o servicios digitales. Algunos proveedores digitales cuentan con cualquier tamaño. Se aplica mediante la ley de cada país.",
-      fr: "Surtout des entreprises moyennes et grandes, dans des domaines comme l’énergie, les transports, la santé, l’alimentation, l’industrie ou le numérique. Certains fournisseurs numériques comptent quelle que soit leur taille. La règle s’applique par la loi de chaque pays.",
-      it: "Soprattutto aziende medie e grandi in settori come energia, trasporti, salute, alimentari, industria o servizi digitali. Alcuni fornitori digitali contano con qualsiasi dimensione. Si applica con la legge di ogni Paese.",
-      pl: "Głównie firmy średnie i większe w branżach takich jak energia, transport, zdrowie, żywność, przemysł czy usługi cyfrowe. Niektórzy dostawcy cyfrowi podlegają jej bez względu na wielkość. Działa przez prawo każdego kraju.",
-      pt: "Em geral, empresas médias e grandes em áreas como energia, transportes, saúde, alimentação, indústria ou serviços digitais. Alguns prestadores digitais estão abrangidos, seja qual for a sua dimensão. Aplica-se através da lei de cada país.",
+      de: "Meist Firmen ab mittlerer Größe in Bereichen wie Energie, Verkehr, Gesundheit, Lebensmittel, Industrie oder digitale Dienste. Einige digitale Anbieter zählen in jeder Größe. Es gilt durch das Gesetz jedes Landes: Wir haben die von Deutschland und Polen gelesen.",
+      en: "Mostly companies of medium size and up in areas such as energy, transport, health, food, manufacturing or digital services. Some digital providers count at any size. It applies through each country’s own law: we read Germany’s and Poland’s.",
+      es: "Sobre todo empresas medianas y grandes en áreas como energía, transporte, salud, alimentación, industria o servicios digitales. Algunos proveedores digitales cuentan con cualquier tamaño. Se aplica mediante la ley de cada país: leímos las de Alemania y Polonia.",
+      fr: "Surtout des entreprises moyennes et grandes, dans des domaines comme l’énergie, les transports, la santé, l’alimentation, l’industrie ou le numérique. Certains fournisseurs numériques comptent quelle que soit leur taille. La règle s’applique par la loi de chaque pays : nous avons lu celles de l’Allemagne et de la Pologne.",
+      it: "Soprattutto aziende medie e grandi in settori come energia, trasporti, salute, alimentari, industria o servizi digitali. Alcuni fornitori digitali contano con qualsiasi dimensione. Si applica con la legge di ogni Paese: abbiamo letto quelle di Germania e Polonia.",
+      pl: "Głównie firmy średnie i większe w branżach takich jak energia, transport, zdrowie, żywność, przemysł czy usługi cyfrowe. Niektórzy dostawcy cyfrowi podlegają jej bez względu na wielkość. Działa przez prawo każdego kraju: przeczytaliśmy przepisy Niemiec i Polski.",
+      pt: "Em geral, empresas médias e grandes em áreas como energia, transportes, saúde, alimentação, indústria ou serviços digitais. Alguns prestadores digitais estão abrangidos, seja qual for a sua dimensão. Aplica-se através da lei de cada país: lemos as da Alemanha e da Polónia.",
     },
   },
 };

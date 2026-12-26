@@ -1,5 +1,6 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
+import { NOT_READ, silent } from "../unsaid";
 import { AI_ACT, AI_PROHIBITED, GDPR } from "./texts";
 import { UNION_LANGUAGES } from "./words";
 
@@ -218,14 +219,29 @@ export const euAiHiring: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: NOT_READ,
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(AI_ACT)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [source("art. 99(4) and (6)")],
+      kind: "says",
+      since,
+      words: {
+        de: "Bis zu 15 Millionen Euro oder 3 % des weltweiten Jahresumsatzes, je nachdem, was mehr ist. Bei kleinen und mittleren Firmen, was weniger ist.",
+        en: "Up to €15 million, or 3% of the year’s worldwide sales, whichever is higher. For small and medium companies, whichever is lower.",
+        es: "Hasta 15 millones de euros o el 3 % de las ventas mundiales del año, lo que sea más alto. Para pymes, lo que sea más bajo.",
+        fr: "Jusqu’à 15 millions d’euros ou 3 % du chiffre d’affaires mondial annuel, le plus élevé des deux. Pour les PME, le plus bas.",
+        it: "Fino a 15 milioni di euro o al 3% del fatturato mondiale annuo, se superiore. Per le PMI vale l’importo più basso.",
+        pl: "Do 15 milionów euro lub 3% rocznego światowego obrotu, w zależności od tego, co jest wyższe. Dla MŚP to, co niższe.",
+        pt: "Até 15 milhões de euros ou 3% das vendas mundiais do ano, o que for mais alto. Para as PME, o que for mais baixo.",
+      },
+    },
+  ],
   groups: [
     {
-      again: [{ kind: "silent", read: [AI_ACT.id] }],
+      again: [silent(AI_ACT)],
       first: [
         { countedFrom: "newRole", from: [TRAINING], kind: "says", limits: [{ days: 0 }], since },
       ],
@@ -235,12 +251,12 @@ export const euAiHiring: Requirement = {
         source("Annex III, point 4(a)"),
         source("art. 111(2) and 113(c)"),
       ],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(AI_ACT)],
       id: "ai-overseer",
-      lasts: [{ kind: "silent", read: [AI_ACT.id] }],
-      reaches: [{ is: { usesHiringAi: true } }],
+      lasts: [silent(AI_ACT)],
+      reaches: [{ does: ["usesAi"], is: { usesHiringAi: true } }],
       since,
-      starts: [{ kind: "notRead" }],
+      starts: [silent(AI_ACT)],
       who: {
         de: "Wer die KI bei der Personalauswahl überwacht",
         en: "Whoever oversees the AI used in hiring",
@@ -353,12 +369,9 @@ export const euAiHiring: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [AI_ACT.id] }],
+  online: [silent(AI_ACT)],
   places: [{ country: "EU" }],
-  proof: {
-    keepFor: [{ kind: "silent", read: [AI_ACT.id] }],
-    keeps: [{ kind: "silent", read: [AI_ACT.id] }],
-  },
+  proof: { keepFor: [silent(AI_ACT)], keeps: [silent(AI_ACT)] },
   subject: "aiOversight",
   texts: [AI_ACT, GDPR, AI_PROHIBITED],
   who: {

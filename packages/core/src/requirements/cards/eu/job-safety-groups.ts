@@ -1,0 +1,440 @@
+/* oxlint-disable max-lines -- The groups of one law, in every language it’s read in. */
+import { type LawGroup } from "../../requirement-contract";
+import {
+  GERMANY_PREVENTION,
+  GERMANY_PREVENTION_GUIDE,
+  GERMANY_SAFETY,
+  GERMANY_YOUNG_PEOPLE,
+} from "../de/safety-texts";
+import { SPAIN_SAFETY } from "../es/safety-texts";
+import { FRANCE_SAFETY, FRANCE_SAFETY_ACCIDENTS, FRANCE_SAFETY_WHEN } from "../fr/safety-texts";
+import { PORTUGAL_SAFETY } from "../pt/safety-texts";
+import { NOT_READ, silent } from "../unsaid";
+import { ITALY_SAFETY, ITALY_SAFETY_HOURS } from "./italy-texts";
+import { FRANCE, GERMANY, ITALY, POLAND, PORTUGAL, SPAIN } from "./places";
+import { POLAND_LABOR_CODE, POLAND_SAFETY } from "./poland-texts";
+import { SPAIN_WHEN_NEEDED, cite } from "./safety-claims";
+import { SAFETY_DIRECTIVE } from "./safety-texts";
+import { EVERYBODY, NEW_DANGERS, WHEN_NEEDED } from "./words";
+
+const NEW_JOB = {
+  de: "Neue Aufgabe, neues Gerät oder neue Technik",
+  en: "A new job, new equipment or a new way of working",
+  es: "Un puesto nuevo, un equipo nuevo o una forma nueva de trabajar",
+  fr: "Un nouveau poste, un nouvel équipement ou une nouvelle technique",
+  it: "Una nuova mansione, una nuova attrezzatura o una nuova tecnica",
+  pl: "Nowe stanowisko, nowy sprzęt lub nowa technika",
+  pt: "Um posto novo, um equipamento novo ou uma técnica nova",
+};
+
+const OFFICE_ONLY = ["accountsOrHomes", "office", "screens", "usesAi"] as const;
+
+/** Whoever only sits in an office has a card of their own. Only France asks who recruits for others. */
+const BEYOND_AN_OFFICE: LawGroup["reaches"] = [
+  { doesMoreThan: [...OFFICE_ONLY], places: [{ country: "EU", except: ["FR"] }] },
+  { ...FRANCE, doesMoreThan: [...OFFICE_ONLY, "recruitsForOthers"] },
+];
+
+const EVERYBODY_AT_WORK: LawGroup = {
+  again: [
+    { for: GERMANY, from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")], kind: "says", months: 12 },
+    { for: ITALY, from: [cite(ITALY_SAFETY_HOURS, "parte III, 1.1")], kind: "says", months: 60 },
+    {
+      for: POLAND,
+      from: [cite(POLAND_SAFETY, "§ 15 ust. 1"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
+      kind: "says",
+      months: 36,
+      monthsAtFirst: 12,
+      words: {
+        de: "Für alle, die mit den Händen arbeiten.",
+        en: "For whoever works with their hands.",
+        es: "Para quien hace trabajo manual.",
+        fr: "Pour les postes d’ouvrier.",
+        it: "Per chi fa lavoro manuale.",
+        pl: "Dotyczy stanowisk robotniczych.",
+        pt: "Para quem faz trabalho manual.",
+      },
+    },
+    SPAIN_WHEN_NEEDED,
+    {
+      for: FRANCE,
+      from: [cite(FRANCE_SAFETY_WHEN, "R4141-2")],
+      kind: "says",
+      months: "inWords",
+      words: WHEN_NEEDED,
+    },
+    { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+    {
+      from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")],
+      kind: "says",
+      months: "inWords",
+      words: WHEN_NEEDED,
+    },
+  ],
+  first: [
+    {
+      countedFrom: "newRole",
+      for: FRANCE,
+      from: [cite(FRANCE_SAFETY_WHEN, "R4141-2"), cite(FRANCE_SAFETY_ACCIDENTS, "R4141-20")],
+      kind: "says",
+      limits: [{ days: 0 }],
+      words: {
+        de: "Was bei einem Unfall zu tun ist: im ersten Monat.",
+        en: "What to do in an accident: within the first month.",
+        es: "Qué hacer en un accidente: durante el primer mes.",
+        fr: "La conduite à tenir en cas d’accident : dans le premier mois.",
+        it: "Che cosa fare in caso di incidente: entro il primo mese.",
+        pl: "Co robić w razie wypadku: w ciągu pierwszego miesiąca.",
+        pt: "O que fazer num acidente: durante o primeiro mês.",
+      },
+    },
+    {
+      countedFrom: "newRole",
+      for: PORTUGAL,
+      from: [cite(PORTUGAL_SAFETY, "artigo 19.º, n.º 2")],
+      kind: "says",
+      limits: [{ days: 0 }],
+      words: {
+        de: "Das sagt das Gesetz über die Informationen. Für die Schulung nennt es keinen Tag.",
+        en: "The law says it of the information. For the training it names no day.",
+        es: "La ley lo dice de la información. Para la formación no da un plazo.",
+        fr: "La loi le dit de l’information. Pour la formation, elle ne donne pas de date.",
+        it: "La legge lo dice dell’informazione. Per la formazione non indica una data.",
+        pl: "Ustawa mówi tak o informacji. Dla szkolenia nie podaje terminu.",
+        pt: "A lei diz isto da informação. Para a formação não indica um dia.",
+      },
+    },
+    {
+      countedFrom: "newRole",
+      from: [
+        cite(SAFETY_DIRECTIVE, "art. 12(1)"),
+        cite(SPAIN_SAFETY, "art. 19.1"),
+        cite(GERMANY_SAFETY, "§ 12 Abs. 1"),
+        cite(ITALY_SAFETY, "art. 37, comma 4"),
+        cite(POLAND_LABOR_CODE, "art. 237³ § 2"),
+      ],
+      kind: "says",
+      limits: [{ days: 0 }],
+    },
+  ],
+  from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")],
+  holds: [NOT_READ],
+  id: "everybody",
+  isEveryone: true,
+  lasts: [
+    {
+      for: ITALY,
+      from: [cite(ITALY_SAFETY_HOURS, "parte II, 2.1")],
+      kind: "says",
+      minutes: 480,
+      words: {
+        de: "12 Stunden bei mittlerem und 16 bei hohem Risiko.",
+        en: "12 hours at medium risk, and 16 at high risk.",
+        es: "12 horas con riesgo medio y 16 con riesgo alto.",
+        fr: "12 heures pour un risque moyen, 16 pour un risque élevé.",
+        it: "12 ore con rischio medio, 16 con rischio alto.",
+        pl: "12 godzin przy średnim ryzyku, 16 przy wysokim.",
+        pt: "12 horas com risco médio, 16 com risco alto.",
+      },
+    },
+    { ...silent(SPAIN_SAFETY), for: SPAIN },
+    { ...silent(GERMANY_PREVENTION, GERMANY_SAFETY), for: GERMANY },
+    { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+    NOT_READ,
+  ],
+  reaches: BEYOND_AN_OFFICE,
+  starts: [
+    {
+      for: FRANCE,
+      from: [cite(FRANCE_SAFETY, "L4141-2")],
+      kind: "says",
+      words: {
+        de: "Nach mindestens 21 Tagen Krankheit, wenn der Betriebsarzt es verlangt",
+        en: "After 21 days off sick or more, when the company doctor asks for it",
+        es: "Tras una baja de 21 días o más, si lo pide el médico del trabajo",
+        fr: "Après un arrêt de travail d’au moins 21 jours, à la demande du médecin du travail",
+        it: "Dopo almeno 21 giorni di malattia, se lo chiede il medico del lavoro",
+        pl: "Po co najmniej 21 dniach zwolnienia, jeśli zażąda tego lekarz medycyny pracy",
+        pt: "Depois de 21 dias ou mais de baixa, se o médico do trabalho o pedir",
+      },
+    },
+    { from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")], kind: "says", words: NEW_JOB },
+    { from: [cite(SAFETY_DIRECTIVE, "art. 12(1)")], kind: "says", words: NEW_DANGERS },
+  ],
+  who: EVERYBODY,
+};
+
+/** Twice as often as everybody else, in an office too. */
+const GERMANY_UNDER_18: LawGroup = {
+  again: [{ from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 2")], kind: "says", months: 6 }],
+  first: [
+    {
+      countedFrom: "newRole",
+      from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1")],
+      kind: "says",
+      limits: [{ days: 0 }],
+    },
+  ],
+  from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1")],
+  holds: [silent(GERMANY_YOUNG_PEOPLE)],
+  id: "germany-under-18",
+  lasts: [silent(GERMANY_YOUNG_PEOPLE)],
+  reaches: [{ ...GERMANY, is: { hasPeopleUnder18: true } }],
+  starts: [
+    {
+      from: [cite(GERMANY_YOUNG_PEOPLE, "§ 29 Abs. 1")],
+      kind: "says",
+      words: {
+        de: "Die Arbeit ändert sich wesentlich",
+        en: "The work changes in an important way",
+        es: "El trabajo cambia de forma importante",
+        fr: "Le travail change de façon importante",
+        it: "Il lavoro cambia in modo importante",
+        pl: "Praca zmienia się w istotny sposób",
+        pt: "O trabalho muda de forma importante",
+      },
+    },
+  ],
+  who: {
+    de: "Jugendliche unter 18",
+    en: "People under 18",
+    es: "Menores de 18 años",
+    fr: "Les moins de 18 ans",
+    it: "I minori di 18 anni",
+    pl: "Osoby poniżej 18 lat",
+    pt: "Menores de 18 anos",
+  },
+};
+
+const ITALY_SUPERVISORS: LawGroup = {
+  again: [
+    {
+      from: [
+        cite(ITALY_SAFETY, "art. 37, comma 7-ter"),
+        cite(ITALY_SAFETY_HOURS, "parte III, 1.2"),
+      ],
+      kind: "says",
+      months: 24,
+      words: {
+        de: "Mindestens 6 Stunden, vor Ort.",
+        en: "At least 6 hours, in person.",
+        es: "Al menos 6 horas, en persona.",
+        fr: "Au moins 6 heures, en présentiel.",
+        it: "Almeno 6 ore, in presenza.",
+        pl: "Co najmniej 6 godzin, na miejscu.",
+        pt: "Pelo menos 6 horas, presencial.",
+      },
+    },
+  ],
+  first: [NOT_READ],
+  from: [cite(ITALY_SAFETY, "art. 37, comma 7")],
+  holds: [NOT_READ],
+  id: "italy-supervisors",
+  lasts: [
+    {
+      from: [cite(ITALY_SAFETY_HOURS, "parte II, 2.2")],
+      kind: "says",
+      minutes: 720,
+      round: "first",
+      words: {
+        de: "Nach dem Kurs für alle Beschäftigten.",
+        en: "After the course every worker takes.",
+        es: "Después del curso de toda la plantilla.",
+        fr: "Après la formation de tous les salariés.",
+        it: "Dopo il corso per tutti i lavoratori.",
+        pl: "Po kursie dla wszystkich pracowników.",
+        pt: "Depois do curso de todos os trabalhadores.",
+      },
+    },
+  ],
+  leads: true,
+  reaches: [ITALY],
+  starts: [
+    { from: [cite(ITALY_SAFETY, "art. 37, comma 7-ter")], kind: "says", words: NEW_DANGERS },
+  ],
+  who: {
+    de: "Wer die Arbeit anderer beaufsichtigt (preposti)",
+    en: "Whoever oversees others at work (preposti)",
+    es: "Quien supervisa el trabajo de otros (preposti)",
+    fr: "Qui encadre le travail des autres (preposti)",
+    it: "I preposti, cioè chi sovrintende al lavoro degli altri",
+    pl: "Kto nadzoruje pracę innych (preposti)",
+    pt: "Quem supervisiona o trabalho dos outros (preposti)",
+  },
+};
+
+const ITALY_DIRECTORS: LawGroup = {
+  again: [
+    {
+      from: [cite(ITALY_SAFETY_HOURS, "parte III, 1.3 e 1.4")],
+      kind: "says",
+      months: 60,
+      words: {
+        de: "Mindestens 6 Stunden.",
+        en: "At least 6 hours.",
+        es: "Al menos 6 horas.",
+        fr: "Au moins 6 heures.",
+        it: "Almeno 6 ore.",
+        pl: "Co najmniej 6 godzin.",
+        pt: "Pelo menos 6 horas.",
+      },
+    },
+  ],
+  first: [
+    {
+      countedFrom: "newRole",
+      from: [cite(ITALY_SAFETY_HOURS, "parte VII")],
+      kind: "says",
+      limits: [],
+      words: {
+        de: "Der Arbeitgeber: in den 24 Monaten, nachdem die Vereinbarung in Kraft getreten ist.",
+        en: "The employer: within the 24 months after the agreement came into force.",
+        es: "La persona empleadora: en los 24 meses desde que entró en vigor el acuerdo.",
+        fr: "L’employeur : dans les 24 mois après l’entrée en vigueur de l’accord.",
+        it: "Il datore di lavoro: entro 24 mesi dall’entrata in vigore dell’accordo.",
+        pl: "Pracodawca: w ciągu 24 miesięcy od wejścia w życie porozumienia.",
+        pt: "O empregador: nos 24 meses após a entrada em vigor do acordo.",
+      },
+    },
+  ],
+  from: [cite(ITALY_SAFETY, "art. 37, comma 7")],
+  holds: [NOT_READ],
+  id: "italy-directors",
+  lasts: [
+    {
+      from: [cite(ITALY_SAFETY_HOURS, "parte II, 2.3"), cite(ITALY_SAFETY_HOURS, "parte II, 3")],
+      kind: "says",
+      minutes: 720,
+      round: "first",
+      words: {
+        de: "Der Arbeitgeber selbst: 16 Stunden.",
+        en: "The employer: 16 hours.",
+        es: "La persona empleadora: 16 horas.",
+        fr: "L’employeur : 16 heures.",
+        it: "Il datore di lavoro: 16 ore.",
+        pl: "Sam pracodawca: 16 godzin.",
+        pt: "O próprio empregador: 16 horas.",
+      },
+    },
+  ],
+  reaches: [ITALY],
+  starts: [NOT_READ],
+  who: {
+    de: "Der Arbeitgeber und die leitenden Angestellten (dirigenti)",
+    en: "The employer and its directors (dirigenti)",
+    es: "Quien dirige la empresa y sus directivos (dirigenti)",
+    fr: "L’employeur et ses cadres dirigeants (dirigenti)",
+    it: "Il datore di lavoro e i dirigenti",
+    pl: "Pracodawca i kadra kierownicza (dirigenti)",
+    pt: "O empregador e os dirigentes (dirigenti)",
+  },
+};
+
+const POLAND_DANGEROUS: LawGroup = {
+  again: [
+    {
+      from: [cite(POLAND_SAFETY, "§ 15 ust. 1"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
+      kind: "says",
+      months: 12,
+    },
+  ],
+  first: [
+    {
+      countedFrom: "newRole",
+      from: [cite(POLAND_LABOR_CODE, "art. 237³ § 2")],
+      kind: "says",
+      limits: [{ days: 0 }],
+    },
+  ],
+  from: [cite(POLAND_SAFETY, "§ 15 ust. 1")],
+  holds: [NOT_READ],
+  id: "poland-dangerous",
+  lasts: [NOT_READ],
+  reaches: [{ ...POLAND, does: ["buildingWork", "chemicals", "couldFall", "electricity"] }],
+  starts: [{ from: [cite(POLAND_SAFETY, "§ 11 ust. 3")], kind: "says", words: NEW_JOB }],
+  who: {
+    de: "Wer besonders gefährliche Arbeiten macht, etwa in der Höhe",
+    en: "Whoever does especially dangerous work, such as high up",
+    es: "Quien hace trabajos especialmente peligrosos, como en altura",
+    fr: "Qui fait des travaux particulièrement dangereux, en hauteur par exemple",
+    it: "Chi fa lavori particolarmente pericolosi, per esempio in quota",
+    pl: "Kto wykonuje prace szczególnie niebezpieczne, np. na wysokości",
+    pt: "Quem faz trabalhos especialmente perigosos, como em altura",
+  },
+};
+
+const POLAND_TRAINED = {
+  first: [
+    {
+      countedFrom: "newRole",
+      from: [cite(POLAND_LABOR_CODE, "art. 237³ § 2")],
+      kind: "says",
+      limits: [{ days: 0 }],
+    },
+  ],
+  holds: [NOT_READ],
+  lasts: [NOT_READ],
+  starts: [NOT_READ],
+} satisfies Partial<LawGroup>;
+
+const POLAND_LEADERS: LawGroup = {
+  ...POLAND_TRAINED,
+  again: [
+    {
+      from: [cite(POLAND_SAFETY, "§ 15 ust. 2"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
+      kind: "says",
+      months: 60,
+      monthsAtFirst: 6,
+    },
+  ],
+  from: [cite(POLAND_LABOR_CODE, "art. 237³ § 2¹"), cite(POLAND_SAFETY, "§ 15 ust. 2")],
+  id: "poland-leaders",
+  leads: true,
+  reaches: [POLAND],
+  who: {
+    de: "Der Arbeitgeber und alle, die andere leiten",
+    en: "The employer and whoever leads others",
+    es: "La persona empleadora y quien dirige a otros",
+    fr: "L’employeur et qui dirige d’autres personnes",
+    it: "Il datore di lavoro e chi dirige altre persone",
+    pl: "Pracodawca i osoby kierujące pracownikami",
+    pt: "O empregador e quem dirige outras pessoas",
+  },
+};
+
+const POLAND_OTHERS: LawGroup = {
+  ...POLAND_TRAINED,
+  again: [
+    {
+      from: [cite(POLAND_SAFETY, "§ 15 ust. 2"), cite(POLAND_SAFETY, "§ 15 ust. 4")],
+      kind: "says",
+      months: 60,
+      monthsAtFirst: 12,
+    },
+  ],
+  from: [cite(POLAND_SAFETY, "§ 15 ust. 2")],
+  id: "poland-others",
+  reaches: [{ ...POLAND, doesMoreThan: [...OFFICE_ONLY] }],
+  who: {
+    de: "Technisches Personal und andere, die Gefahren ausgesetzt sind, ohne mit den Händen zu arbeiten",
+    en: "Engineers and others who face dangers without working with their hands",
+    es: "Personal técnico y quien corre riesgos sin hacer trabajo manual",
+    fr: "Les techniciens et ceux qui courent un risque sans être ouvriers",
+    it: "I tecnici e chi corre rischi senza fare lavoro manuale",
+    pl: "Pracownicy inżynieryjno-techniczni i inni narażeni na zagrożenia",
+    pt: "Pessoal técnico e quem corre riscos sem fazer trabalho manual",
+  },
+};
+
+export const JOB_SAFETY_GROUPS: LawGroup[] = [
+  EVERYBODY_AT_WORK,
+  GERMANY_UNDER_18,
+  ITALY_SUPERVISORS,
+  ITALY_DIRECTORS,
+  POLAND_DANGEROUS,
+  POLAND_LEADERS,
+  POLAND_OTHERS,
+];
+
+/** The guide of Germany’s accident insurers, which says what counts as teaching somebody. */
+export const GERMANY_HOW = cite(GERMANY_PREVENTION_GUIDE, "2.3.1");
