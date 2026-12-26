@@ -253,6 +253,26 @@ export function addUsage({
   };
 }
 
+/** The totals once a lesson already started is written again: money and a lesson written, no start. */
+export function addRewrite({
+  costMicros,
+  totals,
+}: {
+  costMicros: number;
+  totals: UsageTotals;
+}): UsageTotals {
+  const used = totals.kinds.get("lessonStart") ?? NO_USAGE;
+
+  return {
+    ...totals,
+    kinds: new Map([
+      ...totals.kinds,
+      ["lessonStart", { ...used, generatedTotal: used.generatedTotal + 1 }],
+    ]),
+    spentTodayMicros: totals.spentTodayMicros + costMicros,
+  };
+}
+
 export function promotePreparedUsage({
   now,
   preparedAt,

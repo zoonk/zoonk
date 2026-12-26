@@ -5,7 +5,13 @@ import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type Sponsor } from "./find-sponsor";
 import { getUsageOpening } from "./rolling-usage";
-import { type UsageTotals, addUsage, getUsageCounts, promotePreparedUsage } from "./usage-counts";
+import {
+  type UsageTotals,
+  addRewrite,
+  addUsage,
+  getUsageCounts,
+  promotePreparedUsage,
+} from "./usage-counts";
 
 export type BundleClaim = { generated: boolean; kind: UsageKind; targetId: string };
 
@@ -142,6 +148,7 @@ function decideClaim({
   };
 }
 
+/** One at a time, so each lesson written counts toward the next one's caps. */
 function priceRewrites({
   claims,
   ledger,
@@ -149,37 +156,37 @@ function priceRewrites({
   claims: readonly BundleClaim[];
   ledger: UsageLedger;
 }): Decided {
-  const byKey = new Map(
+  const rewrites = new Map(
     claims
       .filter((claim) => claim.generated && ledger.unwritten?.has(toClaimKey(claim)))
       .map((claim) => [toClaimKey(claim), claim]),
   );
 
-  const recorded = [...byKey.values()].map((claim) => ({
-    ...claim,
-    costMicros: getEstimatedCostMicros(claim),
-    existing: false,
-    rewrites: true,
-  }));
+  return [...rewrites.values()].reduce<Decided>(
+    ({ decision: previous, recorded, totals }, claim) => {
+      if (previous.status !== "allowed") {
+        return { decision: previous, recorded, totals };
+      }
 
-  if (recorded.length === 0) {
-    return { decision: { status: "allowed" }, recorded, totals: ledger.totals };
-  }
+      const costMicros = getEstimatedCostMicros(claim);
+      const counts = getUsageCounts(totals, claim.kind);
 
-  const costMicros = recorded.reduce((sum, claim) => sum + claim.costMicros, 0);
-
-  const decision = evaluateUsage({
-    costMicros,
-    counts: getUsageCounts(ledger.totals, "lessonStart"),
-    generated: true,
-    kind: "lessonStart",
-    now: ledger.now,
-    required: 0,
-    tier: ledger.viewer.tier,
-  });
-
-  const spentTodayMicros = ledger.totals.spentTodayMicros + costMicros;
-  return { decision, recorded, totals: { ...ledger.totals, spentTodayMicros } };
+      return {
+        decision: evaluateUsage({
+          costMicros,
+          counts,
+          generated: true,
+          kind: claim.kind,
+          now: ledger.now,
+          required: 0,
+          tier: ledger.viewer.tier,
+        }),
+        recorded: [...recorded, { ...claim, costMicros, existing: false, rewrites: true }],
+        totals: addRewrite({ costMicros, totals }),
+      };
+    },
+    { decision: { status: "allowed" }, recorded: [], totals: ledger.totals },
+  );
 }
 
 /**
