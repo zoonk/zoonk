@@ -99,6 +99,7 @@ final class SchoolLessonVisit: LessonServices {
   func writeExampleLines(stepID: String, for session: LessonSession?) async {}
 
   /// A class is only ever given a lesson that's written.
+  var isAskedToWrite: Bool { false }
   func followUnwritten(
     _ outline: LessonOutline, refreshed: Bool, for session: LessonSession?,
     show: @MainActor () -> Void

@@ -15,6 +15,7 @@ struct LessonPlayerView: View {
   @State private var reviewed = false
   @State private var isShowingMap = false
   @State private var soundSave = VisitRequest<Bool>()
+  @State private var retries = ScreenTasks()
   @State private var soundOwner = UUID().uuidString
 
   var body: some View {
@@ -39,9 +40,10 @@ struct LessonPlayerView: View {
         )
         // A story's dots take the bar's middle, as main's story frame has them.
         .taskTitle(
-          !endShowsTitle && !(isInStory && app.endIsStory) ? title : nil, name: title,
-          reservesActions: true
+          !endShowsTitle && !(isInStory && app.endIsStory) && !isUnwritten ? title : nil,
+          name: title, reservesActions: true
         )
+        .toolbar(removing: isUnwritten ? .title : nil)
         .taskClose { closeButton }
         .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
         .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
@@ -151,6 +153,7 @@ struct LessonPlayerView: View {
     .onDisappear {
       store.setVisible(false)
       soundSave.leave()
+      retries.cancel()
       store.leave()
       store.reportLeaving()
     }
@@ -183,7 +186,7 @@ struct LessonPlayerView: View {
       PageLoading()
     case .failed:
       app.refused(.failed) {
-        Task { await store.load() }
+        retries.run { await store.load() }
       }
       .lonePage()
     case .notFound:
@@ -420,6 +423,10 @@ struct LessonPlayerView: View {
   /// Main's story bar holds only the way out and the story's dots.
   private var isInStory: Bool {
     store.state?.phase == .completed && store.state?.completion?.status == .saved
+  }
+
+  private var isUnwritten: Bool {
+    if case .notWritten = store.screen { app.unwrittenHasTitle } else { false }
   }
 
   /// An end that titles the screen with the lesson's own name, as main's `completionTitled`.

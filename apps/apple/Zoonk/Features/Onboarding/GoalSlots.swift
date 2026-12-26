@@ -34,6 +34,7 @@ struct GoalSlots: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text("Your goals", tableName: "Navigation"))
+    .listBlock()
   }
 
   /// Main's `GoalCountryName`: a language goal's chosen country follows its name.

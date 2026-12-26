@@ -57,6 +57,8 @@ final class LearnerLessonVisit: LessonServices {
 
   @ObservationIgnored private var stopOpening: Task<MutationResult<StudyDestination>, Never>?
   @ObservationIgnored private var progressRun: String?
+  /// A visitor's Start, kept until the guest session it began opens the lesson again.
+  @ObservationIgnored private var isAsked = false
   /// Reads of a lesson readiness says is written, while the lesson read still trails it.
   @ObservationIgnored private var openTries = 0
   @ObservationIgnored private var reportedFirstScene = false
@@ -99,6 +101,14 @@ final class LearnerLessonVisit: LessonServices {
     guard fromCatalog || endsAsTried, case .signedOut(sessionEnded: false) = cache.session.state
     else { return false }
     return true
+  }
+
+  var isAskedToWrite: Bool { isAsked && session != nil }
+
+  /// A goal's lesson 1 being written over the lessons to try. A limit and a set-aside lesson say
+  /// so on the lesson's own page.
+  var holdsLessonOne: Bool {
+    holdsWritten && [.writing, .written, .failed].contains(writing)
   }
 
   private func isCurrent(_ session: LessonSession?) -> Bool {
@@ -314,8 +324,33 @@ final class LearnerLessonVisit: LessonServices {
       return .stays
     }
 
+    if isAsked {
+      isAsked = false
+      show()
+      return await writeLesson()
+    }
+
+    writing = .notStarted
+    return await readWriting(refreshed: refreshed, for: session, show: show)
+  }
+
+  /// As the learner comes back to a lesson that couldn't be written, which another device may be
+  /// writing by now.
+  func readFailedWritingAgain() async -> LessonUnwritten {
+    guard writing == .failed, let session else {
+      return .stays
+    }
+
+    return await readWriting(refreshed: false, for: session)
+  }
+
+  private func readWriting(
+    refreshed: Bool, for session: LessonSession, show: @MainActor () -> Void = {}
+  ) async -> LessonUnwritten {
+    let shown = writing
     let lesson = await readiness(for: session)
-    guard isCurrent(session) else { return .stays }
+    // A tap made during the read is newer than it.
+    guard isCurrent(session), writing == shown else { return .stays }
 
     alternative = lesson?.alternative?.value1
 
@@ -332,7 +367,9 @@ final class LearnerLessonVisit: LessonServices {
     case .ready: return .readAgain
     case .failed where lesson?.setAside == true: writing = .setAside
     case .failed, .unrecognized: writing = .failed
-    case .notStarted, nil: writing = .notStarted
+    case .notStarted, nil:
+      if shown == .failed { return .stays }
+      writing = .notStarted
     }
 
     show()
@@ -343,11 +380,20 @@ final class LearnerLessonVisit: LessonServices {
 
   /// Only on the learner's tap.
   func writeLesson() async -> LessonUnwritten {
+    waitForWriting()
+
+    // The session it starts loads the lesson again, which writes it.
     guard let session else {
+      isAsked = true
+
+      if await !cache.session.continueAsGuest() {
+        isAsked = false
+        writing = .failed
+      }
+
       return .stays
     }
 
-    waitForWriting()
     let api = api
     let written = await write(for: session) { token in
       try await api.writeLesson(id: lessonID, token: token)
@@ -388,9 +434,9 @@ final class LearnerLessonVisit: LessonServices {
     switch lesson?.status {
     case .ready where holdsWritten: writing = .written
     case .ready: return .readAgain
-    case .failed, .unrecognized, nil: writing = .failed
-    // The follow returns only once no run writes it.
-    case .generating, .notStarted: writing = .notStarted
+    case .failed where lesson?.setAside == true: writing = .setAside
+    // The follow returns only once no run writes it, so whatever else it says, it wasn't written.
+    case .failed, .generating, .notStarted, .unrecognized, nil: writing = .failed
     }
 
     return .stays

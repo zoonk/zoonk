@@ -309,9 +309,15 @@ struct StepHeader: View {
         PageHeader(
           title,
           chip: showsSubject ? subject.map { Chip(Text(verbatim: $0)) } : nil,
-          keepsChipRoom: keepsChipRoom,
-          supporting: description
+          keepsChipRoom: keepsChipRoom
         )
+
+        // A step's line sits a little further under its title than a page's, as main's does.
+        description?
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 8)
 
         if let says {
           BuddySays(words: says)

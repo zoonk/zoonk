@@ -20,6 +20,7 @@ struct LessonAppViews {
   var endIsStory: Bool { false }
   var endShowsTitle: Bool { true }
   var savesLessons: Bool { false }
+  var unwrittenHasTitle: Bool { false }
 
   func saveButton(for lesson: PlayableLesson) -> some View { EmptyView() }
   func reportItem(for step: LessonStep) -> some View { StudyMenuItems(signing: signing) }

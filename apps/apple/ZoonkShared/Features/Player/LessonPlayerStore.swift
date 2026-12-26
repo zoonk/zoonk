@@ -282,7 +282,7 @@ final class LessonPlayerStore {
       return
     }
     self.session = session
-    screen = .loading
+    if !services.isAskedToWrite { screen = .loading }
 
     do {
       let revision = lessonResource.revision

@@ -7,16 +7,19 @@ struct LessonAppViews {
   let visit: LearnerLessonVisit
   let ending: LessonEndSlot?
   let isHosted: Bool
+  /// A tap that writes, reads or opens a lesson that isn't written yet, which can wait for minutes.
+  let waits: ScreenTasks
   let report: (FeedbackContext) -> Void
 
   init(
     store: LessonPlayerStore, visit: LearnerLessonVisit, ending: LessonEndSlot?, isHosted: Bool,
-    report: @escaping (FeedbackContext) -> Void
+    waits: ScreenTasks, report: @escaping (FeedbackContext) -> Void
   ) {
     self.store = store
     self.visit = visit
     self.ending = ending
     self.isHosted = isHosted
+    self.waits = waits
     self.report = report
   }
 
@@ -27,6 +30,9 @@ struct LessonAppViews {
   var endIsStory: Bool { true }
   /// A host's end titles the screen with the lesson's own name.
   var endShowsTitle: Bool { ending != nil }
+
+  /// The lesson's own page while nobody has written it, whose stage has the title.
+  var unwrittenHasTitle: Bool { !visit.holdsLessonOne }
 
   /// A save is made from the active goal, so there's no bookmark without one.
   var savesLessons: Bool { !isHosted && visit.goalID != nil }
@@ -59,7 +65,7 @@ struct LessonAppViews {
   }
 
   func notWritten(_ outline: LessonOutline) -> some View {
-    LearnerLessonWait(store: store, visit: visit, outline: outline)
+    LearnerLessonWait(store: store, visit: visit, outline: outline, waits: waits)
   }
 
   func end(
@@ -130,9 +136,10 @@ private struct LearnerLessonWait: View {
   let store: LessonPlayerStore
   let visit: LearnerLessonVisit
   let outline: LessonOutline
+  let waits: ScreenTasks
 
   var body: some View {
-    if visit.holdsWritten, visit.writing != .notStarted {
+    if visit.holdsLessonOne {
       WaitHold(isReady: visit.writing == .written, announcement: .lessonOneReady) { stage in
         switch stage {
         case .waiting(let holding):
@@ -146,7 +153,7 @@ private struct LearnerLessonWait: View {
           PageLoading()
         }
       } onMoveOn: {
-        Task {
+        waits.run {
           if visit.writing == .written { await store.load(refresh: true) }
         }
       }
@@ -161,7 +168,7 @@ private struct LearnerLessonWait: View {
   }
 
   private func write() {
-    Task { await store.follow(visit.writeLesson()) }
+    waits.run { await store.follow(visit.writeLesson()) }
   }
 }
 

@@ -1523,6 +1523,33 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(visit(of: store).writing, .written)
   }
 
+  func testAVisitorsStartWritesTheLessonOnceTheirGuestSessionOpensIt() async {
+    let session = SessionStore.restored(
+      api: SwitchingAccountAPI(), googleAuthentication: GoogleAuthenticationClient())
+    let cache = AppCache(session: session)
+    let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer) { _ in
+      .notGenerated(outline)
+    }
+    let limit = #"{"error":{"code":"USAGE_LIMIT_REACHED","message":""}}"#
+    let store = player(
+      cache: cache, content: content,
+      transport: JSONTransport(body: limit, status: .init(code: 402)))
+    let learner = visit(of: store)
+    await store.load()
+    XCTAssertEqual(store.screen, .notWritten(outline))
+    XCTAssertEqual(learner.writing, .notStarted)
+
+    await store.follow(learner.writeLesson())
+    // As the screen does when the session changes.
+    await store.load()
+
+    XCTAssertEqual(store.screen, .notWritten(outline))
+    guard case .refused = learner.writing else {
+      return XCTFail("The start never reached the server: \(learner.writing)")
+    }
+  }
+
   func testOpeningALessonItsChecksSetAsideSaysWhyInsteadOfOfferingToTryAgain() async {
     let cache = AppCache(session: SessionStore.preview(account: .planTestAccount))
     let outline = LessonOutline(id: "lesson", title: "Swarms", description: "")

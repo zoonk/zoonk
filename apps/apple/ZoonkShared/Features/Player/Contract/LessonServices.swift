@@ -59,6 +59,9 @@ protocol LessonServices: AnyObject, Sendable {
   /// Writes every screen's example line. Only after the learner's first action: it may run AI.
   func writeExampleLines(stepID: String, for session: LessonSession?) async
 
+  /// The learner asked for the lesson before their session began. What's on screen stays while the lesson
+  /// is read again for it, and `followUnwritten` writes it.
+  var isAskedToWrite: Bool { get }
   /// A lesson whose screens aren't written yet. `show` puts `LessonAppViews.notWritten` on screen;
   /// `refreshed` says the lesson was just read again.
   func followUnwritten(

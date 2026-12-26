@@ -139,6 +139,7 @@ private struct LearnerLesson: View {
   @State private var store: LessonPlayerStore
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
+  @State private var waits = ScreenTasks()
   let ending: LessonEndSlot?
   /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
   /// reports no screen, as main's.
@@ -154,12 +155,19 @@ private struct LearnerLesson: View {
     if let visit = store.services as? LearnerLessonVisit {
       LessonPlayerView(
         store: store,
-        app: LessonAppViews(store: store, visit: visit, ending: ending, isHosted: isHosted) {
+        app: LessonAppViews(
+          store: store, visit: visit, ending: ending, isHosted: isHosted, waits: waits
+        ) {
           reportedStep = $0
         }
       )
       .environment(\.lessonVisit, visit)
       .reportProblemSheet($reportedStep)
+      .onChange(of: scenePhase) { _, phase in
+        guard phase == .active, case .notWritten = store.screen else { return }
+        waits.run { await store.follow(visit.readFailedWritingAgain()) }
+      }
+      .onDisappear { waits.cancel() }
       // A visitor who starts the lesson as a guest gets the session first and the summary after it.
       .onChange(of: learnerSummary?.summary.value?.identity.isAnonymous, initial: true) {
         _, isAnonymous in
