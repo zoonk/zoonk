@@ -3843,6 +3843,16 @@ msgctxt "marketing.2UV3ZI"
 msgid "A study plan from your own material."
 msgstr "Un plan de estudio a partir de tu propio material."
 
+#: src/components/marketing/marketing-menu-data.ts
+msgctxt "marketing.R85gsW"
+msgid "Courses"
+msgstr "Cursos"
+
+#: src/components/marketing/marketing-menu-data.ts
+msgctxt "marketing.jWfWEA"
+msgid "Brands"
+msgstr "Marcas"
+
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.tKMlOc"
@@ -3859,21 +3869,16 @@ msgstr "Soluciones"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx
-msgctxt "marketing.R85gsW"
-msgid "Courses"
-msgstr "Cursos"
-
-#: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-sheet.tsx
-msgctxt "marketing.jWfWEA"
-msgid "Brands"
-msgstr "Marcas"
-
-#: src/components/marketing/marketing-menus.tsx
-#: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.5Wwopw"
 msgid "Pricing"
 msgstr "Precios"
+
+#. In the site's menu: opens the page to download the iPhone and Android apps.
+#: src/components/marketing/marketing-menus.tsx
+#: src/components/marketing/marketing-sheet.tsx
+msgctxt "marketing.5q3qC0"
+msgid "Download"
+msgstr "Descargar"
 
 #: src/components/marketing/marketing-menus.tsx
 #: src/components/marketing/marketing-sheet.tsx

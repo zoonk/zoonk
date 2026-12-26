@@ -8,6 +8,7 @@ import { SocialLinks } from "./social-links";
 
 const FOOTER_LINKS = [
   ...SITE_LINKS,
+  { href: `${SITE_URL}/courses`, label: "Courses" },
   { href: `${SITE_URL}/support`, label: "Help" },
   { href: `${SITE_URL}/privacy`, label: "Privacy" },
   { href: `${SITE_URL}/terms`, label: "Terms" },

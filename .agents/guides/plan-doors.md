@@ -43,4 +43,5 @@ Each door says what answers it, and in brackets the functions that write. `plan-
 - **AI is used, or still runs as a month closes:** held before it starts, then on the plan's month, or its next one, or ours (`placeHolds`, `endHold`, `settleHold`, `settleHoldInWrite`, `releaseStaleHolds`, `chargeHold`, `settleFinishedLesson`).
 - **It's over:** closed once, with its people, and asked for once (`closePeriod`, `chargePeople`, `billPeriod`, `billContractPeriods`, `openContractMonths`).
 - **Our price or an exchange rate changes, or there's no rate:** a checkout and a contract keep their price, a month its rate, and none opens without one.
-- **Brands gives its page away or loses it:** its plan moves and ends (`moveBill`, `endPlanOfLostPage`).
+- **Brands gives its page away or loses it:** its plan moves and ends (`moveBill`, `endLostPlan`).
+- **Brands' page loses its last owner:** the admin who joined first owns it, or its plan ends with the month that's paid (`endWithPage`), and never a plan of Teams.

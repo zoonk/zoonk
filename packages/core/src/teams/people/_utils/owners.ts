@@ -1,11 +1,7 @@
 import "server-only";
-import { type Filter, type TeamsPerson, type TransactionClient, asc, sql } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, asc, sql } from "@zoonk/db";
+import { COMES_BACK } from "../../../companies/comes-back";
 import { everyCompanyDb } from "../../access/system-db";
-
-/** Banned until a day comes back then, and banned for good never does. */
-const COMES_BACK = {
-  OR: [{ banned: { isNull: true } }, { banned: false }, { banExpires: { isNotNull: true } }],
-} satisfies Filter<"users">;
 
 type Asked = {
   /** Every company when left out. */

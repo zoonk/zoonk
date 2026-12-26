@@ -2,15 +2,23 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { settle } from "../_shared/workflow-report";
 import {
   hearPausesStep,
+  keepPagesOwnedStep,
   listBilledCompaniesStep,
   reconcileCompanyBillStep,
   saveExchangeRatesStep,
   sendBillNoticesStep,
+  sendNewOwnerMailStep,
 } from "./steps/company-bill-steps";
 
 async function tendBill(organizationId: string): Promise<void> {
   await deliverCourseContent(reconcileCompanyBillStep(organizationId));
   await sendBillNoticesStep(organizationId);
+}
+
+/** A page whose last owner is gone, with a plan or not. */
+async function passOnPages(): Promise<void> {
+  await keepPagesOwnedStep();
+  await sendNewOwnerMailStep();
 }
 
 /**
@@ -26,10 +34,10 @@ export async function companyBillsWorkflow() {
   await settle("stripePauses", [hearPausesStep()]);
   const companies = await listBilledCompaniesStep();
 
-  await settle(
-    "companyBills",
-    companies.map((organizationId) => tendBill(organizationId)),
-  );
+  await settle("companyBills", [
+    passOnPages(),
+    ...companies.map((organizationId) => tendBill(organizationId)),
+  ]);
 
   return { companies: companies.length };
 }

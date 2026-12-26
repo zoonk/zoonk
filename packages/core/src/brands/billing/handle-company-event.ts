@@ -12,6 +12,7 @@ import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
 import { readBillLines } from "./_utils/bill-lines";
 import { readBillTerms } from "./_utils/bill-terms";
 import { closePeriod } from "./_utils/close-period";
+import { endWithPage, keepPage } from "./_utils/end-with-page";
 import { lockBill } from "./_utils/lock-bill";
 import { openContractMonths } from "./_utils/period";
 import { listPeriodsToBill } from "./_utils/periods-to-bill";
@@ -167,7 +168,9 @@ async function endTaken({ card, isUnused, subscription }: SavedSubscription): Pr
  *
  * Whoever lost their page has no dashboard to cancel from, so their plan ends here at once. A
  * checkout or a renewal paid after that bought nothing, so its money goes back, even when the
- * payment only succeeds once the plan is over.
+ * payment only succeeds once the plan is over. A page whose only owner deleted their account stays
+ * up: an admin owns it from then, or its plan ends with the month that's paid, as if they had
+ * canceled.
  */
 async function syncOne(subscriptionId: string): Promise<void> {
   const found = await saveCompanySubscription(subscriptionId);
@@ -186,13 +189,10 @@ async function syncOne(subscriptionId: string): Promise<void> {
     return;
   }
 
-  const lostAt = await findLostAt(found.organizationId);
-
+  const page = await keepPage(found.organizationId);
   // What a card that never had a day cost goes back whether or not they still have their page.
-  const changed =
-    (await endTaken(found)) || (lostAt !== null && (await endPlan(found.subscription)));
-
-  const saved = changed ? await saveCompanySubscription(subscriptionId) : found;
+  const isChanged = (await endTaken(found)) || (await endWithPage(found.subscription, page));
+  const saved = isChanged ? await saveCompanySubscription(subscriptionId) : found;
 
   if (!saved?.organizationId) {
     return;
@@ -207,8 +207,8 @@ async function syncOne(subscriptionId: string): Promise<void> {
 
   await letWaitingIn(saved.organizationId);
 
-  if (lostAt) {
-    await refundMonth({ paidAfter: lostAt, subscription: saved.subscription });
+  if (page.lostAt) {
+    await refundMonth({ paidAfter: page.lostAt, subscription: saved.subscription });
   }
 }
 
@@ -266,36 +266,6 @@ export async function syncCompanySubscription(stripeSubscriptionId: string): Pro
   }
 
   await syncOne(stripeSubscriptionId);
-}
-
-const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
-  "active",
-  "past_due",
-  "trialing",
-  "unpaid",
-]);
-
-/** When the company lost its page, because it was taken down or went to someone else. */
-async function findLostAt(organizationId: string): Promise<Date | null> {
-  const company = foundRow(
-    await db.query.organizations.findFirst({
-      columns: {},
-      where: { id: organizationId },
-      with: { brandSite: { columns: { removedAt: true } }, hiddenFrom: true },
-    }),
-  );
-
-  return company.hiddenFrom?.createdAt ?? company.brandSite?.removedAt ?? null;
-}
-
-/** False when it had ended already. */
-async function endPlan(subscription: Stripe.Subscription): Promise<boolean> {
-  if (!LIVE_STATUSES.has(subscription.status)) {
-    return false;
-  }
-
-  await cancelNow(subscription.id);
-  return true;
 }
 
 function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
@@ -380,10 +350,10 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
 }
 
 /**
- * For a company that just lost its page: that's already done, so when Stripe doesn't answer, the
- * hourly run ends the plan.
+ * For a company that just lost its page or its only owner: that's already done, so when Stripe
+ * doesn't answer, the hourly run ends the plan.
  */
-export async function endPlanOfLostPage(organizationId: string): Promise<void> {
+export async function endLostPlan(organizationId: string): Promise<void> {
   const paying = await db.$count(
     tables.organizations,
     matching.organizations({ id: organizationId, stripeCustomerId: { isNotNull: true } }),
@@ -396,7 +366,7 @@ export async function endPlanOfLostPage(organizationId: string): Promise<void> {
   const { error } = await safeAsync(() => askBilling({ ask: "reconcile", organizationId }));
 
   if (error) {
-    reportFailure("A company lost its page and its plan hasn't ended yet", {
+    reportFailure("A company lost its page or its owner, and its plan isn't ending yet", {
       error,
       key: organizationId,
     });
