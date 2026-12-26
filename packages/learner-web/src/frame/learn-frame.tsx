@@ -12,12 +12,12 @@ import { LearnerProvider } from "../components/learn/learner-provider";
 import { LearnerSeedChannel } from "../components/learner/learner-seed-provider";
 import { UsageDataNotice } from "../components/usage-data/usage-data-notice";
 import { TabMissionsProvider } from "../lib/learn/tab-missions-provider";
+import { AppPageHistory } from "./app-page-history";
 import { LearnBarEnd } from "./learn-bar-end";
 import { LearnGoalMenu } from "./learn-goal-menu";
 import { LearnAppSidebar } from "./learn-sidebar";
 import { LearnBarSearch } from "./learn-sidebar-links";
 import {
-  AppPageHistory,
   LearnBottomTabs,
   LearnFrameMain,
   LearnSideTabs,

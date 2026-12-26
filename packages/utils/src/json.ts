@@ -100,7 +100,7 @@ export function mapJsonStrings(value: unknown, rewrite: (text: string) => string
     return value.map((entry) => mapJsonStrings(entry, rewrite));
   }
 
-  if (isJsonObject(value)) {
+  if (isPlainObject(value)) {
     return Object.fromEntries(
       Object.entries(value).map(([key, entry]) => [key, mapJsonStrings(entry, rewrite)]),
     );

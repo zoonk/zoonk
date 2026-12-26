@@ -1,4 +1,5 @@
-import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
+import { addDays, daysBetween } from "@zoonk/utils/calendar-day";
+import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 
 const SITTING_GAP_DAYS = 14;
 

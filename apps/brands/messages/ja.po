@@ -59,12 +59,6 @@ msgctxt "7k9Z3B"
 msgid "Terms for companies"
 msgstr "企業向け利用規約"
 
-#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
-#: src/components/bill-card.tsx
-msgctxt "bill.1eqIqz"
-msgid "About {price}"
-msgstr "約{price}"
-
 #. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
 #: src/components/bill-card.tsx
 msgctxt "bill.XgyReP"
@@ -498,11 +492,6 @@ msgid "So, what’s <em>your website?</em>"
 msgstr "では、<em>ウェブサイトは？</em>"
 
 #: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "フッター"
@@ -544,11 +533,6 @@ msgid "How it works"
 msgstr "仕組み"
 
 #: src/components/site-header.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "メニュー"
-
-#: src/components/site-header.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "ログイン"
@@ -557,6 +541,11 @@ msgstr "ログイン"
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "閉じる"
+
+#: src/components/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "メニュー"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

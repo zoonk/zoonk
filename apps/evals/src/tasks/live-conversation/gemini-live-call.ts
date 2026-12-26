@@ -1,4 +1,4 @@
-import { getGeminiLiveVoice } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
+import { getGeminiLiveVoice } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-model";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import {
   BYTES_PER_SAMPLE,
@@ -211,7 +211,10 @@ export async function openGeminiLiveCall({
     socket.addEventListener("error", () => reject(new Error("The Gemini Live socket failed.")));
   });
 
-  const { language: languageCode, voice } = getGeminiLiveVoice({ targetLanguage, targetRegion });
+  const { language: languageCode, voice } = getGeminiLiveVoice({
+    language: targetLanguage,
+    region: targetRegion ?? null,
+  });
 
   sendJson({
     setup: {

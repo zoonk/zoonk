@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { sourceKey } from "../pages/generation";
+import { sourceKey } from "../pages/source-key";
 import { type AcademyPlan } from "./academy-plan";
 
 /**

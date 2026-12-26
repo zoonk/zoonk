@@ -64,6 +64,8 @@ export const GOAL_LIMIT_REASONS = [
   "guest",
   "monthlyExplanations",
   "monthlyGoals",
+  /** The company that pays has no room until `availableAt`. */
+  "paused",
   "signUpRequired",
   "slowDown",
 ] as const;

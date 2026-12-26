@@ -43,9 +43,9 @@ export async function siteAccount({ host, request }: SiteRequest) {
     return access ? { ...access, ...about } : null;
   }
 
-  const { auth } = await import("@zoonk/auth");
+  const { sessionReader } = await import("@zoonk/auth/session-reader");
 
-  const account = await auth.api.getSession({
+  const account = await sessionReader.api.getSession({
     headers: request,
     // The browser's own read of the session renews it, with its cookie (`KeepSignedIn`).
     query: { disableCookieCache: true, disableRefresh: true },

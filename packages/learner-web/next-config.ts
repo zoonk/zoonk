@@ -1,5 +1,6 @@
 import { availableParallelism } from "node:os";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { SENTRY_HOOK_ALIAS } from "@zoonk/core/analytics/sentry-next-config";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
@@ -10,6 +11,7 @@ import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PHASE_PRODUCTION_SERVER } from "next/constants";
 
 const CACHE_IMAGE_DAYS = 30;
 
@@ -25,12 +27,12 @@ const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/tasks/language/assess-pronunciation":
         "../../packages/e2e/src/pronunciation-grader.ts",
-      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
-        "../../packages/e2e/src/live-call-providers.ts",
-      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
-        "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/ai/tasks/language/transcribe-speech":
         "../../packages/e2e/src/pronunciation-grader.ts",
+      "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
+      "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session":
+        "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }
   : {};
@@ -69,7 +71,7 @@ function planSubjectsRewrite(routeBase: string) {
   };
 }
 
-type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sites");
+type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sites" | "teams");
 
 /**
  * What a Next.js app needs to serve the learner's screens, for it to extend with what's its own.
@@ -102,7 +104,9 @@ export function createLearnerNextConfig({
       exposeTestingApiInProductionBuild: isE2E,
       prerenderEarlyExit: false,
       requestInsights: true,
-      turbopackFileSystemCacheForBuild: !isThrowawayBuild,
+      // Vercel builds Sites and Teams from nothing (`fromNothing` in `scripts/deploy/config.mts`), so none would read it.
+      turbopackFileSystemCacheForBuild:
+        !isThrowawayBuild && (app === "main" || !process.env.VERCEL),
       turbopackRustReactCompiler: true,
       typedEnv: true,
       // Each worker prerenders one fixed slice of the pages, and some slices take twice as long as
@@ -128,7 +132,7 @@ export function createLearnerNextConfig({
     // Mediabunny detects duplicate initialization across the RSC and SSR bundles.
     serverExternalPackages: ["mediabunny"],
     turbopack: {
-      resolveAlias: { ...databaseUrlAlias(), ...e2eAliases },
+      resolveAlias: { ...databaseUrlAlias(), ...SENTRY_HOOK_ALIAS, ...e2eAliases },
       // Core's Server Actions reach prompts, which are Markdown files read as text.
       rules: {
         ...tailwindRules,
@@ -143,4 +147,21 @@ export function createLearnerNextConfig({
   const withNextIntl = createNextIntlPlugin(getNextIntlOptions(catalogs.paths));
 
   return { nextConfig, withNextIntl };
+}
+
+/**
+ * Once built, the sheet is compiled, and reading the app's code again held up the first request.
+ * @lintignore Each app's `next.config.ts` reads it.
+ */
+export function withSiteSheet(
+  config: NextConfig,
+  writeSiteSheetSources: (options: { everything: boolean }) => unknown,
+) {
+  return (phase: string): NextConfig => {
+    if (phase !== PHASE_PRODUCTION_SERVER) {
+      writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
+    }
+
+    return config;
+  };
 }

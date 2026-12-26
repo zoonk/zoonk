@@ -1,0 +1,41 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c7e56aa8-7f6e-4eba-851c-c76581f51206",
+  "prevIds": [
+    "82e9455f-c4ad-44e7-abd0-dba28da82801",
+    "ceeaa750-8144-4f68-ab93-80ec7688e8f0",
+    "a4618ed6-7880-43db-8fb8-5072fd5b854e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "brand_holds", "once_made"],
+      "writes": [
+        "s|col|public.brand_holds.once_made",
+        "n|col|public.brand_holds.once_made",
+        "e|col|public.brand_holds.once_made"
+      ],
+      "reads": ["n|tbl|public.brand_holds", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "brand_holds",
+        "name": "once_made",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
+import { toMinuteOfDay } from "@zoonk/utils/clock";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
-import { toMinutes } from "./quarter-hour";
 
 const MINUTES_PER_DAY = 1440;
 const SEND_WINDOW_MINUTES = 60;
@@ -21,7 +21,7 @@ export function getReminderWindow({
   const wallClock = now.getTime() + getTimeZoneOffsetMs({ date: now, timeZone });
   const localDate = new Date(Math.floor(wallClock / MS_PER_DAY) * MS_PER_DAY);
   const minute = (wallClock - localDate.getTime()) / MS_PER_MINUTE;
-  const start = toMinutes(time);
+  const start = toMinuteOfDay(time);
   const end = Math.min(start + SEND_WINDOW_MINUTES, MINUTES_PER_DAY);
 
   return {

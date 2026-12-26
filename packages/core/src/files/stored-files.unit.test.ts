@@ -21,6 +21,7 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "brands/academy/draw-course-picture.ts": "a cover for a course on the company's public page",
   "brands/logo/save-brand-logo.ts": "the public logo of a company's own website",
   "brands/pages/change-brand-logo.ts": "the company's public logo",
+  "contracts/contract-file.ts": "always private",
   "images/upload-image.ts": "a helper: its caller picks the access",
   "images/upload-optimized-image.ts": "a helper for pictures anyone may see",
   "language/exam-speaking/_utils/speaking-photos.ts": "a public exam's own photos",
@@ -35,6 +36,9 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "mind-maps/_utils/save-mind-map-image.ts": "private when the chapter has a reader",
   "spoken-takes/share-disputed-take.ts": "always private",
   "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
+  "teams/company/change-logo.ts": "the company's public logo",
+  "teams/company/read-company-site.ts": "the logo of a public website",
+  "teams/proof/proof-files.ts": "always private",
 };
 
 function listStoringFiles(): string[] {

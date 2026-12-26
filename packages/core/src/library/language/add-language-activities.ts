@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { generateLanguageLessonActivities } from "@zoonk/ai/tasks/language/language-lesson";
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type ActivityFinding } from "../lessons/_utils/review-activities";
 import {
   type FinishedLessonActivitiesDraft,
@@ -59,9 +59,7 @@ function readTip(steps: readonly StoredStep[]) {
 
 /** A word or sentence fix changes the lesson's rows, not its screens, and the draft reads both. */
 function draftKey({ base, lesson }: { base: string; lesson: StoredLanguageLesson }): string {
-  return createHash("sha256")
-    .update(JSON.stringify(["conversation", base, lesson.words, taughtSentences(lesson)]))
-    .digest("hex");
+  return sha256(JSON.stringify(["conversation", base, lesson.words, taughtSentences(lesson)]));
 }
 
 export type LanguageDraftState = { costUsd: number; key: string; lessonId: string } & (

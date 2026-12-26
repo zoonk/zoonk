@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { sha256 } from "@zoonk/utils/sha256";
 import { build } from "esbuild";
-import { hash, hashJson } from "./identity";
+import { hashJson } from "./identity";
 
 const evalsDir = process.cwd();
 const root = path.resolve(evalsDir, "../..");
@@ -123,7 +124,7 @@ export async function generationSourceHash(taskId: string) {
   const { files: modules, packages } = await taskModuleGraph(taskId);
 
   const files = [...modules, ...fixturesFor(taskId)].map(
-    (file) => [path.relative(root, file), hash(readFileSync(file))] as const,
+    (file) => [path.relative(root, file), sha256(readFileSync(file))] as const,
   );
 
   return hashJson({ files: Object.fromEntries(files), packages: Object.fromEntries(packages) });

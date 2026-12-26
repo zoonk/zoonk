@@ -22,6 +22,14 @@ export type LessonQuestionStepContext = {
   } | null;
 };
 
+/** What a course a company gives its people may be answered with, besides the lesson. */
+export type LessonCompanyContext = {
+  /** Who keeps the course right. */
+  keeper: string | null;
+  /** Somebody at the company said yes to each. */
+  rules: { document: string | null; page: number | null; words: string }[];
+};
+
 export type LessonScopeContext = {
   answer: {
     correctAnswer: string | null;
@@ -30,6 +38,7 @@ export type LessonScopeContext = {
     selectedAnswer: string;
   } | null;
   chapter: { description: string | null; title: string };
+  company?: LessonCompanyContext;
   course: {
     description: string | null;
     language: string;

@@ -1,10 +1,10 @@
 "use client";
 
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
+import { omitKeys } from "@zoonk/utils/records";
 import { useState } from "react";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { getScreenPlace, replayDraft } from "./_utils/lesson-place";
-import { omitKeys } from "./_utils/records";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import { type LessonScreen, getLessonScreen } from "./lesson-player-screen";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";

@@ -1,6 +1,5 @@
 "use client";
 
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { PageWithAside } from "../shell/learn-shell";
@@ -103,11 +102,6 @@ export function DetailContent({ className, ...props }: React.ComponentProps<"div
   );
 }
 
-export const DETAIL_PRIMARY_CLASS = cn(
-  buttonVariants({ size: "lg" }),
-  "min-w-0 flex-1 md:flex-none md:px-5 @max-[12rem]/bottom-bar:px-[4px]",
-);
-
 export function DetailContinueLink({
   href,
   lessonWritten,
@@ -121,11 +115,9 @@ export function DetailContinueLink({
 
   return (
     <EnterLink
-      className={DETAIL_PRIMARY_CLASS}
       href={href}
       lessonWritten={lessonWritten}
       prefetch={lessonWritten === false ? "auto" : true}
-      size="lg"
     >
       {started
         ? t("Continue")

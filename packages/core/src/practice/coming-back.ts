@@ -1,0 +1,51 @@
+import { type PracticeRun } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { runResultSchema } from "./practice-run";
+
+const DAYS_LATER = 3;
+const DAYS_WAITING = 14;
+const SATURDAY = 6;
+const SUNDAY = 0;
+
+type Run = Pick<PracticeRun, "channel" | "createdAt" | "ending" | "result" | "situationId">;
+
+type ComesBack = { day: Date; situationId: string };
+
+function skipWeekend(day: Date): Date {
+  const extra = { [SATURDAY]: 2, [SUNDAY]: 1 }[day.getUTCDay()] ?? 0;
+  return addDays(day, extra);
+}
+
+function isRemembered({ channel, ending, result }: Run): boolean {
+  return (
+    channel !== "colleague" && ending !== "danger" && runResultSchema.parse(result ?? {}).counts
+  );
+}
+
+/**
+ * It comes back once, days later, with somebody new. Nothing is saved for it: their own runs say it, so
+ * deleting them forgets it too.
+ */
+export function listComingBack(runs: readonly Run[], timeZone: string): ComesBack[] {
+  const byOne = Map.groupBy(runs, ({ situationId }) => situationId);
+  const toDay = ({ createdAt }: Run) => getDateInTimeZone({ date: createdAt, timeZone });
+
+  return [...byOne].flatMap(([situationId, ofIt]) => {
+    const days = ofIt.filter((run) => isRemembered(run)).map((run) => Number(toDay(run)));
+
+    if (!situationId || days.length === 0) {
+      return [];
+    }
+
+    const first = Math.min(...days);
+
+    return ofIt.some((run) => Number(toDay(run)) > first)
+      ? []
+      : [{ day: skipWeekend(addDays(new Date(first), DAYS_LATER)), situationId }];
+  });
+}
+
+export function isBack({ day }: ComesBack, today: Date): boolean {
+  return day <= today && today < addDays(day, DAYS_WAITING);
+}

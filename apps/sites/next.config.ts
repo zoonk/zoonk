@@ -1,12 +1,10 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
-import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
-
-writeSiteSheetSources({ everything: process.env.NODE_ENV === "development" });
 
 /** The account covers every site, so what isn't about one company's lessons stays on zoonk.com, where any link to it leads. */
 const ACCOUNT_PAGES = [
@@ -53,7 +51,7 @@ const nextConfig: NextConfig = {
   redirects: async () => accountRedirects,
 };
 
-export default withSentryConfig(learner.withNextIntl(nextConfig), {
+const config = withSentryConfig(learner.withNextIntl(nextConfig), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -61,3 +59,5 @@ export default withSentryConfig(learner.withNextIntl(nextConfig), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+export default withSiteSheet(config, writeSiteSheetSources);

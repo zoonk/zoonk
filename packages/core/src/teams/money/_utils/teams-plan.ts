@@ -1,0 +1,29 @@
+import { LESSON_HOLD_MICROS } from "../../../brands/billing/_utils/bill-amounts";
+
+/** The plan's name in our subscription rows. */
+export const TEAMS_PLAN = { name: "teams" } as const;
+
+/** Where a plan by card keeps the price of a person its owner agreed to, in Stripe. */
+export const PERSON_CENTS_KEY = "personCents";
+
+export const CHAT_HOLD_MICROS = 100_000;
+
+/** In millionths of a dollar: more than most take, and the rest goes back. */
+export const USE_HOLDS = {
+  call: 900_000,
+  chat: CHAT_HOLD_MICROS,
+  chatTest: 400_000,
+  help: 20_000,
+  newLesson: LESSON_HOLD_MICROS,
+} as const;
+
+/** So nobody's script empties their company's month. */
+export const PERSON_DAY = { chat: 30, help: 200 } as const;
+
+/**
+ * What has a date starts past a day's most and a full limit, so it needs an end too: one that's started and dropped
+ * still has its date, and could be started again all day.
+ */
+export const DATED_TIMES = 2;
+
+export type CompanyUse = keyof typeof USE_HOLDS;

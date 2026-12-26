@@ -9,6 +9,7 @@ import {
   revalidateCourseContent,
 } from "../../cache/revalidate-course-content";
 import { brandTeamTag } from "../../cache/tags";
+import { openWrittenTrainings } from "../../teams/required/keep-our-trainings";
 import { applyApprovedFix, applyFixesTogether } from "./apply-approved-fix";
 import { getFixCacheTags } from "./apply-content-fix";
 import { logContentFix } from "./content-fix-view";
@@ -103,6 +104,15 @@ async function applyInOrder({
   return [...unit, ...later];
 }
 
+/** What it applied stays when this fails: the day's round opens the same courses. */
+async function openOurCourses(): Promise<void> {
+  const { error } = await safeAsync(() => openWrittenTrainings());
+
+  if (error) {
+    reportFailure("A course whose lessons are all written couldn't open", { error });
+  }
+}
+
 /**
  * Applies the batch's fixes this approver approved, in proposal order, so a later fix sees what an
  * earlier one wrote. Each is a proposal of its own with its own transaction, and one that fails
@@ -129,6 +139,8 @@ export async function applyApprovedBatch({
 
   if (scope.kind === "company") {
     revalidateCacheTags([brandTeamTag(scope.organizationId)]);
+  } else if (units.some(({ kind }) => kind === "lesson")) {
+    await openOurCourses();
   }
 
   return {

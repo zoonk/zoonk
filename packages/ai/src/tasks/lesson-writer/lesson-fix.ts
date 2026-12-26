@@ -136,6 +136,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       ...getTemplateVariants(params.spec.screens),
+      test: Boolean(params.courseLessons),
       usedSituations: Boolean(params.usedSituations?.length),
       writesTemplate: true,
     },

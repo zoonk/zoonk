@@ -1,8 +1,10 @@
 import { eslintCompatPlugin } from "@oxlint/plugins";
 import adminRead from "./rules/admin-read.js";
 import appLink from "./rules/app-link.js";
+import barDecidesSize from "./rules/bar-decides-size.js";
 import buddyInAsk from "./rules/buddy-in-ask.js";
 import callerSlotWins from "./rules/caller-slot-wins.js";
+import contractRows from "./rules/contract-rows.js";
 import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
 import heldPressControl from "./rules/held-press-control.js";
@@ -23,12 +25,14 @@ import noInstantOptOut from "./rules/no-instant-opt-out.js";
 import noNetworkIdle from "./rules/no-network-idle.js";
 import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
+import noOwnZoonkInTeams from "./rules/no-own-zoonk-in-teams.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
+import noValuelessSearchParam from "./rules/no-valueless-search-param.js";
 import noWordmark from "./rules/no-wordmark.js";
 import noWorkflowAiTask from "./rules/no-workflow-ai-task.js";
 import oneAnswerOption from "./rules/one-answer-option.js";
@@ -40,13 +44,17 @@ import oneStartNote from "./rules/one-start-note.js";
 import orderedSort from "./rules/ordered-sort.js";
 import paddingAroundMultilineStatements from "./rules/padding-around-multiline-statements.js";
 import quietOtherAction from "./rules/quiet-other-action.js";
+import rowDrawsChevron from "./rules/row-draws-chevron.js";
 import shortcutKeys from "./rules/shortcut-keys.js";
 import staticFailureOperation from "./rules/static-failure-operation.js";
 import storyNotDialog from "./rules/story-not-dialog.js";
 import tailwindCanonicalClasses from "./rules/tailwind-canonical-classes.js";
+import teamsDoors from "./rules/teams-doors.js";
+import teamsMatching from "./rules/teams-matching.js";
 import uncheckedActionInput from "./rules/unchecked-action-input.js";
 import uniqueSiblingKeys from "./rules/unique-sibling-keys.js";
 import visibleMistakes from "./rules/visible-mistakes.js";
+import wholeOrder from "./rules/whole-order.js";
 
 /** @public */
 export default eslintCompatPlugin({
@@ -54,8 +62,10 @@ export default eslintCompatPlugin({
   rules: {
     "admin-read": adminRead,
     "app-link": appLink,
+    "bar-decides-size": barDecidesSize,
     "buddy-in-ask": buddyInAsk,
     "caller-slot-wins": callerSlotWins,
+    "contract-rows": contractRows,
     "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,
     "held-press-control": heldPressControl,
@@ -76,12 +86,14 @@ export default eslintCompatPlugin({
     "no-network-idle": noNetworkIdle,
     "no-object-params-in-cache": noObjectParamsInCache,
     "no-official-exam-text": noOfficialExamText,
+    "no-own-zoonk-in-teams": noOwnZoonkInTeams,
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
     "no-prompt-wording": noPromptWording,
     "no-silent-catch": noSilentCatch,
     "no-t-function-as-argument": noTFunctionAsArgument,
     "no-uncaught-transition-await": noUncaughtTransitionAwait,
+    "no-valueless-search-param": noValuelessSearchParam,
     "no-wordmark": noWordmark,
     "no-workflow-ai-task": noWorkflowAiTask,
     "one-answer-option": oneAnswerOption,
@@ -93,12 +105,16 @@ export default eslintCompatPlugin({
     "ordered-sort": orderedSort,
     "padding-around-multiline-statements": paddingAroundMultilineStatements,
     "quiet-other-action": quietOtherAction,
+    "row-draws-chevron": rowDrawsChevron,
     "shortcut-keys": shortcutKeys,
     "static-failure-operation": staticFailureOperation,
     "story-not-dialog": storyNotDialog,
     "tailwind-canonical-classes": tailwindCanonicalClasses,
+    "teams-doors": teamsDoors,
+    "teams-matching": teamsMatching,
     "unchecked-action-input": uncheckedActionInput,
     "unique-sibling-keys": uniqueSiblingKeys,
     "visible-mistakes": visibleMistakes,
+    "whole-order": wholeOrder,
   },
 });

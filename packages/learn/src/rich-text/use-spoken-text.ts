@@ -75,7 +75,7 @@ function useNotationWords() {
     fromTo: ({ lower, upper }) =>
       t({
         description:
-          'Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".',
+          '[math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".',
         message: "from {lower} to {upper}",
         values: { lower, upper },
       }),

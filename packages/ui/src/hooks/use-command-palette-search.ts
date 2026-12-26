@@ -2,6 +2,7 @@
 
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { type RefObject, useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { listenForCommandPaletteOpen } from "../lib/command-palette-event";
 import { useShortcut } from "./use-keyboard";
 
 export const MIN_QUERY_LENGTH = 2;
@@ -9,15 +10,16 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 export function useCommandPaletteSearch<TResults>({
   emptyResults,
+  minQueryLength = MIN_QUERY_LENGTH,
   onSearch,
 }: {
   emptyResults: TResults;
+  minQueryLength?: number;
   onSearch: (query: string) => Promise<TResults>;
 }): {
   closePalette: () => void;
   isOpen: boolean;
   isPending: boolean;
-  open: () => void;
   query: string;
   returnFocusRef: RefObject<HTMLElement | null>;
   results: TResults;
@@ -45,12 +47,12 @@ export function useCommandPaletteSearch<TResults>({
     (value: string) => {
       setQuery(value);
 
-      if (value.trim().length < MIN_QUERY_LENGTH) {
+      if (value.trim().length < minQueryLength) {
         requestIdRef.current += 1;
         setResults(emptyResults);
       }
     },
-    [emptyResults],
+    [emptyResults, minQueryLength],
   );
 
   const closePalette = useCallback(() => {
@@ -71,11 +73,23 @@ export function useCommandPaletteSearch<TResults>({
 
   useShortcut("search", toggle);
 
+  useEffect(
+    () =>
+      listenForCommandPaletteOpen((initial) => {
+        open();
+
+        if (initial) {
+          handleQueryChange(initial);
+        }
+      }),
+    [handleQueryChange, open],
+  );
+
   useEffect(() => {
     const trimmedQuery = query.trim();
     requestIdRef.current += 1;
 
-    if (trimmedQuery.length < MIN_QUERY_LENGTH) {
+    if (trimmedQuery.length < minQueryLength) {
       return;
     }
 
@@ -102,15 +116,14 @@ export function useCommandPaletteSearch<TResults>({
     }, SEARCH_DEBOUNCE_MS);
 
     return () => globalThis.clearTimeout(timeoutId);
-  }, [query, onSearch, emptyResults]);
+  }, [query, minQueryLength, onSearch, emptyResults]);
 
   return {
     closePalette,
     isOpen,
     isPending,
-    open,
     query,
-    results: query.trim().length < MIN_QUERY_LENGTH ? emptyResults : results,
+    results: query.trim().length < minQueryLength ? emptyResults : results,
     returnFocusRef,
     setQuery: handleQueryChange,
   };

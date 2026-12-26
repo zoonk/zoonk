@@ -3,10 +3,10 @@ import { isDeepStrictEqual } from "node:util";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { db, jsonAt } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import { readGradedAnswer } from "../../lesson-player/_utils/graded-answer";
 import { loadVisitRuns } from "../../lesson-player/_utils/lesson-runs";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
-import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
@@ -160,18 +160,5 @@ export async function getAnswerContext({
     return getRecordedAnswer({ answer, mistakeId, step, userId });
   }
 
-  const graded = gradeStepAnswer({
-    answer: toStoredAnswer({ answer, language: targetLanguage, step }),
-    language,
-    step,
-  });
-
-  return graded?.answerText
-    ? {
-        correctAnswer: graded.correctAnswer,
-        feedback: graded.feedback,
-        isCorrect: graded.isCorrect,
-        selectedAnswer: graded.answerText,
-      }
-    : null;
+  return readGradedAnswer({ answer, language, step, targetLanguage });
 }

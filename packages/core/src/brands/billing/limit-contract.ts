@@ -1,4 +1,4 @@
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { MICROS_PER_CENT } from "./_utils/bill-amounts";
 
 const LARGEST_BIGINT = 2n ** 63n - 1n;

@@ -19,9 +19,19 @@ import { getRun } from "workflow/api";
 import {
   companyLearner,
   getBillPeriod,
+  listCharges,
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
+import {
+  coveredLearner,
+  findOwnHolds,
+} from "../../../../../packages/core/src/teams/_test-utils/covered-learner";
+import {
+  payingTeam,
+  readMonth,
+} from "../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { spendOn } from "../../../../../packages/core/src/teams/_test-utils/spend-on";
 import { getStartMock } from "../_test-utils/start-mock";
 import { imageProvenance } from "../images/_test-utils/image-results";
 import { mockImageUploads, serveStoredPictures } from "../images/_test-utils/mock-picture-models";
@@ -91,8 +101,11 @@ async function claimedChapter() {
 async function askAndDraw(ask: { chapterId: string; goalId: string; userId: string }) {
   await expect(requestChapterMindMapFor(ask)).resolves.toMatchObject({ status: "drawing" });
 
-  const [owed] = await listFollowUps(ask.userId);
-  const launch = owed?.kind === "makeChapterMindMap" ? owed.input.launch : undefined;
+  const owed = await listFollowUps(ask.userId);
+
+  const launch = owed
+    .filter((row) => row.kind === "makeChapterMindMap")
+    .find(({ input }) => input.chapterId === ask.chapterId)?.input.launch;
 
   if (!launch) {
     throw new Error("Expected the request to owe the map's run");
@@ -189,6 +202,79 @@ describe(chapterMindMapWorkflow, () => {
     await chapterMindMapWorkflow({ chapterId: chapter.id, redraw: true });
 
     expect(new Set(takeCallHolds())).toStrictEqual(new Set([null]));
+  });
+
+  it("puts an employee's map on their company's bill, again for a second try, and on nobody's once its month is full", async () => {
+    setAiPrice();
+
+    const company = await payingTeam({ limit: 1 });
+
+    const [{ organizationId, user }, outsider, chapter, lesson] = await Promise.all([
+      coveredLearner({ company }),
+      userFixture(),
+      libraryChapterFixture({ title: "Formulas" }),
+      libraryLessonFixture({ contentStatus: "completed", title: "What a formula is" }),
+    ]);
+
+    await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position: 0 });
+
+    const studyAlone = async (userId: string) => {
+      const goal = await goalFixture({ userId });
+      await planFixture({ goalId: goal.id, items: [{ chapterId: chapter.id, kind: "chapter" }] });
+      return { chapterId: chapter.id, goalId: goal.id, userId };
+    };
+
+    const [employee, stranger] = [await studyAlone(user.id), await studyAlone(outsider.id)];
+
+    vi.mocked(generateMindMapStructure).mockImplementation(async ({ analytics }) => {
+      await (analytics?.holdId && spendOn(analytics.holdId, 20_000));
+      return taskResult(structure);
+    });
+
+    vi.mocked(checkMindMapImage).mockImplementation(async ({ analytics }) => {
+      await (analytics?.holdId && spendOn(analytics.holdId, 5000));
+      return passedMapCheck;
+    });
+
+    failNextDrawing();
+
+    await expect(askAndDraw(employee)).rejects.toThrow("down");
+    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
+
+    const [first] = await findOwnHolds(user.id);
+
+    expect(first).toMatchObject({ organizationId, settledAt: expect.any(Date) });
+    expect(takeCallHolds()).toStrictEqual([first?.id, first?.id]);
+    await expect(readMonth(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+
+    failNextDrawing();
+
+    await expect(askAndDraw(stranger)).rejects.toThrow("down");
+
+    expect(takeCallHolds()).toStrictEqual([null]);
+
+    await askAndDraw(employee);
+    const [, second] = await findOwnHolds(user.id);
+
+    expect(second).toMatchObject({ organizationId, settledAt: expect.any(Date) });
+    expect(new Set(takeCallHolds())).toStrictEqual(new Set([second?.id]));
+
+    // The try that failed wrote the outline, which this one draws.
+    await expect(listCharges(organizationId)).resolves.toMatchObject([
+      { amountMicros: 5000n, work: "newLesson" },
+    ]);
+
+    await spendOn(second?.id ?? "", 1_000_000);
+
+    const next = await libraryChapterFixture({ title: "Charts" });
+    await chapterLessonFixture({ chapterId: next.id, lessonId: lesson.id, position: 0 });
+    const plan = foundRow(await db.query.plans.findFirst({ where: { goalId: employee.goalId } }));
+    await planItemFixture({ chapterId: next.id, kind: "chapter", planId: plan.id, position: 9 });
+
+    await askAndDraw({ ...employee, chapterId: next.id });
+
+    expect(new Set(takeCallHolds())).toStrictEqual(new Set([null]));
+    await expect(findOwnHolds(user.id)).resolves.toHaveLength(2);
   });
 
   it("sweeps owed shared redraws through the learner map's same run token", async () => {

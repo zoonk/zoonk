@@ -1,5 +1,6 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { type SpokenTake, db, foundRow, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
 /** A lesson take heard as wrong and disputed now, unless `disputedAt` says otherwise. */
@@ -9,7 +10,7 @@ export async function spokenTakeFixture(
   return db
     .insert(tables.spokenTakes)
     .values({
-      audioSha256: createHash("sha256").update("recording").digest("hex"),
+      audioSha256: sha256("recording"),
       context: {},
       disputedAt: new Date(),
       id: randomUUID(),

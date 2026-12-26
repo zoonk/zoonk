@@ -7,7 +7,7 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../_test-utils/company-learner";
-import { settleHold } from "../billing/holds";
+import { settleHold } from "../billing/charges";
 import { mockVisitor } from "./_test-utils/company-requests";
 import { findRequestHold } from "./find-request-hold";
 import { retryBrandRequest } from "./get-brand-request";

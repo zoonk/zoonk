@@ -59,6 +59,12 @@ enum HelpLimit: Hashable, Sendable {
     return false
   }
 
+  /// The company that pays for the learner has no room, so they used nothing up: it's only paused
+  /// until its day.
+  var isPaused: Bool {
+    isMonthly && tier == .plus
+  }
+
   /// When a monthly cap's next use comes back.
   var availableAt: Date? {
     if case .usedUp(_, let availableAt) = self {

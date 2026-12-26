@@ -7,12 +7,13 @@ import {
   getEntitlementViewer,
 } from "../../../entitlements/_utils/entitlement-viewer";
 import { evaluateUsage } from "../../../entitlements/_utils/evaluate-usage";
+import { type ClaimSubject } from "../../../entitlements/_utils/find-sponsor";
 import { readOwnExamPrep } from "../../../entitlements/_utils/own-exam-prep";
 import { countUsage } from "../../../entitlements/_utils/usage-counts";
 import { type AllowanceLimit } from "../../../entitlements/contract";
 import { getEstimatedCostMicros } from "../../../entitlements/limits";
+import { areLiveCallsAvailable } from "../../../live-calls/_utils/live-call-providers";
 import { getSpeakingLevel } from "../../conversations/_utils/conversation-goal";
-import { areLiveCallsAvailable } from "../../conversations/_utils/live-call-providers";
 import { type SpeakingPaperView } from "../speaking-contract";
 import { type SpeakingFormat } from "../speaking-format";
 import { getSpeakingFormat } from "../speaking-formats";
@@ -86,7 +87,11 @@ export async function loadSpeakingPaperEntry({
 }: {
   goal: Goal & { examBlueprint?: { name: string } | null };
 }): Promise<{ access: SpeakingPaperView["access"]; title: string } | null> {
-  const [format, open] = await Promise.all([readGoalSpeakingFormat(goal), hasSpeakingAccess()]);
+  const [format, open] = await Promise.all([
+    readGoalSpeakingFormat(goal),
+    hasSpeakingAccess(goal.id),
+  ]);
+
   return format ? { access: open ? "open" : "plusRequired", title: format.title } : null;
 }
 
@@ -106,15 +111,19 @@ export async function findExamSpeakingSetup({
   return goal && format ? { format, goal } : null;
 }
 
-export async function hasSpeakingAccess(): Promise<boolean> {
-  const examPrep = await readOwnExamPrep();
+export async function hasSpeakingAccess(goalId: string): Promise<boolean> {
+  const examPrep = await readOwnExamPrep(goalId);
   return examPrep?.includesMockExams ?? false;
 }
 
-export async function findCallStartLimit(
-  fresh?: EntitlementViewer,
-): Promise<AllowanceLimit | null> {
-  const viewer = fresh ?? (await getEntitlementViewer());
+export async function findCallStartLimit({
+  subject,
+  viewer: fresh,
+}: {
+  subject: ClaimSubject;
+  viewer?: EntitlementViewer;
+}): Promise<AllowanceLimit | null> {
+  const viewer = fresh ?? (await getEntitlementViewer(subject));
 
   if (!viewer) {
     return null;
@@ -124,7 +133,13 @@ export async function findCallStartLimit(
 
   const decision = evaluateUsage({
     costMicros: getEstimatedCostMicros({ generated: false, kind: "conversation" }),
-    counts: await countUsage({ client: db, kind: "conversation", now, userId: viewer.userId }),
+    counts: await countUsage({
+      client: db,
+      kind: "conversation",
+      now,
+      sponsorId: viewer.payerId,
+      userId: viewer.userId,
+    }),
     generated: false,
     kind: "conversation",
     now,

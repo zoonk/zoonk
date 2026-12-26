@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type z } from "zod";
 import { type ExamStructure } from "./blueprint-contract";
 import { type sectionTaskSchema } from "./written-grading";
@@ -42,7 +43,7 @@ function legacyKey(section: Pick<Section, "name">, task: Task) {
     ? JSON.stringify([label(section.name), label(task.officialIdentifier)])
     : taskIdentity(section, task);
 
-  return `written-${createHash("sha256").update(identity).digest("hex").slice(0, 24)}`;
+  return `written-${sha256(identity).slice(0, 24)}`;
 }
 
 type Entry = { section: Section; task: Task };

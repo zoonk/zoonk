@@ -99,8 +99,6 @@ describe(deploy, () => {
         target: "production",
       });
 
-      expect(call.url.searchParams.get("withCache")).toBe("1");
-
       expect(call.body).toHaveProperty("autoAssignCustomDomains", false);
       expect(call.body).not.toHaveProperty("buildMachine");
       expect(call.body).not.toHaveProperty("customEnvironmentSlugOrId");
@@ -217,10 +215,16 @@ describe(deploy, () => {
       expect(call.body.build).toMatchObject({ env: call.body.env });
       expect(call.body.build).toMatchObject({ env: { PNPM_CONFIG_RUNTIME: "false" } });
 
-      expect(call.url.searchParams.get("withCache")).toBe("1");
-
       expect(call.body).not.toHaveProperty("buildMachine");
     }
+
+    // Sites ran out of memory continuing from a saved build, in seven previews and as it would have in production.
+    const fromNothing = submissions.filter((call) => !call.url.searchParams.has("withCache"));
+
+    expect(fromNothing.map((call) => call.body.project)).toStrictEqual([
+      "sites-project",
+      "teams-project",
+    ]);
 
     const [api, main, admin] = submissions;
 
@@ -250,6 +254,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-teams-project/aliases": "zoonk-teams-pr-42-zoonk.vercel.app",
     });
   });
 
@@ -416,6 +421,7 @@ describe("preview course cache access", () => {
     expect(sites).toMatchObject({
       NEXT_PUBLIC_APP_DOMAIN: "",
       SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
+      TEAMS_APP_URL: "https://zoonk-teams-pr-42-zoonk.vercel.app",
     });
 
     expect(admin).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");

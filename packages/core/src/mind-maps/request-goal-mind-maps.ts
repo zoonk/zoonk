@@ -70,9 +70,15 @@ async function admitInOrder(
   transaction: TransactionClient,
   {
     chapterIds,
+    goalId,
     ledger,
     rows,
-  }: { chapterIds: readonly string[]; ledger: UsageLedger; rows: ReadonlyMap<string, MindMapRow> },
+  }: {
+    chapterIds: readonly string[];
+    goalId: string;
+    ledger: UsageLedger;
+    rows: ReadonlyMap<string, MindMapRow>;
+  },
 ): Promise<Admitted> {
   const start: { admitted: Admitted; ledger: UsageLedger } = {
     admitted: { accepted: [], joined: [], refused: [], stop: null },
@@ -89,6 +95,7 @@ async function admitInOrder(
 
     const decided = await admitChapterMap(transaction, {
       chapterId,
+      goalId,
       ledger: sofar.ledger,
       lessonIds: [],
       row,
@@ -132,7 +139,12 @@ async function admitAll({
         viewer,
       });
 
-      const result = await admitInOrder(transaction, { chapterIds, ledger, rows });
+      const result = await admitInOrder(transaction, {
+        chapterIds,
+        goalId: launch.analytics.goalId,
+        ledger,
+        rows,
+      });
 
       if (result.accepted.length === 0) {
         return unchanged(result);

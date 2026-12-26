@@ -1,4 +1,6 @@
 import "server-only";
+import { type CompanyProduct } from "../../companies/get-company-editor";
+import { TEAMS_TOOLS } from "../../teams/ai/tools";
 import {
   checkChanges,
   getChanges,
@@ -7,6 +9,7 @@ import {
   undoChanges,
   withdrawChanges,
 } from "./changes";
+import { type BrandCapability } from "./define-capability";
 import { describeChanges } from "./describe-changes";
 import {
   prepareMonthlyLimit,
@@ -60,4 +63,17 @@ export const BRAND_CAPABILITIES = [
   preparePayForApplicants,
   preparePageLanguage,
   preparePageAddress,
+  ...TEAMS_TOOLS,
 ] as const;
+
+/** What one kind of company's AI can do. */
+export function listCapabilities(product: CompanyProduct): BrandCapability[] {
+  const capabilities: readonly BrandCapability[] = BRAND_CAPABILITIES;
+
+  return capabilities
+    .filter(({ products }) => products.includes(product))
+    .map((capability) => ({
+      ...capability,
+      description: (product === "teams" && capability.teamsDescription) || capability.description,
+    }));
+}

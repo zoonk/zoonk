@@ -9,10 +9,14 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { FatalError } from "workflow";
 import { getRun, start } from "workflow/api";
+import { listCharges } from "../../../../../../packages/core/src/_test-utils/company-learner";
+import { payingTeam } from "../../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { spendOn } from "../../../../../../packages/core/src/teams/_test-utils/spend-on";
 import { brandDocumentCheckWorkflow } from "./document-workflow";
 import { startDocumentReading } from "./start-document-reading";
 
-const { files } = vi.hoisted(() => ({
+const { files, PHOTOS } = vi.hoisted(() => ({
+  PHOTOS: 7,
   files: new Map<string, { bytes: Uint8Array; contentType: string }>(),
 }));
 
@@ -22,6 +26,7 @@ vi.mock(
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     deleteUploadedBlob: vi.fn(async (url: string) => files.delete(url)),
+    keepUploadedBlob: vi.fn(),
     readUploadedBlob: vi.fn(async (url: string) => {
       const file = files.get(url);
       return file ? { ...file, url } : null;
@@ -29,7 +34,7 @@ vi.mock(
   }),
 );
 
-/** A PDF has one page of words and one only an eye can read. */
+/** A PDF has one page of words and one only an eye can read, or is photos alone. */
 vi.mock(
   "../../../../../../packages/core/src/library/sources/parse-document",
   async (importOriginal) => ({
@@ -37,7 +42,13 @@ vi.mock(
     parseDocument: vi.fn(
       async ({ bytes, contentType }: { bytes: Uint8Array; contentType: string }) =>
         contentType === "application/pdf"
-          ? { images: [], pages: 2, text: "Welcome to the shop.\f", visualPages: [1] }
+          ? {
+              images: [],
+              pages: 2,
+              ...(bytes[0] === PHOTOS
+                ? { text: "\f", visualPages: [0, 1] }
+                : { text: "Welcome to the shop.\f", visualPages: [1] }),
+            }
           : { images: [], pages: null, text: new TextDecoder().decode(bytes) },
     ),
   }),
@@ -265,5 +276,32 @@ describe("what a company's file teaches", () => {
     ).resolves.toHaveLength(1);
 
     await expect(listDocumentsOwingChecks()).resolves.not.toContain(documentId);
+  });
+});
+
+describe("what reading a scan costs a company of Teams", () => {
+  it.each([
+    ["nothing when its pages say nothing", "", []],
+    ["its pages once they're kept", "Lift with your knees.", [{ amountMicros: 1200n }]],
+  ])("is %s", async (_, text, charges) => {
+    const { organizationId } = await payingTeam();
+    const url = await keepFile({ bytes: new Uint8Array([PHOTOS]), contentType: PDF });
+
+    vi.mocked(transcribeMaterial).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 600);
+      return taskResult({ missingWriting: false, text });
+    });
+
+    const { id } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ audience: "team", organizationId, origin: "upload", title: "scan.pdf", url })
+        .returning(),
+    );
+
+    const { document } = await read(id);
+
+    expect(document.state).toBe(text ? "ready" : "failed");
+    await expect(listCharges(organizationId)).resolves.toMatchObject(charges);
   });
 });

@@ -1,0 +1,21 @@
+import { db } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
+import { describe, expect, it } from "vitest";
+import { setAiPrice } from "../_test-utils/company-learner";
+import { findCovers } from "../teams/cover/find-covers";
+
+describe("what asking for a company costs whoever works at none", () => {
+  // Every lesson start and every page of every learner asks, and each empty relation would be one more.
+  it("is one read", async () => {
+    setAiPrice();
+    const { id: userId } = await userFixture();
+
+    const { result, statements } = await countDatabaseStatements(() =>
+      findCovers(db, { now: new Date(), userId }),
+    );
+
+    expect(result).toStrictEqual([]);
+    expect(statements).toBe(1);
+  });
+});

@@ -69,7 +69,8 @@ export type LessonRunRefusal =
       availableAt: string;
       period: "rolling30Days";
       reason: "limitReached";
-      tier: "free";
+      /** `plus`: the company that pays for them has no room until then. */
+      tier: "free" | "plus";
       /** How many lessons a free learner starts in 30 days, as the server counts them. */
       total: number | null;
     }

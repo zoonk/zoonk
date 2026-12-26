@@ -1,15 +1,21 @@
 import "server-only";
 import { type Filter, type TransactionClient, db, jsonAt } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
-import { NEW_LESSON_MICROS } from "../../brands/billing/_utils/bill-amounts";
-import { getRoom, readLimit } from "../../brands/billing/_utils/period";
+import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { listHeld } from "../../brands/billing/_utils/held";
+import { getRoom } from "../../brands/billing/_utils/period";
 import { findBrandSubscription } from "../../brands/sites/subscription";
 
 /**
  * What a claim is for. Both ids are the client's word until this file checks them. A null goal says
  * the lesson is for none; without one, any of the person's goals that holds the lesson counts.
  */
-export type ClaimSubject = { goalId?: string | null; lessonId?: string | null };
+export type ClaimSubject = {
+  goalId?: string | null;
+  /** The language it teaches, for a goal that has no row yet. Null when it teaches none. */
+  language?: string | null;
+  lessonId?: string | null;
+};
 
 export type Sponsor = {
   /** A finish of the lesson goes on the bill; the private first stop's never does. */
@@ -210,14 +216,16 @@ export async function findOpenSponsor(query: SponsorQuery): Promise<Sponsor | nu
 
   const { organizationId } = sponsor;
 
-  const [limit, period] = await Promise.all([
-    readLimit(client, organizationId),
+  const [terms, held, period] = await Promise.all([
+    readBillTerms(client, organizationId),
+    listHeld(client, [organizationId]),
     client.query.brandPeriods.findFirst({
       orderBy: { startsAt: "desc" },
       where: { closedAt: { isNull: true }, organizationId },
     }),
   ]);
 
-  const room = getRoom({ limit, period: period ?? { reservedMicros: 0n, settledMicros: 0n } });
-  return room === null || room >= NEW_LESSON_MICROS ? sponsor : null;
+  const room = getRoom({ held, period: period ?? { settledMicros: 0n, usdRate: null }, terms });
+
+  return room === null || room >= terms.startMicros ? sponsor : null;
 }

@@ -1,95 +1,18 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
-import {
-  type BrandChargeKind,
-  type BrandPeriod,
-  count,
-  db,
-  eq,
-  foundRow,
-  matching,
-  sql,
-  sum,
-  tables,
-} from "@zoonk/db";
-import { toCents } from "./_utils/bill-amounts";
-import { COMPANY_PLAN } from "./_utils/company-plan";
-import { lockBill } from "./_utils/lock-bill";
-import { findNextPeriod } from "./_utils/period";
-import { getHeldLeft } from "./holds";
+import { type BrandPeriod, db, eq, foundRow, tables } from "@zoonk/db";
+import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
+import { sendInvoice } from "./_utils/ask-stripe-once";
+import { type BillLine, readBillLines } from "./_utils/bill-lines";
+import { closePeriod } from "./_utils/close-period";
 import type Stripe from "stripe";
 
-const KINDS = ["ai", "lesson"] as const satisfies readonly BrandChargeKind[];
-
-type Line = { cents: number; count: number; kind: BrandChargeKind };
-
-/**
- * Closes a period: nothing is added to it again. Work still running moves to the plan's next one,
- * where its calls are charged, or ends its hold when that was the plan's last. Closing twice changes
- * nothing.
- */
-async function closePeriod(period: BrandPeriod): Promise<void> {
-  await db.transaction(async (tx) => {
-    await lockBill(tx, period.organizationId);
-    const now = new Date();
-
-    const closed =
-      (
-        await tx
-          .update(tables.brandPeriods)
-          .set({ closedAt: now, reservedMicros: 0n })
-          .where(matching.brandPeriods({ closedAt: { isNull: true }, id: period.id }))
-      ).rowCount ?? 0;
-
-    if (closed === 0) {
-      return;
-    }
-
-    const next = await findNextPeriod(tx, { now, period });
-
-    const running = await tx
-      .update(tables.brandHolds)
-      .set(next ? { periodId: next.id } : { settledAt: now })
-      .where(matching.brandHolds({ periodId: period.id, settledAt: { isNull: true } }))
-      .returning();
-
-    if (next) {
-      foundRow(
-        await tx
-          .update(tables.brandPeriods)
-          .set({
-            reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${running.reduce((total, hold) => total + getHeldLeft(hold), 0)}`,
-          })
-          .where(eq(tables.brandPeriods.id, next.id))
-          .returning({ id: tables.brandPeriods.id }),
-      );
-    }
-  });
-}
-
-/** What the ledger says a closed period owes, in whole cents, rounded down. */
-async function readLines(periodId: string): Promise<Line[]> {
-  const charged = await db
-    .select({
-      charges: count(),
-      kind: tables.brandCharges.kind,
-      micros: sum(tables.brandCharges.amountMicros),
-    })
-    .from(tables.brandCharges)
-    .where(matching.brandCharges({ amountMicros: { gt: 0 }, periodId }))
-    .groupBy(tables.brandCharges.kind);
-
-  return KINDS.flatMap((kind) => {
-    const row = charged.find((line) => line.kind === kind);
-    const cents = toCents(BigInt(row?.micros ?? 0));
-    return row && cents > 0 ? [{ cents, count: row.charges, kind }] : [];
-  });
-}
-
-function describe(line: Line): string {
-  return line.kind === "ai" ? "AI usage" : `Finished lessons (${line.count})`;
-}
+const DESCRIPTION: Record<BillLine["kind"], (count: number) => string> = {
+  ai: () => "AI usage",
+  lesson: (count) => `Finished lessons (${count})`,
+  people: () => "People, by the day",
+};
 
 type Bill = {
   /** The plan's own card. Null after its owner picks another on Stripe's page, which is the customer's. */
@@ -117,14 +40,14 @@ async function postLine({
   period,
 }: Pick<Bill, "customerId" | "period"> & {
   invoiceId: string;
-  line: Line;
+  line: BillLine;
 }): Promise<Stripe.InvoiceItem> {
   return stripeClient.invoiceItems.create(
     {
       amount: line.cents,
-      currency: "usd",
+      currency: period.currency ?? DEFAULT_CURRENCY,
       customer: customerId,
-      description: describe(line),
+      description: DESCRIPTION[line.kind](line.count),
       invoice: invoiceId,
       metadata: {
         charge: line.kind,
@@ -160,7 +83,7 @@ async function openOwnInvoice({ cardId, customerId, period }: Bill): Promise<Str
       {
         auto_advance: false,
         collection_method: "charge_automatically",
-        currency: "usd",
+        currency: period.currency ?? DEFAULT_CURRENCY,
         customer: customerId,
         ...(cardId && { default_payment_method: cardId }),
         metadata: {
@@ -181,7 +104,7 @@ function checkPosted({
   period,
 }: {
   items: readonly Stripe.InvoiceItem[];
-  lines: readonly Line[];
+  lines: readonly BillLine[];
   period: BrandPeriod;
 }): void {
   const wrong = lines.find(
@@ -206,7 +129,7 @@ async function sendOwnInvoices(items: readonly Stripe.InvoiceItem[]): Promise<vo
   await Promise.all(
     invoices
       .filter((invoice) => invoice.status === "draft" && invoice.metadata?.periodId)
-      .map(({ id }) => stripeClient.invoices.finalizeInvoice(id, { auto_advance: true })),
+      .map(({ id }) => sendInvoice(id)),
   );
 }
 
@@ -217,7 +140,7 @@ async function invoicePeriod({
   draft,
   lines,
   period,
-}: Bill & { draft: Stripe.Invoice | null; lines: readonly Line[] }): Promise<void> {
+}: Bill & { draft: Stripe.Invoice | null; lines: readonly BillLine[] }): Promise<void> {
   const posted = await findPosted({ customerId, period });
 
   const missing = lines.filter(
@@ -252,8 +175,8 @@ export async function billPeriod({
   /** The renewal's invoice, only while it's still a draft. */
   draft: Stripe.Invoice | null;
 }): Promise<void> {
-  await closePeriod(period);
-  const lines = await readLines(period.id);
+  await db.transaction((tx) => closePeriod(tx, period));
+  const lines = await readBillLines(db, period);
 
   if (lines.length > 0) {
     await invoicePeriod({ cardId, customerId, draft, lines, period });
@@ -266,33 +189,4 @@ export async function billPeriod({
       .where(eq(tables.brandPeriods.id, period.id))
       .returning({ id: tables.brandPeriods.id }),
   );
-}
-
-/** The company's periods that ended and aren't billed yet: all but the one each live plan is in. */
-export async function listPeriodsToBill(organizationId: string): Promise<BrandPeriod[]> {
-  const live = await db.query.subscriptions.findMany({
-    columns: { id: true, periodStart: true },
-    where: {
-      endedAt: { isNull: true },
-      plan: COMPANY_PLAN.name,
-      provider: "stripe",
-      referenceId: organizationId,
-    },
-  });
-
-  return db.query.brandPeriods.findMany({
-    orderBy: { startsAt: "asc" },
-    where: {
-      billedAt: { isNull: true },
-      organizationId,
-      ...(live.length > 0 && {
-        NOT: {
-          OR: live.map(({ id, periodStart }) => ({
-            ...(periodStart && { startsAt: { eq: periodStart } }),
-            subscriptionId: id,
-          })),
-        },
-      }),
-    },
-  });
 }

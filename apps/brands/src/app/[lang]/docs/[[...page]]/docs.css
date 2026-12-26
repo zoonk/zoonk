@@ -1,0 +1,4 @@
+@import "@zoonk/ui/styles/site-docs.css";
+@reference "../../../globals.css";
+
+/* The guides alone draw with these, so no other page waits for them. */

@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { type TransactionClient, jsonAt } from "@zoonk/db";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
+import { sha256 } from "@zoonk/utils/sha256";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { type FixScope } from "../../_utils/fix-scope";
 import { isTaggedLesson, toMarksNeedScreen, toMarksTarget } from "../../_utils/screen-marks";
@@ -89,13 +89,16 @@ async function prepareAlphabetClip(
 
 /**
  * A company's idea gets an icon only beside ideas that have theirs, so a map looks like one, and
- * never for an edit by hand, which nobody was told would cost.
+ * never for an edit by hand, which nobody was told would cost. The lessons we write for companies get none.
  */
 function drawsIdeaIcons({ lesson, scope }: { lesson: ScreenLesson; scope: FixScope }): boolean {
+  if (scope.kind === "staff") {
+    return !lesson.goesToCompanies;
+  }
+
   return (
-    scope.kind === "staff" ||
-    (!scope.byHand &&
-      (readSavedLessonMap(lesson.before.summary)?.ideas ?? []).some((idea) => idea.iconId))
+    !scope.byHand &&
+    (readSavedLessonMap(lesson.before.summary)?.ideas ?? []).some((idea) => idea.iconId)
   );
 }
 
@@ -107,9 +110,7 @@ function prepareIdeaIcons(list: ScreenList): PendingLink[] {
 
     const key = `idea:${String(position)}`;
 
-    const digest = createHash("sha256")
-      .update(JSON.stringify([idea.label, idea.text]))
-      .digest("hex");
+    const digest = sha256(JSON.stringify([idea.label, idea.text]));
 
     const name = `idea ${digest.replaceAll(/[0-9]/gu, (digit) => "ghijklmnop"[Number(digit)] ?? "")}`;
     const description = `${idea.label}: ${idea.text}`;
@@ -134,7 +135,8 @@ function prepareScreenMarks({
   problems: string[];
   screens: Screen[];
 }): PendingLink[] {
-  const marked = !lesson.targetLanguage && isTaggedLesson(lesson.before.screens);
+  const marked =
+    !lesson.targetLanguage && !lesson.goesToCompanies && isTaggedLesson(lesson.before.screens);
 
   const targets = screens.flatMap((screen) => {
     const entry = list.screens[screen.position];

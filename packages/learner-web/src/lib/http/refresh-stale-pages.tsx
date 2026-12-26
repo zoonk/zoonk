@@ -1,7 +1,7 @@
 "use client";
 
 import { type RouterTransitionType } from "next";
-import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { usePathname, useRouter, useSelectedLayoutSegments } from "next/navigation";
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { onOtherTabWrite, takeSettledAppWrites } from "./app-write-ledger";
 
@@ -9,6 +9,8 @@ import { onOtherTabWrite, takeSettledAppWrites } from "./app-write-ledger";
 const STALE_MS = 300_000;
 
 const FRAME_SEGMENT = "(app)";
+/** An app whose full-screen tasks live inside its signed-in pages keeps them in this group. */
+const TASK_SEGMENT = "(task)";
 
 /** Next.js draws a Back or Forward page inside its own `popstate` listener, before any other one hears it. */
 let traversing = false;
@@ -33,8 +35,9 @@ export function renameShownTask(url: string): void {
 export function RefreshStalePages({ everyPage = false }: { everyPage?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
-  const segment = useSelectedLayoutSegment();
-  const inFrame = everyPage || segment === FRAME_SEGMENT;
+  const segments = useSelectedLayoutSegments();
+  const isFrame = segments[0] === FRAME_SEGMENT && !segments.includes(TASK_SEGMENT);
+  const inFrame = everyPage || isFrame;
   const shown = useRef<{ inFrame: boolean; pathname: string } | null>(null);
   const readAt = useRef(0);
   const otherTabWrote = useRef(false);

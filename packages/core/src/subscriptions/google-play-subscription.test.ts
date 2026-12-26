@@ -7,7 +7,7 @@ import { SignJWT, exportJWK, exportPKCS8, generateKeyPair } from "jose";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
-import { hasActiveSubscription } from "../auth/subscription";
+import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { checkGooglePlayRenewal, findGooglePlayRenewalCheckAt } from "./check-google-play-renewal";
 import { processGooglePlayNotification } from "./process-google-play-notification";
 import * as storeSubscriptions from "./reconcile-store-subscription";
@@ -304,7 +304,8 @@ function makePurchaseToken() {
 
 async function hasPlus(userId: string) {
   mockSession(userId);
-  return hasActiveSubscription();
+  const viewer = await getEntitlementViewer();
+  return viewer?.tier === "plus";
 }
 
 describe("Google Play subscriptions", () => {

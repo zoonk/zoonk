@@ -3,6 +3,7 @@
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
+import { type CapTitles, useCapWords } from "./cap-words";
 import {
   isRollingCap,
   receivedAtOf,
@@ -16,7 +17,6 @@ import {
 import { LimitNoticeBody, needsAccount } from "./limit-notice-body";
 import { type Allowance } from "./limit-row";
 import { useLimitLabels } from "./limit-row-words";
-import { useSlowDownWords } from "./slow-down-words";
 import { GateWords, SignUpMainAction, SubscribeMainAction } from "./subscribe-gate";
 
 export { LimitLogInLink, LimitMainLink, useHasWayOn, needsAccount } from "./limit-notice-body";
@@ -149,46 +149,6 @@ export type NoticeLimit =
   | { status: "signUpRequired" | "slowDown" }
   | { ceiling?: boolean; status: "limitReached"; tier: EntitlementTier };
 
-type CapTitles = {
-  day: string;
-  guest: string;
-  label?: string;
-  rolling: string;
-  rollingLabel?: string;
-};
-
-/**
- * Every cap reads the same way: what ran out as the title and when more comes back as the line. A
- * guest's title stands alone; a refusal that isn't a cap says what to do.
- */
-function useCapWords(limit: HelpLimit, titles: CapTitles): LimitWords {
-  const t = useExtracted();
-  const comesBack = useComesBackLine(limit, titles.label !== undefined);
-  const slowDown = useSlowDownWords(limit.status === "slowDown" ? limit : null);
-
-  if (limit.status === "slowDown") {
-    return slowDown ?? {};
-  }
-
-  if (limit.status === "signUpRequired") {
-    return { title: t("This needs a free account") };
-  }
-
-  if (limit.tier === "guest") {
-    return { title: titles.guest };
-  }
-
-  if (comesBack.opened) {
-    return { line: comesBack.line, opened: true };
-  }
-
-  return {
-    ...comesBack,
-    label: isRollingCap(limit) ? (titles.rollingLabel ?? titles.label) : titles.label,
-    title: isRollingCap(limit) ? titles.rolling : titles.day,
-  };
-}
-
 function useHelpTitles(kind: HelpKind | undefined): CapTitles {
   const t = useExtracted();
   const labels = useLimitLabels();
@@ -264,9 +224,19 @@ export function useLessonLimitWords(limit: LessonLimit): LimitWords {
     label: labels.newLessons,
     rolling: t("You’ve used your free lessons"),
     rollingLabel: labels.freeLessons,
+    waits: t("New lessons are paused for now"),
   });
 
-  return ready ? { opened: true, title: t("Your next free lesson is ready") } : words;
+  if (!ready) {
+    return words;
+  }
+
+  const isPlus = limit.status === "limitReached" && limit.tier === "plus";
+
+  return {
+    opened: true,
+    title: isPlus ? t("New lessons are back") : t("Your next free lesson is ready"),
+  };
 }
 
 function useMindMapRefusalWords(limit: MindMapLimit): LimitWords {

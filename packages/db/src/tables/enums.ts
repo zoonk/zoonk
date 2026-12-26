@@ -5,6 +5,7 @@ import {
   AttemptEvidence,
   BrandBillNoticeKind,
   BrandChargeKind,
+  BrandChargeWork,
   BrandClaimOutcome,
   BrandClaimProof,
   BrandDocumentAudience,
@@ -21,6 +22,10 @@ import {
   ContentAudience,
   ContentFixUnit,
   ContentReviewStatus,
+  ContractPaymentKind,
+  ContractPriceUnit,
+  ContractProduct,
+  ContractState,
   CourseFormat,
   CourseLevel,
   CourseWeightsStatus,
@@ -48,6 +53,7 @@ import {
   LessonScreenSuggestion,
   LibraryVisibility,
   LiveCallEndReason,
+  LiveCallPurpose,
   LiveCallState,
   MasteryState,
   MaterialIntent,
@@ -65,6 +71,9 @@ import {
   PlanItemKind,
   PlanItemStatus,
   PlanSetupTask,
+  PracticeChannel,
+  PracticeEnding,
+  PracticeSide,
   ProfileAnswerOutcome,
   ProfileQuestion,
   PushPlatform,
@@ -85,6 +94,21 @@ import {
   SubscriptionProvider,
   TargetCutoffStatus,
   TeachingChangeStatus,
+  TeamsContentState,
+  TeamsGivenKind,
+  TeamsHistoryBy,
+  TeamsImportKind,
+  TeamsLinkKind,
+  TeamsNoteKind,
+  TeamsOwnCourses,
+  TeamsPointState,
+  TeamsProofSource,
+  TeamsProposalKind,
+  TeamsProposalState,
+  TeamsResult,
+  TeamsRole,
+  TeamsTextKind,
+  TeamsTopicsKind,
   TutorFigureStatus,
   TutorThreadKind,
   UsageKind,
@@ -202,6 +226,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   writeSecondTake: "write_second_take",
   writeSentenceOrders: "write_sentence_orders",
   writeSpeakingPaper: "write_speaking_paper",
+  removeFiles: "remove_files",
 });
 export const goalKind = pgEnum("GoalKind", GoalKind);
 export const goalStatus = pgEnum("GoalStatus", GoalStatus);
@@ -330,3 +355,43 @@ export const buddyGlasses = namedEnum("BuddyGlasses", BuddyGlasses, {
   halfMoon: "half_moon",
 });
 export const readingScript = pgEnum("ReadingScript", ReadingScript);
+export const brandChargeWork = namedEnum("BrandChargeWork", BrandChargeWork, {
+  newLesson: "new_lesson",
+});
+export const contractProduct = pgEnum("ContractProduct", ContractProduct);
+export const contractState = pgEnum("ContractState", ContractState);
+export const contractPaymentKind = pgEnum("ContractPaymentKind", ContractPaymentKind);
+export const contractPriceUnit = pgEnum("ContractPriceUnit", ContractPriceUnit);
+export const liveCallPurpose = pgEnum("LiveCallPurpose", LiveCallPurpose);
+export const practiceChannel = pgEnum("PracticeChannel", PracticeChannel);
+export const practiceEnding = namedEnum("PracticeEnding", PracticeEnding, {
+  personLeft: "person_left",
+  theyLeft: "they_left",
+});
+export const practiceSide = pgEnum("PracticeSide", PracticeSide);
+export const teamsOwnCourses = namedEnum("TeamsOwnCourses", TeamsOwnCourses, {
+  someGroups: "some_groups",
+});
+export const teamsRole = pgEnum("TeamsRole", TeamsRole);
+export const teamsLinkKind = pgEnum("TeamsLinkKind", TeamsLinkKind);
+export const teamsImportKind = pgEnum("TeamsImportKind", TeamsImportKind);
+export const teamsContentState = pgEnum("TeamsContentState", TeamsContentState);
+export const teamsPointState = namedEnum("TeamsPointState", TeamsPointState, {
+  companyPart: "company_part",
+  leftOut: "left_out",
+});
+export const teamsGivenKind = pgEnum("TeamsGivenKind", TeamsGivenKind);
+export const teamsResult = namedEnum("TeamsResult", TeamsResult, { notYet: "not_yet" });
+export const teamsProofSource = namedEnum("TeamsProofSource", TeamsProofSource, {
+  beforeZoonk: "before_zoonk",
+  inPerson: "in_person",
+});
+export const teamsTextKind = pgEnum("TeamsTextKind", TeamsTextKind);
+export const teamsNoteKind = pgEnum("TeamsNoteKind", TeamsNoteKind);
+export const teamsProposalKind = pgEnum("TeamsProposalKind", TeamsProposalKind);
+export const teamsProposalState = pgEnum("TeamsProposalState", TeamsProposalState);
+export const teamsTopicsKind = namedEnum("TeamsTopicsKind", TeamsTopicsKind, {
+  hardLessons: "hard_lessons",
+  hardPractice: "hard_practice",
+});
+export const teamsHistoryBy = pgEnum("TeamsHistoryBy", TeamsHistoryBy);

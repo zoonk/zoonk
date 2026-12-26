@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { normalizeSpeechText } from "./speech-clip-contract";
 
 const TEXT_HASH_LENGTH = 32;
@@ -13,10 +13,7 @@ export function getSpeechClipKey({
   ownerId?: string | null;
   text: string;
 }): string {
-  const textHash = createHash("sha256")
-    .update(normalizeSpeechText(text))
-    .digest("hex")
-    .slice(0, TEXT_HASH_LENGTH);
+  const textHash = sha256(normalizeSpeechText(text)).slice(0, TEXT_HASH_LENGTH);
 
   const key = `audio:${language}:${textHash}`;
 

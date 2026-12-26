@@ -1,14 +1,14 @@
 import { ChangeDecision } from "@/components/dashboard/changes/change-decision";
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { CHANGE_ACTIONS } from "@/lib/dashboard/editor-actions";
 import {
   type BrandChangeReview,
   getBrandChangeReview,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
-import { getBrandReviewUrl } from "@zoonk/core/brands/changes/review-url";
+import { getReviewUrl } from "@zoonk/core/brands/changes/review-url";
 import { UndoChange } from "@zoonk/editor/changes/undo-change";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import {
   ProposedBy,
   ReviewReason,
@@ -25,17 +25,17 @@ type Props = PageProps<"/[host]/[lang]/dashboard/changes/[batchId]">;
 async function BackToChanges({
   children,
   ...page
-}: Omit<React.ComponentProps<typeof DashboardChildPage>, "back" | "measure">) {
+}: Omit<React.ComponentProps<typeof PlaceChildPage>, "back" | "measure">) {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/changes", label: t("Changes") }}
       measure="column"
       {...page}
     >
       {children}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -71,7 +71,7 @@ async function Review({ params }: Props) {
         isOpen &&
         (canApprove || isYours) && (
           <ChangeDecision
-            approveUrl={canApprove ? getBrandReviewUrl(batchId) : null}
+            approveUrl={canApprove ? getReviewUrl({ batchId, product: "brands" }) : null}
             batchId={batchId}
             canReject={canApprove}
             waiting={hold}

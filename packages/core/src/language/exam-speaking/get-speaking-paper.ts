@@ -22,7 +22,7 @@ export async function getSpeakingPaper(
   }
 
   const { goal } = loaded.context;
-  const open = await hasSpeakingAccess();
+  const open = await hasSpeakingAccess(goal.id);
 
   const paper = await loadSpeakingPaper({ access: open ? "open" : "plusRequired", goal });
 

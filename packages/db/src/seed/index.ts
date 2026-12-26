@@ -21,6 +21,11 @@ import { writeLibraryCourse } from "./library/write-course";
 import { writeCourseFollowers } from "./library/write-course-followers";
 
 export { writeSeedCompany } from "./company/write-company";
+export {
+  type SeedTeamsCourse,
+  type SeededTeamsCourse,
+  writeSeedTeamsCourse,
+} from "./company/teams-courses";
 export { type PastCheckpoint, type SeededPast } from "./learners/write-past-sessions";
 export { type SeededToday } from "./learners/write-session";
 

@@ -52,6 +52,20 @@ msgctxt "MgRkLo"
 msgid "For professionals"
 msgstr "Para profissionais"
 
+#: src/_components/cap-words.ts
+#: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
+#: src/writing/writing-start.tsx
+msgctxt "8vWw5H"
+msgid "This needs a free account"
+msgstr "Você precisa de uma conta grátis para isso"
+
+#: src/_components/cap-words.ts
+#: src/language/conversation/call-limit-message.tsx
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "Isso está em pausa por enquanto"
+
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -241,6 +255,19 @@ msgctxt "eFx_I9"
 msgid "Not enough free lessons for this map yet"
 msgstr "Você ainda não tem aulas grátis suficientes para este mapa"
 
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copiado"
+
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Copiar"
+
 #: src/_components/coverage-bar.tsx
 msgctxt "kP0umu"
 msgid "Already knew"
@@ -392,13 +419,14 @@ msgstr "A gente não conseguiu preparar o download. Tente de novo."
 #: src/buddies/delete-conversation.tsx
 #: src/certificates/certificate-name.tsx
 #: src/journey/goal-actions.tsx
-#: src/language/conversation/call-control.tsx
+#: src/live-call/call-control.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
 #: src/plan/plan-change-dialog.tsx
+#: src/shell/palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancelar"
@@ -515,14 +543,6 @@ msgid "This isn’t available here"
 msgstr "Isso não está disponível aqui"
 
 #: src/_components/help-limit-notice.tsx
-#: src/speech/record-note.tsx
-#: src/writing/writing-rewrite.tsx
-#: src/writing/writing-start.tsx
-msgctxt "8vWw5H"
-msgid "This needs a free account"
-msgstr "Você precisa de uma conta grátis para isso"
-
-#: src/_components/help-limit-notice.tsx
 msgctxt "oT5H08"
 msgid "That’s all you can try without an account"
 msgstr "Isso é tudo o que dá para experimentar sem uma conta"
@@ -601,6 +621,16 @@ msgstr "Continue com uma conta grátis"
 msgctxt "YfDe19"
 msgid "You’ve used your free lessons"
 msgstr "Você usou todas as suas aulas grátis"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "05Jnek"
+msgid "New lessons are paused for now"
+msgstr "As novas aulas estão em pausa por enquanto"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "0ruHIx"
+msgid "New lessons are back"
+msgstr "As novas aulas estão de volta"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "5SLMld"
@@ -693,11 +723,12 @@ msgstr "No seu plano"
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/call-problem.tsx
-#: src/language/conversation/dropped-call-screen.tsx
+#: src/language/conversation/call-limit-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/live-call/call-intro-footer.tsx
+#: src/live-call/call-problem.tsx
+#: src/live-call/dropped-call-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -903,6 +934,27 @@ msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
 msgstr "{correct, plural, =0 {<number>#</number> de {answered} certas} other {<number>#</number> de {answered} corretas}}"
 
+#: src/_components/movable-rows.tsx
+msgctxt "fefU-9"
+msgid "{item} dropped at {place}."
+msgstr "Você soltou {item} em {place}."
+
+#: src/_components/movable-rows.tsx
+msgctxt "tJkMxK"
+msgid "{item} is over {place}."
+msgstr "{item} está sobre {place}."
+
+#: src/_components/movable-rows.tsx
+msgctxt "eW8Xrz"
+msgid "Picked up {item}."
+msgstr "Você pegou {item}."
+
+#. A button. Drags a row of a list to another place. {item} is the row.
+#: src/_components/movable-rows.tsx
+msgctxt "scB-9e"
+msgid "Move {item}"
+msgstr "Mover {item}"
+
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
@@ -982,7 +1034,7 @@ msgstr "Ver resultado"
 
 #. Sends the learner's reply in a lesson's conversation to be checked.
 #: src/_components/question-actions.tsx
-#: src/language/conversation/call-reply.tsx
+#: src/live-call/call-reply.tsx
 #: src/research/request-material-box.tsx
 msgctxt "9WRlF4"
 msgid "Send"
@@ -1057,6 +1109,7 @@ msgstr "Não deu para salvar. Tente de novo."
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Fechar"
@@ -1079,11 +1132,6 @@ msgid "Take a short break. You can try again in {minutes, plural, one {# minute}
 msgstr "Faça uma pausa rápida. Você pode tentar de novo em {minutes, plural, one {# minuto} other {# minutos}}."
 
 #: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "Você parou de mover {item}. Continua onde estava."
-
-#: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
 msgid "{item} dropped at position {position}."
 msgstr "{item} foi solto na posição {position}."
@@ -1097,11 +1145,6 @@ msgstr "{item} está sobre a posição {position}."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "Você pegou {item} na posição {position}."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "Para mover um item, pressione a barra de espaço ou Enter, mova com as setas e pressione a barra de espaço ou Enter de novo para soltar. Pressione Escape para cancelar."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx
@@ -1169,7 +1212,8 @@ msgstr "Pular"
 #: src/_components/steps-bar.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/_components/verdict-explain.tsx
-#: src/language/conversation/call-problem.tsx
+#: src/language/conversation/call-limit-screen.tsx
+#: src/live-call/call-problem.tsx
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/onboarding-bar.tsx
@@ -1307,11 +1351,13 @@ msgid "Leave"
 msgstr "Sair"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "Recolher barra lateral"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "Expandir barra lateral"
@@ -1399,6 +1445,16 @@ msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Excluir"
 
+#: src/_components/use-drag-words.ts
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "Você parou de mover {item}. Continua onde estava."
+
+#: src/_components/use-drag-words.ts
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "Para mover um item, pressione a barra de espaço ou Enter, mova com as setas e pressione a barra de espaço ou Enter de novo para soltar. Pressione Escape para cancelar."
+
 #: src/_components/use-match-board.ts
 msgctxt "Y-oZiJ"
 msgid "Unmatched {left} and {right}."
@@ -1436,6 +1492,11 @@ msgstr "{count, plural, one {# aula até o Pegadinha} many {# aulas até o Pegad
 msgctxt "FvhRwo"
 msgid "{count, plural, one {# lesson left} other {# lessons left}}"
 msgstr "{count, plural, one {# aula restante} many {# aulas restantes} other {# aulas restantes}}"
+
+#: src/_components/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "Use um arquivo PDF, Word, PowerPoint, de texto ou de imagem de até 20 MB."
 
 #. [session-progress] Read aloud for a line of study steps: how many of them are done, such as “1 of 4 done”.
 #: src/_components/use-set-progress-text.ts
@@ -2247,17 +2308,6 @@ msgstr "{buddy} cresceu!"
 
 #: src/certificates/certificate-copy-button.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copiado"
-
-#: src/certificates/certificate-copy-button.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copiar"
-
-#: src/certificates/certificate-copy-button.tsx
-#: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copiar link"
@@ -2486,6 +2536,7 @@ msgstr "Certificados"
 #: src/certificates/certificate-page.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "Voltar para {page}"
@@ -2622,7 +2673,7 @@ msgstr "Uma conversa ao vivo para você se fazer entender. Fale ou digite."
 #. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #: src/challenge/challenge-call-intro.tsx
 #: src/language-aim/language-focus-words.ts
-#: src/language/conversation/conversation-live.tsx
+#: src/live-call/live-call-screen.tsx
 msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "Conversa"
@@ -3068,6 +3119,37 @@ msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "Lutas vencidas"
 
+#: src/company/logo-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Essa imagem tem mais de 4 MB. Escolha uma menor."
+
+#: src/company/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Essa imagem é pequena demais para ficar nítida. Escolha uma maior."
+
+#: src/company/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Não foi possível abrir essa imagem. Tente um PNG ou JPEG."
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Trocar logo"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Adicionar logo"
+
+#. [company-content] Takes a company's logo off.
+#: src/company/logo-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Remover"
+
 #: src/company/problem-box.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
@@ -3385,6 +3467,12 @@ msgstr "Assinatura"
 msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "Gerenciar"
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/conversation/tutor-identity.tsx
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "Ajuda"
 
 #: src/conversation/tutor-mock-rows.tsx
 #: src/journey/plan-sections.tsx
@@ -5413,160 +5501,6 @@ msgctxt "M010uo"
 msgid ", not yet"
 msgstr ", ainda não"
 
-#: src/language/conversation/call-control.tsx
-msgctxt "9PtnbA"
-msgid "All goals done. {name} will wrap up after your answer."
-msgstr "Todos os objetivos cumpridos. {name} vai encerrar a conversa depois da sua resposta."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "QK4WCr"
-msgid "Almost time. {name} will say goodbye after your answer."
-msgstr "Está quase na hora de encerrar. {name} vai se despedir depois da sua resposta."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "5Xm82-"
-msgid "Take your time."
-msgstr "Sem pressa."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "Rg43lU"
-msgid "Answer {name} out loud."
-msgstr "Responda para {name} em voz alta."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "hNhwvz"
-msgid "Tip: {goal}"
-msgstr "Dica: {goal}"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "Yyp8xw"
-msgid "Reconnecting…"
-msgstr "Reconectando…"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "TFeaSI"
-msgid "{name} answers first."
-msgstr "{name} fala primeiro."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "qAF84R"
-msgid "Calling {name}…"
-msgstr "Chamando {name}…"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "f4awpI"
-msgid "{name} is saying goodbye"
-msgstr "{name} está se despedindo"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "-Uxg8O"
-msgid "Listen, then answer."
-msgstr "Escute e depois responda."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "0YrKIJ"
-msgid "{name} is talking"
-msgstr "{name} está falando"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "IDdLoL"
-msgid "Unmute to answer out loud, or type your reply."
-msgstr "Ative o microfone para responder em voz alta ou digite sua resposta."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "HOzFdo"
-msgid "Muted"
-msgstr "Microfone silenciado"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "t7GzWJ"
-msgid "Type your reply below."
-msgstr "Digite sua resposta abaixo."
-
-#: src/language/conversation/call-control.tsx
-msgctxt "HcxmJB"
-msgid "Your turn"
-msgstr "Sua vez"
-
-#. Call status while Zoonk hears the learner speak.
-#: src/language/conversation/call-control.tsx
-msgctxt "GdiyKL"
-msgid "Listening…"
-msgstr "Ouvindo…"
-
-#: src/language/conversation/call-control.tsx
-#: src/language/conversation/call-problem.tsx
-#: src/language/conversation/conversation-result.tsx
-msgctxt "eisS9Z"
-msgid "Call ended"
-msgstr "Conversa encerrada"
-
-#. [call-hints] The control that reveals suggested phrases during a practice call.
-#: src/language/conversation/call-control.tsx
-msgctxt "callHintsHelp"
-msgid "Help"
-msgstr "Ajuda"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "x82IOl"
-msgid "Mute"
-msgstr "Silenciar"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "3JVa6k"
-msgid "End"
-msgstr "Encerrar"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "RMqmiK"
-msgid "Allow the microphone to talk with {name}."
-msgstr "Permita o acesso ao microfone para conversar com {name}."
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "KBc0tZ"
-msgid "Type instead"
-msgstr "Responder digitando"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "aUNKrh"
-msgid "Check that a microphone is connected and no other app is using it, or do this call by typing."
-msgstr "Confira se há um microfone conectado e se nenhum outro app está usando ele, ou converse por texto."
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "K_5HK9"
-msgid "We can’t use your microphone"
-msgstr "A gente não consegue usar seu microfone"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "doNUkv"
-msgid "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing."
-msgstr "Permita o acesso do Zoonk ao microfone nas configurações do navegador para conversar com {name}, ou converse por texto."
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "lLV_X_"
-msgid "Your microphone is off"
-msgstr "Seu microfone está desligado"
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/call-preview.tsx
-msgctxt "XOvOCR"
-msgid "The call didn’t start. Try again in a moment."
-msgstr "A conversa não começou. Tente de novo em instantes."
-
-#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/use-unit-call-name.ts
-msgctxt "7YNWfY"
-msgid "Call {name}"
-msgstr "Conversar com {name}"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "dCb7CD"
-msgid "Start call"
-msgstr "Começar conversa"
-
 #: src/language/conversation/call-limit-message.tsx
 msgctxt "ZJuJDK"
 msgid "No more calls today"
@@ -5601,6 +5535,12 @@ msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, one {Uma frase que você pode usar} other {Frases que você pode usar}}"
 
 #: src/language/conversation/call-preview.tsx
+#: src/live-call/call-intro-footer.tsx
+msgctxt "XOvOCR"
+msgid "The call didn’t start. Try again in a moment."
+msgstr "A conversa não começou. Tente de novo em instantes."
+
+#: src/language/conversation/call-preview.tsx
 msgctxt "3qV6d_"
 msgid "Get the call ready"
 msgstr "Preparar a conversa"
@@ -5626,82 +5566,6 @@ msgstr "Isso leva cerca de meio minuto."
 msgctxt "Qm5B78"
 msgid "A short voice call with an AI character, about this unit."
 msgstr "Uma conversa curta por voz com um personagem de IA sobre esta unidade."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "OheLSd"
-msgid "This happens sometimes. Try again in a moment."
-msgstr "Isso acontece às vezes. Tente de novo em instantes."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "pAnIgK"
-msgid "The call didn’t connect"
-msgstr "Não foi possível iniciar a conversa"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "qxVLmW"
-msgid "Still rating your speaking. This is taking longer than usual."
-msgstr "Ainda estamos avaliando sua fala. Isso está demorando mais que o normal."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "-SDjOU"
-msgid "Rating your speaking on the exam’s criteria. It usually takes about half a minute."
-msgstr "Avaliando sua fala pelos critérios da prova. Isso costuma levar cerca de meio minuto."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "pUiJI5"
-msgid "Still writing your feedback. This is taking longer than usual."
-msgstr "A gente ainda está criando seu feedback. Está demorando mais que o normal."
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "isO0rt"
-msgid "Writing your feedback…"
-msgstr "Criando seu feedback…"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "MwxQTf"
-msgid "We couldn’t save the call."
-msgstr "A gente não conseguiu salvar a conversa."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "yAly4X"
-msgid "It’s open in another tab or on another device. End it there first."
-msgstr "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá primeiro."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "7yTNWI"
-msgid "You’re in another call"
-msgstr "Você está em outra conversa"
-
-#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "Nla-By"
-msgid "It’s the same for everyone right now. Try again later."
-msgstr "Isso está acontecendo com todo mundo agora. Tente de novo mais tarde."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "hFgARl"
-msgid "Calls are paused"
-msgstr "As conversas estão em pausa"
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "bSm8pu"
-msgid "Start a new call to keep practicing."
-msgstr "Comece uma nova conversa para continuar praticando."
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "ZXosfu"
-msgid "This call has ended"
-msgstr "Esta conversa terminou"
-
-#: src/language/conversation/call-reply.tsx
-msgctxt "pEugDB"
-msgid "Type your reply"
-msgstr "Digite sua resposta"
-
-#: src/language/conversation/call-reply.tsx
-msgctxt "Gh0GOH"
-msgid "Or type your reply"
-msgstr "Ou digite sua resposta"
 
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"
@@ -5798,34 +5662,6 @@ msgid "Repeating sentences"
 msgstr "Repetição de frases"
 
 #: src/language/conversation/conversation-live.tsx
-msgctxt "hYkLAU"
-msgid "You:"
-msgstr "Você:"
-
-#. The name of a study step: a live voice call in the language being learned.
-#: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/use-unit-call-name.ts
-msgctxt "f-GKc4"
-msgid "Call"
-msgstr "Conversa"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "E6r0bc"
-msgid "Scroll to latest"
-msgstr "Ir para a última mensagem"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "HmaKic"
-msgid "{time} left"
-msgstr "Restam {time}"
-
-#. [call-timer] Labels the timer or time progress for the current voice call.
-#: src/language/conversation/conversation-live.tsx
-msgctxt "6klpOH"
-msgid "Call time"
-msgstr "Tempo da conversa"
-
-#: src/language/conversation/conversation-live.tsx
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "7UDjVv"
 msgid "Your task"
@@ -5835,11 +5671,6 @@ msgstr "Sua tarefa"
 msgctxt "Dxp-r-"
 msgid "Call goals and phrases"
 msgstr "Objetivos e frases da conversa"
-
-#: src/language/conversation/conversation-parts.tsx
-msgctxt "faIr2X"
-msgid "Listen to {text}"
-msgstr "Ouvir {text}"
 
 #. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
@@ -5870,25 +5701,12 @@ msgctxt "R-J5ox"
 msgid "Review"
 msgstr "Revisão"
 
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "VCAZn4"
-msgid "The call dropped"
-msgstr "A conversa caiu"
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "253hZZ"
-msgid "Call again, or end the call to get feedback on what you said."
-msgstr "Converse de novo ou encerre a conversa para receber feedback sobre o que você falou."
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "vxEY29"
-msgid "Leave call"
-msgstr "Sair da conversa"
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "Conversar de novo"
+#: src/language/conversation/conversation-result.tsx
+#: src/live-call/call-control.tsx
+#: src/live-call/call-problem.tsx
+msgctxt "eisS9Z"
+msgid "Call ended"
+msgstr "Conversa encerrada"
 
 #: src/language/conversation/focus-step.tsx
 #: src/language/conversation/speaking-mock-result.tsx
@@ -5901,6 +5719,31 @@ msgstr "Comece por aqui"
 msgctxt "0NsJN4"
 msgid "Call length"
 msgstr "Duração da conversa"
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "qxVLmW"
+msgid "Still rating your speaking. This is taking longer than usual."
+msgstr "Ainda estamos avaliando sua fala. Isso está demorando mais que o normal."
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "-SDjOU"
+msgid "Rating your speaking on the exam’s criteria. It usually takes about half a minute."
+msgstr "Avaliando sua fala pelos critérios da prova. Isso costuma levar cerca de meio minuto."
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "pUiJI5"
+msgid "Still writing your feedback. This is taking longer than usual."
+msgstr "A gente ainda está criando seu feedback. Está demorando mais que o normal."
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "isO0rt"
+msgid "Writing your feedback…"
+msgstr "Criando seu feedback…"
+
+#: src/language/conversation/speak-button.tsx
+msgctxt "faIr2X"
+msgid "Listen to {text}"
+msgstr "Ouvir {text}"
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "UVsIGR"
@@ -5950,6 +5793,20 @@ msgstr "Este simulado não tem pontuação"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Tente outro quando quiser."
+
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
+#: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/call-intro-footer.tsx
+msgctxt "7YNWfY"
+msgid "Call {name}"
+msgstr "Ligar para {name}"
+
+#. The name of a study step: a live voice call in the language being learned.
+#: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/live-call-screen.tsx
+msgctxt "f-GKc4"
+msgid "Call"
+msgstr "Conversa"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6643,6 +6500,12 @@ msgctxt "1GaF7i"
 msgid "We couldn’t hear the whole sentence. Try again."
 msgstr "Não conseguimos ouvir a frase toda. Tente de novo."
 
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/live-call/call-intro-footer.tsx
+msgctxt "K_5HK9"
+msgid "We can’t use your microphone"
+msgstr "A gente não consegue usar seu microfone"
+
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -6857,6 +6720,236 @@ msgstr "Você não pode ouvir de novo. Um simulado segue as regras da prova real
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "Transcrição"
+
+#: src/live-call/call-control.tsx
+msgctxt "9PtnbA"
+msgid "All goals done. {name} will wrap up after your answer."
+msgstr "Todos os objetivos cumpridos. {name} vai encerrar a conversa depois da sua resposta."
+
+#: src/live-call/call-control.tsx
+msgctxt "QK4WCr"
+msgid "Almost time. {name} will say goodbye after your answer."
+msgstr "Está quase na hora de encerrar. {name} vai se despedir depois da sua resposta."
+
+#: src/live-call/call-control.tsx
+msgctxt "5Xm82-"
+msgid "Take your time."
+msgstr "Sem pressa."
+
+#: src/live-call/call-control.tsx
+msgctxt "Rg43lU"
+msgid "Answer {name} out loud."
+msgstr "Responda para {name} em voz alta."
+
+#: src/live-call/call-control.tsx
+msgctxt "hNhwvz"
+msgid "Tip: {goal}"
+msgstr "Dica: {goal}"
+
+#: src/live-call/call-control.tsx
+msgctxt "Yyp8xw"
+msgid "Reconnecting…"
+msgstr "Reconectando…"
+
+#: src/live-call/call-control.tsx
+msgctxt "TFeaSI"
+msgid "{name} answers first."
+msgstr "{name} fala primeiro."
+
+#: src/live-call/call-control.tsx
+msgctxt "qAF84R"
+msgid "Calling {name}…"
+msgstr "Chamando {name}…"
+
+#: src/live-call/call-control.tsx
+msgctxt "dPEkC0"
+msgid "{name} is hanging up"
+msgstr "{name} está desligando"
+
+#: src/live-call/call-control.tsx
+msgctxt "f4awpI"
+msgid "{name} is saying goodbye"
+msgstr "{name} está se despedindo"
+
+#: src/live-call/call-control.tsx
+msgctxt "-Uxg8O"
+msgid "Listen, then answer."
+msgstr "Escute e depois responda."
+
+#: src/live-call/call-control.tsx
+msgctxt "0YrKIJ"
+msgid "{name} is talking"
+msgstr "{name} está falando"
+
+#: src/live-call/call-control.tsx
+msgctxt "IDdLoL"
+msgid "Unmute to answer out loud, or type your reply."
+msgstr "Ative o microfone para responder em voz alta ou digite sua resposta."
+
+#: src/live-call/call-control.tsx
+msgctxt "HOzFdo"
+msgid "Muted"
+msgstr "Microfone silenciado"
+
+#: src/live-call/call-control.tsx
+msgctxt "t7GzWJ"
+msgid "Type your reply below."
+msgstr "Digite sua resposta abaixo."
+
+#: src/live-call/call-control.tsx
+msgctxt "HcxmJB"
+msgid "Your turn"
+msgstr "Sua vez"
+
+#. Call status while Zoonk hears the learner speak.
+#: src/live-call/call-control.tsx
+msgctxt "GdiyKL"
+msgid "Listening…"
+msgstr "Ouvindo…"
+
+#. [call-hints] The control that reveals suggested phrases during a practice call.
+#: src/live-call/call-control.tsx
+msgctxt "callHintsHelp"
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/live-call/call-control.tsx
+msgctxt "x82IOl"
+msgid "Mute"
+msgstr "Silenciar"
+
+#: src/live-call/call-control.tsx
+msgctxt "3JVa6k"
+msgid "End"
+msgstr "Encerrar"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "RMqmiK"
+msgid "Allow the microphone to talk with {name}."
+msgstr "Permita o acesso ao microfone para conversar com {name}."
+
+#: src/live-call/call-intro-footer.tsx
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "KBc0tZ"
+msgid "Type instead"
+msgstr "Responder digitando"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "aUNKrh"
+msgid "Check that a microphone is connected and no other app is using it, or do this call by typing."
+msgstr "Confira se há um microfone conectado e se nenhum outro app está usando ele, ou converse por texto."
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "doNUkv"
+msgid "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing."
+msgstr "Permita o acesso do Zoonk ao microfone nas configurações do navegador para conversar com {name}, ou converse por texto."
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "lLV_X_"
+msgid "Your microphone is off"
+msgstr "Seu microfone está desligado"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "dCb7CD"
+msgid "Start call"
+msgstr "Começar conversa"
+
+#: src/live-call/call-problem.tsx
+msgctxt "OheLSd"
+msgid "This happens sometimes. Try again in a moment."
+msgstr "Isso acontece às vezes. Tente de novo em instantes."
+
+#: src/live-call/call-problem.tsx
+msgctxt "pAnIgK"
+msgid "The call didn’t connect"
+msgstr "Não foi possível iniciar a conversa"
+
+#: src/live-call/call-problem.tsx
+msgctxt "MwxQTf"
+msgid "We couldn’t save the call."
+msgstr "A gente não conseguiu salvar a conversa."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá primeiro."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "7yTNWI"
+msgid "You’re in another call"
+msgstr "Você está em outra conversa"
+
+#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
+#: src/live-call/call-refusal-copy.ts
+msgctxt "Nla-By"
+msgid "It’s the same for everyone right now. Try again later."
+msgstr "Isso está acontecendo com todo mundo agora. Tente de novo mais tarde."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "hFgARl"
+msgid "Calls are paused"
+msgstr "As conversas estão em pausa"
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "bSm8pu"
+msgid "Start a new call to keep practicing."
+msgstr "Comece uma nova conversa para continuar praticando."
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "ZXosfu"
+msgid "This call has ended"
+msgstr "Esta conversa terminou"
+
+#: src/live-call/call-reply.tsx
+msgctxt "pEugDB"
+msgid "Type your reply"
+msgstr "Digite sua resposta"
+
+#: src/live-call/call-reply.tsx
+msgctxt "Gh0GOH"
+msgid "Or type your reply"
+msgstr "Ou digite sua resposta"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "253hZZ"
+msgid "Call again, or end the call to get feedback on what you said."
+msgstr "Converse de novo ou encerre a conversa para receber feedback sobre o que você falou."
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "VCAZn4"
+msgid "The call dropped"
+msgstr "A conversa caiu"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "vxEY29"
+msgid "Leave call"
+msgstr "Sair da conversa"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "Conversar de novo"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "hYkLAU"
+msgid "You:"
+msgstr "Você:"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "E6r0bc"
+msgid "Scroll to latest"
+msgstr "Ir para a última mensagem"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "HmaKic"
+msgid "{time} left"
+msgstr "Restam {time}"
+
+#. [call-timer] Labels the timer or time progress for the current voice call.
+#: src/live-call/live-call-screen.tsx
+msgctxt "6klpOH"
+msgid "Call time"
+msgstr "Tempo da conversa"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -9293,6 +9386,11 @@ msgid "No more new goals today"
 msgstr "Você atingiu o limite diário de novos objetivos"
 
 #: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.4_RbDS"
+msgid "This is paused for now"
+msgstr "Isso está em pausa por enquanto"
+
+#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "Você atingiu o limite de novos objetivos"
@@ -9424,6 +9522,12 @@ msgstr "Primeiros passos"
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "Quanto você já sabe?"
+
+#. Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. {company} is that company.
+#: src/onboarding/paid-by-note.tsx
+msgctxt "M1_s5d"
+msgid "{company} pays for this and can’t see it"
+msgstr "{company} paga por isso, mas não consegue ver"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "iPwPtj"
@@ -11851,7 +11955,7 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "piso de"
 
-#. Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#. [math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
 #: src/rich-text/use-spoken-text.ts
 msgctxt "AMoKX0"
 msgid "from {lower} to {upper}"
@@ -12572,6 +12676,47 @@ msgstr "Ou assine para estudar mais objetivos ao mesmo tempo."
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "Assinar"
+
+#: src/shell/palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "fechar"
+
+#: src/shell/palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "mover"
+
+#: src/shell/palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "abrir"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Sair"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}, conta"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "Pular para o conteúdo"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "Barra lateral"
+
+#. [more-tab] The last tab of a phone's tab bar, for the pages it has no room for. One short word.
+#: src/shell/place-more-tab.tsx
+msgctxt "moreTab"
+msgid "More"
+msgstr "Mais"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

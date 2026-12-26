@@ -6,8 +6,10 @@ import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { brandTeamTag, siteTag } from "../../cache/tags";
+import { type CompanyCaller } from "../../companies/company-caller";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
-import { type BrandActor, type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { createTeamCourse, oweTeamCourse, oweWriting } from "../courses/create-team-course";
 import { findAnsweringProblemId } from "./_utils/merged-problems";
@@ -97,7 +99,7 @@ async function findOrCreateProblem(
 async function writeForCustomers({
   problemId,
   userId,
-}: { problemId: string } & Pick<BrandActor, "userId">): Promise<string | null> {
+}: { problemId: string } & Pick<CompanyCaller, "userId">): Promise<string | null> {
   const { organizationId } = foundRow(
     await db
       .update(tables.brandProblems)
@@ -121,7 +123,7 @@ async function writeForCustomers({
 /** Null when the course asked for again isn't one of the company's. */
 async function writeForTeam(
   ask: Extract<Ask, { courseId: string }> | WordedAsk,
-  { organizationId, userId }: BrandActor,
+  { organizationId, userId }: CompanyCaller,
 ): Promise<string | null> {
   if ("courseId" in ask) {
     return oweTeamCourse({ courseId: ask.courseId, organizationId, userId });
@@ -151,7 +153,7 @@ export async function requestCourse({
   | { courseId: string; status: "ready" }
   | { status: "invalid" | "limitReached" | "subscriptionNeeded" }
 > {
-  const editor = await getBrandEditor({ organizationId, role: "member" });
+  const editor = await getCompanyEditor({ needsPlan: true, organizationId, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;

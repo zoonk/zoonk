@@ -1,6 +1,7 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { db, foundRow, matching, tables } from "@zoonk/db";
+import { isCustomerGone } from "./_utils/ask-stripe-once";
 import { reconcileCompanyBill } from "./handle-company-event";
 
 type Checkout = Awaited<ReturnType<typeof stripeClient.checkout.sessions.list>>["data"][number];
@@ -13,7 +14,7 @@ export async function readLastCheckout(organizationId: string): Promise<Checkout
     }),
   );
 
-  if (!customer) {
+  if (!customer || (await isCustomerGone(customer))) {
     return null;
   }
 

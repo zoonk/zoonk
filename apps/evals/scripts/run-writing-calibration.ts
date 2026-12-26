@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { getCallsCost } from "@/lib/cost";
 import { routeEvalCalls } from "@/lib/eval-tier";
@@ -17,6 +16,7 @@ import { type BilledCall, meterBilledCalls } from "@zoonk/ai/provenance/billed-c
 import { getWritingGrader } from "@zoonk/ai/tasks/grading/grade-essay";
 import { getWritingKeyWriter } from "@zoonk/ai/tasks/items/write-writing-prompt";
 import { getScoringRowKinds } from "@zoonk/core/exams/essays/_utils/writing-sheet";
+import { sha256 } from "@zoonk/utils/sha256";
 
 const [source, output, forecastArg, limitArg, concurrencyArg = "8", keyFile] =
   process.argv.slice(2);
@@ -77,9 +77,7 @@ const measurable = [...Map.groupBy(cohorts, ({ answer }) => answer).values()]
 
 function planRuns(selected: typeof cohorts) {
   return selected.flatMap((job) => {
-    const fingerprint = createHash("sha256")
-      .update(JSON.stringify({ grader, input: job.input, writer }))
-      .digest("hex");
+    const fingerprint = sha256(JSON.stringify({ grader, input: job.input, writer }));
 
     return Array.from({ length: CALIBRATION_REPEATS }, (_, index) => ({
       ...job,

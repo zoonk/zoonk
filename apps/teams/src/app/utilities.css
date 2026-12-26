@@ -1,0 +1,31 @@
+@import "@zoonk/learner-web/styles/theme.css";
+@import "./sources.css";
+
+@layer utilities {
+  @tailwind utilities source(none);
+}
+
+/*
+ * With large text on a phone a row's words had room for a few letters a line. What it ends with goes under them, so
+ * they break where a word ends. 17rem is a small phone's column at the usual size.
+ */
+@layer utilities {
+  [data-slot="list-group"] {
+    container: rows / inline-size;
+  }
+
+  @container rows (max-width: 16.9rem) {
+    :has(> [data-slot="list-row-content"]) {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+
+    [data-slot="list-row-content"] {
+      min-width: min(100% - 2rem, 9rem);
+    }
+
+    [data-slot="list-row-trailing"] {
+      margin-inline-start: auto;
+    }
+  }
+}

@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { errors } from "@/lib/api-errors";
 import { getBaseMapGeometry } from "@zoonk/core/library/activities/base-maps/base-map-view";
+import { sha256 } from "@zoonk/utils/sha256";
 
 export async function GET(
   request: Request,
@@ -14,7 +14,7 @@ export async function GET(
   }
 
   const body = JSON.stringify(geometry);
-  const etag = `"${createHash("sha256").update(body).digest("hex")}"`;
+  const etag = `"${sha256(body)}"`;
   const headers = { "Cache-Control": "public, max-age=86400, s-maxage=86400", ETag: etag };
 
   const matches = request.headers

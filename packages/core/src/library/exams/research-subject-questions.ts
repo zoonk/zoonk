@@ -1,5 +1,6 @@
 import "server-only";
 import { findSubjectQuestions } from "@zoonk/ai/tasks/research/find-subject-questions";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type ResearchAnalytics } from "../sources/research-analytics";
 import { findSubjectQuestionsLookup } from "./record-subject-questions";
 
@@ -19,7 +20,7 @@ export async function researchSubjectQuestions({
   const { data } = await findSubjectQuestions({
     ...lookup,
     analytics,
-    today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
+    today: toIsoDay(new Date()),
   });
 
   return {

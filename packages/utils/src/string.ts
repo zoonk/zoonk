@@ -7,6 +7,14 @@ const SLUG_MAX_LENGTH = 50;
 const WORD_CONNECTOR_PATTERN = /^[-'’‐‑‒–]$/u;
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
 
+/**
+ * PostgreSQL keeps no U+0000, which a paste or a file can bring unseen, and refuses everything saved
+ * beside one.
+ */
+export function dropNullCharacters(text: string): string {
+  return text.replaceAll("\u0000", "");
+}
+
 /** Recomposed after, so Japanese voiced kana ("が") and Korean syllables ("한") stay whole. */
 export function removeAccents(str: string): string {
   return str

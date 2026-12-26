@@ -2,10 +2,11 @@ import "server-only";
 import { db, desc, matching, tables } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
 import { readAiPrice } from "./_utils/ai-price";
-import { NEW_LESSON_MICROS } from "./_utils/bill-amounts";
+import { listBillTerms } from "./_utils/bill-terms";
+import { listHeld } from "./_utils/held";
 import { getRoom } from "./_utils/period";
 
-const UNUSED = { reservedMicros: 0n, settledMicros: 0n };
+const UNUSED = { settledMicros: 0n, usdRate: null };
 
 /**
  * Which of these companies pay and have no room for a new lesson, so nothing they start or cause
@@ -16,15 +17,10 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
     return new Set();
   }
 
-  const [limited, subscribed, periods] = await Promise.all([
-    db.query.brandSites.findMany({
-      columns: { monthlyLimitMicros: true, organizationId: true },
-      where: {
-        monthlyLimitMicros: { isNotNull: true },
-        organizationId: { in: [...organizationIds] },
-      },
-    }),
+  const [terms, subscribed, held, periods] = await Promise.all([
+    listBillTerms(db, organizationIds),
     findSubscribedBrands(organizationIds),
+    listHeld(db, organizationIds),
     db
       .selectDistinctOn([tables.brandPeriods.organizationId])
       .from(tables.brandPeriods)
@@ -34,17 +30,26 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
           organizationId: { in: [...organizationIds] },
         }),
       )
-      .orderBy(tables.brandPeriods.organizationId, desc(tables.brandPeriods.startsAt)),
+      .orderBy(
+        tables.brandPeriods.organizationId,
+        desc(tables.brandPeriods.startsAt),
+        desc(tables.brandPeriods.id),
+      ),
   ]);
 
   const running = new Map(periods.map((period) => [period.organizationId, period]));
 
-  const full = limited.filter(({ monthlyLimitMicros: limit, organizationId }) => {
-    const room = getRoom({ limit, period: running.get(organizationId) ?? UNUSED });
-    return subscribed.has(organizationId) && room !== null && room < NEW_LESSON_MICROS;
+  const full = [...terms].filter(([organizationId, own]) => {
+    const room = getRoom({
+      held: held.filter((one) => one.organizationId === organizationId),
+      period: running.get(organizationId) ?? UNUSED,
+      terms: own,
+    });
+
+    return subscribed.has(organizationId) && room !== null && room < own.startMicros;
   });
 
-  return new Set(full.map(({ organizationId }) => organizationId));
+  return new Set(full.map(([organizationId]) => organizationId));
 }
 
 export async function isCompanyFull(organizationId: string): Promise<boolean> {

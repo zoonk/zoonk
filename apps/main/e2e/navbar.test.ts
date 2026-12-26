@@ -56,6 +56,6 @@ test("a guest can open translated feedback from the public shell", async ({ page
 
   const feedback = page.getByRole("dialog", { name: "Enviar feedback" });
 
-  await expect(feedback.getByText(/A gente responde por e-mail/u)).toBeVisible();
+  await expect(feedback.getByText(/A gente responde por e-\u2060mail/u)).toBeVisible();
   expect(missing).toEqual([]);
 });

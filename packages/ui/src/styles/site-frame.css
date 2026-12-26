@@ -27,8 +27,8 @@
 .st-top-row {
   height: var(--st-header);
   display: grid;
-  /* Long words push the menu off center before they reach the buttons beside it. */
-  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  /* Long words push the menu off center before they reach what's beside it. */
+  grid-template-columns: 1fr auto 1fr;
   column-gap: 24px;
   align-items: center;
   font-size: 16px;
@@ -38,6 +38,10 @@
   @media (width < 64rem) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+}
+
+.st-top[data-menu="folded"] .st-top-row {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .st-logo {
@@ -70,6 +74,14 @@
   gap: 40px;
   color: var(--st-ink);
 
+  .st-top[data-menu="tight"] & {
+    gap: 24px;
+  }
+
+  .st-top[data-menu="folded"] & {
+    display: none;
+  }
+
   @media (width < 64rem) {
     display: none;
   }
@@ -85,6 +97,7 @@
   height: max(40px, var(--control-height));
   border-radius: 8px;
   outline: none;
+  white-space: nowrap;
   transition: color 150ms ease-out;
 
   &:hover,
@@ -162,6 +175,10 @@
 
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  .st-top[data-menu="folded"] & {
+    display: grid;
   }
 
   @media (width < 64rem) {
@@ -598,4 +615,35 @@
 .st-top[data-scrolled] .st-logo,
 .st-sheet .st-logo {
   --background: var(--st-paper);
+}
+
+.st-home {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  outline: none;
+  white-space: nowrap;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-foot-line {
+  padding-block: 40px 56px;
+  font-size: 14px;
+  line-height: 20px;
+
+  & .st-legal {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
 }

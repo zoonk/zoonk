@@ -70,7 +70,11 @@ export const GOAL_PANEL_CLASS =
 export function GoalField({ className, ...props }: React.ComponentProps<"form">) {
   return (
     <form
-      className={cn(GOAL_PANEL_CLASS, "flex items-end gap-2 p-3 text-left", className)}
+      className={cn(
+        GOAL_PANEL_CLASS,
+        "data-dragging:inset-ring-ring data-dragging:ring-ring/50 flex items-end gap-2 p-3 text-left data-dragging:ring-[3px]",
+        className,
+      )}
       data-slot="goal-field"
       {...props}
     />

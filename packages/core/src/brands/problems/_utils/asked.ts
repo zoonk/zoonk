@@ -1,6 +1,7 @@
 import "server-only";
 import { type Filter, type TransactionClient, db } from "@zoonk/db";
 import { type LibraryProvenance } from "../../../library/_utils/library-rows";
+import { readTrainingNeed } from "../../../teams/trainings/training-need";
 import { type AnswerTarget } from "../brand-request-contract";
 import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./answered-problem";
 import { readBrandUnderstanding } from "./read-understanding";
@@ -170,16 +171,20 @@ async function readTeamCourse(id: string, client: TransactionClient): Promise<As
     where: {
       archivedAt: { isNull: true },
       id,
-      organization: { brandSite: { removedAt: { isNull: true } } },
+      organization: { OR: [{ kind: "teams" }, { brandSite: { removedAt: { isNull: true } } }] },
       userId: { isNull: true },
       visibility: "private",
     },
+    with: { organization: { columns: { kind: true } } },
   });
 
   return course?.organizationId
     ? {
         language: course.language,
-        need: toNeed(course.title),
+        need:
+          course.organization?.kind === "teams"
+            ? await readTrainingNeed(client, { ...course, organizationId: course.organizationId })
+            : toNeed(course.title),
         organizationId: course.organizationId,
         ownerId: null,
         products: [],

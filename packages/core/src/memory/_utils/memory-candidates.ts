@@ -1,5 +1,6 @@
 import { type ExtractedMemoryFact } from "@zoonk/ai/tasks/memory/memory-extraction";
 import { type MemoryCategory, type MemoryOrigin } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY, parseLocalDate } from "@zoonk/utils/date";
 import { normalizeString } from "@zoonk/utils/string";
 
@@ -32,7 +33,7 @@ function readExpiry({ expiresOn, today }: { expiresOn: string | null; today: Dat
 
   const day = parseLocalDate(expiresOn);
 
-  if (day.toISOString().slice(0, 10) !== expiresOn) {
+  if (toIsoDay(day) !== expiresOn) {
     return { expired: false, expiresAt: null };
   }
 

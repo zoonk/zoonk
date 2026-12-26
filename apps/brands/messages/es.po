@@ -59,12 +59,6 @@ msgctxt "7k9Z3B"
 msgid "Terms for companies"
 msgstr "Términos para empresas"
 
-#. [price-estimate] An estimated amount on an example bill, such as “About $12”.
-#: src/components/bill-card.tsx
-msgctxt "bill.1eqIqz"
-msgid "About {price}"
-msgstr "Cerca de {price}"
-
 #. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
 #: src/components/bill-card.tsx
 msgctxt "bill.XgyReP"
@@ -498,11 +492,6 @@ msgid "So, what’s <em>your website?</em>"
 msgstr "Entonces, ¿cuál es <em>tu sitio web?</em>"
 
 #: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/site-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Pie de página"
@@ -544,11 +533,6 @@ msgid "How it works"
 msgstr "Cómo funciona"
 
 #: src/components/site-header.tsx
-msgctxt "tKMlOc"
-msgid "Menu"
-msgstr "Menú"
-
-#: src/components/site-header.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Iniciar sesión"
@@ -557,6 +541,11 @@ msgstr "Iniciar sesión"
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Cerrar"
+
+#: src/components/site-header.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr "Menú"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

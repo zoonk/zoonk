@@ -1,0 +1,77 @@
+import { getPeopleBack } from "@/components/app/people-back";
+import { FirstMonth } from "@/components/path/first-month";
+import { LedPersonMenu } from "@/components/people/led-person-menu";
+import { OpenedPerson } from "@/components/results/opened-person";
+import { AwayUntil } from "@/components/results/person";
+import { getMyCompany } from "@/lib/my-company";
+import { getFirstMonth } from "@/lib/my-paths";
+import { missing } from "@/lib/ready-or-missing";
+import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { getFirstName } from "@zoonk/utils/first-name";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
+
+type Props = PageProps<"/[lang]/c/[company]/people/[person]/first-month">;
+
+async function readMonth({ params }: Pick<Props, "params">) {
+  const [{ company, person: personId }, mine] = await Promise.all([params, getMyCompany(params)]);
+  return { mine, seen: await getFirstMonth({ company, personId }) };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [t, { seen }] = await Promise.all([getExtracted(), readMonth({ params })]);
+
+  return {
+    title:
+      seen.status === "ready"
+        ? t({
+            description: "Title of a new person's page, for whoever leads them. {name} is them.",
+            message: "{name}’s first month",
+            values: { name: getFirstName(seen.data.name) },
+          })
+        : t({ id: "coworkers", message: "People" }),
+  };
+}
+
+async function SeenMonth({ params }: Pick<Props, "params">) {
+  const [t, { mine, seen }] = await Promise.all([getExtracted(), readMonth({ params })]);
+
+  if (!mine || seen.status !== "ready") {
+    return missing();
+  }
+
+  const { address } = mine;
+  const { awayUntil, id, isAway, me, name, today } = seen.data;
+  const firstName = getFirstName(name);
+
+  return (
+    <PlaceChildPage
+      actions={<LedPersonMenu company={address} person={{ id, isAway, name }} />}
+      back={await getPeopleBack(mine)}
+      subtitle={isAway && <AwayUntil awayUntil={awayUntil} today={today} />}
+      title={
+        <span className="flex items-center gap-3">
+          <PersonAvatar className="size-7" person={{ name }} />
+          {t({
+            description: "Title of a new person's page, for whoever leads them. {name} is them.",
+            message: "{name}’s first month",
+            values: { name: firstName },
+          })}
+        </span>
+      }
+    >
+      <FirstMonth company={address} firstName={firstName} me={me} month={seen.data} />
+      <OpenedPerson company={address} personId={id} />
+    </PlaceChildPage>
+  );
+}
+
+export default function FirstMonthPage({ params }: Props) {
+  return (
+    <Suspense fallback={<PlaceChildPageSkeleton />}>
+      <SeenMonth params={params} />
+    </Suspense>
+  );
+}

@@ -122,10 +122,18 @@ export const BrandBillNoticeKind = {
   limitReached: "limitReached",
   usageJump: "usageJump",
   paymentFailed: "paymentFailed",
+  /** Of our own ceiling on a company that never paid a bill, not of the limit it set. */
+  ceilingNear: "ceilingNear",
+  ceilingReached: "ceilingReached",
 } as const;
 export type BrandBillNoticeKind = (typeof BrandBillNoticeKind)[keyof typeof BrandBillNoticeKind];
 
-export const BrandChargeKind = { ai: "ai", lesson: "lesson" } as const;
+export const BrandChargeKind = {
+  ai: "ai",
+  lesson: "lesson",
+  /** A month's people, by the day. Never inside the limit on AI. */
+  people: "people",
+} as const;
 export type BrandChargeKind = (typeof BrandChargeKind)[keyof typeof BrandChargeKind];
 
 export const AcademyCourseKind = {
@@ -265,6 +273,9 @@ export const FollowUpKind = {
   rewriteLessons: "rewriteLessons",
   readJobsPage: "readJobsPage",
   writeAcademy: "writeAcademy",
+  /** Any job of a company that trains its people, named in its input. */
+  teams: "teams",
+  removeFiles: "removeFiles",
 } as const;
 export type FollowUpKind = (typeof FollowUpKind)[keyof typeof FollowUpKind];
 
@@ -731,3 +742,188 @@ export type BuddyGlasses = (typeof BuddyGlasses)[keyof typeof BuddyGlasses];
 /** Written like ISO 15924 codes, as `Intl.Locale` names scripts. */
 export const ReadingScript = { Cyrl: "Cyrl", Latn: "Latn" } as const;
 export type ReadingScript = (typeof ReadingScript)[keyof typeof ReadingScript];
+
+/** What AI was for, on the bill of a company that trains its people. */
+export const BrandChargeWork = {
+  newLesson: "newLesson",
+  /** Practice, by phone and by chat. */
+  call: "call",
+  chat: "chat",
+  help: "help",
+} as const;
+export type BrandChargeWork = (typeof BrandChargeWork)[keyof typeof BrandChargeWork];
+
+/** Which product they asked about. One company can have several, each with its own contract. */
+export const ContractProduct = { schools: "schools", teams: "teams", brands: "brands" } as const;
+export type ContractProduct = (typeof ContractProduct)[keyof typeof ContractProduct];
+
+/** Whether it's running, over or still to start is read from its days. */
+export const ContractState = {
+  asked: "asked",
+  agreed: "agreed",
+  declined: "declined",
+  /** Agreed, and then our team or another contract took it back before anything of it was billed. */
+  takenBack: "takenBack",
+} as const;
+export type ContractState = (typeof ContractState)[keyof typeof ContractState];
+
+export const ContractPaymentKind = {
+  /** An installment of a price for everybody, known since the contract was agreed. */
+  agreed: "agreed",
+  /** What people and AI added in months that are over. */
+  used: "used",
+} as const;
+export type ContractPaymentKind = (typeof ContractPaymentKind)[keyof typeof ContractPaymentKind];
+
+export const ContractPriceUnit = {
+  /** One amount for everybody, from the first day to the last. */
+  everyone: "everyone",
+  /** For each person, each month. */
+  personMonth: "personMonth",
+} as const;
+export type ContractPriceUnit = (typeof ContractPriceUnit)[keyof typeof ContractPriceUnit];
+
+export const LiveCallPurpose = {
+  /** A language learner's. */
+  conversation: "conversation",
+  /** A practice at a company that trains its people. `conversationId` is then its run. */
+  practice: "practice",
+} as const;
+export type LiveCallPurpose = (typeof LiveCallPurpose)[keyof typeof LiveCallPurpose];
+
+export const PracticeChannel = {
+  phone: "phone",
+  chat: "chat",
+  /** Two people, two phones. No words are kept. */
+  colleague: "colleague",
+} as const;
+export type PracticeChannel = (typeof PracticeChannel)[keyof typeof PracticeChannel];
+
+export const PracticeEnding = {
+  /** The other person left, because of how it went or because they were done. */
+  theyLeft: "theyLeft",
+  /** The person ended it. */
+  personLeft: "personLeft",
+  /** Somebody said they were in danger, so it stopped and showed where to get help. Nobody is told. */
+  danger: "danger",
+  /** Nobody came back to it. */
+  dropped: "dropped",
+} as const;
+export type PracticeEnding = (typeof PracticeEnding)[keyof typeof PracticeEnding];
+
+export const PracticeSide = { person: "person", other: "other" } as const;
+export type PracticeSide = (typeof PracticeSide)[keyof typeof PracticeSide];
+
+export const TeamsOwnCourses = {
+  everyone: "everyone",
+  someGroups: "someGroups",
+  nobody: "nobody",
+} as const;
+export type TeamsOwnCourses = (typeof TeamsOwnCourses)[keyof typeof TeamsOwnCourses];
+
+/**
+ * Each has what the one before has, except that whoever writes sees nobody's record. Leading a group is a
+ * mark on `TeamsGroupPerson`.
+ */
+export const TeamsRole = {
+  learns: "learns",
+  writes: "writes",
+  runs: "runs",
+  owns: "owns",
+} as const;
+export type TeamsRole = (typeof TeamsRole)[keyof typeof TeamsRole];
+
+export const TeamsLinkKind = {
+  join: "join",
+  /** Shows an inspector the proofs it names, and nothing else. */
+  inspect: "inspect",
+} as const;
+export type TeamsLinkKind = (typeof TeamsLinkKind)[keyof typeof TeamsLinkKind];
+
+export const TeamsImportKind = { people: "people", proofs: "proofs" } as const;
+export type TeamsImportKind = (typeof TeamsImportKind)[keyof typeof TeamsImportKind];
+
+export const TeamsContentState = {
+  draft: "draft",
+  ready: "ready",
+  /** Not given or opened anymore. What people did with it still names it. */
+  retired: "retired",
+} as const;
+export type TeamsContentState = (typeof TeamsContentState)[keyof typeof TeamsContentState];
+
+export const TeamsPointState = {
+  /** Nobody has settled it, so its course can't be approved or given. */
+  open: "open",
+  taught: "taught",
+  practiced: "practiced",
+  /** The company does this one itself, such as its own policy. */
+  companyPart: "companyPart",
+  leftOut: "leftOut",
+} as const;
+export type TeamsPointState = (typeof TeamsPointState)[keyof typeof TeamsPointState];
+
+export const TeamsGivenKind = {
+  training: "training",
+  situation: "situation",
+  /** A language learned on the person's own Zoonk. The company sees who started and nothing after. */
+  language: "language",
+  task: "task",
+  meeting: "meeting",
+  news: "news",
+} as const;
+export type TeamsGivenKind = (typeof TeamsGivenKind)[keyof typeof TeamsGivenKind];
+
+export const TeamsResult = { notYet: "notYet", passed: "passed" } as const;
+export type TeamsResult = (typeof TeamsResult)[keyof typeof TeamsResult];
+
+export const TeamsProofSource = {
+  here: "here",
+  inPerson: "inPerson",
+  elsewhere: "elsewhere",
+  beforeZoonk: "beforeZoonk",
+} as const;
+export type TeamsProofSource = (typeof TeamsProofSource)[keyof typeof TeamsProofSource];
+
+export const TeamsTextKind = {
+  lesson: "lesson",
+  policy: "policy",
+  notice: "notice",
+  card: "card",
+} as const;
+export type TeamsTextKind = (typeof TeamsTextKind)[keyof typeof TeamsTextKind];
+
+export const TeamsNoteKind = {
+  wrong: "wrong",
+  question: "question",
+  feedback: "feedback",
+} as const;
+export type TeamsNoteKind = (typeof TeamsNoteKind)[keyof typeof TeamsNoteKind];
+
+export const TeamsProposalKind = {
+  lessons: "lessons",
+  give: "give",
+  situation: "situation",
+  path: "path",
+  reminder: "reminder",
+} as const;
+export type TeamsProposalKind = (typeof TeamsProposalKind)[keyof typeof TeamsProposalKind];
+
+export const TeamsProposalState = {
+  waiting: "waiting",
+  approved: "approved",
+  applied: "applied",
+  declined: "declined",
+  withdrawn: "withdrawn",
+} as const;
+export type TeamsProposalState = (typeof TeamsProposalState)[keyof typeof TeamsProposalState];
+
+export const TeamsTopicsKind = {
+  hardLessons: "hardLessons",
+  hardPractice: "hardPractice",
+  knows: "knows",
+  helped: "helped",
+} as const;
+export type TeamsTopicsKind = (typeof TeamsTopicsKind)[keyof typeof TeamsTopicsKind];
+
+export const TeamsHistoryBy = { person: "person", tool: "tool", zoonk: "zoonk" } as const;
+export type TeamsHistoryBy = (typeof TeamsHistoryBy)[keyof typeof TeamsHistoryBy];

@@ -12,7 +12,7 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
-import { holdLesson, payLesson } from "../brands/pay-lesson";
+import { type LessonPayer, holdLesson, payLesson } from "../brands/pay-lesson";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
@@ -56,8 +56,8 @@ export type LessonContentInput = {
   remedial?: boolean;
   /** Set by a staff approval to write a set-aside lesson again: the run releases it first. */
   releaseSetAside?: boolean;
-  /** What a company set aside to have its own lesson written again. */
-  upkeepHoldId?: string;
+  /** Named by whoever asked, so nobody works it out from a goal. */
+  payer?: LessonPayer;
   wait?: CallWait;
 };
 
@@ -292,7 +292,11 @@ export async function lessonContentWorkflow(
 
   const holdId = await orEndFailed(run, () => holdLesson(asked));
 
-  return payLesson({ asked, holdId, write: (input) => writeAndPublish({ input, workflowRunId }) });
+  return payLesson({
+    asked,
+    holdId,
+    write: (input, onMade) => writeAndPublish({ input, onMade, workflowRunId }),
+  });
 }
 
 async function openLesson({
@@ -307,7 +311,10 @@ async function openLesson({
   return completeLessonContentStep({ lessonId, workflowRunId });
 }
 
-async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
+async function writeAndPublish({
+  onMade,
+  ...run
+}: LessonRun & { onMade: (runIds?: readonly string[]) => void }): Promise<LessonContentResult> {
   const { analytics, forExam, lessonId } = run.input;
   const outcome = await orEndFailed(run, () => planAndWrite(run));
 
@@ -317,14 +324,22 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
 
   const { check, imageScope, isLanguage } = outcome;
   const opened = await orEndFailed(run, () => openLesson({ ...run, imageScope }));
-  const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
 
-  if (isLanguage) {
-    await startLanguageLessonRuns({ analytics, lessonId });
+  if (opened) {
+    onMade();
   }
 
-  if (check && (check.review || check.cite)) {
-    await start(lessonCheckWorkflow, [{ analytics, forExam, lessonId, plan: check }]);
+  const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
+
+  const spoken = isLanguage ? await startLanguageLessonRuns({ analytics, lessonId }) : [];
+
+  const checking =
+    check && (check.review || check.cite)
+      ? [await start(lessonCheckWorkflow, [{ analytics, forExam, lessonId, plan: check }])]
+      : [];
+
+  if (opened) {
+    onMade([...spoken, ...checking.map(({ runId }) => runId)]);
   }
 
   return ready;

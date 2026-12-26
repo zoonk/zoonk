@@ -3,7 +3,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
-import { sourceKey } from "../pages/generation";
+import { sourceKey } from "../pages/source-key";
 import { readOwnWebsites } from "./read-own-websites";
 
 type Site = { isMain?: boolean; pages?: string[]; products?: string[]; url: string };

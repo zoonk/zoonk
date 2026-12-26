@@ -14,6 +14,8 @@ export type FeedbackFormRequest = {
    * since its menu's trigger gets focus back.
    */
   opener?: HTMLElement;
+  /** What opened it says, when that isn't "Send feedback". */
+  title?: string;
 };
 
 /** `sendMessage` resolves to whether it was saved. */

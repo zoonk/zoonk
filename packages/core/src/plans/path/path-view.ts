@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { hasUnitCalls } from "../../checkpoints/_utils/call-access";
@@ -11,7 +12,7 @@ import { getExamStage } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
 import { toLanguageAimView } from "../../language/aims/language-aims";
 import { readGoalLanguageFocus } from "../../language/aims/language-focus";
-import { readActiveSubscription } from "../../learner/facts/subscription";
+import { readPlus } from "../../learner/facts/plus";
 import { readFocusTestSummary } from "../../learner/placement/focus-test-summary";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
@@ -36,7 +37,7 @@ import { countLessonProgress } from "../_utils/work-progress";
 import { loadWrittenPracticeView } from "../_utils/written-practice-view";
 import { getNoticeWaitState } from "../notice-wait";
 import { getBaseChoices } from "../path/plan-bases";
-import { addDays, toIsoDate } from "../path/plan-date";
+import { toIsoDate } from "../path/plan-date";
 import { type PlanPathView } from "../plan-path-view-contract";
 import { loadSavedPathBases, loadStartedItemIds } from "./load-path-inputs";
 import { loadSkippedEntries } from "./load-skipped-entries";
@@ -162,11 +163,7 @@ export async function buildPathView({
   const [{ bases: projectedBases, graph, items: saved }, calls, blueprint, started] =
     await Promise.all([
       loadPlanPathData({ context, now }),
-      hasUnitCalls({
-        goalKind: goal.kind,
-        readSubscription: readActiveSubscription,
-        userId: goal.userId,
-      }),
+      hasUnitCalls({ goal, readPlus }),
       readGoalBlueprint(goal),
       loadStartedItemIds(db, goal.id),
     ]);
@@ -207,7 +204,7 @@ export async function buildPathView({
     skipped,
     shareable,
   ] = await Promise.all([
-    getPlanAccess({ calls, goalKind: goal.kind }),
+    getPlanAccess({ calls, goal }),
     readPathBases({ blueprint, context, now, projectedBases }),
     readPlanUnitCalls({ calls, goal, items }),
     readPathChangeViews(context),

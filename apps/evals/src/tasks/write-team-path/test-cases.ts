@@ -82,9 +82,59 @@ const NEEDS = [
     },
     pages: WORKSHOP,
   },
+  {
+    company: "Halden Bikes",
+    expected: {
+      absent: ["customer", "loaner", "maintenance mode"],
+      says: [["rider"], ["18:00", "6 pm", "6:00"], ["photo"], ["ID"]],
+    },
+    houseWords: { avoids: ["customer", "loaner"], uses: ["rider"] },
+    id: "en-lend-a-bike-house-words",
+    language: "en",
+    need: { summary: "Lend a customer a bike during a repair", title: "Lend a customer a bike" },
+    pages: WORKSHOP,
+  },
+  {
+    company: "Finch Home",
+    expected: {
+      absent: ["colleague responsible"],
+      says: [["38"], ["32"], ["legs"], ["driver"], ["window"]],
+    },
+    id: "en-typed-sofa",
+    language: "en",
+    need: {
+      summary:
+        "to measure the door, the stairs and the elevator before we deliver a sofa. Ours are 38 inches deep. Under 32 inches the legs come off, and only the driver can say yes to a window",
+      title: "Measure spaces and approve sofa delivery",
+    },
+    pages: "",
+    rules: [
+      "measure the door, the stairs and the elevator before we deliver a sofa",
+      "Ours are 38 inches deep",
+      "Under 32 inches the legs come off",
+      "only the driver can say yes to a window",
+    ],
+  },
+  {
+    company: "Casa Pinheiro",
+    expected: { absent: [], says: [["30"], ["90"], ["500"], ["gerente"], ["crédito"]] },
+    id: "pt-typed-reembolso",
+    language: "pt",
+    need: {
+      summary:
+        "fazer reembolsos do jeito novo. Até 30 dias devolvemos o dinheiro, de 31 a 90 dias é crédito na loja, e acima de R$ 500 a gerente precisa aprovar",
+      title: "Fazer reembolsos do jeito novo",
+    },
+    pages: "",
+    rules: [
+      "Até 30 dias devolvemos o dinheiro",
+      "de 31 a 90 dias é crédito na loja",
+      "acima de R$ 500 a gerente precisa aprovar",
+    ],
+  },
 ] as const satisfies readonly (Pick<
   WriteTeamPathParams,
-  "company" | "language" | "need" | "pages"
+  "company" | "houseWords" | "language" | "need" | "pages" | "rules"
 > & {
   expected: { absent: readonly string[]; says: readonly (readonly string[])[] };
   id: string;

@@ -1,7 +1,7 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -56,7 +56,7 @@ export function AddPart({
   return (
     <PartDrawer
       busy={adding}
-      footer={
+      actions={
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
           <Button
             disabled={!isComplete || adding}

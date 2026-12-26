@@ -3,15 +3,15 @@ import {
   connectGeminiLiveSession,
   createGeminiLiveSession,
   isGeminiLiveAvailable,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import {
   createGptLiveSession,
   hangUpGptLiveSession,
   isGptLiveAvailable,
   isGptLiveSessionOn,
   recordGptLiveUsage,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
-import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/language/live-conversation-models";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
+import { LIVE_CONVERSATION_MODELS } from "@zoonk/ai/tasks/live-calls/live-conversation-models";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
@@ -19,19 +19,20 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession, mockSiteSession } from "../../_test-utils/mock-session";
+import { geminiLive } from "../../live-calls/_utils/gemini-live-provider";
+import { gptLive } from "../../live-calls/_utils/gpt-live-provider";
+import { type LiveCallProvider } from "../../live-calls/_utils/live-call-provider";
+import { getProvidersFor } from "../../live-calls/_utils/live-call-providers";
+import { endLiveCall } from "../../live-calls/end-live-call";
 import {
   getGeminiLiveCostMicros,
   getGptLiveCostMicros,
   getLiveCallReservationMicros,
-} from "../../entitlements/limits";
+} from "../../live-calls/live-call-limits";
+import { watchLiveCall } from "../../live-calls/watch-live-call";
 import { anotherLiveConversation, liveCallFixture } from "./_test-utils/live-call-fixture";
-import { geminiLive } from "./_utils/gemini-live-provider";
-import { gptLive } from "./_utils/gpt-live-provider";
-import { type LiveCallProvider } from "./_utils/live-call-provider";
-import { LIVE_CALL_PROVIDERS } from "./_utils/live-call-providers";
 import { connectLanguageConversation } from "./connect-language-conversation";
-import { endLiveCall } from "./end-live-call";
-import { redeemLiveCallSdp } from "./redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "./redeem-language-call-sdp";
 
 const GEMINI = "google/gemini-live-1";
 const GPT = "openai/gpt-live-1.1";
@@ -58,7 +59,7 @@ async function call(providers: readonly LiveCallProvider[] = GEMINI_FIRST) {
   const connectionId = await reserve(conversation.id, providers);
 
   const offer = () =>
-    redeemLiveCallSdp({
+    redeemLanguageCallSdp({
       connectionId,
       conversationId: conversation.id,
       input: { sdp: "test-offer" },
@@ -76,13 +77,17 @@ function geminiIsDown() {
   vi.mocked(createGeminiLiveSession).mockRejectedValue(new Error("Google refused the call (503)"));
 }
 
+function readCallUse(userId: string) {
+  return db.query.usageRecords.findMany({ where: { kind: "conversation", userId } });
+}
+
 describe("a live call's fallback", () => {
   beforeEach(() => {
     freezeClock(new Date("2031-01-02T12:00:00Z"));
   });
 
   it("follows the order of the models list, so swapping two lines changes the default", () => {
-    expect(LIVE_CALL_PROVIDERS.map((provider) => provider.model)).toStrictEqual([
+    expect(getProvidersFor("language").map((provider) => provider.model)).toStrictEqual([
       ...LIVE_CONVERSATION_MODELS,
     ]);
   });
@@ -137,9 +142,9 @@ describe("a live call's fallback", () => {
     vi.mocked(hangUpGptLiveSession).mockResolvedValue("hungUp");
     await endLiveCall({ connectionId, reason: "learner" });
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ costMicros: getGptLiveCostMicros(60), seconds: 60 }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getGptLiveCostMicros(60), seconds: 60 },
+    ]);
   });
 
   it("reserves enough for whichever model takes the call", async () => {
@@ -189,9 +194,9 @@ describe("a live call's fallback", () => {
       expect.objectContaining({ seconds: 28 }),
     );
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ costMicros: getLiveCallReservationMicros(120) }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getLiveCallReservationMicros(120) },
+    ]);
   });
 
   it("fails the start once, free for the learner, when no model can take it", async () => {
@@ -202,9 +207,7 @@ describe("a live call's fallback", () => {
     await expect(offer()).resolves.toMatchObject({ status: "retryable" });
     await expect(connection(connectionId)).resolves.toMatchObject({ state: "ended" });
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ seconds: 0 }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([{ seconds: 0 }]);
   });
 
   it.each([
@@ -347,9 +350,71 @@ describe("a live call's fallback", () => {
     vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
     await endLiveCall({ connectionId, reason: "deadline" });
 
-    await expect(
-      db.query.usageRecords.findMany({ where: { kind: "conversation", userId: user.id } }),
-    ).resolves.toMatchObject([{ seconds: 0 }]);
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getGptLiveCostMicros(90), seconds: 0 },
+    ]);
+  });
+
+  it("ends a call nobody is on, at the cost up to when somebody last was, and never for a check that failed", async () => {
+    vi.mocked(isGeminiLiveAvailable).mockReturnValue(false);
+    const { connectionId, offer, user } = await call();
+    await offer();
+    const startedAt = Date.now();
+
+    const watchAt = (seconds: number, seenAt: Date | null) => {
+      vi.setSystemTime(new Date(startedAt + seconds * MS_PER_SECOND));
+      return watchLiveCall({ connectionId, seenAt });
+    };
+
+    vi.mocked(isGptLiveSessionOn).mockResolvedValueOnce(true);
+    const { isOver, seenAt } = await watchAt(30, null);
+    vi.mocked(isGptLiveSessionOn).mockRejectedValueOnce(new Error("OpenAI is down (503)"));
+    const failed = await watchAt(45, seenAt);
+
+    expect({ isOver, seenAt }).toStrictEqual({
+      isOver: false,
+      seenAt: new Date(startedAt + 30_000),
+    });
+
+    expect(failed).toMatchObject({ isOver: false, seenAt });
+    expect(hangUpGptLiveSession).not.toHaveBeenCalled();
+
+    vi.mocked(isGptLiveSessionOn).mockResolvedValue(false);
+    vi.mocked(hangUpGptLiveSession).mockResolvedValue("alreadyEnded");
+
+    await expect(watchAt(60, seenAt)).resolves.toMatchObject({ isOver: true });
+    await expect(connection(connectionId)).resolves.toMatchObject({ state: "ended" });
+
+    await expect(readCallUse(user.id)).resolves.toMatchObject([
+      { costMicros: getGptLiveCostMicros(30), seconds: 0 },
+    ]);
+  });
+
+  it("asks Google about a call only once its app had time to join, and takes no talk time for asking", async () => {
+    const { connectionId, offer } = await call();
+    await offer();
+    const startedAt = Date.now();
+    vi.setSystemTime(new Date(startedAt + 30 * MS_PER_SECOND));
+
+    await expect(watchLiveCall({ connectionId, seenAt: null })).resolves.toMatchObject({
+      isOver: false,
+      seenAt: null,
+    });
+
+    expect(closeGeminiLiveSession).not.toHaveBeenCalled();
+
+    vi.setSystemTime(new Date(startedAt + 75 * MS_PER_SECOND));
+    vi.mocked(closeGeminiLiveSession).mockResolvedValueOnce("held");
+
+    await expect(watchLiveCall({ connectionId, seenAt: null })).resolves.toMatchObject({
+      isOver: false,
+      seenAt: new Date(),
+    });
+
+    await expect(connection(connectionId)).resolves.toMatchObject({
+      lastActiveAt: null,
+      state: "live",
+    });
   });
 
   it("answers on a company's site only for a call of a goal with that company", async () => {

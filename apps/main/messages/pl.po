@@ -351,44 +351,20 @@ msgid "We couldn’t switch goals. Try again."
 msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Szukaj lub zapytaj"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Przejdź do strony, wykonaj działanie lub zadaj pytanie."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-#: src/app/[lang]/continue/page.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Anuluj"
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Szukaj lub zapytaj"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Szukaj lub zapytaj…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "zamknij"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "poruszaj się"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "otwórz"
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -453,6 +429,14 @@ msgstr "{count, plural, one {# profil} few {# profile} many {# profili} other {#
 msgctxt "IPuXf7"
 msgid "Log in again"
 msgstr "Zaloguj się ponownie"
+
+#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
+#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
+#: src/app/[lang]/continue/page.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Anuluj"
 
 #. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
 #. Shown on a certificate where the learner's name goes, until they add one to their profile.
@@ -2399,18 +2383,6 @@ msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Twoja przeglądarka nie otworzyła aplikacji Zoonk. Zamknij tę stronę i ponownie zaloguj się w aplikacji przez Apple."
 
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Nie udało się cię zalogować."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Spróbuj ponownie"
-
 #: src/components/brands/brand-profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
@@ -3969,7 +3941,7 @@ msgctxt "marketing.Gi58au"
 msgid "A course on anything you’re curious about"
 msgstr "Kurs na każdy temat, który cię ciekawi"
 
-#. A page for people learning any subject out of curiosity.
+#. [any-topic] A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Icxn6f"
 msgid "Any subject"
@@ -7074,11 +7046,6 @@ msgid "Get updates"
 msgstr "Otrzymuj aktualności"
 
 #: src/components/public/public-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/public/public-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Stopka"
@@ -7208,6 +7175,11 @@ msgstr "Utwórz moją mapę"
 msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Spróbuj ponownie"
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"

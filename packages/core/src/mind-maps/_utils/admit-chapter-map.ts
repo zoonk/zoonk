@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
-import { findHold } from "../../brands/billing/holds";
+import { findBundleHold } from "../../entitlements/_utils/bundle-hold";
 import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
 import { claimBundleInWrite } from "../../entitlements/bundle-claims";
@@ -65,33 +65,6 @@ export async function lockMindMapRows(
 }
 
 /**
- * A chapter has one hold whoever asks for its map, so it pays only for a learner whose own claim the
- * same company took, on a first ask or a retry, and who asks from a goal it still pays for.
- */
-async function findMapHold(
-  transaction: TransactionClient,
-  { chapterId, ledger }: { chapterId: string; ledger: UsageLedger },
-): Promise<string | undefined> {
-  const organizationId = ledger.sponsored?.sponsor.organizationId;
-
-  if (!organizationId) {
-    return undefined;
-  }
-
-  const [claim, hold] = await Promise.all([
-    transaction.query.usageRecords.findFirst({
-      columns: { sponsorOrganizationId: true },
-      where: { kind: "mindMap", targetId: chapterId, userId: ledger.viewer.userId },
-    }),
-    findHold({ db: transaction, id: chapterId, work: "map" }),
-  ]);
-
-  return claim?.sponsorOrganizationId === organizationId && hold?.organizationId === organizationId
-    ? hold.id
-    : undefined;
-}
-
-/**
  * Decides one chapter's map from its locked row, for a tap and for "Create all" alike: a map that's
  * ready or being made by then is returned or joined and claims nothing. Otherwise the map and each
  * lesson it writes first are claimed together, or not at all, and the row is marked running.
@@ -100,10 +73,17 @@ export async function admitChapterMap(
   transaction: TransactionClient,
   {
     chapterId,
+    goalId,
     ledger,
     lessonIds,
     row,
-  }: { chapterId: string; ledger: UsageLedger; lessonIds: readonly string[]; row: MindMapRow },
+  }: {
+    chapterId: string;
+    goalId: string;
+    ledger: UsageLedger;
+    lessonIds: readonly string[];
+    row: MindMapRow;
+  },
 ): Promise<{ admission: ChapterMapAdmission; ledger: UsageLedger }> {
   const current = getMindMapStatus({
     canHaveMap: true,
@@ -151,7 +131,11 @@ export async function admitChapterMap(
       .returning({ id: tables.chapterMindMaps.id }),
   );
 
-  const holdId = await findMapHold(transaction, { chapterId, ledger });
+  const holdId = await findBundleHold(transaction, {
+    claim: { kind: "mindMap", targetId: chapterId },
+    goalId,
+    ledger,
+  });
 
   return { admission: { map: { chapterId, holdId }, status: "claimed" }, ledger: claim.ledger };
 }

@@ -10,8 +10,10 @@ import {
   FileTextIcon,
   FileWarningIcon,
   GraduationCapIcon,
+  HandshakeIcon,
   HomeIcon,
   ImageIcon,
+  LandmarkIcon,
   LayersIcon,
   ListChecksIcon,
   type LucideIcon,
@@ -69,13 +71,17 @@ export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
         queue: "accountDeletions",
         url: "/account-deletions",
       },
+      { icon: LandmarkIcon, label: "Law changes", queue: "lawChanges", url: "/law-changes" },
       { icon: ScaleIcon, label: "Page disputes", queue: "pageDisputes", url: "/page-disputes" },
     ],
     label: "Inbox",
   },
   {
-    items: [{ icon: Building2Icon, label: "Company pages", url: "/companies" }],
-    label: "Companies",
+    items: [
+      { icon: HandshakeIcon, label: "Teams", queue: "teams", url: "/teams" },
+      { icon: Building2Icon, label: "Company pages", url: "/companies" },
+    ],
+    label: "Customers",
   },
   {
     items: [

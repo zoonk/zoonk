@@ -2,6 +2,21 @@ import { type TransactionClient, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { getActiveSubscriptionQuery } from "./active-subscription";
 
+type Plus = "check" | { covered: true; languages: readonly string[] | null } | { grantedAt: Date };
+
+/** What Plus that isn't their own subscription reaches. */
+function toReach(plus: Plus) {
+  if (plus === "check") {
+    return {};
+  }
+
+  if ("grantedAt" in plus) {
+    return { createdAt: { lte: plus.grantedAt } };
+  }
+
+  return plus.languages ? { targetLanguage: { in: [...plus.languages] } } : {};
+}
+
 /**
  * Plus makes every certificate the learner earned one they can show, dated when they earned it,
  * and an issued one stays issued after Plus ends. Every write that can give Plus calls this in its
@@ -11,11 +26,12 @@ import { getActiveSubscriptionQuery } from "./active-subscription";
  * `check` reads the subscription in `tx`. A verified grant, such as a Stripe event, issues even
  * when our copy reads ended, since a cancellation or refund may have ended it since; then it
  * covers only what was earned by `grantedAt`, so a grant delivered again after Plus ended doesn't
- * issue what was earned without it. Guests are never Plus.
+ * issue what was earned without it. `covered` is core's word that a company pays for them now, for
+ * everything or for what's in `languages`. Guests are never Plus.
  */
 export async function issueEarnedCertificates(
   tx: TransactionClient,
-  { now, plus, userId }: { now: Date; plus: "check" | { grantedAt: Date }; userId: string },
+  { now, plus, userId }: { now: Date; plus: Plus; userId: string },
 ): Promise<number> {
   const user = await tx.query.users.findFirst({
     columns: { isAnonymous: true },
@@ -41,11 +57,7 @@ export async function issueEarnedCertificates(
     .update(tables.certificates)
     .set({ issuedAt: now })
     .where(
-      matching.certificates({
-        issuedAt: { isNull: true },
-        userId,
-        ...(plus !== "check" && !active && { createdAt: { lte: plus.grantedAt } }),
-      }),
+      matching.certificates({ issuedAt: { isNull: true }, userId, ...(!active && toReach(plus)) }),
     );
 
   return issued.rowCount ?? 0;

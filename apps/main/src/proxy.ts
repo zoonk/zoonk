@@ -1,4 +1,5 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
+import { dropLocaleCookie } from "@zoonk/learner-web/i18n/drop-locale-cookie";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { MARKDOWN_TYPE, hasMarkdown } from "@zoonk/page-markdown/site";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
@@ -27,15 +28,6 @@ const CATALOG_PATH = new RegExp(
   `^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?b/[^/]+/c/[^/]+(?:/|$)`,
   "u",
 );
-
-/**
- * next-intl's middleware would save the language whenever a page opens in another one; only
- * `rememberLocale` may. It's the only cookie the middleware sets, so its cookie headers go.
- */
-function dropLocaleCookie(response: NextResponse) {
-  response.headers.delete("set-cookie");
-  response.headers.delete("x-middleware-set-cookie");
-}
 
 const PRICING_PATH = new RegExp(`^/(?<locale>${SUPPORTED_LOCALES.join("|")})/pricing/?$`, "u");
 

@@ -1,21 +1,20 @@
 import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import {
+  type CompanyEditor,
+  getCompanyEditor,
+  getOwnerEditor,
+} from "../../companies/get-company-editor";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
-import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  DASHBOARD_CLIENT,
-  getBrandActor,
-  getOwnerActor,
-} from "../_utils/brand-actor";
-import { isInSetup } from "../_utils/setup";
+import { contentFixChangesSchema } from "../../content-fixes/contract";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
-import { findBrandSubscription } from "../sites/subscription";
 import { holdsRole } from "../team/roles";
+import { readLacksPlan } from "./_utils/lacks-plan";
 import { logBrandChange } from "./_utils/log-change";
 import {
   type EditedField,
@@ -24,7 +23,6 @@ import {
   authorScope,
   findChangedSince,
   needsAdmin,
-  needsPlan,
   readChanges,
   readUndo,
   submitChanges,
@@ -49,21 +47,15 @@ type PublishResult =
 
 /** Only a person publishes without a passkey: what an AI proposed, even for them, needs one. */
 async function getPublisher(organizationId?: string) {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   return actor.status === "ready" && actor.clientId !== DASHBOARD_CLIENT
     ? { status: "forbidden" as const }
     : actor;
 }
 
-/** Whether these changes take a plan the company doesn't have. */
-async function lacksPlan({ organizationId }: BrandActor, changes: readonly StoredChange[]) {
-  const inSetup = await isInSetup(organizationId);
-  return needsPlan(changes, { inSetup }) && !(await findBrandSubscription({ organizationId }));
-}
-
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
-async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishResult> {
+async function publishOwn(actor: CompanyEditor, batchId: string): Promise<PublishResult> {
   const scope = authorScope(actor);
 
   const own = {
@@ -88,7 +80,9 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     return { status: "forbidden" };
   }
 
-  if (await lacksPlan(actor, changes)) {
+  const lacksPlan = await readLacksPlan(actor);
+
+  if (lacksPlan(changes)) {
     return { status: "subscriptionNeeded" };
   }
 
@@ -121,7 +115,7 @@ async function publish(
     actor: Awaited<ReturnType<typeof getPublisher>>;
     seen?: readonly SeenField[];
   },
-  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
+  read: (actor: CompanyEditor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<PublishResult> {
   if (actor.status !== "ready") {
     return actor;
@@ -133,13 +127,10 @@ async function publish(
     "status" in submission
       ? submission
       : await submitChanges<Unstored>(actor, submission, async (fixes) => {
+          const lacksPlan = await readLacksPlan(actor);
+
           // Before anything is stored, so a refused edit leaves nothing waiting for its pictures.
-          if (
-            await lacksPlan(
-              actor,
-              fixes.flatMap(({ fix }) => fix.changes),
-            )
-          ) {
+          if (lacksPlan(fixes.flatMap(({ fix }) => fix.changes))) {
             return { status: "subscriptionNeeded" };
           }
 
@@ -196,7 +187,7 @@ export async function publishForOwner({
   input: unknown;
   organizationId: string;
 }): Promise<PublishResult> {
-  const actor = await getOwnerActor(organizationId);
+  const actor = await getOwnerEditor(organizationId);
   return publish({ action: "publish", actor }, (owner) => readChanges(owner, input));
 }
 

@@ -1,7 +1,7 @@
 import { databaseUrl } from "#database-url";
-import { attachDatabasePool } from "@vercel/functions/db-connections";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { type Pool } from "pg";
+import { keepAwakeUntilIdle } from "./keep-awake";
 import { createDatabasePool } from "./pool";
 import { relations } from "./tables/relations";
 import { type Database, withTimeLimit } from "./transaction";
@@ -10,7 +10,7 @@ type Client = { db: Database; pool: Pool };
 
 function createClient(): Client {
   const pool = createDatabasePool(databaseUrl());
-  attachDatabasePool(pool);
+  keepAwakeUntilIdle(pool);
   return { db: withTimeLimit(drizzle({ client: pool, jit: true, relations })), pool };
 }
 

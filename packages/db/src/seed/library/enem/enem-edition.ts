@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { localDay } from "../../_utils/dates";
 
@@ -19,10 +20,6 @@ export type EnemEdition = {
   year: number;
 };
 
-function toIsoDate(date: Date): string {
-  return date.toISOString().slice(0, "yyyy-mm-dd".length);
-}
-
 function nthSundayOfNovember(year: number, nth: number): Date {
   const first = new Date(Date.UTC(year, NOVEMBER, 1));
   const firstSunday = 1 + ((DAYS_PER_WEEK + SUNDAY - first.getUTCDay()) % DAYS_PER_WEEK);
@@ -32,7 +29,7 @@ function nthSundayOfNovember(year: number, nth: number): Date {
 
 function toEdition(year: number): EnemEdition {
   return {
-    examDays: [toIsoDate(nthSundayOfNovember(year, 2)), toIsoDate(nthSundayOfNovember(year, 3))],
+    examDays: [toIsoDay(nthSundayOfNovember(year, 2)), toIsoDay(nthSundayOfNovember(year, 3))],
     registration: { end: `${year}-${REGISTRATION.end}`, start: `${year}-${REGISTRATION.start}` },
     timeZone: EXAM_TIME_ZONE,
     year,

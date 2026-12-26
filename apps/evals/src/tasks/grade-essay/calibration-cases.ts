@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { type WritingRowKind } from "@zoonk/core/exams/essays/writing-contract";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type BlindKeyFile, blindKeyInput } from "./blind-keys";
 import { ENEM_CALIBRATION_MARKS, loadEnemCalibrationCases } from "./cases/enem-calibration";
 import { ELLIPSE_CASES, asapCases } from "./cases/published-scales";
@@ -102,22 +102,20 @@ export function getKeysRevision({ appendedInstructions, keys }: BlindKeyFile, se
   const sourceIds = selection && new Set(listBlindSources(selection).map(({ id }) => id));
   const included = sourceIds ? keys.filter(({ questionId }) => sourceIds.has(questionId)) : keys;
 
-  return createHash("sha256")
-    .update(
-      JSON.stringify({
-        appendedInstructions,
-        keys: included
-          .map(({ data, draw, model, promptRevision, questionId }) => ({
-            data,
-            draw,
-            model,
-            promptRevision,
-            questionId,
-          }))
-          .toSorted((a, b) => a.questionId.localeCompare(b.questionId) || a.draw - b.draw),
-      }),
-    )
-    .digest("hex");
+  return sha256(
+    JSON.stringify({
+      appendedInstructions,
+      keys: included
+        .map(({ data, draw, model, promptRevision, questionId }) => ({
+          data,
+          draw,
+          model,
+          promptRevision,
+          questionId,
+        }))
+        .toSorted((a, b) => a.questionId.localeCompare(b.questionId) || a.draw - b.draw),
+    }),
+  );
 }
 
 function listBlindSources(selection: string) {

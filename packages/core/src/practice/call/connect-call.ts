@@ -1,0 +1,85 @@
+import "server-only";
+import { askForLiveCallDeadline } from "../../live-calls/ask-for-deadline";
+import { connectLiveCall } from "../../live-calls/connect-live-call";
+import { leaveLiveCall } from "../../live-calls/leave-live-call";
+import { type LiveCallRefusal } from "../../live-calls/live-call-contract";
+import {
+  type LiveCallSdpInput,
+  type LiveCallSetup,
+} from "../../live-calls/live-call-setup-contract";
+import {
+  type RedeemLiveCallSdpResult,
+  redeemLiveCallSdp,
+} from "../../live-calls/redeem-live-call-sdp";
+import { type OwnScope } from "../../teams/access/own-db";
+import { type TeamsAnswer } from "../../teams/access/teams-answer";
+import { runOwn } from "../_utils/run-own";
+import { getPracticeCallOwner } from "./call-owner";
+import { readCallPerson } from "./open-call";
+
+type Call = { company: string; runId: string };
+
+/** What the call takes comes from the practice's own money, so nobody's plan is asked. */
+function toViewer({ userId }: OwnScope) {
+  return { isGuest: false, tier: "free", userId } as const;
+}
+
+function findPerson({ company, runId }: Call): Promise<TeamsAnswer<OwnScope>> {
+  return runOwn({ capability: readCallPerson, company, sent: { runId } });
+}
+
+export type ConnectedPracticeCall =
+  | Exclude<LiveCallRefusal, { status: "retryable" }>
+  | { status: "failed" }
+  | { setup: Omit<LiveCallSetup, "sessionUrl">; status: "ready" };
+
+export async function connectPracticeCall({
+  takeover,
+  ...call
+}: Call & { takeover: boolean }): Promise<ConnectedPracticeCall> {
+  const person = await findPerson(call);
+
+  if (person.status !== "ready") {
+    return { status: "notFound" };
+  }
+
+  const connected = await connectLiveCall({
+    owner: getPracticeCallOwner(call.runId, person.data),
+    scheduleDeadline: askForLiveCallDeadline,
+    takeover,
+    viewer: toViewer(person.data),
+  });
+
+  return connected.status === "retryable" ? { status: "failed" } : connected;
+}
+
+export async function redeemPracticeCallSdp({
+  connectionId,
+  input,
+  ...call
+}: Call & { connectionId: string; input: LiveCallSdpInput }): Promise<RedeemLiveCallSdpResult> {
+  const person = await findPerson(call);
+
+  if (person.status !== "ready") {
+    return { status: "notFound" };
+  }
+
+  return redeemLiveCallSdp({
+    connectionId,
+    // The call so far is what our server saved, never what a browser says it was.
+    input: { sdp: input.sdp },
+    owner: getPracticeCallOwner(call.runId, person.data),
+    viewer: toViewer(person.data),
+  });
+}
+
+export async function leavePracticeCall({
+  connectionId,
+  ...call
+}: Call & { connectionId: string }): Promise<{ status: "ended" | "notFound" }> {
+  const person = await findPerson(call);
+
+  return person.status === "ready"
+    ? leaveLiveCall({ connectionId, ownerId: call.runId, userId: person.data.userId })
+    : { status: "notFound" };
+}

@@ -38,7 +38,7 @@ import {
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { CUSTOMER_TEXT_KEY, CUSTOMER_TEXT_NOTICE } from "./_utils/customer-text";
 import { type BrandCapability } from "./define-capability";
-import { BRAND_CAPABILITIES } from "./registry";
+import { listCapabilities } from "./registry";
 import { runBrandCapability } from "./run-capability";
 
 vi.mock("@zoonk/ai/tasks/brands/check-brand-address", () => ({
@@ -108,6 +108,9 @@ async function scene(): Promise<Scene> {
 function renameCourse({ courseId }: Pick<CompanyWorld, "courseId">, title = "Get paid sooner") {
   return { fixes: [{ changes: [{ id: courseId, model: "Course", set: { title } }] }] };
 }
+
+/** A team's own have a test of theirs. */
+const BRAND_CAPABILITIES = listCapabilities("brands");
 
 const NOTHING = () => ({});
 

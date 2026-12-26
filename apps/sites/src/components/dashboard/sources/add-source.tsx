@@ -100,13 +100,7 @@ function ChooseUse({ material, onClear }: { material: Material; onClear: () => v
       />
       <BottomBar>
         <BottomBarActions>
-          <EnterButton
-            busy={pending}
-            className="w-full lg:w-auto"
-            disabled={!use}
-            onClick={() => use && add(material, use)}
-            size="lg"
-          >
+          <EnterButton busy={pending} disabled={!use} onClick={() => use && add(material, use)}>
             {t("Add source")}
           </EnterButton>
         </BottomBarActions>
@@ -131,7 +125,9 @@ export function AddSource({ isOwner, subscribed }: { isOwner: boolean; subscribe
       <div className="flex flex-col items-start gap-2 *:first:self-stretch">
         <AddressField
           action={t({
-            description: "Reads a company's other website, to find what its page doesn't have yet.",
+            description:
+              "[our-reading] Reads a company's other website, to find what its page doesn't have yet.",
+            id: "readWebsite",
             message: "Read it",
           })}
           busy={pending}

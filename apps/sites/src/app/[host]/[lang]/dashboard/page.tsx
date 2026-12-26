@@ -25,7 +25,7 @@ import { Suspense } from "react";
 function HomeFrame(
   props: Pick<React.ComponentProps<typeof DashboardRootPage>, "children" | "title">,
 ) {
-  return <DashboardRootPage className="gap-12" {...props} />;
+  return <DashboardRootPage {...props} />;
 }
 
 async function HomeContent() {

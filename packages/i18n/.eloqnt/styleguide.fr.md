@@ -37,6 +37,8 @@
 - “match” (pairs, in Match pairs): “associer”, not “trouver”
 - “Keep Plus” (turns a stopped renewal back on): “Garder Plus”
 - “Zoonk for Brands” (our service for companies): “Zoonk pour les entreprises”; beside the logo, “for brands”: “pour les entreprises”
+- “Zoonk for Teams” (employee training for companies): “Zoonk pour les équipes”; beside the logo, “for teams”: “pour les équipes”
+- “give” (a course or a practice, to people at work): “attribuer”, never “donner un cours”, which is teaching one
 - “followers” (of a company): “te suivent”, never “abonnés”, who are paying subscribers
 - “claim” (a company's page, by proving the website is theirs): “revendiquer”; “take down” (a page): “retirer”
 - “owner” / “admin” (of a company's page): “propriétaire” / “administrateur”

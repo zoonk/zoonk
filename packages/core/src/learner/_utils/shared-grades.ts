@@ -4,7 +4,7 @@ import {
   type GradeTypedAnswerParams,
   type TypedAnswerGrade,
 } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { type TransactionClient, db, eq, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { readSharedGrade } from "../shared-grade-schema";
 import { type AnsweredQuestion } from "./model-grading";
@@ -64,6 +64,21 @@ export async function findSharedGrade({
   return row ? readSharedGrade(row.grade) : null;
 }
 
+/** What people type at the company they work for stays there, whoever asked for the grade. */
+async function isWorkplaces(tx: TransactionClient, question: AnsweredQuestion): Promise<boolean> {
+  const organization = { kind: "teams" } as const;
+
+  const count =
+    "itemId" in question
+      ? await tx.$count(tables.items, matching.items({ id: question.itemId, organization }))
+      : await tx.$count(
+          tables.steps,
+          matching.steps({ id: question.stepId, lesson: { organization } }),
+        );
+
+  return count > 0;
+}
+
 /** Holds the question until its grade is saved. One replayed from a notebook may be deleted by now. */
 async function holdsQuestion(tx: TransactionClient, question: AnsweredQuestion): Promise<boolean> {
   const rows =
@@ -82,23 +97,31 @@ async function holdsQuestion(tx: TransactionClient, question: AnsweredQuestion):
   return rows.length > 0;
 }
 
+type AskedGrade = { analytics: GradeTypedAnswerParams["analytics"]; grading: TypedGrading };
+
+async function askModel({ analytics, grading }: AskedGrade) {
+  const { gradeTypedAnswer } = await import("@zoonk/ai/tasks/grading/grade-typed-answer");
+  return gradeTypedAnswer({ ...grading, analytics });
+}
+
+/** Calls the model and keeps nothing, for words that aren't ours to keep. */
+export async function gradeForOne(asked: AskedGrade): Promise<TypedAnswerGrade> {
+  const { data } = await askModel(asked);
+  return data;
+}
+
 /** Calls the model, once the caller has claimed it, and keeps its grade for whoever types the same. */
 export async function gradeForEveryone({
-  analytics,
-  grading,
   question,
-}: {
-  analytics: GradeTypedAnswerParams["analytics"];
-  grading: TypedGrading;
-  question: AnsweredQuestion;
-}): Promise<TypedAnswerGrade> {
-  const { gradeTypedAnswer } = await import("@zoonk/ai/tasks/grading/grade-typed-answer");
-  const { data, provenance } = await gradeTypedAnswer({ ...grading, analytics });
+  ...asked
+}: AskedGrade & { question: AnsweredQuestion }): Promise<TypedAnswerGrade> {
+  const { grading } = asked;
+  const { data, provenance } = await askModel(asked);
   const answer = toSharedAnswer(grading);
 
   if (provenance && answer) {
     await db.transaction(async (tx) => {
-      if (await holdsQuestion(tx, question)) {
+      if ((await holdsQuestion(tx, question)) && !(await isWorkplaces(tx, question))) {
         await tx
           .insert(tables.sharedGrades)
           .values({

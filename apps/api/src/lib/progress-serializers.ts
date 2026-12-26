@@ -13,13 +13,8 @@ import {
   type PatternVerdict,
   patternPercent,
 } from "@zoonk/core/progress/score-performance";
-import { getContributionCalendarDateKey } from "@zoonk/utils/contribution-calendar";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DAYPART_KEYS, WEEKDAY_KEYS } from "./openapi/schemas/current-user-progress";
-
-/** Never an instant, which a native client could shift into the day before or after. */
-export function serializeLogicalDate(date: Date): string {
-  return getContributionCalendarDateKey(date);
-}
 
 function serializeWeekday(dayOfWeek: number) {
   return WEEKDAY_KEYS.at(dayOfWeek) ?? WEEKDAY_KEYS[0];
@@ -99,16 +94,13 @@ export function serializeCurrentUserProgress(progress: CurrentUserProgress) {
 }
 
 export function serializeLearningActivity(activity: LearningActivityData) {
-  return {
-    ...activity,
-    days: activity.days.map((day) => ({ ...day, date: serializeLogicalDate(day.date) })),
-  };
+  return { ...activity, days: activity.days.map((day) => ({ ...day, date: toIsoDay(day.date) })) };
 }
 
 export function serializeEnergy(energy: EnergyData) {
   return {
     ...energy,
-    days: energy.days.map((day) => ({ date: serializeLogicalDate(day.date), energy: day.energy })),
+    days: energy.days.map((day) => ({ date: toIsoDay(day.date), energy: day.energy })),
   };
 }
 
@@ -118,14 +110,14 @@ export function serializeScore(score: ScoreHistoryResource) {
     correctAnswers: score.correctAnswers,
     dataPoints: score.dataPoints.map((point) => ({
       correctAnswers: point.correctAnswers,
-      date: serializeLogicalDate(point.date),
+      date: toIsoDay(point.date),
       incorrectAnswers: point.incorrectAnswers,
       score: point.score,
       totalAnswers: point.totalAnswers,
     })),
     incorrectAnswers: score.incorrectAnswers,
-    periodEnd: serializeLogicalDate(score.periodEnd),
-    periodStart: serializeLogicalDate(score.periodStart),
+    periodEnd: toIsoDay(score.periodEnd),
+    periodStart: toIsoDay(score.periodStart),
     score: score.score,
     totalAnswers: score.totalAnswers,
   };

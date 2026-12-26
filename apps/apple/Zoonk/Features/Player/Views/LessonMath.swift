@@ -827,7 +827,7 @@ enum LessonMath {
       String(
         localized: "from \(lower) to \(upper)", table: "Player",
         comment:
-          "Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\"."
+          "[math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\"."
       )
     }
 

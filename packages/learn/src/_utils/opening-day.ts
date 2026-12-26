@@ -1,4 +1,4 @@
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
 /** When something opens again: already `open`, today, tomorrow, or a later day as its ISO date. */
@@ -26,13 +26,13 @@ export function toOpeningDay({
 
   const today = getDateInTimeZone({ date: now, timeZone });
   const day = getDateInTimeZone({ date: opens, timeZone });
-  const daysAway = Math.round((day.getTime() - today.getTime()) / MS_PER_DAY);
+  const daysAway = daysBetween(today, day);
 
   if (daysAway <= 0) {
     return "today";
   }
 
-  return daysAway === 1 ? "tomorrow" : day.toISOString().slice(0, "YYYY-MM-DD".length);
+  return daysAway === 1 ? "tomorrow" : toIsoDay(day);
 }
 
 /**

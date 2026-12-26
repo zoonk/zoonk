@@ -57,11 +57,13 @@ internal data class PlanDate(
 internal fun PlusCard(
     state: PlusState,
     date: PlanDate?,
+    paidBy: String? = null,
 ) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             NameRow(state)
             date?.let { PlanDateReadout(it) }
+            paidBy?.let { PaidByNote(it) }
         }
     }
 }

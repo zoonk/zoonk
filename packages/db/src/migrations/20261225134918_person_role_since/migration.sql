@@ -1,0 +1,1 @@
+ALTER TABLE "teams_people" ADD COLUMN "role_since" date;

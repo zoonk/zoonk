@@ -47,6 +47,13 @@ export const allowanceResponseSchema = z
     activeGoals: z
       .object({ limit: limitSchema, used: z.int() })
       .meta({ description: "Active goals and the plan's cap, or null for none" }),
+    coveredBy: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "Name of the company that pays for anything this person learns on their own; null when none does, or when they have a Plus subscription of their own",
+      }),
     examPrep: z
       .object({
         includesMockExams: z.boolean().meta({ description: "Whether mock exams are included" }),

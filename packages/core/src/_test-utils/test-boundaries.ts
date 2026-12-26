@@ -18,7 +18,7 @@ export const nextCache = {
 // with `runDeferredWork` from `deferred-work.ts`.
 export const nextServer = { after: vi.fn() };
 
-export const nextHeaders = { cookies: vi.fn(), headers: vi.fn() };
+export const nextHeaders = { cookies: vi.fn(async () => new Map()), headers: vi.fn() };
 
 const getSession = vi.fn();
 export const session = { getLearnerSession: getSession, getMemberSession: vi.fn(), getSession };
@@ -118,19 +118,6 @@ export const boundaries = {
   "@zoonk/ai/tasks/language/exam-speaking-card": { generateExamSpeakingCard: vi.fn() },
   "@zoonk/ai/tasks/language/exam-speaking-photo": { drawExamSpeakingPhoto: vi.fn() },
   "@zoonk/ai/tasks/language/explain-spoken-answer": { explainSpokenAnswer: vi.fn() },
-  "@zoonk/ai/tasks/language/gemini-live/gemini-live-session": {
-    closeGeminiLiveSession: vi.fn(),
-    connectGeminiLiveSession: vi.fn(),
-    createGeminiLiveSession: vi.fn(),
-    isGeminiLiveAvailable: vi.fn(),
-  },
-  "@zoonk/ai/tasks/language/gpt-live/gpt-live-session": {
-    createGptLiveSession: vi.fn(),
-    hangUpGptLiveSession: vi.fn(),
-    isGptLiveAvailable: vi.fn(),
-    isGptLiveSessionOn: vi.fn(),
-    recordGptLiveUsage: vi.fn(),
-  },
   "@zoonk/ai/tasks/language/language-lesson": {
     generateLanguageLesson: vi.fn(),
     generateLanguageLessonActivities: vi.fn(),
@@ -147,6 +134,19 @@ export const boundaries = {
   "@zoonk/ai/tasks/lesson-writer/lesson-fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-writer": { writeLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/listening/write-listening-set": { writeListeningSet: vi.fn() },
+  "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session": {
+    closeGeminiLiveSession: vi.fn(),
+    connectGeminiLiveSession: vi.fn(),
+    createGeminiLiveSession: vi.fn(),
+    isGeminiLiveAvailable: vi.fn(),
+  },
+  "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session": {
+    createGptLiveSession: vi.fn(),
+    hangUpGptLiveSession: vi.fn(),
+    isGptLiveAvailable: vi.fn(),
+    isGptLiveSessionOn: vi.fn(),
+    recordGptLiveUsage: vi.fn(),
+  },
   "@zoonk/ai/tasks/material/answer-from-material": { answerFromMaterial: vi.fn() },
   "@zoonk/ai/tasks/material/cite-material": { citeMaterial: vi.fn() },
   "@zoonk/ai/tasks/memory/memory-extraction": { extractMemoryFacts: vi.fn() },
@@ -164,6 +164,13 @@ export const boundaries = {
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },
   "@zoonk/ai/tasks/quality/lesson-quality-check": { checkLessonQuality: vi.fn() },
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
+  "@zoonk/ai/tasks/teams/ask-about-course": { askAboutCourse: vi.fn() },
+  "@zoonk/ai/tasks/teams/place-document-points": { placeDocumentPoints: vi.fn() },
+  "@zoonk/ai/tasks/teams/read-certificate-photo": { readCertificatePhoto: vi.fn() },
+  "@zoonk/ai/tasks/teams/read-document-points": { readDocumentPoints: vi.fn() },
+  "@zoonk/ai/tasks/teams/sort-team-need": { sortTeamNeed: vi.fn() },
+  "@zoonk/ai/tasks/teams/translate-company-words": { translateCompanyWords: vi.fn() },
+  "@zoonk/ai/tasks/teams/translate-course-outline": { translateCourseOutline: vi.fn() },
   "@zoonk/ai/tasks/variants/example-lines": { generateExampleLines: vi.fn() },
   "@zoonk/mailer": { sendEmail: vi.fn() },
   "@zoonk/utils/logger": { logInfo: vi.fn(), logWarning: vi.fn() },
@@ -192,14 +199,14 @@ export async function resetBoundaries(): Promise<void> {
     }
   });
 
-  const liveCall = boundaries["@zoonk/ai/tasks/language/gemini-live/gemini-live-session"];
+  const liveCall = boundaries["@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session"];
   liveCall.isGeminiLiveAvailable.mockReturnValue(true);
 
   liveCall.closeGeminiLiveSession.mockResolvedValue("ended");
   liveCall.connectGeminiLiveSession.mockResolvedValue("test-answer");
   liveCall.createGeminiLiveSession.mockImplementation(async () => `session-${crypto.randomUUID()}`);
 
-  const gptLive = boundaries["@zoonk/ai/tasks/language/gpt-live/gpt-live-session"];
+  const gptLive = boundaries["@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session"];
   gptLive.isGptLiveAvailable.mockReturnValue(true);
 
   gptLive.createGptLiveSession.mockImplementation(async () => ({

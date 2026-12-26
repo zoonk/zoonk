@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import {
   type Filter,
   type SpokenTakeSurface,
@@ -10,6 +9,7 @@ import {
 } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { type JsonObject } from "@zoonk/utils/json";
+import { sha256 } from "@zoonk/utils/sha256";
 import { normalizeContentType } from "@zoonk/utils/upload";
 import { after } from "next/server";
 import { z } from "zod";
@@ -26,7 +26,7 @@ export const HELD_TAKE_GONE = "heldTakeGone";
 export const DISPUTED_REVIEW_GRADE = { status: "disputed" } as const;
 
 export function hashSpokenAudio(audio: SpokenAudio): string {
-  return createHash("sha256").update(audio.bytes).digest("hex");
+  return sha256(audio.bytes);
 }
 
 /**

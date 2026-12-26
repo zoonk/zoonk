@@ -12,6 +12,7 @@ import com.zoonk.android.ui.components.LimitWords
 import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.paused
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 
@@ -269,7 +270,8 @@ fun usedSentence(
     limit: Limit.Reached,
 ): String {
     val line = comesBackLine(limit)
-    return if (limitLifted(limit) && line != null) line else gateSentence(stringResource(title), line)
+    val said = stringResource(if (limit.paused) R.string.limit_paused else title)
+    return if (limitLifted(limit) && line != null) line else gateSentence(said, line)
 }
 
 @Composable

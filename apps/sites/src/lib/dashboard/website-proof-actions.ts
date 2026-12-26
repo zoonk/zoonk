@@ -2,10 +2,10 @@
 
 import { claimSchema } from "@/lib/claim-fields";
 import { beginWebsiteProof, finishWebsiteProof } from "@zoonk/core/brands/websites/prove-website";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { showChange } from "./show-change";
 
 const MAX_FIELD = 320;
 

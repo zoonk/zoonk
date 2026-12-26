@@ -2,6 +2,7 @@ import { isUnusableOutput } from "@zoonk/ai/unusable-output";
 import { type CheckedPage } from "@zoonk/core/brands/documents/propose-rewrites";
 import { chunk } from "@zoonk/utils/chunk";
 import pLimit, { type LimitFunction } from "p-limit";
+import { rereadTeamCourses } from "../../teams/reread-team-courses";
 import {
   findLessonsToRewriteStep,
   listChangedPagesStep,
@@ -62,9 +63,17 @@ export async function checkChangedPages({
   documentId: string;
   workflowRunId: string;
 }): Promise<void> {
+  const sourceIds = await listChangedPagesStep(documentId);
+
+  if (
+    sourceIds.length === 0 ||
+    (await rereadTeamCourses({ documentId, sourceIds, workflowRunId }))
+  ) {
+    return;
+  }
+
   const limit = pLimit(PAGES_AT_ONCE);
   const limitChecks = pLimit(CHECKS_AT_ONCE);
-  const sourceIds = await listChangedPagesStep(documentId);
 
   const checked = await Promise.all(
     sourceIds.map((sourceId) => limit(checkPage, { limitChecks, sourceId, workflowRunId })),

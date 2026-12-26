@@ -10,13 +10,13 @@
  *   --import ../../scripts/dev/register-core-imports.mts scripts/draw-marketing-mind-maps.ts [locale | locale-id ...]
  */
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { checkMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-check";
 import { generateMindMapImage } from "@zoonk/ai/tasks/mind-maps/mind-map-image";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
 import { finishMindMapPicture } from "@zoonk/core/mind-maps/mind-map-picture";
+import { sha256 } from "@zoonk/utils/sha256";
 
 const MAIN = path.resolve(process.cwd(), "../main");
 const OUTLINES = path.join(MAIN, "src/lib/public/examples/mind-maps/outlines.json");
@@ -67,7 +67,7 @@ async function draw({
       picture = {
         height: SIDE,
         url: `/${PUBLIC_FOLDER}/${name}`,
-        version: createHash("sha256").update(finished).digest("hex").slice(0, VERSION_LENGTH),
+        version: sha256(finished).slice(0, VERSION_LENGTH),
         width: SIDE,
       };
 

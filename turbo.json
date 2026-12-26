@@ -22,6 +22,7 @@
       "MAILBOX_URL",
       "MAIN_APP_URL",
       "SITES_APP_URL",
+      "TEAMS_APP_URL",
       "NEXT_PUBLIC_API_URL",
       "OPENAI_API_KEY",
       "OPENAI_APPS_CHALLENGE",

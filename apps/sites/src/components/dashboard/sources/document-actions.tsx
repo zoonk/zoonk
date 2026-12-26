@@ -3,10 +3,13 @@
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { readDocumentAgainAction } from "@/lib/dashboard/document-actions";
 import { type DocumentSummary } from "@zoonk/core/brands/documents/list-brand-documents";
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
 import { RotateCwIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
@@ -14,7 +17,6 @@ import { useState, useTransition } from "react";
 import { ConfirmDialog } from "../confirm-dialog";
 import { usePublish } from "../use-publish";
 import { sendDocument } from "./send-document";
-import { ACCEPTED, useReadableFiles } from "./use-readable-files";
 import { useRefusalWords } from "./use-refusal-words";
 
 /** An address is read again; a file is sent again. Both change its pages and check its lessons. */
@@ -22,7 +24,7 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
   const t = useExtracted();
   const [pending, startTransition] = useTransition();
   const refusalWords = useRefusalWords();
-  const readFiles = useReadableFiles();
+  const takeReadable = useReadableFiles();
 
   function readAgain() {
     startTransition(async () => {
@@ -34,16 +36,20 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
     });
   }
 
-  function replace(file: File | undefined) {
-    const [material] = readFiles(file ? [file] : []);
+  function replace(picked: readonly File[]) {
+    const [file] = takeReadable(picked);
 
-    if (!material) {
+    if (!file) {
       return;
     }
 
     startTransition(async () => {
       const { data } = await safeAsync(() =>
-        sendDocument({ documentId: document.id, material, use: document.use }),
+        sendDocument({
+          documentId: document.id,
+          material: { file, kind: "file" },
+          use: document.use,
+        }),
       );
 
       if (data?.status !== "added") {
@@ -54,12 +60,9 @@ function UpdateDocument({ document }: { document: DocumentSummary }) {
 
   return document.origin === "upload" ? (
     <FileButton
-      accept={ACCEPTED}
+      accept={SOURCE_UPLOAD_ACCEPT}
       disabled={pending || document.reading}
-      onChange={(event) => {
-        replace(event.target.files?.[0]);
-        event.target.value = "";
-      }}
+      onChange={(event) => replace(takeFiles(event.target))}
       size="bar"
     >
       {t({ description: "Puts a newer file in the place of this one.", message: "Replace" })}

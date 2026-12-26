@@ -184,6 +184,7 @@ private fun Account(
     val account by app.subscriptions.account.collectShown()
     val purchase by app.subscriptions.purchase.collectAsStateWithLifecycle()
     val website by app.subscriptions.websiteSubscription.collectShown()
+    val allowance by app.subscriptions.allowance.collectShown()
     val scope = rememberCoroutineScope()
     when (val state = account) {
         is LoadState.Loaded -> {
@@ -194,12 +195,47 @@ private fun Account(
                 navigator = navigator,
                 plusChange = plusChange,
                 onRetryWebsite = { scope.launch { app.subscriptions.websiteSubscription.refresh() } },
-                offer = { Offer(app, navigator, PlanViewer.Free) },
+                offer = {
+                    CoveredOr(allowance, onRetry = { scope.launch { app.subscriptions.allowance.refresh() } }) {
+                        Offer(app, navigator, PlanViewer.Free)
+                    }
+                },
             )
         }
 
         is LoadState.Failed -> {
             PageColumn { LoadFailedMessage(onRetry = { scope.launch { app.subscriptions.account.refresh() } }) }
+        }
+
+        LoadState.Idle, LoadState.Loading, LoadState.Empty -> {
+            PageLoading()
+        }
+    }
+}
+
+/** Main's `CoveredPlan` for somebody whose company pays for Plus, who has nothing to buy, change or cancel; else [offer]. */
+@Composable
+internal fun CoveredOr(
+    allowance: LoadState<AllowanceResponse>,
+    onRetry: () -> Unit,
+    offer: @Composable () -> Unit,
+) {
+    when (allowance) {
+        is LoadState.Loaded -> {
+            val company = allowance.value.coveredBy
+            if (company == null) {
+                offer()
+            } else {
+                PageColumn {
+                    PlusCard(PlusState.Active, date = null, paidBy = company)
+                    Column(Modifier.bleed(LIST_ITEM_INSET)) { PlusIncludedRow() }
+                }
+            }
+        }
+
+        // What they'd buy may be theirs already.
+        is LoadState.Failed -> {
+            PageColumn { LoadFailedMessage(onRetry = onRetry) }
         }
 
         LoadState.Idle, LoadState.Loading, LoadState.Empty -> {
@@ -452,6 +488,7 @@ private fun Offer(
             app.subscriptions.allowance
                 .collectShown()
                 .value
+                .takeIf { it.value?.tier == AllowanceResponse.Tier.FREE }
         } else {
             null
         }

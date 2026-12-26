@@ -50,7 +50,7 @@ const nextConfig: NextConfig = {
 };
 
 const withNextIntl = createNextIntlPlugin(
-  getNextIntlOptions(["./messages", "../../packages/brand-prices/messages"]),
+  getNextIntlOptions(["./messages", "../../packages/company-prices/messages"]),
 );
 
 const withMDX = createMDX();

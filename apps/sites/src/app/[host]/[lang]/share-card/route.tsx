@@ -11,16 +11,21 @@ import {
 import { toInitials } from "@zoonk/ui/components/company-mark";
 import { getCompanyInk } from "@zoonk/ui/lib/company-ink";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { ImageResponse } from "next/og";
 import { type NextRequest } from "next/server";
 
-const SIZE = { height: 630, width: 1200 };
 const INK = "#111113";
 const MUTED = "#6b6b70";
 
 const PADDING = 80;
 /** What the mark above and the address below leave, with room around it. */
-const TITLE = { height: 312, largest: 84, lineHeight: 1.1, width: SIZE.width - PADDING * 2 };
+const TITLE = {
+  height: 312,
+  largest: 84,
+  lineHeight: 1.1,
+  width: SHARE_CARD_SIZE.width - PADDING * 2,
+};
 
 const EDGE = "1px solid rgba(0, 0, 0, 0.1)";
 const MARK = { borderRadius: 16, height: 72, width: 72 };
@@ -108,6 +113,6 @@ export async function GET(
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 32 }}>{site.canonicalHost}</div>
     </div>,
-    SIZE,
+    SHARE_CARD_SIZE,
   );
 }

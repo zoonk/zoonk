@@ -2,6 +2,7 @@
 
 import { MAX_COURSE_WORDS } from "@zoonk/core/brands/problems/brand-request-contract";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { COMPANY_BOX_CLASSES, CompanyBoxButton } from "@zoonk/learn/company/problem-box";
 import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
@@ -15,7 +16,6 @@ import { LockIcon, PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startTransition, useState } from "react";
 import { PickMaterial } from "../sources/pick-material";
-import { useReadableFiles } from "../sources/use-readable-files";
 import { useCourseMaterial } from "./use-course-material";
 import { useWriteCourse } from "./use-write-course";
 
@@ -64,7 +64,9 @@ export function CourseBox() {
             />
           )
         }
-        onDropFiles={(files) => material.add(readFiles(files))}
+        onDropFiles={(files) =>
+          material.add(readFiles(files).map((file) => ({ file, kind: "file" })))
+        }
         readOnly={starting}
       >
         <div className="flex min-w-0 flex-wrap items-center gap-1">

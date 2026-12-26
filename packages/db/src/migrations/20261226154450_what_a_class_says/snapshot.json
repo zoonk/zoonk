@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c93bd37d-2986-4559-9bd2-30b93cdf8947",
+  "prevIds": ["71b246b9-653b-4ae0-8f51-a00173df26e9", "a43acc90-696a-4ac7-a1e4-8124e0aadf5c"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_proofs", "job_title"],
+      "writes": [
+        "s|col|public.teams_proofs.job_title",
+        "n|col|public.teams_proofs.job_title",
+        "e|col|public.teams_proofs.job_title"
+      ],
+      "reads": ["n|tbl|public.teams_proofs", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_proofs", "taught_qualification"],
+      "writes": [
+        "s|col|public.teams_proofs.taught_qualification",
+        "n|col|public.teams_proofs.taught_qualification",
+        "e|col|public.teams_proofs.taught_qualification"
+      ],
+      "reads": ["n|tbl|public.teams_proofs", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_works", "job_title"],
+      "writes": [
+        "s|col|public.teams_works.job_title",
+        "n|col|public.teams_works.job_title",
+        "e|col|public.teams_works.job_title"
+      ],
+      "reads": ["n|tbl|public.teams_works", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_works", "taught_qualification"],
+      "writes": [
+        "s|col|public.teams_works.taught_qualification",
+        "n|col|public.teams_works.taught_qualification",
+        "e|col|public.teams_works.taught_qualification"
+      ],
+      "reads": ["n|tbl|public.teams_works", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_proofs",
+        "name": "job_title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_proofs",
+        "name": "taught_qualification",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_works",
+        "name": "job_title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_works",
+        "name": "taught_qualification",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

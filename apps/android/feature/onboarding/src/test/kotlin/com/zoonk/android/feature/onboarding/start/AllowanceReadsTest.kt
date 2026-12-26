@@ -99,6 +99,6 @@ class AllowanceReadsTest {
         const val MATERIAL = "/onboarding/material"
         const val ALLOWANCE = "/me/allowance"
         const val ALLOWANCE_BODY =
-            """{"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,"resets":{"day":"2026-10-29T00:00:00Z"},"items":[]}"""
+            """{"tier":"free","activeGoals":{"limit":1,"used":0},"coveredBy":null,"examPrep":{"includesMockExams":false},"generatedLessons":null,"resets":{"day":"2026-10-29T00:00:00Z"},"items":[]}"""
     }
 }

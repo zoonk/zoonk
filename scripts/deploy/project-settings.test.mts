@@ -16,6 +16,7 @@ const EVERYTHING = [
   "GOOGLE_GENERATIVE_AI_API_KEY",
   "MAILER_API_KEY",
   "NEXT_PUBLIC_SENTRY_DSN",
+  "OPENAI_API_KEY",
   "PRIVATE_BLOB_STORE_ID",
   "SENTRY_AUTH_TOKEN",
   "STRIPE_SECRET_KEY",
@@ -109,6 +110,7 @@ describe(checkProjectSettings, () => {
           "STRIPE_SECRET_KEY",
           "sites.zoonk.app",
         ],
+        "teams-project": ["BRAND_AI_PRICE"],
       },
     });
 
@@ -117,6 +119,7 @@ describe(checkProjectSettings, () => {
         "Nothing was deployed: these Vercel projects lack what production needs.",
         "zoonk-brands: BRAND_PAGES_SECRET",
         "zoonk-sites: the domain sites.zoonk.app, BETTER_AUTH_SECRET, BLOB_STORE_ID",
+        "zoonk-teams: BRAND_AI_PRICE",
       ].join("\n"),
     );
   });

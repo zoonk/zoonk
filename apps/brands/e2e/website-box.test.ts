@@ -1,4 +1,5 @@
 import { type Page, test as base, expect } from "@playwright/test";
+import { COUNTED_VISITS, expectVisitCounted } from "@zoonk/e2e/counted-visits";
 import { centerOf, expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { FAKE_API_URL } from "./fake-api-url";
 
@@ -135,3 +136,10 @@ test("a picked language stays on the next page, whatever the browser speaks", as
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
+
+for (const { country, isCounted } of COUNTED_VISITS) {
+  test(`a visit from ${country} is ${isCounted ? "" : "not "}counted before anybody is asked`, ({
+    baseURL,
+    browser,
+  }) => expectVisitCounted({ baseURL, browser, country, isCounted }));
+}

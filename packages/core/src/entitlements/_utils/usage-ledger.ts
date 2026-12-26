@@ -17,6 +17,8 @@ export type PricedClaim = BundleClaim & { costMicros: number; existing: boolean 
  */
 export type UsageLedger = {
   claimed: ReadonlySet<string>;
+  /** What the company the learner works for already paid for them, when it would pay for these claims. */
+  covered?: { organizationId: string; totals: UsageTotals };
   prepared: ReadonlyMap<string, Date>;
   now: Date;
   /** The company that would pay for these claims, with what it already paid for this learner. */

@@ -286,7 +286,7 @@ extension HelpLimit {
     case .limitReached(_, .guest), .usedUp(.guest, _):
       LimitWords(title: Self.guestTitle(kind))
     case .usedUp where kind == .lessons && isOpen(at: now):
-      Self.freeLessonReady
+      isPaused ? Self.lessonsBack : Self.freeLessonReady
     case .usedUp where kind == .callTime && isOpen(at: now):
       LimitWords(title: Self.callTimeBack, line: Self.tryAgainNow)
     // Once the day has come nothing ran out, so no title says it did.
@@ -294,7 +294,7 @@ extension HelpLimit {
       LimitWords(line: Self.tryAgainNow)
     case .usedUp(_, let availableAt):
       LimitWords(
-        title: Self.usedUpTitle(kind),
+        title: isPaused ? Self.pausedTitle(kind) : Self.usedUpTitle(kind),
         line: availableAt.flatMap {
           Self.moreOn(
             Self.openingDay($0, now: now, calendar: calendar),
@@ -370,7 +370,7 @@ extension HelpLimit {
 
   func rowLabel(_ kind: Kind?) -> LocalizedStringResource? {
     switch kind {
-    case .lessons where isMonthly:
+    case .lessons where isMonthly && !isPaused:
       LocalizedStringResource(
         "Free lessons", table: "Subscriptions",
         comment:
@@ -443,6 +443,15 @@ extension HelpLimit {
 
   static let freeLessonReady = LimitWords(
     title: LocalizedStringResource("Your next free lesson is ready", table: "Subscriptions"))
+
+  private static let lessonsBack = LimitWords(
+    title: LocalizedStringResource("New lessons are back", table: "Subscriptions"))
+
+  private static func pausedTitle(_ kind: Kind?) -> LocalizedStringResource {
+    kind == .lessons
+      ? LocalizedStringResource("New lessons are paused for now", table: "Subscriptions")
+      : LocalizedStringResource("This is paused for now", table: "Subscriptions")
+  }
 
   private static let callTimeBack = LocalizedStringResource(
     "Your call time is back", table: "Subscriptions",

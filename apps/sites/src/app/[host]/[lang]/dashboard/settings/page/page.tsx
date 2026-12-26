@@ -1,9 +1,9 @@
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { PageForm } from "@/components/dashboard/your-page/page-form";
 import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { getBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";

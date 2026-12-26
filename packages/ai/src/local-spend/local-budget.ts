@@ -1,3 +1,4 @@
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 // No package imports: `pnpm ai:spend` and `exam:reread` load this file by path in plain Node.
 
 /**
@@ -24,13 +25,8 @@ export type SpendRow = { label: string; requests: number; usd: number };
 
 type ReportGroup = "day" | "model" | "tag";
 
-/** The report's days are UTC, so a day and a month here are UTC too. */
-function utcDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
 function utcMonthStart(now: Date): string {
-  return utcDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
+  return toIsoDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
 }
 
 /** A report that changed shape stops the run: reading it as $0 would let anything through. */
@@ -72,7 +68,7 @@ export async function readSpendReport({
 }): Promise<SpendRow[]> {
   const query = new URLSearchParams({
     api_key_id: "self",
-    end_date: utcDay(now),
+    end_date: toIsoDay(now),
     group_by: group,
     start_date: utcMonthStart(now),
   });
@@ -101,7 +97,7 @@ export type LocalSpend = { monthUsd: number; todayUsd: number };
 
 /** A month's total and today's, from the report's rows by day. */
 export function sumDays(days: SpendRow[], now = new Date()): LocalSpend {
-  const today = utcDay(now);
+  const today = toIsoDay(now);
 
   return {
     monthUsd: days.reduce((sum, day) => sum + day.usd, 0),

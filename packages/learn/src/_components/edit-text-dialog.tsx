@@ -1,14 +1,6 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerPopup,
-  DrawerTitle,
-} from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { safeAsync } from "@zoonk/utils/error";
@@ -16,11 +8,11 @@ import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { EnterButton } from "./enter-button";
+import { FormSheet } from "./form-sheet";
 import { useChangeSaveFailed } from "./save-error";
-import { SheetHeader } from "./sheet-header";
 
 /**
- * A sheet that edits one text: a title, an optional line, one field, Cancel and Save. Save stays
+ * A sheet that takes one text: a title, an optional line, one field, Cancel and Save. Save stays
  * off until the text is there and differs from `value`. `onSave` resolves to whether the text was
  * saved: until then the sheet stays busy and can't be dismissed, then it closes when it was and
  * otherwise keeps the text to try again. A caller that resolves false has said what went wrong; a
@@ -28,6 +20,7 @@ import { SheetHeader } from "./sheet-header";
  */
 export function EditTextDialog({
   description,
+  draft,
   label,
   maxLength,
   multiline = false,
@@ -39,6 +32,8 @@ export function EditTextDialog({
   value,
 }: {
   description?: string;
+  /** Words already typed when it opens, which can be saved as they are. */
+  draft?: string;
   /** The field's name, read to screen readers. */
   label: string;
   maxLength: number;
@@ -53,84 +48,60 @@ export function EditTextDialog({
 }) {
   const t = useExtracted();
   const fieldId = useId();
-  const [text, setText] = useState(value);
+  const [text, setText] = useState(draft ?? value);
   const [isPending, startTransition] = useTransition();
   const saveFailed = useChangeSaveFailed();
   const trimmed = text.trim();
   const Field = multiline ? Textarea : Input;
 
   return (
-    <Drawer
-      onOpenChange={(open) => {
-        if (!open && !isPending) {
-          onClose();
-        }
+    <FormSheet
+      actions={
+        <>
+          <Button disabled={isPending} onClick={onClose} size="lg" type="button" variant="outline">
+            {t("Cancel")}
+          </Button>
+          <EnterButton
+            busy={isPending}
+            disabled={!trimmed || trimmed === value}
+            size="lg"
+            type="submit"
+          >
+            {saveLabel ?? t("Save")}
+          </EnterButton>
+        </>
+      }
+      busy={isPending}
+      description={description}
+      onClose={onClose}
+      onSubmit={() => {
+        startTransition(async () => {
+          const { data: saved, error } = await safeAsync(() => untilNavigation(onSave(trimmed)));
+
+          if (saved === LEFT) {
+            return;
+          }
+
+          if (saved) {
+            onClose();
+          } else if (error) {
+            saveFailed();
+          }
+        });
       }}
-      open
+      title={title}
     >
-      <DrawerPopup>
-        <form
-          className="contents"
-          onSubmit={(event) => {
-            event.preventDefault();
-
-            startTransition(async () => {
-              const { data: saved, error } = await safeAsync(() =>
-                untilNavigation(onSave(trimmed)),
-              );
-
-              if (saved === LEFT) {
-                return;
-              }
-
-              if (saved) {
-                onClose();
-              } else if (error) {
-                saveFailed();
-              }
-            });
-          }}
-        >
-          <SheetHeader>
-            <DrawerTitle>{title}</DrawerTitle>
-            {description && <DrawerDescription>{description}</DrawerDescription>}
-          </SheetHeader>
-
-          <DrawerContent className="pt-2">
-            <label className="sr-only" htmlFor={fieldId}>
-              {label}
-            </label>
-            <Field
-              autoComplete="off"
-              id={fieldId}
-              maxLength={maxLength}
-              onChange={(event) => setText(event.target.value)}
-              placeholder={placeholder}
-              value={text}
-            />
-          </DrawerContent>
-
-          <DrawerFooter>
-            <Button
-              disabled={isPending}
-              onClick={onClose}
-              size="lg"
-              type="button"
-              variant="outline"
-            >
-              {t("Cancel")}
-            </Button>
-            <EnterButton
-              busy={isPending}
-              disabled={!trimmed || trimmed === value}
-              size="lg"
-              type="submit"
-            >
-              {saveLabel ?? t("Save")}
-            </EnterButton>
-          </DrawerFooter>
-        </form>
-      </DrawerPopup>
-    </Drawer>
+      <label className="sr-only" htmlFor={fieldId}>
+        {label}
+      </label>
+      <Field
+        autoComplete="off"
+        id={fieldId}
+        maxLength={maxLength}
+        onChange={(event) => setText(event.target.value)}
+        placeholder={placeholder ?? (label === title ? undefined : label)}
+        value={text}
+      />
+    </FormSheet>
   );
 }

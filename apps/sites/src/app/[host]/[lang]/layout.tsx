@@ -9,6 +9,7 @@ import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed
 import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { routing } from "@zoonk/learner-web/i18n/routing";
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -22,7 +23,6 @@ import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 import "../../base.css";
 import "../../site.css";
 
@@ -80,9 +80,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
         <HeldPressCommit />
         <AuthChangeReload />
         <InPageLinkHistory />
-        <Suspense fallback={null}>
+        <AfterHydration>
           <LearnerSummarySync />
-        </Suspense>
+        </AfterHydration>
       </body>
     </html>
   );

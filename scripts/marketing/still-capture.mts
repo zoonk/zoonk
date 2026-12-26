@@ -124,6 +124,9 @@ export async function loadCapture(page: Page, url: string) {
     }
   });
 
+  // A page that broke still draws something: its error, which would become the picture.
+  page.on("pageerror", (error) => failures.push(error.message));
+
   const response = await page.goto(url);
 
   if (!response?.ok()) {
@@ -134,7 +137,7 @@ export async function loadCapture(page: Page, url: string) {
     const image = await page.screenshot(options);
 
     if (failures.length > 0) {
-      throw new Error(`Failed assets for ${url}: ${failures.join(", ")}`);
+      throw new Error(`Cannot capture ${url}: ${failures.join(", ")}`);
     }
 
     return image;
@@ -226,6 +229,47 @@ export async function openScreen({
   await blurFocus(page);
 
   return { context, page, screenshot };
+}
+
+const LEAST_GAP = 16;
+
+/** Where nothing is drawn, from the top down, as a start and an end for each: a page may end a picture there. */
+export function measureGaps(page: Page): Promise<number[]> {
+  return page.evaluate((least) => {
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const boxes: DOMRect[] = [];
+
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+
+      if (node.textContent?.trim() && node.parentElement?.checkVisibility()) {
+        boxes.push(...range.getClientRects());
+      }
+    }
+
+    const drawn = document.querySelectorAll(
+      "svg, img, button, input, textarea, [data-slot=button], [data-bottom-bar]",
+    );
+
+    boxes.push(...[...drawn].map((node) => node.getBoundingClientRect()));
+
+    const { gaps } = boxes
+      .filter(({ height, width }) => height > 1 && width > 1)
+      .toSorted((one, other) => one.top - other.top)
+      .reduce<{ bottom: number; gaps: number[] }>(
+        ({ bottom, gaps: found }, box) => ({
+          bottom: Math.max(bottom, box.bottom),
+          gaps:
+            box.top - bottom >= least && box.top <= innerHeight
+              ? [...found, Math.ceil(bottom), Math.floor(box.top)]
+              : found,
+        }),
+        { bottom: 0, gaps: [] },
+      );
+
+    return gaps;
+  }, LEAST_GAP);
 }
 
 /**

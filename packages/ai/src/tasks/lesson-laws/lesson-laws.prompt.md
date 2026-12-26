@@ -12,6 +12,10 @@ Return no laws when:
 - its rules are an organization's own (an employer's policies or code of conduct, a school's rules), a standard or a framework, not a law a government enacted (a clinical guideline goes under `guidelines`, never under `laws`);
 - you can't tell which country's law the lesson teaches, or which law. Return none rather than guess.
 
+{{#workplace}}
+A company gives this lesson to its team, who work in `COUNTRY`. When a law of `COUNTRY` sets what somebody has to do in what the lesson teaches (safety, hygiene, personal data, pay, how people treat each other), the lesson stands on it even when it never names one: return that law, with the sections on exactly this work. A subject no law there rules on, such as selling, a program or how to run a meeting, has none.
+
+{{/workplace}}
 An exam, its notice (edital) or its syllabus is never a law, even when the lesson prepares for it.
 
 ## What to return for each law

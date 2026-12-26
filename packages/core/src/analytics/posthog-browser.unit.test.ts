@@ -167,17 +167,4 @@ describe("PostHog in the browser", () => {
       uuid: "event",
     });
   });
-
-  it("tells other analytics whether the page shares, even without PostHog", async () => {
-    vi.stubEnv("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "");
-    const posthog = await loadModule();
-
-    await posthog.startPostHog();
-
-    expect(posthog.isSharingUsageData()).toBe(true);
-
-    await posthog.stopPostHog();
-
-    expect(posthog.isSharingUsageData()).toBe(false);
-  });
 });

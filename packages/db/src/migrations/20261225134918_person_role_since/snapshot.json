@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c8e34aad-4c55-4c59-b5ec-e57f61e0479b",
+  "prevIds": ["ee35019b-572c-4b9c-87a0-9f6e961d03c9"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_people", "role_since"],
+      "writes": [
+        "s|col|public.teams_people.role_since",
+        "n|col|public.teams_people.role_since",
+        "e|col|public.teams_people.role_since"
+      ],
+      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_people",
+        "name": "role_since",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

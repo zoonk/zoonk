@@ -99,6 +99,15 @@ export type LessonPlayerSlots = {
   uncheckedReason?: string;
 };
 
+export type LessonPlayerRules = {
+  /** Every screen is answered: nothing is skipped, and nobody ends it by knowing it already. */
+  asksEverything?: boolean;
+  /** Right answers in a row, beside a verdict. A host that ranks nobody leaves it out. */
+  showsStreak?: boolean;
+};
+
+export const LEARNER_RULES: LessonPlayerRules = {};
+
 type LessonPlayerConfig = {
   practiceTakes?: Map<string, Recording & { id: string }>;
   showWritingAlternatives?: boolean;
@@ -115,6 +124,7 @@ type LessonPlayerConfig = {
   routes: LessonPlayerRoutes;
   savingSounds?: boolean;
   setSoundsEnabled: (enabled: boolean) => void;
+  rules?: LessonPlayerRules;
   slots: LessonPlayerSlots;
   soundsEnabled: boolean;
   track: TrackEvent;
@@ -139,6 +149,11 @@ export function useLessonPlayerConfig(): LessonPlayerConfig {
   }
 
   return config;
+}
+
+export function useShowsWritingAlternatives(): boolean {
+  const { rules, showWritingAlternatives = true } = useLessonPlayerConfig();
+  return showWritingAlternatives && !rules?.asksEverything;
 }
 
 export function useLessonPlayer(): LessonPlayerRuntime {

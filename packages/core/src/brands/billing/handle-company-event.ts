@@ -1,25 +1,40 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
-import { refundLatestPayment, toDate } from "@zoonk/auth/stripe/stop-web-plus";
-import { db, foundRow, matching, tables } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type BrandPeriod, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { ACTIVE_OWNER, keepOwned } from "../team/keep-owned";
-import { COMPANY_PLAN } from "./_utils/company-plan";
+import { inTurn } from "../../_utils/in-turn";
+import { endCeilingOncePaid } from "../../teams/money/end-ceiling-once-paid";
+import { listGone, listOwnerless } from "../../teams/people/_utils/owners";
+import { keepOwned } from "../../teams/people/keep-owned";
+import { letWaitingIn } from "../../teams/people/let-waiting-in";
+import { cancelNow, isCustomerGone } from "./_utils/ask-stripe-once";
+import { readBillLines } from "./_utils/bill-lines";
+import { readBillTerms } from "./_utils/bill-terms";
+import { closePeriod } from "./_utils/close-period";
+import { endWithPage, keepPage } from "./_utils/end-with-page";
+import { lockBill } from "./_utils/lock-bill";
+import { openContractMonths } from "./_utils/period";
+import { listPeriodsToBill } from "./_utils/periods-to-bill";
+import { refundMonth } from "./_utils/refund-month";
+import { getStripeId } from "./_utils/stripe-id";
 import { askBilling } from "./ask-billing";
-import { billPeriod, listPeriodsToBill } from "./bill-period";
-import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
+import { billContractPeriods } from "./bill-contract-period";
+import { billPeriod } from "./bill-period";
+import { expireCheckouts } from "./expire-checkouts";
+import { hearPauses } from "./hear-pauses";
+import { checkUnpaid, noteInvoice } from "./note-unpaid";
+import {
+  type SavedSubscription,
+  readCompanyId,
+  saveCompanySubscription,
+} from "./save-company-subscription";
 import { tidyBill } from "./tidy-bill";
 import type Stripe from "stripe";
 
-function getId(object: string | { id: string } | null | undefined): string | null {
-  return typeof object === "string" ? object : (object?.id ?? null);
-}
-
 /** The renewal's invoice, while Stripe still waits for what the ended period used. */
 async function findRenewalDraft(subscription: Stripe.Subscription): Promise<Stripe.Invoice | null> {
-  const id = getId(subscription.latest_invoice);
+  const id = getStripeId(subscription.latest_invoice);
   const invoice = id ? await stripeClient.invoices.retrieve(id) : null;
 
   return invoice?.status === "draft" && invoice.billing_reason === "subscription_cycle"
@@ -27,24 +42,123 @@ async function findRenewalDraft(subscription: Stripe.Subscription): Promise<Stri
     : null;
 }
 
-type CompanySubscription = { organizationId: string; subscription: Stripe.Subscription };
+/** The plan a month is of, as Stripe has it: its card, and its renewal's draft while it goes on. */
+async function readPayer(subscription: Stripe.Subscription) {
+  return {
+    cardId: getStripeId(subscription.default_payment_method),
+    customerId: foundRow(getStripeId(subscription.customer)),
+    draft: subscription.ended_at === null ? await findRenewalDraft(subscription) : null,
+  };
+}
 
-async function billEndedPeriods({
-  organizationId,
-  subscription,
-}: CompanySubscription): Promise<void> {
-  const [period, ...later] = await listPeriodsToBill(organizationId);
-  const customerId = getId(subscription.customer);
+/** Stripe has nobody to ask for it anymore, so our team reads that it's still owed, and nothing asks again. */
+async function closeUnbilled(periods: readonly BrandPeriod[]): Promise<void> {
+  await inTurn(periods, async (period) => {
+    const now = new Date();
 
-  if (!period || !customerId) {
+    await db.transaction(async (tx) => {
+      await closePeriod(tx, period);
+      const owes = (await readBillLines(tx, period)).length > 0;
+
+      if (owes) {
+        await tx
+          .insert(tables.brandUnpaidInvoices)
+          .values({ periodId: period.id, since: now })
+          .onConflictDoNothing();
+      }
+
+      await tx
+        .update(tables.brandPeriods)
+        .set({ billedAt: now })
+        .where(eq(tables.brandPeriods.id, period.id));
+    });
+  });
+
+  reportFailure("A company's customer was deleted in Stripe, so its last bill can't be sent", {
+    key: periods[0]?.organizationId,
+  });
+}
+
+/**
+ * Each ended month goes to the card of its own plan, whichever news woke us: a company can have changed cards the day
+ * before.
+ */
+async function billEndedPeriods(organizationId: string): Promise<void> {
+  const periods = await listPeriodsToBill(organizationId);
+
+  if (periods.length === 0) {
     return;
   }
 
-  const draft = subscription.ended_at === null ? await findRenewalDraft(subscription) : null;
-  const bill = { cardId: getId(subscription.default_payment_method), customerId, draft };
+  const { product } = await readBillTerms(db, organizationId);
+  const plans = Map.groupBy(periods, ({ subscriptionId }) => subscriptionId);
 
-  await billPeriod({ ...bill, period });
-  await Promise.all(later.map((next) => billPeriod({ ...bill, period: next })));
+  const rows = await db.query.subscriptions.findMany({
+    columns: { id: true, stripeSubscriptionId: true },
+    where: { id: { in: [...plans.keys()] } },
+  });
+
+  await inTurn(rows, async ({ id, stripeSubscriptionId }) => {
+    const [first, ...later] = plans.get(id) ?? [];
+
+    if (!first) {
+      return;
+    }
+
+    const subscription = await stripeClient.subscriptions.retrieve(foundRow(stripeSubscriptionId));
+
+    if (product === "teams") {
+      await hearPauses(subscription.id);
+    }
+
+    const payer = await readPayer(subscription);
+
+    if (await isCustomerGone(payer.customerId)) {
+      await closeUnbilled([first, ...later]);
+      return;
+    }
+
+    await billPeriod({ ...payer, period: first });
+    await Promise.all(later.map((period) => billPeriod({ ...payer, period })));
+  });
+}
+
+/** The money first: a run that dies here finds the plan still going, and gives nothing back twice. */
+async function giveBack(subscription: Stripe.Subscription): Promise<void> {
+  await refundMonth({ subscription });
+
+  if (subscription.ended_at === null) {
+    await cancelNow(subscription.id);
+  }
+}
+
+/**
+ * A card whose days another plan took, or closing did, is over here whatever Stripe says, and we owe Stripe to cancel
+ * it. Every event and the hourly run ask, until it answers. One that never opened anything gives back what it cost, whenever that
+ * was paid and whether it still runs. True when it canceled one now.
+ */
+async function endTaken({ card, isUnused, subscription }: SavedSubscription): Promise<boolean> {
+  if (!card?.isOver || !card.isTaken) {
+    return false;
+  }
+
+  if (isUnused) {
+    await refundMonth({ subscription });
+  }
+
+  if (subscription.ended_at !== null) {
+    return false;
+  }
+
+  await cancelNow(subscription.id);
+
+  if (isUnused) {
+    reportFailure("A company paid by card beside another plan, so the card's plan was stopped", {
+      tags: { "stripe.subscription": subscription.id },
+    });
+  }
+
+  return true;
 }
 
 /**
@@ -58,170 +172,100 @@ async function billEndedPeriods({
  * up: an admin owns it from then, or its plan ends with the month that's paid, as if they had
  * canceled.
  */
-export async function syncCompanySubscription(subscriptionId: string): Promise<void> {
+async function syncOne(subscriptionId: string): Promise<void> {
   const found = await saveCompanySubscription(subscriptionId);
 
   if (!found) {
     return;
   }
 
-  const { hasOwner, lostAt } = await readPage(found.organizationId);
+  if (found.organizationId === null) {
+    await giveBack(found.subscription);
 
-  const isOwned = lostAt !== null || hasOwner || (await keepOwned(found.organizationId));
+    reportFailure("Somebody paid for a company we can't place, so it was canceled and given back", {
+      tags: { "stripe.subscription": subscriptionId },
+    });
 
-  const isChanged = lostAt
-    ? await endPlan(found.subscription)
-    : !isOwned && (await endWithMonth(found.subscription));
+    return;
+  }
 
+  const page = await keepPage(found.organizationId);
+  // What a card that never had a day cost goes back whether or not they still have their page.
+  const isChanged = (await endTaken(found)) || (await endWithPage(found.subscription, page));
   const saved = isChanged ? await saveCompanySubscription(subscriptionId) : found;
 
-  if (!saved) {
+  if (!saved?.organizationId) {
     return;
   }
 
-  if (await endSecondSubscription(saved)) {
-    await saveCompanySubscription(subscriptionId);
-    return;
+  await billEndedPeriods(saved.organizationId);
+  const customerId = getStripeId(saved.subscription.customer);
+
+  if (customerId) {
+    await endCeilingOncePaid({ customerId, organizationId: saved.organizationId });
   }
 
-  await billEndedPeriods(saved);
+  await letWaitingIn(saved.organizationId);
 
-  if (lostAt) {
-    await refundMonth({ paidAfter: lostAt, subscription: saved.subscription });
+  if (page.lostAt) {
+    await refundMonth({ paidAfter: page.lostAt, subscription: saved.subscription });
   }
 }
 
-const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
-  "active",
-  "past_due",
-  "trialing",
-  "unpaid",
-]);
+const SUBSCRIPTIONS_READ = 1000;
 
-/** `lostAt` is when the company lost its page, because it was taken down or went to someone else. */
-async function readPage(
-  organizationId: string,
-): Promise<{ hasOwner: boolean; lostAt: Date | null }> {
-  const { brandSite, hiddenFrom, members } = foundRow(
-    await db.query.organizations.findFirst({
-      columns: {},
-      where: { id: organizationId },
-      with: {
-        brandSite: { columns: { removedAt: true } },
-        hiddenFrom: true,
-        members: { columns: { id: true }, limit: 1, where: ACTIVE_OWNER },
-      },
+/** Theirs that still run or have a month to bill, and the newest one, the oldest first. */
+async function listOwn(customer: string): Promise<Stripe.Subscription[]> {
+  const [all, unbilled] = await Promise.all([
+    stripeClient.subscriptions
+      .list({ customer, status: "all" })
+      .autoPagingToArray({ limit: SUBSCRIPTIONS_READ }),
+    db.query.subscriptions.findMany({
+      columns: { stripeSubscriptionId: true },
+      where: { brandPeriods: { billedAt: { isNull: true } }, stripeCustomerId: customer },
     }),
-  );
+  ]);
 
-  return {
-    hasOwner: members.length > 0,
-    lostAt: hiddenFrom?.createdAt ?? brandSite?.removedAt ?? null,
-  };
-}
+  const waiting = new Set(unbilled.map(({ stripeSubscriptionId }) => stripeSubscriptionId));
 
-/** False when it had ended already. */
-async function endPlan(subscription: Stripe.Subscription): Promise<boolean> {
-  if (!LIVE_STATUSES.has(subscription.status)) {
-    return false;
-  }
-
-  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
-  return true;
-}
-
-/** False when it had ended, or was ending, already. */
-async function endWithMonth(subscription: Stripe.Subscription): Promise<boolean> {
-  if (
-    !LIVE_STATUSES.has(subscription.status) ||
-    subscription.cancel_at_period_end ||
-    subscription.cancel_at !== null
-  ) {
-    return false;
-  }
-
-  await stripeClient.subscriptions.update(subscription.id, { cancel_at_period_end: true });
-  return true;
-}
-
-/**
- * Two checkouts paid at once would charge the company every month twice, so the first stays and the
- * newer ends at once with its money back.
- */
-async function endSecondSubscription({
-  organizationId,
-  subscription,
-}: CompanySubscription): Promise<boolean> {
-  const others = await db.$count(
-    tables.subscriptions,
-    matching.subscriptions({
-      endedAt: { isNull: true },
-      plan: COMPANY_PLAN.name,
-      referenceId: organizationId,
-      stripeSubscriptionId: { ne: subscription.id },
-    }),
-  );
-
-  if (others === 0 || !LIVE_STATUSES.has(subscription.status)) {
-    return false;
-  }
-
-  const { data } = await stripeClient.subscriptions.list({
-    customer: getId(subscription.customer) ?? undefined,
-    status: "all",
-  });
-
-  const [first] = data
-    .filter((entry) => LIVE_STATUSES.has(entry.status) && readCompanyId(entry) !== null)
+  const own = all
+    .filter((subscription) => readCompanyId(subscription) !== null)
     .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
 
-  if (!first || first.id === subscription.id) {
-    return false;
+  return own.filter(
+    ({ ended_at: endedAt, id }, index) =>
+      endedAt === null || waiting.has(id) || index === own.length - 1,
+  );
+}
+
+async function syncAll(customer: string): Promise<void> {
+  // One at a time: each closes periods the next one reads.
+  for (const { id } of await listOwn(customer)) {
+    // oxlint-disable-next-line no-await-in-loop -- Two subscriptions of one company share its bills.
+    await syncOne(id);
   }
-
-  await refundMonth({ subscription });
-  await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
-
-  reportFailure("A company paid for its plan twice, so the second was refunded", {
-    tags: { "stripe.subscription": subscription.id },
-  });
-
-  return true;
 }
 
 /**
- * Gives back what the plan's latest month cost, once. Usage of the month before that shares its
- * invoice was used, so it stays paid.
+ * What an event or a press is about. Of two paid at once the first one stays, so the news of one we don't know yet
+ * has us read all of theirs, the oldest first, before anything is used on it.
  */
-async function refundMonth({
-  paidAfter,
-  subscription,
-}: {
-  /** Leaves alone what was paid before. */
-  paidAfter?: Date;
-  subscription: Stripe.Subscription;
-}): Promise<void> {
-  const invoiceId = getId(subscription.latest_invoice);
+export async function syncCompanySubscription(stripeSubscriptionId: string): Promise<void> {
+  const known = await db.$count(
+    tables.subscriptions,
+    matching.subscriptions({ provider: "stripe", stripeSubscriptionId }),
+  );
 
-  const invoice = invoiceId
-    ? await stripeClient.invoices.retrieve(invoiceId, { expand: ["payments"] })
-    : null;
+  if (known === 0) {
+    const subscription = await stripeClient.subscriptions.retrieve(stripeSubscriptionId);
+    const customer = getStripeId(subscription.customer);
 
-  const payment = invoice?.payments?.data.find(({ status }) => status === "paid");
-  const paidAt = payment?.status_transitions.paid_at;
-
-  if (!invoice || !payment || (paidAfter && (!paidAt || toDate(paidAt) <= paidAfter))) {
-    return;
+    if (readCompanyId(subscription) && customer) {
+      await syncAll(customer);
+    }
   }
 
-  const usage = invoice.lines.data
-    .filter((line) => line.metadata.periodId)
-    .reduce((sum, line) => sum + line.amount, 0);
-
-  await refundLatestPayment({
-    owed: (payment.amount_paid ?? 0) - usage,
-    subscription: { ...subscription, latest_invoice: invoice },
-  });
+  await syncOne(stripeSubscriptionId);
 }
 
 function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
@@ -230,11 +274,11 @@ function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
   }
 
   if (object.object === "checkout.session") {
-    return getId(object.subscription);
+    return getStripeId(object.subscription);
   }
 
   return object.object === "invoice"
-    ? getId(object.parent?.subscription_details?.subscription)
+    ? getStripeId(object.parent?.subscription_details?.subscription)
     : null;
 }
 
@@ -245,65 +289,63 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
   if (id) {
     await syncCompanySubscription(id);
   }
+
+  // The last bill of a plan that ended is on an invoice that names no plan.
+  if (event.data.object.object === "invoice" && event.data.object.id) {
+    await noteInvoice(event.data.object.id);
+  }
 }
 
-/** A checkout left open can be paid for a day. */
-const LATE_CHECKOUT_MS = 2 * MS_PER_DAY;
-
-/**
- * Every company that ever went to Stripe, one whose checkout we never heard of included. Whoever
- * lost their page is here only until their plan ended and its last bill went out.
- */
-export async function listBilledCompanies(): Promise<string[]> {
-  const running = await db.query.subscriptions.findMany({
-    columns: { referenceId: true },
-    where: { endedAt: { isNull: true }, plan: COMPANY_PLAN.name, provider: "stripe" },
-  });
-
-  const companies = await db.query.organizations.findMany({
-    columns: { id: true },
-    where: {
-      OR: [
-        { brandSite: true },
-        { id: { in: running.map((plan) => plan.referenceId) } },
-        { hiddenFrom: { createdAt: { gt: new Date(Date.now() - LATE_CHECKOUT_MS) } } },
-        { brandPeriods: { billedAt: { isNull: true } } },
-      ],
-      stripeCustomerId: { isNotNull: true },
-    },
-  });
-
-  return companies.map(({ id }) => id);
-}
-
-/** Repairs what a missed event or a run that died left behind for one company. */
-export async function reconcileCompanyBill(organizationId: string): Promise<void> {
+async function syncWithStripe(organizationId: string): Promise<void> {
   const company = await db.query.organizations.findFirst({
     columns: { stripeCustomerId: true },
     where: { id: organizationId },
   });
 
-  if (!company?.stripeCustomerId) {
-    return;
+  if (company?.stripeCustomerId) {
+    const customer = company.stripeCustomerId;
+    await expireCheckouts({ customer, organizationId });
+    await syncAll(customer);
+    // One of a customer it had before is still theirs.
+    await billEndedPeriods(organizationId);
+    await checkUnpaid(organizationId);
   }
+}
 
-  const { data } = await stripeClient.subscriptions.list({
-    customer: company.stripeCustomerId,
-    status: "all",
+/** Before what it owes is looked at: with nobody to own it, it closes, which ends its plan. */
+async function keepCompanyOwned(organizationId: string): Promise<void> {
+  const [ownerless, gone] = await Promise.all([
+    listOwnerless(db, [organizationId]),
+    listGone(db, organizationId),
+  ]);
+
+  if (ownerless.length > 0 || gone.length > 0) {
+    await keepOwned(organizationId);
+  }
+}
+
+async function openMissedMonths(organizationId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await lockBill(tx, organizationId);
+    const now = new Date();
+    const { product } = await readBillTerms(tx, organizationId);
+
+    if (product === "teams") {
+      await openContractMonths(tx, { now, organizationId });
+    }
   });
+}
 
-  const own = data
-    .filter((subscription) => readCompanyId(subscription) !== null)
-    .toSorted((a, b) => b.created - a.created);
-
-  const current = own.filter((subscription, index) => index === 0 || !subscription.ended_at);
-
-  // One at a time: each closes periods the next one reads.
-  for (const { id } of current) {
-    // oxlint-disable-next-line no-await-in-loop -- Two subscriptions of one company share its bills.
-    await syncCompanySubscription(id);
-  }
-
+/**
+ * Repairs what a missed event or a run that died left behind for one company, however it pays. What our own contracts
+ * owe comes first, so it never waits for Stripe to answer.
+ */
+export async function reconcileCompanyBill(organizationId: string): Promise<void> {
+  await keepCompanyOwned(organizationId);
+  await openMissedMonths(organizationId);
+  await billContractPeriods(organizationId);
+  await syncWithStripe(organizationId);
+  await letWaitingIn(organizationId);
   await tidyBill(organizationId);
 }
 

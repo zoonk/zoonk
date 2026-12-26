@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type BrandActor } from "../_utils/brand-actor";
+import { type CompanyEditor, type CompanyProduct } from "../../companies/get-company-editor";
 import { type BrandRole } from "../team/roles";
 
 /** Why a tool got nothing, for whoever asked to read and act on. */
@@ -9,8 +9,18 @@ export type CapabilityRefusal =
 
 type CapabilityResult<Output> = CapabilityRefusal | { data: Output; status: "ok" };
 
+/** What JSON holds. A `Date` isn't, and one tool that promises it leaves an AI with no tools at all. */
+type Json =
+  | boolean
+  | number
+  | string
+  | null
+  | undefined
+  | readonly Json[]
+  | { [key: string]: Json };
+
 type CapabilitySpec<Input extends z.ZodObject, Output> = {
-  /** Its command after `zoonk brand`. */
+  /** Its command after `zoonk brand` or `zoonk team`, the group of its product. */
   command: string;
   /** Says what it does and when to use it, for an AI choosing among them. */
   description: string;
@@ -27,30 +37,36 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   method?: "GET" | "POST";
   /** Its address after `/v1/companies/{company}`; `{name}` is an input. */
   path: string;
+  /** Which kinds of company it's for; a public page's alone when left out. */
+  products?: readonly CompanyProduct[];
   role: BrandRole;
   run: (
-    actor: BrandActor,
+    actor: CompanyEditor,
     input: z.output<Input>,
   ) => Promise<CapabilityResult<z.input<z.ZodType<Output>>>>;
   /** For a person picking from a list; `description` is for an AI. */
   summary: string;
+  /** In place of `description` where a company trains its people, when that names what only a public page has. */
+  teamsDescription?: string;
   title: string;
 };
 
 export type BrandCapability = Omit<
   CapabilitySpec<z.ZodObject, unknown>,
-  "destructive" | "input" | "method" | "open" | "output" | "run"
+  "destructive" | "input" | "method" | "open" | "output" | "products" | "run"
 > & {
   destructive: boolean;
   input: z.ZodObject;
   method: "GET" | "POST";
   open: boolean;
   output: z.ZodType;
+  products: readonly CompanyProduct[];
   /** Runs only for an actor `runBrandCapability` already checked. */
-  run: (actor: BrandActor, input: unknown) => Promise<CapabilityResult<unknown>>;
+  run: (actor: CompanyEditor, input: unknown) => Promise<CapabilityResult<unknown>>;
 };
 
-export function defineCapability<Input extends z.ZodObject, Output>(
+/** A day goes out as `z.iso.date()`, and a moment as `z.iso.datetime()`. */
+export function defineCapability<Input extends z.ZodObject, Output extends Json>(
   spec: CapabilitySpec<Input, Output>,
 ): BrandCapability {
   return {
@@ -58,6 +74,7 @@ export function defineCapability<Input extends z.ZodObject, Output>(
     destructive: spec.destructive ?? false,
     method: spec.method ?? "GET",
     open: spec.open ?? false,
+    products: spec.products ?? ["brands"],
     run: async (actor, input) => {
       const parsed = spec.input.safeParse(input);
 

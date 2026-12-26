@@ -4,17 +4,12 @@ import { type ContentFixStatus, type ContentFixUnit, type SQL, db, sql } from "@
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
+import { AUTHOR, nameAuthors } from "../../companies/name-authors";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  DASHBOARD_CLIENT,
-  getBrandActor,
-} from "../_utils/brand-actor";
-import { getPersonName, toNamedPerson } from "../_utils/person-name";
-import { isInSetup } from "../_utils/setup";
-import { findBrandSubscription } from "../sites/subscription";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { canGoBack } from "./_utils/can-undo";
 import {
   type ChangeKind,
@@ -25,9 +20,9 @@ import {
   readChangedWords,
 } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
+import { readLacksPlan } from "./_utils/lacks-plan";
 import { loadReviewNames } from "./_utils/review-names";
-import { needsPlan } from "./_utils/submit-changes";
-import { getBrandReviewUrl } from "./review-url";
+import { getReviewUrl } from "./review-url";
 
 const PAGE_SIZE = 30;
 
@@ -59,8 +54,8 @@ export type BrandChangeRow = {
 
 const include = {
   with: {
-    decider: { columns: { email: true, name: true } },
-    proposer: { columns: { email: true, image: true, name: true } },
+    decider: { ...AUTHOR },
+    proposer: { ...AUTHOR },
     revertedBy: { columns: { id: true }, where: { status: "applied" } },
   },
 } as const;
@@ -106,7 +101,7 @@ function findNewest({ after, organizationId, show }: Listing & { organizationId:
 }
 
 /** A full page of what this person or tool may see: one left out makes room for the next. */
-async function findShown(actor: BrandActor, { after, show }: Listing): Promise<FoundBatch[]> {
+async function findShown(actor: CompanyAuthor, { after, show }: Listing): Promise<FoundBatch[]> {
   const found = await findNewest({ after, organizationId: actor.organizationId, show });
   const shown = await withoutTeamOnly(found, actor);
   const last = found.at(-1);
@@ -140,7 +135,7 @@ export async function listBrandChanges({
 }): Promise<BrandRefusal | { changes: BrandChangeRow[]; next: string | null; status: "ready" }> {
   "use cache: private";
 
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,
@@ -170,7 +165,7 @@ export async function listBrandChanges({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, clients, subscription, inSetup] = await Promise.all([
+  const [names, clients, lacksPlan, authors] = await Promise.all([
     loadReviewNames({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
@@ -178,8 +173,11 @@ export async function listBrandChanges({
       viewer: actor,
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
-    findBrandSubscription({ organizationId: company }),
-    isInSetup(company),
+    readLacksPlan(actor),
+    nameAuthors(
+      actor,
+      fixes.flatMap(({ decider, proposer }) => [decider, proposer]),
+    ),
   ]);
 
   const changes = firsts.flatMap(({ batchId, id }) => {
@@ -200,20 +198,20 @@ export async function listBrandChanges({
         canUndo:
           !isStaff &&
           canGoBack(stored) &&
-          (subscription !== null || !needsPlan(stored, { inSetup })) &&
+          !lacksPlan(stored) &&
           batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
         changed: batch.map((fix) => ({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
           unit: fix.unit,
         })),
-        decider: isStaff || !first.decider ? null : getPersonName(first.decider),
+        decider: isStaff ? null : (authors.get(first.deciderId)?.name ?? null),
         firstWords: readChangedWords(stored, names)[0] ?? null,
         id,
         isYours: first.proposerId === actor.userId,
         kind: readChangeKind(stored, names),
-        proposer: isStaff || !first.proposer ? null : toNamedPerson(first.proposer),
+        proposer: isStaff ? null : (authors.get(first.proposerId) ?? null),
         reason: isStaff ? "" : first.reason,
-        reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
+        reviewUrl: isStaff ? null : getReviewUrl({ ...actor, batchId }),
         setting: readChangedSetting(stored, names),
         statuses: [...new Set(batch.map((fix) => fix.status))],
         undone: batch.every((fix) => fix.revertedBy.length > 0),

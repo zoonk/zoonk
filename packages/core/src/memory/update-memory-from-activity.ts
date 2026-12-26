@@ -4,6 +4,7 @@ import {
   type MemoryExtractionInput,
   extractMemoryFacts,
 } from "@zoonk/ai/tasks/memory/memory-extraction";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getMemoryCacheTag } from "../cache/tags";
@@ -133,7 +134,7 @@ export async function proposeMemoryUpdate(
     ...extraction.read,
     analytics: { contentScope: "personal", distinctId: userId, goalId: goalId ?? undefined },
     language: extraction.language,
-    today: today.toISOString().slice(0, 10),
+    today: toIsoDay(today),
     wait: extraction.read.source === "chat" ? "soon" : "later",
   });
 

@@ -1,6 +1,4 @@
 import { AskYourAI, ThenAskYourAI } from "@/components/dashboard/courses/ask-your-ai";
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { getOwnToolKinds } from "@/components/dashboard/settings/tool-kinds";
 import { ToolList } from "@/components/dashboard/settings/tool-list";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
@@ -8,6 +6,8 @@ import { readyOrMissing } from "@/lib/dashboard-answer";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { listBrandConnections } from "@zoonk/core/brands/connections/list-connections";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -47,9 +47,8 @@ export default async function YourAIPage() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/courses/new", label: t("New course") }}
-      className="gap-10"
       measure="column"
       title={t({
         description:
@@ -60,6 +59,6 @@ export default async function YourAIPage() {
       <Suspense fallback={<RowsSkeleton />}>
         <YourAI />
       </Suspense>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

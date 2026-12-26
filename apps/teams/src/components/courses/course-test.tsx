@@ -1,0 +1,236 @@
+"use client";
+
+import { useChange } from "@/components/use-change";
+import { setCourseMarkAction, writeCourseTestAction } from "@/lib/actions/training-actions";
+import { getLessonEditPath } from "@/lib/training-paths";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import {
+  ListRowContent,
+  ListRowLeading,
+  ListRowLinkWithAction,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
+import { Button } from "@zoonk/ui/components/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { ListChecksIcon, SettingsIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import { type SeenTraining } from "./course-draft";
+import { AddPartRow, PartMark, TakeOutButton } from "./course-part";
+import { useCourseRefusals } from "./use-refusals";
+import { type WritingCost, useWritingPrice } from "./writing-price";
+
+const MARKS = [50, 60, 70, 80, 90, 100] as const;
+
+function MarkField({
+  busy,
+  mark,
+  onChange,
+}: {
+  busy: boolean;
+  mark: number;
+  onChange: (mark: number) => void;
+}) {
+  const t = useExtracted();
+  const id = useId();
+
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>
+        {t({
+          description: "Label over the share of right answers a test at work needs.",
+          message: "To pass",
+        })}
+      </FieldLabel>
+      <NativeSelect
+        disabled={busy}
+        id={id}
+        onChange={({ target }) => onChange(Number(target.value))}
+        value={mark}
+      >
+        {[...new Set([...MARKS, mark])]
+          .toSorted((a, b) => a - b)
+          .map((each) => (
+            <NativeSelectOption key={each} value={each}>
+              {each}%
+            </NativeSelectOption>
+          ))}
+      </NativeSelect>
+    </Field>
+  );
+}
+
+function TestSheet({
+  company,
+  cost,
+  onClose,
+  training: { editions, id: trainingId, test },
+}: {
+  company: string;
+  cost: WritingCost;
+  onClose: () => void;
+  training: SeenTraining;
+}) {
+  const t = useExtracted();
+  const refusals = useCourseRefusals();
+  const toPrice = useWritingPrice(cost);
+  const writing = useChange();
+  const setting = useChange();
+  const busy = writing.pending || setting.pending;
+
+  const write = () =>
+    writing.change(() => writeCourseTestAction(company, { trainingId }), {
+      onReady: onClose,
+      refusals,
+    });
+
+  const setMark = (mark: number | null, onReady?: () => void) =>
+    setting.change(() => setCourseMarkAction(company, { mark, trainingId }), { onReady, refusals });
+
+  return (
+    <Drawer onOpenChange={(open) => !open && !busy && onClose()} open>
+      <DrawerPopup>
+        <SheetHeader>
+          <DrawerTitle>
+            {t({
+              description: "Title of a sheet that adds a test to the end of a company's course.",
+              message: "End with a test",
+            })}
+          </DrawerTitle>
+          <DrawerDescription>
+            {t({
+              description: "Under “End with a test”, for whoever writes a company's course.",
+              message:
+                "Questions about its lessons. Whoever doesn’t pass can try again, and you see “passed” or “not yet”.",
+            })}
+          </DrawerDescription>
+        </SheetHeader>
+        {test && test.mark !== null && (
+          <DrawerContent className="pt-2">
+            <MarkField busy={busy} mark={test.mark} onChange={(mark) => setMark(mark)} />
+          </DrawerContent>
+        )}
+        <DrawerFooter
+          note={<p className="text-muted-foreground text-sm">{toPrice(editions.length)}</p>}
+        >
+          {test ? (
+            <>
+              <TakeOutButton
+                busy={setting.pending}
+                disabled={writing.pending}
+                onClick={() => setMark(null, onClose)}
+              />
+              <Button
+                busy={writing.pending}
+                disabled={setting.pending}
+                onClick={write}
+                size="lg"
+                variant="outline"
+              >
+                {t({
+                  description: "A button. Has a test's questions written again.",
+                  message: "Write it again",
+                })}
+              </Button>
+            </>
+          ) : (
+            <EnterButton busy={writing.pending} onClick={write} size="lg">
+              {t({ description: "A button. Has a course's test written.", message: "Write it" })}
+            </EnterButton>
+          )}
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
+  );
+}
+
+export function CourseTest({
+  company,
+  cost,
+  training,
+}: {
+  company: string;
+  cost: WritingCost;
+  training: SeenTraining;
+}) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(false);
+  const { id: trainingId, state, test } = training;
+  const isWritten = test?.writing === "written";
+
+  const status = test
+    ? (isWritten &&
+        test.isOld &&
+        t({ description: "The first language changed since.", message: "Out of date" })) ||
+      (isWritten && !test.isPlaced && t("To read")) ||
+      null
+    : null;
+
+  return (
+    <li>
+      {test ? (
+        <ListRowLinkWithAction
+          action={
+            <Button
+              aria-label={t({
+                description: "A button. Opens what it takes to pass a course's test.",
+                message: "Change the test",
+              })}
+              edge="end"
+              icon={<SettingsIcon aria-hidden="true" />}
+              onClick={() => setIsOpen(true)}
+              size="icon-sm"
+              variant="ghost"
+            />
+          }
+          href={getLessonEditPath({ company, lessonId: test.id, trainingId })}
+        >
+          <ListRowLeading>
+            {/* Whether somebody read it counts until people are asked it. After that a check would say they passed. */}
+            <PartMark
+              isRead={test.isRead && !(state === "ready" && test.isPlaced)}
+              writing={test.writing === "notStarted" ? "writing" : test.writing}
+            >
+              <ListChecksIcon aria-hidden="true" className="text-muted-foreground size-4" />
+            </PartMark>
+          </ListRowLeading>
+          <ListRowContent>
+            <ListRowTitle>{test.title}</ListRowTitle>
+          </ListRowContent>
+          {status && <ListRowTrailing>{status}</ListRowTrailing>}
+        </ListRowLinkWithAction>
+      ) : (
+        <AddPartRow
+          onClick={() => setIsOpen(true)}
+          title={t({
+            description: "Title of a sheet that adds a test to the end of a company's course.",
+            message: "End with a test",
+          })}
+        />
+      )}
+      {test && !isWritten && test.writing !== "failed" && (
+        <RefreshUntilReady again={t("Check again")} />
+      )}
+      {isOpen && (
+        <TestSheet
+          company={company}
+          cost={cost}
+          onClose={() => setIsOpen(false)}
+          training={training}
+        />
+      )}
+    </li>
+  );
+}

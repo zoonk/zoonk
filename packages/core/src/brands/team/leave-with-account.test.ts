@@ -7,17 +7,15 @@ import { setAiPrice } from "../../_test-utils/company-learner";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { companyEvent, createFakeStripe } from "../../_test-utils/fake-stripe";
 import { registerServerSinks } from "../../server-sinks";
-import {
-  handleCompanyEvent,
-  listBilledCompanies,
-  reconcileCompanyBill,
-} from "../billing/handle-company-event";
+import { handleCompanyEvent, reconcileCompanyBill } from "../billing/handle-company-event";
+import { listBilledCompanies } from "../billing/list-billed-companies";
 import { findBrandSubscription } from "../sites/subscription";
 import { keepPagesOwned } from "./keep-owned";
 import { claimNewOwnerMail } from "./new-owner-mail";
 
 const stripe = vi.hoisted(() => ({ client: {} as Record<string, unknown> }));
 
+// copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 // Stripe and the file store are external services; the ledger they're checked against is real.
 vi.mock("@zoonk/auth/stripe/client", () => ({
   stripeClient: new Proxy({}, { get: (_, key: string) => stripe.client[key] }),

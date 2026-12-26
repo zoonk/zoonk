@@ -42,7 +42,7 @@ export function LessonHistory({ canUndo, history }: { canUndo: boolean; history:
           return (
             <ListRow key={at + person.name}>
               <ListRowLeading>
-                <PersonAvatar person={person} size="default" />
+                <PersonAvatar person={person} />
               </ListRowLeading>
               <ListRowContent>
                 <ListRowTitle>

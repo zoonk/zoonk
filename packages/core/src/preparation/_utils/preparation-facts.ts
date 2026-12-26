@@ -1,9 +1,9 @@
 import "server-only";
-import { type Goal, type Plan, type Subscription, db } from "@zoonk/db";
-import { findActiveSubscription } from "../../auth/subscription";
+import { type Goal, type Plan, db } from "@zoonk/db";
 import { getExamPrepAccess } from "../../entitlements/limits";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
+import { findGoalPlus } from "../../lookahead/learner-lookahead";
 import { type PreparationTestKind } from "../preparation-math";
 import { type PlanReader, loadMeasuredSkills } from "./load-measured-skills";
 import { loadSkillImportance } from "./skill-importance";
@@ -12,19 +12,20 @@ type TestGoal = Pick<Goal, "kind">;
 
 async function loadGoalTestKind({
   goal,
-  subscription,
+  goalId,
+  hasPlus,
   userId,
 }: {
   goal: TestGoal | null;
-  subscription?: Subscription | null;
+  goalId: string;
+  hasPlus?: boolean;
   userId: string;
 }): Promise<PreparationTestKind> {
   if (goal?.kind !== "exam") {
     return "weeklyChallenges";
   }
 
-  const subscribed =
-    subscription === undefined ? await findActiveSubscription(userId) : subscription;
+  const subscribed = hasPlus ?? (await findGoalPlus(userId, goalId)) !== null;
 
   return getExamPrepAccess(subscribed ? "plus" : "free").includesMockExams
     ? "mockExams"
@@ -39,12 +40,12 @@ export type PreparationGoal = Pick<
 async function loadGoalWithTest({
   goal: providedGoal,
   goalId,
-  subscription,
+  hasPlus,
   userId,
 }: {
   goal?: PreparationGoal;
   goalId: string;
-  subscription?: Subscription | null;
+  hasPlus?: boolean;
   userId: string;
 }) {
   const goal =
@@ -62,7 +63,7 @@ async function loadGoalWithTest({
       where: { id: goalId },
     }));
 
-  const testKind = await loadGoalTestKind({ goal: goal ?? null, subscription, userId });
+  const testKind = await loadGoalTestKind({ goal: goal ?? null, goalId, hasPlus, userId });
 
   return { goal: goal ?? null, testKind };
 }
@@ -73,8 +74,8 @@ export async function loadPreparationFacts({
   goal,
   goalId,
   readPlan = loadGoalPlan,
+  hasPlus,
   savedPlan,
-  subscription,
   userId,
 }: {
   blueprint?: LearnerExamBlueprint | null;
@@ -83,13 +84,13 @@ export async function loadPreparationFacts({
   goalId: string;
   readPlan?: PlanReader;
   savedPlan?: Pick<Plan, "graph" | "settings"> | null;
-  subscription?: Subscription | null;
+  hasPlus?: boolean;
   userId: string;
 }) {
   const [{ graph, picks, plan, skills: measured, survivorOf }, { goal: measuredGoal, testKind }] =
     await Promise.all([
       loadMeasuredSkills({ goalId, readPlan, savedPlan }),
-      loadGoalWithTest({ goal, goalId, subscription, userId }),
+      loadGoalWithTest({ goal, goalId, hasPlus, userId }),
     ]);
 
   // Read alongside the first measure's evidence, then reused by later ones.

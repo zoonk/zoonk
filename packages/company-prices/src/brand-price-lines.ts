@@ -1,0 +1,64 @@
+import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
+import { useExtracted } from "next-intl";
+import { BRAND_PRICES, type BrandAmounts } from "./brand-amounts";
+import { useEstimatedPrice } from "./estimated-price";
+
+type PriceLine = { name: string; note?: string; price: string };
+
+/**
+ * What a company pays, in the words every screen with a price uses. An approval passes the `amounts`
+ * it signs.
+ */
+export function useBrandPriceLines(
+  locale: string,
+  amounts: BrandAmounts = BRAND_PRICES,
+): {
+  ai: PriceLine;
+  lesson: PriceLine;
+  /** `per` follows the amount in large type, where `name` would lead a list. */
+  month: PriceLine & { per: string };
+} {
+  const t = useExtracted("brandPrices");
+  const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
+  const estimate = useEstimatedPrice(locale);
+
+  return {
+    ai: {
+      name: t({
+        description:
+          "On a company's prices and its bill: what the AI that writes its lessons and answers its customers used.",
+        message: "AI usage",
+      }),
+      note: t({
+        description:
+          "Under the price of AI usage on a company's prices. “We” is Zoonk: a lesson the company's own AI writes has no such cost. A lesson is written once, paid for once, and everyone who needs it gets the same one.",
+        message: "For each new lesson we write. You pay once, everyone reuses it.",
+      }),
+      price: estimate(amounts.newLessonAi),
+    },
+    lesson: {
+      name: t({
+        description:
+          "On a company's prices: what it pays the first time each person finishes one of its lessons.",
+        message: "Each finished lesson",
+      }),
+      note: t({
+        description:
+          "Under the price of each finished lesson on a company's prices: the same person finishing it again costs nothing.",
+        message: "Once per person",
+      }),
+      price: price(amounts.finishedLesson),
+    },
+    month: {
+      name: t({
+        description: "[monthly-price] On a company's prices: what its page costs each month.",
+        message: "Monthly",
+      }),
+      per: t({
+        description: "Beside a company's monthly price in large type: “$49 a month”.",
+        message: "a month",
+      }),
+      price: price(amounts.month),
+    },
+  };
+}

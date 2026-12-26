@@ -2,11 +2,13 @@ import "server-only";
 import { db, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { reportFailure } from "@zoonk/utils/logger";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import sharp from "sharp";
 import { z } from "zod";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { optimizeImage } from "../../images/optimize-image";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { uploadImageFile } from "../../library/media/_utils/save-image-asset";
@@ -16,7 +18,8 @@ import {
   deleteUploadedBlob,
   readUploadedBlob,
 } from "../../library/sources/upload-blob";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { repairNullCharacters } from "../../library/steps/contract/normalize-step-content";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFile } from "../documents/_utils/company-file";
 
 /** Twice what the widest screen of a lesson draws. */
@@ -79,14 +82,14 @@ export async function addLessonPicture({
   | { picture: { id: string; url: string }; status: "added" }
   | { status: "invalid" | "subscriptionNeeded" }
 > {
-  const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const editor = await getCompanyEditor({ needsPlan: true, organizationId: asked, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;
   }
 
   const { organizationId } = editor;
-  const parsed = pictureSchema.safeParse(input);
+  const parsed = pictureSchema.safeParse(mapJsonStrings(input, repairNullCharacters));
 
   if (!parsed.success || !isCompanyFile({ organizationId, pathname: parsed.data.pathname })) {
     return { status: "invalid" };

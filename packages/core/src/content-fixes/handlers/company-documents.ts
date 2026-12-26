@@ -9,6 +9,7 @@ import { listOwnWebsites } from "../../brands/websites/own-websites";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
+import { ONLY_THEIR_PEOPLE, toAudience } from "../_utils/fix-scope";
 import { archiveHandlers } from "./company-archive";
 import { createHandler } from "./company-create";
 import { idSchema } from "./fix-handler";
@@ -129,7 +130,7 @@ export const documentArchive = archiveHandlers({
 const newDocumentFields = z.strictObject({
   audience: z
     .enum(BrandDocumentAudience)
-    .default("public")
+    .optional()
     .meta({ description: "team: only the company's own members, in its private courses" }),
   title: title.optional().meta({ description: "Its address when left out" }),
   topic: topic.default("product"),
@@ -137,6 +138,7 @@ const newDocumentFields = z.strictObject({
 });
 
 const newDocumentRow = newDocumentFields.extend({
+  audience: z.enum(BrandDocumentAudience),
   origin: z.enum(BrandDocumentOrigin).exclude(["upload"]),
   title,
 });
@@ -160,8 +162,13 @@ async function findProof(
 export const documentCreate = createHandler({
   fields: newDocumentFields,
   model: "BrandDocument",
-  prepare: async (db, { fields, organizationId }) => {
+  prepare: async (db, { fields, organizationId, scope }) => {
     const address = toDocumentAddress(fields.url);
+    const audience = toAudience({ asked: fields.audience, scope });
+
+    if (!audience) {
+      return { problem: ONLY_THEIR_PEOPLE };
+    }
 
     if (!address || address.origin === "upload") {
       return { problem: "Nobody outside your network can open that address." };
@@ -174,10 +181,7 @@ export const documentCreate = createHandler({
       return { problem: "Publish your page or subscribe to add more sources." };
     }
 
-    const same = await findSameAddress(
-      { audience: fields.audience, organizationId, url: address.url },
-      db,
-    );
+    const same = await findSameAddress({ audience, organizationId, url: address.url }, db);
 
     return same
       ? { problem: `${same.title} already reads that address.` }
@@ -185,6 +189,7 @@ export const documentCreate = createHandler({
           row: {
             ...fields,
             ...address,
+            audience,
             origin: address.origin,
             title: fields.title ?? address.title,
           },
@@ -194,6 +199,10 @@ export const documentCreate = createHandler({
   rules:
     "create: { url, title?, topic?, audience? } adds a website, a section of one or a GitHub folder to read. A file is uploaded in the dashboard.",
   table: "brand_documents",
+  teams: {
+    rules:
+      "create: { url, title? } adds a website, a section of one or a GitHub folder to read. Nothing is written from it until a course names it. A file is uploaded in Zoonk.",
+  },
   toFields: ({ origin: _origin, ...fields }) => fields,
   undo: documentArchive.undoCreate,
   unit: (id) => ({ id, kind: "brandDocument" }),

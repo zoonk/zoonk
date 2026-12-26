@@ -9,9 +9,9 @@ import {
 } from "../../_test-utils/brand-member";
 import { companyChange } from "../../_test-utils/company-change-cases";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import * as applying from "../../content-fixes/_utils/apply-approved-fix";
 import { getContentFixApprovalOptions } from "../../content-fixes/decide-content-fix";
-import { DASHBOARD_CLIENT } from "../_utils/brand-actor";
 import {
   approveBrandChanges,
   rejectBrandChanges,

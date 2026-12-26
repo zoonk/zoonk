@@ -229,6 +229,10 @@ export const relations = defineRelations(tables, (r) => ({
       optional: false,
       to: r.subscriptions.id,
     }),
+    unpaidInvoices: r.many.brandUnpaidInvoices({
+      from: r.brandPeriods.id,
+      to: r.brandUnpaidInvoices.periodId,
+    }),
   },
   brandProblemProducts: {
     problem: r.one.brandProblems({
@@ -270,6 +274,13 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.brandSites.organizationId,
       optional: false,
       to: r.organizations.id,
+    }),
+  },
+  brandUnpaidInvoices: {
+    period: r.one.brandPeriods({
+      from: r.brandUnpaidInvoices.periodId,
+      optional: false,
+      to: r.brandPeriods.id,
     }),
   },
   certificates: {
@@ -347,6 +358,13 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.contentReviewFlags.noticeId,
       optional: false,
       to: r.sourceChangeNotices.id,
+    }),
+  },
+  contractPayments: {
+    contract: r.one.organizationContracts({
+      from: r.contractPayments.contractId,
+      optional: false,
+      to: r.organizationContracts.id,
     }),
   },
   conversationScenarios: {
@@ -943,6 +961,20 @@ export const relations = defineRelations(tables, (r) => ({
   onboardingMissions: {
     user: r.one.users({ from: r.onboardingMissions.userId, optional: false, to: r.users.id }),
   },
+  organizationContracts: {
+    organization: r.one.organizations({
+      from: r.organizationContracts.organizationId,
+      to: r.organizations.id,
+    }),
+    payments: r.many.contractPayments({
+      from: r.organizationContracts.id,
+      to: r.contractPayments.contractId,
+    }),
+    subscription: r.one.subscriptions({
+      from: r.organizationContracts.subscriptionId,
+      to: r.subscriptions.id,
+    }),
+  },
   organizations: {
     academyShelves: r.many.academyShelves({
       from: r.organizations.id,
@@ -1035,6 +1067,20 @@ export const relations = defineRelations(tables, (r) => ({
     changes: r.many.planChanges({ from: r.plans.id, to: r.planChanges.planId }),
     goal: r.one.goals({ from: r.plans.goalId, optional: false, to: r.goals.id }),
     items: r.many.planItems({ from: r.plans.id, to: r.planItems.planId }),
+  },
+  practiceLines: {
+    run: r.one.practiceRuns({
+      from: r.practiceLines.runId,
+      optional: false,
+      to: r.practiceRuns.id,
+    }),
+    user: r.one.users({ from: r.practiceLines.userId, optional: false, to: r.users.id }),
+  },
+  practiceRuns: {
+    copiedFrom: r.one.practiceRuns({ from: r.practiceRuns.copiedFromId, to: r.practiceRuns.id }),
+    copies: r.many.practiceRuns({ from: r.practiceRuns.id, to: r.practiceRuns.copiedFromId }),
+    lines: r.many.practiceLines({ from: r.practiceRuns.id, to: r.practiceLines.runId }),
+    user: r.one.users({ from: r.practiceRuns.userId, optional: false, to: r.users.id }),
   },
   productReleases: {
     courses: r.many.courses({ from: r.productReleases.id, to: r.courses.productReleaseId }),
@@ -1313,6 +1359,605 @@ export const relations = defineRelations(tables, (r) => ({
     saying: r.one.learnerSayings({ from: r.teachingChanges.sayingId, to: r.learnerSayings.id }),
     user: r.one.users({ from: r.teachingChanges.userId, optional: false, to: r.users.id }),
   },
+  teamsAssignmentTargets: {
+    assignment: r.one.teamsAssignments({
+      from: [r.teamsAssignmentTargets.organizationId, r.teamsAssignmentTargets.assignmentId],
+      optional: false,
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.id],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsAssignmentTargets.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    group: r.one.teamsGroups({
+      from: [r.teamsAssignmentTargets.organizationId, r.teamsAssignmentTargets.groupId],
+      to: [r.teamsGroups.organizationId, r.teamsGroups.id],
+    }),
+    person: r.one.teamsPeople({
+      from: [r.teamsAssignmentTargets.organizationId, r.teamsAssignmentTargets.personId],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+  },
+  teamsAssignments: {
+    checker: r.one.teamsPeople({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.checkerId],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsAssignments.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    givenBy: r.one.teamsPeople({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.givenById],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    path: r.one.teamsPaths({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.pathId],
+      to: [r.teamsPaths.organizationId, r.teamsPaths.id],
+    }),
+    shownPractices: r.many.teamsShownPractices({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.id],
+      to: [r.teamsShownPractices.organizationId, r.teamsShownPractices.assignmentId],
+    }),
+    situation: r.one.teamsSituations({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.situationId],
+      to: [r.teamsSituations.organizationId, r.teamsSituations.id],
+    }),
+    targets: r.many.teamsAssignmentTargets({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.id],
+      to: [r.teamsAssignmentTargets.organizationId, r.teamsAssignmentTargets.assignmentId],
+    }),
+    training: r.one.teamsTrainings({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.trainingId],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+    }),
+    works: r.many.teamsWorks({
+      from: [r.teamsAssignments.organizationId, r.teamsAssignments.id],
+      to: [r.teamsWorks.organizationId, r.teamsWorks.assignmentId],
+    }),
+  },
+  teamsCompanies: {
+    assignmentTargets: r.many.teamsAssignmentTargets({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsAssignmentTargets.organizationId,
+    }),
+    assignments: r.many.teamsAssignments({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsAssignments.organizationId,
+    }),
+    editions: r.many.teamsEditions({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsEditions.organizationId,
+    }),
+    groupPeople: r.many.teamsGroupPeople({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsGroupPeople.organizationId,
+    }),
+    groups: r.many.teamsGroups({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsGroups.organizationId,
+    }),
+    history: r.many.teamsHistories({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsHistories.organizationId,
+    }),
+    imports: r.many.teamsImports({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsImports.organizationId,
+    }),
+    links: r.many.teamsLinks({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsLinks.organizationId,
+    }),
+    messages: r.many.teamsMessages({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsMessages.organizationId,
+    }),
+    notes: r.many.teamsNotes({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsNotes.organizationId,
+    }),
+    paths: r.many.teamsPaths({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsPaths.organizationId,
+    }),
+    people: r.many.teamsPeople({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsPeople.organizationId,
+    }),
+    points: r.many.teamsPoints({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsPoints.organizationId,
+    }),
+    proofs: r.many.teamsProofs({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsProofs.organizationId,
+    }),
+    proposals: r.many.teamsProposals({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsProposals.organizationId,
+    }),
+    shownPractices: r.many.teamsShownPractices({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsShownPractices.organizationId,
+    }),
+    situations: r.many.teamsSituations({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsSituations.organizationId,
+    }),
+    stays: r.many.teamsStays({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsStays.organizationId,
+    }),
+    texts: r.many.teamsTexts({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsTexts.organizationId,
+    }),
+    topics: r.many.teamsTopics({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsTopics.organizationId,
+    }),
+    trainings: r.many.teamsTrainings({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsTrainings.organizationId,
+    }),
+    works: r.many.teamsWorks({
+      from: r.teamsCompanies.organizationId,
+      to: r.teamsWorks.organizationId,
+    }),
+  },
+  teamsEditions: {
+    company: r.one.teamsCompanies({
+      from: r.teamsEditions.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    training: r.one.teamsTrainings({
+      from: [r.teamsEditions.organizationId, r.teamsEditions.trainingId],
+      optional: false,
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+    }),
+  },
+  teamsGroupPeople: {
+    company: r.one.teamsCompanies({
+      from: r.teamsGroupPeople.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    group: r.one.teamsGroups({
+      from: [r.teamsGroupPeople.organizationId, r.teamsGroupPeople.groupId],
+      optional: false,
+      to: [r.teamsGroups.organizationId, r.teamsGroups.id],
+    }),
+    person: r.one.teamsPeople({
+      from: [r.teamsGroupPeople.organizationId, r.teamsGroupPeople.personId],
+      optional: false,
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+  },
+  teamsGroups: {
+    company: r.one.teamsCompanies({
+      from: r.teamsGroups.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    links: r.many.teamsLinks({
+      from: [r.teamsGroups.organizationId, r.teamsGroups.id],
+      to: [r.teamsLinks.organizationId, r.teamsLinks.groupId],
+    }),
+    people: r.many.teamsGroupPeople({
+      from: [r.teamsGroups.organizationId, r.teamsGroups.id],
+      to: [r.teamsGroupPeople.organizationId, r.teamsGroupPeople.groupId],
+    }),
+    targets: r.many.teamsAssignmentTargets({
+      from: [r.teamsGroups.organizationId, r.teamsGroups.id],
+      to: [r.teamsAssignmentTargets.organizationId, r.teamsAssignmentTargets.groupId],
+    }),
+    topics: r.many.teamsTopics({
+      from: [r.teamsGroups.organizationId, r.teamsGroups.id],
+      to: [r.teamsTopics.organizationId, r.teamsTopics.groupId],
+    }),
+  },
+  teamsHistories: {
+    company: r.one.teamsCompanies({
+      from: r.teamsHistories.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+  },
+  teamsImports: {
+    company: r.one.teamsCompanies({
+      from: r.teamsImports.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    people: r.many.teamsPeople({
+      from: [r.teamsImports.organizationId, r.teamsImports.id],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.importId],
+    }),
+  },
+  teamsLinks: {
+    brought: r.many.teamsPeople({
+      from: [r.teamsLinks.organizationId, r.teamsLinks.id],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.linkId],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsLinks.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    group: r.one.teamsGroups({
+      from: [r.teamsLinks.organizationId, r.teamsLinks.groupId],
+      to: [r.teamsGroups.organizationId, r.teamsGroups.id],
+    }),
+    madeBy: r.one.teamsPeople({
+      from: [r.teamsLinks.organizationId, r.teamsLinks.madeById],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+  },
+  teamsMessages: {
+    company: r.one.teamsCompanies({
+      from: r.teamsMessages.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    person: r.one.teamsPeople({
+      from: [r.teamsMessages.organizationId, r.teamsMessages.personId],
+      optional: false,
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+  },
+  teamsNotes: {
+    company: r.one.teamsCompanies({
+      from: r.teamsNotes.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    from: r.one.teamsPeople({
+      from: [r.teamsNotes.organizationId, r.teamsNotes.fromId],
+      optional: false,
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    to: r.one.teamsPeople({
+      from: [r.teamsNotes.organizationId, r.teamsNotes.toId],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    training: r.one.teamsTrainings({
+      from: [r.teamsNotes.organizationId, r.teamsNotes.trainingId],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+    }),
+  },
+  teamsOwnAnswers: {
+    part: r.one.teamsOwnParts({
+      from: r.teamsOwnAnswers.partId,
+      optional: false,
+      to: r.teamsOwnParts.id,
+    }),
+    user: r.one.users({ from: r.teamsOwnAnswers.userId, optional: false, to: r.users.id }),
+  },
+  teamsOwnParts: {
+    answers: r.many.teamsOwnAnswers({ from: r.teamsOwnParts.id, to: r.teamsOwnAnswers.partId }),
+    user: r.one.users({ from: r.teamsOwnParts.userId, optional: false, to: r.users.id }),
+  },
+  teamsPaths: {
+    assignments: r.many.teamsAssignments({
+      from: [r.teamsPaths.organizationId, r.teamsPaths.id],
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.pathId],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsPaths.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+  },
+  teamsPeople: {
+    alsoAnswersFor: r.many.teamsTrainings({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.otherAnswererId],
+    }),
+    answersFor: r.many.teamsTrainings({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.answererId],
+    }),
+    buddy: r.one.teamsPeople({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.buddyId],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    buddyOf: r.many.teamsPeople({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.buddyId],
+    }),
+    checks: r.many.teamsAssignments({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.checkerId],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsPeople.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    confirmed: r.many.teamsWorks({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsWorks.organizationId, r.teamsWorks.confirmedById],
+    }),
+    gave: r.many.teamsAssignments({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.givenById],
+    }),
+    givenTo: r.many.teamsAssignmentTargets({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsAssignmentTargets.organizationId, r.teamsAssignmentTargets.personId],
+    }),
+    groups: r.many.teamsGroupPeople({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsGroupPeople.organizationId, r.teamsGroupPeople.personId],
+    }),
+    import: r.one.teamsImports({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.importId],
+      to: [r.teamsImports.organizationId, r.teamsImports.id],
+    }),
+    keeps: r.many.teamsTrainings({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.keeperId],
+    }),
+    link: r.one.teamsLinks({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.linkId],
+      to: [r.teamsLinks.organizationId, r.teamsLinks.id],
+    }),
+    linksMade: r.many.teamsLinks({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsLinks.organizationId, r.teamsLinks.madeById],
+    }),
+    messages: r.many.teamsMessages({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsMessages.organizationId, r.teamsMessages.personId],
+    }),
+    notes: r.many.teamsNotes({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsNotes.organizationId, r.teamsNotes.fromId],
+    }),
+    notesToAnswer: r.many.teamsNotes({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsNotes.organizationId, r.teamsNotes.toId],
+    }),
+    settledPoints: r.many.teamsPoints({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsPoints.organizationId, r.teamsPoints.settledById],
+    }),
+    shownTo: r.many.teamsShownPractices({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsShownPractices.organizationId, r.teamsShownPractices.toId],
+    }),
+    shows: r.many.teamsShownPractices({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsShownPractices.organizationId, r.teamsShownPractices.personId],
+    }),
+    stays: r.many.teamsStays({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsStays.organizationId, r.teamsStays.personId],
+    }),
+    works: r.many.teamsWorks({
+      from: [r.teamsPeople.organizationId, r.teamsPeople.id],
+      to: [r.teamsWorks.organizationId, r.teamsWorks.personId],
+    }),
+  },
+  teamsPoints: {
+    company: r.one.teamsCompanies({
+      from: r.teamsPoints.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    settledBy: r.one.teamsPeople({
+      from: [r.teamsPoints.organizationId, r.teamsPoints.settledById],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    situation: r.one.teamsSituations({
+      from: [r.teamsPoints.organizationId, r.teamsPoints.situationId],
+      to: [r.teamsSituations.organizationId, r.teamsSituations.id],
+    }),
+    training: r.one.teamsTrainings({
+      from: [r.teamsPoints.organizationId, r.teamsPoints.trainingId],
+      optional: false,
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+    }),
+  },
+  teamsProofs: {
+    company: r.one.teamsCompanies({
+      from: r.teamsProofs.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    correctedBy: r.many.teamsProofs({
+      from: [r.teamsProofs.organizationId, r.teamsProofs.id],
+      to: [r.teamsProofs.organizationId, r.teamsProofs.correctsId],
+    }),
+    corrects: r.one.teamsProofs({
+      from: [r.teamsProofs.organizationId, r.teamsProofs.correctsId],
+      to: [r.teamsProofs.organizationId, r.teamsProofs.id],
+    }),
+  },
+  teamsProposals: {
+    company: r.one.teamsCompanies({
+      from: r.teamsProposals.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+  },
+  teamsSavedLessons: {
+    user: r.one.users({ from: r.teamsSavedLessons.userId, optional: false, to: r.users.id }),
+  },
+  teamsShownPractices: {
+    assignment: r.one.teamsAssignments({
+      from: [r.teamsShownPractices.organizationId, r.teamsShownPractices.assignmentId],
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.id],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsShownPractices.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    person: r.one.teamsPeople({
+      from: [r.teamsShownPractices.organizationId, r.teamsShownPractices.personId],
+      optional: false,
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    situation: r.one.teamsSituations({
+      from: [r.teamsShownPractices.organizationId, r.teamsShownPractices.situationId],
+      to: [r.teamsSituations.organizationId, r.teamsSituations.id],
+    }),
+    to: r.one.teamsPeople({
+      from: [r.teamsShownPractices.organizationId, r.teamsShownPractices.toId],
+      optional: false,
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+  },
+  teamsSituations: {
+    assignments: r.many.teamsAssignments({
+      from: [r.teamsSituations.organizationId, r.teamsSituations.id],
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.situationId],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsSituations.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    points: r.many.teamsPoints({
+      from: [r.teamsSituations.organizationId, r.teamsSituations.id],
+      to: [r.teamsPoints.organizationId, r.teamsPoints.situationId],
+    }),
+    shownPractices: r.many.teamsShownPractices({
+      from: [r.teamsSituations.organizationId, r.teamsSituations.id],
+      to: [r.teamsShownPractices.organizationId, r.teamsShownPractices.situationId],
+    }),
+    trainings: r.many.teamsTrainings({
+      from: [r.teamsSituations.organizationId, r.teamsSituations.id],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.situationId],
+    }),
+    works: r.many.teamsWorks({
+      from: [r.teamsSituations.organizationId, r.teamsSituations.id],
+      to: [r.teamsWorks.organizationId, r.teamsWorks.situationId],
+    }),
+  },
+  teamsStays: {
+    company: r.one.teamsCompanies({
+      from: r.teamsStays.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    person: r.one.teamsPeople({
+      from: [r.teamsStays.organizationId, r.teamsStays.personId],
+      optional: false,
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+  },
+  teamsTexts: {
+    company: r.one.teamsCompanies({
+      from: r.teamsTexts.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    trainings: r.many.teamsTrainings({
+      from: [r.teamsTexts.organizationId, r.teamsTexts.hash],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.policyHash],
+    }),
+  },
+  teamsTopics: {
+    company: r.one.teamsCompanies({
+      from: r.teamsTopics.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    group: r.one.teamsGroups({
+      from: [r.teamsTopics.organizationId, r.teamsTopics.groupId],
+      to: [r.teamsGroups.organizationId, r.teamsGroups.id],
+    }),
+    training: r.one.teamsTrainings({
+      from: [r.teamsTopics.organizationId, r.teamsTopics.trainingId],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+    }),
+  },
+  teamsTrainings: {
+    answerer: r.one.teamsPeople({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.answererId],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    assignments: r.many.teamsAssignments({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.trainingId],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsTrainings.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    editions: r.many.teamsEditions({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+      to: [r.teamsEditions.organizationId, r.teamsEditions.trainingId],
+    }),
+    keeper: r.one.teamsPeople({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.keeperId],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    notes: r.many.teamsNotes({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+      to: [r.teamsNotes.organizationId, r.teamsNotes.trainingId],
+    }),
+    otherAnswerer: r.one.teamsPeople({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.otherAnswererId],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    points: r.many.teamsPoints({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+      to: [r.teamsPoints.organizationId, r.teamsPoints.trainingId],
+    }),
+    policy: r.one.teamsTexts({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.policyHash],
+      to: [r.teamsTexts.organizationId, r.teamsTexts.hash],
+    }),
+    situation: r.one.teamsSituations({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.situationId],
+      to: [r.teamsSituations.organizationId, r.teamsSituations.id],
+    }),
+    topics: r.many.teamsTopics({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+      to: [r.teamsTopics.organizationId, r.teamsTopics.trainingId],
+    }),
+    works: r.many.teamsWorks({
+      from: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+      to: [r.teamsWorks.organizationId, r.teamsWorks.trainingId],
+    }),
+  },
+  teamsWorks: {
+    assignment: r.one.teamsAssignments({
+      from: [r.teamsWorks.organizationId, r.teamsWorks.assignmentId],
+      optional: false,
+      to: [r.teamsAssignments.organizationId, r.teamsAssignments.id],
+    }),
+    company: r.one.teamsCompanies({
+      from: r.teamsWorks.organizationId,
+      optional: false,
+      to: r.teamsCompanies.organizationId,
+    }),
+    confirmedBy: r.one.teamsPeople({
+      from: [r.teamsWorks.organizationId, r.teamsWorks.confirmedById],
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    person: r.one.teamsPeople({
+      from: [r.teamsWorks.organizationId, r.teamsWorks.personId],
+      optional: false,
+      to: [r.teamsPeople.organizationId, r.teamsPeople.id],
+    }),
+    situation: r.one.teamsSituations({
+      from: [r.teamsWorks.organizationId, r.teamsWorks.situationId],
+      to: [r.teamsSituations.organizationId, r.teamsSituations.id],
+    }),
+    training: r.one.teamsTrainings({
+      from: [r.teamsWorks.organizationId, r.teamsWorks.trainingId],
+      to: [r.teamsTrainings.organizationId, r.teamsTrainings.id],
+    }),
+  },
   testOuts: {
     goal: r.one.goals({ from: r.testOuts.goalId, optional: false, to: r.goals.id }),
     user: r.one.users({ from: r.testOuts.userId, optional: false, to: r.users.id }),
@@ -1446,6 +2091,8 @@ export const relations = defineRelations(tables, (r) => ({
     ownedSkills: r.many.skills({ from: r.users.id, to: r.skills.ownerId }),
     ownedSources: r.many.sources({ from: r.users.id, to: r.sources.ownerId }),
     passkeys: r.many.passkeys({ from: r.users.id, to: r.passkeys.userId }),
+    practiceLines: r.many.practiceLines({ from: r.users.id, to: r.practiceLines.userId }),
+    practiceRuns: r.many.practiceRuns({ from: r.users.id, to: r.practiceRuns.userId }),
     profileAnswers: r.many.profileAnswers({ from: r.users.id, to: r.profileAnswers.userId }),
     progress: r.one.userProgress({ from: r.users.id, to: r.userProgress.userId }),
     pronunciationReviews: r.many.pronunciationReviews({
@@ -1476,6 +2123,12 @@ export const relations = defineRelations(tables, (r) => ({
     studySessions: r.many.studySessions({ from: r.users.id, to: r.studySessions.userId }),
     subscriptions: r.many.subscriptions({ from: r.users.id, to: r.subscriptions.userId }),
     teachingChanges: r.many.teachingChanges({ from: r.users.id, to: r.teachingChanges.userId }),
+    teamsOwnAnswers: r.many.teamsOwnAnswers({ from: r.users.id, to: r.teamsOwnAnswers.userId }),
+    teamsOwnParts: r.many.teamsOwnParts({ from: r.users.id, to: r.teamsOwnParts.userId }),
+    teamsSavedLessons: r.many.teamsSavedLessons({
+      from: r.users.id,
+      to: r.teamsSavedLessons.userId,
+    }),
     testOuts: r.many.testOuts({ from: r.users.id, to: r.testOuts.userId }),
     usageRecords: r.many.usageRecords({ from: r.users.id, to: r.usageRecords.userId }),
     wordMeaningReviews: r.many.wordMeaningReviews({

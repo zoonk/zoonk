@@ -88,7 +88,7 @@ async function StartContent({ searchParams }: RouteProps) {
   const restore = ![PLAN_PARAM, GOAL_PARAM, START_AGAIN_PARAM].some((key) => query[key]);
 
   const [
-    { allowance, buddy, canAttach, draft, goalLimit, hasSession, needsAccount, unsent },
+    { allowance, buddy, canAttach, coveredBy, draft, goalLimit, hasSession, needsAccount, unsent },
     readyLessons,
   ] = await Promise.all([
     loadStartView(readParam(query[DRAFT_PARAM]), restore),
@@ -116,6 +116,7 @@ async function StartContent({ searchParams }: RouteProps) {
         learnerBuddy={buddy}
         canAttach={canAttach}
         confirmation={confirmation}
+        coveredBy={coveredBy}
         defaultGoal={goal}
         goalLimit={goalLimit}
         initialDraft={draft}

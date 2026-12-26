@@ -1,11 +1,6 @@
 import { passkey } from "@better-auth/passkey";
 import { db, tables } from "@zoonk/db";
-import {
-  getAllowedHosts,
-  getAppProtocol,
-  getBaseUrl,
-  getDevelopmentTrustedOrigins,
-} from "@zoonk/utils/origin";
+import { getDevelopmentTrustedOrigins } from "@zoonk/utils/origin";
 import { getIP } from "better-auth/api";
 import {
   admin as adminPlugin,
@@ -16,19 +11,11 @@ import {
 } from "better-auth/plugins";
 import { type BetterAuthOptions } from "better-auth/types";
 import { deleteUserDependenciesBeforeAuthDelete } from "./account-deletion";
-import { authDatabase } from "./auth-database";
-import { getAuthSecret } from "./auth-secret";
 import { markAutomatedTestAccount } from "./automated-test-account";
-import {
-  AUTH_ADVANCED_OPTIONS,
-  AUTH_MEMBERSHIP_LIMIT,
-  BETTER_AUTH_BASE_PATH,
-  COOKIE_CACHE_MINUTES,
-  IS_COOKIE_CACHE_ENABLED,
-  SESSION_EXPIRES_IN_DAYS,
-} from "./config";
+import { AUTH_MEMBERSHIP_LIMIT } from "./config";
 import {
   ensureUserProgressAfterAuthCreate,
+  getSignInMethod,
   rejectInvalidName,
   rememberHomeCountryAfterSessionCreate,
   reportSignInAfterSessionCreate,
@@ -39,7 +26,7 @@ import { assertSignUpEmailAllowed, validateEmailBeforeOTP } from "./email-signup
 import { PASSKEY_REGISTRATION_ORIGIN, PASSKEY_RP_ID } from "./passkeys/relying-party";
 import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
-import { failureReportsPlugin, reportAuthApiError } from "./plugins/failure-reports";
+import { failureReportsPlugin } from "./plugins/failure-reports";
 import { guestPlugin } from "./plugins/guest";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
@@ -50,17 +37,14 @@ import { trustedOriginPlugin } from "./plugins/trusted-origin";
 import { nameProviderAccount } from "./provider-username";
 import { appleProvider } from "./providers/apple";
 import { googleProvider } from "./providers/google";
+import { sessionOptions } from "./session-options";
 import { grantStoreReviewPlus, reviewIdentifierStorage } from "./store-review";
 import { stripePlugin } from "./stripe/plugin";
 import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, normalizeUsername } from "./username-rules";
 import { isUsernameAllowed } from "./username-validator";
 
 export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
-  advanced: AUTH_ADVANCED_OPTIONS,
-  appName: "Zoonk",
-  basePath: BETTER_AUTH_BASE_PATH,
-  baseURL: { allowedHosts: getAllowedHosts(), fallback: getBaseUrl(), protocol: getAppProtocol() },
-  database: authDatabase,
+  ...sessionOptions,
   databaseHooks: {
     session: {
       create: {
@@ -85,6 +69,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
 
           await rememberHomeCountryAfterSessionCreate(session, context);
         },
+        before: async (_session, context) => ({ data: { signedInWith: getSignInMethod(context) } }),
       },
     },
     user: {
@@ -121,12 +106,6 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
     "/passkey/verify-authentication",
   ],
   hooks: { before: validateEmailBeforeOTP },
-  onAPIError: { onError: reportAuthApiError },
-  secret: getAuthSecret(),
-  session: {
-    cookieCache: { enabled: IS_COOKIE_CACHE_ENABLED, maxAge: 60 * COOKIE_CACHE_MINUTES },
-    expiresIn: 60 * 60 * 24 * SESSION_EXPIRES_IN_DAYS,
-  },
   trustedOrigins: ["https://appleid.apple.com", ...getDevelopmentTrustedOrigins()],
   user: { deleteUser: { beforeDelete: deleteUserDependenciesBeforeAuthDelete, enabled: true } },
   // Better Auth would delete every expired code on any sign-in, so a learner back with an expired
@@ -142,6 +121,7 @@ export const signInDatabaseHooks = {
   ...baseAuthConfig.databaseHooks,
   session: {
     create: {
+      ...baseAuthConfig.databaseHooks?.session?.create,
       after: async (session, context) => {
         await baseAuthConfig.databaseHooks?.session?.create?.after?.(session, context);
         await markAutomatedTestAccount({ context, userId: session.userId });

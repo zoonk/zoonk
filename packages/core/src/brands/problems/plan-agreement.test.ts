@@ -14,7 +14,7 @@ import { startOpeningPlan } from "./start-opening-plan";
 vi.unmock("../../users/get-session");
 
 const account = vi.hoisted(() => vi.fn());
-vi.mock("@zoonk/auth", () => ({ auth: { api: { getSession: account } } }));
+vi.mock("@zoonk/auth/session-reader", () => ({ sessionReader: { api: { getSession: account } } }));
 
 vi.mock(import("@zoonk/auth/site-login"), async (importOriginal) => ({
   ...(await importOriginal()),

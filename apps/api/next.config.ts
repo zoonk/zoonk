@@ -1,5 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { SENTRY_HOOK_ALIAS } from "@zoonk/core/analytics/sentry-next-config";
+import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
@@ -96,6 +98,19 @@ const companyAuthRewrites = [
   },
 ].map((rule) => ({ ...rule, destination: "/auth/:locale/:page/company" }));
 
+/** What sign-in goes back to is the page a company's own link opens (`/j/<token>` in Teams). */
+const JOINING_QUERY = {
+  key: "redirectTo",
+  type: "query" as const,
+  value: String.raw`https?://(?:[a-z0-9-]+\.)*teams\.[^/]+/.*[?&]next=(?:%2F|/)(?:[a-z]{2}(?:%2F|/))?j(?:%2F|/).*`,
+};
+
+const joiningRewrites = [
+  { has: [LOCALE_QUERY, JOINING_QUERY], source: "/auth/login" },
+  { has: [LOCALE_COOKIE_MATCH, JOINING_QUERY], source: "/auth/login" },
+  { has: [JOINING_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
+].map((rule) => ({ ...rule, destination: "/auth/:locale/login/joining" }));
+
 const REMEMBER_LOCALE = [
   { key: "Set-Cookie", value: `${LOCALE_COOKIE}=:locale; Path=/; SameSite=Lax` },
 ];
@@ -115,9 +130,9 @@ const authLocaleCookies = [
 const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/_utils/block-test-gateway-fetch": "./e2e/gateway-fetch.ts",
-      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
+      "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session":
         "../../packages/e2e/src/live-call-providers.ts",
-      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
+      "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session":
         "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }
@@ -163,11 +178,7 @@ const nextConfig: NextConfig = {
   // diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [
-      "../../packages/core/node_modules/pdfjs-dist/package.json",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**",
-      "../../node_modules/.pnpm/pdfjs-dist@*/node_modules/@napi-rs/canvas",
-      "../../node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs/**",
-      "../../node_modules/.pnpm/@napi-rs+canvas-*@*/node_modules/@napi-rs/**",
+      ...DOCUMENT_READER_FILES,
       "../../packages/core/src/images/fonts/**/*",
       ...PROGRAM_RUNTIMES,
     ],
@@ -181,15 +192,17 @@ const nextConfig: NextConfig = {
       ...toLoginErrorRewrites("failed"),
       ...companyAuthRewrites,
       ...toLoginErrorRewrites("expired"),
+      ...joiningRewrites,
       ...authPageRewrites,
       { destination: OPEN_AUTH_PAGE, source: AUTH_PAGE },
     ],
     fallback: [],
   }),
-  serverExternalPackages: ["pdfjs-dist"],
+  serverExternalPackages: DOCUMENT_READERS,
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),
+      ...SENTRY_HOOK_ALIAS,
       "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
       ...e2eAliases,
     },

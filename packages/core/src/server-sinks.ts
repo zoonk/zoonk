@@ -36,14 +36,20 @@ export function registerServerSinks(): void {
   });
 
   registerGuestLinkSink(async () => {
-    const [{ sponsorHeldGoals }, { settleOnboardingMissions }, { recordPlannedGoalLessons }] =
-      await Promise.all([
-        import("./entitlements/sponsor-held-goals"),
-        import("./onboarding-missions/settle-onboarding-missions"),
-        import("./follow-ups/owe-goal-lessons"),
-      ]);
+    const [
+      { issueCertificates },
+      { sponsorHeldGoals },
+      { settleOnboardingMissions },
+      { recordPlannedGoalLessons },
+    ] = await Promise.all([
+      import("./certificates/_utils/issue-certificates"),
+      import("./entitlements/sponsor-held-goals"),
+      import("./onboarding-missions/settle-onboarding-missions"),
+      import("./follow-ups/owe-goal-lessons"),
+    ]);
 
     return async (tx, { goalIds, userId }) => {
+      await issueCertificates(tx, { now: new Date(), userId });
       await sponsorHeldGoals(tx, userId);
       await settleOnboardingMissions(tx, { userId });
       return recordPlannedGoalLessons(tx, { goalIds, userId });
@@ -61,8 +67,8 @@ export function registerServerSinks(): void {
   });
 
   registerCompanyLeaver(async (tx, userId) => {
-    const { leaveBrands } = await import("./brands/team/leave-with-account");
-    await leaveBrands(tx, userId);
+    const { leaveEveryCompany } = await import("./companies/leave-with-account");
+    await leaveEveryCompany(tx, userId);
   });
 
   registerSubscriptionChangeSink(async (change) => {

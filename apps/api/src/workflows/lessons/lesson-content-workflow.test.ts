@@ -34,17 +34,22 @@ import {
   payingCompany,
   setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
+import { payingTeam } from "../../../../../packages/core/src/teams/_test-utils/paying-team";
+import { readPaid, spendOn } from "../../../../../packages/core/src/teams/_test-utils/spend-on";
+import { holdForCompany } from "../../../../../packages/core/src/teams/money/hold-for-company";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
+import { settleLessonWorkflow } from "../brands/settle-lesson-workflow";
 import * as holds from "../brands/steps/hold-steps";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 import * as pictures from "./mark-and-draw";
+import * as progress from "./steps/lesson-progress-step";
 import * as finishing from "./steps/lesson-ready-steps";
 import { writeLessonContentStep } from "./steps/write-lesson-content-step";
 import { saveLessonSpecStep } from "./steps/write-lesson-spec-step";
@@ -82,6 +87,20 @@ function runOwner({ active }: { active: boolean }) {
     exists: Promise.resolve(true),
     status: Promise.resolve(active ? "running" : "failed"),
   } as unknown as ReturnType<typeof getRun>);
+}
+
+/** The runs that settle what's written, which start once a lesson opened. `rest` is what it still has made by then. */
+async function settleStarted(rest?: (holdId: string) => Promise<void>): Promise<void> {
+  const settling = getStartMock().mock.calls.flatMap(([workflow, args]) =>
+    workflow === settleLessonWorkflow ? (args as Parameters<typeof settleLessonWorkflow>) : [],
+  );
+
+  for (const input of settling) {
+    // oxlint-disable-next-line no-await-in-loop -- One run after the other.
+    await rest?.(input.holdId);
+    // oxlint-disable-next-line no-await-in-loop -- The same.
+    await settleLessonWorkflow(input);
+  }
 }
 
 describe(lessonContentWorkflow, () => {
@@ -145,6 +164,8 @@ describe(lessonContentWorkflow, () => {
       status: "ready",
     });
 
+    await settleStarted();
+
     const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
     const held = expect.objectContaining({ holdId: hold.id });
 
@@ -167,6 +188,15 @@ describe(lessonContentWorkflow, () => {
       expect.objectContaining({ analytics: held }),
     ]);
 
+    // It's settled once its review ended, which is nearly a quarter of what a lesson costs.
+    const started = getStartMock().mock;
+    const review = started.calls.findIndex(([workflow]) => workflow === lessonCheckWorkflow);
+    const { runId } = await foundRow(started.results[review]).value;
+
+    expect(getStartMock()).toHaveBeenCalledWith(settleLessonWorkflow, [
+      { holdId: hold.id, runIds: [runId] },
+    ]);
+
     expect(hold).toMatchObject({ lessonId: lesson.id, settledAt: expect.any(Date) });
 
     await db
@@ -181,6 +211,95 @@ describe(lessonContentWorkflow, () => {
     expect(
       vi.mocked(writeLessonDraft).mock.calls.flatMap(([input]) => input.analytics?.holdId ?? []),
     ).toStrictEqual([]);
+  });
+
+  it("costs a company of Teams one good lesson, whatever failed before it or after it opened", async () => {
+    const [{ organizationId }, lesson] = await Promise.all([payingTeam(), outlinedLesson()]);
+
+    const write = async () => {
+      const held = await db.transaction((tx) =>
+        holdForCompany(tx, { id: randomUUID(), organizationId, what: "newLesson" }),
+      );
+
+      const holdId = held.status === "held" ? held.holdId : null;
+      return lessonContentWorkflow({ lessonId: lesson.id, payer: { holdId } });
+    };
+
+    vi.mocked(generateLessonSpec).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 100_000);
+      return { ...taskResult(recordedSpec), trace: [] };
+    });
+
+    vi.mocked(writeLessonDraft).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 200_000);
+      return taskResult(recordedDraft);
+    });
+
+    vi.mocked(writeLessonDraft).mockImplementationOnce(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 150_000);
+      throw new Error("Provider unavailable");
+    });
+
+    await expect(write()).rejects.toThrow("Provider unavailable");
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 0 });
+
+    const told = vi.spyOn(progress, "lessonProgressStep").mockImplementation(async ({ step }) => {
+      if (step === "lessonReady") {
+        throw new Error("Stream closed");
+      }
+    });
+
+    try {
+      await expect(write()).rejects.toThrow("Stream closed");
+    } finally {
+      told.mockRestore();
+    }
+
+    await expect(
+      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
+    ).resolves.toMatchObject({ contentStatus: "completed" });
+
+    // It's open, and its review isn't in yet.
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 800_000 });
+
+    // What the first run planned is kept, so only what the good one wrote and had reviewed is paid, once.
+    await settleStarted((holdId) => spendOn(holdId, 30_000));
+    await settleStarted((holdId) => spendOn(holdId, 10_000));
+
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({
+      lines: [230_000],
+      reserved: 0,
+    });
+  });
+
+  it("carries the hold of whoever asked, and never looks for another payer", async () => {
+    setAiPrice();
+    const { organizationId } = await payingCompany();
+    const [paid, ours] = await Promise.all([outlinedLesson(), outlinedLesson()]);
+    const { goal, user } = await companyLearner({ lessonIds: [ours.id], organizationId });
+    const holdId = randomUUID();
+
+    await lessonContentWorkflow({ lessonId: paid.id, payer: { holdId } });
+
+    const written = vi
+      .mocked(writeLessonDraft)
+      .mock.calls.map(([input]) => input.analytics?.holdId);
+
+    expect(new Set(written)).toStrictEqual(new Set([holdId]));
+
+    vi.mocked(writeLessonDraft).mockClear();
+
+    await lessonContentWorkflow({
+      analytics: { distinctId: user.id, goalId: goal.id },
+      lessonId: ours.id,
+      payer: { holdId: null },
+    });
+
+    expect(vi.mocked(writeLessonDraft)).not.toHaveBeenCalledTimes(0);
+
+    await expect(
+      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, organizationId)),
+    ).resolves.toBe(0);
   });
 
   it.each(["done", "paused", "deleted"] as const)(
@@ -314,13 +433,10 @@ describe(lessonContentWorkflow, () => {
 
   it("plans and writes a lesson, streams its progress and starts its pictures and model checks in the background", async () => {
     const lesson = await outlinedLesson();
+    const distinctId = randomUUID();
 
     await expect(
-      lessonContentWorkflow({
-        analytics: { distinctId: "learner" },
-        forExam: true,
-        lessonId: lesson.id,
-      }),
+      lessonContentWorkflow({ analytics: { distinctId }, forExam: true, lessonId: lesson.id }),
     ).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
 
     const stored = foundRow(
@@ -363,18 +479,18 @@ describe(lessonContentWorkflow, () => {
     ]);
 
     expect(start).toHaveBeenCalledWith(lessonImagesWorkflow, [
-      { analytics: { contentScope: "shared", distinctId: "learner" }, lessonId: lesson.id },
+      { analytics: { contentScope: "shared", distinctId }, lessonId: lesson.id },
     ]);
 
     expect(start).toHaveBeenCalledWith(lessonMarksWorkflow, [
-      { analytics: { distinctId: "learner" }, lessonId: lesson.id },
+      { analytics: { distinctId }, lessonId: lesson.id },
     ]);
 
     expect(checkLessonQuality).not.toHaveBeenCalled();
 
     expect(start).toHaveBeenCalledWith(lessonCheckWorkflow, [
       {
-        analytics: { distinctId: "learner" },
+        analytics: { distinctId },
         forExam: true,
         lessonId: lesson.id,
         plan: expect.objectContaining({ lesson: recordedDraft, review: true, version: 1 }),

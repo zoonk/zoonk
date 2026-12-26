@@ -46,7 +46,7 @@ export async function findCheckpointBlock({
     return { status: "notLanguage" as const };
   }
 
-  if (await isCallLocked({ block, goalKind: goal.kind, userId })) {
+  if (await isCallLocked({ block, goal })) {
     return { status: "plusRequired" as const };
   }
 

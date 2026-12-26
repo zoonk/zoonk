@@ -22,10 +22,17 @@ export function getGoalLimit(limit: GoalStartLimit): GoalLimit {
     return { reason: limit.resource === "explanation" ? "dailyExplanations" : "dailyGoals" };
   }
 
-  const { availableAt } = limit;
+  const availableAt =
+    limit.availableAt instanceof Date
+      ? limit.availableAt.toISOString()
+      : (limit.availableAt ?? null);
+
+  if (limit.tier === "plus") {
+    return { availableAt, reason: "paused" };
+  }
 
   return {
-    availableAt: availableAt instanceof Date ? availableAt.toISOString() : (availableAt ?? null),
+    availableAt,
     reason: limit.resource === "explanation" ? "monthlyExplanations" : "monthlyGoals",
   };
 }

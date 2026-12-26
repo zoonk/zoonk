@@ -5,16 +5,10 @@ import {
   subscribeToLearnerSummary,
 } from "@zoonk/learner-web/lib/learner/learner-store";
 import { hasSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
-import { useShortcut } from "@zoonk/ui/hooks/use-keyboard";
-import {
-  listenForCommandPaletteRequest,
-  openCommandPalette,
-} from "@zoonk/ui/lib/command-palette-event";
-import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { afterPageLoad } from "@zoonk/utils/after-page-load";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPaletteOnDemand } from "@zoonk/ui/lib/palette-on-demand";
+import { useEffect, useSyncExternalStore } from "react";
 
-const paletteDialog = createOnDemand(() => import("./app-command-palette-dialog"));
+const usePaletteDialog = createPaletteOnDemand(() => import("./app-command-palette-dialog"));
 
 const frameScopes = { count: 0, listeners: new Set<() => void>() };
 
@@ -51,38 +45,8 @@ export function usePaletteAllowed(): boolean {
   return useSyncExternalStore(subscribeToPaletteScope, canOpenPalette, () => false);
 }
 
-/** After the page's own scripts: an idle moment while they download would put the palette's first. */
-function usePreloadAfterPage() {
-  useEffect(() => {
-    if (canOpenPalette()) {
-      void afterPageLoad().then(() => paletteDialog.load());
-    }
-  }, []);
-}
-
 export function AppCommandPalette() {
-  const [requested, setRequested] = useState(false);
   const allowed = usePaletteAllowed();
-  const Dialog = paletteDialog.useModule({ enabled: requested && allowed })?.default;
-  const mounted = Boolean(Dialog);
-
-  usePreloadAfterPage();
-
-  // Until the palette mounts and takes the key itself, the key asks for it.
-  useShortcut("search", () => (canOpenPalette() ? openCommandPalette() : false), {
-    enabled: !mounted,
-  });
-
-  useEffect(() => {
-    if (mounted) {
-      return;
-    }
-
-    return listenForCommandPaletteRequest(() => {
-      void paletteDialog.load();
-      setRequested(true);
-    });
-  }, [mounted]);
-
+  const Dialog = usePaletteDialog({ allowed, canOpen: canOpenPalette })?.default;
   return Dialog ? <Dialog /> : null;
 }

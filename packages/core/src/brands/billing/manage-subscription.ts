@@ -2,6 +2,7 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { COMPANY_KIND } from "@zoonk/auth/stripe/company-events";
 import { type Subscription, db, foundRow } from "@zoonk/db";
+import { findLivePlan } from "../../companies/money/find-live-plan";
 import { OWN_DOMAIN } from "../pages/address";
 import { CHECKOUT_PARAM, DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -9,10 +10,18 @@ import { changeTeam } from "../team/lock-team";
 import { readAiPrice } from "./_utils/ai-price";
 import { ensureCompanyCustomer } from "./_utils/company-customer";
 import { getCompanyPriceId } from "./_utils/company-price";
+import { toCheckout } from "./_utils/to-checkout";
 import { type BillingPress, type BillingPressAnswer } from "./billing-ask";
 import { syncCompanySubscription } from "./handle-company-event";
 import { findLiveSubscription } from "./live-subscription";
 import { readLastCheckout, settleUnsavedCheckout } from "./settle-checkout";
+
+/** Our team agreed on the plan, so there's nothing to pay here. */
+async function hasContract(organizationId: string): Promise<boolean> {
+  const plan = await findLivePlan(db, { now: new Date(), organizationId, product: "brands" });
+
+  return plan?.provider === "zoonk";
+}
 
 function isEnding(subscription: Subscription): boolean {
   return subscription.cancelAtPeriodEnd === true || subscription.cancelAt !== null;
@@ -82,11 +91,7 @@ async function openCheckout(
     { idempotencyKey: `company-checkout-${customer}-${latest?.id ?? "first"}` },
   );
 
-  if (!session.url) {
-    throw new Error(`Checkout ${session.id} has no page to open`);
-  }
-
-  return { returnTo: session.url, status: "done" };
+  return toCheckout(session);
 }
 
 /** Opens Stripe's page to pay. For the API, which alone needs Stripe for a company. */
@@ -95,25 +100,34 @@ export async function startSubscription(person: BillingPress): Promise<BillingPr
   // Read once, and before our own plan: one paid at any moment from here is seen in one of the two,
   // or answers the same key, so nobody gets a second page to pay on.
   const latest = await readLastCheckout(organizationId);
+  // Paid already, and nobody told us. One that a contract left no day for is canceled there, and stops nobody after it.
+  await settleUnsavedCheckout(organizationId, latest);
   const live = await findLiveSubscription(organizationId);
 
   if (live) {
     return { problem: isEnding(live) ? "gone" : "alreadySubscribed", status: "refused" };
   }
 
+  if (await hasContract(organizationId)) {
+    return { problem: "alreadySubscribed", status: "refused" };
+  }
+
   if (readAiPrice() === null) {
     return { problem: "unavailable", status: "refused" };
   }
 
-  return (await settleUnsavedCheckout(organizationId, latest))
-    ? { problem: "alreadySubscribed", status: "refused" }
-    : openCheckout(person, latest);
+  return openCheckout(person, latest);
 }
 
 export async function resumeSubscription(organizationId: string): Promise<BillingPressAnswer> {
   const live = await findLiveSubscription(organizationId);
 
-  if (!live?.stripeSubscriptionId || !isEnding(live)) {
+  if (
+    !live?.stripeSubscriptionId ||
+    !isEnding(live) ||
+    // The card ended for it, and would charge beside it.
+    (await hasContract(organizationId))
+  ) {
     return { problem: "gone", status: "refused" };
   }
 
