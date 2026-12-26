@@ -47,8 +47,8 @@ export const brHeat: LawWithoutCourse = describeLaw({
       id: "water",
       todo: { en: "Act when it’s too hot", pt: "Agir quando o calor passa do nível" },
       words: {
-        en: "Above the rule’s action level, one of its measures, such as cool water at hand. Above its limit, a corrective one too",
-        pt: "Acima do nível de ação da norma, uma das medidas dela, como água fresca à mão. Acima do limite, também uma medida corretiva",
+        en: "Above the rule’s action level, one of its measures. Above its limit, a corrective one too",
+        pt: "Acima do nível de ação da norma, uma das medidas dela. Acima do limite, também uma medida corretiva",
       },
     },
     {
