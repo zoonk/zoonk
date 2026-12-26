@@ -15,8 +15,6 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.generationSource
-import com.zoonk.android.feature.player.engine.LessonRefusal
-import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.LessonGeneration
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.ReadyAlternative
@@ -122,13 +120,10 @@ class LessonWritingViewModel(
             }
     }
 
-    /** Only from the learner's tap: "Start this lesson", or "Try again" after it couldn't start or a slow-down. */
+    /** Only from the learner's tap: Start, or asking again after it couldn't start or a limit that's over. */
     fun start() {
         val writing = mutableWriting.value
-        val canStart =
-            writing == LessonWriting.NotStarted ||
-                writing == LessonWriting.Failed ||
-                ((writing as? LessonWriting.Refused)?.refusal as? LessonRefusal.Limited)?.limit is Limit.SlowDown
+        val canStart = writing == LessonWriting.NotStarted || writing == LessonWriting.Failed || writing is LessonWriting.Refused
 
         if (!canStart) return
 
