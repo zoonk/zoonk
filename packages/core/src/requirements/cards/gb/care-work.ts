@@ -183,17 +183,8 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
   online: [NOT_READ],
   places: UNITED_KINGDOM,
   proof: {
-    keepFor: [
-      {
-        after: "training",
-        for: IN_NORTHERN_IRELAND,
-        from: [homes("19(4)")],
-        kind: "says",
-        words: { en: "A care home’s records: 6 years from the last entry in them." },
-        years: 6,
-      },
-      NOT_READ,
-    ],
+    /** Northern Ireland's six years count from the last entry, which only the words of `keeps` can say for now. */
+    keepFor: [NOT_READ],
     keeps: [
       {
         fields: [],
@@ -207,10 +198,10 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       {
         fields: [],
         for: IN_NORTHERN_IRELAND,
-        from: [homes("schedule 4")],
+        from: [homes("schedule 4"), homes("19(4)")],
         kind: "says",
         words: {
-          en: "A care home keeps a record of the training its staff took, there in the home.",
+          en: "A care home keeps a record of the training its staff took, there in the home, for 6 years from the last entry.",
         },
       },
       NOT_READ,
