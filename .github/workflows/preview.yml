@@ -1,20 +1,19 @@
 name: PR Preview
 
 # Previews run on request (`pnpm preview [pr]`, or "Run workflow" in Actions), not on every push.
-# Closing the PR still cleans up its preview. GitHub skips `pull_request` workflows on a PR with merge
-# conflicts, so the cleanup uses `pull_request_target`: it has the secrets, so never check out the PR.
+# A schedule removes the previews of closed PRs, because no event covers every close: GitHub skips
+# `pull_request` on a PR with merge conflicts and blocks `pull_request_target` in public repositories.
 on:
   workflow_dispatch:
     inputs:
       pr:
-        description: Pull request number
-        required: true
+        description: Pull request number, or empty to remove the previews of closed ones
         type: number
-  pull_request_target:
-    types: [closed]
+  schedule:
+    - cron: "23 */6 * * *"
 
 concurrency:
-  group: preview-${{ inputs.pr || github.event.pull_request.number }}
+  group: preview-${{ inputs.pr || 'cleanup' }}
   cancel-in-progress: true
 
 permissions:
@@ -34,7 +33,7 @@ env:
 
 jobs:
   preview:
-    if: github.event_name == 'workflow_dispatch'
+    if: inputs.pr
     runs-on: ubuntu-latest
     timeout-minutes: 95
     env:
@@ -138,13 +137,12 @@ jobs:
         run: pnpm deploy cancel-run
 
   cleanup:
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ !inputs.pr }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
       GH_TOKEN: ${{ github.token }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
@@ -157,5 +155,5 @@ jobs:
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: false
-      - name: Clean up the closed PR
+      - name: Remove the previews of closed PRs
         run: pnpm deploy:cleanup

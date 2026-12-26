@@ -20,12 +20,16 @@ export function neon({
   return request({ method, token: requiredEnv("NEON_API_KEY"), url });
 }
 
-export async function findBranch(name: string): Promise<{ id: string; name: string } | undefined> {
-  const response = await neon({ path: "/branches", query: { limit: "10000", search: name } });
+const branchSchema = z.object({ id: z.string(), name: z.string() });
 
-  const { branches } = z
-    .object({ branches: z.array(z.object({ id: z.string(), name: z.string() })) })
-    .parse(response);
+export type NeonBranch = z.infer<typeof branchSchema>;
 
+export async function listBranches(search: string): Promise<NeonBranch[]> {
+  const response = await neon({ path: "/branches", query: { limit: "10000", search } });
+  return z.object({ branches: z.array(branchSchema) }).parse(response).branches;
+}
+
+export async function findBranch(name: string): Promise<NeonBranch | undefined> {
+  const branches = await listBranches(name);
   return branches.find((item) => item.name === name || item.id === name);
 }

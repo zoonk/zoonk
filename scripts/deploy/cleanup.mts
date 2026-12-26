@@ -1,31 +1,33 @@
 import { z } from "zod";
-import { github } from "./api.mts";
-import { requiredEnv } from "./config.mts";
-import { cancelBuilds, removePreviewAliases } from "./deployment.mts";
-import { findBranch, neon } from "./neon.mts";
+import { finishAll, github } from "./api.mts";
+import { removePreviewAliases } from "./deployment.mts";
+import { type NeonBranch, listBranches, neon } from "./neon.mts";
 
-const prNumber = requiredEnv("PR_NUMBER");
+const BRANCH_PREFIX = "preview/pr-";
 
-async function isClosed(): Promise<boolean> {
+async function isClosed(prNumber: string): Promise<boolean> {
   const pr = z.object({ state: z.string() }).parse(await github(`pulls/${prNumber}`));
   return pr.state === "closed";
 }
 
-if (await isClosed()) {
-  await cancelBuilds();
-  const branch = await findBranch(`preview/pr-${prNumber}`);
+async function cleanUp(branch: NeonBranch): Promise<void> {
+  const prNumber = branch.name.slice(BRANCH_PREFIX.length);
 
-  // A reopen can arrive while the remote builds are being canceled.
-  if (await isClosed()) {
-    if (branch) {
-      await neon({ method: "DELETE", path: `/branches/${branch.id}` });
-      process.stdout.write("Deleted the closed PR's database branch\n");
-    }
-
-    await removePreviewAliases();
-  } else {
-    process.stdout.write("PR was reopened; keeping its preview\n");
+  if (!(await isClosed(prNumber))) {
+    return;
   }
-} else {
-  process.stdout.write("PR was reopened; keeping its database branch\n");
+
+  // The branch is how the next run finds a preview, so it goes only once the addresses are gone.
+  await removePreviewAliases(prNumber);
+  await neon({ method: "DELETE", path: `/branches/${branch.id}` });
+  process.stdout.write(`Removed the preview of closed PR ${prNumber}\n`);
 }
+
+const branches = await listBranches(BRANCH_PREFIX);
+
+await finishAll({
+  failure: "preview(s) couldn't be removed",
+  tasks: branches
+    .filter((branch) => /^preview\/pr-\d+$/u.test(branch.name))
+    .map((branch) => cleanUp(branch)),
+});
