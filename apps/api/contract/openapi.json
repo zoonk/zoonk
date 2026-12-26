@@ -17209,6 +17209,18 @@
             },
             "required": true,
             "description": "Goal ID"
+          },
+          {
+            "in": "query",
+            "name": "view",
+            "schema": {
+              "description": "`opening` answers a start with only the screen that opens the stop (`opened`), without what comes next, which takes longer to work out. Leave it out for both (`started`)",
+              "type": "string",
+              "enum": [
+                "opening"
+              ]
+            },
+            "description": "`opening` answers a start with only the screen that opens the stop (`opened`), without what comes next, which takes longer to work out. Leave it out for both (`started`)"
           }
         ],
         "requestBody": {
@@ -93246,6 +93258,9 @@
           },
           {
             "$ref": "#/components/schemas/GoalStopChanged"
+          },
+          {
+            "$ref": "#/components/schemas/GoalStopOpened"
           }
         ],
         "type": "object",
@@ -93253,7 +93268,8 @@
           "propertyName": "status",
           "mapping": {
             "started": "#/components/schemas/GoalStopStarted",
-            "changed": "#/components/schemas/GoalStopChanged"
+            "changed": "#/components/schemas/GoalStopChanged",
+            "opened": "#/components/schemas/GoalStopOpened"
           }
         }
       },
@@ -93618,6 +93634,26 @@
         ],
         "additionalProperties": false,
         "description": "Nothing opened: what the learner saw changed (a mock they didn't see, a mission or buddy answer's block no longer free to start). A new read of the screen has the change; a buddy answer's step isn't available anymore"
+      },
+      "GoalStopOpened": {
+        "type": "object",
+        "properties": {
+          "opening": {
+            "$ref": "#/components/schemas/StudyBlockOpening"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "opened"
+            ]
+          }
+        },
+        "required": [
+          "opening",
+          "status"
+        ],
+        "additionalProperties": false,
+        "description": "The stop started, or goes on where it was. Only a request with `view=opening` gets it"
       },
       "GoalStopWriting": {
         "type": "object",

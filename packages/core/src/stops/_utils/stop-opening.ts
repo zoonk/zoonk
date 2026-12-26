@@ -1,7 +1,6 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import { type StudyBlockOpening } from "../../sessions/block-opening-contract";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { type GoalStop } from "../goal-next-contract";
 
 /**
  * Where a client opens a stop's block once it's started. A stage's mistakes open in the mistakes
@@ -11,12 +10,13 @@ import { type GoalStop } from "../goal-next-contract";
  */
 export function getStopOpening({
   block,
+  fightId,
   sessionId,
-  stop,
 }: {
   block: Pick<StudySessionBlock, "id" | "kind" | "lessonId" | "payload">;
+  /** The plan item of a stop that is the Trickster's fight. */
+  fightId: string | null;
   sessionId: string;
-  stop: Pick<GoalStop, "kind" | "planItemId">;
 }): StudyBlockOpening {
   const ids = { blockId: block.id, sessionId };
 
@@ -40,8 +40,8 @@ export function getStopOpening({
     return { ...ids, kind: "mock" };
   }
 
-  if (stop.kind === "trickster" && stop.planItemId && checkpointAnswers.length === 0) {
-    return { ...ids, kind: "challenge", planItemId: stop.planItemId };
+  if (fightId && checkpointAnswers.length === 0) {
+    return { ...ids, kind: "challenge", planItemId: fightId };
   }
 
   return { ...ids, kind: "checkpoint" };

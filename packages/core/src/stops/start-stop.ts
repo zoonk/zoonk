@@ -12,7 +12,7 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
-import { answerChanged, answerStarted } from "./_utils/answer-start";
+import { answerChanged, answerOpened, answerStarted } from "./_utils/answer-start";
 import { buildDailyReview } from "./_utils/daily-review";
 import { oweDatedPaper } from "./_utils/dated-mock-paper";
 import { loadNewDayMissions } from "./_utils/day-record";
@@ -22,6 +22,7 @@ import { requestStopWriting } from "./_utils/request-stop-writing";
 import { loadSavedFacts } from "./_utils/save-path";
 import { loadStartMistakesInputs } from "./_utils/stage-mistakes";
 import {
+  type StartedBlock,
   type StopStart,
   startDailyReview,
   startDatedMock,
@@ -33,9 +34,18 @@ import { planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { writeMockStop } from "./_utils/write-mock-stop";
 import { changedStop, writeStop } from "./_utils/write-stop";
-import { type StartStopInput, type StartStopResult } from "./stop-action-contract";
+import {
+  type OpenStopResult,
+  type StartStopInput,
+  type StartStopResult,
+  type StopNotStarted,
+} from "./stop-action-contract";
 
 type Attempt = { afterWriting: boolean; asPractice?: boolean; goal: Goal; input: StartStopInput };
+
+type SaveStopResult =
+  | StopNotStarted
+  | { goal: Goal; readBlueprint: ReadBlueprint; started: StartedBlock; status: "saved" };
 
 type Startable = Exclude<StopTarget, { kind: "changed" }>;
 
@@ -123,7 +133,7 @@ async function answerQuestionsNeeded({
   attempt: Attempt;
   plan: StopBlockPlan | "resume";
   target: Startable;
-}): Promise<StartStopResult> {
+}): Promise<SaveStopResult> {
   if (plan === "resume" || plan.status !== "ready" || attempt.asPractice) {
     return { status: "questionsNeeded" };
   }
@@ -133,7 +143,7 @@ async function answerQuestionsNeeded({
   if (attempt.afterWriting) {
     return (await canWriteStopQuestions({ goal: attempt.goal, skillIds }))
       ? { status: "questionsNeeded" }
-      : startOwnedStop({ ...attempt, asPractice: true });
+      : saveOwnedStop({ ...attempt, asPractice: true });
   }
 
   const requested = await requestStopWriting({
@@ -143,7 +153,7 @@ async function answerQuestionsNeeded({
     target,
   });
 
-  return requested ?? startOwnedStop({ ...attempt, afterWriting: true });
+  return requested ?? saveOwnedStop({ ...attempt, afterWriting: true });
 }
 
 async function answerRefusal({
@@ -158,7 +168,7 @@ async function answerRefusal({
   plan: StopBlockPlan | "resume";
   refusal: Refusal;
   target: Startable;
-}): Promise<StartStopResult> {
+}): Promise<SaveStopResult> {
   const { goal } = attempt;
 
   switch (refusal.status) {
@@ -214,7 +224,7 @@ async function answerUnready({
   facts: PathFacts;
   plan: StopBlockPlan | "resume";
   target: Startable;
-}): Promise<StartStopResult | null> {
+}): Promise<StopNotStarted | null> {
   const { goal } = attempt;
 
   if (plan === "resume") {
@@ -248,7 +258,7 @@ async function answerUnready({
   return !plan.starts && !facts.subscribed ? { status: "plusRequired" } : null;
 }
 
-async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
+async function saveOwnedStop(attempt: Attempt): Promise<SaveStopResult> {
   const { stopKey, timeZone } = attempt.input;
   const now = new Date();
   const goal = await studyGoalAt({ goal: attempt.goal, now, timeZone });
@@ -331,7 +341,19 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return answerChanged({ goal });
   }
 
-  return answerStarted({ goal, input: attempt.input, readBlueprint, started: outcome });
+  return { goal, readBlueprint, started: outcome, status: "saved" };
+}
+
+async function saveStop(input: StartStopInput): Promise<SaveStopResult> {
+  const owned = await findOwnedGoal(input.goalId);
+
+  if (owned.status !== "ready") {
+    return owned;
+  }
+
+  return owned.goal.status === "active"
+    ? saveOwnedStop({ afterWriting: input.afterWriting ?? false, goal: owned.goal, input })
+    : { status: "goalNotActive" };
 }
 
 /**
@@ -340,13 +362,12 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
  * was created, claimed or counted.
  */
 export async function startStop(input: StartStopInput): Promise<StartStopResult> {
-  const owned = await findOwnedGoal(input.goalId);
+  const saved = await saveStop(input);
+  return saved.status === "saved" ? answerStarted({ ...saved, input }) : saved;
+}
 
-  if (owned.status !== "ready") {
-    return owned;
-  }
-
-  return owned.goal.status === "active"
-    ? startOwnedStop({ afterWriting: input.afterWriting ?? false, goal: owned.goal, input })
-    : { status: "goalNotActive" };
+/** `startStop` for a caller that only opens the stop, so it doesn't wait for what's next to be built. */
+export async function openStop(input: StartStopInput): Promise<OpenStopResult> {
+  const saved = await saveStop(input);
+  return saved.status === "saved" ? answerOpened({ ...saved, input }) : saved;
 }

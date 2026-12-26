@@ -3,7 +3,7 @@ import { type Goal } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { mockPaperKey, oweMockPaper } from "../../exams/mocks/_utils/mock-supply-request";
-import { type StartStopInput, type StartStopResult } from "../stop-action-contract";
+import { type StartStopInput, type StopNotStarted } from "../stop-action-contract";
 import { type PathFacts, loadPathFacts } from "./path-facts";
 import { changedStop, writeStop } from "./write-stop";
 
@@ -21,7 +21,7 @@ export async function oweDatedPaper({
   facts: PathFacts;
   paper: Parameters<typeof mockPaperKey>[0];
   turnId: string;
-}): Promise<StartStopResult> {
+}): Promise<StopNotStarted> {
   const { goal, input } = attempt;
 
   const result = await writeStop({ facts, goal, timeZone: input.timeZone }, async (tx, locked) => {

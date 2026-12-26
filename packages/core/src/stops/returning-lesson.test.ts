@@ -12,7 +12,7 @@ import { readBlockPayload } from "../sessions/block-payload";
 import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick, settleItems } from "./_test-utils/path-goal";
 import { playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { getGoalNext } from "./get-goal-next";
-import { startStop } from "./start-stop";
+import { openStop, startStop } from "./start-stop";
 
 const REDO_ID = "asked-again";
 const REDO_KEY = `redo:${REDO_ID}`;
@@ -104,7 +104,7 @@ describe("a lesson the learner asked to redo", () => {
     await expect(readRedos(goal.id)).resolves.toMatchObject([{ id: REDO_ID, status: "done" }]);
   });
 
-  it("is gone once it's skipped, and can't start once the ask is undone", async () => {
+  it("is gone once it's skipped, also for another tab that still shows it, and can't start once the ask is undone", async () => {
     const { goal, lessons, plan } = await secondBlockFixture();
     const start = { goalId: goal.id, stopKey: REDO_KEY, timeZone: PATH_ZONE };
 
@@ -112,6 +112,7 @@ describe("a lesson the learner asked to redo", () => {
     await skippedStop(start);
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ returning: null });
+    await expect(openStop(start)).resolves.toMatchObject({ status: "changed" });
 
     await db
       .update(tables.plans)
