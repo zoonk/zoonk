@@ -6,6 +6,7 @@ import { cutPeopleHeader, matchColumns } from "./match-columns";
 import { isWholeName, normalizeName } from "./person-name";
 import { type ListedPerson, readPeople } from "./read-people";
 import { type ReadSheets, type Sheet } from "./read-rows";
+import { isUnnamedSheet } from "./sheet-name";
 
 function areOne(one: ListedPerson, other: ListedPerson): boolean {
   return (
@@ -71,6 +72,7 @@ function pickSheets(sheets: readonly Sheet[], { country, teams = [], today }: As
 
     return {
       columns: matched?.columns,
+      columnsLeft: matched?.unused ?? [],
       isNamed: cut.above.length > 0,
       left: found.filter((person) => !people.includes(person)).map((person) => person.name),
       name,
@@ -90,8 +92,11 @@ function pickSheets(sheets: readonly Sheet[], { country, teams = [], today }: As
     (sheet.people.length > 0 &&
       sure.some(({ columns }) => isDeepStrictEqual(columns, sheet.columns)));
 
+  const kept = read.filter((sheet) => isKept(sheet));
+
   return {
-    kept: read.filter((sheet) => isKept(sheet)),
+    columns: [...new Set(kept.flatMap(({ columnsLeft }) => columnsLeft))],
+    kept,
     unused: read.flatMap((sheet) => {
       const all = sheet.name ? [sheet.name] : sheet.names;
       return isKept(sheet) ? sheet.left : all;
@@ -99,14 +104,31 @@ function pickSheets(sheets: readonly Sheet[], { country, teams = [], today }: As
   };
 }
 
+/** Of ten people on their tabs, how many are on one alone. The same ones on each are a list for each month. */
+const MOST_ON_ONE = 0.8;
+
 export function readPeopleSheets(sheets: readonly Sheet[], asked: Asked): ListedPerson[] {
   const { kept } = pickSheets(sheets, asked);
 
-  return joinSheets(
+  const joined = joinSheets(
     kept.map(({ name, people }) =>
       people.map((person) => ({ ...person, sheet: kept.length > 1 ? name : null })),
     ),
-  ).map((person, row) => ({ ...person, row }));
+  );
+
+  const onAll = kept.reduce((sum, { people }) => sum + people.length, 0);
+
+  // With no column that says it, somebody's team is the tab they're on.
+  const isByTab =
+    kept.length > 1 &&
+    kept.every(({ columns }) => columns?.team === undefined) &&
+    joined.length >= onAll * MOST_ON_ONE;
+
+  return joined.map((person, row) => ({
+    ...person,
+    row,
+    ...(isByTab && !isUnnamedSheet(person.sheet) && { team: person.sheet }),
+  }));
 }
 
 /**
@@ -118,6 +140,7 @@ export function readDropped(
   { known, ...asked }: Asked & { known: readonly Pick<KnownPerson, "email" | "id" | "name">[] },
 ): Dropped {
   const listed = readPeopleSheets(sheets, asked);
+  const picked = pickSheets(sheets, asked);
 
   const readAs = new Set(listed.map(({ name }) => normalizeName(name)));
 
@@ -128,11 +151,12 @@ export function readDropped(
   const seen = findSeen(sheets, known).filter(({ name }) => !readAs.has(normalizeName(name)));
 
   return {
+    columns: picked.columns,
     isWhole,
     listed,
     seenIds: seen.map(({ id }) => id),
     unused: [
-      ...pickSheets(sheets, asked).unused,
+      ...picked.unused,
       ...seen.flatMap(({ name }) => (lead.has(normalizeName(name)) ? [] : [name])),
     ],
   };

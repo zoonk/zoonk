@@ -77,6 +77,7 @@ export const HISTORY_KINDS = [
   "recordPlanChange",
   "recordTaught",
   "renameGroup",
+  "renamePerson",
   "retireTraining",
   "saveLawPart",
   "saveSituationPage",

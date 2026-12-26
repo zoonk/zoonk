@@ -16,10 +16,18 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Field, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { MailIcon, MergeIcon, UserMinusIcon, UserRoundCheckIcon, UsersIcon } from "lucide-react";
+import {
+  MailIcon,
+  MergeIcon,
+  PencilIcon,
+  UserMinusIcon,
+  UserRoundCheckIcon,
+  UsersIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { useAway } from "./away-sheet";
+import { RenamePerson } from "./rename-person";
 import { SameAsSheet } from "./same-as-sheet";
 import { type Team, TeamsSheet } from "./teams-sheet";
 import { useBringBack } from "./use-bring-back";
@@ -130,6 +138,7 @@ export function PersonActions({
   const [leaving, setLeaving] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
+  const [isRenaming, setIsRenaming] = useState(false);
   const toLeavesAt = useLeavesAt();
   const away = useAway({ company, person });
 
@@ -187,6 +196,10 @@ export function PersonActions({
             })}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem onClick={() => setIsRenaming(true)}>
+          <PencilIcon aria-hidden="true" />
+          {t({ description: "Menu item: changes a team's name.", message: "Rename" })}
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setIsMoving(true)}>
           <UsersIcon aria-hidden="true" />
           {t({
@@ -209,6 +222,9 @@ export function PersonActions({
         </DropdownMenuItem>
       </MoreMenu>
       {away.sheet}
+      {isRenaming && (
+        <RenamePerson company={company} onClose={() => setIsRenaming(false)} person={person} />
+      )}
       {isMoving && (
         <TeamsSheet
           company={company}

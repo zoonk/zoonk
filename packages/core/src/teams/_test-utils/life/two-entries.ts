@@ -22,10 +22,8 @@ export function joinEntries(
   // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
   const ownersLast = mine.role === "owns" ? mine.last : null;
 
-  if (kept === mine) {
-    for (const list of model.lists) {
-      sayOfOne(list, { invited, mine });
-    }
+  for (const list of model.lists) {
+    sayOfOne(list, { invited, kept, mine });
   }
 
   Object.assign(kept, {
@@ -36,7 +34,7 @@ export function joinEntries(
       wasIn && kept.first !== null && kept.first > today ? gone.first : (kept.first ?? gone.first),
     last: kept.last ?? gone.last,
     list: kept.list ?? gone.list,
-    name: invited.name,
+    name: nameOf({ invited, mine }),
     number: kept.number ?? gone.number,
     oneAt: model.count,
     was: [...kept.was, ...gone.was, gone.id],
@@ -60,15 +58,29 @@ export function joinEntries(
   return entered;
 }
 
-/** A list that's still on its way says no more of the entry that's gone, and theirs goes by the name they have now. */
-function sayOfOne(list: Listed, { invited, mine }: { invited: Place; mine: Place }): void {
-  const nameNow = (name: string) => (name === mine.name ? invited.name : name);
+/** The one they gave themselves, unless it's only a part of one. */
+function nameOf({ invited, mine }: { invited: Place; mine: Place }): string {
+  return mine.name.includes(" ") ? mine.name : invited.name;
+}
 
-  list.known = list.known
-    .filter(({ name }) => name !== invited.name)
-    .map((one) => ({ ...one, name: nameNow(one.name) }));
+/**
+ * They go by one name from now on. A list that's still on its way says no more of the entry that's gone.
+ */
+function sayOfOne(
+  list: Listed,
+  { invited, kept, mine }: { invited: Place; kept: Place; mine: Place },
+): void {
+  const isGone = (name: string) => kept === mine && name === invited.name;
+  const names = new Set([invited.name, mine.name]);
+  const nameNow = (name: string) => (names.has(name) ? nameOf({ invited, mine }) : name);
 
-  list.left = list.left.filter((name) => name !== invited.name).map((name) => nameNow(name));
+  list.known = list.known.filter(({ name }) => !isGone(name));
+  list.left = list.left.filter((name) => !isGone(name)).map((name) => nameNow(name));
+  list.added = list.added.map((name) => nameNow(name));
+
+  for (const one of [...list.known, ...list.changed, ...list.ended]) {
+    one.name = nameNow(one.name);
+  }
 }
 
 /** The days of some stays without those of others, which only count since a day. */

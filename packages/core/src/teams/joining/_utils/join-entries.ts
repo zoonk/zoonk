@@ -9,6 +9,7 @@ import { type OpenedStay, endStay, openStay } from "../../people/stays";
 import { giveBack, readHeld } from "../../people/what-they-held";
 import { countEarlier } from "../../work/count-earlier";
 import { giveMissing } from "../../work/give-missing";
+import { isWholeName } from "../list/person-name";
 import { NO_INVITATION } from "../tokens";
 import { joinDays } from "./join-days";
 
@@ -45,7 +46,10 @@ async function joinTeams(db: SystemDb, { gone, kept, now }: Entries): Promise<vo
   }
 }
 
-/** The name and the invitation are the ones the company sent, and what the entry that stays lacks comes from the other. */
+/**
+ * The name is the one they gave themselves, unless it's only a part of one, since a record needs it whole. The invitation
+ * is the one the company sent, and what the entry that stays lacks comes from the other.
+ */
 async function joinFacts(
   db: SystemDb,
   {
@@ -64,6 +68,8 @@ async function joinFacts(
   const away = kept.awayFrom ? kept : gone;
   const buddy = kept.buddyId && kept.buddyId !== gone.id ? kept : gone;
 
+  const mine = kept.id === invited.id ? gone : kept;
+
   await db
     .update(tables.teamsPeople)
     .set({
@@ -79,7 +85,7 @@ async function joinFacts(
       inviteUsedAt: invited.inviteUsedAt,
       language: kept.language ?? gone.language,
       linkId: kept.linkId ?? gone.linkId,
-      name: invited.name,
+      name: isWholeName(mine.name) ? mine.name : invited.name,
       number: kept.number ?? gone.number,
       place: kept.place ?? gone.place,
       userId,

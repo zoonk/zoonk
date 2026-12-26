@@ -18,6 +18,7 @@ import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
+import { renamePerson } from "@zoonk/core/teams/people/rename-person";
 import {
   findOtherEntries,
   joinPeople,
@@ -112,6 +113,13 @@ export async function changeGroupPeopleAction(
 
 export async function makeGroupAction(company: Unchecked<string>, name: Unchecked<string>) {
   return changeFor(makeGroup, company, { name });
+}
+
+export async function renamePersonAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof renamePerson>>,
+) {
+  return changeFor(renamePerson, company, input);
 }
 
 export async function renameGroupAction(

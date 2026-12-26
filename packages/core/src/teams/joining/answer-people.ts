@@ -92,7 +92,7 @@ async function joinWithListed(
 
     if (invited && mine.userId) {
       joined.push({
-        name: invited.name,
+        name: mine.name,
         opened: await joinEntries(tx, {
           invited,
           mine,

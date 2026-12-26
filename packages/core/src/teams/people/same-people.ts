@@ -152,7 +152,7 @@ export const joinPeople = defineTeamsChange({
 
     return {
       aboutId: mine.id,
-      after: { name: listed.name },
+      after: { name: mine.name },
       before: { names: [mine.name, listed.name] },
       output: { personId: mine.id },
     };

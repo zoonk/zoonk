@@ -151,6 +151,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
+  renamePerson: {
+    can: RUN,
+    input: ({ people }) => ({ name: "Noah F. Fischer", personId: people.noah.id }),
+  },
   sayStillRight: { can: KEEP, input: ({ lifting }) => ({ trainingId: lifting.trainingId }) },
   searchMade: { can: ["maya", "victor", "writer"], input: () => ({ search: "refunds" }) },
   searchPeople: {

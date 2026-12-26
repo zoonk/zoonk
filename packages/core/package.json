@@ -1305,6 +1305,7 @@
     "./teams/people/change-role": "./src/teams/people/change-role.ts",
     "./teams/people/find-colleagues": "./src/teams/people/find-colleagues.ts",
     "./teams/people/groups": "./src/teams/people/groups.ts",
+    "./teams/people/rename-person": "./src/teams/people/rename-person.ts",
     "./teams/people/invite-again": "./src/teams/people/invite-again.ts",
     "./teams/people/let-waiting-in": "./src/teams/people/let-waiting-in.ts",
     "./teams/people/list-owners": "./src/teams/people/list-owners.ts",

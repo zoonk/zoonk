@@ -53,7 +53,7 @@ export const startStrangers = defineTeamsChange({
           fileName: null,
           kind: "people",
           lines: listed.length,
-          rows: { isWhole: false, listed, seenIds: [], unused: [] } satisfies Dropped,
+          rows: { columns: [], isWhole: false, listed, seenIds: [], unused: [] } satisfies Dropped,
         })
       : refuse("nobodyFound");
   },

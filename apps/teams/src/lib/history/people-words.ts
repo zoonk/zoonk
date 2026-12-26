@@ -25,6 +25,7 @@ type Kind =
   | "makePath"
   | "openPerson"
   | "renameGroup"
+  | "renamePerson"
   | "sayAway"
   | "stopJoinLink"
   | "stopPath"
@@ -235,6 +236,13 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       t("renamed a team: “{before}” is “{after}”", {
         after: toText(after.name),
         before: toText(before.name),
+      }),
+    renamePerson: ({ after, before }) =>
+      t({
+        description:
+          "A line of a company's history, in the past: somebody's name was corrected. Both are names of the same person.",
+        message: "renamed {before}: “{after}”",
+        values: { after: toText(after.name), before: toText(before.name) },
       }),
     sayAway: ({ about, after }) =>
       after.from
