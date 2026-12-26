@@ -2,6 +2,28 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 type Messages = Record<string, unknown>;
 
+const BREAKS_AT_HYPHEN = /(?<=\be)-(?=mail|posta)/giu;
+/** Draws nothing, and keeps the line from ending beside it. */
+const WORD_JOINER = "\u2060";
+
+/** A browser ends a line at any hyphen, and no style stops it: "e-" on one line and "mail" on the next. */
+function keepWhole(message: unknown): unknown {
+  if (Array.isArray(message)) {
+    return message.map((part) => keepWhole(part));
+  }
+
+  // The forms of a plural.
+  if (isJsonObject(message)) {
+    return Object.fromEntries(
+      Object.entries(message).map(([form, words]) => [form, keepWhole(words)]),
+    );
+  }
+
+  return typeof message === "string"
+    ? message.replaceAll(BREAKS_AT_HYPHEN, `-${WORD_JOINER}`)
+    : message;
+}
+
 function addCatalog(merged: Messages, catalog: Messages): Messages {
   for (const [key, later] of Object.entries(catalog)) {
     const earlier = merged[key];
@@ -10,7 +32,7 @@ function addCatalog(merged: Messages, catalog: Messages): Messages {
       merged[key] = addCatalog(isJsonObject(earlier) ? { ...earlier } : {}, later);
       // An empty message is one extraction added but nobody translated yet, so it must not blank an earlier translation.
     } else if (later || earlier === undefined) {
-      merged[key] = later;
+      merged[key] = keepWhole(later);
     }
   }
 
