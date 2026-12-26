@@ -15,6 +15,7 @@ import { everyCompanyDb, systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
 import { companyPartSchema } from "../required/company-part";
 import { toPlace, toReader } from "../required/law-reader";
+import { getEditionTitles } from "../trainings/get-edition";
 
 type Company = { color: string | null; logo: string | null; name: string };
 
@@ -56,9 +57,13 @@ function readTopics(words: string | undefined): Record<string, string>[] {
 /**
  * For anybody who types the code, for as long as the record is kept. It says what the paper says and whether
  * it's still good: never how somebody signed in, nor anything about who else has one. What was only told to
- * us, from another school or before Zoonk, has no certificate of ours.
+ * us, from another school or before Zoonk, has no certificate of ours. `language` is the reader's, which the course is
+ * named in where it has it.
  */
-export async function readCertificate(typed: string): Promise<Certificate | null> {
+export async function readCertificate(
+  typed: string,
+  language: string | null = null,
+): Promise<Certificate | null> {
   await io();
   const code = normalizeCertificateCode(typed);
   const proof = code && (await everyCompanyDb(db).query.teamsProofs.findFirst({ where: { code } }));
@@ -70,7 +75,9 @@ export async function readCertificate(typed: string): Promise<Certificate | null
   const { organizationId, source } = proof;
   const client = systemDb(db, organizationId);
 
-  const [company, organization, text, correction] = await Promise.all([
+  const { trainingId } = proof;
+
+  const [company, organization, text, correction, [theirTitle]] = await Promise.all([
     client.query.teamsCompanies.findFirst().then(foundRow),
     db.query.organizations
       .findFirst({ columns: { logo: true, name: true }, where: { id: organizationId } })
@@ -82,6 +89,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
       columns: { code: true },
       where: { correctsId: proof.id },
     }),
+    getEditionTitles({ asked: trainingId ? [{ language, trainingId }] : [], organizationId }),
   ]);
 
   const card: LawCard | null = proof.cardId ? findLawCard(proof.cardId) : null;
@@ -104,7 +112,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
     source,
     taught: { at: proof.taughtAt, by: proof.taughtBy },
     technicalLead: companyPartSchema.safeParse(proof.lawFields).data?.technicalLead ?? null,
-    title: proof.title,
+    title: theirTitle ?? proof.title,
     topics: readTopics(text?.words),
     validUntil: proof.validUntil && toIsoDay(proof.validUntil),
     version: proof.trainingVersion,

@@ -1,5 +1,6 @@
 import { useWorkWords } from "@/components/company/work-words";
 import { LawCoverage } from "@/components/laws/law-coverage";
+import { useLawTitle } from "@/components/laws/law-titles";
 import { useLawPlaceName } from "@/components/laws/law-words";
 import { readWords } from "@/lib/read-words";
 import { getReadyLawPath, getRequirementPath, withFrom } from "@/lib/required-paths";
@@ -108,8 +109,9 @@ function OnYourList() {
 function LawRow({ company, law, place }: Where & { law: Law }) {
   const locale = useAppLocale();
   const lineOf = useLawLine();
+  const titleOf = useLawTitle();
   const { cardId, name, trainingId } = law;
-  const title = readWords(name, locale);
+  const title = titleOf(cardId, name);
 
   const schedules = findLawCard(cardId)?.schedules?.map(({ id, words }) => ({
     id,

@@ -1,4 +1,4 @@
-import { readWords } from "@/lib/read-words";
+import { useLawTitle } from "@/components/laws/law-titles";
 import {
   getLawsPath,
   getReadyLawPath,
@@ -183,7 +183,7 @@ function RequiredRow({
 
 export function ReadyToGive({ company, sections }: InCompany & { sections: Sections }) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const titleOf = useLawTitle();
 
   // What the company ticked comes first, and a city's part of a law is on the list already.
   const laws = sections.flatMap((section) => section.laws);
@@ -218,7 +218,7 @@ export function ReadyToGive({ company, sections }: InCompany & { sections: Secti
               <LawIcon cardId={cardId} />
             </ListRowIcon>
             <ListRowContent>
-              <ListRowTitle>{readWords(name, locale)}</ListRowTitle>
+              <ListRowTitle>{titleOf(cardId, name)}</ListRowTitle>
             </ListRowContent>
             <ListRowTrailing>
               {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons ?? 0 })}
