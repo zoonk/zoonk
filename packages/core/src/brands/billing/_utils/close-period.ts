@@ -9,7 +9,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { chargePeople } from "../../../teams/money/_utils/charge-people";
-import { getHeldLeft } from "../holds";
+import { getHeldLeft, toEnded } from "../holds";
 import { lockBill } from "./lock-bill";
 import { findNextPeriod } from "./period";
 
@@ -39,7 +39,7 @@ export async function closePeriod(tx: TransactionClient, period: BrandPeriod): P
 
   const running = await tx
     .update(tables.brandHolds)
-    .set(next ? { periodId: next.id } : { settledAt: now })
+    .set(next ? { periodId: next.id } : toEnded(now))
     .where(matching.brandHolds({ periodId: period.id, settledAt: { isNull: true } }))
     .returning();
 

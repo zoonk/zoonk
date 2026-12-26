@@ -18,14 +18,37 @@ import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
 import { getCeilingRoom, getLimitRoom, openPeriod } from "./_utils/period";
 
-export type HoldAsk = { id: string; micros: number; work: HoldWork };
+export type HoldAsk = {
+  id: string;
+  micros: number;
+  /** A practice is paid as it goes, unless it's one that's written or tested before anybody has it. */
+  onceMade?: boolean;
+  work: HoldWork;
+};
 
-/** What the work may still take of what was set aside for it. */
+/** What a company of Teams pays for once it's there. A company with a public page pays for each call. */
+const MADE = new Set<HoldWork>(["goal", "lesson", "map", "outline", "system"]);
+
+/** What the bill keeps room for: what the work may still take, or all of it while its calls wait for it. */
 export function getHeldLeft(
-  hold: Pick<BrandHold, "heldMicros" | "settledAt" | "settledMicros">,
+  hold: Pick<BrandHold, "heldMicros" | "onceMade" | "settledAt" | "settledMicros">,
 ): number {
-  return hold.settledAt ? 0 : Math.max(0, hold.heldMicros - (hold.settledMicros ?? 0));
+  if (hold.settledAt) {
+    return 0;
+  }
+
+  const used = hold.settledMicros ?? 0;
+  return hold.onceMade ? Math.max(hold.heldMicros, used) : Math.max(0, hold.heldMicros - used);
 }
+
+/**
+ * What never got made is on nobody's bill, so the next try of the same work starts from nothing. Zero says that its
+ * calls cost us something, and null that it never made one.
+ */
+export const toEnded = (now: Date) => ({
+  settledAt: now,
+  settledMicros: sql`CASE WHEN ${tables.brandHolds.onceMade} THEN ${tables.brandHolds.settledMicros} * 0 ELSE ${tables.brandHolds.settledMicros} END`,
+});
 
 /** Gives back what work that ended without saying so still holds. */
 export async function releaseStaleHolds(
@@ -55,7 +78,7 @@ export async function releaseStaleHolds(
 
   await tx
     .update(tables.brandHolds)
-    .set({ settledAt: now })
+    .set(toEnded(now))
     .where(matching.brandHolds({ id: { in: stale.map(({ id }) => id) } }));
 
   return tx
@@ -237,6 +260,7 @@ export async function placeHolds(
         heldMicros: setsAside ? ask.micros : 0,
         lessonId,
         mustStart,
+        onceMade: terms.product === "teams" && (ask.onceMade ?? MADE.has(ask.work)),
         organizationId,
         periodId: period.id,
         userId,
@@ -275,7 +299,55 @@ export function findHold({
     .then((row) => row ?? null);
 }
 
-/** Under the bill's lock: `hold` ends, with what it didn't use given back. */
+/** Under its company's lock, as it is now. */
+export async function lockHold(tx: TransactionClient, holdId: string): Promise<BrandHold> {
+  const { organizationId } = foundRow(
+    await tx.query.brandHolds.findFirst({
+      columns: { organizationId: true },
+      where: { id: holdId },
+    }),
+  );
+
+  await lockBill(tx, organizationId);
+  return foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
+}
+
+/** Under the bill's lock, with the room its bill keeps for it. */
+export async function changeHold(
+  tx: TransactionClient,
+  {
+    hold,
+    values,
+  }: { hold: BrandHold; values: Partial<Pick<BrandHold, "onceMade" | "settledMicros">> },
+): Promise<BrandHold> {
+  const changed = foundRow(
+    await tx
+      .update(tables.brandHolds)
+      .set(values)
+      .where(eq(tables.brandHolds.id, hold.id))
+      .returning(),
+  );
+
+  foundRow(
+    await tx
+      .update(tables.brandPeriods)
+      .set({
+        reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${getHeldLeft(changed) - getHeldLeft(hold)}`,
+      })
+      .where(eq(tables.brandPeriods.id, hold.periodId))
+      .returning({ id: tables.brandPeriods.id }),
+  );
+
+  return changed;
+}
+
+export const spendHold = (
+  tx: TransactionClient,
+  { hold, micros }: { hold: BrandHold; micros: number },
+): Promise<BrandHold> =>
+  changeHold(tx, { hold, values: { settledMicros: (hold.settledMicros ?? 0) + micros } });
+
+/** Under the bill's lock: `hold` ends, with what it didn't use given back, and all of it when nothing got made. */
 export async function endHold(
   tx: TransactionClient,
   { hold, now }: { hold: BrandHold; now: Date },
@@ -284,7 +356,7 @@ export async function endHold(
     (
       await tx
         .update(tables.brandHolds)
-        .set({ settledAt: now })
+        .set(toEnded(now))
         .where(matching.brandHolds({ id: hold.id, settledAt: { isNull: true } }))
     ).rowCount ?? 0;
 
@@ -297,24 +369,4 @@ export async function endHold(
         .returning({ id: tables.brandPeriods.id }),
     );
   }
-}
-
-/** The work ended, whether it wrote anything or never ran. Later calls of its own still count. */
-export async function settleHoldInWrite(tx: TransactionClient, holdId: string): Promise<void> {
-  const found = await tx.query.brandHolds.findFirst({
-    columns: { organizationId: true, settledAt: true },
-    where: { id: holdId },
-  });
-
-  if (!found || found.settledAt) {
-    return;
-  }
-
-  await lockBill(tx, found.organizationId);
-  const hold = foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
-  await endHold(tx, { hold, now: new Date() });
-}
-
-export async function settleHold(holdId: string): Promise<void> {
-  await db.transaction((tx) => settleHoldInWrite(tx, holdId));
 }

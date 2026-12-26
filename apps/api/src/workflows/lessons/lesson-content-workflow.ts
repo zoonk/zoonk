@@ -292,7 +292,11 @@ export async function lessonContentWorkflow(
 
   const holdId = await orEndFailed(run, () => holdLesson(asked));
 
-  return payLesson({ asked, holdId, write: (input) => writeAndPublish({ input, workflowRunId }) });
+  return payLesson({
+    asked,
+    holdId,
+    write: (input, onMade) => writeAndPublish({ input, onMade, workflowRunId }),
+  });
 }
 
 async function openLesson({
@@ -307,7 +311,10 @@ async function openLesson({
   return completeLessonContentStep({ lessonId, workflowRunId });
 }
 
-async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
+async function writeAndPublish({
+  onMade,
+  ...run
+}: LessonRun & { onMade: () => void }): Promise<LessonContentResult> {
   const { analytics, forExam, lessonId } = run.input;
   const outcome = await orEndFailed(run, () => planAndWrite(run));
 
@@ -317,6 +324,11 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
 
   const { check, imageScope, isLanguage } = outcome;
   const opened = await orEndFailed(run, () => openLesson({ ...run, imageScope }));
+
+  if (opened) {
+    onMade();
+  }
+
   const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
 
   if (isLanguage) {

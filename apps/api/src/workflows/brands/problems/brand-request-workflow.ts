@@ -7,7 +7,7 @@ import { resolveIdentity } from "../../_shared/library-identity";
 import { repeatUntil } from "../../_shared/repeat-until";
 import { waitForRun } from "../../_shared/run-token";
 import { waitForMaterialReading } from "../../research/wait-for-material-reading";
-import { settleHoldStep } from "../steps/hold-steps";
+import { underHold } from "../under-hold";
 import { startAnswer } from "./start-answer";
 import {
   completeRequestStep,
@@ -184,13 +184,10 @@ export async function brandRequestWorkflow({
     return { requestId, status: "missing" };
   }
 
-  try {
+  await underHold(draft.brandHoldId, async (onMade) => {
     await answerRequest({ draft, workflowRunId });
-  } finally {
-    if (draft.brandHoldId) {
-      await settleHoldStep(draft.brandHoldId);
-    }
-  }
+    onMade();
+  });
 
   return { requestId, status: "understood" };
 }

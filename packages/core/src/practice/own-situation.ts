@@ -7,7 +7,7 @@ import {
 import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { settleHoldInWrite } from "../brands/billing/holds";
+import { payOnceMade, settleHoldInWrite } from "../brands/billing/charges";
 import { defineOwnChange } from "../teams/access/define-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../teams/access/teams-answer";
 import { eraseRuns } from "./_utils/erase-runs";
@@ -54,7 +54,7 @@ const claimOwnSituation = defineOwnChange({
         .returning(),
     );
 
-    await payForRun({ actor, db, now, run, tx });
+    await payForRun({ actor, db, now, onceMade: true, run, tx });
     const paid = await db.query.practiceRuns.findFirst({ where: { id: runId } });
 
     return {
@@ -91,6 +91,10 @@ const fillOwnSituation = defineOwnChange({
       }
 
       return { runId };
+    }
+
+    if (run.holdId) {
+      await payOnceMade(tx, run.holdId);
     }
 
     const scene = pickScene({ page, timesBefore: 0 });

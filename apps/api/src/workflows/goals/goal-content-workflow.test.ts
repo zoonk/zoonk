@@ -62,10 +62,13 @@ import { getWritable, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { z } from "zod";
 import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
+import { placeHolds } from "../../../../../packages/core/src/brands/billing/holds";
 import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_utils/goal-skill-graph";
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
 import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../../../../packages/core/src/library/exams/empty-blueprint-content";
+import { coveredLearner } from "../../../../../packages/core/src/teams/_test-utils/covered-learner";
+import { readPaid, spendOn } from "../../../../../packages/core/src/teams/_test-utils/spend-on";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { workflowWriteMock } from "../../../mocks/workflow";
 import { mockNoticeSubjectWriter } from "../_test-utils/notice-subject-writer";
@@ -469,6 +472,14 @@ function listMissingSecond() {
       { model: "anthropic/claude-haiku-5.5" },
     ),
   );
+}
+
+/** After a call it paid for. */
+function breakNextGraph(): void {
+  vi.mocked(generateWholeSkillGraph).mockImplementationOnce(async ({ analytics }) => {
+    await spendOn(analytics?.holdId ?? "", 200_000);
+    throw new Error("Provider unavailable");
+  });
 }
 
 describe(goalContentWorkflow, () => {
@@ -885,6 +896,50 @@ describe(goalContentWorkflow, () => {
         }),
       ],
     ]);
+  });
+
+  it("costs a company of Teams each plan it got, and none that failed", async () => {
+    const { organizationId, user } = await coveredLearner();
+    const { goal } = await newGoal({ userId: user.id });
+
+    await db.transaction((tx) =>
+      placeHolds(tx, {
+        asks: [{ id: goal.id, micros: 100_000, work: "goal" }],
+        goalId: goal.id,
+        now: new Date(),
+        organizationId,
+        userId: user.id,
+      }),
+    );
+
+    vi.mocked(generateWholeSkillGraph).mockImplementation(async ({ analytics }) => {
+      await spendOn(analytics?.holdId ?? "", 300_000);
+      return graphResult(graph);
+    });
+
+    breakNextGraph();
+
+    await expect(goalContentWorkflow({ goalId: goal.id })).rejects.toThrow("Provider unavailable");
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 0 });
+
+    vi.mocked(generatePlacementItems).mockRejectedValue(new Error("Provider unavailable"));
+    await goalContentWorkflow({ goalId: goal.id });
+
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({
+      lines: [300_000],
+      reserved: 0,
+    });
+
+    breakNextGraph();
+
+    await expect(goalContentWorkflow({ goalId: goal.id, rebuild: true })).rejects.toThrow(
+      "Provider unavailable",
+    );
+
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({
+      lines: [300_000],
+      reserved: 0,
+    });
   });
 
   it("reports a course plan's failed preparation for the learner who asked", async () => {

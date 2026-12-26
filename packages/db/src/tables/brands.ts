@@ -742,6 +742,11 @@ export const brandHolds = pgTable(
     lessonId: uuid("lesson_id"),
     /** What a law or a date asks for: admitted on a full limit, and billed above it. */
     mustStart: boolean("must_start").default(false).notNull(),
+    /**
+     * Its calls wait here until the work they're for is there, and then go on the bill together. Never when it isn't:
+     * what failed is ours to pay.
+     */
+    onceMade: boolean("once_made").default(false).notNull(),
     organizationId: uuid("organization_id").notNull(),
     periodId: uuid("period_id").notNull(),
     /** When the work ended and gave back what it didn't use. A late call still adds to the bill. */

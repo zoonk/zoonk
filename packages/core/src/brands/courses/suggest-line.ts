@@ -6,8 +6,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getCompanyEditor } from "../../companies/get-company-editor";
 import { type BrandRefusal } from "../_utils/brand-actor";
+import { settleHold } from "../billing/charges";
 import { holdCompanyWork } from "../billing/hold-company-work";
-import { settleHold } from "../billing/holds";
 import { MAX_LINE_REQUEST, MAX_LINE_TEXT, MAX_SCREEN_WORDS } from "./line-limits";
 
 const REWRITE_MICROS = 3000;

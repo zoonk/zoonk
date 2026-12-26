@@ -1,5 +1,5 @@
 import { type PracticeRun, type TransactionClient, tables } from "@zoonk/db";
-import { settleHoldInWrite } from "../../brands/billing/holds";
+import { settleHoldInWrite } from "../../brands/billing/charges";
 import { matching } from "../../teams/access/matching";
 import { type OwnDb } from "../../teams/access/own-db";
 import { startByPractice } from "../../teams/lessons/start-course";

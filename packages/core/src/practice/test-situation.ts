@@ -8,6 +8,7 @@ import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { systemDb } from "../teams/access/system-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { holdForCompany } from "../teams/money/hold-for-company";
+import { wasTriedEnough } from "../teams/money/tried-enough";
 import { HOLD_REASONS } from "./_utils/hold-reasons";
 import { type PracticeTestResult, planSelfTest } from "./self-test";
 import { hashPage, lockSituation, putInUse, readTest, readWritten } from "./situations";
@@ -34,6 +35,17 @@ export const askSituationTest = defineTeamsChange({
     // The same words would get the same answer, so they're never paid for twice.
     if (isInUse || readTest({ ...situation, page })) {
       return refuse("tested");
+    }
+
+    if (
+      await wasTriedEnough(tx, {
+        about: `chatTest:${situationId}`,
+        now,
+        organizationId,
+        work: "practice",
+      })
+    ) {
+      return refuse("triedToday");
     }
 
     const hash = hashPage(page);

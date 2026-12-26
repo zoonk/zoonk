@@ -1,5 +1,6 @@
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { holdLessonWritingStep, settleHoldStep } from "./steps/hold-steps";
+import { holdLessonWritingStep } from "./steps/hold-steps";
+import { underHold } from "./under-hold";
 
 /** Settled by whoever asked for the lesson. `holdId` is null when that was Zoonk. */
 export type LessonPayer = { holdId: string | null };
@@ -24,7 +25,8 @@ export async function holdLesson({
 /**
  * The run that owns a lesson's writing is the one place its payer is settled, however the lesson
  * was asked for: every call `write` and its children make carries the hold, and what they didn't
- * use is given back.
+ * use is given back. `write` calls `onMade` once somebody can open the lesson, which a company of Teams pays for,
+ * whatever happens to what comes after it.
  */
 export async function payLesson<Input extends LessonToPay, Result>({
   asked,
@@ -33,20 +35,15 @@ export async function payLesson<Input extends LessonToPay, Result>({
 }: {
   asked: Input;
   holdId: string | null;
-  write: (input: Input) => Promise<Result>;
+  write: (input: Input, onMade: () => void) => Promise<Result>;
 }): Promise<Result> {
   const { analytics } = asked;
 
-  if (!holdId) {
-    // Another piece of work's hold, such as the map this lesson is for, never pays for a lesson.
-    return write(
-      analytics?.holdId ? { ...asked, analytics: { ...analytics, holdId: undefined } } : asked,
-    );
-  }
+  // Another piece of work's hold, such as the map this lesson is for, never pays for a lesson.
+  const own =
+    holdId || analytics?.holdId
+      ? { ...asked, analytics: { ...analytics, holdId: holdId ?? undefined } }
+      : asked;
 
-  try {
-    return await write({ ...asked, analytics: { ...analytics, holdId } });
-  } finally {
-    await settleHoldStep(holdId);
-  }
+  return underHold(holdId, (onMade) => write(own, onMade));
 }

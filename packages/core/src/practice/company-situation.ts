@@ -8,7 +8,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toWorkKey } from "../brands/billing/_utils/bill-amounts";
 import { lockBill } from "../brands/billing/_utils/lock-bill";
-import { settleHoldInWrite } from "../brands/billing/holds";
+import { settleHoldInWrite } from "../brands/billing/charges";
 import { defineTeamsChange } from "../teams/access/define-teams-capability";
 import { runTeamsCapability } from "../teams/access/run-teams-capability";
 import { type TeamsAnswer, refuse } from "../teams/access/teams-answer";
@@ -50,6 +50,7 @@ const claimSituation = defineTeamsChange({
     const held = await holdForCompany(tx, {
       id: requestId,
       now,
+      onceMade: true,
       organizationId,
       userId,
       what: "chat",
@@ -91,7 +92,7 @@ const keepSituation = defineTeamsChange({
       return refuse("notHeld");
     }
 
-    await settleHoldInWrite(tx, holdId);
+    await settleHoldInWrite(tx, holdId, { isMade: page !== null });
 
     if (!page) {
       return { after: null, before: null, output: { situationId: null } };

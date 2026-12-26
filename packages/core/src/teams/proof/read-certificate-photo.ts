@@ -6,7 +6,7 @@ import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { settleHold } from "../../brands/billing/holds";
+import { settleHold } from "../../brands/billing/charges";
 import { renderPdfPage } from "../../library/sources/render-pdf-page";
 import { defineOwnChange } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
