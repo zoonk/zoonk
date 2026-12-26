@@ -123,7 +123,7 @@ async function readKept(
     },
   });
 
-  // One training's after another's, so the numbers a record names follow each other.
+  // One training's after another's.
   const placeOf = new Map(
     proofs
       .flatMap(({ textHashes, trainingId }) =>

@@ -5,8 +5,9 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
 import { useLanguageName, useRecordDay } from "./record-words";
-import { RecordsTable, type TextNumbers } from "./records-table";
+import { RecordsTable } from "./records-table";
 import { useMissingGroups } from "./whats-left";
+import { WithEverything } from "./with-everything";
 
 type Training = InspectorFile["trainings"][number];
 
@@ -139,10 +140,10 @@ export function DoneDuties({ cardId, duties }: Pick<Training, "cardId" | "duties
 }
 
 function TrainingProof({
-  numberOf,
+  isShort,
   training: { cardId, duties, law, missing, records, title },
 }: {
-  numberOf: TextNumbers;
+  isShort: boolean;
   training: Training;
 }) {
   return (
@@ -161,7 +162,7 @@ function TrainingProof({
       <Missing missing={missing} />
       <DoneDuties cardId={cardId} duties={duties} />
       {records.length > 0 ? (
-        <RecordsTable name={title} numberOf={numberOf} records={records} />
+        <RecordsTable isShort={isShort} name={title} records={records} />
       ) : (
         <NoRecords />
       )}
@@ -179,17 +180,71 @@ function useWhatRecordsShow(): string {
   });
 }
 
-/** Nothing is folded, since whoever gets it may print it. */
+/** Whoever was shown these words, where not everybody who took it was. */
+function listReaders(trainings: readonly Training[], hash: string): string[] {
+  const isTheirs = ({ textHashes }: Training["records"][number]) => textHashes.includes(hash);
+  const all = trainings.flatMap(({ records }) =>
+    records.some((record) => isTheirs(record)) ? records : [],
+  );
+  const readers = all.filter((record) => isTheirs(record));
+  return readers.length < all.length ? [...new Set(readers.map(({ name }) => name))] : [];
+}
+
+function TaughtWords({ trainings, words }: Pick<InspectorFile, "trainings" | "words">) {
+  const t = useExtracted();
+  const format = useFormatter();
+  const language = useLanguageName();
+
+  if (words.length === 0) {
+    return null;
+  }
+
+  return (
+    <PageSection className="gap-6">
+      <PageSectionTitle className="text-lg">
+        {t({
+          description: "Over the exact words of the courses and policies people were shown.",
+          message: "What they were taught, word for word",
+        })}
+      </PageSectionTitle>
+      {words.map(({ hash, language: written, title, words: text }) => {
+        const readers = listReaders(trainings, hash);
+
+        return (
+          <article className="flex flex-col gap-3" key={hash}>
+            <div className="flex flex-col gap-1">
+              <h3 className="text-sm font-medium">
+                {[title, language(written)].filter(Boolean).join(", ")}
+              </h3>
+              {readers.length > 0 && (
+                <p className="text-muted-foreground text-xs">{format.list(readers)}</p>
+              )}
+            </div>
+            <p className="max-w-prose text-sm whitespace-pre-line" lang={written}>
+              {text}
+            </p>
+          </article>
+        );
+      })}
+    </PageSection>
+  );
+}
+
+function Trainings({
+  isShort,
+  trainings,
+}: { isShort: boolean } & Pick<InspectorFile, "trainings">) {
+  return trainings.map((training) => (
+    <TrainingProof isShort={isShort} key={training.id} training={training} />
+  ));
+}
+
+/** The list of who took what, and everything else that was kept behind one switch. */
 export function ProofDocument({ file }: { file: InspectorFile }) {
   const t = useExtracted();
   const day = useRecordDay();
-  const language = useLanguageName();
   const shows = useWhatRecordsShow();
   const { company, from, madeOn, to, trainings, words } = file;
-  // With only one, nobody has to ask which it was.
-  const numberOf = new Map(
-    words.length > 1 ? words.map(({ hash }, index) => [hash, index + 1]) : [],
-  );
 
   return (
     <div className="flex flex-col gap-12">
@@ -220,40 +275,16 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
         </p>
       </header>
       {trainings.length === 0 && <NoRecords />}
-      {trainings.map((training) => (
-        <TrainingProof key={training.id} numberOf={numberOf} training={training} />
-      ))}
-      {words.length > 0 && (
-        <PageSection className="gap-6">
-          <PageSectionTitle className="text-lg">
-            {t({
-              description: "Over the exact words of the courses and policies people were shown.",
-              message: "What they were taught, word for word",
-            })}
-          </PageSectionTitle>
-          {words.map(({ hash, language: written, title, words: text }) => (
-            <article className="flex flex-col gap-3" key={hash}>
-              <h3 className="text-sm font-medium">
-                {numberOf.has(hash) && (
-                  <span className="text-muted-foreground me-2">
-                    {t({
-                      description:
-                        "Over the exact words of a lesson or a policy. A record says which text somebody was shown by this number.",
-                      message: "Text {number, number}",
-                      values: { number: numberOf.get(hash) ?? 0 },
-                    })}
-                  </span>
-                )}
-                {[title, language(written)].filter(Boolean).join(", ")}
-              </h3>
-              <p className="max-w-prose text-sm whitespace-pre-line" lang={written}>
-                {text}
-              </p>
-            </article>
-          ))}
-        </PageSection>
-      )}
-      <p className="text-muted-foreground max-w-prose text-sm">{shows}</p>
+      <WithEverything
+        everything={
+          <>
+            <Trainings isShort={false} trainings={trainings} />
+            <TaughtWords trainings={trainings} words={words} />
+            <p className="text-muted-foreground max-w-prose text-sm">{shows}</p>
+          </>
+        }
+        list={<Trainings isShort trainings={trainings} />}
+      />
     </div>
   );
 }
