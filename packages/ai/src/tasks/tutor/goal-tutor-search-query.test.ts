@@ -102,6 +102,14 @@ describe(buildSearchQueries, () => {
     ).resolves.toStrictEqual(["honorários", "賃金"]);
   });
 
+  it("tells a law's number from a phone or an ID", async () => {
+    judgeWith([]);
+
+    await expect(
+      build(["Lei 14.133/2021 8906/1994, 123.456.789-09 98765-4321 98765/4321 ADI 1194"]),
+    ).resolves.toStrictEqual(["Lei 14.133/2021 8906/1994, ADI 1194"]);
+  });
+
   it("sends only the public text's words when the check fails or is late", async () => {
     vi.useFakeTimers();
     vi.mocked(evaluateQuestions).mockRejectedValueOnce(new Error("Gateway unavailable"));

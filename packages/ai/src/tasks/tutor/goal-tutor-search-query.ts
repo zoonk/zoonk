@@ -19,8 +19,10 @@ const MAX_QUERIES = 3;
 /** Parallel's limit for one query. */
 const MAX_QUERY_LENGTH = 200;
 
-/** A phone, an ID or an account; a law, a ruling or a year is shorter. */
-const LONG_NUMBER = /\d{7}/u;
+/** A phone, an ID or an account, however it's written; a ruling or a year is shorter. */
+const LONG_NUMBER_DIGITS = 7;
+
+const LAW_NUMBER = /^\(?(?:\d{1,5}|\d{1,3}(?:\.\d{3})+)\/(?:19|20)\d{2}\D*$/u;
 
 const RUN = /[\p{L}\p{N}]+/gu;
 const FORMAT_CHARACTERS = /\p{Cf}/gu;
@@ -53,6 +55,11 @@ function toJoinedPairs(name: string): string[] {
 
 function holdsName({ name, run }: { name: string; run: string }): boolean {
   return run === name || toJoinedPairs(name).some((pair) => run.includes(pair));
+}
+
+function holdsLongNumber(word: string): boolean {
+  const plain = normalize(word);
+  return plain.replaceAll(/\D/gu, "").length >= LONG_NUMBER_DIGITS && !LAW_NUMBER.test(plain);
 }
 
 function cutAtWord(query: string): string {
@@ -90,7 +97,7 @@ export async function buildSearchQueries({
 
   const isNeverSent = (word: string) =>
     word.includes("@") ||
-    LONG_NUMBER.test(normalize(word)) ||
+    holdsLongNumber(word) ||
     toRuns(word).some((run) => names.some((name) => holdsName({ name, run })));
 
   const proposed = queries
