@@ -1,11 +1,15 @@
 import { readWords } from "@/lib/read-words";
-import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import {
+  type LawCard,
+  type RequirementCondition,
+} from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
 import { type ToldClaim, useClaims } from "./claim-words";
+import { useConditionWords } from "./law-words";
 
-type Clause = { kind: "notRead" | "says" | "silent" };
+type Clause = { for?: RequirementCondition; kind: "notRead" | "says" | "silent" };
 type Row = { isRead: boolean; name: string; told: readonly ToldClaim[]; unread?: string };
 
 /** What an owner always hears of, also when the law says nothing. The rest is there once the law says it. */
@@ -32,8 +36,12 @@ function toRow<One extends Clause>({
   unread?: string;
 }): Named {
   const said = clauses.filter(({ kind }) => kind === "says");
-  // Beside what it does say, "the law doesn't say" would only be about somebody else.
-  const shown = said.length > 0 ? clauses.filter(({ kind }) => kind !== "silent") : clauses;
+
+  // Beside what it does say, "the law doesn't say" would only be about somebody else, unless it says about whom.
+  const shown =
+    said.length > 0
+      ? clauses.filter((clause) => clause.kind !== "silent" || clause.for?.places)
+      : clauses;
 
   return {
     isAlways: isAlways || said.length > 0,
@@ -50,6 +58,16 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const claims = useClaims(card);
+  const conditionOf = useConditionWords();
+
+  // On the page for everybody, a country's own group says whose it is. A company is only shown those of its own.
+  const isForEverybody = card.places.length > 1 && rules.groups.length === card.groups.length;
+
+  const toPlace = ({ reaches }: LawCard["groups"][number]) => {
+    const places = reaches.map((reach) => reach.places);
+    const isAnywhere = !isForEverybody || places.length === 0 || places.some((some) => !some);
+    return isAnywhere ? "" : conditionOf({ places: places.flatMap((some) => some ?? []) });
+  };
 
   const groups = rules.groups.flatMap((rule) => {
     const group = card.groups.find(({ id }) => id === rule.id);
@@ -58,6 +76,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
       ? [
           {
             id: group.id,
+            place: toPlace(group),
             rows: [
               toRow({
                 clauses: pick(group.first, rule.first),
@@ -166,7 +185,7 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
         description: "Whether a training a law asks for can be given on a screen.",
         message: "On a screen",
       }),
-      say: claims.words,
+      say: claims.online,
       unread: t({
         description: "In a list after “We haven’t read yet:”, about a training a law asks for.",
         message: "whether it can be on a screen",
@@ -245,9 +264,14 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
 
   return (
     <div className="flex flex-col gap-6">
-      {groups.map(({ id, rows, who }) => (
+      {groups.map(({ id, place, rows, who }) => (
         <section className="flex flex-col gap-3" key={id}>
-          <h3 className="font-semibold text-balance">{who}</h3>
+          <h3 className="font-semibold text-balance">
+            {place && (
+              <span className="text-muted-foreground block text-sm font-medium">{place}</span>
+            )}
+            {who}
+          </h3>
           <RuleRows rows={id === first?.id ? rows : listDifferent(rows, first?.rows ?? [])} />
         </section>
       ))}

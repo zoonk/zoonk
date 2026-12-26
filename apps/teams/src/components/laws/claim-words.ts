@@ -7,7 +7,7 @@ import {
   type Said,
 } from "@zoonk/core/requirements/requirement-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
+import { MONTHS_PER_YEAR, addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useConditionWords } from "./law-words";
@@ -27,7 +27,10 @@ function useTold(card: LawCard) {
   return <One extends Clause>(
     clauses: readonly One[],
     say: (clause: Extract<One, { kind: "says" }>) => string,
+    { areTogether = false }: { areTogether?: boolean } = {},
   ): Told[] => {
+    const isByPlace = clauses.some((clause) => clause.for?.places);
+
     const isSaid = (clause: One): clause is Extract<One, { kind: "says" }> =>
       clause.kind === "says";
 
@@ -48,10 +51,28 @@ function useTold(card: LawCard) {
           });
     };
 
-    return clauses.map((clause) => ({
-      condition: clause.for ? conditionOf(clause.for, card.groups) : "",
-      text: toText(clause),
-    }));
+    const isForAll = (clause: One) => !clause.for && areTogether && clause.kind === "says";
+
+    const toCondition = (clause: One) => {
+      if (clause.for) {
+        return conditionOf(clause.for, card.groups);
+      }
+
+      return isByPlace && !isForAll(clause)
+        ? t({
+            description:
+              "Over what a law asks in every place not named above it, such as after “Germany” and “Italy”.",
+            message: "Everywhere else",
+          })
+        : "";
+    };
+
+    // Under a country's name, what holds in all of them would read as that country's.
+    const inOrder = isByPlace
+      ? clauses.toSorted((one, other) => Number(isForAll(other)) - Number(isForAll(one)))
+      : clauses;
+
+    return inOrder.map((clause) => ({ condition: toCondition(clause), text: toText(clause) }));
   };
 }
 
@@ -186,9 +207,24 @@ function useWindow(): (opens: string) => { first: string; last: string } {
   };
 }
 
+function useYears(): (years: number) => string {
+  const t = useExtracted();
+  return (years) => t("{count, plural, one {# year} other {# years}}", { count: years });
+}
+
+/** "2 years", or "6 months" when it isn't whole years. */
+function useSpan(): (months: number) => string {
+  const yearsOf = useYears();
+  const limitOf = useLimit();
+
+  return (months) =>
+    months % MONTHS_PER_YEAR === 0 ? yearsOf(months / MONTHS_PER_YEAR) : limitOf({ months });
+}
+
 function useAgain(): (clause: Said<LawGroup["again"]>) => string {
   const t = useExtracted();
   const every = useEvery();
+  const spanOf = useSpan();
   const windowOf = useWindow();
 
   return ({ months, monthsAtFirst, windowOpens }) => {
@@ -215,17 +251,12 @@ function useAgain(): (clause: Said<LawGroup["again"]>) => string {
     return monthsAtFirst
       ? t({
           description:
-            "How often a training comes around, when the first time is sooner: “every 3 years, but the first time every 2 years”.",
-          message: "{often}, but the first time {first}",
-          values: { first: every(monthsAtFirst), often: every(months) },
+            "How often a training comes around, when the second time is sooner: “every 3 years. The second one comes 2 years after the first”.",
+          message: "{often}. The second one comes {first} after the first",
+          values: { first: spanOf(monthsAtFirst), often: every(months) },
         })
       : every(months);
   };
-}
-
-function useYears(): (years: number) => string {
-  const t = useExtracted();
-  return (years) => t("{count, plural, one {# year} other {# years}}", { count: years });
 }
 
 function useKept(): (clause: Said<LawCard["proof"]["keepFor"]>) => string {
@@ -286,13 +317,18 @@ export function useClaims(card: LawCard) {
         ),
       ),
     keepFor: (clauses: LawCard["proof"]["keepFor"]) =>
-      told(clauses, (clause) => withNote(keptOf(clause), clause.words)),
+      told(clauses, (clause) => withNote(keptOf(clause), clause.words), { areTogether: true }),
     keeps: (clauses: LawCard["proof"]["keeps"]) =>
-      told(clauses, ({ words }) => withNote("", words)).filter(({ text }) => text !== ""),
+      told(clauses, ({ words }) => withNote("", words), { areTogether: true }).filter(
+        ({ text }) => text !== "",
+      ),
     lasts: (clauses: LawGroup["lasts"]) =>
       told(clauses, (clause) => withNote(lastsOf(clause), clause.words)),
-    words: (clauses: LawCard["cost"] | LawCard["online"] | LawGroup["starts"]) =>
-      told<LawCard["cost"][number]>(clauses, ({ words }) => readWords(words, locale)),
+    online: (clauses: LawCard["online"]) => told(clauses, ({ words }) => readWords(words, locale)),
+    words: (clauses: LawCard["cost"] | LawGroup["starts"]) =>
+      told<LawCard["cost"][number]>(clauses, ({ words }) => readWords(words, locale), {
+        areTogether: true,
+      }),
   };
 }
 
