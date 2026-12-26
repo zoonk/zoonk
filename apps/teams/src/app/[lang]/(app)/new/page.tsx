@@ -8,6 +8,7 @@ import { NEED_PARAM, START_PATH, type SitePath } from "@/lib/site-paths";
 import { getVisit } from "@/lib/visit";
 import { getCompanyStart } from "@zoonk/core/teams/company/company-start";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
+import { findPickedState } from "@zoonk/core/teams/try/match-need";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
@@ -36,6 +37,13 @@ function getWayBack({ hasCompany, need }: { hasCompany: boolean; need: string | 
   return hasCompany ? MY_COMPANY_PATH : NO_COMPANY_PATH;
 }
 
+/** The state somebody picked with their course comes before the one their connection seems to be in. */
+function toPickedPlace(here: Awaited<ReturnType<typeof getRequestPlace>>, need: string | null) {
+  const picked = need ? findPickedState(need) : null;
+  const isHere = picked?.country === here.country && picked.region === here.region;
+  return picked && !isHere ? { ...picked, city: null } : here;
+}
+
 async function Start({ searchParams }: Pick<Props, "searchParams">) {
   const [query, start, place, locale, visit, mine, running] = await Promise.all([
     searchParams,
@@ -62,7 +70,7 @@ async function Start({ searchParams }: Pick<Props, "searchParams">) {
         company={isForAnother(query) || start.listed.length > 0 ? null : running}
         language={locale}
         need={need}
-        place={place}
+        place={toPickedPlace(place, need)}
         start={start}
       />
     </FreshVisit>
