@@ -57,6 +57,8 @@ export type ModelCard = Closed & {
   isCanceled: boolean;
   /** The last day whose hour came when the company closed, so no month begins after it. Null while it's open. */
   closedBy: string | null;
+  /** Its last bill left, which opened the month of whatever plan came after it. */
+  isBilled?: boolean;
   /** The company closed while it was on, so it gives nothing since. */
   isClosed: boolean;
   /** In Stripe, and we heard, so nobody can change it anymore. */
@@ -162,6 +164,19 @@ export function getClosedOn(card: ModelCard | null): string | null {
 
 export const isCardOver = ({ end, isClosed }: ModelCard, today: string): boolean =>
   isClosed || (end !== null && end <= today);
+
+/** The last bill of each card that's over leaves, once. It answers whether one did. */
+export function billOver(cards: readonly ModelCard[], today: string): boolean {
+  const leaving = cards.filter(
+    (card) => card.knownFrom && !card.isBilled && isCardOver(card, today),
+  );
+
+  for (const card of leaving) {
+    card.isBilled = true;
+  }
+
+  return leaving.length > 0;
+}
 
 /** The last day a month of it could turn on, by the hour: not once it's over, closed or paused. */
 export const getLastTurned = (

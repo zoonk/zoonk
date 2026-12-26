@@ -136,6 +136,7 @@ function beginLife(
     outside,
     owed: new Map(),
     page: null,
+    ratedOn: since,
     unheardPause: null,
     works: new Map(),
     world,

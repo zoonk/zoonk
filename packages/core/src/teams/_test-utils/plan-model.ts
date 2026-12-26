@@ -5,6 +5,7 @@ import {
   type ModelCard,
   type ModelContract,
   type ModelStay,
+  billOver,
   failsIn,
   getClosedOn,
   getFirstDay,
@@ -169,9 +170,7 @@ export class PlanModel {
   }
 
   /** The last day whose hour came. */
-  getStripeDay(): string {
-    return this.isHourPast ? this.today : before(this.today);
-  }
+  getStripeDay = (): string => (this.isHourPast ? this.today : before(this.today));
 
   /** It has the day its month ends on too, until midnight. */
   cancelCard(): void {
@@ -362,7 +361,9 @@ export class PlanModel {
    * the days it had here, however late we hear of it. One that was canceled has no other month.
    */
   hear(cards: readonly ModelCard[] = this.cards): void {
-    this.openNow();
+    if (billOver(this.cards, this.today)) {
+      this.openNow();
+    }
 
     for (const card of cards) {
       card.isHeard = true;

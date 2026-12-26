@@ -20,6 +20,8 @@ export type Life = {
   lists: Map<string, { id: string; isMoving: boolean }>;
   model: LifeModel;
   outside: Outside;
+  /** The last day our job stored what the bank says a dollar is. While it's down, that doesn't move. */
+  ratedOn: string;
   /** A payment page its owner left open, and when. */
   page: { at: Date; count: number } | null;
   moveList: (name: string) => Promise<void>;

@@ -138,4 +138,24 @@ export const WRONG_SINCE: { name: string; script: Script }[] = [
       timeZone: "America/New_York",
     },
   },
+  {
+    name: "two entries that become one on the day the company closed, once it has another card",
+    script: {
+      since: "2027-10-03",
+      steps: [
+        bringTwo(
+          { email: true, first: 1, name: "Ida Qaa" },
+          { email: true, first: 20, name: "Fay Qba" },
+        ),
+        { days: 16, jobs: "on time", minute: 840, what: "wait" },
+        { isHeard: true, what: "add a card" },
+        { days: 16, jobs: "on time", minute: 5, what: "wait" },
+        { by: "Ada", what: "close" },
+        { by: "Ada", what: "open again" },
+        { isHeard: true, what: "add a card" },
+        { by: "Ada", listed: "Fay Qba", what: "say two are one", who: "Ada" },
+      ],
+      timeZone: "Pacific/Honolulu",
+    },
+  },
 ];

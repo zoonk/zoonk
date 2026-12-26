@@ -391,7 +391,11 @@ export class LifeModel {
     // One that isn't paid, or that our team paused, goes on: its days until then are still asked for.
     return plan && !this.plan.isClosed && !("knownFrom" in plan && plan.knownFrom === null)
       ? {
-          from: listMonths(plan.from, this.today, bought).at(-1)?.from ?? plan.from,
+          // A card bought on another plan's last day has none of its own before the next.
+          from: latest(
+            listMonths(plan.from, this.today, bought).at(-1)?.from ?? plan.from,
+            "method" in plan ? this.plan.getFirstDay(plan) : plan.from,
+          ),
           plan: keyOf(plan),
         }
       : null;

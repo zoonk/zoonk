@@ -24,13 +24,13 @@ const SECONDS = { early: 5, inMinute: 60, toBuy: 20 };
 /** So many of them always fit before midnight. */
 const FITS = 4;
 
-export function setClock({ country, model, outside, world }: Life, minute: number): void {
+export function setClock({ country, model, outside, ratedOn, world }: Life, minute: number): void {
   const { plan, today } = model;
   model.minute = minute;
   world.setClock(today, minute);
   const now = Date.now() + SECONDS.early * MS_PER_SECOND;
   plan.isHourPast = !plan.card || isHourPast(plan.card, today, now);
-  outside.usdRate = rateOn(country, today);
+  outside.usdRate = rateOn(country, ratedOn);
   plan.usdRate = Number(outside.usdRate);
   world.turnSilently();
 }
@@ -58,6 +58,8 @@ async function hearStripe({ model, world }: Life): Promise<void> {
 /** Every company's pauses and bills each hour, its lists, and who can come in. */
 export async function runJobs(life: Life, { isTwice }: { isTwice: boolean }): Promise<void> {
   const { lists, model, world } = life;
+  life.ratedOn = model.today;
+  setClock(life, model.minute);
 
   await (isTwice ? world.runJobTwice() : world.runJob());
   life.hearPauses();
@@ -122,6 +124,11 @@ async function passUntil(
   life: Life,
   { jobs, minute }: { jobs: "late" | "on time" | "twice"; minute: number },
 ): Promise<void> {
+  // Every hour, also on a day with nothing else to find.
+  if (jobs !== "late" && minute >= JUST_AFTER_MIDNIGHT) {
+    life.ratedOn = life.model.today;
+  }
+
   for (const at of LOOKS) {
     if (life.isDirty && life.model.minute < at && at <= minute) {
       setClock(life, at);
