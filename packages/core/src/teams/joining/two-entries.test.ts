@@ -414,6 +414,12 @@ describe("somebody let in who was on the list too", () => {
     await press(userId, token);
 
     await expect(listDays(world, both)).resolves.toStrictEqual([...over, ...going]);
+
+    // A bill of then names both, and nobody on it has a day twice.
+    const each = await Promise.all(both.map((id) => listDays(world, [id])));
+
+    expect(each.map((own) => own.length - new Set(own).size)).toStrictEqual([0, 0]);
+
     await expect(readNoahs(world)).resolves.toStrictEqual(ONE_NOAH);
 
     const { people } = await get(world, { capability: listWhoLeft });

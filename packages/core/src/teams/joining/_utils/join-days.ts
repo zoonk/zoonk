@@ -38,15 +38,22 @@ export async function joinDays(
   }));
 
   const [last] = kept;
+  const everTheirs = kept.map(({ fromDay, toDay }) => ({ from: fromDay, to: toDay ?? today }));
 
   const joined = gone.flatMap(({ createdAt, fromDay, toDay }) =>
-    withoutDays({ from: fromDay, to: toDay ?? today }, theirs).map(({ from, to }) => ({
-      createdAt,
-      fromDay: from,
-      // The stay that began last says whether somebody's there, so nothing goes after it.
-      personId: !last || from < last.fromDay ? keptId : goneId,
-      toDay: to,
-    })),
+    withoutDays({ from: fromDay, to: toDay ?? today }, theirs).flatMap((days) => {
+      const alone = withoutDays(days, everTheirs);
+
+      return [
+        ...alone.map((some) => ({
+          ...some,
+          // The stay that began last says whether somebody's there, so nothing goes after it.
+          personId: !last || some.from < last.fromDay ? keptId : goneId,
+        })),
+        // A month that's over counted both, so its bill still names both.
+        ...withoutDays(days, alone).map((some) => ({ ...some, personId: goneId })),
+      ].map(({ from, personId, to }) => ({ createdAt, fromDay: from, personId, toDay: to }));
+    }),
   );
 
   await db.delete(tables.teamsStays).where(matching.teamsStays({ personId: goneId }));

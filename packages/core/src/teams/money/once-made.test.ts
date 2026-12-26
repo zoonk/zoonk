@@ -155,6 +155,61 @@ describe("a company pays for what it got, once", () => {
     });
   });
 
+  it.each([
+    { late: 0, lines: [1_200_000n] },
+    { late: 70_000, lines: [1_190_000n, 10_000n] },
+  ])(
+    "no more than that with a picture that comes once it opened, $late of it",
+    async ({ late, lines }) => {
+      const { organizationId } = await payingTeam();
+      const lesson = await holdLesson(organizationId);
+      await spendOn(lesson, 1_260_000 - late);
+      await settleHold(lesson, { isMade: true });
+
+      if (late > 0) {
+        await spendOn(lesson, late);
+        await spendOn(lesson, late);
+      }
+
+      const charges = await listCharges(organizationId);
+
+      expect(charges.map(({ amountMicros }) => amountMicros).filter(Boolean)).toStrictEqual(lines);
+
+      await expect(readMoney(organizationId)).resolves.toStrictEqual({
+        reservedMicros: 0n,
+        settledMicros: 1_200_000n,
+      });
+    },
+  );
+
+  it.each([
+    { currency: "eur", most: 1_090_909n, usdRate: "1.1" },
+    { currency: "eur", most: 1_200_000n, usdRate: "1" },
+    { currency: "brl", most: 1_138_461n, usdRate: "6.5" },
+    { currency: "brl", most: 1_480_000n, usdRate: "5" },
+  ])(
+    "no more than twice the price it reads in $currency, at $usdRate a dollar",
+    async ({ currency, most, usdRate }) => {
+      const { organizationId } = await payingTeam();
+
+      await db
+        .update(tables.teamsCompanies)
+        .set({ currency })
+        .where(eq(tables.teamsCompanies.organizationId, organizationId));
+
+      await db
+        .update(tables.brandPeriods)
+        .set({ usdRate })
+        .where(eq(tables.brandPeriods.organizationId, organizationId));
+
+      const lesson = await holdLesson(organizationId);
+      await spendOn(lesson, 1_840_000);
+      await settleHold(lesson, { isMade: true });
+
+      await expect(readLines(organizationId)).resolves.toStrictEqual([["newLesson", most]]);
+    },
+  );
+
   it("counts what a run used past what was set aside for it, until it's paid or given back", async () => {
     const { organizationId } = await payingTeam();
     const [failed, written] = [await holdLesson(organizationId), await holdLesson(organizationId)];

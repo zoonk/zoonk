@@ -182,7 +182,7 @@ describe("messages of a company", () => {
     const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: MORNING })));
 
     expect(taken.filter(Boolean)).toStrictEqual([
-      expect.objectContaining({ facts: { isOwner: true }, id: ofVictor }),
+      expect.objectContaining({ facts: { wasLeavingOn: null }, id: ofVictor }),
     ]);
 
     await expect(readMessages(world)).resolves.toHaveLength(1);

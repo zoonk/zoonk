@@ -1,10 +1,12 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import {
   type BrandChargeKind,
   type BrandChargeWork,
   type BrandHold,
+  type BrandPeriod,
   type TransactionClient,
   db,
   eq,
@@ -21,7 +23,7 @@ import {
 } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { noteBill } from "./_utils/note-bill";
-import { findNextPeriod, findPlanPeriod } from "./_utils/period";
+import { findNextPeriod, findPlanPeriod, getLimitInDollars } from "./_utils/period";
 import { changeHold, endHold, lockHold, spendHold } from "./holds";
 
 /** The hold's own bill, or the same plan's next one when it went on into another month while the work ran. */
@@ -37,6 +39,8 @@ async function findChargePeriod(
 
   return period.closedAt ? findNextPeriod(tx, { now, period }) : period;
 }
+
+const MOST_TIMES_THE_PRICE = 2;
 
 /** A company with a public page never pays past its limit: we absorb what admitted work goes over. */
 function capToLimit({
@@ -56,8 +60,35 @@ function capToLimit({
   return left <= 0n ? 0 : Math.min(micros, Number(left));
 }
 
-/** We say "about" a price before a lesson is written. One that takes more drafts than most never costs more than twice that. */
-const MOST_FOR_A_LESSON_MICROS = 2 * TEAM_PRICES.usd.lesson * MICROS_PER_CENT;
+/**
+ * We say "about" a price before a lesson is written, in the company's own currency. It never pays more than twice that
+ * for all of it, however many drafts it took and whatever comes once it opened, such as its pictures.
+ */
+function capToLesson({
+  hold,
+  micros,
+  terms: { currency, product },
+  usdRate,
+}: {
+  hold: BrandHold;
+  micros: number;
+  terms: BillTerms;
+  usdRate: BrandPeriod["usdRate"];
+}): number {
+  if (product !== "teams" || !hold.workKey.startsWith(toWorkKey("lesson", ""))) {
+    return micros;
+  }
+
+  const said = BILL_CURRENCIES.find((code) => code === currency);
+  const cents = TEAM_PRICES[said ?? "usd"].lesson * MOST_TIMES_THE_PRICE;
+
+  const most = getLimitInDollars({
+    limitMicros: BigInt(cents * MICROS_PER_CENT),
+    usdRate: said ? usdRate : null,
+  });
+
+  return Math.max(0, Math.min(micros, Number(most) - (hold.settledMicros ?? 0)));
+}
 
 const PRACTICES = ["call", "chat"] as const;
 
@@ -87,7 +118,7 @@ type Line = {
 /** Under the bill's lock: one line, once however often it's asked, and what the hold gives back for it. */
 async function addLine(
   tx: TransactionClient,
-  { hold, lessonId, micros, ...line }: Line & { hold: BrandHold },
+  { hold, lessonId, micros: used, ...line }: Line & { hold: BrandHold },
 ): Promise<void> {
   const { organizationId } = hold;
   const now = new Date();
@@ -102,6 +133,7 @@ async function addLine(
     return;
   }
 
+  const micros = capToLesson({ hold, micros: used, terms, usdRate: period.usdRate });
   const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
   const count =
@@ -169,9 +201,7 @@ export async function payOnceMade(tx: TransactionClient, holdId: string): Promis
     return;
   }
 
-  const used = waiting.settledMicros ?? 0;
-  const isLesson = waiting.workKey.startsWith(toWorkKey("lesson", ""));
-  const micros = isLesson ? Math.min(used, MOST_FOR_A_LESSON_MICROS) : used;
+  const micros = waiting.settledMicros ?? 0;
 
   const hold = await changeHold(tx, {
     hold: waiting,
