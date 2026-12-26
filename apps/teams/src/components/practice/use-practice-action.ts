@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlanSheet } from "@/components/billing/plan-sheet-context";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -27,12 +28,17 @@ export function usePracticeAction() {
   const showFailed = useChangeSaveFailed();
   const router = useRouter();
   const refusals = useStartRefusals();
+  const openPlan = usePlanSheet();
 
   const run = (action: () => Promise<PracticeAnswer>) => {
     startTransition(async () => {
       const answer = await action().catch((): PracticeAnswer => ({ isFailed: true }));
 
       if (answer && "isFailed" in answer) {
+        if (answer.reason === "noPlan" && (await openPlan().catch(() => false))) {
+          return;
+        }
+
         const words = refusals[answer.reason ?? ""];
 
         if (words) {

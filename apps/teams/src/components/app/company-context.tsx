@@ -1,5 +1,7 @@
 "use client";
 
+import { PlanSheetProvider } from "@/components/billing/plan-sheet";
+import { runsCompany } from "@/lib/places";
 import { type MyCompanies, type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { Suspense, createContext, use } from "react";
@@ -24,7 +26,11 @@ export function CompanyProvider({
   children: React.ReactNode;
   opening: Promise<OpenedCompany>;
 }) {
-  return <CompanyContext value={opening}>{children}</CompanyContext>;
+  return (
+    <CompanyContext value={opening}>
+      <PlanSheetProvider opening={opening}>{children}</PlanSheetProvider>
+    </CompanyContext>
+  );
 }
 
 /** It waits for the answer. Null outside a company. */
@@ -37,6 +43,11 @@ export function useOpenedCompany(): OpenedCompany | null {
 export function useCompany(): CurrentCompany | null {
   const opened = useOpenedCompany();
   return opened?.status === "open" ? opened.company : null;
+}
+
+export function useRunsCompany(): boolean {
+  const mine = useCompany()?.current;
+  return mine !== undefined && runsCompany(mine);
 }
 
 /**

@@ -243,7 +243,7 @@ export function GiveForm({
   };
 
   if (link) {
-    return <GiveLink path={link} />;
+    return <GiveLink offer={choices?.offer ?? null} path={link} />;
   }
 
   return (

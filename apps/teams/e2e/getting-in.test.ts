@@ -228,3 +228,40 @@ test("somebody who waits for a yes comes in by the invitation, and stands in the
   await expect(page.getByRole("link", { name: /Noah Reyes/u })).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Noah Reyes wants to join" })).toHaveCount(0);
 });
+
+test("whoever has no plan reads the price before sending a link, and a yes opens the plan", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  await signInNewPerson({ baseURL, context, name: "Rosa Lima" });
+  await page.goto("/new");
+  const { address, name } = await openCompany(page);
+
+  await page.goto(`/c/${address}/people/link`);
+  await page.getByRole("textbox", { name: "How many people will join?" }).fill("9");
+
+  await expect(page.getByText(/^10 people, counting you: \$50 a month/u)).toBeVisible();
+
+  const noah = await askByLink({ address, baseURL, browser, page });
+
+  await expect(page.getByText(/^11 people, counting you: \$55 a month/u)).toBeVisible();
+
+  await page.goto(`/c/${address}/people/waiting`);
+  await page.getByRole("button", { name: "Let in Noah Reyes" }).click();
+
+  const plan = page.getByRole("dialog", { name: "Bring your team in" });
+
+  await expect(plan.getByText("$10 a month")).toBeVisible();
+
+  await plan.getByRole("button", { name: "Close" }).click();
+
+  await expect(
+    page.getByRole("button", { name: "1 person gets in once your plan starts" }),
+  ).toBeVisible();
+
+  await noah.reload();
+
+  await expect(noah.getByRole("heading", { name: `${name} opens soon` })).toBeVisible();
+});

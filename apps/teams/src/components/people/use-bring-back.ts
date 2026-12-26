@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlanSheet } from "@/components/billing/plan-sheet-context";
 import { useChange } from "@/components/use-change";
 import { bringBackAction } from "@/lib/actions/company-actions";
 import { getCompanyPath } from "@/lib/company-paths";
@@ -46,6 +47,7 @@ export function useBringBack(company: string) {
   const router = useRouter();
   const { toLost } = useLostWords();
   const { change, pending } = useChange();
+  const openPlan = usePlanSheet();
 
   const bringBack = ({ id, name }: { id: string; name: string }) =>
     change(() => bringBackAction(company, id), {
@@ -69,14 +71,22 @@ export function useBringBack(company: string) {
           return;
         }
 
+        if (waitsForPlan) {
+          void openPlan().then((isOpen) => {
+            if (!isOpen) {
+              showSuccessToast(t("They get in once your plan starts"));
+            }
+          });
+
+          return;
+        }
+
         showSuccessToast(
-          waitsForPlan
-            ? t("They get in once your plan starts")
-            : t({
-                description: "Somebody who was taken out of a company is there again.",
-                message: "{name} is back",
-                values: { name },
-              }),
+          t({
+            description: "Somebody who was taken out of a company is there again.",
+            message: "{name} is back",
+            values: { name },
+          }),
         );
       },
       refusals: {

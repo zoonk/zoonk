@@ -1,6 +1,7 @@
 "use client";
 
 import { StartPaying } from "@/components/billing/start-paying";
+import { countOnPlan } from "@/components/billing/use-price";
 import { type Offer } from "@/lib/billing";
 import {
   ListGroup,
@@ -43,7 +44,7 @@ export function PlanWaitsRow({ company, offer }: { company: string; offer: Offer
         offer={offer}
         onOpenChange={setOpen}
         open={open}
-        people={offer.people + offer.waiting}
+        people={countOnPlan(offer)}
       />
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useAddedPrice } from "@/components/billing/use-added-price";
+import { countOnPlan, useAddedPrice, useTeamPrice } from "@/components/billing/use-price";
 import { CompanyName } from "@/components/steps/company-name";
 import { YesNo } from "@/components/steps/list-parts";
 import { StepPage } from "@/components/steps/step-page";
@@ -170,6 +170,7 @@ export function PeopleFound({
   const isOnlyNew = !isFirst && coming.length > 0 && changed.length + missing.length === 0;
   const isSame = added.length + changed.length + missing.length + doubts.length === 0;
   const price = useAddedPrice(offer, coming.length);
+  const teamPrice = useTeamPrice(offer, countOnPlan(offer, coming.length));
 
   const toTeam = (name: string | null) =>
     teamDoubts.find((doubt) => doubt.team === name && isYes(doubt))?.sameAs ?? name;
@@ -198,13 +199,14 @@ export function PeopleFound({
       bar={
         <BottomBar
           note={
-            price &&
-            t({
-              description:
-                "Over the button that adds people to a company. {price} is what they add to its bill.",
-              message: "{price} more a month",
-              values: { price },
-            })
+            (price &&
+              t({
+                description:
+                  "Over the button that adds people to a company. {price} is what they add to its bill.",
+                message: "{price} more a month",
+                values: { price },
+              })) ||
+            (!offer.isPaying && coming.length > 0 && teamPrice)
           }
         >
           <BottomBarActions>

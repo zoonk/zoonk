@@ -6,6 +6,7 @@ import { MonthTotal } from "@/components/billing/month-total";
 import { PlanActions } from "@/components/billing/plan-actions";
 import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
 import { AddCardButton, OfferLines } from "@/components/billing/start-paying";
+import { countOnPlan } from "@/components/billing/use-price";
 import { OpenAgainButton } from "@/components/data/closing";
 import { getBill, getBillPages, getOffer } from "@/lib/billing";
 import { getClosing } from "@/lib/reads";
@@ -18,9 +19,6 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/billing">;
-
-/** With one person there's nothing to pay. */
-const SMALLEST_TEAM = 2;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -39,9 +37,7 @@ function BillSkeleton() {
 async function TeamPrice({ params }: Pick<Props, "params">) {
   const [{ company }, offer] = await Promise.all([params, getOffer(params)]);
 
-  return (
-    <OfferLines company={company} offer={offer} people={Math.max(offer.people, SMALLEST_TEAM)} />
-  );
+  return <OfferLines company={company} offer={offer} people={countOnPlan(offer)} />;
 }
 
 async function AddCardBar({ params }: Pick<Props, "params">) {

@@ -81,6 +81,13 @@ describe("a company's first people", () => {
       { fromDay: TODAY, toDay: null },
       { fromDay: TODAY, toDay: null },
     ]);
+
+    // The page where the second one waited said we'd write.
+    const waited = both[answers.indexOf("needsPlan")];
+
+    await expect(client.query.teamsMessages.findMany()).resolves.toMatchObject([
+      { kind: "approved", personId: waited?.id },
+    ]);
   });
 
   it("wait for a yes and for their first day", async () => {

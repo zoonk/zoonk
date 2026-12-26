@@ -1,7 +1,7 @@
 "use server";
 
 import { showChange } from "@zoonk/core/cache/show-change";
-import { changeTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { changeTeams, readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { setAiLimit, switchUse } from "@zoonk/core/teams/money/change-ai";
 import {
   askOwnerToPay,
@@ -10,10 +10,12 @@ import {
   openCardPage,
   openCheckout,
 } from "@zoonk/core/teams/money/change-plan";
+import { seeOffer } from "@zoonk/core/teams/money/see-offer";
 import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
+import { type Offer } from "./billing";
 
 const addressSchema = z.string().min(1);
 
@@ -44,6 +46,13 @@ function toSaved({ status }: { status: string }): Saved {
 
   showChange();
   return { status: "saved" };
+}
+
+/** Null for whoever may not see it. */
+export async function readOfferAction(company: Unchecked<string>): Promise<Offer | null> {
+  const { data } = addressSchema.safeParse(company);
+  const answer = data ? await readTeams(seeOffer, { company: data, input: {} }) : null;
+  return answer?.status === "ready" ? answer.data : null;
 }
 
 export async function switchUseAction(sent: Unchecked<z.input<typeof useSchema>>): Promise<Saved> {
