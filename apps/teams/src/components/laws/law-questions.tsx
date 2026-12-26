@@ -279,8 +279,9 @@ export function LawQuestions({ card, course }: OfLaw) {
     },
     {
       answer: sentences.when,
+      isInMore: true,
       more: (
-        <div className="flex flex-col gap-6 pt-6">
+        <div className="flex flex-col gap-6">
           <LawRuleList card={card} rules={rules} />
           {course && <CourseLength course={course} />}
           <LawQuotes card={card} />

@@ -4,7 +4,14 @@ import { SiteQuestions } from "@zoonk/ui/components/site-questions";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 
-export type Question = { answer: string; more?: ReactNode; open?: boolean; question: string };
+export type Question = {
+  answer: string;
+  /** `more` says all of it, so only search engines read the line. */
+  isInMore?: boolean;
+  more?: ReactNode;
+  open?: boolean;
+  question: string;
+};
 
 export function Questions({
   help,
@@ -33,9 +40,9 @@ export function Questions({
           })
         }
       >
-        {items.map(({ answer, more, open, question }, index) => (
+        {items.map(({ answer, isInMore, more, open, question }, index) => (
           <Disclosure key={question} open={open ?? index === 0} summary={question}>
-            <p>{answer}</p>
+            {!isInMore && <p>{answer}</p>}
             {more}
           </Disclosure>
         ))}
