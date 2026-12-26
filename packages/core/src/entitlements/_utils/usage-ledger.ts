@@ -18,7 +18,7 @@ export type BundleClaim = { generated: boolean; kind: UsageKind; targetId: strin
 export type PricedClaim = BundleClaim & {
   costMicros: number;
   existing: boolean;
-  /** Writes again a lesson the learner already started, which spends but uses no second start. */
+  /** Makes again a lesson or a map the learner already claimed, which spends but uses no second slot. */
   rewrites?: boolean;
 };
 
@@ -29,7 +29,7 @@ export type PricedClaim = BundleClaim & {
 export type UsageLedger = {
   claimed: ReadonlySet<string>;
   prepared: ReadonlyMap<string, Date>;
-  /** Claimed lessons with no writing paid for, so writing one again spends. */
+  /** Claimed lessons and maps with no work paid for, so making one again spends. */
   unwritten?: ReadonlySet<string>;
   now: Date;
   /** The company that would pay for these claims, with what it already paid for this learner. */
@@ -87,9 +87,14 @@ export async function findClaimedTargets({
         .filter((row) => row.kind === "lessonStart" && row.countedAt === null)
         .map((row) => [toClaimKey(row), row.createdAt]),
     ),
+    // A map is claimed only when there's none and none on its way, so the last one failed.
     unwritten: new Set(
       rows
-        .filter((row) => row.kind === "lessonStart" && row.countedAt !== null && !row.generated)
+        .filter(
+          (row) =>
+            row.kind === "mindMap" ||
+            (row.kind === "lessonStart" && row.countedAt !== null && !row.generated),
+        )
         .map((row) => toClaimKey(row)),
     ),
   };
@@ -182,7 +187,7 @@ function priceRewrites({
           tier: ledger.viewer.tier,
         }),
         recorded: [...recorded, { ...claim, costMicros, existing: false, rewrites: true }],
-        totals: addRewrite({ costMicros, totals }),
+        totals: addRewrite(totals, { costMicros, kind: claim.kind }),
       };
     },
     { decision: { status: "allowed" }, recorded: [], totals: ledger.totals },

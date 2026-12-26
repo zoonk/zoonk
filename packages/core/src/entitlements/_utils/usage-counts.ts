@@ -253,22 +253,16 @@ export function addUsage({
   };
 }
 
-/** The totals once a lesson already started is written again: money and a lesson written, no start. */
-export function addRewrite({
-  costMicros,
-  totals,
-}: {
-  costMicros: number;
-  totals: UsageTotals;
-}): UsageTotals {
-  const used = totals.kinds.get("lessonStart") ?? NO_USAGE;
+/** The totals once a lesson or a map already claimed is made again: money and one more made, no slot. */
+export function addRewrite(
+  totals: UsageTotals,
+  { costMicros, kind }: { costMicros: number; kind: UsageKind },
+): UsageTotals {
+  const used = totals.kinds.get(kind) ?? NO_USAGE;
 
   return {
     ...totals,
-    kinds: new Map([
-      ...totals.kinds,
-      ["lessonStart", { ...used, generatedTotal: used.generatedTotal + 1 }],
-    ]),
+    kinds: new Map([...totals.kinds, [kind, { ...used, generatedTotal: used.generatedTotal + 1 }]]),
     spentTodayMicros: totals.spentTodayMicros + costMicros,
   };
 }

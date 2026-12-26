@@ -135,7 +135,8 @@ function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number
 
 /**
  * Whether the claim pays again for a use the learner already has. A lesson that has to be written
- * again (`rewritten`, its start) spends but uses no second start, on the lesson's own hold.
+ * again (`rewritten`, its start) spends but uses no second start, on the lesson's own hold. An
+ * outline or a map is claimed only when there's none and none on its way, so the last one failed.
  */
 function readAttempt({
   existing,
@@ -150,6 +151,10 @@ function readAttempt({
 }) {
   if (existing?.kind === "lessonStart" && generated && !existing.generated) {
     return { holdTarget: targetId, recordTarget: randomUUID(), retry: true, rewritten: existing };
+  }
+
+  if (existing?.kind === "outline" || existing?.kind === "mindMap") {
+    return { holdTarget: targetId, recordTarget: randomUUID(), retry: true };
   }
 
   const retry = retriesPaidMessage(existing, tutorRevision);

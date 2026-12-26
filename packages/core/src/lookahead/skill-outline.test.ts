@@ -17,10 +17,12 @@ import {
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../entitlements/limits";
 import { getSkillOutline, requestSkillOutline } from "./skill-outline";
 import { endSkillOutlineAsk } from "./skill-outline-ask";
 
@@ -65,7 +67,10 @@ function askOf(request: Awaited<ReturnType<typeof requestSkillOutline>>) {
 }
 
 function countOutlineUses(userId: string) {
-  return db.$count(tables.usageRecords, matching.usageRecords({ kind: "outline", userId }));
+  return db.$count(
+    tables.usageRecords,
+    matching.usageRecords({ kind: "outline", releasedAt: { isNull: true }, userId }),
+  );
 }
 
 describe(requestSkillOutline, () => {
@@ -190,7 +195,7 @@ describe(requestSkillOutline, () => {
     ).resolves.toMatchObject({ status: "start" });
   });
 
-  it("asks again for free after its run ended, and an earlier run's end leaves the new ask", async () => {
+  it("asks again after its run ended without using another outline, and an earlier run's end leaves the new ask", async () => {
     freezeClock();
 
     const { goal, skills, user } = await farPlan();
@@ -214,6 +219,46 @@ describe(requestSkillOutline, () => {
     });
 
     await expect(countOutlineUses(user.id)).resolves.toBe(1);
+  });
+
+  it("spends for each run that starts for a topic, and stops at the day's budget", async () => {
+    freezeClock();
+
+    const { goal, skills, user } = await farPlan();
+    const skillId = skills[0]?.id ?? "";
+    mockSession(user.id);
+
+    await endSkillOutlineAsk(askOf(await requestSkillOutline({ goalId: goal.id, skillId })));
+
+    const again = await Promise.all([
+      requestSkillOutline({ goalId: goal.id, skillId }),
+      requestSkillOutline({ goalId: goal.id, skillId }),
+    ]);
+
+    expect(again.map((request) => request.status).toSorted()).toStrictEqual(["start", "writing"]);
+
+    const records = await db.query.usageRecords.findMany({ where: { userId: user.id } });
+    const costMicros = getEstimatedCostMicros({ generated: true, kind: "outline" });
+
+    expect(records.map((record) => record.costMicros)).toStrictEqual([costMicros, costMicros]);
+
+    await db.delete(tables.skillOutlineAsks).where(eq(tables.skillOutlineAsks.goalId, goal.id));
+
+    await usageRecordsFixture({
+      costMicros: getDailySpendBudgetMicros("free") - costMicros * 2,
+      count: 1,
+      kind: "upload",
+      userId: user.id,
+    });
+
+    await expect(requestSkillOutline({ goalId: goal.id, skillId })).resolves.toMatchObject({
+      decision: { limit: { resource: "aiSpend" }, status: "limitReached" },
+      status: "refused",
+    });
+
+    await expect(getSkillOutline({ goalId: goal.id, skillId })).resolves.toMatchObject({
+      outline: { status: "available" },
+    });
   });
 
   it("shows a topic its course teaches in part, from a lesson of another chapter, without writing", async () => {

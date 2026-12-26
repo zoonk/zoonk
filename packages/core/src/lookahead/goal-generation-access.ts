@@ -1,8 +1,9 @@
 import "server-only";
-import { type GoalKind, db, matching, tables } from "@zoonk/db";
+import { type Goal, type GoalKind, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { claimAssist } from "../entitlements/claim-usage";
-import { type RefusedUsage } from "../entitlements/contract";
+import { type RefusedUsage, type UsageDecision } from "../entitlements/contract";
+import { claimNewAttempt } from "../goals/claim-new-attempt";
 import { type GoalRebuildFollowUp, requestGoalRebuild } from "../goals/goal-rebuild-follow-up";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 
@@ -12,7 +13,26 @@ export type GoalGenerationAccess =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
-/** Requires ownership; only owed work retries a rebuild, and newer research claims small AI help. */
+/** A build that gave up starts from nothing, so building again is paid for; a saved plan only continues. */
+async function claimBuildAfterFailure(goal: Goal): Promise<UsageDecision> {
+  const plan = await db.query.plans.findFirst({
+    columns: { buildFailedAt: true, generatedAt: true },
+    where: { goalId: goal.id },
+  });
+
+  return plan?.buildFailedAt && !plan.generatedAt
+    ? claimNewAttempt({
+        failure: plan.buildFailedAt.toISOString(),
+        goalId: goal.id,
+        work: goal.kind === "explain" ? "explanation" : "build",
+      })
+    : { status: "allowed" };
+}
+
+/**
+ * Requires ownership. A rebuild that's owed is admitted by its own run; a build after one that
+ * failed, and newer research, claim small AI help.
+ */
 export async function getGoalGenerationAccess({
   goalId,
   withResearch = false,
@@ -32,6 +52,11 @@ export async function getGoalGenerationAccess({
 
   const ready = async (): Promise<GoalGenerationAccess> => {
     const followUp = await requestGoalRebuild(owned.goal);
+    const claim = followUp ? null : await claimBuildAfterFailure(owned.goal);
+
+    if (claim && claim.status !== "allowed") {
+      return claim;
+    }
 
     return {
       goal: { ...(followUp ? { followUp } : {}), id: owned.goal.id, kind: owned.goal.kind },

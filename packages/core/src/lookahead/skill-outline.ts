@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
@@ -18,6 +19,7 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { findSkillOutlineNeed, readSkillCourses } from "./plan-outline-needs";
 import {
   type SkillOutlineAskRef,
+  endSkillOutlineAsk,
   hasFreshSkillOutlineAsk,
   takeSkillOutlineAsk,
 } from "./skill-outline-ask";
@@ -147,8 +149,10 @@ export type SkillOutlineRequest =
   | { decision: RefusedUsage; status: "refused" };
 
 /**
- * Learner action only. A topic no chapter teaches yet is claimed once across retries, even while
- * another run writes its course: that run may not cover it, and the outline workflow waits its turn.
+ * Learner action only. A topic no chapter teaches yet is claimed even while another run writes its
+ * course: that run may not cover it, and the outline workflow waits its turn. It counts once toward
+ * the learner's outlines, and each run that starts for it spends. The ask is taken first, so only
+ * the request that starts the run claims it.
  */
 export async function requestSkillOutline({
   goalId,
@@ -187,12 +191,23 @@ export async function requestSkillOutline({
     return { status: "ready" };
   }
 
-  const decision = await claimUsage({
-    generated: true,
-    kind: "outline",
-    subject: { goalId },
-    targetId: skillId,
-  });
+  const ask = await takeSkillOutlineAsk({ goalId, now: new Date(), skillId });
+
+  if (!ask) {
+    return { status: "writing" };
+  }
+
+  const { data: decision, error } = await safeAsync(() =>
+    claimUsage({ generated: true, kind: "outline", subject: { goalId }, targetId: skillId }),
+  );
+
+  if (decision?.status !== "allowed") {
+    await endSkillOutlineAsk(ask);
+  }
+
+  if (error) {
+    throw error;
+  }
 
   if (decision.status === "unauthorized") {
     return decision;
@@ -200,12 +215,6 @@ export async function requestSkillOutline({
 
   if (decision.status !== "allowed") {
     return { decision, status: "refused" };
-  }
-
-  const ask = await takeSkillOutlineAsk({ goalId, now: new Date(), skillId });
-
-  if (!ask) {
-    return { status: "writing" };
   }
 
   const user = await db.query.users.findFirst({

@@ -27,6 +27,7 @@ import {
   revertFix,
   signInProposer,
 } from "../content-fixes/_test-utils/content-fix-steps";
+import { getEstimatedCostMicros } from "../entitlements/limits";
 import { listFollowUps } from "../follow-ups/follow-up-rows";
 import { drawTestImage } from "../library/media/_test-utils/image-mocks";
 import { signedInCourseGoal } from "../view-models/_test-utils/course-goal";
@@ -1087,5 +1088,14 @@ describe("chapter mind maps", () => {
     await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
       1,
     );
+
+    const maps = await db.query.usageRecords.findMany({
+      where: { kind: "mindMap", userId: user.id },
+    });
+
+    const costMicros = getEstimatedCostMicros({ generated: true, kind: "mindMap" });
+
+    expect(maps.map((map) => map.costMicros)).toStrictEqual([costMicros, costMicros, costMicros]);
+    expect(maps.filter((map) => map.releasedAt === null)).toHaveLength(1);
   });
 });
