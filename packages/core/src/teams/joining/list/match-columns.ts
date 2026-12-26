@@ -6,6 +6,8 @@ import { isDay } from "./first-day";
 export type MatchedColumns = {
   columns: Partial<Record<Column, number>>;
   people: Rows;
+  /** Where a phone number is, which only tells two people of one name apart. */
+  phoneAt?: number;
   /** The names of the columns that say nothing we know. */
   unused: string[];
   /** Columns with no name over them that say nothing we know. */
@@ -175,17 +177,82 @@ export function matchColumns(
     return label && isFilled && !used.has(index) ? [label] : [];
   });
 
-  return hasSomebody(columns) && people.length > 0 ? { columns, people, unread, unused } : null;
+  return hasSomebody(columns) && people.length > 0
+    ? { columns, people, phoneAt: findPhoneColumn(above), unread, unused }
+    : null;
+}
+
+const PHONE_WORDS: ReadonlySet<string> = new Set(
+  [
+    "phone",
+    "telephone",
+    "tel",
+    "mobile",
+    "cell",
+    "cellphone",
+    "whatsapp",
+    "telefon",
+    "telefonnummer",
+    "handy",
+    "handynummer",
+    "mobil",
+    "mobilnummer",
+    "mobiltelefon",
+    "teléfono",
+    "móvil",
+    "celular",
+    "téléphone",
+    "portable",
+    "telefono",
+    "cellulare",
+    "telefone",
+    "fone",
+    "電話",
+    "電話番号",
+    "携帯",
+    "携帯電話",
+    "携帯番号",
+    "전화",
+    "전화번호",
+    "휴대폰",
+    "휴대전화",
+    "komórka",
+    "telefonu",
+    "cep",
+  ].map((word) => normalizeHeader(word)),
+);
+
+function findPhoneColumn(above: Rows): number | undefined {
+  const at = above.flatMap((row) =>
+    row.flatMap((cell, index) =>
+      normalizeHeader(cell)
+        .split(" ")
+        .some((word) => PHONE_WORDS.has(word))
+        ? [index]
+        : [],
+    ),
+  );
+
+  return at[0];
 }
 
 const PHONE = /[+(]?\d[\d\s().-]{5,}\d/u;
 const LEAST_DIGITS = 7;
 
+function findPhone(text: string): string | null {
+  const [phone = ""] = PHONE.exec(text) ?? [];
+  return phone.replaceAll(/\D/gu, "").length >= LEAST_DIGITS && !isDay(phone) ? phone : null;
+}
+
+/** Its digits alone, however it's written. */
+export function readPhone(text: string): string | null {
+  return findPhone(text)?.replaceAll(/\D/gu, "") ?? null;
+}
+
 /** "Marco 718 555 0188" is Marco. */
 function dropPhone(text: string): string {
-  const [phone = ""] = PHONE.exec(text) ?? [];
-  const isPhone = phone.replaceAll(/\D/gu, "").length >= LEAST_DIGITS && !isDay(phone);
-  return isPhone ? text.replace(phone, " ").replaceAll(/\s+/gu, " ").trim() : text;
+  const phone = findPhone(text);
+  return phone ? text.replace(phone, " ").replaceAll(/\s+/gu, " ").trim() : text;
 }
 
 /** `mistyped` was meant as an address and isn't one, such as "paul@finch". */

@@ -38,6 +38,7 @@ export const applyPeopleList = defineTeamsChange({
     const agreed: Agreed = {
       add: plan.added,
       change: plan.changed,
+      leads: plan.leads,
       leave: left.filter((id) => missing.has(id)),
     };
 

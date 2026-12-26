@@ -3,75 +3,10 @@ import { type Dropped } from "../_utils/list-contract";
 import { type KnownPerson } from "./find-change";
 import { findSeen } from "./find-seen";
 import { cutPeopleHeader, matchColumns } from "./match-columns";
-import { isWholeName, normalizeName } from "./person-name";
+import { normalizeName } from "./person-name";
 import { type ListedPerson, readPeople } from "./read-people";
 import { type ReadSheets, type Sheet } from "./read-rows";
-import { isUnnamedSheet } from "./sheet-name";
-
-function areOne(one: ListedPerson, other: ListedPerson): boolean {
-  return (
-    (!one.email || !other.email || one.email === other.email) &&
-    (!one.number || !other.number || one.number === other.number)
-  );
-}
-
-type OnTwo = {
-  /** Each tab is of other people, so somebody on two is in both of their teams. */
-  isInBoth: boolean;
-};
-
-function fillFrom(
-  one: ListedPerson,
-  { isInBoth, other }: OnTwo & { other: ListedPerson },
-): ListedPerson {
-  const isBoth = isInBoth || one.teams.length === 0;
-
-  return {
-    ...one,
-    email: one.email ?? other.email,
-    firstDay: one.firstDay ?? other.firstDay,
-    language: one.language ?? other.language,
-    lead: one.lead ?? other.lead,
-    leads: isBoth ? [...one.leads, ...other.leads] : one.leads,
-    number: one.number ?? other.number,
-    place: one.place ?? other.place,
-    teams: isBoth ? [...new Set([...one.teams, ...other.teams])] : one.teams,
-  };
-}
-
-/** A workbook has a sheet for each year, with the same people: a whole name that's once in each is one of them. */
-function joinSheets(
-  sheets: readonly (readonly ListedPerson[])[],
-  { isInBoth }: OnTwo,
-): ListedPerson[] {
-  const joined: ListedPerson[] = [];
-
-  for (const people of sheets) {
-    const placesOf = Map.groupBy(joined.keys(), (at) => normalizeName(joined[at]?.name ?? ""));
-    const timesIn = Map.groupBy(people, ({ name }) => normalizeName(name));
-
-    for (const person of people) {
-      const name = normalizeName(person.name);
-      const [at, ...others] = placesOf.get(name) ?? [];
-      const before = at === undefined ? undefined : joined[at];
-
-      const isSame =
-        before !== undefined &&
-        others.length === 0 &&
-        timesIn.get(name)?.length === 1 &&
-        isWholeName(person.name) &&
-        areOne(before, person);
-
-      if (isSame && at !== undefined) {
-        joined[at] = fillFrom(before, { isInBoth, other: person });
-      } else {
-        joined.push(person);
-      }
-    }
-  }
-
-  return joined;
-}
+import { isTime, isUnnamedSheet } from "./sheet-name";
 
 type Asked = { country: string; teams?: readonly string[]; today: Date };
 
@@ -118,37 +53,43 @@ function pickSheets(sheets: readonly Sheet[], { country, teams = [], today }: As
   };
 }
 
-/** Of ten people on their tabs, how many are on one alone. The same ones on each are a list for each month. */
-const MOST_ON_ONE = 0.8;
+type Tab = ReturnType<typeof pickSheets>["kept"][number];
 
+const namesOn = ({ people }: Tab) => new Set(people.map(({ name }) => normalizeName(name)));
+
+/** One list, copied for something else than who works where. */
+function haveTheSamePeople(tabs: readonly Tab[]): boolean {
+  const [first, ...others] = tabs.map((tab) => namesOn(tab));
+  return first !== undefined && others.every((names) => isDeepStrictEqual(names, first));
+}
+
+/**
+ * Every line as it stands, and who's on two of them is for `planList` to say. A team in a column holds. On a tab that
+ * has no such column, the team is what the tab is called, unless that's a time or nobody named it.
+ */
 export function readPeopleSheets(sheets: readonly Sheet[], asked: Asked): ListedPerson[] {
   const { kept } = pickSheets(sheets, asked);
-  // With no column that says it, somebody's team is the tab they're on.
-  const isByTab = kept.length > 1 && kept.every(({ columns }) => columns?.team === undefined);
+  const areTeams = kept.length > 1 && !haveTheSamePeople(kept);
 
-  const onEach = kept.map(({ name, people }) =>
-    people.map((person) => ({ ...person, sheet: kept.length > 1 ? name : null })),
-  );
+  const lines = kept.flatMap(({ columns, name, people }) => {
+    const sheet = kept.length > 1 ? name : null;
 
-  const people = joinSheets(onEach, { isInBoth: false });
-  const isInBoth = people.length >= onEach.flat().length * MOST_ON_ONE;
+    const isTeam =
+      areTeams && columns?.team === undefined && !isUnnamedSheet(name) && !isTime(name ?? "");
 
-  const inTeams = onEach.map((tab) =>
-    tab.map((person) =>
-      isByTab && person.sheet && !isUnnamedSheet(person.sheet)
+    return people.map((person) =>
+      sheet && isTeam
         ? {
             ...person,
-            leads: person.lead ? [{ lead: person.lead, team: person.sheet }] : [],
-            teams: [person.sheet],
+            leads: person.lead ? [{ lead: person.lead, team: sheet }] : [],
+            sheet,
+            teams: [sheet],
           }
-        : person,
-    ),
-  );
+        : { ...person, sheet },
+    );
+  });
 
-  return (isInBoth ? joinSheets(inTeams, { isInBoth }) : people).map((person, row) => ({
-    ...person,
-    row,
-  }));
+  return lines.map((line, row) => ({ ...line, row }));
 }
 
 /**

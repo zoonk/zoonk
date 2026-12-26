@@ -1,7 +1,7 @@
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { type Column, normalizeHeader } from "./column-words";
 import { readFirstDay } from "./first-day";
-import { type MatchedColumns, isEmail, splitAddress } from "./match-columns";
+import { type MatchedColumns, isEmail, readPhone, splitAddress } from "./match-columns";
 import { findDateOrder } from "./read-date";
 
 export type ListedPerson = {
@@ -17,6 +17,8 @@ export type ListedPerson = {
   /** What stood for their first day and isn't one, such as February 31. */
   notDay: string | null;
   number: string | null;
+  /** Its digits, which only tell two people of one name apart. It goes once the list is added. */
+  phone: string | null;
   place: string | null;
   row: number;
   /** Of a workbook with people on more than one. */
@@ -130,8 +132,9 @@ export function readPeople(
   {
     columns,
     people,
+    phoneAt,
     unread = [],
-  }: Pick<MatchedColumns, "columns" | "people"> & { unread?: readonly number[] },
+  }: Pick<MatchedColumns, "columns" | "people" | "phoneAt"> & { unread?: readonly number[] },
   { country, today }: { country: string; today: Date },
 ): ListedPerson[] {
   const cell = (row: readonly string[], column: Column) => {
@@ -190,6 +193,7 @@ export function readPeople(
         name: toNameCase(name),
         notDay: firstDay ? null : day,
         number: cell(row, "number"),
+        phone: readPhone((phoneAt === undefined ? null : row[phoneAt]) ?? cell(row, "name") ?? ""),
         place: cell(row, "place"),
         row: index,
         sheet: null,

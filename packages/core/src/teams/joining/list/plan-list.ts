@@ -1,5 +1,16 @@
 import { normalizeHeader } from "./column-words";
 import { type KnownPerson, type PersonChange, type PlannedPerson, findChange } from "./find-change";
+import { type Leading, type NewLead, findLeads } from "./find-leads";
+import {
+  type Answers,
+  type Doubt,
+  type Line,
+  firstRowOf,
+  joinLines,
+  merge,
+  toSide,
+  withoutIdsOf,
+} from "./join-lines";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
 import { isWholeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
@@ -9,31 +20,17 @@ import {
   isSameName,
   isSlipOf,
   isSureSame,
-  keysOf,
   mayBeSame,
   nearKeysOf,
 } from "./same-person";
-
-type Side = { email: string | null; name: string; team: string | null };
-
-/** Nobody's joined to somebody else on a name alone. */
-type Doubt = {
-  first: Side;
-  id: string;
-  /** The line it's asked about, when both are on the list. */
-  into: number | null;
-  /** One whole name and nothing against it, so the page starts with a yes. */
-  isLikely: boolean;
-  knownId: string | null;
-  row: number;
-  second: Side;
-};
 
 export type ListPlan = {
   added: PlannedPerson[];
   changed: PersonChange[];
   doubts: Doubt[];
   isFirst: boolean;
+  /** Whoever leads one of these teams from now on, and is somebody there or on the list. */
+  leads: NewLead[];
   /** Whoever has no email but this one, which can't be right. */
   mistyped: { email: string; name: string }[];
   /** On an earlier list and not on this one, when this one is of everybody. They stay unless somebody says otherwise. */
@@ -51,132 +48,9 @@ export type ListPlan = {
   };
 };
 
-export function firstRowOf({ rows }: { rows: readonly number[] }): number {
-  return rows[0] ?? 0;
-}
-
 /** What stands for somebody on the page before the list is added: their line, or who they are already. */
 function keyOfLine(person: { id: string } | { rows: readonly number[] }): string {
   return "id" in person ? person.id : String(firstRowOf(person));
-}
-
-export type Answers = Readonly<Record<string, boolean>>;
-
-/** Two people can't sign in with one email or have one number, so the second comes without it. */
-function withoutIdsOf(person: PlannedPerson, others: readonly Named[]): PlannedPerson {
-  return {
-    ...person,
-    email: others.some(({ email }) => email === person.email) ? null : person.email,
-    number: others.some(({ number }) => number === person.number) ? null : person.number,
-  };
-}
-
-function merge(into: PlannedPerson, person: PlannedPerson): PlannedPerson {
-  return {
-    email: into.email ?? person.email,
-    firstDay: into.firstDay ?? person.firstDay,
-    language: into.language ?? person.language,
-    leads: [...into.leads, ...person.leads],
-    name: into.name.length >= person.name.length ? into.name : person.name,
-    number: into.number ?? person.number,
-    place: into.place ?? person.place,
-    rows: [...into.rows, ...person.rows],
-    teams: [...new Set([...into.teams, ...person.teams])],
-  };
-}
-
-function toSide({
-  email,
-  name,
-  teams,
-}: {
-  email: string | null;
-  name: string;
-  teams: readonly string[];
-}): Side {
-  return { email, name, team: teams[0] ?? null };
-}
-
-function lineDoubtId(a: PlannedPerson, b: PlannedPerson): string {
-  return `${firstRowOf(a)}-${firstRowOf(b)}`;
-}
-
-/** One whole name on two lines, for two teams, and nothing that tells them apart. */
-function isOnTwice(one: PlannedPerson, other: PlannedPerson): boolean {
-  return (
-    isWholeName(one.name) &&
-    isSameName(one, other) &&
-    (!one.firstDay || !other.firstDay || one.firstDay === other.firstDay) &&
-    other.teams.some((team) => !one.teams.includes(team))
-  );
-}
-
-type Joined = { doubts: Doubt[]; people: PlannedPerson[] };
-
-function addPerson(
-  { doubts, people }: Joined,
-  { answers, near, person }: { answers: Answers; near: readonly number[]; person: PlannedPerson },
-): { index: number; person: PlannedPerson } {
-  const find = (isSame: (a: Named, b: Named) => boolean) =>
-    near.find((index) => people[index] && isSame(people[index], person));
-
-  const sure = find(isSureSame);
-  const index = sure ?? find(mayBeSame);
-  const other = index === undefined ? undefined : people[index];
-
-  if (index === undefined || !other) {
-    return { index: people.length, person };
-  }
-
-  const id = lineDoubtId(other, person);
-
-  if (sure === undefined) {
-    doubts.push({
-      first: toSide(other),
-      id,
-      into: firstRowOf(other),
-      isLikely: isOnTwice(other, person),
-      knownId: null,
-      row: firstRowOf(person),
-      second: toSide(person),
-    });
-  }
-
-  return sure !== undefined || answers[id] === true
-    ? { index, person: merge(other, person) }
-    : { index: people.length, person: withoutIdsOf(person, [other]) };
-}
-
-function toPlanned({
-  lead: _lead,
-  mistyped: _mistyped,
-  notDay: _notDay,
-  row,
-  sheet: _sheet,
-  unread: _unread,
-  ...person
-}: ListedPerson): PlannedPerson {
-  return { ...person, rows: [row] };
-}
-
-/** Many lines, so each is compared only with the ones that share an email, a number or a last name. */
-function joinLines(lines: readonly ListedPerson[], answers: Answers): Joined {
-  const joined: Joined = { doubts: [], people: [] };
-  const placesOf = new Map<string, Set<number>>();
-
-  for (const line of lines) {
-    const listed = toPlanned(line);
-    const places = new Set(keysOf(listed).flatMap((key) => [...(placesOf.get(key) ?? [])]));
-    const near = [...places].toSorted((a, b) => a - b);
-    const { index, person } = addPerson(joined, { answers, near, person: listed });
-    joined.people[index] = person;
-
-    for (const key of keysOf(person)) {
-      placesOf.set(key, (placesOf.get(key) ?? new Set()).add(index));
-    }
-  }
-
-  return joined;
 }
 
 function indexKnown(known: readonly KnownPerson[]): (person: Named) => KnownPerson[] {
@@ -199,7 +73,7 @@ function findSure(person: Named, known: readonly KnownPerson[]): KnownPerson | u
 
 /** `known` is only whoever could be them, and `taken` whoever another line surely is. */
 function findKnown(
-  person: PlannedPerson,
+  person: Line,
   {
     answers,
     known,
@@ -237,6 +111,12 @@ function findKnown(
   };
 }
 
+/** Somebody on two tabs has it on each, and it's said once. */
+function findNotDays(listed: readonly ListedPerson[]): { day: string; name: string }[] {
+  const days = listed.flatMap(({ name, notDay }) => (notDay ? [{ day: notDay, name }] : []));
+  return [...new Map(days.map((one) => [`${one.day}:${one.name}`, one])).values()];
+}
+
 function toNewTeamId(team: string): string {
   return `new:${normalizeHeader(team)}`;
 }
@@ -253,6 +133,7 @@ export function planList({
   isFile = true,
   isWhole = true,
   known,
+  leading = [],
   listed,
   out = [],
   seenIds = [],
@@ -266,6 +147,8 @@ export function planList({
   /** Only one we read all of can say that somebody isn't on it. */
   isWhole?: boolean;
   known: readonly KnownPerson[];
+  /** Who leads which team now. */
+  leading?: readonly Leading[];
   listed: readonly ListedPerson[];
   /** Lines and new teams somebody took out, as `keyOfLine` and the team's `id` say them. */
   out?: readonly string[];
@@ -295,7 +178,7 @@ export function planList({
 
   const found = new Set(matched.flatMap((match) => (match.known ? [match.known.id] : [])));
 
-  const linesOf = new Map<KnownPerson, PlannedPerson>();
+  const linesOf = new Map<KnownPerson, Line>();
 
   // Two lines somebody said are the same person: whatever the later one says is so.
   for (const { known: person, person: line } of matched) {
@@ -317,7 +200,15 @@ export function planList({
 
   const added = matched
     .filter((match) => !match.known && !isOut.has(keyOfLine(match.person)))
-    .map(({ person }) => withoutIdsOf(person, known));
+    .map(({ person: { leads: _leads, phone: _phone, ...person } }) => withoutIdsOf(person, known));
+
+  const leads = findLeads(
+    matched
+      .filter(({ known: match }) => !match?.isFixed)
+      .map(({ known: match, person }) => ({ ...person, line: keyOfLine(match ?? person) }))
+      .filter(({ line }) => !isOut.has(line)),
+    { leading, who: [...known, ...added] },
+  );
 
   const before = known.filter(({ fromList }) => fromList);
   const seen = new Set(seenIds);
@@ -345,6 +236,7 @@ export function planList({
     changed,
     doubts: [...doubts, ...matched.flatMap(({ doubt }) => (doubt ? [doubt] : []))],
     isFirst: known.length <= 1,
+    leads,
     missing: isOfEverybody ? missing.map(({ id, name }) => ({ id, name })) : [],
     mistyped,
     newTeams: [...inTeams].flatMap(([id, inIt]) =>
@@ -352,12 +244,14 @@ export function planList({
         ? []
         : [{ id, lines: inIt.map(({ line }) => line), name: inIt.at(-1)?.team ?? "" }],
     ),
-    same: changes.filter(({ after, teams }) => Object.keys(after).length + teams.length === 0)
-      .length,
+    same: changes.filter(
+      ({ after, name, teams }) =>
+        Object.keys(after).length + teams.length === 0 && !leads.some((lead) => lead.name === name),
+    ).length,
     teamDoubts,
     unread: {
       columns: [...columns],
-      days: listed.flatMap(({ name, notDay }) => (notDay ? [{ day: notDay, name }] : [])),
+      days: findNotDays(listed),
       hasColumns: listed.some(({ unread }) => unread === ""),
       words: [...new Set([...listed.flatMap(({ unread }) => unread || []), ...unused])],
     },

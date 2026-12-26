@@ -13,11 +13,13 @@ export const MAX_COLUMNS = 400;
 export const MAX_CELL = 32_767;
 export const MAX_FILE_NAME = 200;
 
+/** Whoever is written as leading a team, by name or email. */
+const ledSchema = z.object({ lead: z.string(), team: z.string() });
+
 const factsShape = {
   email: z.string().nullable(),
   firstDay: z.string().nullable(),
   language: z.enum(SUPPORTED_LOCALES).nullable(),
-  leads: z.array(z.object({ lead: z.string(), team: z.string() })),
   name: z.string(),
   number: z.string().nullable(),
   place: z.string().nullable(),
@@ -26,9 +28,11 @@ const factsShape = {
 const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
   lead: z.string().nullable(),
+  leads: z.array(ledSchema),
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),
   notDay: z.string().nullable().default(null),
+  phone: z.string().nullable().default(null),
   row: z.int(),
   sheet: z.string().nullable().default(null),
   teams: z.array(z.string()),
@@ -75,6 +79,7 @@ const changeSchema: z.ZodType<PersonChange> = z.object({
 export const agreedSchema = z.object({
   add: z.array(plannedSchema),
   change: z.array(changeSchema),
+  leads: z.array(ledSchema).default([]),
   leave: z.array(uuidSchema()),
 });
 
@@ -134,7 +139,10 @@ export const NOTHING_MADE: Made = {
 
 const sideSchema = z.object({
   email: z.string().nullable(),
+  firstDay: z.string().nullable(),
   name: z.string(),
+  number: z.string().nullable(),
+  phone: z.string().nullable(),
   team: z.string().nullable(),
 });
 
@@ -176,6 +184,8 @@ export const planSchema = z.object({
   fileName: z.string().nullable(),
   id: uuidSchema(),
   isFirst: z.boolean(),
+  /** Whoever leads one of these teams from now on. */
+  leads: z.array(ledSchema.extend({ lines: z.array(z.string()), name: z.string() })),
   missing: z.array(z.object({ id: uuidSchema(), name: z.string() })),
   mistyped: z.array(z.object({ email: z.string(), name: z.string() })),
   newTeams: z.array(z.object({ id: z.string(), lines: z.array(z.string()), name: z.string() })),

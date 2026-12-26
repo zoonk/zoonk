@@ -194,7 +194,11 @@ const PEOPLE_ROWS = [
   ["Marcus Lee", "marcus@finch.example", "Support", "1057", "Troy", "2099-01-08"],
 ];
 
-const NIGHT_ROWS = [["Name"], ["Ida Bloom"], ["Ida Bloom"]];
+const NIGHT_ROWS = [
+  ["Name", "Employee number", "Phone", "First day", "Manager"],
+  ["Ida Bloom", "2101", "607 555 0134", "2099-01-08", "Hugo Silva"],
+  ["Ida Bloom", "2102", "607 555 0177", "2099-01-15", ""],
+];
 
 const PAST_ROWS = [
   ["Name", "Refunds after 30 days", "Expires", "Notes"],
