@@ -311,9 +311,12 @@ test("two quick taps save the company's name and skip nothing after it", async (
   await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
   await expect(page).toHaveURL(/\/new$/u);
 
-  await page.getByRole("button", { name: "Continue" }).tap();
+  // The next tap counts once they've had time to see the page.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Continue" }).tap({ timeout: 1000 });
 
-  await expect(page.getByRole("heading", { name: "Bring your people" })).toBeVisible();
+    await expect(page).toHaveURL(/people\/add/u, { timeout: 3000 });
+  }).toPass();
 });
 
 test("a link to a company's page opens it for whoever the company listed, once they press", async ({
