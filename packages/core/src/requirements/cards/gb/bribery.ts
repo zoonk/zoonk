@@ -54,10 +54,10 @@ export const gbBribery: Requirement = {
   check: [],
   cost: [
     {
-      from: [act("section 7"), act("section 7(2)"), act("section 11(3)")],
+      from: [act("sections 1 and 2"), act("section 7"), act("section 7(2)"), act("section 11(3)")],
       kind: "says",
       words: {
-        en: "A fine, when somebody working for the company bribes to get or keep business and it had no good enough rules to prevent it",
+        en: "A fine, when somebody working for the company offers or pays a bribe to win business or an advantage, and it had no good enough ways to prevent it",
       },
     },
   ],
@@ -113,9 +113,9 @@ export const gbBribery: Requirement = {
   subject: "corruption",
   texts: [BRIBERY_ACT, BRIBERY_GUIDANCE],
   who: {
-    from: [act("section 7"), TRAINING],
+    from: [act("sections 1 and 2"), act("section 7"), act("section 7(2)"), TRAINING],
     words: {
-      en: "Every company that does business in the United Kingdom, of any size. It answers for a bribe paid for it unless it had good enough rules to prevent one, and training is part of them.",
+      en: "Every company or partnership that does business in the United Kingdom, of any size. It answers for a bribe offered or paid for it unless it had good enough ways to prevent one. Training that matches your risk is one of them.",
     },
   },
 };

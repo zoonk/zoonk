@@ -12,4 +12,4 @@ A harness tool that opens or edits a PR without taking files can't upload pictur
 
 ## After a push
 
-A merge or a fix that doesn't change what a pictured screen shows keeps the pictures, their read and the body as they are. When the PR's own change, or a merge from the base, visibly alters a pictured screen, retake that screen, have the retake [read](../../zoonk-commit/references/picture-read.md), and send the body again: an after picture shows what merging ships, so a reviewer never judges a screen the base already changed.
+A merge or a fix that doesn't change what a pictured screen shows keeps the pictures, their read and the body as they are. When anything visibly alters a pictured screen, a merge from the base included, have its retake [read](../../zoonk-commit/references/picture-read.md) and send the body again: an after picture shows what merging ships.

@@ -1,13 +1,13 @@
-import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { HEALTH_SERVICE_GROUPS } from "./health-service-groups";
 import {
-  NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
+  NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
-  NR_TRAINING_STARTS,
+  NR_TRAINING_PROOF,
 } from "./nr-training";
 import { LEI_6437, RDC_222, RDC_36, RDC_611, RDC_63 } from "./texts/health-surveillance";
 import { NR_32 } from "./texts/work-places";
@@ -18,33 +18,6 @@ const care = (article: string) => ({ article, text: RDC_63.id });
 const waste = (article: string) => ({ article, text: RDC_222.id });
 const rays = (article: string) => ({ article, text: RDC_611.id });
 
-/** What every group here shares: before the work starts, and again by a plan the clinic sets. */
-function describeGroup(
-  group: Pick<LawGroup, "from" | "id" | "who"> &
-    Partial<Pick<LawGroup, "again" | "first" | "isEveryone" | "starts">>,
-): LawGroup {
-  return {
-    again: [
-      {
-        from: group.from,
-        kind: "says",
-        months: "companySets",
-        words: {
-          en: "It has to go on over time, not happen once.",
-          pt: "Precisa ser contínuo, e não uma vez só.",
-        },
-      },
-    ],
-    first: [
-      { countedFrom: "newRole", from: [care("art. 32")], kind: "says", limits: [{ days: 0 }] },
-    ],
-    holds: [silent(NR_32, RDC_63, RDC_222, RDC_611)],
-    lasts: [silent(NR_32, RDC_63, RDC_222, RDC_611)],
-    starts: NR_TRAINING_STARTS,
-    ...group,
-  };
-}
-
 export const brHealthServices: LawWithoutCourse = describeLaw({
   asks: [
     {
@@ -52,8 +25,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       from: [care("art. 33"), work("32.2.4.9 e 32.2.4.9.1")],
       id: "course",
       words: {
-        en: "The risks there, hygiene, protective equipment and clothes, and what to do in an accident",
-        pt: "Os riscos dali, higiene, equipamento e roupa de proteção, e o que fazer num acidente",
+        en: "The risks there, hygiene, protective equipment and clothes, how to prevent an accident and what to do in one",
+        pt: "Os riscos dali, higiene, equipamento e roupa de proteção, como evitar um acidente e o que fazer se acontecer",
       },
     },
     {
@@ -87,8 +60,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       from: [waste("art. 91"), work("32.5.1")],
       id: "waste",
       words: {
-        en: "Separating, packing and carrying health care waste, and what each symbol and color means",
-        pt: "Separar, embalar e levar o lixo de saúde, e o que cada símbolo e cor quer dizer",
+        en: "Separating, packing and carrying health care waste safely, and what each symbol and color means. Article 91 lists every topic",
+        pt: "Separar, embalar e levar o lixo de saúde com segurança, e o que cada símbolo e cor quer dizer. O art. 91 lista todos os temas",
       },
     },
     {
@@ -104,12 +77,12 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
     {
       by: "person",
       for: { groups: ["x-rays"] },
-      from: [rays("art. 15"), rays("art. 15, § 1º, II")],
+      from: [rays("art. 15"), rays("art. 15, § 1º, II"), rays("art. 15, § 1º, III, e § 2º")],
       id: "x-rays",
       who: { en: "A trained instructor", pt: "Um instrutor capacitado" },
       words: {
-        en: "Working safely with radiation, in theory and practice",
-        pt: "Trabalhar com segurança com radiação, na teoria e na prática",
+        en: "The service’s routines, patient safety and protection from radiation, in theory and practice, with a check that it worked",
+        pt: "As rotinas do serviço, a segurança do paciente e a proteção contra a radiação, na teoria e na prática, com uma avaliação no fim",
       },
     },
     {
@@ -130,8 +103,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       ],
       id: "patient-safety",
       words: {
-        en: "Patient safety, except in a professional’s own office, a lab, or care at home",
-        pt: "Segurança do paciente, menos em consultório individual, laboratório e atendimento em casa",
+        en: "Patient safety, except in a professional’s own office, a lab, a mobile unit or care at home",
+        pt: "Segurança do paciente, menos em consultório individual, laboratório, unidade móvel e atendimento em casa",
       },
     },
     {
@@ -147,6 +120,7 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
         pt: "Instruções por escrito sobre a rotina e a prevenção de acidentes, com recibo de cada pessoa",
       },
     },
+    NR_PAID_TIME,
   ],
   asksMore: { kind: "notRead" },
   before: [NR_TECHNICAL_LEAD_FIRST],
@@ -161,73 +135,8 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       },
     },
   ],
-  groups: [
-    describeGroup({
-      from: [care("art. 29 e 32")],
-      id: "them",
-      isEveryone: true,
-      who: {
-        en: "Everybody who works there, outside staff too, each for their own work",
-        pt: "Todo mundo que trabalha ali, terceirizados também, cada um para a sua atividade",
-      },
-    }),
-    describeGroup({
-      from: [work("32.2.4.9")],
-      id: "patients",
-      starts: [
-        {
-          from: [work("32.2.4.9, a")],
-          kind: "says",
-          words: {
-            en: "Whenever the contact with infections changes",
-            pt: "Sempre que muda o contato com agentes que causam infecção",
-          },
-        },
-        ...NR_TRAINING_STARTS.slice(1),
-      ],
-      who: {
-        en: "Whoever can catch an infection at work: from patients, blood or samples",
-        pt: "Quem pode pegar uma infecção no trabalho: de pacientes, sangue ou amostras",
-      },
-    }),
-    describeGroup({
-      from: [waste("art. 91"), work("32.5.1")],
-      id: "waste",
-      who: {
-        en: "Whoever handles the waste, temporary staff too",
-        pt: "Quem lida com o lixo de saúde, temporários também",
-      },
-    }),
-    describeGroup({
-      from: [work("32.8.1 e 32.8.1.1")],
-      id: "cleaners",
-      who: { en: "Whoever cleans", pt: "Quem faz a limpeza" },
-    }),
-    describeGroup({
-      again: [{ from: [rays("art. 15")], kind: "says", months: 12 }],
-      first: [
-        {
-          countedFrom: "newRole",
-          from: [rays("art. 15, § 1º, II")],
-          kind: "says",
-          limits: [{ days: 0 }],
-        },
-      ],
-      from: [rays("art. 2º"), rays("art. 15")],
-      id: "x-rays",
-      starts: [
-        {
-          from: [rays("art. 15, § 1º, II")],
-          kind: "says",
-          words: {
-            en: "Whenever there’s a new procedure, technique or machine",
-            pt: "Sempre que chega um processo, uma técnica ou um aparelho novo",
-          },
-        },
-      ],
-      who: { en: "The whole X-ray team", pt: "Toda a equipe do raio X" },
-    }),
-  ],
+  groups: HEALTH_SERVICE_GROUPS,
+
   id: "br-health-services",
   languages: ["pt"],
   name: {
@@ -247,9 +156,33 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: [silent(NR_32, RDC_63, RDC_222, RDC_611)],
+    keepFor: [
+      {
+        after: "training",
+        for: { groups: ["cleaners"] },
+        from: [waste("art. 6º, X e parágrafo único"), work("32.8.1 e 32.8.1.1")],
+        kind: "says",
+        words: {
+          en: "The proof of the cleaners’ training, outside staff too, at the workplace",
+          pt: "O comprovante de quem faz a limpeza, terceirizados também, no local de trabalho",
+        },
+        years: 5,
+      },
+      {
+        after: "training",
+        for: { groups: ["x-rays"] },
+        from: [rays("art. 16"), work("32.4.7")],
+        kind: "says",
+        words: {
+          en: "The records of the X-ray team. At a radiation facility, each person’s own file is kept for 30 years after they leave",
+          pt: "Os registros da equipe do raio X. Numa instalação radiativa, o registro individual fica guardado por 30 anos depois da saída",
+        },
+        years: 5,
+      },
+      ...NR_TRAINING_PROOF.keepFor,
+    ],
     keeps: [
-      NR_CERTIFICATE,
+      ...NR_TRAINING_PROOF.keeps,
       {
         fields: [
           "content",
@@ -276,10 +209,10 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
   subject: "bloodAndNeedles",
   texts: [NR_32, RDC_63, RDC_222, RDC_611, RDC_36, LEI_6437, NR_1, ...NR_COST_TEXTS],
   who: {
-    from: [work("32.1.2"), care("art. 3º"), waste("art. 2º")],
+    from: [work("32.1.2"), care("art. 3º"), waste("art. 2º"), work("32.3.6.1, 32.3.10.1 e 32.9.1")],
     words: {
-      en: "Clinics, dentists, labs, hospitals and every other health service, public or private. The waste rules reach vets and care at home too.",
-      pt: "Clínicas, consultórios, laboratórios, hospitais e qualquer outro serviço de saúde, público ou particular. As regras do lixo valem também para veterinários e atendimento em casa.",
+      en: "Clinics, dentists, labs, hospitals and every other health service, public or private. The waste rules reach vets, pharmacies, beauty salons, tattoo studios and care at home too. Chemicals, chemotherapy and maintenance have trainings of their own in NR-32.",
+      pt: "Clínicas, consultórios, laboratórios, hospitais e qualquer outro serviço de saúde, público ou particular. As regras do lixo valem também para veterinários, farmácias, salões de beleza, estúdios de tatuagem e atendimento em casa. Produtos químicos, quimioterapia e manutenção têm treinamento próprio na NR-32.",
     },
   },
   work: ["healthCare"],

@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { NOT_READ, silent } from "../unsaid";
 import { inBoth } from "./in-both";
 import { GREAT_BRITAIN, UNITED_KINGDOM } from "./places";
 import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
@@ -22,11 +22,11 @@ export const gbChemicals: LawWithoutCourse = describeLaw({
       id: "precautions",
       who: { en: "Somebody who knows the work" },
       words: {
-        en: "What to do to stay safe with them, there at work, and where the safety sheets are",
+        en: "What to do to stay safe with them there, what any checks of the air found, and where the safety sheets are",
       },
     },
   ],
-  asksMore: silent(COSHH, COSHH_NORTHERN_IRELAND),
+  asksMore: NOT_READ,
   before: [
     {
       from: regulation("12(2)"),
@@ -47,10 +47,10 @@ export const gbChemicals: LawWithoutCourse = describeLaw({
         {
           from: regulation("12(3)(a)"),
           kind: "says",
-          words: { en: "The work or the products change" },
+          words: { en: "The work or how it’s done changes a lot" },
         },
       ],
-      who: { en: "Whoever works with something bad for their health, cleaners too" },
+      who: { en: "Whoever something at work could make ill, cleaners too" },
     },
   ],
   id: "gb-chemicals",
@@ -78,7 +78,7 @@ export const gbChemicals: LawWithoutCourse = describeLaw({
   who: {
     from: [...regulation("12(1)"), { article: "Who", text: HSE_CHEMICALS.id }],
     words: {
-      en: "Every company where somebody works with something bad for their health. Strong cleaners, paint, glue, hair products and dust can be among them.",
+      en: "Every company where something at work could make somebody ill, even when others use it. Strong cleaners, paint, glue, hair products and dust can be among them.",
     },
   },
   work: ["chemicals"],

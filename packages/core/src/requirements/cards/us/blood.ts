@@ -80,8 +80,8 @@ export const usBlood: LawWithoutCourse = describeLaw({
         },
       ],
       who: {
-        en: "Whoever may touch blood at work, or other body fluids that carry infections",
-        es: "Quien puede tocar sangre en el trabajo, u otros fluidos del cuerpo que contagian",
+        en: "Whoever may touch blood at work, or anything else from a body that can infect",
+        es: "Quien puede tocar sangre en el trabajo, u otra cosa del cuerpo que puede contagiar",
       },
     },
   ],

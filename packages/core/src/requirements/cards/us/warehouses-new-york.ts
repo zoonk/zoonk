@@ -138,6 +138,7 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
     from: [
       { article: "(2)", text: NY_WAREHOUSE_SIZES.id },
       { article: "(4)", text: NY_WAREHOUSE_SIZES.id },
+      { article: "(6)", text: NY_WAREHOUSE_SIZES.id },
       { article: "(7)", text: NY_WAREHOUSE_SIZES.id },
     ],
     line: [
@@ -149,8 +150,8 @@ export const usWarehousesNewYork: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state, counting other companies of the same owner. Only people with a number to reach count, such as boxes an hour, and drivers who come and go don’t. Wholesalers, online shops and couriers’ hubs count as warehouses too.",
-      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1,000 en todos sus almacenes del estado, contando otras empresas del mismo dueño. Solo cuenta quien tiene una meta que alcanzar, como cajas por hora, y no los choferes que van y vienen. Mayoristas, tiendas en línea y centros de mensajería también cuentan como almacenes.",
+      en: "Companies in New York with 100 people or more in one warehouse, or 1,000 in all their warehouses in the state, counting other companies of the same owner. It’s about people whose pace is measured, and not drivers who come and go. Wholesalers, online shops and couriers’ hubs are in. Farm warehouses are left out.",
+      es: "Empresas de Nueva York con 100 personas o más en un almacén, o 1,000 en todos sus almacenes del estado, contando otras empresas del mismo dueño. Se trata de gente a quien le miden el ritmo, y no de choferes que van y vienen. Entran mayoristas, tiendas en línea y centros de mensajería. Los almacenes agrícolas quedan fuera.",
     },
   },
   work: ["warehouse"],

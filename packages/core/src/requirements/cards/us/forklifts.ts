@@ -100,8 +100,8 @@ export const usForklifts: LawWithoutCourse = describeLaw({
           from: [{ article: "(l)(4)(ii)(D) and (E)", text: OSHA_TRUCKS.id }],
           kind: "says",
           words: {
-            en: "The truck or the workplace changes",
-            es: "Cambia el montacargas o el lugar de trabajo",
+            en: "They get another kind of truck, or a change at work affects how safe it is",
+            es: "Le toca otro tipo de montacargas, o un cambio en el trabajo afecta la seguridad",
           },
         },
       ],

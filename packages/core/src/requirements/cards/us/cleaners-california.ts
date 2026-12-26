@@ -101,8 +101,8 @@ export const usCleanersCalifornia: LawWithoutCourse = describeLaw({
       { article: "(a), in place of the other", text: CA_CLEANERS.id },
     ],
     words: {
-      en: "Companies whose people clean other companies’ buildings. A guard isn’t a cleaner. It takes the place of the state’s other training on harassment.",
-      es: "Empresas cuyo personal limpia edificios de otras empresas. Un guardia no es personal de limpieza. Reemplaza la otra capacitación del estado sobre acoso.",
+      en: "Companies whose people clean other companies’ buildings. A guard isn’t a cleaner. It takes the place of the state’s other training on harassment when it covers as much.",
+      es: "Empresas cuyo personal limpia edificios de otras empresas. Un guardia no es personal de limpieza. Reemplaza la otra capacitación del estado sobre acoso si cubre lo mismo.",
     },
   },
   work: ["cleaning"],

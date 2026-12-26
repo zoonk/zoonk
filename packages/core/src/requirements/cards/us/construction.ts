@@ -2,8 +2,8 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
 import { NEW_YORK, NEW_YORK_CITY } from "./places";
+import { OSHA_LADDERS, OSHA_SCAFFOLDS, OSHA_SITE } from "./texts/building-sites";
 import { NYC_SITES } from "./texts/new-york";
-import { OSHA_LADDERS, OSHA_SCAFFOLDS, OSHA_SITE } from "./texts/osha";
 
 export const usConstruction: LawWithoutCourse = describeLaw({
   asks: [
@@ -61,11 +61,14 @@ export const usConstruction: LawWithoutCourse = describeLaw({
       lasts: [silent(OSHA_SITE, OSHA_LADDERS, OSHA_SCAFFOLDS)],
       starts: [
         {
-          from: [{ article: "(b)", text: OSHA_LADDERS.id }],
+          from: [
+            { article: "(b)", text: OSHA_LADDERS.id },
+            { article: "(c)", text: OSHA_SCAFFOLDS.id },
+          ],
           kind: "says",
           words: {
-            en: "Somebody doesn’t know how to use a ladder safely anymore",
-            es: "Alguien ya no sabe usar una escalera sin riesgo",
+            en: "Somebody can’t use a ladder or a scaffold safely anymore, or a scaffold brings a new danger",
+            es: "Alguien ya no sabe usar una escalera o un andamio sin riesgo, o un andamio trae un peligro nuevo",
           },
         },
       ],

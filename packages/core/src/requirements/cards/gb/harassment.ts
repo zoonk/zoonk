@@ -42,7 +42,7 @@ export const gbHarassment: Requirement = {
       from: [TRAINING, act("section 26")],
       id: "what-it-is",
       words: {
-        en: "What harassment is and how to recognise it: sexual, or about race, religion, disability, age and the rest the law protects",
+        en: "What harassment is and how to recognise it: sexual, or about age, disability, gender reassignment, race, religion or belief, sex or sexual orientation",
       },
     },
     {
@@ -56,7 +56,7 @@ export const gbHarassment: Requirement = {
       from: [acas("Create the right culture"), acas("Encourage workers to report"), time],
       id: "report",
       words: {
-        en: "How to report it, to more than one person, without being punished for it, and the 6 months less a day to go to a tribunal",
+        en: "How to report it, to more than one person, without being punished for it. The first step to a tribunal: telling Acas within 6 months less a day, for what happened since 1 October 2026",
       },
     },
     {
@@ -90,7 +90,7 @@ export const gbHarassment: Requirement = {
       from: [act("section 109"), act("section 124A")],
       kind: "says",
       words: {
-        en: "The company answers for what its people do at work. For sexual harassment it didn’t do enough to prevent, a tribunal can add up to 25% to what it pays",
+        en: "The company answers for what its people do at work, unless it took all reasonable steps to prevent it. A tribunal can add up to 25% to what it pays for sexual harassment it should have done more to prevent",
       },
     },
   ],
@@ -138,7 +138,7 @@ export const gbHarassment: Requirement = {
       guidance("What's changing"),
     ],
     words: {
-      en: "Every employer in England, Wales and Scotland. Since 30 October 2026, they have to take all reasonable steps to prevent sexual harassment, and not let customers or others from outside harass anybody, about sex, race, religion, disability or the rest. Training is one of the steps Acas lists. A tribunal can add up to 25% to what a company pays when it didn’t. Northern Ireland has its own law.",
+      en: "Every employer in England, Wales and Scotland. Since 30 October 2026, they have to take all reasonable steps to prevent sexual harassment, and any harassment by customers or others from outside. Training is one of the steps Acas lists. Northern Ireland has its own law.",
     },
   },
 };

@@ -2,11 +2,12 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { silent } from "../unsaid";
 import {
-  NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
+  NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_26 } from "./texts/work-places";
@@ -37,14 +38,15 @@ export const brChemicals: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      from: [source("26.5.1")],
+      from: [source("26.5.1"), source("26.4.3.1")],
       id: "sheets",
       todo: { en: "Leave the data sheets within reach", pt: "Deixar as fichas de segurança à mão" },
       words: {
-        en: "The data sheet of each product, where people can read it",
-        pt: "A ficha de segurança de cada produto, onde as pessoas possam ler",
+        en: "The data sheet of each product they use, where people can read it. Whoever makes or imports a dangerous product writes its sheet",
+        pt: "A ficha de segurança de cada produto usado, onde as pessoas possam ler. Quem faz a ficha é o fabricante ou o importador do produto perigoso",
       },
     },
+    NR_PAID_TIME,
   ],
   asksMore: { kind: "notRead" },
   before: [NR_TECHNICAL_LEAD_FIRST],
@@ -83,7 +85,7 @@ export const brChemicals: LawWithoutCourse = describeLaw({
     },
   ],
   places: [{ country: "BR" }],
-  proof: { keepFor: [silent(NR_26, NR_1)], keeps: [NR_CERTIFICATE] },
+  proof: NR_TRAINING_PROOF,
   subject: "chemicals",
   texts: [NR_26, NR_1, ...NR_COST_TEXTS],
   who: {

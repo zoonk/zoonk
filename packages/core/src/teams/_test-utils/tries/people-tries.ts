@@ -8,10 +8,10 @@ import { readPastTraining } from "../../proof/past-training";
 import { get } from "../ask-teams";
 import { innerTeams } from "../capabilities";
 import { startList } from "../full/fill-people";
-import { SHOPS, YORK, takeUpLaw } from "../full/law-reads";
+import { YORK, takeUpLaw } from "../full/law-reads";
 import { payForPeople } from "../full/money-reads";
 import { invitePerson } from "../invite-person";
-import { moveOurVersion } from "../our-trainings";
+import { SHOPS, moveOurVersion } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type Try } from "./try";
 

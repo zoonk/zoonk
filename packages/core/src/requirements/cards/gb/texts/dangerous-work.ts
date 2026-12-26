@@ -4,7 +4,8 @@ import { GREAT_BRITAIN, NORTHERN_IRELAND } from "../places";
 const FUEL_WORDS = {
   "9(1)(a)":
     "suitable and sufficient information, instruction and training on the appropriate precautions and actions to be taken by the employee in order to safeguard himself and other employees at the workplace",
-  "9(1)(b)": "the name of the substance and the risk which it presents",
+  "9(1)(b)":
+    "the name of the substance and the risk which it presents; (ii) access to any relevant safety data sheet",
   "9(1)(c)": "the significant findings of the risk assessment",
   "9(2)(a)":
     "adapted to take account of significant changes in the type of work carried out or methods of work used by the employer",
@@ -61,6 +62,8 @@ const BUILDING_WORDS = {
     "provide each worker under their control with appropriate supervision, instructions and information so that construction work can be carried out, so far as is reasonably practicable, without risks to health and safety",
   "15(9)":
     "a suitable site induction, where not already provided by the principal contractor; (b) the procedures to be followed in the event of serious and imminent danger to health and safety; (c) information on risks",
+  "2(1)":
+    "“construction work” means the carrying out of any building, civil engineering or engineering construction work and includes— (a) the construction, alteration, conversion, fitting out, commissioning, renovation, repair, upkeep, redecoration … demolition or dismantling of a structure",
 };
 
 export const BUILDING: OfficialText = {
@@ -97,11 +100,14 @@ export const DANGEROUS_GOODS: OfficialText = {
 
 const SHARPS_WORDS = {
   "2": "“healthcare employer” means an employer whose main activity is the management, organisation and provision of healthcare",
+  "3(1)":
+    "a healthcare contractor whose employees, or other persons who work under the healthcare contractor’s supervision and direction, are exposed to a risk of injury from medical sharps",
   "6(4)":
     "provide each employee of that employer who is exposed to a risk of injury at work from medical sharps with training on the matters specified in Schedule 2",
-  "7(1)(a)": "record the incident",
+  "7(1)":
+    "record the incident; (b) investigate the circumstances and cause of the incident; and (c) take any necessary action to prevent a recurrence",
   "schedule 2":
-    "The safe use and disposal of medical sharps. 2. The correct use of safer sharps. 3. What employees should do if they are injured at work by a medical sharp.",
+    "The safe use and disposal of medical sharps. 2. The correct use of safer sharps. 3. What employees should do if they are injured at work by a medical sharp. 4. The health surveillance and other procedures to be conducted by the employer where an employee is injured by a medical sharp.",
 };
 
 export const SHARPS: OfficialText = {
@@ -134,4 +140,29 @@ export const HSE_SHARPS: OfficialText = {
   readOn: "2026-12-26",
   title: "Health and Safety (Sharp Instruments in Healthcare) Regulations 2013 (HSIS7)",
   url: "https://www.hse.gov.uk/pubns/hsis7.pdf",
+};
+
+export const HSE_FUEL: OfficialText = {
+  articles: {
+    "What counts":
+      "Dangerous substances are any substances used or present at work that could, if not properly controlled, cause harm to people as a result of a fire or explosion or corrosion of metal. … dusts from machining and sanding operations, dusts from foodstuffs",
+  },
+  id: "hse-explosive-atmospheres",
+  name: "HSE on what can explode",
+  readOn: "2026-12-26",
+  title: "Dangerous Substances and Explosive Atmospheres Regulations",
+  url: "https://www.hse.gov.uk/fireandexplosion/dsear.htm",
+};
+
+export const DANGEROUS_GOODS_LEFT_OUT: OfficialText = {
+  articles: {
+    "ADR exemptions":
+      "A driver taking dangerous goods with him for use with some machine or process that will be operated on arrival will be exempt.",
+  },
+  id: "hse-dangerous-goods-exemptions",
+  name: "HSE on what’s left out of the rules on dangerous goods",
+  place: GREAT_BRITAIN,
+  readOn: "2026-12-26",
+  title: "Carriage of Dangerous Goods Manual: Exemptions",
+  url: "https://www.hse.gov.uk/cdg/manual/exemptions.htm",
 };

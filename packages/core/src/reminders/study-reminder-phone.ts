@@ -17,7 +17,8 @@ type PhoneResult = { reminder: StudyReminderView; status: "ready" } | { status: 
 
 /**
  * Makes this phone the one push goes to, or refreshes its token. A device token belongs to one
- * learner at a time, so another account signed in on it before loses it.
+ * learner at a time, so another account signed in on it before loses it. A refresh keeps the
+ * reminder's language, which the learner may have switched on another device since.
  */
 export async function selectStudyReminderPhone(
   input: StudyReminderPhoneInput,
@@ -56,7 +57,7 @@ export async function selectStudyReminderPhone(
       .onConflictDoUpdate({
         set: {
           ...phone,
-          locale: input.locale,
+          ...(current?.pushSessionId !== session.session.id && { locale: input.locale }),
           ...(current?.pushOn &&
             !getReminderPhone({ now, reminder: current }) && { enabledAt: now }),
         },

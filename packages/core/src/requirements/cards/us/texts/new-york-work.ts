@@ -187,8 +187,10 @@ export const NY_WAREHOUSE_SIZES: OfficialText = {
       '"Employee" means an employee who is not exempt from the minimum wage and any overtime compensation provisions … and who works at a warehouse distribution center and is subject to a quota as defined in this section; provided, however, that "employee" does not include a driver or courier to or from a warehouse distribution center.',
     "(4)":
       "employs or exercises control over the wages, hours, or working conditions of one hundred or more employees at a single warehouse distribution center or one thousand or more employees at one or more warehouse distribution centers in the state. For the purposes of this definition, all employees of a controlled group of corporations shall be counted",
+    "(6)":
+      "\"Quota\" means a work standard which: (a) an employee is assigned or required to perform: at a specified productivity speed; or a quantified number of tasks, or to handle or produce a quantified amount of material, within a defined time period; … an employee's actions are categorized between time performing tasks and not performing tasks, and the employee's failure to complete a task performance standard or recommendation may have an adverse impact on the employee's continued employment",
     "(7)":
-      '"Warehouse distribution center" means an establishment as defined by any of the following North American industry classification system',
+      "four hundred ninety-three for warehousing and storage but does not include four hundred ninety-three thousand one hundred thirty for farm product warehousing and storage; … merchant wholesalers, durable goods; … merchant wholesalers, nondurable goods; … electronic shopping and mail-order houses; or … couriers and express delivery services",
   },
   id: "ny-labor-780",
   name: "Labor Law 780",

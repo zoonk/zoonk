@@ -40,9 +40,11 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
     {
       by: "lesson",
       for: { places: [ENGLAND, NORTHERN_IRELAND] },
-      from: [SAFEGUARDING, homes("14(4)")],
+      from: [SAFEGUARDING, homes("14(4)"), atHome("15(9)")],
       id: "safeguarding",
-      words: { en: "Noticing abuse, and who to tell" },
+      words: {
+        en: "Noticing abuse, and who to tell. In Northern Ireland, training is one way to prevent it",
+      },
     },
     {
       by: "person",
@@ -66,15 +68,15 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       from: [cqc("First aid"), homes("14(2)(d)")],
       id: "first-aid",
       who: { en: "A first aid school" },
-      words: { en: "First aid, in care homes and care at home" },
+      words: { en: "First aid, in care homes. In England, in care at home too" },
     },
     {
       by: "person",
       for: IN_NORTHERN_IRELAND,
-      from: [homes("14(3)"), atHome("15(8)")],
+      from: [atHome("15(8)")],
       id: "moving",
       who: { en: "Somebody who knows how to move people" },
-      words: { en: "Moving people safely" },
+      words: { en: "In care at home: moving people safely, and any special equipment" },
     },
     {
       by: "person",
@@ -99,7 +101,7 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       id: "first-days",
       todo: { en: "Give new home care staff 3 days of induction" },
       words: {
-        en: "For somebody new in care at home: at least 3 full working days of induction, and no visit alone meanwhile",
+        en: "For somebody new in care at home: at least 3 full working days of induction, with a qualified colleague on every visit meanwhile. The rule asks for more",
       },
     },
   ],
@@ -111,14 +113,16 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       from: [cqc("What it can do"), england("22(2)")],
       kind: "says",
       words: {
-        en: "The CQC can act on your registration. Training alone doesn’t bring you to court, but unsafe care that harms somebody can",
+        en: "The CQC can act on your registration. Unsafe care that harms somebody, or could, can go to court",
       },
     },
     {
       for: IN_NORTHERN_IRELAND,
-      from: [homes("36(1)"), homes("36(2)"), atHome("32(1)")],
+      from: [homes("36(1)"), homes("36(2)"), atHome("32(1)"), atHome("32(2)")],
       kind: "says",
-      words: { en: "It’s an offence. For a care home, only once the regulator has given notice" },
+      words: {
+        en: "It’s an offence. It goes to court only after the regulator has given you notice",
+      },
     },
     NOT_READ,
   ],
@@ -132,7 +136,16 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
           months: "companySets",
           words: { en: "“At appropriate intervals”, says the CQC’s guidance, with no number." },
         },
-        silent(CARE_WALES, CARE_SCOTLAND, CARE_HOMES_NORTHERN_IRELAND, HOME_CARE_NORTHERN_IRELAND),
+        {
+          for: IN_NORTHERN_IRELAND,
+          from: [homes("10(3)"), atHome("11(3)")],
+          kind: "says",
+          months: "companySets",
+          words: {
+            en: "“From time to time”, for the registered manager. For the others, the law doesn’t say.",
+          },
+        },
+        silent(CARE_WALES, CARE_SCOTLAND),
       ],
       first: [
         {
@@ -153,7 +166,15 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
           limits: [],
           words: { en: "In care at home: before they visit anybody without a trained colleague." },
         },
-        silent(CARE_WALES, CARE_SCOTLAND),
+        {
+          countedFrom: "firstDay",
+          for: { places: [WALES] },
+          from: [WELSH],
+          kind: "says",
+          limits: [],
+          words: { en: "They get an induction, volunteers too." },
+        },
+        silent(CARE_SCOTLAND),
       ],
       from: [england("18(2)(a)"), SCOTTISH, WELSH, homes("20(1)(c)(i)"), atHome("16(2)(a)")],
       holds: [NOT_READ],
@@ -178,10 +199,12 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       {
         after: "event",
         for: IN_NORTHERN_IRELAND,
-        from: [homes("19(4)")],
+        from: [homes("19(4)"), atHome("21(1)")],
         kind: "says",
-        words: { en: "A care home’s records: 6 years from the last entry in them" },
-        years: 6,
+        words: {
+          en: "From the last entry: at least 6 years in a care home, and at least 8 for care at home",
+        },
+        years: 8,
       },
       NOT_READ,
     ],
@@ -198,11 +221,9 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       {
         fields: [],
         for: IN_NORTHERN_IRELAND,
-        from: [homes("schedule 4")],
+        from: [homes("schedule 4"), atHome("schedule 4")],
         kind: "says",
-        words: {
-          en: "A care home keeps a record of the training its staff took, there in the home.",
-        },
+        words: { en: "A record of the training each person took, kept there." },
       },
       NOT_READ,
     ],
@@ -240,7 +261,7 @@ export const gbCareWork: LawWithoutCourse = describeLaw({
       { words: { en: "Care homes and care at home" } },
     ],
     words: {
-      en: "Whoever gives care. In England, everybody registered with the Care Quality Commission: care homes, care at home, clinics, dentists. In Scotland, care homes, care at home, nurse agencies and day care for children. In Wales and Northern Ireland, care homes and care at home. Each has its own rules, and none names one course for everybody.",
+      en: "Whoever gives care. In England, everybody registered with the Care Quality Commission, clinics and dentists too. In Scotland, day care for children too. In Wales and Northern Ireland, care homes and care at home: Northern Ireland’s nursing homes have rules of their own. None names one course for everybody.",
     },
   },
   work: ["careForPeople", "children", "healthCare"],

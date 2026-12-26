@@ -97,9 +97,11 @@ export const RDC_216: OfficialText = {
 export const RDC_222: OfficialText = {
   articles: {
     "art. 2º":
-      "Art. 2º Esta Resolução se aplica aos geradores de resíduos de serviços de saúde- RSS cujas atividades envolvam qualquer etapa do gerenciamento dos RSS, sejam eles públicos e privados, filantrópicos, civis ou militares",
+      "Art. 2º Esta Resolução se aplica aos geradores de resíduos de serviços de saúde- RSS cujas atividades envolvam qualquer etapa do gerenciamento dos RSS, sejam eles públicos e privados, filantrópicos, civis ou militares … § 1º Para efeito desta resolução, definem-se como geradores de RSS todos os serviços cujas atividades estejam relacionadas com a atenção à saúde humana ou animal, inclusive os serviços de assistência domiciliar … drogarias e farmácias … unidades móveis de atendimento à saúde; serviços de acupuntura; serviços de piercing e tatuagem, salões de beleza e estética",
+    "art. 6º, X e parágrafo único":
+      "X - apresentar documento comprobatório da capacitação e treinamento dos funcionários envolvidos na prestação de serviço de limpeza e conservação que atuem no serviço, próprios ou terceiros de todas as unidades geradoras … Os documentos referidos nos incisos X e XII devem ser mantidos arquivados, em meio físico ou eletrônico, por no mínimo cinco anos",
     "art. 91":
-      "serviço deve manter um programa de educação continuada para os trabalhadores e todos os envolvidos nas atividades de gerenciamento de resíduos, mesmo os que atuam temporariamente, que contemplem os seguintes temas: I - sistema adotado para o gerenciamento dos RSS; II - prática de segregação dos RSS; III - símbolos, expressões, padrões de cores adotadas para o gerenciamento de RSS; IV - localização dos ambientes de armazenamento e dos abrigos de RSS",
+      "serviço deve manter um programa de educação continuada para os trabalhadores e todos os envolvidos nas atividades de gerenciamento de resíduos, mesmo os que atuam temporariamente, que contemplem os seguintes temas: I - sistema adotado para o gerenciamento dos RSS; II - prática de segregação dos RSS; III - símbolos, expressões, padrões de cores adotadas para o gerenciamento de RSS; IV - localização dos ambientes de armazenamento e dos abrigos de RSS … XII - uso de Equipamentos de Proteção Individual (EPI) e Coletiva (EPC) … XVI - providências a serem tomadas em caso de acidentes e de situações emergenciais",
     "art. 94":
       "descumprimento das disposições contidas nesta Resolução constitui infração sanitária, nos termos da Lei nº 6.437, de 20 de agosto de 1977, sem prejuízo das responsabilidades civil, administrativa e penal cabíveis",
   },
@@ -142,8 +144,12 @@ export const RDC_611: OfficialText = {
       "Art. 15. O serviço de radiologia diagnóstica ou intervencionista deve implementar Programa de Educação Permanente para toda a equipe … I - capacitações e treinamentos inicial e periódicos, com frequência mínima anual",
     "art. 15, § 1º, II":
       "II - capacitações e treinamentos teóricos e práticos, baseados em abordagem de riscos, sempre que novos processos, técnicas ou tecnologias forem implementados, ou antes de novas pessoas integrarem os processos",
+    "art. 15, § 1º, III, e § 2º":
+      "III - metodologia de avaliação de forma a demonstrar a eficácia das ações de capacitação e treinamento … § 2º As capacitações e treinamentos periódicos de que trata este artigo devem contemplar, além do estabelecido nas demais normativas aplicáveis, no mínimo, os seguintes tópicos: I - normas, rotinas, protocolos e procedimentos operacionais; II - segurança do paciente; III - gerenciamento dos riscos inerentes às tecnologias utilizadas; IV - Programa de Garantia da Qualidade; V - Programa de Proteção Radiológica",
     "art. 15, § 3º":
       "§ 3º As capacitações e os treinamentos de que trata este artigo devem ser registrados, contendo data, horário, carga horária, conteúdo ministrado, nome e a formação ou capacitação profissional do instrutor e dos trabalhadores envolvidos",
+    "art. 16":
+      "Art. 16. Toda documentação de que trata esta Resolução deve ser arquivada, de forma a garantir-se sua rastreabilidade, em conformidade com o estabelecido nas demais normativas aplicáveis ou, na ausência dessas, pelo prazo mínimo de 5 (cinco) anos",
     "art. 2º":
       "Art. 2º Esta Resolução se aplica a todas as pessoas jurídicas ou físicas, de direito privado ou público, civis ou militares, envolvidas com: I - prestação de serviços de radiologia diagnóstica ou intervencionista",
   },
@@ -182,17 +188,17 @@ export const SP_CITY_FOOD: OfficialText = {
   articles: {
     "15.37 e 15.38":
       "15.37. Os estabelecimentos devem possuir programa de capacitação para todos os envolvidos diretamente e indiretamente na manipulação de alimentos segundo as Boas Praticas de Manipulação e Procedimentos Operacionais Padronizados. Este deve ser compatível com a complexidade das tarefas identificadas no processo produtivo. 15.38. Os manipuladores de alimentos devem ser supervisionados rotineiramente e capacitados periodicamente em higiene pessoal, em manipulação higiênica dos alimentos e em doenças veiculadas por alimentos. A capacitação deve ser comprovada mediante documentação",
-    "16.1.2":
-      "16.1.2. A Empresa de Pequeno Porte - EPP, a Microempresa - ME e a empresa registrada como Sociedade Limitada - Ltda, optante pelo Sistema Tributário Simples, estão dispensadas da exigência do item anterior",
     "16.1.4":
-      "16.1.4. Nas empresas dispensadas da obrigatoriedade de possuir responsável técnico legalmente habilitado, o proprietário ou pessoa por ele designada deve apresentar certificado de curso de boas práticas, com carga horária mínima de oito horas, promovido pelos órgãos competentes do Sistema Municipal Vigilância em Saúde ou apresentar certificado de curso de capacitação em Boas Práticas de Manipulação de Alimentos emitido por entidade de ensino reconhecida por órgãos vinculados ao Ministério da Educação - MEC ou à Secretaria da Educação do Estado de São Paulo",
+      "16.1.4 - Nas empresas dispensadas da obrigatoriedade de possuir responsável técnico legalmente habilitado, o proprietário ou pessoa por ele designada deve apresentar certificado de curso de Boas Práticas de Manipulação de Alimentos, com carga horária mínima de oito horas, promovido pelos órgãos competentes do Sistema Nacional de Vigilância Sanitária; ou órgãos da Prefeitura Municipal de São Paulo, desde que o curso tenha sido certificado pela Coordenadoria de Vigilância em Saúde; ou apresentar certificado de curso de capacitação em Boas Práticas de Manipulação de Alimentos emitido por entidade de ensino reconhecida por órgãos vinculados ao Ministério da Educação - MEC ou à Secretaria da Educação do Estado de São Paulo",
     "17.2, VII":
       "VII. Comprovante de capacitação de funcionários contemplando conteúdo programático, carga horária e registro nominal de participação de funcionários",
+    "17.3, II, 17.8 e 17.10":
+      "II. Certificado de curso de Capacitação em Boas Práticas de Manipulação de Alimentos para as empresas classificadas como EPP ou ME e a empresa registrada como Sociedade Limitada - Ltda, optante pelo Sistema Tributário Simples … 17.8. Os documentos, ou cópia destes, citados no item 17.3 (II, III) deve permanecer arquivado permanentemente … 17.10. Deve ser mantido arquivado o último documento emitido ou elaborado, ou cópia deste, que comprove a realização das atividades citadas nos itens 17.2 (VII)",
   },
   id: "sp-2619",
   name: "Portaria 2.619 da cidade de São Paulo",
   place: { city: "São Paulo", country: "BR", region: "SP" },
   readOn: "2026-12-26",
   title: "Portaria SMS nº 2.619, de 6 de dezembro de 2011, do Município de São Paulo",
-  url: "https://www.prefeitura.sp.gov.br/cidade/secretarias/upload/chamadas/portaria_2619_1323696514.pdf",
+  url: "https://legislacao.prefeitura.sp.gov.br/portaria-secretaria-municipal-da-saude-2619-de-6-de-dezembro-de-2011/consolidado",
 };

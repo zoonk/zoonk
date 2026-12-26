@@ -2,10 +2,10 @@ import { type OfficialText } from "../../../requirement-contract";
 
 export const NR_17: OfficialText = {
   articles: {
-    "17.5.1":
-      "17.5.1 Não deverá ser exigido nem admitido o transporte manual de cargas por um trabalhador cujo peso seja suscetível de comprometer sua saúde ou sua segurança",
+    "17.5.1 e 17.5.1.1":
+      "17.5.1 Não deverá ser exigido nem admitido o transporte manual de cargas por um trabalhador cujo peso seja suscetível de comprometer sua saúde ou sua segurança … 17.5.1.1 A carga suportada deve ser reduzida quando se tratar de trabalhadora mulher e de trabalhador menor",
     "17.5.4":
-      "17.5.4 Na movimentação e no transporte manual não eventual de cargas, devem ser adotadas uma ou mais das seguintes medidas de prevenção: … a) implantar meios técnicos facilitadores",
+      "17.5.4 Na movimentação e no transporte manual não eventual de cargas, devem ser adotadas uma ou mais das seguintes medidas de prevenção: … a) implantar meios técnicos facilitadores … b) adequar o peso e o tamanho da carga (dimensões e formato) … d) reduzir as distâncias a percorrer com cargas … e) efetuar a alternância com outras atividades ou pausas suficientes, entre períodos não superiores a duas horas",
     "17.5.5":
       "17.5.5 Todo trabalhador designado para o transporte manual não eventual de cargas deve receber orientação quanto aos métodos de levantamento, carregamento e deposição de cargas",
     "17.5.6":
@@ -22,6 +22,8 @@ export const NR_17_CALL_CENTER: OfficialText = {
   articles: {
     "2.1, 2.1.1.1, 7.1 e 7.1.1":
       "2.1 As disposições deste Anexo aplicam-se a todas as organizações que mantêm serviço de teleatendimento/telemarketing, nas modalidades ativo ou receptivo, em centrais de atendimento telefônico e/ou centrais de relacionamento com clientes (call centers) … 2.1.1.1 Este Anexo aplica-se, inclusive, a setores de organizações e postos de trabalho dedicados a esta atividade … 7.1 Todos os trabalhadores de operação e de gestão devem receber capacitação que proporcione conhecer as formas de adoecimento relacionadas à sua atividade, suas causas, efeitos sobre a saúde e medidas de prevenção … 7.1.1 A capacitação deve envolver, também, obrigatoriamente os trabalhadores temporários",
+    "2.1.2":
+      "2.1.2 Entende-se como trabalho de teleatendimento/telemarketing aquele cuja comunicação com interlocutores clientes e usuários é realizada a distância, por intermédio da voz e/ou mensagens eletrônicas, com a utilização simultânea de equipamentos de audição/escuta e fala telefônica e sistemas informatizados ou manuais de processamento de dados",
     "7.1.2, a":
       "7.1.2 O treinamento deve incluir os seguintes itens: … a) noções sobre os fatores de risco para a saúde em teleatendimento/telemarketing",
     "7.1.2, b":
@@ -37,7 +39,7 @@ export const NR_17_CALL_CENTER: OfficialText = {
     "7.2":
       "7.2 Os trabalhadores devem receber treinamento eventual obrigatório quando forem introduzidos novos fatores de risco decorrentes de métodos, equipamentos, tipos específicos de atendimento, mudanças gerenciais ou de procedimentos",
     "7.3":
-      "7.3 A elaboração do conteúdo técnico, a execução e a avaliação dos resultados dos procedimentos de capacitação devem contar com a participação de: … d) médico responsável pelo Programa de Controle Médico de Saúde Ocupacional - PCMSO",
+      "7.3 A elaboração do conteúdo técnico, a execução e a avaliação dos resultados dos procedimentos de capacitação devem contar com a participação de: … b) integrantes do Serviço Especializado em Segurança e Medicina do Trabalho - SESMT, quando houver … d) médico responsável pelo Programa de Controle Médico de Saúde Ocupacional - PCMSO … e) responsáveis pelo Programa de Gerenciamento de Riscos - PGR",
   },
   id: "nr-17-2",
   name: "NR-17, Anexo II",
@@ -69,7 +71,7 @@ export const NR_17_CHECKOUT: OfficialText = {
     "7.5":
       "7.5 A forma do treinamento (contínuo ou intermitente, presencial ou a distância, por palestras, cursos ou audiovisual) fica a critério de cada organização",
     "7.6":
-      "7.6 A elaboração do conteúdo técnico e avaliação dos resultados do treinamento devem contar com a participação de integrantes do Serviço Especializado em Segurança e Medicina do Trabalho SESMT e da Comissão Interna de Prevenção de Acidentes - CIPA, quando houver, do médico responsável pelo Programa de Controle Médico de Saúde Ocupacional - PCMSO",
+      "7.6 A elaboração do conteúdo técnico e avaliação dos resultados do treinamento devem contar com a participação de integrantes do Serviço Especializado em Segurança e Medicina do Trabalho SESMT e da Comissão Interna de Prevenção de Acidentes - CIPA, quando houver, do médico responsável pelo Programa de Controle Médico de Saúde Ocupacional - PCMSO e dos responsáveis pela elaboração e implementação do Programa de Gerenciamento de Riscos - PGR",
   },
   id: "nr-17-1",
   name: "NR-17, Anexo I",
@@ -84,8 +86,11 @@ export const NR_20: OfficialText = {
       "20.12.1 Toda capacitação prevista nesta NR deve ser realizada a cargo e custo do empregador e durante o expediente normal da empresa",
     "20.12.10":
       "20.12.10 Os instrutores da capacitação dos cursos de Iniciação sobre Inflamáveis e Combustíveis, Básico, Intermediário, Avançados I e II e Específico, devem ter proficiência no assunto",
+    "20.12.11 e 20.12.12":
+      "20.12.11 Os cursos de Iniciação sobre Inflamáveis e Combustíveis, Básico e Intermediário, devem ter um responsável por sua organização técnica, devendo ser um dos instrutores … 20.12.12 Os cursos Avançados I e II e Específico devem ter um profissional habilitado como responsável técnico",
     "20.12.13":
       "20.12.13 Para os cursos de Iniciação sobre Inflamáveis e Combustíveis, Básico, Intermediário, Avançados I e II e Específico, a emissão do certificado se dará para os trabalhadores que, após avaliação, tenham obtido aproveitamento satisfatório",
+    "20.12.14": "20.12.14 Os participantes da capacitação devem receber material didático",
     "20.12.15":
       "O empregador deve estabelecer e manter sistema de identificação que permita conhecer a capacitação de cada trabalhador",
     "20.12.2 e 20.12.3.1":
@@ -100,9 +105,13 @@ export const NR_20: OfficialText = {
       "20.12.9.1 Deve ser realizado curso de Atualização nas seguintes situações: … a) onde o histórico de acidentes e/ou incidentes assim o exigir … b) em até 30 (trinta) dias, quando ocorrer modificação significativa; c) em até 45 (quarenta e cinco) dias, quando ocorrerem ferimentos em decorrência de explosão e/ou queimaduras de 2º (segundo) ou 3º (terceiro) grau, que implicaram em necessidade de internação hospitalar; d) em até 90 (noventa) dias, quando ocorrer morte de trabalhador",
     "20.4.1, tabela 1":
       "20.4.1 Para efeito desta NR, as instalações são divididas em classes, conforme Tabela 1. … a.1 - postos de serviço com inflamáveis e/ou líquidos combustíveis … b.1 - gases inflamáveis: acima de 2 ton até 60 ton … b.2 - líquidos inflamáveis e/ou combustíveis: acima de 10 m³ até 5.000 m³",
+    "20.4.1.1":
+      "20.4.1.1 Para critérios de classificação, o tipo de atividade enunciada possui prioridade sobre a capacidade de armazenamento",
     "anexo I, a": "a) Curso de Iniciação sobre Inflamáveis e Combustíveis Carga horária: 3 horas",
     "anexo I, tabela 1":
       "Tabela 1 - Critérios para Capacitação … Específica, pontual e de curta duração Curso Básico (4 horas) Curso Básico (6 horas) Curso Básico (8 horas) … Manutenção e inspeção Curso Intermediário (12 horas) Curso Intermediário (14 horas) Curso Intermediário (16 horas) … Operação e atendimento a emergências Curso Intermediário (12 horas) Curso Avançado I (20 horas) Curso Avançado II (32 horas)",
+    "anexo I, tabela 1, segurança":
+      "Tabela 1 - Critérios para Capacitação … Segurança e saúde no trabalho … Curso Específico (14 horas) … Curso Específico (16 horas)",
     "anexo I, tabela 2":
       "Tabela 2 - Critérios para Atualização … Básico Trienal 4 horas … Classe I Classe II Classe III Intermediário 4 horas Trienal Bienal Bienal … Avançado I Bienal 4 horas … Avançado II Anual 4 horas",
     "anexo II, 1 e 1.1":
@@ -111,6 +120,8 @@ export const NR_20: OfficialText = {
       "2. As instalações varejistas e atacadistas que desenvolvem atividades de manuseio, armazenamento e transporte de recipientes de até 20 (vinte) litros, fechados ou lacrados de fabricação, contendo líquidos inflamáveis e/ou combustíveis … 2.1 O empregador deve treinar trabalhadores da instalação que estejam diretamente envolvidos com inflamáveis, no curso Básico, na proporção definida na Tabela 3",
     "anexo IV, 2.1 e 5.1":
       "2.1 As disposições estabelecidas neste Anexo aplicam-se às atividades com exposição ocupacional ao benzeno em Postos de Serviços Revendedores de Combustíveis Automotivos - PRC … 5.1 Os trabalhadores que irão exercer atividades com risco de exposição ocupacional ao benzeno devem receber treinamento inicial com carga horária mínima de 4 (quatro) horas",
+    "anexo IV, 4.1":
+      "4.1 O conteúdo do treinamento previsto na NR-05 dado aos membros da CIPA ou nomeado nos PRC que operem com combustíveis líquidos contendo benzeno deve enfatizar informações sobre os riscos da exposição ocupacional a essa substância",
     "anexo IV, 5.1.1":
       "5.1.1 O conteúdo do treinamento deve contemplar os seguintes temas: … a) riscos de exposição ao benzeno e vias de absorção; b) conceitos básicos sobre monitoramento ambiental, biológico e de saúde; c) sinais e sintomas de intoxicação ocupacional por benzeno; d) medidas de prevenção; e) procedimentos de emergência",
     "anexo IV, 5.2":
@@ -141,6 +152,8 @@ export const NR_26: OfficialText = {
   articles: {
     "26.4.2.4":
       "26.4.2.4 Os produtos notificados ou registrados como saneantes na Agência Nacional de Vigilância Sanitária - Anvisa estão dispensados do cumprimento das obrigações de rotulagem preventiva",
+    "26.4.3.1":
+      "26.4.3.1 O fabricante ou, no caso de importação, o fornecedor no mercado nacional, deve elaborar e tornar disponível ficha com dados de segurança do produto químico para todo produto químico classificado como perigoso",
     "26.5.1":
       "26.5.1 A organização deve assegurar o acesso dos trabalhadores às fichas com dados de segurança dos produtos químicos que utilizam no local de trabalho",
     "26.5.2": "26.5.2 Os trabalhadores devem receber treinamento:",
@@ -178,6 +191,10 @@ export const NR_32: OfficialText = {
       "32.2.4.9 O empregador deve assegurar capacitação aos trabalhadores, antes do início das atividades e de forma continuada … c) por profissionais de saúde familiarizados com os riscos inerentes aos agentes biológicos",
     "32.2.4.9.2":
       "32.2.4.9.2 O empregador deve comprovar para a inspeção do trabalho a realização da capacitação através de documentos que informem a data, o horário, a carga horária, o conteúdo ministrado, o nome e a formação ou capacitação profissional do instrutor e dos trabalhadores envolvidos",
+    "32.3.6.1, 32.3.10.1 e 32.9.1":
+      "32.3.6.1 Capacitar, inicialmente e de forma continuada, os trabalhadores envolvidos para a … utilização segura de produtos químicos … 32.3.10.1 Os trabalhadores envolvidos devem receber capacitação inicial e continuada que contenha, no mínimo: … 32.9.1 Os trabalhadores que realizam a manutenção, além do treinamento específico para sua atividade, devem também ser submetidos a capacitação inicial e de forma continuada",
+    "32.4.7":
+      "32.4.7 Cada trabalhador da instalação radiativa deve ter um registro individual atualizado, o qual deve ser conservado por 30 (trinta) anos após o término de sua ocupação",
     "32.5.1":
       "32.5.1 Cabe ao empregador capacitar, inicialmente e de forma continuada, os trabalhadores nos seguintes assuntos: … a) segregação, acondicionamento e transporte dos resíduos; b) definições, classificação e potencial de risco dos resíduos; c) sistema de gerenciamento adotado internamente no estabelecimento; d) formas de reduzir a geração de resíduos; e) conhecimento das responsabilidades e de tarefas",
     "32.8.1 e 32.8.1.1":
@@ -206,6 +223,10 @@ export const NR_9: OfficialText = {
       "3.1.2 Devem ser realizados treinamentos periódicos anuais específicos, quando indicados nas medidas de prevenção",
     "Anexo III, 4.1.1":
       "4.1.1 Sempre que os níveis de ação para exposição ocupacional ao calor, estabelecidos no Quadro 1 forem excedidos, devem ser adotadas pela organização, uma ou mais das seguintes medidas: a) disponibilizar água fresca potável (ou outro líquido de reposição adequado) e incentivar a sua ingestão",
+    "Anexo III, 4.1.2":
+      "4.1.2 Para os ambientes fechados ou com fontes artificiais de calor, além do subitem 4.1.1, o empregador deve fornecer vestimentas de trabalho adaptadas ao tipo de exposição e à natureza da atividade",
+    "Anexo III, 4.2.2":
+      "4.2.2 Quando ultrapassados os limites de exposição estabelecidos no Quadro 2, devem ser adotadas pela organização uma ou mais das seguintes medidas corretivas",
     "Anexo III, 6.1":
       "6.1 A organização deve possuir procedimento de emergência específico para o calor, contemplando: a) meios e recursos necessários para o primeiro atendimento ou encaminhamento do trabalhador para atendimento",
   },

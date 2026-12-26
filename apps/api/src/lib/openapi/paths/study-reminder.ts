@@ -41,7 +41,7 @@ export const studyReminderPaths = {
     },
     patch: {
       description:
-        "Send only the fields the learner changed, with the app's language. A language alone changes nothing until reminders are saved once.",
+        "Send only the fields the learner changed, with the app's language. A language alone changes nothing.",
       operationId: "updateCurrentUserStudyReminder",
       requestBody: jsonBody(studyReminderUpdateSchema),
       responses: {

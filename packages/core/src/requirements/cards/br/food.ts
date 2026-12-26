@@ -115,13 +115,16 @@ export const brFood: Requirement = {
     },
     {
       by: "company",
-      from: [source("4.12.1")],
+      from: [source("4.12.1"), source("4.12.2")],
       id: "lead",
       keptAs: "part",
-      todo: { en: "Put somebody trained in charge", pt: "Pôr alguém treinado como responsável" },
+      todo: {
+        en: "Put somebody with a course in charge",
+        pt: "Pôr alguém com curso como responsável",
+      },
       words: {
-        en: "The owner or a trained employee in charge of handling",
-        pt: "O dono ou alguém treinado, responsável pela manipulação",
+        en: "The owner or an employee in charge of handling, either one with proof of a course",
+        pt: "O dono ou um funcionário responsável pela manipulação, qualquer um deles com comprovante de curso",
       },
     },
     ...SAO_PAULO_FOOD_ASKS,
@@ -227,7 +230,18 @@ export const brFood: Requirement = {
       {
         fields: ["personName", "content", "hours"],
         for: { places: [SAO_PAULO] },
-        from: [state("art. 19"), city("17.2, VII")],
+        from: [state("art. 19"), city("17.2, VII"), city("17.3, II, 17.8 e 17.10")],
+        kind: "says",
+        when: { en: "In the city of São Paulo", pt: "Na cidade de São Paulo" },
+        words: {
+          en: "In the city of São Paulo, the latest proof of the team’s training and, in a small company, the certificate of whoever is in charge, forever.",
+          pt: "Na capital paulista, o último comprovante da equipe e, em empresa pequena, o certificado do responsável, para sempre.",
+        },
+      },
+      {
+        fields: ["personName", "content", "hours"],
+        for: { places: [SAO_PAULO] },
+        from: [state("art. 19")],
         kind: "says",
       },
       {
@@ -250,8 +264,8 @@ export const brFood: Requirement = {
       city("15.37 e 15.38"),
     ],
     words: {
-      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare or serve food. Food factories and a hospital’s milk room follow other rules. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
-      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam ou servem comida. Indústria de alimentos e lactário de hospital seguem outras regras. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
+      en: "Restaurants, cafés, bakeries, canteens, caterers and other places that prepare, store, carry, deliver or serve food that’s ready to eat. Food factories, milk banks and a hospital’s milk and tube-feeding rooms follow other rules. States and cities can ask for more: we read São Paulo’s, the state’s and the capital’s.",
+      pt: "Restaurantes, lanchonetes, padarias, cantinas, bufês e outros lugares que preparam, guardam, transportam, entregam ou servem comida pronta. Indústria de alimentos, banco de leite, lactário e terapia enteral seguem outras regras. Estados e cidades podem pedir mais: lemos as regras de São Paulo, do estado e da capital.",
     },
   },
   work: ["food", "restaurantOrBar"],

@@ -13,7 +13,6 @@ import { type FullRead } from "./full-read";
 
 export const YORK = "us-harassment-new-york";
 const RECEIPT = { askId: "receipt", isDone: true };
-export const SHOPS = "us-shop-violence-new-york";
 
 export async function takeUpLaw(world: TeamsWorld, cardId = YORK): Promise<string> {
   await writeOurTrainings(YORK, cardId);

@@ -41,6 +41,8 @@ export const SAFETY_REGULATIONS: OfficialText = {
     "regulation 13(3)(c)": "take place during working hours",
     "regulation 14":
       "Every employee shall use any machinery, equipment, dangerous substance, transport equipment, means of production or safety device provided to him by his employer in accordance both with any training in the use of the equipment concerned which has been received by him and the instructions respecting that use",
+    "regulation 2(1)":
+      "These Regulations shall not apply to or in relation to the master or crew of a ship, or to the employer of such persons, in respect of the normal ship-board activities of a ship’s crew",
     "regulation 3(6)":
       "Where the employer employs five or more employees, he shall record— (a) the significant findings of the assessment",
   },

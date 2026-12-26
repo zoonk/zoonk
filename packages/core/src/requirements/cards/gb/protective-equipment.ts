@@ -66,11 +66,12 @@ export const gbProtectiveEquipment: LawWithoutCourse = describeLaw({
   who: {
     from: [
       ...regulation("9(1)"),
+      { article: "3(3)", text: PROTECTIVE_EQUIPMENT.id },
       { article: "Duties unchanged but extended", text: HSE_PROTECTIVE_EQUIPMENT.id },
       { article: "General duties of limb (b) workers", text: HSE_PROTECTIVE_EQUIPMENT.id },
     ],
     words: {
-      en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection. In England, Scotland and Wales, casual workers have to get it and learn it too, not only employees.",
+      en: "Every company where the work calls for gloves, goggles, a helmet, a mask or other protection. In England, Scotland and Wales that covers casual workers who have to do the work themselves. Protection from chemicals, noise and asbestos has rules of its own.",
     },
   },
   work: ["protectiveEquipment"],

@@ -43,7 +43,7 @@ const shared = {
 const CHANGES = {
   from: general("regulation 13(2)(b)"),
   kind: "says" as const,
-  words: { en: "Their job, the equipment or the way of working changes" },
+  words: { en: "A new role, place, tool or way of working brings them new or bigger risks" },
 };
 
 export const gbLifting: LawWithoutCourse = describeLaw({
@@ -67,7 +67,9 @@ export const gbLifting: LawWithoutCourse = describeLaw({
       from: [careHomes("3.23")],
       id: "people",
       who: { en: "Somebody who knows how to move people, with your own equipment" },
-      words: { en: "Moving a person: the hoist and its sling, and doing it as a pair" },
+      words: {
+        en: "Moving a person the way their own plan says, with the hoist and sling you use",
+      },
     },
     {
       by: "company",
@@ -104,7 +106,7 @@ export const gbLifting: LawWithoutCourse = describeLaw({
       from: [...general("regulation 13"), training],
       id: "moves-things",
       starts: [CHANGES],
-      who: { en: "Whoever moves heavy things by hand" },
+      who: { en: "Whoever lifts, pushes, pulls or carries what could hurt them" },
     },
     {
       ...shared,
@@ -140,12 +142,12 @@ export const gbLifting: LawWithoutCourse = describeLaw({
   who: {
     from: [
       ...general("regulation 13"),
-      { article: "4(3)(c)", text: HANDLING.id },
+      { article: "2(1)", text: HANDLING.id },
       { article: "Overview", text: HSE_HANDLING.id },
       careHomes("3.22"),
     ],
     words: {
-      en: "Every company where somebody moves heavy things, or people, by hand. The order to train is in the general safety law. The rules on lifting only ask you to look at what each person knows and was taught, and what the training holds is the safety agency’s guidance.",
+      en: "Every company where somebody could get hurt by lifting, pushing, pulling or carrying things, or people. A light load can do it too. The order to train is in the general safety law, and what the training holds is the safety agency’s guidance.",
     },
   },
   work: ["careForPeople", "lifting"],

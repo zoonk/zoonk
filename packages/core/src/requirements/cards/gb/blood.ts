@@ -1,6 +1,6 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { silent } from "../unsaid";
+import { NOT_READ, silent } from "../unsaid";
 import { inBoth } from "./in-both";
 import { UNITED_KINGDOM } from "./places";
 import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
@@ -28,19 +28,21 @@ export const gbBlood: LawWithoutCourse = describeLaw({
       id: "needles",
       who: { en: "Somebody who knows the needles and sharps you use" },
       words: {
-        en: "Using and throwing away needles and sharps safely, the safer kinds, and what to do if one pricks you",
+        en: "Using and throwing away needles and sharps safely, the safer kinds, and what happens if one injures somebody",
       },
     },
     {
       by: "company",
       for: { groups: ["sharps-users"] },
-      from: sharps("7(1)(a)"),
+      from: sharps("7(1)"),
       id: "record-injuries",
-      todo: { en: "Write down each injury with a needle" },
-      words: { en: "A record of each injury with a needle, and a look at why it happened" },
+      todo: { en: "Write down each injury with a sharp" },
+      words: {
+        en: "A record of each injury with a needle, a scalpel or another sharp, why it happened, and what you changed",
+      },
     },
   ],
-  asksMore: silent(...READ),
+  asksMore: NOT_READ,
   before: [
     {
       from: coshh("12(2)"),
@@ -61,7 +63,7 @@ export const gbBlood: LawWithoutCourse = describeLaw({
         {
           from: coshh("12(3)(a)"),
           kind: "says",
-          words: { en: "The work or how it’s done changes" },
+          words: { en: "The work or how it’s done changes a lot" },
         },
       ],
       who: { en: "Whoever could touch blood or body fluids" },
@@ -88,11 +90,11 @@ export const gbBlood: LawWithoutCourse = describeLaw({
   who: {
     from: [
       ...coshh("12(1)"),
-      ...sharps("2"),
+      ...sharps("2", "3(1)"),
       { article: "Residential care homes", text: HSE_SHARPS.id },
     ],
     words: {
-      en: "Every company where somebody could catch something from blood or body fluids at work. Health care has rules of its own on needles too, and so does a care home whose main purpose is health care, such as nursing. One that only gives residential care doesn’t.",
+      en: "Every company where somebody could catch something from blood or body fluids at work. Health care, whoever works there under contract, and nursing homes have rules of their own on needles too. A home that only gives residential care doesn’t.",
     },
   },
   work: ["bloodOrGerms", "healthCare"],

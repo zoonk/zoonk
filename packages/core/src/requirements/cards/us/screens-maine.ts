@@ -19,7 +19,6 @@ export const usScreensMaine: LawWithoutCourse = describeLaw({
       by: "person",
       from: [{ article: "(1)", text: ME_SCREENS.id }],
       id: "aloud",
-      when: { en: "From 5 screens in one place", es: "Desde 5 pantallas en un lugar" },
       who: { en: "Somebody at the company", es: "Alguien de la empresa" },
       words: {
         en: "Somebody explaining it aloud, unless you have fewer than 5 screens in one place",

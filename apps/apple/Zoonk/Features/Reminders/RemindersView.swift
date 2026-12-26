@@ -69,10 +69,7 @@ struct RemindersView: View {
                 }),
               title: Text(
                 "News and offers", tableName: "Reminders",
-                comment:
-                  "A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it."
-              ),
-              description: reminder.emailAddress.map { Text(verbatim: $0) })
+                comment: "A switch on the Reminders page: Zoonk's newsletter, sent by email."))
           }
         }
       }

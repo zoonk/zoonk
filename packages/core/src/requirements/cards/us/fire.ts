@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
-import { OSHA_EMERGENCY, OSHA_EXTINGUISHERS, OSHA_PROCESS } from "./texts/osha";
+import { OSHA_EMERGENCY, OSHA_EXTINGUISHERS, OSHA_PREVENTION, OSHA_PROCESS } from "./texts/osha";
 
 export const usFire: LawWithoutCourse = describeLaw({
   asks: [
@@ -51,12 +51,19 @@ export const usFire: LawWithoutCourse = describeLaw({
     {
       by: "company",
       for: { groups: ["everybody-leaves"] },
-      from: [{ article: "(b)", text: OSHA_EMERGENCY.id }],
+      from: [
+        { article: "(b)(1)", text: OSHA_EXTINGUISHERS.id },
+        { article: "(b)", text: OSHA_EMERGENCY.id },
+        { article: "(b)", text: OSHA_PREVENTION.id },
+      ],
       id: "write-plan",
-      todo: { en: "Write your emergency plan", es: "Escribir tu plan de emergencia" },
+      todo: {
+        en: "Have an emergency plan and a fire prevention plan",
+        es: "Tener un plan de emergencia y uno de prevención de incendios",
+      },
       words: {
-        en: "A written emergency plan where people can read it. With 10 people or fewer, you may just say it",
-        es: "Un plan de emergencia por escrito donde la gente pueda leerlo. Con 10 personas o menos, basta decirlo",
+        en: "A plan for emergencies and one to prevent fires, in writing. With 10 people or fewer, you may just say them",
+        es: "Un plan para emergencias y uno para prevenir incendios, por escrito. Con 10 personas o menos, basta decirlos",
       },
     },
   ],
@@ -122,7 +129,6 @@ export const usFire: LawWithoutCourse = describeLaw({
       from: [
         { article: "(b)(1)", text: OSHA_EXTINGUISHERS.id },
         { article: "(f)", text: OSHA_EMERGENCY.id },
-        { article: "(n)", text: OSHA_PROCESS.id },
       ],
       holds: [NOT_READ],
       id: "everybody-leaves",
@@ -164,7 +170,7 @@ export const usFire: LawWithoutCourse = describeLaw({
     keeps: [silent(OSHA_EXTINGUISHERS, OSHA_EMERGENCY)],
   },
   subject: "fire",
-  texts: [OSHA_EXTINGUISHERS, OSHA_EMERGENCY, OSHA_PROCESS],
+  texts: [OSHA_EXTINGUISHERS, OSHA_EMERGENCY, OSHA_PREVENTION, OSHA_PROCESS],
   who: {
     from: [
       { article: "(g)(1)", text: OSHA_EXTINGUISHERS.id },
@@ -182,8 +188,8 @@ export const usFire: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "Every company. With extinguishers for your people to use, everybody learns about them. Without them, or beside tons of dangerous chemicals, the rules want a plan that gets everybody out, and people who know it. Other federal rules may ask for that plan too, and we haven’t read them all.",
-      es: "Toda empresa. Con extintores para que los use tu personal, todos aprenden sobre ellos. Sin ellos, o junto a toneladas de químicos peligrosos, las normas piden un plan para que todos salgan, y gente que lo conozca. Otras normas federales también pueden pedir ese plan, y no las leímos todas.",
+      en: "Every company. With extinguishers for your people to use, everybody learns about them. Without them, the rule wants a written policy that everybody leaves at the alarm, and people who know the plan. Plants with large amounts of dangerous chemicals have a rule of their own.",
+      es: "Toda empresa. Con extintores para que los use tu personal, todos aprenden sobre ellos. Sin ellos, la norma pide una política por escrito de que todos salen al sonar la alarma, y gente que conozca el plan. Las plantas con grandes cantidades de químicos peligrosos tienen una regla propia.",
     },
   },
 });

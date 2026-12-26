@@ -2,9 +2,11 @@ import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
 import { ENGLAND } from "./places";
-import { EARLY_YEARS } from "./texts/care";
+import { EARLY_YEARS, SCHOOLS_FIRST_AID } from "./texts/care";
 
 const framework = (article: string) => ({ article, text: EARLY_YEARS.id });
+
+const RATIO = { article: "Early years", text: SCHOOLS_FIRST_AID.id };
 
 const shared = {
   holds: [silent(EARLY_YEARS)],
@@ -35,15 +37,23 @@ export const gbChildcare: LawWithoutCourse = describeLaw({
       from: [framework("3.32")],
       id: "lead",
       who: { en: "A course for safeguarding leads" },
-      words: { en: "The longer course for whoever leads on protecting children" },
+      words: { en: "The course for whoever leads on protecting children" },
     },
     {
       by: "person",
-      for: { groups: ["first-aiders", "newly-qualified"] },
+      for: { groups: ["first-aiders"] },
       from: [framework("3.37"), framework("annex A")],
       id: "first-aid",
       who: { en: "A first aid school" },
       words: { en: "First aid for babies and children, the full course" },
+    },
+    {
+      by: "person",
+      for: { groups: ["newly-qualified"] },
+      from: [RATIO],
+      id: "short-first-aid",
+      who: { en: "A first aid school" },
+      words: { en: "First aid for babies and children: the shorter emergency course is enough" },
     },
     {
       by: "lesson",
@@ -55,10 +65,8 @@ export const gbChildcare: LawWithoutCourse = describeLaw({
       by: "company",
       from: [framework("3.40")],
       id: "certificates",
-      todo: { en: "Show parents who knows first aid" },
-      words: {
-        en: "The first aid certificates, or a list of who has one, where parents can see them",
-      },
+      todo: { en: "Let parents see who knows first aid" },
+      words: { en: "Letting parents see the first aid certificates, or a list of who has one" },
     },
   ],
   asksMore: NOT_READ,
@@ -118,17 +126,21 @@ export const gbChildcare: LawWithoutCourse = describeLaw({
       first: [
         {
           countedFrom: "firstDay",
-          from: [framework("3.39")],
+          from: [framework("3.39"), RATIO],
           kind: "says",
           limits: [{ months: 3 }],
-          words: { en: "Until then they don’t count in the number of staff for each child." },
+          words: {
+            en: "Without it by then, they stop counting in the staff for each child, unless a disability keeps them from it.",
+          },
         },
       ],
       from: [framework("3.39")],
       holds: [{ from: [framework("3.39")], kind: "says", months: 36 }],
       id: "newly-qualified",
-      lasts: [{ from: [framework("annex A")], kind: "says", minutes: 720 }],
-      who: { en: "Whoever got a level 2 or 3 childcare qualification after 30 June 2016" },
+      lasts: [{ from: [framework("annex A")], kind: "says", minutes: 360 }],
+      who: {
+        en: "Whoever counts in the staff for each child, with a level 2 or 3 childcare qualification from 30 June 2016 or later",
+      },
     },
   ],
   id: "gb-childcare",
@@ -150,20 +162,20 @@ export const gbChildcare: LawWithoutCourse = describeLaw({
         from: [framework("3.40")],
         kind: "says",
         words: {
-          en: "The first aid certificates, or a list of who has one, where parents can see them.",
+          en: "The first aid certificates, or a list of who has one, that parents can see.",
         },
       },
     ],
   },
   subject: "childcare",
-  texts: [EARLY_YEARS],
+  texts: [EARLY_YEARS, SCHOOLS_FIRST_AID],
   who: {
     from: [framework("introduction")],
     line: [
       { words: { en: "Nurseries on the early years register, and schools with children under 5" } },
     ],
     words: {
-      en: "In England, nurseries on Ofsted’s early years register, and schools with children under 5. Childminders have their own version.",
+      en: "In England, nurseries on Ofsted’s early years register, and schools, with children up to the 31 August after they turn 5. Childminders, and staff who qualified by experience, have rules of their own.",
     },
   },
   work: ["children"],

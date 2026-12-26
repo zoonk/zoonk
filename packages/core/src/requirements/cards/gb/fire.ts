@@ -1,6 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { silent } from "../unsaid";
-import { ENGLAND_AND_WALES, UNITED_KINGDOM } from "./places";
+import { ENGLAND_AND_WALES, NORTHERN_IRELAND, UNITED_KINGDOM } from "./places";
 import {
   FIRE_ACT_SCOTLAND,
   FIRE_NORTHERN_IRELAND,
@@ -101,21 +101,28 @@ export const gbFire: Requirement = {
       ],
       kind: "says",
       words: {
-        en: "Your look at where a fire could hurt people. With 5 people or more, or a licence for the place, it’s in writing",
+        en: "Your look at where a fire could hurt people. It’s in writing with 5 employees or more, when the place needs a licence or registration, or when the fire service asks for it",
       },
     },
   ],
   check: [],
   cost: [
     {
+      for: { places: [NORTHERN_IRELAND] },
+      from: [{ article: "41", text: FIRE_ORDER_NORTHERN_IRELAND.id }],
+      kind: "says",
+      words: {
+        en: "When it puts somebody at risk of death or injury in a fire: a fine, up to 2 years in prison, or both",
+      },
+    },
+    {
       from: [
         { article: "article 32", text: FIRE_ORDER.id },
         { article: "72", text: FIRE_ACT_SCOTLAND.id },
-        { article: "41", text: FIRE_ORDER_NORTHERN_IRELAND.id },
       ],
       kind: "says",
       words: {
-        en: "When it puts somebody in danger in a fire: a fine, up to 2 years in prison, or both",
+        en: "When it puts somebody at risk of death or serious injury in a fire: a fine, up to 2 years in prison, or both",
       },
     },
   ],
@@ -133,7 +140,7 @@ export const gbFire: Requirement = {
           kind: "says",
           months: "companySets",
           words: {
-            en: "From time to time, says the law. Typically every year, says the government’s guide for small places in England. It says to hold at least one drill a year too, and that guide doesn’t find a full one essential in many small, simple places.",
+            en: "From time to time, says the law. Typically every year, say the government’s guides, with a fire drill. A small, simple place may not need a full one.",
           },
         },
         {
@@ -153,12 +160,9 @@ export const gbFire: Requirement = {
         {
           from: TRAINING,
           kind: "says",
-          words: { en: "Somebody moves to another place or gets a new role" },
-        },
-        {
-          from: TRAINING,
-          kind: "says",
-          words: { en: "New equipment, technology or ways of working bring new risks" },
+          words: {
+            en: "A new role, place, tool or way of working brings them new or bigger risks",
+          },
         },
       ],
       who: { en: "Every employee" },
@@ -221,9 +225,13 @@ export const gbFire: Requirement = {
   subject: "fire",
   texts: [...READ, GOV_FIRE, GOV_SMALL_FIRE, FIRE_ACT_SCOTLAND, FIRE_ORDER_NORTHERN_IRELAND],
   who: {
-    from: [...TRAINING, government("Fire drills and training")],
+    from: [
+      { article: "article 6(1)(c)", text: FIRE_ORDER.id },
+      ...TRAINING,
+      government("Fire drills and training"),
+    ],
     words: {
-      en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training.",
+      en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training. A ship’s crew has others.",
     },
   },
 };

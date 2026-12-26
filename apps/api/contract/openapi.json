@@ -27588,6 +27588,69 @@
         }
       }
     },
+    "/me/message-language": {
+      "put": {
+        "description": "The learner switched the app's language on this device, so their study reminders and newsletter are written in it from now on. It turns nothing on. Send it only for a switch, since another device may show the app in another language.",
+        "operationId": "setCurrentUserMessageLanguage",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Set the language of the current user's messages",
+        "tags": [
+          "Account"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageLanguage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/newsletter": {
       "get": {
         "description": "Whether the account's verified email address gets Zoonk's newsletter, including an address first given on the blog. Reading never saves anything.",
@@ -27776,7 +27839,7 @@
         }
       },
       "patch": {
-        "description": "Send only the fields the learner changed, with the app's language. A language alone changes nothing until reminders are saved once.",
+        "description": "Send only the fields the learner changed, with the app's language. A language alone changes nothing.",
         "operationId": "updateCurrentUserStudyReminder",
         "security": [
           {
@@ -37523,6 +37586,31 @@
         "additionalProperties": false,
         "description": "The sketch step and lesson run this photo answers. The UUID in the filename is the answer attemptId."
       },
+      "MessageLanguage": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "pt",
+              "fr",
+              "de",
+              "it",
+              "ja",
+              "ko",
+              "tr",
+              "pl"
+            ],
+            "description": "The language the app was switched to"
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "additionalProperties": false
+      },
       "NewsletterUpdate": {
         "type": "object",
         "properties": {
@@ -37574,7 +37662,7 @@
               "tr",
               "pl"
             ],
-            "description": "The app language reminders are written in: send the app's current one"
+            "description": "The app's current language. Reminders take it when a channel turns on or push moves to this phone; `PUT /me/message-language` saves a later switch"
           },
           "pushOn": {
             "description": "Turning it on needs a selected phone with a live registering session (PUT /me/study-reminder/phone first): 422 PHONE_REQUIRED otherwise",
@@ -37608,7 +37696,7 @@
               "tr",
               "pl"
             ],
-            "description": "The app language reminders are written in: send the app's current one"
+            "description": "The app's current language. Reminders take it when a channel turns on or push moves to this phone; `PUT /me/message-language` saves a later switch"
           }
         },
         "required": [
@@ -37639,7 +37727,7 @@
               "tr",
               "pl"
             ],
-            "description": "The app language reminders are written in: send the app's current one"
+            "description": "The app's current language. Reminders take it when a channel turns on or push moves to this phone; `PUT /me/message-language` saves a later switch"
           },
           "platform": {
             "$ref": "#/components/schemas/PushPlatform"

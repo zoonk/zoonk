@@ -144,6 +144,10 @@ export const usJobSafety: LawWithoutCourse = describeLaw({
         for: { places: [CALIFORNIA] },
         from: [{ article: "(b)(2)", text: CA_SAFETY.id }],
         kind: "says",
+        words: {
+          en: "Whoever leaves before a year may take it with them",
+          es: "Quien se va antes de un año puede llevárselo",
+        },
         years: 1,
       },
       silent(WA_SAFETY),

@@ -1,8 +1,14 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { NOT_READ, silent } from "../unsaid";
+import { NOT_READ } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
-import { SECURITY_ACT, SECURITY_APPLY, SECURITY_LICENCES, SECURITY_TRAINING } from "./texts/guards";
+import {
+  SECURITY_ACT,
+  SECURITY_APPLY,
+  SECURITY_LICENCES,
+  SECURITY_RENEWAL,
+  SECURITY_TRAINING,
+} from "./texts/guards";
 
 const licences = (article: string) => ({ article, text: SECURITY_LICENCES.id });
 const training = (article: string) => ({ article, text: SECURITY_TRAINING.id });
@@ -27,9 +33,11 @@ export const gbGuards: LawWithoutCourse = describeLaw({
   asksMore: NOT_READ,
   before: [
     {
-      from: [training("First aid")],
+      from: [training("First aid"), { article: "First aid", text: SECURITY_RENEWAL.id }],
       kind: "says",
-      words: { en: "A first aid qualification, good for at least another 12 months" },
+      words: {
+        en: "Emergency first aid at work, or the same elsewhere, good for at least another 12 months",
+      },
     },
   ],
   cost: [
@@ -41,17 +49,8 @@ export const gbGuards: LawWithoutCourse = describeLaw({
   ],
   groups: [
     {
-      again: [
-        {
-          from: [
-            training("Renewing"),
-            { article: "How long a licence lasts", text: SECURITY_APPLY.id },
-          ],
-          kind: "says",
-          months: 36,
-          words: { en: "A refresher qualification, to renew the licence every 3 years." },
-        },
-      ],
+      /** It counts from the licence, never from a course, which only `starts` can say. */
+      again: [NOT_READ],
       first: [
         {
           countedFrom: "newRole",
@@ -65,18 +64,26 @@ export const gbGuards: LawWithoutCourse = describeLaw({
         licences("When you need an SIA licence"),
         licences("If you will be working ‘in-house’"),
       ],
-      holds: [
-        {
-          from: [{ article: "How long a licence lasts", text: SECURITY_APPLY.id }],
-          kind: "says",
-          months: 36,
-          words: { en: "The licence, 3 years." },
-        },
-      ],
+      holds: [NOT_READ],
       id: "guards",
       lasts: [NOT_READ],
-      starts: [silent(SECURITY_TRAINING)],
-      who: { en: "Guards who work for other companies, and door staff where alcohol is sold" },
+
+      starts: [
+        {
+          from: [
+            training("Renewing"),
+            { article: "How long a licence lasts", text: SECURITY_APPLY.id },
+          ],
+          kind: "says",
+          words: { en: "Their licence is about to run out, 3 years after it started: a refresher" },
+        },
+        {
+          from: [training("Out of date")],
+          kind: "says",
+          words: { en: "It ran out more than 3 years ago: the whole qualification again" },
+        },
+      ],
+      who: { en: "Guards who work for other companies, and door staff" },
     },
   ],
   id: "gb-guards",
@@ -86,11 +93,15 @@ export const gbGuards: LawWithoutCourse = describeLaw({
   places: UNITED_KINGDOM,
   proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "guarding",
-  texts: [SECURITY_LICENCES, SECURITY_TRAINING, SECURITY_APPLY, SECURITY_ACT],
+  texts: [SECURITY_LICENCES, SECURITY_TRAINING, SECURITY_RENEWAL, SECURITY_APPLY, SECURITY_ACT],
   who: {
-    from: [licences("When you need an SIA licence"), licences("If you will be working ‘in-house’")],
+    from: [
+      licences("When you need an SIA licence"),
+      licences("If you will be working ‘in-house’"),
+      licences("Door supervision"),
+    ],
     words: {
-      en: "Companies that guard other companies’ places, and places that sell alcohol and have door staff. A guard you employ yourself, for your own place, usually needs no licence.",
+      en: "Companies that guard other companies’ places, and places with door staff where people drink or watch a show, such as a pub or a cinema. A guard you employ yourself anywhere else, in a shop for example, usually needs no licence.",
     },
   },
   work: ["guards", "nightlife"],

@@ -4,19 +4,11 @@ import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "
 import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
 import { WA_FOOD } from "./texts/washington";
-import { IL_FOOD, OR_FOOD } from "./texts/west-and-midwest";
+import { IL_FOOD, IL_FOOD_ANSWERS, OR_FOOD } from "./texts/west-and-midwest";
 
 export const foodHandlerGroups: LawGroup[] = [
   {
-    again: [
-      {
-        for: { places: [ILLINOIS] },
-        from: [{ article: "Training for food handlers", text: IL_FOOD.id }],
-        kind: "says",
-        months: 36,
-      },
-      NOT_READ,
-    ],
+    again: [NOT_READ],
     first: [
       {
         countedFrom: "firstDay",
@@ -72,10 +64,11 @@ export const foodHandlerGroups: LawGroup[] = [
         },
       },
       {
-        for: { places: [CALIFORNIA, FLORIDA, OREGON] },
+        for: { places: [CALIFORNIA, FLORIDA, ILLINOIS, OREGON] },
         from: [
           { article: "(a)(2)", text: CA_FOOD.id },
           { article: "(5)", text: FL_FOOD.id },
+          { article: "How long is the certificate valid?", text: IL_FOOD_ANSWERS.id },
           { article: "Food handler card", text: OR_FOOD.id },
         ],
         kind: "says",
@@ -90,8 +83,8 @@ export const foodHandlerGroups: LawGroup[] = [
     ],
     starts: [NOT_READ],
     who: {
-      en: "Whoever makes, serves, displays or stores food",
-      es: "Quien prepara, sirve, exhibe o guarda comida",
+      en: "Whoever makes, serves or stores food, but the certified manager",
+      es: "Quien prepara, sirve o guarda comida, menos el gerente certificado",
     },
   },
   {

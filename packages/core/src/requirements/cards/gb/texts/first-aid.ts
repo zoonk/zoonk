@@ -37,6 +37,8 @@ export const HSE_FIRST_AID_PROVIDERS: OfficialText = {
   articles: {
     "3": "Where your first-aid needs assessment indicates that trained first-aiders are required, the level of training undertaken should be as identified in the assessment. Typically, this will be either first aid at work (FAW) training or emergency first aid at work (EFAW) training.",
     "5": "When selecting a training provider you should check: … the qualifications expected of trainers and assessors",
+    Checklist:
+      "For FAW, does the syllabus include the topics listed in Appendix 1 and does the course include at least 18 training and assessment contact hours, over three days? … For EFAW, does the syllabus include the topics listed in Appendix 2 and does the course last at least six training and assessment contact hours, over one day?",
   },
   id: "hse-first-aid-providers",
   name: "HSE on choosing a first aid school",
@@ -62,7 +64,7 @@ export const FIRST_AID_NORTHERN_IRELAND: OfficialText = {
 export const HSENI_FIRST_AID: OfficialText = {
   articles: {
     "What is a first-aider?":
-      "A first-aider is someone who has done training appropriate to the level identified in the needs assessment. … To help keep their basic skills up to date, it is strongly recommended that your first-aiders undertake annual refresher training.",
+      "A first-aider is someone who has done training appropriate to the level identified in the needs assessment. This may be: first aid at work (FAW); or emergency first aid at work (EFAW); or some other first-aid training appropriate to the particular circumstances of your workplace To help keep their basic skills up to date, it is strongly recommended that your first-aiders undertake annual refresher training.",
     "What is an appointed person?":
       "Where your assessment of first-aid needs identifies that a trained first-aider is not required in your workplace, you should appoint someone to take charge of first-aid arrangements. … An appointed person does not need first-aid training.",
   },

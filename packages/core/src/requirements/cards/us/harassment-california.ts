@@ -75,7 +75,10 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
       ...shared,
       id: "everybody",
       isEveryone: true,
-      who: { en: "Everybody", es: "Todo el personal" },
+      who: {
+        en: "Everybody you employ in California",
+        es: "Toda persona que empleas en California",
+      },
     },
     {
       ...shared,
@@ -153,6 +156,7 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
   who: {
     from: [
       source("(h)(1)"),
+      source("(m)"),
       {
         article: "independent contractors, volunteers, and unpaid interns",
         text: CA_HARASSMENT_ANSWERS.id,
@@ -167,8 +171,8 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "Every company with 5 people or more, counting the contractors it regularly works with, volunteers and unpaid interns.",
-      es: "Toda empresa con 5 personas o más, contando a los contratistas con los que trabaja de forma regular, voluntarios y practicantes sin sueldo.",
+      en: "Every company with 5 people or more. Contractors, volunteers and unpaid interns count, and don’t have to take it. Whoever took it elsewhere in the last 2 years only signs for your policy, and repeats 2 years after that day.",
+      es: "Toda empresa con 5 personas o más. Contratistas, voluntarios y practicantes sin sueldo cuentan, y no tienen que tomarla. Quien la tomó en otro lugar en los últimos 2 años solo firma que recibió tu política, y la repite 2 años después de aquel día.",
     },
   },
 });

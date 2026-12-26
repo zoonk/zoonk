@@ -9,15 +9,15 @@ import {
 
 const privacy = (article: string) => ({ article, text: HIPAA_PRIVACY.id });
 const security = (article: string) => ({ article, text: HIPAA_SECURITY.id });
+const definitions = (article: string) => ({ article, text: HIPAA_DEFINITIONS.id });
 const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
-
-const healthCare = { schedules: ["care"] };
+const covered = { groups: ["everybody"] };
 
 export const usHealthPrivacy: Requirement = {
   asks: [
     {
       by: "lesson",
-      for: healthCare,
+      for: covered,
       from: [privacy("164.530(b)(1)"), privacy("164.502(a)")],
       id: "what-is-protected",
       words: {
@@ -27,7 +27,7 @@ export const usHealthPrivacy: Requirement = {
     },
     {
       by: "lesson",
-      for: healthCare,
+      for: covered,
       from: [privacy("164.502(b)")],
       id: "only-what-is-needed",
       words: {
@@ -37,7 +37,7 @@ export const usHealthPrivacy: Requirement = {
     },
     {
       by: "lesson",
-      for: healthCare,
+      for: covered,
       from: [privacy("164.524"), privacy("164.526"), privacy("164.530(d)")],
       id: "patient-rights",
       words: {
@@ -47,7 +47,7 @@ export const usHealthPrivacy: Requirement = {
     },
     {
       by: "lesson",
-      for: healthCare,
+      for: covered,
       from: [privacy("164.530(c)")],
       id: "everyday-care",
       words: {
@@ -75,7 +75,7 @@ export const usHealthPrivacy: Requirement = {
     },
     {
       by: "company",
-      for: healthCare,
+      for: covered,
       from: [privacy("164.530(a)"), privacy("164.530(i)")],
       id: "privacy-policies",
       keptAs: "part",
@@ -87,7 +87,7 @@ export const usHealthPrivacy: Requirement = {
     },
     {
       by: "company",
-      for: healthCare,
+      for: covered,
       from: [privacy("164.530(e)")],
       id: "sanctions",
       todo: {
@@ -101,7 +101,7 @@ export const usHealthPrivacy: Requirement = {
     },
     {
       by: "company",
-      for: healthCare,
+      for: covered,
       from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
       id: "faster-access",
       since: "2027-07-19",
@@ -120,7 +120,7 @@ export const usHealthPrivacy: Requirement = {
   before: [{ kind: "notRead" }],
   changes: [
     {
-      for: healthCare,
+      for: covered,
       from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
       inLessons: false,
       means: {
@@ -142,7 +142,6 @@ export const usHealthPrivacy: Requirement = {
       first: [
         {
           countedFrom: "firstDay",
-          for: healthCare,
           from: [privacy("164.530(b)(2)(i)(B)")],
           kind: "says",
           limits: [],
@@ -151,12 +150,10 @@ export const usHealthPrivacy: Requirement = {
             es: "Poco después de entrar. La norma no define un número de días.",
           },
         },
-        { kind: "silent", read: [HIPAA_SECURITY.id] },
       ],
       from: [
         privacy("164.530(b)(1)"),
-        security("164.308(a)(5)(i)"),
-        { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
+        definitions("covered entity, business associate and workforce"),
       ],
       holds: [{ kind: "notRead" }],
       id: "everybody",
@@ -164,7 +161,6 @@ export const usHealthPrivacy: Requirement = {
       lasts: [{ kind: "silent", read: [HIPAA_PRIVACY.id] }],
       starts: [
         {
-          for: healthCare,
           from: [privacy("164.530(b)(2)(i)(C)")],
           kind: "says",
           words: {
@@ -172,11 +168,26 @@ export const usHealthPrivacy: Requirement = {
             es: "Tus reglas de privacidad cambian y eso afecta el trabajo de la persona",
           },
         },
-        { kind: "notRead" },
       ],
       who: {
-        en: "Everybody on the team, volunteers and trainees too",
-        es: "Todo el equipo, también voluntarios y personas en formación",
+        en: "Everybody in health care or at a health insurer, volunteers and trainees too",
+        es: "Todo el equipo de quien atiende o asegura la salud, también voluntarios y personas en formación",
+      },
+    },
+    {
+      again: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
+      first: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
+      from: [
+        security("164.308(a)(5)(i)"),
+        definitions("covered entity, business associate and workforce"),
+      ],
+      holds: [{ kind: "notRead" }],
+      id: "records",
+      lasts: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
+      starts: [{ kind: "notRead" }],
+      who: {
+        en: "Everybody at a company that handles health records for them",
+        es: "Todo el equipo de una empresa que maneja expedientes de salud por encargo de ellos",
       },
     },
   ],
@@ -243,9 +254,13 @@ export const usHealthPrivacy: Requirement = {
     keepFor: [
       {
         after: "training",
-        for: healthCare,
+        for: covered,
         from: [privacy("164.530(b)(2)(ii) and (j)(2)")],
         kind: "says",
+        words: {
+          en: "From the day it was made or last in use, the later one",
+          es: "Desde que se hizo o se usó por última vez, lo que sea posterior",
+        },
         years: 6,
       },
       { kind: "silent", read: [HIPAA_PRIVACY.id] },
@@ -262,37 +277,14 @@ export const usHealthPrivacy: Requirement = {
       },
     ],
   },
-  schedules: [
-    {
-      from: [
-        { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
-        { article: "transaction", text: HIPAA_DEFINITIONS.id },
-      ],
-      id: "care",
-      words: {
-        en: "Health care or a health plan, dealing with insurers by computer",
-        es: "Servicio o seguro de salud que trata con aseguradoras por computadora",
-      },
-    },
-    {
-      from: [
-        { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
-      ],
-      id: "records",
-      words: {
-        en: "Only handling health records for one of those",
-        es: "Solo maneja expedientes para uno de esos",
-      },
-    },
-  ],
   subject: "healthPrivacy",
   texts: [HIPAA_PRIVACY, HIPAA_SECURITY, HIPAA_BREACH, HIPAA_DEFINITIONS, HIPAA_ACCESS_2026],
   who: {
     from: [
       privacy("164.530(b)(1)"),
       security("164.308(a)(5)(i)"),
-      { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
-      { article: "transaction", text: HIPAA_DEFINITIONS.id },
+      definitions("covered entity, business associate and workforce"),
+      definitions("transaction"),
     ],
     line: [
       {
@@ -303,8 +295,8 @@ export const usHealthPrivacy: Requirement = {
       },
     ],
     words: {
-      en: "Clinics, dentists, pharmacies and others that bill health plans by computer, or ask them by computer whether a patient is covered or something is approved, and the health plans. Companies that handle health records for them have to give the security part.",
-      es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud por computadora, o les preguntan por computadora si cubren a un paciente o aprueban algo, y los seguros de salud. Las empresas que manejan expedientes por encargo de ellos tienen que dar la parte de seguridad.",
+      en: "Clinics, dentists, pharmacies and others that bill health insurers or ask them for anything by computer, and the insurers. Companies that handle health records for them give the security part.",
+      es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud o les piden algo por computadora, y los seguros. Las empresas que manejan expedientes por encargo de ellos dan la parte de seguridad.",
     },
   },
   work: ["healthCare"],

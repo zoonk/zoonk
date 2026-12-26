@@ -14,6 +14,7 @@ export const FIRE_ORDER: OfficialText = {
     "article 21(2)(e)": "take place during working hours",
     "article 32":
       "fail to comply with any requirement or prohibition imposed by articles 8 to … where that failure places one or more relevant persons at risk of death or serious injury in case of fire … on conviction on indictment, to a fine, or to imprisonment for a term not exceeding two years, or to both.",
+    "article 6(1)(c)": "a ship, in respect of the normal ship-board activities of a ship's crew",
     "article 9(6)": "make a record of the assessment or review",
   },
   id: "fire-order",
@@ -36,7 +37,7 @@ export const FIRE_SCOTLAND: OfficialText = {
       "must ensure that his or her employees are provided with adequate fire safety training– (a) at the time when they are first employed; and (b) on their being exposed to new or increased risks … include sufficient instruction and training on the appropriate precautions and actions to be taken by the employee … be repeated periodically when appropriate",
     "regulation 20(2)(e)": "take place during working hours",
     "regulation 8":
-      "must record the information specified in regulation 9 where– (a) he or she employs five or more employees; or (b) a licence or registration under an enactment is required in relation to the relevant premises",
+      "must record the information specified in regulation 9 where– (a) he or she employs five or more employees; or (b) a licence or registration under an enactment is required in relation to the relevant premises; or (c) an alterations notice requiring this",
   },
   id: "fire-scotland",
   name: "Fire Safety (Scotland) Regulations 2006",
@@ -70,7 +71,7 @@ export const FIRE_NORTHERN_IRELAND: OfficialText = {
       "shall ensure that his employees are provided with adequate fire safety training— (a) at the time when they are first employed; and (b) on their being exposed to new or increased risks … include sufficient instruction and training on the appropriate precautions and actions to be taken by the employee … be repeated periodically when appropriate",
     "regulation 20(2)(e)": "take place during working hours",
     "regulation 8":
-      "shall record the information specified in regulation 9 where— (a) he employs five or more employees; or (b) a licence or registration under a statutory provision is required in relation to the relevant premises",
+      "shall record the information specified in regulation 9 where— (a) he employs five or more employees; or (b) a licence or registration under a statutory provision is required in relation to the relevant premises; or (c) an alterations notice requiring this",
   },
   id: "fire-northern-ireland",
   name: "Fire Safety Regulations (Northern Ireland) 2010",

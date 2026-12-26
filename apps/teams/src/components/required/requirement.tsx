@@ -269,8 +269,11 @@ function Schedule({ card: { schedules }, company, required, runs }: OfLaw) {
   );
 }
 
-function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesson[] | null }) {
-  const { card, company, required, runs } = given;
+function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesson[] | null }) {
+  const { company, required, runs } = ofLaw;
+  // Once they said which one is theirs, its lines are the only ones here, and its name on each would say nothing.
+  const card = { ...ofLaw.card, ...(required.lawSchedule && { schedules: undefined }) };
+  const given = { ...ofLaw, card };
   const { duties, id, isGiven, isReady, notForHere, part, rules, today } = required;
 
   return (
@@ -288,7 +291,7 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
         {notForHere && !notForHere.right?.trainingId && (
           <NotForHere company={company} notForHere={notForHere} />
         )}
-        <Schedule {...given} />
+        <Schedule {...ofLaw} />
         {!isReady && <CompanyPart {...given} />}
         <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}

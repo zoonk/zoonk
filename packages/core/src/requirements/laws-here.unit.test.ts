@@ -92,7 +92,7 @@ describe(readWhoLine, () => {
 
     expect(line("MD")).toContain("4 rooms");
     expect(line("TX")).toContain("11 rooms");
-    expect(line("MN")).toBe("Everybody who works there");
+    expect(line("MN")).toBe("Everybody you employ there");
   });
 });
 

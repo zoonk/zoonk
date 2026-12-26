@@ -24,7 +24,7 @@ const shared = {
       kind: "says",
       months: 24,
     },
-    { kind: "silent", read: [CT_HARASSMENT_FAQ.id] },
+    { kind: "silent", read: [ME_807.id] },
   ],
   first: [
     {
@@ -45,7 +45,7 @@ const shared = {
   holds: [{ kind: "notRead" }],
   lasts: [
     { for: { places: [CONNECTICUT] }, from: [WHO_IN_CONNECTICUT], kind: "says", minutes: 2 * HOUR },
-    { kind: "silent", read: [CT_HARASSMENT_FAQ.id] },
+    { kind: "silent", read: [DE_711A.id, ME_807.id] },
   ],
   starts: [{ kind: "notRead" }],
 } satisfies Partial<LawGroup>;
@@ -69,10 +69,12 @@ export const harassmentGroups: LawGroup[] = [
       },
       {
         countedFrom: "newRole",
-        from: [delaware("(g)(4)(a)"), maine("(3)")],
+        for: { places: [DELAWARE] },
+        from: [delaware("(g)(4)(a)")],
         kind: "says",
         limits: [{ months: 12 }],
       },
+      { countedFrom: "firstDay", from: [maine("(3)")], kind: "says", limits: [{ months: 12 }] },
     ],
     id: "managers",
     leads: true,

@@ -31,9 +31,11 @@ export const gbEqualityNorthernIreland: LawWithoutCourse = describeLaw({
   before: [NOT_READ],
   cost: [
     {
-      from: [sex("42(1)")],
+      from: [sex("42(1)"), sex("42(3)")],
       kind: "says",
-      words: { en: "The company answers for what its people do at work, even when it didn’t know" },
+      words: {
+        en: "The company answers for what its people do at work, even when it didn’t know, unless it did what it reasonably could to prevent it",
+      },
     },
   ],
   groups: [
@@ -60,7 +62,7 @@ export const gbEqualityNorthernIreland: LawWithoutCourse = describeLaw({
   who: {
     from: [sex("42(1)"), sex("42(3)"), RELIGION],
     words: {
-      en: "Every employer in Northern Ireland, whose laws on equality are its own. We read the ones on sex, religion and politics: a company answers for its people unless it did what it reasonably could to prevent it, and training is one way to show that. There are others, on race, disability, age and sexual orientation, which we haven’t read.",
+      en: "Every employer in Northern Ireland, whose laws on equality are its own. We read the ones on sex, religion and politics, where training is one way to show you did what you could. There are others, on race, disability, age and sexual orientation, which we haven’t read.",
     },
   },
 });

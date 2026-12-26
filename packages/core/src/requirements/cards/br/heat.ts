@@ -14,8 +14,8 @@ export const brHeat: LawWithoutCourse = describeLaw({
       from: [heat("3.1.1, a a c")],
       id: "signs",
       words: {
-        en: "What makes heat dangerous, the signs that somebody is ill from it, and who to tell",
-        pt: "O que deixa o calor perigoso, os sinais de que alguém passou mal e a quem avisar",
+        en: "What makes heat dangerous, the signs that somebody is ill from it, how it’s treated and who to tell",
+        pt: "O que deixa o calor perigoso, os sinais de que alguém passou mal, como tratar e a quem avisar",
       },
     },
     {
@@ -43,12 +43,22 @@ export const brHeat: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      from: [heat("4.1.1")],
+      from: [heat("4.1.1"), heat("4.2.2")],
       id: "water",
       todo: { en: "Have cool water at hand", pt: "Ter água fresca à mão" },
       words: {
-        en: "Cool drinking water, or the heaviest work at cooler times, when it’s hotter than the rule’s table",
-        pt: "Água fresca para beber, ou o trabalho mais pesado nas horas mais frescas, quando o calor passa da tabela da norma",
+        en: "Above the rule’s action level: cool water and a push to drink it, or the heaviest work at cooler times. Above its limit, the work has to change too",
+        pt: "Acima do nível de ação da norma: água fresca e incentivo para beber, ou o trabalho mais pesado nas horas mais frescas. Acima do limite, é preciso mudar também o trabalho",
+      },
+    },
+    {
+      by: "company",
+      from: [heat("4.1.2")],
+      id: "clothes",
+      todo: { en: "Give clothes made for the heat", pt: "Dar roupa própria para o calor" },
+      words: {
+        en: "By an oven or indoors, above that same level: work clothes that fit the heat",
+        pt: "Perto do forno ou em lugar fechado, acima desse mesmo nível: roupa de trabalho adequada ao calor",
       },
     },
   ],
@@ -61,10 +71,10 @@ export const brHeat: LawWithoutCourse = describeLaw({
         {
           from: [heat("3.1.2")],
           kind: "says",
-          months: "companySets",
+          months: 12,
           words: {
-            en: "Every year, when your own plan against risks (PGR) says this training is needed.",
-            pt: "Todo ano, quando o seu programa de riscos (PGR) diz que esse treinamento é preciso.",
+            en: "Only when your own prevention measures call for it. If not, the guidance is enough.",
+            pt: "Só quando as suas medidas de prevenção pedem. Se não pedem, basta a orientação.",
           },
         },
       ],
@@ -85,7 +95,20 @@ export const brHeat: LawWithoutCourse = describeLaw({
   name: { en: "NR-9: Working in the heat", pt: "NR-9: Trabalho no calor" },
   online: [silent(NR_9)],
   places: [{ country: "BR" }],
-  proof: { keepFor: [silent(NR_9)], keeps: [silent(NR_9)] },
+  proof: {
+    keepFor: [silent(NR_9, NR_1)],
+    keeps: [
+      {
+        fields: [],
+        from: [{ article: "1.7.1.1", text: NR_1.id }],
+        kind: "says",
+        words: {
+          en: "For the yearly training, its certificate.",
+          pt: "Do treinamento anual, o certificado.",
+        },
+      },
+    ],
+  },
   subject: "heat",
   texts: [NR_9, NR_1, ...NR_COST_TEXTS],
   who: {

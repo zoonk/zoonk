@@ -58,8 +58,8 @@ export const brPreventiveHealth: Requirement = {
       ],
       id: "paid-days",
       words: {
-        en: "Up to 3 paid days every 12 months for preventive cancer tests, with proof",
-        pt: "Até 3 dias pagos a cada 12 meses para exames preventivos de câncer, com comprovante",
+        en: "Up to 3 paid days every 12 months for preventive HPV and cancer tests, with proof",
+        pt: "Até 3 dias pagos a cada 12 meses para exames preventivos de HPV e de câncer, com comprovante",
       },
     },
     {

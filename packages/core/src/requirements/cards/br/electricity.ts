@@ -2,11 +2,12 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { silent } from "../unsaid";
 import {
-  NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
+  NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_10, NR_10_NEXT, ORDINANCE_737 } from "./texts/risky-work";
@@ -30,18 +31,28 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       id: "course",
       who: TEACHER,
       words: {
-        en: "The basic course: the dangers of electricity and how to prevent accidents",
-        pt: "O curso básico: os riscos da eletricidade e como evitar acidentes",
+        en: "The basic course: the dangers of electricity, how to prevent accidents, firefighting and first aid",
+        pt: "O curso básico: os riscos da eletricidade, como evitar acidentes, combate a incêndio e primeiros socorros",
       },
     },
     {
       by: "person",
-      from: [source("Anexo III, 2")],
+      from: [source("Anexo III, 2"), source("10.7.1 e 10.7.2")],
       id: "power-grid",
       who: TEACHER,
       words: {
-        en: "For whoever works on the power grid or close to it (SEP): the second course, 40 hours more",
-        pt: "Para quem trabalha na rede de energia ou perto dela (SEP): o curso complementar, de mais 40 horas",
+        en: "For whoever works on live high voltage, or on or near the power grid (SEP): after passing the basic course, a second one, 40 hours more",
+        pt: "Para quem trabalha em alta tensão ligada, ou na rede de energia ou perto dela (SEP): depois de passar no básico, o curso complementar, de mais 40 horas",
+      },
+    },
+    {
+      by: "person",
+      from: [source("10.8.8.4")],
+      id: "explosive-areas",
+      who: TEACHER,
+      words: {
+        en: "Before working where the air can explode: a training on that risk",
+        pt: "Antes de trabalhar em área classificada, onde o ar pode explodir: um treinamento sobre esse risco",
       },
     },
     {
@@ -56,15 +67,15 @@ export const brElectricity: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      from: [source("10.8.4 e 10.8.8.1"), source("10.8.6")],
+      from: [source("10.8.4 e 10.8.8.1"), source("10.8.6"), source("10.8.7")],
       id: "authorization",
       todo: {
         en: "Write each person’s permission down",
         pt: "Registrar a autorização de cada pessoa",
       },
       words: {
-        en: "The company’s permission for each person, after they pass, in their employee record",
-        pt: "A autorização da empresa para cada pessoa aprovada no curso, no registro de empregado",
+        en: "The company’s permission for each qualified or trained person, after the course and the health check, in their employee record",
+        pt: "A autorização da empresa para cada pessoa qualificada ou capacitada, depois do curso e do exame de saúde, no registro de empregado",
       },
     },
     {
@@ -77,6 +88,7 @@ export const brElectricity: LawWithoutCourse = describeLaw({
         pt: "Um exame de saúde de acordo com o trabalho",
       },
     },
+    NR_PAID_TIME,
   ],
   asksMore: { kind: "notRead" },
   before: [NR_TECHNICAL_LEAD_FIRST],
@@ -139,16 +151,16 @@ export const brElectricity: LawWithoutCourse = describeLaw({
           from: [source("10.8.8.2, b")],
           kind: "says",
           words: {
-            en: "When somebody comes back after more than 3 months away",
-            pt: "Quando alguém volta depois de mais de 3 meses fora",
+            en: "When somebody goes more than 3 months away, or without doing this work",
+            pt: "Quando alguém passa mais de 3 meses fora ou sem fazer esse trabalho",
           },
         },
         {
           from: [source("10.8.8.2, c")],
           kind: "says",
           words: {
-            en: "When the installation or the way of working changes a lot",
-            pt: "Quando a instalação ou o jeito de trabalhar muda bastante",
+            en: "When the installation changes in an important way, or the way of working is replaced",
+            pt: "Quando a instalação muda de forma importante, ou se troca o jeito de trabalhar",
           },
         },
         ...NR_TRAINING_STARTS.slice(1, 2),
@@ -174,14 +186,14 @@ export const brElectricity: LawWithoutCourse = describeLaw({
     },
   ],
   places: [{ country: "BR" }],
-  proof: { keepFor: [silent(NR_10, NR_1)], keeps: [NR_CERTIFICATE] },
+  proof: NR_TRAINING_PROOF,
   subject: "electricity",
   texts: [NR_10, NR_1, NR_10_NEXT, ORDINANCE_737, ...NR_COST_TEXTS],
   who: {
-    from: [source("10.1.2 e 10.8.8")],
+    from: [source("10.1.2 e 10.8.8"), source("10.14.6")],
     words: {
-      en: "Every company where somebody installs, repairs or runs electrical installations, or works close to them.",
-      pt: "Toda empresa em que alguém monta, conserta ou opera instalações elétricas, ou trabalha perto delas.",
+      en: "Every company where somebody installs, repairs or runs electrical installations, or works close to them. Very low voltage is out: up to 50 volts, or 120 of direct current.",
+      pt: "Toda empresa em que alguém monta, conserta ou opera instalações elétricas, ou trabalha perto delas. A extra-baixa tensão fica de fora: até 50 volts, ou 120 em corrente contínua.",
     },
   },
   work: ["electricity"],

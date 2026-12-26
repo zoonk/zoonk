@@ -81,6 +81,8 @@ export const TX_FOOD_ANSWERS: OfficialText = {
   articles: {
     "How long is a card valid?":
       "is valid up to the expiration date listed on the card or certificate. If the card or certificate does not bare an expiration date, then the card or certificate is valid for two (2) years from date of issuance",
+    "accredited, online":
+      "A food handler education or training program approved by TXDSHS or by the American National Standards Institute (ANSI). Can a food handler program be taken on the Internet? Yes, accredited training providers may offer training on the internet.",
     "exempt from food handler training":
       "The following are exempt from food handler training requirement: Certified Food Manager Food establishment that only serves pre-packaged items Temporary Food Establishment (in DSHS jurisdiction)",
   },

@@ -41,7 +41,7 @@ export const gbElectricity: LawWithoutCourse = describeLaw({
       id: "electrical-work",
       lasts: [silent(...READ)],
       starts: [silent(...READ)],
-      who: { en: "Whoever does electrical work" },
+      who: { en: "Whoever does work that’s only safe with electrical knowledge" },
     },
   ],
   id: "gb-electricity",
@@ -55,7 +55,7 @@ export const gbElectricity: LawWithoutCourse = describeLaw({
   who: {
     from: RULE,
     words: {
-      en: "Every company where somebody does electrical work. The regulations don’t name a course: each person has to know enough not to get hurt, or be supervised.",
+      en: "Every company where somebody does work that’s only safe with electrical knowledge. The regulations don’t name a course: each person has to know enough not to get hurt, or be supervised.",
     },
   },
   work: ["electricity"],

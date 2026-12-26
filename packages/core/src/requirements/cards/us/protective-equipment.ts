@@ -58,7 +58,10 @@ export const usProtectiveEquipment: LawWithoutCourse = describeLaw({
         {
           from: [{ article: "(f)(3)(i) and (ii)", text: OSHA_EQUIPMENT.id }],
           kind: "says",
-          words: { en: "The work or the equipment changes", es: "Cambia el trabajo o el equipo" },
+          words: {
+            en: "A change makes what they learned out of date",
+            es: "Un cambio deja atrás lo que aprendieron",
+          },
         },
         {
           from: [{ article: "(f)(3)", text: OSHA_EQUIPMENT.id }],
@@ -92,8 +95,8 @@ export const usProtectiveEquipment: LawWithoutCourse = describeLaw({
           from: [{ article: "(k)(5)", text: OSHA_RESPIRATORS.id }],
           kind: "says",
           words: {
-            en: "The work or the respirator changes, or somebody doesn’t know how to use it anymore",
-            es: "Cambia el trabajo o el respirador, o alguien ya no sabe usarlo",
+            en: "A change makes what they learned out of date, or somebody doesn’t know how to use it anymore",
+            es: "Un cambio deja atrás lo que aprendieron, o alguien ya no sabe usarlo",
           },
         },
       ],

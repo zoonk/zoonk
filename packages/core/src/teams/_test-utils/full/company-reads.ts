@@ -7,9 +7,10 @@ import { payloadSchema } from "../../proposals/proposal-contract";
 import { changeLawSchedule } from "../../required/add-law";
 import { tickDuty } from "../../required/tick-duty";
 import { get } from "../ask-teams";
+import { SHOPS } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
-import { SHOPS, takeUpLaw } from "./law-reads";
+import { takeUpLaw } from "./law-reads";
 
 const MANY = 210;
 const MONTH = "2026-01";

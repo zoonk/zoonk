@@ -3,7 +3,7 @@ import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
 import { CALIFORNIA, WASHINGTON_STATE } from "./places";
 import { CA_HEAT_INDOORS, CA_HEAT_OUTDOORS } from "./texts/california-work";
-import { WA_HEAT } from "./texts/washington";
+import { WA_HEAT, WA_HEAT_SCOPE } from "./texts/washington";
 
 const AGAIN: LawWithoutCourse["groups"][number]["again"] = [
   {
@@ -187,17 +187,18 @@ export const usHeat: LawWithoutCourse = describeLaw({
     keeps: [silent(CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT)],
   },
   subject: "heat",
-  texts: [CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT],
+  texts: [CA_HEAT_INDOORS, CA_HEAT_OUTDOORS, WA_HEAT, WA_HEAT_SCOPE],
   who: {
     from: [
       { article: "(a)(1)", text: CA_HEAT_INDOORS.id },
       { article: "(a)(1)(C)", text: CA_HEAT_INDOORS.id },
       { article: "(h)(1)", text: CA_HEAT_OUTDOORS.id },
       { article: "(1)", text: WA_HEAT.id },
+      { article: "(1) and (3)", text: WA_HEAT_SCOPE.id },
     ],
     words: {
-      en: "Companies whose people work outdoors in the heat. In California also indoors, such as a kitchen or a warehouse that gets to 82 °F. Indoors, less than 15 minutes an hour under 95 °F doesn’t count, except in a vehicle without air conditioning or while loading or unloading a container.",
-      es: "Empresas cuyo personal trabaja al aire libre con calor. En California también bajo techo, como una cocina o un almacén que llega a 82 °F. Bajo techo, menos de 15 minutos por hora a menos de 95 °F no cuenta, salvo en un vehículo sin aire acondicionado o al cargar o descargar un contenedor.",
+      en: "Companies whose people work outdoors in the heat. In California also indoors, such as a kitchen or a warehouse that gets to 82 °F. Both states leave out short times in the heat, each with its own limits.",
+      es: "Empresas cuyo personal trabaja al aire libre con calor. En California también bajo techo, como una cocina o un almacén que llega a 82 °F. Los dos estados dejan fuera los ratos cortos con calor, cada uno con sus límites.",
     },
   },
   work: ["heat"],

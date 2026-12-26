@@ -32,7 +32,7 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
       id: "record",
       todo: { en: "Keep each person’s training record there" },
       words: {
-        en: "A training record for each person, on the form the law sets, kept on the premises",
+        en: "A training record for each person without a personal licence, on the form the law sets, kept there",
       },
     },
   ],
@@ -76,7 +76,7 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
           kind: "says",
           limits: [],
           words: {
-            en: "No later than 3 months after each 5 years from the day the licence was issued. Without the proof by then, the Licensing Board takes the licence away",
+            en: "Within every 5 years from the day the licence was issued. The Licensing Board has to get the proof no later than 3 months after those 5 years, or it takes the licence away",
           },
         },
       ],
@@ -109,7 +109,7 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
         from: [act("paragraph 6(2A)")],
         kind: "says",
         words: {
-          en: "A record for each person, on the form the law sets, kept on the premises whenever that person works there.",
+          en: "A record for each person without a personal licence, on the form the law sets, kept there whenever they work.",
         },
       },
     ],

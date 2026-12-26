@@ -14,11 +14,11 @@ export const gbFirstAid: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "person",
-      from: [regulation("3(2)"), providers("3")],
+      from: [regulation("3(2)"), providers("3"), agency("74")],
       id: "course",
       who: { en: "A first aid school you checked, or your own qualified trainers" },
       words: {
-        en: "First aid at work, or the shorter course for emergencies: your look at the workplace says which",
+        en: "First aid at work, the shorter course for emergencies, or another one that fits what your workplace needs",
       },
     },
     {
@@ -87,7 +87,16 @@ export const gbFirstAid: LawWithoutCourse = describeLaw({
         },
       ],
       id: "first-aider",
-      lasts: [silent(FIRST_AID_REGULATIONS)],
+      lasts: [
+        {
+          from: [providers("Checklist")],
+          kind: "says",
+          minutes: "companySets",
+          words: {
+            en: "At least 18 hours over 3 days for first aid at work, or 6 hours for emergencies, says the safety agency.",
+          },
+        },
+      ],
       starts: [silent(FIRST_AID_REGULATIONS)],
       who: { en: "The people you choose as first-aiders" },
     },

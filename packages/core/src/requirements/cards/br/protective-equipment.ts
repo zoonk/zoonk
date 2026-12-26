@@ -1,6 +1,7 @@
 import { type Requirement } from "../../requirement-contract";
 import { silent } from "../unsaid";
 import {
+  NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
   NR_TECHNICAL_LEAD_FIRST,
@@ -68,15 +69,15 @@ export const brProtectiveEquipment: Requirement = {
     },
     {
       by: "company",
-      from: [source("6.5.1, a, c, d e g")],
+      from: [source("6.5.1, a, c, d e g"), source("6.5.1.2")],
       id: "supply",
       todo: {
         en: "Give the equipment and note each delivery",
         pt: "Entregar o equipamento e registrar",
       },
       words: {
-        en: "Approved equipment, free, replaced when damaged, with a record of each delivery",
-        pt: "Equipamento aprovado, de graça, trocado quando estraga e com registro de cada entrega",
+        en: "Approved equipment, free, replaced when damaged or lost, with a record of each delivery. Disposables and protective cream have a rule of their own",
+        pt: "Equipamento aprovado, de graça, trocado quando estraga ou some e com registro de cada entrega. Descartáveis e creme de proteção têm regra própria",
       },
     },
     ...NR_TRAINING_ASKS,
@@ -84,7 +85,15 @@ export const brProtectiveEquipment: Requirement = {
   asksMore: { kind: "notRead" },
   basis: "law",
   before: [NR_TECHNICAL_LEAD_FIRST],
-  check: [NR_TRAINING_TEST],
+  check: [
+    {
+      ...NR_TRAINING_TEST,
+      words: {
+        en: `Only when the equipment calls for training. ${NR_TRAINING_TEST.words.en}`,
+        pt: `Só quando o equipamento pede treinamento. ${NR_TRAINING_TEST.words.pt}`,
+      },
+    },
+  ],
   cost: NR_COST,
   groups: [
     {
@@ -150,7 +159,19 @@ export const brProtectiveEquipment: Requirement = {
     },
   ],
   places: [{ country: "BR" }],
-  proof: NR_TRAINING_PROOF,
+  proof: {
+    keepFor: NR_TRAINING_PROOF.keepFor,
+    keeps: [
+      {
+        ...NR_CERTIFICATE,
+        words: {
+          en: `Only when the equipment calls for training. ${NR_CERTIFICATE.words.en}`,
+          pt: `Só quando o equipamento pede treinamento. ${NR_CERTIFICATE.words.pt}`,
+        },
+      },
+      ...NR_TRAINING_PROOF.keeps.slice(1),
+    ],
+  },
   subject: "protectiveEquipment",
   texts: [NR_6, NR_1, ...NR_COST_TEXTS],
   who: {

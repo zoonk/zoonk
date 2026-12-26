@@ -22,14 +22,14 @@ export const brLifting: LawWithoutCourse = describeLaw({
     {
       by: "company",
       from: [
-        { article: "17.5.1", text: NR_17.id },
+        { article: "17.5.1 e 17.5.1.1", text: NR_17.id },
         { article: "17.5.4", text: NR_17.id },
       ],
       id: "lighter",
       todo: { en: "Make the loads lighter to move", pt: "Deixar a carga mais fácil de mover" },
       words: {
-        en: "No load that could hurt somebody, and carts, lighter boxes, shorter ways or breaks for whoever carries often",
-        pt: "Nenhuma carga que possa machucar, e carrinho, caixa menor, caminho mais curto ou pausa para quem carrega sempre",
+        en: "No load that could hurt somebody, and less for women and minors. For whoever carries often: carts, lighter boxes, shorter ways, or other work or a break at least every 2 hours",
+        pt: "Nenhuma carga que possa machucar, e menos peso para mulheres e menores de idade. Para quem carrega sempre: carrinho, caixa menor, caminho mais curto, ou outra tarefa ou pausa pelo menos a cada 2 horas",
       },
     },
   ],

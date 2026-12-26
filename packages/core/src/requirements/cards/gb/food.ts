@@ -11,6 +11,7 @@ import {
   FOOD_WALES,
   GOV_FOOD_STAFF,
   UK_FOOD,
+  UK_FOOD_FARMS,
 } from "./texts/food-and-alcohol";
 
 const hygiene = inBoth(UK_FOOD, EU_FOOD);
@@ -84,7 +85,9 @@ export const gbFood: LawWithoutCourse = describeLaw({
       again: [silent(UK_FOOD, EU_FOOD)],
       from: hygiene("chapter XII, point 2"),
       id: "plan-keepers",
-      who: { en: "Whoever writes your hygiene plan or keeps it going" },
+      who: {
+        en: "Whoever writes your hygiene plan, keeps it going or runs the trade guide you follow",
+      },
     },
   ],
   id: "gb-food",
@@ -116,6 +119,7 @@ export const gbFood: LawWithoutCourse = describeLaw({
   subject: "food",
   texts: [
     UK_FOOD,
+    UK_FOOD_FARMS,
     EU_FOOD,
     GOV_FOOD_STAFF,
     FOOD_ENGLAND,
@@ -124,9 +128,12 @@ export const gbFood: LawWithoutCourse = describeLaw({
     FOOD_NORTHERN_IRELAND,
   ],
   who: {
-    from: hygiene("chapter XII, point 1", "chapter XII, point 2"),
+    from: [
+      ...hygiene("chapter XII, point 1", "chapter XII, point 2"),
+      { article: "annex I, part A", text: UK_FOOD_FARMS.id },
+    ],
     words: {
-      en: "Every company that makes, serves, stores or sells food, of any size. The law doesn’t ask for a course for whoever handles food: they can be supervised and shown how, or trained, as far as their job needs. Whoever runs the hygiene plan does have to be trained.",
+      en: "Every company that makes, serves, stores or sells food, of any size. A farm that only grows and stores its own has other rules. The law doesn’t ask for a course for whoever handles food: they can be supervised and shown how, or trained, as far as their job needs. Whoever runs the hygiene plan does have to be trained.",
     },
   },
   work: ["food", "restaurantOrBar"],

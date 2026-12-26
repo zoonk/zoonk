@@ -1,7 +1,7 @@
 import { type LawCard } from "../../requirement-contract";
 import { SAFETY_ACT, SAFETY_ORDER_NORTHERN_IRELAND } from "./texts/safety";
 
-const words = { en: "A fine, up to 2 years in prison, or both" };
+const words = { en: "A fine. For a person at fault, up to 2 years in prison too" };
 
 const BRITISH = {
   from: [

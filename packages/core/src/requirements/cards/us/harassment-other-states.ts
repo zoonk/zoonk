@@ -206,12 +206,13 @@ export const usHarassmentOtherStates: Requirement = {
     from: [
       TRAINING,
       { article: "section 701(b)", text: TITLE_VII.id },
+      { article: "Employer Coverage", text: EEOC_HARASSMENT.id },
       { article: "(1)(b) and (4)(b)", text: WA_ISOLATED.id },
       { article: "(a) and (b)", text: DC_TIPPED.id },
     ],
     words: {
-      en: "Federal law orders no company to give it. When a manager harasses somebody, what the company did to prevent it can decide the case. Federal harassment law starts at 15 employees. Washington State has its own training for cleaners, guards and hotel staff who work alone and for their managers, and Washington, D.C., for businesses that pay the tipped wage: this course doesn’t replace those.",
-      es: "La ley federal no obliga a ninguna empresa. Cuando alguien que supervisa acosa a otra persona, lo que la empresa hizo para prevenirlo puede decidir el caso. La ley federal sobre acoso se aplica desde 15 personas empleadas. El estado de Washington tiene su propia capacitación para personal de limpieza, seguridad y hoteles que trabaja a solas y para quien lo supervisa, y Washington, D. C., para negocios que pagan el salario reducido por propinas: este curso no las reemplaza.",
+      en: "Federal law orders no company to give it. When a manager harasses somebody, what the company did to prevent it can decide the case. Most federal law on harassment starts at 15 employees, this year or last. Washington State has its own training for cleaners, guards and hotel staff who work alone and for their managers, and Washington, D.C., for businesses that pay the tipped wage: this course doesn’t replace those.",
+      es: "La ley federal no obliga a ninguna empresa. Cuando alguien que supervisa acosa a otra persona, lo que la empresa hizo para prevenirlo puede decidir el caso. La mayor parte de la ley federal sobre acoso se aplica desde 15 personas empleadas, este año o el anterior. El estado de Washington tiene su propia capacitación para personal de limpieza, seguridad y hoteles que trabaja a solas y para quien lo supervisa, y Washington, D. C., para negocios que pagan el salario reducido por propinas: este curso no las reemplaza.",
     },
   },
 };

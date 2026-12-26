@@ -3,9 +3,10 @@ import { GREAT_BRITAIN, NORTHERN_IRELAND } from "../places";
 
 export const HANDLING: OfficialText = {
   articles: {
+    "2(1)":
+      "any transporting or supporting of a load (including the lifting, putting down, pushing, pulling, carrying or moving thereof) by hand or by bodily force",
     "4(1)(b)":
       "make a suitable and sufficient assessment of all such manual handling operations to be undertaken by them … take appropriate steps to provide any of those employees who are undertaking any such manual handling operations with general indications and, where it is reasonably practicable to do so, precise information on— (aa) the weight of each load",
-    "4(3)(c)": "his knowledge and training",
   },
   id: "manual-handling-1992",
   name: "Manual Handling Operations Regulations 1992",
@@ -29,7 +30,10 @@ export const HANDLING_NORTHERN_IRELAND: OfficialText = {
 };
 
 export const HSE_HANDLING: OfficialText = {
-  articles: { Overview: "A load can be an object, person or animal." },
+  articles: {
+    Overview:
+      "A load can be an object, person or animal. … The weight of a load is important, though the law does not set specific weight limits.",
+  },
   id: "hse-manual-handling",
   name: "HSE on moving things by hand",
   readOn: "2026-12-26",

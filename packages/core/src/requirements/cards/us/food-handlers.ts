@@ -6,7 +6,7 @@ import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "
 import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
 import { WA_FOOD } from "./texts/washington";
-import { IL_FOOD, OR_FOOD } from "./texts/west-and-midwest";
+import { IL_FOOD, IL_FOOD_ANSWERS, OR_FOOD } from "./texts/west-and-midwest";
 
 export const usFoodHandlers: LawWithoutCourse = describeLaw({
   asks: [
@@ -28,7 +28,7 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      for: { places: [CALIFORNIA] },
+      for: { groups: ["handlers"], places: [CALIFORNIA] },
       from: [{ article: "(b)(3)", text: CA_FOOD.id }],
       id: "handlers-exam",
       who: { en: "The course’s school", es: "La escuela del curso" },
@@ -36,7 +36,7 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: { places: [CALIFORNIA] },
+      for: { groups: ["handlers"], places: [CALIFORNIA] },
       from: [{ article: "(i)", text: CA_FOOD.id }],
       id: "pay",
       todo: {
@@ -80,29 +80,32 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       from: [{ article: "69.06.050, on file", text: WA_FOOD.id }],
       id: "said-before",
       todo: {
-        en: "Note who was told, before their first day",
-        es: "Anotar a quién se lo explicaste, antes de su primer día",
+        en: "Note who was told how, before starting without a card",
+        es: "Anotar a quién se lo explicaste, si empieza sin tarjeta",
       },
       words: {
-        en: "A note, kept on file, that each person was told how to handle food before they started",
-        es: "Una nota, guardada en el expediente, de que cada persona recibió esa explicación antes de empezar",
+        en: "For whoever starts without the card, a note on file that they were told how to handle food first",
+        es: "Para quien empieza sin la tarjeta, una nota en el expediente de que antes recibió esa explicación",
       },
     },
     {
       by: "company",
       from: [
         { article: "(g)", text: CA_FOOD_MANAGER.id },
-        { article: "(6)(a)", text: FL_FOOD.id },
-        { article: "(6)(b)", text: FL_FOOD.id },
+        { article: "(5), proof", text: FL_FOOD.id },
+        { article: "Proof of training", text: IL_FOOD_ANSWERS.id },
         { article: "509.039", text: FL_FOOD_MANAGER.id },
         { article: "(e)", text: TX_FOOD.id },
         { article: "(a)", text: TX_FOOD.id },
       ],
       id: "cards",
-      todo: { en: "Keep everybody’s card", es: "Guardar la tarjeta de cada persona" },
+      todo: {
+        en: "Keep proof of each person’s training",
+        es: "Guardar constancia de la capacitación de cada persona",
+      },
       words: {
-        en: "Everybody’s card or certificate, ready for an inspection. In Florida, a company that trains its people itself, with a program the state approved, needs no cards",
-        es: "La tarjeta o el certificado de cada persona, a mano para una inspección. En Florida, la empresa que capacita a su gente con un programa propio aprobado por el estado no necesita tarjetas",
+        en: "Proof of each person’s training, ready for an inspection",
+        es: "Constancia de la capacitación de cada persona, a mano para una inspección",
       },
     },
   ],
@@ -115,10 +118,12 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
   name: { en: "Food safety", es: "Seguridad de los alimentos" },
   online: [
     {
-      for: { places: [CALIFORNIA] },
+      for: { places: [CALIFORNIA, TEXAS] },
       from: [
         { article: "(b)(2)", text: CA_FOOD.id },
         { article: "(c)", text: CA_FOOD.id },
+        { article: "(d)", text: TX_FOOD.id },
+        { article: "accredited, online", text: TX_FOOD_ANSWERS.id },
       ],
       kind: "says",
       words: {
@@ -164,12 +169,12 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
         for: { places: [CALIFORNIA, ILLINOIS] },
         from: [
           { article: "(g)", text: CA_FOOD_MANAGER.id },
-          { article: "Training for food handlers", text: IL_FOOD.id },
+          { article: "Proof of training", text: IL_FOOD_ANSWERS.id },
         ],
         kind: "says",
         words: {
-          en: "Everybody’s card or certificate, where an inspector can see it.",
-          es: "La tarjeta o el certificado de cada persona, donde un inspector pueda verlo.",
+          en: "Proof of each person’s training, where an inspector can see it.",
+          es: "Constancia de la capacitación de cada persona, donde un inspector pueda verla.",
         },
       },
       NOT_READ,
@@ -182,6 +187,7 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
     FL_FOOD,
     FL_FOOD_MANAGER,
     IL_FOOD,
+    IL_FOOD_ANSWERS,
     OR_FOOD,
     TX_FOOD,
     TX_FOOD_ANSWERS,
@@ -192,18 +198,20 @@ export const usFoodHandlers: LawWithoutCourse = describeLaw({
       { article: "(a)(1)", text: CA_FOOD.id },
       { article: "(e)", text: CA_FOOD.id },
       { article: "(a)", text: CA_FOOD_MANAGER.id },
+      { article: "(b) and (c)", text: CA_FOOD_MANAGER.id },
       { article: "(1)", text: FL_FOOD.id },
-      { article: "Training for food handlers", text: IL_FOOD.id },
+      { article: "How long is the certificate valid?", text: IL_FOOD_ANSWERS.id },
       { article: "Food handler card", text: OR_FOOD.id },
-      { article: "(d)", text: TX_FOOD.id },
       { article: "(c)", text: TX_FOOD.id },
+      { article: "(d)", text: TX_FOOD.id },
       { article: "exempt from food handler training", text: TX_FOOD_ANSWERS.id },
+      { article: "69.06.045", text: WA_FOOD.id },
       { article: "69.06.010, unpackaged", text: WA_FOOD.id },
     ],
     leavesOut: FOOD_LEAVES_OUT,
     words: {
-      en: "Places that make, serve, display or store food in California, Florida, Illinois, Oregon, Texas and Washington State. In California the staff’s card isn’t for grocery stores, clinics or school kitchens, and the manager’s is only where food isn’t already packaged. Texas and Washington leave out places with only packaged food. Some counties have a card of their own.",
-      es: "Lugares que preparan, sirven, exhiben o guardan comida en California, Florida, Illinois, Oregon, Texas y el estado de Washington. En California la tarjeta del personal no es para supermercados, clínicas ni cocinas de escuelas, y la del gerente es solo donde la comida no viene empacada. Texas y Washington dejan fuera a los lugares con comida solo empacada. Algunos condados tienen su propia tarjeta.",
+      en: "Restaurants, cafes and others that make, serve or store food in California, Florida, Illinois, Oregon, Texas and Washington State. Some have rules of their own: grocery stores, clinics, school kitchens, stands at fairs, and places where all the food comes packaged or can’t spoil. Some counties have a card of their own.",
+      es: "Restaurantes, cafés y otros que preparan, sirven o guardan comida en California, Florida, Illinois, Oregon, Texas y el estado de Washington. Algunos tienen sus propias normas: supermercados, clínicas, cocinas de escuelas, puestos de feria, y lugares donde toda la comida viene empacada o no se echa a perder. Algunos condados tienen su propia tarjeta.",
     },
   },
   work: ["food"],

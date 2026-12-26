@@ -12,7 +12,9 @@ export const gbMoneyLaundering: LawWithoutCourse = describeLaw({
       by: "lesson",
       from: [regulation("24(1)(a)")],
       id: "course",
-      words: { en: "The law on money laundering, noticing a suspicious deal, and what to do then" },
+      words: {
+        en: "The law on money laundering and on paying for terrorism or weapons of mass destruction, noticing when something looks wrong, and what to do then",
+      },
     },
     {
       by: "lesson",
@@ -49,12 +51,14 @@ export const gbMoneyLaundering: LawWithoutCourse = describeLaw({
         },
       ],
       first: [silent(MONEY_LAUNDERING)],
-      from: [regulation("24(2)")],
+      from: [regulation("24(1)(a)"), regulation("24(2)")],
       holds: [silent(MONEY_LAUNDERING)],
       id: "clients",
       lasts: [silent(MONEY_LAUNDERING)],
       starts: [silent(MONEY_LAUNDERING)],
-      who: { en: "Whoever deals with clients’ business, or could notice something wrong in it" },
+      who: {
+        en: "Whoever deals with clients’ business, checks that you follow these rules or could notice something wrong, agents too",
+      },
     },
   ],
   id: "gb-money-laundering",
@@ -78,7 +82,7 @@ export const gbMoneyLaundering: LawWithoutCourse = describeLaw({
   who: {
     from: [{ article: "8(2)", text: MONEY_LAUNDERING_WHO.id }],
     words: {
-      en: "Accountants, tax advisers, lawyers, estate agents, casinos and others the regulations name.",
+      en: "Accountants, tax advisers and lawyers who work for clients, estate and letting agents, casinos and others the regulations name.",
     },
   },
   work: ["moneyOrHomes"],

@@ -9,6 +9,7 @@ import { NR_1 } from "./texts/work-rules";
 
 const BRIGADE_MINUTES = 240;
 const BRIGADE_MARK = 0.7;
+const DRILL_MONTHS = 12;
 
 const INFORM = [{ article: "23.3.2", text: NR_23.id }];
 const brigade = (article: string) => ({ article, text: SP_FIRE_BRIGADE.id });
@@ -22,8 +23,8 @@ export const brFire: LawWithoutCourse = describeLaw({
       from: INFORM,
       id: "course",
       words: {
-        en: "Using the extinguishers, knowing the alarm, and getting out safely",
-        pt: "Usar os extintores, conhecer o alarme e sair com segurança",
+        en: "Using the fire equipment there, knowing the alarm, and what to do and how to get out in an emergency",
+        pt: "Usar os equipamentos contra incêndio, conhecer o alarme, e o que fazer e como sair numa emergência",
       },
     },
     {
@@ -54,6 +55,18 @@ export const brFire: LawWithoutCourse = describeLaw({
         pt: "O atestado de brigada, guardado no prédio. Na vistoria, os bombeiros pedem um de no máximo 12 meses",
       },
     },
+    {
+      by: "company",
+      everyMonths: DRILL_MONTHS,
+      for: BRIGADE,
+      from: [brigade("4.7.3.1")],
+      id: "drill",
+      todo: { en: "Run the yearly fire drill", pt: "Fazer o simulado de incêndio do ano" },
+      words: {
+        en: "Where there’s a brigade: a drill with everybody in the building at least every 12 months, and a meeting with minutes after it",
+        pt: "Onde há brigada: um simulado com todo mundo do prédio pelo menos a cada 12 meses, e depois uma reunião com ata",
+      },
+    },
   ],
   asksMore: { kind: "notRead" },
   before: [silent(NR_23)],
@@ -82,7 +95,19 @@ export const brFire: LawWithoutCourse = describeLaw({
   ],
   groups: [
     {
-      again: [silent(NR_23)],
+      again: [
+        {
+          for: { places: [SAO_PAULO] },
+          from: [saoPaulo("art. 15, III")],
+          kind: "says",
+          months: "inWords",
+          words: {
+            en: "In São Paulo, from time to time: the decree doesn’t say how often.",
+            pt: "Em São Paulo, periodicamente: o decreto não diz de quanto em quanto tempo.",
+          },
+        },
+        silent(NR_23),
+      ],
       first: [silent(NR_23)],
       from: INFORM,
       holds: [silent(NR_23)],
@@ -114,9 +139,12 @@ export const brFire: LawWithoutCourse = describeLaw({
       places: [SAO_PAULO],
       starts: [
         {
-          from: [brigade("4.4.1.4.1")],
+          from: [brigade("4.4.1.4.1"), brigade("4.4.2.1")],
           kind: "says",
-          words: { en: "When half of the brigade changes", pt: "Quando metade da brigada muda" },
+          words: {
+            en: "When half of the brigade changes. Whoever already took the course and gets 70% in a test first can skip it.",
+            pt: "Quando metade da brigada muda. Quem já fez o curso e tira 70% numa prova antes pode ser dispensado.",
+          },
         },
       ],
       who: {
@@ -165,8 +193,8 @@ export const brFire: LawWithoutCourse = describeLaw({
   who: {
     from: [...INFORM, { article: "23.3.1", text: NR_23.id }, saoPaulo("tabela 5"), brigade("2.1")],
     words: {
-      en: "Every company. Each state’s fire department can also ask for a trained brigade. In São Paulo, that’s most buildings over 750 m² or 12 meters tall, and smaller ones for more than 250 people. A hospital or a place where people live in care needs one at any size. We haven’t read the other states’ rules.",
-      pt: "Toda empresa. O Corpo de Bombeiros de cada estado também pode pedir uma brigada treinada. Em São Paulo, é o caso da maioria dos prédios com mais de 750 m² ou 12 metros de altura, e dos menores que recebem mais de 250 pessoas. Hospital e casa de cuidados precisam em qualquer tamanho. Não lemos as regras dos outros estados.",
+      en: "Every company. Each state’s fire department can also ask for a trained brigade. In São Paulo, that’s most buildings over 750 m² or 12 meters tall, and smaller places where the public gathers, such as a restaurant or a theater, for more than 250 people. A hospital or a place where people live in care needs one at any size. We haven’t read the other states’ rules.",
+      pt: "Toda empresa. O Corpo de Bombeiros de cada estado também pode pedir uma brigada treinada. Em São Paulo, é o caso da maioria dos prédios com mais de 750 m² ou 12 metros de altura, e dos lugares menores que reúnem público, como restaurante ou teatro, para mais de 250 pessoas. Hospital e casa de cuidados precisam em qualquer tamanho. Não lemos as regras dos outros estados.",
     },
   },
 });

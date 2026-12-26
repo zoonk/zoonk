@@ -13,7 +13,7 @@ const OUTSIDE = { article: "Who should deliver the training?", text: HSENI_TRAIN
 const READ = [WORK_EQUIPMENT, WORK_EQUIPMENT_NORTHERN_IRELAND];
 
 const TEACHER = {
-  en: "An instructor trained and experienced on that kind of truck, from your company or from outside. In Northern Ireland, only from outside",
+  en: "An instructor trained and experienced on that kind of truck, from your company or from outside. In Northern Ireland the safety agency says only from outside",
 };
 
 const shared = { holds: [silent(...READ)] } satisfies Partial<LawGroup>;

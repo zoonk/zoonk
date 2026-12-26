@@ -20,22 +20,30 @@ export const gbChildcareWales: LawWithoutCourse = describeLaw({
       from: [regulation("24(2)(b)")],
       id: "first-aid",
       who: { en: "A first aid school" },
-      words: { en: "First aid, so somebody with the children always knows it" },
-    },
-    {
-      by: "person",
-      from: [regulation("38")],
-      id: "fire",
-      who: { en: "Somebody who knows fire safety" },
-      words: { en: "Preventing fires there" },
+      words: { en: "First aid, so somebody with the children always holds a qualification" },
     },
   ],
   asksMore: NOT_READ,
   before: [silent(DAY_CARE_WALES)],
-  cost: [{ from: [regulation("19")], kind: "says", words: { en: "A fine" } }],
+  cost: [
+    {
+      from: [regulation("19")],
+      kind: "says",
+      words: { en: "A fine, without a reasonable excuse" },
+    },
+  ],
   groups: [
     {
-      again: [silent(DAY_CARE_WALES)],
+      again: [
+        {
+          from: [regulation("9(3)")],
+          kind: "says",
+          months: "companySets",
+          words: {
+            en: "“From time to time”, for a childminder or one person running day care. For the others, the law doesn’t say.",
+          },
+        },
+      ],
       first: [silent(DAY_CARE_WALES)],
       from: [regulation("29(3)(a)")],
       holds: [silent(DAY_CARE_WALES)],

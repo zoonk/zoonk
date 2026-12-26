@@ -72,10 +72,13 @@ export const brCheckout: Requirement = {
       by: "company",
       from: [source("7.6")],
       id: "contributors",
-      todo: { en: "Bring in your occupational doctor", pt: "Envolver a medicina do trabalho" },
+      todo: {
+        en: "Bring in your occupational doctor and whoever runs the PGR",
+        pt: "Envolver a medicina do trabalho e quem cuida do PGR",
+      },
       words: {
-        en: "Your occupational doctor, and the safety team and CIPA if you have them, take part in the content and in judging the results",
-        pt: "A medicina do trabalho, e a equipe de segurança e a CIPA quando existem, participam do conteúdo e da avaliação dos resultados",
+        en: "Your occupational doctor and whoever runs your plan against risks (PGR), with the safety team and the CIPA if you have them, take part in the content and in judging the results",
+        pt: "A medicina do trabalho e quem cuida do PGR, com a equipe de segurança e a CIPA quando existem, participam do conteúdo e da avaliação dos resultados",
       },
     },
     {
@@ -109,7 +112,10 @@ export const brCheckout: Requirement = {
       id: "checkout-operator",
       lasts: [{ from: [source("7.2.1")], kind: "says", minutes: TRAINING_MINUTES }],
       starts: NR_TRAINING_STARTS,
-      who: { en: "Whoever works at the checkout", pt: "Quem trabalha no caixa" },
+      who: {
+        en: "Whoever works at the checkout or is part of that work",
+        pt: "Quem trabalha no caixa ou participa desse trabalho",
+      },
     },
   ],
   id: "br-checkout",

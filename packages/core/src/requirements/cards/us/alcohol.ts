@@ -146,6 +146,10 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
           from: [{ article: "(2)(f)", text: WA_ALCOHOL.id }],
           kind: "says",
           limits: [{ days: 0 }],
+          words: {
+            en: "With a class 12 permit, from a course that covers deliveries.",
+            es: "Con un permiso de clase 12, de un curso que incluye entregas.",
+          },
         },
       ],
       from: [{ article: "(2)(f)", text: WA_ALCOHOL.id }],
@@ -211,8 +215,8 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       { article: "(2)(d)", text: WA_ALCOHOL.id },
     ],
     words: {
-      en: "Bars, restaurants and other places that serve alcohol in California, Delaware, Illinois, Oregon and Washington State, and in Washington State whoever delivers it. In Delaware, whoever has been there 30 days and works 10 hours a week or more. Delaware’s law reaches shops that sell it too. For Illinois we read what its liquor commission says, and not the law itself, so your city or county may ask for more.",
-      es: "Bares, restaurantes y otros lugares que sirven alcohol en California, Delaware, Illinois, Oregon y el estado de Washington, y en el estado de Washington también quien lo entrega. En Delaware, quien lleva 30 días y trabaja 10 horas por semana o más. La ley de Delaware también alcanza a las tiendas que lo venden. De Illinois leímos lo que dice su comisión de licores, y no la ley misma, así que tu ciudad o condado puede pedir más.",
+      en: "Bars, restaurants and other places where people drink it in California, Delaware, Illinois, Oregon and Washington State. Shops that sell it have rules of their own, and in Delaware and Illinois they’re in too. For Illinois we read what its liquor commission says, and not the law itself.",
+      es: "Bares, restaurantes y otros lugares donde la gente lo bebe en California, Delaware, Illinois, Oregon y el estado de Washington. Las tiendas que lo venden tienen sus propias normas, y en Delaware e Illinois también entran. De Illinois leímos lo que dice su comisión de licores, y no la ley misma.",
     },
   },
   work: ["alcohol"],

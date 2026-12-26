@@ -1,11 +1,12 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { silent } from "../unsaid";
 import {
-  NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
+  NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_12 } from "./texts/risky-work";
@@ -131,10 +132,11 @@ export const brMachines: LawWithoutCourse = {
         pt: "Registrar a autorização de cada pessoa",
       },
       words: {
-        en: "Permission to work on the machine, and the job written in the person’s record",
-        pt: "Autorização para trabalhar na máquina e a função anotada no registro da pessoa",
+        en: "Permission to work on the machine, and the job written in the person’s record and work card (CTPS)",
+        pt: "Autorização para trabalhar na máquina e a função anotada no registro da pessoa e na carteira de trabalho (CTPS)",
       },
     },
+    NR_PAID_TIME,
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
@@ -209,11 +211,11 @@ export const brMachines: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: [silent(NR_12, NR_1)],
+    keepFor: NR_TRAINING_PROOF.keepFor,
     keeps: [
-      NR_CERTIFICATE,
+      ...NR_TRAINING_PROOF.keeps,
       {
-        fields: ["attendanceList", "courseMaterial", "instructorResume", "testResult"],
+        fields: ["courseMaterial", "instructorResume", "testResult"],
         from: [source("12.16.5 e 12.16.6")],
         kind: "says",
         words: {
@@ -228,8 +230,8 @@ export const brMachines: LawWithoutCourse = {
   who: {
     from: [source("12.1.1.1, 12.1.4, 12.16.1, 12.16.2 e 12.16.11"), source("Anexo II, 1.1")],
     words: {
-      en: "Every company whose people run, clean, repair or inspect machines. Machines moved by hand, home appliances and some portable electric tools are out. Forklifts, other machines that drive themselves and injection molding machines ask for training of their own.",
-      pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Máquinas movidas à mão, eletrodomésticos e algumas ferramentas elétricas portáteis ficam de fora. Empilhadeiras, outras máquinas autopropelidas e injetoras pedem treinamento próprio.",
+      en: "Every company whose people run, clean, repair or inspect machines. Machines moved by hand, home appliances and a few others in 12.1.4 are out, some only on conditions. Forklifts, other machines that drive themselves and injection molding machines ask for training of their own.",
+      pt: "Toda empresa em que alguém opera, limpa, conserta ou inspeciona máquinas. Máquinas movidas à mão, eletrodomésticos e mais algumas do item 12.1.4 ficam de fora, umas só com condições. Empilhadeiras, outras máquinas autopropelidas e injetoras pedem treinamento próprio.",
     },
   },
   work: ["machines"],

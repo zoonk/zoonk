@@ -58,7 +58,7 @@ const UNITS: readonly (readonly [RegExp, Unit, number])[] = [
 
 /** One word for how often. */
 const OFTEN: readonly (readonly [RegExp, number])[] = [
-  [/^(?:annual|yearly|anual|annuel|jährlich)/u, MONTHS_PER_YEAR],
+  [/^(?:annual|yearly|anua(?:l|is)|annuel|jährlich)/u, MONTHS_PER_YEAR],
   [/^(?:biennial|bienal|biennale|bisannuel|zweijährlich)/u, MONTHS_PER_YEAR * 2],
   [/^halbjährlich/u, MONTHS_PER_YEAR / 2],
   [/^(?:triennale|trienal$)/u, MONTHS_PER_YEAR * 3],

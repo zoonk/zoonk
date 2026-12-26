@@ -67,8 +67,8 @@ export const hotelGroups: LawGroup[] = [
     places: [CALIFORNIA, NEW_YORK, VIRGINIA],
     starts: [NOT_READ],
     who: {
-      en: "Whoever often deals with guests: at reception, in the rooms, with their luggage or driving them",
-      es: "Quien trata seguido con huéspedes: en la recepción, en las habitaciones, con su equipaje o llevándolos",
+      en: "Whoever may meet guests or go into their rooms",
+      es: "Quien puede tratar con huéspedes o entrar a sus habitaciones",
     },
   },
   {
@@ -88,8 +88,8 @@ export const hotelGroups: LawGroup[] = [
     places: [FLORIDA],
     starts: [silent(FL_HOTELS)],
     who: {
-      en: "Whoever cleans the rented rooms or works at the front desk",
-      es: "Quien limpia las habitaciones rentadas o trabaja en la recepción",
+      en: "Whoever cleans the rented rooms, or works at the front desk or where guests check in",
+      es: "Quien limpia las habitaciones rentadas, o trabaja en la recepción o donde se registran los huéspedes",
     },
   },
   {
@@ -138,6 +138,6 @@ export const hotelGroups: LawGroup[] = [
     ],
     places: [MARYLAND, MINNESOTA, TEXAS],
     starts: [NOT_READ],
-    who: { en: "Everybody who works there", es: "Toda persona que trabaja allí" },
+    who: { en: "Everybody you employ there", es: "Toda persona que empleas allí" },
   },
 ];

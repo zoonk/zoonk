@@ -19,7 +19,7 @@ export const gbFirstAidNorthernIreland: LawWithoutCourse = describeLaw({
       id: "course",
       who: { en: "A first aid school. The safety agency there says it can’t be your own people" },
       words: {
-        en: "First aid at work, or the shorter course for emergencies: your look at the workplace says which",
+        en: "First aid at work, the shorter course for emergencies, or another one that fits what your workplace needs",
       },
     },
     {
@@ -56,7 +56,7 @@ export const gbFirstAidNorthernIreland: LawWithoutCourse = describeLaw({
           kind: "says",
           months: 36,
           words: {
-            en: "At least every 3 years, or the certificate stops counting. The safety agency strongly recommends a refresher every year.",
+            en: "Every 3 years, says the safety agency, or the certificate stops counting. It strongly recommends a refresher every year.",
           },
         },
       ],

@@ -98,10 +98,13 @@ export const usChemicals: LawWithoutCourse = describeLaw({
   subject: "chemicals",
   texts: [OSHA_CHEMICALS],
   who: {
-    from: [{ article: "(h)(1)", text: OSHA_CHEMICALS.id }],
+    from: [
+      { article: "(h)(1)", text: OSHA_CHEMICALS.id },
+      { article: "(b)(6)(ix)", text: OSHA_CHEMICALS.id },
+    ],
     words: {
-      en: "Every company whose people work with dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them: the label says so.",
-      es: "Toda empresa cuyo personal trabaja con químicos peligrosos. Limpiadores fuertes, pintura, pegamento y productos para el cabello pueden serlo: lo dice la etiqueta.",
+      en: "Every company whose people work with dangerous chemicals. Strong cleaners, paint, glue and hair products can be among them. A product used the way and as much as at home isn’t.",
+      es: "Toda empresa cuyo personal trabaja con químicos peligrosos. Limpiadores fuertes, pintura, pegamento y productos para el cabello pueden serlo. Un producto que se usa igual y tanto como en casa no lo es.",
     },
   },
   work: ["chemicals"],

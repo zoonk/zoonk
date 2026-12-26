@@ -41,11 +41,12 @@ export const brPersonalData: Requirement = {
         GUIDANCE,
         source("art. 18 e 19"),
         { article: "art. 14, I", text: ANPD_SMALL_AGENTS.id },
+        { article: "art. 14, III", text: ANPD_SMALL_AGENTS.id },
       ],
       id: "requests",
       words: {
-        en: "What to do when somebody asks about their own data, and the 15 days to answer in full",
-        pt: "O que fazer quando alguém pede os próprios dados, e os 15 dias para a resposta completa",
+        en: "What to do when somebody asks about their own data, and the 15 days to answer in full, or twice that for a small company with the easier rules",
+        pt: "O que fazer quando alguém pede os próprios dados, e os 15 dias para a resposta completa, ou o dobro na empresa pequena que tem regras mais simples",
       },
     },
     {
@@ -70,8 +71,8 @@ export const brPersonalData: Requirement = {
         pt: "Escolher quem cuida dos dados pessoais",
       },
       words: {
-        en: "Somebody in charge of personal data, with a public contact. Most small companies may offer just the contact",
-        pt: "Alguém encarregado dos dados pessoais, com contato público. A maioria das empresas pequenas pode oferecer só o canal de contato",
+        en: "Somebody in charge of personal data, with a public contact. A small company with the easier rules may offer just the contact",
+        pt: "Alguém encarregado dos dados pessoais, com contato público. A empresa pequena que tem regras mais simples pode oferecer só o canal de contato",
       },
     },
     {
@@ -84,8 +85,8 @@ export const brPersonalData: Requirement = {
       id: "report-leaks",
       todo: { en: "Know who to tell about a leak", pt: "Saber a quem avisar de um vazamento" },
       words: {
-        en: "Telling the data protection agency and the people affected within 3 working days, or 6 for most small companies, when a leak can seriously harm them",
-        pt: "Aviso à ANPD e às pessoas afetadas em até 3 dias úteis, ou 6 para a maioria das empresas pequenas, quando o vazamento pode causar risco ou dano relevante",
+        en: "Telling the data protection agency and the people affected within 3 working days of learning of it, or 6 for a small company with the easier rules, when a leak can seriously harm them",
+        pt: "Aviso à ANPD e às pessoas afetadas em até 3 dias úteis depois de saber, ou 6 para a empresa pequena que tem regras mais simples, quando o vazamento pode causar risco ou dano relevante",
       },
     },
   ],
@@ -98,8 +99,8 @@ export const brPersonalData: Requirement = {
       from: [source("art. 52")],
       kind: "says",
       words: {
-        en: "For breaking this law: a warning, or a fine of up to 2% of the company’s sales.",
-        pt: "Para quem descumpre a lei: advertência, ou multa de até 2% do faturamento.",
+        en: "For breaking this law: a warning, or a fine of up to 2% of what the company makes in Brazil, up to R$ 50 million for each violation.",
+        pt: "Para quem descumpre a lei: advertência, ou multa de até 2% do faturamento no Brasil, no máximo R$ 50 milhões por infração.",
       },
     },
   ],
@@ -172,12 +173,13 @@ export const brPersonalData: Requirement = {
   texts: [LGPD, ANPD_SMALL_AGENTS, ANPD_INCIDENTS],
   who: {
     from: [
+      { article: "art. 4º", text: ANPD_SMALL_AGENTS.id },
       source("art. 3º, art. 5º, X, e art. 41, § 2º, III"),
       { article: "art. 3º e 11", text: ANPD_SMALL_AGENTS.id },
     ],
     words: {
-      en: "Every company that keeps data about people, customers or its own team. Whoever is in charge of the data has to guide everybody who works there, and the law doesn’t ask for a course. Most small companies don’t have to put somebody in charge, but still have to protect the data.",
-      pt: "Toda empresa que guarda dados de pessoas, sejam clientes ou a própria equipe. Quem é encarregado dos dados precisa orientar todo mundo que trabalha nela, e a lei não pede um curso. A maioria das empresas pequenas não precisa ter um encarregado, mas precisa proteger os dados do mesmo jeito.",
+      en: "Every company that keeps data about people, customers or its own team. Whoever is in charge of the data has to guide everybody who works there, and the law doesn’t ask for a course. Most small companies have easier rules, such as not having to put somebody in charge, unless their use of data is high risk, such as a machine that decides who gets credit. They all have to protect the data.",
+      pt: "Toda empresa que guarda dados de pessoas, sejam clientes ou a própria equipe. Quem é encarregado dos dados precisa orientar todo mundo que trabalha nela, e a lei não pede um curso. A maioria das empresas pequenas tem regras mais simples, como não precisar de um encarregado, a não ser que faça um uso de alto risco, como um sistema que decide quem recebe crédito. Proteger os dados, todas precisam.",
     },
   },
 };

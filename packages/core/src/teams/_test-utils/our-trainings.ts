@@ -4,6 +4,9 @@ import { systemDb } from "../access/system-db";
 import { keepOurTrainings } from "../required/keep-our-trainings";
 import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 
+/** A law with dates of its own for a smaller company. */
+export const SHOPS = "us-shop-violence-new-york";
+
 export async function writeOurTrainings(...cardIds: readonly string[]): Promise<void> {
   const cards = cardIds.map((id) => findRequirement(id)).filter((card) => card !== null);
   await keepOurTrainings({ cards });
