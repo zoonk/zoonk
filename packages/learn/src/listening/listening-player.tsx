@@ -121,14 +121,17 @@ export function ListeningPlayer({
       return;
     }
 
-    const startAt = mock || audio.ended ? 0 : audio.currentTime;
+    const startAt = mock ? 0 : audio.currentTime;
 
     // A failed recording stays failed until it's loaded again: `play` alone never asks for the file.
     if (audio.error) {
       audio.load();
     }
 
-    audio.currentTime = startAt;
+    // Seeking to where it already is rounds the position back, so only a real move seeks.
+    if (audio.currentTime !== startAt) {
+      audio.currentTime = startAt;
+    }
 
     countedRef.current = false;
     setStatus("loading");
