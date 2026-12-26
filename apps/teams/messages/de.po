@@ -6303,7 +6303,7 @@ msgstr "Nina Becker, nina@unternehmen.de, Vertrieb\nLeon Hoffmann, leon@unterneh
 #: src/components/people/coming-people.tsx
 msgctxt "B3tW-p"
 msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, =0 {# Personen} one {# Person} other {# Personen}}"
 
 #. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/coming-people.tsx
@@ -6423,7 +6423,7 @@ msgstr "Neues Team"
 #: src/components/people/new-teams.tsx
 msgctxt "997fBe"
 msgid "{count, plural, one {New team} other {New teams}}"
-msgstr ""
+msgstr "{count, plural, one {Neues Team} other {Neue Teams}}"
 
 #. Somebody missing on a new list still works there.
 #: src/components/people/not-on-list.tsx
@@ -6505,7 +6505,7 @@ msgstr "Personen suchen"
 #: src/components/people/people-lists.tsx
 msgctxt "HmRIaw"
 msgid "{done, plural, one {# of {total, number} is in} other {# of {total, number} are in}}"
-msgstr ""
+msgstr "{done, plural, one {# von {total, number} ist hinzugefügt} other {# von {total, number} sind hinzugefügt}}"
 
 #: src/components/people/people-lists.tsx
 msgctxt "HrA0-p"
@@ -9125,7 +9125,7 @@ msgstr "gültig bis {day}"
 #: src/components/required/past-kind.tsx
 msgctxt "B27G_q"
 msgid "{count, plural, one {# person has no date. Pick one, or they’re left out} other {# people have no date. Pick one, or they’re left out}}"
-msgstr ""
+msgstr "{count, plural, one {Bei # Person fehlt das Datum. Wähle eins aus, sonst wird sie nicht hinzugefügt} other {Bei # Personen fehlt das Datum. Wähle eins aus, sonst werden sie nicht hinzugefügt}}"
 
 #. Stands for a training on a list with no name.
 #: src/components/required/past-kind.tsx
@@ -9173,7 +9173,7 @@ msgstr "Kein Datum oder eines, das noch in der Zukunft liegt"
 #: src/components/required/past-left-out.tsx
 msgctxt "m9vSXa"
 msgid "Columns with no dates"
-msgstr ""
+msgstr "Spalten ohne Datumsangaben"
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -9776,7 +9776,7 @@ msgstr "Danach noch {count, number}"
 #: src/components/results/group.tsx
 msgctxt "8lonZC"
 msgid "{days, plural, one {# day after they start} other {# days after they start}}"
-msgstr ""
+msgstr "{days, plural, one {# Tag nach dem Start} other {# Tage nach dem Start}}"
 
 #. Title over the courses each person of a team is given.
 #: src/components/results/group.tsx
@@ -9824,7 +9824,7 @@ msgstr "Wer den Kurs aktuell hält"
 #: src/components/results/learned-weeks.tsx
 msgctxt "44RXnl"
 msgid "{count, plural, one {learned something this week} other {learned something this week}}"
-msgstr ""
+msgstr "{count, plural, one {hat diese Woche etwas gelernt} other {haben diese Woche etwas gelernt}}"
 
 #. Row that opens a practice somebody picked to show to whoever leads them. {name} is that person.
 #: src/components/results/my-team.tsx
@@ -9940,7 +9940,7 @@ msgstr "Der Kurs ist noch auf dem Weg zu den anderen. Das dauert ein paar Minute
 #: src/components/results/progress.tsx
 msgctxt "E9bqzZ"
 msgid "{done, plural, one {# of {people, number} knows what changed} other {# of {people, number} know what changed}}"
-msgstr ""
+msgstr "{done, plural, one {# von {people, number} kennt die Änderungen} other {# von {people, number} kennen die Änderungen}}"
 
 #. How long it took until everybody who took a course read what changed in it.
 #: src/components/results/progress.tsx
@@ -10021,7 +10021,7 @@ msgstr "{count, plural, one {hat Pflichtschulungen zu erledigen} other {haben Pf
 #: src/components/results/results.tsx
 msgctxt "VXi-c_"
 msgid "Learners in the last 30 days"
-msgstr ""
+msgstr "Lernende in den letzten 30 Tagen"
 
 #. Beside how much training with a date people finished lately, which is paid work.
 #: src/components/results/results.tsx
@@ -10283,7 +10283,7 @@ msgstr "Verstanden"
 #: src/components/settings/notice-settings.tsx
 msgctxt "BOaUHL"
 msgid "{read, plural, one {# of {people, number} has read it} other {# of {people, number} have read it}}"
-msgstr ""
+msgstr "{read, plural, one {# von {people, number} hat es gelesen} other {# von {people, number} haben es gelesen}}"
 
 #: src/components/settings/notice-settings.tsx
 msgctxt "naACUx"
@@ -10782,7 +10782,7 @@ msgstr "hat {name} über die E-Mail-Adresse des Unternehmens zum Inhaber des Kon
 #: src/lib/history/company-words.ts
 msgctxt "history.S6ar2k"
 msgid "sent what people are told to {count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "hat die Mitteilung an {count, plural, one {# Person} other {# Personen}} gesendet"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
@@ -11247,7 +11247,7 @@ msgstr "hat ein Team erstellt: {team}"
 #: src/lib/history/people-words.ts
 msgctxt "history.WdWxpb"
 msgid "made a link for {count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "hat einen Link für {count, plural, one {# Person} other {# Personen}} erstellt"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.djTL41"

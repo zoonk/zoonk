@@ -6303,7 +6303,7 @@ msgstr "Elif Yılmaz, elif@sirket.com, Satış\nMert Demir, mert@sirket.com"
 #: src/components/people/coming-people.tsx
 msgctxt "B3tW-p"
 msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, =0 {# kişi} one {# kişi} other {# kişi}}"
 
 #. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/coming-people.tsx
@@ -6423,7 +6423,7 @@ msgstr "Yeni ekip"
 #: src/components/people/new-teams.tsx
 msgctxt "997fBe"
 msgid "{count, plural, one {New team} other {New teams}}"
-msgstr ""
+msgstr "{count, plural, one {Yeni ekip} other {Yeni ekipler}}"
 
 #. Somebody missing on a new list still works there.
 #: src/components/people/not-on-list.tsx
@@ -6505,7 +6505,7 @@ msgstr "Kişi ara"
 #: src/components/people/people-lists.tsx
 msgctxt "HmRIaw"
 msgid "{done, plural, one {# of {total, number} is in} other {# of {total, number} are in}}"
-msgstr ""
+msgstr "{done, plural, one {# / {total, number} kişi eklendi} other {# / {total, number} kişi eklendi}}"
 
 #: src/components/people/people-lists.tsx
 msgctxt "HrA0-p"
@@ -9125,7 +9125,7 @@ msgstr "son geçerlilik: {day}"
 #: src/components/required/past-kind.tsx
 msgctxt "B27G_q"
 msgid "{count, plural, one {# person has no date. Pick one, or they’re left out} other {# people have no date. Pick one, or they’re left out}}"
-msgstr ""
+msgstr "{count, plural, one {# kişinin tarihi yok. Bir tarih seç, yoksa listeye eklenmez} other {# kişinin tarihi yok. Bir tarih seç, yoksa listeye eklenmezler}}"
 
 #. Stands for a training on a list with no name.
 #: src/components/required/past-kind.tsx
@@ -9173,7 +9173,7 @@ msgstr "Tarih yok ya da henüz gelmemiş bir tarih"
 #: src/components/required/past-left-out.tsx
 msgctxt "m9vSXa"
 msgid "Columns with no dates"
-msgstr ""
+msgstr "Tarih içermeyen sütunlar"
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -9776,7 +9776,7 @@ msgstr "Bunlardan sonra {count, number} tane daha var"
 #: src/components/results/group.tsx
 msgctxt "8lonZC"
 msgid "{days, plural, one {# day after they start} other {# days after they start}}"
-msgstr ""
+msgstr "{days, plural, one {başladıktan # gün sonra} other {başladıktan # gün sonra}}"
 
 #. Title over the courses each person of a team is given.
 #: src/components/results/group.tsx
@@ -9824,7 +9824,7 @@ msgstr "Güncel tutan kişi"
 #: src/components/results/learned-weeks.tsx
 msgctxt "44RXnl"
 msgid "{count, plural, one {learned something this week} other {learned something this week}}"
-msgstr ""
+msgstr "{count, plural, one {bu hafta bir şey öğrendi} other {bu hafta bir şey öğrendi}}"
 
 #. Row that opens a practice somebody picked to show to whoever leads them. {name} is that person.
 #: src/components/results/my-team.tsx
@@ -9940,7 +9940,7 @@ msgstr "Diğerlerine de ulaştırıyoruz. Bu birkaç dakika sürer."
 #: src/components/results/progress.tsx
 msgctxt "E9bqzZ"
 msgid "{done, plural, one {# of {people, number} knows what changed} other {# of {people, number} know what changed}}"
-msgstr ""
+msgstr "{done, plural, one {# / {people, number} kişi neyin değiştiğini biliyor} other {# / {people, number} kişi neyin değiştiğini biliyor}}"
 
 #. How long it took until everybody who took a course read what changed in it.
 #: src/components/results/progress.tsx
@@ -10021,7 +10021,7 @@ msgstr "{count, plural, one {zorunlu eğitimini tamamlayacak} other {zorunlu eğ
 #: src/components/results/results.tsx
 msgctxt "VXi-c_"
 msgid "Learners in the last 30 days"
-msgstr ""
+msgstr "Son 30 günde öğrenenler"
 
 #. Beside how much training with a date people finished lately, which is paid work.
 #: src/components/results/results.tsx
@@ -10283,7 +10283,7 @@ msgstr "Tamam"
 #: src/components/settings/notice-settings.tsx
 msgctxt "BOaUHL"
 msgid "{read, plural, one {# of {people, number} has read it} other {# of {people, number} have read it}}"
-msgstr ""
+msgstr "{read, plural, one {# / {people, number} kişi okudu} other {# / {people, number} kişi okudu}}"
 
 #: src/components/settings/notice-settings.tsx
 msgctxt "naACUx"
@@ -10782,7 +10782,7 @@ msgstr "şirketin e-postasıyla {name} adlı kişiyi sahip yaptı"
 #: src/lib/history/company-words.ts
 msgctxt "history.S6ar2k"
 msgid "sent what people are told to {count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "bilgilendirme metnini {count, plural, one {# kişiye} other {# kişiye}} gönderdi"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
@@ -11247,7 +11247,7 @@ msgstr "bir ekip oluşturdu: {team}"
 #: src/lib/history/people-words.ts
 msgctxt "history.WdWxpb"
 msgid "made a link for {count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, one {# kişilik} other {# kişilik}} bir bağlantı oluşturdu"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.djTL41"

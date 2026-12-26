@@ -6303,7 +6303,7 @@ msgstr "박지은, jieun@company.com, 영업팀\n이민준, minjun@company.com"
 #: src/components/people/coming-people.tsx
 msgctxt "B3tW-p"
 msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, =0 {#명} other {#명}}"
 
 #. [list-will-do] Over the people a new list adds to a company.
 #: src/components/people/coming-people.tsx
@@ -6423,7 +6423,7 @@ msgstr "새 팀"
 #: src/components/people/new-teams.tsx
 msgctxt "997fBe"
 msgid "{count, plural, one {New team} other {New teams}}"
-msgstr ""
+msgstr "{count, plural, other {새 팀}}"
 
 #. Somebody missing on a new list still works there.
 #: src/components/people/not-on-list.tsx
@@ -6505,7 +6505,7 @@ msgstr "구성원 검색"
 #: src/components/people/people-lists.tsx
 msgctxt "HmRIaw"
 msgid "{done, plural, one {# of {total, number} is in} other {# of {total, number} are in}}"
-msgstr ""
+msgstr "{done, plural, other {{total, number}명 중 #명을 추가했어요}}"
 
 #: src/components/people/people-lists.tsx
 msgctxt "HrA0-p"
@@ -9125,7 +9125,7 @@ msgstr "{day}까지 유효"
 #: src/components/required/past-kind.tsx
 msgctxt "B27G_q"
 msgid "{count, plural, one {# person has no date. Pick one, or they’re left out} other {# people have no date. Pick one, or they’re left out}}"
-msgstr ""
+msgstr "{count, plural, other {#명은 날짜가 없어요. 날짜를 선택하지 않으면 명단에서 빠져요}}"
 
 #. Stands for a training on a list with no name.
 #: src/components/required/past-kind.tsx
@@ -9173,7 +9173,7 @@ msgstr "날짜가 없거나 아직 지나지 않은 날짜예요"
 #: src/components/required/past-left-out.tsx
 msgctxt "m9vSXa"
 msgid "Columns with no dates"
-msgstr ""
+msgstr "날짜가 없는 열"
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -9776,7 +9776,7 @@ msgstr "이 외에 {count, number}개 더 있어요"
 #: src/components/results/group.tsx
 msgctxt "8lonZC"
 msgid "{days, plural, one {# day after they start} other {# days after they start}}"
-msgstr ""
+msgstr "{days, plural, other {시작 #일 후}}"
 
 #. Title over the courses each person of a team is given.
 #: src/components/results/group.tsx
@@ -9824,7 +9824,7 @@ msgstr "내용 관리 담당자"
 #: src/components/results/learned-weeks.tsx
 msgctxt "44RXnl"
 msgid "{count, plural, one {learned something this week} other {learned something this week}}"
-msgstr ""
+msgstr "{count, plural, other {이번 주에 학습했어요}}"
 
 #. Row that opens a practice somebody picked to show to whoever leads them. {name} is that person.
 #: src/components/results/my-team.tsx
@@ -9940,7 +9940,7 @@ msgstr "나머지 인원에게도 배정하고 있어요. 몇 분 정도 걸려�
 #: src/components/results/progress.tsx
 msgctxt "E9bqzZ"
 msgid "{done, plural, one {# of {people, number} knows what changed} other {# of {people, number} know what changed}}"
-msgstr ""
+msgstr "{done, plural, other {{people, number}명 중 #명이 변경된 내용을 알고 있어요}}"
 
 #. How long it took until everybody who took a course read what changed in it.
 #: src/components/results/progress.tsx
@@ -10021,7 +10021,7 @@ msgstr "{count, plural, other {필수 교육 이수 필요}}"
 #: src/components/results/results.tsx
 msgctxt "VXi-c_"
 msgid "Learners in the last 30 days"
-msgstr ""
+msgstr "최근 30일간 학습한 구성원"
 
 #. Beside how much training with a date people finished lately, which is paid work.
 #: src/components/results/results.tsx
@@ -10283,7 +10283,7 @@ msgstr "확인"
 #: src/components/settings/notice-settings.tsx
 msgctxt "BOaUHL"
 msgid "{read, plural, one {# of {people, number} has read it} other {# of {people, number} have read it}}"
-msgstr ""
+msgstr "{read, plural, other {{people, number}명 중 #명이 읽었어요}}"
 
 #: src/components/settings/notice-settings.tsx
 msgctxt "naACUx"
@@ -10782,7 +10782,7 @@ msgstr "기업 이메일을 통해 {name}님을 소유자로 지정했어요"
 #: src/lib/history/company-words.ts
 msgctxt "history.S6ar2k"
 msgid "sent what people are told to {count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, other {구성원 안내문을 #명에게 보냈어요}}"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.8lonZC"
@@ -11247,7 +11247,7 @@ msgstr "팀을 만들었어요: {team}"
 #: src/lib/history/people-words.ts
 msgctxt "history.WdWxpb"
 msgid "made a link for {count, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{count, plural, other {#명이 쓸 수 있는 링크를 만들었어요}}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.djTL41"
