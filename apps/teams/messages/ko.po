@@ -10126,9 +10126,9 @@ msgstr "기업에 CIPA가 있나요?"
 
 #. A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.
 #: src/components/required/question-words.ts
-msgctxt "ZlAZ2j"
-msgid "Did you name somebody for NR-5, in place of a CIPA?"
-msgstr "CIPA 대신 NR-5 담당자를 지정했나요?"
+msgctxt "ozAUSI"
+msgid "Did you name somebody for NR-5, at a workplace without a CIPA?"
+msgstr ""
 
 #. A question to a company in Brazil with 100 employees or more, about the report on wages it publishes twice a year.
 #: src/components/required/question-words.ts
