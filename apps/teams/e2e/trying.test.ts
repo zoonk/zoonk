@@ -25,17 +25,21 @@ async function findOurCompany(): Promise<string> {
 async function withNothingToSpend<Result>(run: () => Promise<Result>): Promise<Result> {
   const organizationId = await findOurCompany();
 
-  return db.transaction(async (tx) => {
-    await tx
-      .insert(tables.brandGuestSpendDays)
-      .values({ day: toUTCMidnight(new Date()), organizationId, spentMicros: 0 })
-      .onConflictDoUpdate({
-        set: { organizationId },
-        target: [tables.brandGuestSpendDays.organizationId, tables.brandGuestSpendDays.day],
-      });
+  return db.transaction(
+    async (tx) => {
+      await tx
+        .insert(tables.brandGuestSpendDays)
+        .values({ day: toUTCMidnight(new Date()), organizationId, spentMicros: 0 })
+        .onConflictDoUpdate({
+          set: { organizationId },
+          target: [tables.brandGuestSpendDays.organizationId, tables.brandGuestSpendDays.day],
+        });
 
-    return run();
-  });
+      return run();
+    },
+    // Longer than an address may take to answer, so the test names the one that didn't.
+    { timeoutMs: 20_000 },
+  );
 }
 
 /** Who this browser is to us, never the newest guest: the tests beside this one make guests too. */
@@ -128,7 +132,7 @@ test("a bot that opens every address and presses nothing spends nothing", async 
   ];
 
   const answers = await withNothingToSpend(() =>
-    Promise.all(paths.map((path) => request.get(path, { timeout: 15_000 }))),
+    Promise.all(paths.map((path) => request.get(path, { timeout: 10_000 }))),
   );
 
   expect(paths.length).toBeGreaterThan(20);
