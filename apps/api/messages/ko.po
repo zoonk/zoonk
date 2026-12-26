@@ -976,9 +976,9 @@ msgstr "{company}의 AI 한도가 거의 찼어요"
 
 #. Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.
 #: src/lib/teams/bill-words.ts
-msgctxt "yJEB5U"
-msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
-msgstr "월간 한도를 {limit}로 설정했어요. 새 레슨과 새 연습, 레슨 중 도움말은 다음 달에 다시 이용할 수 있어요. 날짜가 정해진 것은 그대로 시작되고, 이미 시작한 것도 계속할 수 있어요."
+msgctxt "s0MPwc"
+msgid "You set {limit} a month. New content, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
+msgstr "월간 한도를 {limit}로 설정했어요. 새 콘텐츠와 새 연습, 레슨 중 도움말은 다음 달에 다시 이용할 수 있어요. 날짜가 정해진 것은 그대로 시작되고, 이미 시작한 것도 계속할 수 있어요."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/bill-words.ts

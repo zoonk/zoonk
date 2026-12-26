@@ -30,7 +30,7 @@ import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { LimitRow } from "./limit-row";
-import { NewLessonsRow, PracticeRows } from "./practice-rows";
+import { NewContentRow, PracticeRows } from "./practice-rows";
 import { useOpenPage, useSave } from "./use-action-press";
 import { useMoney } from "./use-money";
 
@@ -67,7 +67,7 @@ export function OfferLines({ company, offer, people }: Paying) {
               <ListRowDescription>{t("Nothing, required courses included")}</ListRowDescription>
             </ListRowContent>
           </ListRow>
-          <NewLessonsRow currency={currency} />
+          <NewContentRow currency={currency} />
           <PracticeRows canTurnOn company={company} currency={currency} on={offer.on} />
           <LimitRow
             canRaise

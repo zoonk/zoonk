@@ -1437,9 +1437,9 @@ msgid "{price} each, by the day"
 msgstr "1人あたり{price}、日割り"
 
 #: src/components/billing/bill-lines.tsx
-msgctxt "pvMUZm"
-msgid "New lessons and practice"
-msgstr "新しいレッスンと練習"
+msgctxt "r-n44p"
+msgid "New content and practice"
+msgstr "新しいコンテンツと練習"
 
 #. The first and last day of a company's month, on a list of its bills.
 #: src/components/billing/bill-lines.tsx
@@ -1516,9 +1516,9 @@ msgstr "上限を引き上げられるのはオーナーだけです。"
 
 #. Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.
 #: src/components/billing/limit-row.tsx
-msgctxt "0at53L"
-msgid "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
-msgstr "上限に達すると、新しいレッスン、新しい練習、レッスン中のサポートは翌月まで利用できません。日付が決まっているものやすでに始まっているものはそのまま続き、請求に加算されます。"
+msgctxt "4kS9Xj"
+msgid "At the limit, new content, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
+msgstr "上限に達すると、新しいコンテンツ、新しい練習、レッスン中のサポートは翌月まで利用できません。日付が決まっているものやすでに始まっているものはそのまま続き、請求に加算されます。"
 
 #: src/components/billing/limit-row.tsx
 msgctxt "PfW4AI"
@@ -1538,9 +1538,9 @@ msgstr "なし"
 
 #. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
 #: src/components/billing/limit-row.tsx
-msgctxt "7PrPdn"
-msgid "Full. New lessons and practice wait for next month."
-msgstr "上限に達しました。新しいレッスンと練習は来月から再開します。"
+msgctxt "mqGTDw"
+msgid "Full. New content and practice wait for next month."
+msgstr "上限に達しました。新しいコンテンツと練習は来月から再開します。"
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1648,15 +1648,16 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "プランは{day}に終了します。"
 
+#. On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.
 #: src/components/billing/practice-rows.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "新しいレッスン"
+msgctxt "BjCf6E"
+msgid "New content"
+msgstr "新しいコンテンツ"
 
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
 #: src/components/billing/practice-rows.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
 msgstr "1レッスンあたり{price}、1回のみ"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.

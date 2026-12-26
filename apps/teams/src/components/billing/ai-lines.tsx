@@ -7,7 +7,7 @@ import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { CircleHelpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LimitRow } from "./limit-row";
-import { NewLessonsRow, PracticeRows, UseRow } from "./practice-rows";
+import { NewContentRow, PracticeRows, UseRow } from "./practice-rows";
 import { useMoney } from "./use-money";
 
 export function AiLines({ ai, company, isOwner }: { ai: Ai; company: string; isOwner: boolean }) {
@@ -18,7 +18,7 @@ export function AiLines({ ai, company, isOwner }: { ai: Ai; company: string; isO
 
   return (
     <ListGroup>
-      <NewLessonsRow amount={amount(ai.kinds?.newLesson)} currency={currency} />
+      <NewContentRow amount={amount(ai.kinds?.newLesson)} currency={currency} />
       <PracticeRows
         amounts={ai.kinds && { call: money(ai.kinds.call ?? 0), chat: money(ai.kinds.chat ?? 0) }}
         canTurnOn={isOwner}

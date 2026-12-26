@@ -4991,7 +4991,8 @@
                                   {
                                     "type": "null"
                                   }
-                                ]
+                                ],
+                                "description": "`newLesson` is “New content” on their bill: lessons, mind maps and study plans"
                               },
                               "owedCents": {
                                 "type": "integer",
@@ -5209,7 +5210,8 @@
                                     {
                                       "type": "null"
                                     }
-                                  ]
+                                  ],
+                                  "description": "`newLesson` is “New content” on their bill: lessons, mind maps and study plans"
                                 },
                                 "owedCents": {
                                   "type": "integer",

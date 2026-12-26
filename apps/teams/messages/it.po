@@ -1437,9 +1437,9 @@ msgid "{price} each, by the day"
 msgstr "{price} a persona, in base ai giorni"
 
 #: src/components/billing/bill-lines.tsx
-msgctxt "pvMUZm"
-msgid "New lessons and practice"
-msgstr "Nuove lezioni ed esercizi"
+msgctxt "r-n44p"
+msgid "New content and practice"
+msgstr "Nuovi contenuti ed esercizi"
 
 #. The first and last day of a company's month, on a list of its bills.
 #: src/components/billing/bill-lines.tsx
@@ -1516,9 +1516,9 @@ msgstr "Solo un proprietario può aumentarlo."
 
 #. Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.
 #: src/components/billing/limit-row.tsx
-msgctxt "0at53L"
-msgid "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
-msgstr "Una volta raggiunto il limite, le nuove lezioni, i nuovi esercizi e l’aiuto nelle lezioni riprendono il mese prossimo. Ciò che ha una data o è già iniziato continua e viene aggiunto alla fattura."
+msgctxt "4kS9Xj"
+msgid "At the limit, new content, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
+msgstr "Una volta raggiunto il limite, i nuovi contenuti, i nuovi esercizi e l’aiuto nelle lezioni riprendono il mese prossimo. Ciò che ha una data o è già iniziato continua e viene aggiunto alla fattura."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "PfW4AI"
@@ -1538,9 +1538,9 @@ msgstr "Nessuna"
 
 #. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
 #: src/components/billing/limit-row.tsx
-msgctxt "7PrPdn"
-msgid "Full. New lessons and practice wait for next month."
-msgstr "Raggiunto. Nuove lezioni ed esercitazioni riprendono il mese prossimo."
+msgctxt "mqGTDw"
+msgid "Full. New content and practice wait for next month."
+msgstr "Raggiunto. Nuovi contenuti ed esercitazioni riprendono il mese prossimo."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1648,15 +1648,16 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "La tua formula termina il giorno {day}."
 
+#. On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.
 #: src/components/billing/practice-rows.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "Nuove lezioni"
+msgctxt "BjCf6E"
+msgid "New content"
+msgstr "Nuovi contenuti"
 
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
 #: src/components/billing/practice-rows.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
 msgstr "{price} a lezione, una sola volta"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.

@@ -1437,9 +1437,9 @@ msgid "{price} each, by the day"
 msgstr "1인당 {price}, 일할 계산"
 
 #: src/components/billing/bill-lines.tsx
-msgctxt "pvMUZm"
-msgid "New lessons and practice"
-msgstr "새 레슨과 연습"
+msgctxt "r-n44p"
+msgid "New content and practice"
+msgstr "새 콘텐츠와 연습"
 
 #. The first and last day of a company's month, on a list of its bills.
 #: src/components/billing/bill-lines.tsx
@@ -1516,9 +1516,9 @@ msgstr "한도는 소유자만 올릴 수 있어요."
 
 #. Under the field where a company sets the most its AI may cost in a month. What has a date, or what somebody already started, is billed above it.
 #: src/components/billing/limit-row.tsx
-msgctxt "0at53L"
-msgid "At the limit, new lessons, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
-msgstr "한도에 도달하면 새 레슨과 새 연습, 레슨 중 도움말은 다음 달부터 다시 이용할 수 있어요. 날짜가 정해져 있거나 이미 시작한 학습은 계속 진행되고, 그 비용은 청구서에 추가돼요."
+msgctxt "4kS9Xj"
+msgid "At the limit, new content, new practice and help in lessons wait for next month. What has a date or already started goes on, and is added to your bill."
+msgstr "한도에 도달하면 새 콘텐츠와 새 연습, 레슨 중 도움말은 다음 달부터 다시 이용할 수 있어요. 날짜가 정해져 있거나 이미 시작한 학습은 계속 진행되고, 그 비용은 청구서에 추가돼요."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "PfW4AI"
@@ -1538,9 +1538,9 @@ msgstr "없음"
 
 #. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
 #: src/components/billing/limit-row.tsx
-msgctxt "7PrPdn"
-msgid "Full. New lessons and practice wait for next month."
-msgstr "한도가 다 찼어요. 새 레슨과 연습은 다음 달에 다시 만들 수 있어요."
+msgctxt "mqGTDw"
+msgid "Full. New content and practice wait for next month."
+msgstr "한도가 다 찼어요. 새 콘텐츠와 연습은 다음 달에 다시 만들 수 있어요."
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1648,15 +1648,16 @@ msgctxt "AEFCf3"
 msgid "Your plan ends on {day}."
 msgstr "요금제가 {day}에 종료돼요."
 
+#. On a company's bill: the lessons, mind maps and study plans our AI wrote for it this month.
 #: src/components/billing/practice-rows.tsx
-msgctxt "a7xAS4"
-msgid "New lessons"
-msgstr "새 레슨"
+msgctxt "BjCf6E"
+msgid "New content"
+msgstr "새 콘텐츠"
 
-#. Under “New lessons”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
 #: src/components/billing/practice-rows.tsx
-msgctxt "Axh2Ss"
-msgid "{price} each, once"
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
 msgstr "레슨당 {price}, 한 번만 결제"
 
 #. In the site's menu: leads to the page about phone calls people practice with an AI before the real one.

@@ -976,9 +976,9 @@ msgstr "{company} approche de sa limite d’IA"
 
 #. Email to a company's owner, whose limit on AI is full. {limit} is an amount of money.
 #: src/lib/teams/bill-words.ts
-msgctxt "yJEB5U"
-msgid "You set {limit} a month. New lessons, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
-msgstr "Tu as fixé la limite à {limit} par mois. Les nouvelles leçons, les nouveaux exercices et l’aide dans les leçons attendront le mois prochain. Ce qui a une date commence quand même, et ce que les gens ont déjà commencé continue."
+msgctxt "s0MPwc"
+msgid "You set {limit} a month. New content, new practice and help in lessons wait for next month. What has a date still starts, and what people already started goes on."
+msgstr "Tu as fixé la limite à {limit} par mois. Les nouveaux contenus, les nouveaux exercices et l’aide dans les leçons attendront le mois prochain. Ce qui a une date commence quand même, et ce que les gens ont déjà commencé continue."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/bill-words.ts
