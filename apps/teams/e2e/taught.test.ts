@@ -103,7 +103,7 @@ test("a class that still has to be signed says so, with a message for whoever wa
   await page.getByRole("button", { name: "Remind 1 person" }).click();
   await page.getByRole("button", { exact: true, name: "Send" }).click();
 
-  await expect(page.getByText("They get it in their work hours")).toBeVisible();
+  await expect(page.getByText("Sent to 1 person")).toBeVisible();
 
   await page.goto(`/c/${company}/required/${trainingId}`);
 
