@@ -1,11 +1,7 @@
 import "server-only";
-import {
-  type SentenceReply,
-  checkSentenceOrders,
-} from "@zoonk/ai/tasks/language/check-sentence-orders";
+import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { type LanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { wordSeparator } from "@zoonk/utils/string";
 import {
   type ArrangeBankSentence,
   getArrangeBankWords,
@@ -13,11 +9,6 @@ import {
 import { keepOtherArrangeOrders } from "../../player/contracts/arrange-word-orders";
 
 export type SentenceOrders = { otherOrders: string[]; otherTranslationOrders: string[] };
-
-export type OrderSentence = ArrangeBankSentence & {
-  replies?: readonly SentenceReply[];
-  saved?: SentenceOrders;
-};
 
 type OrderLanguages = { learnerLanguage: string; targetLanguage: string };
 
@@ -84,16 +75,9 @@ function pickCandidates({
   });
 }
 
-/** A saved answer in a script without spaces keeps one between its tiles; the reviewer reads it as text. */
-function readSaved({ orders = [], text }: { orders?: readonly string[]; text: string }): string[] {
-  return orders.map((order) => order.split(" ").join(wordSeparator(text)));
-}
-
 /**
- * The answers a learner could build, once each, for review: the generated ones and those saved
- * before, since a run can miss a right answer an earlier one found and an earlier review can have
- * kept a wrong one. In the learner's own language the translation's answers are the sentence's, so
- * none are reviewed for it.
+ * The generated answers a learner could build, once each, for review. In the learner's own language
+ * the translation's answers are the sentence's, so none are reviewed for it.
  */
 export function toOrderCandidates({
   generated,
@@ -102,7 +86,7 @@ export function toOrderCandidates({
 }: {
   generated: LanguageSentenceOrders;
   languages: OrderLanguages;
-  sentences: readonly OrderSentence[];
+  sentences: readonly ArrangeBankSentence[];
 }): SentenceOrders[] {
   if (generated.sentences.length !== sentences.length) {
     throw new Error("Sentence orders must include one result per requested sentence, in order.");
@@ -116,22 +100,13 @@ export function toOrderCandidates({
     return {
       otherOrders: pickCandidates({
         ...toBank({ kind: "reading", languages, sentence }),
-        orders: [
-          ...(written?.otherOrders ?? []),
-          ...readSaved({ orders: sentence.saved?.otherOrders, text: sentence.sentence }),
-        ],
+        orders: written?.otherOrders ?? [],
       }),
       otherTranslationOrders: sameLanguage
         ? []
         : pickCandidates({
             ...toBank({ kind: "listening", languages, sentence }),
-            orders: [
-              ...(written?.otherTranslationOrders ?? []),
-              ...readSaved({
-                orders: sentence.saved?.otherTranslationOrders,
-                text: sentence.translation,
-              }),
-            ],
+            orders: written?.otherTranslationOrders ?? [],
           }),
     };
   });
@@ -188,7 +163,7 @@ export async function checkOrderCandidates({
 }: Pick<
   Parameters<typeof checkSentenceOrders>[0],
   "analytics" | "learnerLanguage" | "serviceTier" | "targetLanguage"
-> & { candidates: readonly SentenceOrders[]; sentences: readonly OrderSentence[] }): Promise<
+> & { candidates: readonly SentenceOrders[]; sentences: readonly ArrangeBankSentence[] }): Promise<
   SentenceOrders[]
 > {
   const keep = (approved: readonly SentenceOrders[]) =>
@@ -208,8 +183,7 @@ export async function checkOrderCandidates({
   const { data } = await checkSentenceOrders({
     analytics,
     learnerLanguage,
-    sentences: sentences.map(({ replies, sentence, translation }, index) => ({
-      replies,
+    sentences: sentences.map(({ sentence, translation }, index) => ({
       sentence,
       sentenceCandidates: candidates[index]?.otherOrders ?? [],
       translation,

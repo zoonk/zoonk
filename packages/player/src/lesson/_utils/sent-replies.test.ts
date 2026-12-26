@@ -12,7 +12,6 @@ const conversation = {
       cue: "Ask for a one-way ticket and say thanks.",
       distractors: ["ritorno"],
       explanation: "Solo andata is a one-way ticket.",
-      otherAnswers: [],
       sentence: "Solo andata, grazie.",
       them: { text: "Vuole anche il ritorno?", translation: "Do you want a return too?" },
       translation: "One way, thank you.",
@@ -23,7 +22,7 @@ const conversation = {
 const RIGHT = { isCorrect: true } as LessonStepResult;
 
 describe(getSentReply, () => {
-  it("shows the tiles of a reply the server accepted from orders this copy loaded without", () => {
+  it("shows the tiles of another reply the server accepted", () => {
     const step = replyTurn({ conversation, id: "turn", index: 0 });
 
     expect(
@@ -35,7 +34,7 @@ describe(getSentReply, () => {
     ).toBe("grazie solo andata");
   });
 
-  it("writes a reply the lesson accepts as the lesson writes it", () => {
+  it("writes the lesson's own reply as the lesson writes it", () => {
     const step = replyTurn({ conversation, id: "turn", index: 0 });
 
     expect(

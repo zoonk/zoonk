@@ -17,7 +17,7 @@ import { copyKeptAnswers } from "./kept-answers";
 import { linkVocabularyMedia, resolvePublishedScreens } from "./link-media";
 import { screenItemIds } from "./references";
 import { writeSaidAnswers } from "./said-answers";
-import { oweReplyOrders, saveScreens, saveSentences, saveWords } from "./save-screens";
+import { saveScreens, saveSentences, saveWords } from "./save-screens";
 import { type ScreenSnapshot, type StoredScreens } from "./schema";
 
 async function updateKeptCheckQuestions(tx: TransactionClient, after: ScreenSnapshot) {
@@ -206,7 +206,6 @@ export async function applyLessonScreens(
     await saveSentences(tx, saving);
   }
 
-  await oweReplyOrders(tx, { ...saving, now: context.now });
   await saveScreens(tx, { ...saving, version });
   await copyKeptAnswers(tx, change);
   await writeSaidAnswers(tx, { change, context, lesson });

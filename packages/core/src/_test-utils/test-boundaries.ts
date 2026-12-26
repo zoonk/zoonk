@@ -136,7 +136,6 @@ export const boundaries = {
     generateLanguageLessonActivities: vi.fn(),
   },
   "@zoonk/ai/tasks/language/language-lesson-check": { checkLanguageLesson: vi.fn() },
-  "@zoonk/ai/tasks/language/language-sentence-orders": { generateLanguageSentenceOrders: vi.fn() },
   "@zoonk/ai/tasks/language/level-test-bank": { generateLevelTestBankPart: vi.fn() },
   "@zoonk/ai/tasks/language/mistake-pattern": { findMistakePattern: vi.fn() },
   "@zoonk/ai/tasks/language/speaking-mock-scenario": { generateSpeakingMockScenario: vi.fn() },

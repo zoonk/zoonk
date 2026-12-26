@@ -112,36 +112,6 @@ export async function saveSentences(
   );
 }
 
-function repliesAsking({ screens }: ScreenSnapshot, sentenceId: string) {
-  return screens
-    .filter((screen) => screen.kind === "reply" && screen.sentenceId === sentenceId)
-    .map((screen) => screen.content);
-}
-
-/** A sentence's accepted answers were reviewed for the replies that asked for it, so other replies need them reviewed again. */
-export async function oweReplyOrders(
-  tx: TransactionClient,
-  { after, before, lessonId, now }: Saving & { now: Date },
-): Promise<void> {
-  const sentenceIds = after.sentences
-    .map(({ id }) => id)
-    .filter((id) => !isDeepStrictEqual(repliesAsking(before, id), repliesAsking(after, id)));
-
-  if (sentenceIds.length === 0) {
-    return;
-  }
-
-  await tx
-    .update(tables.lessonSentences)
-    .set({ ordersOwedAt: now })
-    .where(matching.lessonSentences({ lessonId, sentenceId: { in: sentenceIds } }));
-
-  await tx
-    .update(tables.lessons)
-    .set({ sentenceOrdersAttempts: 0 })
-    .where(eq(tables.lessons.id, lessonId));
-}
-
 export async function saveScreens(
   tx: TransactionClient,
   { after, lessonId, version }: Saving & { version: number },

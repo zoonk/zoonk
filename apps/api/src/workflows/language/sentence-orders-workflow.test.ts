@@ -128,7 +128,6 @@ describe(sentenceOrdersWorkflow, () => {
       expect.objectContaining({
         sentences: [
           {
-            replies: [],
             sentence: "How much is the rent?",
             sentenceCandidates: ["The rent is how much?"],
             translation: "Quanto é o aluguel?",

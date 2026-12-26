@@ -1,13 +1,10 @@
 import { type TestCase } from "@/lib/types";
-import { type SentenceReply } from "@zoonk/ai/tasks/language/check-sentence-orders";
 import { type LanguageSentenceOrdersParams } from "@zoonk/ai/tasks/language/language-sentence-orders";
 
 export type SentenceOrdersInput = Omit<
   LanguageSentenceOrdersParams,
-  "analytics" | "model" | "reasoning" | "sentences" | "serviceTier" | "useFallback"
-> & {
-  sentences: (LanguageSentenceOrdersParams["sentences"][number] & { replies?: SentenceReply[] })[];
-};
+  "analytics" | "model" | "reasoning" | "serviceTier" | "useFallback"
+>;
 
 /** `valid` orders a teacher accepts and the pipeline should keep; `invalid` ones it must never keep. */
 type ExpectedOrders = { invalid: string[]; valid: string[] };
@@ -518,100 +515,6 @@ export const TEST_CASES: TestCase<SentenceOrdersExpected, SentenceOrdersInput>[]
         { sentence: "The bedroom has two tables", translation: "O quarto tem duas mesas" },
       ],
       targetLanguage: "en",
-    },
-  },
-  {
-    expectations: `Brazilian Portuguese speaker learning German, in a lesson about "du" and "Sie". The chat's cue asks for formal treatment, so the tiles' "Woher kommst du?" is a wrong answer there, however well it translates "De onde você vem?".`,
-    expected: {
-      sentences: [
-        {
-          orders: { invalid: ["Woher kommst du?"], valid: [] },
-          translationOrders: { invalid: [], valid: ["Você vem de onde?"] },
-        },
-      ],
-    },
-    id: "pt-de-formal-cue-production",
-    origin: "production",
-    userInput: {
-      learnerLanguage: "pt",
-      sentences: [
-        {
-          distractors: ["kommst", "du"],
-          replies: [
-            {
-              conversation: [
-                { speaker: "partner", text: "Guten Tag! Was möchten Sie wissen?" },
-                { speaker: "learner", text: "Wie heißen Sie?" },
-                { speaker: "partner", text: "Ich heiße Weber. Haben Sie noch eine Frage?" },
-              ],
-              cue: "Pergunte de onde ela vem com uma frase completa e tratamento formal.",
-              partner: "Sua vizinha",
-            },
-          ],
-          sentence: "Woher kommen Sie?",
-          translation: "De onde você vem?",
-          translationDistractors: ["quando", "vai"],
-        },
-      ],
-      targetLanguage: "de",
-    },
-  },
-  {
-    expectations: `US English speaker learning Dutch, in a lesson about formal and informal address. The chat's cue asks for informal thanks, so "Dank u" is wrong there.`,
-    expected: {
-      sentences: [
-        {
-          orders: { invalid: ["Dank u"], valid: [] },
-          translationOrders: { invalid: [], valid: [] },
-        },
-      ],
-    },
-    id: "en-nl-informal-cue-production",
-    origin: "production",
-    userInput: {
-      learnerLanguage: "en",
-      sentences: [
-        {
-          distractors: ["u", "jullie"],
-          replies: [
-            {
-              conversation: [
-                { speaker: "partner", text: "Ja, een beetje. Mag ik jij zeggen?" },
-                { speaker: "learner", text: "Ja, graag" },
-                { speaker: "partner", text: "Prima, dan zeggen we jij" },
-              ],
-              cue: "Thank them informally.",
-              partner: "Person you just met",
-            },
-          ],
-          sentence: "Dank je",
-          translation: "Thank you",
-        },
-      ],
-      targetLanguage: "nl",
-    },
-  },
-  {
-    expectations: `US English speaker learning Spanish. Nothing on the screen says who the learner talks to and "Do you have a free room?" fits both forms of address, so "¿Tienes una habitación libre?" is as right as the lesson's formal question.`,
-    expected: {
-      sentences: [
-        {
-          orders: { invalid: [], valid: ["¿Tienes una habitación libre?"] },
-          translationOrders: { invalid: [], valid: [] },
-        },
-      ],
-    },
-    id: "en-es-either-address",
-    userInput: {
-      learnerLanguage: "en",
-      sentences: [
-        {
-          distractors: ["tienes", "libres"],
-          sentence: "¿Tiene una habitación libre?",
-          translation: "Do you have a free room?",
-        },
-      ],
-      targetLanguage: "es",
     },
   },
 ];

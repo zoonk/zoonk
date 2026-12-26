@@ -6,12 +6,11 @@ import { safeAsync } from "@zoonk/utils/error";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { refreshSentenceMistakes } from "../../mistakes/refresh-sentence-mistakes";
-import { CURRENT_STEPS } from "../lessons/lesson-versions";
-import { parseStepContent } from "../steps/contract/step-contract";
+import { type ArrangeBankSentence } from "../../player/contracts/arrange-bank-words";
 import {
-  type OrderSentence,
   type SentenceOrders,
   checkOrderCandidates,
+  keepSentenceOrders,
   toOrderCandidates,
 } from "./sentence-orders";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "./sentence-orders-constants";
@@ -22,7 +21,9 @@ const OWED_LESSONS_PER_SWEEP = 1000;
 
 export type OwedSentenceOrdersStatus = "changed" | "skipped" | "written";
 
-type OwedSentence = Required<OrderSentence> & { sentenceId: string };
+type OwedSentence = ArrangeBankSentence & { sentenceId: string };
+
+type SentenceOrderLanguages = { learnerLanguage: string; targetLanguage: string };
 
 export type SentenceOrderCandidates = {
   candidates: SentenceOrders[];
@@ -39,49 +40,20 @@ class SentencesChangedError extends Error {
   override name = "SentencesChangedError";
 }
 
-function toReply(content: unknown): OwedSentence["replies"][number] {
-  const { cue, partner, thread } = parseStepContent("reply", content);
-
-  return {
-    conversation: thread.map(({ speaker, text }) => ({
-      speaker: speaker === "them" ? "partner" : "learner",
-      text,
-    })),
-    cue,
-    partner,
-  };
-}
-
 async function readSentences(client: TransactionClient, lessonId: string): Promise<OwedSentence[]> {
-  const [rows, replies] = await Promise.all([
-    client.query.lessonSentences.findMany({
-      columns: {
-        distractors: true,
-        otherSentenceOrders: true,
-        otherTranslationOrders: true,
-        sentenceId: true,
-        translation: true,
-        translationDistractors: true,
-      },
-      orderBy: { position: "asc" },
-      where: { lessonId },
-      with: { sentence: { columns: { sentence: true } } },
-    }),
-    client.query.steps.findMany({
-      columns: { content: true, sentenceId: true },
-      orderBy: { position: "asc" },
-      where: { ...CURRENT_STEPS, kind: "reply", lessonId },
-    }),
-  ]);
+  const rows = await client.query.lessonSentences.findMany({
+    columns: {
+      distractors: true,
+      sentenceId: true,
+      translation: true,
+      translationDistractors: true,
+    },
+    orderBy: { position: "asc" },
+    where: { lessonId },
+    with: { sentence: { columns: { sentence: true } } },
+  });
 
-  return rows.map(({ otherSentenceOrders, otherTranslationOrders, ...row }) => ({
-    ...row,
-    replies: replies
-      .filter((step) => step.sentenceId === row.sentenceId)
-      .map((step) => toReply(step.content)),
-    saved: { otherOrders: otherSentenceOrders, otherTranslationOrders },
-    sentence: row.sentence.sentence,
-  }));
+  return rows.map((row) => ({ ...row, sentence: row.sentence.sentence }));
 }
 
 function toSentencesKey(sentences: readonly OwedSentence[]): string {
@@ -92,8 +64,6 @@ function toSentencesKey(sentences: readonly OwedSentence[]): string {
       item.translation,
       item.distractors,
       item.translationDistractors,
-      item.replies,
-      item.saved,
     ]),
   );
 }
@@ -132,11 +102,46 @@ async function readOwedLesson(lessonId: string) {
     : null;
 }
 
+/**
+ * The new answers and those the lesson already accepted that its bank can still build: a run can
+ * miss a right answer an earlier one found. A rewrite that must drop old answers clears them first.
+ */
+function mergeAnswers({
+  languages,
+  orders,
+  saved,
+  sentence,
+}: {
+  languages: SentenceOrderLanguages;
+  orders: SentenceOrders | undefined;
+  saved: { otherSentenceOrders: string[]; otherTranslationOrders: string[] } | undefined;
+  sentence: OwedSentence;
+}) {
+  const merged = keepSentenceOrders({
+    languages,
+    sentence: {
+      ...sentence,
+      otherOrders: [...(orders?.otherOrders ?? []), ...(saved?.otherSentenceOrders ?? [])],
+      otherTranslationOrders: [
+        ...(orders?.otherTranslationOrders ?? []),
+        ...(saved?.otherTranslationOrders ?? []),
+      ],
+    },
+  });
+
+  return {
+    otherSentenceOrders: merged.otherOrders,
+    otherTranslationOrders: merged.otherTranslationOrders,
+  };
+}
+
 async function writeOrders({
+  languages,
   lessonId,
   orders,
   sentences,
 }: {
+  languages: SentenceOrderLanguages;
   lessonId: string;
   orders: SentenceOrders[];
   sentences: readonly OwedSentence[];
@@ -160,10 +165,19 @@ async function writeOrders({
         throw new SentencesChangedError();
       }
 
+      const saved = await tx.query.lessonSentences.findMany({
+        columns: { otherSentenceOrders: true, otherTranslationOrders: true, sentenceId: true },
+        where: { lessonId },
+      });
+
       const written = sentences.map((sentence, index) => ({
         ...sentence,
-        otherSentenceOrders: orders[index]?.otherOrders ?? [],
-        otherTranslationOrders: orders[index]?.otherTranslationOrders ?? [],
+        ...mergeAnswers({
+          languages,
+          orders: orders[index],
+          saved: saved.find((row) => row.sentenceId === sentence.sentenceId),
+          sentence,
+        }),
       }));
 
       await Promise.all(
@@ -263,7 +277,12 @@ export async function writeCheckedSentenceOrders({
     serviceTier,
   });
 
-  return (await writeOrders({ lessonId, orders, sentences: candidates.sentences }))
+  return (await writeOrders({
+    languages: candidates,
+    lessonId,
+    orders,
+    sentences: candidates.sentences,
+  }))
     ? "written"
     : "changed";
 }

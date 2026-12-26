@@ -101,7 +101,6 @@ describe(checkOrderCandidates, () => {
 
     expect(vi.mocked(checkSentenceOrders).mock.calls[0]?.[0].sentences).toStrictEqual([
       {
-        replies: undefined,
         sentence: SENTENCE.sentence,
         sentenceCandidates: ["In many places plants grow"],
         translation: SENTENCE.translation,

@@ -1,8 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import {
-  type CheckSentenceOrdersParams,
-  type SentenceReply,
-} from "@zoonk/ai/tasks/language/check-sentence-orders";
+import { type CheckSentenceOrdersParams } from "@zoonk/ai/tasks/language/check-sentence-orders";
 
 export type CheckSentenceOrdersInput = Pick<
   CheckSentenceOrdersParams,
@@ -19,7 +16,6 @@ type LabeledSentence = {
   sentence: string;
   translation: string;
   orders: LabeledOrders;
-  replies?: SentenceReply[];
   translationOrders: LabeledOrders;
 };
 
@@ -56,7 +52,6 @@ function labeledCase({
     userInput: {
       learnerLanguage,
       sentences: sentences.map((item) => ({
-        ...(item.replies && { replies: item.replies }),
         sentence: item.sentence,
         sentenceCandidates: toCandidates(item.orders),
         translation: item.translation,
@@ -1096,123 +1091,6 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
     targetLanguage: "de",
   }),
   labeledCase({
-    id: "pt-de-du-and-sie-production",
-    learnerLanguage: "pt",
-    origin: "production",
-    sentences: [
-      {
-        orders: { unscored: ["Woher kommen Sie?"] },
-        sentence: "Woher kommst du?",
-        translation: "De onde você vem?",
-        translationOrders: { unscored: ["De onde vem você?"], valid: ["Você vem de onde?"] },
-      },
-      {
-        orders: { invalid: ["Woher kommst du?"] },
-        replies: [
-          {
-            conversation: [
-              { speaker: "partner", text: "Guten Tag! Was möchten Sie wissen?" },
-              { speaker: "learner", text: "Wie heißen Sie?" },
-              { speaker: "partner", text: "Ich heiße Weber. Haben Sie noch eine Frage?" },
-            ],
-            cue: "Pergunte de onde ela vem com uma frase completa e tratamento formal.",
-            partner: "Sua vizinha",
-          },
-        ],
-        sentence: "Woher kommen Sie?",
-        translation: "De onde você vem?",
-        translationOrders: { unscored: ["De onde vem você?"], valid: ["Você vem de onde?"] },
-      },
-    ],
-    targetLanguage: "de",
-  }),
-  labeledCase({
-    id: "en-nl-formal-and-informal-production",
-    learnerLanguage: "en",
-    origin: "production",
-    sentences: [
-      {
-        orders: { invalid: ["Dank u"] },
-        replies: [
-          {
-            conversation: [
-              { speaker: "partner", text: "Hallo!" },
-              { speaker: "learner", text: "Spreekt u Nederlands?" },
-              { speaker: "partner", text: "Ja, een beetje. Mag ik jij zeggen?" },
-              { speaker: "learner", text: "Ja, graag" },
-              { speaker: "partner", text: "Prima, dan zeggen we jij" },
-            ],
-            cue: "Thank them informally.",
-            partner: "Person you just met",
-          },
-        ],
-        sentence: "Dank je",
-        translation: "Thank you",
-        translationOrders: {},
-      },
-    ],
-    targetLanguage: "nl",
-  }),
-  labeledCase({
-    id: "en-zh-polite-word-production",
-    learnerLanguage: "en",
-    origin: "production",
-    sentences: [
-      {
-        orders: { invalid: ["请再说一遍"] },
-        replies: [
-          {
-            conversation: [{ speaker: "partner", text: "您好，我叫李明。" }],
-            cue: "Ask them to please say that again, using the polite word for “you.”",
-            partner: "New acquaintance",
-          },
-        ],
-        sentence: "请您再说一遍",
-        translation: "Please say that again",
-        translationOrders: {},
-      },
-      {
-        orders: { invalid: ["谢谢"] },
-        replies: [
-          {
-            conversation: [
-              { speaker: "partner", text: "您好，我叫李明。" },
-              { speaker: "learner", text: "请您再说一遍" },
-              { speaker: "partner", text: "李明。" },
-            ],
-            cue: "Thank them, using the polite word for “you.”",
-            partner: "New acquaintance",
-          },
-        ],
-        sentence: "谢谢您。",
-        translation: "Thank you.",
-        translationOrders: {},
-      },
-    ],
-    targetLanguage: "zh",
-  }),
-  labeledCase({
-    id: "pt-it-me-too-production",
-    learnerLanguage: "pt",
-    origin: "production",
-    sentences: [
-      {
-        orders: { invalid: ["Per me anche, grazie"], unscored: ["Grazie, anche per me"] },
-        replies: [
-          {
-            conversation: [{ speaker: "partner", text: "È stato un piacere vederlo con Lei." }],
-            cue: "Diga que você sentiu o mesmo e agradeça.",
-            partner: "Pessoa com quem você viu o filme",
-          },
-        ],
-        sentence: "Anche per me, grazie",
-        translation: "Para mim também, obrigado",
-        translationOrders: { valid: ["Obrigado, para mim também"] },
-      },
-    ],
-    targetLanguage: "it",
-  }),
-  labeledCase({
     id: "en-es-either-address",
     learnerLanguage: "en",
     sentences: [
@@ -1230,32 +1108,6 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
       },
     ],
     targetLanguage: "es",
-  }),
-  labeledCase({
-    id: "pt-it-either-address",
-    learnerLanguage: "pt",
-    sentences: [
-      {
-        orders: { valid: ["Lei parla inglese?"] },
-        sentence: "Tu parli inglese?",
-        translation: "Você fala inglês?",
-        translationOrders: { valid: ["Fala inglês?"] },
-      },
-      {
-        orders: { valid: ["Buon viaggio anche a te"] },
-        replies: [
-          {
-            conversation: [{ speaker: "partner", text: "Buon viaggio!" }],
-            cue: "Deseje o mesmo.",
-            partner: "Colega de viagem",
-          },
-        ],
-        sentence: "Buon viaggio anche a Lei",
-        translation: "Boa viagem para você também",
-        translationOrders: { valid: ["Boa viagem também para você"] },
-      },
-    ],
-    targetLanguage: "it",
   }),
   labeledCase({
     id: "es-de-translation-shows-address",
@@ -1279,38 +1131,5 @@ export const TEST_CASES: TestCase<CheckSentenceOrdersExpected, CheckSentenceOrde
       },
     ],
     targetLanguage: "de",
-  }),
-  labeledCase({
-    id: "en-it-chat-shows-address",
-    learnerLanguage: "en",
-    sentences: [
-      {
-        orders: { invalid: ["Mi puoi aiutare?"], valid: ["Può aiutarmi?"] },
-        replies: [
-          {
-            conversation: [{ speaker: "partner", text: "Buongiorno, signora. Mi dica." }],
-            cue: "Ask if they can help you.",
-            partner: "Shop assistant",
-          },
-        ],
-        sentence: "Mi può aiutare?",
-        translation: "Can you help me?",
-        translationOrders: {},
-      },
-      {
-        orders: { invalid: ["Lei come sta?"], valid: ["Come stai tu?"] },
-        replies: [
-          {
-            conversation: [{ speaker: "partner", text: "Ciao! Come va? Ti trovo bene!" }],
-            cue: "Ask how your friend is.",
-            partner: "Your best friend",
-          },
-        ],
-        sentence: "Tu come stai?",
-        translation: "How are you?",
-        translationOrders: {},
-      },
-    ],
-    targetLanguage: "it",
   }),
 ];

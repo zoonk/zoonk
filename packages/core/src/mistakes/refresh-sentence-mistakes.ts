@@ -47,7 +47,7 @@ function withAnswers(
         ...exercise,
         sentence: {
           ...sentence,
-          ...serializeSentenceOrders(current),
+          ...serializeSentenceOrders({ kind: exercise.kind, orders: current }),
           distractors,
           ordersPending: false,
           sentence: current.sentence,
