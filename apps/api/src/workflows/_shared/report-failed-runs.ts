@@ -42,3 +42,6 @@ export function registerFailedRunReports(): void {
   globalThis.zoonkFailedRunReports?.();
   globalThis.zoonkFailedRunReports = registerLifecycleHooks({ onRunFailed: reportFailedRun });
 }
+
+// The workflow route loads this module with its steps, so only a server that executes runs registers.
+registerFailedRunReports();

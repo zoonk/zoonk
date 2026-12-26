@@ -195,13 +195,14 @@ const nextConfig: NextConfig = {
     },
     rules: { ...tailwindRules, ...catalogs.rules, "*.md": { as: "*.js", loaders: ["raw-loader"] } },
   },
+  transpilePackages: ["pg", "pg-pool"],
   typedRoutes: true,
   typescript: { ignoreBuildErrors: true },
 };
 
 const withNextIntl = createNextIntlPlugin(getNextIntlOptions(catalogs.paths));
 
-export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
+const sentryConfig = withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   bundleSizeOptimizations: { excludeDebugStatements: true },
   deterministicPrerenders: true,
   org: "zoonk",
@@ -209,3 +210,13 @@ export default withSentryConfig(withWorkflow(withNextIntl(nextConfig)), {
   silent: true,
   widenClientFileUpload: true,
 });
+
+/** Bundled, so Sentry instruments the driver at build time instead of as each server starts. */
+export default async function config(phase: string, context: { defaultConfig: NextConfig }) {
+  const base: any = sentryConfig;
+  const resolved: NextConfig = typeof base === "function" ? await base(phase, context) : base;
+  return {
+    ...resolved,
+    serverExternalPackages: resolved.serverExternalPackages?.filter((name) => !name.startsWith("pg")),
+  };
+}

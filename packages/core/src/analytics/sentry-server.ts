@@ -38,6 +38,7 @@ export function startSentryServer({ manySites = false }: { manySites?: boolean }
       return manySites ? withSiteHost(kept) : kept;
     },
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    enableRuntimeChannelInjection: false,
     ignoreSpans: IGNORED_SPANS,
     integrations: (defaults) => [
       ...defaults,
