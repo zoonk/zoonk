@@ -78,7 +78,7 @@ export function LessonToCome({
             <TaskClose href={getGivenPath(company, givenId)} link={TeamsLink} />
           </TaskHeaderSide>
           <TaskHeaderMiddle>
-            <TaskHeaderTitle title={courseTitle} />
+            <TaskHeaderTitle heading={false} title={courseTitle} />
           </TaskHeaderMiddle>
           <TaskHeaderSide align="end" />
         </TaskHeaderBar>
