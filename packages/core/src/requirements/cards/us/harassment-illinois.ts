@@ -263,8 +263,8 @@ export const usHarassmentIllinois: Requirement = {
         from: [city("Frequently Asked Questions, training records")],
         kind: "says",
         words: {
-          en: "Chicago asks you to keep training records for 5 years. The state’s page doesn’t say: keep the date, what was taught and who took it.",
-          es: "Chicago pide guardar los registros 5 años. La página del estado no lo dice: guarda la fecha, lo que se enseñó y quién participó.",
+          en: "Chicago asks you to keep training records. The state’s page doesn’t say: keep the date, what was taught and who took it.",
+          es: "Chicago pide guardar los registros. La página del estado no lo dice: guarda la fecha, lo que se enseñó y quién participó.",
         },
       },
     ],

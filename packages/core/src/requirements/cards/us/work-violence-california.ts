@@ -239,8 +239,8 @@ export const usWorkViolenceCalifornia: Requirement = {
         from: [law("(f)(2)")],
         kind: "says",
         words: {
-          en: "The dates, what was taught, who taught it and why they can, and the name and job of each person, kept for at least a year.",
-          es: "Las fechas, lo que se enseñó, quién enseñó y con qué preparación, y el nombre y puesto de cada persona, por al menos un año.",
+          en: "The dates, what was taught, who taught it and why they can, and the name and job of each person.",
+          es: "Las fechas, lo que se enseñó, quién enseñó y con qué preparación, y el nombre y puesto de cada persona.",
         },
       },
     ],

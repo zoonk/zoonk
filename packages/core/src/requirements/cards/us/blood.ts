@@ -99,8 +99,8 @@ export const usBlood: LawWithoutCourse = describeLaw({
         from: [source("(h)(2)(i)")],
         kind: "says",
         words: {
-          en: "The date, what was taught, who taught it and why they could, and each person’s name and job. For 3 years.",
-          es: "La fecha, lo que se enseñó, quién lo enseñó y su preparación, y el nombre y puesto de cada persona. Durante 3 años.",
+          en: "The date, what was taught, who taught it and why they could, and each person’s name and job.",
+          es: "La fecha, lo que se enseñó, quién lo enseñó y su preparación, y el nombre y puesto de cada persona.",
         },
       },
     ],

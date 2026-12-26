@@ -260,8 +260,8 @@ export const usHealthPrivacy: Requirement = {
         from: [privacy("164.530(b)(2)(ii) and (j)(2)")],
         kind: "says",
         words: {
-          en: "A record that the training was given, kept for 6 years. The rule doesn’t say what goes in it: keep the date, what was taught and who took it.",
-          es: "Un registro de que se dio la capacitación, guardado 6 años. La norma no dice qué lleva: guarda la fecha, lo que se enseñó y quién participó.",
+          en: "A record that the training was given. The rule doesn’t say what goes in it: keep the date, what was taught and who took it.",
+          es: "Un registro de que se dio la capacitación. La norma no dice qué lleva: guarda la fecha, lo que se enseñó y quién participó.",
         },
       },
     ],

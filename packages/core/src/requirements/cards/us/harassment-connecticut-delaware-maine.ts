@@ -198,8 +198,8 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
         from: [maine("(4)")],
         kind: "says",
         words: {
-          en: "Maine asks for a record of the training and of who took it, for at least 3 years. Connecticut suggests keeping what was taught, who taught it, who took it and when, for at least a year.",
-          es: "Maine pide un registro de la capacitación y de quién participó, por al menos 3 años. Connecticut sugiere guardar lo que se enseñó, quién enseñó, quién participó y cuándo, por al menos un año.",
+          en: "Maine asks for a record of the training and of who took it. Connecticut suggests keeping what was taught, who taught it, who took it and when, for at least a year.",
+          es: "Maine pide un registro de la capacitación y de quién participó. Connecticut sugiere guardar lo que se enseñó, quién enseñó, quién participó y cuándo, por al menos un año.",
         },
       },
       { kind: "notRead" },
