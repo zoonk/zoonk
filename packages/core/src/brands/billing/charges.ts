@@ -21,15 +21,20 @@ import {
 } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { noteBill } from "./_utils/note-bill";
-import { findNextPeriod } from "./_utils/period";
+import { findNextPeriod, findPlanPeriod } from "./_utils/period";
 import { changeHold, endHold, lockHold, spendHold } from "./holds";
 
-/** The hold's own bill, or the same plan's next one when a renewal closed it while the work ran. */
+/** The hold's own bill, or the same plan's next one when it went on into another month while the work ran. */
 async function findChargePeriod(
   tx: TransactionClient,
-  { hold, now }: { hold: BrandHold; now: Date },
+  { hold, now, terms }: { hold: BrandHold; now: Date; terms: BillTerms },
 ) {
   const period = foundRow(await tx.query.brandPeriods.findFirst({ where: { id: hold.periodId } }));
+
+  if (terms.product === "teams") {
+    return findPlanPeriod(tx, { now, ...period });
+  }
+
   return period.closedAt ? findNextPeriod(tx, { now, period }) : period;
 }
 
@@ -86,7 +91,8 @@ async function addLine(
 ): Promise<void> {
   const { organizationId } = hold;
   const now = new Date();
-  const period = await findChargePeriod(tx, { hold, now });
+  const terms = await readBillTerms(tx, organizationId);
+  const period = await findChargePeriod(tx, { hold, now, terms });
 
   if (!period) {
     reportFailure("A company's work ended after its last bill, so Zoonk pays for it", {
@@ -96,7 +102,6 @@ async function addLine(
     return;
   }
 
-  const terms = await readBillTerms(tx, organizationId);
   const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
   const count =
