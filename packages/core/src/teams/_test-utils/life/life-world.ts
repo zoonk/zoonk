@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
 import { type TeamsCapability } from "../../access/define-teams-capability";
@@ -26,6 +26,7 @@ import { makeWorks } from "./work-world";
 
 const INVITED_DAYS = 14;
 const MINUTES_IN_DAY = 1440;
+const EVENING = 1200;
 
 function toMoments(day: string, timeZone: string): { ends: number; starts: number } {
   const [starts = 0, ends = 0] = [day, after(day, 1)].map((date) =>
@@ -181,10 +182,15 @@ export async function makeLifeWorld(attrs: Beginning) {
       }
     },
     setBan: async (name: string, isBanned: boolean) => setBan(await getUser(name), isBanned),
-    /** On a night the clocks change its day is an hour longer or shorter, and so is each minute of it. */
+    /** On a day the clocks change, its evening is an hour longer or shorter, so its last minute is still its own. */
     setClock: (day: string, minute: number) => {
       const { ends, starts } = toMoments(day, timeZone);
-      vi.setSystemTime(starts + ((ends - starts) * minute) / MINUTES_IN_DAY);
+      const evening = starts + EVENING * MS_PER_MINUTE;
+      const part = Math.max(0, minute - EVENING) / (MINUTES_IN_DAY - EVENING);
+
+      vi.setSystemTime(
+        starts + Math.min(minute, EVENING) * MS_PER_MINUTE + (ends - evening) * part,
+      );
     },
     timeZone,
     useList: async (listId: string) =>

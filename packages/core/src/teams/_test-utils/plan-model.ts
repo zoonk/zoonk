@@ -7,6 +7,7 @@ import {
   type ModelStay,
   failsIn,
   getClosedOn,
+  getFirstDay,
   getLastTurned,
   getNextMonth,
   isCardOver,
@@ -108,11 +109,7 @@ export class PlanModel {
     );
   }
 
-  /** One bought on the last day of another starts on the next. */
-  getFirstDay(card: ModelCard): string {
-    const earlier = this.cards.slice(0, this.cards.indexOf(card)).map(({ end }) => end ?? "");
-    return [card.from, ...earlier].toSorted().at(-1) ?? card.from;
-  }
+  getFirstDay = (card: ModelCard): string => getFirstDay(this.cards, card);
 
   /** Only one can wait, so it takes back the one that does. */
   agree(contract: ModelContract): void {
@@ -125,7 +122,7 @@ export class PlanModel {
     this.contracts.push(contract);
 
     // It opens every month there was until now, of the ones before it too.
-    openMonths(this.contracts, { until: this.today, usdRate: this.usdRate });
+    this.openNow();
   }
 
   /** On a day a contract has, beside another card, or on a page from before the company closed, it never has one. */
@@ -197,6 +194,9 @@ export class PlanModel {
   findPayer(): ModelCard | ModelContract | null {
     return this.getRunning() ?? (this.isOpen() ? this.getHolder() : null);
   }
+
+  /** Every month of a contract there was until now. */
+  openNow = (): void => openMonths(this.contracts, { until: this.today, usdRate: this.usdRate });
 
   getAiUsed = (): number => getAiUsed(this.findPayer(), this.today);
 
@@ -362,7 +362,7 @@ export class PlanModel {
    * the days it had here, however late we hear of it. One that was canceled has no other month.
    */
   hear(cards: readonly ModelCard[] = this.cards): void {
-    openMonths(this.contracts, { until: this.today, usdRate: this.usdRate });
+    this.openNow();
 
     for (const card of cards) {
       card.isHeard = true;
@@ -399,12 +399,12 @@ export class PlanModel {
 
   /** Our hourly job: every month that's over is on a closed bill. */
   runJob(): void {
+    this.openNow();
+
     for (const contract of this.listStanding()) {
       const stop = this.findStop(contract);
 
       const until = stop && stop < this.today ? stop : this.today;
-
-      openMonths([contract], { until, usdRate: this.usdRate });
 
       for (const { index, to } of listMonths(contract.from, until)) {
         // One that a closing ended is over at that moment.

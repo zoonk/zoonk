@@ -106,9 +106,9 @@ export async function beginMaking(life: Life, step: Of<"something is being made"
   const { about, cents, kind, name } = step;
   const payer = plan.findPayer();
   const { holdId, status } = await world.askFor(kind, about);
-  const mayAsk = isTired(life, step) ? "tooMany" : "held";
+  const mayPay = payer ? "held" : "unpaid";
 
-  expect({ status }).toStrictEqual({ status: payer ? mayAsk : "unpaid" });
+  expect({ status }).toStrictEqual({ status: isTired(life, step) ? "tooMany" : mayPay });
 
   if (status === "tooMany") {
     addOne("what failed three times waits for tomorrow");
@@ -132,6 +132,8 @@ export async function beginMaking(life: Life, step: Of<"something is being made"
   };
 
   works.set(name, work);
+  // Setting money aside for it opens the month.
+  plan.openNow();
 
   await inTurn(cents, async (some) => {
     await world.spendOn(holdId, some * MICROS_PER_CENT);

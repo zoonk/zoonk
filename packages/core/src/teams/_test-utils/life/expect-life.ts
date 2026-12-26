@@ -62,15 +62,15 @@ export async function expectLife(
   const said = await failure(script, { outside, written });
 
   if (said) {
-    const { since, timeZone } = script;
+    const { country, since, timeZone } = script;
 
     const { said: last, steps } = process.env.LIFE_WHOLE
       ? { said, steps: written }
-      : await shorten({ since, steps: written, timeZone }, { outside, said });
+      : await shorten({ country, since, steps: written, timeZone }, { outside, said });
 
     throw new Error(
       [
-        `${name}, since ${since} in ${timeZone}, at its shortest:`,
+        `${name}, since ${since} in ${timeZone}, ${country ?? "US"}, at its shortest:`,
         ...steps.map((step, index) => `  ${index + 1}. ${nameStep(step)}`),
         last,
       ].join("\n"),

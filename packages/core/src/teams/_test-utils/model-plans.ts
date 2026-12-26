@@ -100,6 +100,12 @@ export const newCard = (from: string, method: string): ModelCard => ({
 export const keyOf = (plan: ModelCard | ModelContract) =>
   "method" in plan ? plan.method : plan.name;
 
+/** One bought on the last day of another starts on the next. */
+export function getFirstDay(cards: readonly ModelCard[], card: ModelCard): string {
+  const earlier = cards.slice(0, cards.indexOf(card)).map(({ end }) => end ?? "");
+  return [card.from, ...earlier].toSorted().at(-1) ?? card.from;
+}
+
 /** The first day of the month after the last one we heard of. */
 export const getNextMonth = ({ bought, from, knownFrom }: ModelCard) =>
   getMonth(from, findMonth(from, knownFrom ?? from, bought).index + 1, bought).from;
