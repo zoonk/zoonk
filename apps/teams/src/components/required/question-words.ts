@@ -129,7 +129,7 @@ function useBrazilianQuestions() {
       question: t({
         description:
           "A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.",
-        message: "Did you name somebody for NR-5, in place of a CIPA?",
+        message: "Did you name somebody for NR-5, at a workplace without a CIPA?",
       }),
     },
     hasPayGap: {

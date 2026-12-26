@@ -12,16 +12,12 @@ const DRIVERS = [{ article: "art. 145, IV", text: CTB.id }, traffic("art. 67, II
 export const brDangerousGoods: LawWithoutCourse = describeLaw({
   asks: [
     {
-      by: "person",
+      by: "lesson",
       from: [...DRIVERS, { article: "anexo I, produtos perigosos", text: SENATRAN_923.id }],
       id: "course",
-      who: {
-        en: "A driving school, SENAT or a public traffic school",
-        pt: "Autoescola, SENAT ou escola pública de trânsito",
-      },
       words: {
-        en: "The course for driving with dangerous goods (MOPP), with the traffic department’s test",
-        pt: "O curso MOPP, de transporte de produtos perigosos, com a prova do Detran",
+        en: "The course for driving with dangerous goods (MOPP), from a driving school, SENAT or a public traffic school, with the traffic department’s test",
+        pt: "O curso MOPP, em autoescola, no SENAT ou em escola pública de trânsito, com a prova do Detran",
       },
     },
   ],

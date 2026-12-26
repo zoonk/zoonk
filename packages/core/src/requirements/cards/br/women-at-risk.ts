@@ -27,17 +27,13 @@ const STATE_COURSE = {
 export const brWomenAtRisk: LawWithoutCourse = describeLaw({
   asks: [
     {
-      by: "person",
+      by: "lesson",
       for: THERE,
       from: [decree("art. 5º, parágrafo único"), COURSE],
       id: "sao-paulo",
-      who: {
-        en: "The state’s own course, “Não se Cale”",
-        pt: "O curso do próprio estado, “Não se Cale”",
-      },
       words: {
-        en: "Noticing harassment of a woman, what consent is, and how to help her",
-        pt: "Perceber o assédio a uma mulher, o que é consentimento, e como ajudar",
+        en: "The state’s own course, “Não se Cale”: noticing harassment of a woman, what consent is, and how to help her",
+        pt: "O curso do próprio estado, “Não se Cale”: perceber o assédio a uma mulher, o que é consentimento, e como ajudar",
       },
     },
     {

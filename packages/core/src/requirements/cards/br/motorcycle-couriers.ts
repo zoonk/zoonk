@@ -12,20 +12,16 @@ const traffic = (article: string) => ({ article, text: CONTRAN_1020.id });
 export const brMotorcycleCouriers: LawWithoutCourse = describeLaw({
   asks: [
     {
-      by: "person",
+      by: "lesson",
       from: [
         law("art. 1º e 2º"),
         traffic("art. 67, VII"),
         { article: "anexo I, motocicleta", text: SENATRAN_923.id },
       ],
       id: "course",
-      who: {
-        en: "A driving school, SENAT or a public traffic school",
-        pt: "Autoescola, SENAT ou escola pública de trânsito",
-      },
       words: {
-        en: "The course for motorcycle couriers, with the traffic department’s test",
-        pt: "O curso de motofretista, com a prova do Detran",
+        en: "The course for motorcycle couriers, from a driving school, SENAT or a public traffic school, with the traffic department’s test",
+        pt: "O curso de motofretista, em autoescola, no SENAT ou em escola pública de trânsito, com a prova do Detran",
       },
     },
     {
