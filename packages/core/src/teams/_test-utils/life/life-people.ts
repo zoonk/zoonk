@@ -35,16 +35,16 @@ export type Place = {
 type Facts = Pick<Place, "email" | "first" | "number">;
 
 export type Listed = {
-  /** What moving it did. */
+  /** What moving it did, each by the id of whom, since two can have one name. */
   added: string[];
   agreedAt: number;
   agreedOn: string;
-  changed: { after: Partial<Facts>; before: Partial<Facts>; name: string }[];
-  ended: { last: string | null; name: string; role: Role }[];
+  changed: { after: Partial<Facts>; before: Partial<Facts>; who: string }[];
+  ended: { last: string | null; role: Role; who: string }[];
   id: string;
   isUndone: boolean;
   /** Whoever was there already, and what it says of them. */
-  known: { name: string; says: Partial<Facts> }[];
+  known: { says: Partial<Facts>; who: string }[];
   /** What somebody said yes to, until our job moved it. */
   left: string[];
   people: Place[];

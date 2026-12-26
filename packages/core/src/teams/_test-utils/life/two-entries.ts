@@ -22,22 +22,13 @@ export function joinEntries(
   // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
   const ownersLast = mine.role === "owns" ? mine.last : null;
 
-  // What a list did to theirs still is, under the name it has from now on.
-  const nameNow = (name: string) => (name === mine.name ? invited.name : name);
-
-  if (kept === mine) {
-    // What a list did to the entry that's gone isn't there to undo.
-    for (const list of model.lists) {
-      list.added = list.added.filter((name) => name !== invited.name).map((name) => nameNow(name));
-      list.changed = list.changed.filter(({ name }) => name !== invited.name);
-      list.ended = list.ended.filter(({ name }) => name !== invited.name);
-      list.known = list.known.filter(({ name }) => name !== invited.name);
-      list.left = list.left.filter((name) => name !== invited.name).map((name) => nameNow(name));
-
-      for (const one of [...list.changed, ...list.ended, ...list.known]) {
-        one.name = nameNow(one.name);
-      }
-    }
+  // What a list did to the entry that's gone isn't there to undo.
+  for (const list of model.lists) {
+    list.added = list.added.filter((who) => who !== gone.id);
+    list.changed = list.changed.filter(({ who }) => who !== gone.id);
+    list.ended = list.ended.filter(({ who }) => who !== gone.id);
+    list.known = list.known.filter(({ who }) => who !== gone.id);
+    list.left = list.left.filter((who) => who !== gone.id);
   }
 
   Object.assign(kept, {

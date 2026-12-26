@@ -46,10 +46,10 @@ export function getAiDollars(plan: Plan | null, today: string): number {
 
 type Now = { today: string; usdRate: number };
 
-/** What a dollar is in the month a plan is in now. */
+/** What a dollar is in the month a plan is in now. Asking doesn't open it. */
 export function getRate(plan: Plan | null, { today, usdRate }: Now): number {
   const index = plan && findMonthOf(plan, today);
-  return plan && index !== null ? openMonth(plan, { index, usdRate }) : usdRate;
+  return (index === null ? undefined : plan?.rates?.get(index)) ?? usdRate;
 }
 
 /** What a chat may take, in cents of a dollar. */

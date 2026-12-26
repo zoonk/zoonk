@@ -1,5 +1,5 @@
 import { getAiDollars } from "../model-ai";
-import { total } from "../model-calendar";
+import { before, total } from "../model-calendar";
 import { keyOf } from "../model-plans";
 import { type Life } from "./life";
 import { type Work, isDead } from "./work";
@@ -103,3 +103,15 @@ export function buryDead({ model: { today }, works }: Life): void {
     }
   }
 }
+
+/** Asked for by name, so the same one can fail again and again. */
+export const CAN_TIRE = new Set<Kind>(["lesson", "outline", "test"]);
+
+export const listGoing = ({ works }: Life) =>
+  [...works].flatMap(([name, work]) => (work.isDone || isDead(work) ? [] : [name]));
+
+/** What failed today or yesterday, which somebody asks for again. */
+export const listFailed = ({ model: { today }, works }: Life) =>
+  [...works.values()].filter(
+    ({ failedOn, kind }) => failedOn !== null && failedOn >= before(today) && CAN_TIRE.has(kind),
+  );

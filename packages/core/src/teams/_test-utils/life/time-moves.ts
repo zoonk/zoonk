@@ -1,5 +1,5 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
-import { isHourPast, isTurning, listNews } from "../model-plans";
+import { isHourPast, isTurning, isUnheardFor, listNews } from "../model-plans";
 import { hearBills } from "./bill-moves";
 import { addOne } from "./happened";
 import { type Life } from "./life";
@@ -29,6 +29,8 @@ const BETWEEN = 3;
 const SECONDS = { early: 5, inMinute: 60, toBuy: 20 };
 /** So many of them always fit before midnight. */
 const FITS = 4;
+/** Stripe tells us again for days, and our job looks every hour, so a month's news is never missing for longer. */
+const DAYS_WITHOUT_NEWS = 15;
 
 export function setClock({ country, model, outside, ratedOn, world }: Life, minute: number): void {
   const { plan, today } = model;
@@ -166,9 +168,15 @@ export async function wait(
   // Of a pause nobody told us of, only our job knows.
   const jobs = life.unheardPause && picked !== "twice" ? "on time" : picked;
 
+  const isTooLong = () =>
+    jobs === "none" &&
+    life.model.plan.cards.some((card) =>
+      isUnheardFor(card, { days: DAYS_WITHOUT_NEWS, today: life.model.today }),
+    );
+
   for (let day = 0; day < days; day += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Days come one after the other.
-    await passUntil(life, { jobs, minute: LAST_MINUTE });
+    await passUntil(life, { jobs: isTooLong() ? "late" : jobs, minute: LAST_MINUTE });
     life.isDirty = turnDay(life) || life.isDirty;
     life.model.minute = 0;
   }

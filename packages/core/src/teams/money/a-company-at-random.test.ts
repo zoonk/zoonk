@@ -13,7 +13,16 @@ import { listSeeds } from "../_test-utils/life/seeds";
 const outside = vi.hoisted(() => ({ client: {} as Record<string, unknown>, usdRate: "1" }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
-  stripeClient: new Proxy({}, { get: (_, key: string) => outside.client[key] }),
+  stripeClient: new Proxy(
+    {},
+    {
+      get: (_, key: string) => {
+        // It never answers in the same moment it's asked.
+        vi.setSystemTime(Date.now() + 1);
+        return outside.client[key];
+      },
+    },
+  ),
 }));
 
 vi.mock(import("../../companies/money/month-money"), async (load) => ({
@@ -24,7 +33,7 @@ vi.mock(import("../../companies/money/month-money"), async (load) => ({
 
 vi.mock("../../follow-ups/ask-api", () => ({
   askApi: async ({ input }: { input: unknown }) => {
-    // It never answers in the same moment it's asked.
+    // Nor does our own API.
     vi.setSystemTime(Date.now() + 1);
     return answerBilling(billingAskSchema.parse(input));
   },

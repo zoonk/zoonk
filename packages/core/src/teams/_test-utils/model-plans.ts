@@ -1,4 +1,13 @@
-import { type Bought, after, before, dayAt, findMonth, getMonth, turnOf } from "./model-calendar";
+import {
+  type Bought,
+  after,
+  before,
+  dayAt,
+  findMonth,
+  getMonth,
+  listDays,
+  turnOf,
+} from "./model-calendar";
 import { type PayEvery } from "./sent-contract";
 
 /** What a person costs each month by card, when a test doesn't say. */
@@ -213,6 +222,21 @@ export function pauseCard(
     // Nobody resumed it, so its last day is the one before.
     Object.assign(card, to ? { paused: [...card.paused, [from, before(to)]] } : { end: from });
   }
+}
+
+/** How many days its month has left, today too. */
+export function countDaysLeft(plan: ModelCard | ModelContract, today: string): number {
+  const { to } = findMonth(plan.from, today, "bought" in plan ? plan.bought : undefined);
+  return listDays(today, to).length;
+}
+
+/** Whether nobody told us, for so many days, of the month it's in. */
+export function isUnheardFor(
+  card: ModelCard,
+  { days, today }: { days: number; today: string },
+): boolean {
+  const { from } = findMonth(card.from, today, card.bought);
+  return !isCardOver(card, today) && from > (card.knownFrom ?? "") && after(from, days) <= today;
 }
 
 /** Which cards a month that turned tells us of. Only one we don't know yet has us read them all. */

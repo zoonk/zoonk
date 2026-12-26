@@ -37,7 +37,7 @@ function listNews(actor: Place, { line, place }: { line: Place; place: Place }) 
   );
 
   const isFixed = place.role === "owns" && actor.role !== "owns";
-  return isFixed || Object.keys(says).length === 0 ? [] : [{ name: place.name, says }];
+  return isFixed || Object.keys(says).length === 0 ? [] : [{ says, who: place.id }];
 }
 
 /** Everything a list says, a part at a time, as our job moves it. */
@@ -55,6 +55,7 @@ export async function moveList(life: Life, name: string): Promise<void> {
   model.settle();
   (listed.isUndone ? undoListed : addListed)(life, listed);
   await nameIds(life);
+  listed.added = listed.isUndone ? [] : listed.people.map(({ id }) => id);
 }
 
 function addListed({ model }: Life, listed: Listed): void {
@@ -67,27 +68,26 @@ function addListed({ model }: Life, listed: Listed): void {
   }
 
   model.places.push(...people);
-  listed.added = people.map(({ name }) => name);
 
   for (const place of people) {
     model.enter(place);
   }
 
-  for (const { name, says } of known) {
-    const place = model.get(name);
+  for (const { says, who } of known) {
+    const place = model.byId(who);
 
     if (place && model.isHere(place)) {
       const { email, first, number } = place;
-      listed.changed.push({ after: says, before: { email, first, number }, name });
+      listed.changed.push({ after: says, before: { email, first, number }, who });
       Object.assign(place, says);
     }
   }
 
-  for (const name of left) {
-    const place = model.get(name);
+  for (const who of left) {
+    const place = model.byId(who);
 
     if (place && model.isHere(place) && !holds(place.role, "runs")) {
-      listed.ended.push({ last: place.last, name, role: place.role });
+      listed.ended.push({ last: place.last, role: place.role, who });
       model.leave(place);
     }
   }
@@ -95,8 +95,8 @@ function addListed({ model }: Life, listed: Listed): void {
 
 /** It carries back what the list did, and nothing somebody decided since. */
 function undoListed({ model }: Life, listed: Listed): void {
-  for (const { last, name, role } of listed.ended) {
-    const place = model.get(name);
+  for (const { last, role, who } of listed.ended) {
+    const place = model.byId(who);
     const isDecided = !place?.isOut || place.touchedAt > listed.agreedAt;
 
     if (place && !isDecided && (last === null || last >= model.today)) {
@@ -108,8 +108,8 @@ function undoListed({ model }: Life, listed: Listed): void {
     }
   }
 
-  for (const { after: says, before, name } of listed.changed) {
-    const place = model.get(name);
+  for (const { after: says, before, who } of listed.changed) {
+    const place = model.byId(who);
 
     for (const fact of FACTS) {
       if (place && says[fact] !== undefined && place[fact] === says[fact]) {
@@ -125,7 +125,7 @@ function undoListed({ model }: Life, listed: Listed): void {
     ...model.plan.contracts,
   ].map((plan) => keyOf(plan));
 
-  const added = model.places.filter(({ name }) => listed.added.includes(name));
+  const added = model.places.filter(({ id }) => listed.added.includes(id));
 
   for (const place of added.filter((one) => !one.isOut)) {
     model.leave(place);
@@ -238,14 +238,14 @@ export async function bringList(
       const lines = people.map((line) => ({ line, place: findSame(model, line) }));
 
       const same = lines.flatMap(({ line, place }) => (place ? [{ line, place }] : []));
-      const isSame = new Set(same.map(({ place }) => place.name));
+      const isSame = new Set(same.map(({ place }) => place.id));
 
       Object.assign(record, {
         known: [
           ...same.flatMap((one) => listNews(actor, one)),
           ...listed
-            .filter(({ day, place }) => model.get(place.name)?.first !== day)
-            .map(({ day, place }) => ({ name: place.name, says: { first: day } })),
+            .filter(({ day, place }) => model.byId(place.id)?.first !== day)
+            .map(({ day, place }) => ({ says: { first: day }, who: place.id })),
         ],
         left: left
           .filter(
@@ -254,9 +254,9 @@ export async function bringList(
               model.isHere(place) &&
               place.isYes &&
               !holds(place.role, "runs") &&
-              !isSame.has(place.name),
+              !isSame.has(place.id),
           )
-          .map((place) => place.name),
+          .map((place) => place.id),
         people: lines.flatMap(({ line, place }) => (place ? [] : [line])),
       });
 
@@ -290,16 +290,13 @@ export async function undoList(
     return;
   }
 
-  const touched = [...listed.added, ...listed.changed.map((one) => one.name)].flatMap(
-    (who) => model.get(who) ?? [],
-  );
+  const touched = new Set([...listed.added, ...listed.changed.map(({ who }) => who)]);
 
   const undone = await press(life, {
     by,
     capability: undoPeopleList,
     run: (actor) => {
-      const names = new Set(touched.map((place) => place.name));
-      const places = model.places.filter((place) => names.has(place.name));
+      const places = model.places.filter(({ id }) => touched.has(id));
       const hasOwner = places.some((place) => model.isHere(place) && place.role === "owns");
 
       const isRefused =

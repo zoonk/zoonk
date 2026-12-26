@@ -62,6 +62,8 @@ export class LifeModel {
     return named.find((place) => this.isHere(place)) ?? named[0];
   }
 
+  byId = (id: string): Place | undefined => this.places.find((place) => place.id === id);
+
   /** Whose entry this is, or was. One nobody has anymore came with a list that somebody undid. */
   whoIs = (id: string): string =>
     this.places.find((place) => place.id === id || place.was.includes(id))?.id ?? "undone";

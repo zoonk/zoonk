@@ -3,9 +3,9 @@ export const CARD_CENTS = 500;
 export const FIXED_CENTS = 90_000;
 export const AI_INSIDE = [null, null, 100] as const;
 export const CENTS_OF_AI = { from: 1, to: 90 };
-const DEAR = { from: 1500, to: 4500 };
-/** Now and then one costs so much that our own ceiling is near. */
-export const COSTS = [...Array.from({ length: 11 }, () => CENTS_OF_AI), DEAR];
+const DEAR = { from: 3000, to: 9000 };
+/** So much that our own ceiling is near after a few. */
+export const DEAR_COSTS = [DEAR, DEAR, CENTS_OF_AI] as const;
 /** What a company lets its AI cost each month, in cents of a dollar: room for a lesson or two. */
 const LIMIT = { ofAFew: 300, ofALesson: 100, ofTwo: 200 };
 export const LIMITS = [null, LIMIT.ofALesson, LIMIT.ofTwo, LIMIT.ofAFew] as const;
@@ -48,6 +48,8 @@ export const DAY = {
 
 /** The hours our jobs look at, and what's just before and after them. */
 const MINUTE = { afterDawn: 245, afterJob: 30, midnight: 5, morning: 600, night: 1425, noon: 840 };
+
+export const LATE = MINUTE.night;
 
 export const MINUTES = [
   MINUTE.midnight,

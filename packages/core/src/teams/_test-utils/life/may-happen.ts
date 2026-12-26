@@ -1,6 +1,7 @@
 import { listExpected } from "../model-money";
 import { type Life } from "./life";
-import { type Step, listGoing } from "./make-life";
+import { listGoing } from "./life-money";
+import { type Step } from "./make-life";
 import { mayPause } from "./pause-moves";
 import { mayPay } from "./plan-moves";
 

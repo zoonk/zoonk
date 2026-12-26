@@ -5,7 +5,7 @@ import { keyOf } from "../model-plans";
 import { makeBrand } from "./brand-beside";
 import { addOne } from "./happened";
 import { type Life } from "./life";
-import { mayBegin } from "./life-money";
+import { CAN_TIRE, mayBegin } from "./life-money";
 import { COUNTRIES } from "./places";
 import { press } from "./press";
 import { type Work, isDead } from "./work";
@@ -30,8 +30,6 @@ type Of<What extends MakeStep["what"]> = Extract<MakeStep, { what: What }>;
 
 /** What was said was had, so each call is paid as it comes. The rest is paid once it's there. */
 const AS_IT_GOES = new Set<Kind>(["call", "chat"]);
-/** Asked for by name, so the same one can fail again and again. */
-export const CAN_TIRE = new Set<Kind>(["lesson", "outline", "test"]);
 const TRIES_A_DAY = 3;
 const MICROS_IN_CENT = 10_000;
 
@@ -244,7 +242,8 @@ export async function endMaking(
 /** Whoever runs it may lower it, and only an owner lets it spend more. It holds from the next one that's asked for. */
 export async function setLimit(life: Life, { by, cents }: Of<"set a limit">): Promise<void> {
   const { model } = life;
-  const limitCents = cents === null ? null : Math.round(cents * model.plan.usdRate);
+  // Never just what a few of them come to, or a millionth of a dollar would decide.
+  const limitCents = cents === null ? null : Math.round(cents * model.plan.usdRate) + 1;
 
   const isSet = await press(life, {
     by,
