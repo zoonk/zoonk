@@ -97,12 +97,19 @@ const NAMED_STATES = 3;
 /** More of a country's states than this, and the card is for the ones we read no law of their own for. */
 const FEW_STATES = 6;
 
-function isForStates({ places }: LawCard): boolean {
+export function isForStates({ places }: LawCard): boolean {
   return places.every(({ region }) => region !== undefined);
 }
 
 export function isForOtherStates(card: LawCard): boolean {
   return isForStates(card) && card.places.length > FEW_STATES;
+}
+
+/** Those of the same country on the same thing, this one among them. */
+export function listLawsBeside(card: LawCard): LawCard[] {
+  return lawCards.filter(
+    (one) => one.subject === card.subject && getLawPlace(one) === getLawPlace(card),
+  );
 }
 
 /** The states a list has to say, since the card's name doesn't. */
