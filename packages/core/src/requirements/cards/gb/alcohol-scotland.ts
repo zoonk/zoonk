@@ -68,23 +68,25 @@ export const gbAlcoholScotland: LawWithoutCourse = describeLaw({
       who: { en: "Whoever sells or serves alcohol without a personal licence, paid or not" },
     },
     {
-      /** Five years, counted from the day the licence was issued, which only `starts` can say for now. */
+      /** Five years, counted from the day the licence was issued, which only `first` can say for now. */
       again: [NOT_READ],
-      first: [silent(SCOTLAND_LICENCE_HOLDERS)],
+      first: [
+        {
+          countedFrom: "event",
+          from: [holders("87(1)"), holders("87(3)")],
+          kind: "says",
+          limits: [],
+          words: {
+            en: "No later than 3 months after each 5 years from the day the licence was issued. Without the proof by then, the Licensing Board takes the licence away",
+          },
+        },
+      ],
       from: [holders("87(1)")],
       holds: [silent(SCOTLAND_LICENCE_HOLDERS)],
       id: "licence-holders",
       lasts: [silent(SCOTLAND_LICENCE_HOLDERS)],
       reaches: [{ does: ["alcohol"] }],
-      starts: [
-        {
-          from: [holders("87(1)"), holders("87(3)")],
-          kind: "says",
-          words: {
-            en: "Every 5 years from the day the licence was issued. The Licensing Board has to get the proof no later than 3 months after, or it takes the licence away",
-          },
-        },
-      ],
+      starts: [silent(SCOTLAND_LICENCE_HOLDERS)],
       who: { en: "Whoever has a personal licence" },
     },
   ],
