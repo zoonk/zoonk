@@ -2082,6 +2082,11 @@ msgid "{place, select, inside {serving or selling alcohol} other {Serving or sel
 msgstr ""
 
 #: src/components/company/work-words.ts
+msgctxt "2zhgYq"
+msgid "{place, select, inside {handling animals, waste or sewage} other {Handling animals, waste or sewage}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "NBlzW5"
 msgid "{place, select, inside {building, repairing or painting buildings} other {Building, repairing or painting buildings}}"
 msgstr ""
@@ -2125,6 +2130,11 @@ msgstr "{place, select, inside {expédition de batteries, de peinture ou d’aut
 msgctxt "hp7CSF"
 msgid "{place, select, inside {electrical work} other {Electrical work}}"
 msgstr "{place, select, inside {travaux électriques} other {Travaux électriques}}"
+
+#: src/components/company/work-words.ts
+msgctxt "LtMt5f"
+msgid "{place, select, inside {handling things that burn easily: fuel, solvents, gas} other {Handling things that burn easily: fuel, solvents, gas}}"
+msgstr ""
 
 #: src/components/company/work-words.ts
 msgctxt "eCwKT3"
@@ -2197,8 +2207,18 @@ msgid "{place, select, inside {an office} other {An office}}"
 msgstr "{place, select, inside {un bureau} other {Un bureau}}"
 
 #: src/components/company/work-words.ts
+msgctxt "Zjn6Yk"
+msgid "{place, select, inside {touching unpacked food such as meat, fish, milk, ice cream or salads} other {Touching unpacked food such as meat, fish, milk, ice cream or salads}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "iWB1zq"
 msgid "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "NzxtoO"
+msgid "{place, select, inside {finding staff for other companies} other {Finding staff for other companies}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -2217,13 +2237,33 @@ msgid "{place, select, inside {a shop, cleaning or guarding it too} other {A sho
 msgstr ""
 
 #: src/components/company/work-words.ts
+msgctxt "b0fO_L"
+msgid "{place, select, inside {working on a computer for a big part of the day} other {Working on a computer for a big part of the day}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "8XhbeJ"
 msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
 msgstr "{place, select, inside {un magasin en libre-service avec caisses} other {Un magasin en libre-service avec caisses}}"
 
 #: src/components/company/work-words.ts
+msgctxt "NZH3Fe"
+msgid "{place, select, inside {using tools, small ones too: knives, drills, a stepladder} other {Using tools, small ones too: knives, drills, a stepladder}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
 msgctxt "Ooe2Fh"
 msgid "{place, select, inside {work where they could touch blood: cleaning it up, first aid, needles} other {Work where they could touch blood: cleaning it up, first aid, needles}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "3g354n"
+msgid "{place, select, inside {using AI, such as ChatGPT} other {Using AI, such as ChatGPT}}"
+msgstr ""
+
+#: src/components/company/work-words.ts
+msgctxt "AqYyug"
+msgid "{place, select, inside {working with tools or vehicles that shake them} other {Working with tools or vehicles that shake them}}"
 msgstr ""
 
 #: src/components/company/work-words.ts
@@ -4857,8 +4897,13 @@ msgid "Companies under California’s privacy law"
 msgstr "Entreprises soumises à la loi californienne sur la vie privée"
 
 #: src/components/laws/law-words.ts
-msgctxt "rrx_7l"
-msgid "Companies with contracts that ended"
+msgctxt "Ezfvqf"
+msgid "Places where people drink alcohol"
+msgstr ""
+
+#: src/components/laws/law-words.ts
+msgctxt "Wqv_8G"
+msgid "Companies with fixed-term contracts that ended"
 msgstr ""
 
 #: src/components/laws/law-words.ts
@@ -4903,6 +4948,11 @@ msgstr "Lieux où quelqu’un travaille seul"
 msgctxt "KkUDjP"
 msgid "Companies with an NR-5 representative"
 msgstr "Entreprises avec un représentant NR-5"
+
+#: src/components/laws/law-words.ts
+msgctxt "5uNFK_"
+msgid "Companies with people under 18"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "RwfyUG"
@@ -4967,6 +5017,11 @@ msgstr "Entreprises qui versent le salaire réduit des emplois à pourboire"
 msgctxt "ZuxDdo"
 msgid "Providers registered with the CQC"
 msgstr "Établissements de soins enregistrés auprès de la CQC"
+
+#: src/components/laws/law-words.ts
+msgctxt "bp5trp"
+msgid "Shops that sell alcohol at night"
+msgstr ""
 
 #: src/components/laws/law-words.ts
 msgctxt "IfZ1Z_"
@@ -8882,11 +8937,11 @@ msgstr ""
 
 #. Under a question to a company in Spain about how many people its law counts.
 #: src/components/required/count-questions.ts
-msgctxt "V41U4J"
-msgid "Add up everybody who works for you today, people from an agency too. Then add the days that contracts which ended in the last 6 months lasted in that time: each 100 days, or part of 100, is 1 more person."
+msgctxt "lgtjH_"
+msgid "Count on the last day of June and of December. Add up everybody with a contract of yours, part-time too. People an agency lends you count there, not here. Then add the days people worked on fixed-term contracts that ended in the last 6 months: each 100 days, or part of 100, is 1 more person."
 msgstr ""
 
-#. A question to a company in Spain, whose law counts ended contracts and people from agencies too.
+#. A question to a company in Spain, whose law counts fixed-term contracts that ended too.
 #: src/components/required/count-questions.ts
 msgctxt "GvOYzR"
 msgid "How many people does the law count?"
@@ -8920,6 +8975,12 @@ msgstr ""
 #: src/components/required/count-questions.ts
 msgctxt "d3KZpv"
 msgid "How many people is it, with the contractors you use regularly?"
+msgstr ""
+
+#. A question to a company in France, whose fire rules count customers and visitors beside its own people.
+#: src/components/required/count-questions.ts
+msgctxt "Hqjkdl"
+msgid "At its fullest, how many people are in your place, customers too?"
 msgstr ""
 
 #. A question to a company in Maine about computer screens. Cash registers don't count.
@@ -10013,10 +10074,16 @@ msgctxt "gOnGy3"
 msgid "Do your customers pay you by card?"
 msgstr "Tes clients te paient-ils par carte ?"
 
-#. A question to a company in Spain, whose law on LGBTI equality counts them. An agency lends people to companies.
+#. A question to a company in France that serves or sells alcohol. A shop that sells it to take away says no.
 #: src/components/required/question-words.ts
-msgctxt "uQ6m6w"
-msgid "Did anybody’s contract end in the last 6 months, or do you have people from an agency?"
+msgctxt "Rzx8tD"
+msgid "Do people drink the alcohol at your place?"
+msgstr ""
+
+#. A question to a company in Spain, whose law on LGBTI equality counts them. A fixed-term contract has its last day in it.
+#: src/components/required/question-words.ts
+msgctxt "x8JU0N"
+msgid "Did anybody’s fixed-term contract end in the last 6 months?"
 msgstr ""
 
 #. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
@@ -10043,23 +10110,29 @@ msgctxt "ZlAZ2j"
 msgid "Did you name somebody for NR-5, in place of a CIPA?"
 msgstr "As-tu désigné quelqu’un pour la NR-5, à la place d’une CIPA ?"
 
+#. A question to a company in Germany, whose law teaches young people about dangers at work more often.
+#: src/components/required/question-words.ts
+msgctxt "TkmXhz"
+msgid "Does anybody under 18 work there, an apprentice too?"
+msgstr ""
+
 #. Under a question on whether Europe's cybersecurity law, NIS2, covers a company.
 #: src/components/required/question-words.ts
-msgctxt "hgxwf2"
-msgid "Mostly energy, transport, banks, health, water, digital services, food and some factories, with 50 people or more or over 10 million euros in sales."
-msgstr "Surtout l’énergie, les transports, les banques, la santé, l’eau, les services numériques, l’alimentation et certaines usines, à partir de 50 personnes ou au-delà de 10 millions d’euros de chiffre d’affaires."
+msgctxt "r8zkc-"
+msgid "Energy, transport, banks, health, water, waste, post, chemicals, digital services, food factories and wholesalers, and some other factories. They count from 50 people, or from 10 million euros a year in sales and assets. Some digital services count at any size. The law is called NIS2."
+msgstr ""
 
-#. A question to a company in Europe. NIS2 is a law on cybersecurity, and keeps its name.
+#. A question to a company in Europe, about the European law on cybersecurity.
 #: src/components/required/question-words.ts
-msgctxt "GhEhhm"
-msgid "Is your company under NIS2?"
-msgstr "Ton entreprise est-elle soumise à NIS2 ?"
+msgctxt "BumTRJ"
+msgid "Are you one of the companies Europe asks for stronger cybersecurity?"
+msgstr ""
 
 #. A question to a company in France, about the size its law against corruption starts at.
 #: src/components/required/question-words.ts
-msgctxt "yNHieS"
-msgid "Do you have 500 people or more, and sell over 100 million euros a year?"
-msgstr "Ton entreprise compte-t-elle 500 personnes ou plus, avec un chiffre d’affaires de plus de 100 millions d’euros par an ?"
+msgctxt "9W8dDY"
+msgid "With the other companies of your group, are you 500 people or more, with over 100 million euros a year in sales?"
+msgstr ""
 
 #. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
 #: src/components/required/question-words.ts
@@ -10084,6 +10157,12 @@ msgstr "Ton activité nécessite-t-elle des secouristes formés, et pas seulemen
 msgctxt "-AnLzg"
 msgid "Is it registered with the Care Quality Commission?"
 msgstr "L’entreprise est-elle enregistrée auprès de la Care Quality Commission ?"
+
+#. A question to a company in France that sells alcohol, whose law asks a permit for it.
+#: src/components/required/question-words.ts
+msgctxt "0BE9MU"
+msgid "Do you sell alcohol to take away between 10 at night and 8 in the morning?"
+msgstr ""
 
 #. A question to a company in Europe about hiring.
 #: src/components/required/question-words.ts
