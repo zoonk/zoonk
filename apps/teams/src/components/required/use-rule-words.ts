@@ -28,14 +28,14 @@ export function useEvery(): (everyMonths: number | null) => string {
   };
 }
 
-type Often = Pick<Clock, "everyMonths" | "often">;
+type Often = Pick<Clock, "everyMonths" | "monthsAtFirst" | "often">;
 
 /** Nothing where a law's text doesn't say how often. Never "once", which would be ours, nor that where we didn't read it. */
 export function useLawOften(): (often: Often) => string | null {
   const t = useExtracted();
   const every = useEvery();
 
-  const toWords = ({ everyMonths, often }: Often): string | null => {
+  const toWords = ({ everyMonths, monthsAtFirst, often }: Often): string | null => {
     if (often === "companysChoice") {
       return t({
         description:
@@ -45,7 +45,14 @@ export function useLawOften(): (often: Often) => string | null {
     }
 
     if (everyMonths !== null) {
-      return every(everyMonths);
+      return monthsAtFirst === null
+        ? every(everyMonths)
+        : t({
+            description:
+              "At the end of a line about a training, when the second time comes sooner than the ones after it. {often} is such as “every 3 years”.",
+            message: "again after {count, plural, one {# month} other {# months}}, then {often}",
+            values: { count: monthsAtFirst, often: every(everyMonths) },
+          });
     }
 
     return often === "notRead"

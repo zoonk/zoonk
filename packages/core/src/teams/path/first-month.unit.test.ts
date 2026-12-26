@@ -24,6 +24,7 @@ const held = (number: number) => ({
 
 function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAssignment {
   return {
+    apart: false,
     createdAt: GIVEN,
     datedOn: GIVEN,
     dueInDays: null,
@@ -35,6 +36,7 @@ function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAss
     id: `support-${number}`,
     kind: "task",
     language: null,
+    lawGroup: null,
     month: { ...held(number), from: null },
     newsVersion: null,
     personIds: new Set(),
@@ -86,6 +88,7 @@ const heldOn = (number: number, id: string, dueOn: string, kind: PathThing["kind
   id,
   kind: "task" as const,
   language: null,
+  lawGroup: null,
   round: 1,
   row: { ...held(number), kind, rowId: id },
   situationId: null,
@@ -200,6 +203,7 @@ describe("who gets a first month", () => {
       id: `work-${number}`,
       kind: "task" as const,
       language: null,
+      lawGroup: null,
       round: 1,
       row: held(number),
       situationId: null,
@@ -240,6 +244,7 @@ describe("who gets a first month", () => {
       id: "work-10",
       kind: "task" as const,
       language: null,
+      lawGroup: null,
       round: 1,
       row: held(10),
       situationId: null,
@@ -332,6 +337,7 @@ describe("a law's course in a first month", () => {
       {
         doneOn: day("2025-06-01"),
         isOurs: false,
+        lawGroup: null,
         trainingId: "harassment",
         validUntil: day("2027-06-01"),
       },

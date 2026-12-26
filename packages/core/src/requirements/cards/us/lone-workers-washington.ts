@@ -126,8 +126,8 @@ export const usLoneWorkersWashington: LawWithoutCourse = describeLaw({
       { article: "(4), an isolated employee", text: WA_ISOLATED.id },
     ],
     words: {
-      en: "Hotels, shops, security and cleaning companies in Washington State where a cleaner, a guard, a housekeeper or room service works with nobody close by. A cashier alone isn’t one of them.",
-      es: "Hoteles, tiendas y empresas de seguridad y limpieza del estado de Washington donde alguien de limpieza, seguridad, habitaciones o servicio al cuarto trabaja sin nadie cerca. Una persona sola en la caja no cuenta.",
+      en: "Hotels, shops, security and cleaning companies in Washington State where a cleaner, a guard, a housekeeper or room service works where two coworkers can’t come at once without being called, or alone half the time or more. A cashier alone isn’t one of them.",
+      es: "Hoteles, tiendas y empresas de seguridad y limpieza del estado de Washington donde alguien de limpieza, seguridad, habitaciones o servicio al cuarto trabaja donde dos colegas no pueden llegar enseguida sin que les llamen, o a solas la mitad del tiempo o más. Una persona sola en la caja no cuenta.",
     },
   },
 });

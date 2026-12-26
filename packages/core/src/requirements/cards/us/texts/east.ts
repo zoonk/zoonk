@@ -125,6 +125,8 @@ export const DE_ALCOHOL: OfficialText = {
 
 export const MA_201_CMR_17: OfficialText = {
   articles: {
+    "17.02, personal information":
+      "a Massachusetts resident's first name and last name or first initial and last name in combination with any one or more of the following data elements that relate to such resident: (a) Social Security number; (b) driver's license number or state-issued identification card number; or (c) financial account number, or credit or debit card number",
     "17.03(2)(b)(1) and 17.04(8)":
       "Every person that owns or licenses personal information about a resident of the Commonwealth shall develop, implement, and maintain a comprehensive information security program … including temporary and contract employee) training … Education and training of employees on the proper use of the computer security system and the importance of personal information security.",
   },
@@ -177,7 +179,7 @@ export const ME_807: OfficialText = {
     "(3)":
       "In workplaces with 15 or more employees, employers shall conduct an education and training program for all new employees within one year of commencement of employment. … Employers shall conduct additional training for supervisory and managerial employees within one year of commencement of employment",
     "(4)":
-      "Employers shall use the checklist to develop a sexual harassment training program and shall keep a record of the training, including a record of employees who have",
+      "Employers shall use the checklist to develop a sexual harassment training program and shall keep a record of the training, including a record of employees who have received the required training. Training records must be maintained for at least 3 years and must be made available for department inspection upon request.",
     "1, 2 and 4":
       "An employer shall post in a prominent and accessible location in the workplace a poster … shall provide annually all employees with individual written notice",
   },
@@ -240,4 +242,17 @@ export const VA_HOTELS: OfficialText = {
   readOn: "2026-12-26",
   title: "Code of Virginia § 35.1-15.1, Required human trafficking training",
   url: "https://law.lis.virginia.gov/vacode/title35.1/chapter2/section35.1-15.1/",
+};
+
+export const MA_CHOKING: OfficialText = {
+  articles: {
+    "605.004":
+      "Each restaurant having a seating capacity of 25 or more persons shall keep a list of those employees trained in approved manual procedures.",
+  },
+  id: "ma-105-cmr-605",
+  name: "105 CMR 605",
+  place: { country: "US", region: "MA" },
+  readOn: "2026-12-26",
+  title: "105 CMR 605.000, Approved manual choke-saving procedures",
+  url: "https://www.mass.gov/doc/105-cmr-605-approved-manual-choke-saving-procedures/download",
 };

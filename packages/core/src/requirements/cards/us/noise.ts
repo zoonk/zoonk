@@ -29,6 +29,10 @@ export const usNoise: LawWithoutCourse = describeLaw({
           ],
           kind: "says",
           months: 12,
+          words: {
+            en: "Each time, about the protection and the way of working you have then.",
+            es: "Cada vez, sobre la protección y la forma de trabajar que tengas entonces.",
+          },
         },
       ],
       first: [silent(OSHA_NOISE)],
@@ -37,16 +41,7 @@ export const usNoise: LawWithoutCourse = describeLaw({
       id: "exposed",
       lasts: [silent(OSHA_NOISE)],
       reaches: [{ does: ["loudNoise"] }],
-      starts: [
-        {
-          from: [{ article: "(k)(2)", text: OSHA_NOISE.id }],
-          kind: "says",
-          words: {
-            en: "The protection or the way of working changes",
-            es: "Cambia la protección o la forma de trabajar",
-          },
-        },
-      ],
+      starts: [silent(OSHA_NOISE)],
       who: { en: "Whoever works in loud noise", es: "Quien trabaja con ruido fuerte" },
     },
   ],
@@ -64,8 +59,8 @@ export const usNoise: LawWithoutCourse = describeLaw({
       { article: "(a)(1)", text: CA_NOISE.id },
     ],
     words: {
-      en: "Every company where somebody works in 85 decibels or more, on average over 8 hours. That’s about as loud as a place where you have to raise your voice to somebody beside you. Building sites have a rule of their own.",
-      es: "Toda empresa donde alguien trabaja con 85 decibeles o más, en promedio de 8 horas. Es más o menos un lugar donde hay que alzar la voz para hablar con quien está al lado. Las obras tienen su propia regla.",
+      en: "Every company where somebody works in 85 decibels or more, on average over 8 hours. Only measuring it tells you. Having to raise your voice to somebody beside you is a sign that it may be. Building sites have a rule of their own.",
+      es: "Toda empresa donde alguien trabaja con 85 decibeles o más, en promedio de 8 horas. Solo se sabe midiendo. Tener que alzar la voz para hablar con quien está al lado es una señal de que puede ser así. Las obras tienen su propia regla.",
     },
   },
 });

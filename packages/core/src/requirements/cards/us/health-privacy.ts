@@ -13,7 +13,7 @@ const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
 
 const healthCare: RequirementCondition = {
   does: ["healthCare"],
-  is: { billsElectronically: true },
+  is: { dealsWithInsurersOnline: true },
 };
 
 export const usHealthPrivacy: Requirement = {
@@ -273,10 +273,11 @@ export const usHealthPrivacy: Requirement = {
       privacy("164.530(b)(1)"),
       security("164.308(a)(5)(i)"),
       { article: "covered entity, business associate and workforce", text: HIPAA_DEFINITIONS.id },
+      { article: "transaction", text: HIPAA_DEFINITIONS.id },
     ],
     words: {
-      en: "Clinics, dentists, pharmacies and others that bill health plans electronically, and the health plans. Companies that handle health records for them have to give the security part.",
-      es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud por medios electrónicos, y los seguros de salud. Las empresas que manejan expedientes por encargo de ellos tienen que dar la parte de seguridad.",
+      en: "Clinics, dentists, pharmacies and others that bill health plans by computer, or ask them by computer whether a patient is covered or something is approved, and the health plans. Companies that handle health records for them have to give the security part.",
+      es: "Clínicas, dentistas, farmacias y otros que cobran a los seguros de salud por computadora, o les preguntan por computadora si cubren a un paciente o aprueban algo, y los seguros de salud. Las empresas que manejan expedientes por encargo de ellos tienen que dar la parte de seguridad.",
     },
   },
 };

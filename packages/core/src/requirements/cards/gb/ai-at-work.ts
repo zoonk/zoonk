@@ -1,6 +1,7 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
-import { AI_PLAYBOOK, BUSINESS_AI, DATA_ACT_2025, UK_GDPR } from "./texts";
+import { AI_PLAYBOOK, BUSINESS_AI, UK_GDPR } from "./texts/data";
 
 const guide = (article: string) => ({ article, text: BUSINESS_AI.id });
 const playbook = (article: string) => ({ article, text: AI_PLAYBOOK.id });
@@ -28,16 +29,13 @@ export const gbAiAtWork: Requirement = {
     },
     {
       by: "lesson",
-      from: [guide("Understand and manage AI risks"), gdpr("articles 5(1) and 32")],
+      from: [guide("Understand and manage AI risks"), gdpr("article 5(1)"), gdpr("article 32(1)")],
       id: "data",
       words: { en: "What never goes into an AI tool, and which tools are allowed" },
     },
     {
       by: "lesson",
-      from: [
-        gdpr("articles 22A to 22C"),
-        { article: "1. Automated decision-making", text: DATA_ACT_2025.id },
-      ],
+      from: [gdpr("articles 22A and 22C")],
       id: "decisions",
       words: {
         en: "Decisions about people: whoever is affected by an important one made only by a machine can ask for a person",
@@ -55,19 +53,19 @@ export const gbAiAtWork: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "goodPractice",
-  before: [{ kind: "notRead" }],
+  before: [silent(BUSINESS_AI)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [silent(BUSINESS_AI)],
   groups: [
     {
-      again: [{ kind: "silent", read: [BUSINESS_AI.id] }],
-      first: [{ kind: "silent", read: [BUSINESS_AI.id] }],
+      again: [silent(BUSINESS_AI)],
+      first: [silent(BUSINESS_AI)],
       from: [guide("Build AI skills"), playbook("Principle 9"), gdpr("article 5(1)")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(BUSINESS_AI)],
       id: "them",
-      lasts: [{ kind: "silent", read: [BUSINESS_AI.id] }],
+      lasts: [silent(BUSINESS_AI)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(BUSINESS_AI)],
       who: { en: "Whoever uses AI at work" },
     },
   ],
@@ -87,18 +85,15 @@ export const gbAiAtWork: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [BUSINESS_AI.id] }],
+  online: [silent(BUSINESS_AI)],
   places: UNITED_KINGDOM,
-  proof: {
-    keepFor: [{ kind: "silent", read: [BUSINESS_AI.id] }],
-    keeps: [{ kind: "silent", read: [BUSINESS_AI.id] }],
-  },
+  proof: { keepFor: [silent(BUSINESS_AI)], keeps: [silent(BUSINESS_AI)] },
   subject: "aiAtWork",
-  texts: [BUSINESS_AI, AI_PLAYBOOK, UK_GDPR, DATA_ACT_2025],
+  texts: [BUSINESS_AI, AI_PLAYBOOK, UK_GDPR],
   who: {
     from: [guide("Build AI skills"), playbook("Principle 9"), gdpr("article 5(1)")],
     words: {
-      en: "We found no law in the United Kingdom that orders this training. Data protection law still applies to the personal data people type into an AI tool.",
+      en: "We found no law in the United Kingdom that orders this training. The government suggests it, in a guide for businesses and in one for its own offices. Data protection law still applies to the personal data people type into an AI tool.",
     },
   },
 };

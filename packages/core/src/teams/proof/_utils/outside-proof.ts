@@ -63,7 +63,7 @@ export async function addOutsideProofs(
     }),
     db.query.teamsTrainings.findMany({ where: { id: { in: [...trainingIds] } } }),
     db.query.teamsWorks.findMany({
-      columns: { personId: true, trainingId: true },
+      columns: { lawGroup: true, personId: true, trainingId: true },
       where: { personId: { in: [...personIds] }, trainingId: { in: [...trainingIds] } },
       with: { assignment: { columns: { lawGroup: true } } },
     }),
@@ -93,17 +93,21 @@ export async function addOutsideProofs(
 
   /** By the group somebody said they're in. With none said, by the soonest of them all. */
   const goodFor = (card: LawCard, person: (typeof people)[number], trainingId: string) => {
-    const lawGroup =
-      works.find((work) => work.personId === person.id && work.trainingId === trainingId)
-        ?.assignment.lawGroup ?? null;
+    const theirs = works
+      .filter((work) => work.personId === person.id && work.trainingId === trainingId)
+      .flatMap(({ assignment, lawGroup }) => lawGroup ?? assignment.lawGroup ?? []);
 
     const leads = person.groups.some((group) => group.leads);
 
-    const clock = lawGroup
-      ? getClock(card, toPersonFacts(company, { card, lawGroup, leads }))
-      : getSoonestClock(card, facts);
+    const clocks =
+      theirs.length > 0
+        ? theirs.map((lawGroup) =>
+            getClock(card, toPersonFacts(company, { card, lawGroup, leads })),
+          )
+        : [getSoonestClock(card, facts)];
 
-    return clock.monthsAtFirst ?? clock.everyMonths;
+    const months = clocks.flatMap((clock) => clock.monthsAtFirst ?? clock.everyMonths ?? []);
+    return months.length > 0 ? Math.min(...months) : null;
   };
 
   const rows = proofs.flatMap(({ personId, trainingId, ...proof }) => {

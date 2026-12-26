@@ -3,6 +3,7 @@ import { type HeldRow, type MonthRow, type NewPerson } from "../../path/_utils/m
 
 export type PlannedAssignment = Pick<
   TeamsAssignment,
+  | "apart"
   | "createdAt"
   | "dueInDays"
   | "dueOn"
@@ -11,6 +12,7 @@ export type PlannedAssignment = Pick<
   | "id"
   | "kind"
   | "language"
+  | "lawGroup"
   | "newsVersion"
   | "situationId"
   | "trainingId"
@@ -32,6 +34,7 @@ export type PlannedWork = Pick<
   | "dueOn"
   | "id"
   | "kind"
+  | "lawGroup"
   | "round"
   | "situationId"
   | "startedOn"
@@ -43,6 +46,7 @@ type PlannedProof = {
   doneOn: Date;
   /** Taken here, in an earlier stay. */
   isOurs: boolean;
+  lawGroup: string | null;
   trainingId: string;
   validUntil: Date | null;
   /** One from somewhere else has none. */

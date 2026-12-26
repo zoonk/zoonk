@@ -1,6 +1,13 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
-import { GOV_REPORT_SCAMS, NCSC_ONLINE, NCSC_SPOT_SCAMS, NCSC_TRAINING, UK_GDPR } from "./texts";
+import {
+  GOV_REPORT_SCAMS,
+  NCSC_ONLINE,
+  NCSC_SPOT_SCAMS,
+  NCSC_TRAINING,
+  UK_GDPR,
+} from "./texts/data";
 
 const scams = (article: string) => ({ article, text: NCSC_SPOT_SCAMS.id });
 const online = (article: string) => ({ article, text: NCSC_ONLINE.id });
@@ -51,20 +58,20 @@ export const gbPhishing: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "goodPractice",
-  before: [{ kind: "notRead" }],
+  before: [silent(NCSC_TRAINING)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [silent(NCSC_TRAINING)],
   groups: [
     {
       again: [{ from: [SMALL_CHUNKS], kind: "says", months: "companySets" }],
-      first: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
-      from: [training("What should you do?"), { article: "article 32", text: UK_GDPR.id }],
-      holds: [{ kind: "notRead" }],
+      first: [silent(NCSC_TRAINING)],
+      from: [training("What should you do?"), { article: "article 32(1)", text: UK_GDPR.id }],
+      holds: [silent(NCSC_TRAINING)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
+      lasts: [silent(NCSC_TRAINING)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(NCSC_TRAINING)],
       who: { en: "Everybody, senior leaders too" },
     },
   ],
@@ -96,14 +103,11 @@ export const gbPhishing: Requirement = {
     },
   ],
   places: UNITED_KINGDOM,
-  proof: {
-    keepFor: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
-    keeps: [{ kind: "silent", read: [NCSC_SPOT_SCAMS.id] }],
-  },
+  proof: { keepFor: [silent(NCSC_TRAINING)], keeps: [silent(NCSC_TRAINING)] },
   subject: "phishing",
   texts: [NCSC_SPOT_SCAMS, NCSC_ONLINE, NCSC_TRAINING, UK_GDPR, GOV_REPORT_SCAMS],
   who: {
-    from: [training("What should you do?"), { article: "article 32", text: UK_GDPR.id }],
+    from: [training("What should you do?"), { article: "article 32(1)", text: UK_GDPR.id }],
     words: {
       en: "We found no law that orders this training for every company. Data protection law does ask every business to keep the personal data it holds safe.",
     },

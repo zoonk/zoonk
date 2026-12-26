@@ -58,7 +58,8 @@ export function getKeepUntil({
   leftOn = null,
   until,
 }: Kept & Law & { leftOn?: Date | null }): Date | null {
-  const starts = { expiry: until ?? doneOn, leaving: leftOn ?? doneOn, training: doneOn };
+  const last = leftOn ?? doneOn;
+  const starts = { event: last, expiry: until ?? doneOn, leaving: last, training: doneOn };
 
   const days = listSaid(card?.proof.keepFor ?? [], facts).map(({ after, days: more = 0, years }) =>
     addDays(addMonths(starts[after], years * MONTHS_PER_YEAR), more),
@@ -120,6 +121,7 @@ export async function writeProof(
       keepUntil: getKeepUntil({ card, doneOn, facts, until }),
       language: work.language,
       lawFields: (card && training.companyFacts) ?? undefined,
+      lawGroup: work.lawGroup,
       minimumMet: least === null || parts.length === 0 ? null : countSeconds(parts) >= least,
       personId: person.id,
       personName: person.name,

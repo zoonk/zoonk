@@ -22,8 +22,12 @@ export const WA_FOOD: OfficialText = {
   articles: {
     "69.06.010":
       "Initial permits, including limited duty permits, shall be valid for two years from the date of issuance. Subsequent renewal permits shall be valid for three years from the date of issuance, except an employee may be granted a renewal permit that is valid for five years from the date of issuance if the employee demonstrates that he or she has obtained additional food safety training prior to renewal of the permit.",
+    "69.06.010, unpackaged":
+      "It shall be unlawful for any person to be employed in the handling of unwrapped or unpackaged food unless he or she shall furnish and place on file with the person in charge of such establishment, a food and beverage service worker's permit",
     "69.06.050":
       "Individuals under this chapter must obtain a food and beverage service workers' permit within fourteen days from commencement of employment. Individuals under this chapter may work for up to fourteen calendar days without a food and beverage service workers' permit, provided that they receive information or training regarding safe food handling practices from the employer prior to commencement of employment.",
+    "69.06.050, on file":
+      "Documentation that the information or training has been provided to the individual must be kept on file by the employer.",
   },
   id: "wa-rcw-69-06",
   name: "RCW 69.06",
@@ -65,7 +69,7 @@ export const WA_ISOLATED: OfficialText = {
     "(1)(e)":
       "Document completion of the mandatory training required by this subsection and provide the documentation to the department upon request.",
     "(4), an isolated employee":
-      "spends at least 50 percent of her or his working hours without a supervisor or another coworker present",
+      "Performs work in an area where two or more coworkers, supervisors, or a combination thereof are unable to immediately respond to an emergency without being summoned by the employee; or (B) spends at least 50 percent of her or his working hours without a supervisor or another coworker present; and (ii) Is employed by an employer as a janitor, security guard, hotel or motel housekeeper, or room service attendant.",
   },
   id: "wa-isolated",
   name: "RCW 49.60.515",

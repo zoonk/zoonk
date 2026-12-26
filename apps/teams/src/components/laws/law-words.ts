@@ -5,6 +5,7 @@ import { getRegionName } from "@/lib/regions";
 import {
   COMPANY_FACTS,
   type CompanyFact,
+  type Count,
   type LawGroup,
   type RequirementCondition,
   type RequirementPlace,
@@ -78,10 +79,12 @@ function useCompanyNames(): Record<CompanyFact, string> {
   const t = useExtracted();
 
   return {
-    billsElectronically: t("Health care that bills insurers by computer"),
+    caresForUnderFives: t("Places that look after children under 5"),
     coveredByCcpa: t("Companies under California’s privacy law"),
+    dealsWithInsurersOnline: t("Health care that deals with insurers by computer"),
     endedContracts: t("Companies with contracts that ended"),
     followsSafetyProgram: t("Companies that follow a safety program"),
+    guardsNeedLicence: t("Guards who work for other companies, and door staff"),
     handlesHealthRecords: t("Companies that handle health records for others"),
     hasCipa: t({
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
@@ -113,6 +116,8 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
       message: "A workplace’s first CIPA",
     }),
+    isGroceryStore: t("Grocery and convenience stores"),
+    keepsHealthInformation: t("Companies that keep people’s health information"),
     keepsMassachusettsData: t("Companies that keep card or ID numbers of people in Massachusetts"),
     largeUkOrganization: t("Large companies"),
     needsFirstAiders: t("Companies that need first-aiders"),
@@ -122,8 +127,12 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "The CQC checks clinics, dentists and care homes in England.",
       message: "Providers registered with the CQC",
     }),
+    runsDayCare: t("Places that look after children outside school"),
+    screensForInfections: t("Dentists and specialists who send on whoever may be contagious"),
+    sellsOnlyPackagedFood: t("Places with only packaged food"),
     takesCards: t("Companies that take cards"),
     usesHiringAi: t("Companies that hire with AI"),
+    usesSharps: t("Health care that uses needles"),
   };
 }
 
@@ -139,6 +148,22 @@ export function useConditionWords(): (
   const work = useWorkWords();
   const later = useWorkWords({ place: "inside" });
 
+  const fromOf = (of: Count, min: number): string => {
+    const values = { count: min };
+
+    if (of === "hotelRooms") {
+      return t("From {count, number} rooms", values);
+    }
+
+    if (of === "restaurantSeats") {
+      return t("From {count, number} seats", values);
+    }
+
+    return of === "screensInPlace"
+      ? t("From {count, number} screens", values)
+      : t("From {count, number} people", values);
+  };
+
   return ({ count, does, groups: only, is = {}, places }, groups = []) =>
     [
       places?.map((place) => nameOf(place)).join(", "),
@@ -150,7 +175,7 @@ export function useConditionWords(): (
         .filter(({ id }) => only?.includes(id))
         .map(({ who }) => readWords(who, locale))
         .join(", "),
-      count?.min && t("From {count, number} people", { count: count.min }),
+      count?.min && fromOf(count.of, count.min),
       count?.max && t("Up to {count, number} people", { count: count.max }),
     ]
       .filter(Boolean)

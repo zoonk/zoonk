@@ -3,6 +3,7 @@ import { listSaidAnswers } from "./claims";
 import { listGroups } from "./clocks";
 import { type LawCard, type Requirement } from "./requirement-contract";
 import { hasLessons, requirements } from "./requirements";
+import { withTypedCity } from "./where";
 
 export const LAW_LESSON_MINUTES = 3;
 
@@ -33,7 +34,8 @@ export function getWayTaught(card: LawCard, facts: RequirementFacts): (typeof WA
 
   const longer = new Set(listLongerHours(card));
 
-  const hours = listGroups(card, facts).flatMap(({ lasts }) => listSaidAnswers(lasts, facts));
+  const typed = { ...facts, place: withTypedCity(facts.place) };
+  const hours = listGroups(card, typed).flatMap(({ lasts }) => listSaidAnswers(lasts, typed));
   return hours.some((clause) => longer.has(clause)) ? "elsewhere" : "here";
 }
 

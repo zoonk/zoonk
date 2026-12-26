@@ -250,11 +250,11 @@ export const usWorkViolenceCalifornia: Requirement = {
   who: {
     except: [
       {
-        for: { does: ["healthCare"], is: { hospitalOrHomeCare: true } },
+        for: { does: ["healthCare", "shelterOrJail"], is: { hospitalOrHomeCare: true } },
         from: [law("(b)(2)(A)")],
         words: {
-          en: "Hospitals, care homes, home care, ambulances and drug treatment, which have a rule of their own",
-          es: "Hospitales, hogares de cuidado, cuidado a domicilio, ambulancias y tratamiento de adicciones, que tienen su propia regla",
+          en: "Hospitals, care homes, home care, driving patients, drug treatment and care for people in jail, which have a rule of their own",
+          es: "Hospitales, hogares de cuidado, cuidado a domicilio, traslado de pacientes, tratamiento de adicciones y atención a personas en la cárcel, que tienen su propia regla",
         },
       },
       {

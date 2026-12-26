@@ -1,5 +1,5 @@
 import { type CompanyFact } from "@zoonk/core/requirements/requirement-contract";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 
 type Asked = { detail?: string; question: string };
 
@@ -7,22 +7,19 @@ function useAmericanQuestions() {
   const t = useExtracted();
 
   return {
-    billsElectronically: {
-      question: t({
-        description: "A question to a clinic or another health care company in the United States.",
-        message: "Do you, or somebody for you, send bills to health insurers by computer?",
-      }),
-    },
     coveredByCcpa: {
-      detail: t({
-        description: "Under a question on whether California's privacy law covers a company.",
-        message:
-          "It covers you when you do business there and make over 28 million dollars a year, buy, sell or share the data of 100,000 people or homes there, or get half of your money or more from selling or sharing it.",
-      }),
       question: t({
         description:
-          "A question to a company in the United States, about California's privacy law.",
-        message: "Are you under California’s privacy law, the CCPA?",
+          "A question to a company in the United States, whichever its state, about California's privacy law.",
+        message: "Do you do business in California, and does its privacy law, the CCPA, cover you?",
+      }),
+    },
+    dealsWithInsurersOnline: {
+      question: t({
+        description:
+          "A question to a clinic, a pharmacy or another health care company in the United States.",
+        message:
+          "Do you, or somebody for you, bill health insurers by computer, or check with them if a patient is covered?",
       }),
     },
     followsSafetyProgram: {
@@ -41,7 +38,8 @@ function useAmericanQuestions() {
     handlesHealthRecords: {
       question: t({
         description: "A question to a company that isn't a clinic or a hospital.",
-        message: "Do you handle people’s health records for a clinic, a hospital or an insurer?",
+        message:
+          "Are you a health insurer, or do you handle people’s health records for one, for a clinic or for a hospital?",
       }),
     },
     hasExtinguishers: {
@@ -55,7 +53,7 @@ function useAmericanQuestions() {
         description:
           "A question to a hotel, a shop or a cleaning or security company in Washington State.",
         message:
-          "Does a cleaner, a guard, a housekeeper or room service work with nobody close by, half the time or more?",
+          "Does a cleaner, a guard, a housekeeper or room service ever work where two coworkers couldn’t come right away without being called, or alone half the time or more?",
       }),
     },
     hasSafetyCommittee: {
@@ -69,7 +67,7 @@ function useAmericanQuestions() {
         description:
           "A question to a company in the United States. No means somebody there has to know first aid.",
         message:
-          "Is there a clinic or hospital close by that would treat anybody who gets hurt at work?",
+          "Is there an infirmary, a clinic or a hospital close by that would treat anybody who gets hurt at work?",
       }),
     },
     hospitalOrHomeCare: {
@@ -80,7 +78,24 @@ function useAmericanQuestions() {
       question: t({
         description: "A question to a health care company in California.",
         message:
-          "Do patients stay overnight, or do you care for people at home, run ambulances or treat addiction?",
+          "Do patients stay overnight, or do you care for people at home, drive patients, treat addiction or treat people in jail?",
+      }),
+    },
+    isGroceryStore: {
+      question: t({
+        description: "A question to a company in California that sells food.",
+        message: "Are you a grocery store or a convenience store?",
+      }),
+    },
+    keepsHealthInformation: {
+      detail: t({
+        description: "Under a question to a company in Texas about people's health information.",
+        message: "A site or an app counts too. Files on your own staff don’t.",
+      }),
+      question: t({
+        description:
+          "A question to a company in Texas, whose privacy law covers more than clinics.",
+        message: "Do you keep or use information about people’s health for your work?",
       }),
     },
     keepsMassachusettsData: {
@@ -88,7 +103,7 @@ function useAmericanQuestions() {
         description:
           "A question to a company in the United States, whichever its state, about a law of Massachusetts.",
         message:
-          "Do you keep the card, bank account, driver’s license or Social Security number of anybody who lives in Massachusetts?",
+          "Do you keep or handle the name of anybody who lives in Massachusetts together with their card, bank account, driver’s license, state ID or Social Security number?",
       }),
     },
     openToPublic: {
@@ -104,6 +119,26 @@ function useAmericanQuestions() {
         message: "Do you pay anybody the lower wage for people who get tips?",
       }),
     },
+    screensForInfections: {
+      detail: t({
+        description:
+          "Under a question to a dentist or a specialist in California. All of it has to be true for the rule to leave them out.",
+        message:
+          "Say yes only if your written safety program says how you check patients first, and your people are trained in it.",
+      }),
+      question: t({
+        description:
+          "A question to a health care company in California about tuberculosis, flu and the like.",
+        message:
+          "Are you a dentist or a specialist who sends elsewhere any patient who may have an illness that travels by air?",
+      }),
+    },
+    sellsOnlyPackagedFood: {
+      question: t({
+        description: "A question to a company in the United States that sells food.",
+        message: "Does all the food you sell come already packaged by somebody else?",
+      }),
+    },
     takesCards: {
       question: t({
         description: "A question to a company, about its customers' cards.",
@@ -117,12 +152,26 @@ function useOtherQuestions() {
   const t = useExtracted();
 
   return {
+    caresForUnderFives: {
+      question: t({
+        description: "A question to a school, a nursery or other day care in England.",
+        message: "Do you look after children under 5, in a school too?",
+      }),
+    },
     endedContracts: {
       question: t({
         description:
           "A question to a company in Spain, whose law on LGBTI equality counts them. An agency lends people to companies.",
         message:
           "Did anybody’s contract end in the last 6 months, or do you have people from an agency?",
+      }),
+    },
+    guardsNeedLicence: {
+      question: t({
+        description:
+          "A question to a company in the United Kingdom with guards. Yes means they need a license there.",
+        message:
+          "Do your guards work for other companies, or at the door of a place that sells alcohol?",
       }),
     },
     hasCipa: {
@@ -200,10 +249,23 @@ function useOtherQuestions() {
         message: "Is it registered with the Care Quality Commission?",
       }),
     },
+    runsDayCare: {
+      question: t({
+        description: "A question to a school or a day care in the United Kingdom.",
+        message: "Do you look after children outside school lessons, in a nursery or a club?",
+      }),
+    },
     usesHiringAi: {
       question: t({
         description: "A question to a company in Europe about hiring.",
         message: "Do you use AI to pick or rank people when you hire?",
+      }),
+    },
+    usesSharps: {
+      question: t({
+        description:
+          "A question to a clinic, a dentist, a lab or a care home in the United Kingdom.",
+        message: "Do your people use needles, scalpels or other sharps on patients?",
       }),
     },
   } satisfies Partial<Record<CompanyFact, Asked>>;
@@ -211,4 +273,35 @@ function useOtherQuestions() {
 
 export function useFactQuestions(): Record<CompanyFact, Asked> {
   return { ...useAmericanQuestions(), ...useOtherQuestions() };
+}
+
+/** Under a question about an amount a law moves every so often, as it is today. */
+export function useAmountDetail(): (asked: {
+  amount?: number | null;
+  fact: CompanyFact;
+}) => string {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  return (asked) => {
+    const { amount, fact } = asked;
+
+    if (!amount || fact !== "coveredByCcpa") {
+      return "";
+    }
+
+    return t({
+      description:
+        "Under a question on whether California's privacy law covers a company. Each of the three is enough. {amount} is in dollars, such as $26,625,000, and changes every two years.",
+      message:
+        "Any one is enough: over {amount} in sales last year, the data of 100,000 people or homes there bought, sold or shared in a year, or half of your money or more from selling or sharing data.",
+      values: {
+        amount: format.number(amount, {
+          currency: "USD",
+          maximumFractionDigits: 0,
+          style: "currency",
+        }),
+      },
+    });
+  };
 }

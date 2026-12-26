@@ -26,6 +26,7 @@ const rowSchema = z.object({
   id: uuidSchema(),
   isOrdered: z.boolean(),
   isWaiting: z.boolean(),
+  monthsAtFirst: z.int().nullable(),
   often: oftenSchema,
   taught: wayHereSchema,
   title: z.string(),
@@ -70,12 +71,12 @@ function getOften({
   given: readonly { everyMonths: number | null }[];
   isOrdered: boolean;
   law: Clock | null;
-}): Pick<Clock, "everyMonths" | "often"> {
+}): Pick<Clock, "everyMonths" | "monthsAtFirst" | "often"> {
   const everyMonths = given.find((giving) => giving.everyMonths)?.everyMonths ?? null;
 
   return law && !everyMonths && (isOrdered || given.length === 0)
-    ? { everyMonths: law.everyMonths, often: law.often }
-    : { everyMonths, often: "says" };
+    ? { everyMonths: law.everyMonths, monthsAtFirst: law.monthsAtFirst, often: law.often }
+    : { everyMonths, monthsAtFirst: null, often: "says" };
 }
 
 export const REQUIRED_TRAININGS = {

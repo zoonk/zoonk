@@ -61,7 +61,7 @@ export const DOT_HAZMAT: OfficialText = {
     "(c)(1)":
       "The employee performs those functions under the direct supervision of a properly trained and knowledgeable hazmat employee; and … The training is completed within 90 days after employment or a change in job function.",
     "(c)(2)":
-      "A hazmat employee must receive the training required by this subpart at least once every three years.",
+      "A hazmat employee must receive the training required by this subpart at least once every three years. For in-depth security training required under paragraph (a)(5) of this section, a hazmat employee must be trained at least once every three years or, if the security plan for which training is required is revised during the three-year recurrent training cycle, within 90 days of implementation of the revised plan.",
     "(d)":
       "Each hazmat employer must create and retain a record of current training of each hazmat employee, inclusive of the preceding three years, in accordance with this section for as long as that employee is employed by that employer as a hazmat employee and for 90 days thereafter.",
     "(d)(1) to (5)":

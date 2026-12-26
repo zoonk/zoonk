@@ -1,10 +1,13 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
-import { FRAUD_ACT, FRAUD_GUIDANCE } from "./texts";
+import { FRAUD_ACT, FRAUD_ACT_GROUPS, FRAUD_ACT_SIZE, FRAUD_GUIDANCE } from "./texts/crime";
 
 const act = (article: string) => ({ article, text: FRAUD_ACT.id });
 const guidance = (article: string) => ({ article, text: FRAUD_GUIDANCE.id });
 
+const SIZE = { article: "section 201(1)", text: FRAUD_ACT_SIZE.id };
+const GROUPS = { article: "section 202(1)", text: FRAUD_ACT_GROUPS.id };
 const TRAINING = guidance("3.5.1 Training");
 
 const shared = {
@@ -18,12 +21,12 @@ const shared = {
       },
     },
   ],
-  first: [{ kind: "silent", read: [FRAUD_ACT.id] }],
-  from: [act("sections 199, 201 and 202"), guidance("2.1.2 and 2.6"), TRAINING],
-  holds: [{ kind: "notRead" }],
-  lasts: [{ kind: "silent", read: [FRAUD_ACT.id] }],
+  first: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
+  from: [act("section 199(1)"), SIZE, GROUPS, guidance("2.6"), TRAINING],
+  holds: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
+  lasts: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
   reaches: [{ is: { largeUkOrganization: true } }],
-  starts: [{ kind: "notRead" }],
+  starts: [{ from: [TRAINING], kind: "says", words: { en: "Somebody moves to another job" } }],
 } satisfies Partial<LawGroup>;
 
 export const gbFraud: Requirement = {
@@ -79,9 +82,17 @@ export const gbFraud: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "defense",
-  before: [{ kind: "notRead" }],
+  before: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [act("section 199(12)"), act("section 199(4)")],
+      kind: "says",
+      words: {
+        en: "A fine, when somebody working for the company commits fraud to benefit it and it had no reasonable way to prevent it",
+      },
+    },
+  ],
   groups: [
     {
       ...shared,
@@ -122,15 +133,15 @@ export const gbFraud: Requirement = {
   ],
   places: UNITED_KINGDOM,
   proof: {
-    keepFor: [{ kind: "silent", read: [FRAUD_ACT.id] }],
-    keeps: [{ kind: "silent", read: [FRAUD_ACT.id] }],
+    keepFor: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
+    keeps: [silent(FRAUD_ACT, FRAUD_GUIDANCE)],
   },
   subject: "fraud",
-  texts: [FRAUD_ACT, FRAUD_GUIDANCE],
+  texts: [FRAUD_ACT, FRAUD_ACT_SIZE, FRAUD_ACT_GROUPS, FRAUD_GUIDANCE],
   who: {
-    from: [act("sections 199, 201 and 202"), guidance("2.1.2 and 2.6"), TRAINING],
+    from: [act("section 199(1)"), SIZE, GROUPS, guidance("1.1"), guidance("2.6"), TRAINING],
     words: {
-      en: "Large companies: two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. Parent companies count their whole group. Since September 1, 2025, they answer for fraud by their people unless they had reasonable ways to prevent it.",
+      en: "Large companies: two of more than 250 employees, more than £36 million in sales and more than £18 million in assets. Parent companies count their whole group. Since 1 September 2025, they answer for fraud by their people unless they had reasonable ways to prevent it.",
     },
   },
 };

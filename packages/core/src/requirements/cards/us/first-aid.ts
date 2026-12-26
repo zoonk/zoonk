@@ -66,15 +66,15 @@ export const usFirstAid: LawWithoutCourse = describeLaw({
         for: { is: { helpNearby: true } },
         from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
         words: {
-          en: "Places with a clinic or hospital close by that treats everybody who gets hurt there",
-          es: "Lugares con una clínica u hospital cerca que atiende a toda persona que se lastima allí",
+          en: "Places with an infirmary, a clinic or a hospital close by that treats everybody who gets hurt there",
+          es: "Lugares con una enfermería, una clínica o un hospital cerca que atiende a toda persona que se lastima allí",
         },
       },
     ],
     from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
     words: {
-      en: "Every workplace, unless a clinic or a hospital close by treats everybody who gets hurt there. The rule doesn’t say how close.",
-      es: "Todo lugar de trabajo, salvo si una clínica u hospital cercano atiende a toda persona que se lastima allí. La norma no dice qué tan cerca.",
+      en: "Every workplace, unless an infirmary, a clinic or a hospital close by treats everybody who gets hurt there. The rule doesn’t say how close.",
+      es: "Todo lugar de trabajo, salvo si una enfermería, una clínica o un hospital cercano atiende a toda persona que se lastima allí. La norma no dice qué tan cerca.",
     },
   },
 });

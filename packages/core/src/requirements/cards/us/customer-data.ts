@@ -4,7 +4,6 @@ import {
   type RequirementCondition,
 } from "../../requirement-contract";
 import { CA_CCPA_ANSWERS, CFR_16_682 } from "./lesson-texts";
-import { CALIFORNIA } from "./places";
 import { CA_CONSUMER_PRIVACY, CA_PRIVACY_7100 } from "./texts/california-customers";
 import { MA_201_CMR_17 } from "./texts/east";
 import { FTC_PERSONAL_INFORMATION, FTC_SAFEGUARDS } from "./texts/federal";
@@ -16,7 +15,6 @@ const CALIFORNIA_RULE = { article: "7100(a)", text: CA_PRIVACY_7100.id };
 const answersInCalifornia: RequirementCondition = {
   groups: ["request-handlers"],
   is: { coveredByCcpa: true },
-  places: [CALIFORNIA],
 };
 
 const shared = {
@@ -94,7 +92,7 @@ export const usCustomerData: Requirement = {
     },
     {
       by: "company",
-      for: { is: { coveredByCcpa: true }, places: [CALIFORNIA] },
+      for: { is: { coveredByCcpa: true } },
       from: [{ article: "7100(b)", text: CA_PRIVACY_7100.id }],
       id: "training-policy",
       todo: {
@@ -190,10 +188,13 @@ export const usCustomerData: Requirement = {
   orderedFor: [
     {
       for: { is: { keepsMassachusettsData: true } },
-      from: [{ article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id }],
+      from: [
+        { article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id },
+        { article: "17.02, personal information", text: MA_201_CMR_17.id },
+      ],
       words: {
-        en: "Companies anywhere that keep the names of people in Massachusetts with their card, account or ID numbers: ongoing training, temporary staff too",
-        es: "Empresas de cualquier lugar que guardan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación: capacitación continua, también para el personal temporal",
+        en: "Companies anywhere that keep or handle the names of people in Massachusetts with their card, account or ID numbers: ongoing training, temporary staff too",
+        es: "Empresas de cualquier lugar que guardan o manejan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación: capacitación continua, también para el personal temporal",
       },
     },
     {

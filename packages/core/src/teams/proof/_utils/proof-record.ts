@@ -2,6 +2,7 @@ import { type TeamsProof } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { findLawCard } from "../../../requirements/requirements";
 import { signatureSchema } from "../../work/work-facts";
 import { getProofFile } from "./proof-file";
 
@@ -39,6 +40,8 @@ export const proofRecordSchema = z.object({
     .nullable(),
   /** Of the words they were taught or signed, as the file has them. */
   textHashes: z.array(z.string()),
+  /** Of the people its law names, whom the class was for, in the languages of the law's card. */
+  trainedAs: z.record(z.string(), z.string()).nullable(),
   trainingVersion: z.int().nullable(),
   validUntil: daySchema.nullable(),
   withoutPractice: z.boolean(),
@@ -61,6 +64,11 @@ function readSigned({
   };
 }
 
+function readTrainedAs({ cardId, lawGroup }: TeamsProof): ProofRecord["trainedAs"] {
+  const card = cardId && lawGroup ? findLawCard(cardId) : null;
+  return card?.groups.find(({ id }) => id === lawGroup)?.who ?? null;
+}
+
 export function toProofRecord(proof: TeamsProof): ProofRecord {
   const { plannedMinutes, result, taughtAt, taughtBy, taughtOn } = proof;
 
@@ -79,6 +87,7 @@ export function toProofRecord(proof: TeamsProof): ProofRecord {
       taughtBy || taughtOn
         ? { at: taughtAt, by: taughtBy, on: taughtOn && toIsoDay(taughtOn) }
         : null,
+    trainedAs: readTrainedAs(proof),
     validUntil: proof.validUntil && toIsoDay(proof.validUntil),
   };
 }

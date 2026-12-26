@@ -23,11 +23,13 @@ const NEW_YORK_SHOP: RequirementFacts = {
   counts: { company: 148, shopStaffInState: 148 },
   does: { ...NOTHING, forklifts: true, retail: true },
   is: {
+    coveredByCcpa: false,
     handlesHealthRecords: false,
     hasExtinguishers: true,
     hasSafetyCommittee: false,
     helpNearby: true,
     keepsMassachusettsData: false,
+    takesCards: true,
   },
   place: { city: "New York", country: "US", region: "NY" },
 };
@@ -308,7 +310,10 @@ describe("a law we have no course for", () => {
   const spain = { place: { country: "ES" } };
   const california = { place: { country: "US", region: "CA" } };
   const texas = { place: { country: "US", region: "TX" } };
+  const cooks = { isGroceryStore: false, sellsOnlyPackagedFood: false };
   const ohio = { place: { country: "US", region: "OH" } };
+  const leeds = { place: { country: "GB", region: "ENG" } };
+  const belfast = { place: { country: "GB", region: "NIR" } };
 
   it.each<[string, string, RequirementFacts, string]>([
     ["a tapas bar: food", "eu-food", { ...spain, does: only("restaurantOrBar") }, "yes"],
@@ -330,11 +335,22 @@ describe("a law we have no course for", () => {
     [
       "4 people in California, contractors too",
       "us-harassment-california",
-      { ...california, counts: { company: 4, peopleWithContractors: 4 } },
+      { ...california, counts: { company: 4, countedInCalifornia: 4 } },
       "no",
     ],
-    ["a cafe in California", "us-food-handlers", { ...california, does: only("food") }, "yes"],
-    ["a cafe in Texas", "us-food-handlers", { ...texas, does: only("food") }, "yes"],
+    [
+      "a cafe in California",
+      "us-food-handlers",
+      { ...california, does: only("food"), is: cooks },
+      "yes",
+    ],
+    ["a cafe in Texas", "us-food-handlers", { ...texas, does: only("food"), is: cooks }, "yes"],
+    [
+      "a gas station in Texas with only packaged food",
+      "us-food-handlers",
+      { ...texas, does: only("food"), is: { sellsOnlyPackagedFood: true } },
+      "no",
+    ],
     // We haven't read Ohio's own rules, so nobody there is told that one asks, nor that none does.
     ["a cafe in Ohio", "us-food-other-states", { ...ohio, does: only("food") }, "maybe"],
     ["an office in Ohio", "us-food-other-states", { ...ohio, does: only("office") }, "no"],
@@ -342,6 +358,43 @@ describe("a law we have no course for", () => {
       "a bar in São Paulo",
       "br-women-at-risk",
       { does: only("restaurantOrBar"), place: { country: "BR", region: "SP" } },
+      "yes",
+    ],
+    [
+      "whoever dresses and moves people in Leeds",
+      "gb-lifting",
+      { ...leeds, does: only("careForPeople") },
+      "yes",
+    ],
+    [
+      "a care home registered with the CQC",
+      "gb-care-work",
+      { ...leeds, does: only("healthCare"), is: { registeredWithCqc: true } },
+      "yes",
+    ],
+    [
+      "a care home that isn’t sure it’s registered",
+      "gb-care-work",
+      { ...leeds, does: only("healthCare") },
+      "maybe",
+    ],
+    ["a shop with a stepladder", "gb-heights", { ...leeds, does: only("couldFall") }, "yes"],
+    [
+      "a caretaker who drills old walls",
+      "gb-asbestos",
+      { ...leeds, does: only("oldBuildings") },
+      "yes",
+    ],
+    [
+      "a reception desk in Belfast",
+      "gb-screens-northern-ireland",
+      { ...belfast, does: only("dailyScreens") },
+      "yes",
+    ],
+    [
+      "a pub in Glasgow: two hours on alcohol",
+      "gb-alcohol-scotland",
+      { does: only("alcohol"), place: { country: "GB", region: "SCT" } },
       "yes",
     ],
   ])("is said as it is to %s", (_, cardId, facts, told) => {

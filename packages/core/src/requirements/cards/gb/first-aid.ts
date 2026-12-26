@@ -1,101 +1,140 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
+import { describeLaw } from "../law-without-course";
+import { silent } from "../unsaid";
 import { GREAT_BRITAIN } from "./places";
-import { HSE_FIRST_AID, HSE_FIRST_AID_PROVIDERS } from "./texts";
+import { BRITISH_SAFETY_COST } from "./safety-cost";
+import { FIRST_AID_REGULATIONS, HSE_FIRST_AID, HSE_FIRST_AID_PROVIDERS } from "./texts/first-aid";
+import { SAFETY_ACT } from "./texts/safety";
 
-const source = (article: string) => ({ article, text: HSE_FIRST_AID.id });
+const regulation = (article: string) => ({ article, text: FIRST_AID_REGULATIONS.id });
+const agency = (article: string) => ({ article, text: HSE_FIRST_AID.id });
 const providers = (article: string) => ({ article, text: HSE_FIRST_AID_PROVIDERS.id });
 
-const COURSE = [providers("3; Table 1")];
-const TEACHER = { en: "A first aid school you checked, or your own qualified trainers" };
-
-export const gbFirstAid: LawWithoutCourse = {
+export const gbFirstAid: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "person",
-      from: COURSE,
+      from: [regulation("3(2)"), providers("3")],
       id: "course",
-      who: TEACHER,
+      who: { en: "A first aid school you checked, or your own qualified trainers" },
       words: {
         en: "First aid at work, or the shorter course for emergencies: your look at the workplace says which",
       },
     },
     {
       by: "company",
-      from: [providers("1 and 3")],
+      from: [agency("4"), agency("7")],
       id: "assessment",
       todo: { en: "Work out what your workplace needs" },
-      words: { en: "A look at what your workplace needs: how many first-aiders, and what kit" },
+      words: {
+        en: "A look at what your workplace needs. When that’s no first-aider, somebody still has to be in charge of the kit and of calling for help",
+      },
     },
     {
       by: "company",
-      from: [providers("5 and 12")],
+      from: [regulation("4")],
+      id: "tell-people",
+      todo: { en: "Tell everybody who and where" },
+      words: { en: "Telling everybody who the first-aiders are and where the kit is" },
+    },
+    {
+      by: "company",
+      from: [providers("5")],
       id: "school",
       todo: { en: "Check the school before you book" },
-      words: { en: "Checking the school before you book it" },
+      words: { en: "Checking the school before you book it. It’s the safety agency’s guidance" },
     },
   ],
-  asksMore: { kind: "notRead" },
-  basis: "law",
-  before: [{ kind: "notRead" }],
-  check: [],
-  cost: [{ kind: "notRead" }],
+  asksMore: silent(FIRST_AID_REGULATIONS),
+  before: [
+    {
+      from: [agency("4"), providers("3")],
+      kind: "says",
+      words: { en: "Your look at what first aid your workplace needs: it says which course" },
+    },
+  ],
+  cost: BRITISH_SAFETY_COST,
   groups: [
     {
       again: [
         {
-          from: [source("74")],
+          from: [agency("75")],
           kind: "says",
-          months: 36,
+          months: "companySets",
           words: {
-            en: "Every 3 years, before the certificate runs out. The safety agency strongly recommends a short refresher every year.",
+            en: "A short refresher every year, strongly recommended by the safety agency. No law asks for it.",
           },
         },
       ],
-      first: [{ kind: "silent", read: [HSE_FIRST_AID.id] }],
-      from: [providers("1 and 3")],
-      holds: [{ kind: "notRead" }],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [regulation("3(2)")],
+          kind: "says",
+          limits: [{ days: 0 }],
+          words: { en: "Before they count as a first-aider." },
+        },
+      ],
+      from: [regulation("3(2)")],
+      holds: [
+        {
+          from: [agency("74")],
+          kind: "says",
+          months: 36,
+          words: {
+            en: "Every certificate is good for 3 years, says the safety agency’s guidance. Book the next course before it runs out.",
+          },
+        },
+      ],
       id: "first-aider",
-      lasts: [{ kind: "silent", read: [HSE_FIRST_AID.id] }],
+      lasts: [silent(FIRST_AID_REGULATIONS)],
       reaches: [{ is: { needsFirstAiders: true } }],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(FIRST_AID_REGULATIONS)],
       who: { en: "The people you choose as first-aiders" },
     },
   ],
   id: "gb-first-aid",
   languages: ["en"],
   name: { en: "First aid" },
-  needs: [],
-  notice: [],
-  offeredIn: [],
   online: [
     {
-      from: [source("62")],
+      from: [agency("62")],
       kind: "says",
       words: {
-        en: "In part. A school may teach some of it on a screen, with enough class time to practice and be checked in person.",
+        en: "In part. A school may teach some of it on a screen, with enough class time to practise and be checked.",
       },
     },
   ],
   places: GREAT_BRITAIN,
   proof: {
-    keepFor: [{ kind: "notRead" }],
+    keepFor: [
+      {
+        after: "training",
+        from: [agency("66")],
+        kind: "says",
+        words: {
+          en: "If you keep training records, at least 3 years after the assessment. It’s guidance, not law.",
+        },
+        years: 3,
+      },
+    ],
     keeps: [
       {
         fields: ["content", "date", "personName"],
-        from: [source("68")],
+        from: [agency("68")],
         kind: "says",
         words: {
-          en: "The school’s certificate: its name, the course, the person and the 3 years it’s good for.",
+          en: "The certificate: the school, the course, the person and the 3 years it’s good for.",
         },
       },
     ],
   },
   subject: "firstAid",
-  texts: [HSE_FIRST_AID, HSE_FIRST_AID_PROVIDERS],
+  texts: [FIRST_AID_REGULATIONS, HSE_FIRST_AID, HSE_FIRST_AID_PROVIDERS, SAFETY_ACT],
   who: {
-    from: [providers("1 and 3")],
+    from: [regulation("3(2)"), regulation("3(4)"), agency("7"), agency("70")],
     words: {
-      en: "Every employer has to look at what first aid its workplace needs. When that calls for trained first-aiders, they take this. A small, low-risk workplace may only need somebody in charge of the kit and of calling for help.",
+      en: "Every employer has to look at what first aid its workplace needs. When that calls for trained first-aiders, they take this. A small, low-risk workplace may only need somebody in charge of the kit and of calling for help. Doctors, nurses and paramedics who can show their first aid is up to date don’t need the certificate.",
     },
   },
-};
+});

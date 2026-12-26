@@ -1,13 +1,14 @@
 import { type Filter } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type RequirementFacts, decidePlace } from "../../requirements/applies-to";
+import { type RequirementFacts } from "../../requirements/applies-to";
 import { getClock } from "../../requirements/clocks";
 import { findLawHere, isOrderedFor } from "../../requirements/company-laws";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { wordsSchema } from "../../requirements/requirement-schema";
 import { findLawCard } from "../../requirements/requirements";
 import { listRules } from "../../requirements/rules";
+import { decidePlace } from "../../requirements/where";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Reads } from "../access/open-door";
 import { notThere } from "../access/teams-answer";
@@ -28,6 +29,7 @@ export const notForHereSchema = z
         cardId: z.string(),
         everyMonths: z.int().nullable(),
         isOrdered: z.boolean(),
+        monthsAtFirst: z.int().nullable(),
         /** Here, so no browser downloads every law to name one. */
         name: wordsSchema,
         often: oftenSchema,
@@ -39,8 +41,8 @@ export const notForHereSchema = z
   .nullable();
 
 function pickOften(card: LawCard, facts: RequirementFacts) {
-  const { everyMonths, often } = getClock(card, facts);
-  return { everyMonths, often };
+  const { everyMonths, monthsAtFirst, often } = getClock(card, facts);
+  return { everyMonths, monthsAtFirst, often };
 }
 
 /** Null for a law of the company's own place, or while its state could make it one. */

@@ -31,6 +31,20 @@ export type Coverage = {
 
 const NOBODY: Coverage = { all: 0, coveredIds: [], done: 0, missing: [] };
 
+/** Whoever is in two of the groups a law names has a record for each. One for nobody in particular is for any. */
+function hasEach(
+  good: readonly { lawGroup: string | null }[],
+  owed: readonly (string | null)[],
+): boolean {
+  return (
+    good.length > 0 &&
+    owed.every(
+      (group) =>
+        group === null || good.some(({ lawGroup }) => lawGroup === null || lawGroup === group),
+    )
+  );
+}
+
 /**
  * A proof that's still good counts through the month its next round is open. One with no last day of its own is good
  * for as long as the company's own round is, as `giveMissing` counts it, and for good when nobody asks again.
@@ -54,7 +68,7 @@ export async function readCoverage(
     }),
     db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
     db.query.teamsAssignments.findMany({
-      columns: { forEveryone: true, trainingId: true },
+      columns: { apart: true, forEveryone: true, lawGroup: true, trainingId: true },
       where: {
         kind: "training",
         newsVersion: { isNull: true },
@@ -69,6 +83,7 @@ export async function readCoverage(
         excusedUntil: true,
         excusedWhy: true,
         id: true,
+        lawGroup: true,
         personId: true,
         startedOn: true,
         trainingId: true,
@@ -78,12 +93,12 @@ export async function readCoverage(
     }),
     db.$groups(
       tables.teamsProofs,
-      { by: ["trainingId", "personId"], max: "validUntil" },
+      { by: ["trainingId", "personId", "lawGroup"], max: "validUntil" },
       matching.teamsProofs({ ...where, validUntil: { isNotNull: true } }),
     ),
     db.$groups(
       tables.teamsProofs,
-      { by: ["trainingId", "personId"], max: "doneOn" },
+      { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
       matching.teamsProofs({ ...where, validUntil: { isNull: true } }),
     ),
   ]);
@@ -112,22 +127,21 @@ export async function readCoverage(
 
   type Open = (typeof works)[number] | undefined;
 
-  /** One that's given to nobody is about whoever has a record of it. */
-  const isGivenTo = (id: string, trainingId: string): boolean => {
-    const givings = givingsOf.get(trainingId);
+  const listGivings = (id: string, trainingId: string) => {
     const places = new Set(placesOf.get(id)?.map(({ groupId }) => groupId));
 
-    return (
-      !givings ||
-      givings.some(
-        ({ forEveryone, targets }) =>
-          forEveryone ||
-          targets.some(
-            ({ groupId, personId }) => personId === id || (groupId !== null && places.has(groupId)),
-          ),
-      )
+    return (givingsOf.get(trainingId) ?? []).filter(
+      ({ forEveryone, targets }) =>
+        forEveryone ||
+        targets.some(
+          ({ groupId, personId }) => personId === id || (groupId !== null && places.has(groupId)),
+        ),
     );
   };
+
+  /** One that's given to nobody is about whoever has a record of it. */
+  const isGivenTo = (id: string, trainingId: string): boolean =>
+    !givingsOf.has(trainingId) || listGivings(id, trainingId).length > 0;
 
   const toExcused = (person: (typeof people)[number], open: Open): Excused | null => {
     if (isAwayOn(today, person)) {
@@ -150,13 +164,23 @@ export async function readCoverage(
 
   const count = (trainingId: string): Coverage => {
     const open = worksOf.get(trainingId) ?? [];
-    const openOf = new Map(open.map((work) => [work.personId, work]));
+    const allOf = Map.groupBy(open, ({ personId }) => personId);
+    // Somebody in two of the groups a law names may have two open, and the first is what they're asked.
+    const openOf = new Map(
+      open
+        .toSorted((a, b) => Number(b.dueOn ?? Infinity) - Number(a.dueOn ?? Infinity))
+        .map((work) => [work.personId, work]),
+    );
 
     const proofs = [
-      ...(datedOf.get(trainingId) ?? []).map(({ max: until, personId }) => ({ personId, until })),
-      ...(undatedOf.get(trainingId) ?? []).map(({ max: doneOn, personId }) => {
+      ...(datedOf.get(trainingId) ?? []).map(({ lawGroup, max: until, personId }) => ({
+        lawGroup,
+        personId,
+        until,
+      })),
+      ...(undatedOf.get(trainingId) ?? []).map(({ lawGroup, max: doneOn, personId }) => {
         const every = openOf.get(personId)?.assignment.everyMonths;
-        return { personId, until: doneOn && every ? addMonths(doneOn, every) : null };
+        return { lawGroup, personId, until: doneOn && every ? addMonths(doneOn, every) : null };
       }),
     ];
 
@@ -164,13 +188,24 @@ export async function readCoverage(
       ...new Set([...open, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? [])),
     ];
 
-    const covered = new Set(
-      proofs
-        .filter(({ until }) => until === null || until >= today)
-        .map(({ personId }) => personId),
+    const goodOf = Map.groupBy(
+      proofs.filter(({ until }) => until === null || until >= today),
+      ({ personId }) => personId,
     );
 
-    const coveredIds = reached.filter(({ id }) => covered.has(id)).map(({ id }) => id);
+    const isCovered = (id: string): boolean => {
+      const good = goodOf.get(id) ?? [];
+
+      const owed = [
+        ...(allOf.get(id) ?? []).map(({ lawGroup }) => lawGroup),
+        ...listGivings(id, trainingId).map(({ apart, lawGroup }) => (apart ? lawGroup : null)),
+      ];
+
+      return hasEach(good, owed);
+    };
+
+    const coveredIds = reached.filter(({ id }) => isCovered(id)).map(({ id }) => id);
+    const covered = new Set(coveredIds);
     const done = coveredIds.length;
 
     const missing = reached

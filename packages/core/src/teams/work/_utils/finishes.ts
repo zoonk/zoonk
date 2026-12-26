@@ -7,6 +7,11 @@ function toFinish({ doneOn, trainingVersion, validUntil }: PlannedWork): Finish[
   return doneOn ? [{ doneOn, isOurs: true, validUntil, version: trainingVersion }] : [];
 }
 
+/** A class for another of the groups a law names doesn't answer it. One for nobody in particular does. */
+function isForThem({ lawGroup }: PlannedAssignment, done: Pick<PlannedWork, "lawGroup">): boolean {
+  return done.lawGroup === null || lawGroup === null || done.lawGroup === lawGroup;
+}
+
 /** A course done for any reason answers it; a practice, only since it was given. */
 export function finishesOf(
   assignment: PlannedAssignment,
@@ -19,12 +24,22 @@ export function finishesOf(
 
     return [
       ...person.works
-        .filter((work) => work.kind === "training" && work.trainingId === trainingId)
+        .filter(
+          (work) =>
+            work.kind === "training" &&
+            work.trainingId === trainingId &&
+            isForThem(assignment, work),
+        )
         .flatMap((work) => toFinish(work))
         // New words to sign, so what they signed before doesn't answer it.
         .filter(({ version }) => (version ?? 0) >= least),
       ...person.proofs
-        .filter((proof) => proof.trainingId === trainingId && (proof.version ?? least) >= least)
+        .filter(
+          (proof) =>
+            proof.trainingId === trainingId &&
+            isForThem(assignment, proof) &&
+            (proof.version ?? least) >= least,
+        )
         .map(({ doneOn, isOurs, validUntil }) => ({ doneOn, isOurs, validUntil, version: null })),
     ];
   }

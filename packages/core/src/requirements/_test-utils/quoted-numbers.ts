@@ -1,0 +1,312 @@
+import { type LawCard, type RequirementCondition } from "../requirement-contract";
+
+type Unit = "day" | "hour" | "minute" | "month";
+
+/** One amount a claim says, and how a message names it. */
+export type Amount = { count: number; unit: Unit };
+
+const MONTHS_PER_YEAR = 12;
+const MINUTES_PER_HOUR = 60;
+
+/** Numbers as the laws we read write them, in English, Spanish, Portuguese, French and German. */
+const SPELLED: Readonly<Record<number, string>> = {
+  1: "a an one un una uno um uma une ein eine einen einem einmal",
+  10: "ten diez dez dix zehn",
+  100: "hundred cien cem cent hundert",
+  1000: "thousand mil mille tausend",
+  12: "twelve doce doze douze zwölf",
+  14: "fourteen catorce quatorze vierzehn",
+  15: "fifteen quince quinze fünfzehn",
+  2: "two dos dois duas deux zwei both",
+  20: "twenty veinte vinte vingt zwanzig",
+  24: "veinticuatro",
+  3: "three tres três trois drei",
+  30: "thirty treinta trinta trente dreißig",
+  4: "four cuatro quatro quatre vier",
+  5: "five cinco cinq fünf",
+  50: "fifty cincuenta cinquenta cinquante fünfzig",
+  500: "quinientos quinhentos",
+  6: "six sixth seis sechs",
+  60: "sixty sesenta sessenta soixante sechzig",
+  7: "seven siete sete sept sieben",
+  8: "eight ocho oito huit acht",
+  9: "nine nueve nove neuf neun",
+  90: "ninety noventa neunzig",
+};
+
+const NUMBER_OF = new Map(
+  Object.entries(SPELLED).flatMap(([count, words]) =>
+    words.split(" ").map((word) => [word, Number(count)] as const),
+  ),
+);
+
+const UNITS: readonly (readonly [RegExp, Unit, number])[] = [
+  [/^(?:day|días?|dias?|jours?|tage?n?)/u, "day", 1],
+  [/^(?:hour|horas?|heures?|stunden?)/u, "hour", 1],
+  [/^(?:minut)/u, "minute", 1],
+  [/^(?:month|mes|mês|mois|monat)/u, "month", 1],
+  [/^(?:years?|años?|anos?|ans?|années?|jahre?n?|anniversary)$/u, "month", MONTHS_PER_YEAR],
+];
+
+/** One word for how often. */
+const OFTEN: readonly (readonly [RegExp, number])[] = [
+  [/^(?:annual|yearly|anual|annuel|jährlich)/u, MONTHS_PER_YEAR],
+  [/^(?:biennial|bienal|bisannuel|zweijährlich)/u, MONTHS_PER_YEAR * 2],
+];
+
+const SIXTH = 6;
+
+/** "Each year", "the sixth anniversary". */
+const ORDINAL: readonly (readonly [RegExp, number])[] = [
+  [/^(?:first|each|every|cada|chaque|jede[snr]?|per|calendar|another|same)$/u, 1],
+  [/^(?:second|other)$/u, 2],
+  [/^sixth$/u, SIXTH],
+];
+
+const FROM_NUMBER_TO_UNIT = 4;
+const TENS = 20;
+const HUNDRED = 100;
+const MILLION = 1_000_000;
+
+function toWords(quote: string): string[] {
+  return quote
+    .toLowerCase()
+    .replaceAll(/(?<=\d)[,.](?=\d{3}\b)/gu, "")
+    .split(/[^\p{L}\p{N}.]+/u)
+    .map((word) => word.replaceAll(/^\.+|\.+$/gu, ""))
+    .filter(Boolean);
+}
+
+const ORDINAL_ENDING = /^(?<digits>\d+)(?:st|nd|rd|th|\.?[oºª])$/u;
+
+function readNumber(word: string): number | undefined {
+  const digits = ORDINAL_ENDING.exec(word)?.groups?.digits;
+
+  if (digits) {
+    return Number(digits);
+  }
+
+  return /^\d+(?:\.\d+)?$/u.test(word) ? Number(word) : NUMBER_OF.get(word);
+}
+
+/** "Twenty-four" is 24 and "one hundred" is 100, beside each of their words. */
+function listNumbersAt(words: readonly string[], index: number): number[] {
+  const one = readNumber(words[index] ?? "");
+  const next = readNumber(words[index + 1] ?? "");
+
+  if (one === undefined) {
+    return [];
+  }
+
+  if (next === HUNDRED || next === HUNDRED * 10) {
+    return [one, one * next];
+  }
+
+  return one >= TENS && next !== undefined && next < 10 ? [one, one + next] : [one];
+}
+
+export function listNumbers(quote: string): Set<number> {
+  const words = toWords(quote);
+  const found = words.flatMap((_, index) => listNumbersAt(words, index));
+  // "10,000,000" is our "10 million".
+  return new Set(found.flatMap((count) => (count >= MILLION ? [count, count / MILLION] : [count])));
+}
+
+function hasAmount(quote: string, { count, unit }: Amount): boolean {
+  const words = toWords(quote);
+
+  return words.some((word, index) => {
+    if (unit === "month" && OFTEN.some(([shape, months]) => shape.test(word) && months === count)) {
+      return true;
+    }
+
+    const found = UNITS.find(([shape]) => shape.test(word));
+
+    if (!found) {
+      return false;
+    }
+
+    const [, foundUnit, each] = found;
+    const start = Math.max(0, index - FROM_NUMBER_TO_UNIT);
+
+    const before = words
+      .slice(start, index)
+      .flatMap((near, offset) => [
+        ...listNumbersAt(words.slice(0, index), start + offset),
+        ...ORDINAL.flatMap(([shape, some]) => (shape.test(near) ? [some] : [])),
+      ]);
+
+    const isSame = (some: number) =>
+      (foundUnit === unit && some * each === count) ||
+      (foundUnit === "hour" && unit === "minute" && some * MINUTES_PER_HOUR === count);
+
+    return before.some((some) => isSame(some));
+  });
+}
+
+type Claim = { from?: readonly { article: string; text: string }[]; kind: string };
+
+function quoteOf(card: LawCard, { from = [] }: Pick<Claim, "from">): string {
+  return from
+    .map(({ article, text }) => card.texts.find(({ id }) => id === text)?.articles?.[article] ?? "")
+    .join(" … ");
+}
+
+type Said = { amounts: Amount[]; claim: Claim; name: string };
+
+function ofGroups({ groups }: LawCard): Said[] {
+  return groups.flatMap(({ again, first, holds, id, lasts }) => [
+    ...[...again, ...holds].flatMap((claim) =>
+      claim.kind === "says"
+        ? [
+            {
+              amounts: [claim.months, claim.monthsAtFirst].flatMap((count) =>
+                typeof count === "number" ? [{ count, unit: "month" as const }] : [],
+              ),
+              claim,
+              name: `${id} again`,
+            },
+          ]
+        : [],
+    ),
+    ...first.flatMap((claim) =>
+      claim.kind === "says"
+        ? [
+            {
+              amounts: claim.limits.flatMap((limit): Amount[] => {
+                if ("days" in limit) {
+                  return limit.days > 0 ? [{ count: limit.days, unit: "day" }] : [];
+                }
+
+                return "months" in limit
+                  ? [{ count: limit.months, unit: "month" }]
+                  : [{ count: limit.hoursWorked, unit: "hour" }];
+              }),
+              claim,
+              name: `${id} first`,
+            },
+          ]
+        : [],
+    ),
+    ...lasts.flatMap((claim) =>
+      claim.kind === "says" && claim.minutes !== "companySets"
+        ? [
+            {
+              amounts: [{ count: claim.minutes, unit: "minute" as const }],
+              claim,
+              name: `${id} lasts`,
+            },
+          ]
+        : [],
+    ),
+  ]);
+}
+
+function ofProof({ proof }: LawCard): Said[] {
+  return proof.keepFor.flatMap((claim) =>
+    claim.kind === "says"
+      ? [
+          {
+            amounts: [
+              ...(claim.years > 0
+                ? [{ count: claim.years * MONTHS_PER_YEAR, unit: "month" as const }]
+                : []),
+              ...(claim.days ? [{ count: claim.days, unit: "day" as const }] : []),
+            ],
+            claim,
+            name: "kept",
+          },
+        ]
+      : [],
+  );
+}
+
+function canAddUpTo([first, ...rest]: readonly number[], wanted: number): boolean {
+  return (
+    wanted === 0 ||
+    (first !== undefined && (canAddUpTo(rest, wanted - first) || canAddUpTo(rest, wanted)))
+  );
+}
+
+/** "One hour … Two hours …" is three hours, for the least time several parts take together. */
+function isSumOfHours(quote: string, { count, unit }: Amount): boolean {
+  const words = toWords(quote);
+
+  const hours = words.flatMap((word, index) =>
+    word.startsWith("hour") ? listNumbersAt(words, index - 1).slice(0, 1) : [],
+  );
+
+  const wanted = count / MINUTES_PER_HOUR;
+  return unit === "minute" && canAddUpTo(hours, wanted);
+}
+
+/** Every date or length a card says that the words it cites don't have. */
+export function listUnquotedAmounts(card: LawCard): string[] {
+  return [...ofGroups(card), ...ofProof(card)].flatMap(({ amounts, claim, name }) =>
+    amounts
+      .filter(
+        (amount) => ![hasAmount, isSumOfHours].some((has) => has(quoteOf(card, claim), amount)),
+      )
+      .map(({ count, unit }) => `${name}: ${count} ${unit}s`),
+  );
+}
+
+/** "Fewer than 50" is at most 49, and "more than 10" is 11 or more. */
+function listUnquotedIn({ count }: RequirementCondition, quote: string): number[] {
+  const numbers = listNumbers(quote);
+
+  return [
+    ...(count?.min !== undefined && !numbers.has(count.min) && !numbers.has(count.min - 1)
+      ? [count.min]
+      : []),
+    ...(count?.max !== undefined && !numbers.has(count.max) && !numbers.has(count.max + 1)
+      ? [count.max]
+      : []),
+  ];
+}
+
+/** Every number of people a card counts that the words it cites don't have. */
+export function listUnquotedCounts(card: LawCard): string[] {
+  const ofExceptions = (card.who.except ?? []).flatMap((clause) =>
+    listUnquotedIn(clause.for, quoteOf(card, clause)),
+  );
+
+  const reached = card.groups.flatMap((group) =>
+    group.reaches.flatMap((condition) =>
+      listUnquotedIn(condition, `${quoteOf(card, group)} ${quoteOf(card, card.who)}`),
+    ),
+  );
+
+  return [...ofExceptions, ...reached].map((count) => `counts ${count} people`);
+}
+
+/** Digits in our own words, such as "up to 4 hours". */
+export function listUnquotedDigits(card: LawCard): string[] {
+  const lines = [
+    ...card.asks.map((ask) => ({ claim: ask, words: ask.words.en })),
+    ...[
+      ...card.before,
+      ...card.cost,
+      ...card.online,
+      ...card.proof.keeps,
+      ...card.proof.keepFor,
+    ].flatMap((claim) => (claim.kind === "says" ? [{ claim, words: claim.words?.en ?? "" }] : [])),
+    ...card.groups.flatMap(({ again, first, holds, lasts, starts }) =>
+      [...again, ...first, ...holds, ...lasts, ...starts].flatMap((claim) =>
+        claim.kind === "says" ? [{ claim, words: claim.words?.en ?? "" }] : [],
+      ),
+    ),
+  ];
+
+  return lines.flatMap(({ claim, words }) => {
+    const quoted = listNumbers(
+      `${quoteOf(card, claim)} ${(claim.from ?? []).map(({ article }) => article).join(" ")}`,
+    );
+
+    const said = [...words.replaceAll(/(?<=\d),(?=\d{3})/gu, "").matchAll(/\d+/gu)].map(
+      ([digits]) => Number(digits),
+    );
+
+    return said.filter((count) => !quoted.has(count)).map((count) => `“${words}”: ${count}`);
+  });
+}

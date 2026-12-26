@@ -183,10 +183,13 @@ export const usPhishingCards: Requirement = {
     },
     {
       for: { is: { keepsMassachusettsData: true } },
-      from: [{ article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id }],
+      from: [
+        { article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id },
+        { article: "17.02, personal information", text: MA_201_CMR_17.id },
+      ],
       words: {
-        en: "Companies anywhere that keep the names of people in Massachusetts with their card, account or ID numbers: ongoing training on security",
-        es: "Empresas de cualquier lugar que guardan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación: capacitación continua en seguridad",
+        en: "Companies anywhere that keep or handle the names of people in Massachusetts with their card, account or ID numbers: ongoing training on security",
+        es: "Empresas de cualquier lugar que guardan o manejan nombres de personas de Massachusetts junto con números de tarjeta, cuenta o identificación: capacitación continua en seguridad",
       },
     },
   ],

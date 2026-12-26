@@ -253,13 +253,27 @@ describe("deleting the records of somebody who left", () => {
 
     await expect(listIds("former")).resolves.toStrictEqual(new Set([chicago, clinic]));
 
-    // Forklifts say nothing of health care, so its law may still ask.
+    // Neither another city nor forklifts say that nobody works in Chicago, or in health care.
     await say({ city: "Springfield", work: ["forklifts"] });
     await erase("former");
 
-    await expect(listIds("former")).resolves.toStrictEqual(new Set([clinic]));
+    await expect(listIds("former")).resolves.toStrictEqual(new Set([chicago, clinic]));
 
-    await say({ lawFacts: { not: ["healthCare"] } });
+    await say({ lawFacts: { cities: { Chicago: "none" }, not: ["healthCare"] } });
+
+    const at = (place: string | null) =>
+      client
+        .update(tables.teamsPeople)
+        .set({ place })
+        .where(eq(tables.teamsPeople.id, personId("former")));
+
+    // The store they worked in says otherwise.
+    await at("Store 4, Chicago");
+    await erase("former");
+
+    await expect(listIds("former")).resolves.toStrictEqual(new Set([chicago]));
+
+    await at(null);
     await erase("former");
 
     await expect(listIds("former")).resolves.toStrictEqual(new Set());

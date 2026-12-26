@@ -1,6 +1,7 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
-import { BRIBERY_ACT, BRIBERY_GUIDANCE } from "./texts";
+import { BRIBERY_ACT, BRIBERY_GUIDANCE } from "./texts/crime";
 
 const act = (article: string) => ({ article, text: BRIBERY_ACT.id });
 const guidance = (article: string) => ({ article, text: BRIBERY_GUIDANCE.id });
@@ -17,13 +18,13 @@ export const gbBribery: Requirement = {
     },
     {
       by: "lesson",
-      from: [guidance("paragraphs 26 to 32"), guidance("5.3")],
+      from: [guidance("paragraph 26"), guidance("5.3")],
       id: "gifts",
       words: { en: "Gifts, meals and events: when they’re fine and when they aren’t" },
     },
     {
       by: "lesson",
-      from: [act("section 6"), guidance("paragraphs 44 to 47")],
+      from: [act("section 6"), guidance("paragraph 45")],
       id: "officials",
       words: { en: "Foreign officials, and small payments to speed something up" },
     },
@@ -41,7 +42,7 @@ export const gbBribery: Requirement = {
     },
     {
       by: "company",
-      from: [act("section 7(2)"), guidance("Principles 1 to 6")],
+      from: [act("section 7(2)"), guidance("Principle 1"), guidance("Principle 2")],
       id: "procedures",
       todo: { en: "Set rules against bribery" },
       words: { en: "Rules that match your risk, backed by whoever runs the company" },
@@ -49,9 +50,17 @@ export const gbBribery: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "defense",
-  before: [{ kind: "notRead" }],
+  before: [silent(BRIBERY_ACT)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [act("section 7"), act("section 7(2)"), act("section 11(3)")],
+      kind: "says",
+      words: {
+        en: "A fine, when somebody working for the company bribes to get or keep business and it had no good enough rules to prevent it",
+      },
+    },
+  ],
   groups: [
     {
       again: [
@@ -64,21 +73,21 @@ export const gbBribery: Requirement = {
           },
         },
       ],
-      first: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
+      first: [silent(BRIBERY_ACT)],
       from: [act("section 7"), TRAINING],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(BRIBERY_ACT)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
+      lasts: [silent(BRIBERY_ACT)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(BRIBERY_ACT)],
       who: { en: "Everybody, with more for whoever buys, sells or works in riskier countries" },
     },
   ],
   id: "gb-bribery",
   languages: ["en"],
   lessons: [
-    { covers: ["what-it-is"], title: { en: "A favor with strings attached" } },
+    { covers: ["what-it-is"], title: { en: "A favour with strings attached" } },
     { covers: ["gifts"], title: { en: "Two tickets to the final" } },
     { covers: ["officials"], title: { en: "“A little something to speed it up”" } },
     { covers: ["others"], title: { en: "The agent who gets things done" } },
@@ -93,7 +102,7 @@ export const gbBribery: Requirement = {
   offeredIn: [],
   online: [
     {
-      from: [TRAINING],
+      from: [guidance("5.8")],
       kind: "says",
       words: {
         en: "Yes. The government accepts online training, as long as people come out knowing what the rules mean for them.",
@@ -101,10 +110,7 @@ export const gbBribery: Requirement = {
     },
   ],
   places: UNITED_KINGDOM,
-  proof: {
-    keepFor: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
-    keeps: [{ kind: "silent", read: [BRIBERY_ACT.id] }],
-  },
+  proof: { keepFor: [silent(BRIBERY_ACT)], keeps: [silent(BRIBERY_ACT)] },
   subject: "corruption",
   texts: [BRIBERY_ACT, BRIBERY_GUIDANCE],
   who: {
