@@ -9,6 +9,7 @@ import { matching } from "../access/matching";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { findLanguagesOnTheirWay, findNotReadyYet } from "../languages/language-on-its-way";
+import { findWhoHears, hearsSchema } from "../messages/who-hears";
 import { byName } from "../people/_utils/by-name";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { type GivenThing, givenThingSchema, givenToSchema } from "./_utils/give-contract";
@@ -149,6 +150,7 @@ export const previewGiving = defineTeamsRead({
   needs: "leads",
   output: z.object({
     currency: z.string(),
+    hears: hearsSchema,
     /** False while the first lessons of one of Zoonk's courses are written. People get it after. */
     isReady: z.boolean(),
     languages: z.array(languageSchema),
@@ -221,10 +223,20 @@ export const previewGiving = defineTeamsRead({
 
     const isByPhone = company.callsOn && channels?.includes("phone") === true;
     const isByChat = company.chatsOn && channels !== null;
-    const having = await countHaving(client, { people, what });
+
+    const [having, hears] = await Promise.all([
+      countHaving(client, { people, what }),
+      findWhoHears(client, {
+        exceptId: actor.personId,
+        kind: "given",
+        now,
+        personIds: people.map(({ id }) => id),
+      }),
+    ]);
 
     return {
       currency: company.currency ?? getBillCurrency(company.country),
+      hears,
       isReady,
       languages,
       lessonsToWrite: languages.some(({ state }) => state === "missing")

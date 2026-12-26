@@ -3,6 +3,7 @@
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { useTellSent } from "../hears/use-tell-sent";
 import { useChange } from "../use-change";
 import { useRequestId } from "../use-request-id";
 import { giveAction, giveByLinkAction } from "./give-actions";
@@ -61,11 +62,13 @@ export function useGiveIt({
   const refusals = useRefusals();
   const { change, pending } = useChange();
   const { toRequestId } = useRequestId();
+  const tellSent = useTellSent(company);
   const [link, setLink] = useState<string | null>(null);
   const toInput = (giving: Giving): Giving => ({ ...giving, requestId: toRequestId(giving) });
 
   const toWords = ({ isGoing, people }: { isGoing: boolean; people: number }): string => {
-    const count = preview?.people ?? people;
+    const all = preview?.people ?? people;
+    const count = Math.max(0, all - (preview?.hears.without.length ?? 0));
 
     if (preview?.isReady === false && count > 0) {
       return t({
@@ -91,7 +94,13 @@ export function useGiveIt({
   const giveIt = (giving: Giving) =>
     change(() => giveAction({ company, input: toInput(giving) }), {
       onReady: (given) => {
-        showSuccessToast(toWords(given));
+        // Whoever gets it once it's there hears of it then.
+        if (preview?.isReady && !given.isGoing) {
+          tellSent(toWords(given), preview.hears);
+        } else {
+          showSuccessToast(toWords(given));
+        }
+
         onDone();
       },
       refusals,

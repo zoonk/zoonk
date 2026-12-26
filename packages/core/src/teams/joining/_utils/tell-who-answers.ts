@@ -2,10 +2,9 @@ import "server-only";
 import { type TransactionClient, tables } from "@zoonk/db";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { inTurn } from "../../../_utils/in-turn";
-import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { oweMessages } from "../../messages/owe-message";
+import { oweMessages, sendSoon } from "../../messages/owe-message";
 import { findWhoAnswers } from "./people-who-answer";
 
 const KIND = "asked";
@@ -82,10 +81,6 @@ export async function tellWhoAnswers(
   );
 
   if (due.some(({ moment }) => moment <= now.getTime())) {
-    await oweFollowUps({
-      db: tx,
-      followUps: [{ input: { job: "sendMessages", organizationId }, kind: "teams" }],
-      userId,
-    });
+    await sendSoon(tx, { organizationId, userId });
   }
 }

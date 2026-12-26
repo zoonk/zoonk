@@ -5,7 +5,7 @@ import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { hasLivePlan } from "../has-live-plan";
-import { oweMessages } from "../messages/owe-message";
+import { FIRST_DAY_CAME, oweMessages } from "../messages/owe-message";
 import { giveMissing } from "../work/give-missing";
 import { findWhoHolds } from "./_utils/find-who-holds";
 import { handOver } from "./_utils/hand-over";
@@ -248,7 +248,7 @@ export async function openWaitingStays(
   const { today } = await readToday(db, now);
 
   const waiting = await db.query.teamsPeople.findMany({
-    columns: { id: true, userId: true },
+    columns: { firstDay: true, id: true, userId: true },
     limit: OPEN_LOT,
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
@@ -267,11 +267,17 @@ export async function openWaitingStays(
 
   const opened = waiting.filter(({ id }) => answers.get(id) === "opened");
 
-  await oweMessages(tx, {
-    about: LET_IN,
-    kind: "approved",
-    personIds: opened.flatMap(({ id, userId }) => (userId ? [id] : [])),
-  });
+  const startsToday = ({ firstDay }: (typeof opened)[number]) =>
+    firstDay !== null && firstDay >= today;
+
+  await inTurn(
+    Map.groupBy(
+      opened.filter(({ userId }) => userId !== null),
+      (person) => (startsToday(person) ? FIRST_DAY_CAME : LET_IN),
+    ),
+    ([about, people]) =>
+      oweMessages(tx, { about, kind: "approved", personIds: people.map(({ id }) => id) }),
+  );
 
   return opened.length;
 }

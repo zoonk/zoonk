@@ -1,5 +1,6 @@
 "use client";
 
+import { useTellSent } from "@/components/hears/use-tell-sent";
 import { useChange } from "@/components/use-change";
 import { changeNoticeLineAction, sendNoticeAction } from "@/lib/actions/company-actions";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
@@ -7,7 +8,6 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
@@ -30,6 +30,7 @@ export function NoticeSettings({
 }) {
   const t = useExtracted();
   const { change, pending, save } = useChange();
+  const tellSent = useTellSent(company);
   const [writing, setWriting] = useState(false);
 
   return (
@@ -72,11 +73,12 @@ export function NoticeSettings({
               onClick={() =>
                 change(() => sendNoticeAction(company), {
                   onReady: (sent) =>
-                    showSuccessToast(
+                    tellSent(
                       t(
                         "{count, plural, one {# person gets an email} other {# people get an email}}",
                         { count: sent.people },
                       ),
+                      sent,
                     ),
                   refusals: { everybodyRead: t("Everybody who came in has read it.") },
                 })

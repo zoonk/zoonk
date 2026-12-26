@@ -164,7 +164,7 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
       return drop(client, id);
     }
 
-    const moment = getMessageMoment(person, { after: now, kind });
+    const moment = getMessageMoment(person, { about: message.about, after: now, kind });
 
     if (!moment || moment > now) {
       return postpone(client, id, moment ?? new Date(now.getTime() + MS_PER_DAY));

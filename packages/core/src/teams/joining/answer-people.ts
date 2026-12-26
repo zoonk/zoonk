@@ -7,7 +7,7 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { matching } from "../access/matching";
 import { type TeamsActor } from "../access/teams-actor";
 import { refuse } from "../access/teams-answer";
-import { oweMessages } from "../messages/owe-message";
+import { oweMessages, sendSoon } from "../messages/owe-message";
 import { type OpenedStay, openStays } from "../people/stays";
 import { findListed, listedEntrySchema, toListedEntry } from "./_utils/find-listed";
 import { joinEntries } from "./_utils/join-entries";
@@ -177,6 +177,8 @@ export const approvePeople = defineTeamsChange({
       kind: "approved",
       personIds: inside.map(({ personId }) => personId),
     });
+
+    await sendSoon(tx, actor);
 
     return {
       aboutId: approved.length === 1 ? approved[0]?.personId : null,

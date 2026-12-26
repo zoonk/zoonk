@@ -10,7 +10,7 @@ import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capab
 import { changeTeams, getTeamsTag, runTeamsCapability } from "../access/run-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
-import { oweMessages } from "../messages/owe-message";
+import { oweMessages, sendSoon } from "../messages/owe-message";
 import { listOwnerIds } from "./_utils/teams-bill-settings";
 
 const MAX_WORDS = 1000;
@@ -35,6 +35,7 @@ export const askOwnerToPay = defineTeamsChange({
     }
 
     await oweMessages(tx, { about: personId, kind: "askedToPay", personIds, words });
+    await sendSoon(tx, actor);
     return { after: { words }, before: null, output: { asked: personIds.length } };
   },
   tool: false,

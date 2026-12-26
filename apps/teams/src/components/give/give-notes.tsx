@@ -3,6 +3,7 @@
 import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
 import { useLanguageName } from "@/components/given/given-title";
+import { useNames } from "@/components/people/list-notes";
 import { useChange } from "@/components/use-change";
 import { addLanguageAction } from "@/lib/actions/training-actions";
 import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
@@ -16,6 +17,7 @@ import {
   ClockIcon,
   LanguagesIcon,
   type LucideIcon,
+  MailXIcon,
   PenLineIcon,
   UserCheckIcon,
 } from "lucide-react";
@@ -190,6 +192,7 @@ export function GiveNotes({
   ...asking
 }: Asking & { hasDate: boolean; preview: Preview | null }) {
   const t = useExtracted();
+  const toNames = useNames();
   const missing = preview?.languages.filter(({ state }) => state !== "ready") ?? [];
 
   return (
@@ -230,6 +233,17 @@ export function GiveNotes({
         </Note>
       )}
       {preview && <PracticeNote {...preview} />}
+      {preview && preview.hears.without.length > 0 && (
+        <Note icon={MailXIcon}>
+          {t({
+            description:
+              "Under who gets a course, before it's given. {names} are the ones among them who haven't come in and have no email.",
+            message:
+              "{count, plural, one {{names} has no email here, and finds it once they come in with your link} other {{names} have no email here, and find it once they come in with your link}}",
+            values: { count: preview.hears.without.length, names: toNames(preview.hears.without) },
+          })}
+        </Note>
+      )}
     </ul>
   );
 }

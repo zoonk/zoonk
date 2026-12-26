@@ -1,6 +1,7 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useLeavesAt } from "@/components/hears/use-leaves-at";
 import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
 import {
@@ -129,6 +130,7 @@ export function PersonActions({
   const [leaving, setLeaving] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
+  const toLeavesAt = useLeavesAt();
   const away = useAway({ company, person });
 
   return (
@@ -145,7 +147,17 @@ export function PersonActions({
           <DropdownMenuItem
             onClick={() =>
               change(() => inviteAgainAction(company, person.id), {
-                onReady: () => showSuccessToast(t("They get a new invitation")),
+                onReady: ({ leavesAt }) =>
+                  showSuccessToast(
+                    leavesAt
+                      ? t({
+                          description:
+                            "Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
+                          message: "The new invitation leaves {when}",
+                          values: { when: toLeavesAt(leavesAt) },
+                        })
+                      : t("They get a new invitation"),
+                  ),
                 refusals: {
                   alreadyIn: t({
                     description: "Somebody was invited again who already joined the company.",
