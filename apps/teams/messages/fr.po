@@ -6674,6 +6674,13 @@ msgctxt "UHlcN-"
 msgid "That file is over 4 MB. Leave only the list of people in it."
 msgstr "Ce fichier dépasse 4 Mo. N’y laisse que la liste des personnes."
 
+#. Somebody sent a list we'd only read in part, so we read none of it. A line is a person, and columns are what stands beside each one.
+#: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
+msgctxt "i0NGH6"
+msgid "That’s over 6,000 lines or 400 columns. Leave only the list in it, or split it into smaller files."
+msgstr ""
+
 #. [button] Skips bringing people to a new company for now.
 #. [button] Leaves a step for another day.
 #: src/components/people/bring-people.tsx
@@ -6847,6 +6854,12 @@ msgstr "{count, plural, one {Est-ce la même personne ?} other {Est-ce que ce so
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "{count, number} de plus"
+
+#. Some pages of a PDF with a list of people have no text, such as a scan, so nobody on them was read.
+#: src/components/people/list-notes.tsx
+msgctxt "DAiCQd"
+msgid "Some pages are pictures, which we can’t read. Paste the names on them."
+msgstr ""
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -8965,12 +8978,6 @@ msgctxt "1dGndm"
 msgid "Yours to do"
 msgstr "À faire de ton côté"
 
-#. A button. Shows every record of a training, not only the first ones.
-#: src/components/required/file-records.tsx
-msgctxt "s0s9cE"
-msgid "Show all {count, number}"
-msgstr "Tout afficher ({count, number})"
-
 #. Over what a company has to say before it can give a law's course, such as its policy and who to tell.
 #: src/components/required/fill-next.tsx
 #: src/components/required/part-rows.tsx
@@ -9627,14 +9634,20 @@ msgctxt "E3wJro"
 msgid "Somebody else to ask"
 msgstr "Une autre personne à qui demander"
 
+#. Under the records a list of old training brought, each with a button to correct it. The list can't be taken back, since a law may ask to see one of them.
+#: src/components/required/past-added.tsx
+msgctxt "j9WVN3"
+msgid "A law may still ask for some of these, so the list stays. Correct one that’s wrong."
+msgstr ""
+
 #. A list of past training can be taken back for 30 days only.
-#: src/components/required/past-found.tsx
+#: src/components/required/past-added.tsx
 msgctxt "kYh35B"
 msgid "It’s been over 30 days, so these records stay."
 msgstr "Plus de 30 jours se sont écoulés, donc ces formations restent enregistrées."
 
 #. A button. Takes back a whole list of past training that was added.
-#: src/components/required/past-found.tsx
+#: src/components/required/past-added.tsx
 msgctxt "VW2NOV"
 msgid "Take this list back"
 msgstr "Retirer cette liste"
@@ -9734,11 +9747,11 @@ msgctxt "h3GFf9"
 msgid "No date, or one that hasn’t come yet"
 msgstr "Sans date, ou avec une date à venir"
 
-#. Under the names of columns of a spreadsheet of past training that held no dates, such as “Notes”.
+#. Under the names of columns and sheets of a spreadsheet of past training that held no dates, such as “Notes”.
 #: src/components/required/past-left-out.tsx
-msgctxt "m9vSXa"
-msgid "Columns with no dates"
-msgstr "Colonnes sans date"
+msgctxt "e_ygy2"
+msgid "Columns and sheets with no dates"
+msgstr ""
 
 #. A list of past training somebody pasted, with no file name.
 #: src/components/required/past-lists.tsx
@@ -10130,6 +10143,12 @@ msgstr "Tout le monde a déjà été prévenu."
 msgctxt "6YXV0u"
 msgid "{count, plural, one {Tell # person} other {Tell # people}}"
 msgstr "{count, plural, one {Prévenir # personne} other {Prévenir # personnes}}"
+
+#. A button. Shows every record of a training, not only the first ones.
+#: src/components/required/use-few-first.tsx
+msgctxt "s0s9cE"
+msgid "Show all {count, number}"
+msgstr "Tout afficher ({count, number})"
 
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts

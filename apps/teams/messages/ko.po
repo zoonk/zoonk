@@ -6674,6 +6674,13 @@ msgctxt "UHlcN-"
 msgid "That file is over 4 MB. Leave only the list of people in it."
 msgstr "파일이 4MB를 넘어요. 파일에 명단만 남겨 주세요."
 
+#. Somebody sent a list we'd only read in part, so we read none of it. A line is a person, and columns are what stands beside each one.
+#: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
+msgctxt "i0NGH6"
+msgid "That’s over 6,000 lines or 400 columns. Leave only the list in it, or split it into smaller files."
+msgstr ""
+
 #. [button] Skips bringing people to a new company for now.
 #. [button] Leaves a step for another day.
 #: src/components/people/bring-people.tsx
@@ -6847,6 +6854,12 @@ msgstr "{count, plural, other {같은 사람인가요?}}"
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "{count, number}명 더"
+
+#. Some pages of a PDF with a list of people have no text, such as a scan, so nobody on them was read.
+#: src/components/people/list-notes.tsx
+msgctxt "DAiCQd"
+msgid "Some pages are pictures, which we can’t read. Paste the names on them."
+msgstr ""
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -8965,12 +8978,6 @@ msgctxt "1dGndm"
 msgid "Yours to do"
 msgstr "직접 할 일"
 
-#. A button. Shows every record of a training, not only the first ones.
-#: src/components/required/file-records.tsx
-msgctxt "s0s9cE"
-msgid "Show all {count, number}"
-msgstr "{count, number}개 모두 보기"
-
 #. Over what a company has to say before it can give a law's course, such as its policy and who to tell.
 #: src/components/required/fill-next.tsx
 #: src/components/required/part-rows.tsx
@@ -9627,14 +9634,20 @@ msgctxt "E3wJro"
 msgid "Somebody else to ask"
 msgstr "대신 물어볼 수 있는 사람"
 
+#. Under the records a list of old training brought, each with a button to correct it. The list can't be taken back, since a law may ask to see one of them.
+#: src/components/required/past-added.tsx
+msgctxt "j9WVN3"
+msgid "A law may still ask for some of these, so the list stays. Correct one that’s wrong."
+msgstr ""
+
 #. A list of past training can be taken back for 30 days only.
-#: src/components/required/past-found.tsx
+#: src/components/required/past-added.tsx
 msgctxt "kYh35B"
 msgid "It’s been over 30 days, so these records stay."
 msgstr "30일이 지나서 이 기록은 그대로 유지돼요."
 
 #. A button. Takes back a whole list of past training that was added.
-#: src/components/required/past-found.tsx
+#: src/components/required/past-added.tsx
 msgctxt "VW2NOV"
 msgid "Take this list back"
 msgstr "이 목록 추가 취소"
@@ -9734,11 +9747,11 @@ msgctxt "h3GFf9"
 msgid "No date, or one that hasn’t come yet"
 msgstr "날짜가 없거나 아직 지나지 않은 날짜예요"
 
-#. Under the names of columns of a spreadsheet of past training that held no dates, such as “Notes”.
+#. Under the names of columns and sheets of a spreadsheet of past training that held no dates, such as “Notes”.
 #: src/components/required/past-left-out.tsx
-msgctxt "m9vSXa"
-msgid "Columns with no dates"
-msgstr "날짜가 없는 열"
+msgctxt "e_ygy2"
+msgid "Columns and sheets with no dates"
+msgstr ""
 
 #. A list of past training somebody pasted, with no file name.
 #: src/components/required/past-lists.tsx
@@ -10130,6 +10143,12 @@ msgstr "이미 모두에게 알렸어요."
 msgctxt "6YXV0u"
 msgid "{count, plural, one {Tell # person} other {Tell # people}}"
 msgstr "{count, plural, other {#명에게 변경 사항 알리기}}"
+
+#. A button. Shows every record of a training, not only the first ones.
+#: src/components/required/use-few-first.tsx
+msgctxt "s0s9cE"
+msgid "Show all {count, number}"
+msgstr "{count, number}개 모두 보기"
 
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
