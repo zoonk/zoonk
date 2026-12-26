@@ -1,6 +1,11 @@
 import { type TeamsCompany, type TeamsTraining } from "@zoonk/db";
 import { type Clock, findRoundEnd, getClock, listGroups } from "../../requirements/clocks";
-import { type Activity, type LawCard, isActivity } from "../../requirements/requirement-contract";
+import {
+  type Activity,
+  type LawCard,
+  type LawGroup,
+  isActivity,
+} from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { type LawReader, type Place, holdsIn, readAs } from "../../requirements/where";
 
@@ -67,7 +72,7 @@ type InLaw = { lawGroup: string | null; said: readonly string[] };
 
 /**
  * Of one person, in one law. `lawGroup` is what whoever gave it said they are. Without it they're one of the first
- * group, which one the company said they are stands in place of. Leading a team is the only other thing we know of
+ * group, beside any the company said they are. Leading a team is the only other thing we know of
  * anybody.
  */
 export function toPersonReader(
@@ -78,12 +83,15 @@ export function toPersonReader(
   const listed = groups.filter(({ question }) => !question);
   const first = listed.find((group) => !group.leads);
   const given = listed.find(({ id }) => id === lawGroup) ?? first;
-  const asked = groups.find(({ id, question }) => question && said.includes(id));
-  const main = given === first ? (asked ?? first) : given;
+  const isAsked = ({ id, question }: LawGroup) => question !== undefined && said.includes(id);
 
   return {
     ...reader,
-    groups: groups.filter((group) => group === main || (leads && group.leads)).map(({ id }) => id),
+    groups: groups
+      .filter(
+        (group) => group === given || (leads && group.leads) || (given === first && isAsked(group)),
+      )
+      .map(({ id }) => id),
   };
 }
 

@@ -3,27 +3,17 @@
   "version": "10",
   "dialect": "postgres",
   "id": "71b246b9-653b-4ae0-8f51-a00173df26e9",
-  "prevIds": [
-    "688a7273-832d-4482-aff7-f6a5ca4755b8"
-  ],
+  "prevIds": ["688a7273-832d-4482-aff7-f6a5ca4755b8"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_people",
-        "law_groups"
-      ],
+      "statementTarget": ["column", "public", "teams_people", "law_groups"],
       "writes": [
         "s|col|public.teams_people.law_groups",
         "n|col|public.teams_people.law_groups",
         "e|col|public.teams_people.law_groups"
       ],
-      "reads": [
-        "n|tbl|public.teams_people",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
     }
   ],
   "deltas": [

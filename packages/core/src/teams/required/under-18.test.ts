@@ -5,6 +5,7 @@ import { get } from "../_test-utils/ask-teams";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { give } from "../giving/give";
 import { previewGiving } from "../giving/preview-giving";
+import { readCertificate } from "../proof/read-certificate";
 import { renew } from "../today/company-day";
 import { addLaw } from "./add-law";
 import { readRequired } from "./read-required";
@@ -56,6 +57,22 @@ describe("somebody under 18 in a law that asks more often of them", () => {
 
     await expect(readEnd(carla.id)).resolves.toBe("2026-10-07");
     await expect(readEnd(elena.id)).resolves.toBe("2027-04-07");
+
+    const taught = await Promise.all(
+      [carla, elena].map(async ({ id }) => {
+        const proof = await world.db.query.teamsProofs.findFirst({
+          where: { personId: id, trainingId } satisfies Filter<"teamsProofs">,
+        });
+
+        return readCertificate(proof?.code ?? "").then((certificate) => certificate?.topics ?? []);
+      }),
+    );
+
+    const [hers = [], most = []] = taught;
+
+    expect(most.length).toBeGreaterThan(0);
+    expect(hers.slice(0, most.length)).toStrictEqual(most);
+    expect(hers).toHaveLength(most.length + 1);
 
     vi.setSystemTime(new Date("2026-09-20T15:00:00.000Z"));
 

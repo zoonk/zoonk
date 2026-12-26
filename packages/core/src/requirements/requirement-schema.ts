@@ -225,8 +225,8 @@ const groupSchema = z.strictObject({
   /** Where a text names them, when it isn't everywhere the card is for. */
   places: z.array(placeSchema).min(1).optional(),
   /**
-   * Finds them by asking, where no list a company has tells who they are, such as people under 18. Their dates stand in
-   * place of the first group's.
+   * Finds them by asking, where no list a company has tells who they are, such as people under 18. They're in
+   * the first group too, and the sooner date is theirs.
    */
   question: wordsSchema.optional(),
   /** The day the whole duty starts, while that's ahead. */
