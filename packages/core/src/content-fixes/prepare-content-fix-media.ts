@@ -197,22 +197,28 @@ export async function nameFixIdeaIcon({
   };
 }
 
-/** Internal workflow bridge: throws while another lesson still draws the icon, so its step retries. */
+/**
+ * Internal workflow bridge: an icon another idea of the map has would leave that idea without one, so
+ * the new idea goes without. Throws while another lesson still draws the icon, so its step retries.
+ */
 export async function saveFixIdeaIcon({
   fixId,
   iconId,
-  key,
+  need: { ideas, key },
 }: {
   fixId: string;
   iconId: string | null;
-  key: string;
+  need: Extract<ContentFixMediaNeed, { kind: "ideaIcon" }>;
 }): Promise<void> {
-  const icon = iconId
-    ? await db.query.lessonIcons.findFirst({
-        columns: { status: true, url: true },
-        where: { id: iconId },
-      })
-    : null;
+  const isTaken = ideas.some((idea) => idea.iconId === iconId);
+
+  const icon =
+    iconId && !isTaken
+      ? await db.query.lessonIcons.findFirst({
+          columns: { status: true, url: true },
+          where: { id: iconId },
+        })
+      : null;
 
   if (icon?.status === "running") {
     throw new Error(`The idea icon ${String(iconId)} is still being drawn.`);

@@ -99,7 +99,7 @@ async function prepareIdeaIcon(
       runId: `content-fix:${fixId}:${need.key}`,
     }));
 
-  await saveFixIdeaIconStep({ fixId, iconId: found?.icons[0]?.iconId ?? null, key: need.key });
+  await saveFixIdeaIconStep({ fixId, iconId: found?.icons[0]?.iconId ?? null, need });
 }
 
 async function prepareItem({ need, work }: { need: ContentFixMediaNeed; work: Work }) {

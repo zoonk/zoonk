@@ -107,7 +107,11 @@ function prepareIdeaIcons({
   lesson: ScreenLesson;
   list: ScreenList;
 }): PendingLink[] {
-  const map = ideas.map(({ label, text }) => ({ label: label ?? null, text }));
+  const map = ideas.map(({ iconId, label, text }) => ({
+    iconId: iconId ?? null,
+    label: label ?? null,
+    text,
+  }));
 
   return (list.ideas ?? []).flatMap((idea, position) => {
     if (idea.from !== undefined || !("text" in idea)) {

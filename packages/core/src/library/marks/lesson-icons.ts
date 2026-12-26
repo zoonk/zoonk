@@ -96,10 +96,10 @@ function keepIdeasApart({
 }
 
 /**
- * Internal workflow bridge: a name another lesson is still drawing is linked as it is, and one that
- * failed before is skipped. For the rest, a text search finds candidates and one model call decides
- * reuse or draw. A name the library has for something else is drawn under the exact one among the
- * need's own words; without one, the library's icon stays.
+ * Internal workflow bridge: a text search finds candidates for each request, and one model call
+ * decides reuse or draw. The library draws a name once, so a request turned down for the icon of its
+ * own name is drawn under the exact name among its words. One without such words, or whose name
+ * failed before, gets no icon. A name another lesson is still drawing is linked as it is.
  */
 export async function pickLessonIcons({
   analytics,
@@ -110,7 +110,10 @@ export async function pickLessonIcons({
   requests: readonly LessonIconRequest[];
   wait?: CallWait;
 }): Promise<PickedIcon[]> {
-  const existing = await findIconsByName(requests.map((request) => request.need.name));
+  const existing = await findIconsByName(
+    requests.flatMap(({ need }) => [need, toExactNeed(need)].flatMap((asked) => asked?.name ?? [])),
+  );
+
   const named = new Map(existing.map((icon) => [icon.name, icon]));
 
   const decided = await decideReuse({
@@ -126,20 +129,18 @@ export async function pickLessonIcons({
 
   return requests.flatMap(({ need }): PickedIcon[] => {
     const { name } = need;
-    const own = named.get(name);
-
-    if (own?.status === "failed") {
-      return [];
-    }
-
-    const iconId = own?.status === "running" ? own.id : reused.get(name);
+    const iconId = reused.get(name);
 
     if (iconId) {
       return [{ iconId, name, need }];
     }
 
-    const exact = own ? toExactNeed(need) : null;
-    return [exact ? { iconId: null, name, need: exact } : { iconId: own?.id ?? null, name, need }];
+    const toDraw = named.get(name)?.status === "completed" ? toExactNeed(need) : need;
+    const holder = toDraw && named.get(toDraw.name);
+
+    return toDraw && (!holder || holder.status === "running")
+      ? [{ iconId: holder?.id ?? null, name, need: toDraw }]
+      : [];
   });
 }
 
@@ -182,18 +183,18 @@ export async function linkLessonIcons({
 
   const pendingSteps = lesson.steps.flatMap(({ id, marks }) => {
     const saved = readSavedStepMarks(marks);
-    return saved?.iconPending ? [{ id, saved }] : [];
+    return saved?.iconPending ? [{ id, marks, saved }] : [];
   });
 
   const map = readSavedLessonMap(lesson.summary);
 
   await db.transaction(async (tx) => {
-    for (const { id, saved } of pendingSteps) {
+    for (const { id, marks, saved } of pendingSteps) {
       // oxlint-disable-next-line no-await-in-loop -- A transaction has one connection.
       await tx
         .update(tables.steps)
         .set({ marks: linkIcon({ linked, saved }) })
-        .where(matching.steps({ RAW: (row) => jsonAt(row.marks).eq(saved), id }));
+        .where(matching.steps({ RAW: (row) => jsonAt(row.marks).eq(marks), id }));
     }
 
     if (map?.ideas.some((idea) => idea.iconPending) && lesson.summary !== null) {

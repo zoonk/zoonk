@@ -89,7 +89,7 @@ describe("lesson icon fixes", () => {
     });
   });
 
-  it("renames an icon whose picture is right, which frees its old name, and never takes another's", async () => {
+  it("renames an icon whose picture is right, which frees its old name, but never to another's or while it's redrawn", async () => {
     const [wing, taken] = await Promise.all([
       lessonIconFixture({ name: uniqueName("wing") }),
       lessonIconFixture({ name: uniqueName("tail") }),
@@ -107,6 +107,12 @@ describe("lesson icon fixes", () => {
     });
 
     const name = `airplane ${wing.name}`;
+    const redraw = { id: wing.id, model: "LessonIcon", redraw: true };
+
+    await expect(
+      proposeContentFix({ changes: [rename(name), redraw], reason }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
     await applyChanges([rename(name)], reason);
 
     await expect(readIcon(wing.id)).resolves.toMatchObject({ name, url: wing.url });

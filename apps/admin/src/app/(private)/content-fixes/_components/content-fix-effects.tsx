@@ -54,19 +54,26 @@ type EffectsFix = Pick<
   "changes" | "effects" | "media" | "rowLabels" | "status" | "unit"
 >;
 
-/** A learner answers with a word or a sentence, never with an icon. */
+/** A decided fix's outcome says what learners get, so only a waiting one says it here. */
 function describeLessonsUpdated({
   count,
-  unit,
+  fix: { status, unit },
 }: {
   count: number;
-  unit: EffectsFix["unit"];
+  fix: EffectsFix;
 }): string {
-  const shown = `${formatCount(count, "lesson shows", "lessons show")} it. Learners get the fix the next time they open ${count === 1 ? "it" : "one"}.`;
+  const shown = `${formatCount(count, "lesson shows", "lessons show")} it.`;
 
+  if (status !== "proposed") {
+    return shown;
+  }
+
+  const next = `${shown} Learners get the fix the next time they open ${count === 1 ? "it" : "one"}.`;
+
+  // Learners answer with a word or a sentence, never with an icon.
   return unit === "lessonIcon"
-    ? shown
-    : `${shown} Learners already in one aren't marked wrong for it.`;
+    ? next
+    : `${next} Learners already in one aren't marked wrong for it.`;
 }
 
 function clipText(change: EffectsFix["changes"][number]): unknown {
@@ -180,7 +187,7 @@ function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: Effect
     case "vocabularyMerged":
       return `The merge moves ${formatCount(effect.links, "lesson link")}, ${formatCount(effect.steps, "screen")} and ${formatCount(effect.reviews, "pronunciation review")} to the Cyrillic row. It also consolidates ${formatCount(effect.learners, "learned word")} and ${formatCount(effect.guides, "pronunciation guide")}.`;
     case "lessonsUpdated":
-      return describeLessonsUpdated({ count: effect.lessonIds.length, unit: fix.unit });
+      return describeLessonsUpdated({ count: effect.lessonIds.length, fix });
     case "spokenScreensCopied":
       return `${formatCount(effect.stepIds.length, "speaking screen takes", "speaking screens take")} the new sentence too.`;
     case "sentenceOrdersOwed":

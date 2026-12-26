@@ -145,7 +145,10 @@ async function resolveRestore(
   };
 }
 
-const drawingTarget = ({ id }: { id: string }) => [{ id, model: MODEL, part: "drawing" }];
+/** A drawing is made from the name and tags, so no other change of its fix or batch sets them. */
+function drawingTargets({ id }: { id: string }) {
+  return ["drawing", ...Object.keys(iconFields)].map((part) => ({ id, model: MODEL, part }));
+}
 
 export const lessonIconRedraw = defineFixHandler({
   apply: async (tx, stored, context) => {
@@ -161,7 +164,7 @@ export const lessonIconRedraw = defineFixHandler({
   op: "redraw",
   proposal: {
     rules:
-      "{ redraw: true } draws an icon again from its name and tags, when its picture shows something else. It's drawn before it can be approved, and the approver sees both. Lessons that show it get the new one. A revert puts the old one back. Tags that mislead the drawing are set first, in a fix of their own.",
+      "{ redraw: true } draws an icon again from its name and tags, when its picture shows something else. It's drawn before it can be approved, and the approver sees both. Lessons that show it get the new one. A revert puts the old one back. A name or tags that mislead the drawing are set and approved first, in a fix of their own.",
     schema: z.strictObject({ id: idSchema, model: z.literal(MODEL), redraw: z.literal(true) }),
   },
   resolve: (db, proposed) => resolveRedraw(db, proposed),
@@ -175,7 +178,7 @@ export const lessonIconRedraw = defineFixHandler({
     op: z.literal("redraw"),
   }),
   table: TABLE,
-  targets: drawingTarget,
+  targets: drawingTargets,
   toProposed: ({ id, model }) => ({ id, model, redraw: true as const }),
 });
 
@@ -198,6 +201,6 @@ export const lessonIconRestoreDrawing = defineFixHandler({
     op: z.literal("restoreDrawing"),
   }),
   table: TABLE,
-  targets: drawingTarget,
+  targets: drawingTargets,
   toProposed: ({ after, id, name }) => ({ drawing: after, id, name }),
 });

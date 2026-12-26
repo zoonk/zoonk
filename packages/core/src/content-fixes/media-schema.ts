@@ -91,7 +91,9 @@ const needSchema = z.discriminatedUnion("kind", [
   z.object({ key, kind: z.literal("icon"), need: iconNeedSchema }),
   z.object({
     /** The lesson map as the fix leaves it, since each idea's icon differs from the others'. */
-    ideas: z.array(z.object({ label: z.string().nullable(), text: z.string() })),
+    ideas: z.array(
+      z.object({ iconId: uuidSchema().nullable(), label: z.string().nullable(), text: z.string() }),
+    ),
     index: z.int(),
     key,
     kind: z.literal("ideaIcon"),

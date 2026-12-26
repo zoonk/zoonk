@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { matchLessonIcons } from "@zoonk/ai/tasks/icons/icon-match";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
   languageLessonFixture,
@@ -283,29 +283,31 @@ describe(pickLessonIcons, () => {
     ]);
   });
 
-  it("draws a word's other meaning under its exact name, and keeps the library's icon when no word tells them apart", async () => {
-    const [compass, printer] = await Promise.all([
+  it("draws a word's other meaning under its exact name, and never uses an icon the reuse check turned down", async () => {
+    const [compass, ticket, seal] = await Promise.all([
       lessonIconFixture({ name: uniqueName("compass"), tags: ["navigation"] }),
-      lessonIconFixture({ name: uniqueName("printer"), tags: ["office equipment"] }),
+      lessonIconFixture({ name: uniqueName("ticket"), tags: ["admission"] }),
+      lessonIconFixture({ name: uniqueName("seal"), tags: ["animal"] }),
     ]);
+
+    const waxSeal = await lessonIconFixture({ name: `wax ${seal.name}`, tags: ["broken"] });
 
     vi.mocked(matchLessonIcons).mockImplementation(async ({ needs }) =>
       taskResult(needs.map(() => null)),
     );
 
     const words = [`drawing ${compass.name}`, "geometry"];
-    const printed = need(printer.name, ["printout"]);
 
     await expect(
       pickLessonIcons({
         requests: [
           { forIdea: true, need: need(compass.name, words), usedFor: "drawing a circle" },
-          { forIdea: true, need: printed, usedFor: "the print command" },
+          { forIdea: true, need: need(ticket.name, ["citation"]), usedFor: "a traffic fine" },
+          { forIdea: true, need: need(seal.name, [waxSeal.name]), usedFor: "closing a letter" },
         ],
       }),
     ).resolves.toStrictEqual([
       { iconId: null, name: compass.name, need: need(`drawing ${compass.name}`, words) },
-      { iconId: printer.id, name: printer.name, need: printed },
     ]);
   });
 
@@ -346,6 +348,14 @@ describe(linkLessonIcons, () => {
     });
 
     await tagLessonMarks({ lessonId: lesson.id });
+
+    // What the release before this one saved beside each name.
+    await db
+      .update(tables.steps)
+      .set({
+        marks: sql`jsonb_set(${tables.steps.marks}, '{iconNeed,description}', '"A soft cloud"')`,
+      })
+      .where(eq(tables.steps.lessonId, lesson.id));
 
     const drawing = await lessonIconFixture({
       name: cloud,

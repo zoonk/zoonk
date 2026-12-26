@@ -153,7 +153,7 @@ describe("preparing media for a proposed content fix", () => {
     const [ideaName, iconName] = [randomWord(), randomWord()];
 
     const ideaIcon = {
-      ideas: [{ label: null, text: "A seal shows nobody opened the letter." }],
+      ideas: [{ iconId: null, label: null, text: "A seal shows nobody opened the letter." }],
       index: 0,
       key: "idea:0",
       kind: "ideaIcon" as const,

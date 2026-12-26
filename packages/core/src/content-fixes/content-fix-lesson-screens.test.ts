@@ -22,6 +22,7 @@ import { completeLibraryLesson } from "../lesson-player/complete-library-lesson"
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
 import { drawActivityData } from "../library/activities/activity-data";
 import { loadLessonDataTables } from "../library/data-tables/load-data-tables";
+import { readSavedLessonMap } from "../library/lessons/lesson-map";
 import { CURRENT_STEPS, deleteRetiredSteps } from "../library/lessons/lesson-versions";
 import { regionLiteracyChart } from "../library/quality/_test-utils/data-tables";
 import { writtenTemperatureLesson } from "../library/quality/_test-utils/written-lessons";
@@ -688,9 +689,13 @@ describe("publishing one reviewed lesson screen version", () => {
   it("moves marks by idea identity and regenerates the closing summary from the final ideas", async () => {
     const { lesson, reading } = await publishedLesson();
     const ideas = [{ text: "One apple." }, { text: "Two apples." }, { text: "Three apples." }];
+    const [kept, drawn] = await Promise.all([lessonIconFixture(), lessonIconFixture()]);
 
     await Promise.all([
-      db.update(tables.lessons).set({ summary: { ideas } }).where(eq(tables.lessons.id, lesson.id)),
+      db
+        .update(tables.lessons)
+        .set({ summary: { ideas: [...ideas.slice(0, 2), { ...ideas[2], iconId: kept.id }] } })
+        .where(eq(tables.lessons.id, lesson.id)),
       db
         .update(tables.steps)
         .set({
@@ -704,43 +709,54 @@ describe("publishing one reviewed lesson screen version", () => {
     const fix = await proposeFix({
       changes: [
         change(lesson.id, [{ id: reading.id }, { content: { ideas }, kind: "summary" }], {
-          ideas: [{ from: 2 }, { label: "Four", text: "Four apples." }],
+          ideas: [
+            { from: 2 },
+            { label: "Four", text: "Four apples." },
+            { label: "Five", text: "Five apples." },
+          ],
         }),
       ],
       reason,
     });
 
-    const [media] = await listPendingFixMedia(fix.id);
+    const [four, five] = await listPendingFixMedia(fix.id);
 
-    expect(media).toMatchObject({
+    if (four?.kind !== "ideaIcon" || five?.kind !== "ideaIcon") {
+      throw new Error("Expected an icon for each new idea");
+    }
+
+    expect(four).toMatchObject({
       ideas: [
-        { label: null, text: "Three apples." },
-        { label: "Four", text: "Four apples." },
+        { iconId: kept.id, label: null, text: "Three apples." },
+        { iconId: null, label: "Four", text: "Four apples." },
+        { iconId: null, label: "Five", text: "Five apples." },
       ],
       index: 1,
-      kind: "ideaIcon",
     });
 
-    const icon = await lessonIconFixture();
-
-    await saveFixIdeaIcon({ fixId: fix.id, iconId: icon.id, key: "idea:1" });
+    await saveFixIdeaIcon({ fixId: fix.id, iconId: drawn.id, need: four });
+    await saveFixIdeaIcon({ fixId: fix.id, iconId: kept.id, need: five });
     await applyFix(fix.id);
 
-    await expect(
-      db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
-    ).resolves.toMatchObject({
-      summary: {
-        ideas: [
-          { text: "Three apples." },
-          { iconId: icon.id, label: "Four", text: "Four apples." },
-        ],
-      },
-    });
+    const { summary } = await db.query.lessons
+      .findFirst({ where: { id: lesson.id } })
+      .then(foundRow);
+
+    expect(
+      readSavedLessonMap(summary)?.ideas.map(({ iconId, text }) => [text, iconId ?? null]),
+    ).toStrictEqual([
+      ["Three apples.", kept.id],
+      ["Four apples.", drawn.id],
+      ["Five apples.", null],
+    ]);
 
     const next = await current(lesson.id);
 
     expect(next[0]?.marks).toMatchObject({ ideaIndex: 0 });
-    expect(next[1]?.content).toStrictEqual({ ideas: [ideas[2], { text: "Four apples." }] });
+
+    expect(next[1]?.content).toStrictEqual({
+      ideas: [ideas[2], { text: "Four apples." }, { text: "Five apples." }],
+    });
   });
 
   it("gives an added screen the skill it names, or else the lesson's first skill", async () => {
