@@ -70,6 +70,7 @@ export async function loadReviewStop({
   goal,
   longTask,
   nextIndex,
+  readReview,
   readReviewClaims,
   readReviewPlan,
   readBlueprint,
@@ -122,13 +123,14 @@ export async function loadReviewStop({
 
   const status = waitsForLesson ? "later" : "todo";
 
-  const review = await buildDailyReview({
-    facts,
-    goal,
-    readBlueprint,
-    readClaims: readReviewClaims,
-    readPlan: readReviewPlan,
-  });
+  const review = await (readReview?.() ??
+    buildDailyReview({
+      facts,
+      goal,
+      readBlueprint,
+      readClaims: readReviewClaims,
+      readPlan: readReviewPlan,
+    }));
 
   return (
     review && toReviewStop({ afterKey, block: null, key, questions: review.questions, status })

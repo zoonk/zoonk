@@ -15,6 +15,7 @@ import { type PathBlock, listPathStages, toPathStage } from "../../plans/path/pa
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-contract";
 import { findShownLesson, loadBlockTitle } from "./block-title";
 import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
+import { type DailyReview } from "./daily-review";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
 import { loadReviewStop } from "./review-stop";
@@ -33,6 +34,7 @@ export type NextContext = {
   goal: Goal;
   now: Date;
   lessonUsage?: { isGuest: boolean; read: () => Promise<UsageTotals> };
+  readReview?: () => Promise<DailyReview | null>;
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
   readBlueprint?: ReadBlueprint;
@@ -128,7 +130,7 @@ function pickNextKey({
 }
 
 export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> {
-  const { client, facts, goal, readBlueprint, readReviewClaims, readReviewPlan } = context;
+  const { facts, readReviewPlan } = context;
   const current = findCurrentBlock(facts);
   const dated = toDatedMockStopView(context);
 
@@ -154,14 +156,9 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
   const nextIndex = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
 
   const review = await loadReviewStop({
-    client,
-    facts,
-    goal,
+    ...context,
     longTask: current.kind === "longTask",
     nextIndex,
-    readBlueprint,
-    readReviewClaims,
-    readReviewPlan,
     stops,
   });
 

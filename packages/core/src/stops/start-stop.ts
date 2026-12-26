@@ -13,9 +13,10 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { StudyBlockStartUnchangedError } from "../sessions/_utils/start-block-transaction";
 import { type StartStudyBlockResult } from "../sessions/start-study-block";
 import { answerChanged, answerStarted } from "./_utils/answer-start";
+import { buildDailyReview } from "./_utils/daily-review";
 import { oweDatedPaper } from "./_utils/dated-mock-paper";
 import { loadNewDayMissions } from "./_utils/day-record";
-import { buildGoalNext } from "./_utils/goal-agenda";
+import { loadPathAgenda } from "./_utils/goal-agenda";
 import { type PathFacts, type ReadBlueprint, startBlueprint } from "./_utils/path-facts";
 import { requestStopWriting } from "./_utils/request-stop-writing";
 import { loadSavedFacts } from "./_utils/save-path";
@@ -54,41 +55,59 @@ function isUnderWay(target: Exclude<Startable, { kind: "mistakes" | "review" }>)
   }
 }
 
-/** A stop that already has its block goes on with it, so nothing is built for it again. */
-async function planTarget({
-  attempt: { afterWriting, asPractice },
-  facts,
-  goal,
-  now,
-  readBlueprint,
-  target,
-}: {
-  attempt: Pick<Attempt, "afterWriting" | "asPractice">;
+function startDay(input: {
   facts: PathFacts;
   goal: Goal;
   now: Date;
   readBlueprint: ReadBlueprint;
+}) {
+  const day: {
+    agenda?: ReturnType<typeof loadPathAgenda>;
+    review?: ReturnType<typeof buildDailyReview>;
+  } = {};
+
+  function readReview() {
+    day.review ??= buildDailyReview(input);
+    return day.review;
+  }
+
+  function readAgenda() {
+    day.agenda ??= loadPathAgenda({ ...input, client: db, readReview });
+    return day.agenda;
+  }
+
+  return { ...input, readAgenda, readReview };
+}
+
+/** A stop that already has its block goes on with it, so nothing is built for it again. */
+async function planTarget({
+  attempt: { afterWriting, asPractice },
+  day,
+  target,
+}: {
+  attempt: Pick<Attempt, "afterWriting" | "asPractice">;
+  day: ReturnType<typeof startDay>;
   target: Startable;
 }): Promise<StopBlockPlan | "resume"> {
-  const input = { afterWriting, asPractice, facts, goal, now, readBlueprint };
-
   // A stage's mistakes are picked under the lock, where their run under way is found too.
   if (target.kind === "mistakes") {
     return "resume";
   }
 
   if (target.kind !== "review") {
-    return isUnderWay(target) ? "resume" : planStopBlock({ ...input, target });
+    return isUnderWay(target)
+      ? "resume"
+      : planStopBlock({ ...day, afterWriting, asPractice, target });
   }
 
-  const next = await buildGoalNext({ client: db, ...input });
+  const next = await day.readAgenda();
   const review = next.status === "study" ? next.review : null;
 
   if (review?.status === "active") {
     return "resume";
   }
 
-  return review?.status === "todo" ? planReviewBlock(input) : { status: "gone" };
+  return review?.status === "todo" ? planReviewBlock(await day.readReview()) : { status: "gone" };
 }
 
 /**
@@ -230,8 +249,7 @@ async function answerUnready({
 }
 
 async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
-  const { afterWriting, input } = attempt;
-  const { stopKey, timeZone } = input;
+  const { stopKey, timeZone } = attempt.input;
   const now = new Date();
   const goal = await studyGoalAt({ goal: attempt.goal, now, timeZone });
   const readBlueprint = startBlueprint(goal);
@@ -248,7 +266,8 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   }
 
   const owned = { ...attempt, goal };
-  const plan = await planTarget({ attempt, facts, goal, now, readBlueprint, target });
+  const day = startDay({ facts, goal, now, readBlueprint });
+  const plan = await planTarget({ attempt, day, target });
   const unready = await answerUnready({ attempt: owned, facts, plan, target });
 
   if (unready) {
@@ -261,9 +280,9 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
       : undefined;
 
   const start: StopStart = {
-    afterWriting,
+    afterWriting: attempt.afterWriting,
     goal,
-    missions: await loadNewDayMissions({ facts, goal, now, readBlueprint }),
+    missions: await loadNewDayMissions(day),
     mistakes: target.kind === "mistakes" ? await loadStartMistakesInputs(goal) : undefined,
     mockSetup,
     now,
@@ -299,7 +318,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
   }
 
   if (outcome.status === "stale") {
-    return changedStop(input);
+    return changedStop(attempt.input);
   }
 
   revalidateCacheTags([
@@ -312,7 +331,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     return answerChanged({ goal });
   }
 
-  return answerStarted({ goal, input, readBlueprint, started: outcome });
+  return answerStarted({ goal, input: attempt.input, readBlueprint, started: outcome });
 }
 
 /**
