@@ -74,8 +74,8 @@ export async function readUsageLedger({
 /**
  * Claims a bundle in the caller's write, all or none, against the ledger the write opened; a
  * guest's also takes its cost from the day all guests share. A refusal writes nothing and returns
- * the ledger unchanged, so the write can go on to the next bundle. The caller expires the
- * allowance tag once it commits.
+ * the ledger unchanged, so the write can go on to the next bundle. `sponsored` says the company
+ * paid. The caller expires the allowance tag once it commits.
  */
 export async function claimBundleInWrite({
   claims,
@@ -85,11 +85,11 @@ export async function claimBundleInWrite({
   claims: readonly BundleClaim[];
   ledger: UsageLedger;
   transaction: TransactionClient;
-}): Promise<{ decision: UsageDecision; ledger: UsageLedger }> {
+}): Promise<{ decision: UsageDecision; ledger: UsageLedger; sponsored?: boolean }> {
   const paid = await claimSponsoredBundle({ claims, ledger, transaction });
 
   if (paid) {
-    return { decision: { status: "allowed" }, ledger: paid };
+    return { decision: { status: "allowed" }, ledger: paid, sponsored: true };
   }
 
   const decided = decideBundle({ claims, ledger });

@@ -20514,7 +20514,7 @@
     },
     "/mind-maps/{mindMapId}/retry": {
       "post": {
-        "description": "Sends a `failed` map's request again as the learner first sent it: the same words and material, each file checked again against the learner's uploads, so nobody types or attaches anything twice. A map the learner already paid for is drawn again for nothing; typed words are read again (`resource: assist`). Answers like `POST /mind-maps`, with the new request to follow; a map that isn't `failed` answers as it is. The same `clientKey` sent again answers with the same request.",
+        "description": "Sends a `failed` map's request again as the learner first sent it: the same words and material, each file checked again against the learner's uploads, so nobody types or attaches anything twice. A map the learner already claimed is drawn again without using another, and counts only toward the day's AI budget; typed words are read again (`resource: assist`). Answers like `POST /mind-maps`, with the new request to follow; a map that isn't `failed` answers as it is. The same `clientKey` sent again answers with the same request.",
         "operationId": "retryMindMap",
         "security": [
           {

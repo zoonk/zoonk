@@ -251,10 +251,17 @@ describe(requestSkillOutline, () => {
       userId: user.id,
     });
 
-    await expect(requestSkillOutline({ goalId: goal.id, skillId })).resolves.toMatchObject({
+    const refused = {
       decision: { limit: { resource: "aiSpend" }, status: "limitReached" },
       status: "refused",
-    });
+    };
+
+    await expect(
+      Promise.all([
+        requestSkillOutline({ goalId: goal.id, skillId }),
+        requestSkillOutline({ goalId: goal.id, skillId }),
+      ]),
+    ).resolves.toMatchObject([refused, refused]);
 
     await expect(getSkillOutline({ goalId: goal.id, skillId })).resolves.toMatchObject({
       outline: { status: "available" },

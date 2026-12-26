@@ -1,16 +1,22 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getRequestPlatform } from "../analytics/request-platform";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
-import { claimUsage } from "../entitlements/claim-usage";
+import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
+import { getAllowanceCacheTag } from "../cache/tags";
+import {
+  type EntitlementViewer,
+  getEntitlementViewer,
+} from "../entitlements/_utils/entitlement-viewer";
+import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
 import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getBandRank } from "../learner/placement/placement-graph";
 import { libraryRowsFor } from "../library/_utils/library-visibility";
 import { type CourseOutlineNeed } from "../library/curriculum/curriculum-scope";
@@ -19,7 +25,6 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { findSkillOutlineNeed, readSkillCourses } from "./plan-outline-needs";
 import {
   type SkillOutlineAskRef,
-  endSkillOutlineAsk,
   hasFreshSkillOutlineAsk,
   takeSkillOutlineAsk,
 } from "./skill-outline-ask";
@@ -148,11 +153,51 @@ export type SkillOutlineRequest =
     }
   | { decision: RefusedUsage; status: "refused" };
 
+type OutlineAdmission =
+  | { ask: SkillOutlineAskRef; holdId?: string; status: "admitted" }
+  | { decision: RefusedUsage; status: "refused" }
+  | { status: "unauthorized" }
+  | { status: "writing" };
+
+function admitOutline({
+  goalId,
+  skillId,
+  viewer,
+}: {
+  goalId: string;
+  skillId: string;
+  viewer: EntitlementViewer;
+}): Promise<OutlineAdmission> {
+  return writeLearnerChange<OutlineAdmission>({ userId: viewer.userId }, async (transaction) => {
+    const ask = await takeSkillOutlineAsk({ db: transaction, goalId, now: new Date(), skillId });
+
+    if (!ask) {
+      return unchanged({ status: "writing" });
+    }
+
+    const { decision } = await claimUsageInWrite({
+      kind: "outline",
+      subject: { goalId },
+      targetId: skillId,
+      transaction,
+      viewer,
+    });
+
+    if (decision.status === "unauthorized") {
+      return unchanged(decision);
+    }
+
+    return decision.status === "allowed"
+      ? { ask, holdId: decision.holdId, status: "admitted" }
+      : unchanged({ decision, status: "refused" });
+  });
+}
+
 /**
  * Learner action only. A topic no chapter teaches yet is claimed even while another run writes its
  * course: that run may not cover it, and the outline workflow waits its turn. It counts once toward
- * the learner's outlines, and each run that starts for it spends. The ask is taken first, so only
- * the request that starts the run claims it.
+ * the learner's outlines, and each run that starts for it spends. The ask and its claim are one
+ * write, so only the request that starts the run pays, and a refused one never reads as writing.
  */
 export async function requestSkillOutline({
   goalId,
@@ -191,31 +236,19 @@ export async function requestSkillOutline({
     return { status: "ready" };
   }
 
-  const ask = await takeSkillOutlineAsk({ goalId, now: new Date(), skillId });
+  const viewer = await getEntitlementViewer();
 
-  if (!ask) {
-    return { status: "writing" };
+  if (!viewer) {
+    return { status: "unauthorized" };
   }
 
-  const { data: decision, error } = await safeAsync(() =>
-    claimUsage({ generated: true, kind: "outline", subject: { goalId }, targetId: skillId }),
-  );
+  const admitted = await admitOutline({ goalId, skillId, viewer });
 
-  if (decision?.status !== "allowed") {
-    await endSkillOutlineAsk(ask);
+  if (admitted.status !== "admitted") {
+    return admitted;
   }
 
-  if (error) {
-    throw error;
-  }
-
-  if (decision.status === "unauthorized") {
-    return decision;
-  }
-
-  if (decision.status !== "allowed") {
-    return { decision, status: "refused" };
-  }
+  revalidateCacheTags([getAllowanceCacheTag(owned.userId)]);
 
   const user = await db.query.users.findFirst({
     columns: { isAnonymous: true },
@@ -226,10 +259,10 @@ export async function requestSkillOutline({
     analytics: {
       distinctId: owned.userId,
       goalId,
-      ...(decision.holdId && { holdId: decision.holdId }),
+      ...(admitted.holdId && { holdId: admitted.holdId }),
       platform: await getRequestPlatform(),
     },
-    ask,
+    ask: admitted.ask,
     forGuest: user?.isAnonymous ?? false,
     need: found.need,
     status: "start",
