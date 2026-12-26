@@ -26,6 +26,7 @@ export function countWaiting(preview: Preview | null): number {
     .reduce((sum, { people }) => sum + people, 0);
 }
 
+/** `isRead` once whoever the sheet opened with was looked up. */
 export function usePreview({
   company,
   draft,
@@ -38,6 +39,7 @@ export function usePreview({
   thing: Thing;
 }) {
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [isRead, setIsRead] = useState(() => !hasTargets(draft, from));
   const latest = useRef(0);
 
   const read = async (asking: Draft) => {
@@ -54,6 +56,7 @@ export function usePreview({
 
     if (asked === latest.current) {
       setPreview(answer?.status === "ready" ? answer.data : null);
+      setIsRead(true);
     }
   };
 
@@ -64,5 +67,5 @@ export function usePreview({
     }
   });
 
-  return { preview, read };
+  return { isRead, preview, read };
 }

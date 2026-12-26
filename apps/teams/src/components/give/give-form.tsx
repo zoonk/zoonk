@@ -193,6 +193,11 @@ function getToldOn({
   );
 }
 
+/** The day turns on when the email leaves, so none is shown or given before that's known. */
+function knowsDay({ choices, isRead }: { choices: GiveChoices | null; isRead: boolean }): boolean {
+  return choices !== null && isRead;
+}
+
 export function GiveForm({
   choices,
   company,
@@ -213,7 +218,7 @@ export function GiveForm({
   const t = useExtracted();
   const { law, minutes, thing } = what;
   const [draft, setDraft] = useDraft({ from, what });
-  const { preview, read } = usePreview({ company, draft, from, thing });
+  const { isRead, preview, read } = usePreview({ company, draft, from, thing });
 
   const { giveByLink, giveIt, link, pending } = useGiveIt({
     company,
@@ -222,6 +227,7 @@ export function GiveForm({
     waiting: countWaiting(preview),
   });
 
+  const isDayKnown = knowsDay({ choices, isRead });
   const toldOn = getToldOn({ choices, preview, today });
   const when = draft.when ?? { day: getProposedDay(toldOn), kind: "day" };
   const giving = toGiving(draft, { from, thing, when });
@@ -276,6 +282,7 @@ export function GiveForm({
         />
         {thing.kind !== "language" && (
           <GiveWhen
+            isKnown={isDayKnown}
             onChange={(picked) => update({ when: picked })}
             there={preview?.people}
             today={today}
@@ -304,6 +311,7 @@ export function GiveForm({
       </DrawerContent>
       <GiveFooter
         canGive={hasTargets(draft, from)}
+        isDayKnown={isDayKnown}
         onBack={onBack}
         left={left}
         onGive={() => (left > 0 ? askFirst() : giveIt(giving))}
