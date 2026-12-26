@@ -82,17 +82,6 @@ extension AppRouter {
         next: next))
   }
 
-  /// A task's ✕. Leaving a step of the session leaves the session beneath it too, back to where the
-  /// learner started it, as main's; finishing one closes only itself (`dismissTask`), so the session
-  /// goes on.
-  func leaveTask() {
-    if tasks.last?.isSessionStep == true, tasks.dropLast().last == .session {
-      task(at: tasks.count - 2).wrappedValue = nil
-    } else {
-      dismissTask()
-    }
-  }
-
   private func openStep(_ step: AppRoute) {
     // The stop under way, not the one a tap opened the session on before it.
     playback.leave()
@@ -127,7 +116,7 @@ extension AppRouter {
 extension AppRoute {
   /// A stop the session opens on its own screen. A lesson looked up from one, such as from a
   /// question, isn't: closing it goes back to the question.
-  fileprivate var isSessionStep: Bool {
+  var isSessionStep: Bool {
     switch self {
     case .lesson(_, let sessionId, _, _, _, let stop, _, _, _): sessionId != nil || stop != nil
     case .mistakePractice(let scope): scope.blockId != nil

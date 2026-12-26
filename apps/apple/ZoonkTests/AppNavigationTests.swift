@@ -154,6 +154,10 @@ final class AppNavigationTests: XCTestCase {
       router.open(step)
       router.leaveTask()
       XCTAssertEqual(router.tasks, [], "\(step)")
+      XCTAssertTrue(router.isHidden(taskAt: 0), "The session showed as \(step) closed")
+
+      router.open(.session)
+      XCTAssertFalse(router.isHidden(taskAt: 0))
     }
 
     let router = AppRouter()

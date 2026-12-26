@@ -73,9 +73,10 @@ final class AppRouter {
   var planReveal: String?
   private(set) var tasks: [AppRoute] = [] {
     didSet {
-      hiddenTasks = hiddenTasks.filter { tasks.count > $0 + 1 }
+      hiddenTasks.remove(tasks.count - 1)
     }
   }
+  /// Depths kept out of sight until uncovered, or as they close with the task over them.
   private var hiddenTasks: Set<Int> = []
   private var stacks: [AppTab: TabStack] = [:]
   /// A sidebar place's pages that a resize couldn't carry to Today because the router doesn't know
@@ -398,6 +399,19 @@ final class AppRouter {
 
   func dismissTask() {
     _ = tasks.popLast()
+  }
+
+  /// A task's ✕. Leaving a step of the session leaves the session beneath it too, unseen, back to
+  /// where the learner started it, as main's; finishing one closes only itself (`dismissTask`), so
+  /// the session goes on.
+  func leaveTask() {
+    guard tasks.last?.isSessionStep == true, tasks.dropLast().last == .session else {
+      dismissTask()
+      return
+    }
+
+    hiddenTasks.insert(tasks.count - 2)
+    tasks.removeLast(2)
   }
 
   func popToRoots() {
