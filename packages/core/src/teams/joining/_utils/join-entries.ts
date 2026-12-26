@@ -11,7 +11,7 @@ import { giveMissing } from "../../work/give-missing";
 import { NO_INVITATION } from "../tokens";
 import { joinDays } from "./join-days";
 
-const ROLES = ["learns", "writes", "runs", "owns"] as const;
+const ROLES = tables.teamsPeople.role.enumValues;
 
 type Entries = { gone: TeamsPerson; kept: TeamsPerson; now: Date; organizationId: string };
 
