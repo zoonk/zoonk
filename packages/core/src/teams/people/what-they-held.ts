@@ -191,8 +191,8 @@ export async function readTakenOut(
 
   const day = getCompanyDay(company, entry.createdAt);
 
-  // An older press isn't how they left this time.
-  if (stay?.toDay && Number(stay.toDay) !== Number(day)) {
+  // They were there after it, so that press isn't how they left this time. Whoever only waited has an older day, or none.
+  if (stay?.toDay && stay.toDay > day) {
     return null;
   }
 
