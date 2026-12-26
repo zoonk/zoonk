@@ -5,7 +5,7 @@ import { NR_1, NR_5 } from "./texts/work-rules";
 
 const HOUR = 60;
 const MOST_HOURS_A_DAY = 8;
-const REUSED_FOR_MONTHS = 24;
+const TERM_MONTHS = 12;
 
 const source = (article: string) => ({ article, text: NR_5.id });
 const general = (article: string) => ({ article, text: NR_1.id });
@@ -45,12 +45,12 @@ export const CIPA_GROUPS: LawGroup[] = [
     ...shared,
     again: [
       {
-        from: [source("5.4.6, 5.7.1 e 5.7.3"), general("1.7.6.1.1")],
+        from: [source("5.4.6, 5.7.1 e 5.7.3"), general("1.7.6")],
         kind: "says",
-        months: REUSED_FOR_MONTHS,
+        months: TERM_MONTHS,
         words: {
-          en: "Before each yearly term. One from the last 2 years, at the same company, still counts.",
-          pt: "Antes de cada mandato, que é de um ano. Um feito há menos de 2 anos, na mesma empresa, ainda vale.",
+          en: "Before each yearly term. NR-1 says when an earlier one counts.",
+          pt: "Antes de cada mandato, que é de um ano. A NR-1 diz quando um anterior pode ser aproveitado.",
         },
       },
     ],
@@ -79,12 +79,12 @@ export const CIPA_GROUPS: LawGroup[] = [
     ...shared,
     again: [
       {
-        from: [source("5.4.14, 5.7.1 e 5.7.3"), general("1.7.6.1.1")],
+        from: [source("5.4.14, 5.7.1 e 5.7.3"), general("1.7.6")],
         kind: "says",
-        months: REUSED_FOR_MONTHS,
+        months: TERM_MONTHS,
         words: {
-          en: "Named every year. One from the last 2 years still counts.",
-          pt: "A nomeação é todo ano. Um feito há menos de 2 anos ainda vale.",
+          en: "With each yearly naming. NR-1 says when an earlier one counts.",
+          pt: "A cada nomeação. A NR-1 diz quando um anterior pode ser aproveitado.",
         },
       },
     ],

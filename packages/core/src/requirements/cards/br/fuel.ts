@@ -4,9 +4,9 @@ import { FUEL_GROUPS } from "./fuel-groups";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
 } from "./nr-training";
 import { NR_20 } from "./texts/work-places";
 import { NR_1 } from "./texts/work-rules";
@@ -91,20 +91,22 @@ export const brFuel: LawWithoutCourse = describeLaw({
     },
   ],
   places: [{ country: "BR" }],
-  proof: NR_OTHERS_PROOF,
+  proof: NR_TRAINING_PROOF,
   schedules: [
     {
       from: [source("20.4.1, tabela 1")],
-      id: "class-1",
-      words: {
-        en: "Class I: a gas station, or up to 60 tons of gas and 5,000 m³ of fuel",
-        pt: "Classe I: posto, ou até 60 toneladas de gás e 5.000 m³ de combustível",
-      },
+      id: "gas-station",
+      words: { en: "A gas station", pt: "Posto de combustível" },
     },
     {
-      from: [source("20.4.1, tabela 1"), source("anexo I, tabela 1")],
-      id: "larger",
-      words: { en: "Class II or III", pt: "Classe II ou III" },
+      from: [
+        source("20.4.1, tabela 1"),
+        source("anexo I, tabela 1"),
+        source("anexo II, 1 e 1.1"),
+        source("anexo II, 2 e 2.1"),
+      ],
+      id: "other-place",
+      words: { en: "Any other place", pt: "Qualquer outro lugar" },
     },
   ],
   subject: "fuel",
@@ -125,8 +127,8 @@ export const brFuel: LawWithoutCourse = describeLaw({
       },
     ],
     words: {
-      en: "Gas stations, and places that bottle or pipe gas or keep more than 1 ton of flammable gas or 1 m³ (1,000 liters) of fuel. Shops of closed containers and larger sites (classes II and III) have tables of their own.",
-      pt: "Postos, quem engarrafa gás ou distribui por tubulação, e lugares com mais de 1 tonelada de gás inflamável ou 1 m³ (mil litros) de combustível. Loja que só vende recipiente fechado e instalações maiores (classes II e III) têm tabelas próprias.",
+      en: "Gas stations, places that make fuel or bottle or pipe gas, and places with more than 1 ton of flammable gas or 1 m³ (1,000 liters) of fuel. Except at a gas station, the hours are in the rule’s own annexes.",
+      pt: "Postos, quem produz combustível, quem engarrafa gás ou distribui por tubulação, e lugares com mais de 1 tonelada de gás inflamável ou 1 m³ (mil litros) de combustível. Fora dos postos, as horas estão nos anexos da própria norma.",
     },
   },
   work: ["fuel"],

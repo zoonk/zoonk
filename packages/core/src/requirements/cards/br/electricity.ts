@@ -4,10 +4,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_10, NR_10_NEXT, ORDINANCE_737 } from "./texts/risky-work";
@@ -38,8 +38,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       id: "power-grid",
       who: TEACHER,
       words: {
-        en: "For whoever works on live high voltage, or on or near the power grid (SEP): a second course after the basic one, 40 hours more",
-        pt: "Para quem trabalha em alta tensão ligada, ou na rede de energia ou perto dela (SEP): depois do básico, o curso complementar, de mais 40 horas",
+        en: "For whoever works on live high voltage, or on or near the power grid (SEP): once they pass the basic course, 40 hours more",
+        pt: "Para quem trabalha em alta tensão ligada, ou na rede de energia ou perto dela (SEP): depois de aprovado no básico, mais 40 horas de curso complementar",
       },
     },
     {
@@ -156,8 +156,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
           from: [source("10.8.8.2, c")],
           kind: "says",
           words: {
-            en: "When the installation or the way of working changes in an important way",
-            pt: "Quando a instalação ou o jeito de trabalhar muda de forma importante",
+            en: "When the installation changes significantly, or methods, processes or the work’s organization are replaced",
+            pt: "Quando a instalação tem mudanças significativas, ou se trocam métodos, processos ou a organização do trabalho",
           },
         },
         ...NR_TRAINING_STARTS.slice(1, 2),
@@ -180,7 +180,7 @@ export const brElectricity: LawWithoutCourse = describeLaw({
     },
   ],
   places: [{ country: "BR" }],
-  proof: NR_OTHERS_PROOF,
+  proof: NR_TRAINING_PROOF,
   subject: "electricity",
   texts: [NR_10, NR_1, NR_10_NEXT, ORDINANCE_737, ...NR_COST_TEXTS],
   who: {

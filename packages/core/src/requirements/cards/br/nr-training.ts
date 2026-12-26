@@ -107,7 +107,7 @@ export const NR_CERTIFICATE = {
   from: [source("1.7.1.1"), source("1.7.3 e 1.7.4")],
   kind: "says",
   words: {
-    en: "A certificate with the content, hours, date, place, teachers and their qualifications, signed by the person and by whoever answers for it. Keep a copy, and note it in their file.",
+    en: "A certificate with content, hours, date, place, teachers and their qualifications, signed by the person and whoever answers for it. Keep a copy, noted in their file.",
     pt: "Um certificado com conteúdo, carga horária, data, local, instrutores e a qualificação deles, assinado pela pessoa e pelo responsável técnico. Guarde uma cópia e anote na ficha da pessoa.",
   },
 } satisfies Requirement["proof"]["keeps"][number];
@@ -137,10 +137,7 @@ export const NR_TRAINING_PROOF = {
       after: "expiry",
       from: [source("Anexo II, 4.7.1")],
       kind: "says",
-      words: {
-        en: "The log of who opened it on a screen",
-        pt: "O registro de quem abriu o curso na tela",
-      },
+      words: { en: "The log", pt: "O registro de acesso" },
       years: 2,
     },
     { kind: "silent", read: [NR_1.id] },
@@ -153,15 +150,9 @@ export const NR_TRAINING_PROOF = {
       from: [source("Anexo II, 4.7")],
       kind: "says",
       words: {
-        en: "On a screen, also the test result and who opened it, when.",
-        pt: "Se foi a distância, também o resultado da prova e quem abriu o curso, e quando.",
+        en: "On a screen, also the test result and access log.",
+        pt: "Se foi a distância, também o resultado da prova e o registro de acesso.",
       },
     },
   ],
-} satisfies Requirement["proof"];
-
-/** For a law we have no course for: its log alone says what a lesson on a screen owes. */
-export const NR_OTHERS_PROOF = {
-  keepFor: NR_TRAINING_PROOF.keepFor,
-  keeps: [NR_CERTIFICATE],
 } satisfies Requirement["proof"];

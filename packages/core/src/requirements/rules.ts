@@ -1,4 +1,4 @@
-import { listAnswers, listSaid } from "./claims";
+import { listAnswers, listRoundAnswers, listSaid } from "./claims";
 import { listGroups } from "./clocks";
 import { type LawCard, type LawCondition, type LawGroup } from "./requirement-contract";
 import { listLawTexts } from "./requirements";
@@ -37,13 +37,16 @@ function pickFor(reader: LawReader): Pick {
   };
 }
 
-function toGroupRules(group: LawGroup, pick: Pick): GroupRules {
+function toGroupRules(group: LawGroup, company: LawReader): GroupRules {
+  const reader = { ...company, groups: [group.id] };
+  const pick = pickFor(reader);
+
   return {
     again: pick(group.again, "first"),
     first: pick(group.first, "first"),
     holds: pick(group.holds, "first"),
     id: group.id,
-    lasts: pick(group.lasts, "first"),
+    lasts: toPlaces(group.lasts, listRoundAnswers<LawGroup["lasts"][number]>(group.lasts, reader)),
     starts: pick(group.starts, "all"),
   };
 }
@@ -66,9 +69,7 @@ export function listRules(card: LawCard, reader: LawReader): LawRules {
   return {
     before: pick(card.before, "all"),
     cost: pick(card.cost, "all"),
-    groups: listGroups(card, reader).map((group) =>
-      toGroupRules(group, pickFor({ ...reader, groups: [group.id] })),
-    ),
+    groups: listGroups(card, reader).map((group) => toGroupRules(group, reader)),
     keepFor: pick(card.proof.keepFor, "all"),
     keeps: pick(card.proof.keeps, "all"),
     online: pick(card.online, "first"),

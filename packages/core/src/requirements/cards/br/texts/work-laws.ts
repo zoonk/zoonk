@@ -82,6 +82,18 @@ export const LEI_14457: OfficialText = {
   url: "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/lei/l14457.htm",
 };
 
+export const LEI_14611: OfficialText = {
+  articles: {
+    "art. 5º, § 2º":
+      "§ 2º Nas hipóteses em que for identificada desigualdade salarial ou de critérios remuneratórios, independentemente do descumprimento do disposto no art. 461 da Consolidação das Leis do Trabalho, aprovada pelo Decreto-Lei nº 5.452, de 1º de maio de 1943, a pessoa jurídica de direito privado apresentará e implementará plano de ação para mitigar a desigualdade, com metas e prazos, garantida a participação de representantes das entidades sindicais e de representantes dos empregados nos locais de trabalho",
+  },
+  id: "lei-14611",
+  name: "Lei 14.611/2023",
+  readOn: "2026-12-26",
+  title: "Lei nº 14.611, de 3 de julho de 2023, sobre igualdade salarial",
+  url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14611.htm",
+};
+
 export const LEI_7716: OfficialText = {
   articles: {
     "arts. 3º e 4º":
