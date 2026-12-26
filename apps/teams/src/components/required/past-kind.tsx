@@ -136,15 +136,15 @@ export function DayField({
 export function KindRow({
   children,
   kind,
+  laws,
   onPick,
   place,
   trainings,
-}: {
+}: Pick<List, "laws" | "trainings"> & {
   children: React.ReactNode;
   kind: Kind;
   onPick: (place: string) => void;
   place: string;
-  trainings: List["trainings"];
 }) {
   const t = useExtracted();
 
@@ -166,15 +166,17 @@ export function KindRow({
           message: "{name} counts for",
           values: { name },
         })}
-        className="w-full sm:w-72"
+        className="w-full sm:w-96"
         onChange={(event) => onPick(event.target.value)}
         value={place}
       >
-        {trainings.map((training) => (
-          <NativeSelectOption key={training.id} value={training.id}>
-            {training.title}
-          </NativeSelectOption>
-        ))}
+        {[...laws.map(({ cardId: id, title }) => ({ id, title })), ...trainings].map(
+          ({ id, title }) => (
+            <NativeSelectOption key={id} value={id}>
+              {title}
+            </NativeSelectOption>
+          ),
+        )}
         <NativeSelectOption value={ITS_OWN_NAME}>
           {t({
             description:

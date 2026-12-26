@@ -163,7 +163,9 @@ export const readRequired = defineTeamsRead({
         ? readNotForHere(db, { card: law.card, place: toPlace(company) })
         : null,
       db.countThere(),
-      law && runs ? listLooseFor(db, { card: law.card, title: training.title }) : [],
+      law && runs
+        ? listLooseFor(db, { card: law.card, place: law.reader.place, title: training.title })
+        : [],
       readSaidGroups(db, { law, where: { leftOn: { isNull: true } } }),
     ]);
 
