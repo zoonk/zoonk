@@ -4,12 +4,13 @@ import { useQuestionsFirst } from "@/components/required/use-questions-first";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { AskedGroups } from "./asked-groups";
 import { type GiveChoices } from "./give-actions";
+import { GiveAgain } from "./give-again";
 import { GiveFooter } from "./give-footer";
 import { GiveLink } from "./give-link";
 import { GiveNotes } from "./give-notes";
@@ -29,71 +30,26 @@ import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
 import { type Preview, countPeople, countWaiting, getStarting, usePreview } from "./use-preview";
 
-const YEAR = 12;
-const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
-
-function GiveAgain({
-  everyMonths,
-  onChange,
-}: {
-  everyMonths: number | null;
-  onChange: (everyMonths: number | null) => void;
-}) {
-  const t = useExtracted();
-
-  return (
-    <div className="flex flex-col">
-      <SwitchSettingRow
-        checked={everyMonths !== null}
-        label={t({
-          description: "A switch: people take a course again every so many months.",
-          message: "Do it again",
-        })}
-        onCheckedChange={(checked) => onChange(checked ? YEAR : null)}
-      />
-      {everyMonths !== null && (
-        <NativeSelect
-          aria-label={t({
-            description: "How often people take a course again.",
-            message: "How often",
-          })}
-          onChange={(event) => onChange(Number(event.target.value))}
-          value={String(everyMonths)}
-        >
-          {[...new Set([...EVERY_MONTHS, everyMonths])]
-            .toSorted((a, b) => a - b)
-            .map((months) => (
-              <NativeSelectOption key={months} value={String(months)}>
-                {months % YEAR === 0
-                  ? t("{count, plural, one {Every year} other {Every # years}}", {
-                      count: months / YEAR,
-                    })
-                  : t("{count, plural, one {Every month} other {Every # months}}", {
-                      count: months,
-                    })}
-              </NativeSelectOption>
-            ))}
-        </NativeSelect>
-      )}
-    </div>
-  );
-}
-
 function canLink({ draft, from }: { draft: Draft; from: GiveFrom }): boolean {
   return Boolean(from.group) || draft.everyone || draft.groupIds.length === 1;
 }
 
 function GiveTo({
+  company,
   draft,
   from,
+  law,
   linkButton,
   onChange,
+  preview,
   targets,
-}: {
+}: Pick<NamedThing, "law"> & {
+  company: string;
   draft: Draft;
   from: GiveFrom;
   linkButton: React.ReactNode;
   onChange: (change: Partial<Draft>) => void;
+  preview: Preview | null;
   targets: GiveChoices["targets"] | null;
 }) {
   const t = useExtracted();
@@ -107,6 +63,14 @@ function GiveTo({
   return (
     <div className="flex flex-col gap-2">
       <GiveWho draft={draft} from={from} onChange={onChange} targets={targets} />
+      <AskedGroups
+        asked={law?.asked ?? []}
+        company={company}
+        onChange={(ticked) => onChange({ ticked })}
+        people={from.people}
+        said={preview?.saidGroups ?? []}
+        ticked={draft.ticked}
+      />
       {!from.people && (
         <SwitchSettingRow
           checked={draft.whoeverJoins}
@@ -253,8 +217,11 @@ export function GiveForm({
           picked={draft.lawGroup ? [draft.lawGroup] : []}
         />
         <GiveTo
+          company={company}
           draft={draft}
           from={from}
+          law={law}
+          preview={preview}
           linkButton={
             <Button
               busy={pending}

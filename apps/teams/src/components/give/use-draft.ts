@@ -39,6 +39,7 @@ export function useDraft({
     groupIds: [],
     lawGroup: lawGroup?.id,
     showOne: false,
+    ticked: {},
     when: getFirstWhen({ dueIn: people ? null : lawGroup?.dueIn, minutes, thing }),
     whoeverJoins: true,
   }));

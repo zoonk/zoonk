@@ -38,7 +38,7 @@ export async function followLaw(
     if (!isRoundPicked) {
       await db
         .update(tables.teamsAssignments)
-        .set({ everyMonths: readLawRound(company, { lawGroup, training }).everyMonths })
+        .set({ everyMonths: readLawRound(company, { lawGroup, said: [], training }).everyMonths })
         .where(eq(tables.teamsAssignments.id, assignmentId));
     }
 

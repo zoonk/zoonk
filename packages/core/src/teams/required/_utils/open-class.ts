@@ -119,7 +119,7 @@ async function openRound({ db, giverId, lawGroup, personIds, training }: Room): 
       .insert(tables.teamsAssignments)
       .values({
         apart: lawGroup !== null,
-        everyMonths: readLawRound(company, { lawGroup, training }).everyMonths,
+        everyMonths: readLawRound(company, { lawGroup, said: [], training }).everyMonths,
         givenById: giverId,
         kind: "training",
         lawGroup,

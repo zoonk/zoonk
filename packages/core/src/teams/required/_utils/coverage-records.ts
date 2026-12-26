@@ -97,6 +97,7 @@ export function findUntil(
     law,
     records,
     round,
+    said,
   }: {
     company: PlacedCompany;
     groups: readonly (string | null)[];
@@ -105,6 +106,8 @@ export function findUntil(
     records: Parameters<typeof isFirstClass>[1];
     /** Of what they have open. */
     round: Pick<TeamsAssignment, "everyMonths" | "lawGroup"> | undefined;
+    /** What the company said of them that a law asks about. */
+    said: readonly string[];
   },
 ): Date | null {
   if (!doneOn) {
@@ -112,7 +115,7 @@ export function findUntil(
   }
 
   const lawOf = (group: string | null) =>
-    law ? readLawRound(company, { lawGroup: group, training: law }) : null;
+    law ? readLawRound(company, { lawGroup: group, said, training: law }) : null;
 
   const theirs = lawGroup === null && groups.length > 0 ? groups : [lawGroup];
 

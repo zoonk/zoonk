@@ -2,14 +2,17 @@ import "server-only";
 import { type TransactionClient, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type CompanyDb } from "../access/company-db";
+import { type CompanyDb, type PeopleDb } from "../access/company-db";
 import { type HistoryFields, defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { hasLivePlan } from "../has-live-plan";
+import { type Ticked, saySaidGroups, tickedSchema } from "../required/_utils/said-groups";
 import { getEdition } from "../trainings/get-edition";
 import { findGivingProblem, isCatalogCourse } from "../trainings/whats-left";
+import { lockPeople } from "../work/_utils/lock-people";
 import {
   type GivenThing,
+  type GivenTo,
   everyMonthsSchema,
   givenBySchema,
   givenThingSchema,
@@ -17,8 +20,8 @@ import {
   toDueColumns,
   toHistoryBy,
 } from "./_utils/give-contract";
-import { readRule } from "./_utils/law-giving";
-import { checkTargets } from "./_utils/reach-people";
+import { findGivenLaw, readRule } from "./_utils/law-giving";
+import { checkTargets, reachedWhere } from "./_utils/reach-people";
 import { findNamed, nameSome } from "./_utils/read-giving";
 import { checkDay } from "./change-day";
 import { countWhoWorksThere, giveOut } from "./give-out";
@@ -99,6 +102,25 @@ export async function checkPlan({ organizationId, tx }: Checking): Promise<void>
   }
 }
 
+/** Before they get it, whoever it goes to is who the company says they are. */
+async function sayWhoTheyAre(
+  { db, organizationId, tx }: Checking & { db: PeopleDb },
+  { ticked, to, what }: { ticked: Ticked; to: GivenTo; what: GivenThing },
+): Promise<void> {
+  const law = await findGivenLaw(db, "trainingId" in what ? what : {});
+
+  const people = await db.query.teamsPeople.findMany({
+    columns: { id: true },
+    where: {
+      OR: [reachedWhere(to), ...(to.kind === "some" ? [{ id: { in: to.personIds } }] : [])],
+    },
+  });
+
+  const personIds = people.map(({ id }) => id);
+  await lockPeople(tx, { organizationId, personIds });
+  await saySaidGroups(db, { law, personIds, ticked });
+}
+
 /**
  * Whoever did this version already doesn't get it again, and whoever has it open keeps one, by the sooner
  * day.
@@ -113,6 +135,7 @@ export const give = defineTeamsChange({
     /** Of the press, so one that's sent again gives it once. */
     requestId: uuidSchema().optional(),
     showOne: z.boolean().default(false),
+    ticked: tickedSchema.optional(),
     to: givenToSchema,
     what: givenThingSchema,
     whoeverJoins: z.boolean(),
@@ -123,7 +146,17 @@ export const give = defineTeamsChange({
   reach: "people",
   run: async (
     { actor, db, now, tx },
-    { by, everyMonths: said, lawGroup: saidGroup, requestId, showOne, to, what, whoeverJoins },
+    {
+      by,
+      everyMonths: said,
+      lawGroup: saidGroup,
+      requestId,
+      showOne,
+      ticked,
+      to,
+      what,
+      whoeverJoins,
+    },
   ) => {
     const { organizationId, personId, userId } = actor;
     const checking = { db, organizationId, tx };
@@ -173,6 +206,10 @@ export const give = defineTeamsChange({
       if (rows.length > 0) {
         await db.insert(tables.teamsAssignmentTargets).values(rows).onConflictDoNothing();
       }
+    }
+
+    if (made && ticked) {
+      await sayWhoTheyAre(checking, { ticked, to, what });
     }
 
     const given = await giveOut(tx, { assignmentId: assignment.id, now, organizationId, userId });

@@ -13,6 +13,7 @@ import { type FinishedAnswer, finishWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
 import { type WorkFacts } from "../work/work-facts";
 import { openClasses } from "./_utils/open-class";
+import { saySaidGroups, tickedSchema } from "./_utils/said-groups";
 import { takesClass } from "./_utils/takes-class";
 import { refuseThemselves } from "./_utils/themselves";
 import { getCompanyDay } from "./_utils/today";
@@ -71,6 +72,7 @@ export const recordTaught = defineTeamsChange({
     lawGroups: z.array(z.string()).max(MAX_GROUPS).default([]),
     personIds: z.array(uuidSchema()).min(1).max(MAX_ROOM),
     sheet: z.string().optional(),
+    ticked: tickedSchema.optional(),
     trainingId: uuidSchema(),
   }),
   name: "recordTaught",
@@ -82,7 +84,10 @@ export const recordTaught = defineTeamsChange({
     left: z.array(z.object({ personId: uuidSchema(), what: z.enum(WHATS_LEFT) })),
   }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { at, by, day, lawGroups, personIds, sheet, trainingId }) => {
+  run: async (
+    { actor, db, now, tx },
+    { at, by, day, lawGroups, personIds, sheet, ticked = [], trainingId },
+  ) => {
     refuseThemselves(actor, personIds);
 
     const { organizationId } = actor;
@@ -110,7 +115,11 @@ export const recordTaught = defineTeamsChange({
 
     const law = findLaw(company, training);
 
-    if (lawGroups.some((group) => !law?.card.groups.some(({ id }) => id === group))) {
+    if (
+      lawGroups.some(
+        (group) => !law?.card.groups.some(({ id, question }) => id === group && !question),
+      )
+    ) {
       return notThere();
     }
 
@@ -125,6 +134,8 @@ export const recordTaught = defineTeamsChange({
     }
 
     await lockPeople(tx, { organizationId, personIds: ids });
+    // Before their records are written, which say until when they're good.
+    await saySaidGroups(db, { law, personIds: ids, ticked });
 
     const { began, later, works } = await openClasses(
       { db, giverId: actor.personId, personIds: ids, training },

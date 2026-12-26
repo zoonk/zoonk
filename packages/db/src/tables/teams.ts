@@ -149,6 +149,8 @@ export const teamsPeople = pgTable(
     inviteEndsAt: timestamp("invite_ends_at", { precision: 3 }),
     inviteUsedAt: timestamp("invite_used_at", { precision: 3 }),
     language: varchar({ length: 10 }),
+    /** What only the company can say of them and a law asks about, such as being under 18, by the group on its card. */
+    lawGroups: text("law_groups").array().notNull().default([]),
     /** Set ahead: a sweep ends their stay once it passes. */
     leavesOn: date("leaves_on", { mode: "date" }),
     /** Their last day, once it passed. Only the function that ends a stay writes it, and coming back clears it. */

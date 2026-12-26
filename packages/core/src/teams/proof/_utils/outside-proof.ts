@@ -129,7 +129,7 @@ export async function addOutsideProofs(
     const leads = person.groups.some((group) => group.leads);
 
     const clocks = (theirs.length > 0 ? theirs : [null]).map((lawGroup) =>
-      getClock(law.card, toPersonReader(law, { lawGroup, leads })),
+      getClock(law.card, toPersonReader(law, { lawGroup, leads, said: person.lawGroups })),
     );
 
     const isFirst = isFirstClass(
