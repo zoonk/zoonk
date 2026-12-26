@@ -40,6 +40,7 @@ const heldSchema = z.object({
       excusedWhy: z.string().nullable(),
       /** When everybody given it had to have it done, so a day somebody chose since stays. */
       givenBy: givenBySchema,
+      isDayPicked: z.boolean().default(false),
     }),
   ),
 });
@@ -76,7 +77,13 @@ export async function readHeld(
       where: { id: personId },
     }),
     db.query.teamsWorks.findMany({
-      columns: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
+      columns: {
+        assignmentId: true,
+        dueOn: true,
+        excusedUntil: true,
+        excusedWhy: true,
+        isDayPicked: true,
+      },
       where: { doneOn: { isNull: true }, personId, startedOn: { isNull: true } },
       with: { assignment: { columns: { dueInDays: true, dueInMonths: true, dueOn: true } } },
     }),
@@ -239,10 +246,10 @@ export async function giveBack(
   const db = systemDb(tx, organizationId);
   const { buddyOf, checks, courses, links, notes, stoppedAt, works } = held;
 
-  await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy, givenBy }) =>
+  await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy, givenBy, isDayPicked }) =>
     db
       .update(tables.teamsWorks)
-      .set({ dueOn: toDate(dueOn), excusedUntil: toDate(excusedUntil), excusedWhy })
+      .set({ dueOn: toDate(dueOn), excusedUntil: toDate(excusedUntil), excusedWhy, isDayPicked })
       .where(
         matching.teamsWorks({
           assignment: {

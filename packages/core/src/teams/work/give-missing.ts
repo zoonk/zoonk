@@ -17,10 +17,12 @@ import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
 import { isAwayOn } from "../people/_utils/is-away";
+import { withGoodUntil } from "../required/_utils/good-until";
 import { findSeason } from "../required/law-reader";
 import { lockPeople } from "./_utils/lock-people";
 import { mayGive } from "./_utils/may-give";
-import { type MovedWork, planWorks } from "./_utils/plan-works";
+import { type MovedWork } from "./_utils/plan-open";
+import { planWorks } from "./_utils/plan-works";
 import { type PlannedAssignment, type PlannedPerson } from "./_utils/planned";
 import { toPlannedProofs } from "./_utils/planned-proofs";
 import { withoutWaiting } from "./_utils/without-waiting";
@@ -136,6 +138,7 @@ async function planPeople(
     now,
     personIds,
     redatedId = null,
+    rescheduledId = null,
     returned,
   }: {
     company: PlannedCompany;
@@ -144,6 +147,7 @@ async function planPeople(
     now: Date;
     personIds: string[];
     redatedId?: string | null;
+    rescheduledId?: string | null;
     returned?: Returned;
   },
 ) {
@@ -164,19 +168,18 @@ async function planPeople(
 
   const nowOf = await db.findEarlier(people);
 
-  const proofs = await db.query.teamsProofs.findMany({
+  const kept = await db.query.teamsProofs.findMany({
     where: {
-      OR: [
-        { personId: { in: people.map(({ id }) => id) } },
-        {
-          OR: [{ validUntil: { isNull: true } }, { validUntil: { gte: today } }],
-          personId: { in: [...nowOf.keys()] },
-        },
-      ],
       correctedBy: false,
+      personId: { in: [...people.map(({ id }) => id), ...nowOf.keys()] },
       trainingId: { isNotNull: true },
     },
   });
+
+  // What they took in an earlier stay answers for them only while it's good.
+  const proofs = (await withGoodUntil(db, kept)).filter(
+    ({ personId, validUntil }) => !nowOf.has(personId) || !validUntil || validUntil >= today,
+  );
 
   const endOf = new Map(proofs.map(({ validUntil, workId }) => [workId, validUntil]));
 
@@ -216,7 +219,7 @@ async function planPeople(
       })),
     };
 
-    const plan = planWorks({ assignments, person: planned, redatedId, today });
+    const plan = planWorks({ assignments, person: planned, redatedId, rescheduledId, today });
     // Whoever is away gets nothing new before they're back. What they have still changes, or goes.
     return isAwayOn(today, person) ? { ...plan, create: [] } : plan;
   });
@@ -237,12 +240,15 @@ export async function giveMissing(
     organizationId,
     personIds,
     redatedId = null,
+    rescheduledId = null,
     returned,
   }: {
     now: Date;
     organizationId: string;
     personIds: readonly string[];
     redatedId?: string | null;
+    /** What its law's dates changed for: another round nobody began follows them. */
+    rescheduledId?: string | null;
     returned?: Returned;
   },
 ): Promise<TeamsWork[]> {
@@ -267,6 +273,7 @@ export async function giveMissing(
     now,
     personIds: ids,
     redatedId,
+    rescheduledId,
     returned,
   });
 

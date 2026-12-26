@@ -36,6 +36,7 @@ export type PlannedWork = Pick<
   | "doneOn"
   | "dueOn"
   | "id"
+  | "isDayPicked"
   | "kind"
   | "lawGroup"
   | "round"

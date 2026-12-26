@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3b763fb7-bebd-4e40-a896-19fd41d495c0",
+  "prevIds": ["2f9dff57-650d-45c5-bcef-42e949a692ba"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_proofs", "law_read"],
+      "writes": [
+        "s|col|public.teams_proofs.law_read",
+        "n|col|public.teams_proofs.law_read",
+        "e|col|public.teams_proofs.law_read"
+      ],
+      "reads": ["n|tbl|public.teams_proofs", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_works", "is_day_picked"],
+      "writes": [
+        "s|col|public.teams_works.is_day_picked",
+        "n|col|public.teams_works.is_day_picked",
+        "e|col|public.teams_works.is_day_picked"
+      ],
+      "reads": ["n|tbl|public.teams_works", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_proofs",
+        "name": "law_read",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_works",
+        "name": "is_day_picked",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

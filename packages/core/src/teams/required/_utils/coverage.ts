@@ -1,10 +1,10 @@
-import { type Filter, foundRow, tables } from "@zoonk/db";
+import { type Filter, foundRow } from "@zoonk/db";
 import "server-only";
 import { findRoundEnd } from "../../../requirements/clocks";
 import { type PeopleDb } from "../../access/company-db";
-import { matching } from "../../access/matching";
 import { isAwayOn } from "../../people/_utils/is-away";
 import { type PlacedCompany, findSeason } from "../law-reader";
+import { readRecords } from "./coverage-records";
 
 /**
  * `isAway`: they're out, from everything, until the day they're back or until somebody says so (null).
@@ -77,9 +77,7 @@ export async function readCoverage(
 ): Promise<(trainingId: string) => Coverage> {
   const ids = [...trainingIds];
 
-  const where = { correctedBy: false, trainingId: { in: ids } } satisfies Filter<"teamsProofs">;
-
-  const [company, people, inGroups, given, works, dated, undated] = await Promise.all([
+  const [company, people, inGroups, given, works, records] = await Promise.all([
     db.query.teamsCompanies.findFirst().then(foundRow),
     db.query.teamsPeople.findMany({
       columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
@@ -113,16 +111,7 @@ export async function readCoverage(
         training: { columns: { cardId: true, lawPlace: true, lawSchedule: true } },
       },
     }),
-    db.$groups(
-      tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], max: "validUntil" },
-      matching.teamsProofs({ ...where, validUntil: { isNotNull: true } }),
-    ),
-    db.$groups(
-      tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
-      matching.teamsProofs({ ...where, validUntil: { isNull: true } }),
-    ),
+    readRecords(db, ids),
   ]);
 
   const nowOf = await db.findEarlier(people);
@@ -137,13 +126,8 @@ export async function readCoverage(
   const givingsOf = Map.groupBy(given, ({ trainingId }) => trainingId);
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
 
-  const datedOf = Map.groupBy(
-    dated.map((row) => isNow(row)),
-    ({ trainingId }) => trainingId,
-  );
-
-  const undatedOf = Map.groupBy(
-    undated.map((row) => isNow(row)),
+  const recordsOf = Map.groupBy(
+    records.map((row) => isNow(row)),
     ({ trainingId }) => trainingId,
   );
 
@@ -194,18 +178,10 @@ export async function readCoverage(
         .map((work) => [work.personId, work]),
     );
 
-    const proofs = [
-      ...(datedOf.get(trainingId) ?? []).map(({ lawGroup, max: until, personId }) => ({
-        lawGroup,
-        personId,
-        until,
-      })),
-      ...(undatedOf.get(trainingId) ?? []).map(({ lawGroup, max: doneOn, personId }) => ({
-        lawGroup,
-        personId,
-        until: findUntil(doneOn, { company, round: openOf.get(personId) }),
-      })),
-    ];
+    const proofs = (recordsOf.get(trainingId) ?? []).map(({ doneOn, until, ...record }) => ({
+      ...record,
+      until: until ?? findUntil(doneOn, { company, round: openOf.get(record.personId) }),
+    }));
 
     const reached = [
       ...new Set([...open, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? [])),

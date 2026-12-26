@@ -2,7 +2,7 @@ import { type TeamsAssignment, type TeamsCompany, type TeamsTraining } from "@zo
 import { getClock, listGroups } from "../../requirements/clocks";
 import { type Activity, type LawCard, isActivity } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
-import { type LawReader, type Place, readAs } from "../../requirements/where";
+import { type LawReader, type Place, holdsIn, readAs } from "../../requirements/where";
 
 export type PlacedCompany = Pick<TeamsCompany, "country" | "region">;
 
@@ -39,6 +39,16 @@ export function toReader(
   return readAs(card, { place, ...(training && { schedule: training.lawSchedule }) });
 }
 
+/** How a law was read, as a record keeps it. */
+export function toLawRead({ place, schedule }: LawReader): string {
+  return [toPlaceCode(place), schedule].filter(Boolean).join(" ");
+}
+
+export function fromLawRead(read: string): LawReader {
+  const [code = "", schedule = null] = read.split(" ");
+  return { place: readPlaceCode(code), schedule };
+}
+
 export type ReadLaw = { card: LawCard; reader: LawReader };
 
 /** The law a training is on, as the company reads it. Null for a course of its own. */
@@ -48,6 +58,16 @@ export function findLaw(
 ): ReadLaw | null {
   const card = training?.cardId ? findLawCard(training.cardId) : null;
   return card && training ? { card, reader: toReader(company, { card, training }) } : null;
+}
+
+/** Null too where the company isn't in any of the law's places, so nothing given by it before moves. */
+export function findLawHeld(
+  company: PlacedCompany,
+  training: TrackedLaw | null | undefined,
+): ReadLaw | null {
+  const law = findLaw(company, training);
+  const place = training?.lawPlace ? readPlaceCode(training.lawPlace) : toPlace(company);
+  return law && holdsIn(law.card.places, place) !== "no" ? law : null;
 }
 
 /**

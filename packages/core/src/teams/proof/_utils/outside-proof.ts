@@ -9,7 +9,7 @@ import { findRoundEnd, getClock, getSoonestClock } from "../../../requirements/c
 import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
-import { findLaw, toPersonReader, toPlace } from "../../required/law-reader";
+import { findLaw, toLawRead, toPersonReader, toPlace } from "../../required/law-reader";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
 import { getKeptFor } from "../../work/_utils/kept-for";
 import { lockPeople } from "../../work/_utils/lock-people";
@@ -140,6 +140,7 @@ export async function addOutsideProofs(
             importId: proof.importId ?? importId,
             isEndGiven: proof.validUntil !== null,
             keepUntil: getKeptFor({ card, doneOn, place: toPlace(company), validUntil }).until,
+            lawRead: law ? toLawRead(law.reader) : null,
             personId,
             personName: person.name,
             personNumber: person.number,

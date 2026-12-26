@@ -177,10 +177,13 @@ export async function carryLists(
       const theirs = { ...made, changed: made.changed.map((one) => toTheirs(one, { gone, kept })) };
       const next = renameInMade(theirs, moved);
 
-      // Who stays in a team of their own still stops leading it.
+      const isToUndo = (one: Member) =>
+        !isTheirs(one) || (!isOwnTeam(one) && lastOf.get(keyOf(one)) === listId);
+
+      // Whoever stays in a team still stops leading it.
       const leading = [
         ...next.promoted,
-        ...next.joined.filter((one) => one.leads && isOwnTeam(one)),
+        ...next.joined.filter((one) => one.leads && !isToUndo(one)),
       ];
 
       return {
@@ -189,9 +192,7 @@ export async function carryLists(
           ...next.changed,
           ...(made.added.includes(gone.id) ? [toChanged({ gone, kept })] : []),
         ],
-        joined: next.joined.filter(
-          (one) => !isTheirs(one) || (!isOwnTeam(one) && lastOf.get(keyOf(one)) === listId),
-        ),
+        joined: next.joined.filter((one) => isToUndo(one)),
         promoted: leading.filter((one) => !isTheirs(one) || !ownLeads.has(one.groupId)),
       };
     },

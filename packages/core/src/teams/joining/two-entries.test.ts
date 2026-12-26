@@ -611,6 +611,30 @@ describe("somebody let in who was on the list too", () => {
       await expect(read()).resolves.toMatchObject({ leads: false });
     });
 
+    it("stops leading with the list that said so, in a team another list gave them too", async () => {
+      const { add, invited, join, mine, undo, world } = await makeListed();
+
+      await world.db
+        .update(tables.teamsPeople)
+        .set({ number: "555" })
+        .where(eq(tables.teamsPeople.id, mine.id));
+
+      const leads = await add(`Name,Team,Manager\nIvy Stone,Shops,${invited.name}`);
+      await add("Name,Employee number,Team\nNoah,555,Shops");
+      await join();
+      await undo(leads);
+
+      const shops = foundRow(
+        await world.db.query.teamsGroups.findFirst({ where: { name: "Shops" } }),
+      );
+
+      await expect(
+        world.db.query.teamsGroupPeople.findFirst({
+          where: { groupId: shops.id, personId: mine.id },
+        }),
+      ).resolves.toMatchObject({ leads: false });
+    });
+
     it("leaves a team that a list gave each entry once both lists are undone", async () => {
       const { add, join, mine, readTheirs, undo, world } = await makeListed();
 
