@@ -5,7 +5,7 @@ import { openAgain } from "../../data/close-company";
 import { after } from "../model-calendar";
 import { listExpected } from "../model-money";
 import { type ModelContract } from "../model-plans";
-import { cancelCard, endPlan, keepCard } from "../plan-steps";
+import { type Turn, cancelCard, endPlan, keepCard } from "../plan-steps";
 import { type PayEvery } from "../sent-contract";
 import { hearBills } from "./bill-moves";
 import { type Life, saidOf, turnOf } from "./life";
@@ -278,6 +278,13 @@ export async function openIt(life: Life, { by }: Of<"open again">): Promise<void
   expect({ said: saidOf({ status }) }).toStrictEqual({ said });
 }
 
+/** One that's refused reads nothing, so whoever waits does until our job lets them in. */
+async function letIn(life: Life, change: (turn: Turn) => Promise<boolean>): Promise<void> {
+  if (await change(turnOf(life))) {
+    hear(life);
+  }
+}
+
 /** The card itself, by its owner, our team in Stripe's dashboard, or Stripe. */
 export async function changeCard(life: Life, { what }: CardStep): Promise<void> {
   const { model, world } = life;
@@ -294,11 +301,9 @@ export async function changeCard(life: Life, { what }: CardStep): Promise<void> 
   }
 
   if (what === "cancel the card" && !card.isCanceled) {
-    await cancelCard(turnOf(life));
-    hear(life);
+    await letIn(life, cancelCard);
   } else if (what === "keep the card" && card.isCanceled) {
-    await keepCard(turnOf(life));
-    hear(life);
+    await letIn(life, keepCard);
   } else if (what === "the card fails from its next month" && !card.failsNext) {
     await world.declineCard();
     Object.assign(card, { failsFrom: plan.getStripeDay(), failsNext: true });
