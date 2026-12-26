@@ -109,17 +109,22 @@ export async function readWholeTables(
     ignoreComments: true,
   });
 
+  const tables: WholeTable[] = [];
+  let left = limits.rows;
+
+  // They share the lines a list may have, counted before the next one is filled out.
+  for (const node of findTableNodes(content)) {
+    const { sheet } = readSheetFacts(node);
+    const isHidden = sheet?.isHidden ?? false;
+    const rows = isHidden ? [] : toRows(node, { ...limits, rows: left });
+
+    left -= rows.length;
+    tables.push({ isHidden, name: sheet?.name ?? null, rows });
+  }
+
   return {
     hasEmptyPage: content.some((node) => isEmptyPage(node)),
     lines: readLines(content).filter((line) => line.trim() !== ""),
-    tables: findTableNodes(content).map((node) => {
-      const { sheet } = readSheetFacts(node);
-
-      return {
-        isHidden: sheet?.isHidden ?? false,
-        name: sheet?.name ?? null,
-        rows: sheet?.isHidden ? [] : toRows(node, limits),
-      };
-    }),
+    tables,
   };
 }
