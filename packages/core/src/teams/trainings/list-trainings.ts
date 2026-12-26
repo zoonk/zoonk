@@ -5,7 +5,7 @@ import { z } from "zod";
 import { findLawCourse } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { countMissing } from "../required/company-part";
+import { listMissingNeeds } from "../required/company-part";
 import { isGoing, isUnchecked, readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
 
@@ -110,7 +110,7 @@ export const listTrainings = defineTeamsRead({
         open:
           points.length +
           questions.filter(({ answer }) => answer === null).length +
-          (card && state === "draft" ? countMissing(card, training) : 0),
+          (card && state === "draft" ? listMissingNeeds(card, training).length : 0),
         state: state === "ready" ? ("ready" as const) : ("draft" as const),
         title,
         writing: isGoing(brief, courseId),

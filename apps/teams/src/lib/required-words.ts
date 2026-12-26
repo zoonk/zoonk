@@ -10,6 +10,15 @@ export async function getRequiredTitle(): Promise<string> {
   });
 }
 
+export async function getCheckTitle(): Promise<string> {
+  const t = await getExtracted();
+
+  return t({
+    description: "Title over the trainings laws ask of the company whose page this is.",
+    message: "What the law asks of you",
+  });
+}
+
 export async function getInspectorTitle(): Promise<string> {
   const t = await getExtracted();
 

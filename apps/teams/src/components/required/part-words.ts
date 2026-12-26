@@ -10,6 +10,8 @@ export type Part = Requirement["part"];
 
 /** Two people come from one need, one row each. */
 export type PartRow = {
+  /** Asked for on the way to giving the course, and it can be given without. */
+  canWait: boolean;
   id: "answerer" | "otherAnswerer" | Exclude<LawNeed, "contacts" | "questionsContact">;
   isMissing: boolean;
   isOptional: boolean;
@@ -37,46 +39,53 @@ function readSaid(id: PartRow["id"], part: Part): string | null {
   return part.words[id] ?? null;
 }
 
-export function usePartRows(card: LawCard, part: Part): PartRow[] {
+export function usePartRows(
+  card: LawCard,
+  { canPickOther, part }: Pick<Requirement, "canPickOther" | "part">,
+): PartRow[] {
   const t = useExtracted();
   const locale = useAppLocale();
   const people = card.needs.filter(({ id }) => PEOPLE_NEEDS.has(id));
   const needsTwo = people.some(({ id }) => id === "contacts");
 
-  const row = (id: PartRow["id"], label: string, isOptional = false): PartRow => {
+  const row = ({ id, isOptional, ...given }: Omit<PartRow, "isMissing" | "said">): PartRow => {
     const said = readSaid(id, part);
-    return { id, isMissing: said === null && !isOptional, isOptional, label, said };
+    return { ...given, id, isMissing: said === null && !isOptional, isOptional, said };
   };
 
   const answerers =
     people.length > 0
       ? [
-          row(
-            "answerer",
-            t({
+          row({
+            canWait: false,
+            id: "answerer",
+            isOptional: false,
+            label: t({
               description:
                 "Label over the person of a company who answers questions about a course.",
               message: "Who answers questions",
             }),
-          ),
-          row(
-            "otherAnswerer",
-            t({
-              description:
-                "Label over a second person who answers questions about a course, for whoever can't ask the first.",
-              message: "Somebody else to ask",
+          }),
+          (canPickOther || part.otherAnswerer) &&
+            row({
+              canWait: true,
+              id: "otherAnswerer",
+              isOptional: !needsTwo,
+              label: t({
+                description:
+                  "Label over a second person who answers questions about a course, for whoever can't ask the first.",
+                message: "Somebody else to ask",
+              }),
             }),
-            !needsTwo,
-          ),
         ]
       : [];
 
   return [
-    ...answerers,
-    ...card.needs.flatMap(({ id, isOptional = false, words }) =>
+    ...answerers.filter((other) => other !== null),
+    ...card.needs.flatMap(({ id, isOptional = false, wantedFirst, words }) =>
       id === "contacts" || id === "questionsContact"
         ? []
-        : [row(id, readWords(words, locale), isOptional)],
+        : [row({ canWait: !wantedFirst, id, isOptional, label: readWords(words, locale) })],
     ),
   ];
 }

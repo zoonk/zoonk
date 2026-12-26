@@ -21,6 +21,36 @@ export function getLawCoursePath(
   return trainingId ? getDraftPath({ company, trainingId }) : getReadyLawPath(company, cardId);
 }
 
+const FROM_PARAM = "from";
+const FROM_PLACES = ["check", "library", "required"] as const;
+
+export type FromPlace = (typeof FROM_PLACES)[number];
+
+/** So the way back leads to the list a law was opened from. */
+export function withFrom(path: string, from: FromPlace): string {
+  return `${path}?${FROM_PARAM}=${from}`;
+}
+
+export function readFrom(
+  query: Record<string, string[] | string | undefined>,
+): FromPlace | undefined {
+  return FROM_PLACES.find((place) => place === query[FROM_PARAM]);
+}
+
+const PICKED_PARAM = "picked";
+
+/**
+ * Goes after a company's address. Somebody picked it for its subject, so the page goes on to the one for where
+ * their company is.
+ */
+export function getPickedLawPath(cardId: string): string {
+  return `/required/law/${cardId}?${PICKED_PARAM}=1`;
+}
+
+export function isPickedLaw(query: Record<string, string[] | string | undefined>): boolean {
+  return query[PICKED_PARAM] !== undefined;
+}
+
 /** `place` counts from 1, and is the same in every language the course is in. */
 export function getLawLessonPath({
   cardId,

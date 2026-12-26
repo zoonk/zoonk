@@ -54,7 +54,8 @@ function hasNeed(training: Given, need: LawNeed): boolean {
   }
 
   const others: Record<AnsweredElsewhere, boolean> = {
-    contacts: training.answererId !== null && training.otherAnswererId !== null,
+    // A second one, for whoever can't ask the first, comes when there's somebody.
+    contacts: training.answererId !== null,
     policy: training.policyHash !== null,
     questionsContact: training.answererId !== null,
     technicalLead: part.technicalLead !== undefined,
@@ -63,19 +64,16 @@ function hasNeed(training: Given, need: LawNeed): boolean {
   return others[need];
 }
 
-export function countMissing(card: LawCard, training: Given): number {
-  const answerers = [training.answererId, training.otherAnswererId];
+type Need = LawCard["needs"][number];
 
-  return listMissingNeeds(card, training).reduce(
-    (sum, need) =>
-      sum +
-      (need === "contacts" ? answerers.filter((answererId) => answererId === null).length : 1),
-    0,
-  );
+/** Somebody at the company can always answer. What it has to write waits, unless the law wants it first. */
+function isNeededFirst({ id, wantedFirst }: Need): boolean {
+  return id === "contacts" || id === "questionsContact" || wantedFirst !== undefined;
 }
 
+/** What stops a course from being given. The rest can be added while people take it. */
 export function listMissingNeeds(card: LawCard, training: Given): LawNeed[] {
   return card.needs
-    .filter(({ id, isOptional }) => !isOptional && !hasNeed(training, id))
+    .filter((need) => isNeededFirst(need) && !hasNeed(training, need.id))
     .map(({ id }) => id);
 }

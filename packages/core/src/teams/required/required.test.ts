@@ -10,8 +10,10 @@ import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings"
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompanySettings } from "../company/change-company";
 import { give } from "../giving/give";
+import { listGiveable } from "../giving/list-giveable";
 import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
+import { listPeople } from "../people/list-people";
 import { sayAway } from "../people/say-away";
 import { endStay, openStay } from "../people/stays";
 import { readInspectorFile } from "../proof/inspector";
@@ -21,6 +23,7 @@ import { retireTraining } from "../trainings/change-training";
 import { getEdition } from "../trainings/get-edition";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
+import { findGivingProblem } from "../trainings/whats-left";
 import { listOurLessons } from "../try/our-lessons";
 import { startWork } from "../work/finish-work";
 import { getCompanyDay } from "./_utils/today";
@@ -146,10 +149,6 @@ describe("what the law asks of a company", () => {
     const world = await makeTeamsWorld();
     const { elena, former, leo } = world.people;
 
-    await expect(
-      ask(world, { capability: setUpLaws, sent: { cardIds: ["us-health-privacy"] } }),
-    ).resolves.toStrictEqual({ reason: "notWritten", status: "refused" });
-
     const trainingId = await setUp(world, YORK);
 
     const save = (sent: Record<string, unknown>) =>
@@ -160,7 +159,7 @@ describe("what the law asks of a company", () => {
     expect(before).toMatchObject({
       dates: { dueInDays: null, everyMonths: 12, isCompanysChoice: false },
       isReady: false,
-      missingNeeds: ["policy", "reportingChannel", "contacts", "workplaces"],
+      missingNeeds: ["policy", "contacts"],
     });
 
     await expect(save({ words: PART })).resolves.toMatchObject({
@@ -182,7 +181,7 @@ describe("what the law asks of a company", () => {
       }),
     ).resolves.toMatchObject({ data: { isReady: true, missing: [] } });
 
-    await expect(save({ words: { reportingChannel: "" } })).resolves.toStrictEqual({
+    await expect(save({ answererId: null })).resolves.toStrictEqual({
       reason: "stillNeeded",
       status: "refused",
     });
@@ -197,6 +196,79 @@ describe("what the law asks of a company", () => {
         words: PART,
       },
     });
+  });
+
+  it("can be given with one person to ask, who is there today, and its papers later", async () => {
+    const FOOD = "br-food";
+    await writeOurTrainings(FOOD);
+    const world = await makeTeamsWorld();
+    await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
+    const trainingId = await setUp(world, FOOD);
+    const { db: client, organizationId, people } = world;
+
+    const outside = foundRow(
+      await client
+        .insert(tables.teamsPeople)
+        .values({ approvedAt: new Date(), name: "Tomás Rocha" })
+        .returning(),
+    );
+
+    const listed = async (sent: { isInside?: true }) => {
+      const { people: found } = await get(world, {
+        capability: listPeople,
+        sent: { ...sent, search: "Tomás" },
+      });
+
+      return found.map(({ id }) => id);
+    };
+
+    await expect(listed({})).resolves.toStrictEqual([outside.id]);
+    await expect(listed({ isInside: true })).resolves.toStrictEqual([]);
+
+    await expect(
+      ask(world, { capability: saveLawPart, sent: { answererId: outside.id, trainingId } }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(
+      get(world, { capability: saveLawPart, sent: { answererId: people.maya.id, trainingId } }),
+    ).resolves.toStrictEqual({ isReady: true, missing: [] });
+
+    await expect(
+      db.transaction((tx) => findGivingProblem(tx, { organizationId, trainingId })),
+    ).resolves.toBeNull();
+  });
+
+  it("is recorded by hand while we’re still writing its course, and given once it’s there", async () => {
+    const DATA = "us-customer-data";
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, DATA);
+    const { carla, maya } = world.people;
+
+    await get(world, { capability: saveLawPart, sent: { answererId: maya.id, trainingId } });
+
+    const see = () => get(world, { capability: readRequired, sent: { trainingId } });
+
+    const listNames = async () => {
+      const { trainings } = await get(world, { capability: listGiveable });
+      return trainings.map(({ id }) => id);
+    };
+
+    await expect(see()).resolves.toMatchObject({ isReady: true, takesClass: true, taught: "soon" });
+    await expect(listNames()).resolves.not.toContain(trainingId);
+
+    await expect(
+      get(world, {
+        capability: recordTaught,
+        sent: { ...ROOM, personIds: [carla.id], trainingId },
+      }),
+    ).resolves.toMatchObject({ done: 1, left: [] });
+
+    await expect(see()).resolves.toMatchObject({ all: 1, done: 1 });
+
+    await writeOurTrainings(DATA);
+
+    await expect(see()).resolves.toMatchObject({ all: 1, done: 1, taught: "here" });
+    await expect(listNames()).resolves.toContain(trainingId);
   });
 
   it("comes back as its law asks, and one somebody gave once isn't said to be once by law", async () => {

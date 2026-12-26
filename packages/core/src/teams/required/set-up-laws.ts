@@ -1,8 +1,7 @@
 import { type TeamsTraining, eq, tables } from "@zoonk/db";
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { isTaughtHere } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard, lawCards } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
@@ -12,40 +11,14 @@ import { type Counts } from "../access/open-door";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { keepText } from "../work/texts";
+import { getWayHere } from "./_utils/way-taught";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
-import { type OurTraining, findOurTrainings } from "./our-trainings";
+import { findOurTrainings } from "./our-trainings";
+import { toLawState, toLawTraining } from "./to-law-training";
 
 const MAX_POLICY = 60_000;
 const MAX_TITLE = 200;
-
-function toLocale(language: string | undefined): SupportedLocale {
-  return SUPPORTED_LOCALES.find((locale) => locale === language) ?? "en";
-}
-
-function toState(card: LawCard, training: Parameters<typeof listMissingNeeds>[1]) {
-  return listMissingNeeds(card, training).length === 0 ? ("ready" as const) : ("draft" as const);
-}
-
-const NOTHING_SAID = {
-  answererId: null,
-  companyFacts: null,
-  otherAnswererId: null,
-  policyHash: null,
-} as const;
-
-function toNewTraining(
-  card: LawCard,
-  { language, ours }: { language: SupportedLocale; ours?: OurTraining },
-) {
-  return {
-    cardId: card.id,
-    mark: ours?.mark ?? null,
-    state: toState(card, NOTHING_SAID),
-    title: card.name[language] ?? card.name.en,
-    version: ours?.version ?? 1,
-  };
-}
 
 async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void> {
   const retired = await db.query.teamsTrainings.findMany({
@@ -60,7 +33,7 @@ async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void
         card &&
         db
           .update(tables.teamsTrainings)
-          .set({ state: toState(card, training) })
+          .set({ state: toLawState(card, training) })
           .where(eq(tables.teamsTrainings.id, training.id))
       );
     }),
@@ -68,15 +41,22 @@ async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void
 }
 
 /**
- * Each one follows ours. A course we haven't finished writing is refused, and one that's there already stays
- * as it is.
+ * Each one follows ours. Of a course we haven't finished writing the company records who took it another way,
+ * until it's there. One that's on its list already stays as it is.
  */
 export const setUpLaws = defineTeamsChange({
   input: z.strictObject({ cardIds: z.array(z.string()).min(1).max(lawCards.length) }),
   name: "setUpLaws",
   needs: "runs",
   output: z.object({
-    trainings: z.array(z.object({ cardId: z.string(), id: uuidSchema(), isReady: z.boolean() })),
+    trainings: z.array(
+      z.object({
+        cardId: z.string(),
+        id: uuidSchema(),
+        isReady: z.boolean(),
+        isTaughtHere: z.boolean(),
+      }),
+    ),
   }),
   reach: "company",
   run: async ({ db, tx }, { cardIds }) => {
@@ -91,18 +71,12 @@ export const setUpLaws = defineTeamsChange({
 
     const facts = toRequirementFacts(company);
 
-    if (known.some((card) => isTaughtHere(card, facts) && !ours.has(card.id))) {
-      return refuse("notWritten");
-    }
-
-    const language = toLocale(company.languages[0]);
-
     const made =
       known.length === 0
         ? []
         : await db
             .insert(tables.teamsTrainings)
-            .values(known.map((card) => toNewTraining(card, { language, ours: ours.get(card.id) })))
+            .values(known.map((card) => toLawTraining(card, { company, ours: ours.get(card.id) })))
             .onConflictDoNothing()
             .returning();
 
@@ -116,9 +90,20 @@ export const setUpLaws = defineTeamsChange({
       after: { cardIds: made.flatMap(({ cardId }) => cardId ?? []) },
       before: null,
       output: {
-        trainings: trainings.flatMap(({ cardId, id, state }) =>
-          cardId ? [{ cardId, id, isReady: state === "ready" }] : [],
-        ),
+        trainings: trainings.flatMap(({ cardId, id, state }) => {
+          const card = known.find((one) => one.id === cardId);
+
+          return card
+            ? [
+                {
+                  cardId: card.id,
+                  id,
+                  isReady: state === "ready",
+                  isTaughtHere: getWayHere(card, { facts, ours }) === "here",
+                },
+              ]
+            : [];
+        }),
       },
     };
   },

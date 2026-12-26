@@ -2,13 +2,13 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts, holdsFor } from "../../requirements/applies-to";
-import { getWayTaught } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
+import { listLooseFor, looseSchema } from "../proof/loose-records";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { isAsked } from "./_utils/is-asked";
@@ -17,12 +17,14 @@ import { listAsks } from "./_utils/list-asks";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
+import { getWayHere, isCityMissing } from "./_utils/way-taught";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
-import { findOurTrainings } from "./our-trainings";
+import { type OurTraining, findOurTrainings } from "./our-trainings";
+import { notForHereSchema, readNotForHere } from "./see-law";
 
 const daySchema = z.iso.date();
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
@@ -47,7 +49,11 @@ function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | nul
 
 function readOfLaw(
   card: LawCard | null,
-  { facts, today }: { facts: RequirementFacts; today: Date },
+  {
+    facts,
+    ours,
+    today,
+  }: { facts: RequirementFacts; ours: ReadonlyMap<string, OurTraining>; today: Date },
 ) {
   return card
     ? {
@@ -55,7 +61,7 @@ function readOfLaw(
         changesOn: listCardChanges(card, { facts, today })[0]?.since ?? null,
         dates: getLawDates(card, facts),
         keepYears: getKeepYears(card, facts),
-        taught: getWayTaught(card, facts),
+        taught: getWayHere(card, { facts, ours }),
       }
     : { askIds: [], changesOn: null, dates: null, keepYears: null, taught: "here" as const };
 }
@@ -67,6 +73,8 @@ export const readRequired = defineTeamsRead({
   output: z.object({
     all: z.int().nonnegative(),
     askIds: z.array(z.string()),
+    /** Whether anybody else there could be the second person to ask. */
+    canPickOther: z.boolean(),
     cardId: z.string().nullable(),
     changesOn: daySchema.nullable(),
     dates: z
@@ -82,14 +90,17 @@ export const readRequired = defineTeamsRead({
     everyMonths: z.int().nullable(),
     id: uuidSchema(),
     isAsked: z.boolean(),
+    isCityMissing: z.boolean(),
     isGiven: z.boolean(),
     isOwnCourse: z.boolean(),
     isReady: z.boolean(),
     keepYears: z.int().nullable(),
     languages: z.array(z.string()),
     lawGiving: lawGivingSchema,
+    loose: z.array(looseSchema),
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
+    notForHere: notForHereSchema,
     part: companyPartSchema
       .omit({ ticks: true })
       .extend({
@@ -101,7 +112,7 @@ export const readRequired = defineTeamsRead({
       }),
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
-    taught: z.enum(["elsewhere", "here", "inPerson"]),
+    taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
     title: z.string(),
     today: z.date(),
     untaughtIds: z.array(z.string()),
@@ -133,7 +144,7 @@ export const readRequired = defineTeamsRead({
     const runs = holdsNeed(actor, "runs");
     const answererIds = [training.answererId, training.otherAnswererId].filter((id) => id !== null);
 
-    const [coverage, named, left] = await Promise.all([
+    const [coverage, named, left, notForHere, there, loose] = await Promise.all([
       readCoverage(db, { today, trainingIds: [trainingId] }),
       db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
       readWhatsLeft(db, {
@@ -141,6 +152,9 @@ export const readRequired = defineTeamsRead({
         organizationId: actor.organizationId,
         trainings: { id: trainingId },
       }),
+      card && runs ? readNotForHere(db, { card, facts, ours }) : null,
+      db.countThere(),
+      card && runs ? listLooseFor(db, { card, title: training.title }) : [],
     ]);
 
     const { all, done, missing } = coverage(trainingId);
@@ -150,8 +164,9 @@ export const readRequired = defineTeamsRead({
     const open = new Set(points.map(({ key }) => key));
 
     return {
-      ...readOfLaw(card, { facts, today }),
+      ...readOfLaw(card, { facts, ours, today }),
       all,
+      canPickOther: there > 1,
       cardId: training.cardId,
       done,
       duties: runs
@@ -160,11 +175,13 @@ export const readRequired = defineTeamsRead({
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
       isAsked: isAsked(company, training),
+      isCityMissing: card !== null && runs && isCityMissing(card, facts),
       isGiven: assignments.length > 0,
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
       languages: [...((card && ours.get(card.id)?.languages) ?? [])],
       lawGiving: getLawGiving(training.cardId, facts),
+      loose,
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),
@@ -172,6 +189,7 @@ export const readRequired = defineTeamsRead({
         left: (person.workId && left.get(person.workId)) || null,
       })),
       missingNeeds: card ? listMissingNeeds(card, training) : [],
+      notForHere,
       part: {
         ...part,
         answerer: nameOf(training.answererId),
@@ -180,7 +198,7 @@ export const readRequired = defineTeamsRead({
       },
       selfId: runs ? null : actor.personId,
       takesClass:
-        training.state === "ready" && takesClass({ law: card && { card, facts }, training }),
+        training.state === "ready" && takesClass({ law: card && { card, facts, ours }, training }),
       title: training.title,
       today,
       untaughtIds: card

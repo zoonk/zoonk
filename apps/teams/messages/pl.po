@@ -520,18 +520,6 @@ msgctxt "TgLxK0"
 msgid "None to check"
 msgstr "Nic do sprawdzenia"
 
-#. Title over the trainings laws ask of the company whose page this is.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/check/page.tsx
-msgctxt "vC_A-e"
-msgid "What the law asks of you"
-msgstr "Czego prawo wymaga od twojej firmy"
-
-#. Over a course on a law that we haven't finished writing.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/law/[card]/page.tsx
-msgctxt "KHYrwv"
-msgid "We’re still writing this course"
-msgstr "Wciąż przygotowujemy ten kurs"
-
 #. A button. Opens the list of trainings laws ask of this company.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/page.tsx
 msgctxt "t_lcTO"
@@ -1352,6 +1340,7 @@ msgstr "{count, plural, one {# osoba i każdy, kto dołączy później} few {# 
 #: src/components/people/people-found.tsx
 #: src/components/required/inspector-view.tsx
 #: src/components/required/law-fact-chips.tsx
+#: src/components/required/loose-records.tsx
 #: src/components/required/past-found.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/learned-weeks.tsx
@@ -2003,6 +1992,7 @@ msgid "Nation"
 msgstr "Kraj"
 
 #: src/components/company/fact-sheets.tsx
+#: src/components/required/law-question.tsx
 msgctxt "uC6AEf"
 msgid "Pick one"
 msgstr "Wybierz"
@@ -2088,6 +2078,11 @@ msgstr "{place, select, inside {wózki widłowe} other {Wózki widłowe}}"
 msgctxt "fhRv5M"
 msgid "{place, select, inside {health care} other {Health care}}"
 msgstr "{place, select, inside {opieka zdrowotna} other {Opieka zdrowotna}}"
+
+#: src/components/company/work-words.ts
+msgctxt "7ZyYLb"
+msgid "{place, select, inside {work more than 6 feet up} other {Work more than 6 feet up}}"
+msgstr "{place, select, inside {praca na wysokości ponad 6 stóp} other {Praca na wysokości ponad 6 stóp}}"
 
 #: src/components/company/work-words.ts
 msgctxt "7YJU5L"
@@ -6285,6 +6280,7 @@ msgstr "Ten plik ma ponad 4 MB. Zostaw w nim tylko listę osób."
 #. [button] Skips bringing people to a new company for now.
 #. [button] Leaves a step for another day.
 #: src/components/people/bring-people.tsx
+#: src/components/required/part-sheet.tsx
 #: src/components/send/send-to-chat.tsx
 msgctxt "uQDRsY"
 msgid "Later"
@@ -6352,7 +6348,7 @@ msgstr "Tu pojawią się osoby, które otworzą twój link"
 #: src/components/people/list-notes.tsx
 #: src/components/people/listed-people.tsx
 #: src/components/people/who-left.tsx
-#: src/components/required/past-found.tsx
+#: src/components/required/past-left-out.tsx
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "jeszcze {count, number}"
@@ -8635,11 +8631,11 @@ msgctxt "4tm0fX"
 msgid "{count, plural, one {# record} other {# records}}"
 msgstr "{count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}}"
 
-#. A button. Opens the whole file of training records, to save or print.
+#. A button. Opens the whole file of training records, to print it or save it.
 #: src/components/required/inspector-view.tsx
-msgctxt "5q3qC0"
-msgid "Download"
-msgstr "Pobierz"
+msgctxt "34OzkM"
+msgid "Print or save"
+msgstr "Wydrukuj lub zapisz"
 
 #. A step after a law changed: people who took the course before read what's new in it.
 #: src/components/required/law-changed.tsx
@@ -8666,19 +8662,11 @@ msgctxt "1sPymM"
 msgid "On your list"
 msgstr "Na twojej liście"
 
-#. Title over mandatory courses that are written and nobody was given yet.
+#. Beside one mandatory course that's written and nobody was given yet.
 #: src/components/required/law-check.tsx
-#: src/components/required/required-list.tsx
-msgctxt "Xn2IRh"
-msgid "Ready to give"
-msgstr "Gotowe do przydzielenia"
-
-#. Beside a course on a law that we're still writing.
-#: src/components/required/law-check.tsx
-#: src/components/required/law-library.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "Wkrótce"
+msgctxt "4BPfDt"
+msgid "Course ready"
+msgstr "Kurs gotowy"
 
 #. On a page of the trainings laws ask of a company, when we know of none for one like it.
 #: src/components/required/law-check.tsx
@@ -8809,6 +8797,18 @@ msgctxt "BIU-WX"
 msgid "What’s your grade of risk?"
 msgstr "Jaki stopień ryzyka ma twoja firma?"
 
+#. A question to a company in the United States, whose states have laws of their own.
+#: src/components/required/law-question.tsx
+msgctxt "jawSVN"
+msgid "Which state do you work in?"
+msgstr "W którym stanie działa twoja firma?"
+
+#. A question to a company in the United Kingdom, whose nations have laws of their own.
+#: src/components/required/law-question.tsx
+msgctxt "feX9iS"
+msgid "Which nation do you work in?"
+msgstr "W którym kraju Zjednoczonego Królestwa działa twoja firma?"
+
 #. A question to a company, about its people in its own state alone.
 #: src/components/required/law-question.tsx
 msgctxt "ndCd1_"
@@ -8827,11 +8827,41 @@ msgctxt "B8ITg4"
 msgid "We have none of these"
 msgstr "Nic z tego nie mamy"
 
+#. A button. Answers which state or nation a company works in.
+#: src/components/required/law-question.tsx
+msgctxt "tyMZQz"
+msgid "More than one"
+msgstr "W więcej niż jednym"
+
 #. A button. Answers a question about the company with not knowing.
 #: src/components/required/law-question.tsx
 msgctxt "Oqx-ia"
 msgid "I don’t know"
 msgstr "Nie wiem"
+
+#. Kept on a record of an old training, once somebody at the company said which course it counts for. {course} is that course.
+#: src/components/required/loose-records.tsx
+msgctxt "Tow_39"
+msgid "Counts for {course}"
+msgstr "Zalicza się do kursu {course}"
+
+#. Records of an old training were just counted for a course.
+#: src/components/required/loose-records.tsx
+msgctxt "eGj68N"
+msgid "{count, plural, one {# record counts now} other {# records count now}}"
+msgstr "{count, plural, one {Zaliczono # wpis} few {Zaliczono # wpisy} many {Zaliczono # wpisów} other {Zaliczono # wpisu}}"
+
+#. A button. Beside records of an old training, on the page of a course: they're of this one, so whoever has them took it.
+#: src/components/required/loose-records.tsx
+msgctxt "-WKLC0"
+msgid "Count them"
+msgstr "Zalicz je"
+
+#. Over records of old trainings, on the page of a course that may be the same one.
+#: src/components/required/loose-records.tsx
+msgctxt "2Nall4"
+msgid "Do these count for this one?"
+msgstr "Czy te wpisy zaliczają się do tego kursu?"
 
 #. Title of a sheet that says somebody doesn't need one training until a day, such as since they took it elsewhere. {name} is that person.
 #: src/components/required/missing-people.tsx
@@ -8908,6 +8938,12 @@ msgctxt "YIjtSu"
 msgid "None yet"
 msgstr "Na razie brak"
 
+#. Beside a course on a law that we're still writing.
+#: src/components/required/no-course.tsx
+msgctxt "dP8fUZ"
+msgid "Soon"
+msgstr "Wkrótce"
+
 #. Beside a training a law asks for with more hours than our course has, so the company gives it another way.
 #: src/components/required/no-course.tsx
 msgctxt "z5tESd"
@@ -8920,11 +8956,47 @@ msgctxt "3wj4s3"
 msgid "Only some cities ask for that many hours. Add yours"
 msgstr "Tylko niektóre miasta wymagają aż tylu godzin. Dodaj swoje"
 
+#. On the page of a course on a law that we haven't finished writing.
+#: src/components/required/no-course.tsx
+msgctxt "AfgeO6"
+msgid "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates."
+msgstr "Jeszcze przygotowujemy ten kurs. Jeśli twoi pracownicy odbędą to szkolenie w inny sposób, zapisz, kto i kiedy, a my przypilnujemy terminów."
+
 #. On the page of a training whose law sets more hours than our course has. {hours} is one or more whole sentences, such as “At least 2 hours each time, inside working hours.”
 #: src/components/required/no-course.tsx
 msgctxt "w1W-Mq"
 msgid "{hours} We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates."
 msgstr "{hours} Nie mamy tak długiego kursu. Przeprowadź to szkolenie w inny sposób i zapisz, kto wziął w nim udział i kiedy, a my przypilnujemy terminów."
+
+#. A button. Beside the course the law asks for where a company is, when it has the one for another place: opens who gets the right one.
+#: src/components/required/not-for-here.tsx
+msgctxt "iUurZ1"
+msgid "Give that one"
+msgstr "Przydziel tamten"
+
+#. A button. Opens the training the law asks for where a company is, when it has the one for another place.
+#: src/components/required/not-for-here.tsx
+msgctxt "RVptmQ"
+msgid "Open that one"
+msgstr "Otwórz tamten"
+
+#. On the page of a course on the law of another state or country, when we have none on the same subject for {place}, such as California, where the company is.
+#: src/components/required/not-for-here.tsx
+msgctxt "AyjOsD"
+msgid "We don’t have this course for {place} yet"
+msgstr "Nie mamy jeszcze tego kursu dla lokalizacji {place}"
+
+#. On the page of a course on a law, over the name of the one a company needs instead, since this one is for another state or country. {place} is where the company is, such as New York.
+#: src/components/required/not-for-here.tsx
+msgctxt "dw6ugw"
+msgid "In {place}, the law asks for another course"
+msgstr "W lokalizacji {place} prawo wymaga innego kursu"
+
+#. On the page of a course on the law of another state or country, over the name of the one for {place}, where the company is, such as Texas.
+#: src/components/required/not-for-here.tsx
+msgctxt "D88fi3"
+msgid "This course isn’t the one for {place}"
+msgstr "To nie jest kurs dla lokalizacji {place}"
 
 #. Row that opens the official pages, on government sites, that a law's card is from.
 #: src/components/required/official-pages.tsx
@@ -8980,10 +9052,11 @@ msgctxt "2s-ubU"
 msgid "The course needs this while people take it. Change the words instead."
 msgstr "Kurs tego potrzebuje, dopóki ktoś z niego korzysta. Zamiast usuwać, zmień treść."
 
+#. Over a list of people, to pick a second one who answers questions about a course. “The other” is the first one.
 #: src/components/required/part-sheet.tsx
-msgctxt "Jj2THT"
-msgid "People read it in the course."
-msgstr "Ta informacja pojawia się w kursie."
+msgctxt "BJ1DFn"
+msgid "For whoever can’t ask the other, since it may be about them."
+msgstr "Dla tych, którzy nie mogą zapytać pierwszej osoby, bo sprawa może dotyczyć właśnie jej."
 
 #. Label over the person of a company who answers questions about a course.
 #: src/components/required/part-words.ts
@@ -9027,24 +9100,6 @@ msgctxt "poB_pL"
 msgid "Leave it out"
 msgstr "Pominąć"
 
-#. Over the names on a list of past training that weren't used.
-#: src/components/required/past-found.tsx
-msgctxt "heQRrf"
-msgid "Not used"
-msgstr "Niewykorzystane"
-
-#. Under names on a list of past training that nobody on the company's own list has.
-#: src/components/required/past-found.tsx
-msgctxt "VEb-Et"
-msgid "Not in your company here"
-msgstr "Nie ma ich w twojej firmie w Zoonku"
-
-#. Under names on a list of past training whose lines have no date, or one in the future.
-#: src/components/required/past-found.tsx
-msgctxt "h3GFf9"
-msgid "No date, or one that hasn’t come yet"
-msgstr "Brak daty lub data, która jeszcze nie nadeszła"
-
 #. A list of past training can be taken back for 30 days only.
 #: src/components/required/past-found.tsx
 msgctxt "kYh35B"
@@ -9056,6 +9111,12 @@ msgstr "Minęło ponad 30 dni, więc te wpisy zostają."
 msgctxt "VW2NOV"
 msgid "Take this list back"
 msgstr "Wycofaj tę listę"
+
+#. Records of training from before Zoonk were just added to a company's own.
+#: src/components/required/past-found.tsx
+msgctxt "6zGGBr"
+msgid "{count, plural, one {# record added} other {# records added}}"
+msgstr "{count, plural, one {Dodano # wpis} few {Dodano # wpisy} many {Dodano # wpisów} other {Dodano # wpisu}}"
 
 #. Over trainings people took before, each beside the course it counts for.
 #: src/components/required/past-found.tsx
@@ -9074,6 +9135,24 @@ msgstr "Na liście: {name}"
 msgctxt "oNcvYC"
 msgid "Add them"
 msgstr "Dodaj"
+
+#. Over the names on a list of past training that weren't used.
+#: src/components/required/past-left-out.tsx
+msgctxt "heQRrf"
+msgid "Not used"
+msgstr "Niewykorzystane"
+
+#. Under names on a list of past training that nobody on the company's own list has.
+#: src/components/required/past-left-out.tsx
+msgctxt "VEb-Et"
+msgid "Not in your company here"
+msgstr "Nie ma ich w twojej firmie w Zoonku"
+
+#. Under names on a list of past training whose lines have no date, or one in the future.
+#: src/components/required/past-left-out.tsx
+msgctxt "h3GFf9"
+msgid "No date, or one that hasn’t come yet"
+msgstr "Brak daty lub data, która jeszcze nie nadeszła"
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -9163,11 +9242,11 @@ msgctxt "oex_Q_"
 msgid "Text {number, number}"
 msgstr "Tekst {number, number}"
 
-#. Shows the records of every training laws ask a company for.
+#. Shows the records of every training people have to take, by law or by the company's own rule.
 #: src/components/required/proof-filters.tsx
-msgctxt "6SvWi2"
-msgid "Everything the law asks"
-msgstr "Wszystkie obowiązkowe"
+msgctxt "VQ94Zz"
+msgid "Everything required"
+msgstr "Wszystkie wymagane"
 
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -9471,6 +9550,12 @@ msgctxt "DIz-L5"
 msgid "Needs your part"
 msgstr "Potrzebne informacje od ciebie"
 
+#. Title over mandatory courses that are written and nobody was given yet.
+#: src/components/required/required-list.tsx
+msgctxt "Xn2IRh"
+msgid "Ready to give"
+msgstr "Gotowe do przydzielenia"
+
 #. Row that opens what a company hands to a government inspector who asks for proof of training.
 #: src/components/required/required-list.tsx
 #: src/lib/required-words.ts
@@ -9483,12 +9568,6 @@ msgstr "Potwierdzenia dla inspektora"
 msgctxt "K_nW9Y"
 msgid "{done, number} of {all, plural, one {# person} other {# people}}"
 msgstr "{done, number} z {all, plural, one {# osoby} few {# osób} many {# osób} other {# osoby}}"
-
-#. Somebody asked for a course on a law that we haven't finished writing.
-#: src/components/required/set-up.tsx
-msgctxt "a34-ob"
-msgid "We’re still writing that course."
-msgstr "Jeszcze przygotowujemy ten kurs."
 
 #. A button. Adds the trainings listed on the page to the company's own.
 #: src/components/required/set-up.tsx
@@ -9575,6 +9654,24 @@ msgstr "tak często, jak zdecydujesz"
 msgctxt "VW5079"
 msgid "{hours} h"
 msgstr "{hours} godz."
+
+#. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
+#: src/components/required/use-why-asked.ts
+msgctxt "RfJKhJ"
+msgid "People read it in the course. The law wants it there from the start."
+msgstr "Pracownicy czytają ten dokument w kursie. Prawo wymaga, żeby był tam od początku."
+
+#. On a sheet that asks a company for its own policy, which can be left for another day.
+#: src/components/required/use-why-asked.ts
+msgctxt "vYJRtj"
+msgid "People read and sign it in the course. You can add it later. Whoever finishes before that won’t have signed it."
+msgstr "Pracownicy czytają i podpisują ten dokument w kursie. Możesz dodać go później. Kto ukończy kurs wcześniej, nie będzie mieć go podpisanego."
+
+#. On a sheet that asks a company for something of its own, such as its manual, which can be left for another day.
+#: src/components/required/use-why-asked.ts
+msgctxt "18-6zq"
+msgid "People read it in the course. You can add it later."
+msgstr "Pracownicy czytają to w kursie. Możesz dodać to później."
 
 #. A button. Takes a photo of a certificate signed by hand.
 #: src/components/required/waiting-sheets.tsx
@@ -9742,6 +9839,13 @@ msgstr "Nieobecność do: {day}"
 msgctxt "SIXsAG"
 msgid "Last day {day}"
 msgstr "Ostatni dzień: {day}"
+
+#. What a record of training shows: it's from before the company used Zoonk.
+#: src/components/results/person.tsx
+#: src/lib/proof-pages.ts
+msgctxt "0H_-cV"
+msgid "From before Zoonk"
+msgstr "Sprzed korzystania z Zoonka"
 
 #. At the end of a certificate's row. {day} is a date.
 #: src/components/results/person.tsx
@@ -11237,6 +11341,11 @@ msgid "corrected a record of {name}"
 msgstr "poprawiono wpis osoby: {name}"
 
 #: src/lib/history/required-words.ts
+msgctxt "history.-eKnrR"
+msgid "counted {count, plural, one {# record} other {# records}} from before Zoonk for {course}"
+msgstr "zaliczono {count, plural, one {# wpis} few {# wpisy} many {# wpisów} other {# wpisu}} sprzed Zoonka do kursu {course}"
+
+#: src/lib/history/required-words.ts
 msgctxt "history.4Z0uVx"
 msgid "stopped excusing {name}"
 msgstr "cofnięto zwolnienie ze szkoleń: {name}"
@@ -11373,12 +11482,6 @@ msgctxt "BLLHv_"
 msgid "What they were asked to sign, word for word"
 msgstr "Treść przedstawiona do podpisu, słowo w słowo"
 
-#. What a record of training shows: it's from before the company used Zoonk.
-#: src/lib/proof-pages.ts
-msgctxt "0H_-cV"
-msgid "From before Zoonk"
-msgstr "Sprzed korzystania z Zoonka"
-
 #. What a record of training shows: a certificate from another school.
 #: src/lib/proof-pages.ts
 msgctxt "E2XS4z"
@@ -11413,6 +11516,12 @@ msgstr "Poprawiono"
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Kod"
+
+#. Title over the trainings laws ask of the company whose page this is.
+#: src/lib/required-words.ts
+msgctxt "vC_A-e"
+msgid "What the law asks of you"
+msgstr "Czego prawo wymaga od twojej firmy"
 
 #. Title of the page where a company picks mandatory training for its list, opened by “Add”.
 #: src/lib/required-words.ts

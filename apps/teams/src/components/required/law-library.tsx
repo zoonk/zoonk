@@ -1,6 +1,11 @@
 import { useLawPlaceName, usePlaceNames } from "@/components/laws/law-words";
 import { listLawsByPlace, readWords } from "@/lib/laws";
-import { getReadyLawPath, getRequiredPath, getRequirementPath } from "@/lib/required-paths";
+import {
+  getReadyLawPath,
+  getRequiredPath,
+  getRequirementPath,
+  withFrom,
+} from "@/lib/required-paths";
 import { getWayTaught } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
@@ -32,13 +37,6 @@ function LawSize({ card, taught }: { card: LawCard; taught: WayTaught }) {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
 
-  if (taught === "soon") {
-    return t({
-      description: "Beside a course on a law that we're still writing.",
-      message: "Soon",
-    });
-  }
-
   if (taught !== "here") {
     return noCourse(taught);
   }
@@ -59,11 +57,12 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law?: 
 
   return (
     <ListRowLink
-      href={
+      href={withFrom(
         law?.trainingId
           ? getRequirementPath(company, law.trainingId)
-          : getReadyLawPath(company, card.id)
-      }
+          : getReadyLawPath(company, card.id),
+        "library",
+      )}
     >
       <ListRowIcon>
         <LawIcon cardId={card.id} />

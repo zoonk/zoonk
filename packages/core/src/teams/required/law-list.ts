@@ -3,13 +3,14 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts } from "../../requirements/applies-to";
 import { getNextLawQuestion, listCompanyLaws } from "../../requirements/company-laws";
-import { getWayTaught } from "../../requirements/course-hours";
 import {
   COMPANY_FACTS,
   KINDS_OF_WORK,
   type LawCard,
 } from "../../requirements/requirement-contract";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { companyFactsSchema } from "../company/company-facts";
+import { getWayHere } from "./_utils/way-taught";
 import { getLawDates } from "./law-dates";
 import {
   type LawFacts,
@@ -18,7 +19,8 @@ import {
   readPlacedCompany,
   toRequirementFacts,
 } from "./law-facts";
-import { type OurTraining, findOurTrainings } from "./our-trainings";
+import { findOurTrainings } from "./our-trainings";
+import { pickLawsAgain } from "./pick-laws-again";
 
 const MAX_PEOPLE = 5_000_000;
 const MAX_RISK_GRADE = 4;
@@ -30,6 +32,7 @@ const workSchema = z.enum(KINDS_OF_WORK);
 const questionSchema = z.discriminatedUnion("kind", [
   z.object({ fact: factSchema, kind: z.literal("company") }),
   z.object({ at: headcountSchema, kind: z.literal("people") }),
+  z.object({ country: z.string(), kind: z.literal("region") }),
   z.object({ kind: z.literal("riskGrade") }),
   z.object({ kind: z.literal("work"), options: z.array(workSchema) }),
 ]);
@@ -41,15 +44,6 @@ function pickOften(card: LawCard, facts: RequirementFacts) {
 
 function getQuestion(company: PlacedCompany) {
   return getNextLawQuestion(toRequirementFacts(company), new Set(readLawFacts(company).skipped));
-}
-
-/** `soon`: a course we haven't finished writing, which no company is offered. */
-function getWay(
-  card: LawCard,
-  { facts, ours }: { facts: RequirementFacts; ours: ReadonlyMap<string, OurTraining> },
-) {
-  const way = getWayTaught(card, facts);
-  return way === "here" && !ours.has(card.id) ? ("soon" as const) : way;
 }
 
 export const readLawList = defineTeamsRead({
@@ -97,7 +91,7 @@ export const readLawList = defineTeamsRead({
         ...pickOften(card, facts),
         isOrdered,
         isUnsure,
-        taught: getWay(card, { facts, ours }),
+        taught: getWayHere(card, { facts, ours }),
         trainingId: byCard.get(card.id) ?? null,
       })),
       place: company,
@@ -116,6 +110,7 @@ const answerSchema = z.discriminatedUnion("kind", [
     count: z.int().min(0).max(MAX_PEOPLE),
     kind: z.literal("people"),
   }),
+  z.strictObject({ kind: z.literal("region"), region: companyFactsSchema.shape.region.unwrap() }),
   z.strictObject({ grade: z.int().min(1).max(MAX_RISK_GRADE), kind: z.literal("riskGrade") }),
   /** "I don't know": it isn't asked again, and what it decides stays on the list as unsure. */
   z.strictObject({ key: z.string(), kind: z.literal("skipped") }),
@@ -132,6 +127,8 @@ function withAnswer(known: LawFacts, answer: Answer): LawFacts {
       return answer.at === "company"
         ? known
         : { ...known, people: { ...known.people, [answer.at]: answer.count } };
+    case "region":
+      return known;
     case "riskGrade":
       return { ...known, riskGrade: answer.grade };
     case "skipped":
@@ -149,18 +146,20 @@ export const answerLawQuestion = defineTeamsChange({
   needs: "runs",
   output: z.object({ question: questionSchema.nullable() }),
   reach: "company",
-  run: async ({ db }, { answer }) => {
+  run: async ({ actor: { organizationId }, db, tx }, { answer }) => {
     const company = await readPlacedCompany(db);
     const before = readLawFacts(company);
     const lawFacts = withAnswer(before, answer);
 
     const changed = {
       lawFacts,
+      ...(answer.kind === "region" && { region: answer.region }),
       ...(answer.kind === "work" && { work: answer.work }),
       ...(answer.kind === "people" && answer.at === "company" && { size: answer.count }),
     };
 
     await db.update(tables.teamsCompanies).set(changed);
+    await pickLawsAgain(tx, { before: company, organizationId });
 
     return {
       after: { answer: z.json().parse(answer) },

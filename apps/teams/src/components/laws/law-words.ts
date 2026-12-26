@@ -1,5 +1,6 @@
 import { useWorkWords } from "@/components/company/work-words";
 import { type LawPlace } from "@/lib/laws";
+import { getRegionName } from "@/lib/regions";
 import {
   type CompanyFact,
   type RequirementCondition,
@@ -50,7 +51,12 @@ export function useLawPlaceName(): (place: RequirementPlace) => string {
 
   return ({ city, country, region }) => {
     const code = [city, region].filter(Boolean).join(" ");
-    return regions[code] ?? (code || (countries.of(country) ?? country));
+
+    return (
+      (regions[code] ??
+        [city, getRegionName({ country, region: region ?? null })].filter(Boolean).join(", ")) ||
+      (countries.of(country) ?? country)
+    );
   };
 }
 
@@ -130,7 +136,7 @@ export function useConditionWords(): (condition: RequirementCondition) => string
   const companies = useCompanyNames();
   const roles = useRoleNames();
   const work = useWorkWords();
-  const later = useWorkWords("inside");
+  const later = useWorkWords({ place: "inside" });
 
   return ({ company, people, places, roles: only, work: kinds }) =>
     [

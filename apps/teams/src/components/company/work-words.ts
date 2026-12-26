@@ -1,9 +1,15 @@
 import { type KindOfWork } from "@zoonk/core/requirements/requirement-contract";
 import { useExtracted } from "next-intl";
 
-/** Each starts a line of its own, or is read inside one, after others. */
-export function useWorkWords(place: "alone" | "inside" = "alone"): Record<KindOfWork, string> {
+const COUNTRIES_IN_FEET = new Set(["US"]);
+
+/** Each starts a line of its own, or is read inside one, after others. `country` says how heights are told. */
+export function useWorkWords({
+  country,
+  place = "alone",
+}: { country?: string; place?: "alone" | "inside" } = {}): Record<KindOfWork, string> {
   const t = useExtracted();
+  const isInFeet = country !== undefined && COUNTRIES_IN_FEET.has(country);
 
   return {
     callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
@@ -18,10 +24,14 @@ export function useWorkWords(place: "alone" | "inside" = "alone"): Record<KindOf
     ),
     forklifts: t("{place, select, inside {forklifts} other {Forklifts}}", { place }),
     healthCare: t("{place, select, inside {health care} other {Health care}}", { place }),
-    heights: t(
-      "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}",
-      { place },
-    ),
+    heights: isInFeet
+      ? t("{place, select, inside {work more than 6 feet up} other {Work more than 6 feet up}}", {
+          place,
+        })
+      : t(
+          "{place, select, inside {work more than 2 meters up} other {Work more than 2 meters up}}",
+          { place },
+        ),
     machines: t("{place, select, inside {machines} other {Machines}}", { place }),
     office: t("{place, select, inside {an office} other {An office}}", { place }),
     protectiveEquipment: t(

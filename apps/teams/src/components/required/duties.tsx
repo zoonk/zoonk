@@ -11,6 +11,7 @@ import {
   ListGroup,
   ListRowButton,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -219,24 +220,31 @@ function DutySheet({
 
 /** Before the training is on the company's list there's nothing to tick yet. */
 export function Duties({
+  askIds,
   card,
   company,
   duties,
   today,
   trainingId,
 }: {
+  /** The lines asked of this company. Left out, `duties` says which. */
+  askIds?: readonly string[];
   card: LawCard;
   company: string;
-  /** Left out, all of them. */
   duties?: Requirement["duties"];
   today?: string;
   trainingId?: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const conditionOf = useConditionWords();
   const [openId, setOpenId] = useState<string | null>(null);
 
   const rows = card.asks.flatMap((ask) => {
+    if (askIds && !askIds.includes(ask.id)) {
+      return [];
+    }
+
     const duty = duties ? duties.find(({ id }) => id === ask.id) : { done: null };
     return duty && ask.by === "company" ? [{ ask, done: duty.done }] : [];
   });
@@ -263,6 +271,10 @@ export function Duties({
               >
                 <ListRowContent>
                   <ListRowTitle>{readWords(ask.todo, locale)}</ListRowTitle>
+                  {/* Asked only there, and a company may not have said its city. */}
+                  {ask.for?.places && (
+                    <ListRowDescription>{conditionOf(ask.for)}</ListRowDescription>
+                  )}
                 </ListRowContent>
                 {today && ask.since && ask.since > today && (
                   <ListRowTrailing>

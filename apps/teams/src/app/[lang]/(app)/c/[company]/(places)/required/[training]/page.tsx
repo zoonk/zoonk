@@ -4,6 +4,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { runsCompany } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
+import { getRequiredBack } from "@/lib/required-back";
 import { getRequiredPath } from "@/lib/required-paths";
 import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
@@ -24,8 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Whoever leads a team sees their own people here, and has no list of the company's to go back to. */
-async function Requirement({ params }: Pick<Props, "params">) {
-  const [t, mine, { training }] = await Promise.all([getExtracted(), getMyCompany(params), params]);
+async function Requirement({ params, searchParams }: Props) {
+  const [t, mine, { training }, query] = await Promise.all([
+    getExtracted(),
+    getMyCompany(params),
+    params,
+    searchParams,
+  ]);
 
   if (!mine) {
     return missing();
@@ -69,7 +75,7 @@ async function Requirement({ params }: Pick<Props, "params">) {
       }
       back={
         runs
-          ? { href: getRequiredPath(address), label: await getRequiredTitle() }
+          ? await getRequiredBack({ company: address, query, usual: "required" })
           : { href: getCompanyPath(address, "/team"), label: t("My team") }
       }
       title={required.title}
@@ -79,10 +85,10 @@ async function Requirement({ params }: Pick<Props, "params">) {
   );
 }
 
-export default function RequirementPage({ params }: Props) {
+export default function RequirementPage(props: Props) {
   return (
     <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <Requirement params={params} />
+      <Requirement {...props} />
     </Suspense>
   );
 }

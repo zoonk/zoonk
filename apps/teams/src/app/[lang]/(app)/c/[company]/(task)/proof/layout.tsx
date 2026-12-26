@@ -7,7 +7,9 @@ export default function ProofLayout({
 }: LayoutProps<"/[lang]/c/[company]/proof">) {
   return (
     <Suspense fallback={null}>
-      <CompanyGate params={params}>{children}</CompanyGate>
+      <CompanyGate isTask={false} params={params}>
+        {children}
+      </CompanyGate>
     </Suspense>
   );
 }

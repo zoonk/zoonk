@@ -31,6 +31,7 @@ function needs({
     hasEditions: true,
     isFirstTime: true,
     isTicked: false,
+    isWritten: true,
     parts: [0, 1, 2].map((position) => ({
       doneAt: position < read ? new Date() : null,
       isCheck: position === 2,

@@ -520,18 +520,6 @@ msgctxt "TgLxK0"
 msgid "None to check"
 msgstr "확인할 인증서가 없어요"
 
-#. Title over the trainings laws ask of the company whose page this is.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/check/page.tsx
-msgctxt "vC_A-e"
-msgid "What the law asks of you"
-msgstr "우리 기업에 적용되는 법적 요구 사항"
-
-#. Over a course on a law that we haven't finished writing.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/law/[card]/page.tsx
-msgctxt "KHYrwv"
-msgid "We’re still writing this course"
-msgstr "아직 이 코스를 만들고 있어요"
-
 #. A button. Opens the list of trainings laws ask of this company.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/page.tsx
 msgctxt "t_lcTO"
@@ -1352,6 +1340,7 @@ msgstr "{count, plural, other {#명, 이후 합류하는 사람 포함}}"
 #: src/components/people/people-found.tsx
 #: src/components/required/inspector-view.tsx
 #: src/components/required/law-fact-chips.tsx
+#: src/components/required/loose-records.tsx
 #: src/components/required/past-found.tsx
 #: src/components/required/required-list.tsx
 #: src/components/results/learned-weeks.tsx
@@ -2003,6 +1992,7 @@ msgid "Nation"
 msgstr "구성국"
 
 #: src/components/company/fact-sheets.tsx
+#: src/components/required/law-question.tsx
 msgctxt "uC6AEf"
 msgid "Pick one"
 msgstr "하나 선택"
@@ -2088,6 +2078,11 @@ msgstr "{place, select, inside {지게차} other {지게차}}"
 msgctxt "fhRv5M"
 msgid "{place, select, inside {health care} other {Health care}}"
 msgstr "{place, select, inside {의료} other {의료}}"
+
+#: src/components/company/work-words.ts
+msgctxt "7ZyYLb"
+msgid "{place, select, inside {work more than 6 feet up} other {Work more than 6 feet up}}"
+msgstr "{place, select, inside {6피트 넘는 높이에서 하는 작업} other {6피트 넘는 높이에서 하는 작업}}"
 
 #: src/components/company/work-words.ts
 msgctxt "7YJU5L"
@@ -6285,6 +6280,7 @@ msgstr "파일이 4MB를 넘어요. 파일에 명단만 남겨 주세요."
 #. [button] Skips bringing people to a new company for now.
 #. [button] Leaves a step for another day.
 #: src/components/people/bring-people.tsx
+#: src/components/required/part-sheet.tsx
 #: src/components/send/send-to-chat.tsx
 msgctxt "uQDRsY"
 msgid "Later"
@@ -6352,7 +6348,7 @@ msgstr "링크를 연 사람이 여기에 표시돼요"
 #: src/components/people/list-notes.tsx
 #: src/components/people/listed-people.tsx
 #: src/components/people/who-left.tsx
-#: src/components/required/past-found.tsx
+#: src/components/required/past-left-out.tsx
 msgctxt "morePeople"
 msgid "{count, number} more"
 msgstr "{count, number}명 더"
@@ -8635,11 +8631,11 @@ msgctxt "4tm0fX"
 msgid "{count, plural, one {# record} other {# records}}"
 msgstr "{count, plural, other {기록 #건}}"
 
-#. A button. Opens the whole file of training records, to save or print.
+#. A button. Opens the whole file of training records, to print it or save it.
 #: src/components/required/inspector-view.tsx
-msgctxt "5q3qC0"
-msgid "Download"
-msgstr "다운로드"
+msgctxt "34OzkM"
+msgid "Print or save"
+msgstr "인쇄 또는 저장"
 
 #. A step after a law changed: people who took the course before read what's new in it.
 #: src/components/required/law-changed.tsx
@@ -8666,19 +8662,11 @@ msgctxt "1sPymM"
 msgid "On your list"
 msgstr "목록에 있음"
 
-#. Title over mandatory courses that are written and nobody was given yet.
+#. Beside one mandatory course that's written and nobody was given yet.
 #: src/components/required/law-check.tsx
-#: src/components/required/required-list.tsx
-msgctxt "Xn2IRh"
-msgid "Ready to give"
-msgstr "배정할 준비가 된 코스"
-
-#. Beside a course on a law that we're still writing.
-#: src/components/required/law-check.tsx
-#: src/components/required/law-library.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "준비 중"
+msgctxt "4BPfDt"
+msgid "Course ready"
+msgstr "코스 준비됨"
 
 #. On a page of the trainings laws ask of a company, when we know of none for one like it.
 #: src/components/required/law-check.tsx
@@ -8809,6 +8797,18 @@ msgctxt "BIU-WX"
 msgid "What’s your grade of risk?"
 msgstr "위험 등급이 어떻게 되나요?"
 
+#. A question to a company in the United States, whose states have laws of their own.
+#: src/components/required/law-question.tsx
+msgctxt "jawSVN"
+msgid "Which state do you work in?"
+msgstr "어느 주에서 일하나요?"
+
+#. A question to a company in the United Kingdom, whose nations have laws of their own.
+#: src/components/required/law-question.tsx
+msgctxt "feX9iS"
+msgid "Which nation do you work in?"
+msgstr "영국의 어느 구성국에서 일하나요?"
+
 #. A question to a company, about its people in its own state alone.
 #: src/components/required/law-question.tsx
 msgctxt "ndCd1_"
@@ -8827,11 +8827,41 @@ msgctxt "B8ITg4"
 msgid "We have none of these"
 msgstr "해당하는 것이 없어요"
 
+#. A button. Answers which state or nation a company works in.
+#: src/components/required/law-question.tsx
+msgctxt "tyMZQz"
+msgid "More than one"
+msgstr "두 곳 이상"
+
 #. A button. Answers a question about the company with not knowing.
 #: src/components/required/law-question.tsx
 msgctxt "Oqx-ia"
 msgid "I don’t know"
 msgstr "잘 모르겠어요"
+
+#. Kept on a record of an old training, once somebody at the company said which course it counts for. {course} is that course.
+#: src/components/required/loose-records.tsx
+msgctxt "Tow_39"
+msgid "Counts for {course}"
+msgstr "{course} 이수로 인정됨"
+
+#. Records of an old training were just counted for a course.
+#: src/components/required/loose-records.tsx
+msgctxt "eGj68N"
+msgid "{count, plural, one {# record counts now} other {# records count now}}"
+msgstr "{count, plural, other {이제 기록 #개가 인정돼요}}"
+
+#. A button. Beside records of an old training, on the page of a course: they're of this one, so whoever has them took it.
+#: src/components/required/loose-records.tsx
+msgctxt "-WKLC0"
+msgid "Count them"
+msgstr "인정하기"
+
+#. Over records of old trainings, on the page of a course that may be the same one.
+#: src/components/required/loose-records.tsx
+msgctxt "2Nall4"
+msgid "Do these count for this one?"
+msgstr "이 기록들을 이 코스 이수로 인정할까요?"
 
 #. Title of a sheet that says somebody doesn't need one training until a day, such as since they took it elsewhere. {name} is that person.
 #: src/components/required/missing-people.tsx
@@ -8908,6 +8938,12 @@ msgctxt "YIjtSu"
 msgid "None yet"
 msgstr "아직 없음"
 
+#. Beside a course on a law that we're still writing.
+#: src/components/required/no-course.tsx
+msgctxt "dP8fUZ"
+msgid "Soon"
+msgstr "준비 중"
+
 #. Beside a training a law asks for with more hours than our course has, so the company gives it another way.
 #: src/components/required/no-course.tsx
 msgctxt "z5tESd"
@@ -8920,11 +8956,47 @@ msgctxt "3wj4s3"
 msgid "Only some cities ask for that many hours. Add yours"
 msgstr "일부 도시에서만 그만큼의 교육 시간을 요구해요. 도시 추가하기"
 
+#. On the page of a course on a law that we haven't finished writing.
+#: src/components/required/no-course.tsx
+msgctxt "AfgeO6"
+msgid "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates."
+msgstr "이 코스는 아직 만들고 있어요. 구성원이 다른 방법으로 교육을 받는다면 누가 언제 받았는지 기록해 주세요. 날짜는 Zoonk가 관리할게요."
+
 #. On the page of a training whose law sets more hours than our course has. {hours} is one or more whole sentences, such as “At least 2 hours each time, inside working hours.”
 #: src/components/required/no-course.tsx
 msgctxt "w1W-Mq"
 msgid "{hours} We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates."
 msgstr "{hours} Zoonk에는 그만큼 긴 코스가 없어요. 다른 방법으로 교육하고 누가 언제 들었는지 기록해 주세요. 날짜는 Zoonk가 관리해 드릴게요."
+
+#. A button. Beside the course the law asks for where a company is, when it has the one for another place: opens who gets the right one.
+#: src/components/required/not-for-here.tsx
+msgctxt "iUurZ1"
+msgid "Give that one"
+msgstr "그 코스 배정하기"
+
+#. A button. Opens the training the law asks for where a company is, when it has the one for another place.
+#: src/components/required/not-for-here.tsx
+msgctxt "RVptmQ"
+msgid "Open that one"
+msgstr "그 코스 열기"
+
+#. On the page of a course on the law of another state or country, when we have none on the same subject for {place}, such as California, where the company is.
+#: src/components/required/not-for-here.tsx
+msgctxt "AyjOsD"
+msgid "We don’t have this course for {place} yet"
+msgstr "이 코스는 아직 {place}용이 없어요"
+
+#. On the page of a course on a law, over the name of the one a company needs instead, since this one is for another state or country. {place} is where the company is, such as New York.
+#: src/components/required/not-for-here.tsx
+msgctxt "dw6ugw"
+msgid "In {place}, the law asks for another course"
+msgstr "{place}에서는 법에 따라 다른 코스를 들어야 해요"
+
+#. On the page of a course on the law of another state or country, over the name of the one for {place}, where the company is, such as Texas.
+#: src/components/required/not-for-here.tsx
+msgctxt "D88fi3"
+msgid "This course isn’t the one for {place}"
+msgstr "이 코스는 {place}용이 아니에요"
 
 #. Row that opens the official pages, on government sites, that a law's card is from.
 #: src/components/required/official-pages.tsx
@@ -8980,10 +9052,11 @@ msgctxt "2s-ubU"
 msgid "The course needs this while people take it. Change the words instead."
 msgstr "수강 중인 사람이 있는 동안에는 코스에 이 내용이 필요해요. 지우지 말고 문구를 바꿔 주세요."
 
+#. Over a list of people, to pick a second one who answers questions about a course. “The other” is the first one.
 #: src/components/required/part-sheet.tsx
-msgctxt "Jj2THT"
-msgid "People read it in the course."
-msgstr "구성원이 코스에서 읽게 될 내용이에요."
+msgctxt "BJ1DFn"
+msgid "For whoever can’t ask the other, since it may be about them."
+msgstr "첫 번째 담당자와 관련된 문제일 수 있어서 그 사람에게 묻기 어려운 구성원을 위한 담당자예요."
 
 #. Label over the person of a company who answers questions about a course.
 #: src/components/required/part-words.ts
@@ -9027,24 +9100,6 @@ msgctxt "poB_pL"
 msgid "Leave it out"
 msgstr "제외하기"
 
-#. Over the names on a list of past training that weren't used.
-#: src/components/required/past-found.tsx
-msgctxt "heQRrf"
-msgid "Not used"
-msgstr "사용되지 않음"
-
-#. Under names on a list of past training that nobody on the company's own list has.
-#: src/components/required/past-found.tsx
-msgctxt "VEb-Et"
-msgid "Not in your company here"
-msgstr "Zoonk의 기업 명단에 없음"
-
-#. Under names on a list of past training whose lines have no date, or one in the future.
-#: src/components/required/past-found.tsx
-msgctxt "h3GFf9"
-msgid "No date, or one that hasn’t come yet"
-msgstr "날짜가 없거나 아직 지나지 않은 날짜예요"
-
 #. A list of past training can be taken back for 30 days only.
 #: src/components/required/past-found.tsx
 msgctxt "kYh35B"
@@ -9056,6 +9111,12 @@ msgstr "30일이 지나서 이 기록은 그대로 유지돼요."
 msgctxt "VW2NOV"
 msgid "Take this list back"
 msgstr "이 목록 추가 취소"
+
+#. Records of training from before Zoonk were just added to a company's own.
+#: src/components/required/past-found.tsx
+msgctxt "6zGGBr"
+msgid "{count, plural, one {# record added} other {# records added}}"
+msgstr "{count, plural, other {기록 #개를 추가했어요}}"
 
 #. Over trainings people took before, each beside the course it counts for.
 #: src/components/required/past-found.tsx
@@ -9074,6 +9135,24 @@ msgstr "목록에 적힌 이름: {name}"
 msgctxt "oNcvYC"
 msgid "Add them"
 msgstr "추가하기"
+
+#. Over the names on a list of past training that weren't used.
+#: src/components/required/past-left-out.tsx
+msgctxt "heQRrf"
+msgid "Not used"
+msgstr "사용되지 않음"
+
+#. Under names on a list of past training that nobody on the company's own list has.
+#: src/components/required/past-left-out.tsx
+msgctxt "VEb-Et"
+msgid "Not in your company here"
+msgstr "Zoonk의 기업 명단에 없음"
+
+#. Under names on a list of past training whose lines have no date, or one in the future.
+#: src/components/required/past-left-out.tsx
+msgctxt "h3GFf9"
+msgid "No date, or one that hasn’t come yet"
+msgstr "날짜가 없거나 아직 지나지 않은 날짜예요"
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -9163,11 +9242,11 @@ msgctxt "oex_Q_"
 msgid "Text {number, number}"
 msgstr "지문 {number, number}"
 
-#. Shows the records of every training laws ask a company for.
+#. Shows the records of every training people have to take, by law or by the company's own rule.
 #: src/components/required/proof-filters.tsx
-msgctxt "6SvWi2"
-msgid "Everything the law asks"
-msgstr "모든 법정 교육"
+msgctxt "VQ94Zz"
+msgid "Everything required"
+msgstr "필수 교육 전체"
 
 #. Names a choice: which training's records are shown.
 #: src/components/required/proof-filters.tsx
@@ -9471,6 +9550,12 @@ msgctxt "DIz-L5"
 msgid "Needs your part"
 msgstr "내용 입력 필요"
 
+#. Title over mandatory courses that are written and nobody was given yet.
+#: src/components/required/required-list.tsx
+msgctxt "Xn2IRh"
+msgid "Ready to give"
+msgstr "배정할 준비가 된 코스"
+
 #. Row that opens what a company hands to a government inspector who asks for proof of training.
 #: src/components/required/required-list.tsx
 #: src/lib/required-words.ts
@@ -9483,12 +9568,6 @@ msgstr "점검 제출용 증빙 자료"
 msgctxt "K_nW9Y"
 msgid "{done, number} of {all, plural, one {# person} other {# people}}"
 msgstr "{all, plural, other {#명}} 중 {done, number}명"
-
-#. Somebody asked for a course on a law that we haven't finished writing.
-#: src/components/required/set-up.tsx
-msgctxt "a34-ob"
-msgid "We’re still writing that course."
-msgstr "이 코스는 아직 만들고 있어요."
 
 #. A button. Adds the trainings listed on the page to the company's own.
 #: src/components/required/set-up.tsx
@@ -9575,6 +9654,24 @@ msgstr "원하는 주기로"
 msgctxt "VW5079"
 msgid "{hours} h"
 msgstr "{hours}시간"
+
+#. On a sheet that asks a company for its own policy or plan, before it can give a law's course.
+#: src/components/required/use-why-asked.ts
+msgctxt "RfJKhJ"
+msgid "People read it in the course. The law wants it there from the start."
+msgstr "구성원이 코스에서 읽는 내용이에요. 법에 따라 처음부터 들어 있어야 해요."
+
+#. On a sheet that asks a company for its own policy, which can be left for another day.
+#: src/components/required/use-why-asked.ts
+msgctxt "vYJRtj"
+msgid "People read and sign it in the course. You can add it later. Whoever finishes before that won’t have signed it."
+msgstr "구성원이 코스에서 읽고 서명하는 내용이에요. 나중에 추가해도 돼요. 다만 추가하기 전에 코스를 끝낸 사람의 서명은 남지 않아요."
+
+#. On a sheet that asks a company for something of its own, such as its manual, which can be left for another day.
+#: src/components/required/use-why-asked.ts
+msgctxt "18-6zq"
+msgid "People read it in the course. You can add it later."
+msgstr "구성원이 코스에서 읽는 내용이에요. 나중에 추가해도 돼요."
 
 #. A button. Takes a photo of a certificate signed by hand.
 #: src/components/required/waiting-sheets.tsx
@@ -9742,6 +9839,13 @@ msgstr "{day}까지 부재"
 msgctxt "SIXsAG"
 msgid "Last day {day}"
 msgstr "마지막 근무일 {day}"
+
+#. What a record of training shows: it's from before the company used Zoonk.
+#: src/components/results/person.tsx
+#: src/lib/proof-pages.ts
+msgctxt "0H_-cV"
+msgid "From before Zoonk"
+msgstr "Zoonk 사용 이전 기록"
 
 #. At the end of a certificate's row. {day} is a date.
 #: src/components/results/person.tsx
@@ -11237,6 +11341,11 @@ msgid "corrected a record of {name}"
 msgstr "{name}님의 기록을 정정했어요"
 
 #: src/lib/history/required-words.ts
+msgctxt "history.-eKnrR"
+msgid "counted {count, plural, one {# record} other {# records}} from before Zoonk for {course}"
+msgstr "Zoonk 이용 전 기록 {count, plural, other {#개}}를 {course} 이수로 인정했어요"
+
+#: src/lib/history/required-words.ts
 msgctxt "history.4Z0uVx"
 msgid "stopped excusing {name}"
 msgstr "{name}님의 교육 면제를 종료했어요"
@@ -11373,12 +11482,6 @@ msgctxt "BLLHv_"
 msgid "What they were asked to sign, word for word"
 msgstr "서명을 요청한 문구 원문"
 
-#. What a record of training shows: it's from before the company used Zoonk.
-#: src/lib/proof-pages.ts
-msgctxt "0H_-cV"
-msgid "From before Zoonk"
-msgstr "Zoonk 사용 이전 기록"
-
 #. What a record of training shows: a certificate from another school.
 #: src/lib/proof-pages.ts
 msgctxt "E2XS4z"
@@ -11413,6 +11516,12 @@ msgstr "정정 내용"
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "코드"
+
+#. Title over the trainings laws ask of the company whose page this is.
+#: src/lib/required-words.ts
+msgctxt "vC_A-e"
+msgid "What the law asks of you"
+msgstr "우리 기업에 적용되는 법적 요구 사항"
 
 #. Title of the page where a company picks mandatory training for its list, opened by “Add”.
 #: src/lib/required-words.ts

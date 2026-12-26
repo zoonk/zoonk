@@ -18,6 +18,7 @@ import { giveRows, saveRows } from "../path/_utils/path-givings";
 import { savePath } from "../path/make-path";
 import { type PathThing } from "../path/path-contract";
 import { openStay } from "../people/stays";
+import { toPlainWords } from "../trainings/points/plain-words";
 import { finishWork, startWork } from "../work/finish-work";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
@@ -392,7 +393,10 @@ export class CompanyWriter {
       kind: "lesson",
       language,
       title: lesson.title,
-      words: JSON.stringify(lesson.steps.map(({ content }) => content)),
+      words: [
+        lesson.title,
+        ...lesson.steps.map(({ content }, index) => `${index + 1}.\n${toPlainWords(content)}`),
+      ].join("\n\n"),
     });
   }
 

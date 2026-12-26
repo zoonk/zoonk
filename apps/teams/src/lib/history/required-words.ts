@@ -13,6 +13,7 @@ type Kind =
   | "answerLawQuestion"
   | "changeLawCourse"
   | "correctProof"
+  | "countLooseRecords"
   | "excusePerson"
   | "makeInspectorLink"
   | "recordTaught"
@@ -41,6 +42,11 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
     changeLawCourse: ({ about }) =>
       t("made {course} the company’s own, to change it", { course: about ?? "" }),
     correctProof: ({ about }) => t("corrected a record of {name}", { name: about ?? "" }),
+    countLooseRecords: ({ about, after }) =>
+      t(
+        "counted {count, plural, one {# record} other {# records}} from before Zoonk for {course}",
+        { count: Number(toText(after.added)), course: about ?? "" },
+      ),
     excusePerson: ({ about, after }) =>
       after.until === null
         ? t("stopped excusing {name}", { name: about ?? "" })

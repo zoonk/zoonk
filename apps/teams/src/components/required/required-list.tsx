@@ -1,5 +1,10 @@
 import { readWords } from "@/lib/laws";
-import { getReadyLawPath, getRequiredPath, getRequirementPath } from "@/lib/required-paths";
+import {
+  getReadyLawPath,
+  getRequiredPath,
+  getRequirementPath,
+  withFrom,
+} from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard, hasLessons } from "@zoonk/core/requirements/requirements";
 import { type readLawList } from "@zoonk/core/teams/required/law-list";
@@ -168,10 +173,13 @@ function RequiredRow({
   );
 }
 
-function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
+export function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const ready = laws.filter(({ taught, trainingId }) => taught === "here" && !trainingId);
+
+  const ready = laws.filter(
+    ({ isUnsure, taught, trainingId }) => !isUnsure && taught === "here" && !trainingId,
+  );
 
   if (ready.length === 0) {
     return null;
@@ -198,7 +206,10 @@ function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
 
           return (
             card && (
-              <ListRowLink href={getReadyLawPath(company, cardId)} key={cardId}>
+              <ListRowLink
+                href={withFrom(getReadyLawPath(company, cardId), "required")}
+                key={cardId}
+              >
                 <ListRowIcon>
                   <LawIcon cardId={cardId} />
                 </ListRowIcon>

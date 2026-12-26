@@ -23,6 +23,7 @@ import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice"
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
+import { findPeople } from "../find-people";
 import { getMyCompany } from "../my-company";
 import { writeNotice } from "../notice-words";
 import { type Input, NOT_FOUND, changeFor, changeOwnFor } from "./change-for";
@@ -203,16 +204,8 @@ export async function undoListAction(company: Unchecked<string>, listId: Uncheck
     : NOT_FOUND;
 }
 
-export async function findPeopleAction(
-  company: Unchecked<string>,
-  search: Unchecked<string>,
-): Promise<{ id: string; name: string }[] | null> {
-  if (typeof company !== "string" || typeof search !== "string") {
-    return null;
-  }
-
-  const found = await readTeams(listPeople, { company, input: { search } });
-  return found.status === "ready" ? found.data.people.map(({ id, name }) => ({ id, name })) : null;
+export async function findPeopleAction(company: Unchecked<string>, search: Unchecked<string>) {
+  return findPeople({ company, search });
 }
 
 export async function pickLanguageAction(

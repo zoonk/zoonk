@@ -2,6 +2,7 @@ import {
   type MissingFact,
   type RequirementFacts,
   decideConditions,
+  decidePlace,
   decideReach,
 } from "./applies-to";
 import { getLawQuestionKey } from "./law-question-key";
@@ -17,7 +18,47 @@ type WorkQuestion = { kind: "work"; options: KindOfWork[] };
  * The cheapest to answer come first, and one that settles a law spares the ones after it: whoever says there's
  * a CIPA isn't asked for the risk grade.
  */
-const QUESTION_ORDER: readonly MissingFact["kind"][] = ["work", "company", "people", "riskGrade"];
+const QUESTION_ORDER: readonly MissingFact["kind"][] = [
+  "region",
+  "work",
+  "company",
+  "people",
+  "riskGrade",
+];
+
+type Subject = LawCard["subject"];
+
+/** Where a place has no law on the first one, these hold what it does say about it. */
+const NEAR_SUBJECTS: Partial<Record<Subject, readonly Subject[]>> = {
+  harassment: ["sexualViolence", "equalTreatment"],
+  sexualViolence: ["harassment"],
+};
+
+export type LawHere =
+  | { card: LawCard; kind: "here" }
+  | { country: string; kind: "askRegion" }
+  | { kind: "none" };
+
+/**
+ * A subject's course is another one in each place, so one picked before a company's place was known is picked
+ * again with this. `none`: we have no card on it for that place, so nothing of ours stands in for its law.
+ */
+export function findLawHere({ subject }: LawCard, place: RequirementPlace): LawHere {
+  const found = [subject, ...(NEAR_SUBJECTS[subject] ?? [])].map((one): LawHere => {
+    const cards = lawCards.filter((card) => card.subject === one);
+    const card = cards.find(({ places }) => decidePlace(places, place) === true);
+
+    if (card) {
+      return { card, kind: "here" };
+    }
+
+    return cards.some(({ places }) => decidePlace(places, place) !== false)
+      ? { country: place.country, kind: "askRegion" }
+      : { kind: "none" };
+  });
+
+  return found.find(({ kind }) => kind !== "none") ?? { kind: "none" };
+}
 
 function decideOrder({ basis, orderedFor }: LawCard, facts: RequirementFacts) {
   if (basis === "law" || !orderedFor) {

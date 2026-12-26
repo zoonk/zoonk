@@ -130,6 +130,7 @@ export const usWorkViolenceCalifornia: Requirement = {
   needs: [
     {
       id: "emergencyPlan",
+      wantedFirst: [law("(e)(1)"), law("(e)(2)(A)")],
       words: {
         en: "Your plan against violence at work",
         es: "Tu plan contra la violencia en el trabajo",

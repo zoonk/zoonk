@@ -3,12 +3,15 @@
 import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
 import { useChange } from "@/components/use-change";
 import { answerLawQuestionAction } from "@/lib/actions/required-actions";
+import { listRegions } from "@/lib/regions";
 import { getLawQuestionKey } from "@zoonk/core/requirements/law-question-key";
 import { type answerLawQuestion } from "@zoonk/core/teams/required/law-list";
 import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { type z } from "zod";
@@ -47,6 +50,23 @@ function useQuestionWords(question: Question): { detail?: string; question: stri
         description: "A question to a company in Brazil about its grade of risk under NR-4.",
         message: "What’s your grade of risk?",
       }),
+    };
+  }
+
+  if (question.kind === "region") {
+    return {
+      question:
+        question.country === "US"
+          ? t({
+              description:
+                "A question to a company in the United States, whose states have laws of their own.",
+              message: "Which state do you work in?",
+            })
+          : t({
+              description:
+                "A question to a company in the United Kingdom, whose nations have laws of their own.",
+              message: "Which nation do you work in?",
+            }),
     };
   }
 
@@ -101,6 +121,43 @@ function PeopleAnswer({
   );
 }
 
+function RegionAnswer({
+  busy,
+  country,
+  label,
+  onAnswer,
+}: Asked & { country: string; label: string }) {
+  const t = useExtracted();
+  const [region, setRegion] = useState("");
+
+  return (
+    <form
+      className="flex w-full max-w-sm gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onAnswer({ kind: "region", region });
+      }}
+    >
+      <NativeSelect
+        aria-label={label}
+        className="flex-1"
+        onChange={(event) => setRegion(event.target.value)}
+        value={region}
+      >
+        <NativeSelectOption value="">{t("Pick one")}</NativeSelectOption>
+        {listRegions(country).map(({ code, name }) => (
+          <NativeSelectOption key={code} value={code}>
+            {name}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+      <Button busy={busy} disabled={region === ""} size="lg" type="submit">
+        {t("Save")}
+      </Button>
+    </form>
+  );
+}
+
 function WorkAnswer({
   busy,
   onAnswer,
@@ -111,7 +168,10 @@ function WorkAnswer({
   const [work, setWork] = useState<typeof options>([]);
 
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div
+      className="flex w-full flex-col items-start gap-4"
+      data-unsaved={work.length > 0 ? "" : undefined}
+    >
       <ChoiceChips>
         {options.map((kind) => (
           <ChoiceChip
@@ -125,14 +185,22 @@ function WorkAnswer({
           </ChoiceChip>
         ))}
       </ChoiceChips>
-      <Button busy={busy} onClick={() => onAnswer({ kind: "work", work })} size="lg">
-        {work.length > 0
-          ? t("Save")
-          : t({
-              description: "A button. Answers that a company has nothing on a list.",
-              message: "We have none of these",
-            })}
-      </Button>
+      {/* The list can be longer than a phone, so what somebody picked never hides that it isn't saved. */}
+      <div
+        className={cn(
+          "w-full",
+          work.length > 0 && "bg-background sticky bottom-(--page-dock) z-10 -mb-3 py-3",
+        )}
+      >
+        <Button busy={busy} onClick={() => onAnswer({ kind: "work", work })} size="lg">
+          {work.length > 0
+            ? t("Save")
+            : t({
+                description: "A button. Answers that a company has nothing on a list.",
+                message: "We have none of these",
+              })}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -193,6 +261,9 @@ export function LawQuestion({ company, question }: { company: string; question: 
         {question.kind === "people" && (
           <PeopleAnswer {...asked} at={question.at} label={words.question} />
         )}
+        {question.kind === "region" && (
+          <RegionAnswer {...asked} country={question.country} label={words.question} />
+        )}
         <PickAnswer {...asked} question={question} />
         {question.kind !== "work" && (
           <Button
@@ -201,10 +272,15 @@ export function LawQuestion({ company, question }: { company: string; question: 
             size="lg"
             variant="ghost"
           >
-            {t({
-              description: "A button. Answers a question about the company with not knowing.",
-              message: "I don’t know",
-            })}
+            {question.kind === "region"
+              ? t({
+                  description: "A button. Answers which state or nation a company works in.",
+                  message: "More than one",
+                })
+              : t({
+                  description: "A button. Answers a question about the company with not knowing.",
+                  message: "I don’t know",
+                })}
           </Button>
         )}
       </div>

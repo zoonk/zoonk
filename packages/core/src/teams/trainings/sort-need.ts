@@ -49,16 +49,29 @@ async function listLaws(client: SystemDb, { mayAdd }: { mayAdd: boolean }) {
   const language = isValidLocale(main) ? main : DEFAULT_LOCALE;
   const facts = toRequirementFacts(company);
 
-  const laws = listCompanyLaws(facts).flatMap(({ card, isOrdered, isUnsure }) => {
+  const eligible = listCompanyLaws(facts).flatMap(({ card, isOrdered, isUnsure }) => {
     const trainingId = trainings.find(({ cardId }) => cardId === card.id)?.id ?? null;
 
     return isTaughtHere(card, facts) && written.has(card.id) && (mayAdd || trainingId)
+      ? [{ card, isOrdered: isOrdered && !isUnsure, trainingId }]
+      : [];
+  });
+
+  // One on each subject is enough: the one they have, or any, whose page asks for their state and goes on to the right one.
+  const laws = [...Map.groupBy(eligible, ({ card }) => card.subject).values()].flatMap((some) => {
+    const [first] = some.toSorted(
+      (a, b) =>
+        Number(b.trainingId !== null) - Number(a.trainingId !== null) ||
+        b.card.places.length - a.card.places.length,
+    );
+
+    return first
       ? [
           {
-            cardId: card.id,
-            isOrdered: isOrdered && !isUnsure,
-            title: card.name[language] ?? card.name.en,
-            trainingId,
+            cardId: first.card.id,
+            isOrdered: first.isOrdered,
+            title: first.card.name[language] ?? first.card.name.en,
+            trainingId: first.trainingId,
           },
         ]
       : [];

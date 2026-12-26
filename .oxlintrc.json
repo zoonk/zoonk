@@ -738,6 +738,7 @@
         "packages/core/src/teams/required/finish-mine.ts",
         "packages/core/src/teams/required/keep-our-trainings.ts",
         "packages/core/src/teams/required/our-trainings.ts",
+        "packages/core/src/teams/required/pick-laws-again.ts",
         "packages/core/src/teams/required/questions.ts",
         "packages/core/src/teams/required/read-excuse.ts",
         "packages/core/src/teams/required/read-sheets.ts",

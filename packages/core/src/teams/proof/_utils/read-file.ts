@@ -1,17 +1,22 @@
 import "server-only";
-import { type Filter, type TeamsTraining, asc, desc, foundRow } from "@zoonk/db";
+import { type Filter, type TeamsTraining, asc, desc, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
+import { matching } from "../../access/matching";
 import { readCoverage } from "../../required/_utils/coverage";
 import { listTickers } from "../../required/_utils/duties";
 import { readWhatsLeft } from "../../required/_utils/read-whats-left";
 import { getCompanyDay } from "../../required/_utils/today";
 import { WHATS_LEFT } from "../../required/_utils/whats-left";
 import { readCompanyPart } from "../../required/company-part";
+import { REQUIRED_TRAININGS } from "../../required/list-required";
+import { dropMarks } from "../../trainings/points/plain-words";
+import { LOOSE_RECORDS } from "../loose-records";
 import { proofRecordSchema, toProofRecord } from "./proof-record";
 
 const daySchema = z.iso.date();
@@ -39,6 +44,8 @@ const trainingSchema = z.object({
   cardId: z.string().nullable(),
   duties: z.array(tickedSchema),
   id: uuidSchema(),
+  /** Records kept by their own name, which no training of the company's has. `id` is the first one's. */
+  isLoose: z.boolean(),
   law: z.object({ name: z.string(), url: z.string() }).nullable(),
   missing: z.array(missingSchema),
   records: z.array(proofRecordSchema),
@@ -68,15 +75,23 @@ function toLaw(card: LawCard | null): { name: string; url: string } | null {
   return text ? { name: text.name, url: text.url } : null;
 }
 
-async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown }) {
+async function readKept(
+  db: PeopleDb,
+  {
+    now,
+    picked,
+    shown,
+  }: { now: Date; picked: Awaited<ReturnType<typeof pickTrainings>>; shown: Shown },
+) {
   const { from, to } = shown;
+  const { hasLoose, where } = picked;
 
   const [company, { name }, trainings] = await Promise.all([
     db.query.teamsCompanies.findFirst().then(foundRow),
     db.organization.read(),
     db.query.teamsTrainings.findMany({
       orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: whichTrainings(shown),
+      where,
     }),
   ]);
 
@@ -91,7 +106,9 @@ async function readKept(db: PeopleDb, { now, shown }: { now: Date; shown: Shown 
       where: {
         correctedBy: false,
         doneOn: { ...(from && { gte: new Date(from) }), ...(to && { lte: new Date(to) }) },
-        trainingId: { in: ids },
+        ...(hasLoose
+          ? { OR: [{ trainingId: { in: ids } }, LOOSE_RECORDS] }
+          : { trainingId: { in: ids } }),
       },
     }),
   ]);
@@ -150,19 +167,86 @@ async function readTicked(
   );
 }
 
-function whichTrainings({ trainingIds }: Shown): Filter<"teamsTrainings"> {
-  return trainingIds.length > 0
-    ? { id: { in: [...trainingIds] } }
-    : { cardId: { isNotNull: true }, state: { ne: "retired" } };
+/**
+ * With none picked, whatever the company asks everybody it's about to take, by law or not, and a law's course it
+ * took off its list, whose records stay. With no record of any of those, whatever has one: a file is never empty
+ * while there are records.
+ */
+async function pickTrainings(
+  db: PeopleDb,
+  { trainingIds }: Shown,
+): Promise<{ hasLoose: boolean; where: Filter<"teamsTrainings"> }> {
+  if (trainingIds.length > 0) {
+    return { hasLoose: false, where: { id: { in: [...trainingIds] } } };
+  }
+
+  const [required, laws, recorded, loose] = await Promise.all([
+    db.query.teamsTrainings.findMany({ columns: { id: true }, where: REQUIRED_TRAININGS }),
+    db.query.teamsTrainings.findMany({
+      columns: { id: true },
+      where: { cardId: { isNotNull: true }, state: "retired" },
+    }),
+    db.$groups(
+      tables.teamsProofs,
+      { by: ["trainingId"] },
+      matching.teamsProofs({ correctedBy: false, trainingId: { isNotNull: true } }),
+    ),
+    db.$count(tables.teamsProofs, matching.teamsProofs(LOOSE_RECORDS)),
+  ]);
+
+  const withRecords = new Set(recorded.flatMap(({ trainingId }) => trainingId ?? []));
+
+  const usual = [
+    ...required.map(({ id }) => id),
+    ...laws.flatMap(({ id }) => (withRecords.has(id) ? [id] : [])),
+  ];
+
+  const isEmpty = loose === 0 && !usual.some((id) => withRecords.has(id));
+
+  return {
+    hasLoose: loose > 0,
+    where: { id: { in: isEmpty ? [...new Set([...usual, ...withRecords])] : usual } },
+  };
+}
+
+type Kept = Awaited<ReturnType<typeof readKept>>;
+
+/** Each by the name somebody typed, under its own, after the trainings. */
+function toLoose(proofs: Kept["proofs"]): InspectorFile["trainings"] {
+  const byName = Map.groupBy(
+    proofs.filter(({ trainingId }) => trainingId === null),
+    ({ title }) => normalizeString(title),
+  );
+
+  return [...byName.values()].flatMap((records) => {
+    const [first] = records;
+
+    return first
+      ? [
+          {
+            cardId: null,
+            duties: [],
+            id: first.id,
+            isLoose: true,
+            law: null,
+            missing: [],
+            records: records.map((proof) => toProofRecord(proof)),
+            title: first.title,
+          },
+        ]
+      : [];
+  });
 }
 
 export async function readFile(
   db: PeopleDb,
   { now, organizationId, shown }: { now: Date; organizationId: string; shown: Shown },
 ): Promise<InspectorFile> {
+  const picked = await pickTrainings(db, shown);
+
   const [{ coverage, name, proofs, texts, ticked, today, trainings }, left] = await Promise.all([
-    readKept(db, { now, shown }),
-    readWhatsLeft(db, { now, organizationId, trainings: whichTrainings(shown) }),
+    readKept(db, { now, picked, shown }),
+    readWhatsLeft(db, { now, organizationId, trainings: picked.where }),
   ]);
 
   const { from, to } = shown;
@@ -172,21 +256,28 @@ export async function readFile(
     from,
     madeOn: toIsoDay(today),
     to,
-    trainings: trainings.map(({ cardId, id, title }) => ({
-      cardId,
-      duties: ticked.get(id) ?? [],
-      id,
-      law: toLaw(cardId ? findLawCard(cardId) : null),
-      missing: coverage(id).missing.map(({ excused, name: missing, workId }) => ({
-        excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
-        left: (workId && left.get(workId)) || null,
-        name: missing,
+    trainings: [
+      ...trainings.map(({ cardId, id, title }) => ({
+        cardId,
+        duties: ticked.get(id) ?? [],
+        id,
+        isLoose: false,
+        law: toLaw(cardId ? findLawCard(cardId) : null),
+        missing: coverage(id).missing.map(({ excused, name: missing, workId }) => ({
+          excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
+          left: (workId && left.get(workId)) || null,
+          name: missing,
+        })),
+        records: proofs
+          .filter(({ trainingId }) => trainingId === id)
+          .map((proof) => toProofRecord(proof)),
+        title,
       })),
-      records: proofs
-        .filter(({ trainingId }) => trainingId === id)
-        .map((proof) => toProofRecord(proof)),
-      title,
+      ...toLoose(proofs),
+    ],
+    words: texts.map((text) => ({
+      ...text,
+      words: text.kind === "lesson" ? dropMarks(text.words) : text.words,
     })),
-    words: texts,
   };
 }

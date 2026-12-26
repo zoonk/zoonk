@@ -19,10 +19,12 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
+import { LeftOut } from "./past-left-out";
 
 type List = z.output<typeof readPastTraining.output>;
 type Kind = List["kinds"][number];
@@ -109,73 +111,6 @@ function KindRow({
   );
 }
 
-const NAMED = 12;
-
-function LeftOutRow({ children, names }: { children: string; names: readonly string[] }) {
-  const t = useExtracted();
-  const format = useFormatter();
-  const more = names.length - NAMED;
-
-  const listed = [
-    ...names.slice(0, NAMED),
-    ...(more > 0
-      ? [
-          t({
-            description: "[more-people] Ends a list of names that goes on.",
-            id: "morePeople",
-            message: "{count, number} more",
-            values: { count: more },
-          }),
-        ]
-      : []),
-  ];
-
-  return (
-    names.length > 0 && (
-      <ListRow>
-        <ListRowContent>
-          <ListRowTitle>{format.list(listed)}</ListRowTitle>
-          <ListRowDescription>{children}</ListRowDescription>
-        </ListRowContent>
-      </ListRow>
-    )
-  );
-}
-
-/** Who was left out, by name, and why, so nobody thinks a line was lost. */
-function LeftOut({ strangers, withoutDay }: Pick<List, "strangers" | "withoutDay">) {
-  const t = useExtracted();
-
-  return (
-    strangers.length + withoutDay.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>
-          {t({
-            description: "Over the names on a list of past training that weren't used.",
-            message: "Not used",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          <LeftOutRow names={strangers}>
-            {t({
-              description:
-                "Under names on a list of past training that nobody on the company's own list has.",
-              message: "Not in your company here",
-            })}
-          </LeftOutRow>
-          <LeftOutRow names={withoutDay}>
-            {t({
-              description:
-                "Under names on a list of past training whose lines have no date, or one in the future.",
-              message: "No date, or one that hasn’t come yet",
-            })}
-          </LeftOutRow>
-        </ListGroup>
-      </PageSection>
-    )
-  );
-}
-
 function AddedBar({ company, list }: { company: string; list: List }) {
   const t = useExtracted();
   const router = useRouter();
@@ -237,7 +172,18 @@ export function PastFound({ company, list }: { company: string; list: List }) {
           },
         }),
       {
-        onReady: () => router.push(getRequiredPath(company)),
+        onReady: ({ added }) => {
+          showSuccessToast(
+            t({
+              description:
+                "Records of training from before Zoonk were just added to a company's own.",
+              message: "{count, plural, one {# record added} other {# records added}}",
+              values: { count: added },
+            }),
+          );
+
+          router.push(getRequiredPath(company));
+        },
         refusals: { alreadyAdded: t("Somebody added this list a moment ago.") },
       },
     );

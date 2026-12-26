@@ -64,6 +64,7 @@ export const NR_TRAINING_TEST = {
 /** NR-1, 1.7.1.1: whoever answers for a training signs its certificate, however it's taught. */
 export const NR_TECHNICAL_LEAD = {
   id: "technicalLead",
+  wantedFirst: [source("1.7.1.1")],
   words: {
     en: "Who answers for the training and signs the certificate",
     pt: "Quem responde pelo treinamento e assina o certificado",

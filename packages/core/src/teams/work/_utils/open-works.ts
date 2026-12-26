@@ -7,6 +7,7 @@ import { findSetAside } from "../../lessons/_utils/set-aside";
 import { findPlaces } from "../../path/_utils/find-who";
 import { getCompanyDay } from "../../required/_utils/today";
 import { readPlacedCompany, toPersonFacts } from "../../required/law-facts";
+import { findOurTrainings } from "../../required/our-trainings";
 import { type WorkNeed, signatureSchema } from "../work-facts";
 import { type FinishedWork, listNeeds } from "./list-needs";
 
@@ -60,6 +61,17 @@ export async function addTheirs(
     findPlaces(client, works),
   ]);
 
+  const hasParts = new Set(parts.map(({ workId }) => workId));
+
+  // Nobody began a course that isn't written, so only a law's that nobody opened yet is looked for.
+  const unopened = works.flatMap(({ id, training }) =>
+    training?.cardId && training.editions.length === 0 && !hasParts.has(id)
+      ? [training.cardId]
+      : [],
+  );
+
+  const ours = unopened.length > 0 ? await findOurTrainings(tx, unopened) : null;
+
   const setAside = await findSetAside(
     tx,
     parts.flatMap(({ doneAt, isCheck, lessonId }) => (doneAt || isCheck ? [] : [lessonId])),
@@ -96,6 +108,9 @@ export async function addTheirs(
         trainingId === work.trainingId &&
         workId !== work.id,
     ),
+    isWritten:
+      !unopened.includes(work.training?.cardId ?? "") ||
+      Boolean(ours?.has(work.training?.cardId ?? "")),
     parts: parts.filter(
       ({ doneAt, lessonId, workId }) =>
         workId === work.id && (doneAt !== null || !setAside.has(lessonId)),
@@ -133,7 +148,7 @@ export function findLastDay({
 }
 
 export function listWorkNeeds(
-  { card, channels, company, facts, isFirstTime, parts, work }: OpenWork,
+  { card, channels, company, facts, isFirstTime, isWritten, parts, work }: OpenWork,
   { isTicked = false, saved = {} }: { isTicked?: boolean; saved?: Partial<FinishedWork> } = {},
 ): WorkNeed[] {
   return listNeeds({
@@ -145,6 +160,7 @@ export function listWorkNeeds(
     hasEditions: Boolean(work.training?.editions.length),
     isFirstTime,
     isTicked,
+    isWritten,
     parts,
     training: work.training,
     work: { ...work, ...saved },

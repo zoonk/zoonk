@@ -3,14 +3,15 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isOrderedFor } from "../../requirements/company-laws";
-import { getWayTaught } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
+import { getWayHere } from "./_utils/way-taught";
 import { listCardChanges } from "./law-changes";
 import { type LawDates, getLawDates } from "./law-dates";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { findOurTrainings } from "./our-trainings";
 
 const daySchema = z.iso.date();
 
@@ -24,7 +25,7 @@ const rowSchema = z.object({
   isCompanysChoice: z.boolean(),
   isOrdered: z.boolean(),
   isWaiting: z.boolean(),
-  taught: z.enum(["elsewhere", "here", "inPerson"]),
+  taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
   title: z.string(),
 });
 
@@ -84,7 +85,7 @@ export const listRequired = defineTeamsRead({
   }),
   reach: "people",
   run: async ({ db, now }) => {
-    const [company, trainings] = await Promise.all([
+    const [company, trainings, ours] = await Promise.all([
       readPlacedCompany(db),
       db.query.teamsTrainings.findMany({
         orderBy: (row) => [asc(row.createdAt), asc(row.id)],
@@ -97,6 +98,7 @@ export const listRequired = defineTeamsRead({
           },
         },
       }),
+      findOurTrainings(),
     ]);
 
     const today = getCompanyDay(company, now);
@@ -117,7 +119,7 @@ export const listRequired = defineTeamsRead({
         id,
         isOrdered,
         isWaiting: card !== null && state === "draft",
-        taught: card ? getWayTaught(card, facts) : ("here" as const),
+        taught: card ? getWayHere(card, { facts, ours }) : ("here" as const),
         title,
       };
     });

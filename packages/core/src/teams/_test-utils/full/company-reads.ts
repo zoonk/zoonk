@@ -135,6 +135,10 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
 
       return {};
     }),
+    inOwnWorld(async (world) => {
+      await world.db.update(tables.teamsCompanies).set({ region: null });
+      return {};
+    }),
   ],
   readRequired: [inOwnWorld(tickForklifts)],
   searchMade: [{ input: () => ({ search: "refund" }) }, { input: () => ({ search: "forklift" }) }],

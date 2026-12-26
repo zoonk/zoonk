@@ -12,7 +12,7 @@ import { type FullRead } from "./full-read";
 export const YORK = "us-harassment-new-york";
 
 export async function takeUpLaw(world: TeamsWorld, cardId = YORK): Promise<string> {
-  await writeOurTrainings(YORK);
+  await writeOurTrainings(YORK, cardId);
   const { trainings } = await get(world, { capability: setUpLaws, sent: { cardIds: [cardId] } });
   return foundRow(trainings[0]).id;
 }
@@ -150,6 +150,23 @@ const theirOwn = inOwnWorld({
 });
 
 export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listGiveable: [
+    inOwnWorld({ input: (world) => fillLaw(world).then(() => ({})) }),
+    // Delaware says by when somebody new takes it.
+    inOwnWorld({
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ region: "DE" });
+        const id = await takeUpLaw(world, "us-harassment-connecticut-delaware-maine");
+
+        await world.db
+          .update(tables.teamsTrainings)
+          .set({ state: "ready" })
+          .where(eq(tables.teamsTrainings.id, id));
+
+        return {};
+      },
+    }),
+  ],
   listRequired: [inOwnWorld({ input: (world) => fillLaw(world).then(() => ({})) })],
   readInspectorFile: [
     {
@@ -169,7 +186,31 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
       input: async (world) => ({ shown: { trainingIds: [await teachInRoom(world)] } }),
     }),
   ],
-  readRequired: [aboutLaw, inRoom, theirOwn],
+  readRequired: [
+    aboutLaw,
+    inRoom,
+    theirOwn,
+    inOwnWorld({
+      input: async (world) => {
+        const trainingId = await fillLaw(world);
+        await takeUpLaw(world, "us-harassment-illinois");
+
+        await world.db
+          .insert(tables.teamsProofs)
+          .values({
+            code: "harassment-2025",
+            doneOn: new Date("2025-10-04"),
+            personId: world.people.noah.id,
+            personName: "Noah Fischer",
+            source: "beforeZoonk",
+            title: "Sexual harassment 2025",
+          });
+
+        await world.db.update(tables.teamsCompanies).set({ region: "IL" });
+        return { trainingId };
+      },
+    }),
+  ],
   readSheets: [inRoom],
   searchMade: [{ input: () => ({ search: "e" }) }, { input: () => ({ search: "sofa" }) }],
   seeHome: [
@@ -185,6 +226,21 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
           .where(eq(tables.teamsWorks.trainingId, trainingId));
 
         return {};
+      },
+    }),
+  ],
+  seeLaw: [
+    inOwnWorld({
+      input: async (world) => {
+        await takeUpLaw(world);
+        await takeUpLaw(world, "us-harassment-other-states");
+        return { cardId: "us-harassment-other-states" };
+      },
+    }),
+    inOwnWorld({
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ region: null });
+        return { cardId: YORK };
       },
     }),
   ],
