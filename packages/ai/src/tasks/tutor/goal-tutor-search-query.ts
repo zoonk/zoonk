@@ -8,7 +8,6 @@ import { findPersonalWords } from "./goal-tutor-search-words";
 
 export type GoalTutorSearchSources = {
   contextSnapshot: PlanScopeContext;
-  /** What the learner wrote before in this conversation. */
   earlierMessages: readonly string[];
   learnerMemory?: readonly string[];
   /** The names the learner goes by (account, username, email, buddy): never go out. */

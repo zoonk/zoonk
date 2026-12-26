@@ -1,10 +1,9 @@
 import "server-only";
-import { safeAsync } from "@zoonk/utils/error";
-import { logWarning } from "@zoonk/utils/logger";
 import { decideBoolean } from "../../evaluate/decisions";
 import { evaluateQuestions } from "../../evaluate/evaluate-questions";
 import { JEV_MODEL_ID } from "../../evaluate/evaluation-models";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { decideInTime } from "./decide-in-time";
 import instructions from "./goal-tutor-search-words.prompt.md";
 
 /**
@@ -15,7 +14,6 @@ const EVALUATION_MODEL = "perplexity/pplx-decider-flash-v1.3";
 export const GOAL_TUTOR_SEARCH_WORDS_TASK = "goal-tutor-search-words";
 
 const THRESHOLD = 0.5;
-const DECISION_DEADLINE_MS = 2500;
 
 const CRITERIA = {
   false:
@@ -70,12 +68,6 @@ export async function decidePersonalWords({
   return { personal, run };
 }
 
-function waitForDeadline(): Promise<null> {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(null), DECISION_DEADLINE_MS);
-  });
-}
-
 /** Every word counts as personal when nobody decides in time, so an outage never lets one out. */
 export async function findPersonalWords(
   input: LearnerWords & { analytics?: AiGenerationContext },
@@ -84,13 +76,11 @@ export async function findPersonalWords(
     return new Set();
   }
 
-  const { data, error } = await safeAsync(() =>
-    Promise.race([decidePersonalWords(input), waitForDeadline()]),
-  );
+  const personal = await decideInTime({
+    decide: async () => (await decidePersonalWords(input)).personal,
+    name: "Goal Tutor Search Words",
+    undecided: [...input.words],
+  });
 
-  if (error) {
-    logWarning("[Goal Tutor Search Words Error]", { name: error.name });
-  }
-
-  return new Set(data?.personal ?? input.words);
+  return new Set(personal);
 }
