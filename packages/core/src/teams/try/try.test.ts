@@ -3,12 +3,14 @@ import { randomUUID } from "node:crypto";
 import { markPracticeLine } from "@zoonk/ai/tasks/practice/mark-practice-line";
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
 import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { cookies } from "next/headers";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { hearLine } from "../../practice/hear-line";
 import { listMyPractices } from "../../practice/list-practices";
+import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { signedInAs } from "../_test-utils/sign-in";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
@@ -221,6 +223,37 @@ describe("trying it before an account", () => {
     await expect(
       visitor.as(() => startVisitorPractice({ locale: "en", readyId: "sofa-arrived-torn" })),
     ).resolves.toStrictEqual({ status: "usedUp" });
+  });
+
+  it("gives one visitor no sixth chat when several start at once", async () => {
+    const [visitor, organizationId] = await Promise.all([makeVisitor(), ours()]);
+
+    // Nobody can pay before it's released, so each has counted the others by then or waits its turn.
+    const money = holdLock({
+      lock: (tx) =>
+        tx.execute(
+          sql`SELECT 1 FROM brand_guest_spend_days WHERE organization_id = ${organizationId}::uuid FOR UPDATE`,
+        ),
+    });
+
+    const pid = await money.pid;
+
+    // Each a different one, since the same one again opens the chat that's already there.
+    const starting = visitor.as(() =>
+      Promise.all(READY_SITUATIONS.slice(0, 7).map(({ id }) => start(id))),
+    );
+
+    try {
+      await waitForBlockedStatement(pid, /brand_guest_spend_days|FROM users/u, 7);
+    } finally {
+      money.release();
+      await money.done;
+    }
+
+    const started = await starting;
+
+    expect(started.filter((run) => run !== null)).toHaveLength(5);
+    await expect(readSpent()).resolves.toBe(CHAT_MICROS * 5);
   });
 
   it("shows a visitor their own chat, never its secret, and nobody else's", async () => {
