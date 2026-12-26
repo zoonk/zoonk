@@ -26,6 +26,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ListNotes, useNames } from "./list-notes";
 import { ListedPeople } from "./listed-people";
+import { WithoutEmail } from "./without-email";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
@@ -254,6 +255,7 @@ export function PeopleFound({
           { count: doubts.length },
         )}
       />
+      <WithoutEmail mistyped={list.mistyped} people={coming} />
       <ListedPeople
         people={coming.map(({ email, name, row, team }) => ({
           facts: [toTeam(team), email],
@@ -288,9 +290,6 @@ export function PeopleFound({
         newTeams={newTeams.filter((team) => toTeam(team) === team)}
         same={same}
         unread={list.unread}
-        withoutEmail={coming.flatMap(({ email, name }) =>
-          email || list.mistyped.some((slip) => slip.name === name) ? [] : [name],
-        )}
       />
       <Missing
         left={left}

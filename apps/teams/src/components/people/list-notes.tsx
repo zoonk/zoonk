@@ -1,9 +1,8 @@
 "use client";
 
-import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useExtracted, useFormatter } from "next-intl";
 
-const NAMED = 5;
+export const NAMED = 5;
 
 export function useNames() {
   const t = useExtracted();
@@ -33,22 +32,16 @@ export function ListNotes({
   newTeams,
   same,
   unread,
-  withoutEmail,
 }: {
   mistyped: readonly { email: string; name: string }[];
   newTeams: readonly string[];
   same: number;
   unread: { hasColumns: boolean; words: readonly string[] };
-  withoutEmail: readonly string[];
 }) {
   const t = useExtracted();
-  const format = useFormatter();
   const toNames = useNames();
 
-  if (
-    mistyped.length + newTeams.length + unread.words.length + withoutEmail.length + same === 0 &&
-    !unread.hasColumns
-  ) {
+  if (mistyped.length + newTeams.length + unread.words.length + same === 0 && !unread.hasColumns) {
     return null;
   }
 
@@ -96,26 +89,6 @@ export function ListNotes({
             values: { words: toNames(unread.words) },
           })}
         </p>
-      )}
-      {withoutEmail.length > 0 && (
-        <p>
-          {t({
-            description: "People of a list who can't be invited by email. {names} is their names.",
-            message:
-              "{count, plural, one {{names} has no email, and gets in with a link you send to your group chat.} other {{names} have no email, and get in with a link you send to your group chat.}}",
-            values: { count: withoutEmail.length, names: toNames(withoutEmail) },
-          })}
-        </p>
-      )}
-      {withoutEmail.length > NAMED + 1 && (
-        <QuietDisclosure
-          label={t({
-            description: "Opens every name of the people of a list who have no email.",
-            message: "Everyone without an email",
-          })}
-        >
-          <p className="pt-2">{format.list(withoutEmail)}</p>
-        </QuietDisclosure>
       )}
       {same > 0 && (
         <p>

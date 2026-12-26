@@ -2,6 +2,7 @@ import { getPeopleBack } from "@/components/app/people-back";
 import { Give } from "@/components/give/give";
 import { FirstMonthRow } from "@/components/path/first-month-row";
 import { LedPersonMenu } from "@/components/people/led-person-menu";
+import { NotInYet } from "@/components/people/not-in-yet";
 import { PersonActions } from "@/components/people/person-actions";
 import { SamePeople } from "@/components/people/same-people";
 import { OpenedPerson } from "@/components/results/opened-person";
@@ -81,6 +82,9 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
         </span>
       }
     >
+      {place?.status === "ready" && !place.data.hasCome && (
+        <NotInYet company={address} name={name} {...place.data} />
+      )}
       <SamePeople company={address} openId={id} pairs={same} />
       {hasMonth && <FirstMonthRow company={address} personId={id} />}
       <Person company={address} runs={runsCompany(mine)} {...seen.data} />

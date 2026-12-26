@@ -44,7 +44,17 @@ async function Join({ params }: Pick<Props, "params">) {
   const title = t("Join {company}", { company: company.name });
 
   if (!mine) {
-    return <SignInGate mark={<CompanyName {...company} />} title={title} />;
+    return (
+      <SignInGate
+        how={t({
+          description:
+            "On the page a company's link opens, for somebody who may have no email from work.",
+          message: "Log in with Google, Apple or any email of your own.",
+        })}
+        mark={<CompanyName {...company} />}
+        title={title}
+      />
+    );
   }
 
   return <JoinForm company={company} personName={mine.account.name} title={title} token={token} />;
