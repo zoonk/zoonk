@@ -101,7 +101,6 @@ function toLimitFailure(limit: AllowanceLimit | null): CourseStartFailure | null
   return limit ? { ...getGoalLimit(limit), status: "limitReached" } : null;
 }
 
-/** The picked chapter and the course from there, by the few names the page shows and its totals. */
 async function loadStartChapter({ chapterId, courseId }: { chapterId: string; courseId: string }) {
   "use cache: private";
 

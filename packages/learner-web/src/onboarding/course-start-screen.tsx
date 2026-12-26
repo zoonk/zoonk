@@ -47,7 +47,6 @@ type StartTarget = {
   languageNote: string | null;
 };
 
-/** The course from the picked chapter on: its next few chapters and how much there is in all. */
 type StartPlan = {
   chapterCount: number;
   lessonCount: number;

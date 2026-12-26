@@ -45,7 +45,6 @@ async function getCachedCourse(courseId: string) {
     .then((row) => row ?? null);
 }
 
-/** What starting a course needs of it, for whoever may see it. */
 export async function getLibraryCourseSummary({ courseId }: { courseId: string }) {
   const course = isUuid(courseId) ? await getCachedCourse(courseId) : null;
 
@@ -71,7 +70,6 @@ async function listPublicChapters(courseId: string) {
   return placements.map(({ chapter }) => chapter);
 }
 
-/** A course's chapters in order, by name: the ones, and as many lessons, as this person may see. */
 export async function listLibraryCourseChapters({ courseId }: { courseId: string }) {
   const course = await getLibraryCourseSummary({ courseId });
 
@@ -151,7 +149,6 @@ async function getCachedPublicChapters({
     .then((row) => row ?? null);
 }
 
-/** The chapter at this address in a published public course, its lessons, and the chapters around it. */
 export async function getPublicCourseChapter({
   chapterSlug,
   courseId,
