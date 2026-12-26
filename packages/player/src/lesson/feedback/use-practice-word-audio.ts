@@ -5,7 +5,7 @@ import { SLOW_RATE, useSpeechPlayer } from "@zoonk/learn/speech/speech-player-pr
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useEffect, useRef, useState } from "react";
-import { startActivityAudio } from "../../activities/_utils/activity-audio";
+import { useActivityAudio } from "../../activities/_utils/use-activity-audio";
 
 type PracticeSound = {
   audioUrl: string | null;
@@ -17,13 +17,15 @@ type PracticeSound = {
 async function playClip({
   clip,
   signal,
+  startAudio,
   take,
 }: {
   clip: SpokenTakeClip;
   signal: AbortSignal;
+  startAudio: () => Promise<AudioContext>;
   take: Blob;
 }) {
-  const context = await startActivityAudio();
+  const context = await startAudio();
   const buffer = await context.decodeAudioData(await take.arrayBuffer());
 
   if (signal.aborted) {
@@ -60,6 +62,7 @@ async function playClip({
 
 export function usePracticeWordAudio({ language, take }: { language: string; take?: Blob | null }) {
   const player = useSpeechPlayer();
+  const startAudio = useActivityAudio();
   const { cancel, speak } = useSpokenAudio(language);
   const pending = useRef<AbortController | null>(null);
   const [failed, setFailed] = useState<SpokenTakeClip | null>(null);
@@ -91,7 +94,7 @@ export function usePracticeWordAudio({ language, take }: { language: string; tak
       player?.silence();
 
       try {
-        await playClip({ clip: word.takeClip, signal, take });
+        await playClip({ clip: word.takeClip, signal, startAudio, take });
       } catch {
         if (!signal.aborted) {
           setFailed(word.takeClip);

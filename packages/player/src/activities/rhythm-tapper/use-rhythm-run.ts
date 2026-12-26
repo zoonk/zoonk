@@ -5,7 +5,8 @@ import {
   rhythmStepMs,
 } from "@zoonk/core/library/activities/templates/_utils/music";
 import { useEffect, useRef, useState } from "react";
-import { scheduleClick, startActivityAudio, stopRun } from "../_utils/activity-audio";
+import { scheduleClick, stopRun } from "../_utils/activity-audio";
+import { useActivityAudio } from "../_utils/use-activity-audio";
 import { heardAtMs } from "./rhythm-clock";
 
 type RhythmFields = { pattern: string; rounds: number; stepsPerBeat: number; tempo: number };
@@ -91,6 +92,7 @@ export function useRhythmRun({
   fields: RhythmFields;
   onFinish: (tapsMs: number[]) => void;
 }) {
+  const startAudio = useActivityAudio();
   const [phase, setPhase] = useState<RunPhase>("idle");
   const [position, setPosition] = useState<RunPosition | null>(null);
   const session = useRef<Session | null>(null);
@@ -159,7 +161,7 @@ export function useRhythmRun({
     stopRun(session);
     starts.current += 1;
     const started = starts.current;
-    const context = await startActivityAudio();
+    const context = await startAudio();
 
     if (started !== starts.current) {
       return;

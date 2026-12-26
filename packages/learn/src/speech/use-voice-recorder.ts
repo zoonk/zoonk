@@ -1,6 +1,7 @@
 "use client";
 
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
+import { holdMicrophone } from "@zoonk/ui/lib/audio-session";
 import { safeAsync } from "@zoonk/utils/error";
 import { holdReload } from "@zoonk/utils/release";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -162,12 +163,19 @@ function createRecording({
 
 type StartResult = MicrophoneProblem | "recording" | null;
 
-type Take = { active?: ActiveRecording; context: AudioContext | null; pressedAt: number };
+type Take = {
+  active?: ActiveRecording;
+  context: AudioContext | null;
+  pressedAt: number;
+  releaseMicrophone: () => void;
+};
 
 function closeTake(take: Take) {
   if (take.active) {
     finishRecording(take.active);
   }
+
+  take.releaseMicrophone();
 
   if (take.context && take.context.state !== "closed") {
     void take.context.close().catch(() => null);
@@ -264,7 +272,7 @@ export function useVoiceRecorder({ onRecorded }: { onRecorded: (recording: Recor
 
     const pressedAt = performance.now();
     // Safari on iOS requires audio context creation during the tap.
-    const take: Take = { context: openContext(), pressedAt };
+    const take: Take = { context: openContext(), pressedAt, releaseMicrophone: holdMicrophone() };
     takeRef.current = take;
     setStatus("acquiring");
     const result = await open(take);
