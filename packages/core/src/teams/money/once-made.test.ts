@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type UsageKind, db, eq, foundRow, tables } from "@zoonk/db";
+import { type UsageKind, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
@@ -267,12 +267,29 @@ describe("a company pays for what it got, once", () => {
 
     expect(new Set([built, failing, rebuilt]).size).toBe(3);
 
+    // None of them is one of the new plans they may start today.
+    await open();
+    const [second, third] = [randomUUID(), randomUUID()];
+
+    for (const targetId of [second, third]) {
+      // oxlint-disable-next-line no-await-in-loop -- One plan after the other.
+      await claimUsageFor({ kind: "goal", targetId, userId: user.id });
+    }
+
+    await expect(
+      db.$count(
+        tables.brandHolds,
+        matching.brandHolds({
+          organizationId,
+          workKey: { in: [`goal:${second}`, `goal:${third}`] },
+        }),
+      ),
+    ).resolves.toBe(2);
+
     await expect(readLines(organizationId)).resolves.toStrictEqual([
       ["newLesson", 90_000n],
       ["newLesson", 70_000n],
     ]);
-
-    await expect(readMoney(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 
   it("each call of a company with a public page, as it comes, whatever becomes of its lesson", async () => {

@@ -9,16 +9,17 @@ const isTeams = async (client: TransactionClient, organizationId: string) =>
     matching.organizations({ id: organizationId, kind: "teams" }),
   )) > 0;
 
-/** Set aside again for a later run, whatever the limit has left, since its company admitted the goal before. */
+/**
+ * Set aside again for a later run, whatever the limit has left, since its company admitted the goal before. As work on
+ * its outline, or each would be one more of the new plans a person has in a day. Null once the company has no plan.
+ */
 async function holdAgain(
-  { goalId, heldMicros, organizationId, userId, workKey }: BrandHold,
-  runId: string,
+  { heldMicros, organizationId, userId }: BrandHold,
+  { goalId, runId }: { goalId: string; runId: string },
 ): Promise<string | null> {
-  const id = `${workKey.slice(workKey.indexOf(":") + 1)}:${runId}`;
-
   const placed = await db.transaction((tx) =>
     placeHolds(tx, {
-      asks: [{ id, micros: heldMicros, work: "goal" }],
+      asks: [{ id: `${goalId}:${runId}`, micros: heldMicros, work: "outline" }],
       goalId,
       now: new Date(),
       organizationId,
@@ -59,7 +60,10 @@ export async function openGoalHold({
     return { holdId: null, isOnceMade: true };
   }
 
-  return { holdId: first.settledAt ? await holdAgain(first, runId) : first.id, isOnceMade: true };
+  return {
+    holdId: first.settledAt ? await holdAgain(first, { goalId, runId }) : first.id,
+    isOnceMade: true,
+  };
 }
 
 /** Internal workflow bridge: a company with a public page keeps its hold, which ends by itself after a day. */
