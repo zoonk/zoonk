@@ -1,4 +1,5 @@
 import { CompanyRootPage } from "@/components/app/company-page";
+import { LooseTrainings } from "@/components/required/loose-trainings";
 import { ReadyToGive, RecordRows, RequiredList } from "@/components/required/required-list";
 import { getMyPlace } from "@/lib/my-company";
 import { getRequiredPath } from "@/lib/required-paths";
@@ -45,6 +46,7 @@ async function Required({ params }: Pick<Props, "params">) {
           message: "See what the law asks",
         })}
       </LearnLink>
+      <LooseTrainings company={address} loose={required.loose} today={required.today} />
       <ReadyToGive company={address} laws={laws} />
       <RecordRows company={address} sent={sent.length} />
     </>

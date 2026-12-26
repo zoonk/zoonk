@@ -28,6 +28,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { Covered } from "./covered";
 import { LawIcon } from "./law-icon";
+import { LooseTrainings } from "./loose-trainings";
 import { useNoCourseLabel } from "./no-course";
 import { useEvery, useLawOften } from "./use-rule-words";
 
@@ -177,6 +178,7 @@ export function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
+  // The list has what a law orders first.
   const ready = laws.filter(
     ({ isUnsure, taught, trainingId }) => !isUnsure && taught === "here" && !trainingId,
   );
@@ -290,6 +292,7 @@ export function RecordRows({ company, sent }: InCompany & { sent: number }) {
 export function RequiredList({
   company,
   laws,
+  loose,
   next,
   sent,
   today,
@@ -303,6 +306,7 @@ export function RequiredList({
           <RequiredRow company={company} key={training.id} today={today} training={training} />
         ))}
       </ListGroup>
+      <LooseTrainings company={company} loose={loose} today={today} />
       <ReadyToGive company={company} laws={laws} />
       <RecordRows company={company} sent={sent} />
     </>
