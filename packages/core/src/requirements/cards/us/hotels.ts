@@ -209,8 +209,8 @@ export const usHotels: LawWithoutCourse = describeLaw({
       { article: "(A)", text: VA_HOTELS.id },
     ],
     words: {
-      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms, in Texas from 11. In Virginia, every manager is in too. Minnesota leaves out whoever only works in the restaurant or never meets guests. Small inns where the owner lives, and homes rented by the night, have rules of their own.",
-      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones, en Texas desde 11. En Virginia entra también todo gerente. Minnesota deja fuera a quien solo trabaja en el restaurante o nunca trata con huéspedes. Las posadas pequeñas donde vive el dueño, y las casas rentadas por noche, tienen sus propias normas.",
+      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms, in Texas from 11. In Virginia, every manager is in too. Minnesota leaves out whoever only works in the restaurant, or has no contact with guests or their rooms. Small inns where the owner lives, and homes rented by the night, have rules of their own.",
+      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones, en Texas desde 11. En Virginia entra también todo gerente. Minnesota deja fuera a quien solo trabaja en el restaurante, o no tiene contacto con huéspedes ni con sus habitaciones. Las posadas pequeñas donde vive el dueño, y las casas rentadas por noche, tienen sus propias normas.",
     },
   },
 });
