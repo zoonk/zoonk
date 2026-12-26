@@ -11,10 +11,10 @@ import { type NextRequest } from "next/server";
 import { getRouterPayloadFallback } from "../navigation/document-route";
 import { getSafeAppRelativePath } from "./ott-redirect";
 import {
-  ONE_TIME_TOKEN_LOGIN_STATE_COOKIE,
   ONE_TIME_TOKEN_LOGIN_STATE_MAX_AGE_SECONDS,
   addLoginStateToCallbackUrl,
   createLoginState,
+  getLoginStateCookieName,
 } from "./ott-state";
 
 function getFirstHeaderValue({ name, request }: { name: string; request: Request }) {
@@ -72,7 +72,7 @@ export function getLoginReturnPath(request: NextRequest): string | null {
 /** The callback needs the cookie outside `/login`; scripts never need access. */
 function getLoginStateCookie({ secure, state }: { secure: boolean; state: string }): string {
   return [
-    `${ONE_TIME_TOKEN_LOGIN_STATE_COOKIE}=${state}`,
+    `${getLoginStateCookieName(state)}=${state}`,
     `Max-Age=${ONE_TIME_TOKEN_LOGIN_STATE_MAX_AGE_SECONDS}`,
     "Path=/",
     "SameSite=Lax",
