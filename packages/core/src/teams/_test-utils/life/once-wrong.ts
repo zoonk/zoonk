@@ -212,4 +212,26 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "America/Phoenix",
     },
   },
+  {
+    name: "a list undone while our team has its card paused",
+    script: {
+      since: "2027-10-10",
+      steps: [
+        { isHeard: true, what: "add a card" },
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: true, first: null, name: "Di Qaa" }],
+          what: "bring a list",
+        },
+        { days: 3, jobs: "on time", minute: 600, what: "wait" },
+        { isHeard: true, what: "pause the card in Stripe" },
+        { by: "Ada", list: "L1", what: "undo a list" },
+      ],
+      timeZone: "America/Phoenix",
+    },
+  },
 ];

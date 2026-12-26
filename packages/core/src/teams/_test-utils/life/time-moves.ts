@@ -16,13 +16,16 @@ const LAST_MINUTE = 1435;
 const MIDNIGHT = 1440;
 const BETWEEN = 3;
 /** Our stand-in for Stripe turns every month five seconds early. */
-const SECONDS = { inMinute: 60, toBuy: 20 };
+const SECONDS = { early: 5, inMinute: 60, toBuy: 20 };
 /** So many of them always fit before midnight. */
 const FITS = 4;
 
 export function setClock({ model, world }: Life, minute: number): void {
   model.minute = minute;
-  model.plan.isHourPast = minute >= (model.plan.card?.minute ?? 0);
+
+  model.plan.isHourPast =
+    minute + SECONDS.early / SECONDS.inMinute >= (model.plan.card?.minute ?? 0);
+
   world.setClock(model.today, minute);
   world.turnSilently();
 }

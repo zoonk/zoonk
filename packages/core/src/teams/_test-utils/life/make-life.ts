@@ -109,7 +109,11 @@ function whoJoins(made: Made): string {
 /** They came by themselves, under another name, and no list has their email yet. */
 const whoJoinedAlone = ({ life: { model } }: Made) =>
   model.places.flatMap((place) =>
-    model.isHere(place) && place.account && model.get(place.account) === undefined
+    model.isHere(place) &&
+    place.account &&
+    model.get(place.account) === undefined &&
+    // Nor one that somebody agreed on and our job still has to move.
+    !model.lists.some(({ people }) => people.some(({ name }) => name === place.account))
       ? [place.account]
       : [],
   );
