@@ -10,6 +10,10 @@ You are an expert language teacher reviewing candidate answers for a language le
 {{#sameLanguage}}
 - `SENTENCES`: numbered. Each has its `sentence` in {{TARGET_LANGUAGE}} and `sentenceCandidates` (other answers built from the sentence's words).
 {{/sameLanguage}}
+{{#replies}}
+
+A sentence with `replies` is also a line the learner sends in a chat. Each reply has the `partner` they talk to, the `conversation` so far and the `cue`, the instruction in {{LEARNER_LANGUAGE}} that asks for the line.
+{{/replies}}
 
 # What you write
 
@@ -24,6 +28,17 @@ Keep a candidate that a native teacher of its language would accept as a correct
 - **Two readings:** when the lesson's sentence can be read two ways, as when "only" could limit different words, drop an order that keeps just one of the readings: it no longer says what the lesson's sentence says.
 - **Questions:** a question stays a question in the form its language uses. When the lesson's sentence uses that form, drop a candidate built as a statement that only the question mark or a rising voice makes a question.
 - **A word left out:** keep it only when native speakers drop that word in everyday speech and the sentence still says everything the lesson's sentence says, such as English "that" after "think" or "said", or a subject pronoun the verb or the rest of the sentence already shows ("Non lo so" for "Io non lo so"). Speakers quoting their own words after "I said" show who speaks, so a pronoun in the quote can go even when the verb form alone could mean someone else. Drop it when the left-out word carries meaning: a negation, a time, a place, an object, or a subject nothing else in the sentence shows ("Chegou cedo" for "Ele chegou cedo" no longer says who).{{#bilingual}} A translation candidate has a wider rule, **A shorter translation**, which wins over this one.{{/bilingual}}
+- **Form of address:** the familiar and the polite "you" ("tu" and "vous" in French), with the verbs and pronouns that go with each, are different answers, never synonyms.
+{{#bilingual}}
+- A sentence candidate in the other form is right only when nothing the learner sees asks for one. "Where do you live?" fits both "Tu habites où ?" and "Vous habitez où ?", so keep either for the other, but a `translation` that shows the form itself, as "o senhor" does in Portuguese, asks for that form.
+- For a translation candidate the learner hears `sentence`, so drop one in a form `sentence` doesn't use. When {{LEARNER_LANGUAGE}} says both the same way, there's nothing to tell apart.
+{{/bilingual}}
+{{#sameLanguage}}
+- The learner hears `sentence`, so drop a candidate in the other form.
+{{/sameLanguage}}
+{{#replies}}
+- **A reply in a chat:** a sentence candidate for a sentence with `replies` also has to answer every one of them: it does everything the `cue` asks and speaks to the `partner` the way the `cue` or the `conversation` does. Drop one in the other form of address when the `cue` names a form or the `conversation` already uses one, and one that leaves out a word the `cue` asks for. When neither shows a form, both are right.
+{{/replies}}
 - **Another word:** a candidate with a distractor tile in it is right only when that word is a true synonym or another correct form there, saying the same thing. Distractors are meant to be wrong, so most such candidates are.
 {{#bilingual}}
 - **A shorter translation:** the learner hears `sentence` and builds what it means in their own language, so the words a translation candidate leaves out matter only when `sentence` says them. Also keep one that leaves out words {{LEARNER_LANGUAGE}} can skip there ("in May" for "in the month of May"), or that uses the plain noun or verb where `translation` spells out one word of `sentence` with a whole phrase ("the deposit" for "the deposit paid on the bottle", for German "Pfand"), even though the plain word says a little less: the words left out only explained it, so leaving them out loses no "who" or "what". Still drop one that loses anything else `sentence` says: who, what, how many, how much, when, where, or a "not". This is only about words left out: a candidate in another order, short or not, still has to be one native speakers say in everyday speech.

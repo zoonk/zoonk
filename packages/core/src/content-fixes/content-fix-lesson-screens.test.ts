@@ -808,7 +808,7 @@ describe("publishing one reviewed lesson screen version", () => {
     ]);
   });
 
-  it("marks an added reply as owing the clips of its lines, and a kept screen as owing none", async () => {
+  it("marks an added reply as owing the clips of its lines and its sentence as owing its accepted answers, and a kept screen as owing none", async () => {
     const [{ lesson, sentence, steps }, skill] = await Promise.all([
       languageLessonFixture(),
       skillFixture(),
@@ -837,6 +837,12 @@ describe("publishing one reviewed lesson screen version", () => {
       ...steps.map(({ kind }) => ({ kind, owed: false })),
       { kind: "reply", owed: true },
     ]);
+
+    await expect(
+      db.query.lessonSentences.findFirst({
+        where: { lessonId: lesson.id, sentenceId: sentence.id },
+      }),
+    ).resolves.toMatchObject({ ordersOwedAt: expect.any(Date) });
   });
 
   it("refuses an added question without a skill and flags distractors that are the lesson's translations", async () => {

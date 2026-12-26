@@ -1,5 +1,7 @@
 import { checkSentenceOrders } from "@zoonk/ai/tasks/language/check-sentence-orders";
+import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -48,6 +50,8 @@ function candidatesFor({
       sentences: [
         {
           distractors: ["are", "many"],
+          replies: [],
+          saved: { otherOrders: [], otherTranslationOrders: [] },
           sentence: PAY.sentenceText,
           sentenceId,
           translation,
@@ -183,37 +187,78 @@ describe(writeCheckedSentenceOrders, () => {
       db.query.mistakes.findFirst({ where: { id: missed.id } }).then(foundRow),
     ).resolves.toMatchObject({ snapshot: missed.snapshot, status: "open" });
   });
+});
 
-  it("keeps a right answer an earlier run found when a new run misses it", async () => {
-    const { lesson, sentence } = await languageLessonFixture(PAY);
+describe(generateSentenceOrderCandidates, () => {
+  it("reviews a lesson's saved answers again with the replies that ask for them, dropping one the cue rules out", async () => {
+    const { lesson, sentence } = await languageLessonFixture({
+      sentenceText: "Thank you, sir",
+      sentenceTranslation: "Eu agradeço ao senhor",
+    });
 
     const where = {
       lessonId: lesson.id,
       sentenceId: sentence.id,
     } satisfies Filter<"lessonSentences">;
 
-    await db
-      .update(tables.lessonSentences)
-      .set({ otherTranslationOrders: ["o aluguel Eu pago"] })
-      .where(matching.lessonSentences(where));
-
-    await oweOrders({ lessonId: lesson.id, sentenceId: sentence.id });
-    approveAll([], [true]);
-
-    await candidatesFor({
+    await libraryStepFixture({
+      content: {
+        cue: "Agradeça com formalidade.",
+        partner: "Gerente",
+        thread: [{ speaker: "them", text: "Here is your key." }],
+      },
+      kind: "reply",
       lessonId: lesson.id,
-      otherOrders: [],
-      otherTranslationOrders: ["Pago o aluguel"],
+      position: 90,
       sentenceId: sentence.id,
     });
 
+    await db
+      .update(tables.lessonSentences)
+      .set({ otherSentenceOrders: ["Thank you"], otherTranslationOrders: ["Agradeço ao senhor"] })
+      .where(matching.lessonSentences(where));
+
+    await oweOrders(where);
+
+    vi.mocked(generateLanguageSentenceOrders).mockResolvedValue(
+      taskResult({ sentences: [{ otherOrders: [], otherTranslationOrders: [] }] }),
+    );
+
+    approveAll([false], [true]);
+
+    const generated = await generateSentenceOrderCandidates({ lessonId: lesson.id });
+
+    if (generated.status !== "generated") {
+      throw new Error("Expected candidates to review");
+    }
+
+    await expect(
+      writeCheckedSentenceOrders({ candidates: generated.candidates, lessonId: lesson.id }),
+    ).resolves.toBe("written");
+
+    expect(vi.mocked(checkSentenceOrders).mock.lastCall?.[0].sentences).toMatchObject([
+      {
+        replies: [
+          {
+            conversation: [{ speaker: "partner", text: "Here is your key." }],
+            cue: "Agradeça com formalidade.",
+            partner: "Gerente",
+          },
+        ],
+        sentenceCandidates: ["Thank you"],
+        translationCandidates: ["Agradeço ao senhor"],
+      },
+    ]);
+
     await expect(
       db.query.lessonSentences.findFirst({ where }).then(foundRow),
-    ).resolves.toMatchObject({ otherTranslationOrders: ["Pago o aluguel", "o aluguel Eu pago"] });
+    ).resolves.toMatchObject({
+      ordersOwedAt: null,
+      otherSentenceOrders: [],
+      otherTranslationOrders: ["Agradeço ao senhor"],
+    });
   });
-});
 
-describe(generateSentenceOrderCandidates, () => {
   it("does not schedule or spend attempts on an owed lesson without a target language", async () => {
     const { lesson, sentence } = await languageLessonFixture();
 

@@ -27,6 +27,12 @@ type SentenceOrdersCheck = {
   sentences: { sentenceKeep: boolean[]; translationKeep?: boolean[] }[];
 };
 
+export type SentenceReply = {
+  conversation: { speaker: "learner" | "partner"; text: string }[];
+  cue: string;
+  partner: string;
+};
+
 export type CheckSentenceOrdersParams = {
   learnerLanguage: string;
   targetLanguage: string;
@@ -34,6 +40,7 @@ export type CheckSentenceOrdersParams = {
   sentences: readonly {
     sentence: string;
     translation: string;
+    replies?: readonly SentenceReply[];
     sentenceCandidates: readonly string[];
     translationCandidates: readonly string[];
   }[];
@@ -71,7 +78,12 @@ function buildUserPrompt({
         : `
        translationCandidates: ${JSON.stringify(item.translationCandidates)}`;
 
-      return `${sentence}${translation}
+      const replies = item.replies?.length
+        ? `
+       replies: ${JSON.stringify(item.replies)}`
+        : "";
+
+      return `${sentence}${translation}${replies}
        sentenceCandidates: ${JSON.stringify(item.sentenceCandidates)}${translationCandidates}`;
     })
     .join("");
@@ -95,7 +107,11 @@ export async function checkSentenceOrders(params: CheckSentenceOrdersParams) {
     ...params,
     template: selectPromptVariants({
       template: basePrompt,
-      variants: { bilingual: !sameLanguage, sameLanguage },
+      variants: {
+        bilingual: !sameLanguage,
+        replies: params.sentences.some((item) => item.replies?.length),
+        sameLanguage,
+      },
     }),
   });
 
