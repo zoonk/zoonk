@@ -50,8 +50,11 @@ export function passMinutes(life: Life, minutes = BETWEEN): void {
 }
 
 /** A card is bought between two minutes, so its months never turn at the very moment something else happens. */
-export const passSeconds = (life: Life): void =>
+export async function buyBetween(life: Life, buy: () => Promise<unknown>): Promise<void> {
   passMinutes(life, SECONDS.toBuy / SECONDS.inMinute);
+  await buy();
+  passMinutes(life, 1 - SECONDS.toBuy / SECONDS.inMinute);
+}
 
 /** What Stripe did by now, and its news of it. */
 async function hearStripe({ model, world }: Life, { isCut }: { isCut: boolean }): Promise<void> {

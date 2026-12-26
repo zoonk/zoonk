@@ -188,9 +188,9 @@ export async function makeLifeWorld(attrs: Beginning) {
       const evening = starts + EVENING * MS_PER_MINUTE;
       const part = Math.max(0, minute - EVENING) / (MINUTES_IN_DAY - EVENING);
 
-      vi.setSystemTime(
-        starts + Math.min(minute, EVENING) * MS_PER_MINUTE + (ends - evening) * part,
-      );
+      const moment = starts + Math.min(minute, EVENING) * MS_PER_MINUTE + (ends - evening) * part;
+      // Each answer took a moment, and none of it comes twice.
+      vi.setSystemTime(Math.max(moment, Date.now()));
     },
     timeZone,
     useList: async (listId: string) =>

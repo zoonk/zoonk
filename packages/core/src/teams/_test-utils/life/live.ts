@@ -28,7 +28,7 @@ import {
   writePayment,
 } from "./plan-moves";
 import { nameIds } from "./press";
-import { passMinutes, passSeconds, runJobs, setClock, wait } from "./time-moves";
+import { buyBetween, passMinutes, runJobs, setClock, wait } from "./time-moves";
 
 const STEPS = { from: 10, to: 30 };
 const THREE_MONTHS = 92;
@@ -167,15 +167,11 @@ const through = (life: Life, step: Step) =>
 
       life.isDirty = true;
       passMinutes(life);
-
-      if (PAYS.has(step.what)) {
-        passSeconds(life);
-      }
     }
 
     const { joined } = life.model;
     const before = stateOf(life);
-    await act(life, step);
+    await (PAYS.has(step.what) ? buyBetween(life, () => act(life, step)) : act(life, step));
 
     if (stateOf(life) !== before) {
       addOne(step.what);
