@@ -8,7 +8,7 @@ import {
   COMPANY_FACTS,
   COUNTS,
   type RequirementPlace,
-  WORKPLACES,
+  isWorkplace,
 } from "./requirement-contract";
 import { findLawCard, lawCards } from "./requirements";
 
@@ -177,7 +177,9 @@ describe(getNextLawQuestion, () => {
     expect(listAsked("TX")).not.toContain("office");
     expect(listAsked("ME")).toContain("office");
 
-    const elsewhere = Object.fromEntries(WORKPLACES.map((place) => [place, false]));
+    const elsewhere = Object.fromEntries(
+      ACTIVITIES.filter((activity) => isWorkplace(activity)).map((place) => [place, false]),
+    );
 
     expect(listAsked("TX", elsewhere)).toContain("forklifts");
   });

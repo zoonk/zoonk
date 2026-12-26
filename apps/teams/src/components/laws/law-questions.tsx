@@ -280,11 +280,11 @@ export function LawQuestions({ card, course }: OfLaw) {
     {
       answer: sentences.when,
       more: (
-        <>
+        <div className="flex flex-col gap-6 pt-6">
           <LawRuleList card={card} rules={rules} />
           {course && <CourseLength course={course} />}
           <LawQuotes card={card} />
-        </>
+        </div>
       ),
       open: true,
       question: t({

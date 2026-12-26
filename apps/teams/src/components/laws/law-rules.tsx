@@ -148,6 +148,12 @@ function useRows({ card, rules }: { card: LawCard; rules: LawRules }) {
   return { all, groups };
 }
 
+/** Beside the group most people are in, another says only what's its own. */
+function listDifferent(rows: readonly Named[], others: readonly Named[]): Named[] {
+  const known = new Set(others.map(({ name, told }) => JSON.stringify({ name, told })));
+  return rows.filter(({ name, told }) => !known.has(JSON.stringify({ name, told })));
+}
+
 function RuleRows({ rows }: { rows: readonly Named[] }) {
   return (
     <dl className="flex flex-col gap-3.5 text-sm">
@@ -191,12 +197,14 @@ export function LawRuleList({ card, rules }: { card: LawCard; rules: LawRules })
       : []),
   ];
 
+  const [first] = groups;
+
   return (
     <div className="flex flex-col gap-6">
       {groups.map(({ id, rows, who }) => (
         <section className="flex flex-col gap-3" key={id}>
           <h3 className="font-semibold text-balance">{who}</h3>
-          <RuleRows rows={rows} />
+          <RuleRows rows={id === first?.id ? rows : listDifferent(rows, first?.rows ?? [])} />
         </section>
       ))}
       <RuleRows rows={all} />

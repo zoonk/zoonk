@@ -1,3 +1,4 @@
+import { useWorkWords } from "@/components/company/work-words";
 import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawPlaceName } from "@/components/laws/law-words";
 import { readPeople, readWords } from "@/lib/read-words";
@@ -54,22 +55,29 @@ function useWayTaught(): (law: Law) => string {
   };
 }
 
-function LawRow({ card, company, law }: { card: LawCard; company: string; law: Law }) {
+function LawRow({
+  card,
+  company,
+  isAsking,
+  law,
+}: {
+  card: LawCard;
+  company: string;
+  /** The question over the list is what decides, so no row says it too. */
+  isAsking: boolean;
+  law: Law;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const lawOften = useLawOften();
   const wayTaught = useWayTaught();
   const wordsOf = useQuestionWords();
+  const work = useWorkWords();
   const [text] = card.texts;
   const [missing] = law.missing;
 
   const turnsOn =
-    missing &&
-    wordsOf(
-      missing.kind === "does"
-        ? { about: "more", kind: "does", options: [missing.activity] }
-        : missing,
-    ).question;
+    missing && (missing.kind === "does" ? work[missing.activity] : wordsOf(missing).question);
 
   return (
     <ListRowLinkWithAction
@@ -97,7 +105,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
         <ListRowDescription>
           {[readPeople(card, locale), lawOften(law)].filter(Boolean).join(", ")}
         </ListRowDescription>
-        {turnsOn && (
+        {turnsOn && !isAsking && (
           <ListRowDescription>
             {t({
               description:
@@ -130,7 +138,17 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
   );
 }
 
-function LawRows({ company, laws, title }: { company: string; laws: Law[]; title?: string }) {
+function LawRows({
+  company,
+  isAsking = false,
+  laws,
+  title,
+}: {
+  company: string;
+  isAsking?: boolean;
+  laws: Law[];
+  title?: string;
+}) {
   if (laws.length === 0) {
     return null;
   }
@@ -139,7 +157,12 @@ function LawRows({ company, laws, title }: { company: string; laws: Law[]; title
     <ListGroup>
       {laws.map((law) => {
         const card = findLawCard(law.cardId);
-        return card && <LawRow card={card} company={company} key={card.id} law={law} />;
+
+        return (
+          card && (
+            <LawRow card={card} company={company} isAsking={isAsking} key={card.id} law={law} />
+          )
+        );
       })}
     </ListGroup>
   );
@@ -217,6 +240,7 @@ export function LawCheck({
       )}
       <LawRows
         company={company}
+        isAsking={question !== null}
         laws={unsure}
         title={t({
           description:
@@ -230,7 +254,7 @@ export function LawCheck({
         laws={later}
         title={t({
           description: "Over trainings whose law starts on a day that's still ahead.",
-          message: "Not yet",
+          message: "Starting later",
         })}
       />
       {unasked.length > 0 && (

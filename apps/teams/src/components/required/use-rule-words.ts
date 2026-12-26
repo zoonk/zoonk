@@ -52,7 +52,7 @@ export function useLawOften(): (often: Often) => string | null {
       ? t({
           description:
             "At the end of a line about a training a law asks for, when we haven't read how often it wants it again.",
-          message: "how often, we haven’t read yet",
+          message: "we haven’t read how often",
         })
       : null;
   };

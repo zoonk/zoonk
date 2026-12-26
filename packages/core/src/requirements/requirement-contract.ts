@@ -39,7 +39,7 @@ export const COMPANY_FACTS = [
 ] as const;
 
 /** Where a company's people spend their day, whoever owns the place: whoever cleans a shop works in one. */
-export const WORKPLACES = [
+const WORKPLACES = [
   "callCenter",
   "children",
   "healthCare",
