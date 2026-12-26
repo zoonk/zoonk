@@ -18,9 +18,8 @@ concurrency:
   group: e2e-main-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Parallel jobs build Main and the API into turbo's remote cache so they don't compete for one
-# runner's 4 cores, and every suite restores both builds. Each app's build bakes in the other's
-# address, so every job runs them at the same fixed ones.
+# On pull requests Main and Sites share one API build through turbo's remote cache. Each app
+# builds on its own runner and starts its suites as soon as the app and the API are ready.
 env:
   # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
@@ -46,21 +45,26 @@ jobs:
       first-load-changed: ${{ steps.first-load.outputs.changed }}
       first-load-report: ${{ steps.first-load.outputs.report }}
     steps:
-      - name: Check out code
+      - &checkout
+        name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Start Postgres
+      - &postgres
+        name: Start Postgres
         uses: ./.github/actions/start-postgres
         with:
           database: zoonk_e2e
 
-      - name: Set up the workspace
+      - &workspace
+        name: Set up the workspace
         uses: ./.github/actions/setup-workspace
 
-      - name: Wait for Postgres
+      - &wait
+        name: Wait for Postgres
         uses: ./.github/actions/wait-for-postgres
 
-      - name: Migrate the database
+      - &migrate
+        name: Migrate the database
         run: pnpm --filter @zoonk/db db:setup:e2e
 
       # Main's build prerenders the catalog from the database. Through turbo's cache, so unchanged
@@ -125,13 +129,33 @@ jobs:
           cat "$directory/report.md" >> "$GITHUB_STEP_SUMMARY"
           { echo "report<<FIRST_LOAD_REPORT"; cat "$directory/report.md"; echo "FIRST_LOAD_REPORT"; } >> "$GITHUB_OUTPUT"
 
+  build-sites:
+    if: github.event_name == 'pull_request'
+    name: e2e (build sites)
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *postgres
+      - *workspace
+      - *wait
+      - *migrate
+      - name: Build Sites
+        run: >-
+          pnpm turbo run build:e2e --filter sites --env-mode=loose
+          --log-order=stream --log-prefix=none
+
+  sites:
+    needs: [build-sites, build-api]
+    uses: ./.github/workflows/e2e-sites.yml
+    secrets: inherit
+
   build-api:
     name: e2e (build api)
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
     steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - *checkout
 
       - name: Restore the API's build cache
         id: api-cache
@@ -141,8 +165,7 @@ jobs:
           path: apps/api/.next-e2e/cache
           fingerprint: ${{ hashFiles('pnpm-lock.yaml', 'apps/api/**/*.ts', 'apps/api/**/*.tsx', '!apps/api/e2e/**/*.test.ts', '!apps/api/e2e/**/*.spec.ts', 'packages/**/*.ts', 'packages/**/*.tsx') }}
 
-      - name: Set up the workspace
-        uses: ./.github/actions/setup-workspace
+      - *workspace
 
       - name: Build the API
         id: build
@@ -205,26 +228,19 @@ jobs:
         shard: ["1/9", "2/9", "3/9", "4/9", "5/9", "6/9", "7/9", "8/9", "9/9"]
 
     steps:
-      - name: Check out code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - *checkout
 
-      - name: Start Postgres
-        uses: ./.github/actions/start-postgres
-        with:
-          database: zoonk_e2e
+      - *postgres
 
       - parallel:
-          - name: Set up the workspace
-            uses: ./.github/actions/setup-workspace
+          - *workspace
           - name: Setup Playwright headless shell
             uses: ./.github/actions/setup-playwright-browser
 
-      - name: Wait for Postgres
-        uses: ./.github/actions/wait-for-postgres
+      - *wait
 
       - parallel:
-          - name: Migrate the database
-            run: pnpm --filter @zoonk/db db:setup:e2e
+          - *migrate
           # The build jobs' apps, from turbo's cache. A separate run, since turbo hashes a run's
           # arguments into every task in it, and a shard's would miss the build job's entry.
           - name: Restore Main and the API
