@@ -15,7 +15,8 @@ type SeenPage = Pick<ReadySituation["page"], "goals" | "opening" | "person" | "t
 
 /** It reads and never writes, so opening `/start` again costs nothing. */
 export type SeenTry =
-  | { kind: "course"; lessons: TriedLesson[]; source: "law" | "library" | "plan"; title: string }
+  | { cardId: string; kind: "course"; lessons: TriedLesson[]; source: "law"; title: string }
+  | { kind: "course"; lessons: TriedLesson[]; source: "library" | "plan"; title: string }
   | { kind: "language"; language: SupportedLocale }
   | { kind: "practice"; page: SeenPage; readyId: string };
 
@@ -48,6 +49,7 @@ export async function seeTried({
 
       return (
         card && {
+          cardId: card.id,
           kind: "course",
           lessons:
             (await listOurLessons({ cardId: card.id, locale })) ??

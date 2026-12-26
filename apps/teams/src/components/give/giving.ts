@@ -4,6 +4,7 @@ import { type give } from "@zoonk/core/teams/giving/give";
 import { type listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { addDays, daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type z } from "zod";
+import { type Ticked, toTicked } from "./asked-groups";
 
 export type Giving = z.input<typeof give.input>;
 export type Thing = Giving["what"];
@@ -44,6 +45,8 @@ export type Draft = {
   /** Which of the people a law names they are. */
   lawGroup?: string;
   showOne: boolean;
+  /** Whom the law asks about, such as who is under 18, where somebody said it here. */
+  ticked: Ticked;
   /** Null: the day we propose, which nobody changed. */
   when: When | null;
   whoeverJoins: boolean;
@@ -93,6 +96,7 @@ export function toGiving(
     everyMonths: draft.everyMonths,
     lawGroup: draft.lawGroup,
     showOne: draft.showOne,
+    ticked: toTicked(draft.ticked),
     to: toTargets(draft, from),
     what: thing,
     // Somebody picked by name isn't a place other people join.

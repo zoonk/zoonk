@@ -63,7 +63,14 @@ export async function readCoverage(
   const [people, inGroups, given, works, { company, earliestOf, laws, records }] =
     await Promise.all([
       db.query.teamsPeople.findMany({
-        columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
+        columns: {
+          awayFrom: true,
+          awayUntil: true,
+          id: true,
+          lawGroups: true,
+          name: true,
+          userId: true,
+        },
         where: WHO_IS_THERE,
       }),
       db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
@@ -172,6 +179,7 @@ export async function readCoverage(
         law: laws.get(trainingId),
         records: theirEarliest.get(record.personId) ?? [],
         round: openOf.get(record.personId)?.assignment,
+        said: personOf.get(record.personId)?.lawGroups ?? [],
       }),
     }));
 

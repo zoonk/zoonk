@@ -24,6 +24,7 @@ import { type z } from "zod";
 import { AddLawButton } from "./add-law";
 import { LawIcon } from "./law-icon";
 import { AskState, LawPicks } from "./law-picks";
+import { useNoCourseLabel } from "./no-course";
 import { useLawOften } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
@@ -54,14 +55,15 @@ export function LawListTitle({ asksRegion, place }: Pick<List, "asksRegion" | "p
   });
 }
 
-/** Whom it's for, and how often. Whether that's this company is the company's to say. */
+/** Whom it's for, how often, and whether we have no course on it. Whether that's this company is the company's to say. */
 function useLawLine(): (law: Law) => string {
   const t = useExtracted();
   const locale = useAppLocale();
   const format = useFormatter();
   const lawOften = useLawOften();
+  const noCourse = useNoCourseLabel();
 
-  return ({ isRead, rounds, startsOn, who }) => {
+  return ({ isRead, rounds, startsOn, taught, who }) => {
     if (!isRead) {
       return t({
         description:
@@ -85,7 +87,9 @@ function useLawLine(): (law: Law) => string {
         },
       });
 
-    return [readWords(who, locale), often, starts].filter(Boolean).join(" · ");
+    return [readWords(who, locale), often, starts, taught !== "here" && noCourse(taught)]
+      .filter(Boolean)
+      .join(" · ");
   };
 }
 

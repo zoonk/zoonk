@@ -109,6 +109,7 @@ export async function addTheirs(
       ? toPersonReader(law, {
           lawGroup: work.lawGroup ?? work.assignment.lawGroup,
           leads: work.lawGroup === null && work.person.groups.some(({ leads }) => leads),
+          said: work.person.lawGroups,
         })
       : { place: toPlace(company) };
   };

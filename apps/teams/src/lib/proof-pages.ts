@@ -132,6 +132,13 @@ export async function getProofPageWords(locale: SupportedLocale) {
         t({ description: "Over the days a training is good until.", message: "Good until" }),
         day(proof.validUntil),
       ],
+      [
+        t({
+          description: "Beside the name of the law a training was for, such as “Labor Law 201-g”.",
+          message: "The law",
+        }),
+        proof.law,
+      ],
       [t("What it shows"), toShown(proof)],
       [
         t({

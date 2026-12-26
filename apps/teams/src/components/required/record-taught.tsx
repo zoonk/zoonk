@@ -1,5 +1,6 @@
 "use client";
 
+import { AskedGroups, type Ticked, toTicked } from "@/components/give/asked-groups";
 import { type LawGroup, PickLawGroups } from "@/components/give/pick-law-group";
 import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
@@ -21,6 +22,7 @@ const MAX_TEACHER = 200;
 /** The most people one save takes. */
 const MAX_ROOM = 200;
 
+type AskedProps = React.ComponentProps<typeof AskedGroups>;
 type AfterProps = React.ComponentProps<typeof AfterRoom>;
 
 function TaughtFields({
@@ -81,23 +83,53 @@ function TaughtFields({
   );
 }
 
+function RecordButton({
+  count,
+  ...button
+}: { count: number } & Pick<
+  React.ComponentProps<typeof EnterButton>,
+  "busy" | "disabled" | "onClick"
+>) {
+  const t = useExtracted();
+
+  return (
+    <BottomBar>
+      <BottomBarActions>
+        <EnterButton {...button}>
+          {t({
+            description: "A button. Records a training that a person taught in a room.",
+            message:
+              "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}",
+            values: { count },
+          })}
+        </EnterButton>
+      </BottomBarActions>
+    </BottomBar>
+  );
+}
+
 export function RecordTaught({
+  asked,
   back,
   company,
   groups,
   lawGroups,
   people,
+  saidGroups,
   selfId,
   title,
   today,
   trainingId,
 }: {
+  /** What its law asks of them and no list tells, such as who is under 18. */
+  asked: AskedProps["asked"];
   back: string;
   company: string;
   groups: readonly Room[];
   /** The kinds of people its law names. None for a course of the company's own. */
   lawGroups: readonly LawGroup[];
   people: readonly Person[];
+  saidGroups: AskedProps["said"];
   /** Whoever is recording, when somebody else has to record theirs. */
   selfId: string | null;
   title: string;
@@ -111,6 +143,7 @@ export function RecordTaught({
   const [pickedGroups, setPickedGroups] = useState(lawGroups.slice(0, 1).map(({ id }) => id));
   const [added, setAdded] = useState<readonly Person[]>([]);
   const [here, setHere] = useState<ReadonlySet<string>>(new Set());
+  const [ticked, setTicked] = useState<Ticked>({});
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [after, setAfter] = useState<Pick<AfterProps, "began" | "left" | "people"> | null>(null);
   const listed = [...people, ...added];
@@ -137,6 +170,7 @@ export function RecordTaught({
           lawGroups: lawGroups.length > 1 ? pickedGroups : [],
           personIds: [...ids],
           sheet: photo?.url,
+          ticked: toTicked(ticked),
           trainingId,
         },
       });
@@ -210,34 +244,32 @@ export function RecordTaught({
         people={listed}
         selfId={selfId}
       />
+      <AskedGroups
+        asked={asked}
+        company={company}
+        onChange={setTicked}
+        people={there}
+        said={saidGroups}
+        ticked={ticked}
+      />
       <PhotoField company={company} onChange={setPhoto} photo={photo} whose="company">
         {t({
           description: "A button. Takes a photo of the paper that people in a training signed.",
           message: "Photo of the signed sheet",
         })}
       </PhotoField>
-      <BottomBar>
-        <BottomBarActions>
-          <EnterButton
-            busy={pending}
-            disabled={
-              (lawGroups.length > 0 && pickedGroups.length === 0) ||
-              there.length === 0 ||
-              !at.trim() ||
-              !by.trim() ||
-              !day
-            }
-            onClick={record}
-          >
-            {t({
-              description: "A button. Records a training that a person taught in a room.",
-              message:
-                "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}",
-              values: { count: there.length },
-            })}
-          </EnterButton>
-        </BottomBarActions>
-      </BottomBar>
+      <RecordButton
+        busy={pending}
+        count={there.length}
+        disabled={
+          (lawGroups.length > 0 && pickedGroups.length === 0) ||
+          there.length === 0 ||
+          !at.trim() ||
+          !by.trim() ||
+          !day
+        }
+        onClick={record}
+      />
     </>
   );
 }

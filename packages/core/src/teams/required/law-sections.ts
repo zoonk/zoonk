@@ -6,7 +6,7 @@ import { ACTIVITIES, type Activity, type LawCard } from "../../requirements/requ
 import { wordsSchema } from "../../requirements/requirement-schema";
 import { hasLessons } from "../../requirements/requirements";
 import { type Place } from "../../requirements/where";
-import { getWayHere } from "./_utils/way-taught";
+import { getWayHere, wayHereSchema } from "./_utils/way-taught";
 import { roundSchema } from "./often";
 
 export const activitySchema = z.enum(ACTIVITIES);
@@ -18,6 +18,7 @@ const lawSchema = z.object({
   name: wordsSchema,
   rounds: z.array(roundSchema).describe("How often again, one for each of the law's schedules"),
   startsOn: z.iso.date().nullable().describe("The day it starts, while that's ahead"),
+  taught: wayHereSchema.describe("How somebody takes it with us: here, or by a person, or not yet"),
   trainingId: uuidSchema().nullable().describe("Null until it's on the company's list"),
   who: wordsSchema.describe(
     "Whom the law is for. Whether that's this company is the company's to say",
@@ -80,19 +81,18 @@ export function toLawSections(
   return listLawsHere(place, work).map(({ about, cards }) => ({
     about,
     laws: cards.map((card) => {
+      const taught = getWayHere(card, { ours, reader: { place } });
       const inCity = about.kind === "city" ? toCityWho(card, about.place) : undefined;
 
       return {
         cardId: card.id,
         isRead: card.basis !== "maybe",
-        lessons:
-          hasLessons(card) && getWayHere(card, { ours, reader: { place } }) === "here"
-            ? card.lessons.length
-            : null,
+        lessons: hasLessons(card) && taught === "here" ? card.lessons.length : null,
         name: readLawName(card, place, about.kind === "city" ? about.place.city : undefined),
         // A city's part of a state's law has dates of its own, which its page says. What no law asks for has none.
         rounds: inCity || about.kind === "noLaw" ? [] : listRounds(card, place),
         startsOn: findStart(card, today),
+        taught,
         trainingId: idOf.get(card.id) ?? null,
         who: inCity ?? readWhoLine(card, place),
       };

@@ -224,6 +224,11 @@ const groupSchema = z.strictObject({
   leads: z.literal(true).optional(),
   /** Where a text names them, when it isn't everywhere the card is for. */
   places: z.array(placeSchema).min(1).optional(),
+  /**
+   * Finds them by asking, where no list a company has tells who they are, such as people under 18. They're in
+   * the first group too, and the sooner date is theirs.
+   */
+  question: wordsSchema.optional(),
   /** The day the whole duty starts, while that's ahead. */
   since: z.iso.date().optional(),
   /** What brings it back before its time: a new danger, a mistake somebody saw. */

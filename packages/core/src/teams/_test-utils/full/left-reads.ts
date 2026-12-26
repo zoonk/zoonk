@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { eq, matching, tables } from "@zoonk/db";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
+import { findLawCard } from "../../../requirements/requirements";
 import { keepPastList } from "../../proof/keep-past-list";
+import { keepLaw } from "../../work/_utils/kept-law";
 import { get } from "../ask-teams";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
@@ -20,11 +22,15 @@ async function leaveRecords(world: TeamsWorld): Promise<{ personId: string }> {
   const { id: personId } = people.former;
   const record = { doneOn: DONE, personId, personName: "Paula Reyes", source: "here" as const };
 
+  const cardId = "us-health-privacy-texas";
+  const reader = { place: { country: "US", region: "TX" } };
+  const cardHash = await keepLaw(db, { card: foundRow(findLawCard(cardId)), reader, taught: [] });
+
   await db.insert(tables.teamsProofs).values([
     { ...record, code: randomUUID(), keepUntil: FAR, title: "Forklifts" },
     { ...record, code: randomUUID(), fileUrl: sheetOf(organizationId), title: "First aid" },
     // Its law counts from a signature, and nobody told us the day of it.
-    { ...record, cardId: "us-health-privacy-texas", code: randomUUID(), title: "Health data" },
+    { ...record, cardHash, cardId, code: randomUUID(), title: "Health data" },
   ]);
 
   const given = await db

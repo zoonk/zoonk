@@ -10,6 +10,7 @@ import { toLessonWords } from "../lessons/_utils/lesson-words";
 import { findEveryRow } from "../people/_utils/every-row";
 import { proofRecordSchema, toProofRecord } from "../proof/_utils/proof-record";
 import { getCompanyDay } from "../required/_utils/today";
+import { readKeptLaw } from "../work/_utils/kept-law";
 import { drawingSchema, signatureSchema } from "../work/work-facts";
 
 const PROOFS_AT_ONCE = 200;
@@ -115,6 +116,19 @@ export const listSignedWords = defineTeamsRead({
   tool: false,
 });
 
+/** Of each law as it was kept with a proof, by its hash. */
+async function readLawNames(
+  client: Reads<"teamsTexts">,
+  proofs: readonly Pick<TeamsProof, "cardHash">[],
+): Promise<ReadonlyMap<string, string | null>> {
+  const texts = await client.query.teamsTexts.findMany({
+    columns: { hash: true, words: true },
+    where: { hash: { in: [...new Set(proofs.flatMap(({ cardHash }) => cardHash ?? []))] } },
+  });
+
+  return new Map(texts.map(({ hash, words }) => [hash, readKeptLaw(words)?.law?.name ?? null]));
+}
+
 /** Corrected ones and whoever left included, since it all goes when the company does. `personId`: one person's alone. */
 export const listEveryProof = defineTeamsRead({
   input: pageSchema.extend({ personId: uuidSchema().optional() }),
@@ -131,6 +145,8 @@ export const listEveryProof = defineTeamsRead({
         isReplaced: z.boolean(),
         /** As we knew the day it was made: the last day its law may ask for it. */
         keepUntil: z.iso.date().nullable(),
+        /** The law it was for, by the name its own page has there. */
+        law: z.string().nullable(),
         personId: uuidSchema(),
         /** The number `listSignedWords` gives the words they signed. */
         signedText: z.int().positive().nullable(),
@@ -161,6 +177,7 @@ export const listEveryProof = defineTeamsRead({
     });
 
     const proofs = found.slice(0, PROOFS_AT_ONCE);
+    const lawOf = await readLawNames(client, proofs);
 
     return {
       company: name,
@@ -174,6 +191,7 @@ export const listEveryProof = defineTeamsRead({
           drawing: policy?.drawing ?? null,
           isReplaced: proof.correctedBy.length > 0,
           keepUntil: proof.keepUntil && toIsoDay(proof.keepUntil),
+          law: lawOf.get(proof.cardHash ?? "") ?? null,
           personId: proof.personId,
           signedText: numbers.get(policy?.textHash ?? "") ?? null,
           title: proof.title,

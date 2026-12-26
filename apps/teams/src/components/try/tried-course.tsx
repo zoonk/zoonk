@@ -11,6 +11,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { BookOpenIcon, PenLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { WhoseLaw } from "./whose-law";
 
 type Course = Extract<SeenTry, { kind: "course" }>;
 
@@ -77,6 +78,7 @@ export function TriedCourse({ need, ...course }: Course & { need: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {course.source === "law" && <WhoseLaw cardId={course.cardId} />}
       {unwritten && <p className="text-reading leading-relaxed text-balance">{unwritten}</p>}
       {course.lessons.length > 0 && (
         <ListGroup as="ol">

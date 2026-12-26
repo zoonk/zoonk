@@ -1,15 +1,17 @@
-import { db } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type LawCard } from "../../requirements/requirement-contract";
+import { listTaught } from "../../requirements/taught";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
+import { nameLaw } from "../work/_utils/kept-law";
 import { leastSeconds } from "../work/_utils/list-needs";
 import { type OpenWork, findLastDay, readOpenWorks } from "../work/_utils/open-works";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { readCompanyPart } from "./company-part";
+import { findLaw } from "./law-reader";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -24,16 +26,16 @@ const sheetSchema = z.object({
   name: z.string(),
   number: z.string().nullable(),
   passed: z.boolean(),
+  /** What it says they were taught: only what the law asks of them there. */
+  taught: z.array(z.record(z.string(), z.string())),
   workId: uuidSchema(),
 });
-
-function listTopicIds(card: LawCard | null): string[] {
-  return (card?.asks ?? []).flatMap(({ by, id }) => (by === "company" ? [] : [id]));
-}
 
 function toSheet(open: OpenWork) {
   const { card, company, isFirstTime, reader, today, work } = open;
   const least = leastSeconds({ card, isFirstTime, reader });
+
+  const how = { class: work.taughtOn !== null, lessons: open.parts.length > 0 };
 
   return {
     at: work.taughtAt ?? company.city,
@@ -44,6 +46,7 @@ function toSheet(open: OpenWork) {
     name: work.person.name,
     number: work.person.number,
     passed: work.result === "passed",
+    taught: card ? listTaught(card, { how, reader }).map(({ words }) => words) : [],
     workId: work.id,
   };
 }
@@ -57,19 +60,20 @@ export const readSheets = defineTeamsRead({
   name: "readSheets",
   needs: "leads",
   output: z.object({
-    cardId: z.string().nullable(),
     company: z.string(),
+    /** By the name its own page has there. */
+    law: z.string().nullable(),
     sheets: z.array(sheetSchema),
     technicalLead: z.object({ name: z.string(), qualification: z.string() }).nullable(),
     title: z.string(),
-    topicIds: z.array(z.string()),
   }),
   reach: "people",
   run: async ({ actor, db: client, now }, { trainingId }) => {
     const { organizationId } = actor;
 
-    const [organization, training, left] = await Promise.all([
+    const [organization, company, training, left] = await Promise.all([
       client.organization.read(),
+      client.query.teamsCompanies.findFirst().then(foundRow),
       client.query.teamsTrainings.findFirst({ where: { id: trainingId } }),
       readWhatsLeft(client, { now, organizationId, trainings: { id: trainingId } }),
     ]);
@@ -83,17 +87,16 @@ export const readSheets = defineTeamsRead({
       .slice(0, MOST);
 
     const works = await readOpenWorks(systemDb(db, organizationId), { now, tx: db, workIds });
-    const [first] = works;
+    const law = findLaw(company, training);
 
     return {
-      cardId: training.cardId,
       company: organization.name,
+      law: law && (nameLaw(law.card, law.reader)?.name ?? null),
       sheets: works
         .map((work) => toSheet(work))
         .toSorted((one, two) => one.name.localeCompare(two.name)),
       technicalLead: readCompanyPart(training).technicalLead ?? null,
       title: training.title,
-      topicIds: listTopicIds(first?.card ?? null),
     };
   },
   tool: false,

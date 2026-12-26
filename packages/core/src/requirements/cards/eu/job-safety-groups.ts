@@ -229,6 +229,15 @@ export const GERMANY_UNDER_18: LawGroup = {
   id: "germany-under-18",
   lasts: [silent(GERMANY_YOUNG_PEOPLE)],
   places: GERMANY.places,
+  question: {
+    de: "Ist jemand unter 18?",
+    en: "Is anybody under 18?",
+    es: "¿Hay alguien menor de 18?",
+    fr: "Quelqu’un a moins de 18 ans ?",
+    it: "Qualcuno ha meno di 18 anni?",
+    pl: "Czy ktoś ma mniej niż 18 lat?",
+    pt: "Alguém tem menos de 18 anos?",
+  },
   starts: [
     {
       from: [
