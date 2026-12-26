@@ -109,6 +109,11 @@ async function ask(
     addOne(REFUSED[status]);
   }
 
+  // Looking for room opens the month, also when there's none.
+  if (payer && status !== "tooMany") {
+    plan.openNow();
+  }
+
   if (!payer || !holdId) {
     return null;
   }
@@ -127,8 +132,6 @@ async function ask(
   };
 
   life.works.set(name, work);
-  // Setting money aside for it opens the month.
-  plan.openNow();
   return work;
 }
 
