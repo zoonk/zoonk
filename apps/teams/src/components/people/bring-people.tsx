@@ -71,7 +71,11 @@ export function BringPeople({ company, isNew }: { company: MyCompany; isNew: boo
         label={t("Or paste their names")}
         onSend={send}
         pending={pending}
-        placeholder={"Nina Park, nina@company.com\nLeo Martins, leo@company.com"}
+        placeholder={t({
+          description:
+            "The empty field's example of a list of people, one on each line: a name, an email and a team. Use names and an address people write in this language, and keep the two lines.",
+          message: "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com",
+        })}
       />
       <LinkRow address={address} className="max-lg:hidden" />
       <PickList onSend={send} reading={pending} />

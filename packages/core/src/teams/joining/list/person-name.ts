@@ -1,5 +1,6 @@
 import { NO_SPACE_SCRIPT } from "@zoonk/utils/string";
 import { normalizeHeader } from "./column-words";
+import { isAlmostWord } from "./near-teams";
 
 const HANGUL = /\p{Script=Hangul}/u;
 /** 김민수 is a family's name and a person's own. 佐々木 can be a family's alone. */
@@ -24,5 +25,20 @@ export function isWholeName(name: string): boolean {
   return (
     words.includes(" ") ||
     (isUnspaced(words) && words.length >= (HANGUL.test(words) ? WHOLE_KOREAN : WHOLE_JAPANESE))
+  );
+}
+
+/** Tom Beker and Tom Becker: one first name, and a slip in the rest. */
+export function isAlmostName(a: string, b: string): boolean {
+  const [[first, ...rest], [other, ...more]] = [
+    normalizeName(a).split(" "),
+    normalizeName(b).split(" "),
+  ];
+
+  return (
+    first === other &&
+    rest.length > 0 &&
+    rest.length === more.length &&
+    rest.every((word, index) => isAlmostWord(word, more[index] ?? ""))
   );
 }

@@ -32,7 +32,11 @@ export function BringPast({ company }: { company: string }) {
         label={t({ description: "Over a field to paste a list into.", message: "Paste your list" })}
         onSend={send}
         pending={pending}
-        placeholder={"Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"}
+        placeholder={t({
+          description:
+            "The empty field's example of a list of past training, one on each line: a name, a course and a day. Use names and a date people write in this language, and keep the two lines.",
+          message: "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04",
+        })}
       />
       <PickList onSend={send} reading={pending} />
     </>

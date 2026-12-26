@@ -23,11 +23,12 @@ export const startPeopleList = defineTeamsChange({
   output: startedListOutput,
   reach: "people",
   run: async ({ db }, { fileName, rows }) => {
-    const matched = matchColumns(rows);
+    const [{ country }, teams] = await Promise.all([
+      db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
+      db.query.teamsGroups.findMany({ columns: { name: true } }),
+    ]);
 
-    const { country } = foundRow(
-      await db.query.teamsCompanies.findFirst({ columns: { country: true } }),
-    );
+    const matched = matchColumns(rows, { teams: teams.map(({ name }) => name) });
 
     const listed = matched ? readPeople(matched, { country }) : [];
 

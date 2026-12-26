@@ -279,9 +279,13 @@ export function PeopleFound({
         })}
       />
       <ListNotes
+        mistyped={list.mistyped}
         newTeams={newTeams.filter((team) => toTeam(team) === team)}
         same={same}
-        withoutEmail={coming.flatMap(({ email, name }) => (email ? [] : [name]))}
+        unread={list.unread}
+        withoutEmail={coming.flatMap(({ email, name }) =>
+          email || list.mistyped.some((slip) => slip.name === name) ? [] : [name],
+        )}
       />
       <Missing
         left={left}

@@ -41,7 +41,7 @@ function isWithin(a: string, b: string, most: number): boolean {
   );
 }
 
-function isAlmostWord(a: string, b: string): boolean {
+export function isAlmostWord(a: string, b: string): boolean {
   const length = Math.min(a.length, b.length);
 
   // A number is never a slip: Shop 114 isn't Shop 115.

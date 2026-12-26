@@ -118,7 +118,10 @@ export function WorkEmail({
           id={id}
           inputMode="email"
           onChange={(event) => setTyped(event.target.value)}
-          placeholder="you@company.com"
+          placeholder={t({
+            description: "The empty field's example of somebody's email at work.",
+            message: "you@company.com",
+          })}
           spellCheck={false}
           value={typed}
         />

@@ -1,5 +1,6 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { type TeamsWorld } from "../teams-world";
+import { startTypedList } from "./fill-people";
 import { fillTopics } from "./fill-topics";
 import { type FullRead } from "./full-read";
 
@@ -60,6 +61,7 @@ const inOwnWorld = (read: Omit<FullRead, "isOwnWorld">): FullRead => ({
 });
 
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
+  readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
   seeProgress: [
     inOwnWorld({ input: finishTogether }),

@@ -4,8 +4,8 @@ import { type KnownPerson, planList } from "./plan-list";
 import { readPeople } from "./read-people";
 import { readFileRows, readPastedRows } from "./read-rows";
 
-async function readList(text: string, country = "US") {
-  const matched = matchColumns(await readPastedRows(text));
+async function readList(text: string, country = "US", teams: readonly string[] = []) {
+  const matched = matchColumns(await readPastedRows(text), { teams });
   return matched ? readPeople(matched, { country }) : [];
 }
 
@@ -63,11 +63,13 @@ describe("reading a list of people", () => {
       firstDay: "2026-03-02",
       language: null,
       lead: "Leo Martins",
+      mistyped: null,
       name: "Nina Park",
       number: null,
       place: null,
       row: 0,
       team: "Support",
+      unread: null,
     });
 
     expect(people[1]).toMatchObject({ email: null, firstDay: "2026-12-28", name: "Daniel Cho" });
@@ -154,6 +156,41 @@ describe("reading a list of people", () => {
     );
 
     expect(JSON.stringify(people)).not.toMatch(/Senior|123/u);
+
+    expect(planList({ known: [], listed: people }).unread).toStrictEqual({
+      hasColumns: true,
+      words: [],
+    });
+  });
+
+  it("puts one line's team in the team, and says what it couldn't place", async () => {
+    const line = "Bea Morgan, bea2@finch.example, Shops";
+
+    await expect(readList(line, "US", ["Shops"])).resolves.toMatchObject([
+      { email: "bea2@finch.example", name: "Bea Morgan", team: "Shops", unread: null },
+    ]);
+
+    const listed = await readList(line);
+
+    expect(listed).toMatchObject([{ name: "Bea Morgan", team: null, unread: "Shops" }]);
+
+    expect(planList({ known: [], listed }).unread).toStrictEqual({
+      hasColumns: false,
+      words: ["Shops"],
+    });
+  });
+
+  it.each([
+    ["Name,Email\nPaul Novak,paul@finch\nRaj Patel,", "paul@finch"],
+    ["Name,Email\nPaul Novak,paul.finch.example\nRaj Patel,none", "paul.finch.example"],
+    ["Paul Novak, paul@finch", "paul@finch"],
+    ["Paul Novak paul@finch,example", "paul@finch"],
+    ["Raj Patel\nPaul Novak <paul@finch>", "paul@finch"],
+  ])("says an email is mistyped, and not that there's none: %s", async (text, email) => {
+    const plan = planList({ known: [], listed: await readList(text) });
+
+    expect(plan.mistyped).toStrictEqual([{ email, name: "Paul Novak" }]);
+    expect(plan.added.every((person) => person.email === null)).toBe(true);
   });
 
   it("finds nobody in a file about something else", async () => {
@@ -298,6 +335,24 @@ describe("what a list would do", () => {
     await expect(askedOf(names.slice(0, 3), false)).resolves.toStrictEqual(["Dev Rao", "Eli Fox"]);
   });
 
+  it("asks about a slip in a last name of somebody who's there, and about nobody else", async () => {
+    const listed = await readList("Tom Beker\nMaria Silva\nBo Li\nAna Souza");
+
+    const plan = planList({
+      known: [
+        known({ email: "tom@a.example", id: "tom", name: "Tom Becker" }),
+        known({ id: "mario", name: "Mario Silva" }),
+        known({ id: "bo", name: "Bo Lu" }),
+        known({ id: "ana", name: "Ana Rocha" }),
+      ],
+      listed,
+    });
+
+    expect(plan.doubts).toMatchObject([
+      { first: { name: "Tom Becker" }, knownId: "tom", second: { name: "Tom Beker" } },
+    ]);
+  });
+
   it("shows only what changes the second time", async () => {
     const listed = await readList(FINCH);
 
@@ -393,11 +448,13 @@ describe("what a list would do", () => {
         firstDay: null,
         language: null,
         lead: null,
+        mistyped: null,
         name,
         number: null,
         place: null,
         row,
         team: null,
+        unread: null,
       })),
     });
 

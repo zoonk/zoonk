@@ -8,15 +8,23 @@ export type ListedPerson = {
   firstDay: string | null;
   language: SupportedLocale | null;
   lead: string | null;
+  /** What stood for an email and isn't one. */
+  mistyped: string | null;
   name: string;
   number: string | null;
   place: string | null;
   row: number;
   team: string | null;
+  /**
+   * What stood beside them that we couldn't place, from a line or two somebody typed. Empty for a longer list: a column
+   * nobody asked for, such as pay, is never kept.
+   */
+  unread: string | null;
 };
 
 const MAX_FIELD = 80;
 const TOTALS = /^(?:total|totals|summe|gesamt|totale|razem|toplam|合計|합계)\s*:?$/iu;
+const TYPED_LINES = 2;
 const LAST_DAY = 31;
 const COUNTRIES_MONTH_FIRST: ReadonlySet<string> = new Set(["US", "PH", "PR"]);
 const MONTHS = 12;
@@ -109,6 +117,13 @@ function toNameCase(name: string): string {
     : name;
 }
 
+const HAS_DOT = /\p{L}\.\p{L}/u;
+
+/** "none" in a column of emails is nobody's, and "paul.finch.example" is one with a slip. */
+function readMistyped(cell: string | null): string | null {
+  return cell && !isEmail(cell) && (cell.includes("@") || HAS_DOT.test(cell)) ? cell : null;
+}
+
 /** A list that writes "Park, Nina" does it on nearly every line. */
 function isFamilyFirst(names: readonly (string | null)[]): boolean {
   const filled = names.filter((name) => name !== null);
@@ -131,7 +146,7 @@ function nameFromEmail(email: string): string {
 }
 
 export function readPeople(
-  { columns, people }: MatchedColumns,
+  { columns, people, unread = [] }: Omit<MatchedColumns, "unread"> & { unread?: readonly number[] },
   { country }: { country: string },
 ): ListedPerson[] {
   const cell = (row: readonly string[], column: Column) => {
@@ -143,6 +158,18 @@ export function readPeople(
     people.map((row) => cell(row, "firstDay")),
     country,
   );
+
+  const readUnread = (row: readonly string[]): string | null => {
+    const word = unread
+      .map((column) => clean(row[column]))
+      .find((text) => text !== null && /\p{L}/u.test(text));
+
+    if (!word) {
+      return null;
+    }
+
+    return people.length > TYPED_LINES ? "" : word;
+  };
 
   const familyFirst = isFamilyFirst(people.map((row) => cell(row, "name")));
 
@@ -164,11 +191,13 @@ export function readPeople(
         firstDay: readDate(cell(row, "firstDay"), order),
         language: readLanguage(cell(row, "language")),
         lead: cell(row, "lead"),
+        mistyped: email ? null : (readMistyped(cell(row, "email")) ?? written.mistyped),
         name: toNameCase(name),
         number: cell(row, "number"),
         place: cell(row, "place"),
         row: index,
         team: cell(row, "team"),
+        unread: readUnread(row),
       },
     ];
   });

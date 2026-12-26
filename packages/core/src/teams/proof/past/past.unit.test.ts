@@ -108,6 +108,7 @@ describe(planPast, () => {
       line("Marcus Lee"),
       line("Marcus Lee", { number: "8" }),
       line("Paula Reyes"),
+      line("Grace Osey"),
       line("Grace Osei", { doneOn: null }),
     ];
 
@@ -117,6 +118,7 @@ describe(planPast, () => {
 
     expect(plan.doubts).toStrictEqual([
       { id: "dan cho:dan", listed: "Dan Cho", person: { id: "dan", name: "Daniel Cho" } },
+      { id: "grace osey:grace", listed: "Grace Osey", person: { id: "grace", name: "Grace Osei" } },
     ]);
 
     expect(plan).toMatchObject({
@@ -130,7 +132,7 @@ describe(planPast, () => {
     ]);
 
     const settled = planPast({
-      answers: { "dan cho:dan": true },
+      answers: { "dan cho:dan": true, "grace osey:grace": false },
       lines,
       people: PEOPLE,
       places: PLACES,

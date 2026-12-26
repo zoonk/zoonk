@@ -1,6 +1,11 @@
 import { toPairs } from "../../../library/sources/title-match";
 import { normalizeHeader } from "../../joining/list/column-words";
-import { isUnspaced, isWholeName, normalizeName } from "../../joining/list/person-name";
+import {
+  isAlmostName,
+  isUnspaced,
+  isWholeName,
+  normalizeName,
+} from "../../joining/list/person-name";
 import { type PastLine } from "./read-past";
 
 export type PastPerson = { email: string | null; id: string; name: string; number: string | null };
@@ -83,13 +88,26 @@ function getLastName(name: string): string {
   return normalizeName(name).split(" ").at(-1) ?? "";
 }
 
+function getFirstName(name: string): string {
+  return normalizeName(name).split(" ")[0] ?? "";
+}
+
 /**
  * The same email or number is the same person, and so is a whole name only one of them has. `namesakes` are the
- * people with the line's last name: nobody else's name is compared, or a big company's list would never end.
+ * people with the line's last name, and `sameFirst` with its first one, for a slip in the last: nobody else's name is
+ * compared, or a big company's list would never end.
  */
 function match(
   line: PastLine,
-  { namesakes, people }: { namesakes: readonly PastPerson[]; people: readonly PastPerson[] },
+  {
+    namesakes,
+    people,
+    sameFirst,
+  }: {
+    namesakes: readonly PastPerson[];
+    people: readonly PastPerson[];
+    sameFirst: readonly PastPerson[];
+  },
 ): Match {
   const byId = people.find(
     ({ email, number }) =>
@@ -113,7 +131,10 @@ function match(
     return other === name || isShortOf(name, other);
   });
 
-  return near.length === 1 && near[0] ? { doubt: near[0] } : {};
+  const alike =
+    near.length > 0 ? near : sameFirst.filter((person) => isAlmostName(line.name, person.name));
+
+  return alike.length === 1 && alike[0] ? { doubt: alike[0] } : {};
 }
 
 function toDoubtId(line: PastLine, person: PastPerson): string {
@@ -137,10 +158,15 @@ export function planPast({
 }): PastPlan {
   const dated = lines.filter(({ doneOn }) => doneOn !== null);
   const byLastName = Map.groupBy(people, ({ name }) => getLastName(name));
+  const byFirstName = Map.groupBy(people, ({ name }) => getFirstName(name));
 
   const matches = dated.map((line) => ({
     line,
-    ...match(line, { namesakes: byLastName.get(getLastName(line.name)) ?? [], people }),
+    ...match(line, {
+      namesakes: byLastName.get(getLastName(line.name)) ?? [],
+      people,
+      sameFirst: byFirstName.get(getFirstName(line.name)) ?? [],
+    }),
   }));
 
   const doubts = new Map(

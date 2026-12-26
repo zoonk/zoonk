@@ -22,8 +22,11 @@ const factsShape = {
 
 export const listedSchema: z.ZodType<ListedPerson> = z.object({
   ...factsShape,
+  // A list somebody sent before we kept these is still theirs to add.
+  mistyped: z.string().nullable().default(null),
   row: z.int(),
   team: z.string().nullable(),
+  unread: z.string().nullable().default(null),
 });
 
 const plannedSchema: z.ZodType<PlannedPerson> = z.object({
@@ -134,9 +137,11 @@ export const planSchema = z.object({
   id: uuidSchema(),
   isFirst: z.boolean(),
   missing: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+  mistyped: z.array(z.object({ email: z.string(), name: z.string() })),
   newTeams: z.array(z.string()),
   same: z.int().nonnegative(),
   teamDoubts: z.array(
     z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),
   ),
+  unread: z.object({ hasColumns: z.boolean(), words: z.array(z.string()) }),
 });
