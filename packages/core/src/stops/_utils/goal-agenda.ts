@@ -18,7 +18,7 @@ import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./curre
 import { type DailyReview } from "./daily-review";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
-import { loadReviewStop } from "./review-stop";
+import { loadDayReview, placeReview } from "./review-stop";
 import { loadMistakesStop } from "./stage-mistakes";
 import {
   toCloserStopView,
@@ -145,22 +145,17 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
     return { current, datedMock, mistakes: shown, status: "preparing" };
   }
 
-  const [stops, datedMock, shown] = await Promise.all([
+  const [stops, datedMock, shown, dayReview] = await Promise.all([
     current.kind === "longTask"
       ? toLongTaskStopView({ ...context, longTask: current.longTask }).then((stop) => [stop])
       : toPathStops({ ...context, ...current }),
     dated,
     mistakes,
+    loadDayReview({ ...context, longTask: current.kind === "longTask" }),
   ]);
 
   const nextIndex = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
-
-  const review = await loadReviewStop({
-    ...context,
-    longTask: current.kind === "longTask",
-    nextIndex,
-    stops,
-  });
+  const review = dayReview && placeReview({ nextIndex, review: dayReview, stops });
 
   return {
     block: { stops },

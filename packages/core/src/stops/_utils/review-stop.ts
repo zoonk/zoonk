@@ -35,55 +35,53 @@ async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) 
 
 type ReviewStop = NonNullable<Extract<GoalNext, { status: "study" }>["review"]>;
 
-function toReviewStop({
-  afterKey,
-  ...fields
-}: Parameters<typeof toReviewFields>[0] & { afterKey: string | null }): ReviewStop {
-  return { ...toReviewFields(fields), afterKey };
-}
+/** The day's Review before it takes its place: `due` is one nobody started. */
+type DayReview = Pick<Parameters<typeof toReviewFields>[0], "block" | "key" | "questions"> & {
+  lessonDone: boolean;
+  status: "active" | "done" | "due";
+};
 
-function reviewPosition({
-  lessonDone,
+/** Puts the day's Review among the block's stops. One that's due waits for the day's first lesson. */
+export function placeReview({
   nextIndex,
+  review: { lessonDone, status, ...fields },
   stops,
 }: {
-  lessonDone: boolean;
   nextIndex: number;
+  review: DayReview;
   stops: readonly GoalStop[];
-}) {
+}): ReviewStop {
   const next = stops[nextIndex];
   const before = nextIndex === -1 ? stops.at(-1) : stops[nextIndex - 1];
   // A lesson held by a limit can't start today, so nothing waits for it.
   const waitsForLesson = !lessonDone && next?.kind === "lesson" && !next.hold;
-  const afterKey = (waitsForLesson ? next : before)?.key ?? null;
+  const due = waitsForLesson ? "later" : "todo";
 
-  return { afterKey, waitsForLesson };
+  return {
+    ...toReviewFields({ ...fields, status: status === "due" ? due : status }),
+    afterKey: (waitsForLesson ? next : before)?.key ?? null,
+  };
 }
 
 /**
  * The goal's one Review of its local day. Before it's claimed it's worked out from what's due; once
  * started it reads from its block for the rest of the day, and a skipped one is gone.
  */
-export async function loadReviewStop({
+export async function loadDayReview({
   client,
   facts,
   goal,
   longTask,
-  nextIndex,
   readReview,
   readReviewClaims,
   readReviewPlan,
   readBlueprint,
-  stops,
 }: Omit<NextContext, "now"> & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
   longTask: boolean;
-  nextIndex: number;
-  stops: readonly GoalStop[];
-}): Promise<ReviewStop | null> {
+}): Promise<DayReview | null> {
   const { lessonDone, record, studied } = await loadReviewDay({ client, facts, goal });
   const key = getReviewKey(toIsoDate(facts.today));
-  const { afterKey, waitsForLesson } = reviewPosition({ lessonDone, nextIndex, stops });
 
   if (record?.reviewClaimedAt) {
     const blocks = await client.query.studySessionBlocks.findMany({
@@ -109,9 +107,7 @@ export async function loadReviewStop({
     const status = block.status === "completed" ? "done" : "active";
 
     // Only a Review that's under way stays beside a long task, so the learner can go on with it.
-    return longTask && status === "done"
-      ? null
-      : toReviewStop({ afterKey, block, key, questions, status });
+    return longTask && status === "done" ? null : { block, key, lessonDone, questions, status };
   }
 
   // The Review follows the day's first finished lesson: a long task has no lesson to follow, and a
@@ -120,8 +116,6 @@ export async function loadReviewStop({
   if (longTask || !studied || isReviewOff({ settings: facts.settings, today: facts.today })) {
     return null;
   }
-
-  const status = waitsForLesson ? "later" : "todo";
 
   const review = await (readReview?.() ??
     buildDailyReview({
@@ -132,7 +126,5 @@ export async function loadReviewStop({
       readPlan: readReviewPlan,
     }));
 
-  return (
-    review && toReviewStop({ afterKey, block: null, key, questions: review.questions, status })
-  );
+  return review && { block: null, key, lessonDone, questions: review.questions, status: "due" };
 }
