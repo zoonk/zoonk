@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { listUnquotedAmounts, listUnquotedDigits } from "./_test-utils/quoted-numbers";
 import { listGroups } from "./clocks";
+import { listLawViews } from "./law-views";
 import { LEGAL_PROMISES } from "./legal-promises";
 import { type LawCard, type LawCondition } from "./requirement-contract";
 import { conditionSchema, lawWithoutCourseSchema, requirementSchema } from "./requirement-schema";
@@ -233,6 +234,20 @@ describe("requirement cards", () => {
     );
 
     expect(empty).toStrictEqual([]);
+  });
+
+  it.each(lawCards)("$id asks nothing in a place whose own law isn’t behind it", (card) => {
+    const borrowed = listLawViews(card).flatMap(({ askIds, places, rules }) => {
+      const isElsewhere = ({ from }: { from: readonly { text: string }[] }) =>
+        !from.some(({ text }) => rules.texts.includes(text));
+
+      const asks = card.asks.filter((ask) => askIds.includes(ask.id) && isElsewhere(ask));
+      const here = new Set(rules.groups.map(({ id }) => id));
+      const groups = card.groups.filter((group) => here.has(group.id) && isElsewhere(group));
+      return [...asks, ...groups].map(({ id }) => ({ id, places }));
+    });
+
+    expect(borrowed).toStrictEqual([]);
   });
 
   it.each(lawCards)("$id counts from an event only in the law’s own words", ({ groups, proof }) => {
