@@ -3,6 +3,7 @@ import { type TeamsPerson, type TransactionClient, eq, tables } from "@zoonk/db"
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveRole } from "../../people/_utils/give-role";
+import { NAMED_NOWHERE } from "../../people/_utils/named-nowhere";
 import { readToday } from "../../people/_utils/read-today";
 import { type OpenedStay, endStay, openStay } from "../../people/stays";
 import { giveBack, readHeld } from "../../people/what-they-held";
@@ -47,7 +48,13 @@ async function joinTeams(db: SystemDb, { gone, kept, now }: Entries): Promise<vo
 /** The name and the invitation are the ones the company sent, and what the entry that stays lacks comes from the other. */
 async function joinFacts(
   db: SystemDb,
-  { gone, invited, kept, userId }: Entries & { invited: TeamsPerson; userId: string },
+  {
+    firstDay,
+    gone,
+    invited,
+    kept,
+    userId,
+  }: Entries & { firstDay: Date | null; invited: TeamsPerson; userId: string },
 ): Promise<void> {
   await db
     .update(tables.teamsPeople)
@@ -63,7 +70,7 @@ async function joinFacts(
       awayFrom: away.awayFrom,
       awayUntil: away.awayUntil,
       email: kept.email ?? gone.email,
-      firstDay: kept.firstDay ?? gone.firstDay,
+      firstDay,
       importId: kept.importId ?? gone.importId,
       inviteDigest: invited.inviteDigest,
       inviteEndsAt: invited.inviteEndsAt,
@@ -86,7 +93,7 @@ async function removeEmpty(db: SystemDb, personId: string): Promise<void> {
   if (proofs === 0) {
     await db
       .delete(tables.teamsPeople)
-      .where(matching.teamsPeople({ id: personId, stays: false, works: false }));
+      .where(matching.teamsPeople({ ...NAMED_NOWHERE, id: personId, stays: false, works: false }));
   }
 }
 
@@ -131,7 +138,12 @@ export async function joinEntries(
   await endStay(tx, { now, organizationId, personId: gone.id });
   const theirs = await held.finish();
 
-  await joinFacts(db, { ...entries, invited, userId });
+  const { today } = await readToday(db, now);
+  // Whoever is in already stays in, whatever first day the other entry still waits for.
+  const isAhead = wasIn > 0 && kept.firstDay !== null && kept.firstDay > today;
+  const firstDay = isAhead ? gone.firstDay : (kept.firstDay ?? gone.firstDay);
+
+  await joinFacts(db, { ...entries, firstDay, invited, userId });
   await joinTeams(db, entries);
 
   const role = ROLES.indexOf(gone.role) > ROLES.indexOf(kept.role) ? gone.role : kept.role;

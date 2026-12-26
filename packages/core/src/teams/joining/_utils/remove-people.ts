@@ -3,6 +3,7 @@ import { type TransactionClient, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
+import { NAMED_NOWHERE } from "../../people/_utils/named-nowhere";
 import { endStays } from "../../people/stays";
 import { type Month, findFreeDay, findMonthNow } from "./find-month-now";
 import { leaveTeams } from "./leave-teams";
@@ -85,7 +86,11 @@ export async function removePeople(
   await db
     .delete(tables.teamsPeople)
     .where(
-      matching.teamsPeople({ id: { in: personIds }, ...(isOwed && { NOT: { stays: true } }) }),
+      matching.teamsPeople({
+        ...NAMED_NOWHERE,
+        id: { in: personIds },
+        ...(isOwed && { NOT: { stays: true } }),
+      }),
     );
 
   return {

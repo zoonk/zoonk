@@ -10,6 +10,18 @@ const failPlan = (name: string): Step[] => [
   { isMade: false, isTwice: false, late: null, names: [name], what: "it's there or it fails" },
 ];
 
+type Brought = Extract<Step, { what: "bring a list" }>["people"][number];
+
+const bringTwo = (...people: [Brought, Brought]): Step => ({
+  by: "Ada",
+  isLate: false,
+  left: [],
+  list: "L1",
+  moved: [],
+  people,
+  what: "bring a list",
+});
+
 /** What it found once it had other currencies, clocks that change, calls that come late and two entries joined by hand. */
 export const WRONG_SINCE: { name: string; script: Script }[] = [
   {
@@ -56,9 +68,9 @@ export const WRONG_SINCE: { name: string; script: Script }[] = [
       steps: [
         agreeFor(100),
         { days: 0, jobs: "on time", minute: 840, what: "wait" },
-        ...["m1", "m2", "m3"].flatMap((name) => failPlan(name)),
+        ...["m1", "m2", "m3", "m4"].flatMap((name) => failPlan(name)),
         { days: 1, jobs: "on time", minute: 245, what: "wait" },
-        ...failPlan("m4"),
+        ...failPlan("m5"),
       ],
       timeZone: "Pacific/Kiritimati",
     },
@@ -89,6 +101,41 @@ export const WRONG_SINCE: { name: string; script: Script }[] = [
         { by: "Ada", listed: "Cy Qca", what: "say two are one", who: "Gil Qaa" },
       ],
       timeZone: "Europe/Berlin",
+    },
+  },
+  {
+    name: "somebody who made a link before their account was gone, joined with who they are now",
+    script: {
+      since: "2027-10-23",
+      steps: [
+        bringTwo(
+          { email: true, first: null, name: "Hal Qaa" },
+          { email: true, first: 3, name: "Cy Qba" },
+        ),
+        { by: "Ada", name: "Cy Qba", typed: "Gil Qea", what: "join by a link" },
+        { how: "works", name: "Ada", what: "delete an account" },
+        { name: "Hal Qaa", typed: "Di Qha", what: "join by their email" },
+        { by: "Hal Qaa", what: "bring back", who: "Ada" },
+        { by: "Hal Qaa", listed: "Ada", what: "say two are one", who: "Cy Qba" },
+      ],
+      timeZone: "Pacific/Honolulu",
+    },
+  },
+  {
+    name: "somebody who's in, joined with an entry whose first day is ahead",
+    script: {
+      since: "2027-02-02",
+      steps: [
+        bringTwo(
+          { email: true, first: 20, name: "Fay Qaa" },
+          { email: false, first: 3, name: "Gil Qba" },
+        ),
+        { days: 16, jobs: "on time", minute: 1425, what: "wait" },
+        { name: "Fay Qaa", what: "accept an invitation" },
+        { isHeard: true, what: "add a card" },
+        { by: "Ada", listed: "Gil Qba", what: "say two are one", who: "Fay Qaa" },
+      ],
+      timeZone: "America/New_York",
     },
   },
 ];

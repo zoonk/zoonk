@@ -34,7 +34,11 @@ vi.mock("../../staff/staff-write-approval", () => ({
 
 /** So many lives that each thing that can happen does in one of them. */
 const ENOUGH = 120;
+/** After every seed of the three parts. */
+const MORE = 1000;
 const KINDS = [...toKinds(MAKERS), ...MOMENTS];
+
+const listMissing = () => KINDS.filter((what) => !happened.has(what));
 
 describe("a company at random", () => {
   // First, so there are lives to count.
@@ -48,14 +52,24 @@ describe("a company at random", () => {
     LIFE_MS,
   );
 
-  // A wide run is in small lots, so it only says how often.
-  it.runIf(listSeeds(1).length >= ENOUGH)("has something come of every kind of step", () => {
-    const often = Object.fromEntries(KINDS.map((what) => [what, happened.get(what) ?? 0]));
+  it.runIf(listSeeds(1).length >= ENOUGH)(
+    "has something come of every kind of step",
+    async () => {
+      if (process.env.LIVES) {
+        // A wide run only says how often.
+        const often = Object.fromEntries(KINDS.map((what) => [what, happened.get(what) ?? 0]));
+        process.stdout.write(`${JSON.stringify(often)}\n`);
+        return;
+      }
 
-    if (process.env.LIVES) {
-      process.stdout.write(`${JSON.stringify(often)}\n`);
-    }
+      // What's rare may come of none so far, so it lives some more.
+      for (let seed = MORE; listMissing().length > 0 && seed < MORE + ENOUGH; seed += 1) {
+        // oxlint-disable-next-line no-await-in-loop -- One after another, as the others.
+        await expectSeed(seed, outside);
+      }
 
-    expect(KINDS.filter((what) => !process.env.LIVES && often[what] === 0)).toStrictEqual([]);
-  });
+      expect(listMissing()).toStrictEqual([]);
+    },
+    2 * LIFE_MS,
+  );
 });

@@ -271,7 +271,9 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
 
     const asked = { about: random.pick(ABOUT), kind: random.pick(KINDS_OF_WORK) };
 
-    const { about, kind } = failed ? random.pick([failed, failed, asked]) : asked;
+    const { about, kind } = failed
+      ? random.pick([failed, failed, failed, failed, failed, asked])
+      : asked;
 
     return {
       about,

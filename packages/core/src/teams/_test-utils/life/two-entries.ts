@@ -43,7 +43,9 @@ export function joinEntries(
   Object.assign(kept, {
     account: mine.account,
     email: kept.email ?? gone.email,
-    first: kept.first ?? gone.first,
+    // Whoever is in already stays in, whatever first day the other entry still waits for.
+    first:
+      wasIn && kept.first !== null && kept.first > today ? gone.first : (kept.first ?? gone.first),
     last: kept.last ?? gone.last,
     list: kept.list ?? gone.list,
     name: invited.name,
@@ -63,7 +65,7 @@ export function joinEntries(
 
   // Somebody who was in doesn't lose their place to a press of their own.
   const entered = model.enter(kept, { isOwner: wasIn });
-  const days = { others: kept.stays, since: model.findFirstDay(), today };
+  const days = { others: [...kept.stays, ...kept.past], since: model.findFirstDay(), today };
   kept.past.push(...leaveOut(stays, days), ...leaveOut(gone.past, days));
   return entered;
 }
