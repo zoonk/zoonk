@@ -35,6 +35,9 @@ const MICROS_IN_CENT = 10_000;
 
 /** On the month its plan is in now. Once that plan is over, it's ours. */
 function pay({ model: { plan } }: Life, work: Work, cents: number): void {
+  // Whoever pays for it is looked up by the plan that's on, which opens its month.
+  plan.openNow();
+
   if (plan.spend(cents, plan.findStill(work.plan))) {
     work.billed += cents;
   } else {

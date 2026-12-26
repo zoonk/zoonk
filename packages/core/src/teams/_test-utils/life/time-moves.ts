@@ -63,10 +63,7 @@ async function hearStripe({ model, world }: Life, { isCut }: { isCut: boolean })
   // Its months are ours to know from then on, and nothing else was done about them.
   if (error) {
     // Of one we don't know yet, all of theirs are read first, and that's where it stops.
-    model.plan.hear(
-      model.plan.cards.filter(({ isHeard }) => isHeard),
-      { isBilled: false },
-    );
+    model.plan.hear(model.plan.cards.filter(({ isHeard }) => isHeard));
 
     addOne("news of a month came and its bill didn't");
   }

@@ -5,7 +5,6 @@ import {
   type ModelCard,
   type ModelContract,
   type ModelStay,
-  billOver,
   failsIn,
   getClosedOn,
   getFirstDay,
@@ -362,11 +361,7 @@ export class PlanModel {
    * What Stripe did by ten in the morning, when each of the card's months began, and told us. A month is asked for by
    * the days it had here, however late we hear of it. One that was canceled has no other month.
    */
-  hear(cards: readonly ModelCard[] = this.cards, { isBilled = true } = {}): void {
-    if (isBilled && billOver(this.cards, this.today)) {
-      this.openNow();
-    }
-
+  hear(cards: readonly ModelCard[] = this.cards): void {
     for (const card of cards) {
       card.isHeard = true;
       card.wasUnheard ||= card.isClosed && card.knownFrom === null;
