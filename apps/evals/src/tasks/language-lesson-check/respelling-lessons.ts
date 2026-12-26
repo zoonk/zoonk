@@ -4,7 +4,10 @@ import { type LanguageLessonCheckInput } from "./test-cases";
 type Word = LanguageLessonContent["words"][number];
 type Sentence = LanguageLessonContent["sentences"][number];
 
-type SmallLesson = Pick<LanguageLessonContent, "practice" | "summary" | "tip" | "writing"> & {
+type SmallLesson = Pick<
+  LanguageLessonContent,
+  "description" | "practice" | "summary" | "tip" | "writing"
+> & {
   sentence: Omit<Sentence, "romanization"> & { romanization?: string };
   words: (Omit<Word, "note" | "romanization"> & { romanization?: string })[];
 };
@@ -21,6 +24,7 @@ function toLesson({ sentence, words, ...lesson }: SmallLesson): LanguageLessonCo
 
 const portugueseToEnglish: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Diga com quem da família você trabalha e quando",
     practice: [
       {
         answer: "on",
@@ -103,6 +107,7 @@ const portugueseToEnglish: LanguageLessonCheckInput = {
 
 const spanishToEnglish: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Presenta a tu madre",
     practice: [
       {
         answer: "is",
@@ -179,6 +184,7 @@ const spanishToEnglish: LanguageLessonCheckInput = {
 
 const frenchToEnglish: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Dites que des vêtements ou des chaussures sont bon marché",
     practice: [
       {
         answer: "These",
@@ -268,6 +274,7 @@ const frenchToEnglish: LanguageLessonCheckInput = {
 
 const germanToEnglish: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Sprich kurz über deine Arbeit",
     practice: [
       {
         answer: "works",
@@ -343,6 +350,7 @@ const germanToEnglish: LanguageLessonCheckInput = {
 
 const turkishToEnglish: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Kahvaltıda istediğin yiyecekleri söyle",
     practice: [
       {
         answer: "want",
@@ -418,6 +426,7 @@ const turkishToEnglish: LanguageLessonCheckInput = {
 
 const portugueseToJapanese: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Diga o que é cada coisa e responda que sim",
     practice: [
       {
         answer: "です",
@@ -496,6 +505,7 @@ const portugueseToJapanese: LanguageLessonCheckInput = {
 
 const polishToJapanese: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Przywitaj się w kawiarni i poproś o wodę",
     practice: [
       {
         answer: "ください",
@@ -574,6 +584,7 @@ const polishToJapanese: LanguageLessonCheckInput = {
 
 const englishToGerman: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Say you don't understand, and say goodbye",
     practice: [
       {
         answer: "nicht",
@@ -649,6 +660,7 @@ const englishToGerman: LanguageLessonCheckInput = {
 
 const englishToRussian: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "Answer that everything is good and say thank you",
     practice: [
       {
         answer: "хорошо",
@@ -732,6 +744,7 @@ const englishToRussian: LanguageLessonCheckInput = {
 
 const japaneseToEnglish: LanguageLessonCheckInput = {
   lesson: toLesson({
+    description: "電車やカフェで、席が空いていると伝えます",
     practice: [
       {
         answer: "is",

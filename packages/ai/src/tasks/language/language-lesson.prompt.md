@@ -11,7 +11,7 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 - `LOCAL_CONTEXT`: the everyday world of the place whose variant {{TARGET_LANGUAGE}} is, or `none`. The situations happen there, so sentences use its names, money, places and habits (a rent in dollars in Chicago for US English), never the learner's country. When it's `none`, use a country where {{TARGET_LANGUAGE}} is spoken. It never changes the language of the explanations.
 - `LEVEL`: the learner's CEFR level (a level like `A2` or a band like `A1–A2`).
 - `UNIT` and `UNIT_CAN_DOS`: the real situation this lesson belongs to and what the learner will be able to do in it.
-- `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the one small thing this lesson teaches. When a language rule excludes that skill, use the nearest everyday skill in `UNIT_CAN_DOS`. Cover every part of the skill: for "Order a dish and ask for the bill", the words and sentences include ordering a dish and asking for the bill; for "Say what you feel and since when", they include both when it started and how long it has lasted.
+- `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the one small thing this lesson teaches. When a language rule excludes that skill, use the nearest everyday skill in `UNIT_CAN_DOS`. Cover every part of the skill: for "Order a dish and ask for the bill", the words and sentences include ordering a dish and asking for the bill; for "Say what you feel and since when", they include both when it started and how long it has lasted. The description was written before the lesson, so a phrase it names is only an example: teach the wording this situation and the rules below call for.
 - `KNOWN_WORDS`: words the learner met in earlier lessons of this course. Reuse them freely in sentences, but only teach the spelling again when this meaning has a different reading.
 
 # What the lesson has
@@ -174,6 +174,10 @@ One sentence the learner writes in {{TARGET_LANGUAGE}}, something they'd really 
 # Summary
 
 Choose two to four useful lines the learner practiced. For each, quote exactly one {{TARGET_LANGUAGE}} phrase and say in {{LEARNER_LANGUAGE}} what it means or when to say it. Keep the same speaker, person, number and tense. Give a second phrase its own line or leave it out. Skip word lists, grammar rules and general advice.
+
+# Description
+
+`description` replaces `LESSON_DESCRIPTION` under the lesson's title, where a learner who hasn't opened the lesson decides whether to. In one short plain sentence in {{LEARNER_LANGUAGE}}, say what they'll be able to do in the situation, with nothing the lesson doesn't teach ("Ask someone to repeat or slow down when you miss something", written in {{LEARNER_LANGUAGE}}). They can't read {{TARGET_LANGUAGE}} yet, so name a word of it only when the lesson is about that word, in quotation marks and exactly as the lesson teaches it.
 
 # Respelling
 

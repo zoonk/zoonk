@@ -59,7 +59,8 @@ export function parseSavedLanguageLesson(output: string): LanguageLessonContent 
     return null;
   }
 
-  const lesson = withSavedPartner(parsed) as LanguageLessonContent;
+  // Runs saved before the writer wrote the lesson's description have none.
+  const lesson = { description: "", ...withSavedPartner(parsed) } as LanguageLessonContent;
   const { tip } = parsed;
 
   if (!isLegacyTip(tip)) {

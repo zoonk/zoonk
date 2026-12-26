@@ -64,6 +64,7 @@ export function languageLessonDraft(
 ): LanguageLessonContent {
   return {
     conversation: null,
+    description: "Pergunte o valor do aluguel e da caução antes de visitar",
     patternTable: null,
     practice: [
       {
@@ -167,6 +168,7 @@ export function sameLanguageLessonDraft(
   overrides: Partial<LanguageLessonContent> = {},
 ): LanguageLessonContent {
   return languageLessonDraft({
+    description: "Say what plants need to grow",
     practice: [
       {
         answer: "need",

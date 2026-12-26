@@ -47,6 +47,11 @@ function listScreens({
   });
 }
 
+/** The lesson's own description, which replaced the one its outline had before it was written. */
+function toLessonInputs({ inputs, lesson }: LanguageLessonDraft) {
+  return { ...inputs.writerInput, lessonDescription: lesson.description };
+}
+
 function findDigitTiles({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
   return listDigitTileScreens({
     content: lesson,
@@ -72,7 +77,7 @@ export async function reviewLanguageLessonDraft(
   const { draft } = context;
 
   const { data, provenance } = await checkLanguageLesson({
-    ...draft.inputs.writerInput,
+    ...toLessonInputs(draft),
     analytics: context.analytics,
     screens: listScreens(draft),
     serviceTier: context.serviceTier,
@@ -135,7 +140,7 @@ export async function fixLanguageLessonDraft({
   const { draft } = context;
 
   const { data, provenance } = await fixLanguageLesson({
-    ...draft.inputs.writerInput,
+    ...toLessonInputs(draft),
     analytics: context.analytics,
     lesson: draft.lesson,
     model: draft.provenance.model,

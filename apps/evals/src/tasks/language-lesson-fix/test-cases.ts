@@ -1,6 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type FixLanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
+import { DUTCH_LESSONS } from "../language-lesson-check/dutch-lessons";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "../language-lesson-check/language-lessons";
 import { RESPELLING_LESSONS } from "../language-lesson-check/respelling-lessons";
 import { type LanguageLessonCheckInput } from "../language-lesson-check/test-cases";
@@ -17,7 +18,7 @@ type Item = { field: string; index: number; list: "practice" | "sentences" | "wo
  * there. `kept`: a wrong finding, so nothing changes.
  */
 export type LanguageLessonFixExpected =
-  | { gone: string; item: Item; wanted?: string }
+  | { gone: string; item: Item | "description"; wanted?: string }
   | { kept: string };
 
 const { italianFurniture, italianGreetings, italianPastWeather, spanishSlowly, swedishNames } =
@@ -25,7 +26,7 @@ const { italianFurniture, italianGreetings, italianPastWeather, spanishSlowly, s
 
 function toInput(
   { lesson, writer }: LanguageLessonCheckInput,
-  problem: { screen: number; text: string },
+  ...problems: { screen: number | null; text: string }[]
 ): LanguageLessonFixInput {
   const screens = listLanguageReviewScreens({
     content: lesson,
@@ -36,7 +37,8 @@ function toInput(
   return {
     ...writer,
     lesson,
-    problems: [{ problem: problem.text, screen: problem.screen, source: "review" }],
+    lessonDescription: lesson.description,
+    problems: problems.map(({ screen, text }) => ({ problem: text, screen, source: "review" })),
     screens,
   };
 }
@@ -174,5 +176,38 @@ export const TEST_CASES: TestCase<LanguageLessonFixExpected, LanguageLessonFixIn
         text: "A French reader says “SHIP” as “ship”, while “cheap” is /tʃip/. Fix: “TCHIP”.",
       },
     ),
+  },
+  {
+    expected: { gone: "België vandaan", item: { field: "template", index: 0, list: "practice" } },
+    id: "en-nl-origin-wrong-blank-among-other-findings",
+    origin: "production",
+    userInput: toInput(
+      DUTCH_LESSONS.sayingOrigin,
+      {
+        screen: 0,
+        text: "The respelling “WAHR KOMT uu vahn-DAHN” comes out as /wɑɹ kɑmt u vɑnˈdɑn/ when its reader says it, but the word is /ʋaːr kɔmt y vɑnˈdaːn/. Fix: Write “WAHR KAWMT oo vahn-DAHN”, and keep the tip in line with it.",
+      },
+      {
+        screen: 1,
+        text: "The respelling “IK KOM owt” comes out as /ɪk kɑm aʊt/ when its reader says it, but the word is /ɪk kɔm œyt/. Fix: Write “IK KAWM owt”, and keep the tip in line with it.",
+      },
+      {
+        screen: 9,
+        text: "The template “Ik kom [BLANK] België vandaan” produces “Ik kom uit België vandaan,” which is not correct standard Dutch: “vandaan” goes with “waar” in the question, not with “uit” + a country in the answer. It also contradicts screen 9 (“Ik kom uit Nederland”). Fix: Change the template to “Ik kom [BLANK] België” and the question to “Complete the sentence to say you’re from Belgium,” so that “uit” is the only right option (“Ik kom naar België” would otherwise also be grammatical).",
+      },
+      {
+        screen: 14,
+        text: "The cue “Thank Sam politely.” also accepts another natural reply from the bank: “Dank u” (leaving out “wel”) is a correct, polite thank-you, but it would be marked wrong. Thanking Sam with “Dank u wel” also doesn’t fit as a response to “Ik kom uit België,” which is just an answer to a small-talk question. Fix: Replace the reply with one that fits the exchange, such as the cue “Tell Sam you come from the Netherlands, in a complete sentence.” with the answer “Ik kom uit Nederland” and matching tiles and explanation.",
+      },
+    ),
+  },
+  {
+    expected: { gone: "Kun je", item: "description" },
+    id: "en-nl-repeat-description-names-untaught-phrase",
+    origin: "production",
+    userInput: toInput(DUTCH_LESSONS.askingToRepeat, {
+      screen: null,
+      text: "The lesson description says “Kun je dat herhalen? helps you ask for a repeat, with kun before je in the question,” but no screen teaches “kun je”; every screen teaches the polite “Kunt u dat herhalen?”, and “kun” appears only as a wrong tile. Fix: Change the description to “Kunt u dat herhalen? helps you politely ask for a repeat, with kunt before u in the question.”",
+    }),
   },
 ];

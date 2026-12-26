@@ -4,6 +4,7 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
+import { getLessonOutlineCacheTags } from "../../chapters/chapter-cache-tags";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
 import { type LanguageStepToSave } from "./language-lesson-steps";
@@ -75,6 +76,7 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
       .update(tables.lessons)
       .set({
         contentStatus: "completed",
+        description: content.description,
         sentenceOrdersAttempts: 0,
         summary: { ideas: content.summary.map((text) => ({ text })) },
       })
@@ -127,7 +129,10 @@ export async function saveLanguageLesson(input: SaveLanguageLessonInput): Promis
   });
 
   if (saved) {
-    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([
+      getLibraryLessonCacheTag(lessonId),
+      ...(await getLessonOutlineCacheTags(lessonId)),
+    ]);
   }
 
   return saved;

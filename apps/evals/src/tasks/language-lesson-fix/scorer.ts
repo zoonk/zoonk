@@ -6,8 +6,8 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { type LanguageLessonFixExpected, type LanguageLessonFixInput } from "./test-cases";
 
-/** A fix changes the item a finding names and what quotes it, never the rest of the lesson. */
-const MAX_CHANGED_ITEMS = 2;
+/** A fix changes the item each finding names and what quotes it, never the rest of the lesson. */
+const MAX_CHANGED_ITEMS_PER_FINDING = 2;
 
 function withReadingIpa(lesson: LanguageLessonContent) {
   return { ...lesson, words: lesson.words.map((word) => ({ readingIpa: null, ...word })) };
@@ -24,9 +24,9 @@ function countChangedItems(before: LanguageLessonContent, after: LanguageLessonC
     ),
   );
 
-  const parts = (["tip", "patternTable", "conversation", "writing", "summary"] as const).map(
-    (part) => !isDeepStrictEqual(before[part], after[part]),
-  );
+  const parts = (
+    ["tip", "patternTable", "conversation", "writing", "summary", "description"] as const
+  ).map((part) => !isDeepStrictEqual(before[part], after[part]));
 
   return [...items, ...parts].filter(Boolean).length;
 }
@@ -60,8 +60,13 @@ export const scoreLanguageLessonFix: TaskScorer<LanguageLessonFixExpected> = ({
         });
   }
 
-  const { field, index, list } = expected.item;
-  const value = Object.entries(fixed[list][index] ?? {}).find(([key]) => key === field)?.[1];
+  const { item } = expected;
+  const field = item === "description" ? item : item.field;
+
+  const value =
+    item === "description"
+      ? fixed.description
+      : Object.entries(fixed[item.list][item.index] ?? {}).find(([key]) => key === field)?.[1];
 
   if (JSON.stringify(value).includes(expected.gone)) {
     return createFixedScore({ conclusion: `Left “${expected.gone}” in its ${field}.`, score: 4 });
@@ -74,7 +79,7 @@ export const scoreLanguageLessonFix: TaskScorer<LanguageLessonFixExpected> = ({
     });
   }
 
-  return changed > MAX_CHANGED_ITEMS
+  return changed > MAX_CHANGED_ITEMS_PER_FINDING * input.problems.length
     ? createFixedScore({ conclusion: `Fixed it, but changed ${changed} parts.`, score: 7 })
-    : createFixedScore({ conclusion: "Fixed only what the finding names.", score: 10 });
+    : createFixedScore({ conclusion: "Fixed only what the findings name.", score: 10 });
 };
