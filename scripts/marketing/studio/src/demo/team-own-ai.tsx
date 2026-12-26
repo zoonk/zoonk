@@ -1,16 +1,16 @@
 "use client";
 
+import { DecisionBar } from "@/components/approve/decision-bar";
+import { PartRow } from "@/components/approve/part-row";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { ListGroup, ListRowLeading } from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { BookOpenIcon, PhoneIcon, SparklesIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ADDRESS, toId } from "./team-day";
 import { Row, TeamChildPage } from "./team-frame";
 import { FINCH_HOME, MAYA } from "./team-people";
 
@@ -39,17 +39,18 @@ export function ApproveCourse() {
       at="courses"
       back={t("Courses")}
       bar={
-        <BottomBar>
-          <BottomBarActions
-            secondary={
-              <Button variant="outline">
-                {t({ description: "Turns down a course an AI wrote.", message: "No" })}
-              </Button>
-            }
-          >
-            <EnterButton>{t("Approve")}</EnterButton>
-          </BottomBarActions>
-        </BottomBar>
+        <DecisionBar
+          batchId={null}
+          company={ADDRESS}
+          isUnread={false}
+          mayApprove
+          media={null}
+          organizationId={toId(1)}
+          price={null}
+          proposalId={toId(1)}
+          reviewed=""
+          state="waiting"
+        />
       }
       person={MAYA}
       title={t("Refunds after 30 days")}
@@ -61,19 +62,18 @@ export function ApproveCourse() {
       <PageSection>
         <PageSectionTitle>{t("You read it all")}</PageSectionTitle>
         <ListGroup>
-          {read.map(({ name, size }) => (
-            <Row
-              end={size}
+          {read.map(({ name, size }, index) => (
+            <PartRow
+              company={ADDRESS}
+              detail={size}
+              isOpened
               key={name}
-              lead={
-                <ListRowLeading>
-                  <StatusMark status="done" />
-                </ListRowLeading>
-              }
-              opens
+              partId={toId(index + 1)}
+              proposalId={toId(1)}
+              title={name}
             >
-              {name}
-            </Row>
+              {null}
+            </PartRow>
           ))}
         </ListGroup>
       </PageSection>

@@ -1,36 +1,22 @@
 "use client";
 
 import { BOX_CLASSES } from "@/components/app/box-link";
-import { OpenPointsWords } from "@/components/courses/open-points-words";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowNumber,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { CourseDraft as Draft, type SeenTraining } from "@/components/courses/course-draft";
+import { CourseMenu } from "@/components/courses/course-menu";
+import { DraftBar } from "@/components/courses/draft-bar";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { Surface } from "@zoonk/learn/_components/surface";
 import { CompanyBoxButton } from "@zoonk/learn/company/problem-box";
 import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
 import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
 import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
-import {
-  CircleAlertIcon,
-  EllipsisIcon,
-  FolderIcon,
-  MessagesSquareIcon,
-  PlusIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { FolderIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Row, TeamChildPage, toId } from "./team-frame";
+import { ADDRESS, TODAY, toId } from "./team-day";
+import { Row, TeamChildPage } from "./team-frame";
+import { useBillCurrency } from "./team-local";
 import { MAYA } from "./team-people";
 
 const ignore = () => null;
@@ -85,102 +71,112 @@ export function CourseStart() {
   );
 }
 
-function OpenQuestion() {
+function useDraft(): SeenTraining {
   const t = useExtracted("teamDemo");
-  const answers = [t("We do"), t("The customer"), t("Something else"), t("Ask a colleague")];
+  const chapterId = toId(1);
 
-  return (
-    <ListRow>
-      <ListRowIcon className="mt-4 self-start">
-        <CircleAlertIcon className="text-warning" />
-      </ListRowIcon>
-      <ListRowContent className="gap-3 py-3">
-        <ListRowTitle className="text-base">{t("Who pays to send it back?")}</ListRowTitle>
-        <span className="flex flex-wrap gap-2">
-          {answers.map((answer) => (
-            <Button className="min-h-control" key={answer} variant="outline">
-              {answer}
-            </Button>
-          ))}
-        </span>
-      </ListRowContent>
-    </ListRow>
-  );
-}
+  const lessons = [
+    { minutes: 4, title: t("The day decides") },
+    { minutes: 5, title: t("Damaged, changed their mind, or never came") },
+    { minutes: 5, title: t("Say no and still help") },
+    { minutes: 3, title: t("Write it on the order") },
+  ];
 
-const OPEN_POINTS = 2;
-
-function StillOpen() {
-  return (
-    <Surface className="px-4 sm:px-5">
-      <ListGroup>
-        <ListRowLink href="#">
-          <ListRowIcon>
-            <CircleAlertIcon className="text-warning" />
-          </ListRowIcon>
-          <ListRowContent className="py-3">
-            <ListRowTitle className="text-base">
-              <OpenPointsWords count={OPEN_POINTS} isLaw={false} />
-            </ListRowTitle>
-          </ListRowContent>
-        </ListRowLink>
-        <OpenQuestion />
-      </ListGroup>
-    </Surface>
-  );
+  return {
+    documents: [],
+    editions: [
+      {
+        chapters: [{ id: chapterId, title: "" }],
+        courseId: toId(1),
+        id: toId(1),
+        isBehind: false,
+        isCatalog: false,
+        isGoing: false,
+        isReady: false,
+        isWhole: true,
+        language: "en",
+        lessons: lessons.map((lesson, index) => ({
+          ...lesson,
+          chapterId,
+          id: toId(index + 1),
+          isRead: false,
+          isUnsure: false,
+          writing: "written",
+        })),
+        naming: "done",
+        toWrite: 0,
+        untold: [],
+        waiting: 0,
+        waitingToWrite: 0,
+      },
+    ],
+    id: toId(1),
+    isOpen: false,
+    isOwn: true,
+    isRequired: false,
+    keeper: null,
+    law: null,
+    lawGiving: null,
+    left: {
+      isEmpty: false,
+      isLaw: false,
+      isUnchecked: false,
+      openPoints: 2,
+      openQuestions: 1,
+      unread: lessons.length,
+      unwritten: 0,
+    },
+    notYet: "openPoints",
+    official: null,
+    points: { all: 12, leftOut: 0 },
+    policy: null,
+    questions: [
+      {
+        answer: null,
+        asked: null,
+        choices: [t("We do"), t("The customer")],
+        id: toId(1),
+        question: t("Who pays to send it back?"),
+      },
+    ],
+    said: [],
+    situation: {
+      id: toId(1),
+      isRead: false,
+      isTested: true,
+      title: t("{name} wants her money back", { name: "Diane" }),
+    },
+    state: "draft",
+    test: null,
+    title: t("Refunds after 30 days"),
+    today: new Date(TODAY),
+    version: 1,
+  };
 }
 
 export function CourseDraft() {
   const t = useExtracted("teamDemo");
+  const training = useDraft();
+  const currency = useBillCurrency();
 
-  const lessons = [
-    { name: t("The day decides"), time: t("{count} min", { count: "4" }) },
-    {
-      name: t("Damaged, changed their mind, or never came"),
-      time: t("{count} min", { count: "5" }),
-    },
-    { name: t("Say no and still help"), time: t("{count} min", { count: "5" }) },
-    { name: t("Write it on the order"), time: t("{count} min", { count: "3" }) },
-  ];
+  const cost = { currency, kind: "company" as const, lessonCents: TEAM_PRICES[currency].lesson };
 
   return (
     <TeamChildPage
-      actions={
-        <Button
-          aria-label={t("More")}
-          edge="end"
-          icon={<EllipsisIcon aria-hidden="true" />}
-          size="icon-bar"
-          variant="ghost"
-        />
-      }
+      actions={<CourseMenu company={ADDRESS} training={training} />}
       at="courses"
       back={t("Courses")}
-      bar={
-        <BottomBar>
-          <BottomBarActions secondary={<Button variant="outline">{t("Ask for a change")}</Button>}>
-            <EnterButton>{t("Give it to…")}</EnterButton>
-          </BottomBarActions>
-        </BottomBar>
-      }
+      bar={<DraftBar company={ADDRESS} cost={cost} openPointIds={[]} training={training} />}
       person={MAYA}
-      title={t("Refunds after 30 days")}
+      title={training.title}
     >
-      <StillOpen />
-      <ListGroup as="ol">
-        <li>
-          <Row icon={MessagesSquareIcon} opens>
-            {t("{name} wants her money back", { name: "Diane" })}
-          </Row>
-        </li>
-        {lessons.map(({ name, time }, index) => (
-          <li key={name}>
-            <Row end={time} lead={<ListRowNumber>{index + 1}</ListRowNumber>} opens>
-              {name}
-            </Row>
-          </li>
-        ))}
-      </ListGroup>
+      <Draft
+        company={ADDRESS}
+        cost={cost}
+        signable={[]}
+        situations={{ ready: [], yours: [] }}
+        training={training}
+      />
     </TeamChildPage>
   );
 }

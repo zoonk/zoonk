@@ -1,49 +1,68 @@
 "use client";
 
-import { GivenIcon } from "@/components/given/given-icon";
-import { NowCard, NowTitle } from "@/components/given/now-card";
-import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
-import { Hour } from "@/components/path/hour";
-import { MonthBars } from "@/components/path/month-bars";
-import { StateMark } from "@/components/results/state-mark";
+import { FirstMonth } from "@/components/path/first-month";
+import { MyToday } from "@/components/today/my-today";
 import { readWords } from "@/lib/read-words";
-import {
-  CURRENT_ROW_CLASS,
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { formatWeekdayName } from "@zoonk/utils/date-format";
-import { CalendarDaysIcon, EllipsisIcon, UserCheckIcon } from "lucide-react";
+import { addDays } from "@zoonk/utils/calendar-day";
+import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Row, TeamChildPage, TeamPage } from "./team-frame";
+import { type ComponentProps } from "react";
+import { ADDRESS, toId } from "./team-day";
+import { TeamChildPage, TeamPage } from "./team-frame";
 import { useMainLaw } from "./team-local";
-import { LEO, NINA, NOAH } from "./team-people";
+import { FINCH_HOME, LEO, NINA, NOAH } from "./team-people";
 
-const WEEKDAYS = Array.from({ length: 5 }, (_, index) => index + 1);
+type Item = ComponentProps<typeof FirstMonth>["month"]["items"][number];
+type Open = ComponentProps<typeof MyToday>["open"][number];
 
-function Week() {
-  const locale = useAppLocale();
-  const [first] = WEEKDAYS;
+const FIRST_DAY = new Date("2027-01-04");
+const WEEK = Array.from({ length: 5 }, (_, index) => addDays(FIRST_DAY, index));
 
-  return (
-    <MonthBars
-      bars={WEEKDAYS.map((weekday) => ({
-        id: String(weekday),
-        is: weekday === first ? "under" : "ahead",
-        isCurrent: weekday === first,
-        label: formatWeekdayName({ locale, weekday, width: "short" }),
-      }))}
-    />
-  );
+const LEAD = { as: "lead", id: toId(1), name: LEO.name } as const;
+const BUDDY = { as: "buddy", id: toId(2), name: NINA.name } as const;
+
+type Planned = Pick<Item, "kind" | "title"> & Partial<Item>;
+
+/** Days are counted in calendar days here, which is all the screens show of them. */
+function toItems(planned: readonly Planned[]): Item[] {
+  return planned.map((item, index) => ({
+    at: null,
+    day: 1,
+    doneOn: null,
+    dueOn: FIRST_DAY,
+    isRequired: false,
+    startedOn: null,
+    who: null,
+    workId: toId(index + 1),
+    ...item,
+  }));
+}
+
+function toOpen(open: Pick<Open, "id" | "title"> & Partial<Open>): Open {
+  return {
+    atTime: null,
+    chapter: null,
+    dueOn: null,
+    givenBy: null,
+    isExcused: false,
+    isRequired: false,
+    isStarted: false,
+    kind: "training",
+    language: null,
+    lessons: null,
+    minutes: null,
+    nextLessonId: null,
+    situationId: null,
+    trainingId: null,
+    waitsFor: null,
+    waitsForPerson: null,
+    words: null,
+    ...open,
+  };
 }
 
 export function FirstDay() {
@@ -51,107 +70,72 @@ export function FirstDay() {
   const locale = useAppLocale();
   const law = useMainLaw();
 
-  const items = [
+  const items = toItems([
     {
       at: "09:30",
-      kind: "task" as const,
-      state: "done" as const,
+      doneOn: FIRST_DAY,
+      kind: "do",
       title: t("Get your headset from {name}", { name: "Ruth" }),
     },
-    { at: "10:00", kind: "training" as const, title: t("How we answer customers") },
-    {
-      at: "11:00",
-      kind: "meeting" as const,
-      state: "notYet" as const,
-      title: t("Coffee together"),
-      who: t("{name}, your buddy", { name: NINA.name }),
-    },
-    {
-      at: "14:00",
-      kind: "task" as const,
-      title: t("Listen to three calls"),
-      who: t("{name} checks", { name: NINA.name }),
-    },
-  ];
+    { at: "10:00", kind: "learn", title: t("How we answer customers") },
+    { at: "11:00", kind: "meet", title: t("Coffee together"), who: BUDDY },
+    { at: "14:00", kind: "do", title: t("Listen to three calls"), who: BUDDY },
+  ]);
 
   return (
     <TeamPage at="today" person={NOAH} title={t("Welcome, {name}", { name: "Noah" })}>
-      <Week />
-      <div className="flex flex-col gap-6">
-        <ListGroup>
-          {items.map(({ at, kind, state, title, who }) => {
-            const isNext = kind === "training";
-
-            return (
-              <ListRow
-                aria-current={isNext ? "step" : undefined}
-                className={isNext ? `items-center ${CURRENT_ROW_CLASS}` : "items-center"}
-                key={at}
-              >
-                <Hour at={at} />
-                <ListRowIcon>
-                  <GivenIcon isRequired={false} kind={kind} />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{title}</ListRowTitle>
-                  {who && <ListRowDescription>{who}</ListRowDescription>}
-                </ListRowContent>
-                {state && <StateMark state={state} />}
-                {isNext && <Button size="sm">{t("Start")}</Button>}
-              </ListRow>
-            );
-          })}
-        </ListGroup>
-        <ListGroup>
-          <Row icon={CalendarDaysIcon} opens>
-            {t("Your first month")}
-          </Row>
-        </ListGroup>
-      </div>
-      <PageSection>
-        <PageSectionTitle>
-          {t({ description: "Over what somebody does after what's for today.", message: "Next" })}
-        </PageSectionTitle>
-        <ListGroup>
-          <Row
-            end={t("Jan 15")}
-            lead={
-              <ListRowIcon>
-                <GivenIcon isRequired kind="training" />
-              </ListRowIcon>
-            }
-            opens
-          >
-            {readWords(law.name, locale)}
-          </Row>
-        </ListGroup>
-      </PageSection>
-      <OwnZoonkRow />
+      <MyToday
+        answers={[]}
+        comingBack={[]}
+        company={ADDRESS}
+        companyName={FINCH_HOME.name}
+        hasMore={false}
+        leavesOn={null}
+        month={{
+          isFirstDay: true,
+          isMore: true,
+          items,
+          open: items
+            .filter(({ kind }) => kind === "learn")
+            .map(({ title, workId }) => toOpen({ id: workId, title })),
+          week: WEEK,
+        }}
+        nowOwns={null}
+        open={[
+          toOpen({
+            dueOn: new Date("2027-01-15"),
+            id: toId(items.length + 1),
+            isRequired: true,
+            lessons: { done: 0, total: law.lessons.length },
+            minutes: law.lessons.length * LAW_LESSON_MINUTES,
+            title: readWords(law.name, locale),
+            waitsFor: "lessons",
+          }),
+        ]}
+        returns={0}
+        returnsLater={false}
+        toShow={[]}
+        today={FIRST_DAY}
+      />
     </TeamPage>
   );
 }
 
-const WEEKS = Array.from({ length: 4 }, (_, index) => index + 1);
-const WEEK = 2;
-
-function getWeekState(week: number) {
-  if (week === WEEK) {
-    return "under";
-  }
-
-  return week < WEEK ? "done" : "ahead";
-}
+/** In their second week. */
+const LATER = new Date("2027-01-12");
 
 export function NewHire() {
   const t = useExtracted("teamDemo");
   const name = "Noah";
 
-  const theirs = [
-    { kind: "task", state: "done", title: t("Get your headset from {name}", { name: "Ruth" }) },
-    { kind: "training", state: "done", title: t("How we answer customers") },
-    { kind: "task", state: "done", title: t("Listen to three calls") },
-    { kind: "training", state: "started", title: t("Refunds after 30 days") },
-  ] as const;
+  const items = toItems([
+    { dueOn: new Date("2027-01-15"), kind: "meet", title: t("Talk about the week"), who: LEAD },
+    { dueOn: new Date("2027-01-29"), kind: "say", title: t("Ready for calls?"), who: LEAD },
+    { doneOn: FIRST_DAY, kind: "do", title: t("Get your headset from {name}", { name: "Ruth" }) },
+    { doneOn: FIRST_DAY, kind: "learn", title: t("How we answer customers") },
+    { doneOn: FIRST_DAY, kind: "do", title: t("Listen to three calls"), who: BUDDY },
+    { kind: "learn", startedOn: LATER, title: t("Refunds after 30 days") },
+  ]);
 
   return (
     <TeamChildPage
@@ -174,67 +158,24 @@ export function NewHire() {
         </span>
       }
     >
-      <MonthBars
-        bars={WEEKS.map((week) => ({
-          id: String(week),
-          is: getWeekState(week),
-          isCurrent: week === WEEK,
-          label: t("Week {number}", { number: String(week) }),
-        }))}
+      <FirstMonth
+        company={ADDRESS}
+        firstName={name}
+        me={LEAD.id}
+        month={{
+          awayUntil: null,
+          buddy: { ...BUDDY, met: 1, until: null },
+          id: toId(3),
+          isAway: false,
+          items,
+          me: LEAD.id,
+          name: NOAH.name,
+          shown: [{ id: toId(1), title: t("“Where is my order?”") }],
+          today: LATER,
+          week: 2,
+          weeks: 4,
+        }}
       />
-      <NowCard action={<Button size="lg">{t("Read it")}</Button>}>
-        <NowTitle>{t("{name} wants to show you a practice", { name })}</NowTitle>
-        <span className="text-muted-foreground text-sm">{t("“Where is my order?”")}</span>
-      </NowCard>
-      <PageSection>
-        <PageSectionTitle>{t("For you")}</PageSectionTitle>
-        <ListGroup>
-          <Row
-            end={t("Fri")}
-            lead={
-              <ListRowIcon>
-                <GivenIcon isRequired={false} kind="meeting" />
-              </ListRowIcon>
-            }
-            mark={<StateMark state="notYet" />}
-          >
-            {t("Talk about the week")}
-          </Row>
-          <Row end={t("Jan 29")} icon={UserCheckIcon} sub={t("You say it, after the talk")}>
-            {t("Ready for calls?")}
-          </Row>
-        </ListGroup>
-      </PageSection>
-      <PageSection>
-        <PageSectionTitle>{t("For {name}", { name })}</PageSectionTitle>
-        <ListGroup>
-          {theirs.map(({ kind, state, title }) => (
-            <Row
-              key={title}
-              lead={
-                <ListRowIcon>
-                  <GivenIcon isRequired={false} kind={kind} />
-                </ListRowIcon>
-              }
-              mark={<StateMark state={state} />}
-            >
-              {title}
-            </Row>
-          ))}
-        </ListGroup>
-      </PageSection>
-      <ListGroup>
-        <Row
-          lead={
-            <ListRowLeading>
-              <PersonAvatar person={NINA} />
-            </ListRowLeading>
-          }
-          opens
-        >
-          {t("{buddy} is {name}’s buddy", { buddy: "Nina", name })}
-        </Row>
-      </ListGroup>
     </TeamChildPage>
   );
 }

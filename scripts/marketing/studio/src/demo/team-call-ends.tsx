@@ -1,20 +1,15 @@
 "use client";
 
 import { useMoney } from "@/components/billing/use-money";
-import { ComesBackRow, LessonRow, ShowRow } from "@/components/practice/after-rows";
-import { PracticeResult } from "@/components/practice/practice-result";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { TaskActions } from "@zoonk/learn/_components/task-layout";
-import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
-import { Button } from "@zoonk/ui/components/button";
+import { PracticeEndScreen } from "@/components/practice/practice-end";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
 import { DemoHost } from "./demo-host";
-import { ADDRESS, TODAY, toId } from "./team-frame";
+import { ADDRESS, TODAY, toId } from "./team-day";
 import { useHotelGoals, useSofaGoals } from "./team-goals";
 import { useBillCurrency } from "./team-local";
 
-type ResultProps = ComponentProps<typeof PracticeResult>;
+type ResultProps = ComponentProps<typeof PracticeEndScreen>;
 type Side = ResultProps["practice"]["lines"][number]["side"];
 
 const COMES_BACK = "2027-01-11";
@@ -42,9 +37,6 @@ function CallEnd({
   said: readonly { side: Side; words: string }[];
   title: string;
 }) {
-  const t = useExtracted("teamDemo");
-  const isWon = how === "agreed";
-
   const lines = said.map((line, position) => ({
     ...line,
     isDropped: false,
@@ -54,63 +46,49 @@ function CallEnd({
 
   return (
     <DemoHost fullScreen>
-      <TaskFrame
+      <PracticeEndScreen
+        company={ADDRESS}
+        end={{
+          counts: true,
+          danger: null,
+          goals: goals.map((goal, index) => ({ goal, isDone: met[index] ?? false, line: null })),
+          hid: null,
+          how,
+          review: {
+            ...review,
+            knowsTheRest: false,
+            lessons: [{ givenId: toId(1), lessonId: toId(2), minutes: 5, title: lesson }],
+            moment: lines.length - 1,
+          },
+        }}
         exitHref="#"
-        footer={
-          <TaskActions>
-            <Button variant="outline">{isWon ? t("Make it harder") : t("Start again")}</Button>
-            <TaskMainButton onClick={ignore}>
-              {isWon ? t("Done") : t("Go back to it")}
-            </TaskMainButton>
-          </TaskActions>
-        }
-        headerTitle={title}
-      >
-        <PracticeResult
-          end={{
-            counts: true,
-            danger: null,
-            goals: goals.map((goal, index) => ({ goal, isDone: met[index] ?? false, line: null })),
-            hid: null,
-            how,
-            review: { ...review, knowsTheRest: false, lessons: [], moment: lines.length - 1 },
-          }}
-          isReviewing={false}
-          note={t("Only you see how it went")}
-          onReview={ignore}
-          practice={{
-            channel: "phone",
-            code: null,
-            comesBack: null,
-            courseId: null,
-            end: null,
-            goals: [...goals],
-            help: null,
-            isHard: false,
-            language: "en",
-            lines,
-            offer: "",
-            partner: null,
-            person: { about: "", name, relation: "" },
-            side: null,
-            situationId: null,
-            story: "",
-            title,
-            tryOf: null,
-            whoAsked: lead,
-            workId: null,
-          }}
-        >
-          <ListGroup>
-            <LessonRow
-              company={ADDRESS}
-              lesson={{ givenId: toId(1), lessonId: toId(2), minutes: 5, title: lesson }}
-            />
-            <ComesBackRow byPhone day={new Date(COMES_BACK)} today={new Date(TODAY)} />
-            <ShowRow company={ADDRESS} runId={toId(3)} whoAsked={lead} />
-          </ListGroup>
-        </PracticeResult>
-      </TaskFrame>
+        isReviewing={false}
+        onReview={ignore}
+        practice={{
+          channel: "phone",
+          code: null,
+          comesBack: { day: new Date(COMES_BACK), today: new Date(TODAY) },
+          courseId: null,
+          end: null,
+          goals: [...goals],
+          help: null,
+          isHard: false,
+          language: "en",
+          lines,
+          offer: "",
+          partner: null,
+          person: { about: "", name, relation: "" },
+          side: null,
+          situationId: toId(1),
+          story: "",
+          title,
+          tryOf: null,
+          whoAsked: lead,
+          workId: null,
+        }}
+        runId={toId(3)}
+        title={title}
+      />
     </DemoHost>
   );
 }

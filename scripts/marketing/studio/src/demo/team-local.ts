@@ -1,13 +1,13 @@
 "use client";
 
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
-import {
-  type Requirement,
-  type RequirementPlace,
-} from "@zoonk/core/requirements/requirement-contract";
-import { findRequirement } from "@zoonk/core/requirements/requirements";
+import { type Activity, type Requirement } from "@zoonk/core/requirements/requirement-contract";
+import { findRequirement, requirements } from "@zoonk/core/requirements/requirements";
+import { type Place } from "@zoonk/core/requirements/where";
+import { toLawSections } from "@zoonk/core/teams/required/law-sections";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { TODAY, toId } from "./team-day";
 
 const BILL_CURRENCY: Partial<Record<SupportedLocale, BillCurrency>> = {
   de: "eur",
@@ -25,39 +25,31 @@ type Laws = {
   /** What the company did already of what the main law asks the company itself to do. */
   done: readonly string[];
   main: string;
-  ordered: readonly string[];
-  place: RequirementPlace;
-  /** What everybody at this company takes already. */
+  place: Place;
+  /** What's on the company's list. */
   taken: readonly string[];
-  usual: readonly string[];
 };
 
 const NEW_YORK: Laws = {
   done: ["policy", "written-notice"],
   main: "us-harassment-new-york",
-  ordered: ["us-harassment-new-york", "us-fire", "us-safety-committees-new-york"],
   place: { country: "US", region: "NY" },
   taken: ["us-harassment-new-york", "us-fire"],
-  usual: ["us-ai-at-work"],
 };
 
 const BRAZIL: Laws = {
   done: ["conduct-rules", "reporting"],
   main: "br-harassment",
-  ordered: ["br-harassment", "br-safety-basics", "br-personal-data"],
   place: { country: "BR", region: "PR" },
   taken: ["br-harassment", "br-safety-basics"],
-  usual: ["br-phishing", "br-ai-at-work", "br-corruption"],
 };
 
 function inEurope(country: string): Laws {
   return {
     done: ["risk-assessment", "helpers"],
     main: "eu-office-safety",
-    ordered: ["eu-job-safety", "eu-personal-data", "eu-first-aid"],
     place: { country },
     taken: ["eu-job-safety", "eu-personal-data"],
-    usual: ["eu-corruption"],
   };
 }
 
@@ -83,4 +75,21 @@ export function useMainLaw(): Requirement {
   }
 
   return law;
+}
+
+/** What a furniture shop's people do. */
+export const SHOP_WORK: readonly Activity[] = ["retail"];
+
+export const OUR_LAWS = new Map(
+  requirements.map(({ id }) => [id, { languages: [], mark: null, version: 1 }]),
+);
+
+/** The laws of a place, as the app lists them for a company with these on its list. */
+export function listSections(place: Place, taken: readonly string[]) {
+  return toLawSections(place, {
+    idOf: new Map(taken.map((cardId, index) => [cardId, toId(index + 1)])),
+    ours: OUR_LAWS,
+    today: TODAY,
+    work: SHOP_WORK,
+  });
 }
