@@ -10416,13 +10416,13 @@ msgstr "poznać {language}"
 #: src/components/try/ask-need.tsx
 msgctxt "NeAgW2"
 msgid "to give hard feedback"
-msgstr "wprawy w przekazywaniu trudnego feedbacku"
+msgstr "wprawy w przekazywaniu trudnego feedbacku"
 
 #. Something a team needs, ending “Our team needs …” and going on from it. Keep the word “phishing” or its usual name.
 #: src/components/try/ask-need.tsx
 msgctxt "zr8wYv"
 msgid "to spot phishing emails"
-msgstr "wprawy w rozpoznawaniu phishingu w e-mailach"
+msgstr "wprawy w rozpoznawaniu phishingu w e-mailach"
 
 #. Title over a few things other teams need, each one press away.
 #: src/components/try/ask-need.tsx
