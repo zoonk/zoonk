@@ -1,6 +1,6 @@
 "use client";
 
-import { NEW_COMPANY_PATH, getCompanyPath } from "@/lib/company-paths";
+import { ANOTHER_COMPANY_PATH, getCompanyPath } from "@/lib/company-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceIdentitySkeleton } from "@zoonk/learn/shell/place-identity";
@@ -93,7 +93,7 @@ function Identity({ className }: { className?: string }) {
         render={<a href={ownZoonkUrl} />}
       />
       <DropdownMenuSeparator />
-      <DropdownMenuItem render={<LearnLink href={NEW_COMPANY_PATH} />}>
+      <DropdownMenuItem render={<LearnLink href={ANOTHER_COMPANY_PATH} />}>
         <span className="flex size-8 shrink-0 items-center justify-center">
           <PlusIcon aria-hidden="true" className="text-muted-foreground" />
         </span>

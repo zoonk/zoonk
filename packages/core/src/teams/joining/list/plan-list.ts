@@ -41,7 +41,12 @@ export type ListPlan = {
   same: number;
   teamDoubts: TeamDoubt[];
   /** What stood beside people and says nothing we know: the words of a line or two, or only that there was something. */
-  unread: { hasColumns: boolean; words: string[] };
+  unread: {
+    columns: string[];
+    days: { day: string; name: string }[];
+    hasColumns: boolean;
+    words: string[];
+  };
 };
 
 export function firstRowOf({ rows }: { rows: readonly number[] }): number {
@@ -131,6 +136,7 @@ function addPerson(
 
 function toPlanned({
   mistyped: _mistyped,
+  notDay: _notDay,
   row,
   sheet: _sheet,
   team,
@@ -229,6 +235,7 @@ function toNewTeamId(team: string): string {
  */
 export function planList({
   answers = {},
+  columns = [],
   isFile = true,
   isWhole = true,
   known,
@@ -239,6 +246,8 @@ export function planList({
   unused = [],
 }: {
   answers?: Answers;
+  /** The names of the ones we didn't use. */
+  columns?: readonly string[];
   isFile?: boolean;
   /** Only one we read all of can say that somebody isn't on it. */
   isWhole?: boolean;
@@ -332,6 +341,8 @@ export function planList({
       .length,
     teamDoubts,
     unread: {
+      columns: [...columns],
+      days: listed.flatMap(({ name, notDay }) => (notDay ? [{ day: notDay, name }] : [])),
       hasColumns: listed.some(({ unread }) => unread === ""),
       words: [...new Set([...listed.flatMap(({ unread }) => unread || []), ...unused])],
     },

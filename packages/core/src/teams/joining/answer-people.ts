@@ -10,7 +10,7 @@ import { refuse } from "../access/teams-answer";
 import { oweMessages, sendSoon } from "../messages/owe-message";
 import { type OpenedStay, openStays } from "../people/stays";
 import { findListed, listedEntrySchema, toListedEntry } from "./_utils/find-listed";
-import { joinEntries } from "./_utils/join-entries";
+import { joinEntries, pickName } from "./_utils/join-entries";
 import { findSameEntries } from "./_utils/same-entry";
 import { sayNobodyListed } from "./_utils/say-apart";
 
@@ -92,7 +92,7 @@ async function joinWithListed(
 
     if (invited && mine.userId) {
       joined.push({
-        name: invited.name,
+        name: pickName({ invited, mine }),
         opened: await joinEntries(tx, {
           invited,
           mine,

@@ -5,6 +5,7 @@ import { isEmail, matchColumns } from "../../joining/list/match-columns";
 import { type DateOrder, findDateOrder } from "../../joining/list/read-date";
 import { readPeople } from "../../joining/list/read-people";
 import { type Sheet } from "../../joining/list/read-rows";
+import { isUnnamedSheet } from "../../joining/list/sheet-name";
 import { keepTrueDays } from "../_utils/true-days";
 import { type TrainingColumns, findTrainings, turnSheet } from "./find-trainings";
 import { readNamed } from "./named-trainings";
@@ -29,10 +30,6 @@ export type PastLine = {
 export type PastList = { lines: PastLine[]; unread: string[] };
 
 const MAX_TITLE = 200;
-
-/** What a workbook calls a sheet nobody named, and a year, which says nothing of what was taught. */
-const UNNAMED_SHEET =
-  /^(?:sheet|planilha|página|hoja|tabelle|blatt|feuil(?:le)?|foglio|arkusz|sayfa|シート|시트)?\s*\d*$/iu;
 
 function clean(text: string | undefined): string | null {
   const value = (text ?? "").replaceAll(/\s+/gu, " ").trim().slice(0, MAX_TITLE);
@@ -203,7 +200,7 @@ function readSheet(
 
   const training = trainings[0]?.training;
   const people = repeatNames(matched.people, { training, who: places });
-  const taught = isOnly || UNNAMED_SHEET.test(name ?? "") ? null : name;
+  const taught = isOnly || isUnnamedSheet(name) ? null : name;
 
   const lines = readPeople({ columns: who, people }, { country, today: new Date(today) }).flatMap(
     (person) =>

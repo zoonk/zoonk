@@ -6,6 +6,8 @@ import { isDay } from "./first-day";
 export type MatchedColumns = {
   columns: Partial<Record<Column, number>>;
   people: Rows;
+  /** The names of the columns that say nothing we know. */
+  unused: string[];
   /** Columns with no name over them that say nothing we know. */
   unread: number[];
 };
@@ -166,7 +168,24 @@ export function matchColumns(
     ? Array.from({ length: width }, (_, index) => index).filter((index) => !used.has(index))
     : [];
 
-  return hasSomebody(columns) && people.length > 0 ? { columns, people, unread } : null;
+  // Named as it stands right over the column, and only where somebody wrote something under it.
+  const unused = Array.from({ length: width }, (_, index) => index).flatMap((index) => {
+    const label = above.findLast((row) => (row[index] ?? "").trim() !== "")?.[index]?.trim();
+    const isFilled = columnOf(people, index).some((cell) => cell.trim() !== "");
+    return label && isFilled && !used.has(index) ? [label] : [];
+  });
+
+  return hasSomebody(columns) && people.length > 0 ? { columns, people, unread, unused } : null;
+}
+
+const PHONE = /[+(]?\d[\d\s().-]{5,}\d/u;
+const LEAST_DIGITS = 7;
+
+/** "Marco 718 555 0188" is Marco. */
+function dropPhone(text: string): string {
+  const [phone = ""] = PHONE.exec(text) ?? [];
+  const isPhone = phone.replaceAll(/\D/gu, "").length >= LEAST_DIGITS && !isDay(phone);
+  return isPhone ? text.replace(phone, " ").replaceAll(/\s+/gu, " ").trim() : text;
 }
 
 /** `mistyped` was meant as an address and isn't one, such as "paul@finch". */
@@ -183,11 +202,10 @@ export function splitAddress(text: string): {
     email,
     mistyped,
     name: address
-      ? text
-          .replace(address, " ")
+      ? dropPhone(text.replace(address, " "))
           .replaceAll(/[<>"(),;]+/gu, " ")
           .trim()
-      : text.trim(),
+      : dropPhone(text.trim()),
   };
 }
 

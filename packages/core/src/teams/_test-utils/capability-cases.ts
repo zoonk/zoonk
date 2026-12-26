@@ -151,6 +151,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse"), name: "Warehouse" }),
     input: ({ groupId }) => ({ groupId: groupId("Support"), name: "Support" }),
   },
+  renamePerson: {
+    can: RUN,
+    input: ({ people }) => ({ name: "Noah F. Fischer", personId: people.noah.id }),
+  },
   sayStillRight: { can: KEEP, input: ({ lifting }) => ({ trainingId: lifting.trainingId }) },
   searchMade: { can: ["maya", "victor", "writer"], input: () => ({ search: "refunds" }) },
   searchPeople: {
@@ -172,6 +176,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
+  seeHeldInvitations: { can: RUN, input: () => ({}) },
   seeHome: { can: RUN, input: () => ({}) },
   seeLogoFolder: { can: RUN, input: () => ({}) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
@@ -199,6 +204,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ id: lifting.trainingId, kind: "training" }),
     input: ({ refunds }) => ({ id: refunds.trainingId, kind: "training" }),
   },
+  sendInvitations: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
   sendToChat: {
     can: RUN,

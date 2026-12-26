@@ -4,7 +4,8 @@ import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { findLawCard } from "../../../requirements/requirements";
 import { keepPastList } from "../../proof/keep-past-list";
-import { keepLaw } from "../../work/_utils/kept-law";
+import { writeLaw } from "../../work/_utils/kept-law";
+import { keepText } from "../../work/texts";
 import { get } from "../ask-teams";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
@@ -24,7 +25,11 @@ async function leaveRecords(world: TeamsWorld): Promise<{ personId: string }> {
 
   const cardId = "us-health-privacy-texas";
   const reader = { place: { country: "US", region: "TX" } };
-  const cardHash = await keepLaw(db, { card: foundRow(findLawCard(cardId)), reader, taught: [] });
+
+  const cardHash = await keepText(
+    db,
+    writeLaw({ card: foundRow(findLawCard(cardId)), reader, taught: [] }),
+  );
 
   await db.insert(tables.teamsProofs).values([
     { ...record, code: randomUUID(), keepUntil: FAR, title: "Forklifts" },

@@ -8,6 +8,7 @@ import { type TeamsNeed } from "../access/teams-actor";
 import { hasLivePlan } from "../has-live-plan";
 import { findInviter } from "../joining/_utils/find-inviter";
 import { readWhatWaits } from "../joining/_utils/read-what-waits";
+import { type LeftFacts, readLeft } from "../leaving/left-message";
 import {
   type TeamsBillFacts,
   type TeamsCeilingFacts,
@@ -81,6 +82,7 @@ export type TeamsMessageFacts = {
   nowOwns: { wasLeavingOn: Date | null };
   question: { answerBy: Date | null; from: string | null; question: string; title: string };
   leadWeek: LeadWeekFacts;
+  left: LeftFacts;
   shown: ShownFacts;
   shownAnswer: ShownAnswerFacts;
   stillRight: StillRightFacts;
@@ -263,6 +265,8 @@ export const MESSAGE_READERS: Readers = {
   },
 
   leadWeek: { read: readLeadWeek, to: "leads" },
+
+  left: { read: readLeft, to: "themselves" },
 
   newPeople: { read: readNewPeople, to: "themselves" },
 

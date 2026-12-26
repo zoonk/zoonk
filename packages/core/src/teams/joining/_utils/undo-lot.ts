@@ -7,12 +7,12 @@ import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { bringBack, endStays, openStays } from "../../people/stays";
-import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
 import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
 import { removePeople } from "./remove-people";
+import { savePeople } from "./save-people";
 import { readWhoStays } from "./who-stays";
 
 type Lot = {
@@ -179,19 +179,9 @@ async function restorePeople(
   const lot = await keepDecided(db, listed);
   const split = await splitWhoCame(tx, { lot, now, organizationId });
 
-  await Promise.all(
-    lot
-      .filter(({ before, id }) => !split.has(id) && Object.keys(before).length > 0)
-      .map(({ before: { firstDay, ...before }, id }) =>
-        db
-          .update(tables.teamsPeople)
-          .set({
-            ...before,
-            ...("email" in before && NO_INVITATION),
-            ...(firstDay !== undefined && { firstDay: firstDay ? new Date(firstDay) : null }),
-          })
-          .where(eq(tables.teamsPeople.id, id)),
-      ),
+  await savePeople(
+    db,
+    lot.flatMap(({ before, id }) => (split.has(id) ? [] : [{ fields: before, id }])),
   );
 
   await inviteNewEmails(tx, {

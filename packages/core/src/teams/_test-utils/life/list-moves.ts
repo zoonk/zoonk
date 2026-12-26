@@ -268,7 +268,9 @@ export async function bringList(
               model.isHere(place) &&
               place.isYes &&
               !holds(place.role, "runs") &&
-              !isSame.has(place.name),
+              !isSame.has(place.name) &&
+              // Their email is on it, so they're on it, by whichever name.
+              !people.some(({ email }) => email !== null && email === place.email),
           )
           .map((place) => place.name),
         people: lines.flatMap(({ line, place }) => (place ? [] : [line])),

@@ -44,7 +44,8 @@ function LeavingPage({
 }: {
   certificates: readonly Certificate[];
   company: { color: string | null; logo: string | null; name: string };
-  day: string;
+  /** Their last day, or null once it passed. */
+  day: string | null;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -65,7 +66,16 @@ function LeavingPage({
         )
       }
       mark={<CompanyName {...company} />}
-      title={t("Your last day at {company}", { company: company.name })}
+      title={
+        day
+          ? t("Your last day at {company}", { company: company.name })
+          : t({
+              description:
+                "Title for somebody who left a company, over the certificates of the courses they finished there.",
+              message: "Your time at {company}",
+              values: { company: company.name },
+            })
+      }
     >
       <PageSection>
         <PageSectionTitle>
@@ -95,34 +105,36 @@ function LeavingPage({
           </ListRow>
         </ListGroup>
       </PageSection>
-      <PageSection>
-        <PageSectionTitle>
-          {t({
-            description: "Title of what a company keeps when somebody leaves it.",
-            message: "Theirs",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          <ListRow>
-            <ListRowIcon>
-              <BookOpenIcon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("Their courses")}</ListRowTitle>
-              <ListRowDescription>
-                {t({
-                  description:
-                    "Under what closes when somebody leaves a company. {day} is their last day.",
-                  message: "Open until {day}",
-                  values: {
-                    day: formatIsoDate({ isoDate: day, locale, today: day, weekday: true }),
-                  },
-                })}
-              </ListRowDescription>
-            </ListRowContent>
-          </ListRow>
-        </ListGroup>
-      </PageSection>
+      {day && (
+        <PageSection>
+          <PageSectionTitle>
+            {t({
+              description: "Title of what a company keeps when somebody leaves it.",
+              message: "Theirs",
+            })}
+          </PageSectionTitle>
+          <ListGroup>
+            <ListRow>
+              <ListRowIcon>
+                <BookOpenIcon aria-hidden="true" />
+              </ListRowIcon>
+              <ListRowContent>
+                <ListRowTitle>{t("Their courses")}</ListRowTitle>
+                <ListRowDescription>
+                  {t({
+                    description:
+                      "Under what closes when somebody leaves a company. {day} is their last day.",
+                    message: "Open until {day}",
+                    values: {
+                      day: formatIsoDate({ isoDate: day, locale, today: day, weekday: true }),
+                    },
+                  })}
+                </ListRowDescription>
+              </ListRowContent>
+            </ListRow>
+          </ListGroup>
+        </PageSection>
+      )}
     </StepPage>
   );
 }

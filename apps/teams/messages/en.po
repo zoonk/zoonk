@@ -766,6 +766,7 @@ msgid "Who sees what"
 msgstr "Who sees what"
 
 #: src/app/[lang]/(app)/c/[company]/(steps)/leaving/page.tsx
+#: src/app/[lang]/(app)/left/[company]/page.tsx
 msgctxt "rbMefr"
 msgid "What’s yours"
 msgstr "What’s yours"
@@ -2641,6 +2642,8 @@ msgstr "Another language"
 #: src/components/courses/course-menu.tsx
 #: src/components/path/path-menu.tsx
 #: src/components/people/group-menu.tsx
+#: src/components/people/person-actions.tsx
+#: src/components/people/rename-person.tsx
 msgctxt "iXNbPf"
 msgid "Rename"
 msgstr "Rename"
@@ -3626,6 +3629,12 @@ msgctxt "IWCHI6"
 msgid "{name} gets it on {day} already"
 msgstr "{name} gets it on {day} already"
 
+#. Under who gets a course, for people a company added who can't log in yet: its plan or their first day is still ahead.
+#: src/components/give/give-notes.tsx
+msgctxt "AOTt_y"
+msgid "{count, plural, one {# person gets it once they’re in} other {# people get it once they’re in}}"
+msgstr "{count, plural, one {# person gets it once they’re in} other {# people get it once they’re in}}"
+
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
 msgctxt "yaE-yX"
@@ -3858,6 +3867,12 @@ msgstr "{names} get it the day each of them starts"
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
 msgstr "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
+
+#. A course was just given to people of a company, some of whom can't log in yet: they get it once they can.
+#: src/components/give/use-give-it.ts
+msgctxt "0Q7IgS"
+msgid "{count, plural, one {# person gets it} other {# people get it}}"
+msgstr "{count, plural, one {# person gets it} other {# people get it}}"
 
 #. A course was just given to a very large group. It takes a few minutes.
 #: src/components/give/use-give-it.ts
@@ -4472,9 +4487,40 @@ msgid "Ask whoever sent it for a new one."
 msgstr "Ask whoever sent it for a new one."
 
 #: src/components/join/link-ended.tsx
+#: src/components/join/old-invitation.tsx
 msgctxt "GTzGWh"
 msgid "This link ended"
 msgstr "This link ended"
+
+#. Title for somebody who opens an invitation they used before. Under it, a button to log in.
+#: src/components/join/link-ended.tsx
+msgctxt "cvcaKZ"
+msgid "You’re in already"
+msgstr "You’re in already"
+
+#. Title after somebody asked for a new invitation. It goes to the email the old one went to, within a few minutes.
+#: src/components/join/old-invitation.tsx
+msgctxt "6Isg5Q"
+msgid "It’s on its way to your email"
+msgstr "It’s on its way to your email"
+
+#. A button under “There’s a newer link in your email”: we send it once more.
+#: src/components/join/old-invitation.tsx
+msgctxt "ano6Wp"
+msgid "Send it again"
+msgstr "Send it again"
+
+#. A button under “This link ended”, for somebody a company invited: we email them a new one.
+#: src/components/join/old-invitation.tsx
+msgctxt "2zWxGo"
+msgid "Email me a new one"
+msgstr "Email me a new one"
+
+#. Title for somebody who opens an invitation that stopped working because they were sent another one.
+#: src/components/join/old-invitation.tsx
+msgctxt "Ja_v1F"
+msgid "There’s a newer link in your email"
+msgstr "There’s a newer link in your email"
 
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
@@ -5572,6 +5618,12 @@ msgctxt "FzBUEi"
 msgid "Your last day at {company}"
 msgstr "Your last day at {company}"
 
+#. Title for somebody who left a company, over the certificates of the courses they finished there.
+#: src/components/leaving/leaving.tsx
+msgctxt "iUJtjT"
+msgid "Your time at {company}"
+msgstr "Your time at {company}"
+
 #. Title of what somebody keeps when they leave a company.
 #: src/components/leaving/leaving.tsx
 msgctxt "sFKyYv"
@@ -6512,9 +6564,9 @@ msgstr "Where is our data kept?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "yB-FxP"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
-msgstr "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
+msgctxt "Tp8b4J"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
+msgstr "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -7327,6 +7379,18 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "People in {team}"
 
+#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#: src/components/people/held-invitations.tsx
+msgctxt "IYkxag"
+msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
+msgstr "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
+
+#. A button beside when invitations leave, such as “Monday at 9:00 AM”: they leave at once instead.
+#: src/components/people/invitation-row.tsx
+msgctxt "drJdjj"
+msgid "Send now"
+msgstr "Send now"
+
 #. Under a record of somebody's training that a law asks the company to keep for years from a day Zoonk doesn't know: when it was signed (event), when it ran out (expiry) or when they left (leaving).
 #: src/components/people/left-person.tsx
 msgctxt "bfVGqF"
@@ -7419,6 +7483,24 @@ msgctxt "JkJX3R"
 msgid "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 msgstr "{count, plural, one {Is this the same person?} other {Are these the same person?}}"
 
+#. What a list has as somebody's first day and isn't one, such as February 31. {day} is what was written.
+#: src/components/people/list-notes.tsx
+msgctxt "iRmf87"
+msgid "{day}, which isn’t a day ({name})"
+msgstr "{day}, which isn’t a day ({name})"
+
+#. Opens what of a company's list of people wasn't used, such as a column of birth dates.
+#: src/components/people/list-notes.tsx
+msgctxt "tS0Dmz"
+msgid "{count, number} things on it weren’t used"
+msgstr "{count, number} things on it weren’t used"
+
+#. What of a list of people we didn't use: a column, a sheet, a name or a day that doesn't exist. {words} is each of them.
+#: src/components/people/list-notes.tsx
+msgctxt "eihCD_"
+msgid "Not used: {words}"
+msgstr "Not used: {words}"
+
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
 msgctxt "yfUUxj"
@@ -7430,12 +7512,6 @@ msgstr "{count, plural, one {This email is mistyped: {people}. Put it right in y
 msgctxt "ghnicP"
 msgid "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
 msgstr "Some columns aren’t used. Put a name over each one, such as Name, Email and Team."
-
-#. Words of a list of people that we didn't use, since they aren't a name, an email or a team the company has. {words} is each of them.
-#: src/components/people/list-notes.tsx
-msgctxt "eihCD_"
-msgid "Not used: {words}"
-msgstr "Not used: {words}"
 
 #. How many people a new list of the company's leaves as they are.
 #: src/components/people/list-notes.tsx
@@ -7476,6 +7552,12 @@ msgstr "Send {name} a link to get in"
 msgctxt "qXpZMl"
 msgid "They log in with Google, Apple or any email of their own"
 msgstr "They log in with Google, Apple or any email of their own"
+
+#: src/components/people/not-in-yet.tsx
+#: src/components/people/use-invite.ts
+msgctxt "SGyCo9"
+msgid "Their invitation is on its way"
+msgstr "Their invitation is on its way"
 
 #. On the page of somebody who never logged in. {day} is a date, such as January 5.
 #: src/components/people/not-in-yet.tsx
@@ -7685,27 +7767,16 @@ msgctxt "41GLEK"
 msgid "They count until today"
 msgstr "They count until today"
 
-#. Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
-#: src/components/people/person-actions.tsx
-msgctxt "3T36ML"
-msgid "The new invitation leaves {when}"
-msgstr "The new invitation leaves {when}"
-
-#: src/components/people/person-actions.tsx
-msgctxt "ybDHf7"
-msgid "They get a new invitation"
-msgstr "They get a new invitation"
-
-#. Somebody was invited again who already joined the company.
-#: src/components/people/person-actions.tsx
-msgctxt "3pfe5W"
-msgid "They’re already in."
-msgstr "They’re already in."
-
 #: src/components/people/person-actions.tsx
 msgctxt "Fxekek"
 msgid "Invite again"
 msgstr "Invite again"
+
+#. In a menu about somebody new, whose invitation didn't leave yet: it leaves at once.
+#: src/components/people/person-actions.tsx
+msgctxt "8rj4jI"
+msgid "Invite now"
+msgstr "Invite now"
 
 #: src/components/people/person-actions.tsx
 msgctxt "0pQ6l0"
@@ -7763,6 +7834,23 @@ msgstr "Select"
 msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
+
+#. [profile-or-buddy-name] A field: somebody's name on their training record.
+#. [profile-or-buddy-name] A field: somebody's name.
+#. [profile-or-buddy-name] Over people's names.
+#: src/components/people/rename-person.tsx
+#: src/components/required/correct-record.tsx
+#: src/components/required/lead-sheet.tsx
+#: src/components/required/records-table.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "Name"
+
+#. Somebody who isn't an owner tried to change an owner's name.
+#: src/components/people/rename-person.tsx
+msgctxt "YiA6kM"
+msgid "Only an owner can rename an owner."
+msgstr "Only an owner can rename an owner."
 
 #: src/components/people/same-as-sheet.tsx
 msgctxt "-D-AuX"
@@ -7962,6 +8050,18 @@ msgstr "{name} is back"
 msgctxt "8jTYFS"
 msgid "Somebody there now has their email or number."
 msgstr "Somebody there now has their email or number."
+
+#. Somebody was invited again who already joined the company.
+#: src/components/people/use-invite.ts
+msgctxt "3pfe5W"
+msgid "They’re already in."
+msgstr "They’re already in."
+
+#. Somebody was invited again twice on one day.
+#: src/components/people/use-invite.ts
+msgctxt "XPC-y9"
+msgid "You invited them today. Ask them to look in their spam."
+msgstr "You invited them today. Ask them to look in their spam."
 
 #: src/components/people/use-join-people.ts
 msgctxt "EPMmD-"
@@ -9477,16 +9577,6 @@ msgctxt "PxAcPm"
 msgid "Your company just changed these words. Read them again."
 msgstr "Your company just changed these words. Read them again."
 
-#. [profile-or-buddy-name] A field: somebody's name on their training record.
-#. [profile-or-buddy-name] A field: somebody's name.
-#. [profile-or-buddy-name] Over people's names.
-#: src/components/required/correct-record.tsx
-#: src/components/required/lead-sheet.tsx
-#: src/components/required/records-table.tsx
-msgctxt "HAlOn1"
-msgid "Name"
-msgstr "Name"
-
 #. Label of a field: the day somebody taught a part of a training in a room.
 #: src/components/required/correct-record.tsx
 msgctxt "3KoCWv"
@@ -10519,11 +10609,41 @@ msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "Record who was taught in person"
 
+#. In a button nobody can press yet: the day of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "Opy7pa"
+msgid "Pick the day"
+msgstr "Pick the day"
+
+#. In a button nobody can press yet: the place of a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "jdrj9o"
+msgid "Say where it was"
+msgstr "Say where it was"
+
+#. In a button nobody can press yet: who taught a training is missing.
+#: src/components/required/record-taught.tsx
+msgctxt "ngjD_l"
+msgid "Say who taught it"
+msgstr "Say who taught it"
+
+#. In a button nobody can press yet: nobody picked which of the people a law names a training was for.
+#: src/components/required/record-taught.tsx
+msgctxt "9BFVYV"
+msgid "Pick who it was for"
+msgstr "Pick who it was for"
+
+#. In a button nobody can press yet: nobody is marked as in a training.
+#: src/components/required/record-taught.tsx
+msgctxt "fFOKOQ"
+msgid "Pick who was there"
+msgstr "Pick who was there"
+
 #. A button. Records a training that a person taught in a room.
 #: src/components/required/record-taught.tsx
-msgctxt "aiKVsX"
-msgid "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
-msgstr "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}"
+msgctxt "4McWki"
+msgid "{count, plural, one {Record # person} other {Record # people}}"
+msgstr "{count, plural, one {Record # person} other {Record # people}}"
 
 #. Whoever leads a team recorded their own training.
 #: src/components/required/record-taught.tsx
@@ -12506,6 +12626,12 @@ msgctxt "history.Pe0GJF"
 msgid "renamed a team: “{before}” is “{after}”"
 msgstr "renamed a team: “{before}” is “{after}”"
 
+#. A line of a company's history, in the past: somebody's name was corrected. Both are names of the same person.
+#: src/lib/history/people-words.ts
+msgctxt "history.5tMpu-"
+msgid "renamed {before}: “{after}”"
+msgstr "renamed {before}: “{after}”"
+
 #: src/lib/history/people-words.ts
 msgctxt "history.xuI2eh"
 msgid "said {name} is away"
@@ -12515,6 +12641,12 @@ msgstr "said {name} is away"
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
 msgstr "said {name} is back"
+
+#. A line of a company's history, in the past: somebody had the invitations that waited for work hours leave at once.
+#: src/lib/history/people-words.ts
+msgctxt "history.T7FQxG"
+msgid "sent {count, plural, one {# invitation} other {# invitations}} right away"
+msgstr "sent {count, plural, one {# invitation} other {# invitations}} right away"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"

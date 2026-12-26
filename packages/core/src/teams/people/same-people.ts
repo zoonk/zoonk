@@ -13,7 +13,7 @@ import {
   listedEntrySchema,
   toListedEntry,
 } from "../joining/_utils/find-listed";
-import { joinEntries } from "../joining/_utils/join-entries";
+import { joinEntries, pickName } from "../joining/_utils/join-entries";
 import { findSameEntries } from "../joining/_utils/same-entry";
 import { sayApart } from "../joining/_utils/say-apart";
 import { byName } from "./_utils/by-name";
@@ -152,7 +152,7 @@ export const joinPeople = defineTeamsChange({
 
     return {
       aboutId: mine.id,
-      after: { name: listed.name },
+      after: { name: pickName({ invited: listed, mine }) },
       before: { names: [mine.name, listed.name] },
       output: { personId: mine.id },
     };

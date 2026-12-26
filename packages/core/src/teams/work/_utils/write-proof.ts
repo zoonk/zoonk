@@ -1,11 +1,5 @@
 import "server-only";
-import {
-  type TeamsOwnPart,
-  type TeamsProof,
-  type TransactionClient,
-  foundRow,
-  tables,
-} from "@zoonk/db";
+import { type TeamsOwnPart, type TeamsProof, type TransactionClient, tables } from "@zoonk/db";
 import { earliest } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
@@ -16,10 +10,11 @@ import { type LawReader } from "../../../requirements/where";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { toLawPointKey } from "../../required/_utils/law-lessons";
 import { readCompanyPart } from "../../required/company-part";
+import { keepTexts } from "../texts";
 import { signatureSchema } from "../work-facts";
 import { findSignIn } from "./find-sign-in";
 import { getKeptFor } from "./kept-for";
-import { keepLaw } from "./kept-law";
+import { writeLaw } from "./kept-law";
 import { countSeconds, leastSeconds } from "./list-needs";
 import { WITH_ITS_RULES } from "./open-works";
 
@@ -54,79 +49,88 @@ function findEnd({
   return ends.length > 0 ? earliest(...ends) : null;
 }
 
-/** What the company's own copy of a law's course no longer teaches, or left out on purpose. */
-async function listUntaught(db: SystemDb, trainingId: string): Promise<ReadonlySet<string>> {
-  const points = await db.query.teamsPoints.findMany({
-    columns: { key: true },
-    where: { state: { in: ["leftOut", "open"] }, trainingId },
-  });
-
-  return new Set(points.map(({ key }) => key));
-}
-
-/** The law as the company read it that day, with what this person was taught of it. */
-async function keepWhatWasTaught(
-  db: SystemDb,
-  {
-    card,
-    parts,
-    reader,
-    work,
-  }: { card: LawCard; parts: readonly unknown[]; reader: LawReader; work: Finished },
-): Promise<string> {
-  const untaught = await listUntaught(db, work.trainingId ?? "");
-  const how = { class: work.taughtOn !== null, lessons: parts.length > 0 };
-
-  const taught = listTaught(card, { how, reader })
-    .filter(({ id }) => !untaught.has(toLawPointKey(id)))
-    .map(({ words }) => words);
-
-  return keepLaw(db, { card, reader, taught });
-}
-
 /** What people read of it in another language is in the texts they signed. */
 function readLawFields(training: NonNullable<Finished["training"]>) {
   const { inOthers: _, ...said } = readCompanyPart(training);
   return said;
 }
 
-/** The only place a proof of something done here is made, from a work that was just finished. */
-export async function writeProof(
-  tx: TransactionClient,
+export type ToProve = Law & {
+  isFirstTime: boolean;
+  parts: readonly Pick<TeamsOwnPart, "doneAt" | "seconds" | "signedInWith" | "textHash">[];
+  withoutPractice: boolean;
+  work: Finished;
+};
+
+/** The law as the company read it that day, with what each person was taught of it. */
+async function keepWhatWasTaught(
+  db: SystemDb,
+  proving: readonly ToProve[],
+): Promise<ReadonlyMap<string, string>> {
+  // What a company's own copy of a law's course no longer teaches, or left out on purpose.
+  const untaught = await db.query.teamsPoints.findMany({
+    columns: { key: true, trainingId: true },
+    where: {
+      state: { in: ["leftOut", "open"] },
+      trainingId: { in: [...new Set(proving.flatMap(({ work }) => work.trainingId ?? []))] },
+    },
+  });
+
+  const laws = proving.flatMap(({ card, parts, reader, work }) => {
+    if (!card) {
+      return [];
+    }
+
+    const how = { class: work.taughtOn !== null, lessons: parts.length > 0 };
+
+    const taught = listTaught(card, { how, reader }).filter(({ id }) =>
+      untaught.every(
+        ({ key, trainingId }) => trainingId !== work.trainingId || key !== toLawPointKey(id),
+      ),
+    );
+
+    return [
+      {
+        law: writeLaw({ card, reader, taught: taught.map(({ words }) => words) }),
+        workId: work.id,
+      },
+    ];
+  });
+
+  const hashes = await keepTexts(
+    db,
+    laws.map(({ law }) => law),
+  );
+
+  return new Map(laws.map(({ workId }, index) => [workId, hashes[index] ?? ""]));
+}
+
+async function toProof(
+  db: SystemDb,
   {
     card,
+    hashes,
     isFirstTime,
-    organizationId,
     parts,
     reader,
     withoutPractice,
     work,
-  }: Law & {
-    isFirstTime: boolean;
-    organizationId: string;
-    parts: readonly Pick<TeamsOwnPart, "doneAt" | "seconds" | "signedInWith" | "textHash">[];
-    withoutPractice: boolean;
-    work: Finished;
-  },
-): Promise<TeamsProof | null> {
-  const { doneOn, person, training } = work;
+  }: ToProve & { hashes: ReadonlyMap<string, string> },
+) {
+  const { assignment, doneOn, person, training } = work;
 
   if (!doneOn || !training) {
-    return null;
+    return [];
   }
 
-  const db = systemDb(tx, organizationId);
-  const { assignment } = work;
   const validUntil = findEnd({ assignment, card, doneOn, isFirstTime, reader });
   const least = leastSeconds({ card, isFirstTime, reader });
   const signature = signatureSchema.safeParse(work.signature).data;
-  const cardHash = card && (await keepWhatWasTaught(db, { card, parts, reader, work }));
   const isInPerson = parts.length === 0 && work.taughtOn !== null;
 
-  return db
-    .insert(tables.teamsProofs)
-    .values({
-      cardHash,
+  return [
+    {
+      cardHash: hashes.get(work.id) ?? null,
       cardId: card?.id,
       code: createRandomCode(CERTIFICATE_CODE_LENGTH),
       doneOn,
@@ -143,7 +147,7 @@ export async function writeProof(
       result: work.result,
       signature: signature ?? undefined,
       signedInWith: isInPerson ? null : await findSignIn(db, { parts, work }),
-      source: isInPerson ? "inPerson" : "here",
+      source: isInPerson ? ("inPerson" as const) : ("here" as const),
       startedOn: work.startedOn,
       taughtAt: work.taughtAt,
       taughtBy: work.taughtBy,
@@ -162,7 +166,19 @@ export async function writeProof(
       validUntil,
       withoutPractice,
       workId: work.id,
-    })
-    .returning()
-    .then(foundRow);
+    },
+  ];
+}
+
+/** The only place a proof of something done here is made, from works that were just finished. */
+export async function writeProofs(
+  tx: TransactionClient,
+  { organizationId, proving }: { organizationId: string; proving: readonly ToProve[] },
+): Promise<TeamsProof[]> {
+  const db = systemDb(tx, organizationId);
+  const hashes = await keepWhatWasTaught(db, proving);
+  const proofs = await Promise.all(proving.map((one) => toProof(db, { ...one, hashes })));
+  const rows = proofs.flat();
+
+  return rows.length === 0 ? [] : db.insert(tables.teamsProofs).values(rows).returning();
 }

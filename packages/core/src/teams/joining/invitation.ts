@@ -1,6 +1,15 @@
 import "server-only";
 import { signInProvenEmail } from "@zoonk/auth/proven-email-session";
-import { type TeamsPerson, asc, db, desc, eq, foundRow, tables } from "@zoonk/db";
+import {
+  type TeamsPerson,
+  type TransactionClient,
+  asc,
+  db,
+  desc,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { io } from "next/cache";
 import { headers } from "next/headers";
@@ -9,6 +18,7 @@ import { getUserSessionCacheTag } from "../../cache/tags";
 import { matching } from "../access/matching";
 import { getTeamsTag } from "../access/run-teams-capability";
 import { everyCompanyDb, systemDb } from "../access/system-db";
+import { oweMessage, sendSoon } from "../messages/owe-message";
 import { readToday } from "../people/_utils/read-today";
 import { isClosedOnceSettled } from "../people/keep-owned";
 import { enterInvited } from "./_utils/enter-invited";
@@ -20,6 +30,9 @@ import { type Joined, toJoined } from "./ask-to-join";
 import { digestToken } from "./tokens";
 
 const MOST_SHOWN = 3;
+
+/** Once a day, whoever holds the old one, and only to the email the company has. */
+const ASKED_FOR = "asked";
 
 type Accepted = Extract<Joined, { status: "in" | "waits" }>;
 
@@ -36,7 +49,9 @@ export type Invitation =
       who: { by: string | null; team: string | null } | null;
     }
   | Accepted
-  /** Used, late, or never one. The same for all three. */
+  /** One we sent somebody. `isNewer`: a newer one ended it. `isIn`: they came in, with this one or another. */
+  | { isIn: boolean; isNewer: boolean; status: "old" }
+  /** Never one, or for somebody who isn't expected anymore. */
   | { status: "ended" };
 
 export type UsedInvitation = Accepted | { status: "ended" | "signIn" };
@@ -95,6 +110,23 @@ async function findOwn(token: string): Promise<Accepted | null> {
     : { companyId: person.organizationId, status: "waits" };
 }
 
+/** Whose it was, whatever ended it. One that went to an email put right since is nobody's (`inviteNewEmails`). */
+async function findOld(client: TransactionClient, token: string) {
+  const message = await everyCompanyDb(client).query.teamsMessages.findFirst({
+    where: {
+      inviteDigest: digestToken(token),
+      person: {
+        approvedAt: { isNotNull: true },
+        company: { closedAt: { isNull: true } },
+        leftOn: { isNull: true },
+      },
+    },
+    with: { person: true },
+  });
+
+  return message?.person ?? null;
+}
+
 async function findWho({ groups, id: personId, organizationId }: Invited) {
   const client = systemDb(db, organizationId);
 
@@ -115,7 +147,17 @@ export async function readInvitation(token: string, language?: string): Promise<
   const person = await findInvited(token, new Date());
 
   if (!person) {
-    return (await findOwn(token)) ?? { status: "ended" };
+    const [own, old] = await Promise.all([findOwn(token), findOld(db, token)]);
+
+    if (own || !old) {
+      return own ?? { status: "ended" };
+    }
+
+    return {
+      isIn: old.userId !== null,
+      isNewer: old.inviteDigest !== digestToken(token),
+      status: "old",
+    };
   }
 
   const [account, waits, { logo, name }] = await Promise.all([
@@ -232,4 +274,30 @@ export async function acceptInvitation(
 
   revalidateCacheTags([getTeamsTag(organizationId), getUserSessionCacheTag(userId)]);
   return used;
+}
+
+/** For whoever opens one that ended. False when they're in or aren't expected anymore. */
+export async function sendNewInvitation(token: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const person = await findOld(tx, token);
+
+    if (!person?.email || person.userId) {
+      return false;
+    }
+
+    const { id: personId, organizationId } = person;
+
+    const owner = await systemDb(tx, organizationId).query.teamsPeople.findFirst({
+      columns: { userId: true },
+      where: { leftOn: { isNull: true }, role: "owns", userId: { isNotNull: true } },
+    });
+
+    await oweMessage(tx, { about: ASKED_FOR, atAnyHour: true, kind: "invite", personId });
+
+    if (owner?.userId) {
+      await sendSoon(tx, { organizationId, userId: owner.userId });
+    }
+
+    return true;
+  });
 }

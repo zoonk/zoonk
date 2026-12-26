@@ -4,8 +4,6 @@ import { useQuestionsFirst } from "@/components/required/use-questions-first";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
-import { latest } from "@zoonk/utils/calendar-day";
-import { toUTCMidnight } from "@zoonk/utils/date";
 import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { AskedGroups } from "./asked-groups";
@@ -30,9 +28,10 @@ import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
 import {
   type Preview,
+  countArriving,
   countPeople,
   countWaiting,
-  getStarting,
+  getToldOn,
   knowsDay,
   usePreview,
 } from "./use-preview";
@@ -102,24 +101,6 @@ function GiveTo({
   );
 }
 
-/** The day the last of them hears of it: when the email leaves, or their first one. */
-function getToldOn({
-  choices,
-  preview,
-  today,
-}: {
-  choices: GiveChoices | null;
-  preview: Preview | null;
-  today: Date;
-}): Date {
-  const leavesAt = preview?.hears.leavesAt;
-
-  return latest(
-    leavesAt ? toUTCMidnight(leavesAt) : (choices?.targets.toldOn ?? today),
-    ...getStarting(preview).map(({ firstDay }) => firstDay),
-  );
-}
-
 export function GiveForm({
   choices,
   company,
@@ -142,7 +123,10 @@ export function GiveForm({
   const [draft, setDraft] = useDraft({ from, what });
   const { isRead, preview, read } = usePreview({ company, draft, from, thing });
 
+  const arriving = countArriving(preview, { from, whoeverJoins: draft.whoeverJoins });
+
   const { giveByLink, giveIt, link, pending } = useGiveIt({
+    arriving,
     company,
     onDone,
     preview,
@@ -226,6 +210,7 @@ export function GiveForm({
           />
         )}
         <GiveNotes
+          arriving={arriving}
           company={company}
           cost={choices?.cost ?? null}
           hasDate={isCourse && when.kind !== "none"}
@@ -242,7 +227,7 @@ export function GiveForm({
         // What was just written may be in a language some of them don't read.
         onGive={() => (left > 0 ? askFirst(() => read(draft)) : giveIt(giving))}
         pending={pending}
-        people={countPeople(preview)}
+        people={countPeople(preview) + arriving}
         preview={preview}
         whoeverJoins={giving.whoeverJoins}
       />

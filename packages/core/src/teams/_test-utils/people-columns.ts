@@ -21,9 +21,11 @@ export const PEOPLE_COLUMNS = {
   },
   teamsMessages: {
     about: "internal",
+    atAnyHour: "internal",
     createdAt: "internal",
     day: "internal",
     id: "internal",
+    inviteDigest: "internal",
     kind: "internal",
     notBefore: "internal",
     organizationId: "internal",

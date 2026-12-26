@@ -1371,3 +1371,43 @@ describe("a law that changes", () => {
     ).resolves.toBe(0);
   });
 });
+
+describe("a class of many", () => {
+  it("is saved in as many writes as a class of two, so a big one never runs out of time", async () => {
+    const world = await makeTeamsWorld();
+    const { trainingId } = world.refunds;
+
+    const count = async (people: number) => {
+      const there = await world.db
+        .insert(tables.teamsPeople)
+        .values(
+          Array.from({ length: people }, (_, index) => ({
+            approvedAt: new Date(),
+            name: `Nurse ${people}.${index}`,
+          })),
+        )
+        .returning();
+
+      const { result, statements } = await countDatabaseStatements(() =>
+        get(world, {
+          capability: recordTaught,
+          sent: {
+            at: "Recife",
+            by: "Dana Reyes",
+            day: "2026-04-07",
+            personIds: there.map(({ id }) => id),
+            trainingId,
+          },
+        }),
+      );
+
+      expect(result.done).toBe(people);
+
+      return statements;
+    };
+
+    const [few, many] = [await count(2), await count(30)];
+
+    expect(many).toBe(few);
+  });
+});

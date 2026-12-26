@@ -184,9 +184,9 @@ async function fillProofs(world: TeamsWorld): Promise<void> {
 }
 
 const PEOPLE_ROWS = [
-  ["Name", "Email", "Team", "Employee number", "Office", "First day"],
-  ["Hugo Silva", "hugo@finch.example", "Night shift", "2001", "Ithaca", "2099-01-08"],
-  ["Elena Petrov", "", "Warehouses", "", "Albany"],
+  ["Name", "Email", "Team", "Employee number", "Office", "First day", "Birth date"],
+  ["Hugo Silva", "hugo@finch.example", "Night shift", "2001", "Ithaca", "2099-01-08", "1990-02-03"],
+  ["Elena Petrov", "", "Warehouses", "", "Albany", "31/02/2099"],
   ["Leo Martins", "leo.martins@finch.example", "Warehouse", "1007", "Albany", "2099-01-08"],
   ["Nin Park", "", "Support", "", ""],
   ["Aisha Bello", "aisha.bello@finch.example", "Support", "1099", "", "2099-01-08"],

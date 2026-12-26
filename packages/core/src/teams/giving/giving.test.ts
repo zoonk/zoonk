@@ -8,6 +8,7 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { type TeamsCapability } from "../access/define-teams-capability";
 import { runTeamsCapability } from "../access/run-teams-capability";
 import { openWaitingStays } from "../people/stays";
+import { readRequired } from "../required/read-required";
 import { seePerson } from "../results/see-person";
 import { retireTraining } from "../trainings/change-training";
 import { changeDay, changeTheirDay } from "./change-day";
@@ -452,5 +453,46 @@ describe("somebody who starts on Monday, on the Saturday before", () => {
     });
 
     expect(works.map(({ dueOn }) => dueOn)).toStrictEqual([new Date("2027-01-04")]);
+  });
+});
+
+describe("people a company added who can't come in yet", () => {
+  it("counts them before the plan starts, wherever a course is about to be given", async () => {
+    const world = await makeTeamsWorld();
+    const { trainingId } = world.refunds;
+    const everyone = { kind: "everyone" };
+
+    const read = async () => {
+      const targets = await get(world, { capability: listTargets });
+
+      const preview = await get(world, {
+        capability: previewGiving,
+        sent: { to: everyone, what: { kind: "training", trainingId } },
+      });
+
+      const { all, done } = await get(world, { capability: readRequired, sent: { trainingId } });
+      return { all, arriving: preview.arriving, done, everyone: targets.everyone ?? 0 };
+    };
+
+    await get(world, {
+      capability: give,
+      sent: { by: null, to: everyone, what: { kind: "training", trainingId }, whoeverJoins: true },
+    });
+
+    const before = await read();
+
+    await world.db.insert(tables.teamsPeople).values([
+      { approvedAt: new Date(), name: "Uwe Bauer" },
+      { approvedAt: new Date(), name: "Kevin Schmidt" },
+      { approvedAt: new Date(), firstDay: new Date(FAR), name: "Starts Later" },
+    ]);
+
+    // Nobody is behind on a course before their first day.
+    await expect(read()).resolves.toStrictEqual({
+      ...before,
+      all: before.all + 2,
+      arriving: before.arriving + 3,
+      everyone: before.everyone + 3,
+    });
   });
 });

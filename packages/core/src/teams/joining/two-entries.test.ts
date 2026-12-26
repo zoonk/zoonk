@@ -61,7 +61,7 @@ async function invite(world: TeamsWorld, attrs: Partial<TeamsPerson> = {}) {
 }
 
 const askToJoin = (userId: string, token: string) =>
-  signedInAs(userId, () => joinWithLink({ locale: "en", name: "Noah", token }));
+  signedInAs(userId, () => joinWithLink({ locale: "en", name: "Noah Reis", token }));
 
 const press = (userId: string, token: string) =>
   signedInAs(userId, () => acceptInvitation(token, "en"));
@@ -70,11 +70,11 @@ const isIn = ({ address }: TeamsWorld) => ({ address, status: "in" });
 const waits = ({ organizationId }: TeamsWorld) => ({ companyId: organizationId, status: "waits" });
 
 async function readNoahs(world: TeamsWorld) {
-  const { people } = await get(world, { capability: listPeople, sent: { search: "Noah Reyes" } });
+  const { people } = await get(world, { capability: listPeople, sent: { search: "Noah Re" } });
   const waiting = await get(world, { capability: listWaitingPeople });
 
   return {
-    asks: waiting.filter(({ name }) => name === "Noah").length,
+    asks: waiting.filter(({ name }) => name === "Noah Reis").length,
     people: people.map(({ groups, hasCome, role }) => ({
       groups: groups.map(({ name }) => name).toSorted(),
       hasCome,
@@ -231,11 +231,13 @@ const readMaybe = async (world: TeamsWorld, id: string) => {
 
 describe("somebody on the list who comes by the link", () => {
   it.each([
-    { isSure: true, listed: "Wesley Santos", typed: "wesley santos" },
-    { isSure: false, listed: "Júlia Ferreira", typed: "julia fereira" },
-    { isSure: false, listed: "José Carlos Lima", typed: "José Lima" },
-    { isSure: false, listed: "Cida Alves", typed: "Cida" },
-  ])("is one person once somebody says $typed is $listed", async ({ isSure, listed, typed }) => {
+    { isSure: true, listed: "Wesley Santos", name: "wesley santos", typed: "wesley santos" },
+    { isSure: false, listed: "Júlia Ferreira", name: "julia fereira", typed: "julia fereira" },
+    { isSure: false, listed: "José Carlos Lima", name: "José Lima", typed: "José Lima" },
+    // A part of a name is none for a record.
+    { isSure: false, listed: "Cida Alves", name: "Cida Alves", typed: "Cida" },
+  ])("is one person, $name, once somebody says $typed is $listed", async (given) => {
+    const { isSure, listed, name, typed } = given;
     const world = await makeTeamsWorld();
     const listedId = await putOnList(world, listed);
     await putOnList(world, "Roberto Nascimento");
@@ -256,7 +258,7 @@ describe("somebody on the list who comes by the link", () => {
       with: { stays: true, works: true },
     });
 
-    expect(theirs).toMatchObject([{ id: listedId, name: listed, stays: [{}], userId }]);
+    expect(theirs).toMatchObject([{ id: listedId, name, stays: [{}], userId }]);
     // What the list's team was given, and what the link's was.
     expect(new Set(theirs[0]?.works.map(({ trainingId }) => trainingId)).size).toBe(2);
 
@@ -566,7 +568,7 @@ describe("somebody let in who was on the list too", () => {
       const { add, invited, join, mine, undo, world } = await makeListed();
 
       const lists = {
-        newer: await add("Name,Team,Manager\nJamie Jacobs,Shops,Noah"),
+        newer: await add("Name,Team,Manager\nJamie Jacobs,Shops,Noah Reis"),
         older: await add(`Name,Team,Manager\nIvy Stone,Shops,${invited.name}`),
       };
 
@@ -594,8 +596,8 @@ describe("somebody let in who was on the list too", () => {
 
     it.each([
       { leads: false, stays: [], when: "before it was started" },
-      { leads: true, stays: ["Noah Reyes"], when: "while it was being added" },
-      { leads: true, stays: ["Noah Reyes"], when: "after it was added" },
+      { leads: true, stays: ["Noah Reis"], when: "while it was being added" },
+      { leads: true, stays: ["Noah Reis"], when: "after it was added" },
     ])("is left out of a list's undo by when they became one: $when", async (expected) => {
       const { add, invited, join, mine, runList, undo, world } = await makeListed();
       const { leads, stays, when } = expected;
@@ -605,7 +607,7 @@ describe("somebody let in who was on the list too", () => {
       }
 
       // Its last lot is the one that finds out who the manager is.
-      const listId = await add(`Name,Team,Manager\nIvy Stone,Support,${invited.name}`, false);
+      const listId = await add(`Name,Team,Manager\nIvy Stone,Support,${invited.email}`, false);
       await movePeople({ listId, organizationId: world.organizationId });
 
       if (when.startsWith("while")) {
@@ -660,11 +662,11 @@ describe("somebody let in who was on the list too", () => {
       const theirs = await readTheirs();
       const lists = await get(world, { capability: listPeopleLists });
 
-      expect(lists.find(({ id }) => id === listId)).toMatchObject({ stays: ["Noah Reyes"] });
+      expect(lists.find(({ id }) => id === listId)).toMatchObject({ stays: ["Noah Reis"] });
 
       await expect(
         get(world, { capability: undoPeopleList, sent: { listId } }),
-      ).resolves.toMatchObject({ stays: ["Noah Reyes"] });
+      ).resolves.toMatchObject({ stays: ["Noah Reis"] });
 
       await runList(listId);
 

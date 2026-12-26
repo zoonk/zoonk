@@ -20,7 +20,7 @@ import { correctProof } from "../proof/correct-proof";
 import { openPerson } from "../results/see-person";
 import { getNoticeVersion } from "../settings/notice-version";
 import { markNoticeRead } from "../settings/own-notice";
-import { lockPeople, lockWork } from "../work/_utils/lock-people";
+import { lockPeople, lockWorks } from "../work/_utils/lock-people";
 import { finishWork, startWork } from "../work/finish-work";
 import { type OwnCapability, type TeamsCapability } from "./define-teams-capability";
 import { runOwnCapability } from "./run-own-capability";
@@ -192,7 +192,8 @@ describe("what somebody has, while more is given to them", () => {
     act: () => Promise<T>,
   ): Promise<T> =>
     actWhileHeld(act, {
-      beforeCommit: (tx) => lockWork(tx, { organizationId: world.organizationId, workId }),
+      beforeCommit: (tx) =>
+        lockWorks(tx, { organizationId: world.organizationId, workIds: [workId] }),
       lock: holdPerson(persona),
     });
 

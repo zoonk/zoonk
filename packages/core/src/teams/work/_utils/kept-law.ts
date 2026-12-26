@@ -2,8 +2,7 @@ import { z } from "zod";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { findLawText } from "../../../requirements/rules";
 import { type LawReader } from "../../../requirements/where";
-import { type Adds } from "../../access/open-door";
-import { keepText } from "../texts";
+import { type KeptText } from "../texts";
 
 const wordsSchema = z.record(z.string(), z.string());
 
@@ -23,12 +22,17 @@ export function nameLaw(card: LawCard, reader: Pick<LawReader, "place">): KeptLa
   return text && { name: text.name, url: text.url };
 }
 
-/** What a law said that day, in one place, since a card has no version. Returns its hash. */
-export function keepLaw(
-  db: Adds<"teamsTexts">,
-  { card, reader, taught }: { card: LawCard; reader: LawReader; taught: KeptLaw["taught"] },
-): Promise<string> {
-  return keepText(db, {
+/** What a law said that day, in one place, since a card has no version. */
+export function writeLaw({
+  card,
+  reader,
+  taught,
+}: {
+  card: LawCard;
+  reader: LawReader;
+  taught: KeptLaw["taught"];
+}): KeptText {
+  return {
     kind: "card",
     language: "en",
     title: card.name.en,
@@ -38,7 +42,7 @@ export function keepLaw(
       place: reader.place,
       taught,
     } satisfies KeptLaw),
-  });
+  };
 }
 
 export function readKeptLaw(words: string | undefined): KeptLaw | null {

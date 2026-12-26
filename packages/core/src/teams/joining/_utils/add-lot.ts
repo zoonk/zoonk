@@ -1,5 +1,5 @@
 import "server-only";
-import { type TeamsPerson, type TransactionClient, eq, tables } from "@zoonk/db";
+import { type TeamsPerson, type TransactionClient, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { pickKeys } from "@zoonk/utils/records";
 import { type SystemDb, systemDb } from "../../access/system-db";
@@ -7,10 +7,10 @@ import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { endStays, openStays } from "../../people/stays";
 import { type PersonChange, type PlannedPerson } from "../list/find-change";
-import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
 import { type Agreed, type Made, personFieldsSchema } from "./list-contract";
 import { addLeads, addToTeams, moveTo } from "./list-teams";
+import { savePeople } from "./save-people";
 
 type Lot = { agreed: Agreed; listId: string; made: Made; now: Date; organizationId: string };
 
@@ -95,17 +95,9 @@ async function saveChanges(
     }))
     .filter(({ after }) => Object.keys(after).length > 0);
 
-  await Promise.all(
-    withFacts.map(({ after: { firstDay, ...after }, id }) =>
-      db
-        .update(tables.teamsPeople)
-        .set({
-          ...after,
-          ...("email" in after && NO_INVITATION),
-          ...(firstDay && { firstDay: new Date(firstDay) }),
-        })
-        .where(eq(tables.teamsPeople.id, id)),
-    ),
+  await savePeople(
+    db,
+    withFacts.map(({ after, id }) => ({ fields: after, id })),
   );
 
   return withFacts.flatMap(({ after, id }) => {

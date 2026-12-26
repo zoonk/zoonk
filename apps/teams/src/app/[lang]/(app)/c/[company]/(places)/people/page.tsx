@@ -2,6 +2,7 @@ import { CompanyRootPage } from "@/components/app/company-page";
 import { EmptyPlace } from "@/components/app/empty-place";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { AddPeopleLink } from "@/components/people/add-people-link";
+import { HeldInvitations } from "@/components/people/held-invitations";
 import { LinkOpen } from "@/components/people/link-open";
 import { ListRowsSkeleton } from "@/components/people/list-rows-skeleton";
 import { MovingList, UndoList } from "@/components/people/people-lists";
@@ -17,7 +18,14 @@ import { WhoLeft } from "@/components/people/who-left";
 import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
-import { getGroups, getPeople, getSamePeople, getWaitingPeople, getWhoLeft } from "@/lib/reads";
+import {
+  getGroups,
+  getHeldInvitations,
+  getPeople,
+  getSamePeople,
+  getWaitingPeople,
+  getWhoLeft,
+} from "@/lib/reads";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { LINK_PARAM } from "@/lib/send-paths";
 import { getPeopleLists } from "@zoonk/core/teams/joining/import-people";
@@ -62,15 +70,17 @@ async function People({ params, searchParams }: Props) {
   const search = toText(query.search);
   const after = toText(query.after);
 
-  const [{ next, people, total }, groups, waiting, lists, offer, left, same] = await Promise.all([
-    getPeople({ after, company: address, search }),
-    getGroups(address),
-    getWaitingPeople(address),
-    getPeopleLists({ company: address }),
-    getOffer(params),
-    getWhoLeft({ company: address, search }),
-    search || after ? [] : getSamePeople({ company: address }),
-  ]);
+  const [{ next, people, total }, groups, waiting, lists, offer, left, held, same] =
+    await Promise.all([
+      getPeople({ after, company: address, search }),
+      getGroups(address),
+      getWaitingPeople(address),
+      getPeopleLists({ company: address }),
+      getOffer(params),
+      getWhoLeft({ company: address, search }),
+      getHeldInvitations(address),
+      search || after ? [] : getSamePeople({ company: address }),
+    ]);
 
   const more = new URLSearchParams({ ...(search && { search }), ...(next && { after: next }) });
   const ours = readyOrMissing(lists);
@@ -88,6 +98,7 @@ async function People({ params, searchParams }: Props) {
             )}
             {waiting.length > 0 && <WaitingRow company={address} people={waiting} />}
             {query[LINK_PARAM] && <LinkOpen isQuiet={waiting.length > 0} />}
+            <HeldInvitations company={address} {...held} />
             <PlanWaitsRow company={address} offer={offer} />
             <SamePeople company={address} pairs={same} />
             <Tools company={address} search={search} total={total} />

@@ -118,7 +118,12 @@ describe("a list nobody added yet", () => {
           team: "Warehouses",
         },
       ],
-      unread: { hasColumns: false, words: [] },
+      unread: {
+        columns: ["Birth date"],
+        days: [{ day: "31/02/2099", name: "Elena Petrov" }],
+        hasColumns: false,
+        words: [],
+      },
     });
 
     const others = await Promise.all(

@@ -44,6 +44,15 @@ async function openTabs(tabs: Parameters<typeof makeWorkbook>[0]): Promise<ReadS
   return foundFile(await readFileRows({ bytes: makeWorkbook(tabs), contentType: WORKBOOK_TYPE }));
 }
 
+function tab(name: string, people: readonly string[]) {
+  return { name, rows: [["Nome"], ...people.map((person) => [person])] };
+}
+
+async function teamsOf(tabs: Parameters<typeof makeWorkbook>[0]) {
+  const { listed } = readDropped(await openTabs(tabs), { country: "BR", known: [], today: TODAY });
+  return listed.map(({ name, team }) => [name, team]);
+}
+
 function wordLine(text: string): string {
   return `<w:p><w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
 }
@@ -143,6 +152,7 @@ describe("reading a list of people", () => {
       lead: "Leo Martins",
       mistyped: null,
       name: "Nina Park",
+      notDay: null,
       number: null,
       place: null,
       row: 0,
@@ -297,7 +307,7 @@ describe("reading a list of people", () => {
     ]);
 
     expect(newTeams.map((made) => made.name)).toStrictEqual([team]);
-    expect(unread).toStrictEqual({ hasColumns: false, words: [] });
+    expect(unread).toStrictEqual({ columns: [], days: [], hasColumns: false, words: [] });
   });
 
   it("reads a sheet about training as its people alone: no title, no header and no note is anybody", async () => {
@@ -529,6 +539,92 @@ describe("reading a list of people", () => {
 
     expect(plan.added.map(({ name }) => name)).toStrictEqual(["Nina Park", "Bo Lee"]);
     expect(plan).toMatchObject({ missing: [], unread: { words: ["Our people", "Joined since:"] } });
+  });
+
+  it("puts people in the team their tab is named after, and in none for a tab nobody named", async () => {
+    await expect(
+      teamsOf([
+        tab("Boa Vista - Recepção", ["Bruna Reis", "Caio Melo"]),
+        tab("Olinda - Triagem", ["Davi Rocha", "Bruna Reis"]),
+        tab("Planilha3", ["Edu Prado", "Fabi Nunes"]),
+      ]),
+    ).resolves.toStrictEqual([
+      ["Bruna Reis", "Boa Vista - Recepção"],
+      ["Caio Melo", "Boa Vista - Recepção"],
+      ["Davi Rocha", "Olinda - Triagem"],
+      ["Edu Prado", null],
+      ["Fabi Nunes", null],
+    ]);
+
+    // One sheet of people says nothing of their teams, and neither does the same list for each month.
+    await expect(teamsOf([tab("Equipe 2026", ["Bruna Reis"])])).resolves.toStrictEqual([
+      ["Bruna Reis", null],
+    ]);
+
+    await expect(
+      teamsOf([
+        tab("Janeiro", ["Bruna Reis", "Caio Melo"]),
+        tab("Fevereiro", ["Bruna Reis", "Caio Melo"]),
+      ]),
+    ).resolves.toStrictEqual([
+      ["Bruna Reis", null],
+      ["Caio Melo", null],
+    ]);
+  });
+
+  it("goes by a column of teams when there is one, whatever the tabs are called", async () => {
+    await expect(
+      teamsOf([
+        {
+          name: "Janeiro",
+          rows: [
+            ["Nome", "Equipe"],
+            ["Bruna Reis", "Recepção"],
+          ],
+        },
+        {
+          name: "Olinda",
+          rows: [
+            ["Nome", "Equipe"],
+            ["Davi Rocha", "Triagem"],
+          ],
+        },
+      ]),
+    ).resolves.toStrictEqual([
+      ["Bruna Reis", "Recepção"],
+      ["Davi Rocha", "Triagem"],
+    ]);
+  });
+
+  it("takes no phone number for a part of a name", async () => {
+    const people = await readList("Marco 718 555 0188\nAna Cruz (718) 555-0190, ana@finch.example");
+
+    expect(people.map(({ email, name }) => [name, email])).toStrictEqual([
+      ["Marco", null],
+      ["Ana Cruz", "ana@finch.example"],
+    ]);
+  });
+
+  it("names the columns it didn't use, and what isn't a day", async () => {
+    const { days, columns } = planList({
+      known: [],
+      ...read({
+        isWhole: true,
+        sheets: [
+          {
+            name: null,
+            rows: [
+              ["Name", "Start date", "Birth date", "Notes"],
+              ["Nina Park", "31/02/2024", "03/01/1965", ""],
+              ["Leo Martins", "2026-03-02", "04/02/1971", ""],
+            ],
+          },
+        ],
+      }),
+    }).unread;
+
+    expect(columns).toStrictEqual(["Birth date"]);
+    expect(days).toStrictEqual([{ day: "31/02/2024", name: "Nina Park" }]);
   });
 
   it("finds nobody in a file about something else", async () => {
@@ -832,6 +928,7 @@ describe("what a list would do", () => {
         lead: null,
         mistyped: null,
         name,
+        notDay: null,
         number: null,
         place: null,
         row,

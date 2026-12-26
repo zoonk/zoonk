@@ -1,13 +1,18 @@
 import { type Filter, type TeamsProof, eq, foundRow, matching, tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listMyShown, takePracticeBack } from "../../practice/show-practice";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
+import { signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { approvePeople, listWaitingPeople } from "../joining/answer-people";
 import { joinWithLink } from "../joining/ask-to-join";
+import { findDoor } from "../joining/find-door";
 import { makeJoinLink } from "../joining/join-links";
-import { takeOutPerson } from "../people/take-out";
+import { listDueMessages, takeMessage } from "../messages/send-messages";
+import { bringBackPerson, takeOutPerson } from "../people/take-out";
 import { correctProof } from "../proof/correct-proof";
 import { readCertificate } from "../proof/read-certificate";
 import { seeMyCertificates } from "../proof/sent-certificates";
@@ -20,6 +25,7 @@ import { closeLastDays } from "../today/company-day";
 import { seeToday } from "../today/see-today";
 import { changeLastDay, seePlace } from "./change-last-day";
 import { seeLeaving } from "./see-leaving";
+import { seeLeft } from "./see-left";
 
 const NOW = new Date("2026-06-03T14:00:00Z");
 const LAST_DAY = "2026-06-12";
@@ -49,6 +55,13 @@ function giveCertificate(
     })
     .returning()
     .then(foundRow);
+}
+
+/** What they're written as they leave, of everything due by then. */
+async function readLeftMessages(world: TeamsWorld, now: Date) {
+  const ids = await listDueMessages(now, world.organizationId);
+  const taken = await Promise.all(ids.map((id) => takeMessage({ id, now })));
+  return taken.flatMap((message) => (message?.kind === "left" ? [message.facts] : []));
 }
 
 describe("somebody who leaves", () => {
@@ -91,6 +104,64 @@ describe("somebody who leaves", () => {
 
     await expect(readCertificate(code)).resolves.not.toBeNull();
     await expect(readCertificate(asked.code)).resolves.not.toBeNull();
+  });
+
+  it("keeps their certificates open once they left, and nothing else, and writes where on their last day", async () => {
+    const world = await makeTeamsWorld();
+    const { nina } = world.people;
+    const { code } = await giveCertificate(world, "Refunds");
+    const seen = () => world.as("nina", () => seeLeft(world.address));
+
+    const leave = (now: Date) => {
+      vi.setSystemTime(now);
+      return readLeftMessages(world, now);
+    };
+
+    const setLastDay = (day: string | null) =>
+      get(world, { capability: changeLastDay, sent: { day, personId: nina.id } });
+
+    // Moved to later, the first day says nothing.
+    await setLastDay("2026-06-10");
+    await setLastDay(LAST_DAY);
+
+    await expect(seen()).resolves.toBeNull();
+    await expect(leave(new Date("2026-06-10T16:00:00Z"))).resolves.toStrictEqual([]);
+
+    await expect(leave(new Date("2026-06-12T16:00:00Z"))).resolves.toStrictEqual([
+      { certificates: 1, hasLeft: false },
+    ]);
+
+    vi.setSystemTime(THE_DAY_AFTER);
+    await closeLastDays({ now: THE_DAY_AFTER, organizationId: world.organizationId });
+
+    await expect(leave(new Date("2026-06-15T16:00:00Z"))).resolves.toStrictEqual([]);
+    await expect(seen()).resolves.toMatchObject({ codes: [code] });
+
+    await expect(world.as("nina", () => findDoor(world.address))).resolves.toStrictEqual({
+      status: "left",
+    });
+
+    const stranger = await userFixture();
+
+    await expect(signedInAs(stranger.id, () => seeLeft(world.address))).resolves.toBeNull();
+  });
+
+  it("writes to whoever is taken out an hour later, unless they're back by then", async () => {
+    const world = await makeTeamsWorld();
+    const { id: personId } = world.people.nina;
+    await giveCertificate(world, "Refunds");
+    const later = new Date(NOW.getTime() + 2 * MS_PER_HOUR);
+
+    const readDue = () => readLeftMessages(world, later);
+
+    await get(world, { capability: takeOutPerson, sent: { personId } });
+    await get(world, { capability: bringBackPerson, sent: { personId } });
+
+    await expect(readDue()).resolves.toStrictEqual([]);
+
+    await get(world, { capability: takeOutPerson, sent: { personId } });
+
+    await expect(readDue()).resolves.toStrictEqual([{ certificates: 1, hasLeft: true }]);
   });
 
   it("finds what was theirs when they join again, which makes them a new row", async () => {

@@ -4,6 +4,7 @@ import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { writeCeiling } from "./ceiling-words";
 import { writeInvite } from "./invite-words";
+import { writeLeft } from "./left-words";
 import { type MessageWords, type Written, openAt, present, writeDay } from "./message-parts";
 import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
 import { writeNowOwns } from "./now-owns-words";
@@ -173,6 +174,8 @@ export const MESSAGE_WRITERS: Writers = {
       }),
     };
   },
+
+  left: writeLeft,
 
   newPeople: writeNewPeople,
 

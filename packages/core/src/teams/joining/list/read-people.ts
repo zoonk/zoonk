@@ -12,6 +12,8 @@ export type ListedPerson = {
   /** What stood for an email and isn't one. */
   mistyped: string | null;
   name: string;
+  /** What stood for their first day and isn't one, such as February 31. */
+  notDay: string | null;
   number: string | null;
   place: string | null;
   row: number;
@@ -123,7 +125,11 @@ function nameFromEmail(email: string): string {
 }
 
 export function readPeople(
-  { columns, people, unread = [] }: Omit<MatchedColumns, "unread"> & { unread?: readonly number[] },
+  {
+    columns,
+    people,
+    unread = [],
+  }: Pick<MatchedColumns, "columns" | "people"> & { unread?: readonly number[] },
   { country, today }: { country: string; today: Date },
 ): ListedPerson[] {
   const cell = (row: readonly string[], column: Column) => {
@@ -161,6 +167,9 @@ export function readPeople(
       whole: turnName(written.name, familyFirst) || null,
     });
 
+    const day = cell(row, "firstDay");
+    const firstDay = readFirstDay(day, { order, today });
+
     const name = whole ?? (email ? nameFromEmail(email) : "");
 
     if (!/\p{L}/u.test(name) || row.some((text) => TOTALS.test(text.trim()))) {
@@ -170,11 +179,12 @@ export function readPeople(
     return [
       {
         email,
-        firstDay: readFirstDay(cell(row, "firstDay"), { order, today }),
+        firstDay,
         language: readLanguage(cell(row, "language")),
         lead: cell(row, "lead"),
         mistyped: email ? null : (readMistyped(cell(row, "email")) ?? written.mistyped),
         name: toNameCase(name),
+        notDay: firstDay ? null : day,
         number: cell(row, "number"),
         place: cell(row, "place"),
         row: index,
