@@ -32,13 +32,6 @@ function LawSize({ card, taught }: { card: LawCard; taught: WayTaught }) {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
 
-  if (taught === "soon") {
-    return t({
-      description: "Beside a course on a law that we're still writing.",
-      message: "Soon",
-    });
-  }
-
   if (taught !== "here") {
     return noCourse(taught);
   }

@@ -7,11 +7,18 @@ import { useExtracted } from "next-intl";
 
 export type WayTaught = "elsewhere" | "here" | "inPerson" | "soon";
 
-export function useNoCourseLabel(): (taught: "elsewhere" | "inPerson") => string {
+export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => string {
   const t = useExtracted();
 
-  return (taught) =>
-    taught === "inPerson"
+  return (taught) => {
+    if (taught === "soon") {
+      return t({
+        description: "Beside a course on a law that we're still writing.",
+        message: "Soon",
+      });
+    }
+
+    return taught === "inPerson"
       ? t({
           description: "Beside a training that a person has to teach, never a screen.",
           message: "Taught in person",
@@ -21,6 +28,7 @@ export function useNoCourseLabel(): (taught: "elsewhere" | "inPerson") => string
             "Beside a training a law asks for with more hours than our course has, so the company gives it another way.",
           message: "Given another way",
         });
+  };
 }
 
 /** Only some cities ask for more than our course has, and this company didn't say which is its own. */
@@ -44,6 +52,18 @@ export function AddCity({ company }: { company: string }) {
 export function NoCourseNote({ card, taught }: { card: LawCard; taught: WayTaught }) {
   const t = useExtracted();
   const locale = useAppLocale();
+
+  if (taught === "soon") {
+    return (
+      <p className="text-muted-foreground max-w-prose text-sm">
+        {t({
+          description: "On the page of a course on a law that we haven't finished writing.",
+          message:
+            "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates.",
+        })}
+      </p>
+    );
+  }
 
   if (taught !== "elsewhere") {
     return null;

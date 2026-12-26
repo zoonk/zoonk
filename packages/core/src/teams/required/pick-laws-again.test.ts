@@ -71,12 +71,12 @@ describe("a law's course picked before the company's place was known", () => {
   });
 
   it("is never the wrong one where the right one isn’t written, or isn’t ours", async () => {
-    const illinois = await makeCompanyIn({ city: "Peoria", country: "US", region: "IL" });
+    const england = await makeCompanyIn({ country: "GB", region: "ENG" });
     const unsaid = await makeCompanyIn({ country: "US", region: "IL" });
     const california = await makeCompanyIn({ country: "US", region: "CA" });
 
-    await expect(bring(illinois, OTHERS)).resolves.toStrictEqual({
-      cardId: ILLINOIS,
+    await expect(bring(england, OTHERS)).resolves.toStrictEqual({
+      cardId: "gb-harassment",
       kind: "lawPage",
     });
 

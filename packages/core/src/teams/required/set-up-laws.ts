@@ -2,7 +2,6 @@ import { type TeamsTraining, eq, tables } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { isTaughtHere } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard, lawCards } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
@@ -12,6 +11,7 @@ import { type Counts } from "../access/open-door";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { keepText } from "../work/texts";
+import { getWayHere } from "./_utils/way-taught";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
 import { findOurTrainings } from "./our-trainings";
@@ -41,8 +41,8 @@ async function bringBack(db: CompanyDb, cards: readonly LawCard[]): Promise<void
 }
 
 /**
- * Each one follows ours. A course we haven't finished writing is refused, and one that's there already stays
- * as it is.
+ * Each one follows ours. Of a course we haven't finished writing the company records who took it another way,
+ * until it's there. One that's on its list already stays as it is.
  */
 export const setUpLaws = defineTeamsChange({
   input: z.strictObject({ cardIds: z.array(z.string()).min(1).max(lawCards.length) }),
@@ -70,10 +70,6 @@ export const setUpLaws = defineTeamsChange({
     const [company, ours] = await Promise.all([readPlacedCompany(db), findOurTrainings(tx)]);
 
     const facts = toRequirementFacts(company);
-
-    if (known.some((card) => isTaughtHere(card, facts) && !ours.has(card.id))) {
-      return refuse("notWritten");
-    }
 
     const made =
       known.length === 0
@@ -103,7 +99,7 @@ export const setUpLaws = defineTeamsChange({
                   cardId: card.id,
                   id,
                   isReady: state === "ready",
-                  isTaughtHere: isTaughtHere(card, facts),
+                  isTaughtHere: getWayHere(card, { facts, ours }) === "here",
                 },
               ]
             : [];

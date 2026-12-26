@@ -168,10 +168,13 @@ function RequiredRow({
   );
 }
 
-function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
+export function ReadyToGive({ company, laws }: InCompany & { laws: Laws }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const ready = laws.filter(({ taught, trainingId }) => taught === "here" && !trainingId);
+
+  const ready = laws.filter(
+    ({ isUnsure, taught, trainingId }) => !isUnsure && taught === "here" && !trainingId,
+  );
 
   if (ready.length === 0) {
     return null;

@@ -40,20 +40,12 @@ function useWayTaught(): (law: Law) => string {
       });
     }
 
-    const ways: Record<Law["taught"], string> = {
-      elsewhere: noCourse("elsewhere"),
-      here: t({
-        description: "Title over mandatory courses that are written and nobody was given yet.",
-        message: "Ready to give",
-      }),
-      inPerson: noCourse("inPerson"),
-      soon: t({
-        description: "Beside a course on a law that we're still writing.",
-        message: "Soon",
-      }),
-    };
-
-    return ways[taught];
+    return taught === "here"
+      ? t({
+          description: "Title over mandatory courses that are written and nobody was given yet.",
+          message: "Ready to give",
+        })
+      : noCourse(taught);
   };
 }
 
@@ -88,6 +80,7 @@ function LawRow({ card, company, law }: { card: LawCard; company: string; law: L
         <ListRowDescription>
           {[readWords(card.who.people, locale), lawOften(law)].filter(Boolean).join(", ")}
         </ListRowDescription>
+        <ListRowDescription className="sm:hidden">{wayTaught(law)}</ListRowDescription>
       </ListRowContent>
       <ListRowTrailing className="hidden w-36 shrink-0 sm:flex">{wayTaught(law)}</ListRowTrailing>
     </ListRowLinkWithAction>

@@ -150,6 +150,23 @@ const theirOwn = inOwnWorld({
 });
 
 export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listGiveable: [
+    inOwnWorld({ input: (world) => fillLaw(world).then(() => ({})) }),
+    // Delaware says by when somebody new takes it.
+    inOwnWorld({
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ region: "DE" });
+        const id = await takeUpLaw(world, "us-harassment-connecticut-delaware-maine");
+
+        await world.db
+          .update(tables.teamsTrainings)
+          .set({ state: "ready" })
+          .where(eq(tables.teamsTrainings.id, id));
+
+        return {};
+      },
+    }),
+  ],
   listRequired: [inOwnWorld({ input: (world) => fillLaw(world).then(() => ({})) })],
   readInspectorFile: [
     {

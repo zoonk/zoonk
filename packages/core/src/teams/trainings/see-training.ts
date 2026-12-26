@@ -11,6 +11,7 @@ import { readToday } from "../people/_utils/read-today";
 import { isAsked } from "../required/_utils/is-asked";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
 import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { findOurTrainings } from "../required/our-trainings";
 import { readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
 import { editionSchema, readEdition } from "./read-edition";
@@ -86,7 +87,7 @@ export const seeTraining = defineTeamsRead({
   run: async ({ actor, db: client, now }, { trainingId }) => {
     const { organizationId, seesNames } = actor;
 
-    const [company, training, left, points] = await Promise.all([
+    const [company, training, left, points, ours] = await Promise.all([
       readPlacedCompany(client),
       client.query.teamsTrainings.findFirst({
         where: { id: trainingId },
@@ -103,6 +104,7 @@ export const seeTraining = defineTeamsRead({
         { by: ["state"] },
         eq(tables.teamsPoints.trainingId, trainingId),
       ),
+      findOurTrainings(),
     ]);
 
     if (!training || !left) {
@@ -193,7 +195,7 @@ export const seeTraining = defineTeamsRead({
       isOwn: editions.every(({ isOwn }) => isOwn),
       isRequired: training.cardId !== null,
       keeper: seesNames ? keeper : null,
-      law: cardId && editions.length === 0 ? readLaw({ cardId }, company) : null,
+      law: cardId && editions.length === 0 ? readLaw({ cardId }, { company, ours }) : null,
       lawGiving: getLawGiving(cardId, toRequirementFacts(company)),
       left: {
         isEmpty: left.isEmpty,

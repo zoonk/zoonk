@@ -9,6 +9,7 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
+import { lockProof } from "../work/_utils/lock-people";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { findLikeliest } from "./past/find-likeliest";
 
@@ -72,11 +73,19 @@ export const countLooseRecords = defineTeamsChange({
     }
 
     const loose = await db.query.teamsProofs.findMany({
+      columns: { id: true, title: true },
       orderBy: { id: "asc" },
       where: LOOSE_RECORDS,
     });
 
-    const same = loose.filter((proof) => normalizeString(proof.title) === normalizeString(title));
+    const named = loose.filter((proof) => normalizeString(proof.title) === normalizeString(title));
+    await inTurn(named, ({ id: proofId }) => lockProof(tx, { organizationId, proofId }));
+
+    // Read again once they're held: somebody may have corrected one, or counted it for another course.
+    const same = await db.query.teamsProofs.findMany({
+      orderBy: { id: "asc" },
+      where: { ...LOOSE_RECORDS, id: { in: named.map(({ id }) => id) } },
+    });
 
     await inTurn(["beforeZoonk", "elsewhere"] as const, (source) =>
       addOutsideProofs(tx, {

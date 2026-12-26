@@ -2,7 +2,6 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type RequirementFacts, holdsFor } from "../../requirements/applies-to";
-import { getWayTaught } from "../../requirements/course-hours";
 import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -18,13 +17,13 @@ import { listAsks } from "./_utils/list-asks";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
-import { isCityMissing } from "./_utils/way-taught";
+import { getWayHere, isCityMissing } from "./_utils/way-taught";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { getLawDates } from "./law-dates";
 import { readPlacedCompany, toRequirementFacts } from "./law-facts";
-import { findOurTrainings } from "./our-trainings";
+import { type OurTraining, findOurTrainings } from "./our-trainings";
 import { notForHereSchema, readNotForHere } from "./see-law";
 
 const daySchema = z.iso.date();
@@ -50,7 +49,11 @@ function getKeepYears({ proof }: LawCard, facts: RequirementFacts): number | nul
 
 function readOfLaw(
   card: LawCard | null,
-  { facts, today }: { facts: RequirementFacts; today: Date },
+  {
+    facts,
+    ours,
+    today,
+  }: { facts: RequirementFacts; ours: ReadonlyMap<string, OurTraining>; today: Date },
 ) {
   return card
     ? {
@@ -58,7 +61,7 @@ function readOfLaw(
         changesOn: listCardChanges(card, { facts, today })[0]?.since ?? null,
         dates: getLawDates(card, facts),
         keepYears: getKeepYears(card, facts),
-        taught: getWayTaught(card, facts),
+        taught: getWayHere(card, { facts, ours }),
       }
     : { askIds: [], changesOn: null, dates: null, keepYears: null, taught: "here" as const };
 }
@@ -109,7 +112,7 @@ export const readRequired = defineTeamsRead({
       }),
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
-    taught: z.enum(["elsewhere", "here", "inPerson"]),
+    taught: z.enum(["elsewhere", "here", "inPerson", "soon"]),
     title: z.string(),
     today: z.date(),
     untaughtIds: z.array(z.string()),
@@ -161,7 +164,7 @@ export const readRequired = defineTeamsRead({
     const open = new Set(points.map(({ key }) => key));
 
     return {
-      ...readOfLaw(card, { facts, today }),
+      ...readOfLaw(card, { facts, ours, today }),
       all,
       canPickOther: there > 1,
       cardId: training.cardId,
@@ -195,7 +198,7 @@ export const readRequired = defineTeamsRead({
       },
       selfId: runs ? null : actor.personId,
       takesClass:
-        training.state === "ready" && takesClass({ law: card && { card, facts }, training }),
+        training.state === "ready" && takesClass({ law: card && { card, facts, ours }, training }),
       title: training.title,
       today,
       untaughtIds: card

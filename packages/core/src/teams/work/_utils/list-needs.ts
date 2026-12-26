@@ -27,6 +27,8 @@ export type NeedsInput = {
   hasEditions: boolean;
   isFirstTime: boolean;
   isTicked: boolean;
+  /** False for a law's course we're still writing, which somebody teaches in a room until then. */
+  isWritten: boolean;
   parts: readonly Pick<TeamsOwnPart, "doneAt" | "isCheck" | "isOptional" | "seconds">[];
   training: Pick<TeamsTraining, "mark" | "policyHash"> | null;
   work: FinishedWork;
@@ -88,10 +90,10 @@ function listSigningNeeds({ card, facts, training, work }: NeedsInput): (WorkNee
 }
 
 function listTrainingNeeds(input: NeedsInput): (WorkNeed | false)[] {
-  const { card, facts, hasEditions, training, work } = input;
+  const { card, facts, hasEditions, isWritten, training, work } = input;
   // Whoever was in the room had the lessons of a company's own course there. A law's still asks for the ones on it.
   const hadItThere = card === null && Boolean(work.taughtOn);
-  const isRead = hasEditions || (card !== null && isTaughtHere(card, facts));
+  const isRead = hasEditions || (card !== null && isWritten && isTaughtHere(card, facts));
   // A handbook to sign is the document alone.
   const isOnlySigned = !hasEditions && card === null && Boolean(training?.policyHash);
 

@@ -19,12 +19,10 @@ import { getLibraryTitle } from "@/lib/required-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
-import { NoticeCard, NoticeCardTitle } from "@zoonk/learn/_components/notice-card";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required/law/[card]">;
@@ -64,8 +62,7 @@ async function Title({ params }: Pick<Props, "params">) {
 }
 
 async function ReadyLaw({ params, searchParams }: Props) {
-  const [t, { address, card, law, lessons, locale }, query] = await Promise.all([
-    getExtracted(),
+  const [{ address, card, law, lessons, locale }, query] = await Promise.all([
     readLaw(params),
     searchParams,
   ]);
@@ -80,8 +77,6 @@ async function ReadyLaw({ params, searchParams }: Props) {
     redirect({ href: getRequirementPath(address, trainingId), locale });
   }
 
-  const isSoon = taught === "soon";
-
   return (
     <>
       <LawColumns aside={<LawFacts card={card} {...often} />}>
@@ -89,28 +84,18 @@ async function ReadyLaw({ params, searchParams }: Props) {
           <LawQuestion company={address} question={{ country: asksRegionOf, kind: "region" }} />
         )}
         {notForHere && <NotForHere company={address} notForHere={notForHere} />}
-        {isSoon && (
-          <NoticeCard>
-            <NoticeCardTitle>
-              {t({
-                description: "Over a course on a law that we haven't finished writing.",
-                message: "We’re still writing this course",
-              })}
-            </NoticeCardTitle>
-          </NoticeCard>
-        )}
         <LawLines
           askIds={askIds}
           card={card}
           company={address}
-          isTaughtHere={taught === "here" || isSoon}
+          isTaughtHere={taught === "here" || taught === "soon"}
           lessons={lessons}
         />
         <Duties askIds={askIds} card={card} company={address} />
         <NoCourseNote card={card} taught={taught} />
         {isCityMissing && <AddCity company={address} />}
       </LawColumns>
-      {!isSoon && !asksRegionOf && (
+      {!asksRegionOf && (
         <SetUp cardIds={[card.id]} company={address} isGiving={taught === "here"} />
       )}
     </>

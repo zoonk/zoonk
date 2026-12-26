@@ -19,7 +19,6 @@ export function useSetUp({
   company: string;
   isGiving?: boolean;
 }) {
-  const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
 
@@ -37,12 +36,6 @@ export function useSetUp({
             ? getRequirementPath(company, only.id)
             : getRequiredPath(company),
         );
-      },
-      refusals: {
-        notWritten: t({
-          description: "Somebody asked for a course on a law that we haven't finished writing.",
-          message: "We’re still writing that course.",
-        }),
       },
     });
 

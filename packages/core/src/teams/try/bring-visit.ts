@@ -95,9 +95,9 @@ async function bringLaw({
     return null;
   }
 
-  const { asksRegionOf, isCityMissing, notForHere } = seen.data;
+  const { asksRegionOf, isCityMissing, notForHere, taught } = seen.data;
 
-  if (asksRegionOf !== null || isCityMissing) {
+  if (asksRegionOf !== null || isCityMissing || (!notForHere && taught === "soon")) {
     return { cardId, kind: "lawPage" };
   }
 

@@ -10,6 +10,7 @@ import { type Requirement } from "../../requirements/requirement-contract";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
+import { getMark } from "./_utils/get-mark";
 import {
   type LawLesson,
   getLawKey,
@@ -20,19 +21,11 @@ import {
 
 const LEVEL = "beginner" as const;
 
-const USUAL_MARK = 80;
-const PERCENT = 100;
-
 /** The outline is code's; whoever writes the lessons names themselves on them. */
 const FROM_CARD = { model: "code", promptVersion: "law-card", runId: "law-card" };
 
 function named(title: string) {
   return { normalizedTitle: normalizeString(title), title };
-}
-
-function getMark({ check }: Requirement): number {
-  const [asked] = check.flatMap(({ mark }) => mark ?? []);
-  return asked ? Math.round(asked * PERCENT) : USUAL_MARK;
 }
 
 function getVersion({ changes = [] }: Requirement): number {

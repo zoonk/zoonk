@@ -76,7 +76,7 @@ function RecordAction({ company, required }: Shown) {
 
   return (
     <EnterLink href={getRequirementPath(company, required.id, "/taught")}>
-      {required.taught === "elsewhere"
+      {required.taught === "elsewhere" || required.taught === "soon"
         ? t({
             description:
               "Row that opens the page where somebody records who took a training outside Zoonk.",
