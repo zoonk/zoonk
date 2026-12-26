@@ -1,13 +1,16 @@
 "use client";
 
+import { useRoleWords } from "@/lib/role-words";
 import { RadioChips } from "@zoonk/learn/_components/choice-chips";
 import { useExtracted } from "next-intl";
 import { type Listed, NOBODY } from "./same-as";
 
-/** A team or an email, where the name alone doesn't say which of them it is. */
-export function toListedWords({ email, name, team }: Listed): string {
-  const detail = team ?? email;
-  return detail ? `${name}, ${detail}` : name;
+/** A team or an email, where the name alone doesn't say which of them it is, and what they may do there. */
+export function useListedWords() {
+  const roles = useRoleWords();
+
+  return ({ email, may, name, team }: Listed): string =>
+    [name, team ?? email, may && roles[may].name].filter(Boolean).join(", ");
 }
 
 /** Under somebody who asks to join, when the company's own list has a name like theirs and nobody behind it. */
@@ -24,6 +27,7 @@ export function SamePersonQuestion({
   picked: string | null;
 }) {
   const t = useExtracted();
+  const toListedWords = useListedWords();
 
   return (
     <div className="flex flex-col gap-2 ps-11 pb-4">

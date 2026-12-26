@@ -14,7 +14,7 @@ export type Picks = Readonly<Record<string, string>>;
 /** A name on the list is picked before anybody says so when it's the very same, and nobody else who waits has it. */
 function findSure(people: readonly WaitingPerson[]): Picks {
   const exact = people.flatMap(({ id, maybe }) => {
-    const same = maybe.filter(({ isExact }) => isExact);
+    const same = maybe.filter(({ isSure }) => isSure);
     return same.length === 1 && same[0] ? [{ id, listedId: same[0].id }] : [];
   });
 

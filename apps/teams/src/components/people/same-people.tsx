@@ -13,13 +13,14 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { toListedWords } from "./same-person-question";
+import { useListedWords } from "./same-person-question";
 import { useJoinPeople } from "./use-join-people";
 
 type Pair = z.output<(typeof listSamePeople)["output"]>[number];
 
 function PairRow({ company, openId, pair }: { company: string; openId?: string; pair: Pair }) {
   const t = useExtracted();
+  const toListedWords = useListedWords();
   const { join, pending, tellApart } = useJoinPeople({ company, openId });
   const { listed, person } = pair;
   const names = { listed: listed.name, person: person.name };

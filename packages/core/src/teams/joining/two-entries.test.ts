@@ -219,25 +219,23 @@ const come = async (world: TeamsWorld, name: string) => {
 const readMaybe = async (world: TeamsWorld, id: string) => {
   const waiting = await get(world, { capability: listWaitingPeople });
 
-  return waiting
-    .find((one) => one.id === id)
-    ?.maybe.map(({ isExact, name }) => ({ isExact, name }));
+  return waiting.find((one) => one.id === id)?.maybe.map(({ isSure, name }) => ({ isSure, name }));
 };
 
 describe("somebody on the list who comes by the link", () => {
   it.each([
-    { isExact: true, listed: "Wesley Santos", typed: "wesley santos" },
-    { isExact: false, listed: "Júlia Ferreira", typed: "julia fereira" },
-    { isExact: false, listed: "José Carlos Lima", typed: "José Lima" },
-    { isExact: false, listed: "Cida Alves", typed: "Cida" },
-  ])("is one person once somebody says $typed is $listed", async ({ isExact, listed, typed }) => {
+    { isSure: true, listed: "Wesley Santos", typed: "wesley santos" },
+    { isSure: false, listed: "Júlia Ferreira", typed: "julia fereira" },
+    { isSure: false, listed: "José Carlos Lima", typed: "José Lima" },
+    { isSure: false, listed: "Cida Alves", typed: "Cida" },
+  ])("is one person once somebody says $typed is $listed", async ({ isSure, listed, typed }) => {
     const world = await makeTeamsWorld();
     const listedId = await putOnList(world, listed);
     await putOnList(world, "Roberto Nascimento");
     const { id, userId } = await come(world, typed);
     const before = await world.db.$count(tables.teamsStays);
 
-    await expect(readMaybe(world, id)).resolves.toStrictEqual([{ isExact, name: listed }]);
+    await expect(readMaybe(world, id)).resolves.toStrictEqual([{ isSure, name: listed }]);
 
     await expect(
       get(world, {
@@ -286,7 +284,7 @@ describe("somebody on the list who comes by the link", () => {
     await get(world, { as: "leo", capability: approvePeople, sent: { personIds: [personId] } });
 
     await expect(get(world, { capability: listSamePeople })).resolves.toMatchObject([
-      { listed: { id: listedId, isExact: true }, person: { id: personId } },
+      { listed: { id: listedId, isSure: true }, person: { id: personId } },
     ]);
 
     const before = await listDays(world, [listedId, personId], new Date());
@@ -314,6 +312,10 @@ describe("somebody on the list who comes by the link", () => {
 
     groups[0]?.add.push(runs, owns);
     await get(world, { capability: changeGroupPeople, sent: { groups } });
+
+    const offered = await readMaybe(world, id);
+
+    expect(offered).toStrictEqual([{ isSure: false, name: "Wesley Santos" }]);
 
     const say = (as: Persona, listedId: string) =>
       ask(world, {

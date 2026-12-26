@@ -69,19 +69,38 @@ async function fillPlaces({ db: client, groupId, people }: TeamsWorld): Promise<
 async function fillList({ db: client, groupId }: TeamsWorld): Promise<void> {
   const listed = await client
     .insert(tables.teamsPeople)
-    .values(
-      ["Grace Osei", "Noah Fischer"].map((name) => ({
+    .values([
+      ...["Grace Osei", "Noah Fischer"].map((name) => ({
         approvedAt: DONE,
         email: `${name.toLowerCase().replaceAll(" ", "-")}@home.example`,
         name,
+        role: "writes" as const,
       })),
-    )
+      { approvedAt: DONE, email: null, name: "Cida Alves", role: "learns" as const },
+    ])
     .returning();
 
   await client
     .insert(tables.teamsGroupPeople)
     .values(
       listed.map(({ id }) => ({ groupId: groupId("Support"), joinedOn: DONE, personId: id })),
+    );
+
+  await client
+    .insert(tables.teamsStays)
+    .values(listed.map(({ id }) => ({ fromDay: DONE, personId: id })));
+
+  await client
+    .insert(tables.teamsMessages)
+    .values(
+      listed.map(({ id }) => ({
+        about: "start",
+        day: DONE,
+        kind: "invite",
+        notBefore: DONE,
+        personId: id,
+        sentAt: DONE,
+      })),
     );
 }
 

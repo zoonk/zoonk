@@ -57,19 +57,37 @@ export const listedEntrySchema = z.object({
   /** Null too for whoever doesn't run the company, whose pages show nobody's. */
   email: z.string().nullable(),
   id: uuidSchema(),
-  isExact: z.boolean(),
+  /**
+   * The very same name, for an entry that only learns. Anybody with the link can type a name, so nobody is taken for one
+   * who may do more there before somebody says so.
+   */
+  isSure: z.boolean(),
+  /** What whoever is this entry may do there. Null: only learn. */
+  may: z.enum(["leads", "owns", "runs", "writes"]).nullable(),
   name: z.string(),
   team: z.string().nullable(),
 });
 
+function findWhatTheyMay({ groups, role }: Placed) {
+  if (role !== "learns") {
+    return role;
+  }
+
+  return groups.some(({ leads }) => leads) ? ("leads" as const) : null;
+}
+
 export function toListedEntry(
   actor: Pick<TeamsActor, "leads" | "role">,
-  { isExact, listed: { email, groups, id, name } }: SameEntry<ListedEntry>,
+  { isExact, listed }: SameEntry<ListedEntry>,
 ): z.input<typeof listedEntrySchema> {
+  const { email, groups, id, name } = listed;
+  const may = findWhatTheyMay(listed);
+
   return {
     email: holdsNeed(actor, "runs") ? email : null,
     id,
-    isExact,
+    isSure: isExact && may === null,
+    may,
     name,
     team: groups[0]?.group.name ?? null,
   };
