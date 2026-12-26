@@ -90,7 +90,7 @@ const localeSchema = z.enum(SUPPORTED_LOCALES);
 const idSchema = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u);
 const textSchema = z.string().trim().min(1);
 
-const wordsSchema = z.partialRecord(localeSchema, textSchema).and(z.object({ en: textSchema }));
+export const wordsSchema = z.partialRecord(localeSchema, textSchema).and(z.object({ en: textSchema }));
 
 /** `EU` is every member state, less those a text doesn't bind; a region is the code after the country's in ISO 3166-2. */
 const placeSchema = z.strictObject({

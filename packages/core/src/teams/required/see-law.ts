@@ -5,6 +5,7 @@ import { type RequirementFacts, decidePlace } from "../../requirements/applies-t
 import { getClock } from "../../requirements/clocks";
 import { findLawHere, isOrderedFor } from "../../requirements/company-laws";
 import { type LawCard } from "../../requirements/requirement-contract";
+import { wordsSchema } from "../../requirements/requirement-schema";
 import { findLawCard } from "../../requirements/requirements";
 import { listRules } from "../../requirements/rules";
 import { defineTeamsRead } from "../access/define-teams-capability";
@@ -27,6 +28,8 @@ export const notForHereSchema = z
         cardId: z.string(),
         everyMonths: z.int().nullable(),
         isOrdered: z.boolean(),
+        /** Here, so no browser downloads every law to name one. */
+        name: wordsSchema,
         often: oftenSchema,
         taught: wayHereSchema,
         trainingId: uuidSchema().nullable(),
@@ -75,6 +78,7 @@ export async function readNotForHere(
       cardId: here.card.id,
       ...pickOften(here.card, facts),
       isOrdered: isOrderedFor(here.card, facts),
+      name: here.card.name,
       taught: getWayHere(here.card, { facts, ours }),
       trainingId: training?.id ?? null,
     },
