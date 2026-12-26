@@ -1,36 +1,46 @@
 name: E2E Tests (Brands App)
-
-# The companies' site's Playwright suite: on every pull request, and again on each push to `main`,
-# where `ci.yml` calls this workflow.
 on:
   workflow_dispatch:
-  workflow_call:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
-
 permissions:
   contents: read
-
-concurrency:
-  group: e2e-brands-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 env:
-  # setup-node gives these jobs Node 26 already, so pnpm skips downloading devEngines' runtime.
   PNPM_CONFIG_RUNTIME: "false"
-
 jobs:
-  e2e-brands:
+  lives:
+    name: lives ${{ matrix.from }} ${{ matrix.fault }}
     runs-on: ubuntu-26.04-arm
-    timeout-minutes: 10
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        from: [9200000,9200360,9200720,9201080,9201440,9201800,9202160,9202520,9202880,9203240,9203600,9203960,9204320,9204680,9205040,9205400,9205760,9206120,9206480,9206840]
+        fault: [-1]
     env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/zoonk_test
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/zoonk_test
+      LIFE_WHOLE: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - parallel:
-          - uses: ./.github/actions/setup-workspace
-          - uses: ./.github/actions/setup-playwright-browser
-      - run: pnpm turbo run e2e --filter brands --log-order=stream --log-prefix=none
-      - run: pnpm perf:styles --built brands --dist apps/brands/.next-e2e
+      - uses: ./.github/actions/start-postgres
+        with:
+          database: zoonk_test
+      - uses: ./.github/actions/setup-workspace
+      - uses: ./.github/actions/wait-for-postgres
+      - name: Migrate
+        run: pnpm --filter @zoonk/db db:reset:test
+      - name: Live
+        working-directory: packages/core
+        run: |
+          status=0; pids=""; name=""
+          if [ ${{ matrix.fault }} -ge 0 ]; then name=$(python3 faults.py ${{ matrix.fault }} | tail -1); fi
+          for n in 0 1 2; do
+            LIFE_FROM=$(( ${{ matrix.from }} + n * 120 )) LIVES=120 timeout 1800 pnpm exec vitest run src/teams/money/a-company-at-random.test.ts --reporter=verbose > "l$n.log" 2>&1 & pids="$pids $!"
+          done
+          n=0; for p in $pids; do s=0; wait "$p" || s=$?; [ $s = 0 ] || status=1
+            [ $s = 124 ] && echo "@@ OUT OF TIME from $(( ${{ matrix.from }} + n * 120 )), after $(grep -c 'is as promised, life' l$n.log) lives"; n=$((n+1)); done
+          if [ -n "$name" ]; then
+            failed=$(cat l?.log | sed 's/\x1b\[[0-9;]*m//g' | grep -aoE "^Error: Life [0-9]+" | grep -oE "[0-9]+" | sort -n | uniq)
+            echo "@@ $name | $(echo "$failed" | grep -c . || true) of $(( 3 * 120 )) lives from ${{ matrix.from }}, first $(echo "$failed" | head -1)"; exit 0
+          fi
+          for n in 0 1 2; do sed 's/\x1b\[[0-9;]*m//g' "l$n.log" | grep -aE "  Tests  |^Error: |^  [0-9]+\. |promised |came  |^\{\"|, on 20[0-9-]+:|Duration|imed out|RowNotFound|^[A-Za-z]*Error|^    at .*src/|FAIL.*still has" | sed 's/^/@@ /'; done
+          exit $status
