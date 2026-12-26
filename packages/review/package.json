@@ -21,7 +21,7 @@
     "@zoonk/core": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
-    "diff": "9.0.0",
+    "diff": "10.0.1",
     "react": "catalog:"
   },
   "devDependencies": {
