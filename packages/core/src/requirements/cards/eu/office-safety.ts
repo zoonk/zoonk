@@ -1,28 +1,48 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
-import { type Requirement } from "../../requirement-contract";
-import { GERMANY_PREVENTION, GERMANY_PREVENTION_GUIDE, GERMANY_WORKPLACES } from "../de/texts";
-import { SPAIN_SAFETY } from "../es/texts";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import {
-  EU_112,
-  ITALY_SAFETY,
+  GERMANY_PREVENTION,
+  GERMANY_PREVENTION_GUIDE,
+  GERMANY_WORKPLACES,
+} from "../de/safety-texts";
+import { SPAIN_FINES, SPAIN_SAFETY, SPAIN_SCREENS } from "../es/safety-texts";
+import { FRANCE_SCREENS } from "../fr/danger-texts";
+import { FRANCE_FINES, FRANCE_SAFETY_ACCIDENTS, FRANCE_SAFETY_WHEN } from "../fr/safety-texts";
+import { PORTUGAL_SAFETY, PORTUGAL_SCREENS } from "../pt/safety-texts";
+import { NOT_READ, silent } from "../unsaid";
+import { ITALY_FINES, ITALY_SAFETY, ITALY_SAFETY_HOURS, ITALY_SCREENS } from "./italy-texts";
+import { JOB_SAFETY_COST, SAFETY_KEEPS } from "./job-safety-claims";
+import { FRANCE, GERMANY, ITALY, POLAND, PORTUGAL, SPAIN } from "./places";
+import {
+  POLAND_LABOR_CODE,
   POLAND_SAFETY,
+  POLAND_SAFETY_RECORD,
   POLAND_SCREENS,
-  SAFETY_DIRECTIVE,
-  SCREEN_DIRECTIVE,
-} from "./texts";
-import { UNION_LANGUAGES } from "./words";
+} from "./poland-texts";
+import { AS_EVERY_JOB, SPAIN_WHEN_NEEDED, cite } from "./safety-claims";
+import { SAFETY_DIRECTIVE, SCREEN_DIRECTIVE } from "./safety-texts";
+import { EU_112 } from "./texts";
+import { UNION_LANGUAGES, WHEN_NEEDED } from "./words";
 
-const safety = (article: string) => ({ article, text: SAFETY_DIRECTIVE.id });
-const screens = (article: string) => ({ article, text: SCREEN_DIRECTIVE.id });
+const safety = (article: string) => cite(SAFETY_DIRECTIVE, article);
+const screens = (article: string) => cite(SCREEN_DIRECTIVE, article);
 
 const TRAINING = safety("art. 12(1)");
-const GERMANY = { places: [{ country: "DE" }] };
-const POLAND = { places: [{ country: "PL" }] };
+/** Whoever only has a desk with a screen, such as at a clinic’s reception, is asked for that part. */
+const OFFICE = { groups: ["them"] };
+
+const GERMANY_YEARLY = {
+  for: GERMANY,
+  from: [cite(GERMANY_WORKPLACES, "§ 6 Abs. 4")],
+  kind: "says",
+  months: 12,
+} satisfies LawGroup["again"][number];
 
 export const euOfficeSafety: Requirement = {
   asks: [
     {
       by: "lesson",
+      for: OFFICE,
       from: [TRAINING, safety("art. 10(1)(a)")],
       id: "risks",
       words: {
@@ -37,7 +57,15 @@ export const euOfficeSafety: Requirement = {
     },
     {
       by: "lesson",
-      from: [screens("art. 6(1) and (2)"), screens("Annex")],
+      from: [
+        screens("art. 6(1) and (2)"),
+        screens("Annex"),
+        cite(SPAIN_SCREENS, "art. 5.3"),
+        cite(GERMANY_WORKPLACES, "§ 6 Abs. 1"),
+        cite(FRANCE_SCREENS, "R4542-16"),
+        cite(ITALY_SCREENS, "art. 177"),
+        cite(PORTUGAL_SCREENS, "artigo 8.º, n.º 2"),
+      ],
       id: "workstation",
       words: {
         de: "Stuhl, Tisch, Bildschirm und Licht richtig einstellen",
@@ -65,6 +93,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       by: "lesson",
+      for: OFFICE,
       from: [safety("art. 10(1)(b)"), safety("art. 8(1) to (3)")],
       id: "emergency",
       words: {
@@ -79,6 +108,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       by: "lesson",
+      for: OFFICE,
       from: [safety("art. 8(3) to (5)"), safety("art. 13(2)(d)")],
       id: "danger",
       words: {
@@ -94,7 +124,7 @@ export const euOfficeSafety: Requirement = {
     {
       by: "person",
       for: GERMANY,
-      from: [{ article: "2.3.1", text: GERMANY_PREVENTION_GUIDE.id }],
+      from: [cite(GERMANY_PREVENTION_GUIDE, "2.3.1")],
       id: "germany-questions",
       who: {
         de: "Die direkte Führungskraft oder wer sonst Anweisungen geben darf",
@@ -106,19 +136,19 @@ export const euOfficeSafety: Requirement = {
         pt: "A chefia direta, ou outra pessoa que possa dar instruções",
       },
       words: {
-        de: "Deutschland: Fragen beantworten und prüfen, ob alles verstanden wurde. Nur etwas zum Durchlesen zu geben reicht nicht",
-        en: "Germany: answering questions and checking that people understood. Handing over something to study alone isn’t enough",
-        es: "Alemania: responder preguntas y comprobar que se entendió. No basta con entregar algo para estudiar a solas",
+        de: "Fragen beantworten und prüfen, ob alles verstanden wurde. Nur etwas zum Durchlesen zu geben reicht nicht",
+        en: "Answering questions and checking that people understood. Handing over something to study alone isn’t enough",
+        es: "Responder preguntas y comprobar que se entendió. No basta con entregar algo para estudiar a solas",
         fr: "Allemagne : répondre aux questions et vérifier que tout est compris. Donner un contenu à étudier seul ne suffit pas",
-        it: "Germania: rispondere alle domande e verificare che sia tutto chiaro. Dare solo qualcosa da studiare non basta",
-        pl: "Niemcy: odpowiedzieć na pytania i sprawdzić, czy wszystko jest jasne. Samo przekazanie materiałów do nauki nie wystarcza",
-        pt: "Alemanha: responder a perguntas e verificar se todas as pessoas perceberam. Não chega entregar algo para estudar por conta própria",
+        it: "Rispondere alle domande e verificare che sia tutto chiaro. Dare solo qualcosa da studiare non basta",
+        pl: "Odpowiedzieć na pytania i sprawdzić, czy wszystko jest jasne. Samo przekazanie materiałów do nauki nie wystarcza",
+        pt: "Responder a perguntas e verificar se todas as pessoas perceberam. Não chega entregar algo para estudar por conta própria",
       },
     },
     {
       by: "person",
-      for: { places: [{ country: "ES" }] },
-      from: [{ article: "art. 19.1 y 19.2", text: SPAIN_SAFETY.id }],
+      for: { ...OFFICE, ...SPAIN },
+      from: [cite(SPAIN_SAFETY, "art. 19.1"), cite(SPAIN_SAFETY, "art. 19.2")],
       id: "spain-practice",
       who: {
         de: "Jemand aus der Firma oder ein externer Dienst",
@@ -130,19 +160,19 @@ export const euOfficeSafety: Requirement = {
         pt: "Alguém da empresa, ou um serviço externo",
       },
       words: {
-        de: "Spanien: der praktische Teil, am eigenen Arbeitsplatz",
-        en: "Spain: the practical part, about the person’s own job",
-        es: "España: la parte práctica, sobre el puesto de cada persona",
+        de: "Der praktische Teil, am eigenen Arbeitsplatz",
+        en: "The practical part, about the person’s own job",
+        es: "La parte práctica, sobre el puesto de cada persona",
         fr: "Espagne : la partie pratique, sur le poste de chacun",
-        it: "Spagna: la parte pratica, sulla mansione di ognuno",
-        pl: "Hiszpania: część praktyczna, dotycząca stanowiska danej osoby",
-        pt: "Espanha: a parte prática, sobre a função de cada pessoa",
+        it: "La parte pratica, sulla mansione di ognuno",
+        pl: "Część praktyczna, dotycząca stanowiska danej osoby",
+        pt: "A parte prática, sobre a função de cada pessoa",
       },
     },
     {
       by: "person",
       for: POLAND,
-      from: [{ article: "§ 9 ust. 1 i § 10", text: POLAND_SAFETY.id }],
+      from: [cite(POLAND_SAFETY, "§ 9 ust. 1 i § 10")],
       id: "poland-general",
       who: {
         de: "Die Fachkraft für Arbeitssicherheit, der Arbeitgeber in dieser Rolle oder jemand mit gültigem Nachweis, den er bestimmt",
@@ -154,19 +184,19 @@ export const euOfficeSafety: Requirement = {
         pt: "A pessoa responsável pela segurança, o empregador quando cumpre essa função, ou alguém designado com certificado válido",
       },
       words: {
-        de: "Polen: die allgemeine Einweisung, bevor jemand mit der Arbeit anfängt",
-        en: "Poland: the general safety instruction before starting work",
-        es: "Polonia: la instrucción general de seguridad antes de empezar a trabajar",
+        de: "Die allgemeine Einweisung, bevor jemand mit der Arbeit anfängt",
+        en: "The general safety instruction before starting work",
+        es: "La instrucción general de seguridad antes de empezar a trabajar",
         fr: "Pologne : l’instruction générale de sécurité avant de commencer à travailler",
-        it: "Polonia: l’istruzione generale sulla sicurezza prima di iniziare a lavorare",
-        pl: "Polska: instruktaż ogólny przed dopuszczeniem do pracy",
-        pt: "Polónia: a instrução geral de segurança antes de começar a trabalhar",
+        it: "L’istruzione generale sulla sicurezza prima di iniziare a lavorare",
+        pl: "Instruktaż ogólny przed dopuszczeniem do pracy",
+        pt: "A instrução geral de segurança antes de começar a trabalhar",
       },
     },
     {
       by: "company",
-      for: { places: [{ country: "IT" }] },
-      from: [{ article: "art. 37, commi 1 e 2", text: ITALY_SAFETY.id }],
+      for: ITALY,
+      from: [cite(ITALY_SAFETY, "art. 37, commi 1 e 2"), cite(ITALY_SAFETY_HOURS, "parte II, 2.1")],
       id: "italy-course",
       todo: {
         de: "Den italienischen Pflichtkurs machen",
@@ -178,13 +208,13 @@ export const euOfficeSafety: Requirement = {
         pt: "Dar também o curso próprio da Itália",
       },
       words: {
-        de: "Italien: der eigene Kurs des Landes, mit festgelegter Dauer, festen Inhalten und einer Prüfung am Ende. Dieser Kurs ersetzt ihn nicht",
-        en: "Italy: the country’s own course, with set hours, set topics and a final check. This course doesn’t replace it",
-        es: "Italia: el curso propio del país, con horas y temas fijados y una prueba final. Este curso no lo sustituye",
+        de: "Der eigene Kurs des Landes, mit festgelegter Dauer, festen Inhalten und einer Prüfung am Ende. Dieser Kurs ersetzt ihn nicht",
+        en: "The country’s own course, with set hours, set topics and a final check. This course doesn’t replace it",
+        es: "El curso propio del país, con horas y temas fijados y una prueba final. Este curso no lo sustituye",
         fr: "Italie : le cours prévu par le pays, avec une durée, des sujets et un contrôle final fixés. Ce cours ne le remplace pas",
-        it: "Italia: il corso previsto dal Paese, con durata, argomenti e verifica finale stabiliti. Questo corso non lo sostituisce",
-        pl: "Włochy: kurs wymagany w tym kraju, z ustaloną liczbą godzin, tematami i sprawdzianem. Ten kurs go nie zastępuje",
-        pt: "Itália: o curso próprio do país, com horas e temas definidos e um teste final. Este curso não o substitui",
+        it: "Il corso previsto dal Paese, con durata, argomenti e verifica finale stabiliti. Questo corso non lo sostituisce",
+        pl: "Kurs wymagany w tym kraju, z ustaloną liczbą godzin, tematami i sprawdzianem. Ten kurs go nie zastępuje",
+        pt: "O curso próprio do país, com horas e temas definidos e um teste final. Este curso não o substitui",
       },
     },
     {
@@ -244,7 +274,7 @@ export const euOfficeSafety: Requirement = {
         fr: "Former pendant les heures de travail",
         it: "Formare in orario di lavoro",
         pl: "Szkolić w godzinach pracy",
-        pt: "Treinar no horário de trabalho",
+        pt: "Formar dentro do horário",
       },
       words: {
         de: "Die Schulung in der Arbeitszeit, ohne Kosten für die Beschäftigten",
@@ -259,7 +289,7 @@ export const euOfficeSafety: Requirement = {
     {
       by: "company",
       for: GERMANY,
-      from: [{ article: "§ 4 Abs. 1", text: GERMANY_PREVENTION.id }],
+      from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")],
       id: "germany-record",
       keptAs: "record",
       todo: {
@@ -272,19 +302,19 @@ export const euOfficeSafety: Requirement = {
         pt: "Guardar um registro de cada instrução",
       },
       words: {
-        de: "Deutschland: ein Nachweis über jede Unterweisung",
-        en: "Germany: a record of every instruction",
-        es: "Alemania: un registro de cada instrucción",
+        de: "Ein Nachweis über jede Unterweisung",
+        en: "A record of every instruction",
+        es: "Un registro de cada instrucción",
         fr: "Allemagne : une trace de chaque instruction",
-        it: "Germania: una registrazione di ogni istruzione",
-        pl: "Niemcy: dokumentacja każdego instruktażu",
-        pt: "Alemanha: um registo de cada instrução",
+        it: "Una registrazione di ogni istruzione",
+        pl: "Dokumentacja każdego instruktażu",
+        pt: "Um registo de cada instrução",
       },
     },
     {
       by: "company",
       for: POLAND,
-      from: [{ article: "§ 7", text: POLAND_SCREENS.id }],
+      from: [cite(POLAND_SCREENS, "§ 7")],
       id: "poland-screen-breaks",
       todo: {
         de: "Pausen vom Bildschirm einplanen",
@@ -293,50 +323,103 @@ export const euOfficeSafety: Requirement = {
         fr: "Prévoir des pauses d’écran",
         it: "Concedere pause dallo schermo",
         pl: "Zapewnić przerwy od ekranu",
-        pt: "Dar pausas da tela",
+        pt: "Dar pausas do ecrã",
       },
       words: {
-        de: "Polen: nach jeder Stunde am Bildschirm mindestens 5 Minuten Pause oder eine andere Arbeit",
-        en: "Poland: after each hour at the screen, a break of at least 5 minutes or a change of work",
-        es: "Polonia: después de cada hora ante la pantalla, una pausa de al menos 5 minutos o un cambio de tarea",
-        fr: "Pologne : après chaque heure devant l’écran, une pause d’au moins 5 minutes ou un changement de tâche",
-        it: "Polonia: dopo ogni ora davanti allo schermo, una pausa di almeno 5 minuti o un cambio di attività",
-        pl: "Polska: po każdej godzinie przy ekranie co najmniej 5 minut przerwy albo zmiana zajęcia",
-        pt: "Polónia: depois de cada hora ao ecrã, uma pausa de pelo menos 5 minutos ou uma mudança de tarefa",
+        de: "Nach jeder Stunde am Bildschirm mindestens 5 Minuten Pause oder eine andere Arbeit",
+        en: "After each hour at the screen, a break of at least 5 minutes or a change of work",
+        es: "Después de cada hora ante la pantalla, una pausa de al menos 5 minutos o un cambio de tarea",
+        fr: "Après chaque heure devant l’écran, une pause d’au moins 5 minutes ou un changement de tâche",
+        it: "Dopo ogni ora davanti allo schermo, una pausa di almeno 5 minuti o un cambio di attività",
+        pl: "Po każdej godzinie przy ekranie co najmniej 5 minut przerwy albo zmiana zajęcia",
+        pt: "Depois de cada hora ao ecrã, uma pausa de pelo menos 5 minutos ou uma mudança de tarefa",
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: NOT_READ,
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [NOT_READ],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: JOB_SAFETY_COST,
   groups: [
     {
       again: [
+        GERMANY_YEARLY,
         {
-          for: GERMANY,
+          for: ITALY,
+          from: [cite(ITALY_SAFETY_HOURS, "parte III, 1.1")],
+          kind: "says",
+          months: 60,
+        },
+        {
+          for: POLAND,
           from: [
-            { article: "§ 6 Abs. 4", text: GERMANY_WORKPLACES.id },
-            { article: "§ 4 Abs. 1", text: GERMANY_PREVENTION.id },
+            cite(POLAND_LABOR_CODE, "art. 237³ § 2²"),
+            cite(POLAND_SAFETY, "§ 15 ust. 2"),
+            cite(POLAND_SAFETY, "§ 15 ust. 4"),
           ],
           kind: "says",
-          months: 12,
+          months: "inWords",
+          words: {
+            de: "Das Gesetz verlangt es nur, wenn die Branche über der dritten Risikoklasse liegt oder die eigene Risikobeurteilung es zeigt: dann alle 6 Jahre, das erste Mal in den ersten 12 Monaten.",
+            en: "The law asks for it only where the trade is above the third class of risk, or your own look at the risks says so: then every 6 years, and the first time within 12 months.",
+            es: "La ley solo lo pide si el sector supera la tercera categoría de riesgo o si lo dice tu evaluación de riesgos: entonces cada 6 años, y la primera vez en los primeros 12 meses.",
+            fr: "La loi ne le demande que si le secteur dépasse la troisième catégorie de risque, ou si votre évaluation des risques le montre : alors tous les 6 ans, et la première fois dans les 12 mois.",
+            it: "La legge lo chiede solo se il settore supera la terza categoria di rischio o se lo dice la vostra valutazione dei rischi: allora ogni 6 anni, e la prima volta entro 12 mesi.",
+            pl: "Przepisy wymagają tego tylko wtedy, gdy działalność ma wyższą niż trzecia kategorię ryzyka albo wynika to z oceny ryzyka: wtedy co 6 lat, a pierwszy raz w ciągu 12 miesięcy.",
+            pt: "A lei só o pede se o setor estiver acima da terceira categoria de risco ou se a vossa avaliação de riscos o disser: então a cada 6 anos, e a primeira vez nos primeiros 12 meses.",
+          },
         },
-        { kind: "silent", read: [SAFETY_DIRECTIVE.id] },
+        SPAIN_WHEN_NEEDED,
+        {
+          for: FRANCE,
+          from: [cite(FRANCE_SAFETY_WHEN, "R4141-2")],
+          kind: "says",
+          months: "inWords",
+          words: WHEN_NEEDED,
+        },
+        { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+        { from: [TRAINING], kind: "says", months: "inWords", words: WHEN_NEEDED },
       ],
       first: [
         {
           countedFrom: "firstDay",
-          from: [TRAINING, screens("art. 6(2)")],
+          for: FRANCE,
+          from: [cite(FRANCE_SAFETY_WHEN, "R4141-2"), cite(FRANCE_SAFETY_ACCIDENTS, "R4141-20")],
+          kind: "says",
+          limits: [{ days: 0 }],
+          words: {
+            de: "Was bei einem Unfall zu tun ist: im ersten Monat.",
+            en: "What to do in an accident: within the first month.",
+            es: "Qué hacer en un accidente: durante el primer mes.",
+            fr: "La conduite à tenir en cas d’accident : dans le premier mois.",
+            it: "Che cosa fare in caso di incidente: entro il primo mese.",
+            pl: "Co robić w razie wypadku: w ciągu pierwszego miesiąca.",
+            pt: "O que fazer num acidente: durante o primeiro mês.",
+          },
+        },
+        {
+          countedFrom: "firstDay",
+          from: [TRAINING, cite(SPAIN_SAFETY, "art. 19.1"), cite(GERMANY_WORKPLACES, "§ 6 Abs. 4")],
           kind: "says",
           limits: [{ days: 0 }],
         },
       ],
       from: [TRAINING, safety("art. 2(1) and 3(a)")],
-      holds: [{ kind: "notRead" }],
+      holds: [NOT_READ],
       id: "them",
-      lasts: [{ kind: "silent", read: [SAFETY_DIRECTIVE.id] }],
+      lasts: [
+        {
+          for: ITALY,
+          from: [cite(ITALY_SAFETY_HOURS, "parte II, 2.1")],
+          kind: "says",
+          minutes: 480,
+        },
+        { ...silent(SPAIN_SAFETY), for: SPAIN },
+        { ...silent(GERMANY_PREVENTION, GERMANY_WORKPLACES), for: GERMANY },
+        { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+        NOT_READ,
+      ],
       reaches: [{ does: ["office"] }],
       starts: [
         {
@@ -374,6 +457,67 @@ export const euOfficeSafety: Requirement = {
         it: "Tutte le persone che lavorano in ufficio",
         pl: "Wszyscy, którzy pracują w biurze",
         pt: "Todas as pessoas que trabalham num escritório",
+      },
+    },
+    {
+      again: [
+        GERMANY_YEARLY,
+        { ...silent(SPAIN_SCREENS), for: SPAIN },
+        { ...silent(PORTUGAL_SCREENS), for: PORTUGAL },
+        NOT_READ,
+      ],
+      first: [
+        ...AS_EVERY_JOB.filter(({ for: where }) => where === ITALY || where === POLAND),
+        {
+          countedFrom: "newRole",
+          from: [
+            screens("art. 6(2)"),
+            cite(SPAIN_SCREENS, "art. 5.3"),
+            cite(GERMANY_WORKPLACES, "§ 6 Abs. 4"),
+            cite(FRANCE_SCREENS, "R4542-16"),
+            cite(PORTUGAL_SCREENS, "artigo 8.º, n.º 2"),
+          ],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+      ],
+      from: [screens("art. 6(2)"), screens("art. 2(c)")],
+      holds: [NOT_READ],
+      id: "screens",
+      lasts: [
+        { ...silent(SPAIN_SCREENS), for: SPAIN },
+        { ...silent(GERMANY_WORKPLACES), for: GERMANY },
+        { ...silent(PORTUGAL_SCREENS), for: PORTUGAL },
+        NOT_READ,
+      ],
+      reaches: [{ does: ["screens"] }],
+      starts: [
+        {
+          from: [
+            screens("art. 6(2)"),
+            cite(SPAIN_SCREENS, "art. 5.3"),
+            cite(FRANCE_SCREENS, "R4542-16"),
+          ],
+          kind: "says",
+          words: {
+            de: "Der Arbeitsplatz am Bildschirm ändert sich deutlich",
+            en: "The place where they work on the screen changes a lot",
+            es: "El puesto con pantalla cambia de forma apreciable",
+            fr: "Le poste avec écran change de façon importante",
+            it: "La postazione con schermo cambia molto",
+            pl: "Stanowisko z ekranem znacznie się zmienia",
+            pt: "O posto com ecrã muda bastante",
+          },
+        },
+      ],
+      who: {
+        de: "Wer einen großen Teil des Tages am Bildschirm arbeitet",
+        en: "Whoever works on a screen for a big part of the day",
+        es: "Quien trabaja con pantalla buena parte del día",
+        fr: "Qui travaille sur écran une bonne partie de la journée",
+        it: "Chi lavora allo schermo per buona parte della giornata",
+        pl: "Kto przez dużą część dnia pracuje przy ekranie",
+        pt: "Quem trabalha com ecrã boa parte do dia",
       },
     },
   ],
@@ -418,7 +562,7 @@ export const euOfficeSafety: Requirement = {
     },
     {
       covers: ["emergency", "helpers"],
-      from: [{ article: "112", text: EU_112.id }],
+      from: [cite(EU_112, "112")],
       title: {
         de: "Wenn der Alarm losgeht",
         en: "When the alarm goes off",
@@ -491,19 +635,11 @@ export const euOfficeSafety: Requirement = {
   ],
   notice: [],
   offeredIn: [
-    {
-      for: GERMANY,
-      from: [{ article: "§ 6 Abs. 4", text: GERMANY_WORKPLACES.id }],
-      languages: ["personsOwn"],
-    },
+    { for: GERMANY, from: [cite(GERMANY_WORKPLACES, "§ 6 Abs. 4")], languages: ["personsOwn"] },
   ],
   online: [
     {
-      from: [
-        TRAINING,
-        { article: "2.3.1", text: GERMANY_PREVENTION_GUIDE.id },
-        { article: "art. 19.1", text: SPAIN_SAFETY.id },
-      ],
+      from: [TRAINING, cite(GERMANY_PREVENTION_GUIDE, "2.3.1"), cite(SPAIN_SAFETY, "art. 19.1")],
       kind: "says",
       words: {
         de: "Zum Teil. Die EU-Richtlinie legt keine Form fest, verlangt aber Anweisungen zum eigenen Arbeitsplatz. Manche Länder wollen, dass ein Mensch einen Teil übernimmt.",
@@ -517,33 +653,43 @@ export const euOfficeSafety: Requirement = {
     },
   ],
   places: [{ country: "EU" }],
-  proof: {
-    keepFor: [{ kind: "silent", read: [SAFETY_DIRECTIVE.id] }],
-    keeps: [{ kind: "silent", read: [SAFETY_DIRECTIVE.id] }],
-  },
+  proof: { keepFor: [NOT_READ], keeps: SAFETY_KEEPS },
   subject: "safetyBasics",
   texts: [
-    SAFETY_DIRECTIVE,
-    SCREEN_DIRECTIVE,
+    SPAIN_SAFETY,
+    SPAIN_SCREENS,
     GERMANY_WORKPLACES,
     GERMANY_PREVENTION,
     GERMANY_PREVENTION_GUIDE,
-    SPAIN_SAFETY,
+    FRANCE_SAFETY_WHEN,
+    FRANCE_SAFETY_ACCIDENTS,
+    FRANCE_SCREENS,
     ITALY_SAFETY,
+    ITALY_SAFETY_HOURS,
+    ITALY_SCREENS,
+    POLAND_LABOR_CODE,
     POLAND_SAFETY,
+    POLAND_SAFETY_RECORD,
     POLAND_SCREENS,
+    PORTUGAL_SAFETY,
+    PORTUGAL_SCREENS,
+    SAFETY_DIRECTIVE,
+    SCREEN_DIRECTIVE,
+    SPAIN_FINES,
+    FRANCE_FINES,
+    ITALY_FINES,
     EU_112,
   ],
   who: {
-    from: [TRAINING, safety("art. 2(1) and 3(a)")],
+    from: [TRAINING, screens("art. 2(c)"), screens("art. 1(3)")],
     words: {
-      de: "Jede Firma, egal wie groß. Das Gesetz jedes Landes setzt die EU-Richtlinie um und kann mehr verlangen: Stunden, wer schult oder einen Nachweis.",
-      en: "Every company, of any size. Each country’s law puts the European directive into force and can ask for more: hours, who teaches or a certificate.",
-      es: "Toda empresa, de cualquier tamaño. La ley de cada país aplica la directiva europea y puede pedir más: horas, quién enseña o un certificado.",
-      fr: "Toute entreprise, quelle que soit sa taille. La loi de chaque pays applique la directive européenne et peut demander plus : une durée, un formateur précis ou un certificat.",
-      it: "Ogni azienda, di qualsiasi dimensione. La legge di ogni Paese applica la direttiva europea e può chiedere di più: ore, chi insegna o un attestato.",
-      pl: "Każda firma, bez względu na wielkość. Prawo każdego kraju wdraża dyrektywę UE i może wymagać więcej: liczby godzin, określonego prowadzącego lub zaświadczenia.",
-      pt: "Todas as empresas, de qualquer dimensão. A lei de cada país aplica a diretiva europeia e pode pedir mais: horas, quem ensina ou um certificado.",
+      de: "Jede Firma mit einem Büro, und jede, in der jemand einen großen Teil des Tages am Bildschirm arbeitet. Eine Kasse zählt nicht, und ein Laptop nur, wenn er lange am selben Platz benutzt wird.",
+      en: "Every company with an office, and every one where somebody works on a screen for a big part of the day. A cash register doesn’t count, and a laptop only when it’s used for long in one place.",
+      es: "Toda empresa con oficina, y toda aquella donde alguien trabaja con pantalla buena parte del día. Una caja registradora no cuenta, y un portátil solo si se usa de forma continuada en un puesto.",
+      fr: "Toute entreprise qui a un bureau, et toutes celles où quelqu’un travaille sur écran une bonne partie de la journée. Une caisse ne compte pas, et un portable seulement s’il sert longtemps au même poste.",
+      it: "Ogni azienda con un ufficio, e ogni azienda dove qualcuno lavora allo schermo per buona parte della giornata. Una cassa non conta, e un portatile solo se si usa a lungo nella stessa postazione.",
+      pl: "Każda firma z biurem oraz każda, w której ktoś przez dużą część dnia pracuje przy ekranie. Kasa się nie liczy, a laptop tylko wtedy, gdy długo używa się go w jednym miejscu.",
+      pt: "Todas as empresas com escritório, e todas onde alguém trabalha com ecrã boa parte do dia. Uma caixa registadora não conta, e um portátil só se for usado muito tempo no mesmo posto.",
     },
   },
 };

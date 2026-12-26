@@ -1,13 +1,26 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
+import { GERMANY_LIFTING, GERMANY_PREVENTION, GERMANY_SAFETY } from "../de/safety-texts";
+import { SPAIN_FINES, SPAIN_LIFTING, SPAIN_SAFETY } from "../es/safety-texts";
+import { FRANCE_LIFTING } from "../fr/danger-texts";
+import { FRANCE_FINES, FRANCE_SAFETY_WHEN } from "../fr/safety-texts";
 import { describeLaw } from "../law-without-course";
-import { LIFTING_DIRECTIVE } from "./new-texts";
-import { UNION_LANGUAGES } from "./words";
+import { NOT_READ, silent } from "../unsaid";
+import { ITALY_LIFTING, ITALY_SAFETY } from "./italy-texts";
+import { FRANCE, GERMANY, ITALY, POLAND, SPAIN } from "./places";
+import { POLAND_LABOR_CODE, POLAND_LIFTING, POLAND_SAFETY } from "./poland-texts";
+import { AS_EVERY_JOB, SAFETY_COST, SPAIN_WHEN_NEEDED, cite } from "./safety-claims";
+import { LIFTING_DIRECTIVE } from "./safety-texts";
+import { UNION_LANGUAGES, WHO_KNOWS_THE_WORK } from "./words";
 
 export const euLifting: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [{ article: "article 6(1)", text: LIFTING_DIRECTIVE.id }],
+      from: [
+        cite(LIFTING_DIRECTIVE, "article 6(1)"),
+        cite(SPAIN_LIFTING, "art. 4"),
+        cite(ITALY_LIFTING, "art. 169"),
+      ],
       id: "load",
       words: {
         de: "Wie schwer eine Last ist, und wo ihr Schwerpunkt liegt",
@@ -21,17 +34,16 @@ export const euLifting: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      from: [{ article: "article 6(2)", text: LIFTING_DIRECTIVE.id }],
+      from: [
+        cite(LIFTING_DIRECTIVE, "article 6(2)"),
+        cite(SPAIN_LIFTING, "art. 4"),
+        cite(GERMANY_LIFTING, "§ 4"),
+        cite(FRANCE_LIFTING, "R4541-8"),
+        cite(ITALY_LIFTING, "art. 169"),
+        cite(POLAND_LIFTING, "§ 5 ust. 1"),
+      ],
       id: "practice",
-      who: {
-        de: "Jemand, der die Arbeit kennt",
-        en: "Somebody who knows the work",
-        es: "Alguien que conoce el trabajo",
-        fr: "Une personne qui connaît le travail",
-        it: "Chi conosce il lavoro",
-        pl: "Osoba, która zna tę pracę",
-        pt: "Alguém que conhece o trabalho",
-      },
+      who: WHO_KNOWS_THE_WORK,
       words: {
         de: "Richtig heben, tragen und absetzen",
         en: "Lifting, carrying and putting down the right way",
@@ -43,19 +55,44 @@ export const euLifting: LawWithoutCourse = describeLaw({
       },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  before: [NOT_READ],
+  cost: SAFETY_COST,
   groups: [
     {
-      again: [{ kind: "silent", read: [LIFTING_DIRECTIVE.id] }],
-      first: [{ kind: "notRead" }],
-      from: [{ article: "article 6(1)", text: LIFTING_DIRECTIVE.id }],
-      holds: [{ kind: "notRead" }],
+      again: [
+        { for: GERMANY, from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")], kind: "says", months: 12 },
+        SPAIN_WHEN_NEEDED,
+        NOT_READ,
+      ],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: GERMANY,
+          from: [cite(GERMANY_SAFETY, "§ 12 Abs. 1")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        {
+          countedFrom: "newRole",
+          for: POLAND,
+          from: [cite(POLAND_LIFTING, "§ 5 ust. 1")],
+          kind: "says",
+          limits: [{ days: 0 }],
+        },
+        ...AS_EVERY_JOB,
+        NOT_READ,
+      ],
+      from: [cite(LIFTING_DIRECTIVE, "article 2"), cite(LIFTING_DIRECTIVE, "article 6(2)")],
+      holds: [NOT_READ],
       id: "them",
-      lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["lifting", "warehouse"] }],
-      starts: [{ kind: "notRead" }],
+      lasts: [
+        { ...silent(SPAIN_LIFTING), for: SPAIN },
+        { ...silent(GERMANY_LIFTING), for: GERMANY },
+        NOT_READ,
+      ],
+      reaches: [{ does: ["lifting"] }],
+      starts: [NOT_READ],
       who: {
         de: "Alle, die schwere Lasten bewegen",
         en: "Whoever moves heavy loads by hand",
@@ -78,21 +115,117 @@ export const euLifting: LawWithoutCourse = describeLaw({
     pl: "Podnoszenie i przenoszenie ciężarów",
     pt: "Levantar e carregar pesos",
   },
-  online: [{ kind: "notRead" }],
+  online: [
+    {
+      for: FRANCE,
+      from: [cite(FRANCE_LIFTING, "R4541-8")],
+      kind: "says",
+      words: {
+        de: "Nur zum Teil. Das Gesetz will vor allem Praxis.",
+        en: "Only in part. The law wants mostly practice.",
+        es: "Solo en parte. La ley pide sobre todo práctica.",
+        fr: "En partie seulement. La loi veut une formation essentiellement pratique.",
+        it: "Solo in parte. La legge vuole soprattutto pratica.",
+        pl: "Tylko częściowo. Ustawa wymaga głównie praktyki.",
+        pt: "Só em parte. A lei pede sobretudo prática.",
+      },
+    },
+    {
+      for: ITALY,
+      from: [cite(ITALY_LIFTING, "art. 169"), cite(ITALY_SAFETY, "art. 37, comma 5")],
+      kind: "says",
+      words: {
+        de: "Nur zum Teil. Das Üben findet am Arbeitsplatz statt, mit einer erfahrenen Person.",
+        en: "Only in part. Practice is at the workplace, with somebody experienced.",
+        es: "Solo en parte. La práctica es en el lugar de trabajo, con una persona experta.",
+        fr: "En partie seulement. La pratique se fait sur le lieu de travail, avec une personne expérimentée.",
+        it: "Solo in parte. L’addestramento si fa sul luogo di lavoro, con una persona esperta.",
+        pl: "Tylko częściowo. Ćwiczenia odbywają się w miejscu pracy, z doświadczoną osobą.",
+        pt: "Só em parte. A prática é no local de trabalho, com uma pessoa experiente.",
+      },
+    },
+    {
+      for: SPAIN,
+      from: [cite(SPAIN_SAFETY, "art. 19.1")],
+      kind: "says",
+      words: {
+        de: "Nur zum Teil. Das Gesetz will Theorie und Praxis.",
+        en: "Only in part. The law wants theory and practice.",
+        es: "Solo en parte. La ley pide teoría y práctica.",
+        fr: "En partie seulement. La loi veut de la théorie et de la pratique.",
+        it: "Solo in parte. La legge vuole teoria e pratica.",
+        pl: "Tylko częściowo. Ustawa wymaga teorii i praktyki.",
+        pt: "Só em parte. A lei pede teoria e prática.",
+      },
+    },
+    NOT_READ,
+  ],
   places: [{ country: "EU" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: {
+    keepFor: [NOT_READ],
+    keeps: [
+      {
+        fields: ["date", "personName"],
+        for: ITALY,
+        from: [cite(ITALY_SAFETY, "art. 37, comma 5")],
+        kind: "says",
+        words: {
+          de: "Die Übung in einem eigenen Verzeichnis, auch digital.",
+          en: "The practice, in a register of its own, digital or not.",
+          es: "La práctica, en un registro propio, también digital.",
+          fr: "La pratique, dans un registre à part, numérique ou non.",
+          it: "L’addestramento, in un apposito registro, anche informatizzato.",
+          pl: "Ćwiczenia w osobnym rejestrze, także elektronicznym.",
+          pt: "A prática, num registo próprio, também digital.",
+        },
+      },
+      {
+        fields: [],
+        for: GERMANY,
+        from: [cite(GERMANY_PREVENTION, "§ 4 Abs. 1")],
+        kind: "says",
+        words: {
+          de: "Jede Unterweisung wird dokumentiert.",
+          en: "Every talk goes on record.",
+          es: "Cada instrucción queda por escrito.",
+          fr: "Chaque instruction est consignée.",
+          it: "Ogni istruzione va documentata.",
+          pl: "Każdy instruktaż trzeba udokumentować.",
+          pt: "Cada instrução fica registada.",
+        },
+      },
+      { ...silent(SPAIN_LIFTING), for: SPAIN },
+      NOT_READ,
+    ],
+  },
   subject: "lifting",
-  texts: [LIFTING_DIRECTIVE],
+  texts: [
+    SPAIN_LIFTING,
+    GERMANY_LIFTING,
+    FRANCE_LIFTING,
+    ITALY_LIFTING,
+    POLAND_LIFTING,
+    LIFTING_DIRECTIVE,
+    SPAIN_SAFETY,
+    GERMANY_PREVENTION,
+    GERMANY_SAFETY,
+    FRANCE_SAFETY_WHEN,
+    ITALY_SAFETY,
+    POLAND_SAFETY,
+    SPAIN_FINES,
+    FRANCE_FINES,
+    POLAND_LABOR_CODE,
+  ],
   who: {
-    from: [{ article: "article 6(1)", text: LIFTING_DIRECTIVE.id }],
+    from: [cite(LIFTING_DIRECTIVE, "article 2"), cite(LIFTING_DIRECTIVE, "article 6(2)")],
     words: {
-      de: "Jeder Betrieb, in dem jemand von Hand hebt, trägt, schiebt oder zieht und sich dabei den Rücken verletzen kann.",
-      en: "Every company where somebody lifts, carries, pushes or pulls by hand and could hurt their back.",
-      es: "Toda empresa donde alguien levanta, carga, empuja o tira a mano y puede lastimarse la espalda.",
-      fr: "Toute entreprise où quelqu’un soulève, porte, pousse ou tire à la main et risque de se blesser au dos.",
-      it: "Ogni azienda dove qualcuno solleva, trasporta, spinge o tira a mano e può farsi male alla schiena.",
-      pl: "Każda firma, w której ktoś ręcznie podnosi, nosi, pcha lub ciągnie i może uszkodzić kręgosłup.",
-      pt: "Todas as empresas onde alguém levanta, carrega, empurra ou puxa à mão e pode magoar as costas.",
+      de: "Jeder Betrieb, in dem jemand von Hand hebt, trägt, schiebt oder zieht und sich dabei den Rücken verletzen kann. Für Portugal haben wir nur gelesen, was die EU verlangt.",
+      en: "Every company where somebody lifts, carries, pushes or pulls by hand and could hurt their back. For Portugal we read only what the European Union asks.",
+      es: "Toda empresa donde alguien levanta, carga, empuja o tira a mano y puede lastimarse la espalda. De Portugal solo leímos lo que pide la Unión Europea.",
+      fr: "Toute entreprise où quelqu’un soulève, porte, pousse ou tire à la main et risque de se blesser au dos. Pour le Portugal, nous n’avons lu que ce que demande l’Union européenne.",
+      it: "Ogni azienda dove qualcuno solleva, trasporta, spinge o tira a mano e può farsi male alla schiena. Per il Portogallo abbiamo letto solo ciò che chiede l’Unione europea.",
+      pl: "Każda firma, w której ktoś ręcznie podnosi, nosi, pcha lub ciągnie i może uszkodzić kręgosłup. W przypadku Portugalii przeczytaliśmy tylko wymagania Unii Europejskiej.",
+      pt: "Todas as empresas onde alguém levanta, carrega, empurra ou puxa à mão e pode magoar as costas. Sobre Portugal só lemos o que a União Europeia pede.",
     },
   },
 });

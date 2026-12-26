@@ -1,4 +1,5 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
+import { NOT_READ, silent } from "../unsaid";
 import { LEY_15_2022, LEY_4_2023, RD_1026_2024 } from "./texts";
 
 const decree = (article: string) => ({ article, text: RD_1026_2024.id });
@@ -6,17 +7,18 @@ const law = (article: string) => ({ article, text: LEY_4_2023.id });
 
 const TRAINING = decree("anexo I, cuarto");
 
+const COUNTED = [decree("art. 2.1 y 2.2"), decree("art. 3.1"), decree("art. 3.2")];
+
 const shared = {
-  again: [{ kind: "silent", read: [RD_1026_2024.id] }],
-  first: [{ kind: "silent", read: [RD_1026_2024.id] }],
-  from: [law("art. 15.1"), decree("art. 2.1, 2.2, 3 y anexo I, cuarto")],
-  holds: [{ kind: "notRead" }],
-  lasts: [{ kind: "silent", read: [RD_1026_2024.id] }],
+  again: [silent(RD_1026_2024)],
+  first: [silent(RD_1026_2024)],
+  holds: [silent(RD_1026_2024)],
+  lasts: [silent(RD_1026_2024)],
   reaches: [
     { count: { min: 51, of: "company" } },
     { count: { min: 51, of: "countedInSpain" }, is: { endedContracts: true } },
   ],
-  starts: [{ kind: "notRead" }],
+  starts: [silent(RD_1026_2024)],
 } satisfies Partial<LawGroup>;
 
 export const esLgbtiEquality: Requirement = {
@@ -84,12 +86,12 @@ export const esLgbtiEquality: Requirement = {
     },
     {
       by: "company",
-      from: [law("art. 15.1"), decree("art. 4, 5 y 8.3")],
+      from: [law("art. 15.1"), decree("art. 4, 5 y 8.3"), decree("art. 5.3")],
       id: "agreed-measures",
       todo: { en: "Agree on measures with your staff", es: "Acordar medidas con la plantilla" },
       words: {
-        en: "A set of measures agreed with the people who represent the staff",
-        es: "Un conjunto de medidas acordado con la representación de la plantilla",
+        en: "Measures agreed with the people who represent the staff, on hiring, promotion, leave and discipline too. You start talking within three months of passing 50 people. With no agreement after another three months, the decree’s own measures apply",
+        es: "Medidas acordadas con la representación de la plantilla, también sobre contratación, ascensos, permisos y sanciones. La negociación empieza dentro de los tres meses desde que se superan las 50 personas. Si tres meses después no hay acuerdo, se aplican las medidas del propio decreto",
       },
     },
     {
@@ -120,14 +122,25 @@ export const esLgbtiEquality: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: silent(RD_1026_2024),
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [
+    {
+      from: [TRAINING],
+      kind: "says",
+      need: "policy",
+      words: {
+        en: "Your agreed measures and your protocol against harassment, since the training explains them",
+        es: "Tus medidas acordadas y tu protocolo frente al acoso, porque la formación los explica",
+      },
+    },
+  ],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [NOT_READ],
   groups: [
     {
       ...shared,
+      from: [law("art. 15.1"), TRAINING],
       id: "everybody",
       isEveryone: true,
       who: {
@@ -137,6 +150,7 @@ export const esLgbtiEquality: Requirement = {
     },
     {
       ...shared,
+      from: [decree("anexo I, segundo")],
       id: "recruiters",
       who: { en: "Whoever takes part in hiring", es: "Quien participa en la contratación" },
     },
@@ -185,19 +199,16 @@ export const esLgbtiEquality: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [RD_1026_2024.id] }],
+  online: [silent(RD_1026_2024)],
   places: [{ country: "ES" }],
-  proof: {
-    keepFor: [{ kind: "silent", read: [RD_1026_2024.id] }],
-    keeps: [{ kind: "silent", read: [RD_1026_2024.id] }],
-  },
+  proof: { keepFor: [silent(RD_1026_2024)], keeps: [silent(RD_1026_2024)] },
   subject: "lgbtiEquality",
   texts: [RD_1026_2024, LEY_4_2023, LEY_15_2022],
   who: {
-    from: [law("art. 15.1"), decree("art. 2.1, 2.2, 3 y anexo I, cuarto")],
+    from: [law("art. 15.1"), ...COUNTED, decree("art. 2.3")],
     words: {
-      en: "Companies with more than 50 people, counting every workplace and every kind of contract. Part-time people count as one each, and so does each 100 days worked under a contract that ended in the last 6 months. For smaller companies it’s optional.",
-      es: "Empresas de más de 50 personas, sumando todos los centros y todos los tipos de contrato. Quien trabaja a tiempo parcial cuenta como una, y también cada 100 días trabajados con un contrato que terminó en los últimos 6 meses. Para las más pequeñas es voluntario.",
+      en: "Companies with more than 50 people, counting every workplace and every kind of contract. Somebody part-time counts as one. So does each 100 days, or part of them, worked under a fixed-term contract that ended in the last six months. You count on the last day of June and of December. For smaller companies it’s optional. People an agency lends you get your measures too, while they work with you.",
+      es: "Empresas de más de 50 personas, sumando todos los centros y todos los tipos de contrato. Quien trabaja a tiempo parcial cuenta como una persona. También cada 100 días, o fracción, trabajados con un contrato temporal que terminó en los últimos seis meses. Se cuenta el último día de junio y de diciembre. Para las más pequeñas es voluntario. A quien te cede una empresa de trabajo temporal se le aplican tus medidas mientras trabaja contigo.",
     },
   },
 };

@@ -1,16 +1,9 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
+import { NOT_READ, silent } from "../unsaid";
+import { LO_3_2018 } from "./texts";
 
-const LAW: LawWithoutCourse["texts"][number] = {
-  id: "lo-3-2018",
-  name: "Ley Orgánica 3/2018",
-  readOn: "2026-12-26",
-  title:
-    "Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales",
-  url: "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673",
-};
-
-const source = [{ article: "artículo 88.3", text: LAW.id }];
+const source = [{ article: "artículo 88.3", text: LO_3_2018.id }];
 
 export const esSwitchingOff: LawWithoutCourse = describeLaw({
   asks: [
@@ -29,41 +22,41 @@ export const esSwitchingOff: LawWithoutCourse = describeLaw({
       id: "policy",
       todo: { en: "Write your policy on switching off", es: "Escribir tu política de desconexión" },
       words: {
-        en: "A policy on switching off after work, made after hearing the staff’s representatives",
-        es: "Una política de desconexión, hecha después de escuchar a los representantes del personal",
+        en: "A policy on switching off after work, for managers and remote work too, made after hearing the staff’s representatives",
+        es: "Una política de desconexión, también para la dirección y el trabajo a distancia, hecha después de escuchar a los representantes del personal",
       },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  before: [silent(LO_3_2018)],
+  cost: [NOT_READ],
   groups: [
     {
-      again: [{ kind: "silent", read: [LAW.id] }],
-      first: [{ kind: "notRead" }],
+      again: [silent(LO_3_2018)],
+      first: [silent(LO_3_2018)],
       from: source,
-      holds: [{ kind: "notRead" }],
+      holds: [silent(LO_3_2018)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "notRead" }],
+      lasts: [silent(LO_3_2018)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(LO_3_2018)],
       who: { en: "Everybody, managers too", es: "Todo el personal, también la dirección" },
     },
   ],
   id: "es-switching-off",
   languages: ["es"],
   name: { en: "Switching off after work", es: "Desconexión digital" },
-  online: [{ kind: "notRead" }],
+  online: [silent(LO_3_2018)],
   places: [{ country: "ES" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: { keepFor: [silent(LO_3_2018)], keeps: [silent(LO_3_2018)] },
   subject: "switchingOff",
-  texts: [LAW],
+  texts: [LO_3_2018],
   who: {
     from: source,
     words: {
-      en: "Every company in Spain, of any size.",
-      es: "Toda empresa en España, de cualquier tamaño.",
+      en: "Every employer in Spain, of any size. The policy says what training there is, and the law sets no hours or dates for it.",
+      es: "Todo empleador en España, de cualquier tamaño. La política dice qué formación hay, y la ley no fija horas ni fechas.",
     },
   },
 });

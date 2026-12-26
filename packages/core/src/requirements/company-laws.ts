@@ -40,16 +40,17 @@ type ActivityQuestion = {
 
 /** Whoever picks the first may take the others for said. */
 const GOES_WITH: Partial<Record<Activity, readonly Activity[]>> = {
-  buildingWork: ["couldFall", "heightsOver2Meters", "oldBuildings", "vibration"],
-  callCenter: ["longScreenDays"],
+  buildingWork: ["couldFall", "heightsOver2Meters", "oldBuildings", "tools", "vibration"],
+  callCenter: ["longScreenDays", "screens"],
   cleansBuildings: ["chemicals", "buildingWork"],
-  healthCare: ["careForPeople", "touchesBlood"],
+  healthCare: ["careForPeople", "touchesBlood", "screens"],
   hotel: ["food", "alcohol"],
-  machines: ["loudNoise"],
+  machines: ["loudNoise", "tools", "vibration"],
   nightlife: ["alcohol"],
-  office: ["longScreenDays"],
+  office: ["longScreenDays", "screens"],
   protectiveEquipment: ["respirators"],
-  restaurantOrBar: ["food", "alcohol"],
+  restaurantOrBar: ["food", "alcohol", "openFood", "tools"],
+  retail: ["tools"],
   warehouse: ["lifting", "forklifts"],
 };
 

@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { NOT_READ, silent } from "../unsaid";
 import {
   AEPD_PRIORITY,
   INCIBE_017,
@@ -89,22 +90,22 @@ export const esSexualViolence: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: silent(LO_10_2022),
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(LO_10_2022)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [NOT_READ],
   groups: [
     {
-      again: [{ kind: "silent", read: [LO_10_2022.id] }],
-      first: [{ kind: "silent", read: [LO_10_2022.id] }],
+      again: [silent(LO_10_2022)],
+      first: [silent(LO_10_2022)],
       from: [TRAINING, law("art. 12.2, párrafo segundo")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(LO_10_2022)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [LO_10_2022.id] }],
+      lasts: [silent(LO_10_2022)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(LO_10_2022)],
       who: { en: "Everybody who works for the company", es: "Todo el personal de la empresa" },
     },
   ],
@@ -177,12 +178,9 @@ export const esSexualViolence: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [LO_10_2022.id] }],
+  online: [silent(LO_10_2022)],
   places: [{ country: "ES" }],
-  proof: {
-    keepFor: [{ kind: "silent", read: [LO_10_2022.id] }],
-    keeps: [{ kind: "silent", read: [LO_10_2022.id] }],
-  },
+  proof: { keepFor: [silent(LO_10_2022)], keeps: [silent(LO_10_2022)] },
   subject: "sexualViolence",
   texts: [
     LO_10_2022,

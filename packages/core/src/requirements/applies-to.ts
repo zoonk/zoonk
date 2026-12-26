@@ -43,6 +43,7 @@ const COUNT_BOUNDS: Record<Count, "apart" | "beyond" | "within"> = {
   inWorkplace: "within",
   inWorkplaceAtOnce: "within",
   peopleWithContractors: "beyond",
+  peopleWithVisitors: "apart",
   restaurantSeats: "apart",
   screensInPlace: "apart",
   shopStaffInState: "within",

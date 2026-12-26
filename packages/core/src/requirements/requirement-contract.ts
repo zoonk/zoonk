@@ -9,6 +9,8 @@ export const COMPANY_FACTS = [
   "caresForUnderFives",
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
+  /** People drink alcohol at its place. A shop that sells it to take away says no. */
+  "drinksThere",
   /** It, or somebody for it, bills health plans by computer, or asks them whether they cover somebody. */
   "dealsWithInsurersOnline",
   /** Within the last six months. Spain counts them. */
@@ -28,6 +30,8 @@ export const COMPANY_FACTS = [
   "hasNr5Representative",
   /** The government found it in the report on wages that Brazil asks of 100 employees or more. */
   "hasPayGap",
+  /** Germany teaches them about dangers twice as often. */
+  "hasPeopleUnder18",
   /** New York's, which people there set up themselves. */
   "hasSafetyCommittee",
   /** A clinic or hospital near work treats whoever gets hurt there. */
@@ -59,6 +63,8 @@ export const COMPANY_FACTS = [
   "registeredWithCqc",
   /** Outside a school's own lessons. */
   "runsDayCare",
+  /** To take away, between 10 pm and 8 am, which France gives a permit of its own. */
+  "sellsAlcoholAtNight",
   /** A dentist or a specialist who sends on whoever may have an illness that travels by air. */
   "screensForInfections",
   /** Homes, over the size at which Brazil's council for real estate asks for training. */
@@ -109,6 +115,8 @@ const WORKPLACES = [
 const TASKS = [
   "accountsOrHomes",
   "alcohol",
+  /** Where germs come from besides people who are ill. */
+  "animalsOrWaste",
   "buildingWork",
   /** Washing, dressing or moving somebody, in a home for them or in their own. */
   "careForPeople",
@@ -122,6 +130,8 @@ const TASKS = [
   "dailyScreens",
   "dangerousGoods",
   "electricity",
+  /** More than fuel: solvents and gas too. */
+  "flammables",
   "food",
   "forklifts",
   "fuel",
@@ -138,13 +148,20 @@ const TASKS = [
   "motorcycleDeliveries",
   /** Drilling, cutting or repairing one from before 2000, where asbestos may be. */
   "oldBuildings",
+  /** Meat, milk, fish, eggs, ice cream and the like, which a sealed package keeps from their hands. */
+  "openFood",
   "protectiveEquipment",
+  /** For other companies, as a business. */
+  "recruitsForOthers",
   "respirators",
+  /** A big part of the day, wherever that is. A cash register isn't one. */
+  "screens",
   /** Anything somebody works with, from a knife to a hoist. */
   "tools",
   /** Enough of them in one place that a leak is a disaster, which has a safety rule of its own. */
   "tonsOfChemicals",
   "touchesBlood",
+  "usesAi",
   /** Tools or seats that shake hard enough to hurt. */
   "vibration",
 ] as const;
@@ -158,7 +175,7 @@ export const COUNTS = [
   "company",
   /** Contractors it uses regularly, volunteers and unpaid interns count too. */
   "countedInCalifornia",
-  /** Spain's: contracts of the last six months and people from agencies count too. */
+  /** Spain's: fixed-term contracts that ended in the last six months count too. */
   "countedInSpain",
   "hotelRooms",
   "inState",
@@ -167,6 +184,8 @@ export const COUNTS = [
   "inWorkplaceAtOnce",
   /** New York City's: contractors it uses regularly count too. */
   "peopleWithContractors",
+  /** At the fullest moment, customers too. France's fire rules count whoever is there. */
+  "peopleWithVisitors",
   "restaurantSeats",
   "screensInPlace",
   /** Whoever works in a shop, and not in the office behind it. */

@@ -1,13 +1,28 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
+import { GERMANY_MONEY } from "../de/texts";
+import { SPAIN_MONEY, SPAIN_MONEY_RULES } from "../es/texts";
 import { describeLaw } from "../law-without-course";
-import { MONEY_DIRECTIVE } from "./new-texts";
-import { UNION_LANGUAGES } from "./words";
+import { PORTUGAL_MONEY } from "../pt/texts";
+import { NOT_READ, silent } from "../unsaid";
+import { ITALY_MONEY } from "./italy-texts";
+import { GERMANY, PORTUGAL, SPAIN } from "./places";
+import { POLAND_MONEY } from "./poland-texts";
+import { cite } from "./safety-claims";
+import { MONEY_DIRECTIVE } from "./texts";
+import { REGULARLY, UNION_LANGUAGES } from "./words";
 
 export const euMoneyLaundering: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [{ article: "article 46(1)", text: MONEY_DIRECTIVE.id }],
+      from: [
+        cite(MONEY_DIRECTIVE, "article 46(1)"),
+        cite(SPAIN_MONEY, "art. 29"),
+        cite(GERMANY_MONEY, "§ 6 Abs. 2 Nr. 6"),
+        cite(ITALY_MONEY, "art. 16, comma 3"),
+        cite(PORTUGAL_MONEY, "artigo 55.º, n.º 2"),
+        cite(POLAND_MONEY, "art. 52 ust. 1"),
+      ],
       id: "course",
       words: {
         de: "Ein verdächtiges Geschäft bemerken, und was dann zu tun ist",
@@ -19,26 +34,118 @@ export const euMoneyLaundering: LawWithoutCourse = describeLaw({
         pt: "Notar uma operação suspeita, e o que fazer então",
       },
     },
+    {
+      by: "company",
+      everyMonths: 12,
+      for: SPAIN,
+      from: [
+        cite(SPAIN_MONEY, "art. 29"),
+        cite(SPAIN_MONEY_RULES, "art. 39"),
+        cite(SPAIN_MONEY_RULES, "art. 31.1"),
+      ],
+      id: "spain-plan",
+      todo: {
+        de: "Den Schulungsplan des Jahres beschließen",
+        en: "Approve this year’s training plan",
+        es: "Aprobar el plan de formación del año",
+        fr: "Approuver le plan de formation de l’année",
+        it: "Approvare il piano di formazione dell’anno",
+        pl: "Zatwierdzić plan szkoleń na ten rok",
+        pt: "Aprovar o plano de formação do ano",
+      },
+      words: {
+        de: "Ein jährlicher Schulungsplan, passend zu euren Risiken, und am Jahresende schriftlich, was davon gemacht wurde. Die Verordnung nimmt Firmen unter 10 Personen mit höchstens 2 Millionen Euro Umsatz oder Bilanz davon aus, wenn keine größere Gruppe dahintersteht",
+        en: "A training plan each year, built on your risks, and in writing how much of it was done. The regulation frees firms with fewer than 10 people and up to €2 million in sales or assets, unless they belong to a bigger group",
+        es: "Un plan de formación anual, según tus riesgos, y por escrito cuánto se cumplió. El reglamento exceptúa a quien ocupa a menos de 10 personas y no supera los 2 millones de euros de negocio o de balance, salvo si es parte de un grupo mayor",
+        fr: "Un plan de formation annuel, selon vos risques, et par écrit ce qui en a été fait. Le règlement en dispense les entreprises de moins de 10 personnes et d’au plus 2 millions d’euros de chiffre d’affaires ou de bilan, sauf si elles font partie d’un groupe plus grand",
+        it: "Un piano di formazione annuale, secondo i vostri rischi, e per iscritto quanto è stato svolto. Il regolamento esclude chi ha meno di 10 persone e non supera i 2 milioni di euro di fatturato o bilancio, salvo se fa parte di un gruppo più grande",
+        pl: "Roczny plan szkoleń oparty na waszym ryzyku oraz pisemne podsumowanie, co z niego wykonano. Rozporządzenie zwalnia firmy zatrudniające mniej niż 10 osób, z obrotem lub sumą bilansową do 2 milionów euro, chyba że należą do większej grupy",
+        pt: "Um plano de formação anual, segundo os vossos riscos, e por escrito o que foi cumprido. O regulamento dispensa quem tem menos de 10 pessoas e não passa de 2 milhões de euros de negócio ou de balanço, salvo se fizer parte de um grupo maior",
+      },
+    },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: NOT_READ,
+  before: [
+    {
+      for: SPAIN,
+      from: [cite(SPAIN_MONEY, "art. 29")],
+      kind: "says",
+      words: {
+        de: "Der Schulungsplan des Jahres",
+        en: "The year’s training plan",
+        es: "El plan de formación del año",
+        fr: "Le plan de formation de l’année",
+        it: "Il piano di formazione dell’anno",
+        pl: "Plan szkoleń na ten rok",
+        pt: "O plano de formação do ano",
+      },
+    },
+    NOT_READ,
+  ],
+  cost: [NOT_READ],
   groups: [
     {
       again: [
         {
-          from: [{ article: "articles 2(1) and 46(1)", text: MONEY_DIRECTIVE.id }],
+          for: GERMANY,
+          from: [cite(GERMANY_MONEY, "§ 6 Abs. 2 Nr. 6")],
           kind: "says",
-          months: "companySets",
+          months: "inWords",
+          words: REGULARLY,
+        },
+        {
+          for: PORTUGAL,
+          from: [cite(PORTUGAL_MONEY, "artigo 55.º, n.º 2")],
+          kind: "says",
+          months: "inWords",
+          words: REGULARLY,
+        },
+        {
+          from: [
+            cite(MONEY_DIRECTIVE, "article 46(1)"),
+            cite(SPAIN_MONEY, "art. 29"),
+            cite(ITALY_MONEY, "art. 16, comma 3"),
+            cite(POLAND_MONEY, "art. 52 ust. 2"),
+          ],
+          kind: "says",
+          months: "inWords",
+          words: {
+            de: "Laufend. Das Gesetz nennt keine Zahl.",
+            en: "Ongoing. The law gives no number.",
+            es: "De forma permanente. La ley no da un número.",
+            fr: "En continu. La loi ne donne pas de chiffre.",
+            it: "In modo permanente. La legge non dà un numero.",
+            pl: "Na bieżąco. Ustawa nie podaje liczby.",
+            pt: "De forma contínua. A lei não dá um número.",
+          },
         },
       ],
-      first: [{ kind: "notRead" }],
-      from: [{ article: "articles 2(1) and 46(1)", text: MONEY_DIRECTIVE.id }],
-      holds: [{ kind: "notRead" }],
+      first: [
+        {
+          countedFrom: "newRole",
+          for: PORTUGAL,
+          from: [cite(PORTUGAL_MONEY, "artigo 55.º, n.º 3")],
+          kind: "says",
+          limits: [],
+          words: {
+            de: "Sofort nach der Einstellung.",
+            en: "Right after they’re hired.",
+            es: "Inmediatamente después de contratar a la persona.",
+            fr: "Aussitôt après l’embauche.",
+            it: "Subito dopo l’assunzione.",
+            pl: "Zaraz po zatrudnieniu.",
+            pt: "Imediatamente após a admissão.",
+          },
+        },
+        { ...silent(SPAIN_MONEY, SPAIN_MONEY_RULES), for: SPAIN },
+        NOT_READ,
+      ],
+      from: [cite(MONEY_DIRECTIVE, "article 2(1)"), cite(MONEY_DIRECTIVE, "article 46(1)")],
+      holds: [NOT_READ],
       id: "them",
-      lasts: [{ kind: "notRead" }],
+      lasts: [{ ...silent(SPAIN_MONEY, SPAIN_MONEY_RULES), for: SPAIN }, NOT_READ],
       reaches: [{ does: ["accountsOrHomes"] }],
-      starts: [{ kind: "notRead" }],
+      starts: [NOT_READ],
       who: {
         de: "Alle, die mit Kundengeschäften zu tun haben",
         en: "Whoever deals with clients’ business",
@@ -61,21 +168,82 @@ export const euMoneyLaundering: LawWithoutCourse = describeLaw({
     pl: "Pranie pieniędzy",
     pt: "Branqueamento de capitais",
   },
-  online: [{ kind: "notRead" }],
+  online: [{ ...silent(SPAIN_MONEY, SPAIN_MONEY_RULES), for: SPAIN }, NOT_READ],
   places: [{ country: "EU" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: {
+    keepFor: [
+      {
+        after: "training",
+        for: SPAIN,
+        from: [cite(SPAIN_MONEY_RULES, "art. 29.2")],
+        kind: "says",
+        words: {
+          de: "Wie alle Unterlagen über eure internen Kontrollen.",
+          en: "Like every paper on your internal controls.",
+          es: "Como todos los documentos de tu control interno.",
+          fr: "Comme tous les documents de votre contrôle interne.",
+          it: "Come tutti i documenti del vostro controllo interno.",
+          pl: "Jak wszystkie dokumenty kontroli wewnętrznej.",
+          pt: "Como todos os documentos do vosso controlo interno.",
+        },
+        years: 10,
+      },
+      NOT_READ,
+    ],
+    keeps: [
+      {
+        fields: ["content", "date", "personName"],
+        for: SPAIN,
+        from: [cite(SPAIN_MONEY, "art. 29"), cite(SPAIN_MONEY_RULES, "art. 39")],
+        kind: "says",
+        words: {
+          de: "Der Nachweis, wer an welchem Kurs teilgenommen hat, der Jahresplan und was davon erfüllt wurde.",
+          en: "Proof of who took which course, the year’s plan, and how much of it was done.",
+          es: "La acreditación de quién hizo cada curso, el plan anual y su grado de cumplimiento.",
+          fr: "La preuve de qui a suivi quel cours, le plan annuel et ce qui en a été fait.",
+          it: "La prova di chi ha seguito quale corso, il piano annuale e quanto è stato svolto.",
+          pl: "Dowód, kto ukończył który kurs, plan roczny i stopień jego wykonania.",
+          pt: "A prova de quem fez cada curso, o plano anual e o que foi cumprido.",
+        },
+      },
+      {
+        fields: ["content", "date", "personName"],
+        for: PORTUGAL,
+        from: [cite(PORTUGAL_MONEY, "artigo 55.º, n.º 5")],
+        kind: "says",
+        words: {
+          de: "Ein vollständiges, aktuelles Verzeichnis jeder Schulung.",
+          en: "A full, up-to-date record of every training.",
+          es: "Un registro completo y al día de cada formación.",
+          fr: "Un registre complet et à jour de chaque formation.",
+          it: "Un registro completo e aggiornato di ogni formazione.",
+          pl: "Pełny i aktualny rejestr wszystkich szkoleń.",
+          pt: "Um registo completo e atualizado de cada formação.",
+        },
+      },
+      NOT_READ,
+    ],
+  },
   subject: "moneyLaundering",
-  texts: [MONEY_DIRECTIVE],
+  texts: [
+    SPAIN_MONEY,
+    SPAIN_MONEY_RULES,
+    GERMANY_MONEY,
+    ITALY_MONEY,
+    PORTUGAL_MONEY,
+    POLAND_MONEY,
+    MONEY_DIRECTIVE,
+  ],
   who: {
-    from: [{ article: "articles 2(1) and 46(1)", text: MONEY_DIRECTIVE.id }],
+    from: [cite(MONEY_DIRECTIVE, "article 2(1)"), cite(SPAIN_MONEY, "art. 2.1.l y m")],
     words: {
-      de: "Buchhaltung, Steuerberatung, Immobilienbüros, Notariate und andere, die das Gesetz nennt. Jedes Land hat sein eigenes Gesetz dazu.",
-      en: "Accountants, tax advisers, estate agents, notaries and others the law names. Each country has its own law on it.",
-      es: "Contables, asesores fiscales, inmobiliarias, notarías y otros que nombra la ley. Cada país tiene su propia ley.",
-      fr: "Comptables, conseillers fiscaux, agences immobilières, notaires et d’autres que la loi nomme. Chaque pays a sa propre loi.",
-      it: "Commercialisti, consulenti fiscali, agenzie immobiliari, notai e altri indicati dalla legge. Ogni Paese ha la sua legge.",
-      pl: "Księgowi, doradcy podatkowi, pośrednicy nieruchomości, notariusze i inni wymienieni w prawie. Każdy kraj ma własną ustawę.",
-      pt: "Contabilistas, consultores fiscais, imobiliárias, notários e outros que a lei refere. Cada país tem a sua própria lei.",
+      de: "Buchhaltung, Steuerberatung, Immobilienbüros, Notariate und andere, die das Gesetz nennt. Jedes Land hat sein eigenes Gesetz dazu: Das von Frankreich haben wir noch nicht gelesen.",
+      en: "Accountants, tax advisers, estate agents, notaries and others the law names. Each country has its own law on it, and we haven’t read France’s yet.",
+      es: "Contables, asesores fiscales, inmobiliarias, notarías y otros que nombra la ley. Cada país tiene su propia ley, y aún no hemos leído la de Francia.",
+      fr: "Comptables, conseillers fiscaux, agences immobilières, notaires et d’autres que la loi nomme. Chaque pays a sa propre loi, et nous n’avons pas encore lu celle de la France.",
+      it: "Commercialisti, consulenti fiscali, agenzie immobiliari, notai e altri indicati dalla legge. Ogni Paese ha la sua legge, e non abbiamo ancora letto quella della Francia.",
+      pl: "Księgowi, doradcy podatkowi, pośrednicy nieruchomości, notariusze i inni wymienieni w prawie. Każdy kraj ma własną ustawę, a francuskiej jeszcze nie przeczytaliśmy.",
+      pt: "Contabilistas, consultores fiscais, imobiliárias, notários e outros que a lei refere. Cada país tem a sua própria lei, e ainda não lemos a de França.",
     },
   },
 });

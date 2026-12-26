@@ -10,7 +10,7 @@ import { getClock, listGroups } from "./clocks";
 import { LEGAL_PROMISES } from "./legal-promises";
 import { COMPANY_FACTS, type LawCard, isWorkplaceFact } from "./requirement-contract";
 import { lawWithoutCourseSchema, requirementSchema } from "./requirement-schema";
-import { findRequirement, hasLessons, lawCards } from "./requirements";
+import { findLawCard, findRequirement, hasLessons, lawCards } from "./requirements";
 import { listRules, listSources } from "./rules";
 
 const requirements = lawCards.filter((card) => hasLessons(card));
@@ -30,6 +30,7 @@ const EUROPEAN_HOSTS = [
   "statoregioni.it",
   "boe.es",
   "dguv.de",
+  "act.gov.pt",
   "diariodarepublica.pt",
   "europa.eu",
   "gesetze-im-internet.de",
@@ -77,7 +78,15 @@ function isOfficial({ country, url }: { country: string; url: string }): boolean
   return hosts.some((host) => hostname === host || hostname.endsWith(`.${host}`));
 }
 
-type Claim = readonly { for?: unknown; from?: unknown; kind: string; read?: readonly string[] }[];
+type Claim = readonly {
+  for?: unknown;
+  from?: unknown;
+  kind: string;
+  minutes?: unknown;
+  months?: unknown;
+  read?: readonly string[];
+  words?: unknown;
+}[];
 
 /** Everything a screen says of one law, by its place on the card. */
 function listClaims(card: LawCard): [string, Claim][] {
@@ -96,10 +105,6 @@ function listClaims(card: LawCard): [string, Claim][] {
     ]),
   ];
 }
-
-/** Places whose texts still wait for their own words. Each lane takes its own out, and the last one this list. */
-const WITHOUT_WORDS_YET = new Set(["DE", "ES", "EU", "FR", "PT"]);
-const quoted = lawCards.filter(({ places }) => !WITHOUT_WORDS_YET.has(places[0]?.country ?? ""));
 
 function getDuplicates(ids: readonly string[]): string[] {
   return ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -153,6 +158,16 @@ describe("requirement cards", () => {
     expect(open.map(([name]) => name)).toStrictEqual([]);
   });
 
+  it.each(lawCards)("$id says in words what it has no number for", (card) => {
+    const wordless = listClaims(card).filter(([, claim]) =>
+      claim.some(
+        ({ minutes, months, words }) => (minutes === "inWords" || months === "inWords") && !words,
+      ),
+    );
+
+    expect(wordless.map(([name]) => name)).toStrictEqual([]);
+  });
+
   it.each(lawCards)("$id is silent only about a text it names", (card) => {
     const known = new Set(card.texts.map(({ id }) => id));
 
@@ -182,7 +197,7 @@ describe("requirement cards", () => {
     expect(twice.map(({ id }) => id)).toStrictEqual([]);
   });
 
-  it.each(quoted)("$id has the text’s own words behind every claim", (card) => {
+  it.each(lawCards)("$id has the text’s own words behind every claim", (card) => {
     const wordsOf = new Map(card.texts.map(({ articles = {}, id }) => [id, articles]));
 
     const without = listSources(card)
@@ -234,7 +249,7 @@ describe("requirement cards", () => {
     expect(madeUp).toStrictEqual([]);
   });
 
-  it.each(quoted)("$id says no number that the words it cites don’t have", (card) => {
+  it.each(lawCards)("$id says no number that the words it cites don’t have", (card) => {
     expect(listUnquotedAmounts(card)).toStrictEqual([]);
     expect(listUnquotedCounts(card)).toStrictEqual([]);
     expect(listUnquotedDigits(card)).toStrictEqual([]);
@@ -288,8 +303,24 @@ describe(decideReach, () => {
   });
 
   it.each<[string, string, RequirementFacts, boolean]>([
-    ["everybody in Poland: AI at work", "eu-ai-at-work", { place: { country: "PL" } }, true],
-    ["nobody in Brazil: AI at work", "eu-ai-at-work", { place: { country: "BR" } }, false],
+    [
+      "a company in Poland that uses AI",
+      "eu-ai-at-work",
+      { does: { usesAi: true }, place: { country: "PL" } },
+      true,
+    ],
+    [
+      "a company in Poland that doesn’t use AI",
+      "eu-ai-at-work",
+      { does: { usesAi: false }, place: { country: "PL" } },
+      false,
+    ],
+    [
+      "nobody in Brazil: AI at work",
+      "eu-ai-at-work",
+      { does: { usesAi: true }, place: { country: "BR" } },
+      false,
+    ],
     [
       "51 people in Spain: LGBTI equality",
       "es-lgbti-equality",
@@ -300,6 +331,34 @@ describe(decideReach, () => {
       "50 people in Spain: LGBTI equality",
       "es-lgbti-equality",
       { counts: { company: 50 }, place: { country: "ES" } },
+      false,
+    ],
+    [
+      "10 people in France who recruit for others: fair hiring",
+      "fr-fair-hiring",
+      { counts: { company: 10 }, does: { recruitsForOthers: true }, place: { country: "FR" } },
+      true,
+    ],
+    [
+      "a clinic in Spain with somebody at a screen all day: office safety",
+      "eu-office-safety",
+      { does: { healthCare: true, office: false, screens: true }, place: { country: "ES" } },
+      true,
+    ],
+    [
+      "a shop in Germany with a stepladder: tools",
+      "eu-machines",
+      { does: { retail: true, tools: true }, place: { country: "DE" } },
+      true,
+    ],
+    [
+      "a shop in France that sells wine by day: the permit to serve alcohol",
+      "fr-alcohol",
+      {
+        does: { alcohol: true },
+        is: { drinksThere: false, sellsAlcoholAtNight: false },
+        place: { country: "FR" },
+      },
       false,
     ],
     [
@@ -354,7 +413,7 @@ describe(decideReach, () => {
       false,
     ],
   ])("decides on %s", (_, id, facts, reached) => {
-    const card = findRequirement(id);
+    const card = findLawCard(id);
 
     expect(card && decideReach(card, facts).reaches === "yes").toBe(reached);
   });

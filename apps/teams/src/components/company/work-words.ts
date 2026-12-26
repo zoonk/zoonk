@@ -60,6 +60,10 @@ function useTaskWords(place: Place) {
       "{place, select, inside {serving or selling alcohol, or checking age for it} other {Serving or selling alcohol, or checking age for it}}",
       { place },
     ),
+    animalsOrWaste: t(
+      "{place, select, inside {handling animals, waste or sewage} other {Handling animals, waste or sewage}}",
+      { place },
+    ),
     buildingWork: t(
       "{place, select, inside {building, repairing, painting or maintaining buildings} other {Building, repairing, painting or maintaining buildings}}",
       { place },
@@ -97,6 +101,10 @@ function useTaskWords(place: Place) {
       { place },
     ),
     electricity: t("{place, select, inside {electrical work} other {Electrical work}}", { place }),
+    flammables: t(
+      "{place, select, inside {handling things that burn easily: fuel, solvents, gas} other {Handling things that burn easily: fuel, solvents, gas}}",
+      { place },
+    ),
     food: t(
       "{place, select, inside {making, serving, displaying or storing food} other {Making, serving, displaying or storing food}}",
       { place },
@@ -144,27 +152,43 @@ function useTaskWords(place: Place) {
       "{place, select, inside {drilling, cutting or repairing a building from before 2000} other {Drilling, cutting or repairing a building from before 2000}}",
       { place },
     ),
+    openFood: t(
+      "{place, select, inside {touching unpacked food such as meat, fish, milk, ice cream or salads} other {Touching unpacked food such as meat, fish, milk, ice cream or salads}}",
+      { place },
+    ),
     protectiveEquipment: t(
       "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}",
+      { place },
+    ),
+    recruitsForOthers: t(
+      "{place, select, inside {finding staff for other companies} other {Finding staff for other companies}}",
       { place },
     ),
     respirators: t("{place, select, inside {wearing a respirator} other {Wearing a respirator}}", {
       place,
     }),
+    screens: t(
+      "{place, select, inside {working on a computer for a big part of the day} other {Working on a computer for a big part of the day}}",
+      { place },
+    ),
     tonsOfChemicals: t(
       "{place, select, inside {working beside tons of dangerous chemicals, such as ammonia for cold storage} other {Working beside tons of dangerous chemicals, such as ammonia for cold storage}}",
       { place },
     ),
     tools: t(
-      "{place, select, inside {using tools, knives, ladders or a hoist} other {Using tools, knives, ladders or a hoist}}",
+      "{place, select, inside {using tools: knives, drills, ladders or a hoist} other {Using tools: knives, drills, ladders or a hoist}}",
       { place },
     ),
     touchesBlood: t(
       "{place, select, inside {work where they could touch blood: cleaning it up, first aid, needles} other {Work where they could touch blood: cleaning it up, first aid, needles}}",
       { place },
     ),
+    usesAi: t(
+      "{place, select, inside {using AI, such as ChatGPT} other {Using AI, such as ChatGPT}}",
+      { place },
+    ),
     vibration: t(
-      "{place, select, inside {using drills, grinders, mowers or other tools that shake} other {Using drills, grinders, mowers or other tools that shake}}",
+      "{place, select, inside {using tools or vehicles that shake them: drills, grinders, mowers} other {Using tools or vehicles that shake them: drills, grinders, mowers}}",
       { place },
     ),
   } satisfies Partial<Record<Activity, string>>;

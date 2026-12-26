@@ -1,5 +1,6 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
+import { NOT_READ, silent } from "../unsaid";
 import { AI_ACT, AI_LITERACY_ANSWERS, GDPR } from "./texts";
 import { UNION_LANGUAGES } from "./words";
 
@@ -140,21 +141,39 @@ export const euAiAtWork: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: NOT_READ,
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(AI_ACT)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [act("art. 99(1)"), answers("What consequences could an organisation face")],
+      kind: "says",
+      words: {
+        de: "Jedes Land legt eigene Strafen fest. Sie haben wir noch nicht gelesen.",
+        en: "Each country sets its own penalties. We haven’t read them yet.",
+        es: "Cada país fija sus sanciones. Aún no las hemos leído.",
+        fr: "Chaque pays fixe ses sanctions. Nous ne les avons pas encore lues.",
+        it: "Ogni Paese stabilisce le proprie sanzioni. Non le abbiamo ancora lette.",
+        pl: "Każdy kraj ustala własne kary. Jeszcze ich nie przeczytaliśmy.",
+        pt: "Cada país fixa as suas sanções. Ainda não as lemos.",
+      },
+    },
+  ],
   groups: [
     {
-      again: [{ kind: "silent", read: [AI_ACT.id] }],
-      first: [{ kind: "silent", read: [AI_ACT.id] }],
-      from: [LITERACY, answers("Which target group is in scope of article 4")],
-      holds: [{ kind: "notRead" }],
+      again: [silent(AI_ACT)],
+      first: [silent(AI_ACT)],
+      from: [
+        LITERACY,
+        answers("Which target group is in scope of article 4"),
+        answers("Should any service provider"),
+      ],
+      holds: [silent(AI_ACT)],
       id: "them",
-      lasts: [{ kind: "silent", read: [AI_ACT.id] }],
-      reaches: [],
-      starts: [{ kind: "notRead" }],
+      lasts: [silent(AI_ACT)],
+      reaches: [{ does: ["usesAi"] }],
+      starts: [silent(AI_ACT)],
       who: {
         de: "Wer bei der Arbeit KI nutzt, auch Externe",
         en: "Whoever uses AI at work, contractors included",
@@ -299,7 +318,7 @@ export const euAiAtWork: Requirement = {
   ],
   places: [{ country: "EU" }],
   proof: {
-    keepFor: [{ kind: "notRead" }],
+    keepFor: [silent(AI_ACT)],
     keeps: [
       {
         fields: [],
@@ -320,7 +339,7 @@ export const euAiAtWork: Requirement = {
   subject: "aiAtWork",
   texts: [AI_ACT, AI_LITERACY_ANSWERS, GDPR],
   who: {
-    from: [LITERACY, answers("Which target group is in scope of article 4")],
+    from: [LITERACY, act("art. 3(4)")],
     words: {
       de: "Jede Firma, die KI einsetzt oder anbietet, egal wie groß. Sie muss etwas dafür tun, dass die Leute sich auskennen. Ein bestimmtes Niveau muss sie nicht garantieren.",
       en: "Every company that uses or offers AI, of any size. It has to do something to help people understand AI, and doesn’t have to guarantee a level.",

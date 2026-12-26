@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { NOT_READ, silent } from "../unsaid";
 import { ENISA_HYGIENE, ENISA_SMALL_COMPANIES, GDPR, NIS_2 } from "./texts";
 import { EVERYBODY, UNION_LANGUAGES } from "./words";
 
@@ -140,22 +141,37 @@ export const euPhishing: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: NOT_READ,
   basis: "goodPractice",
-  before: [{ kind: "notRead" }],
+  before: [silent(ENISA_HYGIENE)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [silent(ENISA_HYGIENE)],
   groups: [
     {
-      again: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
-      first: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
+      again: [
+        {
+          from: [TRAINING],
+          kind: "says",
+          months: "inWords",
+          words: {
+            de: "Regelmäßig, rät die Agentur der EU. Eine Zahl nennt sie nicht.",
+            en: "Regularly, the Union’s agency suggests. It gives no number.",
+            es: "Con regularidad, sugiere la agencia de la UE. No da un número.",
+            fr: "Régulièrement, conseille l’agence de l’UE. Elle ne donne pas de chiffre.",
+            it: "Regolarmente, suggerisce l’agenzia dell’UE. Non dà un numero.",
+            pl: "Regularnie, radzi agencja UE. Nie podaje liczby.",
+            pt: "Com regularidade, sugere a agência da UE. Não dá um número.",
+          },
+        },
+      ],
+      first: [silent(ENISA_HYGIENE)],
       from: [TRAINING, { article: "art. 32(1)", text: GDPR.id }],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(ENISA_HYGIENE)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
+      lasts: [silent(ENISA_HYGIENE)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(ENISA_HYGIENE)],
       who: EVERYBODY,
     },
   ],
@@ -236,7 +252,7 @@ export const euPhishing: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [ENISA_HYGIENE.id] }],
+  online: [silent(ENISA_HYGIENE)],
   orderedFor: [
     {
       for: { is: { inNis2Scope: true } },
@@ -253,7 +269,7 @@ export const euPhishing: Requirement = {
     },
   ],
   places: [{ country: "EU" }],
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "silent", read: [ENISA_HYGIENE.id] }] },
+  proof: { keepFor: [silent(ENISA_HYGIENE)], keeps: [silent(ENISA_HYGIENE)] },
   subject: "phishing",
   texts: [ENISA_HYGIENE, ENISA_SMALL_COMPANIES, GDPR, NIS_2],
   who: {

@@ -85,7 +85,8 @@ function useCompanyNames(): Record<CompanyFact, string> {
     caresForUnderFives: t("Places that look after children under 5"),
     coveredByCcpa: t("Companies under California’s privacy law"),
     dealsWithInsurersOnline: t("Health care that deals with insurers by computer"),
-    endedContracts: t("Companies with contracts that ended"),
+    drinksThere: t("Places where people drink alcohol"),
+    endedContracts: t("Companies with fixed-term contracts that ended"),
     followsSafetyProgram: t("Companies that follow a safety program"),
     guardsNeedLicence: t("Guards who work for other companies, and door staff"),
     handlesHealthRecords: t("Companies that handle health records for others"),
@@ -105,6 +106,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
       message: "Companies with an NR-5 representative",
     }),
     hasPayGap: t("Companies where women and men aren’t paid the same"),
+    hasPeopleUnder18: t("Companies with people under 18"),
     hasSafetyCommittee: t("Companies with a safety committee"),
     helpNearby: t("Places near a clinic or hospital"),
     hospitalOrHomeCare: t("Hospitals, care homes, home care and ambulances"),
@@ -135,6 +137,7 @@ function useCompanyNames(): Record<CompanyFact, string> {
     }),
     runsDayCare: t("Places that look after children outside school"),
     screensForInfections: t("Dentists and specialists who send on whoever may be contagious"),
+    sellsAlcoholAtNight: t("Shops that sell alcohol at night"),
     sellsManyHomes: t("Real estate agencies"),
     sellsOnlyPackagedFood: t("Places with only packaged food"),
     servedBySesmt: t({
@@ -176,20 +179,26 @@ export function useConditionWords(): (
       : t("From {count, number} people", values);
   };
 
-  return ({ count, does, groups: only, is = {}, places }, groups = []) =>
-    [
+  return ({ count, does, groups: only, is = {}, places }, groups = []) => {
+    const named = groups.filter(({ id }) => only?.includes(id));
+
+    const known = new Set(
+      named.flatMap(({ reaches }) => reaches.flatMap((reach) => reach.does ?? [])),
+    );
+    // "Whoever touches unpacked food" says the work already.
+    const other = does?.filter((activity) => !known.has(activity));
+
+    return [
       places?.map((place) => nameOf(place)).join(", "),
       COMPANY_FACTS.filter((fact) => is[fact])
         .map((fact) => companies[fact])
         .join(", "),
-      does?.map((activity, index) => (index === 0 ? work : later)[activity]).join(", "),
-      groups
-        .filter(({ id }) => only?.includes(id))
-        .map(({ who }) => readWords(who, locale))
-        .join(", "),
+      other?.map((activity, index) => (index === 0 ? work : later)[activity]).join(", "),
+      named.map(({ who }) => readWords(who, locale)).join(", "),
       count?.min && fromOf(count.of, count.min),
       count?.max && t("Up to {count, number} people", { count: count.max }),
     ]
       .filter(Boolean)
       .join(" · ");
+  };
 }

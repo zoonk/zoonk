@@ -1,7 +1,11 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
 import { type Requirement } from "../../requirement-contract";
 import { SPAIN_PENAL_CODE } from "../es/texts";
-import { CORRUPTION_DIRECTIVE, FRANCE_AFA, PORTUGAL_RGPC, WHISTLEBLOWER_DIRECTIVE } from "./texts";
+import { FRANCE_AFA } from "../fr/texts";
+import { PORTUGAL_RGPC } from "../pt/texts";
+import { NOT_READ } from "../unsaid";
+import { PORTUGAL } from "./places";
+import { CORRUPTION_DIRECTIVE, WHISTLEBLOWER_DIRECTIVE } from "./texts";
 import { EVERYBODY, UNION_LANGUAGES } from "./words";
 
 const directive = (article: string) => ({ article, text: CORRUPTION_DIRECTIVE.id });
@@ -143,26 +147,57 @@ export const euCorruption: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: NOT_READ,
   basis: "defense",
-  before: [{ kind: "notRead" }],
+  before: [NOT_READ],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [directive("art. 14(2)"), PROGRAM],
+      kind: "says",
+      words: {
+        de: "Kommt es zu einer Straftat, kann die Firma eine Geldstrafe bekommen. Ein Programm, das wirklich funktioniert, kann sie senken. So will es die Richtlinie, sobald euer Land sie übernommen hat.",
+        en: "If a crime happens, the company can be fined. A program that really works can lower it. That’s what the directive wants, once your country brings it in.",
+        es: "Si hay un delito, la empresa puede recibir una multa. Un programa que funcione de verdad puede reducirla. Es lo que pide la directiva, cuando tu país la aplique.",
+        fr: "En cas d’infraction, l’entreprise peut recevoir une amende. Un programme qui marche vraiment peut la réduire. C’est ce que veut la directive, une fois appliquée par votre pays.",
+        it: "Se c’è un reato, l’azienda può ricevere una multa. Un programma che funziona davvero può ridurla. Lo vuole la direttiva, quando il vostro Paese la applicherà.",
+        pl: "Gdy dojdzie do przestępstwa, firma może dostać grzywnę. Program, który naprawdę działa, może ją obniżyć. Tego chce dyrektywa, gdy wasz kraj ją wdroży.",
+        pt: "Se houver um crime, a empresa pode receber uma multa. Um programa que funcione de verdade pode reduzi-la. É o que a diretiva pede, quando o vosso país a aplicar.",
+      },
+    },
+  ],
   groups: [
     {
-      again: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
-      first: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
+      again: [
+        {
+          for: PORTUGAL,
+          from: [{ article: "art. 2.º, n.º 1, e art. 9.º, n.os 1 e 2", text: PORTUGAL_RGPC.id }],
+          kind: "says",
+          months: "inWords",
+          words: {
+            de: "Öfter für die, die den Risiken stärker ausgesetzt sind. Eine Zahl nennt das Gesetz nicht.",
+            en: "More often for whoever is more exposed to the risks. The law gives no number.",
+            es: "Más a menudo para quien está más expuesto a los riesgos. La ley no da un número.",
+            fr: "Plus souvent pour les plus exposés aux risques. La loi ne donne pas de chiffre.",
+            it: "Più spesso per chi è più esposto ai rischi. La legge non dà un numero.",
+            pl: "Częściej dla osób bardziej narażonych na ryzyko. Ustawa nie podaje liczby.",
+            pt: "Mais vezes para quem está mais exposto aos riscos. A lei não dá um número.",
+          },
+        },
+        NOT_READ,
+      ],
+      first: [NOT_READ],
       from: [
         PROGRAM,
         directive("art. 37(1)"),
         { article: "art. 31 bis.2 y 4", text: SPAIN_PENAL_CODE.id },
       ],
-      holds: [{ kind: "notRead" }],
+      holds: [NOT_READ],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
+      lasts: [NOT_READ],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [NOT_READ],
       who: EVERYBODY,
     },
   ],
@@ -267,7 +302,7 @@ export const euCorruption: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
+  online: [NOT_READ],
   orderedFor: [
     {
       for: { count: { min: 50, of: "company" }, places: [{ country: "PT" }] },
@@ -297,10 +332,7 @@ export const euCorruption: Requirement = {
     },
   ],
   places: [{ country: "EU", except: ["DK"] }],
-  proof: {
-    keepFor: [{ kind: "notRead" }],
-    keeps: [{ kind: "silent", read: [CORRUPTION_DIRECTIVE.id] }],
-  },
+  proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "corruption",
   texts: [
     CORRUPTION_DIRECTIVE,

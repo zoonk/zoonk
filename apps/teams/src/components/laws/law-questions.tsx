@@ -210,7 +210,7 @@ function useAnswers(card: LawCard) {
   return {
     rules,
     sentences: {
-      online: toLine(claims.words(card.online)),
+      online: toLine(claims.online(card.online)),
       when: main ? toLine([...claims.first(main.first), ...claims.again(main.again)]) : "",
       who: new Intl.ListFormat(locale).format(card.groups.map(({ who }) => readWords(who, locale))),
     },

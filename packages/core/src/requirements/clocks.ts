@@ -63,7 +63,7 @@ function getGroupClock(group: LawGroup, company: RequirementFacts): Clock {
   const often = getClaimKind(group.again, facts);
 
   const months = [...again, ...holds].flatMap(({ months: some, monthsAtFirst }) =>
-    some === "companySets" ? [] : [{ atFirst: monthsAtFirst ?? some, later: some }],
+    typeof some === "string" ? [] : [{ atFirst: monthsAtFirst ?? some, later: some }],
   );
 
   const everyMonths = least(months.map(({ later }) => later));
@@ -74,7 +74,10 @@ function getGroupClock(group: LawGroup, company: RequirementFacts): Clock {
     everyMonths,
     groupId: group.id,
     monthsAtFirst: atFirst === everyMonths ? null : atFirst,
-    often: everyMonths === null && often === "says" ? "companysChoice" : often,
+    often:
+      everyMonths === null && again.some((clause) => clause.months === "companySets")
+        ? "companysChoice"
+        : often,
   };
 }
 

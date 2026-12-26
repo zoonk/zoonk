@@ -28,6 +28,7 @@ describe(listMissingNeeds, () => {
     );
 
     expect(first.filter((need) => !need.endsWith(": technicalLead"))).toStrictEqual([
+      "es-lgbti-equality: policy",
       "us-harassment-new-york: policy",
       "us-work-violence-california: emergencyPlan",
     ]);

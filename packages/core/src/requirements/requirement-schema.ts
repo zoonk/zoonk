@@ -220,8 +220,11 @@ const lessonSchema = z.strictObject({
 
 const languagesSchema = z.array(z.enum(["personsOwn", ...SUPPORTED_LOCALES])).min(1);
 
-/** `companySets`: the text asks for it and leaves the number to the company. */
-const amountSchema = z.union([z.int().positive(), z.literal("companySets")]);
+/**
+ * `companySets`: the text asks for it and leaves the number to the company. `inWords`: it says something no number of
+ * ours can, such as "when it's needed", "after four years in office" or "five days", so its `words` stand alone.
+ */
+const amountSchema = z.union([z.int().positive(), z.enum(["companySets", "inWords"])]);
 
 /** Whichever comes first. */
 const limitSchema = z.union([

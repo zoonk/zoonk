@@ -45,6 +45,7 @@ import { euJobSafety } from "./cards/eu/job-safety";
 import { euLifting } from "./cards/eu/lifting";
 import { euMachines } from "./cards/eu/machines";
 import { euMoneyLaundering } from "./cards/eu/money-laundering";
+import { euNoise } from "./cards/eu/noise";
 import { euOfficeSafety } from "./cards/eu/office-safety";
 import { euPersonalData } from "./cards/eu/personal-data";
 import { euPhishing } from "./cards/eu/phishing";
@@ -209,6 +210,7 @@ const lawsWithoutCourse: readonly LawWithoutCourse[] = [
   euLifting,
   euMachines,
   euMoneyLaundering,
+  euNoise,
   euProtectiveEquipment,
   esSwitchingOff,
   frAlcohol,

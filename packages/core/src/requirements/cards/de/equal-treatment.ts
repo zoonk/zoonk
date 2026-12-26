@@ -1,4 +1,5 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { AGG, AGG_REFORM, ARBGG_61B, HILFETELEFON, STGB_184I } from "./texts";
 
 const source = (article: string) => ({ article, text: AGG.id });
@@ -60,6 +61,19 @@ export const deEqualTreatment: Requirement = {
     },
     {
       by: "company",
+      from: [source("§ 12 Abs. 1"), TRAINING],
+      id: "protect",
+      todo: {
+        de: "Allen klarmachen, dass Benachteiligung verboten ist",
+        en: "Make clear to everybody that discrimination is forbidden",
+      },
+      words: {
+        de: "Vor Benachteiligung schützen, auch vorbeugend, und alle darauf hinweisen, dass sie verboten ist. Eine Schulung ist ein Weg dafür, nicht der einzige",
+        en: "Protecting people from discrimination before it happens, and telling everybody it’s forbidden. Training is one way to do that, and not the only one",
+      },
+    },
+    {
+      by: "company",
       from: [source("§ 12 Abs. 3 und 4")],
       id: "act",
       todo: { de: "Eingreifen, wenn jemand benachteiligt wird", en: "Step in when it happens" },
@@ -89,9 +103,9 @@ export const deEqualTreatment: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: silent(AGG),
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(AGG)],
   check: [],
   coming: [
     {
@@ -102,19 +116,31 @@ export const deEqualTreatment: Requirement = {
       },
     },
   ],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [source("§ 15 Abs. 1 und 2")],
+      kind: "says",
+      words: {
+        de: "Schadensersatz, wenn die Firma die Benachteiligung zu vertreten hat, und eine angemessene Entschädigung in Geld. Eine geeignete Schulung zählt dabei zu euren Gunsten.",
+        en: "Damages, unless the company isn’t at fault, and fair compensation in money. Suitable training counts in your favor.",
+      },
+    },
+  ],
   groups: [
     {
-      again: [{ kind: "silent", read: [AGG.id] }],
-      first: [{ kind: "silent", read: [AGG.id] }],
+      again: [silent(AGG)],
+      first: [silent(AGG)],
       from: [TRAINING, source("§ 6 Abs. 1 und 2")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(AGG)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [AGG.id] }],
+      lasts: [silent(AGG)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
-      who: { de: "Alle, auch Auszubildende", en: "Everybody, trainees included" },
+      starts: [silent(AGG)],
+      who: {
+        de: "Alle, auch Auszubildende, in einer Schulung oder auf anderem geeigneten Weg",
+        en: "Everybody, trainees included, in training or another suitable way",
+      },
     },
   ],
   id: "de-equal-treatment",
@@ -142,7 +168,7 @@ export const deEqualTreatment: Requirement = {
     },
     { covers: ["job-applicants"], title: { de: "Fair einstellen", en: "Hiring fairly" } },
     {
-      covers: ["your-rights", "act", "complaints", "notice-board"],
+      covers: ["your-rights", "protect", "act", "complaints", "notice-board"],
       from: [{ article: "Abs. 1, drei Monate", text: ARBGG_61B.id }],
       title: { de: "So beschwerst du dich hier", en: "How to complain here" },
     },
@@ -185,17 +211,14 @@ export const deEqualTreatment: Requirement = {
     },
   ],
   places: [{ country: "DE" }],
-  proof: {
-    keepFor: [{ kind: "silent", read: [AGG.id] }],
-    keeps: [{ kind: "silent", read: [AGG.id] }],
-  },
+  proof: { keepFor: [silent(AGG)], keeps: [silent(AGG)] },
   subject: "equalTreatment",
   texts: [AGG, STGB_184I, HILFETELEFON, ARBGG_61B, AGG_REFORM],
   who: {
     from: [TRAINING, source("§ 6 Abs. 1 und 2")],
     words: {
-      de: "Jeder Betrieb, egal wie groß. Er soll allen klarmachen, dass Benachteiligung verboten ist, am besten in einer Schulung. Das Gesetz rechnet ihm eine geeignete Schulung an.",
-      en: "Every company, of any size. It should make clear to everybody that discrimination is forbidden, above all through training. The law counts suitable training in its favor.",
+      de: "Jeder Betrieb, egal wie groß. Er muss vor Benachteiligung schützen und soll alle darauf hinweisen, dass sie verboten ist. Einen Kurs schreibt das Gesetz nicht vor. Eine geeignete Schulung rechnet es dem Betrieb an.",
+      en: "Every company, of any size. It has to protect people from discrimination, and should tell everybody it’s forbidden. The law doesn’t order a course. It counts suitable training in the company’s favor.",
     },
   },
 };

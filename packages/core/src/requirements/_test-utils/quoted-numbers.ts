@@ -7,25 +7,29 @@ type Amount = { count: number; unit: Unit };
 
 const MONTHS_PER_YEAR = 12;
 const MINUTES_PER_HOUR = 60;
+const FIVE_YEARS = 60;
 
-/** Numbers as the laws we read write them, in English, Spanish, Portuguese, French and German. */
+/** Numbers as the laws we read write them, in English, Spanish, Portuguese, French, German, Italian and Polish. */
 const SPELLED: Readonly<Record<number, string>> = {
-  1: "a an one un una uno um uma une ein eine einen einem einmal",
+  1: "a an one un una uno um uma une ein eine einen einem einmal raz",
   10: "ten diez dez dix zehn",
-  100: "hundred cien cem cent hundert",
+  100: "hundred cien cem cent cents hundert",
   1000: "thousand mil mille tausend",
   12: "twelve doce doze douze zwölf",
   14: "fourteen catorce quatorze vierzehn",
   15: "fifteen quince quinze fünfzehn",
-  2: "two dos dois duas deux zwei both",
+  2: "two dos dois duas deux zwei both due",
   20: "twenty veinte vinte vingt zwanzig",
   24: "veinticuatro",
   3: "three tres três trois drei",
   30: "thirty treinta trinta trente dreißig trigésimo",
-  4: "four cuatro quatro quatre vier",
+  4: "four cuatro quatro quatre vier quattro",
+  40: "forty cuarenta quarenta quarante vierzig",
   5: "five cinco cinq fünf",
   50: "fifty cincuenta cinquenta cinquante fünfzig",
   500: "quinientos quinhentos",
+  5000: "fünftausend",
+  50_000: "fünfzigtausend",
   6: "six sixth seis sechs",
   60: "sixty sesenta sessenta soixante sechzig",
   7: "seven siete sete sept sieben",
@@ -41,18 +45,24 @@ const NUMBER_OF = new Map(
 );
 
 const UNITS: readonly (readonly [RegExp, Unit, number])[] = [
-  [/^(?:day|días?|dias?|jours?|tage?n?)/u, "day", 1],
-  [/^(?:hour|horas?|heures?|stunden?)/u, "hour", 1],
+  [/^(?:day|días?|dias?|jours?|tage?n?|giorn|dni$)/u, "day", 1],
+  [/^(?:hour|horas?|heures?|stunden?|ore$|godzin)/u, "hour", 1],
   [/^(?:minut)/u, "minute", 1],
-  [/^(?:month|mes|mês|mois|monat)/u, "month", 1],
-  [/^(?:years?|años?|anos?|ans?|années?|jahre?n?|anniversary)$/u, "month", MONTHS_PER_YEAR],
+  [/^(?:month|mes|mês|mois|monat|miesi)/u, "month", 1],
+  [
+    /^(?:years?|años?|anos?|ans?|années?|jahre?n?|anniversary|ann[io]|lata?|roku?)$/u,
+    "month",
+    MONTHS_PER_YEAR,
+  ],
 ];
 
 /** One word for how often. */
 const OFTEN: readonly (readonly [RegExp, number])[] = [
   [/^(?:annual|yearly|anual|annuel|jährlich)/u, MONTHS_PER_YEAR],
-  [/^(?:biennial|bienal|bisannuel|zweijährlich)/u, MONTHS_PER_YEAR * 2],
-  [/^trienal$/u, MONTHS_PER_YEAR * 3],
+  [/^(?:biennial|bienal|biennale|bisannuel|zweijährlich)/u, MONTHS_PER_YEAR * 2],
+  [/^halbjährlich/u, MONTHS_PER_YEAR / 2],
+  [/^(?:triennale|trienal$)/u, MONTHS_PER_YEAR * 3],
+  [/^quinquennale/u, FIVE_YEARS],
 ];
 
 const SIXTH = 6;
@@ -73,7 +83,8 @@ function toWords(quote: string): string[] {
   return quote
     .toLowerCase()
     .replaceAll(/(?<=\d)h\b/gu, " horas")
-    .replaceAll(/(?<=\d)[,.](?=\d{3}\b)/gu, "")
+    .replaceAll(/(?<=\d)[,. ](?=\d{3}\b)/gu, "")
+    .replaceAll(/ et (?=un\b)/gu, " ")
     .split(/[^\p{L}\p{N}.]+/u)
     .map((word) => word.replaceAll(/^\.+|\.+$/gu, ""))
     .filter(Boolean);
@@ -191,7 +202,7 @@ function ofGroups({ groups }: LawCard): Said[] {
         : [],
     ),
     ...lasts.flatMap((claim) =>
-      claim.kind === "says" && claim.minutes !== "companySets"
+      claim.kind === "says" && typeof claim.minutes === "number"
         ? [
             {
               amounts: [{ count: claim.minutes, unit: "minute" as const }],

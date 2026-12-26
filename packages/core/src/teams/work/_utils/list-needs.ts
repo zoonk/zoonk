@@ -58,7 +58,7 @@ export function leastSeconds({
       facts,
     );
 
-    return clause?.kind === "says" && clause.minutes !== "companySets" ? [clause.minutes] : [];
+    return clause?.kind === "says" && typeof clause.minutes === "number" ? [clause.minutes] : [];
   });
 
   return minutes.length > 0 ? Math.max(...minutes) * SECONDS_PER_MINUTE : null;
