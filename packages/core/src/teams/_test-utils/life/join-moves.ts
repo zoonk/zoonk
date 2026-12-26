@@ -3,9 +3,10 @@ import { approvePeople, declinePeople } from "../../joining/answer-people";
 import { makeJoinLink } from "../../joining/join-links";
 import { type Life } from "./life";
 import { type Entered } from "./life-model";
-import { newPlace } from "./life-people";
+import { type Place, newPlace } from "./life-people";
 import { type PeopleStep } from "./people-steps";
 import { nameIds, press } from "./press";
+import { joinEntries } from "./two-entries";
 
 /** More than any life brings by one link. */
 const MANY = 100;
@@ -18,17 +19,36 @@ const JOINED: Record<Entered, string> = {
   taken: "waits",
 };
 
-/** Somebody with a proven email of the company's: theirs already when it named them, or else they wait for a yes. */
-function join({ model }: Life, { name, typed }: { name: string; typed: string }): string {
-  const mine =
-    model.places.find((place) => model.isHere(place) && place.account === name) ??
-    model.places.find(
-      (place) =>
-        model.isHere(place) && place.isYes && place.account === null && place.email === name,
-    );
+const findMine = ({ model }: Life, name: string) =>
+  model.places.find((place) => model.isHere(place) && place.account === name);
+
+/** Whoever the company named is in without a yes, as one person with what their account asked for before. */
+function enterInvited(life: Life, { invited, name }: { invited: Place; name: string }): Entered {
+  const mine = findMine(life, name);
 
   if (mine) {
-    mine.account = name;
+    return joinEntries(life.model, { invited, mine });
+  }
+
+  invited.account = name;
+  return life.model.enter(invited);
+}
+
+/** Somebody with a proven email of the company's: theirs already when it named them, or else they wait for a yes. */
+function join(life: Life, { name, typed }: { name: string; typed: string }): string {
+  const { model } = life;
+
+  const invited = model.places.find(
+    (place) => model.isHere(place) && place.isYes && place.account === null && place.email === name,
+  );
+
+  if (invited) {
+    return JOINED[enterInvited(life, { invited, name })];
+  }
+
+  const mine = findMine(life, name);
+
+  if (mine) {
     return JOINED[model.enter(mine)];
   }
 
@@ -159,9 +179,7 @@ export async function accept(
       return "ended";
     }
 
-    const mine = model.places.find((one) => model.isHere(one) && one.account === name) ?? place;
-    mine.account = name;
-    return JOINED[model.enter(mine)];
+    return JOINED[enterInvited(life, { invited: place, name })];
   };
 
   expect({ status }).toStrictEqual({ status: answer() });

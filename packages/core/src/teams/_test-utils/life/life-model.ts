@@ -1,5 +1,5 @@
 import { listMonths } from "../model-calendar";
-import { keyOf } from "../model-plans";
+import { type ModelStay, keyOf } from "../model-plans";
 import { PlanModel } from "../plan-model";
 import { type Listed, type Place, type Role, holds, newPlace } from "./life-people";
 
@@ -35,6 +35,8 @@ export class LifeModel {
   lists: Listed[] = [];
   minute = MORNING;
   places: Place[];
+  /** Days of an entry that became another of the same person's, which nobody has anymore. */
+  readonly pastDays: ModelStay[] = [];
   readonly plan: PlanModel;
 
   constructor(today: string) {
@@ -90,6 +92,17 @@ export class LifeModel {
         })),
       );
     }
+
+    this.plan.people.set("Joined", this.pastDays);
+  }
+
+  keepDays(stays: readonly ModelStay[]): void {
+    this.pastDays.push(...stays);
+  }
+
+  /** Of the month that's going on. Without a plan, a month is no longer than a day. */
+  findFirstDay(): string {
+    return this.findMonth()?.from ?? this.today;
   }
 
   private isTaken(place: Place): boolean {
@@ -363,12 +376,13 @@ export class LifeModel {
     return this.isHere(place) && !this.isIn(place) && place.isYes && place.first === this.today;
   }
 
-  /** The plan that's on, with the first day of its month. */
+  /** The plan it has, with the first day of its month. */
   findMonth(): { from: string; plan: string } | null {
     const plan = this.plan.getRunning() ?? this.plan.card;
     const shift = plan && "method" in plan ? plan.shift : 0;
 
-    return plan && this.plan.isOpen()
+    // One that isn't paid, or that our team paused, goes on: its days until then are still asked for.
+    return plan && !this.plan.isClosed && !("knownFrom" in plan && plan.knownFrom === null)
       ? {
           from: listMonths(plan.from, this.today, shift).at(-1)?.from ?? plan.from,
           plan: keyOf(plan),

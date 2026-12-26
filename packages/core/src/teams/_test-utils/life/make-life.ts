@@ -105,6 +105,14 @@ function whoJoins(made: Made): string {
   return made.random.pick([newName(made), newName(made), oneOf(made, [...away, ...named])]);
 }
 
+/** They came by themselves, under another name, and no list has their email yet. */
+const whoJoinedAlone = ({ life: { model } }: Made) =>
+  model.places.flatMap((place) =>
+    model.isHere(place) && place.account && model.get(place.account) === undefined
+      ? [place.account]
+      : [],
+  );
+
 const canAccept = (model: LifeModel, place: Place) =>
   model.isHere(place) && place.isYes && place.account === null && place.email !== null;
 
@@ -176,11 +184,17 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
     const listed = placesOf(made, (place) => model.isHere(place) && place.number !== null);
     const [isMoving, isLeaving] = [random.pick([true, false]), random.pick([true, false])];
 
-    const people = Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () => ({
-      email: random.pick([true, true, false]),
-      first: random.pick(FIRST_DAYS),
-      name: newName(made),
-    }));
+    const joined = whoJoinedAlone(made);
+
+    const people = Array.from({ length: random.between({ from: 0, to: MOST_AT_ONCE }) }, () => {
+      const known = random.pick([true, false]) ? joined.shift() : undefined;
+
+      return {
+        email: known !== undefined || random.pick([true, true, false]),
+        first: random.pick(FIRST_DAYS),
+        name: known ?? newName(made),
+      };
+    });
 
     made.lists += 1;
 

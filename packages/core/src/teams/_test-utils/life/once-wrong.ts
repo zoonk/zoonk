@@ -134,4 +134,32 @@ export const ONCE_WRONG: { name: string; script: Script }[] = [
       timeZone: "Pacific/Kiritimati",
     },
   },
+  {
+    name: "somebody who waits for a place, taken out and brought back that day",
+    script: {
+      since: "2027-06-10",
+      steps: [
+        { isHeard: true, what: "add a card" },
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: true, first: null, name: "Bo Qaa" }],
+          what: "bring a list",
+        },
+        { days: 1, jobs: "on time", minute: 600, what: "wait" },
+        { by: "Ada", day: null, what: "take out", who: "Bo Qaa" },
+        { isHeard: true, what: "pause the card in Stripe" },
+        { by: "Ada", what: "bring back", who: "Bo Qaa" },
+        { by: "Ada", day: 5, what: "say their last day", who: "Bo Qaa" },
+        { by: "Ada", role: "writes", what: "change a role", who: "Bo Qaa" },
+        { days: 1, jobs: "on time", minute: 600, what: "wait" },
+        { by: "Ada", day: null, what: "take out", who: "Bo Qaa" },
+        { by: "Ada", what: "bring back", who: "Bo Qaa" },
+      ],
+      timeZone: "Pacific/Kiritimati",
+    },
+  },
 ];
