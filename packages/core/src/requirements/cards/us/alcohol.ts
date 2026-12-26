@@ -1,11 +1,11 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
-import { CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE } from "./places";
+import { CALIFORNIA, DELAWARE, ILLINOIS, OREGON, WASHINGTON_STATE } from "./places";
 import { CA_ALCOHOL, CA_ALCOHOL_ANSWERS, CA_ALCOHOL_PROGRAM } from "./texts/california-customers";
 import { DE_ALCOHOL } from "./texts/east";
 import { WA_ALCOHOL } from "./texts/washington";
-import { OR_ALCOHOL } from "./texts/west-and-midwest";
+import { IL_ALCOHOL, IL_ALCOHOL_CARDS, OR_ALCOHOL } from "./texts/west-and-midwest";
 
 type Group = LawWithoutCourse["groups"][number];
 
@@ -18,7 +18,7 @@ const FIRST: Group["first"] = [
     limits: [{ days: 0 }],
   },
   {
-    countedFrom: "newRole",
+    countedFrom: "firstDay",
     for: { places: [CALIFORNIA, WASHINGTON_STATE] },
     from: [
       { article: "(a)(2)", text: CA_ALCOHOL.id },
@@ -28,13 +28,23 @@ const FIRST: Group["first"] = [
     kind: "says",
     limits: [{ days: 60 }],
   },
+  {
+    countedFrom: "firstDay",
+    for: { places: [ILLINOIS] },
+    from: [{ article: "Bartending", text: IL_ALCOHOL.id }],
+    kind: "says",
+    limits: [{ days: 120 }],
+  },
   NOT_READ,
 ];
 
 const HOLDS: Group["holds"] = [
   {
-    for: { places: [CALIFORNIA] },
-    from: [{ article: "Who and how long", text: CA_ALCOHOL_PROGRAM.id }],
+    for: { places: [CALIFORNIA, ILLINOIS] },
+    from: [
+      { article: "Who and how long", text: CA_ALCOHOL_PROGRAM.id },
+      { article: "BASSET Requirements", text: IL_ALCOHOL_CARDS.id },
+    ],
     kind: "says",
     months: 36,
   },
@@ -54,6 +64,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       from: [
         { article: "(a)", text: CA_ALCOHOL.id },
         { article: "§ 1204", text: DE_ALCOHOL.id },
+        { article: "Bartending", text: IL_ALCOHOL.id },
         { article: "How to get a permit", text: OR_ALCOHOL.id },
         { article: "(2)(d)", text: WA_ALCOHOL.id },
       ],
@@ -98,6 +109,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       from: [
         { article: "(a)", text: CA_ALCOHOL.id },
         { article: "§ 1203(a)", text: DE_ALCOHOL.id },
+        { article: "Bartending", text: IL_ALCOHOL.id },
         { article: "(2)(d)", text: WA_ALCOHOL.id },
       ],
       holds: HOLDS,
@@ -106,8 +118,8 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
       reaches: [{ does: ["alcohol"] }],
       starts: [NOT_READ],
       who: {
-        en: "Whoever serves, mixes or sells it, or checks age",
-        es: "Quien lo sirve, mezcla o vende, o comprueba la edad",
+        en: "Whoever serves, mixes or sells it, or checks age, at the door too",
+        es: "Quien lo sirve, mezcla o vende, o comprueba la edad, también en la puerta",
       },
     },
     {
@@ -161,7 +173,7 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
     },
     NOT_READ,
   ],
-  places: [CALIFORNIA, DELAWARE, OREGON, WASHINGTON_STATE],
+  places: [CALIFORNIA, DELAWARE, ILLINOIS, OREGON, WASHINGTON_STATE],
   proof: {
     keepFor: [NOT_READ],
     keeps: [
@@ -179,19 +191,29 @@ export const usAlcohol: LawWithoutCourse = describeLaw({
     ],
   },
   subject: "alcohol",
-  texts: [CA_ALCOHOL, CA_ALCOHOL_PROGRAM, CA_ALCOHOL_ANSWERS, DE_ALCOHOL, OR_ALCOHOL, WA_ALCOHOL],
+  texts: [
+    CA_ALCOHOL,
+    CA_ALCOHOL_PROGRAM,
+    CA_ALCOHOL_ANSWERS,
+    DE_ALCOHOL,
+    IL_ALCOHOL,
+    IL_ALCOHOL_CARDS,
+    OR_ALCOHOL,
+    WA_ALCOHOL,
+  ],
   who: {
     from: [
       { article: "(a)", text: CA_ALCOHOL.id },
       { article: "§ 1202(d)", text: DE_ALCOHOL.id },
       { article: "§ 1203(a)", text: DE_ALCOHOL.id },
+      { article: "Bartending", text: IL_ALCOHOL.id },
       { article: "How to get a permit", text: OR_ALCOHOL.id },
       { article: "(1)", text: WA_ALCOHOL.id },
       { article: "(2)(d)", text: WA_ALCOHOL.id },
     ],
     words: {
-      en: "Bars, restaurants and other places that serve alcohol in California, Delaware, Oregon and Washington State, and in Washington State whoever delivers it. In Delaware, whoever has been there 30 days and works 10 hours a week or more. Delaware’s law reaches shops that sell it too.",
-      es: "Bares, restaurantes y otros lugares que sirven alcohol en California, Delaware, Oregon y el estado de Washington, y en el estado de Washington también quien lo entrega. En Delaware, quien lleva 30 días y trabaja 10 horas por semana o más. La ley de Delaware también alcanza a las tiendas que lo venden.",
+      en: "Bars, restaurants and other places that serve alcohol in California, Delaware, Illinois, Oregon and Washington State, and in Washington State whoever delivers it. In Delaware, whoever has been there 30 days and works 10 hours a week or more. Delaware’s law reaches shops that sell it too. For Illinois we read what its liquor commission says, and not the law itself, so your city or county may ask for more.",
+      es: "Bares, restaurantes y otros lugares que sirven alcohol en California, Delaware, Illinois, Oregon y el estado de Washington, y en el estado de Washington también quien lo entrega. En Delaware, quien lleva 30 días y trabaja 10 horas por semana o más. La ley de Delaware también alcanza a las tiendas que lo venden. De Illinois leímos lo que dice su comisión de licores, y no la ley misma, así que tu ciudad o condado puede pedir más.",
     },
   },
 });

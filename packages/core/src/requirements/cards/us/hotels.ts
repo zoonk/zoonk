@@ -90,8 +90,8 @@ export const usHotels: LawWithoutCourse = describeLaw({
       from: [{ article: "(3)", text: FL_HOTELS.id }],
       kind: "says",
       words: {
-        en: "Florida fines $2,000 a day. The first time, not if you show in writing that it’s fixed within 45 days.",
-        es: "Florida multa con 2,000 dólares por día. La primera vez no, si muestras por escrito que se corrige en 45 días.",
+        en: "Florida fines $2,000 a day. The first time, not if you assure it in writing that everything will be corrected within 45 days of its notice.",
+        es: "Florida multa con 2,000 dólares por día. La primera vez no, si aseguras por escrito que todo se corregirá en los 45 días después de su aviso.",
       },
     },
     NOT_READ,
@@ -207,8 +207,8 @@ export const usHotels: LawWithoutCourse = describeLaw({
       { article: "(B)", text: VA_HOTELS.id },
     ],
     words: {
-      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms, in Texas from 11. In New York not in a home with 5 rooms or fewer. In California a bed and breakfast is out, and in Virginia a short-term rental.",
-      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones, en Texas desde 11. En Nueva York no en una casa con 5 habitaciones o menos. En California queda fuera una posada con desayuno, y en Virginia un alquiler por temporada corta.",
+      en: "Hotels and motels in California, Florida, Maryland, Minnesota, New York, Texas and Virginia. In Maryland from 4 rooms. In Texas from 11, and only for whoever you employ yourself. In New York not in a home with 5 rooms or fewer. In California a bed and breakfast is out, and in Virginia a short-term rental.",
+      es: "Hoteles y moteles de California, Florida, Maryland, Minnesota, Nueva York, Texas y Virginia. En Maryland desde 4 habitaciones. En Texas desde 11, y solo para quien empleas tú directamente. En Nueva York no en una casa con 5 habitaciones o menos. En California queda fuera una posada con desayuno, y en Virginia un alquiler por temporada corta.",
     },
   },
 });

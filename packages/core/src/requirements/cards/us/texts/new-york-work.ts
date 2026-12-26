@@ -171,7 +171,7 @@ export const NY_WAREHOUSES: OfficialText = {
     "(4)(e)":
       "The rights and function of workplace safety committees established under section twenty-seven-d of this chapter and the rights of employees to report any risk factors, other hazards, injuries or health and safety concerns",
     "(4)(f)":
-      "Training on the unlawful retaliation of any provision in this section, including a reference to the employer's policy requiring disciplinary actions when supervisors or managers violate the law or policy",
+      "Training on the unlawful retaliation of any provision in this section, including a reference to the employer's policy requiring disciplinary actions when supervisors or managers violate the law or policy, as well as the employer's policy prohibiting any workplace discrimination.",
   },
   id: "ny-labor-789",
   name: "Labor Law 789",
@@ -183,6 +183,8 @@ export const NY_WAREHOUSES: OfficialText = {
 
 export const NY_WAREHOUSE_SIZES: OfficialText = {
   articles: {
+    "(2)":
+      '"Employee" means an employee who is not exempt from the minimum wage and any overtime compensation provisions … and who works at a warehouse distribution center and is subject to a quota as defined in this section; provided, however, that "employee" does not include a driver or courier to or from a warehouse distribution center.',
     "(4)":
       "employs or exercises control over the wages, hours, or working conditions of one hundred or more employees at a single warehouse distribution center or one thousand or more employees at one or more warehouse distribution centers in the state. For the purposes of this definition, all employees of a controlled group of corporations shall be counted",
     "(7)":
@@ -194,4 +196,17 @@ export const NY_WAREHOUSE_SIZES: OfficialText = {
   readOn: "2026-12-26",
   title: "New York Labor Law § 780, Definitions for warehouse work",
   url: "https://www.nysenate.gov/legislation/laws/LAB/780",
+};
+
+export const NY_WAREHOUSE_ANSWERS: OfficialText = {
+  articles: {
+    Recordkeeping:
+      "Employers are required to establish, maintain, and preserve true, and accurate records in real time regarding an employee’s work speed data and the injury reduction program for three years",
+  },
+  id: "ny-dol-warehouse",
+  name: "New York’s labor department",
+  place: { country: "US", region: "NY" },
+  readOn: "2026-12-26",
+  title: "New York State Department of Labor, Warehouse Worker Protection Act: employees",
+  url: "https://dol.ny.gov/warehouse-worker-protection-act-employees",
 };

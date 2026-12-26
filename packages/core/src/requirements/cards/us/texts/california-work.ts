@@ -3,8 +3,10 @@ import { type OfficialText } from "../../../requirement-contract";
 export const CA_AIRBORNE: OfficialText = {
   articles: {
     "(a)(1)(A)": "Clinics, medical offices, and other outpatient medical facilities",
+    "(a)(1)(E)":
+      "The following facilities, services or operations that are identified as being at increased risk for transmission of aerosol transmissible disease (ATD) infection: 1. Correctional facilities and other facilities that house inmates or detainees 2. Homeless shelters 3. Drug treatment programs",
     "(a)(2)":
-      "Outpatient dental clinics or offices are not required to comply with this standard if they meet all of the following conditions … Outpatient medical specialty practices whose policy is not to diagnose or treat ATDs are not required to comply with this standard if they meet all of the following conditions",
+      "Outpatient dental clinics or offices are not required to comply with this standard if they meet all of the following conditions: 1. Dental procedures are not performed on patients identified to them as ATD cases or suspected ATD cases. 2. The Injury and Illness Prevention Program includes a written procedure for screening patients … 3. Employees have been trained in the screening procedure … Outpatient medical specialty practices whose policy is not to diagnose or treat ATDs are not required to comply with this standard if they meet all of the following conditions",
     "(i)(1)":
       "Employers shall ensure that all employees with occupational exposure participate in a training program.",
     "(i)(2)(A) and (B)":
@@ -13,6 +15,8 @@ export const CA_AIRBORNE: OfficialText = {
       "When changes, such as introduction of new engineering or work practice controls, modification of tasks or procedures or institution of new tasks or procedures, affect the employee's occupational exposure or control measures.",
     "(i)(4)":
       "A general explanation of ATDs including the signs and symptoms of ATDs that require further medical evaluation. … An explanation of the modes of transmission … An explanation of the employer's ATD Exposure Control Plan",
+    "(i)(5)":
+      "Every training program shall include an opportunity for interactive questions and answers with a person who is knowledgeable in the subject matter of the training as it relates to the workplace that the training addresses … Training not given in person shall fulfill all the subject matter requirements of subsections (i)(4) and shall provide for interactive questions to be answered within 24 hours by a knowledgeable person as described above.",
     "(j)(2)(A)":
       "Training records shall include the following information: … The date(s) of the training session(s); … The contents or a summary of the training session(s); … The names and qualifications of persons conducting the training … The names and job titles of all persons attending the training sessions.",
     "(j)(2)(B)":
@@ -81,6 +85,8 @@ export const CA_HARASSMENT: OfficialText = {
       "an employer having five or more employees shall provide at least two hours of classroom or other effective interactive training and education regarding sexual harassment to all supervisory employees and at least one hour of classroom or other effective interactive training and education regarding sexual harassment to all nonsupervisory employees in California. Thereafter, each employer covered by this section shall provide sexual harassment training and education to each employee in California once every two years. New nonsupervisory employees shall be provided training within six months of hire. New supervisory employees shall be provided training within six months of the assumption of a supervisory position.",
     "(a)(1), what it covers":
       "The training and education required by this section shall include information and practical guidance regarding the federal and state statutory provisions concerning the prohibition against and the prevention and correction of sexual harassment and the remedies available to victims of sexual harassment in employment. The training and education shall also include practical examples aimed at instructing supervisors in the prevention of harassment, discrimination, and retaliation",
+    "(a)(1), who teaches":
+      "trainers or educators with knowledge and expertise in the prevention of harassment, discrimination, and retaliation.",
     "(a)(2)":
       "An employer shall also include prevention of abusive conduct as a component of the training and education specified in paragraph (1).",
     "(a)(3)":
@@ -108,6 +114,8 @@ export const CA_HARASSMENT_ANSWERS: OfficialText = {
   articles: {
     "How long should employers keep a record?":
       "The law requires employers to keep documentation of the training it has provided its employees for a minimum of two years, including but not limited to the names of the employees trained, the date of training, the sign in sheet (if used), a copy of all certificates of attendance or completion (if issued), the type of training, a copy of all written or recorded materials that comprise the training, and the name of the training provider.",
+    "independent contractors, volunteers, and unpaid interns":
+      "in determining whether an employer meets the threshold of having 5 employees and is subject to the harassment prevention training requirement, independent contractors, volunteers, and unpaid interns are counted.",
   },
   id: "ca-harassment-answers",
   name: "California Civil Rights Department",
@@ -120,7 +128,7 @@ export const CA_HARASSMENT_ANSWERS: OfficialText = {
 export const CA_HEALTH_VIOLENCE: OfficialText = {
   articles: {
     "(a)(1)":
-      "This section applies to work in the following health care facilities, service categories, and operations: … Health facilities, as defined below; … Home health care and home-based hospice; … Emergency medical services and medical transport, including these services when provided by firefighters and other emergency responders; … Drug treatment programs",
+      "This section applies to work in the following health care facilities, service categories, and operations: (A) Health facilities, as defined below; (B) Home health care and home-based hospice; (C) Emergency medical services and medical transport, including these services when provided by firefighters and other emergency responders; (D) Drug treatment programs; (E) Outpatient medical services to the incarcerated in correctional and detention settings.",
     "(f)":
       "The employer shall provide effective training to employees, as specified in subsections (f)(1) through (f)(3), that addresses the workplace violence risks that the employees are reasonably anticipated to encounter in their jobs.",
     "(f)(1)":
@@ -154,6 +162,8 @@ export const CA_HEAT_INDOORS: OfficialText = {
   articles: {
     "(a)(1)":
       "This section applies to all indoor work areas where the temperature equals or exceeds 82 degrees Fahrenheit when employees are present.",
+    "(a)(1)(C)":
+      "This section does not apply to incidental heat exposures where an employee is exposed to temperatures at or above 82 degrees Fahrenheit and below 95 degrees Fahrenheit for less than 15 minutes in any 60-minute period. This exception does not apply to the following: 1. Vehicles without effective and functioning air conditioning; or 2. Shipping or intermodal containers during loading, unloading, or related work.",
     "(h)(1)":
       "Effective training in the following topics shall be provided to each supervisory and non-supervisory employee before the employee begins work that should reasonably be anticipated to result in exposure to the risk of heat illness",
     "(h)(1)(B)": "The employer's procedures for complying with the requirements of this section",

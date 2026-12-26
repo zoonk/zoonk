@@ -4,12 +4,6 @@ import { lawCards } from "../src/requirements/requirements";
 
 const REQUEST_TIMEOUT_MS = 60_000;
 
-/** Several governments refuse a client that doesn't look like a browser, and others one that claims to be. */
-const USER_AGENTS = [
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
-  "curl/8.7.1",
-];
-
 const OK = 200;
 const ACCEPTED = 202;
 const FORBIDDEN = 403;
@@ -22,12 +16,9 @@ function getSite(url: string) {
 }
 
 /** A site that sends scripts elsewhere, such as to a captcha, hasn't shown the page. */
-async function requestPage(url: string, userAgent: string) {
+async function requestPage(url: string) {
   const { data: response, error } = await safeAsync(() =>
-    fetch(url, {
-      headers: { "user-agent": userAgent },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    }),
+    fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }),
   );
 
   await response?.body?.cancel();
@@ -37,23 +28,17 @@ async function requestPage(url: string, userAgent: string) {
   return { error, status: isAnotherSite ? FORBIDDEN : response?.status };
 }
 
+/** It asks as what it is. A site that wants a person gets one. */
 async function openPage(url: string) {
-  const checked = getActAddress(url) ?? url;
+  const { error, status } = await requestPage(getActAddress(url) ?? url);
 
-  const answers = await Promise.all(
-    USER_AGENTS.map((userAgent) => requestPage(checked, userAgent)),
-  );
-
-  if (answers.some(({ status }) => status === OK)) {
+  if (status === OK) {
     return { answered: true, status: String(OK), url };
   }
 
-  if (answers.some(({ status }) => WANTS_A_PERSON.has(status))) {
-    return { answered: true, status: "open it in a browser", url };
-  }
-
-  const [first] = answers;
-  return { answered: false, status: first?.error?.message ?? first?.status, url };
+  return WANTS_A_PERSON.has(status)
+    ? { answered: true, status: "open it in a browser", url }
+    : { answered: false, status: error?.message ?? status, url };
 }
 
 /** All at once, governments drop most of the connections. */

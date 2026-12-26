@@ -45,8 +45,8 @@ export const usHotelsOtherStates: LawWithoutCourse = describeLaw({
   who: {
     from: source,
     words: {
-      en: "More states order it than the ones we read. Connecticut and Rhode Island do, and we couldn’t open their laws. Ask whoever gave you your license.",
-      es: "Más estados la piden que los que leímos. Connecticut y Rhode Island la piden, y no pudimos abrir sus leyes. Pregunta a quien te dio la licencia.",
+      en: "More states order it than the ones we read. Connecticut’s and Rhode Island’s laws didn’t open for us, so we can’t say what they ask, for rentals by the night either. Ask whoever gave you your license.",
+      es: "Más estados la piden que los que leímos. Las leyes de Connecticut y Rhode Island no se nos abrieron, así que no podemos decir qué piden, tampoco para alquileres por noche. Pregunta a quien te dio la licencia.",
     },
   },
 });

@@ -22,12 +22,6 @@ export const hotelGroups: LawGroup[] = [
         kind: "says",
         months: 24,
       },
-      {
-        for: { places: [FLORIDA] },
-        from: [{ article: "(1)(a)", text: FL_HOTELS.id }],
-        kind: "says",
-        months: 12,
-      },
       silent(NY_HOTELS),
     ],
     first: [
@@ -46,13 +40,6 @@ export const hotelGroups: LawGroup[] = [
         limits: [{ months: 6 }],
       },
       {
-        countedFrom: "newRole",
-        for: { places: [FLORIDA] },
-        from: [{ article: "(1)(a)", text: FL_HOTELS.id }],
-        kind: "says",
-        limits: [{ days: 60 }],
-      },
-      {
         countedFrom: "firstDay",
         for: { places: [NEW_YORK] },
         from: [{ article: "(1)(e)", text: NY_HOTELS.id }],
@@ -63,7 +50,6 @@ export const hotelGroups: LawGroup[] = [
     ],
     from: [
       { article: "(b)(3)", text: CA_HOTELS.id },
-      { article: "(1)(a)", text: FL_HOTELS.id },
       { article: "(1)(b)", text: NY_HOTELS.id },
       { article: "(A)", text: VA_HOTELS.id },
     ],
@@ -76,13 +62,34 @@ export const hotelGroups: LawGroup[] = [
         kind: "says",
         minutes: 20,
       },
-      silent(FL_HOTELS, NY_HOTELS, VA_HOTELS),
+      silent(NY_HOTELS, VA_HOTELS),
     ],
-    reaches: [{ does: ["hotel"], places: [CALIFORNIA, FLORIDA, NEW_YORK, VIRGINIA] }],
+    reaches: [{ does: ["hotel"], places: [CALIFORNIA, NEW_YORK, VIRGINIA] }],
     starts: [NOT_READ],
     who: {
-      en: "Whoever deals with guests or goes into their rooms",
-      es: "Quien trata con huéspedes o entra a sus habitaciones",
+      en: "Whoever often deals with guests: at reception, in the rooms, with their luggage or driving them",
+      es: "Quien trata seguido con huéspedes: en la recepción, en las habitaciones, con su equipaje o llevándolos",
+    },
+  },
+  {
+    again: [{ from: [{ article: "(1)(a)", text: FL_HOTELS.id }], kind: "says", months: 12 }],
+    first: [
+      {
+        countedFrom: "newRole",
+        from: [{ article: "(1)(a)", text: FL_HOTELS.id }],
+        kind: "says",
+        limits: [{ days: 60 }],
+      },
+    ],
+    from: [{ article: "(1)(a)", text: FL_HOTELS.id }],
+    holds: [silent(FL_HOTELS)],
+    id: "rooms-and-desk",
+    lasts: [silent(FL_HOTELS)],
+    reaches: [{ does: ["hotel"], places: [FLORIDA] }],
+    starts: [silent(FL_HOTELS)],
+    who: {
+      en: "Whoever cleans the rented rooms or works at the front desk",
+      es: "Quien limpia las habitaciones rentadas o trabaja en la recepción",
     },
   },
   {

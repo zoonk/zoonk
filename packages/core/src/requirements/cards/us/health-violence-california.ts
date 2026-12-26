@@ -19,7 +19,7 @@ const NEW_DANGER: LawWithoutCourse["groups"][number]["starts"] = [
 ];
 
 const RUNS: LawWithoutCourse["groups"][number]["reaches"] = [
-  { does: ["healthCare"], is: { hospitalOrHomeCare: true } },
+  { does: ["healthCare", "shelterOrJail"], is: { hospitalOrHomeCare: true } },
 ];
 
 export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
@@ -158,8 +158,8 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
   who: {
     from: [source("(a)(1)")],
     words: {
-      en: "Hospitals, nursing homes and other places where patients stay overnight, care in people’s homes, ambulances and drug treatment in California. An ordinary clinic isn’t one of them.",
-      es: "Hospitales, hogares de ancianos y otros lugares donde los pacientes pasan la noche, cuidado a domicilio, ambulancias y tratamiento de adicciones en California. Una clínica común no lo es.",
+      en: "Hospitals, nursing homes and other places where patients stay overnight, care in people’s homes, driving patients, drug treatment, and care for people in jail, in California. An ordinary clinic isn’t one of them.",
+      es: "Hospitales, hogares de ancianos y otros lugares donde los pacientes pasan la noche, cuidado a domicilio, traslado de pacientes, tratamiento de adicciones y atención a personas en la cárcel, en California. Una clínica común no lo es.",
     },
   },
 });

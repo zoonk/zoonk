@@ -136,6 +136,9 @@ describe("how long a proof is kept", () => {
       work: [],
     });
 
+    // The store they worked in says otherwise.
+    await expect(readKept()).resolves.toStrictEqual(new Set([chicago, unknown]));
+
     await client.update(tables.teamsPeople).set({ place: null });
 
     await expect(readKept()).resolves.toStrictEqual(new Set([unknown]));

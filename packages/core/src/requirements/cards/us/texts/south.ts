@@ -10,6 +10,8 @@ export const FL_FOOD: OfficialText = {
       "Proof of training for each food service employee shall include the name of the trained employee, the date of birth of the trained employee, the date the training occurred, and the approved food safety training program used.",
     "(6)(a)":
       "Such card or certificate shall be produced by the certified food service employee or by the public food service establishment",
+    "(6)(b)":
+      "A public food service establishment that trains its employees using its own in-house, proprietary food safety training program approved by the division, and which uses its own employees to provide this training, shall be exempt from the electronic reporting requirements of this paragraph, and from the card or certificate requirement of paragraph (a).",
   },
   id: "fl-509-049",
   name: "Florida Statutes 509.049",
@@ -44,7 +46,7 @@ export const FL_HOTELS: OfficialText = {
     "(2)":
       "must be submitted to and approved by the Department of Business and Professional Regulation and must include all of the following: … The definition of human trafficking and the difference between the two forms of human trafficking: sex trafficking and labor trafficking.",
     "(3)":
-      "The division shall impose an administrative fine of $2,000 per day on a public lodging establishment that is not in compliance with this section … each deficiency will be corrected within 45 days",
+      "The division shall impose an administrative fine of $2,000 per day on a public lodging establishment that is not in compliance with this section … unless the division receives adequate written documentation from the public lodging establishment which provides assurance that each deficiency will be corrected within 45 days after the division provided the public lodging establishment with notice of its violation. For a second or subsequent violation of this subsection, the division may not provide a correction period",
   },
   id: "fl-509-096",
   name: "Florida Statutes 509.096",
@@ -61,7 +63,7 @@ export const TX_FOOD: OfficialText = {
     "(b)":
       "a certified food protection manager shall be present at the food establishment during all hours of operation",
     "(c)":
-      "establishments that handle only prepackaged food and do not package food; … establishments that do not prepare or handle exposed Time/Temperature Control for Safety (TCS); or … temporary food establishments",
+      "Food establishments deemed by the regulatory authority to pose minimal risk of causing, or contributing to, foodborne illness based on the nature of the operation and extent of food preparation, such as but not limited to: (A) establishments that handle only prepackaged food and do not package food; … are exempt from the requirements in subsection (b) of this section.",
     "(d)":
       "All food employees, except for the certified food protection manager, shall successfully complete an accredited food handler training course, within 30 days of employment.",
     "(e)":
@@ -79,6 +81,8 @@ export const TX_FOOD_ANSWERS: OfficialText = {
   articles: {
     "How long is a card valid?":
       "is valid up to the expiration date listed on the card or certificate. If the card or certificate does not bare an expiration date, then the card or certificate is valid for two (2) years from date of issuance",
+    "exempt from food handler training":
+      "The following are exempt from food handler training requirement: Certified Food Manager Food establishment that only serves pre-packaged items Temporary Food Establishment (in DSHS jurisdiction)",
   },
   id: "tx-food-answers",
   name: "Texas health department",
@@ -92,6 +96,8 @@ export const TX_HEALTH_PRIVACY: OfficialText = {
   articles: {
     "181.001(b)(2)":
       '"Covered entity" means any person who: … for commercial, financial, or professional gain, monetary fees, or dues, or on a cooperative, nonprofit, or pro bono basis, engages, in whole or in part, and with real or constructive knowledge, in the practice of assembling, collecting, analyzing, using, evaluating, storing, or transmitting protected health information.',
+    "181.051":
+      "Except for Subchapter D, this chapter does not apply to: (1) a covered entity as defined by Section 602.001 , Insurance Code; (2) an entity established under Article 5.76-3, Insurance Code; or (3) an employer.",
     "181.101(a)":
       "Each covered entity shall provide training to employees of the covered entity regarding the state and federal law concerning protected health information as necessary and appropriate for the employees to carry out the employees' duties for the covered entity.",
     "181.101(b)":
