@@ -22,6 +22,7 @@ function given(
     createdAt: givenOn,
     datedOn: givenOn,
     dueInDays: null,
+    dueInMonths: null,
     dueOn: null,
     everyMonths: null,
     forEveryone: groups.length === 0 && people.length === 0,
@@ -191,6 +192,14 @@ describe("whoever joins later", () => {
 
     expect(gets([given("week-one", { dueInDays: 7 })], newcomer)).toStrictEqual([
       ["week-one", "2026-05-11", 1],
+    ]);
+  });
+
+  it("counts months by the calendar, as a law says them", () => {
+    const newcomerIn = joins(day("2026-03-10"));
+
+    expect(gets([given("law", { dueInMonths: 3 })], newcomerIn)).toStrictEqual([
+      ["law", "2026-06-10", 1],
     ]);
   });
 

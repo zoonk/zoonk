@@ -19,12 +19,13 @@ import {
   type Draft,
   type GiveFrom,
   type NamedThing,
+  getDueIn,
   getProposedDay,
   hasTargets,
   toGiving,
 } from "./giving";
 import { PickLawGroup } from "./pick-law-group";
-import { getFirstWhen, getLawDays, toGroup, useDraft } from "./use-draft";
+import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
 import { type Preview, countPeople, countWaiting, getStarting, usePreview } from "./use-preview";
 
@@ -231,7 +232,7 @@ export function GiveForm({
     const changed = { ...draft, ...next };
 
     // Days after somebody starts are only for whoever joins.
-    const isLost = !changed.whoeverJoins && changed.when?.kind === "daysIn";
+    const isLost = !changed.whoeverJoins && getDueIn(changed.when) !== null;
     setDraft(isLost ? { ...changed, when: getFirstWhen({ minutes, thing }) } : changed);
 
     if ("everyone" in next || "groupIds" in next) {
@@ -280,7 +281,7 @@ export function GiveForm({
             today={today}
             toldOn={toldOn}
             when={when}
-            lawDays={getLawDays({ draft, law })}
+            lawDueIn={getLawDueIn({ draft, law })}
             withDaysIn={giving.whoeverJoins}
           />
         )}

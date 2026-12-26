@@ -8,6 +8,7 @@ export const COMPANY_COLUMNS = {
     createdAt: "internal",
     datedOn: "internal",
     dueInDays: "internal",
+    dueInMonths: "internal",
     dueOn: "internal",
     everyMonths: "internal",
     forEveryone: "internal",

@@ -28,6 +28,7 @@ function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAss
     createdAt: GIVEN,
     datedOn: GIVEN,
     dueInDays: null,
+    dueInMonths: null,
     dueOn: null,
     everyMonths: null,
     forEveryone: false,

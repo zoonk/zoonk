@@ -3063,12 +3063,29 @@
                                       "items": {
                                         "type": "object",
                                         "properties": {
-                                          "days": {
+                                          "dueIn": {
                                             "anyOf": [
                                               {
-                                                "type": "integer",
-                                                "minimum": -9007199254740991,
-                                                "maximum": 9007199254740991
+                                                "type": "object",
+                                                "properties": {
+                                                  "count": {
+                                                    "type": "integer",
+                                                    "minimum": -9007199254740991,
+                                                    "maximum": 9007199254740991
+                                                  },
+                                                  "unit": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "days",
+                                                      "months"
+                                                    ]
+                                                  }
+                                                },
+                                                "required": [
+                                                  "count",
+                                                  "unit"
+                                                ],
+                                                "additionalProperties": false
                                               },
                                               {
                                                 "type": "null"
@@ -3107,7 +3124,7 @@
                                           }
                                         },
                                         "required": [
-                                          "days",
+                                          "dueIn",
                                           "everyMonths",
                                           "id",
                                           "isEveryone",
@@ -3645,12 +3662,29 @@
                                   "items": {
                                     "type": "object",
                                     "properties": {
-                                      "days": {
+                                      "dueIn": {
                                         "anyOf": [
                                           {
-                                            "type": "integer",
-                                            "minimum": -9007199254740991,
-                                            "maximum": 9007199254740991
+                                            "type": "object",
+                                            "properties": {
+                                              "count": {
+                                                "type": "integer",
+                                                "minimum": -9007199254740991,
+                                                "maximum": 9007199254740991
+                                              },
+                                              "unit": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "days",
+                                                  "months"
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "count",
+                                              "unit"
+                                            ],
+                                            "additionalProperties": false
                                           },
                                           {
                                             "type": "null"
@@ -3689,7 +3723,7 @@
                                       }
                                     },
                                     "required": [
-                                      "days",
+                                      "dueIn",
                                       "everyMonths",
                                       "id",
                                       "isEveryone",
@@ -6079,6 +6113,25 @@
                                 "required": [
                                   "days",
                                   "kind"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "monthsIn"
+                                  },
+                                  "months": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 12
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "months"
                                 ],
                                 "additionalProperties": false
                               }

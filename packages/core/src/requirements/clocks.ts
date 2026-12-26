@@ -18,38 +18,50 @@ function countShortestDays(months: number): number {
   return Math.min(...spans);
 }
 
-/** Null for hours of work, which only the company can count. */
-function toDays(limit: Limit): number | null {
-  if ("days" in limit) {
-    return limit.days;
-  }
-
-  return "months" in limit ? countShortestDays(limit.months) : null;
-}
+/** What a law gives somebody new, as it says it: three months are the calendar's, and never 89 days. */
+export type DueIn = { count: number; unit: "days" | "months" };
 
 function least(numbers: readonly number[]): number | null {
   return numbers.length > 0 ? Math.min(...numbers) : null;
 }
 
+/** Null for hours of work, which only the company can count. */
+function toDueIn(limit: Limit): DueIn | null {
+  if ("hoursWorked" in limit) {
+    return null;
+  }
+
+  return "days" in limit
+    ? { count: limit.days, unit: "days" }
+    : { count: limit.months, unit: "months" };
+}
+
+/** The one that can't come later than another. */
+function toSooner(limits: readonly DueIn[]): DueIn | null {
+  const toDays = ({ count, unit }: DueIn) => (unit === "days" ? count : countShortestDays(count));
+
+  return limits.toSorted((one, other) => toDays(one) - toDays(other))[0] ?? null;
+}
+
 /**
- * How many days somebody new has. Only what counts from the day they started is a date here: from any other day, when
- * hours of work may come first, or with two answers left, the law's words stand alone.
+ * How long somebody new has. Only what counts from the day they started is a date here: from any other day, when hours
+ * of work may come first, or with two answers left, the law's words stand alone.
  */
-function countDays(first: LawGroup["first"], reader: LawReader): number | null {
+function findDueIn(first: LawGroup["first"], reader: LawReader): DueIn | null {
   const [only, ...others] = listAnswers(first, reader);
 
   if (!only || others.length > 0 || only.kind !== "says" || only.countedFrom !== "firstDay") {
     return null;
   }
 
-  const days = only.limits.map((limit) => toDays(limit));
-  const known = days.filter((some) => some !== null);
-  return known.length === days.length ? least(known) : null;
+  const limits = only.limits.map((limit) => toDueIn(limit));
+  const known = limits.filter((limit) => limit !== null);
+  return known.length === limits.length ? toSooner(known) : null;
 }
 
 export type Clock = {
-  /** Whichever limit comes first, in days from the day they started. Null where only the text's words can say. */
-  dueInDays: number | null;
+  /** Whichever limit comes first, from the day they started. Null where only the text's words can say. */
+  dueIn: DueIn | null;
   /** Null for a single time, and where we can't say: `often` tells them apart. */
   everyMonths: number | null;
   groupId: string;
@@ -99,7 +111,7 @@ function getGroupClock(group: LawGroup, company: LawReader): Clock {
   const round = toSoonest([again, holds]) ?? again;
 
   return {
-    dueInDays: countDays(group.first, reader),
+    dueIn: findDueIn(group.first, reader),
     groupId: group.id,
     ...(isOpen
       ? { ...NO_ROUND, often: "undecided" as const }
@@ -124,7 +136,7 @@ function joinClocks(clocks: readonly Clock[]): Clock {
   const soonest = toSoonest(clocks);
 
   return {
-    dueInDays: least(clocks.flatMap(({ dueInDays }) => dueInDays ?? [])),
+    dueIn: toSooner(clocks.flatMap(({ dueIn }) => dueIn ?? [])),
     everyMonths: soonest?.everyMonths ?? null,
     groupId: clocks[0]?.groupId ?? "",
     monthsAtFirst: least(clocks.flatMap(({ monthsAtFirst }) => monthsAtFirst ?? [])),

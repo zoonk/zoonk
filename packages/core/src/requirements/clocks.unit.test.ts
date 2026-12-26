@@ -27,8 +27,12 @@ describe(getClock, () => {
     const card = findCard("us-harassment-california");
 
     // Nobody but the company knows how many hours they work, so the law's words stand and no day is made up.
-    expect(getClock(card, { ...california, groups: ["short-jobs"] }).dueInDays).toBeNull();
-    expect(getClock(card, { ...california, groups: ["everybody"] }).dueInDays).toBe(181);
+    expect(getClock(card, { ...california, groups: ["short-jobs"] }).dueIn).toBeNull();
+
+    expect(getClock(card, { ...california, groups: ["everybody"] }).dueIn).toStrictEqual({
+      count: 6,
+      unit: "months",
+    });
 
     expect(getClock(card, { ...california, groups: ["everybody", "managers"] })).toMatchObject({
       everyMonths: 24,
@@ -48,10 +52,7 @@ describe(getClock, () => {
   it("makes no date of a clause whose condition only the reader knows", () => {
     const members = { groups: ["members"], place: { country: "BR" } };
 
-    expect(getClock(findCard("br-cipa"), members)).toMatchObject({
-      dueInDays: null,
-      everyMonths: 24,
-    });
+    expect(getClock(findCard("br-cipa"), members)).toMatchObject({ dueIn: null, everyMonths: 24 });
   });
 
   it("repeats Germany’s lesson on chemicals every year and wants it signed, and says so of no other country", () => {
@@ -61,7 +62,7 @@ describe(getClock, () => {
     const fields = (reader: LawReader) =>
       listSaid(card.proof.keeps, reader).flatMap((clause) => clause.fields);
 
-    expect(getClock(card, germany)).toMatchObject({ dueInDays: null, everyMonths: 12 });
+    expect(getClock(card, germany)).toMatchObject({ dueIn: null, everyMonths: 12 });
     expect(fields(germany)).toContain("personSignature");
     expect(getClock(card, spain)).toMatchObject({ everyMonths: null, often: "says" });
     expect(fields(spain)).toStrictEqual([]);

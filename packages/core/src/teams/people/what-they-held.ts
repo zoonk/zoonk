@@ -16,7 +16,11 @@ const idSchema = uuidSchema();
 
 const movedSchema = z.object({ id: idSchema, to: idSchema.nullable() });
 
-const givenBySchema = z.object({ dueInDays: z.int().nullable(), dueOn: z.iso.date().nullable() });
+const givenBySchema = z.object({
+  dueInDays: z.int().nullable(),
+  dueInMonths: z.int().nullable().default(null),
+  dueOn: z.iso.date().nullable(),
+});
 
 const heldSchema = z.object({
   buddyOf: z.array(z.object({ id: idSchema, until: z.iso.date().nullable() })),
@@ -74,7 +78,7 @@ export async function readHeld(
     db.query.teamsWorks.findMany({
       columns: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
       where: { doneOn: { isNull: true }, personId, startedOn: { isNull: true } },
-      with: { assignment: { columns: { dueInDays: true, dueOn: true } } },
+      with: { assignment: { columns: { dueInDays: true, dueInMonths: true, dueOn: true } } },
     }),
     db.query.teamsTrainings.findMany({
       where: {
@@ -155,6 +159,7 @@ export async function readHeld(
           excusedUntil: excusedUntil && toIsoDay(excusedUntil),
           givenBy: {
             dueInDays: assignment.dueInDays,
+            dueInMonths: assignment.dueInMonths,
             dueOn: assignment.dueOn && toIsoDay(assignment.dueOn),
           },
         })),
@@ -242,6 +247,7 @@ export async function giveBack(
         matching.teamsWorks({
           assignment: {
             dueInDays: sameAs(givenBy.dueInDays),
+            dueInMonths: sameAs(givenBy.dueInMonths),
             dueOn: sameAs(toDate(givenBy.dueOn)),
             stoppedAt: { isNull: true },
           },

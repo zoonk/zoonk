@@ -14,6 +14,8 @@ import {
   givenBySchema,
   givenThingSchema,
   givenToSchema,
+  toDueColumns,
+  toHistoryBy,
 } from "./_utils/give-contract";
 import { readRule } from "./_utils/law-giving";
 import { checkTargets } from "./_utils/reach-people";
@@ -140,7 +142,7 @@ export const give = defineTeamsChange({
       .values([
         {
           ...row,
-          dueInDays: by?.kind === "daysIn" ? by.days : null,
+          ...toDueColumns(by),
           dueOn,
           everyMonths,
           forEveryone: to.kind === "everyone",
@@ -177,7 +179,7 @@ export const give = defineTeamsChange({
     const given = await giveOut(tx, { assignmentId: assignment.id, now, organizationId, userId });
 
     const after: HistoryFields = {
-      by: by?.kind === "day" ? by.day : (by?.days ?? null),
+      by: toHistoryBy(by),
       everyMonths,
       forEveryone: to.kind === "everyone",
       kind: what.kind,

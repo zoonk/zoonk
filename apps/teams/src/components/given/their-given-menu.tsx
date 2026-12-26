@@ -120,7 +120,7 @@ export function TheirGivenMenu({
       {open === "day" && (
         <DaySheet
           busy={pending}
-          day={{ dueInDays: null, dueOn: work.dueOn }}
+          day={{ dueInDays: null, dueInMonths: null, dueOn: work.dueOn }}
           note={t({
             description:
               "Under a new day for something one person has to do. Whoever else has it keeps their day.",

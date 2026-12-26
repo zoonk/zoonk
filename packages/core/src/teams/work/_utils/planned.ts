@@ -6,6 +6,7 @@ export type PlannedAssignment = Pick<
   | "apart"
   | "createdAt"
   | "dueInDays"
+  | "dueInMonths"
   | "dueOn"
   | "everyMonths"
   | "forEveryone"

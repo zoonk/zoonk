@@ -32,23 +32,39 @@ function useWhen(today: Date): (given: Given) => string {
   const t = useExtracted();
   const words = useDayWords(today);
 
-  return ({ dueInDays, dueOn, everyMonths }) => {
-    const by =
-      dueInDays === null
-        ? dueOn &&
-          dueOn >= today &&
-          t({
-            description:
-              "At the end of a row: the day something is for. {day} is a weekday or a date, such as Jan 15.",
-            message: "by {day}",
-            values: { day: words(dueOn) },
-          })
-        : t({
-            description:
-              "By when a new person has to do something: so many days after they start there.",
-            message: "{days, plural, one {# day after they start} other {# days after they start}}",
-            values: { days: dueInDays },
-          });
+  const byOf = ({ dueInDays, dueInMonths, dueOn }: Given): string | false => {
+    if (dueInMonths !== null) {
+      return t({
+        description: "By when a new person has to do something: so many months after they start.",
+        message:
+          "{count, plural, one {# month after they start} other {# months after they start}}",
+        values: { count: dueInMonths },
+      });
+    }
+
+    if (dueInDays !== null) {
+      return t({
+        description:
+          "By when a new person has to do something: so many days after they start there.",
+        message: "{days, plural, one {# day after they start} other {# days after they start}}",
+        values: { days: dueInDays },
+      });
+    }
+
+    return (
+      dueOn !== null &&
+      dueOn >= today &&
+      t({
+        description:
+          "At the end of a row: the day something is for. {day} is a weekday or a date, such as Jan 15.",
+        message: "by {day}",
+        values: { day: words(dueOn) },
+      })
+    );
+  };
+
+  return (given) => {
+    const { everyMonths } = given;
 
     const again =
       everyMonths &&
@@ -58,7 +74,7 @@ function useWhen(today: Date): (given: Given) => string {
           })
         : t("{count, plural, one {every month} other {every # months}}", { count: everyMonths }));
 
-    return [by, again].filter(Boolean).join(", ");
+    return [byOf(given), again].filter(Boolean).join(", ");
   };
 }
 

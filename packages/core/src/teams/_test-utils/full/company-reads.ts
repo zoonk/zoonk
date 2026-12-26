@@ -3,6 +3,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
+import { type GivenBy } from "../../giving/_utils/give-contract";
 import { payloadSchema } from "../../proposals/proposal-contract";
 import { changeLawSchedule } from "../../required/add-law";
 import { tickDuty } from "../../required/tick-duty";
@@ -93,6 +94,21 @@ function placedIn(place: Partial<typeof tables.teamsCompanies.$inferInsert>) {
   return inOwnWorld(async (world) => {
     await world.db.update(tables.teamsCompanies).set(place);
     return {};
+  });
+}
+
+function proposeBy(by: GivenBy) {
+  return inOwnWorld(async ({ db: client, draft: { proposalId }, refunds: { trainingId } }) => {
+    await client
+      .update(tables.teamsProposals)
+      .set({
+        payload: payloadSchema.parse({
+          give: { by, to: { kind: "everyone" }, what: { kind: "training", trainingId } },
+        }),
+      })
+      .where(eq(tables.teamsProposals.id, proposalId));
+
+    return { proposalId };
   });
 }
 
@@ -201,21 +217,7 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     }),
   ],
   seeProposal: [
-    inOwnWorld(async ({ db: client, draft: { proposalId }, refunds: { trainingId } }) => {
-      await client
-        .update(tables.teamsProposals)
-        .set({
-          payload: payloadSchema.parse({
-            give: {
-              by: { days: 14, kind: "daysIn" },
-              to: { kind: "everyone" },
-              what: { kind: "training", trainingId },
-            },
-          }),
-        })
-        .where(eq(tables.teamsProposals.id, proposalId));
-
-      return { proposalId };
-    }),
+    proposeBy({ days: 14, kind: "daysIn" }),
+    proposeBy({ kind: "monthsIn", months: 6 }),
   ],
 };

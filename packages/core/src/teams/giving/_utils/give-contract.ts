@@ -7,6 +7,7 @@ const MAX_WORDS = 300;
 export const MAX_GROUPS = 200;
 const MAX_MONTHS = 60;
 const MAX_DAYS = 365;
+const MAX_MONTHS_IN = 12;
 
 const wordsSchema = z.string().trim().min(1).max(MAX_WORDS);
 
@@ -42,7 +43,30 @@ export const givenBySchema = z
   .discriminatedUnion("kind", [
     z.strictObject({ day: z.iso.date(), kind: z.literal("day") }),
     z.strictObject({ days: z.int().min(0).max(MAX_DAYS), kind: z.literal("daysIn") }),
+    z.strictObject({ kind: z.literal("monthsIn"), months: z.int().min(1).max(MAX_MONTHS_IN) }),
   ])
   .nullable();
 
 export const everyMonthsSchema = z.int().min(1).max(MAX_MONTHS).nullable();
+
+export type GivenBy = z.output<typeof givenBySchema>;
+
+/** How it's saved. A day is checked by whoever saves it. */
+export function toDueColumns(by: GivenBy | undefined): {
+  dueInDays: number | null;
+  dueInMonths: number | null;
+} {
+  return {
+    dueInDays: by?.kind === "daysIn" ? by.days : null,
+    dueInMonths: by?.kind === "monthsIn" ? by.months : null,
+  };
+}
+
+/** What the history keeps of it: a day, a number of days, or months such as "6 months". */
+export function toHistoryBy(by: GivenBy | undefined): number | string | null {
+  if (by?.kind === "day") {
+    return by.day;
+  }
+
+  return by?.kind === "monthsIn" ? `${by.months} months` : (by?.days ?? null);
+}

@@ -8,7 +8,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
-import { givenBySchema } from "./_utils/give-contract";
+import { givenBySchema, toDueColumns, toHistoryBy } from "./_utils/give-contract";
 import { nameSome, readGiving, readTheirs } from "./_utils/read-giving";
 import { giveOut } from "./give-out";
 
@@ -40,23 +40,18 @@ export const changeDay = defineTeamsChange({
     }
 
     const dueOn = await checkDay(db, { day: by?.kind === "day" ? by.day : null, now });
-    const dueInDays = by?.kind === "daysIn" ? by.days : null;
     const { today: datedOn } = await readToday(db, now);
 
     await db
       .update(tables.teamsAssignments)
-      .set({ datedOn, dueInDays, dueOn })
+      .set({ ...toDueColumns(by), datedOn, dueOn })
       .where(eq(tables.teamsAssignments.id, assignmentId));
 
     await giveOut(tx, { assignmentId, isRedated: true, now, organizationId, userId });
 
     return {
       aboutId: assignmentId,
-      after: {
-        by: by?.kind === "day" ? by.day : dueInDays,
-        title: giving.title,
-        to: nameSome(giving.to),
-      },
+      after: { by: toHistoryBy(by), title: giving.title, to: nameSome(giving.to) },
       before: { by: giving.dueOn ? toIsoDay(giving.dueOn) : giving.dueInDays },
       output: { assignmentId },
     };

@@ -12,6 +12,7 @@ const personSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 const givenSchema = z.object({
   dueInDays: z.int().nullable(),
+  dueInMonths: z.int().nullable(),
   dueOn: z.date().nullable(),
   everyMonths: z.int().nullable(),
   forEveryone: z.boolean(),

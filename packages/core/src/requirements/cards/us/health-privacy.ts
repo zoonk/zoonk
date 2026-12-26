@@ -11,6 +11,9 @@ const privacy = (article: string) => ({ article, text: HIPAA_PRIVACY.id });
 const security = (article: string) => ({ article, text: HIPAA_SECURITY.id });
 const definitions = (article: string) => ({ article, text: HIPAA_DEFINITIONS.id });
 const breach = (article: string) => ({ article, text: HIPAA_BREACH.id });
+const WORKFORCE = definitions("covered entity, business associate and workforce");
+
+const SOONER = { article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id };
 const covered = { groups: ["everybody"] };
 
 export const usHealthPrivacy: Requirement = {
@@ -102,7 +105,7 @@ export const usHealthPrivacy: Requirement = {
     {
       by: "company",
       for: covered,
-      from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
+      from: [SOONER],
       id: "faster-access",
       since: "2027-07-19",
       todo: {
@@ -121,7 +124,7 @@ export const usHealthPrivacy: Requirement = {
   changes: [
     {
       for: covered,
-      from: [{ article: "164.524(b)(2), from July 19, 2027", text: HIPAA_ACCESS_2026.id }],
+      from: [SOONER],
       inLessons: false,
       means: {
         en: "When patients ask for their records, you normally have 15 days to hand them over, not 30.",
@@ -151,10 +154,7 @@ export const usHealthPrivacy: Requirement = {
           },
         },
       ],
-      from: [
-        privacy("164.530(b)(1)"),
-        definitions("covered entity, business associate and workforce"),
-      ],
+      from: [privacy("164.530(b)(1)"), WORKFORCE],
       holds: [{ kind: "notRead" }],
       id: "everybody",
       isEveryone: true,
@@ -177,10 +177,7 @@ export const usHealthPrivacy: Requirement = {
     {
       again: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
       first: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
-      from: [
-        security("164.308(a)(5)(i)"),
-        definitions("covered entity, business associate and workforce"),
-      ],
+      from: [security("164.308(a)(5)(i)"), WORKFORCE],
       holds: [{ kind: "notRead" }],
       id: "records",
       lasts: [{ kind: "silent", read: [HIPAA_SECURITY.id] }],
@@ -283,7 +280,7 @@ export const usHealthPrivacy: Requirement = {
     from: [
       privacy("164.530(b)(1)"),
       security("164.308(a)(5)(i)"),
-      definitions("covered entity, business associate and workforce"),
+      WORKFORCE,
       definitions("transaction"),
     ],
     line: [

@@ -1,14 +1,18 @@
 import "server-only";
 import { foundRow } from "@zoonk/db";
 import { z } from "zod";
-import { listClocks } from "../../../requirements/clocks";
+import { type DueIn, listClocks } from "../../../requirements/clocks";
 import { type LawCard } from "../../../requirements/requirement-contract";
 import { type LawReader } from "../../../requirements/where";
 import { type Reads } from "../../access/open-door";
 import { type TrackedLaw, findLaw } from "../../required/law-reader";
 
+const dueInSchema = z
+  .object({ count: z.int(), unit: z.enum(["days", "months"]) })
+  .nullable() satisfies z.ZodType<DueIn | null>;
+
 /**
- * What a law says of giving its course, for each group of people it names there. `days` is how many somebody new has.
+ * What a law says of giving its course, for each group of people it names there. `dueIn` is how long somebody new has.
  * The first group is the one most people are in. Null: no law asks for it.
  */
 export const lawGivingSchema = z
@@ -17,7 +21,7 @@ export const lawGivingSchema = z
     groups: z
       .array(
         z.object({
-          days: z.int().nullable(),
+          dueIn: dueInSchema,
           everyMonths: z.int().nullable(),
           id: z.string(),
           isEveryone: z.boolean(),
@@ -35,11 +39,11 @@ export type LawGiving = z.output<typeof lawGivingSchema>;
 export function getLawGiving(card: LawCard, reader: LawReader): NonNullable<LawGiving> {
   return {
     cardId: card.id,
-    groups: listClocks(card, reader).map(({ dueInDays, everyMonths, groupId, often }) => {
+    groups: listClocks(card, reader).map(({ dueIn, everyMonths, groupId, often }) => {
       const group = card.groups.find(({ id }) => id === groupId);
 
       return {
-        days: dueInDays,
+        dueIn,
         everyMonths,
         id: groupId,
         isEveryone: group?.isEveryone === true,
