@@ -1,7 +1,9 @@
 import { CompanyChildPage } from "@/components/app/company-child-page";
 import { PeopleBill } from "@/components/billing/people-bill";
+import { WhoSeesBills } from "@/components/billing/who-sees-bills";
 import { ListRowsSkeleton } from "@/components/people/list-rows-skeleton";
 import { getPeopleBill } from "@/lib/billing";
+import { getMyCompany } from "@/lib/my-company";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -13,7 +15,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Bill({ params }: Pick<Props, "params">) {
-  return <PeopleBill bill={await getPeopleBill(params)} />;
+  const mine = await getMyCompany(params);
+
+  return mine && mine.role !== "owns" ? (
+    <WhoSeesBills company={mine} />
+  ) : (
+    <PeopleBill bill={await getPeopleBill(params)} />
+  );
 }
 
 export default async function PeopleBillPage({ params }: Props) {

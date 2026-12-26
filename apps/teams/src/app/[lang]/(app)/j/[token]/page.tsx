@@ -40,7 +40,7 @@ async function Join({ params }: Pick<Props, "params">) {
     return <LinkEnded loginHref={getLoginPath({ locale, next: MY_COMPANY_PATH })} />;
   }
 
-  const { company } = link;
+  const { company, isKnown } = link;
   const title = t("Join {company}", { company: company.name });
 
   if (!mine) {
@@ -57,7 +57,15 @@ async function Join({ params }: Pick<Props, "params">) {
     );
   }
 
-  return <JoinForm company={company} personName={mine.account.name} title={title} token={token} />;
+  return (
+    <JoinForm
+      company={company}
+      isKnown={isKnown}
+      personName={mine.account.name}
+      title={title}
+      token={token}
+    />
+  );
 }
 
 export default function JoinPage({ params }: Props) {

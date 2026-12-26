@@ -1,6 +1,7 @@
 import "server-only";
-import { type TeamsCompany, type TransactionClient } from "@zoonk/db";
+import { type Filter, type TeamsCompany, type TransactionClient, asc } from "@zoonk/db";
 import { everyCompanyDb } from "../../access/system-db";
+import { type Account } from "./read-account";
 
 /**
  * Companies whose people have this email domain: open, or closed because nobody was left to run them, which one of
@@ -30,4 +31,31 @@ export async function findByDomain(
   return found.filter(
     ({ closedAt, history: [last] }) => !closedAt || (last && last.createdAt >= closedAt),
   );
+}
+
+/** Whoever a company put on its list by this email, and nobody logged in as yet. The company said yes with it. */
+export function listedBy(email: string) {
+  return {
+    approvedAt: { isNotNull: true },
+    email,
+    leftOn: { isNull: true },
+    userId: { isNull: true },
+  } satisfies Filter<"teamsPeople">;
+}
+
+/** Only of an email they proved, so nobody finds out where somebody else works. */
+export async function findCompaniesThatListed(
+  client: TransactionClient,
+  { email, isEmailProven }: Pick<Account, "email" | "isEmailProven">,
+) {
+  const people = isEmailProven
+    ? await everyCompanyDb(client).query.teamsPeople.findMany({
+        columns: { organizationId: true },
+        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+        where: { ...listedBy(email), company: { closedAt: { isNull: true } } },
+        with: { company: { columns: { address: true, color: true } } },
+      })
+    : [];
+
+  return people.map(({ company, organizationId }) => ({ ...company, organizationId }));
 }

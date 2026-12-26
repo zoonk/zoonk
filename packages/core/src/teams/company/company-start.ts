@@ -1,20 +1,24 @@
-import { asc, db } from "@zoonk/db";
+import { type TeamsCompany, asc, db } from "@zoonk/db";
 import "server-only";
-import { findByDomain } from "../joining/_utils/find-by-domain";
+import { findByDomain, findCompaniesThatListed } from "../joining/_utils/find-by-domain";
 import { readAccount } from "../joining/_utils/read-account";
 
 type Look = { color: string | null; logo: string | null; name: string };
 
 export type CompanyStart = {
+  /** Whoever put their email on its list. */
+  listed: (Look & { address: string })[];
   opened: (Look & { address: string })[];
+  /** Whose this is, for what their browser keeps. */
+  owner: string;
   pages: (Look & { id: string })[];
   personName: string;
   workDomain: string | null;
 };
 
-async function findOpened(workDomain: string | null): Promise<CompanyStart["opened"]> {
-  const companies = await findByDomain(db, { workDomain });
+type Found = Pick<TeamsCompany, "address" | "color" | "organizationId">;
 
+async function toLooks(companies: readonly Found[]): Promise<CompanyStart["opened"]> {
   const organizations = await db.query.organizations.findMany({
     columns: { id: true, logo: true, name: true },
     where: { id: { in: companies.map(({ organizationId }) => organizationId) } },
@@ -36,8 +40,9 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
     return null;
   }
 
-  const [opened, pages] = await Promise.all([
-    findOpened(account.workDomain),
+  const [listed, opened, pages] = await Promise.all([
+    findCompaniesThatListed(db, account).then(toLooks),
+    findByDomain(db, { workDomain: account.workDomain }).then(toLooks),
     db.query.organizations.findMany({
       columns: { id: true, logo: true, name: true },
       orderBy: (row) => [asc(row.name), asc(row.id)],
@@ -50,7 +55,9 @@ export async function getCompanyStart(): Promise<CompanyStart | null> {
   ]);
 
   return {
+    listed,
     opened,
+    owner: account.id,
     pages: pages.map(({ brandSite, id, logo, name }) => ({
       color: brandSite?.color ?? null,
       id,

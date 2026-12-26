@@ -3,6 +3,7 @@
 import { type NewCompany, openCompany } from "@zoonk/core/teams/company/open-company";
 import { readCompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { joinByDomain, joinWithLink } from "@zoonk/core/teams/joining/ask-to-join";
+import { enterListed } from "@zoonk/core/teams/joining/enter-listed";
 import { acceptInvitation } from "@zoonk/core/teams/joining/invitation";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
@@ -36,6 +37,15 @@ export async function joinByDomainAction(address: Unchecked<string>, asked: Unch
 
   return typeof address === "string" && person
     ? joinByDomain({ address, ...person })
+    : { status: "ended" as const };
+}
+
+export async function enterListedAction(
+  address: Unchecked<string>,
+  locale: Unchecked<SupportedLocale>,
+) {
+  return typeof address === "string" && typeof locale === "string" && isValidLocale(locale)
+    ? enterListed({ address, locale })
     : { status: "ended" as const };
 }
 
