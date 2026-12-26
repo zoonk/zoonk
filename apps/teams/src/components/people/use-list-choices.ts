@@ -16,12 +16,30 @@ export function useListChoices({ added, changed, doubts, id: listId, ...list }: 
   const joinedDoubts = doubts.filter((doubt) => isYes(doubt));
   const joined = new Set(joinedDoubts.map(({ row }) => String(row)));
   const here = new Set(joinedDoubts.map(({ knownId }) => knownId));
-  const listed = added.filter(({ row }) => !joined.has(String(row)));
+  // A line that's the same person as another is that one, in the teams of both.
+  const listed = added
+    .filter(({ row }) => !joined.has(String(row)))
+    .map((person) => ({
+      ...person,
+      teams: [
+        ...person.teams,
+        ...joinedDoubts.flatMap(({ into, second }) =>
+          into === person.row && second.team ? [second.team] : [],
+        ),
+      ],
+    }));
+
+  const inList = new Map(
+    joinedDoubts.flatMap(({ into, row }) =>
+      into === null ? [] : [[String(row), String(into)] as const],
+    ),
+  );
+
   const coming = listed.filter(({ row }) => !out.has(String(row)));
   const changing = changed.filter(({ id }) => !out.has(id));
   const teamsOut = new Set(list.newTeams.flatMap(({ id, name }) => (out.has(id) ? [name] : [])));
 
-  const joinTeam = (name: string | null) =>
+  const joinTeam = (name: string) =>
     list.teamDoubts.find((doubt) => doubt.team === name && isYes(doubt))?.sameAs ?? name;
 
   const newTeams = list.newTeams
@@ -29,7 +47,12 @@ export function useListChoices({ added, changed, doubts, id: listId, ...list }: 
     .map(({ id, lines, name }) => ({
       id,
       name,
-      people: lines.filter((line) => !out.has(line) && !joined.has(line)).length,
+      people: new Set(
+        lines
+          .filter((line) => !joined.has(line) || inList.has(line))
+          .map((line) => inList.get(line) ?? line)
+          .filter((line) => !out.has(line)),
+      ).size,
     }));
 
   return {
@@ -51,9 +74,7 @@ export function useListChoices({ added, changed, doubts, id: listId, ...list }: 
       const others = [...out].filter((key) => !keys.includes(key));
       setOut(new Set(isOut ? [...others, ...keys] : others));
     },
-    toTeam: (name: string | null) => {
-      const team = joinTeam(name);
-      return team !== null && teamsOut.has(team) ? null : team;
-    },
+    toTeams: (names: readonly string[]) =>
+      [...new Set(names.map((name) => joinTeam(name)))].filter((team) => !teamsOut.has(team)),
   };
 }

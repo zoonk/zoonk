@@ -19,7 +19,7 @@ export type ListedPerson = {
   row: number;
   /** Of a workbook with people on more than one. */
   sheet: string | null;
-  team: string | null;
+  teams: string[];
   /**
    * What stood beside them that we couldn't place, from a line or two somebody typed. Empty for a longer list: a column
    * nobody asked for, such as pay, is never kept.
@@ -189,7 +189,7 @@ export function readPeople(
         place: cell(row, "place"),
         row: index,
         sheet: null,
-        team: cell(row, "team"),
+        teams: [cell(row, "team")].filter((team) => team !== null),
         unread: readUnread(row),
       },
     ];

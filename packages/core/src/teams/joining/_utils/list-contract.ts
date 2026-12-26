@@ -30,7 +30,7 @@ const listedSchema: z.ZodType<ListedPerson> = z.object({
   notDay: z.string().nullable().default(null),
   row: z.int(),
   sheet: z.string().nullable().default(null),
-  team: z.string().nullable(),
+  teams: z.array(z.string()),
   unread: z.string().nullable().default(null),
 });
 
@@ -140,7 +140,8 @@ const sideSchema = z.object({
 const readPersonSchema = z.object({
   email: z.string().nullable(),
   name: z.string(),
-  team: z.string().nullable(),
+  /** More than one for whoever is on two tabs, or twice in a column of teams. */
+  teams: z.array(z.string()),
 });
 
 export const planSchema = z.object({
@@ -163,6 +164,8 @@ export const planSchema = z.object({
     z.object({
       first: sideSchema,
       id: z.string(),
+      /** The line it's asked about, when both are on the list. */
+      into: z.int().nullable(),
       isLikely: z.boolean(),
       knownId: uuidSchema().nullable(),
       row: z.int(),

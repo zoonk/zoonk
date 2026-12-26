@@ -4,8 +4,8 @@ import { type ListedPerson } from "./read-people";
 
 export type PlannedPerson = Omit<
   ListedPerson,
-  "mistyped" | "notDay" | "row" | "sheet" | "team" | "unread"
-> & { rows: number[]; teams: string[] };
+  "mistyped" | "notDay" | "row" | "sheet" | "unread"
+> & { rows: number[] };
 
 export type KnownPerson = {
   email: string | null;

@@ -20,6 +20,8 @@ type Side = { email: string | null; name: string; team: string | null };
 type Doubt = {
   first: Side;
   id: string;
+  /** The line it's asked about, when both are on the list. */
+  into: number | null;
   /** One whole name and nothing against it, so the page starts with a yes. */
   isLikely: boolean;
   knownId: string | null;
@@ -99,6 +101,16 @@ function lineDoubtId(a: PlannedPerson, b: PlannedPerson): string {
   return `${firstRowOf(a)}-${firstRowOf(b)}`;
 }
 
+/** One whole name on two lines, for two teams, and nothing that tells them apart. */
+function isOnTwice(one: PlannedPerson, other: PlannedPerson): boolean {
+  return (
+    isWholeName(one.name) &&
+    isSameName(one, other) &&
+    (!one.firstDay || !other.firstDay || one.firstDay === other.firstDay) &&
+    other.teams.some((team) => !one.teams.includes(team))
+  );
+}
+
 type Joined = { doubts: Doubt[]; people: PlannedPerson[] };
 
 function addPerson(
@@ -122,7 +134,8 @@ function addPerson(
     doubts.push({
       first: toSide(other),
       id,
-      isLikely: false,
+      into: firstRowOf(other),
+      isLikely: isOnTwice(other, person),
       knownId: null,
       row: firstRowOf(person),
       second: toSide(person),
@@ -139,11 +152,10 @@ function toPlanned({
   notDay: _notDay,
   row,
   sheet: _sheet,
-  team,
   unread: _unread,
   ...person
 }: ListedPerson): PlannedPerson {
-  return { ...person, rows: [row], teams: team ? [team] : [] };
+  return { ...person, rows: [row] };
 }
 
 /** Many lines, so each is compared only with the ones that share an email, a number or a last name. */
@@ -214,6 +226,7 @@ function findKnown(
     doubt: {
       first: toSide(maybe),
       id,
+      into: null,
       isLikely: isWholeName(person.name) && isSameName(person, maybe),
       knownId: maybe.id,
       row: firstRowOf(person),
@@ -264,9 +277,10 @@ export function planList({
   const isOut = new Set(out);
   const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });
 
-  const lines = joinTeams(listed, { answers, doubts: teamDoubts }).map((line) =>
-    line.team && isOut.has(toNewTeamId(line.team)) ? { ...line, team: null } : line,
-  );
+  const lines = joinTeams(listed, { answers, doubts: teamDoubts }).map((line) => ({
+    ...line,
+    teams: line.teams.filter((team) => !isOut.has(toNewTeamId(team))),
+  }));
 
   const { doubts, people } = joinLines(lines, answers);
   const listNear = indexKnown(known);

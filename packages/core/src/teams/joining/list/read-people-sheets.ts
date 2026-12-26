@@ -15,7 +15,15 @@ function areOne(one: ListedPerson, other: ListedPerson): boolean {
   );
 }
 
-function fillFrom(one: ListedPerson, other: ListedPerson): ListedPerson {
+type OnTwo = {
+  /** Each tab is of other people, so somebody on two is in both of their teams. */
+  isInBoth: boolean;
+};
+
+function fillFrom(
+  one: ListedPerson,
+  { isInBoth, other }: OnTwo & { other: ListedPerson },
+): ListedPerson {
   return {
     ...one,
     email: one.email ?? other.email,
@@ -24,12 +32,16 @@ function fillFrom(one: ListedPerson, other: ListedPerson): ListedPerson {
     lead: one.lead ?? other.lead,
     number: one.number ?? other.number,
     place: one.place ?? other.place,
-    team: one.team ?? other.team,
+    teams:
+      isInBoth || one.teams.length === 0 ? [...new Set([...one.teams, ...other.teams])] : one.teams,
   };
 }
 
 /** A workbook has a sheet for each year, with the same people: a whole name that's once in each is one of them. */
-function joinSheets(sheets: readonly (readonly ListedPerson[])[]): ListedPerson[] {
+function joinSheets(
+  sheets: readonly (readonly ListedPerson[])[],
+  { isInBoth }: OnTwo,
+): ListedPerson[] {
   const joined: ListedPerson[] = [];
 
   for (const people of sheets) {
@@ -49,7 +61,7 @@ function joinSheets(sheets: readonly (readonly ListedPerson[])[]): ListedPerson[
         areOne(before, person);
 
       if (isSame && at !== undefined) {
-        joined[at] = fillFrom(before, person);
+        joined[at] = fillFrom(before, { isInBoth, other: person });
       } else {
         joined.push(person);
       }
@@ -109,25 +121,27 @@ const MOST_ON_ONE = 0.8;
 
 export function readPeopleSheets(sheets: readonly Sheet[], asked: Asked): ListedPerson[] {
   const { kept } = pickSheets(sheets, asked);
+  // With no column that says it, somebody's team is the tab they're on.
+  const isByTab = kept.length > 1 && kept.every(({ columns }) => columns?.team === undefined);
 
-  const joined = joinSheets(
-    kept.map(({ name, people }) =>
-      people.map((person) => ({ ...person, sheet: kept.length > 1 ? name : null })),
+  const onEach = kept.map(({ name, people }) =>
+    people.map((person) => ({ ...person, sheet: kept.length > 1 ? name : null })),
+  );
+
+  const people = joinSheets(onEach, { isInBoth: false });
+  const isInBoth = people.length >= onEach.flat().length * MOST_ON_ONE;
+
+  const inTeams = onEach.map((tab) =>
+    tab.map((person) =>
+      isByTab && person.sheet && !isUnnamedSheet(person.sheet)
+        ? { ...person, teams: [person.sheet] }
+        : person,
     ),
   );
 
-  const onAll = kept.reduce((sum, { people }) => sum + people.length, 0);
-
-  // With no column that says it, somebody's team is the tab they're on.
-  const isByTab =
-    kept.length > 1 &&
-    kept.every(({ columns }) => columns?.team === undefined) &&
-    joined.length >= onAll * MOST_ON_ONE;
-
-  return joined.map((person, row) => ({
+  return (isInBoth ? joinSheets(inTeams, { isInBoth }) : people).map((person, row) => ({
     ...person,
     row,
-    ...(isByTab && !isUnnamedSheet(person.sheet) && { team: person.sheet }),
   }));
 }
 

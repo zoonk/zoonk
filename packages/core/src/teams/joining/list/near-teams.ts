@@ -7,7 +7,7 @@ const LONG = 8;
 /** Past this the column holds something else than teams, and nobody would answer so many questions. */
 const MOST_NEW = 300;
 
-type InTeam = { name: string; team: string | null };
+type InTeams = { name: string; teams: string[] };
 
 export type TeamDoubt = { id: string; people: string[]; sameAs: string; team: string };
 
@@ -65,14 +65,14 @@ function isAlmost(a: string, b: string): boolean {
 }
 
 export function findTeamDoubts(
-  listed: readonly InTeam[],
+  listed: readonly InTeams[],
   { teams }: { teams: readonly string[] },
 ): TeamDoubt[] {
   const known = new Map(teams.map((team) => [normalizeHeader(team), team]));
 
   const made = [
     ...Map.groupBy(
-      listed.flatMap(({ name, team }) => (team ? [{ name, team }] : [])),
+      listed.flatMap(({ name, teams: theirs }) => theirs.map((team) => ({ name, team }))),
       ({ team }) => normalizeHeader(team),
     ),
   ]
@@ -101,7 +101,7 @@ export function findTeamDoubts(
   return doubts;
 }
 
-export function joinTeams<Line extends InTeam>(
+export function joinTeams<Line extends InTeams>(
   listed: readonly Line[],
   { answers, doubts }: { answers: Readonly<Record<string, boolean>>; doubts: readonly TeamDoubt[] },
 ): Line[] {
@@ -113,6 +113,6 @@ export function joinTeams<Line extends InTeam>(
 
   return listed.map((line) => ({
     ...line,
-    team: line.team && (into.get(normalizeHeader(line.team)) ?? line.team),
+    teams: [...new Set(line.teams.map((team) => into.get(normalizeHeader(team)) ?? team))],
   }));
 }
