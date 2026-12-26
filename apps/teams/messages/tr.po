@@ -7511,7 +7511,7 @@ msgstr "Birden fazla ekipte olanlar: {people}"
 #: src/components/people/list-notes.tsx
 msgctxt "BQuCcw"
 msgid "Leading a team: {people}"
-msgstr ""
+msgstr "Ekip yönetecek kişiler: {people}"
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
