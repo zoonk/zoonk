@@ -6,7 +6,8 @@ import path from "node:path";
 const LABEL = "com.zoonk.machine-guard";
 const GIGABYTE = 1000 ** 3;
 const ULIMIT_BLOCK_BYTES = 512;
-const LARGEST_FILE_GB = 50;
+// Twice what the watcher allows, so the watcher, which says why, comes first.
+const LARGEST_FILE_GB = 200;
 const LARGEST_FILE_BLOCKS = (LARGEST_FILE_GB * GIGABYTE) / ULIMIT_BLOCK_BYTES;
 // macOS allows about 10,000 per person, and the apps a person opens need some of them.
 const MAX_PROGRAMS = 5000;
@@ -48,10 +49,16 @@ function isRunning(): boolean {
   return spawnSync("launchctl", ["print", `${domain}/${LABEL}`]).status === 0;
 }
 
-function removeShellLimits(): void {
-  if (existsSync(shellPath)) {
-    writeFileSync(shellPath, readFileSync(shellPath, "utf8").replace(SHELL_LIMITS, ""));
-  }
+function writeShellLimits(limits: string): void {
+  const current = existsSync(shellPath) ? readFileSync(shellPath, "utf8") : "";
+
+  const own = current.replace(
+    /# >>> zoonk machine guard >>>[\s\S]*?# <<< zoonk machine guard <<<\n/u,
+    "",
+  );
+
+  const separator = own === "" || own.endsWith("\n") || limits === "" ? "" : "\n";
+  writeFileSync(shellPath, own + separator + limits);
 }
 
 function stop(): void {
@@ -61,14 +68,13 @@ function stop(): void {
 }
 
 function install(): void {
-  mkdirSync(directory, { recursive: true });
+  mkdirSync(path.join(directory, "notices"), { recursive: true });
   mkdirSync(path.dirname(agentPath), { recursive: true });
   run("swiftc", ["-O", path.join(import.meta.dirname, "machine-guard.swift"), "-o", binary]);
   stop();
   writeFileSync(agentPath, agent);
   run("launchctl", ["bootstrap", domain, agentPath]);
-  removeShellLimits();
-  writeFileSync(shellPath, SHELL_LIMITS, { flag: "a" });
+  writeShellLimits(SHELL_LIMITS);
   process.stdout.write("The machine guard is running, and starts again with the Mac.\n");
 }
 
@@ -76,7 +82,7 @@ function uninstall(): void {
   stop();
   rmSync(agentPath, { force: true });
   rmSync(directory, { force: true, recursive: true });
-  removeShellLimits();
+  writeShellLimits("");
   process.stdout.write("The machine guard is gone, and shells have no limits again.\n");
 }
 

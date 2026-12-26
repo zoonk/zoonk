@@ -8,12 +8,14 @@ let windowSeconds: UInt64 = 600
 struct Limits {
   var memory = ProcessInfo.processInfo.physicalMemory / 3 * 2
   var processes = 1000
-  var written = 50 * gigabyte
+  var written = 100 * gigabyte
 }
 
 struct Options {
   var limits = Limits()
   var logPath = NSHomeDirectory() + "/.cache/zoonk/machine-guard.log"
+  /// A hook gives the agent with this process ID what its command's own output couldn't.
+  let noticeFolder = NSHomeDirectory() + "/.cache/zoonk/machine-guard/notices"
   /// Tests watch only the commands this process starts, so their low limits reach nobody else's.
   var testParent: pid_t?
   var volume = NSHomeDirectory()
@@ -45,6 +47,7 @@ struct Key: Hashable {
 struct Program {
   let coalition: UInt64
   let footprint: UInt64
+  let group: pid_t
   let isAgent: Bool
   let key: Key
   let name: String
@@ -103,6 +106,7 @@ func readProgram(_ pid: pid_t, options: Options) -> Program? {
   return Program(
     coalition: coalition(of: pid),
     footprint: usage.ri_phys_footprint,
+    group: pid_t(info.pbi_pgid),
     isAgent: isAgent,
     key: Key(pid: pid, startedAt: info.pbi_start_tvsec * 1_000_000 + info.pbi_start_tvusec),
     name: name,
@@ -193,6 +197,7 @@ struct Moment {
 }
 
 struct Command {
+  var agent: pid_t?
   var footprint: UInt64 = 0
   var programs: [Program] = []
 }
@@ -210,7 +215,7 @@ final class Guard {
   func check() {
     let programs = readPrograms(options: options)
     let commands = groupByCommand(programs)
-    countWrites(commands)
+    countWrites(programs)
 
     for (key, command) in commands {
       if stopping.contains(key) {
@@ -243,8 +248,10 @@ final class Guard {
 
       let isApp = firstStarts[program.coalition] == program.key.startedAt
       guard agentCoalitions.contains(program.coalition), !isApp else { return nil }
-      return options.testParent == nil || folder(of: program.key.pid).hasPrefix(options.volume)
-        ? program.key : nil
+      let isWatched =
+        options.testParent == nil || folder(of: program.key.pid).hasPrefix(options.volume)
+      // The harnesses start each command in a process group of its own.
+      return isWatched ? Key(pid: program.group, startedAt: 0) : nil
     }
 
     commandOf = programs.values.reduce(into: [:]) { $0[$1.key] = command(of: $1) }
@@ -253,20 +260,20 @@ final class Guard {
       guard let key = commandOf[program.key] else { return }
       commands[key, default: Command()].programs.append(program)
       commands[key]!.footprint += program.footprint
+
+      if let parent = programs[program.parent], parent.isAgent {
+        commands[key]!.agent = parent.key.pid
+      }
     }
   }
 
-  private func countWrites(_ commands: [Key: Command]) {
-    var now: [Key: UInt64] = [:]
-
-    for (key, command) in commands {
-      for program in command.programs {
-        now[program.key] = program.written
-        written[key, default: 0] += program.written - min(seen[program.key] ?? 0, program.written)
-      }
+  private func countWrites(_ programs: [pid_t: Program]) {
+    for program in programs.values {
+      guard let key = commandOf[program.key] else { continue }
+      written[key, default: 0] += program.written - min(seen[program.key] ?? 0, program.written)
     }
 
-    seen = now
+    seen = programs.values.reduce(into: [:]) { $0[$1.key] = $1.written }
   }
 
   private func problem(_ key: Key, _ command: Command) -> String? {
@@ -284,14 +291,14 @@ final class Guard {
 
     let free = freeBytes(options.volume)
 
-    // Others' work also moves the free space, so both have to agree: this command wrote that much,
-    // and the disk lost most of it. A database that rewrites its files only does the first.
+    // A command that rewrites its own files writes a lot and fills nothing, so the disk also has to
+    // have lost it.
     guard let start = history.first else { return nil }
-    let wrote = (written[key] ?? 0) - (start.written[key] ?? 0)
     let lost = start.free - min(free, start.free)
+    let wrote = (written[key] ?? 0) - (start.written[key] ?? 0)
 
     // With little room left, less is already too much.
-    guard wrote > min(limits.written, start.free / 4), lost > wrote / 2 else { return nil }
+    guard wrote > min(limits.written, free / 4), lost > wrote / 2 else { return nil }
 
     let pids = command.programs.map(\.key.pid)
 
@@ -310,17 +317,19 @@ final class Guard {
     let names = Set(command.programs.map(\.name)).sorted().prefix(5).joined(separator: ", ")
     let message = "The machine guard stopped this command (\(names)): \(reason)\n"
 
-    // The command's own shell first: its output is what the agent reads.
+    // The command's own shell first: its error output is what the agent reads.
     let programs = command.programs.sorted { $0.key.startedAt < $1.key.startedAt }
-
-    let output = programs.lazy
-      .flatMap { program in [2, 1].compactMap { openFile($0, of: program.key.pid) } }
-      .first
+    let output = programs.lazy.compactMap { openFile(STDERR_FILENO, of: $0.key.pid) }.first
 
     signal(command, SIGTERM)
     stopping.insert(key)
 
-    if let output { append("\n\(message)", to: output.path) }
+    if let output {
+      append("\n\(message)", to: output.path)
+    } else if let agent = command.agent {
+      append(message, to: "\(options.noticeFolder)/\(agent)", creating: true)
+    }
+
     let time = ISO8601DateFormatter().string(from: Date())
     append("\(time) \(key.pid) \(message)", to: options.logPath, creating: true)
     if options.testParent == nil { notifyOwner("\(names): \(reason)") }
@@ -348,7 +357,7 @@ while true {
 
   // A program's writes are gone from the counters once it exits, so while the disk fills fast, look
   // often enough to see the ones a loop starts and ends within a moment.
-  let isFillingFast = before > free + gigabyte / 10
+  let isFillingFast = before > free + free / 7000
 
   for _ in 0..<(isFillingFast ? 50 : 1) {
     autoreleasepool { machineGuard.check() }
