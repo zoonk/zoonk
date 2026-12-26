@@ -83,6 +83,7 @@ export const HISTORY_KINDS = [
   "saveSituationPage",
   "sayAway",
   "sayStillRight",
+  "sendInvitations",
   "sendNotice",
   "setAiLimit",
   "setCourseMark",

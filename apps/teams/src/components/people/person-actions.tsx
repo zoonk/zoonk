@@ -1,14 +1,9 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { useLeavesAt } from "@/components/hears/use-leaves-at";
 import { MoreMenu } from "@/components/more-menu";
 import { useChange } from "@/components/use-change";
-import {
-  changeLastDayAction,
-  inviteAgainAction,
-  takeOutAction,
-} from "@/lib/actions/company-actions";
+import { changeLastDayAction, takeOutAction } from "@/lib/actions/company-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -31,12 +26,15 @@ import { RenamePerson } from "./rename-person";
 import { SameAsSheet } from "./same-as-sheet";
 import { type Team, TeamsSheet } from "./teams-sheet";
 import { useBringBack } from "./use-bring-back";
+import { useInvite } from "./use-invite";
 
 type Person = {
+  canInvite: boolean;
   groups: readonly Team[];
   hasCome: boolean;
-  hasEmail: boolean;
   id: string;
+  /** One that waits has its own press on the page. */
+  invitation: { isSent: boolean } | null;
   isAway: boolean;
   lastDay: string | null;
   name: string;
@@ -139,45 +137,29 @@ export function PersonActions({
   const [isMoving, setIsMoving] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [isRenaming, setIsRenaming] = useState(false);
-  const toLeavesAt = useLeavesAt();
+  const { invite, pending: inviting } = useInvite(company, person.id);
   const away = useAway({ company, person });
 
   return (
     <>
       <MoreMenu
-        busy={pending || away.pending}
+        busy={pending || inviting || away.pending}
         label={t({
           description: "Names a menu about one person of a company.",
           message: "More about {name}",
           values: { name: person.name },
         })}
       >
-        {!person.hasCome && person.hasEmail && (
-          <DropdownMenuItem
-            onClick={() =>
-              change(() => inviteAgainAction(company, person.id), {
-                onReady: ({ leavesAt }) =>
-                  showSuccessToast(
-                    leavesAt
-                      ? t({
-                          description:
-                            "Somebody was invited again, outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
-                          message: "The new invitation leaves {when}",
-                          values: { when: toLeavesAt(leavesAt) },
-                        })
-                      : t("They get a new invitation"),
-                  ),
-                refusals: {
-                  alreadyIn: t({
-                    description: "Somebody was invited again who already joined the company.",
-                    message: "They’re already in.",
-                  }),
-                },
-              })
-            }
-          >
+        {person.canInvite && person.invitation?.isSent !== false && (
+          <DropdownMenuItem onClick={invite}>
             <MailIcon aria-hidden="true" />
-            {t("Invite again")}
+            {person.invitation
+              ? t("Invite again")
+              : t({
+                  description:
+                    "In a menu about somebody new, whose invitation didn't leave yet: it leaves at once.",
+                  message: "Invite now",
+                })}
           </DropdownMenuItem>
         )}
         {person.lastDay && (

@@ -53,8 +53,17 @@ export const FIRST_DAY_CAME = "firstDay";
 
 export function getMessageMoment(
   person: Clock,
-  { about, after, kind }: { about?: string; after: Date; kind: string },
+  {
+    about,
+    after,
+    atAnyHour = false,
+    kind,
+  }: { about?: string; after: Date; atAnyHour?: boolean; kind: string },
 ): Date | null {
+  if (atAnyHour) {
+    return after;
+  }
+
   const { hours, timeZone } = readClock(person);
   const isAwaited = AT_ANY_HOUR.has(kind) && about !== FIRST_DAY_CAME;
   const moment = isAwaited ? after : getWorkingMoment({ after, hours, timeZone });
@@ -79,6 +88,8 @@ export function getMessageMoment(
 type Owed = {
   /** Such as a work's id. The same thing is written about once a day. */
   about: string;
+  /** Somebody pressed for it to leave now. */
+  atAnyHour?: boolean;
   kind: TeamsMessageKind;
   notBefore?: Date;
   words?: string;
@@ -93,6 +104,7 @@ export async function oweMessages(
   tx: TransactionClient,
   {
     about,
+    atAnyHour = false,
     kind,
     notBefore = new Date(),
     personIds,
@@ -115,11 +127,14 @@ export async function oweMessages(
   }
 
   const owed = people.map((person) => {
-    const moment = getMessageMoment(person, { about, after: notBefore, kind }) ?? notBefore;
+    const moment =
+      getMessageMoment(person, { about, after: notBefore, atAnyHour, kind }) ?? notBefore;
+
     const { timeZone } = readClock(person);
 
     return {
       about,
+      atAnyHour,
       day: getDateInTimeZone({ date: moment, timeZone }),
       kind,
       notBefore: moment,

@@ -176,6 +176,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ groupId }) => ({ groupId: groupId("Warehouse") }),
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
+  seeHeldInvitations: { can: RUN, input: () => ({}) },
   seeHome: { can: RUN, input: () => ({}) },
   seeLogoFolder: { can: RUN, input: () => ({}) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
@@ -203,6 +204,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ lifting }) => ({ id: lifting.trainingId, kind: "training" }),
     input: ({ refunds }) => ({ id: refunds.trainingId, kind: "training" }),
   },
+  sendInvitations: { can: RUN, input: () => ({}) },
   sendNotice: { can: RUN, input: () => ({}) },
   sendToChat: {
     can: RUN,

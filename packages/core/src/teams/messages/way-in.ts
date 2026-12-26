@@ -7,20 +7,28 @@ import { digestToken, newToken } from "../joining/tokens";
 
 const INVITE_DAYS = 14;
 
+/** What the first one is about, which nobody pressed for by name. */
+export const FIRST_INVITATION = "start";
+
 /**
  * A key that opens the company with one press, for their email alone. It ends the one before. Null for whoever was
  * taken out, logged in or put right since `person` was read.
  */
 export async function makeWayIn(
   db: SystemDb,
-  { now, person }: { now: Date; person: Pick<TeamsPerson, "email" | "id"> },
+  {
+    messageId,
+    now,
+    person,
+  }: { messageId: string; now: Date; person: Pick<TeamsPerson, "email" | "id"> },
 ): Promise<string | null> {
   const token = newToken();
+  const inviteDigest = digestToken(token);
 
   const { rowCount } = await db
     .update(tables.teamsPeople)
     .set({
-      inviteDigest: digestToken(token),
+      inviteDigest,
       inviteEndsAt: new Date(now.getTime() + INVITE_DAYS * MS_PER_DAY),
       inviteUsedAt: null,
     })
@@ -34,7 +42,40 @@ export async function makeWayIn(
       }),
     );
 
-  return rowCount ? `/i/${token}` : null;
+  if (!rowCount) {
+    return null;
+  }
+
+  await db
+    .update(tables.teamsMessages)
+    .set({ inviteDigest })
+    .where(matching.teamsMessages({ id: messageId }));
+
+  return `/i/${token}`;
+}
+
+/**
+ * Two invitations in one minute would end the first as it's opened, so one goes when another left since it was owed, or
+ * leaves now in its place.
+ */
+export async function findNewerInvitation(
+  db: SystemDb,
+  { message, now }: { message: TeamsMessage; now: Date },
+): Promise<boolean> {
+  const newer = await db.query.teamsMessages.findFirst({
+    columns: { id: true },
+    where: {
+      OR: [
+        { sentAt: { gte: message.createdAt } },
+        { createdAt: { gt: message.createdAt }, notBefore: { lte: now }, sentAt: { isNull: true } },
+      ],
+      id: { ne: message.id },
+      kind: "invite",
+      personId: message.personId,
+    },
+  });
+
+  return newer !== undefined;
 }
 
 export type Turn =

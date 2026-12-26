@@ -9,6 +9,7 @@ import { toWallClock } from "../messages/who-hears";
 import { findStillHere, findToChange } from "../people/_utils/find-to-change";
 import { hasOtherOwner } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
+import { hasInvitedToday } from "../people/invite-again";
 
 /**
  * They go on until then, with a page of what goes with them. The company's morning ends their stay once it
@@ -60,6 +61,7 @@ export const seePlace = defineTeamsRead({
   name: "seePlace",
   needs: "runs",
   output: z.object({
+    canInvite: z.boolean(),
     hasCome: z.boolean(),
     hasEmail: z.boolean(),
     /** Null for whoever came in, or has no invitation on its way or sent. */
@@ -69,21 +71,23 @@ export const seePlace = defineTeamsRead({
     role: z.enum(["leads", "learns", "writes", "runs", "owns"]),
   }),
   reach: "people",
-  run: async ({ db, now }, { personId }) => {
-    const [person, { timeZone }, leading] = await Promise.all([
+  run: async ({ actor, db, now }, { personId }) => {
+    const [person, { timeZone }, leading, invitedToday] = await Promise.all([
       findStillHere(db, personId),
       readToday(db, now),
       db.$count(tables.teamsGroupPeople, matching.teamsGroupPeople({ leads: true, personId })),
+      hasInvitedToday(db, { byId: actor.personId, now, personId }),
     ]);
 
     const invited = person.userId
       ? null
       : await db.query.teamsMessages.findFirst({
-          orderBy: (row) => [desc(row.notBefore), desc(row.id)],
+          orderBy: (row) => [desc(row.createdAt), desc(row.id)],
           where: { kind: "invite", personId },
         });
 
     return {
+      canInvite: person.userId === null && person.email !== null && !invitedToday,
       hasCome: person.userId !== null,
       hasEmail: person.email !== null,
       invitation: invited

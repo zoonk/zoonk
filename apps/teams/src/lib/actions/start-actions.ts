@@ -5,7 +5,7 @@ import { type NewCompany, openCompany } from "@zoonk/core/teams/company/open-com
 import { readCompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { joinByDomain, joinWithLink } from "@zoonk/core/teams/joining/ask-to-join";
 import { enterListed } from "@zoonk/core/teams/joining/enter-listed";
-import { acceptInvitation } from "@zoonk/core/teams/joining/invitation";
+import { acceptInvitation, sendNewInvitation } from "@zoonk/core/teams/joining/invitation";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 
@@ -78,4 +78,8 @@ export async function acceptInvitationAction(
   return typeof token === "string" && typeof locale === "string" && isValidLocale(locale)
     ? showJoined(acceptInvitation(token, locale))
     : { status: "ended" as const };
+}
+
+export async function sendNewInvitationAction(token: Unchecked<string>): Promise<boolean> {
+  return typeof token === "string" && sendNewInvitation(token);
 }

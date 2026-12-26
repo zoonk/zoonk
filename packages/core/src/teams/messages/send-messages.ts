@@ -19,7 +19,7 @@ import { type SystemDb, everyCompanyDb, systemDb } from "../access/system-db";
 import { findReach, findTeamsActor, holdsNeed } from "../access/teams-actor";
 import { MESSAGE_READERS, type TeamsMessageFacts, type TeamsMessageKind } from "./message-facts";
 import { CLOCK, getMessageMoment } from "./owe-message";
-import { type Turn, findTurnBeforeIn, makeWayIn } from "./way-in";
+import { type Turn, findNewerInvitation, findTurnBeforeIn, makeWayIn } from "./way-in";
 
 const MOST_AT_ONCE = 5000;
 const RETRY_MINUTES = 15;
@@ -151,10 +151,15 @@ async function findTurn(
     person: Parameters<typeof getMessageMoment>[0] & TeamsPerson;
   },
 ): Promise<Turn> {
-  const moment = getMessageMoment(person, { about: message.about, after: now, kind });
+  const { about, atAnyHour } = message;
+  const moment = getMessageMoment(person, { about, after: now, atAnyHour, kind });
 
   if (!moment || moment > now) {
     return { notBefore: moment ?? new Date(now.getTime() + MS_PER_DAY), status: "wait" };
+  }
+
+  if (kind === "invite" && (await findNewerInvitation(client, { message, now }))) {
+    return { status: "drop" };
   }
 
   return kind === "invite" || MESSAGE_READERS[kind].to !== "themselves"
@@ -219,7 +224,8 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
         .then(foundRow),
     ]);
 
-    const wayIn = facts && !person.userId ? await makeWayIn(client, { now, person }) : null;
+    const wayIn =
+      facts && !person.userId ? await makeWayIn(client, { messageId: id, now, person }) : null;
 
     if (!facts || (!person.userId && !wayIn)) {
       await client.delete(tables.teamsMessages).where(eq(tables.teamsMessages.id, id));

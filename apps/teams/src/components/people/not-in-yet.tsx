@@ -4,7 +4,6 @@ import { useLeavesAt } from "@/components/hears/use-leaves-at";
 import { getCompanyPath } from "@/lib/company-paths";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
@@ -14,24 +13,32 @@ import {
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { LinkIcon, MailIcon } from "lucide-react";
+import { LinkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { InvitationRow } from "./invitation-row";
+import { useInvite } from "./use-invite";
 
 /** On the page of somebody the company listed who never came: how they get in. */
 export function NotInYet({
+  canInvite,
   company,
   hasEmail,
+  id,
   invitation,
   name,
 }: {
+  /** Not by the same person twice in one day. */
+  canInvite: boolean;
   company: string;
   hasEmail: boolean;
+  id: string;
   invitation: { isSent: boolean; on: Date } | null;
   name: string;
 }) {
   const t = useExtracted();
   const toLeavesAt = useLeavesAt();
   const formatDate = useFormatIsoDate();
+  const { invite, pending } = useInvite(company, id);
 
   if (!hasEmail) {
     return (
@@ -61,30 +68,29 @@ export function NotInYet({
     );
   }
 
-  return invitation ? (
-    <ListGroup variant="panel">
-      <ListRow className="items-center">
-        <ListRowIcon>
-          <MailIcon aria-hidden="true" />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>
-            {invitation.isSent
-              ? t({
-                  description:
-                    "On the page of somebody who never logged in. {day} is a date, such as January 5.",
-                  message: "Invited on {day}",
-                  values: { day: formatDate(toIsoDay(invitation.on), "sentence") },
-                })
-              : t({
-                  description:
-                    "On the page of somebody new. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
-                  message: "Their invitation leaves {when}",
-                  values: { when: toLeavesAt(invitation.on) },
-                })}
-          </ListRowTitle>
-        </ListRowContent>
-      </ListRow>
-    </ListGroup>
-  ) : null;
+  if (!invitation) {
+    return null;
+  }
+
+  return invitation.isSent ? (
+    <InvitationRow
+      title={t({
+        description:
+          "On the page of somebody who never logged in. {day} is a date, such as January 5.",
+        message: "Invited on {day}",
+        values: { day: formatDate(toIsoDay(invitation.on), "sentence") },
+      })}
+    />
+  ) : (
+    <InvitationRow
+      busy={pending}
+      onSend={canInvite ? invite : undefined}
+      title={t({
+        description:
+          "On the page of somebody new. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
+        message: "Their invitation leaves {when}",
+        values: { when: toLeavesAt(invitation.on) },
+      })}
+    />
+  );
 }

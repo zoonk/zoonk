@@ -27,6 +27,7 @@ type Kind =
   | "renameGroup"
   | "renamePerson"
   | "sayAway"
+  | "sendInvitations"
   | "stopJoinLink"
   | "stopPath"
   | "takeOutPerson"
@@ -248,6 +249,13 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       after.from
         ? t("said {name} is away", { name: about ?? "" })
         : t("said {name} is back", { name: about ?? "" }),
+    sendInvitations: ({ after }) =>
+      t({
+        description:
+          "A line of a company's history, in the past: somebody had the invitations that waited for work hours leave at once.",
+        message: "sent {count, plural, one {# invitation} other {# invitations}} right away",
+        values: { count: Number(toText(after.count)) },
+      }),
     stopJoinLink: () => t("stopped a link"),
     stopPath: ({ before }) => t("stopped giving {title}", { title: toText(before.title) }),
     takeOutPerson: ({ about, after }) =>

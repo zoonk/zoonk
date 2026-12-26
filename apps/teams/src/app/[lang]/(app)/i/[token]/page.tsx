@@ -1,5 +1,6 @@
 import { InvitationScreen } from "@/components/join/invitation-screen";
-import { LinkEnded } from "@/components/join/link-ended";
+import { AlreadyIn, LinkEnded } from "@/components/join/link-ended";
+import { OldInvitation } from "@/components/join/old-invitation";
 import { StepPage } from "@/components/steps/step-page";
 import {
   MY_COMPANY_PATH,
@@ -42,6 +43,14 @@ async function Invitation({ params, searchParams }: Props) {
 
   if (invitation.status === "waits") {
     return redirect({ href: getWaitingPath(invitation.companyId), locale });
+  }
+
+  if (invitation.status === "old") {
+    return invitation.isIn ? (
+      <AlreadyIn loginHref={getLoginPath({ locale, next: MY_COMPANY_PATH })} />
+    ) : (
+      <OldInvitation isNewer={invitation.isNewer} token={token} />
+    );
   }
 
   if (invitation.status === "ended") {

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { cookies } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
@@ -9,13 +9,17 @@ import { actWhileDeciding } from "../_test-utils/act-while";
 import { get } from "../_test-utils/ask-teams";
 import { failCard } from "../_test-utils/fail-card";
 import { startPaying } from "../_test-utils/paying-team";
+import { signedInAs } from "../_test-utils/sign-in";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
-import { digestToken } from "../joining/tokens";
+import { readInvitation, sendNewInvitation } from "../joining/invitation";
+import { NO_INVITATION, digestToken } from "../joining/tokens";
 import { pickLanguage } from "../people/pick-language";
+import { seeHeldInvitations, sendInvitations } from "../people/send-invitations";
 import { changeWorkingHours } from "./change-working-hours";
 import { FIRST_DAY_CAME, oweMessage, oweMessages } from "./owe-message";
 import { toNudgeAbout } from "./read-work-messages";
 import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
+import { FIRST_INVITATION } from "./way-in";
 
 const WORKING = new Date("2026-06-03T14:00:00Z");
 const NIGHT = new Date("2026-06-04T03:00:00Z");
@@ -24,6 +28,9 @@ const MORNING = new Date("2026-06-04T13:00:00Z");
 async function readMessages(world: Awaited<ReturnType<typeof makeTeamsWorld>>) {
   return world.db.query.teamsMessages.findMany({ orderBy: { notBefore: "asc" } });
 }
+
+const openLink = (token = "") => signedInAs(null, () => readInvitation(token));
+const askForAnother = (token = "") => signedInAs(null, () => sendNewInvitation(token));
 
 describe("messages of a company", () => {
   it("leaves at once, at any hour, when somebody waits on it, and never before work on a first day", async () => {
@@ -268,6 +275,104 @@ describe("messages of a company", () => {
       inviteDigest: digestToken(token),
       inviteEndsAt: new Date("2026-06-17T14:00:00Z"),
       inviteUsedAt: null,
+    });
+  });
+
+  it("leaves one invitation of two in a minute, and trades the link it ended for one that works", async () => {
+    const world = await makeTeamsWorld();
+    const { marcus, maya } = world.people;
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ userId: null })
+      .where(eq(tables.teamsPeople.id, marcus.id));
+
+    const leave = async (now: Date) => {
+      const due = await world.db.query.teamsMessages.findMany({
+        where: { kind: "invite", sentAt: { isNull: true } },
+      });
+
+      const taken = await Promise.all(due.map(({ id }) => takeMessage({ id, now })));
+      return taken.flatMap((message) => message?.wayIn?.slice("/i/".length) ?? []);
+    };
+
+    const owe = (about: string) =>
+      db.transaction((tx) =>
+        oweMessage(tx, { about, atAnyHour: true, kind: "invite", personId: marcus.id }),
+      );
+
+    await owe(FIRST_INVITATION);
+    await owe(maya.id);
+    const [first, ...others] = await leave(new Date());
+
+    expect(others).toStrictEqual([]);
+
+    await expect(openLink(first)).resolves.toMatchObject({ status: "ready" });
+
+    // Asked for twice, it leaves once.
+    await expect(Promise.all([askForAnother(first), askForAnother(first)])).resolves.toStrictEqual([
+      true,
+      true,
+    ]);
+
+    const [second, ...more] = await leave(new Date());
+
+    expect(more).toStrictEqual([]);
+
+    await expect(openLink(second)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(openLink(first)).resolves.toStrictEqual({
+      isIn: false,
+      isNewer: true,
+      status: "old",
+    });
+
+    // At an email put right since, whoever holds the old one gets nothing.
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ ...NO_INVITATION, email: "marcus.right@finch.example" })
+      .where(eq(tables.teamsPeople.id, marcus.id));
+
+    await expect(openLink(first)).resolves.toStrictEqual({ status: "ended" });
+    await expect(askForAnother(first)).resolves.toBe(false);
+  });
+
+  it("lets go of the invitations that wait for work hours when somebody presses", async () => {
+    const world = await makeTeamsWorld();
+    const { marcus, nina } = world.people;
+
+    await world.db
+      .update(tables.teamsPeople)
+      .set({ userId: null })
+      .where(matching.teamsPeople({ id: { in: [marcus.id, nina.id] } }));
+
+    const inTwoDays = new Date(Date.now() + 2 * MS_PER_DAY).getUTCDay() || DAYS_PER_WEEK;
+
+    await get(world, {
+      capability: changeWorkingHours,
+      sent: { groupId: null, hours: { days: [inTwoDays], from: "09:00", to: "17:00" } },
+    });
+
+    // One is owed already, and the other was added a moment ago.
+    await db.transaction((tx) =>
+      oweMessage(tx, { about: FIRST_INVITATION, kind: "invite", personId: marcus.id }),
+    );
+
+    await expect(get(world, { capability: seeHeldInvitations, sent: {} })).resolves.toMatchObject({
+      count: 2,
+      leavesAt: expect.any(Date),
+    });
+
+    await get(world, { capability: sendInvitations, sent: {} });
+
+    const messages = await readMessages(world);
+    const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: new Date() })));
+
+    expect(taken.map((message) => message?.kind)).toStrictEqual(["invite", "invite"]);
+
+    await expect(get(world, { capability: seeHeldInvitations, sent: {} })).resolves.toStrictEqual({
+      count: 0,
+      leavesAt: null,
     });
   });
 

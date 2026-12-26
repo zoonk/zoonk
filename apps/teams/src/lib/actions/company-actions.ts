@@ -24,6 +24,7 @@ import {
   joinPeople,
   tellPeopleApart,
 } from "@zoonk/core/teams/people/same-people";
+import { sendInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
@@ -154,6 +155,10 @@ export async function findGroupPeopleAction(
       .filter(({ groups }) => !groups.some(({ id }) => id === groupId))
       .map(({ id, name }) => ({ id, isIn: false, name })),
   ];
+}
+
+export async function sendInvitationsAction(company: Unchecked<string>) {
+  return changeFor(sendInvitations, company, {});
 }
 
 export async function inviteAgainAction(company: Unchecked<string>, personId: Unchecked<string>) {
