@@ -95,8 +95,8 @@ export function LeftOut({
           <LeftOutRow names={unread}>
             {t({
               description:
-                "Under the names of columns of a spreadsheet of past training that held no dates, such as “Notes”.",
-              message: "Columns with no dates",
+                "Under the names of columns and sheets of a spreadsheet of past training that held no dates, such as “Notes”.",
+              message: "Columns and sheets with no dates",
             })}
           </LeftOutRow>
         </ListGroup>

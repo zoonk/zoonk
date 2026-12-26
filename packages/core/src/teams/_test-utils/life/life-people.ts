@@ -25,6 +25,8 @@ export type Place = {
   role: Role;
   roleSince: string | null;
   stays: ModelStay[];
+  /** When two entries of theirs became this one, by the model's count. */
+  oneAt: number;
   /** By the count of all that happened, the last time somebody took them out or brought them back by hand. */
   touchedAt: number;
   /** The entries of theirs that became this one. */
@@ -66,6 +68,7 @@ export const newPlace = (name: string, attrs: Partial<Place> = {}): Place => ({
   list: null,
   name,
   number: null,
+  oneAt: 0,
   past: [],
   role: "learns",
   roleSince: null,

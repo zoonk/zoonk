@@ -14,7 +14,7 @@ import { findLawCard } from "../../requirements/requirements";
 import { everyCompanyDb, systemDb } from "../access/system-db";
 import { getCompanyDay } from "../required/_utils/today";
 import { companyPartSchema } from "../required/company-part";
-import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { toPlace, toReader } from "../required/law-reader";
 
 type Company = { color: string | null; logo: string | null; name: string };
 
@@ -71,7 +71,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
   const client = systemDb(db, organizationId);
 
   const [company, organization, text, correction] = await Promise.all([
-    readPlacedCompany(client),
+    client.query.teamsCompanies.findFirst().then(foundRow),
     db.query.organizations
       .findFirst({ columns: { logo: true, name: true }, where: { id: organizationId } })
       .then(foundRow),
@@ -85,7 +85,7 @@ export async function readCertificate(typed: string): Promise<Certificate | null
   ]);
 
   const card: LawCard | null = proof.cardId ? findLawCard(proof.cardId) : null;
-  const facts = toRequirementFacts(company);
+  const reader = card ? toReader(company, { card, training: null }) : { place: toPlace(company) };
   const isGood = !proof.validUntil || proof.validUntil >= getCompanyDay(company, new Date());
 
   return {
@@ -93,9 +93,9 @@ export async function readCertificate(typed: string): Promise<Certificate | null
     code: proof.code,
     company: { color: company.color, ...organization },
     doneOn: toIsoDay(proof.doneOn),
-    fields: getCertificateFields(card, facts),
+    fields: getCertificateFields(card, reader),
     isCurrent: isGood && !correction,
-    isOnPaper: isSignedOnPaper(card, facts),
+    isOnPaper: isSignedOnPaper(card, reader),
     language: proof.language,
     minutes: proof.plannedMinutes,
     name: proof.personName,

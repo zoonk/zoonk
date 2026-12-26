@@ -9,7 +9,8 @@ import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { CircleXIcon, CreditCardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ADDRESS, Row, TeamChildPage, toId } from "./team-frame";
+import { ADDRESS, toId } from "./team-day";
+import { Row, TeamChildPage } from "./team-frame";
 import { useBillCurrency } from "./team-local";
 import { VICTOR } from "./team-people";
 

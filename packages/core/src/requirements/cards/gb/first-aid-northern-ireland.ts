@@ -75,7 +75,6 @@ export const gbFirstAidNorthernIreland: LawWithoutCourse = describeLaw({
       ],
       id: "first-aider",
       lasts: [silent(FIRST_AID_NORTHERN_IRELAND, HSENI_FIRST_AID)],
-      reaches: [{ is: { needsFirstAiders: true } }],
       starts: [silent(FIRST_AID_NORTHERN_IRELAND, HSENI_FIRST_AID)],
       who: { en: "The people you choose as first-aiders" },
     },
@@ -98,6 +97,7 @@ export const gbFirstAidNorthernIreland: LawWithoutCourse = describeLaw({
   ],
   who: {
     from: [regulation("3(2)"), IN_CHARGE],
+    line: [{ words: { en: "Where your look at first aid says you need trained people" } }],
     words: {
       en: "Every employer has to look at what first aid its workplace needs. A small, low-risk one may only need somebody in charge of the kit and of calling for help, who needs no training. We read the regulations as they were first made, and the safety agency’s page of today.",
     },

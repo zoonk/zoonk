@@ -1,19 +1,20 @@
 import "server-only";
 import { type SortedNeed, sortTeamNeed } from "@zoonk/ai/tasks/teams/sort-team-need";
-import { db, sql } from "@zoonk/db";
+import { db, foundRow, sql } from "@zoonk/db";
 import { mapJsonStrings } from "@zoonk/utils/json";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { dropNullCharacters } from "@zoonk/utils/string";
 import { z } from "zod";
 import { countOnceToday } from "../../brands/_utils/daily-count";
-import { listCompanyLaws } from "../../requirements/company-laws";
 import { isTaughtHere } from "../../requirements/course-hours";
+import { isLawIn, readLawName } from "../../requirements/laws-here";
+import { lawCards } from "../../requirements/requirements";
 import { findCompanyId } from "../access/find-company";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { type TeamsActor, getTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
 import { type LawCourse, findLawCourses } from "../library/find-law-courses";
-import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { toPlace, toReader } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
 import { type LibraryChapter, findLibraryChapters } from "./find-library-chapters";
 
@@ -29,7 +30,7 @@ const inputSchema = z.strictObject({
 export type Sorted = {
   chapters: LibraryChapter[];
   language: SupportedLocale | null;
-  law: Pick<LawCourse, "cardId" | "isOrdered" | "title" | "trainingId"> | null;
+  law: Pick<LawCourse, "cardId" | "title" | "trainingId"> | null;
   title: string;
   way: SortedNeed["way"];
 };
@@ -37,23 +38,25 @@ export type Sorted = {
 /** Whoever may not put one on the list only gets what's there, since the page that adds one isn't theirs. */
 async function listLaws(client: SystemDb, { mayAdd }: { mayAdd: boolean }) {
   const [company, written, trainings] = await Promise.all([
-    readPlacedCompany(client),
+    client.query.teamsCompanies.findFirst().then(foundRow),
     findOurTrainings(),
     client.query.teamsTrainings.findMany({
-      columns: { cardId: true, id: true },
+      columns: { cardId: true, id: true, lawPlace: true, lawSchedule: true },
       where: { cardId: { isNotNull: true }, state: { ne: "retired" } },
     }),
   ]);
 
   const [main = DEFAULT_LOCALE] = company.languages;
   const language = isValidLocale(main) ? main : DEFAULT_LOCALE;
-  const facts = toRequirementFacts(company);
+  const place = toPlace(company);
+  const here = lawCards.filter((card) => isLawIn(card, place));
 
-  const eligible = listCompanyLaws(facts).flatMap(({ card, isOrdered, isUnsure }) => {
-    const trainingId = trainings.find(({ cardId }) => cardId === card.id)?.id ?? null;
+  const eligible = here.flatMap((card) => {
+    const training = trainings.find(({ cardId }) => cardId === card.id) ?? null;
+    const isOurs = isTaughtHere(card, toReader(company, { card, training }));
 
-    return isTaughtHere(card, facts) && written.has(card.id) && (mayAdd || trainingId)
-      ? [{ card, isOrdered: isOrdered && !isUnsure, trainingId }]
+    return isOurs && written.has(card.id) && (mayAdd || training)
+      ? [{ card, trainingId: training?.id ?? null }]
       : [];
   });
 
@@ -65,16 +68,13 @@ async function listLaws(client: SystemDb, { mayAdd }: { mayAdd: boolean }) {
         b.card.places.length - a.card.places.length,
     );
 
-    return first
-      ? [
-          {
-            cardId: first.card.id,
-            isOrdered: first.isOrdered,
-            title: first.card.name[language] ?? first.card.name.en,
-            trainingId: first.trainingId,
-          },
-        ]
-      : [];
+    if (!first) {
+      return [];
+    }
+
+    const { card, trainingId } = first;
+    const name = readLawName(card, place);
+    return [{ cardId: card.id, title: name[language] ?? name.en, trainingId }];
   });
 
   return { language, laws };

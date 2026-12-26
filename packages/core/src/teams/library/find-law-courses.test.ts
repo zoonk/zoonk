@@ -5,7 +5,7 @@ import { ask, get } from "../_test-utils/ask-teams";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { seeDayOne } from "../company/day-one";
-import { setUpLaws } from "../required/set-up-laws";
+import { addLaw } from "../required/add-law";
 import { searchCompany } from "../search/search-company";
 import { sortNeed } from "../trainings/sort-need";
 import { searchLibrary } from "./search-library";
@@ -30,10 +30,8 @@ async function makeTapasBar(): Promise<TeamsWorld> {
   return world;
 }
 
-function addFood(world: TeamsWorld): Promise<string | undefined> {
-  return get(world, { capability: setUpLaws, sent: { cardIds: [FOOD] } }).then(
-    ({ trainings }) => trainings[0]?.id,
-  );
+function addFood(world: TeamsWorld): Promise<string> {
+  return get(world, { capability: addLaw, sent: { cardId: FOOD } }).then(({ id }) => id);
 }
 
 const search = async (world: TeamsWorld, as: "maya" | "writer", words = NEED) =>

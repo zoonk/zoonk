@@ -10,10 +10,7 @@ import {
 import { filterSkippedSteps } from "../language/activities/language-activities";
 import { loadSkippedActivities } from "../language/activities/skipped-activities";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
-import {
-  inLearnerScript,
-  inSessionReadingScript,
-} from "../language/reading-script/_utils/learner-script";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
 import { toLearnerScope } from "../learner/_utils/learner-scope";
@@ -220,30 +217,6 @@ async function readPlayedLesson({
 function toOutline(lesson: PlayableLibraryLesson): LessonOutline {
   const { description, id, language, title } = lesson;
   return { description, id, language, title };
-}
-
-/** Returns no screens; null means absent or inaccessible to the viewer. */
-export async function getLibraryLessonOutline({
-  lessonId,
-}: {
-  lessonId: string;
-}): Promise<LessonOutline | null> {
-  "use cache: private";
-
-  if (!isUuid(lessonId)) {
-    return null;
-  }
-
-  const cached = await getLoadedPlayableLesson(lessonId.toLowerCase());
-
-  if (!cached || !(await canViewLibraryRow(cached.access, "lesson"))) {
-    return null;
-  }
-
-  const outline =
-    cached.result.status === "ready" ? toOutline(cached.result.lesson) : cached.result.lesson;
-
-  return inSessionReadingScript(outline, cached.targetLanguage);
 }
 
 async function loadLessonSkippedActivities({

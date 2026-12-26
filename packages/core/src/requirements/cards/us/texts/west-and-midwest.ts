@@ -153,6 +153,9 @@ export const IL_FOOD_ANSWERS: OfficialText = {
       "Those taking other types of trainings who work in restaurants and other non-restaurant facilities, such as nursing homes, licensed day care homes and facilities, hospitals, schools, and long-term care facilities, are also good for three years. Those working in non-restaurants, other than those listed above, are not required to take another food handler training unless they go to work for another employer.",
     "Proof of training":
       "proof of training must be available in the facility upon the request of an inspector. Proof of training can be in the form of a written or electronic list that contains the food handler’s name, training received, and date of training.",
+    "Temporary events": "Temporary events are exempt from the food handler training requirement.",
+    "Who is NOT required to have food handler training?":
+      "any food handler who has a valid Certified Food Protection Manager (CFPM) certification are not required to have training.",
   },
   id: "il-food-faq",
   name: "Illinois Department of Public Health",

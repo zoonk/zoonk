@@ -22,11 +22,8 @@ export function joinEntries(
   // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
   const ownersLast = mine.role === "owns" ? mine.last : null;
 
-  // What a list did to the entry that's gone isn't there to undo.
+  // A list that's still on its way says no more of the entry that's gone.
   for (const list of model.lists) {
-    list.added = list.added.filter((who) => who !== gone.id);
-    list.changed = list.changed.filter(({ who }) => who !== gone.id);
-    list.ended = list.ended.filter(({ who }) => who !== gone.id);
     list.known = list.known.filter(({ who }) => who !== gone.id);
     list.left = list.left.filter((who) => who !== gone.id);
   }
@@ -41,6 +38,7 @@ export function joinEntries(
     list: kept.list ?? gone.list,
     name: invited.name,
     number: kept.number ?? gone.number,
+    oneAt: model.count,
     was: [...kept.was, ...gone.was, gone.id],
   });
 
@@ -52,17 +50,18 @@ export function joinEntries(
     kept.last = ownersLast;
   }
 
+  model.count += 1;
   model.places = model.places.filter((place) => place !== gone);
 
   // Somebody who was in doesn't lose their place to a press of their own.
   const entered = model.enter(kept, { isOwner: wasIn });
   const days = { others: [...kept.stays, ...kept.past], since: model.findFirstDay(), today };
-  kept.past.push(...leaveOut(stays, days), ...leaveOut(gone.past, days));
+  kept.past.push(...withoutDaysOf(stays, days), ...withoutDaysOf(gone.past, days));
   return entered;
 }
 
 /** The days of some stays without those of others, which only count since a day. */
-function leaveOut(
+function withoutDaysOf(
   stays: readonly ModelStay[],
   { others, since, today }: { others: readonly ModelStay[]; since: string; today: string },
 ): ModelStay[] {

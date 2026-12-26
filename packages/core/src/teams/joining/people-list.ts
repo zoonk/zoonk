@@ -1,4 +1,5 @@
 import { foundRow } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -12,9 +13,10 @@ import {
   startedListOutput,
 } from "./_utils/dropped-list";
 import { readListToAdd } from "./_utils/known-people";
-import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
+import { UNDO_DAYS, agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
+import { readWhoStays } from "./_utils/who-stays";
 import { firstRowOf, planList } from "./list/plan-list";
-import { readPeopleSheets } from "./list/read-people-sheets";
+import { readDropped } from "./list/read-people-sheets";
 
 export const startPeopleList = defineTeamsChange({
   input: droppedListInput,
@@ -22,24 +24,28 @@ export const startPeopleList = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db, now }, { fileName, sheets }) => {
-    const [{ country }, teams, { today }] = await Promise.all([
+  run: async ({ db, now }, { fileName, isWhole, sheets }) => {
+    const [{ country }, teams, { today }, known] = await Promise.all([
       db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
       db.query.teamsGroups.findMany({ columns: { name: true } }),
       readToday(db, now),
+      db.query.teamsPeople.findMany({
+        columns: { email: true, id: true, name: true },
+        orderBy: { id: "asc" },
+        where: { importId: { isNotNull: true }, leftOn: { isNull: true } },
+      }),
     ]);
 
-    const listed = readPeopleSheets(sheets, {
-      country,
-      teams: teams.map(({ name }) => name),
-      today,
-    });
+    const rows = readDropped(
+      { isWhole, sheets },
+      { country, known, teams: teams.map(({ name }) => name), today },
+    );
 
-    if (listed.length === 0) {
-      return refuse("nobodyFound");
-    }
+    const lines = rows.listed.length;
 
-    return startList(db, { fileName, kind: "people", lines: listed.length, rows: listed });
+    return lines === 0
+      ? refuse("nobodyFound")
+      : startList(db, { fileName, kind: "people", lines, rows });
   },
   tool: false,
 });
@@ -51,15 +57,15 @@ export const readPeopleList = defineTeamsRead({
   output: planSchema,
   reach: "people",
   run: async ({ actor, db }, { listId }) => {
-    const { list, listed, there } = await readListToAdd(db, { actor, listId });
+    const { dropped, list, there } = await readListToAdd(db, { actor, listId });
 
     const { added, changed, ...plan } = planList({
       ...there,
+      ...dropped,
       isFile: list.fileName !== null,
-      listed,
     });
 
-    const sheetOf = new Map(listed.map(({ row, sheet }) => [row, sheet]));
+    const sheetOf = new Map(dropped.listed.map(({ row, sheet }) => [row, sheet]));
 
     return {
       ...plan,
@@ -99,6 +105,8 @@ export const listPeopleLists = defineTeamsRead({
       fileName: z.string().nullable(),
       id: uuidSchema(),
       state: z.enum(["adding", "added", "undoing"]),
+      /** By name, whoever undoing it leaves as they are. */
+      stays: z.array(z.string()),
       total: z.int().nonnegative(),
       undoUntil: z.date(),
     }),
@@ -107,10 +115,15 @@ export const listPeopleLists = defineTeamsRead({
   run: async ({ db, now }) => {
     const lists = await listRecent(db, { kind: "people", now });
 
-    return lists.flatMap(({ appliedAt, fileName, id, made: saved, rows }) => {
-      const made = madeSchema.safeParse(saved).data;
-      const agreed = agreedSchema.safeParse(rows).data;
+    const read = lists.map(({ made, rows, ...list }) => ({
+      ...list,
+      agreed: agreedSchema.safeParse(rows).data,
+      made: madeSchema.safeParse(made).data,
+    }));
 
+    const whoStays = await readWhoStays(db, addDays(now, -UNDO_DAYS));
+
+    return read.flatMap(({ agreed, appliedAt, fileName, id, made }) => {
       if (!appliedAt || !made || !agreed || made.state === "undone") {
         return [];
       }
@@ -125,6 +138,7 @@ export const listPeopleLists = defineTeamsRead({
           fileName,
           id,
           state: made.state,
+          stays: whoStays({ made, startedAt: appliedAt }).names,
           total: add.length + change.length + leave.length,
           undoUntil: getUndoEnd(appliedAt),
         },

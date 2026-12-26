@@ -1,8 +1,4 @@
-import {
-  type LawGroup,
-  type Requirement,
-  type RequirementCondition,
-} from "../../requirement-contract";
+import { type LawGroup, type Requirement } from "../../requirement-contract";
 import { CA_CCPA_ANSWERS, CFR_16_682 } from "./lesson-texts";
 import { CA_CONSUMER_PRIVACY, CA_PRIVACY_7100 } from "./texts/california-customers";
 import { MA_201_CMR_17 } from "./texts/east";
@@ -12,9 +8,9 @@ import { NY_BUSINESS_899_BB } from "./texts/new-york";
 const ftc = (article: string) => ({ article, text: FTC_PERSONAL_INFORMATION.id });
 const CALIFORNIA_RULE = { article: "7100(a)", text: CA_PRIVACY_7100.id };
 
-const answersInCalifornia: RequirementCondition = {
-  groups: ["request-handlers"],
-  is: { coveredByCcpa: true },
+const UNDER_CALIFORNIA = {
+  en: "Under California’s privacy law",
+  es: "Bajo la ley de privacidad de California",
 };
 
 const shared = {
@@ -23,7 +19,6 @@ const shared = {
   from: [ftc("Employee Training"), { article: "2(b)(ii)(A)(4)", text: NY_BUSINESS_899_BB.id }],
   holds: [{ kind: "notRead" }],
   lasts: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
-  reaches: [],
   starts: [
     {
       from: [ftc("Employee Training")],
@@ -82,9 +77,10 @@ export const usCustomerData: Requirement = {
     },
     {
       by: "lesson",
-      for: answersInCalifornia,
+      for: { groups: ["request-handlers"] },
       from: [CALIFORNIA_RULE],
       id: "california-requests",
+      when: UNDER_CALIFORNIA,
       words: {
         en: "In California, what people can ask you about their data, and how to help them do it",
         es: "En California, lo que la gente puede pedirte sobre sus datos, y cómo ayudarla a hacerlo",
@@ -92,13 +88,13 @@ export const usCustomerData: Requirement = {
     },
     {
       by: "company",
-      for: { is: { coveredByCcpa: true } },
       from: [{ article: "7100(b)", text: CA_PRIVACY_7100.id }],
       id: "training-policy",
       todo: {
         en: "With the data of 10 million Californians, write how you train",
         es: "Con datos de 10 millones de californianos, escribir cómo capacitas",
       },
+      when: UNDER_CALIFORNIA,
       words: {
         en: "A written policy on this training, once you get, sell or share the data of 10 million Californians or more in a year",
         es: "Una política por escrito sobre esta capacitación, si recibes, vendes o compartes datos de 10 millones de californianos o más en un año",
@@ -187,7 +183,6 @@ export const usCustomerData: Requirement = {
   online: [{ kind: "silent", read: [FTC_PERSONAL_INFORMATION.id] }],
   orderedFor: [
     {
-      for: { is: { keepsMassachusettsData: true } },
       from: [
         { article: "17.03(2)(b)(1) and 17.04(8)", text: MA_201_CMR_17.id },
         { article: "17.02, personal information", text: MA_201_CMR_17.id },
@@ -199,7 +194,6 @@ export const usCustomerData: Requirement = {
       },
     },
     {
-      for: { does: ["consumerFinance"] },
       from: [{ article: "314.4(e)(1)", text: FTC_SAFEGUARDS.id }],
       words: {
         en: "Companies that lend, prepare taxes, lease cars or do other financial work for people: security training that’s kept up to date",
@@ -207,7 +201,6 @@ export const usCustomerData: Requirement = {
       },
     },
     {
-      for: answersInCalifornia,
       from: [CALIFORNIA_RULE, { article: "(d)(1)", text: CA_CONSUMER_PRIVACY.id }],
       words: {
         en: "In for-profit companies under California’s privacy law, the CCPA, whoever answers questions about people’s data: all of that law’s rules",
@@ -232,10 +225,27 @@ export const usCustomerData: Requirement = {
     CA_CCPA_ANSWERS,
   ],
   who: {
+    alsoIn: [
+      {
+        places: [{ country: "US", region: "NY" }],
+        words: {
+          en: "New York counts training as part of a reasonable security program for companies that keep its residents’ private data.",
+          es: "Nueva York cuenta la capacitación como parte de un programa de seguridad razonable para las empresas que guardan datos privados de sus residentes.",
+        },
+      },
+    ],
     from: [ftc("Employee Training"), { article: "2(b)(ii)(A)(4)", text: NY_BUSINESS_899_BB.id }],
+    line: [
+      {
+        words: {
+          en: "By law, whoever lends or prepares taxes, and some with data on people in Massachusetts or California",
+          es: "Por ley, quien presta dinero o prepara impuestos, y a veces quien guarda datos de gente de Massachusetts o California",
+        },
+      },
+    ],
     words: {
-      en: "No federal law orders it for every company, and some have to give it. New York counts training as part of a reasonable security program for companies that keep its residents’ private data.",
-      es: "Ninguna ley federal la exige a todas las empresas, y algunas sí tienen que darla. Nueva York cuenta la capacitación como parte de un programa de seguridad razonable para las empresas que guardan datos privados de sus residentes.",
+      en: "No federal law orders it for every company, and some have to give it.",
+      es: "Ninguna ley federal la exige a todas las empresas, y algunas sí tienen que darla.",
     },
   },
 };

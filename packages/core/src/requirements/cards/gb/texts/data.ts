@@ -12,8 +12,6 @@ export const UK_GDPR: OfficialText = {
       "The controller and processor shall take steps to ensure that any natural person acting under the authority of the controller or the processor who has access to personal data does not process them except on instructions from the controller",
     "article 33(1)":
       "the controller shall without undue delay and, where feasible, not later than 72 hours after having become aware of it, notify the personal data breach to … unless the personal data breach is unlikely to result in a risk to the rights and freedoms of natural persons.",
-    "article 33(2)":
-      "The processor shall notify the controller without undue delay after becoming aware of a personal data breach.",
     "article 39(1)":
       "to inform and advise the controller or the processor and the employees who carry out processing of their obligations … including the assignment of responsibilities, awareness-raising and training of staff involved in processing operations",
     "article 5(1)":

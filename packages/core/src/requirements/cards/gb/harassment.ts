@@ -32,7 +32,6 @@ const shared = {
   from: [act("sections 40A, 109 and 124A"), TRAINING, guidance("Where these changes apply")],
   holds: [silent(EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT)],
   lasts: [silent(EQUALITY_ACT)],
-  reaches: [],
   starts: [silent(EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT)],
 } satisfies Partial<LawGroup>;
 

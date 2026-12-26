@@ -1,21 +1,21 @@
 import "server-only";
-import { type TeamsProof, type TransactionClient, tables } from "@zoonk/db";
-import { addDays, addMonths } from "@zoonk/utils/calendar-day";
+import { type TeamsProof, type TransactionClient, foundRow, tables } from "@zoonk/db";
+import { addDays, earliest } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { ROWS_A_WRITE, inTurn } from "../../../_utils/in-turn";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
 import { getClock, getSoonestClock } from "../../../requirements/clocks";
-import { type LawCard } from "../../../requirements/requirement-contract";
-import { findLawCard } from "../../../requirements/requirements";
 import { systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { getCompanyDay, getLastDayReached } from "../../required/_utils/today";
-import { readPlacedCompany, toPersonFacts, toRequirementFacts } from "../../required/law-facts";
+import { findLaw, findLawEnd, toPersonReader, toPlace } from "../../required/law-reader";
 import { dropUnbegun } from "../../work/_utils/drop-unbegun";
+import { isFirstClass } from "../../work/_utils/first-class";
+import { getKeptFor } from "../../work/_utils/kept-for";
 import { lockPeople } from "../../work/_utils/lock-people";
 import { ROUND_AHEAD_DAYS } from "../../work/_utils/plan-works";
-import { getKeepUntil, keepCard } from "../../work/_utils/write-proof";
+import { keepCard } from "../../work/_utils/write-proof";
 import { giveMissing } from "../../work/give-missing";
 
 type OutsideProof = {
@@ -56,7 +56,7 @@ export async function addOutsideProofs(
   const trainingIds = proofs.flatMap(({ trainingId }) => trainingId ?? []);
 
   const [company, people, trainings, works] = await Promise.all([
-    readPlacedCompany(db),
+    db.query.teamsCompanies.findFirst().then(foundRow),
     db.query.teamsPeople.findMany({
       where: { id: { in: [...personIds] } },
       with: { groups: { columns: { leads: true } } },
@@ -69,8 +69,24 @@ export async function addOutsideProofs(
     }),
   ]);
 
+  // What they took before, in an earlier stay too, and what comes with it on the same list.
+  const nowOf = await db.findEarlier(people);
+
+  const before = await db.query.teamsProofs.findMany({
+    columns: { doneOn: true, lawGroup: true, personId: true, trainingId: true },
+    where: {
+      correctedBy: false,
+      personId: { in: [...personIds, ...nowOf.keys()] },
+      trainingId: { in: [...trainingIds] },
+    },
+  });
+
+  const recordsOf = Map.groupBy(
+    [...before, ...proofs.map((proof) => ({ ...proof, lawGroup: null }))],
+    ({ personId }) => nowOf.get(personId) ?? personId,
+  );
+
   const today = getCompanyDay(company, now);
-  const facts = toRequirementFacts(company);
   const personOf = new Map(people.map((person) => [person.id, person]));
 
   const isAhead = ({ doneOn, personId }: OutsideProof) => {
@@ -84,15 +100,24 @@ export async function addOutsideProofs(
 
   const laws = new Map(
     await Promise.all(
-      trainings.map(async ({ cardId, id }) => {
-        const card = cardId ? findLawCard(cardId) : null;
-        return [id, { card, hash: card && (await keepCard(db, card)) }] as const;
+      trainings.map(async (training) => {
+        const law = findLaw(company, training);
+        return [training.id, law && { ...law, hash: await keepCard(db, law.card) }] as const;
       }),
     ),
   );
 
+  type Law = NonNullable<ReturnType<(typeof laws)["get"]>>;
+
   /** By the group somebody said they're in. With none said, by the soonest of them all. */
-  const goodFor = (card: LawCard, person: (typeof people)[number], trainingId: string) => {
+  const findEnd = (
+    law: Law,
+    {
+      doneOn,
+      person,
+      trainingId,
+    }: { doneOn: Date; person: (typeof people)[number]; trainingId: string },
+  ): Date | null => {
     const theirs = works
       .filter((work) => work.personId === person.id && work.trainingId === trainingId)
       .flatMap(({ assignment, lawGroup }) => lawGroup ?? assignment.lawGroup ?? []);
@@ -101,21 +126,28 @@ export async function addOutsideProofs(
 
     const clocks =
       theirs.length > 0
-        ? theirs.map((lawGroup) =>
-            getClock(card, toPersonFacts(company, { card, lawGroup, leads })),
-          )
-        : [getSoonestClock(card, facts)];
+        ? theirs.map((lawGroup) => getClock(law.card, toPersonReader(law, { lawGroup, leads })))
+        : [getSoonestClock(law.card, law.reader)];
 
-    const months = clocks.flatMap((clock) => clock.monthsAtFirst ?? clock.everyMonths ?? []);
-    return months.length > 0 ? Math.min(...months) : null;
+    const isFirst = isFirstClass(
+      { doneOn, lawGroup: null, trainingId },
+      recordsOf.get(person.id) ?? [],
+    );
+
+    const ends = clocks.flatMap((clock) => findLawEnd(clock, { doneOn, isFirst }) ?? []);
+
+    return ends.length > 0 ? earliest(...ends) : null;
   };
 
   const rows = proofs.flatMap(({ personId, trainingId, ...proof }) => {
     const person = personOf.get(personId);
     const law = trainingId ? laws.get(trainingId) : undefined;
     const card = law?.card ?? null;
-    const months = card && person && trainingId ? goodFor(card, person, trainingId) : null;
-    const validUntil = proof.validUntil ?? (months ? addMonths(proof.doneOn, months) : null);
+    const { doneOn } = proof;
+
+    const validUntil =
+      proof.validUntil ??
+      (law && person && trainingId ? findEnd(law, { doneOn, person, trainingId }) : null);
 
     return person
       ? [
@@ -127,7 +159,7 @@ export async function addOutsideProofs(
             confirmedBy,
             importId: proof.importId ?? importId,
             isEndGiven: proof.validUntil !== null,
-            keepUntil: getKeepUntil({ card, doneOn: proof.doneOn, facts, until: validUntil }),
+            keepUntil: getKeptFor({ card, doneOn, place: toPlace(company), validUntil }).until,
             personId,
             personName: person.name,
             personNumber: person.number,

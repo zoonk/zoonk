@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { type Goal, db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import {
   getAllowanceCacheTag,
@@ -12,9 +12,10 @@ import { toIdKey } from "../../library/_utils/shared-rows";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readPathItems } from "../../plans/path/path-items";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
-import { loadGoalMissionPicks } from "../../sessions/missions/goal-missions";
+import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadPathAgenda } from "../../stops/_utils/goal-agenda";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
+import { getLearnerSession } from "../../users/get-session";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
@@ -45,7 +46,7 @@ export async function readStudyZone(userId: string, goalId: string, timeZone?: s
   return getStudyTimeZone({ goal, now, timeZone });
 }
 
-async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
+export async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
   tagGoalDay(userId);
@@ -56,13 +57,17 @@ async function readGoalPathContext(userId: string, goalId: string, timeZone: str
     readSavedPlan(userId, goalId),
   ]);
 
-  if (saved?.status !== "active" || !plan?.items.length) {
+  if (!saved || !plan?.items.length) {
     return null;
   }
 
   const goal = { ...saved, timezone: timeZone };
 
-  const [path, plus] = await Promise.all([readPathItems(userId, goalId), readPlus(userId, goalId)]);
+  const [path, session, plus] = await Promise.all([
+    readPathItems(userId, goalId),
+    getLearnerSession(),
+    readPlus(userId, goalId),
+  ]);
 
   const facts = await loadPathFacts({
     goal,
@@ -72,7 +77,7 @@ async function readGoalPathContext(userId: string, goalId: string, timeZone: str
     timeZone,
   });
 
-  return facts ? { facts, goal, now } : null;
+  return facts ? { facts, goal, isGuest: Boolean(session?.user.isAnonymous), now } : null;
 }
 
 function toAgendaContext(
@@ -83,6 +88,7 @@ function toAgendaContext(
   return {
     ...context,
     client: db,
+    lessonUsage: { isGuest: context.isGuest, read: () => readUsageTotals(userId, null) },
     readBlueprint: () => readGoalBlueprint(context.goal),
     readReviewClaims: async () => {
       const skills = toIdKey(getPlanSkillIds(context.facts));
@@ -142,4 +148,17 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
     readPreparation: () => readPreparationInputs(userId, goalId),
     readUsage: async () => readUsageTotals(userId, toPayerId(await readPlus(userId, goalId))),
   });
+}
+
+export async function readGoalDay({ goal, timeZone }: { goal: Goal | null; timeZone: string }) {
+  if (goal?.status !== "active") {
+    return { missions: [], next: null };
+  }
+
+  const [picks, next] = await Promise.all([
+    readGoalMissionPicks(goal.userId, goal.id, timeZone),
+    readGoalStops(goal.userId, goal.id, timeZone),
+  ]);
+
+  return { missions: next ? toGoalMissions({ goalId: goal.id, next, picks }) : [], next };
 }

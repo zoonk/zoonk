@@ -1,33 +1,28 @@
-import { type Filter, asc } from "@zoonk/db";
+import { type Filter, asc, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type Clock, getClock } from "../../requirements/clocks";
-import { isOrderedFor } from "../../requirements/company-laws";
-import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { listLoose, looseSchema } from "../proof/loose-records";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
 import { getWayHere, wayHereSchema } from "./_utils/way-taught";
 import { listCardChanges } from "./law-changes";
-import { readPlacedCompany, toRequirementFacts } from "./law-facts";
-import { oftenSchema } from "./often";
+import { findLaw } from "./law-reader";
+import { roundSchema } from "./often";
 import { findOurTrainings } from "./our-trainings";
 
 const daySchema = z.iso.date();
 
-const rowSchema = z.object({
+const rowSchema = roundSchema.extend({
   all: z.int().nonnegative(),
   cardId: z.string().nullable(),
   changesOn: daySchema.nullable(),
   done: z.int().nonnegative().describe("People it still counts for today"),
-  everyMonths: z.int().nullable(),
   id: uuidSchema(),
-  isOrdered: z.boolean(),
+  isLaw: z.boolean().describe("A law orders it of somebody, whether or not of this company"),
   isWaiting: z.boolean(),
-  monthsAtFirst: z.int().nullable(),
-  often: oftenSchema,
   taught: wayHereSchema,
   title: z.string(),
 });
@@ -65,16 +60,16 @@ function findNext(counts: readonly Coverage[], today: Date) {
 /** What a law asks comes around as it says, also where the company gave it once. The rest is as the company gave it. */
 function getOften({
   given,
-  isOrdered,
+  isLaw,
   law,
 }: {
   given: readonly { everyMonths: number | null }[];
-  isOrdered: boolean;
+  isLaw: boolean;
   law: Clock | null;
 }): Pick<Clock, "everyMonths" | "monthsAtFirst" | "often"> {
   const everyMonths = given.find((giving) => giving.everyMonths)?.everyMonths ?? null;
 
-  return law && !everyMonths && (isOrdered || given.length === 0)
+  return law && !everyMonths && (isLaw || given.length === 0)
     ? { everyMonths: law.everyMonths, monthsAtFirst: law.monthsAtFirst, often: law.often }
     : { everyMonths, monthsAtFirst: null, often: "says" };
 }
@@ -105,7 +100,7 @@ export const listRequired = defineTeamsRead({
   reach: "people",
   run: async ({ db, now }) => {
     const [company, trainings, ours, loose] = await Promise.all([
-      readPlacedCompany(db),
+      db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findMany({
         orderBy: (row) => [asc(row.createdAt), asc(row.id)],
         where: REQUIRED_TRAININGS,
@@ -122,29 +117,27 @@ export const listRequired = defineTeamsRead({
     ]);
 
     const today = getCompanyDay(company, now);
-    const facts = toRequirementFacts(company);
     const coverage = await readCoverage(db, { today, trainingIds: trainings.map(({ id }) => id) });
 
-    const rows = trainings.map(({ assignments, cardId, id, state, title }) => {
-      const card = cardId ? findLawCard(cardId) : null;
-      const isOrdered = card !== null && isOrderedFor(card, facts);
+    const rows = trainings.map((training) => {
+      const { assignments, cardId, id, state, title } = training;
+      const law = findLaw(company, training);
+      const isLaw = law?.card.basis === "law";
       const { all, done } = coverage(id);
 
       return {
         all,
         cardId,
-        changesOn: (card && listCardChanges(card, { facts, today })[0]?.since) ?? null,
+        changesOn: (law && listCardChanges(law, today)[0]?.since) ?? null,
         done,
-        ...getOften({ given: assignments, isOrdered, law: card && getClock(card, facts) }),
+        ...getOften({ given: assignments, isLaw, law: law && getClock(law.card, law.reader) }),
         id,
-        isOrdered,
-        isWaiting: card !== null && state === "draft",
-        taught: card ? getWayHere(card, { facts, ours }) : ("here" as const),
+        isLaw,
+        isWaiting: law !== null && state === "draft",
+        taught: law ? getWayHere(law.card, { ours, reader: law.reader }) : ("here" as const),
         title,
       };
     });
-
-    const ordered = rows.filter(({ isOrdered }) => isOrdered);
 
     return {
       given: {
@@ -157,7 +150,7 @@ export const listRequired = defineTeamsRead({
         today,
       ),
       today: toIsoDay(today),
-      trainings: [...ordered, ...rows.filter(({ isOrdered }) => !isOrdered)],
+      trainings: rows,
     };
   },
   tool: true,

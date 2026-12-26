@@ -47,7 +47,14 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
     countChallengeWins(userId),
   ]);
 
-  const offers = await loadCollectionOffers({ goal, owned, sponsorId: payerId, tier, userId });
+  const offers = await loadCollectionOffers({
+    goal,
+    owned,
+    sponsorId: payerId ?? null,
+    tier,
+    userId,
+  });
+
   const progress = getGlassesProgress(counts);
   const actionable = new Set(Object.values(BuddyGlasses).filter((key) => offers[key]?.actionable));
 

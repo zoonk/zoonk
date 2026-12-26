@@ -69,6 +69,8 @@ async function joinFacts(
     .set({
       awayFrom: away.awayFrom,
       awayUntil: away.awayUntil,
+      // By now the company is held, and `now` may be from before a list that was started while this waited.
+      becameOneAt: new Date(),
       email: kept.email ?? gone.email,
       firstDay,
       importId: kept.importId ?? gone.importId,
@@ -81,6 +83,7 @@ async function joinFacts(
       number: kept.number ?? gone.number,
       place: kept.place ?? gone.place,
       userId,
+      wasAlso: [...kept.wasAlso, gone.id, ...gone.wasAlso],
       ...(buddy.buddyId !== kept.id && { buddyId: buddy.buddyId, buddyUntil: buddy.buddyUntil }),
     })
     .where(eq(tables.teamsPeople.id, kept.id));

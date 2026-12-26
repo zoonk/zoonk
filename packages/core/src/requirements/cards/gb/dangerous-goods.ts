@@ -2,7 +2,7 @@ import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
-import { DANGEROUS_GOODS, DANGEROUS_GOODS_LEFT_OUT } from "./texts/dangerous-work";
+import { DANGEROUS_GOODS, DANGEROUS_GOODS_FOR_A_JOB } from "./texts/dangerous-work";
 
 const RULE = [{ article: "Moving dangerous goods", text: DANGEROUS_GOODS.id }];
 
@@ -30,7 +30,6 @@ export const gbDangerousGoods: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "senders",
       lasts: [NOT_READ],
-      reaches: [{ does: ["dangerousGoods"] }],
       starts: [NOT_READ],
       who: { en: "Whoever packs, sends or drives them" },
     },
@@ -42,11 +41,12 @@ export const gbDangerousGoods: LawWithoutCourse = describeLaw({
   places: UNITED_KINGDOM,
   proof: { keepFor: [NOT_READ], keeps: [NOT_READ] },
   subject: "dangerousGoods",
-  texts: [DANGEROUS_GOODS, DANGEROUS_GOODS_LEFT_OUT],
+  texts: [DANGEROUS_GOODS, DANGEROUS_GOODS_FOR_A_JOB],
   who: {
-    from: [...RULE, { article: "ADR exemptions", text: DANGEROUS_GOODS_LEFT_OUT.id }],
+    from: [...RULE, { article: "exemptions", text: DANGEROUS_GOODS_FOR_A_JOB.id }],
     words: {
-      en: "Companies that send or carry dangerous goods, such as loose batteries, paint or gas. Taking some along to use on a job usually doesn’t count. The rules differ by road, by sea and by air, and we haven’t read them. Your carrier can say which hold.",
+      en: "Companies that send or carry dangerous goods, such as loose batteries, paint or gas. Small amounts taken along to use on a job have rules of their own. The rules differ by road, by sea and by air, and we haven’t read them. Your carrier can say which hold.",
     },
   },
+  work: ["dangerousGoods"],
 });

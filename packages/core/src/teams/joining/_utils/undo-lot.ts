@@ -13,6 +13,7 @@ import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
 import { removePeople } from "./remove-people";
+import { readWhoStays } from "./who-stays";
 
 type Lot = {
   made: Made;
@@ -154,7 +155,12 @@ async function splitWhoCame(
     .returning();
 
   const rows = back.flatMap(({ id: personId }, index) =>
-    (came[index]?.groups ?? []).map(({ groupId, joinedOn }) => ({ groupId, joinedOn, personId })),
+    (came[index]?.groups ?? []).map(({ groupId, joinedOn, leads }) => ({
+      groupId,
+      joinedOn,
+      leads,
+      personId,
+    })),
   );
 
   if (rows.length > 0) {
@@ -204,6 +210,7 @@ async function restorePeople(
     changed: made.changed.slice(lot.length),
     joined: made.joined.map((member) => toWho(member)),
     left: made.left.map((member) => toWho(member)),
+    promoted: made.promoted.map((member) => toWho(member)),
   };
 }
 
@@ -221,7 +228,7 @@ async function restoreTeams(
     made.joined.filter((member) => isBack(member)),
   );
 
-  // One that became another of the same person's since is gone, and nobody goes back to its teams.
+  // Whoever never came in may be gone since, with another list that brought them.
   const there = await db.query.teamsPeople.findMany({
     columns: { id: true },
     where: { id: { in: [...personIds] } },
@@ -248,9 +255,12 @@ async function restoreTeams(
 
 export async function undoLot(
   tx: TransactionClient,
-  { size, ...given }: Lot & { size: number },
+  { made: saved, size, ...rest }: Lot & { size: number },
 ): Promise<Made> {
-  const { made, organizationId } = given;
+  const { organizationId, since } = rest;
+  const db = systemDb(tx, organizationId);
+  const { made } = (await readWhoStays(db, since))({ made: saved, startedAt: since });
+  const given = { ...rest, made };
   const back = made.ended.slice(0, size);
 
   if (back.length > 0) {
@@ -281,7 +291,6 @@ export async function undoLot(
     return next;
   }
 
-  const db = systemDb(tx, organizationId);
   await setLeads(db, { leads: false, members: made.promoted });
 
   await db

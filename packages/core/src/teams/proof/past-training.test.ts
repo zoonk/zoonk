@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ask, get } from "../_test-utils/ask-teams";
 import { innerTeams } from "../_test-utils/capabilities";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readPeopleList } from "../joining/people-list";
+import { addLaw } from "../required/add-law";
 import { listRequired } from "../required/list-required";
 import { findReachedPeople } from "../work/find-reached-people";
 import { giveMissing } from "../work/give-missing";
@@ -230,9 +232,10 @@ describe("last year's training", () => {
     // Its page says afterwards who was added, and not who was only on the list.
     await expect(read()).resolves.toMatchObject({
       isAdded: true,
-      kinds: [
-        { takers: [{ name: "Nina Park" }, { name: "Marcus Lee" }], title: "First aid" },
-        { takers: [{ name: "Nina Park" }, { name: "Noah Fischer" }], title: "Forklifts" },
+      kinds: [],
+      records: [
+        { records: [{ name: "Marcus Lee" }, { name: "Nina Park" }], title: "First aid" },
+        { records: [{ name: "Nina Park" }, { name: "Noah Fischer" }], title: "Forklifts" },
       ],
     });
   });
@@ -294,6 +297,57 @@ describe("last year's training", () => {
         where: { personId: world.people.nina.id, trainingId },
       }),
     ).resolves.toStrictEqual([{ dueOn: null }]);
+  });
+
+  it("can be taken back on its day whatever a law asks, and after it only when nothing on it has to stay", async () => {
+    const world = await makeTeamsWorld();
+
+    const { id: trainingId } = await get(world, {
+      capability: addLaw,
+      sent: { cardId: "us-harassment-illinois", place: "US-IL", schedule: "chicago" },
+    });
+
+    const add = async (course: string, place: string | null) => {
+      const listId = await start(world, [
+        ["Name", "Course", "Completed"],
+        ["Nina Park", course, `${YEAR - 1}-10-04`],
+      ]);
+
+      const { kinds } = await get(world, { capability: readPastTraining, sent: { listId } });
+      const places = Object.fromEntries(kinds.map(({ key }) => [key, place]));
+      await get(world, { capability: addPastTraining, sent: { listId, places } });
+      return listId;
+    };
+
+    const dayAfter = (listId: string) =>
+      world.db
+        .update(tables.teamsImports)
+        .set({ appliedAt: addDays(NOW, -1) })
+        .where(eq(tables.teamsImports.id, listId));
+
+    const undo = (listId: string) => ask(world, { capability: undoPastTraining, sent: { listId } });
+
+    const readUndo = async (listId: string) =>
+      (await get(world, { capability: readPastTraining, sent: { listId } })).undo;
+
+    const today = await add("Harassment", trainingId);
+
+    await expect(readUndo(today)).resolves.toBe("open");
+    await expect(undo(today)).resolves.toMatchObject({ data: { removed: 1 } });
+
+    const [asked, free] = [await add("Harassment", trainingId), await add("First aid", null)];
+    await dayAfter(asked);
+    await dayAfter(free);
+
+    await expect(readUndo(asked)).resolves.toBe("lawAsks");
+
+    await expect(undo(asked)).resolves.toStrictEqual({ reason: "lawAsks", status: "refused" });
+    await expect(undo(free)).resolves.toMatchObject({ data: { removed: 1 } });
+
+    // Its page has each record, to correct it there.
+    await expect(
+      get(world, { capability: readPastTraining, sent: { listId: asked } }),
+    ).resolves.toMatchObject({ records: [{ records: [{ name: "Nina Park" }] }] });
   });
 
   it("keeps the last day somebody read off the paper when its day was typed wrong, and moves one we worked out", async () => {

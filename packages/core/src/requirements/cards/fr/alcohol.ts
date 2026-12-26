@@ -1,4 +1,4 @@
-import { type LawWithoutCourse } from "../../requirement-contract";
+import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ, silent } from "../unsaid";
 import { FRANCE_ALCOHOL } from "./texts";
@@ -9,6 +9,23 @@ const PERMIT = page("Permis d’exploitation");
 const RENEWAL = page("Permis d’exploitation, renouvellement");
 const NIGHT = page("Vente à emporter la nuit");
 const GUEST_ROOMS = page("Chambres d'hôtes");
+
+/** A permit is handed in with the declaration, for a bar and for sales at night alike. */
+const BEFORE_DECLARING: LawGroup["first"] = [
+  {
+    countedFrom: "event",
+    from: [
+      page("Permis d’exploitation, avant l’ouverture"),
+      page("Vente à emporter la nuit, déclaration"),
+    ],
+    kind: "says",
+    limits: [],
+    words: {
+      en: "Before you declare the place, so at least 15 days before you open.",
+      fr: "Avant la déclaration d’ouverture, donc au moins 15 jours avant d’ouvrir.",
+    },
+  },
+];
 
 const RUNS_A_BAR = { groups: ["them"] };
 
@@ -38,7 +55,6 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: RUNS_A_BAR,
       from: [page("Permis d’exploitation, avant l’ouverture"), page("Déclaration, où et quand")],
       id: "declare",
       todo: {
@@ -64,18 +80,7 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
           words: { en: "Then a course of 6 hours.", fr: "Avec alors une formation de 6 heures." },
         },
       ],
-      first: [
-        {
-          countedFrom: "event",
-          from: [page("Permis d’exploitation, avant l’ouverture")],
-          kind: "says",
-          limits: [],
-          words: {
-            en: "Before you declare the place, so at least 15 days before you open.",
-            fr: "Avant la déclaration d’ouverture, donc au moins 15 jours avant d’ouvrir.",
-          },
-        },
-      ],
+      first: BEFORE_DECLARING,
       from: [PERMIT],
       holds: [{ from: [PERMIT], kind: "says", months: 120 }],
       id: "them",
@@ -90,7 +95,6 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
           },
         },
       ],
-      reaches: [{ does: ["alcohol"], is: { drinksThere: true } }],
       starts: [silent(FRANCE_ALCOHOL)],
       who: {
         en: "Whoever runs a place where people drink alcohol",
@@ -99,12 +103,11 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
     },
     {
       again: [NOT_READ],
-      first: [{ countedFrom: "newRole", from: [NIGHT], kind: "says", limits: [{ days: 0 }] }],
+      first: BEFORE_DECLARING,
       from: [NIGHT],
       holds: [NOT_READ],
       id: "night",
       lasts: [NOT_READ],
-      reaches: [{ does: ["alcohol"], is: { sellsAlcoholAtNight: true } }],
       starts: [NOT_READ],
       who: {
         en: "Whoever runs a shop that sells alcohol to take away between 10 pm and 8 am",
@@ -146,9 +149,18 @@ export const frAlcohol: LawWithoutCourse = describeLaw({
   texts: [FRANCE_ALCOHOL],
   who: {
     from: [PERMIT, NIGHT],
+    line: [
+      {
+        words: {
+          en: "Where people drink alcohol, and shops that sell it at night",
+          fr: "Là où l’on boit de l’alcool, et les magasins qui en vendent la nuit",
+        },
+      },
+    ],
     words: {
       en: "Bars, restaurants and other places in France where people drink alcohol. A shop that sells it to take away needs a permit only for sales at night.",
       fr: "Les bars, les restaurants et les autres lieux où l’on consomme de l’alcool sur place. Un commerce qui le vend à emporter n’a besoin d’un permis que pour la vente de nuit.",
     },
   },
+  work: ["alcohol"],
 });

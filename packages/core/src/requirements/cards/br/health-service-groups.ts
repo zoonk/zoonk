@@ -40,7 +40,6 @@ export const HEALTH_SERVICE_GROUPS: LawGroup[] = [
     from: DUTY,
     id: "them",
     isEveryone: true,
-    reaches: [{ does: ["healthCare"] }],
     starts: NR_TRAINING_STARTS,
     who: {
       en: "Everybody who works there, outside and temporary staff too, each for their own work",
@@ -60,7 +59,6 @@ export const HEALTH_SERVICE_GROUPS: LawGroup[] = [
     ],
     from: [rays("art. 2º"), rays("art. 15")],
     id: "x-rays",
-    reaches: [{ does: ["healthCare"], is: { usesXrays: true } }],
     starts: [
       {
         from: [rays("art. 15, § 1º, II")],

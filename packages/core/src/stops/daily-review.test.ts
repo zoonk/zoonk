@@ -4,11 +4,12 @@ import {
   studySessionBlockFixture,
   studySessionFixture,
 } from "@zoonk/testing/fixtures/study-sessions";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { mockAccountSession } from "../_test-utils/mock-session";
+import { mockAccountSession, mockGuestSession } from "../_test-utils/mock-session";
 import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import { lowGuessOrderItems } from "../learner/_test-utils/placement-tap-items";
 import { getLearnerSummary } from "../learner/summary/get-learner-summary";
@@ -237,7 +238,7 @@ describe("the day's Review", () => {
     ).resolves.toMatchObject({ next: { review: { status: "later" } }, status: "changed" });
   });
 
-  it("comes first on a day whose lesson a limit holds, instead of waiting for it", async () => {
+  it.each(["free", "guest"] as const)("comes first at the %s lesson limit", async (tier) => {
     freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, lessons, user } = fixture;
@@ -245,10 +246,18 @@ describe("the day's Review", () => {
     await finishFirstLesson(fixture);
     vi.setSystemTime(new Date(PATH_NOW.getTime() + MS_PER_DAY));
 
-    await usageRecordsFixture({
-      count: FREE_LESSON_LIMIT,
-      createdAt: PATH_NOW,
+    if (tier === "guest") {
+      await Promise.all([
+        db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, user.id)),
+        subscriptionFixture({ referenceId: user.id }),
+      ]);
 
+      mockGuestSession(user.id);
+    }
+
+    await usageRecordsFixture({
+      count: tier === "guest" ? 5 : FREE_LESSON_LIMIT,
+      createdAt: PATH_NOW,
       userId: user.id,
     });
 
@@ -260,7 +269,7 @@ describe("the day's Review", () => {
     });
 
     expect(next.block.stops[1]).toMatchObject({
-      hold: { status: "limitReached" },
+      hold: { limit: { tier }, status: "limitReached" },
       key: `lesson:${lessons[1]?.id}`,
     });
   });

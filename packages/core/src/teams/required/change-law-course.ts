@@ -1,8 +1,9 @@
-import { type TransactionClient, eq, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isTaughtHere } from "../../requirements/course-hours";
+import { listAsks } from "../../requirements/list-asks";
 import { type Requirement } from "../../requirements/requirement-contract";
 import { findRequirement } from "../../requirements/requirements";
 import { type CompanyDb } from "../access/company-db";
@@ -13,8 +14,7 @@ import { findOurCompany } from "../our-company";
 import { type CopiedCourse, copyCourse } from "../trainings/copy-course";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { listLawLessons, readWords, toLawPointKey } from "./_utils/law-lessons";
-import { listAsks } from "./_utils/list-asks";
-import { readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { toReader } from "./law-reader";
 
 async function listOurCourses(
   tx: TransactionClient,
@@ -100,9 +100,9 @@ export const changeLawCourse = defineTeamsChange({
       return { aboutId: trainingId, after: null, before: null, output: { trainingId } };
     }
 
-    const company = await readPlacedCompany(db);
+    const company = foundRow(await db.query.teamsCompanies.findFirst());
     const { languages } = company;
-    const facts = toRequirementFacts(company);
+    const reader = card && toReader(company, { card, training });
     const courseIds = await listOurCourses(tx, { cardId: training.cardId, languages });
     const copies: CopiedCourse[] = [];
 
@@ -117,7 +117,7 @@ export const changeLawCourse = defineTeamsChange({
 
     const [main] = copies;
 
-    if (!card || !main || !isTaughtHere(card, facts)) {
+    if (!card || !main || !reader || !isTaughtHere(card, reader)) {
       return refuse("notWritten");
     }
 
@@ -134,7 +134,7 @@ export const changeLawCourse = defineTeamsChange({
         );
     }
 
-    const asks = listAsks(card, facts);
+    const asks = listAsks(card, reader);
     await savePoints(db, { asks, card, copy: main, trainingId });
 
     await db

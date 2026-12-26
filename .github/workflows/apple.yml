@@ -24,12 +24,14 @@ on:
       - apps/apple/Makefile
       - apps/apple/scripts/**
       - apps/apple/ZoonkCore/**
-      - packages/core/fixtures/**
+      - packages/core/fixtures/play-sets.json
+      - packages/core/fixtures/play-work.json
       - packages/core/src/library/activities/base-maps/generated/index.json
       - packages/learn/src/code/fixtures/syntax-golden.json
       - packages/player/src/activities/_utils/run-progress.ts
       - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
-      - packages/player/src/listening/**
+      - packages/player/src/listening/fixtures/**
+      - packages/player/src/listening/note-weights.json
       - packages/utils/src/math-spans-native-fixtures.json
       - .github/workflows/apple.yml
       - .github/actions/last-build/**
@@ -70,7 +72,7 @@ jobs:
   # ZoonkCore's tests read.
   changes:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     outputs:
       core: ${{ steps.changes.outputs.changed }}
@@ -88,14 +90,15 @@ jobs:
             apps/apple/ZoonkCore
             apps/apple/Makefile
             apps/apple/scripts/xcode-digest.sh
-            packages/core/fixtures
+            packages/core/fixtures/play-sets.json
+            packages/core/fixtures/play-work.json
             packages/core/src/library/activities/base-maps/generated/index.json
             packages/learn/src/code/fixtures/syntax-golden.json
             packages/player/src/activities/_utils/run-progress.ts
             packages/player/src/lesson/lesson-scenarios-native-fixtures.json
-            packages/player/src/listening
+            packages/player/src/listening/fixtures
+            packages/player/src/listening/note-weights.json
             packages/utils/src/math-spans-native-fixtures.json
-            pnpm-workspace.yaml
             .github/workflows/apple.yml
             .github/actions/last-build
             .github/actions/native-changes
@@ -242,7 +245,7 @@ jobs:
             if: steps.last.outputs.save-build == 'true'
             uses: ./.github/actions/save-build
             with:
-              retention-days: 7
+              retention-days: 2
               path: apps/apple/DerivedData/Make
               exclude: Logs Index.noindex Build/ProfileData
               name: ${{ steps.last.outputs.build-key }}

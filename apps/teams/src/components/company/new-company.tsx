@@ -104,7 +104,6 @@ function Steps({ backHref, isKept, language, need, place, start }: Props & { isK
       color: site?.color ?? null,
       languages: [language],
       name: site?.name ?? "",
-      size: null,
       timeZone: getLocalTimeZone(),
       work: [],
     },

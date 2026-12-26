@@ -1,11 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ListTooLongError } from "../../../library/data-tables/whole-tables";
 import { DOCX_CONTENT_TYPE, PDF_CONTENT_TYPE } from "../../../library/sources/source-limits";
+import { makeDocument } from "../../_test-utils/make-document";
+import { WORKBOOK_TYPE, makeWorkbook } from "../../_test-utils/make-workbook";
 import { type KnownPerson } from "./find-change";
 import { planList } from "./plan-list";
-import { readPeopleSheets } from "./read-people-sheets";
-import { readFileRows, readPastedRows } from "./read-rows";
+import { readDropped, readPeopleSheets } from "./read-people-sheets";
+import { type ReadSheets, readFileRows, readPastedRows } from "./read-rows";
 
 /** A Saturday. */
 const TODAY = new Date("2026-12-26");
@@ -27,6 +30,26 @@ const TYPES: Readonly<Record<string, string>> = {
 async function openFixture(name: string) {
   const file = await readFile(join(import.meta.dirname, "_test-fixtures", name));
   return { bytes: new Uint8Array(file), contentType: TYPES[extname(name)] ?? "" };
+}
+
+function foundFile(file: ReadSheets | null): ReadSheets {
+  if (!file) {
+    throw new Error("It should have opened.");
+  }
+
+  return file;
+}
+
+async function openTabs(tabs: Parameters<typeof makeWorkbook>[0]): Promise<ReadSheets> {
+  return foundFile(await readFileRows({ bytes: makeWorkbook(tabs), contentType: WORKBOOK_TYPE }));
+}
+
+function wordLine(text: string): string {
+  return `<w:p><w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
+}
+
+function wordRow(cells: readonly string[]): string {
+  return `<w:tr>${cells.map((cell) => `<w:tc>${wordLine(cell)}</w:tc>`).join("")}</w:tr>`;
 }
 
 const FINCH = `
@@ -67,17 +90,23 @@ describe("reading a list of people", () => {
       const file = Buffer.from(`\uFEFF${lines.join("")}`, "utf16le");
       const bytes = new Uint8Array(encoding === "utf-16be" ? file.swap16() : file);
 
-      await expect(readFileRows({ bytes, contentType: "text/plain" })).resolves.toStrictEqual([
-        { name: null, rows: people },
-      ]);
+      await expect(readFileRows({ bytes, contentType: "text/plain" })).resolves.toStrictEqual({
+        isWhole: true,
+        sheets: [{ name: null, rows: people }],
+      });
     },
   );
 
   it.each(["people.xlsx", "people.docx", "people.pdf", "lines.docx", "lines.pdf"])(
     "reads the people in %s, as Office saves it",
     async (name) => {
-      const sheets = await readFileRows(await openFixture(name));
-      const people = readPeopleSheets(sheets ?? [], { country: "GB", teams: [], today: TODAY });
+      const file = await readFileRows(await openFixture(name));
+
+      const people = readPeopleSheets(file?.sheets ?? [], {
+        country: "GB",
+        teams: [],
+        today: TODAY,
+      });
 
       expect(people.map(({ email, name: person }) => [person, email])).toStrictEqual(
         name.startsWith("lines")
@@ -387,6 +416,119 @@ describe("reading a list of people", () => {
 
     expect(plan.mistyped).toStrictEqual([{ email, name: "Paul Novak" }]);
     expect(plan.added.every((person) => person.email === null)).toBe(true);
+  });
+
+  const ada = known({ email: "ada@finch.example", id: "ada", name: "Ada Bell" });
+  const leo = known({ email: "leo@finch.example", id: "leo", name: "Leo Martins" });
+
+  const read = (file: ReadSheets) =>
+    readDropped(file, { country: "US", known: [ada, leo], today: TODAY });
+
+  it.each([{ header: [["Name", "Email"]] }, { header: [] }])(
+    "reads every sheet of a workbook with one for each branch: $header",
+    async ({ header }) => {
+      const branches = Array.from({ length: 40 }, (_, index) => ({
+        name: `Branch ${index + 1}`,
+        rows: [...header, [`Ed Green${"abcdefghij"[index % 10]}`, `p${index}@finch.example`]],
+      }));
+
+      const last = [
+        ...header,
+        ["Ada Bell", "ada@finch.example"],
+        ["Phil Jones", "phil@finch.example"],
+      ];
+
+      const file = await openTabs([...branches, { name: "Branch 41", rows: last }]);
+      const dropped = read(file);
+
+      expect(dropped.listed).toHaveLength(42);
+
+      expect(planList({ known: [ada, leo], ...dropped }).missing).toStrictEqual([
+        { id: "leo", name: "Leo Martins" },
+      ]);
+    },
+  );
+
+  it("reads what's far to the right, and refuses more than it can read whole", async () => {
+    const days = Array.from({ length: 120 }, (_, index) => `Day ${index + 1}`);
+
+    const wide = [
+      ["Name", ...days, "Email"],
+      ["Ada Bell", ...days.map(() => ""), "ada@finch.example"],
+    ];
+
+    expect(read(await openTabs([{ name: "Rota", rows: wide }])).listed).toMatchObject([
+      { email: "ada@finch.example", name: "Ada Bell" },
+    ]);
+
+    const many = Array.from({ length: 3001 }, (_, index) => [`Ed Green${index}`]);
+
+    await expect(
+      openTabs([
+        { name: "One", rows: many },
+        { name: "Two", rows: many },
+      ]),
+    ).rejects.toThrow(ListTooLongError);
+
+    await expect(
+      openTabs([{ name: "Wide", rows: [Array.from({ length: 401 }, () => "Ada")] }]),
+    ).rejects.toThrow(ListTooLongError);
+
+    await expect(readPastedRows([...many, ...many].join("\n"))).rejects.toThrow(ListTooLongError);
+
+    await expect(readPastedRows(`${"Ada Bell, ".repeat(6001)}Leo Martins`)).rejects.toThrow(
+      ListTooLongError,
+    );
+  });
+
+  it("never says somebody is missing who's written where nobody was read, and names it", async () => {
+    const dropped = read(
+      await openTabs([
+        {
+          name: "Shop",
+          rows: [
+            ["Name", "Email"],
+            ["Nina Park", "nina@finch.example"],
+          ],
+        },
+        { name: "Notes", rows: [["Leo Martins is back on Monday"], ["Ask Ana for the keys"]] },
+      ]),
+    );
+
+    expect(dropped.listed.map(({ name }) => name)).toStrictEqual(["Nina Park"]);
+
+    expect(planList({ known: [ada, leo], ...dropped })).toMatchObject({
+      missing: [{ id: "ada" }],
+      unread: { words: ["Notes", "Leo Martins"] },
+    });
+  });
+
+  it.each(["scan-with-number.pdf", "picture.docx", "people.pdf", "people.docx"])(
+    "never says who isn't in a document, which may name them in a picture: %s",
+    async (name) => {
+      const dropped = read(foundFile(await readFileRows(await openFixture(name))));
+
+      expect(dropped.listed.length).toBeGreaterThan(0);
+      expect(planList({ known: [ada, leo], ...dropped }).missing).toStrictEqual([]);
+    },
+  );
+
+  it("reads the lines around a table of a document too", async () => {
+    const table = [
+      ["Nina Park", "nina@finch.example"],
+      ["Bo Lee", "bo@finch.example"],
+    ];
+
+    const bytes = makeDocument(
+      `${wordLine("Our people")}<w:tbl>${table.map((cells) => wordRow(cells)).join("")}</w:tbl>${wordLine("Joined since:")}${wordLine("Ada Bell ada@finch.example")}${wordLine("Leo Martins leo@finch.example")}`,
+    );
+
+    const file = foundFile(await readFileRows({ bytes, contentType: DOCX_CONTENT_TYPE }));
+
+    const plan = planList({ known: [ada, leo], ...read(file) });
+
+    expect(plan.added.map(({ name }) => name)).toStrictEqual(["Nina Park", "Bo Lee"]);
+    expect(plan).toMatchObject({ missing: [], unread: { words: ["Our people", "Joined since:"] } });
   });
 
   it("finds nobody in a file about something else", async () => {

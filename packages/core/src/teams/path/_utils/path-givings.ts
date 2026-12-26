@@ -158,7 +158,7 @@ export async function giveRows(
       const rule =
         thing.kind === "learn"
           ? await readRule(db, { what: { kind: "training", trainingId: thing.trainingId } })
-          : { everyMonths: null, lawGroup: null };
+          : { everyMonths: null, isRoundPicked: false, lawGroup: null };
 
       const made = await Promise.all(
         givings.map((giving) => giveRow(db, { giving, pathId, row, rule })),

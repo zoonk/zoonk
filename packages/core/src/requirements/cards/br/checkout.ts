@@ -111,7 +111,6 @@ export const brCheckout: Requirement = {
       holds: [silent(NR_17_CHECKOUT, NR_1)],
       id: "checkout-operator",
       lasts: [{ from: [source("7.2.1")], kind: "says", minutes: TRAINING_MINUTES }],
-      reaches: [{ does: ["selfServiceStore"] }],
       starts: NR_TRAINING_STARTS,
       who: {
         en: "Whoever works at the checkout or is part of that work",
@@ -178,4 +177,5 @@ export const brCheckout: Requirement = {
       pt: "Supermercados, atacados e outras lojas com autosserviço e caixas.",
     },
   },
+  work: ["retail"],
 };

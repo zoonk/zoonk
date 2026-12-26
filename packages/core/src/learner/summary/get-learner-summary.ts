@@ -21,13 +21,12 @@ import { hasReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type Plus } from "../../plus/find-plus";
 import { countMissions } from "../../sessions/missions";
-import { toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalAgenda } from "../../stops/goal-next-contract";
 import { getLearnerSession } from "../../users/get-session";
 import { findWaitingGoals } from "../../view-models/onboarding/_utils/waiting-goals";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
-import { readGoalMissionPicks, readGoalStops } from "../facts/goal-next";
+import { readGoalDay } from "../facts/goal-next";
 import { readLearnerGoals, readLearningProfile, readSelection } from "../facts/learning-profile";
 import { readPlus } from "../facts/plus";
 import { readReadingScripts } from "../facts/reading-scripts";
@@ -91,22 +90,6 @@ function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
         title: stop.title,
       }
     : null;
-}
-
-async function loadSummaryDay({ goal, timeZone }: { goal: Goal | null; timeZone: string }) {
-  if (goal?.status !== "active") {
-    return { missions: [], next: null };
-  }
-
-  const [picks, next] = await Promise.all([
-    readGoalMissionPicks(goal.userId, goal.id, timeZone),
-    readGoalStops(goal.userId, goal.id, timeZone),
-  ]);
-
-  return {
-    missions: next ? toGoalMissions({ goalId: goal.id, next, picks }) : [],
-    next: toSummaryNext(next),
-  };
 }
 
 async function loadSummaryGoals({
@@ -220,7 +203,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
       isAnonymous || session.site ? NO_PLUS : loadPlus({ activeGoalId, userId }),
       loadLearnerFacts(userId, toIsoDate(localDate)),
       loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
-      loadSummaryDay({ goal: activeGoal, timeZone }),
+      readGoalDay({ goal: activeGoal, timeZone }),
       hasReadyMistakes({ goalId: activeGoal?.id, userId }),
     ]);
 
@@ -263,7 +246,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
       userId,
     },
     missions: countMissions(day.missions),
-    next: day.next,
+    next: toSummaryNext(day.next),
     nextChangeAt: getNextChangeAt({
       companyReturns: listed.flatMap(({ company }) => company?.lessonsBackAt ?? []),
       deadlineTimeZones: goals

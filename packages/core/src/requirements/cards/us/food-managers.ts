@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { NOT_READ } from "../unsaid";
-import { MASSACHUSETTS, NEW_YORK_CITY, WASHINGTON_DC } from "./places";
+import { MASSACHUSETTS, NEW_YORK, NEW_YORK_CITY, WASHINGTON_DC } from "./places";
 import { DC_FOOD, MA_CHOKING, MA_FOOD } from "./texts/east";
 import { NYC_FOOD } from "./texts/new-york";
 
@@ -9,7 +9,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      for: { places: [NEW_YORK_CITY] },
+      for: { places: [NEW_YORK] },
       from: [{ article: "81.15(a)", text: NYC_FOOD.id }],
       id: "course",
       words: {
@@ -26,12 +26,12 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       ],
       id: "exam",
       who: {
-        en: "New York City itself, or a certifier your state accepts",
-        es: "La propia ciudad de Nueva York, o una entidad que tu estado acepta",
+        en: "The health department itself, or a certifier it accepts",
+        es: "El propio departamento de salud, o una entidad que este acepta",
       },
       words: {
-        en: "An exam on food safety that the place accepts",
-        es: "Un examen de seguridad alimentaria que el lugar acepta",
+        en: "An exam on food safety the health department accepts",
+        es: "Un examen sobre seguridad de los alimentos que acepta el departamento de salud",
       },
     },
     {
@@ -58,7 +58,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     },
     {
       by: "person",
-      for: { count: { min: 25, of: "restaurantSeats" }, places: [MASSACHUSETTS] },
+      for: { places: [MASSACHUSETTS] },
       from: [
         { article: "590.011(A)", text: MA_FOOD.id },
         { article: "605.004", text: MA_CHOKING.id },
@@ -75,7 +75,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      for: { count: { min: 25, of: "restaurantSeats" }, places: [MASSACHUSETTS] },
+      for: { places: [MASSACHUSETTS] },
       from: [
         { article: "605.004", text: MA_CHOKING.id },
         { article: "590.011(A)", text: MA_FOOD.id },
@@ -100,7 +100,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       first: [
         {
           countedFrom: "newRole",
-          for: { places: [NEW_YORK_CITY] },
+          for: { places: [NEW_YORK] },
           from: [{ article: "81.15(a)", text: NYC_FOOD.id }],
           kind: "says",
           limits: [{ days: 0 }],
@@ -124,7 +124,6 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       ],
       id: "in-charge",
       lasts: [NOT_READ],
-      reaches: [{ does: ["food"] }],
       starts: [NOT_READ],
       who: { en: "Whoever is in charge", es: "Quien está a cargo" },
     },
@@ -135,7 +134,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "staff",
       lasts: [NOT_READ],
-      reaches: [{ does: ["food"], places: [MASSACHUSETTS] }],
+      places: [MASSACHUSETTS],
       starts: [NOT_READ],
       who: {
         en: "Everybody who works with food in Massachusetts",
@@ -144,6 +143,38 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
     },
   ],
   id: "us-food-managers",
+  inPlace: [
+    {
+      name: { en: "Food safety, Massachusetts", es: "Seguridad de los alimentos, Massachusetts" },
+      place: MASSACHUSETTS,
+      who: {
+        en: "Places that make or serve food. One manager or supervisor, 18 or older, takes it.",
+        es: "Lugares que preparan o sirven comida. La toma quien dirige o supervisa el lugar, de 18 años o más.",
+      },
+    },
+    {
+      name: {
+        en: "Food safety, New York City",
+        es: "Seguridad de los alimentos, ciudad de Nueva York",
+      },
+      place: NEW_YORK,
+      who: {
+        en: "Places in New York City that make or serve food. Whoever took it is there all the hours you’re open.",
+        es: "Lugares de la ciudad de Nueva York que preparan o sirven comida. Quien la tomó está todas las horas en que abres.",
+      },
+    },
+    {
+      name: {
+        en: "Food safety, Washington, D.C.",
+        es: "Seguridad de los alimentos, Washington, D. C.",
+      },
+      place: WASHINGTON_DC,
+      who: {
+        en: "Places that make or serve food. Whoever took it is there all the hours you’re open.",
+        es: "Lugares que preparan o sirven comida. Quien la tomó está todas las horas en que abres.",
+      },
+    },
+  ],
   languages: ["es"],
   name: {
     en: "Food safety: Massachusetts, New York City and Washington, D.C.",
@@ -166,7 +197,7 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       },
       {
         fields: [],
-        for: { places: [NEW_YORK_CITY] },
+        for: { places: [NEW_YORK] },
         from: [{ article: "81.15(b)", text: NYC_FOOD.id }],
         kind: "says",
         words: {
@@ -191,4 +222,5 @@ export const usFoodManagers: LawWithoutCourse = describeLaw({
       es: "Lugares que preparan o sirven comida en Massachusetts, la ciudad de Nueva York y Washington, D. C. En la ciudad de Nueva York y en Washington, D. C., esa persona está todas las horas en que abres. En Massachusetts es quien dirige o supervisa el lugar, de 18 años o más.",
     },
   },
+  work: ["food"],
 });

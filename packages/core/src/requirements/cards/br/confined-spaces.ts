@@ -4,10 +4,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_33 } from "./texts/risky-work";
@@ -47,7 +47,6 @@ function describeGroup(
       { from: TABLE, kind: "says", minutes: hours * HOUR, round: "first" },
       { from: TABLE, kind: "says", minutes: YEARLY_HOURS * HOUR, round: "again" },
     ],
-    reaches: [{ does: ["confinedSpaces"] }],
     starts: [
       {
         from: [source("anexo III, quadro 1, eventual")],
@@ -153,9 +152,9 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: NR_OTHERS_PROOF.keepFor,
+    keepFor: NR_TRAINING_PROOF.keepFor,
     keeps: [
-      ...NR_OTHERS_PROOF.keeps,
+      ...NR_TRAINING_PROOF.keeps,
       {
         fields: ["content"],
         from: [source("33.6.5")],
@@ -176,4 +175,5 @@ export const brConfinedSpaces: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que alguém entra num lugar que não foi feito para ficar, difícil de entrar e sair, com ar que pode ser perigoso ou material que pode soterrar ou afogar: tanque, silo, bueiro. A equipe de resgate tem horas próprias.",
     },
   },
+  work: ["confinedSpaces"],
 });

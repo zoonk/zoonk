@@ -6,6 +6,7 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { startList, startedListOutput } from "../joining/_utils/dropped-list";
+import { type Dropped } from "../joining/_utils/list-contract";
 import { readPeopleSheets } from "../joining/list/read-people-sheets";
 import { readToday } from "../people/_utils/read-today";
 import { findPastList, readListedPeople } from "./_utils/past-list";
@@ -48,7 +49,12 @@ export const startStrangers = defineTeamsChange({
     );
 
     return listed.length > 0
-      ? startList(db, { fileName: null, kind: "people", lines: listed.length, rows: listed })
+      ? startList(db, {
+          fileName: null,
+          kind: "people",
+          lines: listed.length,
+          rows: { isWhole: false, listed, seenIds: [], unused: [] } satisfies Dropped,
+        })
       : refuse("nobodyFound");
   },
   tool: false,

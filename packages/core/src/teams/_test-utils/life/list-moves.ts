@@ -93,8 +93,22 @@ function addListed({ model }: Life, listed: Listed): void {
   }
 }
 
+/** What's there to undo. */
+function withoutWhoStays(model: LifeModel, listed: Listed): Listed {
+  const isThere = (who: string) => (model.byId(who)?.oneAt ?? 0) <= listed.agreedAt;
+
+  return {
+    ...listed,
+    added: listed.added.filter((who) => isThere(who)),
+    changed: listed.changed.filter(({ who }) => isThere(who)),
+    ended: listed.ended.filter(({ who }) => isThere(who)),
+  };
+}
+
 /** It carries back what the list did, and nothing somebody decided since. */
-function undoListed({ model }: Life, listed: Listed): void {
+function undoListed({ model }: Life, all: Listed): void {
+  const listed = withoutWhoStays(model, all);
+
   for (const { last, role, who } of listed.ended) {
     const place = model.byId(who);
     const isDecided = !place?.isOut || place.touchedAt > listed.agreedAt;
@@ -290,7 +304,8 @@ export async function undoList(
     return;
   }
 
-  const touched = new Set([...listed.added, ...listed.changed.map(({ who }) => who)]);
+  const { added, changed } = withoutWhoStays(model, listed);
+  const touched = new Set([...added, ...changed.map(({ who }) => who)]);
 
   const undone = await press(life, {
     by,

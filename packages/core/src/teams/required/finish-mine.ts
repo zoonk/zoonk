@@ -86,9 +86,9 @@ export const seeWhatsLeft = defineOwnRead({
   }),
   run: async ({ actor, db: client, now }, { workId }) => {
     const open = await readMine({ actor, db: client, now, workId });
-    const { card, facts, isFirstTime, parts, work } = open;
+    const { card, isFirstTime, parts, reader, work } = open;
     const { training } = work;
-    const least = leastSeconds({ card, facts, isFirstTime });
+    const least = leastSeconds({ card, isFirstTime, reader });
 
     const answererIds = [training?.answererId, training?.otherAnswererId].filter(
       (id) => typeof id === "string",

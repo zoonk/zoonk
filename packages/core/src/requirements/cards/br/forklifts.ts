@@ -3,10 +3,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_11, NR_12 } from "./texts/risky-work";
@@ -19,8 +19,8 @@ const general = (article: string) => ({ article, text: NR_1.id });
 const CONTENT = [machines("Anexo II, 1.1")];
 
 const TEACHER = {
-  en: "A qualified instructor, supervised by a licensed professional who answers for the training",
-  pt: "Instrutor qualificado, supervisionado por um profissional habilitado que responde pelo treinamento",
+  en: "A qualified instructor, or whoever NR-12 accepts in a small company",
+  pt: "Instrutor qualificado, ou quem a NR-12 aceita em empresa pequena",
 };
 
 export const brForklifts: LawWithoutCourse = {
@@ -87,7 +87,6 @@ export const brForklifts: LawWithoutCourse = {
       holds: [silent(NR_11, NR_12, NR_1)],
       id: "forklift-driver",
       lasts: [{ from: [machines("12.16.3, c")], kind: "says", minutes: "companySets" }],
-      reaches: [{ does: ["forklifts"] }],
       starts: [
         {
           from: [machines("12.16.8")],
@@ -120,9 +119,9 @@ export const brForklifts: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: NR_OTHERS_PROOF.keepFor,
+    keepFor: NR_TRAINING_PROOF.keepFor,
     keeps: [
-      ...NR_OTHERS_PROOF.keeps,
+      ...NR_TRAINING_PROOF.keeps,
       {
         fields: ["courseMaterial", "instructorResume", "testResult"],
         from: [machines("12.16.5")],
@@ -143,4 +142,5 @@ export const brForklifts: LawWithoutCourse = {
       pt: "Toda empresa em que alguém opera empilhadeira ou outro equipamento de transporte com motor próprio.",
     },
   },
+  work: ["forklifts"],
 };

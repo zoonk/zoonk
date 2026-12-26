@@ -46,11 +46,11 @@ export const gbDataProtection: Requirement = {
     },
     {
       by: "company",
-      from: [gdpr("article 33(1)"), gdpr("article 33(2)")],
+      from: [gdpr("article 33(1)")],
       id: "report-breaches",
       todo: { en: "Know who to tell about a leak" },
       words: {
-        en: "When a leak can harm people, telling the regulator within 72 hours of finding out. When the data is a client’s, telling the client at once",
+        en: "When a leak of your own customers’ or staff’s data can harm people: telling the regulator within 72 hours of finding out",
       },
     },
     {
@@ -100,7 +100,6 @@ export const gbDataProtection: Requirement = {
       holds: [silent(UK_GDPR)],
       id: "them",
       lasts: [silent(UK_GDPR)],
-      reaches: [],
       starts: [silent(UK_GDPR)],
       who: { en: "Whoever works with personal data" },
     },

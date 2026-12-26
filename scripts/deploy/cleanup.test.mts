@@ -26,6 +26,15 @@ function stubServices({
       return Response.json({ slug: "zoonk" });
     }
 
+    if (url.pathname.startsWith("/v4/aliases/")) {
+      const hostname = url.pathname.replace("/v4/aliases/", "");
+      const missing = hostname.startsWith("zoonk-admin-");
+
+      return Response.json(missing ? {} : { uid: `id-of-${hostname}` }, {
+        status: missing ? 404 : 200,
+      });
+    }
+
     if (url.hostname === "api.vercel.com") {
       return Response.json({ deployments: [], pagination: { next: null } });
     }
@@ -57,7 +66,7 @@ describe("Closed PR cleanup", () => {
     "rechecks PR state before removing its database branch and addresses: %s",
     async (state) => {
       const { deletions, prReads } = stubServices({
-        deletionStatus: (url) => (url.pathname.includes("zoonk-admin-") ? 404 : 200),
+        deletionStatus: () => 200,
         secondState: state,
       });
 
@@ -68,12 +77,11 @@ describe("Closed PR cleanup", () => {
       expect(deletions.toSorted()).toStrictEqual(
         state === "closed"
           ? [
-              "api.vercel.com/v2/aliases/zoonk-admin-pr-42-zoonk.vercel.app",
-              "api.vercel.com/v2/aliases/zoonk-api-pr-42-zoonk.vercel.app",
-              "api.vercel.com/v2/aliases/zoonk-brands-pr-42-zoonk.vercel.app",
-              "api.vercel.com/v2/aliases/zoonk-pr-42-zoonk.vercel.app",
-              "api.vercel.com/v2/aliases/zoonk-sites-pr-42-zoonk.vercel.app",
-              "api.vercel.com/v2/aliases/zoonk-teams-pr-42-zoonk.vercel.app",
+              "api.vercel.com/v2/aliases/id-of-zoonk-api-pr-42-zoonk.vercel.app",
+              "api.vercel.com/v2/aliases/id-of-zoonk-brands-pr-42-zoonk.vercel.app",
+              "api.vercel.com/v2/aliases/id-of-zoonk-pr-42-zoonk.vercel.app",
+              "api.vercel.com/v2/aliases/id-of-zoonk-sites-pr-42-zoonk.vercel.app",
+              "api.vercel.com/v2/aliases/id-of-zoonk-teams-pr-42-zoonk.vercel.app",
               "console.neon.tech/api/v2/projects/test-project/branches/br-preview",
             ]
           : [],
@@ -81,16 +89,19 @@ describe("Closed PR cleanup", () => {
     },
   );
 
-  it("deletes the database branch even when Vercel fails to remove an address", async () => {
-    const { deletions } = stubServices({
-      deletionStatus: (url) => (url.hostname === "api.vercel.com" ? 403 : 200),
-      secondState: "closed",
-    });
+  it.each([403, 404])(
+    "fails after deleting the database branch when Vercel keeps an address: %s",
+    async (status) => {
+      const { deletions } = stubServices({
+        deletionStatus: (url) => (url.hostname === "api.vercel.com" ? status : 200),
+        secondState: "closed",
+      });
 
-    await expect(import("./cleanup.mts")).rejects.toThrow("HTTP 403");
+      await expect(import("./cleanup.mts")).rejects.toThrow(`HTTP ${status}`);
 
-    expect(deletions).toContain(
-      "console.neon.tech/api/v2/projects/test-project/branches/br-preview",
-    );
-  });
+      expect(deletions).toContain(
+        "console.neon.tech/api/v2/projects/test-project/branches/br-preview",
+      );
+    },
+  );
 });

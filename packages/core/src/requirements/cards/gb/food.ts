@@ -21,7 +21,6 @@ const shared = {
   first: [silent(UK_FOOD, EU_FOOD)],
   holds: [silent(UK_FOOD, EU_FOOD)],
   lasts: [silent(UK_FOOD, EU_FOOD)],
-  reaches: [{ does: ["food", "restaurantOrBar"] }],
   starts: [silent(UK_FOOD, EU_FOOD)],
 } satisfies Partial<LawGroup>;
 
@@ -137,4 +136,5 @@ export const gbFood: LawWithoutCourse = describeLaw({
       en: "Every company that makes, serves, stores or sells food, of any size. A farm that only grows and stores its own has other rules. The law doesn’t ask for a course for whoever handles food: they can be supervised and shown how, or trained, as far as their job needs. Whoever runs the hygiene plan does have to be trained.",
     },
   },
+  work: ["food", "restaurantOrBar"],
 });

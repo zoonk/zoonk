@@ -18,6 +18,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ChosenWay } from "./chosen-way";
+import { useNeedWords } from "./need-words";
 import { StartFrom } from "./start-from";
 import { type Picked, useCourseMaterial } from "./use-course-material";
 import { useCourseRefusals } from "./use-refusals";
@@ -67,6 +68,7 @@ export function NewCourse({
   planned?: { found: Found; need: string } | null;
 }) {
   const t = useExtracted();
+  const { example, label } = useNeedWords();
   const router = useRouter();
   const refusals = useCourseRefusals();
   const material = useCourseMaterial(company, picked);
@@ -137,17 +139,9 @@ export function NewCourse({
         autoFocusOnPointer
         classNames={BOX_CLASSES}
         defaultValue={heldWords}
-        example={t({
-          description:
-            "The empty box's example on a company's New course page, after “Our team needs”.",
-          message: "to handle refunds after 30 days the new way…",
-        })}
+        example={example}
         goal={goal}
-        label={t({
-          description:
-            "Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.",
-          message: "Our team needs",
-        })}
+        label={label}
         material={
           material.chips.length > 0 && (
             <AttachedChips

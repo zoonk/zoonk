@@ -51,6 +51,12 @@ export function BringPeople({ company, isNew }: { company: MyCompany; isNew: boo
           "We couldn’t open that file. Save it again as an Excel file, or paste your list.",
         ),
         tooBig: t("That file is over 4 MB. Leave only the list of people in it."),
+        tooLong: t({
+          description:
+            "Somebody sent a list we'd only read in part, so we read none of it. A line is a person, and columns are what stands beside each one.",
+          message:
+            "That’s over 6,000 lines or 400 columns. Leave only the list in it, or split it into smaller files.",
+        }),
       },
     });
 

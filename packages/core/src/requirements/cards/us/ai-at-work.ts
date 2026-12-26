@@ -81,7 +81,6 @@ export const usAiAtWork: Requirement = {
       holds: [{ kind: "notRead" }],
       id: "them",
       lasts: [{ kind: "silent", read: [DOL_AI.id] }],
-      reaches: [],
       starts: [{ kind: "notRead" }],
       who: { en: "Whoever uses AI at work", es: "Quien usa IA en el trabajo" },
     },

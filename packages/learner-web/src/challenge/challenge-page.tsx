@@ -11,7 +11,7 @@ import { TaskStudyBlockSkip } from "../components/session/task-study-block-skip"
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
 import { STUDY_SESSION_PARAM } from "../lib/lessons/lesson-player-params";
-import { readStopSkip } from "../lib/session/read-stop-skip";
+import { readChallengeSkip } from "../lib/session/read-stop-skip";
 import { tagStudyRead } from "../lib/session/tag-study-read";
 import { ChallengeClient } from "./challenge-client";
 import { ChallengeSkeleton } from "./challenge-skeleton";
@@ -57,10 +57,7 @@ async function ChallengeContent({ params, searchParams }: Props) {
     });
   }
 
-  const [skip, profile] = await Promise.all([
-    readStopSkip((stop) => stop.planItemId === planItemId),
-    getLearningProfile(),
-  ]);
+  const [skip, profile] = await Promise.all([readChallengeSkip(planItemId), getLearningProfile()]);
 
   return (
     <LearnerProvider>

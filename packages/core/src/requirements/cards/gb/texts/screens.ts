@@ -5,8 +5,7 @@ export const SCREEN_REGULATIONS: OfficialText = {
   articles: {
     "regulation 1(2)(d) and 6":
       "“user” means an employee who habitually uses display screen equipment as a significant part of his normal work … the employer who carries on the undertaking shall ensure that he is provided with adequate health and safety training in the use of any workstation upon which he may be required to work.",
-    "regulation 1(4)":
-      "drivers’ cabs or control cabs for vehicles or machinery … portable systems not in prolonged use; (e) calculators, cash registers",
+    "regulation 1(4)": "portable systems not in prolonged use",
     "regulation 2":
       "Every employer shall perform a suitable and sufficient analysis of those workstations",
     "regulation 2 and 7(1)":

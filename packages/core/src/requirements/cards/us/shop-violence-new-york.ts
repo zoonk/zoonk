@@ -6,6 +6,11 @@ const law = (article: string) => ({ article, text: NY_LABOR_27_E.id });
 const answers = (article: string) => ({ article, text: NY_RETAIL_FAQ.id });
 const statePage = (article: string) => ({ article, text: NY_RETAIL_TRAINING.id });
 
+const BIG_CHAIN = {
+  en: "500 or more people in shops, in the whole state",
+  es: "500 personas o más en tiendas, en todo el estado",
+};
+
 export const usShopViolenceNewYork: Requirement = {
   asks: [
     {
@@ -94,7 +99,6 @@ export const usShopViolenceNewYork: Requirement = {
     },
     {
       by: "company",
-      for: { count: { min: 500, of: "shopStaffInState" } },
       from: [law("5(a), from January 1, 2027")],
       id: "silent-button",
       since: "2027-01-01",
@@ -102,6 +106,7 @@ export const usShopViolenceNewYork: Requirement = {
         en: "Give each person a silent button",
         es: "Dar un botón silencioso a cada persona",
       },
+      when: BIG_CHAIN,
       words: {
         en: "With 500 or more shop employees in the state, a silent button for each one to call for help",
         es: "Con 500 personas o más en tiendas del estado, un botón silencioso para que cada una pida ayuda",
@@ -113,7 +118,6 @@ export const usShopViolenceNewYork: Requirement = {
   before: [{ kind: "notRead" }],
   changes: [
     {
-      for: { count: { min: 500, of: "shopStaffInState" } },
       from: [law("5(a), from January 1, 2027")],
       inLessons: false,
       means: {
@@ -121,6 +125,7 @@ export const usShopViolenceNewYork: Requirement = {
         es: "Con 500 personas o más en tiendas del estado, cada una puede pedir ayuda sin hacer ruido.",
       },
       since: "2027-01-01",
+      when: BIG_CHAIN,
       words: {
         en: "From January 1, 2027, everybody in a big chain gets a silent button",
         es: "Desde el 1 de enero de 2027, cada persona de una cadena grande tiene un botón silencioso",
@@ -132,12 +137,7 @@ export const usShopViolenceNewYork: Requirement = {
   groups: [
     {
       again: [
-        {
-          for: { count: { max: 49, of: "shopStaffInState" } },
-          from: [law("3(c)")],
-          kind: "says",
-          months: 24,
-        },
+        { for: { schedules: ["small"] }, from: [law("3(c)")], kind: "says", months: 24 },
         { from: [law("3(c)")], kind: "says", months: 12 },
       ],
       first: [
@@ -151,7 +151,6 @@ export const usShopViolenceNewYork: Requirement = {
       holds: [{ kind: "notRead" }],
       id: "shop-staff",
       lasts: [{ kind: "silent", read: [NY_LABOR_27_E.id] }],
-      reaches: [{ count: { min: 10, of: "shopStaffInState" }, does: ["retail"] }],
       starts: [{ kind: "notRead" }],
       who: { en: "Everybody who works in a shop", es: "Toda persona que trabaja en una tienda" },
     },
@@ -233,6 +232,18 @@ export const usShopViolenceNewYork: Requirement = {
     keepFor: [{ kind: "silent", read: [NY_LABOR_27_E.id] }],
     keeps: [{ kind: "silent", read: [NY_LABOR_27_E.id] }],
   },
+  schedules: [
+    {
+      from: [law("1(a), 1(b) and 1(d)"), law("3(c)")],
+      id: "small",
+      words: { en: "10 to 49 people in shops", es: "De 10 a 49 personas en tiendas" },
+    },
+    {
+      from: [law("3(c)")],
+      id: "large",
+      words: { en: "50 or more people in shops", es: "50 personas o más en tiendas" },
+    },
+  ],
   subject: "shopViolence",
   texts: [NY_LABOR_27_E, NY_RETAIL_FAQ, NY_RETAIL_TRAINING],
   who: {
@@ -241,9 +252,29 @@ export const usShopViolenceNewYork: Requirement = {
       answers("I have five retail employees at one store location and five at another"),
       answers("My cleaning business has employees who clean retail stores"),
     ],
+    leavesOut: [
+      {
+        from: [{ article: "1(a), 1(b) and 1(d)", text: NY_LABOR_27_E.id }],
+        quote:
+          "“Retail store” means a store that sells consumer commodities at retail and which is not primarily engaged in the sale of food for consumption on the premises.",
+        words: {
+          en: "Places that mostly sell food to eat there",
+          es: "Lugares que venden sobre todo comida para consumir ahí",
+        },
+      },
+    ],
+    line: [
+      {
+        words: {
+          en: "From 10 people in shops, in the whole state",
+          es: "Desde 10 personas en tiendas, en todo el estado",
+        },
+      },
+    ],
     words: {
-      en: "Companies with 10 or more shop employees in New York State, counting every shop, and companies whose people work on site in shops, such as cleaners. Places that mostly sell food to eat there are out.",
-      es: "Empresas con 10 personas o más en tiendas del estado de Nueva York, sumando todas las tiendas, y las empresas cuya gente trabaja dentro de tiendas, como las de limpieza. Los lugares que venden sobre todo comida para consumir ahí quedan fuera.",
+      en: "Companies with 10 or more shop employees in New York State, counting every shop, and companies whose people work on site in shops, such as cleaners.",
+      es: "Empresas con 10 personas o más en tiendas del estado de Nueva York, sumando todas las tiendas, y las empresas cuya gente trabaja dentro de tiendas, como las de limpieza.",
     },
   },
+  work: ["retail"],
 };

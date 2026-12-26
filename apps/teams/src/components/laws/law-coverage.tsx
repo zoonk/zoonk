@@ -56,10 +56,9 @@ function useCoverage(): (list: {
     return HAS_STATES.has(place.country)
       ? t({
           description:
-            "Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026, and {place} the company's state, such as Texas.",
-          message:
-            "Read in {month}, for {place}. Other states where your people work, your city or your trade may ask for more.",
-          values: { month, place: name },
+            "Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.",
+          message: "Read in {month}. Other states, your city or your trade may ask for more.",
+          values: { month },
         })
       : t({
           description:

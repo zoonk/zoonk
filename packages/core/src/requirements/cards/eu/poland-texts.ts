@@ -105,7 +105,7 @@ export const POLAND_LIFTING: OfficialText = {
 export const POLAND_FORKLIFTS: OfficialText = {
   articles: {
     "§ 18":
-      "wystawione do dnia 31 grudnia 2014 r. zachowują ważność nie dłużej niż do dnia 31 grudnia 2026 r. … wystawione od dnia 1 stycznia 2015 r. zachowują ważność nie dłużej niż do dnia 31 grudnia 2027 r.",
+      "wystawione do dnia 31 grudnia 2004 r. zachowują ważność nie dłużej niż do dnia 31 grudnia 2023 r. … wystawione do dnia 31 grudnia 2014 r. zachowują ważność nie dłużej niż do dnia 31 grudnia 2026 r. … wystawione od dnia 1 stycznia 2015 r. zachowują ważność nie dłużej niż do dnia 31 grudnia 2027 r.",
     "§ 4 ust. 1":
       "Do obsługi wózków jezdniowych podnośnikowych z mechanicznym napędem podnoszenia dopuszcza się osobę, która ukończyła 18 lat i posiada: … zaświadczenie kwalifikacyjne do obsługi wózków jezdniowych",
     "§ 5 ust. 1":

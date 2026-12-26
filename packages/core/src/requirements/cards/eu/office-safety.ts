@@ -4,6 +4,7 @@ import {
   GERMANY_PREVENTION,
   GERMANY_PREVENTION_GUIDE,
   GERMANY_WORKPLACES,
+  GERMANY_YOUNG_PEOPLE,
 } from "../de/safety-texts";
 import { SPAIN_FINES, SPAIN_SAFETY, SPAIN_SCREENS } from "../es/safety-texts";
 import { FRANCE_SCREENS } from "../fr/danger-texts";
@@ -24,7 +25,15 @@ import {
   ITALY_TOURISM,
 } from "./italy-texts";
 import { JOB_SAFETY_COST, SAFETY_KEEPS, SAFETY_KEEP_FOR } from "./job-safety-claims";
-import { FRANCE_AFTER_ABSENCE, ITALY_FIRST, PORTUGAL_FIRST, SIX_HOURS } from "./job-safety-groups";
+import {
+  FRANCE_AFTER_ABSENCE,
+  GERMANY_UNDER_18,
+  ITALY_FIRST,
+  POLAND_LEADERS,
+  PORTUGAL_AGAIN,
+  PORTUGAL_FIRST,
+  SIX_HOURS,
+} from "./job-safety-groups";
 import { FRANCE, GERMANY, ITALY, POLAND, PORTUGAL, SPAIN } from "./places";
 import {
   POLAND_LABOR_CODE,
@@ -277,6 +286,20 @@ export const euOfficeSafety: Requirement = {
       },
     },
     {
+      alsoIn: [
+        {
+          places: [{ country: "ES" }],
+          words: {
+            de: "In Spanien geht es auch zu anderen Zeiten, die dann von der Arbeitszeit abgehen",
+            en: "Spain also allows other hours, taken off the working day",
+            es: "En España también valen otras horas, si se descuentan de la jornada",
+            fr: "L’Espagne permet aussi d’autres heures, déduites du temps de travail",
+            it: "La Spagna ammette anche altre ore, tolte dall’orario di lavoro",
+            pl: "W Hiszpanii możliwe są też inne godziny, odliczane od czasu pracy",
+            pt: "Em Espanha também são possíveis outras horas, descontadas no horário",
+          },
+        },
+      ],
       by: "company",
       from: [safety("art. 12(4)"), cite(SPAIN_SAFETY, "art. 19.2")],
       id: "work-time",
@@ -290,13 +313,13 @@ export const euOfficeSafety: Requirement = {
         pt: "Formar dentro do horário",
       },
       words: {
-        de: "Die Schulung in der Arbeitszeit, ohne Kosten für die Beschäftigten. In Spanien geht es auch zu anderen Zeiten, die dann von der Arbeitszeit abgehen",
-        en: "Training in working hours, at no cost to the worker. Spain also allows other hours, taken off the working day",
-        es: "La formación en horario de trabajo y gratis para quien trabaja. En España también valen otras horas, si se descuentan de la jornada",
-        fr: "La formation pendant le temps de travail, sans frais pour le salarié. L’Espagne permet aussi d’autres heures, déduites du temps de travail",
-        it: "La formazione in orario di lavoro, senza costi per chi lavora. La Spagna ammette anche altre ore, tolte dall’orario di lavoro",
-        pl: "Szkolenie w godzinach pracy, bez kosztów dla pracownika. W Hiszpanii możliwe są też inne godziny, odliczane od czasu pracy",
-        pt: "A formação no horário de trabalho, sem custos para quem trabalha. Em Espanha também são possíveis outras horas, descontadas no horário",
+        de: "Die Schulung in der Arbeitszeit, ohne Kosten für die Beschäftigten",
+        en: "Training in working hours, at no cost to the worker",
+        es: "La formación en horario de trabajo y gratis para quien trabaja",
+        fr: "La formation pendant le temps de travail, sans frais pour le salarié",
+        it: "La formazione in orario di lavoro, senza costi per chi lavora",
+        pl: "Szkolenie w godzinach pracy, bez kosztów dla pracownika",
+        pt: "A formação no horário de trabalho, sem custos para quem trabalha",
       },
     },
     {
@@ -371,17 +394,18 @@ export const euOfficeSafety: Requirement = {
             cite(POLAND_LABOR_CODE, "art. 237³ § 2²"),
             cite(POLAND_LABOR_CODE, "art. 237³ § 2³ i 2⁴"),
             cite(POLAND_SAFETY, "§ 15 ust. 2"),
+            cite(POLAND_SAFETY, "§ 15 ust. 4"),
           ],
           kind: "says",
           months: "inWords",
           words: {
-            de: "Nur wenn euer Hauptgeschäft über der dritten Risikoklasse liegt oder eure eigene Bewertung es verlangt: mindestens alle 6 Jahre, und innerhalb von 6 Monaten, wenn das neu ist. Technisches Personal: alle 5 Jahre.",
-            en: "Only where your main business is above the third class of risk, or your own look at the risks calls for it: at least every 6 years, and within 6 months when that’s new. Technical staff: every 5 years.",
-            es: "Solo si tu actividad principal supera la tercera clase de riesgo, o si lo pide tu evaluación: al menos cada 6 años, y en 6 meses cuando eso es nuevo. Personal técnico: cada 5 años.",
-            fr: "Seulement si votre activité principale dépasse la troisième classe de risque, ou si votre évaluation le demande : au moins tous les 6 ans, et sous 6 mois quand c’est nouveau. Personnel technique : tous les 5 ans.",
-            it: "Solo se la vostra attività principale supera la terza classe di rischio, o se lo chiede la vostra valutazione: almeno ogni 6 anni, ed entro 6 mesi quando è una novità. Personale tecnico: ogni 5 anni.",
-            pl: "Tylko gdy główna działalność firmy ma kategorię ryzyka wyższą niż trzecia albo wymaga tego ocena ryzyka: co najmniej raz na 6 lat, a gdy to nowość, w ciągu 6 miesięcy. Pracownicy inżynieryjno-techniczni: raz na 5 lat.",
-            pt: "Só se a atividade principal estiver acima da terceira classe de risco, ou se a vossa avaliação o pedir: pelo menos a cada 6 anos, e em 6 meses quando isso é novo. Pessoal técnico: a cada 5 anos.",
+            de: "Technisches Personal: innerhalb von 12 Monaten nach dem Anfang, dann mindestens alle 5 Jahre. Alle anderen nur, wenn euer Hauptgeschäft über der dritten Risikoklasse liegt oder eure eigene Bewertung es verlangt: innerhalb von 12 Monaten, oder 6, wenn das neu ist, dann mindestens alle 6 Jahre.",
+            en: "Technical staff: within 12 months of starting, then at least every 5 years. The rest only where your main business is above the third class of risk, or your own look at the risks calls for it: within 12 months, or 6 when that’s new, then at least every 6 years.",
+            es: "Personal técnico: en los 12 meses desde que empieza y después al menos cada 5 años. El resto, solo si tu actividad principal supera la tercera clase de riesgo o si lo pide tu evaluación: en 12 meses, o en 6 si eso es nuevo, y después al menos cada 6 años.",
+            fr: "Personnel technique : dans les 12 mois qui suivent l’arrivée, puis au moins tous les 5 ans. Les autres, seulement si votre activité principale dépasse la troisième classe de risque ou si votre évaluation le demande : dans les 12 mois, ou 6 quand c’est nouveau, puis au moins tous les 6 ans.",
+            it: "Personale tecnico: entro 12 mesi dall’inizio, poi almeno ogni 5 anni. Gli altri solo se la vostra attività principale supera la terza classe di rischio o se lo chiede la vostra valutazione: entro 12 mesi, o 6 quando è una novità, poi almeno ogni 6 anni.",
+            pl: "Pracownicy inżynieryjno-techniczni: w ciągu 12 miesięcy od rozpoczęcia pracy, potem co najmniej raz na 5 lat. Pozostali tylko, gdy główna działalność firmy ma kategorię ryzyka wyższą niż trzecia albo wymaga tego ocena ryzyka: w ciągu 12 miesięcy, a gdy to nowość, 6, potem co najmniej raz na 6 lat.",
+            pt: "Pessoal técnico: nos 12 meses depois de começar, e depois pelo menos a cada 5 anos. Os restantes, só se a atividade principal estiver acima da terceira classe de risco ou se a vossa avaliação o pedir: em 12 meses, ou 6 quando isso é novo, e depois pelo menos a cada 6 anos.",
           },
         },
         SPAIN_WHEN_NEEDED,
@@ -392,7 +416,7 @@ export const euOfficeSafety: Requirement = {
           months: "inWords",
           words: WHEN_NEEDED,
         },
-        { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
+        PORTUGAL_AGAIN,
         { from: [TRAINING], kind: "says", months: "inWords", words: WHEN_NEEDED },
       ],
       first: [
@@ -437,7 +461,6 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SAFETY), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["office"] }],
       starts: [
         FRANCE_AFTER_ABSENCE,
         {
@@ -484,6 +507,32 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SCREENS), for: PORTUGAL },
         NOT_READ,
       ],
+      alsoIn: [
+        {
+          places: [{ country: "PL" }],
+          who: {
+            de: "In Polen ab der Hälfte des Arbeitstags",
+            en: "In Poland, from half the working day",
+            es: "En Polonia, desde la mitad de la jornada",
+            fr: "En Pologne, dès la moitié de la journée",
+            it: "In Polonia, da metà giornata",
+            pl: "W Polsce od połowy dnia pracy",
+            pt: "Na Polónia, a partir de metade do dia",
+          },
+        },
+        {
+          places: [{ country: "IT" }],
+          who: {
+            de: "In Italien ab 20 Stunden pro Woche",
+            en: "In Italy, from 20 hours a week",
+            es: "En Italia, desde 20 horas a la semana",
+            fr: "En Italie, dès 20 heures par semaine",
+            it: "In Italia, da 20 ore a settimana",
+            pl: "We Włoszech od 20 godzin w tygodniu",
+            pt: "Em Itália, a partir de 20 horas por semana",
+          },
+        },
+      ],
       first: [
         ...AS_EVERY_JOB.filter(({ for: where }) => where === ITALY || where === POLAND),
         {
@@ -513,7 +562,6 @@ export const euOfficeSafety: Requirement = {
         { ...silent(PORTUGAL_SCREENS), for: PORTUGAL },
         NOT_READ,
       ],
-      reaches: [{ does: ["screens"] }],
       starts: [
         {
           for: PORTUGAL,
@@ -530,6 +578,7 @@ export const euOfficeSafety: Requirement = {
           },
         },
         {
+          for: { places: [{ country: "EU", except: ["PT"] }] },
           from: [
             screens("art. 6(2)"),
             cite(SPAIN_SCREENS, "art. 5.3"),
@@ -546,17 +595,20 @@ export const euOfficeSafety: Requirement = {
             pt: "O posto com ecrã muda bastante",
           },
         },
+        NOT_READ,
       ],
       who: {
-        de: "Wer regelmäßig am Bildschirm arbeitet. In Polen ab der Hälfte des Arbeitstags, in Italien ab 20 Stunden pro Woche",
-        en: "Whoever regularly works on a screen. In Poland, from half the working day. In Italy, from 20 hours a week",
-        es: "Quien trabaja habitualmente con una pantalla. En Polonia, desde la mitad de la jornada. En Italia, desde 20 horas a la semana",
-        fr: "Qui travaille habituellement sur écran. En Pologne, dès la moitié de la journée. En Italie, dès 20 heures par semaine",
-        it: "Chi lavora abitualmente a uno schermo. In Polonia, da metà giornata. In Italia, da 20 ore a settimana",
-        pl: "Osoby stale pracujące przy ekranie. W Polsce od połowy dnia pracy, we Włoszech od 20 godzin w tygodniu",
-        pt: "Quem trabalha habitualmente com um ecrã. Na Polónia, a partir de metade do dia. Em Itália, a partir de 20 horas por semana",
+        de: "Wer regelmäßig am Bildschirm arbeitet",
+        en: "Whoever regularly works on a screen",
+        es: "Quien trabaja habitualmente con una pantalla",
+        fr: "Qui travaille habituellement sur écran",
+        it: "Chi lavora abitualmente a uno schermo",
+        pl: "Osoby stale pracujące przy ekranie",
+        pt: "Quem trabalha habitualmente com um ecrã",
       },
     },
+    GERMANY_UNDER_18,
+    POLAND_LEADERS,
   ],
   id: "eu-office-safety",
   languages: UNION_LANGUAGES,
@@ -676,6 +728,32 @@ export const euOfficeSafety: Requirement = {
   ],
   online: [
     {
+      alsoIn: [
+        {
+          places: [{ country: "DE" }],
+          words: {
+            de: "In Deutschland müssen alle nachfragen können.",
+            en: "In Germany people have to be able to ask.",
+            es: "En Alemania hay que poder preguntar.",
+            fr: "En Allemagne, il faut pouvoir poser des questions.",
+            it: "In Germania si deve poter chiedere.",
+            pl: "W Niemczech trzeba móc zadawać pytania.",
+            pt: "Na Alemanha é preciso poder perguntar.",
+          },
+        },
+        {
+          places: [{ country: "FR" }, { country: "ES" }],
+          words: {
+            de: "Frankreich und Spanien wollen auch Praxis.",
+            en: "France and Spain want practice too.",
+            es: "Francia y España piden también práctica.",
+            fr: "La France et l’Espagne veulent aussi de la pratique.",
+            it: "Francia e Spagna vogliono anche la pratica.",
+            pl: "Francja i Hiszpania chcą też praktyki.",
+            pt: "A França e a Espanha querem também prática.",
+          },
+        },
+      ],
       from: [
         TRAINING,
         cite(GERMANY_PREVENTION_GUIDE, "2.3.1"),
@@ -684,13 +762,13 @@ export const euOfficeSafety: Requirement = {
       ],
       kind: "says",
       words: {
-        de: "Zum Teil. Die EU-Richtlinie will Anweisungen zum eigenen Arbeitsplatz. In Deutschland müssen alle nachfragen können, Frankreich und Spanien wollen auch Praxis.",
-        en: "In part. The European directive wants instructions about the person’s own workplace. In Germany people have to be able to ask, and France and Spain want practice too.",
-        es: "En parte. La directiva europea pide instrucciones sobre el propio puesto. En Alemania hay que poder preguntar, y Francia y España piden también práctica.",
-        fr: "En partie. La directive européenne veut des instructions sur le poste de chacun. En Allemagne, il faut pouvoir poser des questions. La France et l’Espagne veulent aussi de la pratique.",
-        it: "In parte. La direttiva europea vuole istruzioni sul proprio posto di lavoro. In Germania si deve poter chiedere, e Francia e Spagna vogliono anche la pratica.",
-        pl: "Częściowo. Dyrektywa UE chce wskazówek o własnym miejscu pracy. W Niemczech trzeba móc zadawać pytania, a Francja i Hiszpania chcą też praktyki.",
-        pt: "Em parte. A diretiva europeia quer instruções sobre o próprio posto de trabalho. Na Alemanha é preciso poder perguntar, e a França e a Espanha querem também prática.",
+        de: "Zum Teil. Die EU-Richtlinie will Anweisungen zum eigenen Arbeitsplatz.",
+        en: "In part. The European directive wants instructions about the person’s own workplace.",
+        es: "En parte. La directiva europea pide instrucciones sobre el propio puesto.",
+        fr: "En partie. La directive européenne veut des instructions sur le poste de chacun.",
+        it: "In parte. La direttiva europea vuole istruzioni sul proprio posto di lavoro.",
+        pl: "Częściowo. Dyrektywa UE chce wskazówek o własnym miejscu pracy.",
+        pt: "Em parte. A diretiva europeia quer instruções sobre o próprio posto de trabalho.",
       },
     },
   ],
@@ -703,6 +781,7 @@ export const euOfficeSafety: Requirement = {
     GERMANY_WORKPLACES,
     GERMANY_PREVENTION,
     GERMANY_PREVENTION_GUIDE,
+    GERMANY_YOUNG_PEOPLE,
     FRANCE_SAFETY,
     FRANCE_SAFETY_WHEN,
     FRANCE_SAFETY_ACCIDENTS,
@@ -727,14 +806,29 @@ export const euOfficeSafety: Requirement = {
   ],
   who: {
     from: [TRAINING, screens("art. 2(c)"), screens("art. 1(3)")],
+    leavesOut: [
+      {
+        from: [{ article: "art. 1(3)", text: SCREEN_DIRECTIVE.id }],
+        words: {
+          de: "Kassen und Taschenrechner",
+          en: "Cash registers and calculators",
+          es: "Cajas registradoras y calculadoras",
+          fr: "Les caisses et les calculatrices",
+          it: "Casse e calcolatrici",
+          pl: "Kasy i kalkulatory",
+          pt: "Caixas registadoras e calculadoras",
+        },
+      },
+    ],
     words: {
-      de: "Jede Firma mit einem Büro, und jede, in der jemand regelmäßig am Bildschirm arbeitet. Eine Kasse zählt nicht, und ein Laptop meist nur, wenn er lange am selben Platz benutzt wird.",
-      en: "Every company with an office, and every one where somebody regularly works on a screen. A cash register doesn’t count, and in most countries a laptop only when it’s used for long in one place.",
-      es: "Toda empresa con oficina, y toda aquella donde alguien trabaja habitualmente con pantalla. Una caja registradora no cuenta, y en la mayoría de los países un portátil solo si se usa de forma continuada en un puesto.",
-      fr: "Toute entreprise qui a un bureau, et toutes celles où quelqu’un travaille habituellement sur écran. Une caisse ne compte pas, et dans la plupart des pays un portable seulement s’il sert longtemps au même poste.",
-      it: "Ogni azienda con un ufficio, e ogni azienda dove qualcuno lavora abitualmente a uno schermo. Una cassa non conta, e nella maggior parte dei Paesi un portatile solo se si usa a lungo nella stessa postazione.",
-      pl: "Każda firma z biurem oraz każda, w której ktoś stale pracuje przy ekranie. Kasa się nie liczy, a laptop w większości krajów tylko wtedy, gdy długo używa się go w jednym miejscu.",
-      pt: "Todas as empresas com escritório, e todas onde alguém trabalha habitualmente com um ecrã. Uma caixa registadora não conta, e na maioria dos países um portátil só se for usado muito tempo no mesmo posto.",
+      de: "Jede Firma mit einem Büro, und jede, in der jemand regelmäßig am Bildschirm arbeitet.",
+      en: "Every company with an office, and every one where somebody regularly works on a screen.",
+      es: "Toda empresa con oficina, y toda aquella donde alguien trabaja habitualmente con pantalla.",
+      fr: "Toute entreprise qui a un bureau, et toutes celles où quelqu’un travaille habituellement sur écran.",
+      it: "Ogni azienda con un ufficio, e ogni azienda dove qualcuno lavora abitualmente a uno schermo.",
+      pl: "Każda firma z biurem oraz każda, w której ktoś stale pracuje przy ekranie.",
+      pt: "Todas as empresas com escritório, e todas onde alguém trabalha habitualmente com um ecrã.",
     },
   },
+  work: ["office", "screens"],
 };

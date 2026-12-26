@@ -28,6 +28,7 @@ function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAss
     createdAt: GIVEN,
     datedOn: GIVEN,
     dueInDays: null,
+    dueInMonths: null,
     dueOn: null,
     everyMonths: null,
     forEveryone: false,
@@ -36,6 +37,7 @@ function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAss
     id: `support-${number}`,
     kind: "task",
     language: null,
+    law: null,
     lawGroup: null,
     month: { ...held(number), from: null },
     newsVersion: null,
@@ -54,6 +56,7 @@ function noah(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
     groups: [{ addedAt: day("2026-05-20"), groupId: "support", joinedOn: day("2026-05-20") }],
     id: "noah",
     proofs: [],
+    records: [],
     since: WEDNESDAY,
     stay: { fromDay: WEDNESDAY, openedAt: WEDNESDAY },
     stays: [{ fromDay: WEDNESDAY, toDay: null }],
@@ -86,6 +89,7 @@ const heldOn = (number: number, id: string, dueOn: string, kind: PathThing["kind
   doneOn: null,
   dueOn: day(dueOn),
   id,
+  isDayPicked: false,
   kind: "task" as const,
   language: null,
   lawGroup: null,
@@ -201,6 +205,7 @@ describe("who gets a first month", () => {
       doneOn: number === 1 ? WEDNESDAY : null,
       dueOn: day("2026-06-08"),
       id: `work-${number}`,
+      isDayPicked: false,
       kind: "task" as const,
       language: null,
       lawGroup: null,
@@ -225,7 +230,15 @@ describe("who gets a first month", () => {
     expect(plan).toStrictEqual({
       create: [],
       drop: [],
-      move: [{ assignmentId: "support-3", dueOn: day("2026-06-08"), id: "work-3", round: 1 }],
+      move: [
+        {
+          assignmentId: "support-3",
+          dueOn: day("2026-06-08"),
+          id: "work-3",
+          isDayPicked: false,
+          round: 1,
+        },
+      ],
     });
   });
 
@@ -242,6 +255,7 @@ describe("who gets a first month", () => {
       doneOn: null,
       dueOn: day("2026-06-18"),
       id: "work-10",
+      isDayPicked: false,
       kind: "task" as const,
       language: null,
       lawGroup: null,
@@ -336,6 +350,7 @@ describe("a law's course in a first month", () => {
     const proofs = [
       {
         doneOn: day("2025-06-01"),
+        isEndGiven: true,
         isOurs: false,
         lawGroup: null,
         trainingId: "harassment",

@@ -19,12 +19,13 @@ import {
   type Draft,
   type GiveFrom,
   type NamedThing,
+  getDueIn,
   getProposedDay,
   hasTargets,
   toGiving,
 } from "./giving";
 import { PickLawGroup } from "./pick-law-group";
-import { getFirstWhen, getLawDays, toGroup, useDraft } from "./use-draft";
+import { getFirstWhen, getLawDueIn, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
 import { type Preview, countPeople, countWaiting, getStarting, usePreview } from "./use-preview";
 
@@ -132,10 +133,13 @@ function GiveTo({
 
 function GiveMore({
   draft,
+  isUndecided,
   onChange,
   withPractice,
 }: {
   draft: Draft;
+  /** Its law has more than one schedule, and nobody said which is the company's. */
+  isUndecided: boolean;
   onChange: (change: Partial<Draft>) => void;
   withPractice: boolean;
 }) {
@@ -147,6 +151,15 @@ function GiveMore({
         everyMonths={draft.everyMonths}
         onChange={(everyMonths) => onChange({ everyMonths })}
       />
+      {isUndecided && (
+        <p className="text-muted-foreground text-sm">
+          {t({
+            description:
+              "Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.",
+            message: "The law’s own dates come once you say which is yours, on its page.",
+          })}
+        </p>
+      )}
       {withPractice && (
         <SwitchSettingRow
           checked={draft.showOne}
@@ -219,7 +232,7 @@ export function GiveForm({
     const changed = { ...draft, ...next };
 
     // Days after somebody starts are only for whoever joins.
-    const isLost = !changed.whoeverJoins && changed.when?.kind === "daysIn";
+    const isLost = !changed.whoeverJoins && getDueIn(changed.when) !== null;
     setDraft(isLost ? { ...changed, when: getFirstWhen({ minutes, thing }) } : changed);
 
     if ("everyone" in next || "groupIds" in next) {
@@ -268,12 +281,17 @@ export function GiveForm({
             today={today}
             toldOn={toldOn}
             when={when}
-            lawDays={getLawDays({ draft, law })}
+            lawDueIn={getLawDueIn({ draft, law })}
             withDaysIn={giving.whoeverJoins}
           />
         )}
         {isCourse && (
-          <GiveMore draft={draft} onChange={update} withPractice={Boolean(preview?.practice)} />
+          <GiveMore
+            draft={draft}
+            isUndecided={law?.groups.find(({ id }) => id === draft.lawGroup)?.isUndecided ?? false}
+            onChange={update}
+            withPractice={Boolean(preview?.practice)}
+          />
         )}
         <GiveNotes
           company={company}

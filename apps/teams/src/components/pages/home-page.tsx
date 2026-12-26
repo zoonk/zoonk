@@ -37,7 +37,7 @@ export async function getHomeMetadata(): Promise<Metadata> {
     description: t({
       description: "The teams' site in search results: what it is and what a company gets.",
       message:
-        "Training for your team on any subject, the courses the law asks for already written, and practice calls with an AI. See who finished. Start free.",
+        "Training for your team on any subject, courses on training laws, and practice calls with an AI. See who finished. Start free.",
     }),
     href: "/",
     title: {
@@ -59,7 +59,7 @@ function HeroPieces() {
         name="zoonkCourses"
         phone={[-70, 40, 190, -9]}
       />
-      <Piece at={[-46, 520, 300, 6]} cut={690} eager layer={3} name="library" phone={null} />
+      <Piece at={[-46, 520, 300, 6]} cut={640} eager layer={3} name="library" phone={null} />
       <Piece at={[1222, 112, 300, 9]} eager name="call" phone={[270, 30, 190, 9]} />
       <Piece at={[1190, 530, 300, -6]} cut={490} eager layer={3} name="firstDay" phone={null} />
     </Scene>

@@ -1,7 +1,11 @@
+import { isDeepStrictEqual } from "node:util";
+import { type Dropped } from "../_utils/list-contract";
+import { type KnownPerson } from "./find-change";
+import { findSeen } from "./find-seen";
 import { cutPeopleHeader, matchColumns } from "./match-columns";
 import { isWholeName, normalizeName } from "./person-name";
 import { type ListedPerson, readPeople } from "./read-people";
-import { type Sheet } from "./read-rows";
+import { type ReadSheets, type Sheet } from "./read-rows";
 
 function areOne(one: ListedPerson, other: ListedPerson): boolean {
   return (
@@ -54,25 +58,82 @@ function joinSheets(sheets: readonly (readonly ListedPerson[])[]): ListedPerson[
   return joined;
 }
 
-export function readPeopleSheets(
-  sheets: readonly Sheet[],
-  { country, teams = [], today }: { country: string; teams?: readonly string[]; today: Date },
-): ListedPerson[] {
-  const read = sheets.flatMap(({ name, rows }) => {
+type Asked = { country: string; teams?: readonly string[]; today: Date };
+
+/** The ones that hold people, and what to call what's left of them: a sheet by its name, or whoever is on it. */
+function pickSheets(sheets: readonly Sheet[], { country, teams = [], today }: Asked) {
+  const read = sheets.map(({ isAside = false, name, rows }) => {
     const cut = cutPeopleHeader(rows);
     const matched = matchColumns(cut, { teams });
-    const people = matched ? readPeople(matched, { country, today }) : [];
-    return people.length > 0 ? [{ isNamed: cut.above.length > 0, name, people }] : [];
+    const found = matched ? readPeople(matched, { country, today }) : [];
+    // Beside a table a line is as likely its title, so only an address there says it's about somebody.
+    const people = isAside ? found.filter(({ email }) => email !== null) : found;
+
+    return {
+      columns: matched?.columns,
+      isNamed: cut.above.length > 0,
+      left: found.filter((person) => !people.includes(person)).map((person) => person.name),
+      name,
+      names: found.map((person) => person.name),
+      people,
+    };
   });
 
-  // Beside a sheet that names its columns, one that doesn't is somebody's notes.
-  const named = read.filter(({ isNamed }) => isNamed);
-  const [longest] = read.toSorted((a, b) => b.people.length - a.people.length);
-  const kept = named.length > 0 ? named : [longest].filter((sheet) => sheet !== undefined);
+  const withPeople = read.filter(({ people }) => people.length > 0);
+  const named = withPeople.filter(({ isNamed }) => isNamed);
+  const longest = withPeople.toSorted((a, b) => b.people.length - a.people.length).slice(0, 1);
+  const sure = named.length > 0 ? named : longest;
+
+  // One that doesn't name its columns goes on from one that does, as a branch's own sheet, or is somebody's notes.
+  const isKept = (sheet: (typeof read)[number]) =>
+    sure.includes(sheet) ||
+    (sheet.people.length > 0 &&
+      sure.some(({ columns }) => isDeepStrictEqual(columns, sheet.columns)));
+
+  return {
+    kept: read.filter((sheet) => isKept(sheet)),
+    unused: read.flatMap((sheet) => {
+      const all = sheet.name ? [sheet.name] : sheet.names;
+      return isKept(sheet) ? sheet.left : all;
+    }),
+  };
+}
+
+export function readPeopleSheets(sheets: readonly Sheet[], asked: Asked): ListedPerson[] {
+  const { kept } = pickSheets(sheets, asked);
 
   return joinSheets(
     kept.map(({ name, people }) =>
       people.map((person) => ({ ...person, sheet: kept.length > 1 ? name : null })),
     ),
   ).map((person, row) => ({ ...person, row }));
+}
+
+/**
+ * All that's kept of a list until somebody adds it. Whoever of the company is written on it and wasn't read as one of
+ * its people is named, so nobody is said to be missing from a list they're on.
+ */
+export function readDropped(
+  { isWhole, sheets }: ReadSheets,
+  { known, ...asked }: Asked & { known: readonly Pick<KnownPerson, "email" | "id" | "name">[] },
+): Dropped {
+  const listed = readPeopleSheets(sheets, asked);
+
+  const readAs = new Set(listed.map(({ name }) => normalizeName(name)));
+
+  const lead = new Set(
+    listed.flatMap((person) => (person.lead ? [normalizeName(person.lead)] : [])),
+  );
+
+  const seen = findSeen(sheets, known).filter(({ name }) => !readAs.has(normalizeName(name)));
+
+  return {
+    isWhole,
+    listed,
+    seenIds: seen.map(({ id }) => id),
+    unused: [
+      ...pickSheets(sheets, asked).unused,
+      ...seen.flatMap(({ name }) => (lead.has(normalizeName(name)) ? [] : [name])),
+    ],
+  };
 }

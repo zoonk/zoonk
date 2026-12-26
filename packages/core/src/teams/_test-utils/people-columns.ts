@@ -56,6 +56,7 @@ export const PEOPLE_COLUMNS = {
     approvedAt: "internal",
     awayFrom: "internal",
     awayUntil: "internal",
+    becameOneAt: "internal",
     buddyId: "internal",
     buddyUntil: "internal",
     createdAt: "internal",
@@ -81,6 +82,7 @@ export const PEOPLE_COLUMNS = {
     timeZone: "internal",
     updatedAt: "internal",
     userId: "internal",
+    wasAlso: "internal",
   },
   teamsProofs: {
     cardHash: "proof",
@@ -166,6 +168,7 @@ export const PEOPLE_COLUMNS = {
     excusedUntil: "excused",
     excusedWhy: "excused",
     id: "internal",
+    isDayPicked: "given",
     kind: "given",
     language: "given",
     lawGroup: "given",

@@ -46,10 +46,10 @@ export const NR_1: OfficialText = {
       "1.7.2 O tempo despendido em treinamentos previstos nas NR é considerado como de trabalho efetivo … 4.3 Devem ser disponibilizados recursos e ambiente que favoreça a concentração e a absorção do conhecimento pelo empregado, para a realização da capacitação … 4.4 O período de realização do curso deve ser exclusivamente utilizado para tal fim para que não seja concomitante com o exercício das atividades diárias de trabalho",
     "1.7.3 e 1.7.4":
       "1.7.3 O certificado deve ser disponibilizado ao trabalhador e uma cópia arquivada na organização. 1.7.4 A capacitação deve ser consignada nos documentos funcionais do empregado",
+    "1.7.6":
+      "1.7.6 É permitido o aproveitamento de conteúdos de treinamentos ministrados na mesma organização desde que: a) o conteúdo e a carga horária requeridos no novo treinamento estejam compreendidos no treinamento anterior; b) o conteúdo do treinamento anterior tenha sido ministrado no prazo inferior ao estabelecido em NR ou há menos de 2 (dois) anos, quando não estabelecida esta periodicidade; e c) seja validado pelo responsável técnico do treinamento",
     "1.7.6.1 e 1.7.8":
       "1.7.6.1 O aproveitamento de conteúdos deve ser registrado no certificado, mencionando o conteúdo e a data de realização do treinamento aproveitado … 1.7.8 O aproveitamento de treinamentos anteriores, total ou parcialmente, não exclui a responsabilidade da organização de emitir a certificação da capacitação do trabalhador, devendo mencionar no certificado a data da realização dos treinamentos convalidados ou complementados",
-    "1.7.6.1.1":
-      "1.7.6.1.1 A validade do novo treinamento passa a considerar a data do treinamento mais antigo aproveitado",
     "1.7.9":
       "1.7.9 Os treinamentos podem ser ministrados na modalidade de ensino a distância ou semipresencial, desde que atendidos os requisitos operacionais, administrativos, tecnológicos e de estruturação pedagógica previstos no Anexo II desta NR",
     "1.7.9 e 1.7.9.1":
@@ -88,18 +88,6 @@ export const NR_28: OfficialText = {
   readOn: "2026-12-26",
   title: "NR-28 - Fiscalização e penalidades",
   url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-28-atualizada-2026.pdf",
-};
-
-export const NR_4: OfficialText = {
-  articles: {
-    "Quadro II":
-      "4.5.1 O dimensionamento do SESMT vincula-se ao número de empregados da organização … 50 … a 100",
-  },
-  id: "nr-4",
-  name: "NR-4",
-  readOn: "2026-12-26",
-  title: "NR-4 - Serviços especializados em segurança e em medicina do trabalho (SESMT)",
-  url: "https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-04-atualizada-2023.pdf",
 };
 
 export const NR_5: OfficialText = {

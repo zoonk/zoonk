@@ -29,16 +29,7 @@ export type DataGrid = {
   sheet?: { isHidden: boolean; name: string };
 };
 
-type DocumentBytes = {
-  bytes: Uint8Array;
-  charset?: string | null;
-  contentType: string;
-  /**
-   * Somebody checks every row before it counts. So a table that only the layout of a PDF shows is one too, and
-   * so is a single column.
-   */
-  isChecked?: boolean;
-};
+type DocumentBytes = { bytes: Uint8Array; charset?: string | null; contentType: string };
 
 const MAX_GRIDS = 12;
 const MAX_ROWS = 5000;
@@ -46,7 +37,7 @@ const MAX_COLUMNS = 60;
 const MAX_JSON_DEPTH = 4;
 const MAX_NESTED_TEXT = 200;
 
-const OFFICE_TABLE_TYPES: Readonly<Record<string, SupportedFileType>> = {
+export const OFFICE_TABLE_TYPES: Readonly<Record<string, SupportedFileType>> = {
   ...DATA_OFFICE_TYPES,
   [DOCX_CONTENT_TYPE]: "docx",
   [PDF_CONTENT_TYPE]: "pdf",
@@ -202,7 +193,7 @@ function readCellDay(node: OfficeContentNode): { day?: string } {
   return day ? { day } : {};
 }
 
-function readSheetFacts(node: OfficeContentNode): Pick<DataGrid, "sheet"> {
+export function readSheetFacts(node: OfficeContentNode): Pick<DataGrid, "sheet"> {
   const metadata = isJsonObject(node.metadata) ? node.metadata : {};
 
   return typeof metadata.sheetName === "string"
@@ -210,7 +201,7 @@ function readSheetFacts(node: OfficeContentNode): Pick<DataGrid, "sheet"> {
     : {};
 }
 
-function placeCell({
+export function placeCell({
   node,
   position,
 }: {
@@ -310,13 +301,11 @@ function officeNodeToGrid(node: OfficeContentNode): DataGrid {
 async function readOfficeGrids({
   bytes,
   fileType,
-  isChecked,
 }: {
   bytes: Uint8Array;
   fileType: SupportedFileType;
-  isChecked: boolean;
 }): Promise<DataGrid[]> {
-  const tagged = fileType === "pdf" && !isChecked ? await listTaggedTables(bytes) : null;
+  const tagged = fileType === "pdf" ? await listTaggedTables(bytes) : null;
 
   if (tagged && !tagged.some((page) => page.length > 0)) {
     return [];
@@ -332,7 +321,6 @@ async function readOfficeGrids({
   });
 
   if (
-    !isChecked &&
     ast.warnings.some((warning) => warning.code === OfficeWarningType.PDF_STRUCT_TREE_UNRELIABLE)
   ) {
     return [];
@@ -373,7 +361,6 @@ export async function readDataGrids(document: DocumentBytes): Promise<DataGrid[]
         )
       : document.bytes;
 
-  const { isChecked = false } = document;
-  const grids = await readOfficeGrids({ bytes, fileType, isChecked });
-  return grids.filter((grid) => isChecked || hasShape(grid)).slice(0, MAX_GRIDS);
+  const grids = await readOfficeGrids({ bytes, fileType });
+  return grids.filter((grid) => hasShape(grid)).slice(0, MAX_GRIDS);
 }

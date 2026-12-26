@@ -1,4 +1,4 @@
-import { type Question, Questions } from "@/components/questions";
+import { type Question } from "@/components/questions";
 import { readWords } from "@/lib/read-words";
 import {
   countCourseMinutes,
@@ -6,64 +6,30 @@ import {
   getWayTaught,
   listLongerHours,
 } from "@zoonk/core/requirements/course-hours";
+import { type LawView, listLeftOut, listOrdered } from "@zoonk/core/requirements/law-views";
+import { readWhom } from "@zoonk/core/requirements/laws-here";
 import { type LawCard, type Requirement } from "@zoonk/core/requirements/requirement-contract";
-import { hasLessons, listLawTexts } from "@zoonk/core/requirements/requirements";
-import { listEveryRule } from "@zoonk/core/requirements/rules";
+import { hasLessons } from "@zoonk/core/requirements/requirements";
+import { type Place, holdsFor } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
-import { type ToldClaim, useClaims } from "./claim-words";
+import { useClaims } from "./claim-words";
 import { LawAsks } from "./law-asks";
+import { LawWhomMore } from "./law-leaves-out";
 import { LawQuotes } from "./law-quotes";
-import { LawRuleList } from "./law-rules";
-import { useLawPlaceName } from "./law-words";
+import { LawRuleList, pickClauses } from "./law-rules";
+import { useConditionWords } from "./law-words";
+import { type ToldClaim } from "./use-told";
 
-function LawSources({ card }: { card: LawCard }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const isoDate = card.texts[0]?.readOn ?? "";
-
-  const words = {
-    date: formatIsoDate({ isoDate, locale, role: "sentence", today: isoDate, year: "always" }),
-  };
-
-  return (
-    <>
-      {card.basis === "law"
-        ? t({
-            description:
-              "Beside what a law asks of companies. {date} is a day, such as December 23, 2026.",
-            message: "We read the law on {date} and show what it asks. This isn’t legal advice.",
-            values: words,
-          })
-        : t({
-            description:
-              "Beside what official guides say to companies, where no law orders a training. {date} is a day, such as December 23, 2026.",
-            message:
-              "We read the official texts on {date} and show what they say. This isn’t legal advice.",
-            values: words,
-          })}
-      <span className="teams-law-texts">
-        {listLawTexts(card).map(({ id, title, url }) => (
-          <a href={url} key={id}>
-            {title}
-          </a>
-        ))}
-      </span>
-    </>
-  );
-}
-
-type OfLaw = {
+export type OfLaw = {
   card: LawCard;
+  view: LawView;
   /** Ours, once every lesson is written in the page's language. */
   course: Requirement | null;
 };
 
-function useWithoutCourse(card: LawCard): string {
+function useWithoutCourse(card: LawCard, place: Place): string {
   const t = useExtracted();
-
-  const [place = { country: "" }] = card.places;
 
   if (getWayTaught(card, { place }) === "noCourse") {
     return t({
@@ -97,11 +63,11 @@ function useWithoutCourse(card: LawCard): string {
       });
 }
 
-function useCourseQuestions({ card, course }: OfLaw): Question[] {
+function useCourseQuestions({ card, course, view }: OfLaw): Question[] {
   const t = useExtracted();
   const locale = useAppLocale();
-  const more = <LawAsks card={card} course={course} />;
-  const withoutCourse = useWithoutCourse(card);
+  const more = <LawAsks card={card} course={course} view={view} />;
+  const withoutCourse = useWithoutCourse(card, view.rules.place);
 
   if (!course) {
     return [
@@ -161,27 +127,27 @@ function useCourseQuestions({ card, course }: OfLaw): Question[] {
   ];
 }
 
-function CourseLength({ course }: { course: Requirement }) {
+function CourseLength({ course, place }: { course: Requirement; place: Place }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const nameOf = useLawPlaceName();
+  const conditionOf = useConditionWords();
   const minutes = countCourseMinutes(course);
 
-  const places = new Set(
-    listLongerHours(course).flatMap((hours) =>
-      (hours.for?.places ?? []).map((place) => nameOf(place)),
-    ),
+  const longer = new Set(
+    listLongerHours(course)
+      .filter((hours) => holdsFor(hours, { place }) !== "no")
+      .flatMap((hours) => conditionOf({ for: { ...hours.for, groups: undefined } }, course) || []),
   );
 
   return (
     <p>
-      {places.size > 0
+      {longer.size > 0
         ? t({
             description:
-              "Under the hours a law sets. {places} are the places that ask for more than our course has, such as Chicago.",
+              "Under the hours a law sets. {places} are those that ask for more than our course has, such as “Connecticut” or “People work in Chicago”.",
             message:
-              "Our course is about {minutes, number} minutes, which isn’t enough in {places}. There, give it another way and record who took it and when.",
-            values: { minutes, places: new Intl.ListFormat(locale).format(places) },
+              "Our course is about {minutes, number} minutes, which isn’t enough for some: {places}. There, give it another way and record who took it and when.",
+            values: { minutes, places: new Intl.ListFormat(locale).format(longer) },
           })
         : t({
             description: "Under the hours a law sets, on a page about the course we have on it.",
@@ -201,35 +167,40 @@ function toLine(told: readonly ToldClaim[]): string {
 }
 
 /** One line for each, which search engines read by itself: what each group owes is in the rows under it. */
-function useAnswers(card: LawCard) {
+function useAnswers(card: LawCard, { rules }: LawView) {
   const locale = useAppLocale();
-  const claims = useClaims(card);
-  const rules = listEveryRule(card);
-  const [main] = card.groups;
+  const claims = useClaims(card, rules.place);
+
+  const groups = rules.groups.flatMap((rule) => {
+    const group = card.groups.find(({ id }) => id === rule.id);
+    return group ? [{ group, rule }] : [];
+  });
+
+  const [main] = groups;
 
   return {
-    rules,
-    sentences: {
-      online: toLine(claims.online(card.online)),
-      when: main ? toLine([...claims.first(main.first), ...claims.again(main.again)]) : "",
-      who: new Intl.ListFormat(locale).format(card.groups.map(({ who }) => readWords(who, locale))),
-    },
+    online: toLine(claims.online(pickClauses(card.online, rules.online))),
+    when: main
+      ? toLine([
+          ...claims.first(pickClauses(main.group.first, main.rule.first)),
+          ...claims.again(pickClauses(main.group.again, main.rule.again)),
+        ])
+      : "",
+    who: new Intl.ListFormat(locale).format(
+      groups.map(({ group }) => readWords(group.who, locale)),
+    ),
   };
 }
 
-export function LawQuestions({ card, course }: OfLaw) {
+function useNews(card: LawCard, place: Place): Question[] {
   const t = useExtracted();
   const locale = useAppLocale();
-  const aboutCourse = useCourseQuestions({ card, course });
 
-  const ordered = (card.orderedFor ?? []).map(({ words }) => readWords(words, locale));
+  const [first, ...rest] = [...(card.changes ?? []), ...(card.coming ?? [])]
+    .filter((change) => holdsFor(change, { place }) !== "no")
+    .map((change) => readWords(change.words, locale));
 
-  const [first, ...rest] = [
-    ...(card.changes ?? []).map((change) => readWords(change.words, locale)),
-    ...(card.coming ?? []).map((change) => readWords(change.words, locale)),
-  ];
-
-  const news: Question[] = first
+  return first
     ? [
         {
           answer: first,
@@ -243,48 +214,46 @@ export function LawQuestions({ card, course }: OfLaw) {
         },
       ]
     : [];
+}
 
-  const { rules, sentences } = useAnswers(card);
+/** In this place, since another's line would open onto nothing. */
+function hasMoreOnWhom(card: LawCard, place: Place): boolean {
+  return listLeftOut(card, place).length > 0 || listOrdered(card, place).length > 0;
+}
 
-  const items: Question[] = [
+export function useLawQuestions({ card, course, view }: OfLaw): Question[] {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const { rules } = view;
+  const { place } = rules;
+  const aboutCourse = useCourseQuestions({ card, course, view });
+  const news = useNews(card, place);
+  const answers = useAnswers(card, view);
+
+  return [
     {
-      answer: readWords(card.who.words, locale),
-      more: ordered.length > 0 && (
-        <>
-          <p className="teams-law-yours">
-            {t({
-              description:
-                "Over a list of the companies a law obliges, on a page about a training most companies aren't obliged to give.",
-              message: "A law does order it for some",
-            })}
-          </p>
-          <ul className="teams-law-asks">
-            {ordered.map((words) => (
-              <li key={words}>{words}</li>
-            ))}
-          </ul>
-        </>
-      ),
+      answer: readWords(readWhom(card, place), locale),
+      more: hasMoreOnWhom(card, place) && <LawWhomMore card={card} rules={rules} />,
       question: t({
-        description: "A company asking whether it has to give a training.",
-        message: "Does my company need it?",
+        description: "Over whom a law on training is for, and whom it leaves out.",
+        message: "Whom is it for?",
       }),
     },
     {
-      answer: sentences.who,
+      answer: answers.who,
       question: t({
         description: "A company asking which of its people take a training.",
         message: "Who takes it?",
       }),
     },
     {
-      answer: sentences.when,
+      answer: answers.when,
       isInMore: true,
       more: (
         <div className="flex flex-col gap-6">
           <LawRuleList card={card} rules={rules} />
-          {course && <CourseLength course={course} />}
-          <LawQuotes card={card} />
+          {course && <CourseLength course={course} place={place} />}
+          <LawQuotes card={card} texts={rules.texts} />
         </div>
       ),
       open: true,
@@ -294,7 +263,7 @@ export function LawQuestions({ card, course }: OfLaw) {
       }),
     },
     {
-      answer: sentences.online,
+      answer: answers.online,
       question: t({
         description: "A company asking whether a training can be given on a screen.",
         message: "Can it be online?",
@@ -303,23 +272,4 @@ export function LawQuestions({ card, course }: OfLaw) {
     ...news,
     ...aboutCourse,
   ];
-
-  return (
-    <Questions
-      help={<LawSources card={card} />}
-      items={items}
-      title={
-        card.basis === "law" || card.basis === "maybe"
-          ? t({
-              description: "Over the questions about one law on training.",
-              message: "What the law asks",
-            })
-          : t({
-              description:
-                "Over the questions about a training that official guides speak of and no law orders for everybody.",
-              message: "What the guides say",
-            })
-      }
-    />
-  );
 }

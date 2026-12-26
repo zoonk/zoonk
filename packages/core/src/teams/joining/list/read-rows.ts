@@ -2,17 +2,18 @@ import "server-only";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { parse } from "csv-parse/sync";
-import { readDataGrids } from "../../../library/data-tables/data-grids";
-import { parseDocument } from "../../../library/sources/parse-document";
-import { PAGE_BREAK } from "../../../library/sources/source-contract";
+import { ListTooLongError, readWholeTables } from "../../../library/data-tables/whole-tables";
+import { MAX_CELL, MAX_COLUMNS, MAX_ROWS } from "../_utils/list-contract";
 import { readHeader } from "./column-words";
 import { type Rows } from "./cut-header";
 
-/** Named only when it came from a workbook. */
-export type Sheet = { name: string | null; rows: Rows };
+/** Named only when it came from a workbook. `isAside`: the lines around the tables of a document. */
+export type Sheet = { isAside?: boolean; name: string | null; rows: Rows };
 
-const MAX_ROWS = 6000;
-const MAX_TEXT = 1_000_000;
+/** `isWhole`: a spreadsheet or a text, which has nothing we can't read. */
+export type ReadSheets = { isWhole: boolean; sheets: Sheet[] };
+
+const LIMITS = { cell: MAX_CELL, columns: MAX_COLUMNS, rows: MAX_ROWS };
 const DELIMITERS = ["\t", ";", ",", "|"] as const;
 const LINES_TO_COMPARE = 20;
 
@@ -48,7 +49,6 @@ function parseText(text: string, delimiter: string): string[][] {
 }
 
 const NAMES_IN_A_LINE = 3;
-const LONGEST_LINE = 50_000;
 
 /** Pieces up to an address are one person: "Nina Park, nina@finch.example". After the last one, each is somebody. */
 function joinByAddress(pieces: readonly string[]): string[] {
@@ -65,7 +65,7 @@ function isOneRow(pieces: readonly string[]): boolean {
 function splitOneLine(text: string): string {
   const line = text.trim();
 
-  if (line.length > LONGEST_LINE || line.includes("\n") || line.includes("\t")) {
+  if (line.includes("\n") || line.includes("\t")) {
     return text;
   }
 
@@ -79,21 +79,33 @@ function splitOneLine(text: string): string {
   return isMany && !isOneRow(pieces) ? people.join("\n") : text;
 }
 
+/** Its lines with something in them, all of them or none. */
+function checkRows(rows: Rows): Rows {
+  const filled = rows.filter((row) => row.some((cell) => cell.trim() !== ""));
+
+  const isTooLong =
+    filled.length > MAX_ROWS ||
+    filled.some((row) => row.length > MAX_COLUMNS || row.some((cell) => cell.length > MAX_CELL));
+
+  if (isTooLong) {
+    throw new ListTooLongError("More than a list has");
+  }
+
+  return filled;
+}
+
 export async function readPastedRows(text: string): Promise<Rows> {
-  const pasted = splitOneLine(text.slice(0, MAX_TEXT));
+  const pasted = splitOneLine(text);
   const delimiter = findDelimiter(pasted);
 
   if (delimiter === "\n") {
-    return pasted
-      .split(/\r?\n/u)
-      .map((line) => [line.trim()])
-      .slice(0, MAX_ROWS);
+    return checkRows(pasted.split(/\r?\n/u).map((line) => [line.trim()]));
   }
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- Quotes that never close still leave lines to cut by hand.
   const { data } = await safeAsync(async () => parseText(pasted, delimiter));
 
-  return (data ?? pasted.split(/\r?\n/u).map((line) => line.split(delimiter))).slice(0, MAX_ROWS);
+  return checkRows(data ?? pasted.split(/\r?\n/u).map((line) => line.split(delimiter)));
 }
 
 const TEXT_TYPES: ReadonlySet<string> = new Set([
@@ -102,38 +114,7 @@ const TEXT_TYPES: ReadonlySet<string> = new Set([
   "text/tab-separated-values",
 ]);
 
-function shareRows(sheets: readonly Sheet[]): Sheet[] {
-  return sheets.map(({ name, rows }, index) => {
-    const before = sheets.slice(0, index).reduce((sum, sheet) => sum + sheet.rows.length, 0);
-    return { name, rows: rows.slice(0, Math.max(0, MAX_ROWS - before)) };
-  });
-}
-
 type ListFile = { bytes: Uint8Array; contentType: string };
-
-function hasWords({ rows }: Sheet): boolean {
-  return rows.some((row) => row.some((cell) => cell.trim() !== ""));
-}
-
-/** Every sheet somebody sees in a workbook, or every table of another file. */
-async function readTables(file: ListFile): Promise<Sheet[]> {
-  // PDF.js takes the bytes it's given with it, and they may be read once more.
-  const grids = await readDataGrids({
-    ...file,
-    bytes: Uint8Array.from(file.bytes),
-    isChecked: true,
-  });
-
-  return grids
-    .filter(({ sheet }) => !sheet?.isHidden)
-    .map(({ rows, sheet }) => ({
-      name: sheet?.name ?? null,
-      rows: rows.map((row) =>
-        row.map(({ covered, day, printed }) => (covered ? "" : (day ?? printed))),
-      ),
-    }))
-    .filter((sheet) => hasWords(sheet));
-}
 
 /** The text of a PDF has no columns: what's left to tell them apart is an address, or a line that only names them. */
 function cutColumns(line: string): string {
@@ -153,38 +134,56 @@ function cutColumns(line: string): string {
         .trimEnd();
 }
 
-/** A list in Word is often lines with no table around them. */
-async function readLines(file: ListFile): Promise<Sheet[]> {
-  const { text } = await parseDocument({
-    ...file,
-    bytes: Uint8Array.from(file.bytes),
-    topic: "data",
-  });
-
-  const cut = (text ?? "")
-    .split(new RegExp(`[${PAGE_BREAK}\n]`, "u"))
-    .map((line) => (line.includes("\t") ? line : cutColumns(line)));
-
-  const lines = { name: null, rows: await readPastedRows(cut.join("\n")) };
-  return hasWords(lines) ? [lines] : [];
+/** A list in Word is often lines with no table around them, or a few after it. */
+async function readLines(lines: readonly string[]): Promise<Sheet[]> {
+  const cut = lines.map((line) => (line.includes("\t") ? line : cutColumns(line)));
+  const rows = await readPastedRows(cut.join("\n"));
+  return rows.length > 0 ? [{ name: null, rows }] : [];
 }
 
-/** Null for a file we couldn't open, or found nothing written in, such as a scan. */
-export async function readFileRows(file: ListFile): Promise<Sheet[] | null> {
+/** Every sheet somebody sees in a workbook, or every table of another file and what stands around them. */
+async function readDocument(file: ListFile): Promise<ReadSheets> {
+  const { lines, tables } = await readWholeTables(file, LIMITS);
+
+  const seen = tables
+    .filter(({ isHidden, rows }) => !isHidden && rows.length > 0)
+    .map(({ name, rows }) => ({ name, rows }));
+
+  const around = await readLines(lines);
+  const isAside = seen.length > 0;
+
+  return {
+    isWhole: tables.some(({ name }) => name !== null),
+    sheets: [...seen, ...around.map((sheet) => ({ ...sheet, ...(isAside && { isAside }) }))],
+  };
+}
+
+/** Null for a file we couldn't open, or found nothing written in, such as a scan. It throws for one too long to read whole. */
+export async function readFileRows(file: ListFile): Promise<ReadSheets | null> {
   if (TEXT_TYPES.has(file.contentType.split(";")[0] ?? "")) {
-    return [{ name: null, rows: await readPastedRows(decodeText(file.bytes)) }];
+    const rows = await readPastedRows(decodeText(file.bytes));
+    return { isWhole: true, sheets: [{ name: null, rows }] };
   }
 
-  const { data: sheets, error } = await safeAsync(async () => {
-    const tables = await readTables(file);
-    return tables.length > 0 ? tables : readLines(file);
-  });
+  const { data, error } = await safeAsync(async () => readDocument(file));
+
+  if (error instanceof ListTooLongError) {
+    throw error;
+  }
 
   if (error) {
     reportFailure("Somebody's list couldn't be opened", { error: withoutPayload(error) });
   }
 
-  return sheets?.length ? shareRows(sheets) : null;
+  if (!data || data.sheets.length === 0) {
+    return null;
+  }
+
+  if (data.sheets.reduce((sum, { rows }) => sum + rows.length, 0) > MAX_ROWS) {
+    throw new ListTooLongError("More lines on its sheets than a list has");
+  }
+
+  return data;
 }
 
 const UTF16 = ["utf-16le", "utf-16be"] as const;

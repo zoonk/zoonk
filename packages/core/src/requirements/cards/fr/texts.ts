@@ -121,6 +121,8 @@ export const FRANCE_ALCOHOL: OfficialText = {
       "Il est ensuite renouvelable pour une même période en effectuant une nouvelle formation d’une durée minimale de 6 heures.",
     "Vente à emporter la nuit":
       "Pour vendre de l’alcool à emporter de nuit entre 22h et 8h du matin , l’exploitant doit posséder le permis de vente correspondant à cette activité. Pour cela il doit suivre une formation spécifique.",
+    "Vente à emporter la nuit, déclaration":
+      "Il faut joindre avec ce formulaire un justificatif d'identité et l’attestation du permis de vente valide.",
   },
   id: "service-public-permis-exploitation",
   name: "Permis d’exploitation",

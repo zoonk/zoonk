@@ -29,7 +29,6 @@ export const usAlcoholOtherStates: LawWithoutCourse = describeLaw({
       holds: [{ kind: "notRead" }],
       id: "them",
       lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["alcohol"] }],
       starts: [{ kind: "notRead" }],
       who: { en: "Whoever serves alcohol", es: "Quien sirve alcohol" },
     },
@@ -49,4 +48,5 @@ export const usAlcoholOtherStates: LawWithoutCourse = describeLaw({
       es: "No leímos las reglas de alcohol de cada estado. Algunos piden esta capacitación por ley. Pregunta a quien te dio la licencia.",
     },
   },
+  work: ["alcohol"],
 });

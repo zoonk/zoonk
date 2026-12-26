@@ -5,27 +5,32 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
 import { notThere, refuse } from "../../access/teams-answer";
-import {
-  MAX_CELL,
-  MAX_COLUMNS,
-  MAX_FILE_NAME,
-  MAX_ROWS,
-  MAX_SHEETS,
-  UNDO_DAYS,
-} from "./list-contract";
+import { MAX_CELL, MAX_COLUMNS, MAX_FILE_NAME, MAX_ROWS, UNDO_DAYS } from "./list-contract";
 
 type ListKind = TeamsImport["kind"];
 
 const rowSchema = z.array(z.string().max(MAX_CELL)).max(MAX_COLUMNS);
 
+/** Only for people to read, so a longer one is cut. */
+const nameSchema = z
+  .string()
+  .trim()
+  .transform((name) => name.slice(0, MAX_FILE_NAME))
+  .nullable();
+
 const sheetSchema = z.object({
-  name: z.string().max(MAX_FILE_NAME).nullable(),
+  /** The lines around the tables of a document, which are often a title or a note. */
+  isAside: z.boolean().default(false),
+  name: nameSchema,
   rows: z.array(rowSchema).max(MAX_ROWS),
 });
 
 export const droppedListInput = z.strictObject({
-  fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),
-  sheets: z.array(sheetSchema).max(MAX_SHEETS),
+  fileName: nameSchema,
+  /** Of a spreadsheet or a text. A document may say more in its pictures. */
+  isWhole: z.boolean().default(true),
+  // Each has a line at least, and `readSentRows` counts them together.
+  sheets: z.array(sheetSchema).max(MAX_ROWS),
 });
 
 export const startedListOutput = z.object({ id: uuidSchema() });

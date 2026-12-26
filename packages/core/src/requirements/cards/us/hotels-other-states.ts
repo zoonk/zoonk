@@ -29,7 +29,6 @@ export const usHotelsOtherStates: LawWithoutCourse = describeLaw({
       holds: [{ kind: "notRead" }],
       id: "them",
       lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["hotel"] }],
       starts: [{ kind: "notRead" }],
       who: { en: "Hotel and motel staff", es: "El personal del hotel o motel" },
     },
@@ -49,4 +48,5 @@ export const usHotelsOtherStates: LawWithoutCourse = describeLaw({
       es: "Más estados la piden que los que leímos. Las leyes de Connecticut y Rhode Island no se nos abrieron, así que no podemos decir qué piden, tampoco para alquileres por noche. Pregunta a quien te dio la licencia.",
     },
   },
+  work: ["hotel"],
 });

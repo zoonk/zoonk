@@ -28,7 +28,7 @@ export function SubjectIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "A company’s page for any subject, with courses by kind of work.",
+              message: "Zoonk’s courses: two languages, and subjects we can write.",
             })}
             at={[0, 70, 330, -5]}
             cut={705}
@@ -60,24 +60,24 @@ export function RequiredIdea() {
       flip
       headline={t.rich({
         description:
-          "On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.",
-        message: "What the law asks, <em>already written.</em>",
+          "On the teams' site: we read the laws on training at work, so a company doesn't have to. <em> marks the part on its own line.",
+        message: "Training laws, <em>already read.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “What the law asks, already written.”",
+        description: "Under “Training laws, already read.”",
         message:
-          "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. Each course shows what the law asks and the lesson that covers it. Change it, or bring your own.",
+          "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it.",
       })}
       scene={
         <Scene height={940} phone={670}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "What the law asks a company, and what most companies add.",
+              message: "The training laws of a place, with a button to add each.",
             })}
             at={[0, 70, 330, -5]}
-            cut={690}
+            cut={640}
             name="library"
             phone={[14, 20, 220, -5]}
           />

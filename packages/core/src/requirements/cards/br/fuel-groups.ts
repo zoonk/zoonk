@@ -25,7 +25,6 @@ const shared = {
     },
   ],
   holds: [silent(NR_20, NR_1)],
-  reaches: [{ does: ["fuel"], is: { keepsMuchFuel: true } }],
   starts: NR_TRAINING_STARTS,
 } satisfies Partial<LawGroup>;
 
@@ -49,32 +48,33 @@ const UPDATE = {
   round: "again",
 } satisfies LawGroup["lasts"][number];
 
-/** Classes II and III have a course and a term for each job, which nobody asks a company about: the table says them. */
-const LARGER = { is: { bigFuelSite: true } };
+/** A plant, a store and a small tank each have a table of their own, by what the place does and then by what it keeps. */
+const ELSEWHERE = {
+  for: { schedules: ["other-place"] },
+  kind: "says" as const,
+  words: { en: "By Annexes I and II.", pt: "Pelos anexos I e II." },
+};
+
+const HOURS_ELSEWHERE = {
+  ...ELSEWHERE,
+  from: [...HOURS, source("anexo II, 1 e 1.1"), source("anexo II, 2 e 2.1")],
+  minutes: "inWords",
+} satisfies LawGroup["lasts"][number];
+
+const UPDATES_ELSEWHERE = {
+  ...ELSEWHERE,
+  from: UPDATES,
+  months: "inWords",
+} satisfies LawGroup["again"][number];
 
 export const FUEL_GROUPS: LawGroup[] = [
   {
     ...shared,
-    again: [
-      {
-        for: LARGER,
-        from: UPDATES,
-        kind: "says",
-        months: "inWords",
-        words: { en: "Table 2 of Annex I.", pt: "Tabela 2 do Anexo I." },
-      },
-      { from: UPDATES, kind: "says", months: THREE_YEARS },
-    ],
+    again: [UPDATES_ELSEWHERE, { from: UPDATES, kind: "says", months: THREE_YEARS }],
     from: [source("20.12.2 e 20.12.3.1"), ...HOURS],
     id: "operation",
     lasts: [
-      {
-        for: LARGER,
-        from: HOURS,
-        kind: "says",
-        minutes: "inWords",
-        words: { en: "Table 1 of Annex I.", pt: "Tabela 1 do Anexo I." },
-      },
+      HOURS_ELSEWHERE,
       { from: HOURS, kind: "says", minutes: OPERATION_HOURS * HOUR, round: "first" },
       UPDATE,
     ],
@@ -103,27 +103,29 @@ export const FUEL_GROUPS: LawGroup[] = [
   },
   {
     ...shared,
-    again: [{ from: UPDATES, kind: "says", months: THREE_YEARS }],
-    from: [
-      source("20.12.2 e 20.12.3.1"),
-      ...HOURS,
-      source("anexo II, 1 e 1.1"),
-      source("anexo II, 2 e 2.1"),
-    ],
+    again: [UPDATES_ELSEWHERE, { from: UPDATES, kind: "says", months: THREE_YEARS }],
+    from: [source("20.12.2 e 20.12.3.1"), ...HOURS],
     id: "short-jobs",
-    lasts: [{ from: HOURS, kind: "says", minutes: SHORTEST_HOURS * HOUR, round: "first" }, UPDATE],
+    lasts: [
+      HOURS_ELSEWHERE,
+      {
+        from: [...HOURS, source("anexo I, tabela 2")],
+        kind: "says",
+        minutes: SHORTEST_HOURS * HOUR,
+      },
+    ],
     starts: UPDATE_STARTS,
-    who: {
-      en: "Whoever does one short job there. With only 1 to 2 tons of gas or 1 to 10 m³ of fuel, at least 3 people who handle it",
-      pt: "Quem faz ali um serviço de curta duração. Com só 1 a 2 toneladas de gás ou 1 a 10 m³ de combustível, pelo menos 3 pessoas que lidam com ele",
-    },
+    who: { en: "Whoever does one short job there", pt: "Quem faz ali um serviço de curta duração" },
   },
   {
     ...shared,
     again: [silent(NR_20)],
     from: [source("20.12.5")],
     id: "passers-by",
-    lasts: [{ from: [source("anexo I, a")], kind: "says", minutes: FIRST_COURSE_HOURS * HOUR }],
+    lasts: [
+      HOURS_ELSEWHERE,
+      { from: [source("anexo I, a")], kind: "says", minutes: FIRST_COURSE_HOURS * HOUR },
+    ],
     who: {
       en: "Whoever goes in and doesn’t touch the fuel",
       pt: "Quem entra na área e não lida com o combustível",

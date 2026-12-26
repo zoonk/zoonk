@@ -505,7 +505,7 @@ test.describe("Language practice in the plan", () => {
 
     await expect(stopAudio).toBeVisible();
 
-    await holdActionAnswer(page, `/start/${goal.id}`, {
+    await holdActionAnswer(page, `/api/goals/${goal.id}/language-level-test/answers`, {
       start: () => page.getByRole("button", { name: "Skip listening" }).click(),
       whileHeld: () => expect(stopAudio).toBeHidden(),
     });

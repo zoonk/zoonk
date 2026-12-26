@@ -4,10 +4,10 @@ import { HEALTH_SERVICE_GROUPS } from "./health-service-groups";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
 } from "./nr-training";
 import { LEI_6437, RDC_222, RDC_36, RDC_611, RDC_63 } from "./texts/health-surveillance";
 import { NR_32 } from "./texts/work-places";
@@ -147,10 +147,10 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
         },
         years: 5,
       },
-      ...NR_OTHERS_PROOF.keepFor,
+      ...NR_TRAINING_PROOF.keepFor,
     ],
     keeps: [
-      ...NR_OTHERS_PROOF.keeps,
+      ...NR_TRAINING_PROOF.keeps,
       {
         fields: [
           "content",
@@ -183,4 +183,5 @@ export const brHealthServices: LawWithoutCourse = describeLaw({
       pt: "Todo serviço de saúde: clínicas, consultórios, laboratórios, hospitais. As regras do lixo valem também para veterinários, farmácias, salões de beleza, estúdios de tatuagem e atendimento em casa. Produtos químicos, quimioterapia e manutenção têm treinamento próprio.",
     },
   },
+  work: ["healthCare"],
 });

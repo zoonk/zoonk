@@ -69,7 +69,7 @@ export async function readUsageLedger({
     : await readSponsor({ organizationId: viewer.organizationId, subject, userId: viewer.userId });
 
   const [totals, targets] = await Promise.all([
-    readUsageTotals(viewer.userId, sponsor?.organizationId ?? viewer.payerId),
+    readUsageTotals(viewer.userId, sponsor?.organizationId ?? viewer.payerId ?? null),
     findClaimedTargets({ claims, client: db, userId: viewer.userId }),
   ]);
 

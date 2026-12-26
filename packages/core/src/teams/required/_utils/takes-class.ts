@@ -1,7 +1,6 @@
-import { type RequirementFacts } from "../../../requirements/applies-to";
-import { type LawCard } from "../../../requirements/requirement-contract";
+import { listAsks } from "../../../requirements/list-asks";
+import { type ReadLaw } from "../law-reader";
 import { type OurTraining } from "../our-trainings";
-import { listAsks } from "./list-asks";
 import { getWayHere } from "./way-taught";
 
 /**
@@ -13,7 +12,7 @@ export function takesClass({
   law,
   training: { editions, policyHash },
 }: {
-  law: { card: LawCard; facts: RequirementFacts; ours: ReadonlyMap<string, OurTraining> } | null;
+  law: (ReadLaw & { ours: ReadonlyMap<string, OurTraining> }) | null;
   training: { editions: readonly unknown[]; policyHash: string | null };
 }): boolean {
   if (!law) {
@@ -21,9 +20,9 @@ export function takesClass({
     return editions.length > 0 || policyHash === null;
   }
 
-  const { card, facts, ours } = law;
+  const { card, ours, reader } = law;
   // The company's own copy is its lessons on a screen too, wherever ours wouldn't be offered.
-  const isOnScreen = editions.length > 0 || getWayHere(card, { facts, ours }) === "here";
+  const isOnScreen = editions.length > 0 || getWayHere(card, { ours, reader }) === "here";
 
-  return !isOnScreen || listAsks(card, facts).some(({ by }) => by === "person");
+  return !isOnScreen || listAsks(card, reader).some(({ by }) => by === "person");
 }

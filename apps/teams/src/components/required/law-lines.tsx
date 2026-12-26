@@ -4,6 +4,7 @@ import { readWords } from "@/lib/read-words";
 import { getLawLessonPath, getRequirementPath } from "@/lib/required-paths";
 import { findLawCourse } from "@zoonk/core/requirements/course-hours";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { type Place } from "@zoonk/core/requirements/where";
 import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
 import {
   ListGroup,
@@ -87,15 +88,17 @@ function useCourseLines({
   card,
   company,
   lessons,
+  place,
 }: {
   asks: readonly Ask[];
   card: LawCard;
   company: string;
   lessons: readonly OurLesson[] | null;
+  place?: Place;
 }): Line[] {
   const t = useExtracted();
   const locale = useAppLocale();
-  const conditionOf = useConditionWords();
+  const conditionOf = useConditionWords(place);
 
   const titles = [
     ...(findLawCourse(card)?.lessons ?? []).map(({ title }) => readWords(title, locale)),
@@ -116,12 +119,12 @@ function useCourseLines({
 
     return covered.length === 0
       ? [{ href, key: `lesson-${number}`, number, title }]
-      : covered.map(({ for: condition, id, words }, line) => ({
-          detail: condition && conditionOf(condition, card.groups),
+      : covered.map((ask, line) => ({
+          detail: conditionOf(ask, card),
           href,
-          key: id,
+          key: ask.id,
           number: line === 0 ? number : null,
-          title: readWords(words, locale),
+          title: readWords(ask.words, locale),
         }));
   });
 }
@@ -132,12 +135,13 @@ function CourseLines({
   card,
   company,
   lessons,
+  place,
 }: Omit<Parameters<typeof useCourseLines>[0], "asks"> & {
   action?: React.ReactNode;
   asks: readonly Ask[];
 }) {
   const title = useLawTitle();
-  const lines = useCourseLines({ asks, card, company, lessons });
+  const lines = useCourseLines({ asks, card, company, lessons, place });
 
   return (
     <PageSection>
@@ -154,15 +158,15 @@ function CourseLines({
   );
 }
 
-function usePlainLine(groups: LawCard["groups"]): (ask: Ask) => Line {
+function usePlainLine(card: LawCard, place?: Place): (ask: Ask) => Line {
   const locale = useAppLocale();
-  const conditionOf = useConditionWords();
+  const conditionOf = useConditionWords(place);
 
-  return ({ for: condition, id, words }) => ({
-    detail: condition && conditionOf(condition, groups),
+  return (ask) => ({
+    detail: conditionOf(ask, card),
     href: null,
-    key: id,
-    title: readWords(words, locale),
+    key: ask.id,
+    title: readWords(ask.words, locale),
   });
 }
 
@@ -170,16 +174,18 @@ function PlainLines({
   action,
   asks,
   card,
+  place,
   untaughtIds,
 }: {
   action?: React.ReactNode;
   asks: readonly Ask[];
   card: LawCard;
+  place?: Place;
   untaughtIds?: readonly string[];
 }) {
   const t = useExtracted();
   const title = useLawTitle();
-  const toLine = usePlainLine(card.groups);
+  const toLine = usePlainLine(card, place);
 
   return (
     asks.length > 0 && (
@@ -212,15 +218,17 @@ function PlainLines({
 
 function PersonLines({
   asks,
-  groups,
+  card,
+  place,
   recordHref,
 }: {
   asks: readonly Ask[];
-  groups: LawCard["groups"];
+  card: LawCard;
+  place?: Place;
   recordHref?: string;
 }) {
   const t = useExtracted();
-  const toLine = usePlainLine(groups);
+  const toLine = usePlainLine(card, place);
 
   return (
     asks.length > 0 && (
@@ -262,6 +270,7 @@ export function LawLines({
   company,
   isTaughtHere = true,
   lessons,
+  place,
   recordFor,
   untaughtIds,
 }: {
@@ -273,6 +282,8 @@ export function LawLines({
   isTaughtHere?: boolean;
   /** Null while we're writing them. */
   lessons: readonly OurLesson[] | null;
+  /** Where it's read for, whose own name no line says again. */
+  place?: Place;
   recordFor?: string;
   /** The course is the company's own copy: these no lesson of it is known to teach. */
   untaughtIds?: readonly string[];
@@ -287,15 +298,23 @@ export function LawLines({
           action={action}
           asks={taught}
           card={card}
+          place={place}
           company={company}
           lessons={lessons}
         />
       ) : (
-        <PlainLines action={action} asks={taught} card={card} untaughtIds={untaughtIds} />
+        <PlainLines
+          action={action}
+          asks={taught}
+          card={card}
+          place={place}
+          untaughtIds={untaughtIds}
+        />
       )}
       <PersonLines
         asks={asks.filter(({ by }) => by === "person")}
-        groups={card.groups}
+        card={card}
+        place={place}
         recordHref={recordFor && getRequirementPath(company, recordFor, "/taught")}
       />
     </>

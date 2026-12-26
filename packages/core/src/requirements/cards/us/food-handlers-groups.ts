@@ -1,7 +1,7 @@
 import { type LawGroup } from "../../requirement-contract";
 import { NOT_READ, silent } from "../unsaid";
 import { CALIFORNIA, FLORIDA, ILLINOIS, OREGON, TEXAS, WASHINGTON_STATE } from "./places";
-import { CA_FOOD, CA_FOOD_MANAGER } from "./texts/california-customers";
+import { CA_FOOD, CA_FOOD_MANAGER, CA_FOOD_WHO } from "./texts/california-customers";
 import { FL_FOOD, FL_FOOD_MANAGER, TX_FOOD, TX_FOOD_ANSWERS } from "./texts/south";
 import { WA_FOOD } from "./texts/washington";
 import { IL_FOOD, IL_FOOD_ANSWERS, OR_FOOD } from "./texts/west-and-midwest";
@@ -26,20 +26,38 @@ export const foodHandlerGroups: LawGroup[] = [
       },
       {
         countedFrom: "firstDay",
+        for: { places: [OREGON] },
+        from: [{ article: "Food handler card", text: OR_FOOD.id }],
+        kind: "says",
+        limits: [{ days: 30 }],
+      },
+      {
+        countedFrom: "firstDay",
         from: [
           { article: "(a)(1)", text: CA_FOOD.id },
+          { article: "(a)", text: CA_FOOD_WHO.id },
           { article: "Training for food handlers", text: IL_FOOD.id },
-          { article: "Food handler card", text: OR_FOOD.id },
+          {
+            article: "Who is NOT required to have food handler training?",
+            text: IL_FOOD_ANSWERS.id,
+          },
           { article: "(d)", text: TX_FOOD.id },
         ],
         kind: "says",
         limits: [{ days: 30 }],
+        words: {
+          en: "The certified manager doesn’t need it.",
+          es: "El gerente certificado no la necesita.",
+        },
       },
     ],
     from: [
       { article: "(a)(1)", text: CA_FOOD.id },
       { article: "(1)", text: FL_FOOD.id },
+      { article: "Training for food handlers", text: IL_FOOD.id },
+      { article: "Food handler card", text: OR_FOOD.id },
       { article: "(d)", text: TX_FOOD.id },
+      { article: "69.06.010, unpackaged", text: WA_FOOD.id },
     ],
     holds: [
       {
@@ -81,12 +99,8 @@ export const foodHandlerGroups: LawGroup[] = [
       { for: { places: [CALIFORNIA, FLORIDA, TEXAS] }, ...silent(CA_FOOD, FL_FOOD, TX_FOOD) },
       NOT_READ,
     ],
-    reaches: [{ does: ["food"] }],
     starts: [NOT_READ],
-    who: {
-      en: "Whoever makes, serves or stores food, but the certified manager",
-      es: "Quien prepara, sirve o guarda comida, menos el gerente certificado",
-    },
+    who: { en: "Whoever makes, serves or stores food", es: "Quien prepara, sirve o guarda comida" },
   },
   {
     again: [NOT_READ],
@@ -142,7 +156,7 @@ export const foodHandlerGroups: LawGroup[] = [
     ],
     id: "food-managers",
     lasts: [NOT_READ],
-    reaches: [{ does: ["food"], places: [CALIFORNIA, FLORIDA, TEXAS] }],
+    places: [CALIFORNIA, FLORIDA, TEXAS],
     starts: [NOT_READ],
     who: { en: "Whoever is in charge of the food", es: "Quien está a cargo de la comida" },
   },

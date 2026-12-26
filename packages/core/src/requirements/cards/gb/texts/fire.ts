@@ -110,8 +110,6 @@ export const GOV_FIRE: OfficialText = {
 
 export const GOV_SMALL_FIRE: OfficialText = {
   articles: {
-    "Fire drills":
-      "In many small premises with limited numbers of staff and simple layouts, it is not considered essential that you carry out a full fire evacuation drill each year.",
     Records: "A suitable record of staff training and fire drills (if any) should be kept",
     "Staff training":
       "All staff must receive adequate fire safety training when first employed and this should be refreshed periodically – typically every year – as well as when they are exposed to new or increased risks",

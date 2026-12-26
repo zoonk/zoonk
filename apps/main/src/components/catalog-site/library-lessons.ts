@@ -8,8 +8,10 @@ import {
   getPublicLibraryLessons,
 } from "@zoonk/core/library/lessons/get-public-library-lesson";
 
-type OutlineChapter = LibraryOutline["levels"][number]["chapters"][number];
-type OutlineLesson = OutlineChapter["lessons"][number];
+type OutlineLesson = Pick<
+  LibraryOutline["levels"][number]["chapters"][number]["lessons"][number],
+  "estimatedMinutes" | "id" | "slug" | "title"
+>;
 
 /** A lesson's own first words, which are all a page draws of it: its opening screen, or its line. */
 export type LessonPicture = {
@@ -40,10 +42,13 @@ function toPicture(lesson: PublicLibraryLesson | null): LessonPicture {
   };
 }
 
-type Placement = { chapter: Pick<OutlineChapter, "slug">; lesson: OutlineLesson; number: number };
+type Placement = { chapter: { slug: string }; lesson: OutlineLesson; number: number };
 
 /** A chapter's lessons, numbered in it. */
-export function placeLessons(chapter: OutlineChapter): Placement[] {
+export function placeLessons(chapter: {
+  lessons: readonly OutlineLesson[];
+  slug: string;
+}): Placement[] {
   return chapter.lessons.map((lesson, index) => ({ chapter, lesson, number: index + 1 }));
 }
 

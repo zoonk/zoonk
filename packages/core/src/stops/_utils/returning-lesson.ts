@@ -16,6 +16,7 @@ import {
 } from "../../library/second-takes/second-take-identity";
 import { readLessonRedos } from "../../plans/_utils/lesson-redos";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
+import { findCurrentBlock } from "./current-block";
 import { type ActiveBlock, type PathFacts, type StopClient } from "./path-facts";
 
 const REDO_KEY = "redo:";
@@ -274,10 +275,14 @@ async function findSecondTake(input: Input): Promise<ReturningStop | null> {
 
 /**
  * The lesson that came back for the learner: one they asked to redo before one their mistakes call
- * for, and one at a time.
+ * for, and one at a time. It waits while a long task or lessons not outlined yet come next.
  */
 export async function loadReturningLesson(input: Input): Promise<ReturningStop | null> {
-  return (await findAskedRedo(input)) ?? findSecondTake(input);
+  const { kind } = findCurrentBlock(input.facts);
+
+  return kind === "lessons" || kind === "finished"
+    ? ((await findAskedRedo(input)) ?? findSecondTake(input))
+    : null;
 }
 
 /**

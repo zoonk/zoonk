@@ -1,20 +1,17 @@
 import "server-only";
+import { foundRow } from "@zoonk/db";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { searchByWords } from "@zoonk/utils/word-search";
-import { decideReach } from "../../requirements/applies-to";
-import { isAskedOf, listNearSubjects } from "../../requirements/company-laws";
+import { isLawIn, listNearSubjects, readLawName } from "../../requirements/laws-here";
 import { hasLessons, lawCards } from "../../requirements/requirements";
-import { type CountsTeam } from "../access/count-team";
 import { type Reads } from "../access/open-door";
 import { type WayHere, getWayHere } from "../required/_utils/way-taught";
-import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { toPlace, toReader } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
 import { isTheirOwn, listLawSubjects } from "./law-words";
 
 export type LawCourse = {
   cardId: string;
-  /** A law orders this company to give it, as far as it told us. */
-  isOrdered: boolean;
   /** Null where we have no course to give. */
   lessons: number | null;
   taught: WayHere;
@@ -28,12 +25,11 @@ function toLocale(language: string | undefined): SupportedLocale {
 }
 
 /**
- * What the laws where the company is ask for and these words are about, the surest first and those with a course of
- * ours before the rest. What the company said it does never hides one: whoever types "hygiene" wants to hear of it. No
- * model reads the words.
+ * The laws where the company is that these words are about, the surest first and those with a course of ours before the
+ * rest. No model reads the words.
  */
 export async function findLawCourses(
-  db: CountsTeam & Reads<"teamsCompanies" | "teamsTrainings">,
+  db: Reads<"teamsCompanies" | "teamsTrainings">,
   {
     isSure = false,
     mayAdd,
@@ -53,13 +49,16 @@ export async function findLawCourses(
     return [];
   }
 
-  const company = await readPlacedCompany(db);
-  const facts = toRequirementFacts(company);
+  const company = foundRow(await db.query.teamsCompanies.findFirst());
+  const place = toPlace(company);
   const language = toLocale(company.languages[0]);
 
   const here = lawCards
-    .filter((card) => decideReach(card, { place: facts.place }).reaches !== "no")
-    .map((card) => ({ card, title: card.name[language] ?? card.name.en }));
+    .filter((card) => isLawIn(card, place))
+    .map((card) => {
+      const name = readLawName(card, place);
+      return { card, title: name[language] ?? name.en };
+    });
 
   const meant = listLawSubjects(words, { isSure }).flatMap((subject) => {
     const near = listNearSubjects(subject).map((one) =>
@@ -87,20 +86,19 @@ export async function findLawCourses(
   const [ours, trainings] = await Promise.all([
     findOurTrainings(undefined, cardIds),
     db.query.teamsTrainings.findMany({
-      columns: { cardId: true, id: true, title: true },
+      columns: { cardId: true, id: true, lawPlace: true, lawSchedule: true, title: true },
       where: { cardId: { in: cardIds }, state: { ne: "retired" } },
     }),
   ]);
 
   const laws = found.flatMap(({ card, title }) => {
-    const training = trainings.find(({ cardId }) => cardId === card.id);
-    const taught = getWayHere(card, { facts, ours });
+    const training = trainings.find(({ cardId }) => cardId === card.id) ?? null;
+    const taught = getWayHere(card, { ours, reader: toReader(company, { card, training }) });
 
     return training || mayAdd
       ? [
           {
             cardId: card.id,
-            isOrdered: isAskedOf(card, facts),
             lessons: taught === "here" && hasLessons(card) ? card.lessons.length : null,
             taught,
             title: training?.title ?? title,

@@ -168,7 +168,7 @@ export const NIS_2: OfficialText = {
       "supply chain security, including security-related aspects concerning the relationships between each entity and its direct suppliers or service providers … entities take into account the vulnerabilities specific to each direct supplier and service provider",
     "art. 21(2)(g)": "basic cyber hygiene practices and cybersecurity training",
     "art. 23(1), (3) and (4)":
-      "notify, without undue delay, its CSIRT or, where applicable, its competent authority … An incident shall be considered to be significant if … without undue delay and in any event within 24 hours of becoming aware of the significant incident, an early warning … within 72 hours of becoming aware of the significant incident, an incident notification … a final report not later than one month after the submission of the incident notification … a trust service provider shall, with regard to significant incidents that have an impact on the provision of its trust services, notify the CSIRT or, where applicable, the competent authority, without undue delay and in any event within 24 hours",
+      "notify, without undue delay, its CSIRT or, where applicable, its competent authority … An incident shall be considered to be significant if … without undue delay and in any event within 24 hours of becoming aware of the significant incident, an early warning … within 72 hours of becoming aware of the significant incident, an incident notification … a final report not later than one month after the submission of the incident notification … in the event of an ongoing incident at the time of the submission of the final report referred to in point (d), Member States shall ensure that entities concerned provide a progress report at that time … a trust service provider shall, with regard to significant incidents that have an impact on the provision of its trust services, notify the CSIRT or, where applicable, the competent authority, without undue delay and in any event within 24 hours",
     "art. 3(1) and (2)":
       "the following entities shall be considered to be essential entities … which do not qualify as essential entities pursuant to paragraph 1 of this Article shall be considered to be important entities.",
     "art. 32(5)(b)":
@@ -217,10 +217,6 @@ export const WHISTLEBLOWER_DIRECTIVE: OfficialText = {
   articles: {
     "art. 6(1), 7 and 19":
       "they had reasonable grounds to believe that the information on breaches reported was true at the time of reporting … information on breaches may be reported through the internal reporting channels … prohibit any form of retaliation against persons referred to in Article 4",
-    "art. 8(1) to (3)":
-      "establish channels and procedures for internal reporting and for follow-up … shall enable the entity's workers to report information on breaches. … Paragraph 1 shall apply to legal entities in the private sector with 50 or more workers.",
-    "art. 8(4)":
-      "The threshold laid down in paragraph 3 shall not apply to the entities falling within the scope of Union acts referred to in Parts I.B and II of the Annex.",
   },
   id: "whistleblower-directive",
   name: "Directive 2019/1937",

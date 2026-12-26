@@ -1074,13 +1074,13 @@ msgstr "開く"
 #: src/lib/teams/invite-words.ts
 msgctxt "cjB6cW"
 msgid "You start on {day}."
-msgstr ""
+msgstr "初出勤日は{day}です。"
 
 #. Email to somebody a company added. {titles} is a list of the courses they were given, such as “Fire safety and First aid”.
 #: src/lib/teams/invite-words.ts
 msgctxt "NwJdkA"
 msgid "Waiting for you: {titles}."
-msgstr ""
+msgstr "用意されているコース：{titles}。"
 
 #. Email to somebody new at a company. {names} is one or two people they can turn to.
 #: src/lib/teams/invite-words.ts
@@ -1111,7 +1111,7 @@ msgstr "{company}へようこそ"
 #: src/lib/teams/invite-words.ts
 msgctxt "Ky0eBn"
 msgid "Your training at {company}"
-msgstr ""
+msgstr "{company}での研修のご案内"
 
 #. Title of an email. {name} is the first name of somebody new at a company.
 #: src/lib/teams/invite-words.ts
@@ -1123,7 +1123,7 @@ msgstr "ようこそ、{name}さん"
 #: src/lib/teams/invite-words.ts
 msgctxt "3o4LMv"
 msgid "Hi, {name}"
-msgstr ""
+msgstr "{name}さん、こんにちは"
 
 #. Email. {name} is whoever said yes to somebody joining a company.
 #: src/lib/teams/message-words.ts

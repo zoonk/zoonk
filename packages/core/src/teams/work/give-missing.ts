@@ -17,12 +17,23 @@ import { IN_A_MONTH } from "../path/_utils/in-a-month";
 import { type GivenRow, readGivenRows } from "../path/_utils/month-rows";
 import { type HeldRow } from "../path/_utils/month-start";
 import { isAwayOn } from "../people/_utils/is-away";
+import { readLawRound } from "../required/law-reader";
 import { lockPeople } from "./_utils/lock-people";
 import { mayGive } from "./_utils/may-give";
-import { type MovedWork, planWorks } from "./_utils/plan-works";
+import { type MovedWork } from "./_utils/plan-open";
+import { planWorks } from "./_utils/plan-works";
 import { type PlannedAssignment, type PlannedPerson } from "./_utils/planned";
 import { toPlannedProofs } from "./_utils/planned-proofs";
 import { withoutWaiting } from "./_utils/without-waiting";
+
+type PlannedCompany = Pick<TeamsCompany, "country" | "region" | "timeZone" | "workingHours">;
+
+const PLANNED_COMPANY = {
+  country: true,
+  region: true,
+  timeZone: true,
+  workingHours: true,
+} as const;
 
 type Returned = { awayFrom: Date; on: Date };
 
@@ -42,7 +53,11 @@ function toHeldRow(given: GivenRow | undefined): HeldRow | null {
 
 async function listAssignments(
   db: SystemDb,
-  { groupIds, personIds, timeZone }: { groupIds: string[]; personIds: string[]; timeZone: string },
+  {
+    company,
+    groupIds,
+    personIds,
+  }: { company: PlannedCompany; groupIds: string[]; personIds: string[] },
 ): Promise<PlannedAssignment[]> {
   const live = await db.query.teamsAssignments.findMany({
     where: {
@@ -56,22 +71,28 @@ async function listAssignments(
       ],
       stoppedAt: { isNull: true },
     },
-    with: { targets: true, training: { columns: { state: true } } },
+    with: {
+      targets: true,
+      training: { columns: { cardId: true, lawPlace: true, lawSchedule: true, state: true } },
+    },
   });
 
   const rows = await readGivenRows(db, live);
 
   return live
     .filter(({ training }) => !training || training.state === "ready")
-    .map(({ targets, ...assignment }) => {
+    .map(({ targets, training, ...assignment }) => {
       const given = rows.get(assignment.id);
-      const givenOn = getDateInTimeZone({ date: assignment.createdAt, timeZone });
+      const givenOn = getDateInTimeZone({ date: assignment.createdAt, timeZone: company.timeZone });
 
       return {
         ...assignment,
         datedOn: assignment.datedOn ?? givenOn,
         givenOn,
         groupIds: new Set(targets.flatMap(({ groupId }) => groupId ?? [])),
+        law: training?.cardId
+          ? readLawRound(company, { lawGroup: assignment.lawGroup, training })
+          : null,
         month: given ? { ...toHeldRow(given), from: given.from } : null,
         personIds: new Set(targets.flatMap(({ personId }) => personId ?? [])),
       };
@@ -113,29 +134,32 @@ async function moveWork(db: SystemDb, { id, ...data }: MovedWork): Promise<void>
 async function planPeople(
   db: SystemDb,
   {
+    company,
     isArriving = false,
     now,
     personIds,
     redatedId = null,
+    rescheduledId = null,
     returned,
-    timeZone,
-    workingHours,
   }: {
+    company: PlannedCompany;
     /** As if they came in this minute, to say what waits for somebody who isn't there yet. */
     isArriving?: boolean;
     now: Date;
     personIds: string[];
     redatedId?: string | null;
+    rescheduledId?: string | null;
     returned?: Returned;
-  } & Pick<TeamsCompany, "timeZone" | "workingHours">,
+  },
 ) {
+  const { timeZone, workingHours } = company;
   const today = getDateInTimeZone({ date: now, timeZone });
   const people = await listPeople(db, { isArriving, personIds, today });
 
   const assignments = await listAssignments(db, {
+    company,
     groupIds: [...new Set(people.flatMap(({ groups }) => groups.map(({ groupId }) => groupId)))],
     personIds: people.map(({ id }) => id),
-    timeZone,
   });
 
   const rows = await readGivenRows(
@@ -147,14 +171,8 @@ async function planPeople(
 
   const proofs = await db.query.teamsProofs.findMany({
     where: {
-      OR: [
-        { personId: { in: people.map(({ id }) => id) } },
-        {
-          OR: [{ validUntil: { isNull: true } }, { validUntil: { gte: today } }],
-          personId: { in: [...nowOf.keys()] },
-        },
-      ],
       correctedBy: false,
+      personId: { in: [...people.map(({ id }) => id), ...nowOf.keys()] },
       trainingId: { isNotNull: true },
     },
   });
@@ -181,6 +199,7 @@ async function planPeople(
       })),
       id: person.id,
       proofs: toPlannedProofs(proofs, { nowOf, personId: person.id }),
+      records: proofs.filter(({ personId }) => (nowOf.get(personId) ?? personId) === person.id),
       since: latest(stay?.fromDay ?? today, person.firstDay ?? new Date(0)),
       stay: stay ? { fromDay: stay.fromDay, openedAt: stay.createdAt } : null,
       stays: person.stays,
@@ -197,7 +216,7 @@ async function planPeople(
       })),
     };
 
-    const plan = planWorks({ assignments, person: planned, redatedId, today });
+    const plan = planWorks({ assignments, person: planned, redatedId, rescheduledId, today });
     // Whoever is away gets nothing new before they're back. What they have still changes, or goes.
     return isAwayOn(today, person) ? { ...plan, create: [] } : plan;
   });
@@ -218,12 +237,15 @@ export async function giveMissing(
     organizationId,
     personIds,
     redatedId = null,
+    rescheduledId = null,
     returned,
   }: {
     now: Date;
     organizationId: string;
     personIds: readonly string[];
     redatedId?: string | null;
+    /** What its law's dates changed for: another round nobody began follows them. */
+    rescheduledId?: string | null;
     returned?: Returned;
   },
 ): Promise<TeamsWork[]> {
@@ -237,19 +259,19 @@ export async function giveMissing(
 
   const db = systemDb(tx, organizationId);
 
-  const { closedAt, languages, timeZone, workingHours } = foundRow(
+  const { closedAt, languages, ...company } = foundRow(
     await db.query.teamsCompanies.findFirst({
-      columns: { closedAt: true, languages: true, timeZone: true, workingHours: true },
+      columns: { ...PLANNED_COMPANY, closedAt: true, languages: true },
     }),
   );
 
   const { people, plans } = await planPeople(db, {
+    company,
     now,
     personIds: ids,
     redatedId,
+    rescheduledId,
     returned,
-    timeZone,
-    workingHours,
   });
 
   await db
@@ -291,10 +313,8 @@ export async function findWhatWaits(
 > {
   const db = systemDb(tx, organizationId);
 
-  const { closedAt, timeZone, workingHours } = foundRow(
-    await db.query.teamsCompanies.findFirst({
-      columns: { closedAt: true, timeZone: true, workingHours: true },
-    }),
+  const { closedAt, ...company } = foundRow(
+    await db.query.teamsCompanies.findFirst({ columns: { ...PLANNED_COMPANY, closedAt: true } }),
   );
 
   if (!(await mayGive(tx, { closedAt, now, organizationId }))) {
@@ -302,11 +322,10 @@ export async function findWhatWaits(
   }
 
   const { people, plans } = await planPeople(db, {
+    company,
     isArriving: true,
     now,
     personIds: [...personIds],
-    timeZone,
-    workingHours,
   });
 
   // Somebody on the list before their first day may have something already.

@@ -3,55 +3,39 @@
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
 import { MyCourses } from "@/components/given/my-courses";
 import { OwnZoonkRow } from "@/components/given/own-zoonk-row";
-import {
-  SHELF_GRID_CLASS,
-  SHELF_NAME_CLASS,
-  SHELF_TILE_CLASS,
-} from "@/components/library/shelf-tile";
+import { LibrarySearch } from "@/components/library/library-search";
 import { CertificatesRow } from "@/components/required/certificates-row";
-import { CourseArt, useShelves } from "@/components/shelves";
 import { readWords } from "@/lib/read-words";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { LAW_LESSON_MINUTES } from "@zoonk/core/requirements/course-hours";
 import { AllowanceProvider } from "@zoonk/learn/_components/allowance-context";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { GoalEntry } from "@zoonk/learn/onboarding/entry/goal-entry";
 import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { OnboardingFrame, OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
-import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
-import { ADDRESS, TODAY, TeamChildPage, TeamPage, toId } from "./team-frame";
-import { useMainLaw } from "./team-local";
+import { ADDRESS, TODAY, toId } from "./team-day";
+import { TeamChildPage, TeamPage } from "./team-frame";
+import { useBillCurrency, useMainLaw } from "./team-local";
 import { FINCH_HOME, MAYA, OMAR } from "./team-people";
 
 const ignore = () => null;
 
 export function ZoonkCourses() {
   const t = useExtracted("teamDemo");
+  const currency = useBillCurrency();
 
   return (
     <TeamChildPage at="courses" back={t("Courses")} person={MAYA} title={t("Zoonk’s courses")}>
-      <span className="border-input text-muted-foreground flex h-14 items-center gap-3 rounded-2xl border px-4 text-base">
-        <SearchIcon aria-hidden="true" className="size-5 shrink-0" />
-        {t("Any subject…")}
-      </span>
-      {/* copied-on-purpose: these courses aren’t written yet, so none of them is a link. */}
-      {useShelves().map(({ courses, name }) => (
-        <PageSection key={name}>
-          <PageSectionTitle>{name}</PageSectionTitle>
-          <div className={SHELF_GRID_CLASS}>
-            {courses.map((course) => (
-              <span className={SHELF_TILE_CLASS} key={course.name}>
-                <span className={SHELF_NAME_CLASS}>{course.name}</span>
-                <CourseArt art={course.art} />
-              </span>
-            ))}
-          </div>
-        </PageSection>
-      ))}
+      <LibrarySearch
+        company={ADDRESS}
+        cost={{ currency, kind: "company", lessonCents: TEAM_PRICES[currency].lesson }}
+        mayGive
+        today={new Date(TODAY)}
+      />
     </TeamChildPage>
   );
 }
@@ -79,9 +63,9 @@ export function GivenCourses() {
             isExcused: false,
             isRequired: false,
             lessons: 4,
-            minutes: 17,
+            minutes: 22,
             title: t("Refunds after 30 days"),
-            waitsFor: "lessons",
+            waitsFor: "practice",
           },
           {
             dueOn: new Date("2027-01-15"),

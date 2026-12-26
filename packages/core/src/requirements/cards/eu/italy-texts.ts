@@ -13,7 +13,7 @@ export const ITALY_SAFETY: OfficialText = {
     "art. 37, comma 4":
       "La formazione e, ove previsto, l'addestramento specifico devono avvenire in occasione: … della costituzione del rapporto di lavoro … del trasferimento o cambiamento di mansioni … della introduzione di nuove attrezzature di lavoro o di nuove tecnologie, di nuove sostanze e miscele pericolose.",
     "art. 37, comma 4-bis":
-      "relativi agli operai stagionali adibiti a lavorazioni generiche e semplici … sono completati entro trenta giorni dalla medesima data.",
+      "relativi agli operai stagionali adibiti a lavorazioni generiche e semplici … sono completati entro trenta giorni dalla medesima data. … Per i rapporti di lavoro di durata inferiore a trenta giorni, la formazione e l'eventuale addestramento sono completati entro un termine proporzionato alla durata del rapporto e, comunque, prima del compimento del 70 per cento delle giornate",
     "art. 37, comma 5":
       "L'addestramento è effettuato da persona esperta e sul luogo di lavoro. L'addestramento consiste nella prova pratica per l'uso corretto e in sicurezza di attrezzature, macchine, impianti, sostanze, dispositivi, anche di protezione individuale … devono essere tracciati in apposito registro, anche informatizzato.",
     "art. 37, comma 7":

@@ -56,16 +56,7 @@ function useWayWords({ fileNames, sorted }: Pick<ChosenProps, "fileNames" | "sor
   return function toWords(way: Way): { description: string | null; title: string } {
     switch (way) {
       case "law":
-        return {
-          description: sorted.law?.isOrdered
-            ? t({
-                description:
-                  "Under a course's name: it exists because a law asks companies for it.",
-                message: "A law asks for this one, and it’s ready",
-              })
-            : zoonkHasIt,
-          title: sorted.law?.title ?? "",
-        };
+        return { description: zoonkHasIt, title: sorted.law?.title ?? "" };
       case "language":
         return {
           description: t({

@@ -20,7 +20,6 @@ const shared = {
   ],
   first: [silent(HEALTH_AND_CARE_ACT, DISABILITY_CODE)],
   holds: [silent(HEALTH_AND_CARE_ACT, DISABILITY_CODE)],
-  reaches: [{ does: ["healthCare", "careForPeople"], is: { registeredWithCqc: true } }],
   starts: [
     {
       from: [code("Procurement")],
@@ -141,8 +140,10 @@ export const gbDisabilityAwareness: LawWithoutCourse = describeLaw({
   texts: [HEALTH_AND_CARE_ACT, DISABILITY_CODE],
   who: {
     from: [act("181(2)"), act("181(4)")],
+    line: [{ words: { en: "Everybody registered with the Care Quality Commission" } }],
     words: {
       en: "Clinics, dentists, care homes, care at home and others in England registered with the Care Quality Commission. The Act asks for training that fits each person’s job. How long it is and how often comes from the government’s code of practice.",
     },
   },
+  work: ["careForPeople", "healthCare"],
 });

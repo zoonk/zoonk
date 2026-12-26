@@ -37,10 +37,13 @@ function useLanguages({ offeredIn }: LawCard): string | null {
 export function LawFacts({
   answerers,
   card,
+  children,
   rules,
 }: {
   answerers?: readonly string[];
   card: LawCard;
+  /** Whom it leaves out, where the page doesn't open with it. */
+  children?: React.ReactNode;
   rules: LawRules | null;
 }) {
   const t = useExtracted();
@@ -86,6 +89,7 @@ export function LawFacts({
         {text?.name}
       </h2>
       {rules && <LawRuleList card={card} rules={rules} />}
+      {children}
       <dl className="flex flex-col gap-3.5 text-sm">
         {facts.map(
           ({ name, value }) =>

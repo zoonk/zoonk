@@ -14,6 +14,8 @@ import {
   givenBySchema,
   givenThingSchema,
   givenToSchema,
+  toDueColumns,
+  toHistoryBy,
 } from "./_utils/give-contract";
 import { readRule } from "./_utils/law-giving";
 import { checkTargets } from "./_utils/reach-people";
@@ -128,7 +130,7 @@ export const give = defineTeamsChange({
     await checkTargets({ actor, db }, to);
     await checkPlan(checking);
 
-    const [{ row, title }, dueOn, named, { everyMonths, lawGroup }] = await Promise.all([
+    const [{ row, title }, dueOn, named, rule] = await Promise.all([
       readThing(checking, what),
       checkDay(db, { day: by?.kind === "day" ? by.day : null, now }),
       to.kind === "some" ? findNamed(db, to) : [],
@@ -140,14 +142,13 @@ export const give = defineTeamsChange({
       .values([
         {
           ...row,
-          dueInDays: by?.kind === "daysIn" ? by.days : null,
+          ...toDueColumns(by),
           dueOn,
-          everyMonths,
+          ...rule,
           forEveryone: to.kind === "everyone",
           givenById: personId,
           id: requestId,
           kind: what.kind,
-          lawGroup,
           showOne,
           whoeverJoins,
         },
@@ -177,8 +178,8 @@ export const give = defineTeamsChange({
     const given = await giveOut(tx, { assignmentId: assignment.id, now, organizationId, userId });
 
     const after: HistoryFields = {
-      by: by?.kind === "day" ? by.day : (by?.days ?? null),
-      everyMonths,
+      by: toHistoryBy(by),
+      everyMonths: rule.everyMonths,
       forEveryone: to.kind === "everyone",
       kind: what.kind,
       people: given.people,

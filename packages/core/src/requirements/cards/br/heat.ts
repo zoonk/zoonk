@@ -1,7 +1,7 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
 import { silent } from "../unsaid";
-import { NR_COST, NR_COST_TEXTS } from "./nr-training";
+import { NR_COST, NR_COST_TEXTS, NR_TRAINING_STARTS } from "./nr-training";
 import { NR_9 } from "./texts/work-places";
 import { NR_1 } from "./texts/work-rules";
 
@@ -14,8 +14,8 @@ export const brHeat: LawWithoutCourse = describeLaw({
       from: [heat("3.1.1, a a c")],
       id: "signs",
       words: {
-        en: "What makes heat dangerous, the signs that somebody is ill from it, how it’s treated and who to tell",
-        pt: "O que deixa o calor perigoso, os sinais de que alguém passou mal, como tratar e a quem avisar",
+        en: "What makes heat dangerous, the signs and treatment of its illnesses, and who to tell",
+        pt: "O que deixa o calor perigoso, os sinais e o tratamento de quem passa mal, e a quem avisar",
       },
     },
     {
@@ -24,7 +24,7 @@ export const brHeat: LawWithoutCourse = describeLaw({
       id: "here",
       who: { en: "Somebody who knows the place", pt: "Alguém que conheça o lugar" },
       words: {
-        en: "What your company does about the heat, and what to do in an emergency there",
+        en: "What your company does about the heat, and what to do in an emergency",
         pt: "O que a empresa faz contra o calor, e o que fazer ali numa emergência",
       },
     },
@@ -37,18 +37,18 @@ export const brHeat: LawWithoutCourse = describeLaw({
         pt: "Escrever o que fazer quando alguém passa mal de calor",
       },
       words: {
-        en: "What to do when somebody is ill from the heat, and what’s needed to care for them",
-        pt: "O que fazer quando alguém passa mal de calor, e o que é preciso para atender a pessoa",
+        en: "What to do, and what’s needed, when the heat makes somebody ill",
+        pt: "O que fazer, e o que é preciso ter, quando alguém passa mal de calor",
       },
     },
     {
       by: "company",
       from: [heat("4.1.1"), heat("4.2.2")],
       id: "water",
-      todo: { en: "Have cool water at hand", pt: "Ter água fresca à mão" },
+      todo: { en: "Act when it’s too hot", pt: "Agir quando o calor passa do nível" },
       words: {
-        en: "Above the rule’s action level: cool water and a push to drink it, or the heaviest work at cooler times. Above its limit, the work has to change too",
-        pt: "Acima do nível de ação da norma: água fresca e incentivo para beber, ou o trabalho mais pesado nas horas mais frescas. Acima do limite, é preciso mudar também o trabalho",
+        en: "Above the rule’s action level, one of its measures. Above its limit, a corrective one too",
+        pt: "Acima do nível de ação da norma, uma das medidas dela. Acima do limite, também uma medida corretiva",
       },
     },
     {
@@ -57,8 +57,8 @@ export const brHeat: LawWithoutCourse = describeLaw({
       id: "clothes",
       todo: { en: "Give clothes made for the heat", pt: "Dar roupa própria para o calor" },
       words: {
-        en: "By an oven or indoors, above that same level: work clothes that fit the heat",
-        pt: "Perto do forno ou em lugar fechado, acima desse mesmo nível: roupa de trabalho adequada ao calor",
+        en: "Indoors or near artificial heat, above the action level: work clothes that fit it",
+        pt: "Em lugar fechado ou perto de fonte artificial de calor, acima do nível de ação: roupa de trabalho adequada",
       },
     },
   ],
@@ -73,18 +73,25 @@ export const brHeat: LawWithoutCourse = describeLaw({
           kind: "says",
           months: 12,
           words: {
-            en: "Only when your own prevention measures call for it. If not, the guidance is enough.",
-            pt: "Só quando as suas medidas de prevenção pedem. Se não pedem, basta a orientação.",
+            en: "Only when your own prevention measures call for it.",
+            pt: "Só quando as suas medidas de prevenção pedem.",
           },
         },
       ],
-      first: [silent(NR_9)],
+      first: [
+        {
+          countedFrom: "newRole",
+          from: [{ article: "1.7.1.2.1", text: NR_1.id }],
+          kind: "says",
+          limits: [{ days: 0 }],
+          words: { en: "If there’s that yearly training.", pt: "Quando há o treinamento anual." },
+        },
+      ],
       from: [heat("2.1 e 3.1")],
       holds: [silent(NR_9)],
       id: "in-the-heat",
       lasts: [silent(NR_9)],
-      reaches: [{ does: ["heat"] }],
-      starts: [silent(NR_9)],
+      starts: NR_TRAINING_STARTS,
       who: {
         en: "Whoever works in the heat, by an oven or under the sun",
         pt: "Quem trabalha no calor, perto do forno ou debaixo do sol",
@@ -119,4 +126,5 @@ export const brHeat: LawWithoutCourse = describeLaw({
       pt: "Toda empresa em que o calor do trabalho pode fazer mal: forno, fogão, lavanderia ou trabalho debaixo do sol.",
     },
   },
+  work: ["heat"],
 });

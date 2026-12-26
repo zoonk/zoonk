@@ -26,9 +26,8 @@ const CLINICA_IPE: SeededCompany = {
     { email: "finch-carla@zoonk.test", firstDay: 40, name: "Carla Mendes" },
   ],
   region: "MG",
-  size: 8,
   timeZone: "America/Sao_Paulo",
-  work: [],
+  work: ["healthCare"],
 };
 
 const DONA_CELIA: PracticePage = {

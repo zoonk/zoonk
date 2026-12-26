@@ -1,13 +1,18 @@
 import "server-only";
+import { type TeamsAssignment, foundRow } from "@zoonk/db";
 import { z } from "zod";
-import { type RequirementFacts } from "../../../requirements/applies-to";
-import { listClocks } from "../../../requirements/clocks";
-import { findLawCard } from "../../../requirements/requirements";
+import { type DueIn, listClocks } from "../../../requirements/clocks";
+import { type LawCard } from "../../../requirements/requirement-contract";
+import { type LawReader } from "../../../requirements/where";
 import { type Reads } from "../../access/open-door";
-import { readPlacedCompany, toRequirementFacts } from "../../required/law-facts";
+import { type TrackedLaw, findLaw, readLawRound } from "../../required/law-reader";
+
+const dueInSchema = z
+  .object({ count: z.int(), unit: z.enum(["days", "months"]) })
+  .nullable() satisfies z.ZodType<DueIn | null>;
 
 /**
- * What a law says of giving its course, for each group of people it names there. `days` is how many somebody new has.
+ * What a law says of giving its course, for each group of people it names there. `dueIn` is how long somebody new has.
  * The first group is the one most people are in. Null: no law asks for it.
  */
 export const lawGivingSchema = z
@@ -16,10 +21,12 @@ export const lawGivingSchema = z
     groups: z
       .array(
         z.object({
-          days: z.int().nullable(),
+          dueIn: dueInSchema,
           everyMonths: z.int().nullable(),
           id: z.string(),
           isEveryone: z.boolean(),
+          /** It turns on which of the law's schedules is theirs, so no date is proposed. */
+          isUndecided: z.boolean(),
           who: z.record(z.string(), z.string()),
         }),
       )
@@ -29,31 +36,34 @@ export const lawGivingSchema = z
 
 export type LawGiving = z.output<typeof lawGivingSchema>;
 
-export function getLawGiving(cardId: string | null, facts: RequirementFacts): LawGiving {
-  const card = cardId ? findLawCard(cardId) : null;
+export function getLawGiving(card: LawCard, reader: LawReader): NonNullable<LawGiving> {
+  return {
+    cardId: card.id,
+    groups: listClocks(card, reader).map(({ dueIn, everyMonths, groupId, often }) => {
+      const group = card.groups.find(({ id }) => id === groupId);
 
-  return (
-    card && {
-      cardId: card.id,
-      groups: listClocks(card, facts).map(({ dueInDays, everyMonths, groupId }) => {
-        const group = card.groups.find(({ id }) => id === groupId);
-
-        return {
-          days: dueInDays,
-          everyMonths,
-          id: groupId,
-          isEveryone: group?.isEveryone === true,
-          who: group?.who ?? {},
-        };
-      }),
-    }
-  );
+      return {
+        dueIn,
+        everyMonths,
+        id: groupId,
+        isEveryone: group?.isEveryone === true,
+        isUndecided: often === "undecided",
+        who: group?.who ?? {},
+      };
+    }),
+  };
 }
 
-type LawsDb = Parameters<typeof readPlacedCompany>[0] & Reads<"teamsTrainings">;
+type LawsDb = Reads<"teamsCompanies" | "teamsTrainings">;
 
-export async function readLawGiving(db: LawsDb, cardId: string | null): Promise<LawGiving> {
-  return cardId ? getLawGiving(cardId, toRequirementFacts(await readPlacedCompany(db))) : null;
+export async function readLawGiving(
+  db: LawsDb,
+  training: TrackedLaw | undefined,
+): Promise<LawGiving> {
+  const law =
+    training?.cardId && findLaw(foundRow(await db.query.teamsCompanies.findFirst()), training);
+
+  return law ? getLawGiving(law.card, law.reader) : null;
 }
 
 type Given = {
@@ -62,32 +72,37 @@ type Given = {
   what: { kind: string; trainingId?: string | null };
 };
 
+type Rule = Pick<TeamsAssignment, "everyMonths" | "isRoundPicked" | "lawGroup">;
+
 /**
  * Who it says they are, and every so many months as somebody said, or, when nobody did, as the law asks of them.
  * A group the law doesn't have there is nobody's. Null: once.
  */
-export async function readRule(
-  db: LawsDb,
-  { everyMonths, lawGroup, what }: Given,
-): Promise<{ everyMonths: number | null; lawGroup: string | null }> {
-  const said = { everyMonths: everyMonths ?? null, lawGroup: null };
+export async function readRule(db: LawsDb, { everyMonths, lawGroup, what }: Given): Promise<Rule> {
+  const said = {
+    everyMonths: everyMonths ?? null,
+    isRoundPicked: everyMonths !== undefined,
+    lawGroup: null,
+  };
 
   if (!what.trainingId) {
     return said;
   }
 
   const training = await db.query.teamsTrainings.findFirst({
-    columns: { cardId: true },
+    columns: { cardId: true, lawPlace: true, lawSchedule: true },
     where: { id: what.trainingId },
   });
 
-  const law = await readLawGiving(db, training?.cardId ?? null);
+  const law = await readLawGiving(db, training);
   const group = law?.groups.find(({ id }) => id === lawGroup) ?? law?.groups[0];
 
-  return group
-    ? {
-        everyMonths: everyMonths === undefined ? group.everyMonths : everyMonths,
-        lawGroup: group.id,
-      }
-    : said;
+  if (!group) {
+    return said;
+  }
+
+  const company = await db.query.teamsCompanies.findFirst().then(foundRow);
+  const asked = readLawRound(company, { lawGroup: group.id, training }).everyMonths;
+  const months = everyMonths === undefined ? asked : everyMonths;
+  return { everyMonths: months, isRoundPicked: months !== asked, lawGroup: group.id };
 }

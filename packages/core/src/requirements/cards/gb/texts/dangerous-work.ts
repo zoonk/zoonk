@@ -154,15 +154,16 @@ export const HSE_FUEL: OfficialText = {
   url: "https://www.hse.gov.uk/fireandexplosion/dsear.htm",
 };
 
-export const DANGEROUS_GOODS_LEFT_OUT: OfficialText = {
+export const DANGEROUS_GOODS_FOR_A_JOB: OfficialText = {
   articles: {
-    "ADR exemptions":
-      "A driver taking dangerous goods with him for use with some machine or process that will be operated on arrival will be exempt.",
+    exemptions:
+      "Carriage of packaged dangerous goods ancillary to the main business: providing that the amount does not exceed 450 litres per individual packaging and 1000 litres per transport unit. This applies only to a worker carrying the dangerous goods to a place of work for immediate use by that worker.",
   },
-  id: "hse-dangerous-goods-exemptions",
-  name: "HSE on what’s left out of the rules on dangerous goods",
+  id: "gov-uk-dangerous-goods-for-a-job",
+  name: "GOV.UK on taking dangerous goods to a job",
   place: GREAT_BRITAIN,
   readOn: "2026-12-26",
-  title: "Carriage of Dangerous Goods Manual: Exemptions",
-  url: "https://www.hse.gov.uk/cdg/manual/exemptions.htm",
+  title:
+    "Carriage of dangerous goods, guidance note 23: Carriage by private individuals of diesel, petrol and kerosene by road",
+  url: "https://www.gov.uk/government/publications/carriage-of-dangerous-goods-guidance-note-23/carriage-by-private-individuals-of-diesel-un1202-petrol-un1203-and-kerosene-un1223-by-road",
 };

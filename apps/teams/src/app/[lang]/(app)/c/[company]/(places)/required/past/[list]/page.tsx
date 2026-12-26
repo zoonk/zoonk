@@ -1,5 +1,6 @@
 import { CompanyChildPage } from "@/components/app/company-child-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
+import { PastAdded } from "@/components/required/past-added";
 import { PastFound } from "@/components/required/past-found";
 import { getMyPlace } from "@/lib/my-company";
 import { getPastList } from "@/lib/required-reads";
@@ -24,9 +25,15 @@ async function Found({ params }: Pick<Props, "params">) {
     params,
   ]);
 
+  const found = await getPastList(address, list);
+
   return (
     <FreshVisit>
-      <PastFound company={address} list={await getPastList(address, list)} />
+      {found.isAdded ? (
+        <PastAdded company={address} list={found} />
+      ) : (
+        <PastFound company={address} list={found} />
+      )}
     </FreshVisit>
   );
 }

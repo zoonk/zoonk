@@ -121,7 +121,7 @@ export const onboardingMissionsSchema = z
   })
   .meta({
     description:
-      "The learner's onboarding missions while they last: null without them (learners who had daily missions before them) and from the moment every mission is done or skipped. While they're set, `missions` on Today is empty; daily missions start the learner's next local day after they end",
+      "On Today and GET /v1/onboarding-missions, null without onboarding missions or once all are done or skipped. While they last, `missions` on Today is empty. Daily missions start the next local day after they end. On POST /v1/goals and answers to setup and profile questions, null unless this request finished a mission",
     id: "OnboardingMissions",
   });
 

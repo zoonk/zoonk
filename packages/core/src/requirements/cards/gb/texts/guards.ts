@@ -46,18 +46,6 @@ export const SECURITY_TRAINING: OfficialText = {
   url: "https://www.gov.uk/guidance/check-what-training-you-need-to-get-an-sia-licence",
 };
 
-export const SECURITY_APPLY: OfficialText = {
-  articles: {
-    "How long a licence lasts":
-      "All licences last for 3 years – except for a vehicle immobiliser licence , which lasts for 1 year.",
-  },
-  id: "sia-apply",
-  name: "The SIA on applying",
-  readOn: "2026-12-26",
-  title: "Apply for an SIA licence",
-  url: "https://www.gov.uk/guidance/apply-for-an-sia-licence",
-};
-
 export const SECURITY_RENEWAL: OfficialText = {
   articles: {
     "First aid":

@@ -39,7 +39,6 @@ export const esSwitchingOff: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [silent(LO_3_2018)],
-      reaches: [],
       starts: [silent(LO_3_2018)],
       who: { en: "Everybody, managers too", es: "Todo el personal, también la dirección" },
     },

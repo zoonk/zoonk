@@ -1,7 +1,7 @@
 import { type RequirementPlace } from "../../requirement-contract";
 
 export const CALIFORNIA: RequirementPlace = { country: "US", region: "CA" };
-export const CHICAGO: RequirementPlace = { city: "Chicago", country: "US", region: "IL" };
+export const CHICAGO = { city: "Chicago", country: "US", region: "IL" } satisfies RequirementPlace;
 export const WASHINGTON_DC: RequirementPlace = { country: "US", region: "DC" };
 export const WASHINGTON_STATE: RequirementPlace = { country: "US", region: "WA" };
 export const CONNECTICUT: RequirementPlace = { country: "US", region: "CT" };
@@ -13,7 +13,11 @@ export const MARYLAND: RequirementPlace = { country: "US", region: "MD" };
 export const MASSACHUSETTS: RequirementPlace = { country: "US", region: "MA" };
 export const MINNESOTA: RequirementPlace = { country: "US", region: "MN" };
 export const NEW_YORK: RequirementPlace = { country: "US", region: "NY" };
-export const NEW_YORK_CITY: RequirementPlace = { city: "New York", country: "US", region: "NY" };
+export const NEW_YORK_CITY = {
+  city: "New York",
+  country: "US",
+  region: "NY",
+} satisfies RequirementPlace;
 export const OREGON: RequirementPlace = { country: "US", region: "OR" };
 export const TEXAS: RequirementPlace = { country: "US", region: "TX" };
 export const VIRGINIA: RequirementPlace = { country: "US", region: "VA" };

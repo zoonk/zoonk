@@ -23,6 +23,8 @@ export const CT_HARASSMENT_FAQ: OfficialText = {
 
 export const CT_REGULATIONS: OfficialText = {
   articles: {
+    "46a-54-204(b)":
+      "An employer having fifty (50) or more employees must also provide two hours of training and education to all supervisory employees of employees in the State of Connecticut",
     "46a-54-204(c)(1)":
       "Describing all federal and state statutory provisions prohibiting sexual harassment in the work place with which the employer is required to comply … Defining sexual harassment as explicitly set forth",
     "46a-54-207":

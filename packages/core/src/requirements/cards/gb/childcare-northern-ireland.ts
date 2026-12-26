@@ -55,7 +55,6 @@ export const gbChildcareNorthernIreland: LawWithoutCourse = describeLaw({
       holds: [silent(DAY_CARE_NORTHERN_IRELAND)],
       id: "child-carers",
       lasts: [silent(DAY_CARE_NORTHERN_IRELAND)],
-      reaches: [{ does: ["children"], is: { runsDayCare: true } }],
       starts: [silent(DAY_CARE_NORTHERN_IRELAND)],
       who: { en: "Whoever looks after the children" },
     },
@@ -80,8 +79,10 @@ export const gbChildcareNorthernIreland: LawWithoutCourse = describeLaw({
   texts: [DAY_CARE_NORTHERN_IRELAND],
   who: {
     from: [standard("who")],
+    line: [{ words: { en: "Childminders and day care" } }],
     words: {
       en: "Childminders and day care that register with a health trust in Northern Ireland. These are its minimum standards, and your trust may ask for more.",
     },
   },
+  work: ["children"],
 });

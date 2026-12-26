@@ -53,7 +53,6 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "exposed",
       lasts: [NOT_READ],
-      reaches: [{ does: ["healthCare", "shelterOrJail"] }],
       starts: [
         {
           from: [{ article: "(i)(2)(D)", text: CA_AIRBORNE.id }],
@@ -128,4 +127,5 @@ export const usAirborneCalifornia: LawWithoutCourse = describeLaw({
       es: "Clínicas, hogares de cuidado y otros servicios de salud en California, también quien traslada pacientes, y refugios, cárceles y tratamiento de adicciones. Los dentistas, y los especialistas que no tratan estas enfermedades, tienen una regla propia.",
     },
   },
+  work: ["healthCare", "shelterOrJail"],
 });

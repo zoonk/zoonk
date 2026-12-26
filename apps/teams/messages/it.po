@@ -126,7 +126,7 @@ msgstr "Cosa c’è nel corso"
 
 #. Over the questions about one law on training.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/left-out/page.tsx
-#: src/components/laws/law-questions.tsx
+#: src/components/laws/law-by-place.tsx
 #: src/components/required/law-lines.tsx
 msgctxt "WRv9-u"
 msgid "What the law asks"
@@ -321,7 +321,7 @@ msgstr "Il tuo primo mese"
 #: src/app/[lang]/(app)/c/[company]/(places)/not-found.tsx
 msgctxt "lSepRJ"
 msgid "This isn’t here anymore"
-msgstr ""
+msgstr "Questa pagina non è più disponibile"
 
 #. Title of a new person's page, on their first day at a company.
 #. {name} is the first name of somebody new at a company.
@@ -341,7 +341,7 @@ msgstr "Il primo mese di {name}"
 #: src/app/[lang]/(app)/c/[company]/(places)/people/[person]/page.tsx
 msgctxt "lX3sOw"
 msgid "Left on {day}"
-msgstr ""
+msgstr "Ha lasciato l’azienda in data {day}"
 
 #. Title over whoever left a company.
 #. Somebody missing on a new list stopped working there.
@@ -552,13 +552,13 @@ msgctxt "TgLxK0"
 msgid "None to check"
 msgstr "Nessun attestato da controllare"
 
-#. A button. Opens the list of trainings laws ask of this company.
+#. A button. Opens the list of the laws on training where a company is.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/page.tsx
-msgctxt "t_lcTO"
-msgid "See what the law asks"
-msgstr "Scopri cosa chiede la legge"
+msgctxt "dIDNgn"
+msgid "See the training laws"
+msgstr "Vedi le leggi sulla formazione"
 
-#. A button. Opens the mandatory courses a company can add to its list.
+#. A button. Opens the laws on training a company can add to its list.
 #. Adds a document to a company's.
 #. Puts something a document says in a course.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/page.tsx
@@ -568,6 +568,7 @@ msgstr "Scopri cosa chiede la legge"
 #: src/components/courses/start-from.tsx
 #: src/components/path/add-row.tsx
 #: src/components/path/row-sheet.tsx
+#: src/components/required/add-law.tsx
 msgctxt "2_2yg-"
 msgid "Add"
 msgstr "Aggiungi"
@@ -1272,7 +1273,6 @@ msgstr "Aggiungi una passkey"
 #: src/components/lesson/did-it-help.tsx
 #: src/components/people/same-people.tsx
 #: src/components/people/same-person-question.tsx
-#: src/components/required/law-question.tsx
 #: src/components/steps/list-parts.tsx
 msgctxt "oUWADl"
 msgid "No"
@@ -1384,10 +1384,8 @@ msgstr "{count, plural, one {# persona, più chi si aggiungerà in seguito} othe
 #: src/components/approve/proposal.tsx
 #: src/components/billing/bill-lines.tsx
 #: src/components/billing/people-bill.tsx
-#: src/components/company/fact-rows.tsx
 #: src/components/people/new-teams.tsx
 #: src/components/required/inspector-view.tsx
-#: src/components/required/law-fact-chips.tsx
 #: src/components/required/loose-records.tsx
 #: src/components/required/loose-trainings.tsx
 #: src/components/required/past-kind.tsx
@@ -1398,6 +1396,13 @@ msgstr "{count, plural, one {# persona, più chi si aggiungerà in seguito} othe
 msgctxt "wvpAzz"
 msgid "{count, plural, one {# person} other {# people}}"
 msgstr "{count, plural, one {# persona} other {# persone}}"
+
+#. By when a new person has to do something: so many months after they start.
+#: src/components/approve/proposal.tsx
+#: src/components/results/group.tsx
+msgctxt "zSyU9Z"
+msgid "{count, plural, one {# month after they start} other {# months after they start}}"
+msgstr "{count, plural, one {# mese dopo l’inizio} other {# mesi dopo l’inizio}}"
 
 #. When a course is for. {day} is a date, such as Jan 8, or a weekday.
 #. After a big number of people who still have a training, as in “13 people by January 5”. {day} is a date.
@@ -1957,11 +1962,6 @@ msgid "{count, plural, one {# course} other {# courses}}"
 msgstr "{count, plural, one {# corso} other {# corsi}}"
 
 #: src/components/company/day-one.tsx
-msgctxt "y5J08G"
-msgid "Required training, ready to give"
-msgstr "Formazione obbligatoria, pronta da assegnare"
-
-#: src/components/company/day-one.tsx
 msgctxt "yrYqK8"
 msgid "Hard conversations to practice"
 msgstr "Conversazioni difficili su cui allenarsi"
@@ -1986,19 +1986,12 @@ msgctxt "Mt0hJ4"
 msgid "What’s its name?"
 msgstr "Come si chiama?"
 
+#. A question to a company, over a list such as shops, offices, forklifts and food. It ticks some.
 #: src/components/company/fact-rows.tsx
-#: src/components/company/fact-sheets.tsx
-#: src/components/required/count-questions.ts
-#: src/components/required/law-fact-chips.tsx
-msgctxt "OcGshl"
-msgid "How many people work there?"
-msgstr "Quante persone ci lavorano?"
-
-#: src/components/company/fact-rows.tsx
-#: src/components/required/law-fact-chips.tsx
-msgctxt "XZXQqJ"
-msgid "Do you have shops, an office, forklifts…?"
-msgstr "Avete negozi, un ufficio, carrelli elevatori…?"
+#: src/components/company/work-words.ts
+msgctxt "POsUFZ"
+msgid "What do your people do?"
+msgstr "Di cosa si occupano le persone in azienda?"
 
 #: src/components/company/fact-rows.tsx
 #: src/components/company/fact-sheets.tsx
@@ -2017,7 +2010,6 @@ msgstr "Nome dell’azienda"
 #: src/components/path/row-sheet.tsx
 #: src/components/people/away-sheet.tsx
 #: src/components/people/save-sheet.tsx
-#: src/components/required/law-question.tsx
 #: src/components/required/lead-sheet.tsx
 #: src/components/required/missing-people.tsx
 #: src/components/required/policy-sheet.tsx
@@ -2025,11 +2017,6 @@ msgstr "Nome dell’azienda"
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Salva"
-
-#: src/components/company/fact-sheets.tsx
-msgctxt "S0eKt0"
-msgid "Where you work"
-msgstr "Dove lavorate"
 
 #: src/components/company/fact-sheets.tsx
 msgctxt "vONi-O"
@@ -2048,15 +2035,32 @@ msgid "State"
 msgstr "Stato"
 
 #: src/components/company/fact-sheets.tsx
-#: src/components/required/law-question.tsx
+#: src/components/required/law-picks.tsx
 msgctxt "uC6AEf"
 msgid "Pick one"
 msgstr "Scegli"
 
 #: src/components/company/fact-sheets.tsx
+msgctxt "S0eKt0"
+msgid "Where you work"
+msgstr "Dove lavorate"
+
+#: src/components/company/fact-sheets.tsx
 msgctxt "TE4fIS"
 msgid "City"
 msgstr "Città"
+
+#. Over a list of places such as shops, offices and warehouses, to tick some.
+#: src/components/company/fact-sheets.tsx
+msgctxt "rbIMlZ"
+msgid "Where they work"
+msgstr "Dove lavorano"
+
+#. Over a list of work such as food, forklifts and cleaning, to tick some.
+#: src/components/company/fact-sheets.tsx
+msgctxt "-7ajWD"
+msgid "What they do there"
+msgstr "Cosa fanno lì"
 
 #: src/components/company/fact-sheets.tsx
 msgctxt "3kgVpi"
@@ -2106,245 +2110,181 @@ msgid "you@company.com"
 msgstr "nome@azienda.it"
 
 #: src/components/company/work-words.ts
-msgctxt "N1DIcS"
-msgid "{place, select, inside {a call center} other {A call center}}"
-msgstr "{place, select, inside {un call center} other {Un call center}}"
+msgctxt "ijQrZ0"
+msgid "AI"
+msgstr "IA"
 
 #: src/components/company/work-words.ts
-msgctxt "9F0CNe"
-msgid "{place, select, inside {a school, a daycare or a place where children play} other {A school, a daycare or a place where children play}}"
-msgstr ""
+msgctxt "hJFTUN"
+msgid "Alcohol"
+msgstr "Alcolici"
 
 #: src/components/company/work-words.ts
-msgctxt "PkX7m1"
-msgid "{place, select, inside {a clinic, dentist, pharmacy, lab or care home} other {A clinic, dentist, pharmacy, lab or care home}}"
-msgstr ""
+msgctxt "FipQLI"
+msgid "Blood and germs"
+msgstr "Sangue e germi"
 
 #: src/components/company/work-words.ts
-msgctxt "0rmrLT"
-msgid "{place, select, inside {a hotel, a motel or homes rented by the night} other {A hotel, a motel or homes rented by the night}}"
-msgstr ""
+msgctxt "UaBK_0"
+msgid "Building work"
+msgstr "Edilizia"
 
 #: src/components/company/work-words.ts
-msgctxt "jhsvu9"
-msgid "{place, select, inside {a nightclub, or shows with drinks} other {A nightclub, or shows with drinks}}"
-msgstr ""
+msgctxt "Gt6FZY"
+msgid "Call centers"
+msgstr "Call center"
 
 #: src/components/company/work-words.ts
-msgctxt "ILNlSb"
-msgid "{place, select, inside {an office} other {An office}}"
-msgstr "{place, select, inside {un ufficio} other {Un ufficio}}"
+msgctxt "CcjJWi"
+msgid "Caring for people"
+msgstr "Assistenza alle persone"
 
 #: src/components/company/work-words.ts
-msgctxt "dtVXlf"
-msgid "{place, select, inside {a restaurant or bar} other {A restaurant or bar}}"
-msgstr "{place, select, inside {un ristorante o un bar} other {Un ristorante o un bar}}"
+msgctxt "s4YH57"
+msgid "Chemicals"
+msgstr "Sostanze chimiche"
 
 #: src/components/company/work-words.ts
-msgctxt "l5OMWq"
-msgid "{place, select, inside {a shop, cleaning or guarding it too} other {A shop, cleaning or guarding it too}}"
-msgstr ""
+msgctxt "Hcf4Ok"
+msgid "Schools and childcare"
+msgstr "Scuole e servizi per l’infanzia"
 
 #: src/components/company/work-words.ts
-msgctxt "8XhbeJ"
-msgid "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}"
-msgstr "{place, select, inside {negozio self-service con casse} other {Negozio self-service con casse}}"
+msgctxt "LIsL9C"
+msgid "Cleaning"
+msgstr "Pulizie"
 
 #: src/components/company/work-words.ts
-msgctxt "cJ_E6c"
-msgid "{place, select, inside {a homeless shelter, a jail or drug treatment} other {A homeless shelter, a jail or drug treatment}}"
-msgstr ""
+msgctxt "Rw-hK_"
+msgid "Tanks and manholes"
+msgstr "Cisterne e pozzetti"
 
 #: src/components/company/work-words.ts
-msgctxt "wSfw4t"
-msgid "{place, select, inside {a warehouse or a delivery hub} other {A warehouse or a delivery hub}}"
-msgstr ""
+msgctxt "ukV4Kt"
+msgid "Shipping dangerous goods"
+msgstr "Spedizione di merci pericolose"
 
 #: src/components/company/work-words.ts
-msgctxt "hssd-p"
-msgid "{place, select, inside {accounting, tax advice or selling homes} other {Accounting, tax advice or selling homes}}"
-msgstr "{place, select, inside {contabilità, consulenza fiscale o vendita di case} other {Contabilità, consulenza fiscale o vendita di case}}"
+msgctxt "hAcTJ8"
+msgid "Electrical work"
+msgstr "Lavori elettrici"
 
 #: src/components/company/work-words.ts
-msgctxt "KGQcfO"
-msgid "{place, select, inside {serving or selling alcohol, or checking age for it} other {Serving or selling alcohol, or checking age for it}}"
-msgstr ""
+msgctxt "-w6K47"
+msgid "Food"
+msgstr "Alimenti"
 
 #: src/components/company/work-words.ts
-msgctxt "2zhgYq"
-msgid "{place, select, inside {handling animals, waste or sewage} other {Handling animals, waste or sewage}}"
-msgstr ""
+msgctxt "jnv1ab"
+msgid "Forklifts"
+msgstr "Carrelli elevatori"
 
 #: src/components/company/work-words.ts
-msgctxt "JFkLMI"
-msgid "{place, select, inside {building, repairing, painting or maintaining buildings} other {Building, repairing, painting or maintaining buildings}}"
-msgstr ""
+msgctxt "DlPkmI"
+msgid "Fuel and gas"
+msgstr "Carburanti e gas"
 
 #: src/components/company/work-words.ts
-msgctxt "-aPqxx"
-msgid "{place, select, inside {caring for people: washing, dressing or moving them} other {Caring for people: washing, dressing or moving them}}"
-msgstr ""
+msgctxt "AH5Qsn"
+msgid "Security guards"
+msgstr "Vigilanza"
 
 #: src/components/company/work-words.ts
-msgctxt "alBr5n"
-msgid "{place, select, inside {using strong cleaners, paint or other chemicals} other {Using strong cleaners, paint or other chemicals}}"
-msgstr ""
+msgctxt "jeuekk"
+msgid "Health care"
+msgstr "Sanità"
+
+#. A kind of work: in a hot kitchen, by an oven or under the sun.
+#: src/components/company/work-words.ts
+msgctxt "enfwwN"
+msgid "Working in the heat"
+msgstr "Lavoro al caldo"
+
+#. A kind of work: on ladders, roofs and platforms.
+#: src/components/company/work-words.ts
+msgctxt "sVO0fp"
+msgid "Working up high"
+msgstr "Lavoro in quota"
 
 #: src/components/company/work-words.ts
-msgctxt "an5kbO"
-msgid "{place, select, inside {cleaning other companies’ buildings} other {Cleaning other companies’ buildings}}"
-msgstr ""
+msgctxt "-dqK4h"
+msgid "Hotels"
+msgstr "Hotel"
+
+#. A kind of work: moving heavy things by hand.
+#: src/components/company/work-words.ts
+msgctxt "1p0zDt"
+msgid "Heavy lifting"
+msgstr "Sollevamento di carichi"
 
 #: src/components/company/work-words.ts
-msgctxt "G4q7Sh"
-msgid "{place, select, inside {going into tanks, silos or manholes} other {Going into tanks, silos or manholes}}"
-msgstr ""
+msgctxt "UXywda"
+msgid "Machines and tools"
+msgstr "Macchinari e attrezzi"
+
+#. Kinds of work: accounting, lending money and selling homes.
+#: src/components/company/work-words.ts
+msgctxt "Wc8CuU"
+msgid "Accounts, loans and homes"
+msgstr "Contabilità, prestiti e immobili"
 
 #: src/components/company/work-words.ts
-msgctxt "TshQz_"
-msgid "{place, select, inside {loans, taxes or other finance for people} other {Loans, taxes or other finance for people}}"
-msgstr "{place, select, inside {prestiti, tasse o altri servizi finanziari per privati} other {Prestiti, tasse o altri servizi finanziari per privati}}"
+msgctxt "N3PyaP"
+msgid "Motorcycle deliveries"
+msgstr "Consegne in moto"
 
 #: src/components/company/work-words.ts
-msgctxt "Q0hTiH"
-msgid "{place, select, inside {climbing or working where they could fall: ladders, roofs, platforms} other {Climbing or working where they could fall: ladders, roofs, platforms}}"
-msgstr ""
+msgctxt "3sJ9zc"
+msgid "Nightclubs and shows"
+msgstr "Discoteche e spettacoli"
 
 #: src/components/company/work-words.ts
-msgctxt "rRAlCv"
-msgid "{place, select, inside {working on a screen every day, for an hour or more at a time} other {Working on a screen every day, for an hour or more at a time}}"
-msgstr ""
+msgctxt "KauCpj"
+msgid "Loud noise"
+msgstr "Rumori forti"
 
 #: src/components/company/work-words.ts
-msgctxt "31T_BU"
-msgid "{place, select, inside {shipping batteries, paint or other dangerous goods} other {Shipping batteries, paint or other dangerous goods}}"
-msgstr "{place, select, inside {spedizione di batterie, vernici o altre merci pericolose} other {Spedizione di batterie, vernici o altre merci pericolose}}"
+msgctxt "2GTbxQ"
+msgid "Offices"
+msgstr "Uffici"
+
+#. Gloves, goggles, helmets and the like that people wear at work.
+#: src/components/company/work-words.ts
+msgctxt "zawfqh"
+msgid "Protective equipment"
+msgstr "Dispositivi di protezione"
+
+#. A kind of work: finding staff for other companies.
+#: src/components/company/work-words.ts
+msgctxt "PbeqE5"
+msgid "Recruiting"
+msgstr "Selezione del personale"
 
 #: src/components/company/work-words.ts
-msgctxt "hp7CSF"
-msgid "{place, select, inside {electrical work} other {Electrical work}}"
-msgstr "{place, select, inside {lavori elettrici} other {Lavori elettrici}}"
+msgctxt "OTEWut"
+msgid "Restaurants and bars"
+msgstr "Ristoranti e bar"
 
 #: src/components/company/work-words.ts
-msgctxt "LtMt5f"
-msgid "{place, select, inside {handling things that burn easily: fuel, solvents, gas} other {Handling things that burn easily: fuel, solvents, gas}}"
-msgstr ""
+msgctxt "_vm_5H"
+msgid "Shops"
+msgstr "Negozi"
+
+#. A kind of work: on a computer for a big part of the day.
+#: src/components/company/work-words.ts
+msgctxt "5wh47E"
+msgid "Computers all day"
+msgstr "Tutto il giorno al computer"
 
 #: src/components/company/work-words.ts
-msgctxt "JiaXQW"
-msgid "{place, select, inside {making, serving, displaying or storing food} other {Making, serving, displaying or storing food}}"
-msgstr ""
+msgctxt "6B72gK"
+msgid "Shelters and jails"
+msgstr "Centri di accoglienza e carceri"
 
 #: src/components/company/work-words.ts
-msgctxt "9QUNIc"
-msgid "{place, select, inside {driving forklifts} other {Driving forklifts}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "gLFQu8"
-msgid "{place, select, inside {working where fuel or gas is kept} other {Working where fuel or gas is kept}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "kNDiUk"
-msgid "{place, select, inside {guarding a place, at the door too} other {Guarding a place, at the door too}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "mZ-awV"
-msgid "{place, select, inside {working in the heat, a hot kitchen too} other {Working in the heat, a hot kitchen too}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "FXXpf_"
-msgid "{place, select, inside {working more than 2 meters up} other {Working more than 2 meters up}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "AqyFgo"
-msgid "{place, select, inside {moving heavy things by hand} other {Moving heavy things by hand}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "ado4hr"
-msgid "{place, select, inside {working on a screen for more than 4 hours in a row, every day} other {Working on a screen for more than 4 hours in a row, every day}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "x-jigT"
-msgid "{place, select, inside {working in loud noise: 85 decibels, or having to raise their voice} other {Working in loud noise: 85 decibels, or having to raise their voice}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "zVRIqx"
-msgid "{place, select, inside {cleaning or repairing machines, or running them} other {Cleaning or repairing machines, or running them}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "whG2Hu"
-msgid "{place, select, inside {delivering by motorcycle} other {Delivering by motorcycle}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "ihzW_M"
-msgid "{place, select, inside {drilling, cutting or repairing a building from before 2000} other {Drilling, cutting or repairing a building from before 2000}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "Zjn6Yk"
-msgid "{place, select, inside {touching unpacked food such as meat, fish, milk, ice cream or salads} other {Touching unpacked food such as meat, fish, milk, ice cream or salads}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "iWB1zq"
-msgid "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "NzxtoO"
-msgid "{place, select, inside {finding staff for other companies} other {Finding staff for other companies}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "X8ddZh"
-msgid "{place, select, inside {wearing a respirator} other {Wearing a respirator}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "b0fO_L"
-msgid "{place, select, inside {working on a computer for a big part of the day} other {Working on a computer for a big part of the day}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "IfkLkC"
-msgid "{place, select, inside {working beside tons of dangerous chemicals, such as ammonia for cold storage} other {Working beside tons of dangerous chemicals, such as ammonia for cold storage}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "zLXeQs"
-msgid "{place, select, inside {using tools: knives, drills, ladders or a hoist} other {Using tools: knives, drills, ladders or a hoist}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "Ooe2Fh"
-msgid "{place, select, inside {work where they could touch blood: cleaning it up, first aid, needles} other {Work where they could touch blood: cleaning it up, first aid, needles}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "3g354n"
-msgid "{place, select, inside {using AI, such as ChatGPT} other {Using AI, such as ChatGPT}}"
-msgstr ""
-
-#: src/components/company/work-words.ts
-msgctxt "dHd7eq"
-msgid "{place, select, inside {using tools or vehicles that shake them: drills, grinders, mowers} other {Using tools or vehicles that shake them: drills, grinders, mowers}}"
-msgstr ""
-
-#. A question to a company, over a list such as a shop, a warehouse, driving forklifts and making food.
-#: src/components/company/work-words.ts
-msgctxt "SpGtB_"
-msgid "Where do your people work, and what do they do?"
-msgstr ""
+msgctxt "U5Da30"
+msgid "Warehouses"
+msgstr "Magazzini"
 
 #: src/components/courses/add-document.tsx
 #: src/components/courses/bring-documents.tsx
@@ -2493,12 +2433,6 @@ msgctxt "T79QW8"
 msgid "Zoonk has it already"
 msgstr "Zoonk ce l’ha già"
 
-#. Under a course's name: it exists because a law asks companies for it.
-#: src/components/courses/chosen-way.tsx
-msgctxt "AswRkm"
-msgid "A law asks for this one, and it’s ready"
-msgstr "Lo richiede la legge, ed è pronto"
-
 #. Under a language: how people at a company learn it.
 #: src/components/courses/chosen-way.tsx
 #: src/components/library/found-courses.tsx
@@ -2540,7 +2474,6 @@ msgstr "Forse qui serve una checklist o una chiacchierata, più che un corso"
 #: src/components/library/found-courses.tsx
 #: src/components/pages/required-page.tsx
 #: src/components/path/path-row-words.tsx
-#: src/components/required/law-library.tsx
 #: src/components/required/required-list.tsx
 #: src/components/send/send-parts.tsx
 msgctxt "n7xPkB"
@@ -2613,24 +2546,6 @@ msgstr "Da controllare"
 msgctxt "dPENN4"
 msgid "Your courses"
 msgstr "I tuoi corsi"
-
-#. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
-#. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
-#. The page's title and its field's name at once. It starts the sentence somebody finishes in the field below, with what their team has to learn.
-#: src/components/courses/course-box.tsx
-#: src/components/courses/new-course.tsx
-#: src/components/team-box.tsx
-#: src/components/try/ask-need.tsx
-msgctxt "24_L0E"
-msgid "Our team needs"
-msgstr "Il nostro team ha bisogno di"
-
-#. The empty box's example on a company's New course page, after “Our team needs”.
-#: src/components/courses/course-box.tsx
-#: src/components/courses/new-course.tsx
-msgctxt "GCsDgJ"
-msgid "to handle refunds after 30 days the new way…"
-msgstr "gestire i rimborsi dopo 30 giorni con le nuove regole…"
 
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/place-link.tsx
@@ -3119,6 +3034,22 @@ msgctxt "lJtdhA"
 msgid "Leave them all out"
 msgstr "Escludili tutti"
 
+#. The empty box's example on a company's New course page, after “Our team needs”.
+#: src/components/courses/need-words.ts
+msgctxt "GCsDgJ"
+msgid "to handle refunds after 30 days the new way…"
+msgstr "gestire i rimborsi dopo 30 giorni con le nuove regole…"
+
+#. Starts the sentence somebody finishes with what their team has to learn: “Our team needs to handle refunds”, “Our team needs better Excel”.
+#. Starts the sentence a visitor finishes in the box with what their team has to learn: “Our team needs better Excel”, “Our team needs to calm angry customers”.
+#. The page's title and its field's name at once. It starts the sentence somebody finishes in the field below, with what their team has to learn.
+#: src/components/courses/need-words.ts
+#: src/components/team-box.tsx
+#: src/components/try/ask-need.tsx
+msgctxt "24_L0E"
+msgid "Our team needs"
+msgstr "Il nostro team ha bisogno di"
+
 #: src/components/courses/new-course.tsx
 msgctxt "f0Sf6g"
 msgid "Add a file"
@@ -3248,36 +3179,6 @@ msgstr "Correggi"
 msgctxt "CZdnCP"
 msgid "It’s still right"
 msgstr "È ancora corretto"
-
-#. Why a course can't leave a company's list: a law asks for it, from what the company said of itself.
-#: src/components/courses/take-off.tsx
-msgctxt "ah7Wg6"
-msgid "The law asks your company for this one"
-msgstr "La legge lo richiede alla tua azienda"
-
-#. Under “It isn’t about us”: the answers of a company, such as how many people work there.
-#: src/components/courses/take-off.tsx
-msgctxt "0hjHJi"
-msgid "Change what you told us"
-msgstr "Modifica quello che ci hai detto"
-
-#. Row for a company that says a law isn't about it. It opens what it told us of itself.
-#: src/components/courses/take-off.tsx
-msgctxt "gLcJh3"
-msgid "It isn’t about us"
-msgstr "Non ci riguarda"
-
-#. Under “They take it somewhere else”: opens where a company sends a list of who took what and when.
-#: src/components/courses/take-off.tsx
-msgctxt "YIjxfH"
-msgid "Send the list, and it counts"
-msgstr "Invia l’elenco e vale lo stesso"
-
-#. Row for a company whose people take a training a law asks for at another school.
-#: src/components/courses/take-off.tsx
-msgctxt "a72EAh"
-msgid "They take it somewhere else"
-msgstr "Lo seguono altrove"
 
 #: src/components/courses/take-off.tsx
 msgctxt "UYAPkv"
@@ -3507,7 +3408,7 @@ msgstr "Prove della formazione"
 #: src/components/data/data-rows.tsx
 msgctxt "OgUb1L"
 msgid "Until you delete it"
-msgstr ""
+msgstr "Finché non lo elimini"
 
 #: src/components/data/data-rows.tsx
 msgctxt "Qn3kJk"
@@ -3556,9 +3457,9 @@ msgstr "Assegna a chi si unirà"
 #: src/components/give/give.tsx
 #: src/components/library/course-choice.tsx
 #: src/components/path/open-give-month.tsx
+#: src/components/required/add-law.tsx
 #: src/components/required/give-law.tsx
 #: src/components/required/requirement-menu.tsx
-#: src/components/required/set-up.tsx
 msgctxt "rgMm5s"
 msgid "Give it to…"
 msgstr "Assegna a…"
@@ -3567,7 +3468,7 @@ msgstr "Assegna a…"
 #: src/components/give/give-footer.tsx
 msgctxt "n4Dt5g"
 msgid "Already given"
-msgstr ""
+msgstr "Già assegnato"
 
 #: src/components/give/give-footer.tsx
 msgctxt "VxyAQv"
@@ -3615,6 +3516,12 @@ msgstr "Anche a chi entra nel team {name}"
 msgctxt "ez_1ZX"
 msgid "And whoever joins later"
 msgstr "Anche a chi arriva dopo"
+
+#. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
+#: src/components/give/give-form.tsx
+msgctxt "s8LmE3"
+msgid "The law’s own dates come once you say which is yours, on its page."
+msgstr "Le date previste dalla legge compaiono quando indichi qual è il tuo caso, sulla pagina del corso."
 
 #. A switch: each person is asked to show whoever leads them one practice, which they pick.
 #: src/components/give/give-form.tsx
@@ -3682,7 +3589,7 @@ msgstr "Non ancora pronto in {language}. {count, plural, one {# persona lo ricev
 #: src/components/give/give-notes.tsx
 msgctxt "GbTwqT"
 msgid "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}"
-msgstr ""
+msgstr "{count, plural, one {{names} legge in {language} e per ora lo riceve in {instead}} other {{names} leggono in {language} e per ora lo ricevono in {instead}}}"
 
 #. Under a date for a training: the law counts it as paid work.
 #: src/components/give/give-notes.tsx
@@ -3700,13 +3607,13 @@ msgstr "Stiamo preparando le prime lezioni. Le persone riceveranno il corso appe
 #: src/components/give/give-notes.tsx
 msgctxt "R6X82p"
 msgid "In {language} for now. Some of your people read {others}."
-msgstr ""
+msgstr "Per ora in {language}. In azienda c’è chi legge in {others}."
 
 #. Somebody who hasn't started yet was given a course already. {day} is their first day, a date such as January 4.
 #: src/components/give/give-notes.tsx
 msgctxt "IWCHI6"
 msgid "{name} gets it on {day} already"
-msgstr ""
+msgstr "{name} lo ha già in programma: {day}"
 
 #. People who already took a course, or are taking it.
 #: src/components/give/give-notes.tsx
@@ -3766,6 +3673,19 @@ msgctxt "UQkIfL"
 msgid "Somebody to meet"
 msgstr "Qualcuno da incontrare"
 
+#. Inside “Within … of being hired”.
+#: src/components/give/give-when.tsx
+#: src/components/laws/claim-words.ts
+msgctxt "RRwkVN"
+msgid "{count, plural, one {# month} other {# months}}"
+msgstr "{count, plural, one {# mese} other {# mesi}}"
+
+#. By when a new person has to do something: the day they start there.
+#: src/components/give/give-when.tsx
+msgctxt "BKKjuW"
+msgid "The day they start"
+msgstr "Il giorno dell’assunzione"
+
 #. Label over the day something has to be done.
 #. By which day somebody has to take a training a law asks for.
 #: src/components/give/give-when.tsx
@@ -3796,17 +3716,11 @@ msgctxt "065UXh"
 msgid "No date"
 msgstr "Nessuna data"
 
-#. By when a new person has to do something: the day they start there.
-#: src/components/give/give-when.tsx
-msgctxt "BKKjuW"
-msgid "The day they start"
-msgstr "Il giorno dell’assunzione"
-
 #. Under “The day they start”, for the people who started long ago and get the same course now. {day} is a date, such as Monday, January 4.
 #: src/components/give/give-when.tsx
 msgctxt "lL2bsR"
 msgid "{count, plural, one {# person is here already, and has until {day}} other {# people are here already, and have until {day}}}"
-msgstr ""
+msgstr "{count, plural, one {# persona è già qui e ha tempo fino a {day}} other {# persone sono già qui e hanno tempo fino a {day}}}"
 
 #: src/components/give/give-who.tsx
 msgctxt "hvH0rZ"
@@ -3872,7 +3786,7 @@ msgstr "Assegna alle persone di {name}"
 #: src/components/give/pick-law-group.tsx
 msgctxt "6FAGuw"
 msgid "Who are they?"
-msgstr ""
+msgstr "Di chi si tratta?"
 
 #. Somebody gave a course by a day in the past.
 #. Somebody picked a day in the past.
@@ -3920,13 +3834,13 @@ msgstr "In questo corso c’è ancora qualcosa da decidere. Aprilo per vedere co
 #: src/components/give/use-give-it.ts
 msgctxt "26v0O7"
 msgid "{count, plural, one {{names} gets it on {day}} other {{names} get it on {day}}}"
-msgstr ""
+msgstr "{count, plural, one {{names} lo riceve in data {day}} other {{names} lo ricevono in data {day}}}"
 
 #. A course was just given to people who haven't started yet, each on another day. {names} is their names.
 #: src/components/give/use-give-it.ts
 msgctxt "hJG5lz"
 msgid "{names} get it the day each of them starts"
-msgstr ""
+msgstr "{names} lo ricevono nel rispettivo primo giorno di lavoro"
 
 #. A course was just given whose first lessons are still being written.
 #: src/components/give/use-give-it.ts
@@ -4004,7 +3918,7 @@ msgstr "Esonero fino al giorno {day}"
 #: src/components/given/course-facts.tsx
 msgctxt "qfPevX"
 msgid "In {language} for now"
-msgstr ""
+msgstr "Per ora in {language}"
 
 #. Under why this person was excused from a course. {name} is the colleague who wrote it.
 #: src/components/given/course-facts.tsx
@@ -4022,7 +3936,7 @@ msgstr "Può leggerlo anche un ispettore."
 #: src/components/given/day.tsx
 msgctxt "jKC0_Z"
 msgid "Late since {day}"
-msgstr ""
+msgstr "In ritardo, scadenza: {day}"
 
 #. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
 #: src/components/given/day.tsx
@@ -4268,9 +4182,10 @@ msgstr "Excel per l’ufficio, inglese per le vendite, come guidare un team. Ass
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "8IBlT8"
-msgid "A company’s page for any subject, with courses by kind of work."
-msgstr "La pagina di un’azienda per qualsiasi argomento, con corsi per tipo di lavoro."
+#: src/components/pages/courses-page.tsx
+msgctxt "Dk0nO0"
+msgid "Zoonk’s courses: two languages, and subjects we can write."
+msgstr "I corsi di Zoonk: due lingue e gli argomenti che possiamo preparare."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4278,24 +4193,24 @@ msgctxt "xoUwFi"
 msgid "Inside an Excel lesson: a formula somebody wrote, checked at once."
 msgstr "Dentro una lezione di Excel: una formula scritta da una persona e controllata all’istante."
 
-#. On the teams' site: the training a law asks a company for already exists. <em> marks the part on its own line.
+#. On the teams' site: we read the laws on training at work, so a company doesn't have to. <em> marks the part on its own line.
 #: src/components/home-ideas.tsx
-msgctxt "QXu5_I"
-msgid "What the law asks, <em>already written.</em>"
-msgstr "Quello che chiede la legge, <em>già scritto.</em>"
+msgctxt "kEizrx"
+msgid "Training laws, <em>already read.</em>"
+msgstr "Leggi sulla formazione, <em>già lette per te.</em>"
 
-#. Under “What the law asks, already written.”
+#. Under “Training laws, already read.”
 #: src/components/home-ideas.tsx
-msgctxt "RXE_tD"
-msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. Each course shows what the law asks and the lesson that covers it. Change it, or bring your own."
-msgstr "Molestie, privacy, phishing e altro ancora, per Brasile, Stati Uniti, Europa e Regno Unito. Ogni corso mostra cosa chiede la legge e in quale lezione se ne parla. Modificalo o usa il tuo."
+msgctxt "KeD3vL"
+msgid "Harassment, privacy, phishing and more, for Brazil, the United States, Europe and the United Kingdom. You pick yours. Each course shows what its law asks and the lesson that covers it."
+msgstr "Molestie, privacy, phishing e altro ancora, per Brasile, Stati Uniti, Europa e Regno Unito. Scegli tu quelli che ti servono. Ogni corso mostra cosa chiede la legge e quale lezione ne parla."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
 #: src/components/pages/required-page.tsx
-msgctxt "KgtPPu"
-msgid "What the law asks a company, and what most companies add."
-msgstr "Cosa chiede la legge a un’azienda e cosa aggiunge la maggior parte delle aziende."
+msgctxt "VCTm6H"
+msgid "The training laws of a place, with a button to add each."
+msgstr "Le leggi sulla formazione di un luogo, con un pulsante per aggiungere ciascuna."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -4509,13 +4424,13 @@ msgstr "Questo link non è più valido. Chiedine uno nuovo."
 #: src/components/join/invitation-screen.tsx
 msgctxt "P6PLpi"
 msgid "Join"
-msgstr ""
+msgstr "Unisciti"
 
 #. On an invitation, over the courses that wait for somebody new. {day} is their first day at the company, such as Monday, January 4.
 #: src/components/join/invitation-screen.tsx
 msgctxt "ndMv6r"
 msgid "It all opens on {day}."
-msgstr ""
+msgstr "Si apre tutto {day}."
 
 #. On an invitation to a company's training. {name} is a colleague and {team} a team there, such as Support.
 #: src/components/join/invitation-screen.tsx
@@ -4550,59 +4465,35 @@ msgctxt "GTzGWh"
 msgid "This link ended"
 msgstr "Questo link non è più valido"
 
-#. What a law's text says of something, when we read all of it.
-#: src/components/laws/claim-words.ts
-msgctxt "tzWXWN"
-msgid "The law doesn’t say."
-msgstr ""
-
-#. In place of what a law says of something, when we haven't read that part of it.
-#: src/components/laws/claim-words.ts
-msgctxt "PPhT2G"
-msgid "We haven’t read this yet."
-msgstr ""
-
-#. Over what a law asks in every place not named above it, such as after “Germany” and “Italy”.
-#: src/components/laws/claim-words.ts
-msgctxt "6yXL7e"
-msgid "Everywhere else"
-msgstr ""
-
 #. Inside “Within … of being hired”.
 #: src/components/laws/claim-words.ts
 msgctxt "xcWsw2"
 msgid "{count, plural, one {# day} other {# days}}"
-msgstr ""
-
-#. Inside “Within … of being hired”.
-#: src/components/laws/claim-words.ts
-msgctxt "RRwkVN"
-msgid "{count, plural, one {# month} other {# months}}"
-msgstr ""
+msgstr "{count, plural, one {# giorno} many {# giorni} other {# giorni}}"
 
 #. Inside “Within 30 days of being hired, or …”.
 #: src/components/laws/claim-words.ts
 msgctxt "LHF9fv"
 msgid "{count, plural, one {# hour of work} other {# hours of work}}"
-msgstr ""
+msgstr "{count, plural, one {# ora di lavoro} other {# ore di lavoro}}"
 
 #. By when somebody takes a training a law asks for. firstDay: as they're hired. newRole: before the job, the machine or the task it's about.
 #: src/components/laws/claim-words.ts
 msgctxt "yVyW0u"
 msgid "{from, select, firstDay {On being hired} other {Before starting that work}}"
-msgstr ""
+msgstr "{from, select, firstDay {Al momento dell’assunzione} other {Prima di iniziare quel lavoro}}"
 
 #. By when somebody takes a training a law asks for, with two limits: “Within 30 days of being hired, or 100 hours of work, whichever comes first”.
 #: src/components/laws/claim-words.ts
 msgctxt "9QHAcP"
 msgid "{from, select, firstDay {Within {limit} of being hired, or {other}, whichever comes first} other {Within {limit} of starting that work, or {other}, whichever comes first}}"
-msgstr ""
+msgstr "{from, select, firstDay {Entro {limit} dall’assunzione o entro {other}, a seconda di quale scadenza arriva prima} other {Entro {limit} dall’inizio di quel lavoro o entro {other}, a seconda di quale scadenza arriva prima}}"
 
 #. By when somebody takes a training a law asks for: “Within 6 months of being hired”.
 #: src/components/laws/claim-words.ts
 msgctxt "jPlL6B"
 msgid "{from, select, firstDay {Within {limit} of being hired} other {Within {limit} of starting that work}}"
-msgstr ""
+msgstr "{from, select, firstDay {Entro {limit} dall’assunzione} other {Entro {limit} dall’inizio di quel lavoro}}"
 
 #. How long a training a law asks for takes at least.
 #: src/components/laws/claim-words.ts
@@ -4622,19 +4513,19 @@ msgstr "{count, plural, one {# minuto} other {# minuti}}"
 #: src/components/laws/claim-words.ts
 msgctxt "AOMqkA"
 msgid "As long as you decide"
-msgstr ""
+msgstr "Il tempo che decidi tu"
 
 #. How long a training takes, for the first time (first) or for each time after it (again).
 #: src/components/laws/claim-words.ts
 msgctxt "KleTsx"
 msgid "{round, select, first {{time} the first time} other {{time} after the first time}}"
-msgstr ""
+msgstr "{round, select, first {{time} la prima volta} other {{time} le volte successive}}"
 
 #. How long a training takes: “16 hours, up to 8 hours a day”.
 #: src/components/laws/claim-words.ts
 msgctxt "QCLh21"
 msgid "{time}, up to {most} a day"
-msgstr ""
+msgstr "{time}, massimo {most} al giorno"
 
 #: src/components/laws/claim-words.ts
 msgctxt "h3FNGb"
@@ -4645,31 +4536,37 @@ msgstr "{count, plural, one {# anno} other {# anni}}"
 #: src/components/laws/claim-words.ts
 msgctxt "PEBLJ1"
 msgid "As often as you decide"
-msgstr ""
+msgstr "Con la frequenza che decidi tu"
 
 #. How often a training comes around, when a law's own twelve months start on one day for everybody: “every year, between July 1 and June 30”.
 #: src/components/laws/claim-words.ts
 msgctxt "ApIIpF"
 msgid "{often}, between {first} and {last}"
-msgstr ""
+msgstr "{often}, nel periodo {first} – {last}"
 
 #. How often a training comes around, when the second time is sooner: “every 3 years. The second one comes 2 years after the first”.
 #: src/components/laws/claim-words.ts
 msgctxt "edcWED"
 msgid "{often}. The second one comes {first} after the first"
-msgstr ""
+msgstr "{often}. La seconda volta arriva {first} dopo la prima"
 
 #. How long a company keeps the record of a training: “2 years”, “1 year after they leave” or “2 years after it runs out”.
 #: src/components/laws/claim-words.ts
 msgctxt "ebC8BD"
 msgid "{after, select, leaving {{time} after they leave} expiry {{time} after it runs out} other {{time}}}"
-msgstr ""
+msgstr "{after, select, leaving {{time} dopo l’uscita dall’azienda} expiry {{time} dopo la scadenza} other {{time}}}"
+
+#. Until when a certificate a law asks for is good, when the first one runs out sooner: “2 years, then 3 years each time”.
+#: src/components/laws/claim-words.ts
+msgctxt "nnGYNh"
+msgid "{first}, then {time} each time"
+msgstr "{first}, poi {time} ogni volta"
 
 #. Until when a certificate a law asks for is good. {often} is such as “every 3 years”.
 #: src/components/laws/claim-words.ts
 msgctxt "3aXKC7"
 msgid "Renewed {often}"
-msgstr ""
+msgstr "Si rinnova {often}"
 
 #. Beside a part of a training that a person teaches, never a screen.
 #: src/components/laws/law-asks.tsx
@@ -4693,6 +4590,37 @@ msgctxt "2S41Jm"
 msgid "Your company does these itself"
 msgstr "Di questi si occupa direttamente la tua azienda"
 
+#. Beside what a law asks of companies. {date} is a day, such as December 23, 2026.
+#: src/components/laws/law-by-place.tsx
+msgctxt "b_tkCW"
+msgid "We read the law on {date} and show what it asks. This isn’t legal advice."
+msgstr "Abbiamo letto la legge in data {date} e mostriamo cosa chiede. Questa non è una consulenza legale."
+
+#. Beside what official guides say to companies, where no law orders a training. {date} is a day, such as December 23, 2026.
+#: src/components/laws/law-by-place.tsx
+msgctxt "wGFlAj"
+msgid "We read the official texts on {date} and show what they say. This isn’t legal advice."
+msgstr "Abbiamo letto i testi ufficiali in data {date} e mostriamo cosa dicono. Questa non è una consulenza legale."
+
+#. Last of the places to pick on a page about a law, after such as “Germany” and “France”: the law is seen for any other.
+#: src/components/laws/law-by-place.tsx
+msgctxt "PufzFw"
+msgid "Somewhere else"
+msgstr "Altrove"
+
+#. Over the questions about a training that official guides speak of and no law orders for everybody.
+#: src/components/laws/law-by-place.tsx
+#: src/components/required/law-lines.tsx
+msgctxt "fPqEar"
+msgid "What the guides say"
+msgstr "Cosa dicono le guide"
+
+#. Read aloud: over the places a law can be seen for.
+#: src/components/laws/law-by-place.tsx
+msgctxt "ujaB7H"
+msgid "Where"
+msgstr "Dove"
+
 #. In place of a list of the trainings laws ask for, in a country whose laws we haven't read. {place} is a country, such as Mexico.
 #: src/components/laws/law-coverage.tsx
 msgctxt "KO_r29"
@@ -4705,11 +4633,11 @@ msgctxt "COoH3f"
 msgid "Read in {month}. This is what the European Union asks. {place} may ask for more."
 msgstr "Leggi consultate nel mese di {month}. Questo è ciò che chiede l’Unione europea. Il tuo Paese ({place}) potrebbe chiedere di più."
 
-#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026, and {place} the company's state, such as Texas.
+#. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
 #: src/components/laws/law-coverage.tsx
-msgctxt "Nbshq1"
-msgid "Read in {month}, for {place}. Other states where your people work, your city or your trade may ask for more."
-msgstr ""
+msgctxt "3ReXKy"
+msgid "Read in {month}. Other states, your city or your trade may ask for more."
+msgstr "Ultima lettura: {month}. Altri Stati, la tua città o il tuo settore potrebbero richiedere di più."
 
 #. Over a list of trainings laws ask for, about how far it goes. {month} is when we read them, such as December 2026.
 #: src/components/laws/law-coverage.tsx
@@ -4717,17 +4645,17 @@ msgctxt "4odKl2"
 msgid "Read in {month}. Your region or trade may ask for more."
 msgstr "Leggi consultate nel mese di {month}. La tua regione o il tuo settore potrebbero chiedere di più."
 
-#. Beside what a law asks of companies. {date} is a day, such as December 23, 2026.
-#: src/components/laws/law-questions.tsx
-msgctxt "b_tkCW"
-msgid "We read the law on {date} and show what it asks. This isn’t legal advice."
-msgstr "Abbiamo letto la legge in data {date} e mostriamo cosa chiede. Questa non è una consulenza legale."
+#. Over the companies and people a law on training doesn't ask anything of.
+#: src/components/laws/law-leaves-out.tsx
+msgctxt "xwWW0i"
+msgid "Not for"
+msgstr "Non vale per"
 
-#. Beside what official guides say to companies, where no law orders a training. {date} is a day, such as December 23, 2026.
-#: src/components/laws/law-questions.tsx
-msgctxt "wGFlAj"
-msgid "We read the official texts on {date} and show what they say. This isn’t legal advice."
-msgstr "Abbiamo letto i testi ufficiali in data {date} e mostriamo cosa dicono. Questa non è una consulenza legale."
+#. Over a list of the companies a law obliges, on a page about a training most companies aren't obliged to give.
+#: src/components/laws/law-leaves-out.tsx
+msgctxt "DoIHfT"
+msgid "A law does order it for some"
+msgstr "Per alcune aziende è un obbligo di legge"
 
 #. Answers “What does it have to cover?”, over the list, for a training Zoonk has no course on.
 #: src/components/laws/law-questions.tsx
@@ -4789,11 +4717,11 @@ msgctxt "1WuAYN"
 msgid "What are the lessons?"
 msgstr "Quali sono le lezioni?"
 
-#. Under the hours a law sets. {places} are the places that ask for more than our course has, such as Chicago.
+#. Under the hours a law sets. {places} are those that ask for more than our course has, such as “Connecticut” or “People work in Chicago”.
 #: src/components/laws/law-questions.tsx
-msgctxt "RI_SQT"
-msgid "Our course is about {minutes, number} minutes, which isn’t enough in {places}. There, give it another way and record who took it and when."
-msgstr "Il nostro corso dura circa {minutes, number} minuti, che non bastano per {places}. In quel caso, organizza la formazione in un altro modo e annota chi l’ha seguita e quando."
+msgctxt "3-eo5w"
+msgid "Our course is about {minutes, number} minutes, which isn’t enough for some: {places}. There, give it another way and record who took it and when."
+msgstr "Il nostro corso dura circa {minutes, number} minuti, che in alcuni casi non bastano: {places}. Lì, organizza la formazione in un altro modo e registra chi l’ha seguita e quando."
 
 #. Under the hours a law sets, on a page about the course we have on it.
 #: src/components/laws/law-questions.tsx
@@ -4807,17 +4735,11 @@ msgctxt "4x7waL"
 msgid "What’s changing?"
 msgstr "Cosa cambia?"
 
-#. Over a list of the companies a law obliges, on a page about a training most companies aren't obliged to give.
+#. Over whom a law on training is for, and whom it leaves out.
 #: src/components/laws/law-questions.tsx
-msgctxt "DoIHfT"
-msgid "A law does order it for some"
-msgstr "Per alcune aziende è un obbligo di legge"
-
-#. A company asking whether it has to give a training.
-#: src/components/laws/law-questions.tsx
-msgctxt "DyDwhQ"
-msgid "Does my company need it?"
-msgstr "È obbligatoria per la mia azienda?"
+msgctxt "1HeI4J"
+msgid "Whom is it for?"
+msgstr "Per chi vale?"
 
 #. A company asking which of its people take a training.
 #: src/components/laws/law-questions.tsx
@@ -4829,7 +4751,7 @@ msgstr "A chi è rivolta?"
 #: src/components/laws/law-questions.tsx
 msgctxt "yPXeT0"
 msgid "By when, how often and what do I keep?"
-msgstr ""
+msgstr "Entro quando, ogni quanto e cosa devo conservare?"
 
 #. A company asking whether a training can be given on a screen.
 #: src/components/laws/law-questions.tsx
@@ -4837,66 +4759,59 @@ msgctxt "czvgug"
 msgid "Can it be online?"
 msgstr "Si può fare online?"
 
-#. Over the questions about a training that official guides speak of and no law orders for everybody.
-#: src/components/laws/law-questions.tsx
-#: src/components/required/law-lines.tsx
-msgctxt "fPqEar"
-msgid "What the guides say"
-msgstr "Cosa dicono le guide"
-
 #. Opens the exact words of a law's articles that what we say of it stands on.
 #: src/components/laws/law-quotes.tsx
 msgctxt "fZ5AX8"
 msgid "In the law’s own words"
-msgstr ""
+msgstr "Con le parole della legge"
 
 #. In a list after “We haven’t read yet:”, about a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "ddaatU"
 msgid "how long a certificate counts"
-msgstr ""
+msgstr "per quanto tempo vale un certificato"
 
 #. Over what brings a training back before its time, such as a new machine or a mistake somebody saw.
 #: src/components/laws/law-rules.tsx
 msgctxt "ZSxN6H"
 msgid "Sooner, if"
-msgstr ""
+msgstr "Prima del previsto, se"
 
 #. In a list after “We haven’t read yet:”, about a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "ty0FBm"
 msgid "what brings it back sooner"
-msgstr ""
+msgstr "cosa la fa ripetere prima del previsto"
 
 #. How long a training a law asks for takes.
 #: src/components/laws/law-rules.tsx
 msgctxt "5K_dtm"
 msgid "How long"
-msgstr ""
+msgstr "Durata"
 
 #. In a list after “We haven’t read yet:”, about a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "T1NzLa"
 msgid "how long it takes"
-msgstr ""
+msgstr "quanto dura"
 
 #. Over what a company needs before it gives a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "S45aoc"
 msgid "First"
-msgstr ""
+msgstr "Prima di iniziare"
 
 #. In a list after “We haven’t read yet:”, about a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "eitXKM"
 msgid "what you need first"
-msgstr ""
+msgstr "cosa serve prima di iniziare"
 
 #. Over the papers and records a law wants a company to keep of a training.
 #: src/components/laws/law-rules.tsx
 msgctxt "xxccpz"
 msgid "What to keep"
-msgstr ""
+msgstr "Cosa conservare"
 
 #. For how long a law wants the record of a training kept.
 #: src/components/laws/law-rules.tsx
@@ -4908,43 +4823,43 @@ msgstr "Conservazione"
 #: src/components/laws/law-rules.tsx
 msgctxt "LXLrDm"
 msgid "how long to keep it"
-msgstr ""
+msgstr "per quanto tempo conservare la documentazione"
 
 #. Whether a training a law asks for can be given on a screen.
 #: src/components/laws/law-rules.tsx
 msgctxt "DPS5Fx"
 msgid "On a screen"
-msgstr ""
+msgstr "Su schermo"
 
 #. In a list after “We haven’t read yet:”, about a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "ZyXsSs"
 msgid "whether it can be on a screen"
-msgstr ""
+msgstr "se si può fare su schermo"
 
 #. Over what a company risks when it doesn't give a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "SLpsNU"
 msgid "Without it"
-msgstr ""
+msgstr "Se non si fa"
 
 #. In a list after “We haven’t read yet:”, about a training a law asks for.
 #: src/components/laws/law-rules.tsx
 msgctxt "dwTqGj"
 msgid "what happens without it"
-msgstr ""
+msgstr "cosa succede se non si fa"
 
 #. In a list of what we haven't read of a law: whether it asks for anything besides what we list.
 #: src/components/laws/law-rules.tsx
 msgctxt "PfZ8oc"
 msgid "what else it asks"
-msgstr ""
+msgstr "cos’altro chiede"
 
 #. Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.
 #: src/components/laws/law-rules.tsx
 msgctxt "qk_IQ9"
 msgid "We haven’t read yet: {list}."
-msgstr ""
+msgstr "Non abbiamo ancora letto: {list}."
 
 #: src/components/laws/law-words.ts
 msgctxt "zJ-Qdi"
@@ -5017,14 +4932,9 @@ msgid "Scotland"
 msgstr "Scozia"
 
 #: src/components/laws/law-words.ts
-msgctxt "LBzisJ"
-msgid "State of São Paulo"
-msgstr ""
-
-#: src/components/laws/law-words.ts
 msgctxt "FiULjc"
 msgid "City of São Paulo"
-msgstr ""
+msgstr "Città di San Paolo"
 
 #. The state, not the city of Washington, D.C.
 #: src/components/laws/law-words.ts
@@ -5037,259 +4947,29 @@ msgctxt "hN_umy"
 msgid "Wales"
 msgstr "Galles"
 
-#: src/components/laws/law-words.ts
-msgctxt "GqN6KE"
-msgid "Places that bottle gas or keep a lot of fuel"
-msgstr ""
+#. What a law's text says of something, when we read all of it.
+#: src/components/laws/use-told.ts
+msgctxt "tzWXWN"
+msgid "The law doesn’t say."
+msgstr "La legge non lo dice."
 
-#: src/components/laws/law-words.ts
-msgctxt "I1BHH3"
-msgid "Places that look after children under 5"
-msgstr ""
+#. In place of what a law says of something, when we haven't read that part of it.
+#: src/components/laws/use-told.ts
+msgctxt "PPhT2G"
+msgid "We haven’t read this yet."
+msgstr "Non abbiamo ancora letto questa parte."
 
-#: src/components/laws/law-words.ts
-msgctxt "9t9T0q"
-msgid "Companies under California’s privacy law"
-msgstr "Aziende soggette alla legge sulla privacy della California"
-
-#: src/components/laws/law-words.ts
-msgctxt "tPHS32"
-msgid "Health care that deals with insurers by computer"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "Ezfvqf"
-msgid "Places where people drink alcohol"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "Wqv_8G"
-msgid "Companies with fixed-term contracts that ended"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "ciszxo"
-msgid "Companies that follow a safety program"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "GCh_5w"
-msgid "Guards who work for other companies, and door staff"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "UnQ0QU"
-msgid "Companies that handle health records for others"
-msgstr "Aziende che gestiscono dati sanitari per conto di altri"
-
-#. CIPA is Brazil's safety committee inside a company, and keeps its name.
-#: src/components/laws/law-words.ts
-msgctxt "fJiHq7"
-msgid "Companies with a CIPA"
-msgstr "Aziende con una CIPA"
-
-#. The CSE is the staff committee people elect in France, and keeps its name.
-#: src/components/laws/law-words.ts
-msgctxt "qXLmQ5"
-msgid "Companies with a CSE"
-msgstr "Aziende con un CSE"
-
-#: src/components/laws/law-words.ts
-msgctxt "EWAoZ_"
-msgid "Companies with a data protection officer"
-msgstr "Aziende con un responsabile della protezione dei dati"
-
-#: src/components/laws/law-words.ts
-msgctxt "d8QHfo"
-msgid "Places with extinguishers"
-msgstr "Luoghi con estintori"
-
-#: src/components/laws/law-words.ts
-msgctxt "agM0IX"
-msgid "Where somebody works alone"
-msgstr "Dove qualcuno lavora in solitaria"
-
-#. NR-5 is a Brazilian safety rule, and one person can represent it in a company.
-#: src/components/laws/law-words.ts
-msgctxt "KkUDjP"
-msgid "Companies with an NR-5 representative"
-msgstr "Aziende con un rappresentante NR-5"
-
-#: src/components/laws/law-words.ts
-msgctxt "cv48I2"
-msgid "Companies where women and men aren’t paid the same"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "5uNFK_"
-msgid "Companies with people under 18"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "RwfyUG"
-msgid "Companies with a safety committee"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "rawDWy"
-msgid "Places near a clinic or hospital"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "R7U8Ky"
-msgid "Hospitals, care homes, home care and ambulances"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "iIPIed"
-msgid "Buildings over 750 m², over 12 meters tall, or for more than 250 people"
-msgstr ""
-
-#. NIS2 is a European law on cybersecurity, and keeps its name.
-#: src/components/laws/law-words.ts
-msgctxt "xJAvTg"
-msgid "Companies under NIS2"
-msgstr "Aziende soggette alla NIS2"
-
-#. Sapin II is a French law against corruption, and keeps its name.
-#: src/components/laws/law-words.ts
-msgctxt "cLEVMU"
-msgid "Companies under Sapin II"
-msgstr "Aziende soggette alla Sapin II"
-
-#. CIPA is Brazil's safety committee inside a company, and keeps its name.
-#: src/components/laws/law-words.ts
-msgctxt "Tp7w2J"
-msgid "A workplace’s first CIPA"
-msgstr "La prima CIPA di un luogo di lavoro"
-
-#: src/components/laws/law-words.ts
-msgctxt "jCalfi"
-msgid "Grocery and convenience stores"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "olg2d6"
-msgid "Companies that keep people’s health information"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "EVbJ5D"
-msgid "Companies that keep card or ID numbers of people in Massachusetts"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "L16qAx"
-msgid "Places that sell or keep fuel or gas"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "BPvMJe"
-msgid "Large companies"
-msgstr "Grandi aziende"
-
-#: src/components/laws/law-words.ts
-msgctxt "GGI3Z2"
-msgid "Companies that need first-aiders"
-msgstr "Aziende che devono avere addetti al primo soccorso"
-
-#: src/components/laws/law-words.ts
-msgctxt "EZPedl"
-msgid "Places open to the public"
-msgstr "Luoghi aperti al pubblico"
-
-#: src/components/laws/law-words.ts
-msgctxt "NJp5XC"
-msgid "Businesses that pay the tipped wage"
-msgstr "Attività che applicano la paga ridotta per chi riceve mance"
-
-#. The CQC checks clinics, dentists and care homes in England.
-#: src/components/laws/law-words.ts
-msgctxt "ZuxDdo"
-msgid "Providers registered with the CQC"
-msgstr "Strutture registrate presso la CQC"
-
-#: src/components/laws/law-words.ts
-msgctxt "-YtQLt"
-msgid "Places that look after children outside school"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "mtE9CJ"
-msgid "Dentists and specialists who send on whoever may be contagious"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "bp5trp"
-msgid "Shops that sell alcohol at night"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "URkp6C"
-msgid "Real estate agencies"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "mnFDM6"
-msgid "Places with only packaged food"
-msgstr ""
-
-#. SESMT is a safety team Brazil asks of larger companies, and keeps its name.
-#: src/components/laws/law-words.ts
-msgctxt "4F8NEa"
-msgid "Places a SESMT looks after"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "IfZ1Z_"
-msgid "Companies that take cards"
-msgstr "Aziende che accettano pagamenti con carta"
-
-#: src/components/laws/law-words.ts
-msgctxt "PE80MS"
-msgid "Companies that hire with AI"
-msgstr "Aziende che assumono con l’IA"
-
-#: src/components/laws/law-words.ts
-msgctxt "C8Y46n"
-msgid "Health care that uses needles"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "umtSrG"
-msgid "Places with X-rays"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "7WWi0t"
-msgid "From {count, number} rooms"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "JHFyXb"
-msgid "From {count, number} seats"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "1NmIdi"
-msgid "From {count, number} screens"
-msgstr ""
-
-#: src/components/laws/law-words.ts
-msgctxt "TJ9aI0"
-msgid "From {count, number} people"
-msgstr "Da {count, number} persone in su"
-
-#: src/components/laws/law-words.ts
-msgctxt "vJ50Ru"
-msgid "Up to {count, number} people"
-msgstr "Fino a {count, number} persone"
+#. Over what a law asks in every place not named above it, such as after “Germany” and “Italy”.
+#: src/components/laws/use-told.ts
+msgctxt "6yXL7e"
+msgid "Everywhere else"
+msgstr "In tutti gli altri luoghi"
 
 #. A button. Saves the certificates of somebody who leaves a company as one file. The company can delete its copies once they left.
 #: src/components/leaving/leaving.tsx
 msgctxt "NGpX_I"
 msgid "{count, plural, one {Save your certificate} other {Save your certificates}}"
-msgstr ""
+msgstr "{count, plural, one {Salva il tuo certificato} other {Salva i tuoi certificati}}"
 
 #: src/components/leaving/leaving.tsx
 msgctxt "FzBUEi"
@@ -5342,7 +5022,6 @@ msgstr "Ti è stato utile?"
 #: src/components/lesson/did-it-help.tsx
 #: src/components/path/round-tick.tsx
 #: src/components/people/same-people.tsx
-#: src/components/required/law-question.tsx
 #: src/components/results/results.tsx
 #: src/components/steps/list-parts.tsx
 msgctxt "a5msuh"
@@ -5510,12 +5189,6 @@ msgctxt "NMC2Vb"
 msgid "How much of it to give"
 msgstr "Quanta parte del corso assegnare"
 
-#. Title over subjects Zoonk has no course on yet and writes one for whoever asks, such as Excel for everyday work.
-#: src/components/library/course-ideas.tsx
-msgctxt "Vo6EPn"
-msgid "We can write these"
-msgstr "Possiamo preparare questi corsi"
-
 #. Title over some of Zoonk's courses, on the page of a company's courses.
 #: src/components/library/course-shelf.tsx
 msgctxt "fETJy5"
@@ -5538,12 +5211,6 @@ msgstr "Cerca tra i corsi di Zoonk"
 msgctxt "HngiDM"
 msgid "Any subject…"
 msgstr "Qualsiasi materia…"
-
-#. [language-subject] Title over languages a company can give its people to learn, such as English for work.
-#: src/components/library/library-search.tsx
-msgctxt "languagesToLearn"
-msgid "Languages"
-msgstr "Lingue"
 
 #: src/components/library/who-form.tsx
 msgctxt "NZ2-gI"
@@ -5780,12 +5447,6 @@ msgctxt "gTuGgG"
 msgid "A month’s bill: the people, and the new lessons and practice."
 msgstr "Il conto di un mese: le persone, le nuove lezioni e la pratica."
 
-#. Describes a picture for people who can't see it.
-#: src/components/pages/courses-page.tsx
-msgctxt "NbrCur"
-msgid "Courses a company can give, by kind of work."
-msgstr "I corsi che un’azienda può assegnare, per tipo di lavoro."
-
 #. Under “Type a subject. Get a course.”
 #: src/components/pages/courses-page.tsx
 msgctxt "hHWk6L"
@@ -5801,9 +5462,9 @@ msgstr "usare meglio Excel"
 
 #. The teams' site in search results: what it is and what a company gets.
 #: src/components/pages/home-page.tsx
-msgctxt "h3Kdq8"
-msgid "Training for your team on any subject, the courses the law asks for already written, and practice calls with an AI. See who finished. Start free."
-msgstr "Formazione per il tuo team su qualsiasi argomento, corsi obbligatori per legge già pronti e conversazioni di allenamento con un’IA. Vedi chi ha finito. Inizia gratis."
+msgctxt "lltMw4"
+msgid "Training for your team on any subject, courses on training laws, and practice calls with an AI. See who finished. Start free."
+msgstr "Formazione per il tuo team su qualsiasi materia, corsi sulle leggi in materia di formazione e conversazioni di allenamento con un’IA. Vedi chi ha finito. Inizia gratis."
 
 #. The teams' site's title in search results and the browser tab.
 #: src/components/pages/home-page.tsx
@@ -5857,11 +5518,23 @@ msgctxt "3-7ILd"
 msgid "{name}: who has to take it, how often, for how long and what to keep, from {law}. With a link to the official text."
 msgstr "{name}: chi deve seguire la formazione, ogni quanto, per quanto tempo e cosa conservare, secondo {law}. Con il link al testo ufficiale."
 
+#. In search results, the page of a training that each of several places has a law of its own on. {name} is the training, such as “Human trafficking, for hotels”.
+#: src/components/pages/law-page.tsx
+msgctxt "6pe0dL"
+msgid "{name}: who has to take it, how often, for how long and what to keep, place by place. With links to the official texts."
+msgstr "{name}: chi deve seguire la formazione, ogni quanto, per quanto tempo e cosa conservare, luogo per luogo. Con i link ai testi ufficiali."
+
 #. A law's page title in search results. {name} is a training, such as “Harassment at work”, and {law} a law or an official guide, such as “Lei 14.457”.
 #: src/components/pages/law-page.tsx
 msgctxt "nkDqOP"
 msgid "{name} training, {law}"
 msgstr "Formazione “{name}”, {law}"
+
+#. In search results, the page of a training that each of several places has a law of its own on. {name} is the training, such as “Human trafficking, for hotels”.
+#: src/components/pages/law-page.tsx
+msgctxt "cgkQ9-"
+msgid "{name}: what each law asks"
+msgstr "{name}: cosa chiede ogni legge"
 
 #. Under the name of a training some places order by law, when we don't know which ones do.
 #: src/components/pages/law-page.tsx
@@ -5871,27 +5544,27 @@ msgstr "In alcuni luoghi è obbligatorio per legge e non sappiamo se vale anche 
 
 #. Under the name of a law on training that Zoonk has no course on. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
-msgctxt "f8HReS"
-msgid "What the law asks of your company, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again."
-msgstr "Che cosa chiede la legge alla tua azienda, in parole semplici. Non abbiamo ancora un corso su questo argomento, ma Zoonk tiene traccia di chi ne ha seguito uno altrove e di quando va ripetuto."
+msgctxt "VB6SQm"
+msgid "What the law asks, in plain words. We don’t have a course on it yet, and Zoonk keeps who took one elsewhere and when to do it again."
+msgstr "Cosa chiede la legge, in parole semplici. Non abbiamo ancora un corso su questo argomento, ma Zoonk tiene traccia di chi ne ha seguito uno altrove e di quando va ripetuto."
 
 #. Under the name of a law whose training is longer than any course of ours. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
-msgctxt "1RT6cU"
-msgid "What the law asks of your company, in plain words. Zoonk keeps who took the training and when to do it again."
-msgstr "Cosa chiede la legge alla tua azienda, in parole semplici. Zoonk tiene traccia di chi ha seguito la formazione e di quando va ripetuta."
+msgctxt "RsJc5d"
+msgid "What the law asks, in plain words. Zoonk keeps who took the training and when to do it again."
+msgstr "Cosa chiede la legge, in parole semplici. Zoonk tiene traccia di chi ha seguito la formazione e di quando va ripetuta."
 
 #. Under the name of a law whose training only a person can teach. It says what the page and our product do.
 #: src/components/pages/law-page.tsx
-msgctxt "cN1suz"
-msgid "What the law asks of your company, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
-msgstr "Cosa chiede la legge alla tua azienda, in parole semplici. La formazione deve tenerla una persona, e Zoonk tiene traccia di chi l’ha seguita e di quando va ripetuta."
+msgctxt "dCTkP_"
+msgid "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
+msgstr "Cosa chiede la legge, in parole semplici. Questa formazione deve tenerla una persona, e Zoonk tiene traccia di chi l’ha seguita e di quando va ripetuta."
 
 #. Under the name of a law on training, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
-msgctxt "ajQKua"
-msgid "Zoonk says what the law asks of your company in plain words, with a link to the official text."
-msgstr "Zoonk ti spiega in parole semplici cosa chiede la legge alla tua azienda, con il link al testo ufficiale."
+msgctxt "S20y1l"
+msgid "What the law asks, in plain words, with a link to the official text."
+msgstr "Cosa chiede la legge, in parole semplici, con un link al testo ufficiale."
 
 #. Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.
 #: src/components/pages/law-page.tsx
@@ -5901,9 +5574,9 @@ msgstr "Nessuna legge la impone a tutte le aziende. Zoonk ti spiega in parole se
 
 #. Under the name of a law on training.
 #: src/components/pages/law-page.tsx
-msgctxt "Se4Jvi"
-msgid "What the law asks of your company, in plain words, and a Zoonk course ready to give to your team."
-msgstr "Cosa chiede la legge alla tua azienda, in parole semplici, e un corso Zoonk pronto da assegnare al tuo team."
+msgctxt "8EP1zE"
+msgid "What the law asks, in plain words, and a Zoonk course ready to give to your team."
+msgstr "Cosa chiede la legge, in parole semplici, e un corso Zoonk pronto da assegnare al tuo team."
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
@@ -5943,9 +5616,9 @@ msgstr "{law} <em>{name}</em>"
 
 #. Describes a picture for people who can't see it.
 #: src/components/pages/law-page.tsx
-msgctxt "_24mYO"
-msgid "The training a company has to give, and how many people took each."
-msgstr "La formazione che un’azienda deve offrire e quante persone hanno seguito ciascun corso."
+msgctxt "3EbBnm"
+msgid "The training a company requires, and how many people took each."
+msgstr "La formazione richiesta da un’azienda e quante persone hanno seguito ciascun corso."
 
 #. Opens a law's official text, on the government's site.
 #: src/components/pages/law-page.tsx
@@ -6247,7 +5920,7 @@ msgstr "Dove sono conservati i nostri dati?"
 #: src/components/pages/privacy-page.tsx
 msgctxt "yB-FxP"
 msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves."
-msgstr ""
+msgstr "Il giorno in cui rimuovi una persona, i tuoi corsi si chiudono per lei. Quello che ha completato e le relative prove restano a te finché non li elimini, e ti diciamo quali sono ancora richiesti da una legge. Le sue risposte e i suoi esercizi vengono eliminati 30 giorni dopo. La persona conserva i certificati che salva e tutto quello che ha imparato per conto suo."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -6269,9 +5942,9 @@ msgstr "Cosa vede solo la persona, poi cosa vede l’azienda."
 
 #. The page that lists the laws on training at work, in search results.
 #: src/components/pages/required-page.tsx
-msgctxt "8aZ73R"
-msgid "The training laws ask of companies in Brazil, the United States, Europe and the United Kingdom: who takes each, how often and what to keep, with a link to every law."
-msgstr "La formazione che la legge chiede alle aziende in Brasile, Stati Uniti, Europa e Regno Unito: chi deve seguirla, ogni quanto e cosa conservare, con il link a ogni legge."
+msgctxt "Q8IX0S"
+msgid "The training laws of Brazil, the United States, Europe and the United Kingdom: who each is for, how often and what to keep, with a link to every law."
+msgstr "Le leggi sulla formazione di Brasile, Stati Uniti, Europa e Regno Unito: a chi si rivolgono, ogni quanto va ripetuta e cosa conservare, con un link a ogni legge."
 
 #. In the site's menu and in search results: the training a law asks a company to give its people.
 #: src/components/pages/required-page.tsx
@@ -6280,11 +5953,11 @@ msgctxt "Z4QYk6"
 msgid "Mandatory training"
 msgstr "Formazione obbligatoria"
 
-#. Beside a training in a list of laws, when some places order it and we don't know which.
+#. Beside a training in a list of laws, when some states order it and we haven't read each one's rule.
 #: src/components/pages/required-page.tsx
-msgctxt "Wj-Jg6"
-msgid "Maybe"
-msgstr "Forse"
+msgctxt "I15kwC"
+msgid "Not read yet"
+msgstr "Ancora da leggere"
 
 #. Beside a training a law asks for that Zoonk has no course on.
 #: src/components/pages/required-page.tsx
@@ -6305,17 +5978,17 @@ msgctxt "dNTBu_"
 msgid "Not every law is here. We read these in {month}. A country, state, city or licensed trade may ask for more."
 msgstr "Qui non ci sono tutte le leggi. Abbiamo letto queste nel mese di {month}. Un Paese, uno Stato, una città o una professione regolamentata potrebbero chiedere di più."
 
-#. Under “What the law asks, in plain words.”, over a list of laws.
+#. Under “Training laws, in plain words.”, over a list of laws.
 #: src/components/pages/required-page.tsx
-msgctxt "UnEA77"
-msgid "Zoonk says who takes each training, how often and what to keep. Every page links to the law, so you can check."
-msgstr "Zoonk ti dice chi deve seguire ogni formazione, ogni quanto e cosa conservare. Ogni pagina ha il link alla legge, così puoi verificare."
+msgctxt "-UAp-c"
+msgid "See who each one is for, how often and what to keep, and pick yours. Every page links to the law, so you can check."
+msgstr "Scopri a chi si rivolge ciascuna, ogni quanto va ripetuta la formazione e cosa conservare, e scegli quelle che ti riguardano. Ogni pagina ha un link alla legge, così puoi verificare."
 
 #. On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.
 #: src/components/pages/required-page.tsx
-msgctxt "gTGtmV"
-msgid "What the law asks, <em>in plain words.</em>"
-msgstr "Che cosa chiede la legge, <em>in parole semplici.</em>"
+msgctxt "wQzKC-"
+msgid "Training laws, <em>in plain words.</em>"
+msgstr "Leggi sulla formazione, <em>in parole semplici.</em>"
 
 #. The page with what a company agrees to, in search results.
 #: src/components/pages/terms/terms-page.tsx
@@ -6975,12 +6648,19 @@ msgstr "Non abbiamo trovato nessun nome. Prova con un elenco che abbia un nome p
 #: src/components/required/bring-past.tsx
 msgctxt "Qcu4rz"
 msgid "We couldn’t open that file. Save it again as an Excel file, or paste your list."
-msgstr ""
+msgstr "Non siamo riusciti ad aprire il file. Salvalo di nuovo come file Excel o incolla il tuo elenco."
 
 #: src/components/people/bring-people.tsx
 msgctxt "UHlcN-"
 msgid "That file is over 4 MB. Leave only the list of people in it."
 msgstr "Il file supera i 4 MB. Lascia solo l’elenco delle persone."
+
+#. Somebody sent a list we'd only read in part, so we read none of it. A line is a person, and columns are what stands beside each one.
+#: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
+msgctxt "i0NGH6"
+msgid "That’s over 6,000 lines or 400 columns. Leave only the list in it, or split it into smaller files."
+msgstr "Sono più di 6.000 righe o 400 colonne. Lascia solo l’elenco nel file oppure dividilo in file più piccoli."
 
 #. [button] Skips bringing people to a new company for now.
 #. [button] Leaves a step for another day.
@@ -7053,68 +6733,74 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "Persone del team {team}"
 
+#. Under a record of somebody's training that a law asks the company to keep for years from a day Zoonk doesn't know: when it was signed (event), when it ran out (expiry) or when they left (leaving).
+#: src/components/people/left-person.tsx
+msgctxt "bfVGqF"
+msgid "Stays: its law counts from {day, select, event {the day it was signed} expiry {the day it runs out} other {the day they left}}, which isn’t here"
+msgstr "Resta: per legge il termine parte {day, select, event {dal giorno della firma} expiry {dal giorno della scadenza} other {dal giorno dell’uscita dall’azienda}}, una data che qui non c’è"
+
 #. Under a record of somebody's training: a law asks the company to keep it. {day} is a date.
 #: src/components/people/left-person.tsx
 msgctxt "tO8khe"
 msgid "The law asks for it until {day}"
-msgstr ""
+msgstr "La legge chiede di conservarlo fino a questa data: {day}"
 
 #: src/components/people/left-person.tsx
 msgctxt "la2uVA"
 msgid "Delete their records"
-msgstr ""
+msgstr "Elimina la sua documentazione"
 
 #. Before a company deletes the training records of somebody who left. {count} is how many a law still asks it to keep.
 #: src/components/people/left-person.tsx
 msgctxt "R3yVyc"
 msgid "They go for good, their certificates too. {count, plural, one {# stays, because the law asks for it.} other {# stay, because the law asks for them.}}"
-msgstr ""
+msgstr "L’eliminazione è definitiva, certificati compresi. {count, plural, one {# documento resta, perché la legge lo richiede.} other {# documenti restano, perché la legge li richiede.}}"
 
 #: src/components/people/left-person.tsx
 msgctxt "qGNXQm"
 msgid "They go for good, their certificates too."
-msgstr ""
+msgstr "L’eliminazione è definitiva, certificati compresi."
 
 #: src/components/people/left-person.tsx
 #: src/components/required/past-found.tsx
 msgctxt "KQvWvD"
 msgid "Deleted"
-msgstr ""
+msgstr "Eliminato"
 
 #. A question before deleting. {name} is somebody who left the company.
 #: src/components/people/left-person.tsx
 msgctxt "3G7NPA"
 msgid "Delete {name}’s records?"
-msgstr ""
+msgstr "Eliminare la documentazione di {name}?"
 
 #. A link in a question before deleting somebody's training records.
 #: src/components/people/left-person.tsx
 msgctxt "B-QqiD"
 msgid "Download them first"
-msgstr ""
+msgstr "Prima scaricala"
 
 #. On the page of somebody who left: the company has no training of theirs.
 #: src/components/people/left-person.tsx
 msgctxt "p3C-s0"
 msgid "No training recorded"
-msgstr ""
+msgstr "Nessuna formazione registrata"
 
 #. Title over the courses somebody finished before they left a company.
 #: src/components/people/left-person.tsx
 msgctxt "s07KQ3"
 msgid "What they finished"
-msgstr ""
+msgstr "Cosa ha completato"
 
 #: src/components/people/left-person.tsx
 msgctxt "3EanJ2"
 msgid "Download their records"
-msgstr ""
+msgstr "Scarica la sua documentazione"
 
 #. Names the button “Let back in”. {name} is somebody who left the company.
 #: src/components/people/let-back-in.tsx
 msgctxt "v8Clof"
 msgid "Let back in: {name}"
-msgstr ""
+msgstr "Riammetti: {name}"
 
 #. A button. Puts somebody who left a company back in it.
 #: src/components/people/let-back-in.tsx
@@ -7315,6 +7001,12 @@ msgctxt "vDpa41"
 msgid "Everyone it added leaves, and everyone it changed goes back to how they were. You can do this until {day}."
 msgstr "Le persone aggiunte dall’elenco escono e quelle modificate tornano com’erano prima. Puoi farlo fino al {day}."
 
+#. A list of people was just undone. {people} is one name or more, whoever it left as they were.
+#: src/components/people/people-lists.tsx
+msgctxt "K4WBh6"
+msgid "Undone. Nothing changed for {people}."
+msgstr "Operazione annullata. Per {people} non è cambiato nulla."
+
 #: src/components/people/people-lists.tsx
 msgctxt "Egy6OC"
 msgid "Undone"
@@ -7340,6 +7032,12 @@ msgctxt "SDWnqc"
 msgid "Undo this list?"
 msgstr "Annullare questo elenco?"
 
+#. Before undoing a list of people. {people} is one name or more, whoever stays as they are since their two entries became one. You can still put them in another team by hand.
+#: src/components/people/people-lists.tsx
+msgctxt "25GrvT"
+msgid "Nothing changes for {people}. You can move them by hand."
+msgstr "Per {people} non cambia nulla. Puoi cambiarne il team a mano."
+
 #: src/components/people/person-actions.tsx
 msgctxt "v_I1O_"
 msgid "Set their last day"
@@ -7353,7 +7051,7 @@ msgstr "Fino a quel giorno può continuare e vedere che cosa porterà con sé."
 #: src/components/people/person-actions.tsx
 msgctxt "YTvDE-"
 msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it, and their own Zoonk stays theirs."
-msgstr ""
+msgstr "I tuoi corsi si chiudono per questa persona al suo prossimo tocco. Ciò che ha completato resta a te finché non lo elimini, e il suo Zoonk personale resta suo."
 
 #. Somebody was just taken out of a company.
 #: src/components/people/person-actions.tsx
@@ -7453,7 +7151,7 @@ msgstr "ancora nessun accesso"
 #: src/components/people/person-rows.tsx
 msgctxt "sgbJ4d"
 msgid "{count, number} to do"
-msgstr ""
+msgstr "{count, number} da fare"
 
 #. A button. Opens a message to the people somebody picked.
 #: src/components/people/picked-bar.tsx
@@ -8891,6 +8589,18 @@ msgctxt "oBuGgt"
 msgid "It counts once somebody at your company checks it."
 msgstr "Sarà valido quando qualcuno della tua azienda lo avrà controllato."
 
+#. Read aloud: a button that puts a law on the company's list. {title} is the law.
+#: src/components/required/add-law.tsx
+msgctxt "jCnGlZ"
+msgid "Add {title}"
+msgstr "Aggiungi {title}"
+
+#. A button. Adds a training Zoonk has no course on to the company's list, to keep who took it somewhere else.
+#: src/components/required/add-law.tsx
+msgctxt "ol24_P"
+msgid "Add it to your list"
+msgstr "Aggiungi all’elenco"
+
 #. How many people who were taught in a room still have something to sign.
 #: src/components/required/after-room.tsx
 msgctxt "YsUMyZ"
@@ -8933,12 +8643,6 @@ msgctxt "Ln2cnC"
 msgid "answer by {day}"
 msgstr "risposta entro: {day}"
 
-#. A button. Asks a company again the questions it answered with “I don’t know”.
-#: src/components/required/ask-again.tsx
-msgctxt "zIFU9c"
-msgid "Answer what I left out"
-msgstr ""
-
 #. Somebody sent a question to a colleague. “They” is that colleague. {day} is a date.
 #: src/components/required/ask-question.tsx
 msgctxt "ploB5k"
@@ -8974,91 +8678,6 @@ msgstr "La tua domanda"
 msgctxt "41JNIu"
 msgid "Send my name with it"
 msgstr "Invia anche il mio nome"
-
-#. Title over the trainings laws ask of the company whose page this is.
-#: src/components/required/asked-row.tsx
-#: src/lib/required-words.ts
-msgctxt "vC_A-e"
-msgid "What the law asks of you"
-msgstr "Cosa ti chiede la legge"
-
-#. Beside “What the law asks of you”: how many trainings a law asks for that the company hasn't put on its list.
-#: src/components/required/asked-row.tsx
-msgctxt "t0Mpd3"
-msgid "{count, number} not on your list"
-msgstr "{count, number} fuori dalla tua lista"
-
-#. A question to a company in Brazil that sells or keeps fuel or gas.
-#: src/components/required/brazilian-questions.ts
-msgctxt "3CQ6hx"
-msgid "Do you bottle gas, or keep more than 60 tons of gas or 5 million liters of fuel?"
-msgstr ""
-
-#. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
-#: src/components/required/brazilian-questions.ts
-msgctxt "pdgM8l"
-msgid "Does your company have a CIPA?"
-msgstr "La tua azienda ha una CIPA?"
-
-#. A question to a small company in Brazil without a safety committee (CIPA), where one person does its job under the rule NR-5.
-#: src/components/required/brazilian-questions.ts
-msgctxt "ozAUSI"
-msgid "Did you name somebody for NR-5, at a workplace without a CIPA?"
-msgstr ""
-
-#. A question to a company in Brazil with 100 employees or more, about the report on wages it publishes twice a year.
-#: src/components/required/brazilian-questions.ts
-msgctxt "WSb1nX"
-msgid "Did your wage report show that women and men aren’t paid the same?"
-msgstr ""
-
-#. A question to a company in the state of São Paulo, about its fire rules.
-#: src/components/required/brazilian-questions.ts
-msgctxt "GNOjAD"
-msgid "Is your building over 750 m², over 12 meters tall, or for more than 250 people?"
-msgstr ""
-
-#. A question to a company in Brazil. CIPA is the safety committee people there elect, and keeps its name.
-#: src/components/required/brazilian-questions.ts
-msgctxt "SBjeJf"
-msgid "Is it your first CIPA?"
-msgstr "È la vostra prima CIPA?"
-
-#. Under a question to a company in Brazil on whether it keeps more than 1 ton of gas.
-#: src/components/required/brazilian-questions.ts
-msgctxt "h-tjmj"
-msgid "A few kitchen cylinders are less than that."
-msgstr ""
-
-#. A question to a company in Brazil where people work close to fuel or gas.
-#: src/components/required/brazilian-questions.ts
-msgctxt "8d_KpV"
-msgid "Do you sell fuel, or keep more than 1 ton of gas or 1,000 liters of fuel?"
-msgstr ""
-
-#. A question to a company in Brazil that does accounting or sells homes. Only real estate is asked for training.
-#: src/components/required/brazilian-questions.ts
-msgctxt "nqIjCT"
-msgid "Do you sell homes, with more than 10 employees, R$ 1 million a year or 5 sales a month?"
-msgstr ""
-
-#. Under a question on whether a company in Brazil has a SESMT.
-#: src/components/required/brazilian-questions.ts
-msgctxt "Sp1FwV"
-msgid "It’s the team of safety engineers, technicians and doctors a larger company has."
-msgstr ""
-
-#. A question to a company in Brazil. SESMT is a safety team, and keeps its name.
-#: src/components/required/brazilian-questions.ts
-msgctxt "rv3mnB"
-msgid "Does a SESMT look after all your workplaces?"
-msgstr ""
-
-#. A question to a clinic, a dentist or a lab in Brazil.
-#: src/components/required/brazilian-questions.ts
-msgctxt "n-l0tb"
-msgid "Do you take X-rays, or do other scans with radiation?"
-msgstr ""
 
 #. Somebody sent a list of past training where we found no dates.
 #: src/components/required/bring-past.tsx
@@ -9303,100 +8922,9 @@ msgctxt "pb07BL"
 msgid "Correct {name}’s record"
 msgstr "Correggi la registrazione di {name}"
 
-#. Under a question about how many people work in a company's warehouses.
-#: src/components/required/count-questions.ts
-msgctxt "uleDOn"
-msgid "Add other companies of the same owner. Leave out drivers who only come and go, and whoever has no number to reach, such as boxes an hour."
-msgstr ""
-
-#. A question to a small company in California, whose law counts everybody who works there, paid or not.
-#: src/components/required/count-questions.ts
-msgctxt "i6a5Ha"
-msgid "How many people is it, with the contractors you use regularly, volunteers and unpaid interns?"
-msgstr ""
-
-#. Under a question to a company in Spain about how many people its law counts.
-#: src/components/required/count-questions.ts
-msgctxt "lgtjH_"
-msgid "Count on the last day of June and of December. Add up everybody with a contract of yours, part-time too. People an agency lends you count there, not here. Then add the days people worked on fixed-term contracts that ended in the last 6 months: each 100 days, or part of 100, is 1 more person."
-msgstr ""
-
-#. A question to a company in Spain, whose law counts fixed-term contracts that ended too.
-#: src/components/required/count-questions.ts
-msgctxt "GvOYzR"
-msgid "How many people does the law count?"
-msgstr ""
-
-#. A question to a hotel or motel in the United States.
-#: src/components/required/count-questions.ts
-msgctxt "xaSetp"
-msgid "How many rooms do you have for guests?"
-msgstr ""
-
-#. A question to a company, about its people in its own state alone.
-#: src/components/required/count-questions.ts
-msgctxt "ndCd1_"
-msgid "How many of your people work in your state?"
-msgstr "Quante persone della tua azienda lavorano nel tuo stato?"
-
-#. A question to a company with one or more places of work.
-#: src/components/required/count-questions.ts
-msgctxt "k85dE9"
-msgid "How many people work in your biggest workplace?"
-msgstr "Quante persone lavorano nella tua sede più grande?"
-
-#. A question to a company in California. Two shifts of 6 people are 6 at the same time.
-#: src/components/required/count-questions.ts
-msgctxt "PxPHUo"
-msgid "In your fullest workplace, how many people are there at the same time?"
-msgstr ""
-
-#. A question to a small company in the United States, whose law counts contractors too.
-#: src/components/required/count-questions.ts
-msgctxt "d3KZpv"
-msgid "How many people is it, with the contractors you use regularly?"
-msgstr ""
-
-#. A question to a company in France, whose fire rules count customers and visitors beside its own people.
-#: src/components/required/count-questions.ts
-msgctxt "Hqjkdl"
-msgid "At its fullest, how many people are in your place, customers too?"
-msgstr ""
-
-#. A question to a restaurant in Massachusetts.
-#: src/components/required/count-questions.ts
-msgctxt "kyd9Pj"
-msgid "How many people can sit down to eat at your biggest place?"
-msgstr ""
-
-#. A question to a company in Maine about computer screens. Cash registers don't count.
-#: src/components/required/count-questions.ts
-msgctxt "OMAKxJ"
-msgid "How many screens do you have in one place? Leave out cash registers."
-msgstr ""
-
-#. A question to a company in New York. People who clean or guard a shop work in it too.
-#: src/components/required/count-questions.ts
-msgctxt "Wm_Nwu"
-msgid "How many of your people work in shops, in all of your state?"
-msgstr ""
-
-#. A question to a company in New York with warehouses.
-#: src/components/required/count-questions.ts
-msgctxt "MWavAg"
-msgid "How many people work in your biggest warehouse?"
-msgstr ""
-
-#. A question to a company in New York with warehouses.
-#: src/components/required/count-questions.ts
-msgctxt "UlVpyA"
-msgid "How many people work in all your warehouses in the state?"
-msgstr ""
-
 #. How many people have a training, beside its name.
 #. A big number: how many of the people who have to take a training took it.
 #: src/components/required/covered.tsx
-#: src/components/required/requirement.tsx
 msgctxt "K_nW9Y"
 msgid "{done, number} of {all, plural, one {# person} other {# people}}"
 msgstr "{done, number} su {all, plural, one {# persona} other {# persone}}"
@@ -9436,12 +8964,6 @@ msgstr "Non ancora fatto"
 msgctxt "1dGndm"
 msgid "Yours to do"
 msgstr "Tocca a te"
-
-#. A button. Shows every record of a training, not only the first ones.
-#: src/components/required/file-records.tsx
-msgctxt "s0s9cE"
-msgid "Show all {count, number}"
-msgstr "Mostra tutte e {count, number}"
 
 #. Over what a company has to say before it can give a law's course, such as its policy and who to tell.
 #: src/components/required/fill-next.tsx
@@ -9718,68 +9240,6 @@ msgctxt "swYn7g"
 msgid "We do this"
 msgstr "Ci pensiamo noi"
 
-#. Read aloud beside a course that's on the company's list already.
-#: src/components/required/law-check.tsx
-#: src/components/required/law-library.tsx
-msgctxt "1sPymM"
-msgid "On your list"
-msgstr "Nel tuo elenco"
-
-#. Beside one mandatory course that's written and nobody was given yet.
-#: src/components/required/law-check.tsx
-msgctxt "4BPfDt"
-msgid "Course ready"
-msgstr "Corso pronto"
-
-#. Under a training a law may ask for. {question} is what the company didn't answer, and it decides.
-#: src/components/required/law-check.tsx
-msgctxt "fsWcEs"
-msgid "It turns on this: {question}"
-msgstr ""
-
-#. Under a training whose law starts on a day that's still ahead.
-#: src/components/required/law-check.tsx
-msgctxt "Dt9pOY"
-msgid "Starts on {day}"
-msgstr ""
-
-#. On a page of the trainings laws ask of a company, when we know of none for one like it.
-#: src/components/required/law-check.tsx
-msgctxt "lTFKxO"
-msgid "We don’t know of a law that asks a company like yours for training. Most companies still give a few, and they’re ready."
-msgstr "Non ci risultano leggi che richiedano formazione a un’azienda come la tua. La maggior parte delle aziende propone comunque qualche corso, e questi sono già pronti."
-
-#. Over trainings a law asks some companies for, when we don't know if this company is one of them.
-#: src/components/required/law-check.tsx
-#: src/components/required/law-library.tsx
-msgctxt "mxzyPF"
-msgid "Maybe these too"
-msgstr "Forse anche questi"
-
-#. Over trainings whose law starts on a day that's still ahead.
-#: src/components/required/law-check.tsx
-msgctxt "gRIS_U"
-msgid "Starting later"
-msgstr ""
-
-#. Over trainings on a company's list whose law isn't about it, from what it just told us. Each opens its page, where it's taken off the list.
-#: src/components/required/law-check.tsx
-msgctxt "-10_XK"
-msgid "On your list, but no law asks you for it"
-msgstr "Nel tuo elenco, ma nessuna legge te li richiede"
-
-#. Under a list of trainings laws ask for, about the ones without a course of ours and the ones only a person can teach.
-#: src/components/required/law-check.tsx
-msgctxt "zO-VwW"
-msgid "When people take one somewhere else, record who and when, and we’ll keep the dates."
-msgstr "Quando qualcuno ne segue uno altrove, registra chi e quando: alle date penseremo noi."
-
-#. A button. After what a company said it has, such as shops and forklifts: adds more.
-#: src/components/required/law-fact-chips.tsx
-msgctxt "fbslCy"
-msgid "What else?"
-msgstr "Cos’altro?"
-
 #. In a list of the languages a training is given in, as in “English and theirs”: each person's own language.
 #: src/components/required/law-facts.tsx
 msgctxt "NRtHuP"
@@ -9797,35 +9257,6 @@ msgstr "Per domande"
 msgctxt "fEkvQP"
 msgid "We read it on"
 msgstr "Ultima lettura"
-
-#. Over the trainings laws ask for in a place. {place} is a country, a state or a city, such as New York or Brazil.
-#: src/components/required/law-library.tsx
-msgctxt "AitrJM"
-msgid "What the law asks in {place}"
-msgstr "Cosa richiede la legge: {place}"
-
-#. Over trainings no law asks for and most companies give.
-#: src/components/required/law-library.tsx
-msgctxt "84xnPG"
-msgid "Most companies add these"
-msgstr "La maggior parte delle aziende aggiunge questi"
-
-#. Over courses on laws that Zoonk is still writing.
-#: src/components/required/law-library.tsx
-msgctxt "uT5IjJ"
-msgid "We’re writing these"
-msgstr "Li stiamo preparando"
-
-#: src/components/required/law-library.tsx
-msgctxt "QQInFS"
-msgid "Places"
-msgstr "Luoghi"
-
-#. Shows mandatory trainings of every country, not only the company's own.
-#: src/components/required/law-library.tsx
-msgctxt "ErLNcS"
-msgid "All places"
-msgstr "Tutti i luoghi"
 
 #. Over what a training covers where some places order it by law, when we don't know if this one does.
 #: src/components/required/law-lines.tsx
@@ -9861,53 +9292,103 @@ msgctxt "UQlCmi"
 msgid "Record a class"
 msgstr "Registra una lezione in aula"
 
-#. A button. Answers that nobody at a company does anything on a list.
-#: src/components/required/law-question.tsx
-msgctxt "UtcnX5"
-msgid "Nobody does any of these"
-msgstr ""
+#. The page that lists the laws on training at work, of the place a company is in.
+#: src/components/required/law-list.tsx
+#: src/lib/required-words.ts
+msgctxt "o0prdR"
+msgid "Training laws"
+msgstr "Leggi sulla formazione"
 
-#. A button under a list of what people at a company may do. Saves what was picked, and says they don't know about the rest.
-#: src/components/required/law-question.tsx
-msgctxt "kQupJk"
-msgid "Not sure about the rest"
-msgstr ""
+#. Title over a list of the laws on training at work in one place. {place} is a country or a state, such as Brazil or New York.
+#: src/components/required/law-list.tsx
+msgctxt "HKR1dy"
+msgid "Training laws in {place}"
+msgstr "Leggi sulla formazione: {place}"
 
-#. A button. Answers whether a company's people work in a city: every one of them.
-#: src/components/required/law-question.tsx
-msgctxt "55ozgi"
-msgid "All of them"
-msgstr ""
+#. Under a training some states order by law, on the list of a state whose own rule we haven't read.
+#: src/components/required/law-list.tsx
+msgctxt "8L6r_8"
+msgid "We haven’t read this state’s rule"
+msgstr "Non abbiamo letto la norma di questo stato"
 
-#. A button. Answers whether a company's people work in a city: some of them.
-#: src/components/required/law-question.tsx
-msgctxt "9G1iDv"
-msgid "Some of them"
-msgstr ""
+#. At the end of a line about a law that starts on a day still ahead.
+#. At the end of a row: somebody who hasn't started yet gets this on their first day. {day} is a weekday or a date, such as Mon or Jan 4.
+#: src/components/required/law-list.tsx
+#: src/components/results/person.tsx
+msgctxt "gYwnfg"
+msgid "from {day}"
+msgstr "inizio: {day}"
 
-#. A button. Answers a question about a company's workplaces with yes, at every one of them.
-#: src/components/required/law-question.tsx
-msgctxt "zEAisw"
-msgid "Yes, everywhere"
-msgstr ""
+#. Read aloud beside a course that's on the company's list already.
+#: src/components/required/law-list.tsx
+msgctxt "1sPymM"
+msgid "On your list"
+msgstr "Nel tuo elenco"
 
-#. A button. Answers a question about a company's workplaces: yes at some of them, and no at others.
-#: src/components/required/law-question.tsx
-msgctxt "C6O4Cq"
-msgid "In some places"
-msgstr ""
+#. Over the laws on training that aren't about one kind of work, above others under names such as “Food” and “Shops”.
+#: src/components/required/law-list.tsx
+msgctxt "iMmWM-"
+msgid "Any kind of work"
+msgstr "Qualsiasi tipo di lavoro"
 
-#. A button. Answers which state or nation a company works in.
-#: src/components/required/law-question.tsx
-msgctxt "tyMZQz"
-msgid "More than one"
-msgstr "In più luoghi"
+#. Over trainings that help a company and that no law orders for everybody, such as one on AI.
+#: src/components/required/law-list.tsx
+msgctxt "OrtkMb"
+msgid "No law asks every company for these"
+msgstr "Nessuna legge chiede questi corsi a tutte le aziende"
 
-#. A button. Answers a question about the company with not knowing.
-#: src/components/required/law-question.tsx
-msgctxt "Oqx-ia"
-msgid "I don’t know"
-msgstr "Non lo so"
+#. Opens the rest of a list of a place's laws on training, under those for the work a company ticked. {place} is a country or a state, such as New York.
+#: src/components/required/law-list.tsx
+msgctxt "lB1k_P"
+msgid "{count, number} more in {place}"
+msgstr "{count, number} in più: {place}"
+
+#: src/components/required/law-picks.tsx
+msgctxt "K7AkdL"
+msgid "Show"
+msgstr "Mostra"
+
+#. Title of a sheet that picks a country and a state, to see the laws on training there.
+#: src/components/required/law-picks.tsx
+msgctxt "fsrGEv"
+msgid "Laws of which place?"
+msgstr "Leggi di quale luogo?"
+
+#. A button. After the kinds of work a company ticked, such as shops and forklifts: ticks more.
+#: src/components/required/law-picks.tsx
+msgctxt "fbslCy"
+msgid "What else?"
+msgstr "Cos’altro?"
+
+#. A question to a company in the United Kingdom, over the list of its four nations.
+#: src/components/required/law-picks.tsx
+msgctxt "wC7nrp"
+msgid "Which nation do your people work in?"
+msgstr "In quale nazione lavora il tuo personale?"
+
+#. A question to a company in a country whose states have laws of their own, such as the United States or Brazil, over the list of its states.
+#: src/components/required/law-picks.tsx
+msgctxt "lFN_uY"
+msgid "Which state do your people work in?"
+msgstr "In quale stato lavora il tuo personale?"
+
+#. A question over the ways a law treats a company, such as “10 to 49 people in shops” and “50 or more”. Each has dates of its own.
+#: src/components/required/law-schedule.tsx
+msgctxt "1SFEgL"
+msgid "Which is yours?"
+msgstr "Qual è il tuo caso?"
+
+#. Under “I don’t know yet”: Zoonk sets no date for a law until the company says which of its rules is its own.
+#: src/components/required/law-schedule.tsx
+msgctxt "ZF-4xU"
+msgid "No dates until you say"
+msgstr "Nessuna data finché non ce lo dici"
+
+#. An answer to “Which is yours?”, about the ways a law treats a company.
+#: src/components/required/law-schedule.tsx
+msgctxt "SSV3oa"
+msgid "I don’t know yet"
+msgstr "Non lo so ancora"
 
 #. Label of a field: what lets somebody answer for a safety training, such as an engineer's registration.
 #: src/components/required/lead-sheet.tsx
@@ -10038,12 +9519,6 @@ msgctxt "z5tESd"
 msgid "Given another way"
 msgstr "Svolto in altro modo"
 
-#. Link under a training that takes more hours in some cities, for a company that didn't say its city.
-#: src/components/required/no-course.tsx
-msgctxt "3wj4s3"
-msgid "Only some cities ask for that many hours. Add yours"
-msgstr "Solo alcune città richiedono così tante ore. Aggiungi la tua"
-
 #. On the page of a training a law asks for that Zoonk has no course on.
 #: src/components/required/no-course.tsx
 msgctxt "V5_sRU"
@@ -10060,19 +9535,7 @@ msgstr "Stiamo ancora preparando questo corso. Se il tuo personale lo segue in u
 #: src/components/required/no-course.tsx
 msgctxt "5K_bpK"
 msgid "We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates."
-msgstr ""
-
-#. A button. Beside the course the law asks for where a company is, when it has the one for another place: opens who gets the right one.
-#: src/components/required/not-for-here.tsx
-msgctxt "iUurZ1"
-msgid "Give that one"
-msgstr "Assegna quello"
-
-#. A button. Opens the training the law asks for where a company is, when it has the one for another place.
-#: src/components/required/not-for-here.tsx
-msgctxt "RVptmQ"
-msgid "Open that one"
-msgstr "Apri quello"
+msgstr "Non abbiamo un corso così lungo. Organizza la formazione in un altro modo, registra chi l’ha seguita e quando, e alle date pensiamo noi."
 
 #. On the page of a course on the law of another state or country, when we have none on the same subject for {place}, such as California, where the company is.
 #: src/components/required/not-for-here.tsx
@@ -10080,17 +9543,17 @@ msgctxt "AyjOsD"
 msgid "We don’t have this course for {place} yet"
 msgstr "{place}: non abbiamo ancora questo corso"
 
-#. On the page of a course on a law, over the name of the one a company needs instead, since this one is for another state or country. {place} is where the company is, such as New York.
-#: src/components/required/not-for-here.tsx
-msgctxt "dw6ugw"
-msgid "In {place}, the law asks for another course"
-msgstr "{place}: la legge richiede un altro corso"
-
 #. On the page of a course on the law of another state or country, over the name of the one for {place}, where the company is, such as Texas.
 #: src/components/required/not-for-here.tsx
 msgctxt "D88fi3"
 msgid "This course isn’t the one for {place}"
 msgstr "{place}: il corso giusto non è questo"
+
+#. A button. Opens the training the law asks for where a company is, when it has the one for another place.
+#: src/components/required/not-for-here.tsx
+msgctxt "RVptmQ"
+msgid "Open that one"
+msgstr "Apri quello"
 
 #. Row that opens the official pages, on government sites, that a law's card is from.
 #: src/components/required/official-pages.tsx
@@ -10158,14 +9621,20 @@ msgctxt "E3wJro"
 msgid "Somebody else to ask"
 msgstr "Un’altra persona a cui chiedere"
 
+#. Under the records a list of old training brought, each with a button to correct it. The list can't be taken back, since a law may ask to see one of them.
+#: src/components/required/past-added.tsx
+msgctxt "j9WVN3"
+msgid "A law may still ask for some of these, so the list stays. Correct one that’s wrong."
+msgstr "La legge potrebbe ancora richiedere alcuni di questi dati, quindi l’elenco resta. Correggi quelli sbagliati."
+
 #. A list of past training can be taken back for 30 days only.
-#: src/components/required/past-found.tsx
+#: src/components/required/past-added.tsx
 msgctxt "kYh35B"
 msgid "It’s been over 30 days, so these records stay."
 msgstr "Sono passati più di 30 giorni, quindi questi dati restano."
 
 #. A button. Takes back a whole list of past training that was added.
-#: src/components/required/past-found.tsx
+#: src/components/required/past-added.tsx
 msgctxt "VW2NOV"
 msgid "Take this list back"
 msgstr "Ritira questo elenco"
@@ -10174,18 +9643,18 @@ msgstr "Ritira questo elenco"
 #: src/components/required/past-found.tsx
 msgctxt "RjWKbn"
 msgid "Kept. Open it again once they’re here."
-msgstr ""
+msgstr "Elenco conservato. Riaprilo quando queste persone saranno qui."
 
 #: src/components/required/past-found.tsx
 msgctxt "QuPFCm"
 msgid "Delete this list"
-msgstr ""
+msgstr "Elimina questo elenco"
 
 #. A button. Keeps old training records by name until their people are in the company.
 #: src/components/required/past-found.tsx
 msgctxt "V1FNeV"
 msgid "Keep them for later"
-msgstr ""
+msgstr "Conserva per dopo"
 
 #. Records of training from before Zoonk were just added to a company's own.
 #: src/components/required/past-found.tsx
@@ -10251,7 +9720,7 @@ msgstr "Escludi"
 #: src/components/required/past-left-out.tsx
 msgctxt "QtGX6t"
 msgid "Not used yet"
-msgstr ""
+msgstr "Non ancora utilizzato"
 
 #. Under names on a list of past training that nobody on the company's own list has.
 #: src/components/required/past-left-out.tsx
@@ -10265,11 +9734,11 @@ msgctxt "h3GFf9"
 msgid "No date, or one that hasn’t come yet"
 msgstr "Data mancante o non ancora arrivata"
 
-#. Under the names of columns of a spreadsheet of past training that held no dates, such as “Notes”.
+#. Under the names of columns and sheets of a spreadsheet of past training that held no dates, such as “Notes”.
 #: src/components/required/past-left-out.tsx
-msgctxt "m9vSXa"
-msgid "Columns with no dates"
-msgstr "Colonne senza date"
+msgctxt "e_ygy2"
+msgid "Columns and sheets with no dates"
+msgstr "Colonne e fogli senza date"
 
 #. A list of past training somebody pasted, with no file name.
 #: src/components/required/past-lists.tsx
@@ -10281,7 +9750,7 @@ msgstr "Elenco incollato"
 #: src/components/required/past-lists.tsx
 msgctxt "rduDEs"
 msgid "Waiting for their people"
-msgstr ""
+msgstr "In attesa delle persone"
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -10400,240 +9869,6 @@ msgstr "Quale anno"
 msgctxt "wUZmDk"
 msgid "All years"
 msgstr "Tutti gli anni"
-
-#. A question to a company in the United States, whichever its state, about California's privacy law.
-#: src/components/required/question-words.ts
-msgctxt "vWkqfy"
-msgid "Do you do business in California, and does its privacy law, the CCPA, cover you?"
-msgstr ""
-
-#. A question to a clinic, a pharmacy or another health care company in the United States.
-#: src/components/required/question-words.ts
-msgctxt "N40ZxI"
-msgid "Do you, or somebody for you, bill health insurers by computer, or check with them if a patient is covered?"
-msgstr ""
-
-#. Under a question to a company in California about its written safety program.
-#: src/components/required/question-words.ts
-msgctxt "sqa3aP"
-msgid "California asks every company for one. It’s called an Injury and Illness Prevention Program."
-msgstr ""
-
-#. A question to a company in California about its Injury and Illness Prevention Program.
-#: src/components/required/question-words.ts
-msgctxt "gZO5Uj"
-msgid "Do you have a written safety program, and do you follow it?"
-msgstr ""
-
-#. A question to a company that isn't a clinic or a hospital.
-#: src/components/required/question-words.ts
-msgctxt "jsly7H"
-msgid "Are you a health insurer, or do you handle people’s health records for one, for a clinic or for a hospital?"
-msgstr ""
-
-#. A question to a company in the United States.
-#: src/components/required/question-words.ts
-msgctxt "IzBYz-"
-msgid "Do you have fire extinguishers your people may use?"
-msgstr "Avete estintori che il personale può usare?"
-
-#. A question to a hotel, a shop or a cleaning or security company in Washington State.
-#: src/components/required/question-words.ts
-msgctxt "Q-idE4"
-msgid "Does a cleaner, a guard, a housekeeper or room service ever work where two coworkers couldn’t come right away without being called, or alone half the time or more?"
-msgstr ""
-
-#. A question to a company in New York, where people may set one up themselves.
-#: src/components/required/question-words.ts
-msgctxt "KDyqLp"
-msgid "Did your people set up a safety committee?"
-msgstr ""
-
-#. A question to a company in the United States. No means somebody there has to know first aid.
-#: src/components/required/question-words.ts
-msgctxt "k9-f2c"
-msgid "Is there an infirmary, a clinic or a hospital close by that would treat anybody who gets hurt at work?"
-msgstr ""
-
-#. Under a question to a health care company in California.
-#: src/components/required/question-words.ts
-msgctxt "h3yHcP"
-msgid "An ordinary clinic or a dentist isn’t one of these."
-msgstr ""
-
-#. A question to a health care company in California.
-#: src/components/required/question-words.ts
-msgctxt "3A9uBH"
-msgid "Do patients stay overnight, or do you care for people at home, drive patients, treat addiction or treat people in jail?"
-msgstr ""
-
-#. A question to a company in California that sells food.
-#: src/components/required/question-words.ts
-msgctxt "S32YKL"
-msgid "Are you a grocery store or a convenience store?"
-msgstr ""
-
-#. Under a question to a company in Texas about people's health information.
-#: src/components/required/question-words.ts
-msgctxt "vrT7yW"
-msgid "A site or an app counts too. Files on your own staff don’t."
-msgstr ""
-
-#. A question to a company in Texas, whose privacy law covers more than clinics.
-#: src/components/required/question-words.ts
-msgctxt "DNn9Kp"
-msgid "Do you keep or use information about people’s health for your work?"
-msgstr ""
-
-#. A question to a company in the United States, whichever its state, about a law of Massachusetts.
-#: src/components/required/question-words.ts
-msgctxt "XxhC1q"
-msgid "Do you keep or handle the name of anybody who lives in Massachusetts together with their card, bank account, driver’s license, state ID or Social Security number?"
-msgstr ""
-
-#. A question to a small workplace in California.
-#: src/components/required/question-words.ts
-msgctxt "Z7oZsJ"
-msgid "Can the public walk in where you work?"
-msgstr "Il luogo in cui lavorate è aperto al pubblico?"
-
-#. A question to a company in Washington, D.C., where the law allows a lower wage for people who get tips.
-#: src/components/required/question-words.ts
-msgctxt "hHPSYv"
-msgid "Do you pay anybody the lower wage for people who get tips?"
-msgstr "Pagate a qualcuno la retribuzione ridotta prevista per chi riceve mance?"
-
-#. Under a question to a dentist or a specialist in California. All of it has to be true for the rule to leave them out.
-#: src/components/required/question-words.ts
-msgctxt "Lo8TQm"
-msgid "Say yes only if your written safety program says how you check patients first, and your people are trained in it."
-msgstr ""
-
-#. A question to a health care company in California about tuberculosis, flu and the like.
-#: src/components/required/question-words.ts
-msgctxt "Sqq_0O"
-msgid "Are you a dentist or a specialist who sends elsewhere any patient who may have an illness that travels by air?"
-msgstr ""
-
-#. A question to a company in the United States that sells food.
-#: src/components/required/question-words.ts
-msgctxt "tnr6h-"
-msgid "Does all the food you sell come already packaged by somebody else?"
-msgstr ""
-
-#. A question to a company, about its customers' cards.
-#: src/components/required/question-words.ts
-msgctxt "gOnGy3"
-msgid "Do your customers pay you by card?"
-msgstr "I vostri clienti pagano con carta?"
-
-#. A question to a school, a nursery or other day care in England.
-#: src/components/required/question-words.ts
-msgctxt "YrZ_Ib"
-msgid "Do you look after children under 5, in a school too?"
-msgstr ""
-
-#. A question to a company in France that serves or sells alcohol. A shop that sells it to take away says no.
-#: src/components/required/question-words.ts
-msgctxt "Rzx8tD"
-msgid "Do people drink the alcohol at your place?"
-msgstr ""
-
-#. A question to a company in Spain, whose law on LGBTI equality counts them. A fixed-term contract has its last day in it.
-#: src/components/required/question-words.ts
-msgctxt "x8JU0N"
-msgid "Did anybody’s fixed-term contract end in the last 6 months?"
-msgstr ""
-
-#. A question to a company in the United Kingdom with guards. Yes means they need a license there.
-#: src/components/required/question-words.ts
-msgctxt "zg_8X-"
-msgid "Do your guards work for other companies, or at the door of a place that sells alcohol?"
-msgstr ""
-
-#. A question to a company in France. The CSE is the staff committee people there elect, and keeps its name.
-#: src/components/required/question-words.ts
-msgctxt "4r-UQK"
-msgid "Does your company have a CSE?"
-msgstr "La tua azienda ha un CSE?"
-
-#. A question to a company in Europe, about its data protection officer.
-#: src/components/required/question-words.ts
-msgctxt "eOatjB"
-msgid "Do you have a data protection officer?"
-msgstr "Avete un responsabile della protezione dei dati?"
-
-#. A question to a company in Germany, whose law teaches young people about dangers at work more often.
-#: src/components/required/question-words.ts
-msgctxt "TkmXhz"
-msgid "Does anybody under 18 work there, an apprentice too?"
-msgstr ""
-
-#. Under a question on whether Europe's cybersecurity law, NIS2, covers a company.
-#: src/components/required/question-words.ts
-msgctxt "r8zkc-"
-msgid "Energy, transport, banks, health, water, waste, post, chemicals, digital services, food factories and wholesalers, and some other factories. They count from 50 people, or from 10 million euros a year in sales and assets. Some digital services count at any size. The law is called NIS2."
-msgstr ""
-
-#. A question to a company in Europe, about the European law on cybersecurity.
-#: src/components/required/question-words.ts
-msgctxt "BumTRJ"
-msgid "Are you one of the companies Europe asks for stronger cybersecurity?"
-msgstr ""
-
-#. A question to a company in France, about the size its law against corruption starts at.
-#: src/components/required/question-words.ts
-msgctxt "9W8dDY"
-msgid "With the other companies of your group, are you 500 people or more, with over 100 million euros a year in sales?"
-msgstr ""
-
-#. A question to a company in the United Kingdom. Two of three make it large.
-#: src/components/required/question-words.ts
-msgctxt "6juemp"
-msgid "Are two of these true: over £36 million in sales, over £18 million in assets, over 250 people?"
-msgstr "Sono vere almeno due di queste condizioni: oltre 36 milioni di sterline di fatturato, oltre 18 milioni di sterline di attivo, oltre 250 persone?"
-
-#. A question to a company in the United Kingdom about what its own look at first aid found.
-#: src/components/required/question-words.ts
-msgctxt "fs1bAM"
-msgid "Does your work need trained first-aiders, not only somebody in charge?"
-msgstr "Per il vostro lavoro servono addetti al primo soccorso con una formazione specifica, e non solo una persona incaricata?"
-
-#. A question to a company in England. The Care Quality Commission, or CQC, checks clinics, dentists and care homes.
-#: src/components/required/question-words.ts
-msgctxt "-AnLzg"
-msgid "Is it registered with the Care Quality Commission?"
-msgstr "È registrata presso la Care Quality Commission?"
-
-#. A question to a school or a day care in the United Kingdom.
-#: src/components/required/question-words.ts
-msgctxt "I00Pmx"
-msgid "Do you look after children outside school lessons, in a nursery or a club?"
-msgstr ""
-
-#. A question to a company in France that sells alcohol, whose law asks a permit for it.
-#: src/components/required/question-words.ts
-msgctxt "0BE9MU"
-msgid "Do you sell alcohol to take away between 10 at night and 8 in the morning?"
-msgstr ""
-
-#. A question to a company in Europe about hiring.
-#: src/components/required/question-words.ts
-msgctxt "V9zFMJ"
-msgid "Do you use AI to pick or rank people when you hire?"
-msgstr "Usate l’IA per scegliere o classificare i candidati quando assumete?"
-
-#. A question to a clinic, a dentist, a lab or a care home in the United Kingdom.
-#: src/components/required/question-words.ts
-msgctxt "LT3y6C"
-msgid "Do your people use needles, scalpels or other sharps on patients?"
-msgstr ""
-
-#. Under a question on whether California's privacy law covers a company. Each of the three is enough. {amount} is in dollars, such as $26,625,000, and changes every two years.
-#: src/components/required/question-words.ts
-msgctxt "A5RMXK"
-msgid "Any one is enough: over {amount} in sales last year, the data of 100,000 people or homes there bought, sold or shared in a year, or half of your money or more from selling or sharing data."
-msgstr ""
 
 #. Row that opens the page where somebody records who took a training outside Zoonk.
 #: src/components/required/record-row.tsx
@@ -10758,7 +9993,7 @@ msgstr "{signed}, testo {number, number}"
 #: src/components/required/records-table.tsx
 msgctxt "PteTGh"
 msgid "Trained as"
-msgstr ""
+msgstr "Formazione come"
 
 #. Over the days a training is good until.
 #: src/components/required/records-table.tsx
@@ -10803,7 +10038,7 @@ msgstr "{count, plural, one {Ricordalo a # persona} other {Ricordalo a # persone
 #: src/components/required/required-list.tsx
 msgctxt "Yx4a0_"
 msgid "late since {day}"
-msgstr ""
+msgstr "in ritardo dal giorno {day}"
 
 #. After a big number of people who still have a training with no day, as in “13 people to go”.
 #: src/components/required/required-list.tsx
@@ -10854,24 +10089,6 @@ msgctxt "vAiZWP"
 msgid "Proof for an inspector"
 msgstr "Documenti per un’ispezione"
 
-#. A button. Adds the training on the page to the company's own.
-#: src/components/required/set-up.tsx
-msgctxt "xcgR05"
-msgid "Set it up"
-msgstr "Configura"
-
-#. A button. Adds a training Zoonk has no course on to the company's list, to keep who took it somewhere else.
-#: src/components/required/set-up.tsx
-msgctxt "ol24_P"
-msgid "Add it to your list"
-msgstr "Aggiungi all’elenco"
-
-#. A button. Adds the trainings listed on the page to the company's own.
-#: src/components/required/set-up.tsx
-msgctxt "690n9Z"
-msgid "Set these up"
-msgstr "Configura tutto"
-
 #. [finished-course] On a certificate, under somebody's name. {title} is a course.
 #: src/components/required/sheet-to-sign.tsx
 msgctxt "si3Kp7"
@@ -10914,53 +10131,11 @@ msgctxt "6YXV0u"
 msgid "{count, plural, one {Tell # person} other {Tell # people}}"
 msgstr "{count, plural, one {Avvisa # persona} other {Avvisa # persone}}"
 
-#. A question to a company, over a short list of what may go with something it just picked, such as making food for a restaurant.
-#: src/components/required/use-question-words.ts
-msgctxt "sPX15M"
-msgid "And do any of them do this?"
-msgstr ""
-
-#. A question to a company about the people who work for it, over a list such as driving forklifts and making food.
-#: src/components/required/use-question-words.ts
-msgctxt "ezWy4B"
-msgid "What do any of your people do?"
-msgstr ""
-
-#. A question to a company about the people who work for it, over a list such as a shop, an office and a warehouse.
-#: src/components/required/use-question-words.ts
-msgctxt "xmBupE"
-msgid "Where do your people work?"
-msgstr ""
-
-#. A question to a company in a state whose biggest city has a law of its own. {city} is such as New York City.
-#: src/components/required/use-question-words.ts
-msgctxt "5IBXcU"
-msgid "Do your people work in {city}?"
-msgstr ""
-
-#. Under a question to a company in Brazil about its grade of risk under the rule NR-4. The CNAE is the code of what a company does, on its CNPJ card.
-#: src/components/required/use-question-words.ts
-msgctxt "gqbf2D"
-msgid "It’s from 1 to 4 and comes from your CNAE. Your accountant knows it."
-msgstr "Va da 1 a 4 e dipende dal tuo CNAE. Chi ti segue la contabilità lo conosce."
-
-#. A question to a company in Brazil about its grade of risk under NR-4.
-#: src/components/required/use-question-words.ts
-msgctxt "BIU-WX"
-msgid "What’s your grade of risk?"
-msgstr "Qual è il tuo grado di rischio?"
-
-#. A question to a company in the United Kingdom, whose nations have laws of their own.
-#: src/components/required/use-question-words.ts
-msgctxt "feX9iS"
-msgid "Which nation do you work in?"
-msgstr "In quale nazione opera la tua azienda?"
-
-#. A question to a company in the United States or Brazil, whose states have laws of their own.
-#: src/components/required/use-question-words.ts
-msgctxt "jawSVN"
-msgid "Which state do you work in?"
-msgstr "In quale stato opera la tua azienda?"
+#. A button. Shows every record of a training, not only the first ones.
+#: src/components/required/use-few-first.tsx
+msgctxt "s0s9cE"
+msgid "Show all {count, number}"
+msgstr "Mostra tutte e {count, number}"
 
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
@@ -10992,13 +10167,13 @@ msgstr "con la frequenza che decidi tu"
 #: src/components/required/use-rule-words.ts
 msgctxt "hw9Tpl"
 msgid "again after {count, plural, one {# month} other {# months}}, then {often}"
-msgstr ""
+msgstr "di nuovo dopo {count, plural, one {# mese} other {# mesi}}, poi {often}"
 
 #. At the end of a line about a training a law asks for, when we haven't read how often it wants it again.
 #: src/components/required/use-rule-words.ts
 msgctxt "SCAn5a"
 msgid "we haven’t read how often"
-msgstr ""
+msgstr "non abbiamo letto con quale frequenza"
 
 #. Hours of a training, on a certificate.
 #: src/components/required/use-study-time.ts
@@ -11130,7 +10305,7 @@ msgstr "È ancora corretto?"
 #: src/components/results/decisions.tsx
 msgctxt "fFtMaS"
 msgid "{count, plural, one {# person to go} other {# people to go}}"
-msgstr ""
+msgstr "{count, plural, one {Manca ancora # persona} other {Mancano ancora # persone}}"
 
 #. Title over what waits for somebody: a yes, an answer or a look.
 #: src/components/results/decisions.tsx
@@ -11233,12 +10408,6 @@ msgctxt "SIXsAG"
 msgid "Last day {day}"
 msgstr "Ultimo giorno: {day}"
 
-#. At the end of a row: somebody who hasn't started yet gets this on their first day. {day} is a weekday or a date, such as Mon or Jan 4.
-#: src/components/results/person.tsx
-msgctxt "gYwnfg"
-msgid "from {day}"
-msgstr ""
-
 #. At the end of a certificate's row. {day} is a date.
 #: src/components/results/person.tsx
 #: src/components/settings/join-links.tsx
@@ -11306,7 +10475,7 @@ msgstr "Non ce l’ha ancora nessuno"
 #: src/components/results/progress.tsx
 msgctxt "_whQi2"
 msgid "{done, number} of {people, plural, one {# person} other {# people}}"
-msgstr ""
+msgstr "{done, number} su {people, plural, one {# persona} other {# persone}}"
 
 #. A course was just given to a very large group, and only some have it so far.
 #: src/components/results/progress.tsx
@@ -11742,16 +10911,6 @@ msgid "{runs, number} run it, {leads, number} lead"
 msgstr "{runs, number} alla gestione, {leads, number} alla guida dei team"
 
 #: src/components/shelves.tsx
-msgctxt "LPU3U2"
-msgid "English for work"
-msgstr "Inglese per il lavoro"
-
-#: src/components/shelves.tsx
-msgctxt "bnGjlx"
-msgid "Spanish for work"
-msgstr "Spagnolo per il lavoro"
-
-#: src/components/shelves.tsx
 msgctxt "-mUgUX"
 msgid "Emails people answer"
 msgstr "Email che ricevono risposta"
@@ -11760,12 +10919,6 @@ msgstr "Email che ricevono risposta"
 msgctxt "8nqeOY"
 msgid "Slides worth looking at"
 msgstr "Slide che si fanno guardare"
-
-#. Over a shelf of courses for work: languages, emails and slides.
-#: src/components/shelves.tsx
-msgctxt "c9nD-y"
-msgid "Speak and write"
-msgstr "Parlare e scrivere"
 
 #: src/components/shelves.tsx
 msgctxt "16LB-r"
@@ -11787,12 +10940,6 @@ msgctxt "l1kP6B"
 msgid "Data without fear"
 msgstr "Dati senza paura"
 
-#. Over a shelf of courses for work: spreadsheets, reports and data.
-#: src/components/shelves.tsx
-msgctxt "CSlXrq"
-msgid "Numbers and tools"
-msgstr "Numeri e strumenti"
-
 #: src/components/shelves.tsx
 msgctxt "srbvx3"
 msgid "Your first month as a lead"
@@ -11813,11 +10960,27 @@ msgctxt "GiUFIT"
 msgid "Run a meeting people like"
 msgstr "Condurre riunioni che piacciono"
 
-#. Over a shelf of courses for whoever leads a team.
 #: src/components/shelves.tsx
-msgctxt "bhfSJZ"
-msgid "Lead"
-msgstr "Guidare un team"
+msgctxt "LPU3U2"
+msgid "English for work"
+msgstr "Inglese per il lavoro"
+
+#: src/components/shelves.tsx
+msgctxt "bnGjlx"
+msgid "Spanish for work"
+msgstr "Spagnolo per il lavoro"
+
+#. Title over subjects Zoonk has no course on yet and writes one for whoever asks, such as Excel for everyday work.
+#: src/components/shelves.tsx
+msgctxt "Vo6EPn"
+msgid "We can write these"
+msgstr "Possiamo preparare questi corsi"
+
+#. [language-subject] Title over languages a company can give its people to learn, such as English for work.
+#: src/components/shelves.tsx
+msgctxt "languagesToLearn"
+msgid "Languages"
+msgstr "Lingue"
 
 #. The last question on every page of the teams' site, over the box where a visitor types what their team needs. <em> marks the part on its own line.
 #: src/components/site-closing.tsx
@@ -12168,6 +11331,11 @@ msgstr "ha inviato l’informativa a {count, plural, one {# persona} other {# pe
 msgctxt "history.8lonZC"
 msgid "{days, plural, one {# day after they start} other {# days after they start}}"
 msgstr "{days, plural, one {# giorno dopo l’inizio} other {# giorni dopo l’inizio}}"
+
+#: src/lib/history/course-words.ts
+msgctxt "history.zSyU9Z"
+msgid "{count, plural, one {# month after they start} other {# months after they start}}"
+msgstr "{count, plural, one {# mese dopo l’inizio} other {# mesi dopo l’inizio}}"
 
 #: src/lib/history/course-words.ts
 msgctxt "history.-XPi4b"
@@ -12607,7 +11775,7 @@ msgstr "ha detto di no a {names}"
 #: src/lib/history/people-words.ts
 msgctxt "history.XJndqs"
 msgid "deleted {name}’s training records"
-msgstr ""
+msgstr "ha eliminato i dati sulla formazione di {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.ArvpKF"
@@ -12724,6 +11892,11 @@ msgid "changed a practice: {title}"
 msgstr "ha modificato un’esercitazione: {title}"
 
 #: src/lib/history/required-words.ts
+msgctxt "history.RdOsXg"
+msgid "added {course}"
+msgstr "ha aggiunto {course}"
+
+#: src/lib/history/required-words.ts
 msgctxt "history.9qeE1t"
 msgid "added {count, plural, one {# course people did} other {# courses people did}} before Zoonk"
 msgstr "ha aggiunto {count, plural, one {# corso svolto dalle persone} other {# corsi svolti dalle persone}} prima di Zoonk"
@@ -12744,14 +11917,14 @@ msgid "said no to a certificate {name} sent"
 msgstr "ha rifiutato un certificato inviato da {name}"
 
 #: src/lib/history/required-words.ts
-msgctxt "history.PPStdc"
-msgid "answered a question about what the law asks"
-msgstr "ha risposto a una domanda su cosa richiede la legge"
-
-#: src/lib/history/required-words.ts
 msgctxt "history.GP1fJD"
 msgid "made {course} the company’s own, to change it"
 msgstr "ha creato una versione aziendale di {course} per modificarla"
+
+#: src/lib/history/required-words.ts
+msgctxt "history.nhYLqL"
+msgid "said which of the law’s dates are the company’s, in {course}"
+msgstr "ha indicato quali delle date di legge sono quelle dell’azienda, per il corso {course}"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.Cq5eq0"
@@ -12787,11 +11960,6 @@ msgstr "ha registrato {course}, svolto in presenza con {count, plural, one {# pe
 msgctxt "history.oXr14c"
 msgid "changed the company’s part of {course}"
 msgstr "ha modificato la parte aziendale di {course}"
-
-#: src/lib/history/required-words.ts
-msgctxt "history.LmeiAG"
-msgid "{count, plural, one {added # course the law asks for} other {added # courses the law asks for}}"
-msgstr "{count, plural, one {ha aggiunto # corso richiesto dalla legge} other {ha aggiunto # corsi richiesti dalla legge}}"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.Pyc4cd"
@@ -12934,12 +12102,6 @@ msgstr "Correzione"
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Codice"
-
-#. Title of the page where a company picks mandatory training for its list, opened by “Add”.
-#: src/lib/required-words.ts
-msgctxt "R8hWeF"
-msgid "Add training"
-msgstr "Aggiungi formazione"
 
 #: src/lib/role-words.ts
 msgctxt "5gz0Ge"

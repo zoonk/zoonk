@@ -16,7 +16,11 @@ const idSchema = uuidSchema();
 
 const movedSchema = z.object({ id: idSchema, to: idSchema.nullable() });
 
-const givenBySchema = z.object({ dueInDays: z.int().nullable(), dueOn: z.iso.date().nullable() });
+const givenBySchema = z.object({
+  dueInDays: z.int().nullable(),
+  dueInMonths: z.int().nullable().default(null),
+  dueOn: z.iso.date().nullable(),
+});
 
 const heldSchema = z.object({
   buddyOf: z.array(z.object({ id: idSchema, until: z.iso.date().nullable() })),
@@ -36,6 +40,7 @@ const heldSchema = z.object({
       excusedWhy: z.string().nullable(),
       /** When everybody given it had to have it done, so a day somebody chose since stays. */
       givenBy: givenBySchema,
+      isDayPicked: z.boolean().default(false),
     }),
   ),
 });
@@ -72,9 +77,15 @@ export async function readHeld(
       where: { id: personId },
     }),
     db.query.teamsWorks.findMany({
-      columns: { assignmentId: true, dueOn: true, excusedUntil: true, excusedWhy: true },
+      columns: {
+        assignmentId: true,
+        dueOn: true,
+        excusedUntil: true,
+        excusedWhy: true,
+        isDayPicked: true,
+      },
       where: { doneOn: { isNull: true }, personId, startedOn: { isNull: true } },
-      with: { assignment: { columns: { dueInDays: true, dueOn: true } } },
+      with: { assignment: { columns: { dueInDays: true, dueInMonths: true, dueOn: true } } },
     }),
     db.query.teamsTrainings.findMany({
       where: {
@@ -155,6 +166,7 @@ export async function readHeld(
           excusedUntil: excusedUntil && toIsoDay(excusedUntil),
           givenBy: {
             dueInDays: assignment.dueInDays,
+            dueInMonths: assignment.dueInMonths,
             dueOn: assignment.dueOn && toIsoDay(assignment.dueOn),
           },
         })),
@@ -234,14 +246,15 @@ export async function giveBack(
   const db = systemDb(tx, organizationId);
   const { buddyOf, checks, courses, links, notes, stoppedAt, works } = held;
 
-  await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy, givenBy }) =>
+  await inTurn(works, ({ assignmentId, dueOn, excusedUntil, excusedWhy, givenBy, isDayPicked }) =>
     db
       .update(tables.teamsWorks)
-      .set({ dueOn: toDate(dueOn), excusedUntil: toDate(excusedUntil), excusedWhy })
+      .set({ dueOn: toDate(dueOn), excusedUntil: toDate(excusedUntil), excusedWhy, isDayPicked })
       .where(
         matching.teamsWorks({
           assignment: {
             dueInDays: sameAs(givenBy.dueInDays),
+            dueInMonths: sameAs(givenBy.dueInMonths),
             dueOn: sameAs(toDate(givenBy.dueOn)),
             stoppedAt: { isNull: true },
           },

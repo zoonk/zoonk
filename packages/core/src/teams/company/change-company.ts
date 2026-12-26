@@ -1,12 +1,12 @@
-import { tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
-import { isActivity } from "../../requirements/requirement-contract";
 import {
   type HistoryFields,
   defineTeamsChange,
   defineTeamsRead,
 } from "../access/define-teams-capability";
-import { readLawFacts, readPlacedCompany, withoutOthers } from "../required/law-facts";
+import { followLaws } from "../required/_utils/follow-law";
+import { listWork } from "../required/law-reader";
 import { pickLawsAgain } from "../required/pick-laws-again";
 import { companyFactsSchema } from "./company-facts";
 
@@ -34,8 +34,12 @@ export const readCompanySettings = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ db }) => {
-    const [company, look] = await Promise.all([readPlacedCompany(db), db.organization.read()]);
-    return { ...company, ...look, size: company.headcount };
+    const [company, look] = await Promise.all([
+      db.query.teamsCompanies.findFirst().then(foundRow),
+      db.organization.read(),
+    ]);
+
+    return { ...company, ...look, work: listWork(company) };
   },
   tool: false,
 });
@@ -59,8 +63,11 @@ export const changeCompanySettings = defineTeamsChange({
   needs: "runs",
   output: z.object({ saved: z.literal(true) }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, tx }, sent) => {
-    const [company, look] = await Promise.all([readPlacedCompany(db), db.organization.read()]);
+  run: async ({ actor: { organizationId, userId }, db, now, tx }, sent) => {
+    const [company, look] = await Promise.all([
+      db.query.teamsCompanies.findFirst().then(foundRow),
+      db.organization.read(),
+    ]);
 
     const { name, ...changes } = sent;
 
@@ -69,24 +76,13 @@ export const changeCompanySettings = defineTeamsChange({
     }
 
     if (Object.keys(changes).length > 0) {
-      const { work } = changes;
+      await db.update(tables.teamsCompanies).set(changes);
+      const place = { ...company, ...changes };
 
-      await db
-        .update(tables.teamsCompanies)
-        .set({
-          ...changes,
-          ...(work && {
-            lawFacts: {
-              ...readLawFacts(company),
-              not: withoutOthers(readLawFacts(company), {
-                others: company.work.filter((activity) => isActivity(activity)),
-                picked: work,
-              }),
-            },
-          }),
-        });
-
-      await pickLawsAgain(tx, { before: company, organizationId });
+      if (place.country !== company.country || place.region !== company.region) {
+        await pickLawsAgain(tx, { organizationId });
+        await followLaws(tx, { now, organizationId, userId });
+      }
     }
 
     return {

@@ -6,7 +6,6 @@ import { ACTIVITIES } from "../../requirements/requirement-contract";
 
 const MAX_NAME = 80;
 const MAX_CITY = 80;
-const MAX_SIZE = 5_000_000;
 
 export const companyFactsSchema = z.strictObject({
   city: z.string().trim().min(1).max(MAX_CITY).nullable(),
@@ -21,7 +20,6 @@ export const companyFactsSchema = z.strictObject({
     .string()
     .regex(/^[A-Z\d]{1,3}$/u)
     .nullable(),
-  size: z.int().min(1).max(MAX_SIZE).nullable(),
   timeZone: z.string().refine((zone) => isValidTimeZone(zone)),
   work: z.array(z.enum(ACTIVITIES)).max(ACTIVITIES.length),
 });

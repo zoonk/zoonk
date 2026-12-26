@@ -4,7 +4,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 const PAGES = [
   { headline: "Train your team on anything.", path: "/" },
   { headline: "Type a subject. Get a course.", path: "/courses" },
-  { headline: "What the law asks, in plain words.", path: "/required" },
+  { headline: "Training laws, in plain words.", path: "/required" },
   {
     headline: "Labor Law 201-g Sexual harassment at work, New York, every year",
     path: "/required/us-harassment-new-york",

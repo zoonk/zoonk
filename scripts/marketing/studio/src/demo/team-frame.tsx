@@ -20,18 +20,11 @@ import { PlaceBarAccount } from "@zoonk/learn/shell/place-account";
 import { PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
 import { PlaceChildPage, PlaceRootPage } from "@zoonk/learn/shell/place-page";
 import { type ComponentProps, type ComponentType, type ReactNode } from "react";
+import { ADDRESS, TODAY, toId } from "./team-day";
 import { type Company, FINCH_HOME, type Person } from "./team-people";
-
-export const TODAY = "2027-01-05";
 
 /** The same day for what reads a clock, so a picture taken any day says the same. */
 const CLOCK = Promise.resolve({ now: Date.parse(TODAY), timeZone: "UTC" });
-
-export const ADDRESS = "demo";
-
-export function toId(number: number): string {
-  return `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
-}
 
 const ignore = () => null;
 

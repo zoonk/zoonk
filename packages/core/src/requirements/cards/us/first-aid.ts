@@ -47,7 +47,6 @@ export const usFirstAid: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "first-aiders",
       lasts: [silent(OSHA_FIRST_AID)],
-      reaches: [],
       starts: [silent(OSHA_FIRST_AID)],
       who: { en: "At least one person", es: "Al menos una persona" },
     },
@@ -61,9 +60,9 @@ export const usFirstAid: LawWithoutCourse = describeLaw({
   subject: "firstAid",
   texts: [OSHA_FIRST_AID, CA_FIRST_AID],
   who: {
-    except: [
+    from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
+    leavesOut: [
       {
-        for: { is: { helpNearby: true } },
         from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
         words: {
           en: "Places with an infirmary, a clinic or a hospital close by that treats everybody who gets hurt there",
@@ -71,7 +70,14 @@ export const usFirstAid: LawWithoutCourse = describeLaw({
         },
       },
     ],
-    from: [{ article: "(b)", text: OSHA_FIRST_AID.id }],
+    line: [
+      {
+        words: {
+          en: "At least one person, unless a clinic or a hospital close by treats everybody hurt there",
+          es: "Al menos una persona, salvo que una clínica o un hospital cercano atienda a todos los que se lastiman ahí",
+        },
+      },
+    ],
     words: {
       en: "Every workplace, unless an infirmary, a clinic or a hospital close by treats everybody who gets hurt there. The rule doesn’t say how close.",
       es: "Todo lugar de trabajo, salvo si una enfermería, una clínica o un hospital cercano atiende a toda persona que se lastima allí. La norma no dice qué tan cerca.",

@@ -71,6 +71,8 @@ export const SAFETY_NORTHERN_IRELAND: OfficialText = {
       "on their being exposed to new or increased risks because of— (i) their being transferred or given a change of responsibilities within the employer’s undertaking, (ii) the introduction of new work equipment into or a change respecting work equipment already in use within the employer’s undertaking, (iii) the introduction of new technology into the employer’s undertaking, or (iv) the introduction of a new system of work",
     "regulation 13(3)(a)": "be repeated periodically where appropriate",
     "regulation 13(3)(c)": "take place during working hours",
+    "regulation 2(1)":
+      "These Regulations shall not apply to or in relation to the master and crew of a ship, or to the employer of such persons, in respect of the normal ship-board activities of a ship’s crew which are carried out solely by the crew under the direction of the master.",
     "regulation 3(6)":
       "Where the employer employs five or more employees, he shall record— (a) the significant findings of the assessment",
   },

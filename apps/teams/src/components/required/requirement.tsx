@@ -1,27 +1,33 @@
 import { Give } from "@/components/give/give";
 import { type GiveFrom, type NamedThing } from "@/components/give/giving";
+import { LawLeavesOut } from "@/components/laws/law-leaves-out";
+import { readWords } from "@/lib/read-words";
 import { getRequirementPath } from "@/lib/required-paths";
+import { readCardIn } from "@zoonk/core/requirements/card-in";
+import { asksStateFor } from "@zoonk/core/requirements/law-views";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { ChangeCourse } from "./change-course";
 import { Coming } from "./coming";
-import { CoveredBar } from "./covered";
+import { PeopleCovered } from "./covered";
 import { Duties } from "./duties";
 import { FillNext } from "./fill-next";
 import { GiveLaw } from "./give-law";
 import { LawChangeRow } from "./law-change-row";
 import { LawColumns, LawFacts } from "./law-facts";
 import { LawLines } from "./law-lines";
+import { AskState } from "./law-picks";
+import { LawSchedule } from "./law-schedule";
 import { LooseRecords } from "./loose-records";
 import { MissingPeople } from "./missing-people";
-import { AddCity, NoCourseNote, OpenQuestionNote } from "./no-course";
+import { NoCourseNote } from "./no-course";
 import { NotForHere } from "./not-for-here";
 import { PartRows } from "./part-rows";
 import { type PartRow, type Requirement, usePartRows } from "./part-words";
@@ -38,23 +44,6 @@ function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
 
 function listOpen({ missing }: Requirement) {
   return missing.filter(({ excused, left }) => !excused && left !== "sheet");
-}
-
-function PeopleCovered({ required: { all, done } }: Pick<Shown, "required">) {
-  const t = useExtracted();
-
-  return (
-    <div className="flex flex-col gap-4">
-      <BigQuantity>
-        {t({
-          description: "A big number: how many of the people who have to take a training took it.",
-          message: "{done, number} of {all, plural, one {# person} other {# people}}",
-          values: { all, done },
-        })}
-      </BigQuantity>
-      <CoveredBar all={all} done={done} />
-    </div>
-  );
 }
 
 const NOTHING_MISSING: readonly PartRow[] = [];
@@ -154,7 +143,7 @@ function OpenPeople({ company, required: { id: trainingId, missing, today } }: S
 function OwnTraining({ company, required }: Shown) {
   return (
     <>
-      {required.isGiven && <PeopleCovered required={required} />}
+      {required.isGiven && <PeopleCovered all={required.all} done={required.done} />}
       {required.takesClass && (
         <RecordRow href={getRequirementPath(company, required.id, "/taught")} />
       )}
@@ -226,8 +215,7 @@ function Learned({
   required,
   runs,
 }: OfLaw & { lessons: readonly OurLesson[] | null }) {
-  const { askIds, id, isCityMissing, isOwnCourse, isReady, takesClass, taught, untaughtIds } =
-    required;
+  const { askIds, id, isOwnCourse, isReady, takesClass, taught, untaughtIds } = required;
 
   const isHere = isTaughtHere(required);
   const canChange = runs && isHere && isReady;
@@ -243,17 +231,40 @@ function Learned({
         company={company}
         isTaughtHere={isHere}
         lessons={lessons}
+        place={required.rules?.place}
         recordFor={takesClass && isHere ? id : undefined}
         untaughtIds={isOwnCourse ? untaughtIds : undefined}
       />
       {!isHere && <NoCourseNote taught={taught} />}
-      {isCityMissing && !isHere && <AddCity company={company} />}
     </>
   );
 }
 
-function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesson[] | null }) {
-  const { card, company, required, runs } = given;
+function Schedule({ card: { schedules }, company, required, runs }: OfLaw) {
+  const locale = useAppLocale();
+
+  return (
+    runs &&
+    schedules && (
+      <LawSchedule
+        company={company}
+        picked={required.lawSchedule}
+        schedules={schedules.map(({ id, words }) => ({ id, words: readWords(words, locale) }))}
+        trainingId={required.id}
+      />
+    )
+  );
+}
+
+function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesson[] | null }) {
+  const { company, required, runs } = ofLaw;
+  // Once they said which one is theirs, its lines are the only ones here, and its name on each would say nothing.
+  const card = {
+    ...(required.rules ? readCardIn(ofLaw.card, required.rules.place) : ofLaw.card),
+    ...(required.lawSchedule && { schedules: undefined }),
+  };
+
+  const given = { ...ofLaw, card };
   const { duties, id, isGiven, isReady, notForHere, part, rules, today } = required;
 
   return (
@@ -264,25 +275,32 @@ function LawTraining({ lessons, ...given }: OfLaw & { lessons: readonly OurLesso
             answerers={[part.answerer, part.otherAnswerer].flatMap((person) => person?.name ?? [])}
             card={card}
             rules={rules}
-          />
+          >
+            <LawLeavesOut card={card} place={rules?.place} />
+          </LawFacts>
         }
       >
         {/* One it added for people of its own in another state is right beside the one for here. */}
-        {notForHere && !notForHere.right?.trainingId && notForHere.right?.isOrdered !== false && (
+        {notForHere && !notForHere.right?.trainingId && (
           <NotForHere company={company} notForHere={notForHere} />
         )}
-        <OpenQuestionNote card={card} />
+        {runs && rules && asksStateFor(card, rules.place) && (
+          <AskState company={company} country={rules.place.country} isElsewhere={false} />
+        )}
+        <Schedule {...ofLaw} />
         {!isReady && <CompanyPart {...given} />}
         <LooseRecords company={company} required={required} />
         {runs && <LawChangeRow card={card} company={company} required={required} />}
         {runs && <Coming card={card} />}
-        {isGiven && <PeopleCovered required={required} />}
+        {isGiven && <PeopleCovered all={required.all} done={required.done} />}
         {/* What the company itself does isn't for whoever leads a team. */}
         {runs && (
           <Duties
             card={card}
             company={company}
             duties={duties}
+            place={rules?.place}
+            textIds={rules?.texts ?? []}
             today={toIsoDay(today)}
             trainingId={id}
           />

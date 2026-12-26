@@ -11,6 +11,7 @@ import { readGoalSpeakingFormat } from "../../language/exam-speaking/_utils/exam
 import { MAX_PRONUNCIATION_ROUND_SENTENCES } from "../../language/pronunciation/pronunciation-rules";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readDuePronunciation } from "../../learner/facts/due-pronunciation";
+import { readGoalNext } from "../../learner/facts/goal-next";
 import { readPracticeMistakes } from "../../learner/facts/practice-mistakes";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
@@ -22,7 +23,6 @@ import { hasChapterMindMaps } from "../../mind-maps/mind-map-contract";
 import { listReadyMistakes } from "../../mistakes/mistake-availability";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { listStopsLeft } from "../../sessions/missions/pick-goal-missions";
-import { loadGoalNext } from "../../stops/_utils/goal-agenda";
 import { type GoalStop } from "../../stops/goal-next-contract";
 import { type CollectionOpens } from "../collection-contract";
 
@@ -147,8 +147,12 @@ async function loadEssayOffer({ goal, owned }: GoalScope): Promise<Offer | undef
 }
 
 async function loadStopOffers(scope: GoalScope): Promise<Offers> {
-  const { goal, now, owned } = scope;
-  const [next, essay] = await Promise.all([loadGoalNext({ goal, now }), loadEssayOffer(scope)]);
+  const { goal, owned, timeZone } = scope;
+
+  const [next, essay] = await Promise.all([
+    readGoalNext(goal.userId, goal.id, timeZone),
+    loadEssayOffer(scope),
+  ]);
 
   if (next?.status !== "study") {
     return { halfMoon: essay };
@@ -230,7 +234,7 @@ export async function loadCollectionOffers({
 }: Pick<GoalScope, "owned" | "tier" | "userId"> & {
   goal: Goal | null;
   /** The company that pays for what they do, whose uses count. */
-  sponsorId?: string;
+  sponsorId: string | null;
 }): Promise<Offers> {
   const [now, usage] = await Promise.all([getRequestInstant(), readUsageTotals(userId, sponsorId)]);
 

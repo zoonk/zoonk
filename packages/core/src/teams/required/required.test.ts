@@ -2,16 +2,13 @@ import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { type z } from "zod";
 import { createRandomCode } from "../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
-import { getLawQuestionKey } from "../../requirements/law-question-key";
-import { type Activity } from "../../requirements/requirement-contract";
 import { ask, get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { readCompanySettings } from "../company/change-company";
+import { changeCompanySettings } from "../company/change-company";
 import { give } from "../giving/give";
 import { listGiveable } from "../giving/list-giveable";
 import { takeMessage } from "../messages/send-messages";
@@ -30,14 +27,15 @@ import { findGivingProblem } from "../trainings/whats-left";
 import { listOurLessons } from "../try/our-lessons";
 import { startWork } from "../work/finish-work";
 import { getCompanyDay } from "./_utils/today";
+import { addLaw, changeLawSchedule } from "./add-law";
 import { changeLawCourse } from "./change-law-course";
 import { excusePerson } from "./excuse";
 import { seeLawChange, tellLawChange } from "./law-changes";
-import { answerLawQuestion, readLawList } from "./law-list";
+import { readLawList } from "./list-laws";
 import { listRequired } from "./list-required";
 import { readRequired } from "./read-required";
 import { addSignedSheet, recordTaught } from "./record-taught";
-import { saveLawPart, setUpLaws } from "./set-up-laws";
+import { saveLawPart } from "./save-law-part";
 import { tickDuty } from "./tick-duty";
 
 const YORK = "us-harassment-new-york";
@@ -51,139 +49,178 @@ const PART = {
   workplaces: "The shop on Grand Street and the warehouse in Queens.",
 };
 
-async function setUp(world: TeamsWorld, cardId: string): Promise<string> {
-  const { trainings } = await get(world, { capability: setUpLaws, sent: { cardIds: [cardId] } });
-  return trainings[0]?.id ?? "";
+async function setUp(
+  world: TeamsWorld,
+  cardId: string,
+  schedule: string | null = null,
+): Promise<string> {
+  const { id } = await get(world, { capability: addLaw, sent: { cardId, schedule } });
+  return id;
 }
 
-type Question = z.output<typeof readLawList.output>["question"];
+const SHOPS = "us-shop-violence-new-york";
 
-/** Says "I don't know" to each yes or no, and returns what's asked after them. */
-async function skipFacts(world: TeamsWorld, question: Question): Promise<Question> {
-  if (question?.kind !== "is") {
-    return question;
-  }
+describe("the laws of a place", () => {
+  it("are all there whatever the company ticked, and what it ticked comes first", async () => {
+    const world = await makeTeamsWorld();
+    const list = () => get(world, { capability: readLawList, sent: {} });
 
-  const next = await get(world, {
-    capability: answerLawQuestion,
-    sent: { answer: { key: getLawQuestionKey(question), kind: "skipped" } },
+    const idsOf = ({ sections }: Awaited<ReturnType<typeof list>>) =>
+      new Set(sections.flatMap(({ laws }) => laws.map(({ cardId }) => cardId)));
+
+    await get(world, { capability: changeCompanySettings, sent: { work: [] } });
+    const before = await list();
+    await get(world, { capability: changeCompanySettings, sent: { work: ["retail"] } });
+    const after = await list();
+
+    expect(idsOf(after)).toStrictEqual(idsOf(before));
+
+    expect(after.sections[1]).toMatchObject({
+      about: { activity: "retail", isPicked: true },
+      laws: expect.arrayContaining([
+        expect.objectContaining({
+          cardId: SHOPS,
+          rounds: [
+            { everyMonths: 24, monthsAtFirst: null, often: "says" },
+            { everyMonths: 12, monthsAtFirst: null, often: "says" },
+          ],
+          trainingId: null,
+        }),
+      ]),
+    });
   });
 
-  return skipFacts(world, next.question);
-}
+  it("wait for the state where states have laws of their own, and open another place’s without moving the company", async () => {
+    const world = await makeTeamsWorld();
+    await world.db.update(tables.teamsCompanies).set({ region: null });
 
-describe("what the law asks of a company", () => {
-  it("stays on the list while a law asks for it, and can go once the company says it isn’t about them", async () => {
+    await expect(get(world, { capability: readLawList, sent: {} })).resolves.toMatchObject({
+      asksRegion: true,
+      sections: [],
+    });
+
+    await expect(
+      get(world, { capability: readLawList, sent: { place: "US-CA" } }),
+    ).resolves.toMatchObject({
+      asksRegion: false,
+      isElsewhere: true,
+      place: { country: "US", region: "CA" },
+    });
+
+    await expect(world.db.query.teamsCompanies.findFirst().then(foundRow)).resolves.toMatchObject({
+      region: null,
+    });
+  });
+
+  it("go on the company’s list by its word alone, and leave it the same way", async () => {
     await writeOurTrainings(YORK);
     const world = await makeTeamsWorld();
     const trainingId = await setUp(world, YORK);
-    const takeOff = () => ask(world, { capability: retireTraining, sent: { trainingId } });
 
-    await expect(takeOff()).resolves.toStrictEqual({ reason: "required", status: "refused" });
-
-    await world.db.update(tables.teamsCompanies).set({ region: "NJ" });
-
-    await expect(
-      get(world, { capability: readRequired, sent: { trainingId } }),
-    ).resolves.toMatchObject({ isAsked: false });
-
-    await expect(takeOff()).resolves.toMatchObject({ status: "ready" });
-
-    const { trainings } = await get(world, { capability: listRequired });
-
-    expect(trainings.map(({ id }) => id)).not.toContain(trainingId);
-  });
-
-  it("is a list made from its answers, one question at a time, that says what we haven’t written", async () => {
-    await writeOurTrainings(YORK);
-    const world = await makeTeamsWorld();
-    await world.db.update(tables.teamsCompanies).set({ size: 148 });
-
-    const start = await get(world, { capability: readLawList });
-
-    expect(start.question).toMatchObject({ about: "workplaces", kind: "does" });
-
-    const pick = (question: typeof start.question, picked: Activity[]) =>
-      get(world, {
-        capability: answerLawQuestion,
-        sent: {
-          answer: {
-            about: question?.kind === "does" ? question.about : "tasks",
-            kind: "does",
-            options: question?.kind === "does" ? question.options : [],
-            picked,
-          },
-        },
-      });
-
-    const tasks = await pick(start.question, ["retail"]);
-
-    expect(tasks.question).toMatchObject({ about: "tasks", kind: "does" });
-
-    const next = await pick(tasks.question, []);
-
-    expect(next.question).toMatchObject({ kind: "is" });
-
-    const last = await skipFacts(world, next.question);
-
-    expect(last).toStrictEqual({ kind: "count", of: "shopStaffInState" });
-
-    const counted = await get(world, {
-      capability: answerLawQuestion,
-      sent: { answer: { count: 41, kind: "count", of: "shopStaffInState" } },
-    });
-
-    expect(counted.question).toStrictEqual({ city: "New York", kind: "city" });
-
-    const done = await get(world, {
-      capability: answerLawQuestion,
-      sent: { answer: { city: "New York", kind: "city", who: "none" } },
-    });
-
-    await expect(skipFacts(world, done.question)).resolves.toBeNull();
-
-    const { laws } = await get(world, { capability: readLawList });
-    const lawOf = (id: string) => laws.find(({ cardId }) => cardId === id);
-
-    expect(lawOf(YORK)).toMatchObject({ isOrdered: true, isUnsure: false, taught: "here" });
-    expect(lawOf("us-shop-violence-new-york")).toMatchObject({ isOrdered: true, taught: "soon" });
-    expect(lawOf("us-health-privacy")).toMatchObject({ isUnsure: true });
-    // Skipped, so it may be an order, and never only good advice.
-    expect(lawOf("us-customer-data")).toMatchObject({ isOrdered: true, isUnsure: true });
-  });
-
-  it("counts whoever is on the team as the company’s size, unless it typed a bigger one", async () => {
-    const world = await makeTeamsWorld();
-
-    const team = await world.db.$count(
-      tables.teamsPeople,
-      matching.teamsPeople({ approvedAt: { isNotNull: true }, leftOn: { isNull: true } }),
-    );
-
-    const readSizes = async () => {
-      const [list, settings] = await Promise.all([
-        get(world, { capability: readLawList }),
-        get(world, { capability: readCompanySettings }),
-      ]);
-
-      return [list.size, settings.size];
+    const listed = async () => {
+      const { trainings } = await get(world, { capability: listRequired });
+      return trainings.map(({ id }) => id);
     };
 
-    const type = (size: number | null) => world.db.update(tables.teamsCompanies).set({ size });
+    await expect(listed()).resolves.toContain(trainingId);
 
-    await type(null);
+    await get(world, { capability: retireTraining, sent: { trainingId } });
 
-    await expect(readSizes()).resolves.toStrictEqual([team, team]);
+    await expect(listed()).resolves.not.toContain(trainingId);
+    await expect(setUp(world, YORK)).resolves.toBe(trainingId);
+    await expect(listed()).resolves.toContain(trainingId);
+  });
+});
 
-    await type(1);
+describe("a law with more than one schedule", () => {
+  it("sets no date until the company says which is its own, and then dates what it gave", async () => {
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, SHOPS);
+    const { carla } = world.people;
 
-    await expect(readSizes()).resolves.toStrictEqual([team, team]);
+    await world.db
+      .update(tables.teamsTrainings)
+      .set({ state: "ready" })
+      .where(eq(tables.teamsTrainings.id, trainingId));
 
-    await type(148);
+    await get(world, {
+      capability: recordTaught,
+      sent: { ...ROOM, personIds: [carla.id], trainingId },
+    });
 
-    await expect(readSizes()).resolves.toStrictEqual([148, 148]);
+    const pick = (schedule: string | null) =>
+      ask(world, { capability: changeLawSchedule, sent: { schedule, trainingId } });
+
+    const see = async () => {
+      const assignment = await world.db.query.teamsAssignments
+        .findFirst({ where: { trainingId } })
+        .then(foundRow);
+
+      const { lawGiving, lawSchedule } = await get(world, {
+        capability: readRequired,
+        sent: { trainingId },
+      });
+
+      return {
+        every: assignment.everyMonths,
+        isUndecided: lawGiving?.groups[0]?.isUndecided,
+        lawSchedule,
+      };
+    };
+
+    const proof = await world.db.query.teamsProofs.findFirst({ where: { trainingId } });
+
+    expect(proof).toMatchObject({ doneOn: new Date(ROOM.day), validUntil: null });
+
+    await expect(see()).resolves.toStrictEqual({
+      every: null,
+      isUndecided: true,
+      lawSchedule: null,
+    });
+
+    await expect(pick("medium")).resolves.toStrictEqual({ status: "notFound" });
+    await expect(pick("small")).resolves.toMatchObject({ status: "ready" });
+
+    await expect(see()).resolves.toStrictEqual({
+      every: 24,
+      isUndecided: false,
+      lawSchedule: "small",
+    });
+
+    await expect(pick("large")).resolves.toMatchObject({ status: "ready" });
+    await expect(see()).resolves.toMatchObject({ every: 12, lawSchedule: "large" });
+
+    // A record is never changed, whatever the company says later.
+    await expect(
+      world.db.query.teamsProofs.findFirst({ where: { trainingId } }),
+    ).resolves.toStrictEqual(proof);
   });
 
+  it("keeps a round the company set by itself", async () => {
+    const world = await makeTeamsWorld();
+    const trainingId = await setUp(world, SHOPS, "small");
+
+    await world.db
+      .insert(tables.teamsAssignments)
+      .values({
+        everyMonths: 6,
+        forEveryone: true,
+        givenById: world.people.victor.id,
+        isRoundPicked: true,
+        kind: "training",
+        trainingId,
+        whoeverJoins: true,
+      });
+
+    await get(world, { capability: changeLawSchedule, sent: { schedule: "large", trainingId } });
+
+    await expect(
+      world.db.query.teamsAssignments.findFirst({ where: { trainingId } }),
+    ).resolves.toMatchObject({ everyMonths: 6 });
+  });
+});
+
+describe("a law on the company’s list", () => {
   it("can’t be given before the company says its own part, nor once that’s taken away", async () => {
     await writeOurTrainings(YORK);
     const world = await makeTeamsWorld();
@@ -335,13 +372,16 @@ describe("what the law asks of a company", () => {
         .then(foundRow);
     };
 
-    await expect(giveIt({ everyMonths: null })).resolves.toMatchObject({ everyMonths: null });
+    await expect(giveIt({ everyMonths: null })).resolves.toMatchObject({
+      everyMonths: null,
+      isRoundPicked: true,
+    });
 
     const { trainings } = await get(world, { capability: listRequired });
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({ everyMonths: 12 });
 
-    await expect(giveIt()).resolves.toMatchObject({ everyMonths: 12 });
+    await expect(giveIt()).resolves.toMatchObject({ everyMonths: 12, isRoundPicked: false });
   });
 
   it("with more hours than our course has is given another way, and counts once somebody says who took it", async () => {
@@ -349,23 +389,20 @@ describe("what the law asks of a company", () => {
     await writeOurTrainings(ILLINOIS);
     const world = await makeTeamsWorld();
 
-    const moveTo = (city: string) =>
-      world.db.update(tables.teamsCompanies).set({ city, region: "IL" });
+    await world.db.update(tables.teamsCompanies).set({ region: "IL" });
+
+    const trainingId = await setUp(world, ILLINOIS, "illinois");
 
     const howTaught = async () => {
-      const { laws } = await get(world, { capability: readLawList });
-      return laws.find(({ cardId }) => cardId === ILLINOIS)?.taught;
+      const { taught } = await get(world, { capability: readRequired, sent: { trainingId } });
+      return taught;
     };
-
-    await moveTo("Springfield");
 
     await expect(howTaught()).resolves.toBe("here");
 
-    await moveTo("Chicago");
+    await get(world, { capability: changeLawSchedule, sent: { schedule: "chicago", trainingId } });
 
     await expect(howTaught()).resolves.toBe("elsewhere");
-
-    const trainingId = await setUp(world, ILLINOIS);
 
     await world.db
       .update(tables.teamsTrainings)
@@ -538,7 +575,6 @@ describe("a day in the room", () => {
       all: 2,
       done: 1,
       everyMonths: 24,
-      isOrdered: true,
       isWaiting: false,
       taught: "inPerson",
     });

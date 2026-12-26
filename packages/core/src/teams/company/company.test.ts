@@ -27,7 +27,6 @@ function finch(attrs: Partial<NewCompany> = {}): NewCompany {
     pageId: null,
     personName: "Maya Torres",
     region: "NY",
-    size: 148,
     timeZone: "America/New_York",
     work: ["retail"],
     ...attrs,
@@ -308,12 +307,12 @@ describe("opening a company", () => {
       await expect(
         changeTeams(changeCompanySettings, {
           company,
-          input: { name: "Finch Home", size: 12, wordsItUses: ["guests"] },
+          input: { city: "Buffalo", name: "Finch Home", wordsItUses: ["guests"] },
         }),
       ).resolves.toMatchObject({ status: "ready" });
 
       await expect(askTeams(readCompanySettings, { company, input: {} })).resolves.toMatchObject({
-        data: { country: "US", name: "Finch Home", size: 12, wordsItUses: ["guests"] },
+        data: { city: "Buffalo", country: "US", name: "Finch Home", wordsItUses: ["guests"] },
       });
     });
 
@@ -330,8 +329,8 @@ describe("opening a company", () => {
     });
 
     expect(history).toMatchObject({
-      after: { name: "Finch Home", size: 12, wordsItUses: ["guests"] },
-      before: { size: 148, wordsItUses: [] },
+      after: { city: "Buffalo", name: "Finch Home", wordsItUses: ["guests"] },
+      before: { wordsItUses: [] },
       by: "person",
       personName: "Maya Torres",
     });

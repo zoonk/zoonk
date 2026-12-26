@@ -89,7 +89,6 @@ export const gbScreens: Requirement = {
       holds: [silent(SCREEN_REGULATIONS)],
       id: "screen-user",
       lasts: [silent(SCREEN_REGULATIONS)],
-      reaches: [{ does: ["office", "callCenter", "dailyScreens"] }],
       starts: [
         {
           from: [regulation("6(2)")],
@@ -134,7 +133,8 @@ export const gbScreens: Requirement = {
   who: {
     from: [regulation("1(4)"), regulation("1(2)(d) and 6"), OVERVIEW],
     words: {
-      en: "Every employer in England, Wales and Scotland whose people use screens as a big part of their job, at a desk or at home. A till doesn’t count, nor a laptop used now and then.",
+      en: "Every employer in England, Wales and Scotland whose people use screens as a big part of their job, at a desk or at home. A laptop used now and then doesn’t count.",
     },
   },
+  work: ["callCenter", "office", "screens"],
 };

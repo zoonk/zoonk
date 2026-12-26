@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
+import { addLaw } from "../../required/add-law";
 import { changeLawCourse } from "../../required/change-law-course";
 import { recordTaught } from "../../required/record-taught";
-import { saveLawPart, setUpLaws } from "../../required/set-up-laws";
+import { saveLawPart } from "../../required/save-law-part";
 import { tickDuty } from "../../required/tick-duty";
 import { get } from "../ask-teams";
 import { writeOurTrainings } from "../our-trainings";
@@ -11,11 +12,11 @@ import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
 
 export const YORK = "us-harassment-new-york";
+const RECEIPT = { askId: "receipt", isDone: true };
 
 export async function takeUpLaw(world: TeamsWorld, cardId = YORK): Promise<string> {
   await writeOurTrainings(YORK, cardId);
-  const { trainings } = await get(world, { capability: setUpLaws, sent: { cardIds: [cardId] } });
-  return foundRow(trainings[0]).id;
+  return get(world, { capability: addLaw, sent: { cardId } }).then(({ id }) => id);
 }
 
 /** A law's course with everything the company says for it, given to a team whose lead was excused. */
@@ -329,8 +330,7 @@ export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
     inOwnWorld({
       input: async (world) => {
         const trainingId = await fillLaw(world);
-        const sent = { askId: "receipt", isDone: true, trainingId };
-        await get(world, { capability: tickDuty, sent });
+        await get(world, { capability: tickDuty, sent: { ...RECEIPT, trainingId } });
         return { trainingId };
       },
     }),

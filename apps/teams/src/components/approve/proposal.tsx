@@ -133,6 +133,14 @@ function ByWhen({ by, today }: { by: By; today: Date }) {
   const t = useExtracted();
   const words = useDayWords(today);
 
+  if (by.kind === "monthsIn") {
+    return t({
+      description: "By when a new person has to do something: so many months after they start.",
+      message: "{count, plural, one {# month after they start} other {# months after they start}}",
+      values: { count: by.months },
+    });
+  }
+
   return by.kind === "day"
     ? t({
         description: "When a course is for. {day} is a date, such as Jan 8, or a weekday.",

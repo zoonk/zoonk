@@ -1,4 +1,4 @@
-import { type saveLawPart } from "@zoonk/core/teams/required/set-up-laws";
+import { type saveLawPart } from "@zoonk/core/teams/required/save-law-part";
 import { type z } from "zod";
 import { type Part } from "./part-words";
 

@@ -16,12 +16,6 @@ export const hotelGroups: LawGroup[] = [
         kind: "says",
         months: 24,
       },
-      {
-        for: { places: [VIRGINIA] },
-        from: [{ article: "(C)", text: VA_HOTELS.id }],
-        kind: "says",
-        months: 24,
-      },
       silent(NY_HOTELS),
     ],
     first: [
@@ -29,13 +23,6 @@ export const hotelGroups: LawGroup[] = [
         countedFrom: "newRole",
         for: { places: [CALIFORNIA] },
         from: [{ article: "(b)(1)", text: CA_HOTELS.id }],
-        kind: "says",
-        limits: [{ months: 6 }],
-      },
-      {
-        countedFrom: "firstDay",
-        for: { places: [VIRGINIA] },
-        from: [{ article: "(C)", text: VA_HOTELS.id }],
         kind: "says",
         limits: [{ months: 6 }],
       },
@@ -51,7 +38,6 @@ export const hotelGroups: LawGroup[] = [
     from: [
       { article: "(b)(3)", text: CA_HOTELS.id },
       { article: "(1)(b)", text: NY_HOTELS.id },
-      { article: "(A)", text: VA_HOTELS.id },
     ],
     holds: [NOT_READ],
     id: "with-guests",
@@ -62,13 +48,34 @@ export const hotelGroups: LawGroup[] = [
         kind: "says",
         minutes: 20,
       },
-      silent(NY_HOTELS, VA_HOTELS),
+      silent(NY_HOTELS),
     ],
-    reaches: [{ does: ["hotel"], places: [CALIFORNIA, NEW_YORK, VIRGINIA] }],
+    places: [CALIFORNIA, NEW_YORK],
     starts: [NOT_READ],
     who: {
       en: "Whoever may meet guests or go into their rooms",
       es: "Quien puede tratar con huéspedes o entrar a sus habitaciones",
+    },
+  },
+  {
+    again: [{ from: [{ article: "(C)", text: VA_HOTELS.id }], kind: "says", months: 24 }],
+    first: [
+      {
+        countedFrom: "firstDay",
+        from: [{ article: "(C)", text: VA_HOTELS.id }],
+        kind: "says",
+        limits: [{ months: 6 }],
+      },
+    ],
+    from: [{ article: "(A)", text: VA_HOTELS.id }],
+    holds: [NOT_READ],
+    id: "managers-and-guests",
+    lasts: [silent(VA_HOTELS)],
+    places: [VIRGINIA],
+    starts: [NOT_READ],
+    who: {
+      en: "Every manager, whoever regularly deals with guests, and whoever may go into their rooms",
+      es: "Todo gerente, quien trata con huéspedes de forma habitual, y quien puede entrar a sus habitaciones",
     },
   },
   {
@@ -85,7 +92,7 @@ export const hotelGroups: LawGroup[] = [
     holds: [silent(FL_HOTELS)],
     id: "rooms-and-desk",
     lasts: [silent(FL_HOTELS)],
-    reaches: [{ does: ["hotel"], places: [FLORIDA] }],
+    places: [FLORIDA],
     starts: [silent(FL_HOTELS)],
     who: {
       en: "Whoever cleans the rented rooms, or works at the front desk or where guests check in",
@@ -136,11 +143,7 @@ export const hotelGroups: LawGroup[] = [
       },
       NOT_READ,
     ],
-    reaches: [
-      { count: { min: 4, of: "hotelRooms" }, does: ["hotel"], places: [MARYLAND] },
-      { does: ["hotel"], places: [MINNESOTA] },
-      { count: { min: 11, of: "hotelRooms" }, does: ["hotel"], places: [TEXAS] },
-    ],
+    places: [MARYLAND, MINNESOTA, TEXAS],
     starts: [NOT_READ],
     who: { en: "Everybody you employ there", es: "Toda persona que empleas allí" },
   },

@@ -29,7 +29,6 @@ const shared = {
   ],
   holds: [{ kind: "notRead" }],
   lasts: [{ kind: "silent", read: [EEOC_PRACTICES.id] }],
-  reaches: [],
   starts: [{ kind: "notRead" }],
 } satisfies Partial<LawGroup>;
 

@@ -40,7 +40,7 @@ export type SeededCompany = Pick<
   TeamsCompany,
   "address" | "country" | "languages" | "region" | "timeZone"
 > &
-  Partial<Pick<TeamsCompany, "city" | "color" | "size" | "work">> & {
+  Partial<Pick<TeamsCompany, "city" | "color" | "work">> & {
     groups: readonly string[];
     name: string;
     pays: "card" | "contract";

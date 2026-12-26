@@ -29,10 +29,37 @@ import { type z } from "zod";
 type LeftPerson = z.output<typeof seeWhoLeft.output>;
 type KeptRecord = LeftPerson["records"][number];
 
+/** Until when a law may ask for it, or the day we'd have to know to say. */
+function useStays(stays: KeptRecord["stays"], today: Date): string | null {
+  const t = useExtracted();
+  const words = useDayWords(today);
+
+  if (!stays) {
+    return null;
+  }
+
+  if (stays.waitsFor || !stays.until) {
+    return t({
+      description:
+        "Under a record of somebody's training that a law asks the company to keep for years from a day Zoonk doesn't know: when it was signed (event), when it ran out (expiry) or when they left (leaving).",
+      message:
+        "Stays: its law counts from {day, select, event {the day it was signed} expiry {the day it runs out} other {the day they left}}, which isn’t here",
+      values: { day: stays.waitsFor ?? "leaving" },
+    });
+  }
+
+  return t({
+    description:
+      "Under a record of somebody's training: a law asks the company to keep it. {day} is a date.",
+    message: "The law asks for it until {day}",
+    values: { day: words(stays.until, "sentence") },
+  });
+}
+
 function RecordRow({
   company,
   hasLinks,
-  record: { askedUntil, doneOn, ...record },
+  record: { doneOn, stays, ...record },
   today,
 }: {
   company: string;
@@ -40,17 +67,9 @@ function RecordRow({
   record: KeptRecord;
   today: Date;
 }) {
-  const t = useExtracted();
   const words = useDayWords(today);
 
-  const note =
-    askedUntil &&
-    t({
-      description:
-        "Under a record of somebody's training: a law asks the company to keep it. {day} is a date.",
-      message: "The law asks for it until {day}",
-      values: { day: words(askedUntil, "sentence") },
-    });
+  const note = useStays(stays, today);
 
   return (
     <CertificateRow
@@ -74,7 +93,7 @@ function DeleteRecords({
   const { change, pending } = useChange();
   const [isAsking, setIsAsking] = useState(false);
 
-  const stay = records.filter(({ askedUntil }) => askedUntil).length;
+  const stay = records.filter(({ stays }) => stays).length;
   const going = records.length - stay;
 
   if (going + finished.length === 0) {

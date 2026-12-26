@@ -20,7 +20,7 @@ const STATE_COURSE = {
   first: [SILENT_THERE],
   holds: [SILENT_THERE],
   lasts: [NOT_READ],
-  reaches: [{ does: ["restaurantOrBar", "nightlife"], places: [SAO_PAULO] }],
+  places: [SAO_PAULO],
   starts: [SILENT_THERE],
 } satisfies Partial<LawWithoutCourse["groups"][number]>;
 
@@ -114,8 +114,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       who: {
-        en: "In São Paulo, everybody who works at a bar, restaurant, nightclub or event",
-        pt: "Em São Paulo, todo mundo que trabalha em bar, restaurante, casa noturna ou evento",
+        en: "Everybody who works at a bar, restaurant, nightclub or event",
+        pt: "Todo mundo que trabalha em bar, restaurante, casa noturna ou evento",
       },
     },
     {
@@ -132,8 +132,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
         },
       ],
       who: {
-        en: "In São Paulo, who helps the woman: at least one person at every hour",
-        pt: "Em São Paulo, quem ajuda a mulher: pelo menos uma pessoa em cada horário",
+        en: "Who helps the woman: at least one person at every hour",
+        pt: "Quem ajuda a mulher: pelo menos uma pessoa em cada horário",
       },
     },
     {
@@ -143,7 +143,6 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       holds: [silent(LEI_14786)],
       id: "protocol",
       lasts: [silent(LEI_14786)],
-      reaches: [{ does: ["nightlife"] }],
       starts: [silent(LEI_14786)],
       who: {
         en: "In nightclubs, indoor music shows and other shows that sell alcohol, at least one person",
@@ -152,6 +151,15 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
     },
   ],
   id: "br-women-at-risk",
+  inPlace: [
+    {
+      place: SAO_PAULO,
+      who: {
+        en: "Bars, restaurants, nightclubs, event venues and organizers, and the like. A bakery with tables may be one: the law says “similar activity” and doesn’t explain it. Nightclubs, indoor music shows and other shows that sell alcohol follow a national law too.",
+        pt: "Bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. Padaria com mesas pode entrar: a lei fala em “atividade similar” e não explica. Casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica seguem também uma lei nacional.",
+      },
+    },
+  ],
   languages: ["pt"],
   name: {
     en: "Women at risk in bars and nightclubs",
@@ -178,9 +186,21 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
   texts: [SP_LEI_17635, SP_DECRETO_67856, LEI_14786, SP_WOMEN_COURSE],
   who: {
     from: [law("art. 1º"), decree("art. 3º, II"), national("art. 2º")],
+    leavesOut: [
+      {
+        from: [{ article: "art. 2º", text: LEI_14786.id }],
+        quote:
+          "O disposto nesta Lei não se aplica a cultos nem a outros eventos realizados em locais de natureza religiosa",
+        words: {
+          en: "Worship and events at religious places",
+          pt: "Cultos e eventos em locais religiosos",
+        },
+      },
+    ],
     words: {
-      en: "In the State of São Paulo: bars, restaurants, nightclubs, event venues and organizers, and the like. A bakery with tables may be one: the law says “similar activity” and doesn’t explain it. In all of Brazil: nightclubs, indoor music shows and other shows that sell alcohol, except worship and events at religious places. Other states can have laws of their own, and we haven’t read them.",
-      pt: "No Estado de São Paulo: bares, restaurantes, casas noturnas, casas e organização de eventos e parecidos. Padaria com mesas pode entrar: a lei fala em “atividade similar” e não explica. No Brasil todo: casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica, menos cultos e eventos em locais religiosos. Outros estados podem ter leis próprias, e não lemos essas leis.",
+      en: "Nightclubs, indoor music shows and other shows that sell alcohol. Your state can have a law of its own, for bars and restaurants too, and we haven’t read it.",
+      pt: "Casas noturnas, espetáculos musicais em lugar fechado e shows que vendem bebida alcoólica. Seu estado pode ter uma lei própria, também para bares e restaurantes, e não lemos essa lei.",
     },
   },
+  work: ["nightlife", "restaurantOrBar"],
 });

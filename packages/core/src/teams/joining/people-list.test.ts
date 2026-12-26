@@ -6,6 +6,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { WORKBOOK_TYPE, makeWorkbook } from "../_test-utils/make-workbook";
 import { readPeopleText } from "../_test-utils/read-people-text";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
@@ -203,7 +204,7 @@ describe("bringing people from a list", () => {
       });
 
       await expect(undoPeopleFromList({ company, listId })).resolves.toStrictEqual({
-        data: { removed: 148 },
+        data: { removed: 148, stays: [] },
         status: "ready",
       });
     });
@@ -472,6 +473,58 @@ describe("bringing people from a list", () => {
     await expect(
       world.db.$count(tables.teamsPeople, eq(tables.teamsPeople.importId, listId)),
     ).resolves.toBe(1);
+  });
+
+  it("reads a workbook whole or not at all, and never says somebody on its last sheet is missing", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const { address: company } = world;
+
+    const send = (tabs: Parameters<typeof makeWorkbook>[0]) =>
+      readPeopleFrom({
+        company,
+        list: { bytes: makeWorkbook(tabs), contentType: WORKBOOK_TYPE, fileName: "Branches.xlsx" },
+      });
+
+    await world.as("maya", async () => {
+      const listId = await readPeopleText({
+        company,
+        text: "Name,Email\nAda Bell,ada@finch.example\nOlga Reis,olga@finch.example",
+      });
+
+      await addPeopleFromList({ answers: {}, company, left: [], listId });
+
+      const branches = Array.from({ length: 13 }, (_, index) => ({
+        name: `Branch ${index + 1}`,
+        rows: [
+          ["Name", "Email"],
+          index === 12
+            ? ["Ada Bell", "ada@finch.example"]
+            : [`Ed Green${index}`, `ed${index}@finch.example`],
+        ],
+      }));
+
+      const sent = await send(branches);
+
+      const plan = await getPeopleList({
+        company,
+        listId: sent.status === "ready" ? sent.data.id : "",
+      });
+
+      const named = plan.status === "ready" ? plan.data.missing.map(({ name }) => name) : [];
+
+      expect(named).toContain("Olga Reis");
+      expect(named).not.toContain("Ada Bell");
+
+      const long = Array.from({ length: 3500 }, (_, index) => [`Ed Green${index}`]);
+
+      await expect(
+        send([
+          { name: "One", rows: long },
+          { name: "Two", rows: long },
+        ]),
+      ).resolves.toStrictEqual({ reason: "tooLong", status: "refused" });
+    });
   });
 
   it("opens a file only for whoever runs it", async () => {

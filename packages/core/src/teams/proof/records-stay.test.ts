@@ -229,7 +229,7 @@ describe("deleting the records of somebody who left", () => {
     await prove("former");
 
     const { records } = await seeFormer();
-    const until = new Map(records.map(({ askedUntil, id }) => [id, askedUntil]));
+    const until = new Map(records.map(({ id, stays }) => [id, stays?.until]));
 
     expect(until.get(asked)).toStrictEqual(TOMORROW);
     expect([...until.values()].filter(Boolean)).toHaveLength(2);
@@ -239,12 +239,11 @@ describe("deleting the records of somebody who left", () => {
     await expect(seeFormer()).resolves.toMatchObject({ records: [{}, {}] });
   });
 
-  it("asks the law's card again, for all the company never said", async () => {
-    const { db: client } = world;
-    const say = (data: object) => client.update(tables.teamsCompanies).set(data);
+  it("keeps each as long as any part of its law may ask there, whatever the company picked", async () => {
     const doneOn = addDays(TODAY, -400);
-    await say({ city: null, region: "IL", work: [] });
+    await world.db.update(tables.teamsCompanies).set({ region: "IL", work: [] });
 
+    // Chicago wants 5 years and the state says nothing. An insurer's clinic wants 6, and whoever keeps its records none.
     const chicago = await prove("former", { cardId: "us-harassment-illinois", doneOn });
     const clinic = await prove("former", { cardId: "us-health-privacy", doneOn });
     await prove("former", { cardId: "us-harassment-illinois", doneOn: addDays(TODAY, -2196) });
@@ -253,30 +252,26 @@ describe("deleting the records of somebody who left", () => {
 
     await expect(listIds("former")).resolves.toStrictEqual(new Set([chicago, clinic]));
 
-    // Neither another city nor forklifts say that nobody works in Chicago, or in health care.
-    await say({ city: "Springfield", work: ["forklifts"] });
+    // It moved, and those are still records of Illinois' law.
+    await world.db.update(tables.teamsCompanies).set({ region: "NY", work: ["forklifts"] });
     await erase("former");
 
     await expect(listIds("former")).resolves.toStrictEqual(new Set([chicago, clinic]));
+  });
 
-    await say({ lawFacts: { cities: { Chicago: "none" }, not: ["healthCare"] } });
+  it("keeps one whose law counts from a day nobody told us, and says which", async () => {
+    await world.db.update(tables.teamsCompanies).set({ region: "TX" });
 
-    const at = (place: string | null) =>
-      client
-        .update(tables.teamsPeople)
-        .set({ place })
-        .where(eq(tables.teamsPeople.id, personId("former")));
+    const signed = await prove("former", {
+      cardId: "us-health-privacy-texas",
+      doneOn: addDays(TODAY, -4000),
+    });
 
-    // The store they worked in says otherwise.
-    await at("Store 4, Chicago");
-    await erase("former");
+    await expect(seeFormer()).resolves.toMatchObject({
+      records: [{ id: signed, stays: { until: null, waitsFor: "event" } }],
+    });
 
-    await expect(listIds("former")).resolves.toStrictEqual(new Set([chicago]));
-
-    await at(null);
-    await erase("former");
-
-    await expect(listIds("former")).resolves.toStrictEqual(new Set());
+    await expect(erase("former")).resolves.toMatchObject({ data: { deleted: 0, kept: 1 } });
   });
 
   it("counts from the day somebody left, where a law does", async () => {
@@ -289,7 +284,7 @@ describe("deleting the records of somebody who left", () => {
     await leave(addDays(TODAY, -60));
 
     await expect(seeFormer()).resolves.toMatchObject({
-      records: [{ askedUntil: addDays(TODAY, 30), id: old }],
+      records: [{ id: old, stays: { until: addDays(TODAY, 30), waitsFor: null } }],
     });
 
     await expect(erase("former")).resolves.toMatchObject({ data: { deleted: 0, kept: 1 } });

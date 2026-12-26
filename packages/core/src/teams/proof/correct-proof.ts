@@ -4,19 +4,20 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { createRandomCode } from "../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../certificates/certificate-contract";
+import { findRoundEnd, getClock } from "../../requirements/clocks";
 import { findLawCard } from "../../requirements/requirements";
-import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
+import { type Reads } from "../access/open-door";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { findEveryRow } from "../people/_utils/every-row";
 import { getCompanyDay } from "../required/_utils/today";
-import { readPlacedCompany, toRequirementFacts } from "../required/law-facts";
+import { type PlacedCompany, findLaw, toPersonReader, toPlace } from "../required/law-reader";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
+import { getKeptFor } from "../work/_utils/kept-for";
 import { lockPeople, lockProof } from "../work/_utils/lock-people";
 import { findLastDay, readOpenWorks } from "../work/_utils/open-works";
-import { getKeepUntil } from "../work/_utils/write-proof";
 import { giveMissing } from "../work/give-missing";
 
 const MAX_TEXT = 200;
@@ -67,26 +68,52 @@ async function readDay(
     : { doneOn: day, taughtOn: proof.taughtOn };
 }
 
-/** One we worked out is as many months from the right day as it was from the wrong one. */
-function moveEnd({ doneOn, proof }: { doneOn: Date; proof: TeamsProof }): Date | null {
-  const { isEndGiven, validUntil } = proof;
+/** The law's own year, where the one it was good for ends on a day of everybody's. */
+async function readRound(
+  db: Reads<"teamsTrainings">,
+  { company, proof }: { company: PlacedCompany; proof: TeamsProof },
+): Promise<{ everyMonths: number | null; season: string | null } | null> {
+  const training =
+    proof.cardId && proof.trainingId
+      ? await db.query.teamsTrainings.findFirst({ where: { id: proof.trainingId } })
+      : null;
 
-  return validUntil && !isEndGiven
-    ? addMonths(doneOn, monthsBetween(proof.doneOn, validUntil))
-    : validUntil;
+  const law = findLaw(company, training);
+  return law && getClock(law.card, toPersonReader(law, { lawGroup: proof.lawGroup, leads: false }));
+}
+
+/** One we worked out is as many months from the right day as it was from the wrong one, or ends with the law's year. */
+function moveEnd({
+  doneOn,
+  proof: { doneOn: before, isEndGiven, validUntil },
+  round,
+}: {
+  doneOn: Date;
+  proof: TeamsProof;
+  round: Awaited<ReturnType<typeof readRound>>;
+}): Date | null {
+  if (!validUntil || isEndGiven) {
+    return validUntil;
+  }
+
+  return round?.season && round.everyMonths
+    ? findRoundEnd(doneOn, { months: round.everyMonths, season: round.season })
+    : addMonths(doneOn, monthsBetween(before, validUntil));
 }
 
 /** A record is never kept for less than it was. */
-async function moveDates(db: PeopleDb, { doneOn, proof }: { doneOn: Date; proof: TeamsProof }) {
-  const validUntil = moveEnd({ doneOn, proof });
+async function moveDates(
+  db: Reads<"teamsTrainings">,
+  { company, doneOn, proof }: { company: PlacedCompany; doneOn: Date; proof: TeamsProof },
+) {
+  const validUntil = moveEnd({ doneOn, proof, round: await readRound(db, { company, proof }) });
 
   if (validUntil && validUntil < doneOn) {
     return refuse("afterItsEnd");
   }
 
   const card = proof.cardId ? findLawCard(proof.cardId) : null;
-  const facts = toRequirementFacts(await readPlacedCompany(db));
-  const kept = getKeepUntil({ card, doneOn, facts, until: validUntil });
+  const { until: kept } = getKeptFor({ card, doneOn, place: toPlace(company), validUntil });
 
   const keepUntil = proof.keepUntil && (!kept || kept < proof.keepUntil) ? proof.keepUntil : kept;
   // A class starts and ends the day it was. What they did here started on a day nobody typed.
@@ -144,7 +171,7 @@ export const correctProof = defineTeamsChange({
     const day = await readDay(tx, { changes, now, proof, today });
 
     const dates = day && {
-      ...(await moveDates(db, { doneOn: day.doneOn, proof })),
+      ...(await moveDates(db, { company, doneOn: day.doneOn, proof })),
       taughtOn: day.taughtOn,
     };
 

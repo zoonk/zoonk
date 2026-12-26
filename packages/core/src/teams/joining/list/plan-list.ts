@@ -230,18 +230,27 @@ function toNewTeamId(team: string): string {
 export function planList({
   answers = {},
   isFile = true,
+  isWhole = true,
   known,
   listed,
   out = [],
+  seenIds = [],
   teams: hadTeams = [],
+  unused = [],
 }: {
   answers?: Answers;
   isFile?: boolean;
+  /** Only one we read all of can say that somebody isn't on it. */
+  isWhole?: boolean;
   known: readonly KnownPerson[];
   listed: readonly ListedPerson[];
   /** Lines and new teams somebody took out, as `keyOfLine` and the team's `id` say them. */
   out?: readonly string[];
+  /** Whoever is written on it, and not as one of its people. */
+  seenIds?: readonly string[];
   teams?: readonly string[];
+  /** The sheets nobody was read from, and the names that stand elsewhere. */
+  unused?: readonly string[];
 }): ListPlan {
   const isOut = new Set(out);
   const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });
@@ -287,8 +296,9 @@ export function planList({
     .map(({ person }) => withoutIdsOf(person, known));
 
   const before = known.filter(({ fromList }) => fromList);
-  const missing = before.filter(({ id }) => !found.has(id));
-  const isOfEverybody = isFile || missing.length * 2 < before.length;
+  const seen = new Set(seenIds);
+  const missing = before.filter(({ id }) => !found.has(id) && !seen.has(id));
+  const isOfEverybody = isWhole && (isFile || missing.length * 2 < before.length);
 
   const slips = new Map(listed.flatMap(({ mistyped, row }) => (mistyped ? [[row, mistyped]] : [])));
 
@@ -323,7 +333,7 @@ export function planList({
     teamDoubts,
     unread: {
       hasColumns: listed.some(({ unread }) => unread === ""),
-      words: [...new Set(listed.flatMap(({ unread }) => unread || []))],
+      words: [...new Set([...listed.flatMap(({ unread }) => unread || []), ...unused])],
     },
   };
 }

@@ -7,10 +7,7 @@ import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { lessonRunFixture } from "../../lesson-player/_test-utils/lesson-run-fixture";
 import { stepOfKind } from "../../lesson-player/_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
-import {
-  getLibraryLessonOutline,
-  getPlayableLibraryLesson,
-} from "../../lesson-player/get-playable-library-lesson";
+import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { serbianLessonFixture } from "./_test-utils/serbian-lesson";
 import { setReadingScript } from "./set-reading-script";
 
@@ -77,20 +74,15 @@ describe("reading Serbian in Latin", () => {
     mockSession(user.id);
     await setReadingScript({ input: { readingScript: "Latn" }, language: "sr" });
 
-    const [outline, playable] = await Promise.all([
-      getLibraryLessonOutline({ lessonId: lesson.id }),
-      getPlayableLibraryLesson({ lessonId: lesson.id }),
-    ]);
-
-    const expected = { description: "Practice biti.", title: "Present tense of biti" };
-
-    expect(outline).toMatchObject(expected);
-    expect(playable).toMatchObject({ lesson: expected, status: "notGenerated" });
+    await expect(getPlayableLibraryLesson({ lessonId: lesson.id })).resolves.toMatchObject({
+      lesson: { description: "Practice biti.", title: "Present tense of biti" },
+      status: "notGenerated",
+    });
 
     mockSession(null);
 
-    await expect(getLibraryLessonOutline({ lessonId: lesson.id })).resolves.toMatchObject({
-      title: "Present tense of бити",
+    await expect(getPlayableLibraryLesson({ lessonId: lesson.id })).resolves.toMatchObject({
+      lesson: { title: "Present tense of бити" },
     });
   });
 

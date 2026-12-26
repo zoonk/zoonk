@@ -9,15 +9,15 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ComponentProps } from "react";
-import { ADDRESS, TODAY, TeamPage } from "./team-frame";
+import { ADDRESS, TODAY } from "./team-day";
+import { TeamPage } from "./team-frame";
+import { listSections, useEuropeanPlace } from "./team-local";
 import { FINCH_HOME, MAYA } from "./team-people";
 
 const DAY = "2027-01-15";
 
 const YEAR = 12;
 
-type ListProps = ComponentProps<typeof RequiredList>;
 type Place = Parameters<typeof getClock>[1]["place"];
 type Trained = { all: number; card: string; done: number };
 
@@ -39,7 +39,7 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       // Where the law leaves it to the company, this one asks for it every year.
       everyMonths: often === "companysChoice" ? YEAR : everyMonths,
       id: cardId,
-      isOrdered: card.basis === "law",
+      isLaw: card.basis === "law",
       isWaiting: false,
       monthsAtFirst,
       often: "says" as const,
@@ -49,35 +49,16 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
   };
 }
 
-function toReady(card: string): ListProps["laws"][number] {
-  return {
-    cardId: card,
-    everyMonths: null,
-    groupId: "",
-    isOrdered: false,
-    isUnsure: false,
-    missing: [],
-    monthsAtFirst: null,
-    often: "companysChoice",
-    startsOn: null,
-    taught: "here",
-    textId: null,
-    trainingId: null,
-  };
-}
-
 function RequiredPlace({
   company,
   laws,
   person,
   place,
-  ready,
 }: {
   company: { color: string; name: string };
   laws: readonly Trained[];
   person: string;
   place: Place;
-  ready: readonly string[];
 }) {
   const t = useExtracted("teamDemo");
   const locale = useAppLocale();
@@ -100,12 +81,15 @@ function RequiredPlace({
       <RequiredList
         company={ADDRESS}
         loose={[]}
-        laws={ready.map((card) => toReady(card))}
         next={{
           day: DAY,
           isLate: false,
           people: Math.max(...laws.map(({ all, done }) => all - done)),
         }}
+        sections={listSections(
+          place,
+          laws.map(({ card }) => card),
+        )}
         sent={0}
         today={TODAY}
         trainings={laws.map((law) => {
@@ -130,8 +114,7 @@ export function RequiredBrazil() {
         { all: 9, card: "br-forklifts", done: 9 },
       ]}
       person="Luiza Prado"
-      place={{ country: "BR" }}
-      ready={[]}
+      place={{ country: "BR", region: "PR" }}
     />
   );
 }
@@ -147,7 +130,6 @@ export function RequiredStates() {
       ]}
       person={MAYA.name}
       place={{ country: "US", region: "NY" }}
-      ready={["us-phishing-cards", "us-customer-data", "us-ai-at-work"]}
     />
   );
 }
@@ -162,8 +144,7 @@ export function RequiredEurope() {
         { all: 64, card: "eu-office-safety", done: 61 },
       ]}
       person="Greta Vogel"
-      place={{ country: "DE" }}
-      ready={["eu-phishing", "eu-corruption"]}
+      place={useEuropeanPlace()}
     />
   );
 }
@@ -181,7 +162,6 @@ export function RequiredKingdom() {
       ]}
       person="Isla Brennan"
       place={{ country: "GB", region: "ENG" }}
-      ready={[]}
     />
   );
 }

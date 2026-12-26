@@ -133,7 +133,7 @@ export function CoursesPage({ currency }: { currency: BillCurrency }) {
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "Courses a company can give, by kind of work.",
+                message: "Zoonk’s courses: two languages, and subjects we can write.",
               })}
               at={[150, 50, 380, 4]}
               cut={705}

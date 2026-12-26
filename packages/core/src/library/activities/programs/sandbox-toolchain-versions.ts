@@ -12,7 +12,7 @@ export const PINNED_SANDBOX_TOOLCHAINS = {
   dart: {
     format: "version",
     url: "https://storage.googleapis.com/dart-archive/channels/stable/release/latest/VERSION",
-    version: "3.14.4",
+    version: "3.14.5",
   },
   julia: githubRelease({ repository: "JuliaLang/julia", version: "1.13.5" }),
   kotlin: githubRelease({ repository: "JetBrains/kotlin", version: "2.5.0" }),

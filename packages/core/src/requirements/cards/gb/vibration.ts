@@ -44,7 +44,6 @@ export const gbVibration: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "exposed",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["vibration"] }],
       starts: [
         {
           from: regulation("8(3)"),
@@ -71,4 +70,5 @@ export const gbVibration: LawWithoutCourse = describeLaw({
       en: "Every company where it could hurt somebody, however short. Signs to look closer, says the safety agency: about 15 minutes a day with a hammer drill, or an hour with a grinder. Driving on rough ground can count too.",
     },
   },
+  work: ["machines"],
 });

@@ -9,7 +9,7 @@ import {
   NR_TRAINING_PROOF,
   NR_TRAINING_TEST,
 } from "./nr-training";
-import { NR_1, NR_4, NR_5 } from "./texts/work-rules";
+import { NR_1, NR_5 } from "./texts/work-rules";
 
 const source = (article: string) => ({ article, text: NR_5.id });
 const general = (article: string) => ({ article, text: NR_1.id });
@@ -154,7 +154,7 @@ export const brCipa: Requirement = {
     keeps: NR_TRAINING_PROOF.keeps,
   },
   subject: "safetyCommittee",
-  texts: [NR_5, NR_1, NR_4, ...NR_COST_TEXTS],
+  texts: [NR_5, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [
       source("5.4.1, 5.4.13, 5.7.1 e Quadro I"),
@@ -164,6 +164,34 @@ export const brCipa: Requirement = {
       source("5.7.4.3 e 5.7.4.4"),
       source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I"),
       source("5.4.2, 5.8.1, 5.8.2 e Anexo I, 1.1"),
+    ],
+    leavesOut: [
+      {
+        from: [source("5.4.13 e 5.4.13.1")],
+        quote:
+          "5.4.13.1 No caso de atendimento pelo SESMT, este deverá desempenhar as atribuições da CIPA",
+        words: {
+          en: "Where a safety team (SESMT) looks after the workplace, nobody is named: it does the representative’s job.",
+          pt: "Onde um SESMT atende o local, ninguém é nomeado: é ele que faz o papel do representante.",
+        },
+      },
+      {
+        from: [source("5.4.13.2, 5.7.4.5, 5.8.2 e 5.8.4 e Anexo I")],
+        quote:
+          "5.4.13.2 O microempreendedor individual - MEI está dispensado de nomear o representante da NR-05",
+        words: {
+          en: "An owner registered as MEI doesn’t name anybody.",
+          pt: "MEI não precisa nomear ninguém.",
+        },
+      },
+    ],
+    line: [
+      {
+        words: {
+          en: "A committee from 20, 51 or 81 people in a workplace, by its risk grade. One person below that",
+          pt: "Uma comissão a partir de 20, 51 ou 81 pessoas no local, pelo grau de risco. Abaixo disso, uma pessoa",
+        },
+      },
     ],
     words: {
       en: "A workplace has a CIPA from 20 employees at risk grade 3 or 4, 51 at grade 2 and 81 at grade 1. A smaller one names a representative, unless it’s an MEI or has a safety team (SESMT). Companies working at clients’, building sites and seasonal businesses have rules of their own.",

@@ -64,7 +64,6 @@ export const gbAiAtWork: Requirement = {
       holds: [silent(BUSINESS_AI)],
       id: "them",
       lasts: [silent(BUSINESS_AI)],
-      reaches: [],
       starts: [silent(BUSINESS_AI)],
       who: { en: "Whoever uses AI at work" },
     },

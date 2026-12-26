@@ -1,14 +1,13 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
-import { readToday } from "../people/_utils/read-today";
 import { dropUnbegun } from "./_utils/drop-unbegun";
 import { lockPeople } from "./_utils/lock-people";
 import { giveMissing } from "./give-missing";
 
 /**
  * Call it once a row has its account, which is when we learn they were there before. What they were given meanwhile
- * and have a good certificate for leaves their list, and `giveMissing` gives back what still comes around.
+ * and took before leaves their list, and `giveMissing` gives back what still comes around.
  */
 export async function countEarlier(
   tx: TransactionClient,
@@ -23,15 +22,10 @@ export async function countEarlier(
   }
 
   await lockPeople(tx, { organizationId, personIds: [personId] });
-  const { today } = await readToday(db, now);
 
   const taken = await db.query.teamsProofs.findMany({
     columns: { trainingId: true },
-    where: {
-      OR: [{ validUntil: { isNull: true } }, { validUntil: { gte: today } }],
-      correctedBy: false,
-      personId: { in: [...nowOf.keys()] },
-    },
+    where: { correctedBy: false, personId: { in: [...nowOf.keys()] } },
   });
 
   const trainingIds = [...new Set(taken.flatMap(({ trainingId }) => trainingId ?? []))];

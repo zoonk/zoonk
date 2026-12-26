@@ -47,7 +47,6 @@ export const gbEqualityNorthernIreland: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [NOT_READ],
-      reaches: [],
       starts: [NOT_READ],
       who: { en: "Everybody" },
     },

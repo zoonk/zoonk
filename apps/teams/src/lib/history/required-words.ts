@@ -4,21 +4,21 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
 import { readWords } from "../read-words";
-import { type Said, toNames, toText } from "./history-entry";
+import { type Said, toText } from "./history-entry";
 
 type Kind =
+  | "addLaw"
   | "addPastTraining"
   | "addSignedSheet"
   | "answerCertificate"
-  | "answerLawQuestion"
   | "changeLawCourse"
+  | "changeLawSchedule"
   | "correctProof"
   | "countLooseRecords"
   | "excusePerson"
   | "makeInspectorLink"
   | "recordTaught"
   | "saveLawPart"
-  | "setUpLaws"
   | "stopInspectorLink"
   | "tellLawChange"
   | "tickDuty"
@@ -28,6 +28,7 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
   const t = await getExtracted({ locale, namespace: "history" });
 
   return {
+    addLaw: ({ about }) => t("added {course}", { course: about ?? "" }),
     addPastTraining: ({ after }) =>
       t(
         "added {count, plural, one {# course people did} other {# courses people did}} before Zoonk",
@@ -38,9 +39,10 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
       after.counts === true
         ? t("said yes to a certificate {name} sent", { name: about ?? "" })
         : t("said no to a certificate {name} sent", { name: about ?? "" }),
-    answerLawQuestion: () => t("answered a question about what the law asks"),
     changeLawCourse: ({ about }) =>
       t("made {course} the company’s own, to change it", { course: about ?? "" }),
+    changeLawSchedule: ({ about }) =>
+      t("said which of the law’s dates are the company’s, in {course}", { course: about ?? "" }),
     correctProof: ({ about }) => t("corrected a record of {name}", { name: about ?? "" }),
     countLooseRecords: ({ about, after }) =>
       t(
@@ -67,11 +69,6 @@ export async function getRequiredWords(locale: SupportedLocale): Promise<Said<Ki
       }),
     saveLawPart: ({ about }) =>
       t("changed the company’s part of {course}", { course: about ?? "" }),
-    setUpLaws: ({ after }) =>
-      t(
-        "{count, plural, one {added # course the law asks for} other {added # courses the law asks for}}",
-        { count: toNames(after.cardIds).length },
-      ),
     stopInspectorLink: () => t("stopped an inspector’s link"),
     tellLawChange: ({ about }) => t("told people what’s new in {course}", { course: about ?? "" }),
     tickDuty: ({ about, after }) => {

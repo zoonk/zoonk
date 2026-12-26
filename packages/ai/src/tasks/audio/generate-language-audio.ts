@@ -3,6 +3,7 @@ import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type TaskProvenance } from "../../provenance/task-provenance";
+import { type ClipVoicingPlan } from "./clip-voicing-plan";
 import { type ClipAddition, hearClipEnding } from "./hear-clip-ending";
 import { hearClipReading } from "./hear-clip-reading";
 import {
@@ -12,7 +13,7 @@ import {
   judgeClip,
   pickFallbackClip,
 } from "./judge-clip";
-import { type ClipVoicingPlan, planClipVoicing } from "./plan-clip-voicing";
+import { planClipVoicing } from "./plan-clip-voicing";
 import { type SpeechModelName } from "./speech-models";
 import {
   type LanguageAudioUsage,

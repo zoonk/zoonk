@@ -34,7 +34,7 @@ export async function getRequiredMetadata(): Promise<Metadata> {
     description: t({
       description: "The page that lists the laws on training at work, in search results.",
       message:
-        "The training laws ask of companies in Brazil, the United States, Europe and the United Kingdom: who takes each, how often and what to keep, with a link to every law.",
+        "The training laws of Brazil, the United States, Europe and the United Kingdom: who each is for, how often and what to keep, with a link to every law.",
     }),
     href: "/required",
     title: t({
@@ -60,8 +60,8 @@ function useRowDetail(): (card: LawCard, course: Requirement | null) => string {
     if (card.basis === "maybe") {
       return t({
         description:
-          "Beside a training in a list of laws, when some places order it and we don't know which.",
-        message: "Maybe",
+          "Beside a training in a list of laws, when some states order it and we haven't read each one's rule.",
+        message: "Not read yet",
       });
     }
 
@@ -187,16 +187,16 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
       <SplitHero
         clip
         lead={t({
-          description: "Under “What the law asks, in plain words.”, over a list of laws.",
+          description: "Under “Training laws, in plain words.”, over a list of laws.",
           message:
-            "Zoonk says who takes each training, how often and what to keep. Every page links to the law, so you can check.",
+            "See who each one is for, how often and what to keep, and pick yours. Every page links to the law, so you can check.",
         })}
         scene={
           <Scene height={760} phone={470}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",
-                message: "What the law asks a company, and what most companies add.",
+                message: "The training laws of a place, with a button to add each.",
               })}
               at={[150, 50, 380, 4]}
               eager
@@ -208,7 +208,7 @@ export function RequiredPage({ currency }: { currency: BillCurrency }) {
         title={t.rich({
           description:
             "On the teams' site, over a list of the trainings laws ask for. <em> marks the part on its own line.",
-          message: "What the law asks, <em>in plain words.</em>",
+          message: "Training laws, <em>in plain words.</em>",
           values: { em },
         })}
         tone="mint"

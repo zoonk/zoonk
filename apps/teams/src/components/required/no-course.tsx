@@ -1,13 +1,8 @@
-import { readWords } from "@/lib/read-words";
-import { getRequiredPath } from "@/lib/required-paths";
-import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { type readLawList } from "@zoonk/core/teams/required/law-list";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { type seeLaw } from "@zoonk/core/teams/required/see-law";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
-export type WayTaught = z.output<typeof readLawList.output>["laws"][number]["taught"];
+export type WayTaught = z.output<typeof seeLaw.output>["taught"];
 
 export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => string {
   const t = useExtracted();
@@ -38,24 +33,6 @@ export function useNoCourseLabel(): (taught: Exclude<WayTaught, "here">) => stri
           message: "Given another way",
         });
   };
-}
-
-/** Only some cities ask for more than our course has, and this company didn't say which is its own. */
-export function AddCity({ company }: { company: string }) {
-  const t = useExtracted();
-
-  return (
-    <LearnLink
-      className="hit-area relative self-start text-sm font-medium underline underline-offset-4"
-      href={getRequiredPath(company, "/check")}
-    >
-      {t({
-        description:
-          "Link under a training that takes more hours in some cities, for a company that didn't say its city.",
-        message: "Only some cities ask for that many hours. Add yours",
-      })}
-    </LearnLink>
-  );
 }
 
 export function NoCourseNote({ taught }: { taught: WayTaught }) {
@@ -93,14 +70,5 @@ export function NoCourseNote({ taught }: { taught: WayTaught }) {
           "We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates.",
       })}
     </p>
-  ) : null;
-}
-
-/** What we couldn't open or settle, in the card's own words. */
-export function OpenQuestionNote({ card }: { card: LawCard }) {
-  const locale = useAppLocale();
-
-  return card.basis === "maybe" ? (
-    <p className="max-w-prose">{readWords(card.who.words, locale)}</p>
   ) : null;
 }

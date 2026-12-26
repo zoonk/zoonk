@@ -86,8 +86,6 @@ export const teamsCompanies = pgTable(
     helpOn: boolean("help_on").default(true).notNull(),
     /** The main one first. Its courses are written in that one. */
     languages: text().array().notNull().default([]),
-    /** What else decides if a law reaches it: core's `RequirementFacts`. */
-    lawFacts: jsonb("law_facts").default({}).notNull(),
     noticeLine: text("notice_line"),
     /** The organization's id, of kind `teams`. A trigger refuses any other, and the row goes with it. */
     organizationId: uuid("organization_id").primaryKey(),
@@ -96,8 +94,6 @@ export const teamsCompanies = pgTable(
       .notNull(),
     /** The code after the country's in ISO 3166-2, for a state's own law. */
     region: varchar({ length: 3 }),
-    /** As the company said, whoever is on the list. Some laws start at a size. */
-    size: integer(),
     timeZone: text("time_zone").notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -133,6 +129,8 @@ export const teamsPeople = pgTable(
      */
     awayFrom: date("away_from", { mode: "date" }),
     awayUntil: date("away_until", { mode: "date" }),
+    /** When two entries of theirs became this one. Undoing a list from before leaves them as they are. */
+    becameOneAt: timestamp("became_one_at", { precision: 3 }),
     buddyId: uuid("buddy_id"),
     buddyUntil: date("buddy_until", { mode: "date" }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
@@ -178,6 +176,8 @@ export const teamsPeople = pgTable(
      * out.
      */
     userId: uuid("user_id"),
+    /** The entries that became this one. Plain ids: most are gone. */
+    wasAlso: uuid("was_also").array().notNull().default([]),
   },
   // Somebody comes by a link, and somebody made it, so TypeScript has to be told where that ends.
   (t): PgTableExtraConfigValue[] => [
@@ -462,6 +462,10 @@ export const teamsTrainings = pgTable(
     /** Anybody at the company may take it alone, and the company isn't told. */
     isOpen: boolean("is_open").default(false).notNull(),
     keeperId: uuid("keeper_id"),
+    /** Where its law was picked for, such as "US-CA", when the company is somewhere else. */
+    lawPlace: varchar("law_place", { length: 6 }),
+    /** Which of its law's schedules the company says is its own. Null: it doesn't know yet, or there's only one. */
+    lawSchedule: text("law_schedule"),
     /** In percent. Null: it has no check. */
     mark: smallint(),
     organizationId: uuid("organization_id").notNull(),
@@ -690,15 +694,19 @@ export const teamsAssignments = pgTable(
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** The day somebody last changed that, so the days count from it. Null: from the day it was given. */
     datedOn: date("dated_on", { mode: "date" }),
+    /** So many days or months after each person's first day there, or one day for all (`dueOn`). None: no date. */
     dueInDays: integer("due_in_days"),
-    /** One day for all, or so many days after each person's first day there. Neither: no date. */
+    dueInMonths: smallint("due_in_months"),
     dueOn: date("due_on", { mode: "date" }),
+    /** Of a law's course, as often as the law asks today where the company is, but where it set its own. */
     everyMonths: smallint("every_months"),
     forEveryone: boolean("for_everyone").default(false).notNull(),
     givenById: uuid("given_by_id"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    /** The company set `everyMonths` by itself, so no change of its law's dates moves it. */
+    isRoundPicked: boolean("is_round_picked").default(false).notNull(),
     kind: teamsGivenKind().notNull(),
     language: varchar({ length: 10 }),
     /** Which of the people its law names they are, by the group's id on the law's card. */
@@ -763,7 +771,10 @@ export const teamsAssignments = pgTable(
     index("teams_assignments_organization_id_path_id_idx").on(t.organizationId, t.pathId),
     index("teams_assignments_organization_id_situation_id_idx").on(t.organizationId, t.situationId),
     index("teams_assignments_organization_id_training_id_idx").on(t.organizationId, t.trainingId),
-    check("teams_assignments_dates_check", sql`(num_nonnulls(due_on, due_in_days) <= 1)`),
+    check(
+      "teams_assignments_dates_check",
+      sql`(num_nonnulls(due_on, due_in_days, due_in_months) <= 1)`,
+    ),
     check(
       "teams_assignments_kind_check",
       sql`
@@ -867,6 +878,8 @@ export const teamsWorks = pgTable(
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    /** The company chose this day or took it away, so no change of a law's dates moves it. */
+    isDayPicked: boolean("is_day_picked").default(false).notNull(),
     /** The assignment's kind, here so that only one course or practice is open for each person whoever gave it. */
     kind: teamsGivenKind().notNull(),
     language: varchar({ length: 10 }),

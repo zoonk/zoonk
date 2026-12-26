@@ -4,13 +4,14 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { systemDb } from "../access/system-db";
+import { refuse } from "../access/teams-answer";
 import { findToUndo } from "../joining/_utils/dropped-list";
 import { findEveryRow } from "../people/_utils/every-row";
 import { dropUnbegun } from "../work/_utils/drop-unbegun";
 import { lockPeople } from "../work/_utils/lock-people";
 import { giveMissing } from "../work/give-missing";
+import { findListUndo } from "./_utils/kept-records";
 
-/** Only in its first 30 days. After that what it proved is kept like any other. */
 export const undoPastTraining = defineTeamsChange({
   input: z.strictObject({ listId: uuidSchema() }),
   // copied-on-purpose: each says for itself who may ask, what it takes and what it answers.
@@ -20,6 +21,10 @@ export const undoPastTraining = defineTeamsChange({
   reach: "people",
   run: async ({ actor, db, now, tx }, { listId }) => {
     const list = await findToUndo(db, { kind: "proofs", listId, now });
+
+    if ((await findListUndo(db, { list, now })) === "lawAsks") {
+      return refuse("lawAsks");
+    }
 
     const { organizationId } = actor;
     const system = systemDb(tx, organizationId);

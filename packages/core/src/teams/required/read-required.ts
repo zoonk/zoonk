@@ -1,10 +1,8 @@
+import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type RequirementFacts } from "../../requirements/applies-to";
-import { type LawCard, NEEDS } from "../../requirements/requirement-contract";
-import { findLawCard } from "../../requirements/requirements";
-import { listRules } from "../../requirements/rules";
+import { NEEDS } from "../../requirements/requirement-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
@@ -12,18 +10,17 @@ import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
 import { listLooseFor, looseSchema } from "../proof/loose-records";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
-import { isAsked } from "./_utils/is-asked";
 import { toLawPointKey } from "./_utils/law-lessons";
-import { listAsks } from "./_utils/list-asks";
+import { readLaw } from "./_utils/read-law";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { rulesSchema } from "./_utils/rules-schema";
 import { takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
-import { getWayHere, isCityMissing, wayHereSchema } from "./_utils/way-taught";
+import { wayHereSchema } from "./_utils/way-taught";
 import { WHATS_LEFT } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
-import { readPlacedCompany, toRequirementFacts } from "./law-facts";
+import { type ReadLaw, findLaw, toPlace } from "./law-reader";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
 import { notForHereSchema, readNotForHere } from "./see-law";
 
@@ -40,22 +37,47 @@ const missingSchema = namedSchema.extend({
   workId: uuidSchema().nullable(),
 });
 
+const NO_LAW = {
+  askIds: [],
+  cardId: null,
+  changesOn: null,
+  languages: [],
+  lawGiving: null,
+  missingNeeds: [],
+  rules: null,
+  taught: "here" as const,
+  untaughtIds: [],
+};
+
 function readOfLaw(
-  card: LawCard | null,
+  law: ReadLaw | null,
   {
-    facts,
+    open,
     ours,
     today,
-  }: { facts: RequirementFacts; ours: ReadonlyMap<string, OurTraining>; today: Date },
+    training,
+  }: {
+    /** What the company's own copy no longer teaches. */
+    open: ReadonlySet<string | null>;
+    ours: ReadonlyMap<string, OurTraining>;
+    today: Date;
+    training: Parameters<typeof listMissingNeeds>[1];
+  },
 ) {
-  return card
-    ? {
-        askIds: listAsks(card, facts).map(({ id }) => id),
-        changesOn: listCardChanges(card, { facts, today })[0]?.since ?? null,
-        rules: listRules(card, facts),
-        taught: getWayHere(card, { facts, ours }),
-      }
-    : { askIds: [], changesOn: null, rules: null, taught: "here" as const };
+  if (!law) {
+    return NO_LAW;
+  }
+
+  const { card, reader } = law;
+
+  return {
+    ...readLaw(card, { ours, reader }),
+    changesOn: listCardChanges(law, today)[0]?.since ?? null,
+    languages: [...(ours.get(card.id)?.languages ?? [])],
+    lawGiving: getLawGiving(card, reader),
+    missingNeeds: listMissingNeeds(card, training),
+    untaughtIds: card.asks.filter(({ id }) => open.has(toLawPointKey(id))).map(({ id }) => id),
+  };
 }
 
 export const readRequired = defineTeamsRead({
@@ -74,13 +96,12 @@ export const readRequired = defineTeamsRead({
     duties: z.array(dutySchema),
     everyMonths: z.int().nullable(),
     id: uuidSchema(),
-    isAsked: z.boolean(),
-    isCityMissing: z.boolean(),
     isGiven: z.boolean(),
     isOwnCourse: z.boolean(),
     isReady: z.boolean(),
     languages: z.array(z.string()),
     lawGiving: lawGivingSchema,
+    lawSchedule: z.string().nullable(),
     loose: z.array(looseSchema),
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
@@ -105,7 +126,7 @@ export const readRequired = defineTeamsRead({
   reach: "people",
   run: async ({ actor, db, now }, { trainingId }) => {
     const [company, training, ours] = await Promise.all([
-      readPlacedCompany(db),
+      db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findFirst({
         where: { id: trainingId, state: { ne: "retired" } },
         with: {
@@ -122,8 +143,7 @@ export const readRequired = defineTeamsRead({
       return notThere();
     }
 
-    const card = training.cardId ? findLawCard(training.cardId) : null;
-    const facts = toRequirementFacts(company);
+    const law = findLaw(company, training);
     const today = getCompanyDay(company, now);
     const part = readCompanyPart(training);
     const runs = holdsNeed(actor, "runs");
@@ -137,9 +157,11 @@ export const readRequired = defineTeamsRead({
         organizationId: actor.organizationId,
         trainings: { id: trainingId },
       }),
-      card && runs ? readNotForHere(db, { card, facts, ours }) : null,
+      law && runs && !training.lawPlace
+        ? readNotForHere(db, { card: law.card, place: toPlace(company) })
+        : null,
       db.countThere(),
-      card && runs ? listLooseFor(db, { card, title: training.title }) : [],
+      law && runs ? listLooseFor(db, { card: law.card, title: training.title }) : [],
     ]);
 
     const { all, done, missing } = coverage(trainingId);
@@ -149,23 +171,17 @@ export const readRequired = defineTeamsRead({
     const open = new Set(points.map(({ key }) => key));
 
     return {
-      ...readOfLaw(card, { facts, ours, today }),
+      ...readOfLaw(law, { open, ours, today, training }),
       all,
       canPickOther: there > 1,
-      cardId: training.cardId,
       done,
-      duties: runs
-        ? listDuties({ card, coverage: { all, done }, facts, names: named, part, today })
-        : [],
+      duties: runs ? listDuties({ coverage: { all, done }, law, names: named, part, today }) : [],
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
       id: trainingId,
-      isAsked: isAsked(company, training),
-      isCityMissing: card !== null && runs && isCityMissing(card, facts),
       isGiven: assignments.length > 0,
       isOwnCourse: editions.length > 0,
       isReady: training.state === "ready",
-      languages: [...((card && ours.get(card.id)?.languages) ?? [])],
-      lawGiving: getLawGiving(training.cardId, facts),
+      lawSchedule: training.lawSchedule,
       loose,
       missing: missing.map(({ dueOn, excused, ...person }) => ({
         ...person,
@@ -173,7 +189,6 @@ export const readRequired = defineTeamsRead({
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
         left: (person.workId && left.get(person.workId)) || null,
       })),
-      missingNeeds: card ? listMissingNeeds(card, training) : [],
       notForHere,
       part: {
         ...part,
@@ -183,12 +198,9 @@ export const readRequired = defineTeamsRead({
       },
       selfId: runs ? null : actor.personId,
       takesClass:
-        training.state === "ready" && takesClass({ law: card && { card, facts, ours }, training }),
+        training.state === "ready" && takesClass({ law: law && { ...law, ours }, training }),
       title: training.title,
       today,
-      untaughtIds: card
-        ? card.asks.filter(({ id }) => open.has(toLawPointKey(id))).map(({ id }) => id)
-        : [],
     };
   },
   tool: false,

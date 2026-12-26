@@ -1,5 +1,6 @@
 import { type Requirement } from "../../requirement-contract";
 import { harassmentGroups } from "./harassment-connecticut-delaware-maine-groups";
+import { HARASSMENT_IN_PLACE } from "./harassment-connecticut-delaware-maine-places";
 import { COMPLAINTS_POLICY, HOW_TO_COMPLAIN, WHERE_THEY_WORK } from "./harassment-needs";
 import {
   CT_COMPLAINTS,
@@ -63,9 +64,10 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     },
     {
       by: "lesson",
-      for: { count: { min: 50, of: "company" }, groups: ["managers"], places: [CONNECTICUT] },
-      from: [CONNECTICUT_CONTENT],
+      for: { groups: ["managers"], places: [CONNECTICUT] },
+      from: [CONNECTICUT_CONTENT, connecticutRules("46a-54-204(b)")],
       id: "prevention",
+      when: { en: "From 50 people", es: "Desde 50 personas" },
       words: {
         en: "How to prevent it, and what can happen to whoever does it, in court too",
         es: "Cómo prevenirlo, y lo que le puede pasar a quien lo hace, también ante la justicia",
@@ -129,6 +131,7 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   cost: [{ kind: "notRead" }],
   groups: harassmentGroups,
   id: "us-harassment-connecticut-delaware-maine",
+  inPlace: HARASSMENT_IN_PLACE,
   languages: ["es"],
   lessons: [
     {
@@ -173,17 +176,24 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   offeredIn: [],
   online: [
     {
+      for: { places: [CONNECTICUT] },
       from: [
         connecticut("Does the training have to be live?"),
         connecticut("What constitutes an “interactive” training?"),
-        delaware("(g)(1)"),
       ],
       kind: "says",
       words: {
-        en: "Yes. Connecticut and Delaware want people to take part, and Connecticut wants their questions answered.",
-        es: "Sí. Connecticut y Delaware piden que la gente participe, y Connecticut pide que se respondan sus preguntas.",
+        en: "Yes, as long as people take part and get their questions answered.",
+        es: "Sí, si la gente participa y se responden sus preguntas.",
       },
     },
+    {
+      for: { places: [DELAWARE] },
+      from: [delaware("(g)(1)")],
+      kind: "says",
+      words: { en: "Yes, as long as people take part.", es: "Sí, si la gente participa." },
+    },
+    { kind: "notRead" },
   ],
   places: [CONNECTICUT, DELAWARE, MAINE],
   proof: {
@@ -193,13 +203,23 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
     ],
     keeps: [
       {
+        fields: [],
+        for: { places: [CONNECTICUT] },
+        from: [{ article: "46a-54-207", text: CT_REGULATIONS.id }],
+        kind: "says",
+        words: {
+          en: "The state suggests keeping records of every training.",
+          es: "El estado sugiere guardar registros de cada capacitación.",
+        },
+      },
+      {
         fields: ["personName"],
         for: { places: [MAINE] },
         from: [maine("(4)")],
         kind: "says",
         words: {
-          en: "Maine asks for a record of the training and of who took it. Connecticut suggests keeping what was taught, who taught it, who took it and when, for at least a year.",
-          es: "Maine pide un registro de la capacitación y de quién participó. Connecticut sugiere guardar lo que se enseñó, quién enseñó, quién participó y cuándo, por al menos un año.",
+          en: "A record of the training and of who took it.",
+          es: "Un registro de la capacitación y de quién participó.",
         },
       },
       { kind: "notRead" },
@@ -219,9 +239,38 @@ export const usHarassmentConnecticutDelawareMaine: Requirement = {
   ],
   who: {
     from: [WHO_IN_CONNECTICUT, delaware("(g) and (g)(6)"), maine("(3)")],
+    leavesOut: [
+      {
+        for: { places: [DELAWARE] },
+        from: [{ article: "(g) and (g)(6)", text: DE_711A.id }],
+        words: {
+          en: "In Delaware, contractors, applicants and whoever has been there under 6 months",
+          es: "En Delaware, contratistas, postulantes y quien lleva menos de 6 meses",
+        },
+      },
+    ],
+    line: [
+      {
+        for: { places: [CONNECTICUT] },
+        words: {
+          en: "From 3 people. In smaller companies, only whoever leads people",
+          es: "Desde 3 personas. En empresas más pequeñas, solo quien dirige a otros",
+        },
+      },
+      {
+        for: { places: [DELAWARE] },
+        words: { en: "From 50 people in the state", es: "Desde 50 personas en el estado" },
+      },
+      {
+        words: {
+          en: "From 15 people in one workplace",
+          es: "Desde 15 personas en un lugar de trabajo",
+        },
+      },
+    ],
     words: {
-      en: "In Connecticut, everybody from 3 employees, and only the managers in smaller companies. In Delaware, companies with 50 or more people in the state, except for whoever has been there under 6 months. In Maine, new hires in a workplace of 15 or more.",
-      es: "En Connecticut, todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas. En Delaware, empresas con 50 personas o más en el estado, salvo quien lleva menos de 6 meses. En Maine, quien entra a un lugar de trabajo de 15 personas o más.",
+      en: "In Connecticut, everybody from 3 employees, and only the managers in smaller companies. In Delaware, companies with 50 or more people in the state. In Maine, new hires in a workplace of 15 or more.",
+      es: "En Connecticut, todos a partir de 3 personas empleadas, y solo quien supervisa en empresas más pequeñas. En Delaware, empresas con 50 personas o más en el estado. En Maine, quien entra a un lugar de trabajo de 15 personas o más.",
     },
   },
 };

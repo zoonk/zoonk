@@ -10,6 +10,8 @@ export const PORTUGAL_SAFETY: OfficialText = {
       "a informação a que se refere o número anterior deve ser sempre disponibilizada ao trabalhador nos seguintes casos: … Admissão na empresa … Mudança de posto de trabalho ou de funções … Introdução de novos equipamentos de trabalho ou alteração dos existentes … Adoção de uma nova tecnologia",
     "artigo 20.º, n.º 1":
       "O trabalhador deve receber uma formação adequada no domínio da segurança e saúde no trabalho, tendo em atenção o posto de trabalho e o exercício de atividades de risco elevado.",
+    "artigo 20.º, n.º 2":
+      "Aos trabalhadores designados para se ocuparem de todas ou algumas das atividades de segurança e de saúde no trabalho deve ser assegurada, pelo empregador, a formação permanente para o exercício das respetivas funções.",
     "artigo 20.º, n.º 3":
       "o empregador deve formar, em número suficiente, tendo em conta a dimensão da empresa e os riscos existentes, os trabalhadores responsáveis pela aplicação das medidas de primeiros socorros, de combate a incêndios e de evacuação de trabalhadores, bem como facultar-lhes material adequado.",
     "artigo 20.º, n.º 4":

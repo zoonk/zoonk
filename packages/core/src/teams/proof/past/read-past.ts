@@ -192,15 +192,29 @@ export function readPast(
   sheets: readonly Sheet[],
   { country, today }: { country: string; today: string },
 ): PastList | null {
-  const isOnly = sheets.length === 1;
-  const read = sheets.flatMap((sheet) => readSheet(sheet, { country, isOnly, today }) ?? []);
+  const isOnly = sheets.filter(({ isAside }) => !isAside).length <= 1;
+
+  const each = sheets.map((sheet) => ({
+    list: readSheet(sheet, { country, isOnly, today }),
+    sheet,
+  }));
+
+  const read = each.flatMap(({ list }) => list ?? []);
+
+  // A sheet with no training on it is told apart by its name, as a column is.
+  const unused = each.flatMap(({ list, sheet: { name } }) =>
+    name && !isOnly && !list?.lines.length ? [name] : [],
+  );
 
   return read.length > 0
     ? {
         lines: read.flatMap(({ lines }) => lines),
         unread: [
           ...new Map(
-            read.flatMap(({ unread }) => unread.map((label) => [normalizeHeader(label), label])),
+            [...read.flatMap(({ unread }) => unread), ...unused].map((label) => [
+              normalizeHeader(label),
+              label,
+            ]),
           ).values(),
         ],
       }

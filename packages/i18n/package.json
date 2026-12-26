@@ -27,8 +27,8 @@
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",
     "ai-sdk-provider-codex-cli": "2.4.0",
-    "fast-xml-builder": "1.3.2",
-    "fast-xml-parser": "5.12.1",
+    "fast-xml-builder": "1.3.4",
+    "fast-xml-parser": "5.12.2",
     "zod": "catalog:"
   },
   "devDependencies": {

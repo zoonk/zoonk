@@ -1,9 +1,8 @@
-import { type Filter, tables } from "@zoonk/db";
+import { type Filter } from "@zoonk/db";
 import "server-only";
-import { addMonths } from "@zoonk/utils/calendar-day";
 import { type PeopleDb } from "../../access/company-db";
-import { matching } from "../../access/matching";
 import { isAwayOn } from "../../people/_utils/is-away";
+import { findUntil, readRecords } from "./coverage-records";
 
 /**
  * `isAway`: they're out, from everything, until the day they're back or until somebody says so (null).
@@ -28,6 +27,12 @@ export type Coverage = {
   done: number;
   missing: MissingPerson[];
 };
+
+const WHO_IS_THERE = {
+  approvedAt: { isNotNull: true },
+  leftOn: { isNull: true },
+  stays: { toDay: { isNull: true } },
+} satisfies Filter<"teamsPeople">;
 
 const NOBODY: Coverage = { all: 0, coveredIds: [], done: 0, missing: [] };
 
@@ -55,53 +60,39 @@ export async function readCoverage(
 ): Promise<(trainingId: string) => Coverage> {
   const ids = [...trainingIds];
 
-  const where = { correctedBy: false, trainingId: { in: ids } } satisfies Filter<"teamsProofs">;
-
-  const [people, inGroups, given, works, dated, undated] = await Promise.all([
-    db.query.teamsPeople.findMany({
-      columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
-      where: {
-        approvedAt: { isNotNull: true },
-        leftOn: { isNull: true },
-        stays: { toDay: { isNull: true } },
-      },
-    }),
-    db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
-    db.query.teamsAssignments.findMany({
-      columns: { apart: true, forEveryone: true, lawGroup: true, trainingId: true },
-      where: {
-        kind: "training",
-        newsVersion: { isNull: true },
-        stoppedAt: { isNull: true },
-        trainingId: { in: [...ids] },
-      },
-      with: { targets: { columns: { groupId: true, personId: true } } },
-    }),
-    db.query.teamsWorks.findMany({
-      columns: {
-        dueOn: true,
-        excusedUntil: true,
-        excusedWhy: true,
-        id: true,
-        lawGroup: true,
-        personId: true,
-        startedOn: true,
-        trainingId: true,
-      },
-      where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
-      with: { assignment: { columns: { everyMonths: true } } },
-    }),
-    db.$groups(
-      tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], max: "validUntil" },
-      matching.teamsProofs({ ...where, validUntil: { isNotNull: true } }),
-    ),
-    db.$groups(
-      tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
-      matching.teamsProofs({ ...where, validUntil: { isNull: true } }),
-    ),
-  ]);
+  const [people, inGroups, given, works, { company, earliestOf, laws, records }] =
+    await Promise.all([
+      db.query.teamsPeople.findMany({
+        columns: { awayFrom: true, awayUntil: true, id: true, name: true, userId: true },
+        where: WHO_IS_THERE,
+      }),
+      db.query.teamsGroupPeople.findMany({ columns: { groupId: true, personId: true } }),
+      db.query.teamsAssignments.findMany({
+        columns: { apart: true, forEveryone: true, lawGroup: true, trainingId: true },
+        where: {
+          kind: "training",
+          newsVersion: { isNull: true },
+          stoppedAt: { isNull: true },
+          trainingId: { in: [...ids] },
+        },
+        with: { targets: { columns: { groupId: true, personId: true } } },
+      }),
+      db.query.teamsWorks.findMany({
+        columns: {
+          dueOn: true,
+          excusedUntil: true,
+          excusedWhy: true,
+          id: true,
+          lawGroup: true,
+          personId: true,
+          startedOn: true,
+          trainingId: true,
+        },
+        where: { doneOn: { isNull: true }, kind: "training", trainingId: { in: [...ids] } },
+        with: { assignment: { columns: { everyMonths: true, lawGroup: true } } },
+      }),
+      readRecords(db, ids),
+    ]);
 
   const nowOf = await db.findEarlier(people);
 
@@ -115,14 +106,14 @@ export async function readCoverage(
   const givingsOf = Map.groupBy(given, ({ trainingId }) => trainingId);
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
 
-  const datedOf = Map.groupBy(
-    dated.map((row) => isNow(row)),
+  const recordsOf = Map.groupBy(
+    records.map((row) => isNow(row)),
     ({ trainingId }) => trainingId,
   );
 
-  const undatedOf = Map.groupBy(
-    undated.map((row) => isNow(row)),
-    ({ trainingId }) => trainingId,
+  const theirEarliest = Map.groupBy(
+    earliestOf.map((row) => isNow(row)),
+    ({ personId }) => personId,
   );
 
   type Open = (typeof works)[number] | undefined;
@@ -172,17 +163,17 @@ export async function readCoverage(
         .map((work) => [work.personId, work]),
     );
 
-    const proofs = [
-      ...(datedOf.get(trainingId) ?? []).map(({ lawGroup, max: until, personId }) => ({
-        lawGroup,
-        personId,
-        until,
-      })),
-      ...(undatedOf.get(trainingId) ?? []).map(({ lawGroup, max: doneOn, personId }) => {
-        const every = openOf.get(personId)?.assignment.everyMonths;
-        return { lawGroup, personId, until: doneOn && every ? addMonths(doneOn, every) : null };
+    const proofs = (recordsOf.get(trainingId) ?? []).map((record) => ({
+      lawGroup: record.lawGroup,
+      personId: record.personId,
+      until: findUntil(record, {
+        company,
+        groups: listGivings(record.personId, trainingId).map(({ lawGroup }) => lawGroup),
+        law: laws.get(trainingId),
+        records: theirEarliest.get(record.personId) ?? [],
+        round: openOf.get(record.personId)?.assignment,
       }),
-    ];
+    }));
 
     const reached = [
       ...new Set([...open, ...proofs].flatMap(({ personId }) => personOf.get(personId) ?? [])),

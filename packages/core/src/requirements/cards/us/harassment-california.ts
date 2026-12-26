@@ -15,7 +15,6 @@ const shared = {
   from: [source("(a)(1)")],
   holds: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
   lasts: [{ from: [source("(a)(1)")], kind: "says", minutes: HOUR }],
-  reaches: [{ count: { min: 5, of: "countedInCalifornia" } }],
   starts: [{ kind: "silent", read: [CA_HARASSMENT.id] }],
 } satisfies Partial<LawGroup>;
 
@@ -163,9 +162,17 @@ export const usHarassmentCalifornia: LawWithoutCourse = describeLaw({
         text: CA_HARASSMENT_ANSWERS.id,
       },
     ],
+    line: [
+      {
+        words: {
+          en: "From 5 people, contractors, volunteers and interns too",
+          es: "Desde 5 personas, también contratistas, voluntarios y pasantes",
+        },
+      },
+    ],
     words: {
-      en: "Every company with 5 people or more. Contractors, volunteers and unpaid interns count, and don’t have to take it. Whoever took it elsewhere in the last 2 years only signs for your policy, and repeats 2 years after that day.",
-      es: "Toda empresa con 5 personas o más. Contratistas, voluntarios y practicantes sin sueldo cuentan, y no tienen que tomarla. Quien la tomó en otro lugar en los últimos 2 años solo firma que recibió tu política, y la repite 2 años después de aquel día.",
+      en: "Every company with 5 people or more. Contractors, volunteers and unpaid interns count, and don’t have to take it. Whoever took a valid one in the last 2 years only reads and signs for your policy in their first 6 months, and takes it again 2 years after that training.",
+      es: "Toda empresa con 5 personas o más. Contratistas, voluntarios y practicantes sin sueldo cuentan, y no tienen que tomarla. Quien tomó una válida en los últimos 2 años solo lee tu política y firma que la recibió en sus primeros 6 meses, y la repite 2 años después de aquella capacitación.",
     },
   },
 });

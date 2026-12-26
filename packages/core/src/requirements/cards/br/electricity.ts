@@ -4,10 +4,10 @@ import { silent } from "../unsaid";
 import {
   NR_COST,
   NR_COST_TEXTS,
-  NR_OTHERS_PROOF,
   NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_10, NR_10_NEXT, ORDINANCE_737 } from "./texts/risky-work";
@@ -38,8 +38,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
       id: "power-grid",
       who: TEACHER,
       words: {
-        en: "For whoever works on live high voltage, or on or near the power grid (SEP): a second course after the basic one, 40 hours more",
-        pt: "Para quem trabalha em alta tensão ligada, ou na rede de energia ou perto dela (SEP): depois do básico, o curso complementar, de mais 40 horas",
+        en: "For whoever works on live high voltage, or on or near the power grid (SEP): once they pass the basic course, 40 hours more",
+        pt: "Para quem trabalha em alta tensão ligada, ou na rede de energia ou perto dela (SEP): depois de aprovado no básico, mais 40 horas de curso complementar",
       },
     },
     {
@@ -135,7 +135,6 @@ export const brElectricity: LawWithoutCourse = describeLaw({
         { from: [source("Anexo III, 1")], kind: "says", minutes: COURSE_MINUTES, round: "first" },
         silent(NR_10),
       ],
-      reaches: [{ does: ["electricity"] }],
       starts: [
         {
           from: [source("10.8.8.2, a")],
@@ -157,8 +156,8 @@ export const brElectricity: LawWithoutCourse = describeLaw({
           from: [source("10.8.8.2, c")],
           kind: "says",
           words: {
-            en: "When the installation or the way of working changes in an important way",
-            pt: "Quando a instalação ou o jeito de trabalhar muda de forma importante",
+            en: "When the installation changes significantly, or methods, processes or the work’s organization are replaced",
+            pt: "Quando a instalação tem mudanças significativas, ou se trocam métodos, processos ou a organização do trabalho",
           },
         },
         ...NR_TRAINING_STARTS.slice(1, 2),
@@ -181,14 +180,24 @@ export const brElectricity: LawWithoutCourse = describeLaw({
     },
   ],
   places: [{ country: "BR" }],
-  proof: NR_OTHERS_PROOF,
+  proof: NR_TRAINING_PROOF,
   subject: "electricity",
   texts: [NR_10, NR_1, NR_10_NEXT, ORDINANCE_737, ...NR_COST_TEXTS],
   who: {
     from: [source("10.1.2 e 10.8.8"), source("10.14.6")],
+    leavesOut: [
+      {
+        from: [{ article: "10.14.6", text: NR_10.id }],
+        words: {
+          en: "Very low voltage: up to 50 volts, or 120 of direct current",
+          pt: "Extra-baixa tensão: até 50 volts, ou 120 em corrente contínua",
+        },
+      },
+    ],
     words: {
-      en: "Every company where somebody installs, repairs or runs electrical installations, or works close to them. Very low voltage is out: up to 50 volts, or 120 of direct current.",
-      pt: "Toda empresa em que alguém monta, conserta ou opera instalações elétricas, ou trabalha perto delas. A extra-baixa tensão fica de fora: até 50 volts, ou 120 em corrente contínua.",
+      en: "Every company where somebody installs, repairs or runs electrical installations, or works close to them.",
+      pt: "Toda empresa em que alguém monta, conserta ou opera instalações elétricas, ou trabalha perto delas.",
     },
   },
+  work: ["electricity"],
 });

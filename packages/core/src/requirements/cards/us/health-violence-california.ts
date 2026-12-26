@@ -26,10 +26,6 @@ const NEW_DANGER: LawWithoutCourse["groups"][number]["starts"] = [
   },
 ];
 
-const RUNS: LawWithoutCourse["groups"][number]["reaches"] = [
-  { does: ["healthCare", "shelterOrJail"], is: { hospitalOrHomeCare: true } },
-];
-
 export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
   asks: [
     {
@@ -86,7 +82,6 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
       id: "everybody",
       isEveryone: true,
       lasts: [NOT_READ],
-      reaches: RUNS,
       starts: NEW_DANGER,
       who: { en: "Everybody who works there", es: "Toda persona que trabaja allí" },
     },
@@ -99,7 +94,6 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "with-patients",
       lasts: [NOT_READ],
-      reaches: RUNS,
       starts: NEW_DANGER,
       who: {
         en: "Whoever is in contact with patients, and whoever leads them",
@@ -115,7 +109,6 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "responders",
       lasts: [NOT_READ],
-      reaches: RUNS,
       starts: NEW_DANGER,
       who: {
         en: "Whoever answers alarms or holds somebody back",
@@ -165,9 +158,18 @@ export const usHealthViolenceCalifornia: LawWithoutCourse = describeLaw({
   texts: [CA_HEALTH_VIOLENCE],
   who: {
     from: [source("(a)(1)")],
+    line: [
+      {
+        words: {
+          en: "Hospitals, nursing homes, home care and drug treatment. Not an ordinary clinic",
+          es: "Hospitales, residencias, atención en casa y tratamiento de adicciones. No una clínica común",
+        },
+      },
+    ],
     words: {
       en: "Hospitals, nursing homes and other places where patients stay overnight, care in people’s homes, driving patients, drug treatment, and care for people in jail, in California. An ordinary clinic isn’t one of them.",
       es: "Hospitales, hogares de ancianos y otros lugares donde los pacientes pasan la noche, cuidado a domicilio, traslado de pacientes, tratamiento de adicciones y atención a personas en la cárcel, en California. Una clínica común no lo es.",
     },
   },
+  work: ["healthCare", "shelterOrJail"],
 });

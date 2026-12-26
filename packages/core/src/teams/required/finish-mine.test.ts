@@ -28,7 +28,7 @@ async function makeChicago(minutes: number) {
   const world = await makeTeamsWorld();
   const { elena, leo, nina } = world.people;
 
-  await world.db.update(tables.teamsCompanies).set({ city: "Chicago", region: "IL", size: 40 });
+  await world.db.update(tables.teamsCompanies).set({ region: "IL" });
 
   const policyHash = await keepText(world.db, {
     kind: "policy",

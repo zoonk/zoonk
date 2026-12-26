@@ -17,7 +17,10 @@ const KEYS = ["doneOn", "personName", "taughtAt", "taughtBy", "taughtOn"] as con
 
 type Said = Record<(typeof KEYS)[number], string>;
 
-function toSaid({ doneOn, name, taught }: ProofRecord): Said {
+/** All of a record that somebody can correct, or that says what they can. */
+type Correctable = Pick<ProofRecord, "doneOn" | "id" | "name" | "source" | "taught">;
+
+function toSaid({ doneOn, name, taught }: Correctable): Said {
   return {
     doneOn,
     personName: name,
@@ -45,7 +48,7 @@ function CorrectSheet({
 }: {
   company: string;
   onClose: () => void;
-  record: ProofRecord;
+  record: Correctable;
   today: string;
 }) {
   const t = useExtracted();
@@ -178,7 +181,7 @@ export function CorrectRecord({
   today,
 }: {
   company: string;
-  record: ProofRecord;
+  record: Correctable;
   today: string;
 }) {
   const t = useExtracted();

@@ -1,4 +1,5 @@
 import { type AskedParts } from "@/components/required/use-ask-parts";
+import { type DueIn } from "@zoonk/core/requirements/clocks";
 import { type give } from "@zoonk/core/teams/giving/give";
 import { type listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { addDays, daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
@@ -31,6 +32,7 @@ export type GiveFrom = {
 export type When =
   | { day: string; kind: "day" }
   | { days: number; kind: "daysIn" }
+  | { kind: "monthsIn"; months: number }
   | { kind: "none" }
   | { day: string; kind: "week" };
 
@@ -79,9 +81,7 @@ export function toBy(when: When): Giving["by"] {
     return null;
   }
 
-  return when.kind === "daysIn"
-    ? { days: when.days, kind: "daysIn" }
-    : { day: when.day, kind: "day" };
+  return when.kind === "week" ? { day: when.day, kind: "day" } : when;
 }
 
 export function toGiving(
@@ -103,4 +103,17 @@ export function toGiving(
 export function hasTargets(draft: Draft, from: GiveFrom): boolean {
   const to = toTargets(draft, from);
   return to.kind === "everyone" || Boolean(to.groupIds?.length) || Boolean(to.personIds?.length);
+}
+
+/** Days or months from somebody's first one. Null for one day for all, and for none. */
+export function getDueIn(when: When | null): DueIn | null {
+  if (when?.kind === "daysIn") {
+    return { count: when.days, unit: "days" };
+  }
+
+  return when?.kind === "monthsIn" ? { count: when.months, unit: "months" } : null;
+}
+
+export function toDueWhen({ count, unit }: DueIn): When {
+  return unit === "days" ? { days: count, kind: "daysIn" } : { kind: "monthsIn", months: count };
 }

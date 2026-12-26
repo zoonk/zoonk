@@ -1,5 +1,5 @@
 /* oxlint-disable max-lines -- One law is one file, in every language it’s read in. */
-import { type LawWithoutCourse, type RequirementCondition } from "../../requirement-contract";
+import { type LawWithoutCourse } from "../../requirement-contract";
 import { GERMANY_FOOD_HYGIENE, GERMANY_FOOD_ILLNESS, GERMANY_FOOD_JOBS } from "../de/texts";
 import { FRANCE_FOOD } from "../fr/texts";
 import { describeLaw } from "../law-without-course";
@@ -9,14 +9,6 @@ import { POLAND_FOOD } from "./poland-texts";
 import { cite } from "./safety-claims";
 import { FOOD_REGULATION } from "./texts";
 import { UNION_LANGUAGES } from "./words";
-
-/** The jobs § 42 names. Whoever only sells sealed food isn’t in them. */
-const BRIEFED = {
-  ...GERMANY,
-  does: ["openFood", "restaurantOrBar"],
-} satisfies RequirementCondition;
-
-const HANDLES_FOOD: RequirementCondition[] = [{ does: ["food", "restaurantOrBar"] }, BRIEFED];
 
 const FRENCH_COURSE = cite(FRANCE_FOOD, "Formation obligatoire en hygiène alimentaire");
 
@@ -47,13 +39,13 @@ export const euFood: LawWithoutCourse = describeLaw({
       from: [cite(GERMANY_FOOD_HYGIENE, "§ 4 Abs. 1"), cite(GERMANY_FOOD_HYGIENE, "§ 4 Abs. 2")],
       id: "germany-perishable",
       words: {
-        de: "Eine Schulung für alle, die mit leicht Verderblichem umgehen, belegbar auf Nachfrage. Eine passende Ausbildung zählt",
-        en: "Training for whoever handles food that spoils fast, which you can prove when asked. A food trade qualification counts",
-        es: "Una formación para quien maneja alimentos que se estropean pronto, que puedas demostrar. Cuenta un título del sector",
-        fr: "Une formation pour qui manipule des denrées qui s’abîment vite, que vous pouvez prouver. Un diplôme du métier compte",
-        it: "Una formazione per chi tratta alimenti che si guastano presto, da dimostrare su richiesta. Vale un titolo del settore",
-        pl: "Szkolenie dla osób mających do czynienia z łatwo psującą się żywnością, które można wykazać. Liczy się wykształcenie w branży",
-        pt: "Formação para quem lida com alimentos que se estragam depressa, que possam provar. Conta um curso da área",
+        de: "Eine Schulung für alle, die mit leicht Verderblichem umgehen, belegbar auf Nachfrage. Wer nur Verpacktes verkauft, braucht sie nicht. Eine passende Ausbildung zählt",
+        en: "Training for whoever handles food that spoils fast, which you can prove when asked. Selling only sealed food doesn’t call for it, and a food trade qualification counts",
+        es: "Una formación para quien maneja alimentos que se estropean pronto, que puedas demostrar. Vender solo productos envasados no la exige, y cuenta un título del sector",
+        fr: "Une formation pour qui manipule des denrées qui s’abîment vite, que vous pouvez prouver. Vendre seulement de l’emballé ne l’exige pas, et un diplôme du métier compte",
+        it: "Una formazione per chi tratta alimenti che si guastano presto, da dimostrare su richiesta. Vendere solo prodotti confezionati non la richiede, e vale un titolo del settore",
+        pl: "Szkolenie dla osób mających do czynienia z łatwo psującą się żywnością, które można wykazać. Sprzedaż samych produktów pakowanych go nie wymaga, a wykształcenie w branży się liczy",
+        pt: "Formação para quem lida com alimentos que se estragam depressa, que possam provar. Vender só produtos embalados não a exige, e conta um curso da área",
       },
     },
     {
@@ -195,7 +187,7 @@ export const euFood: LawWithoutCourse = describeLaw({
   asksMore: NOT_READ,
   before: [
     {
-      for: { ...BRIEFED, groups: ["germany-briefed"] },
+      for: { ...GERMANY, groups: ["germany-briefed"] },
       from: [cite(GERMANY_FOOD_ILLNESS, "§ 43 Abs. 1")],
       kind: "says",
       words: {
@@ -219,7 +211,6 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "them",
       lasts: [silent(FOOD_REGULATION)],
-      reaches: HANDLES_FOOD,
       starts: [silent(FOOD_REGULATION)],
       who: {
         de: "Alle, die mit Lebensmitteln arbeiten",
@@ -260,7 +251,7 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "germany-briefed",
       lasts: [NOT_READ],
-      reaches: [BRIEFED],
+      places: GERMANY.places,
       starts: [NOT_READ],
       who: {
         de: "Alle in Küchen von Gaststätten und Kantinen, und wer Unverpacktes wie Fleisch, Milch, Fisch, Eis oder Salate oder das Geschirr dafür berührt. Die ganze Liste steht im Gesetz",
@@ -279,7 +270,6 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "plan",
       lasts: [silent(FOOD_REGULATION)],
-      reaches: HANDLES_FOOD,
       starts: [silent(FOOD_REGULATION)],
       who: {
         de: "Wer das Hygienekonzept (HACCP) aufstellt oder umsetzt",
@@ -317,7 +307,7 @@ export const euFood: LawWithoutCourse = describeLaw({
       holds: [silent(FRANCE_FOOD)],
       id: "france-one",
       lasts: [{ from: [FRENCH_COURSE], kind: "says", minutes: 840 }],
-      reaches: [{ ...FRANCE, does: ["restaurantOrBar"] }],
+      places: FRANCE.places,
       starts: [silent(FRANCE_FOOD)],
       who: {
         de: "Eine Person in jedem Restaurant, jeder Cafeteria und jedem Imbiss, auch im Wagen. Bäckereien, Metzgereien, Caterer und Hotels, die nur Frühstück anbieten, brauchen sie nicht",
@@ -364,7 +354,7 @@ export const euFood: LawWithoutCourse = describeLaw({
     keeps: [
       {
         fields: ["date", "personName"],
-        for: BRIEFED,
+        for: GERMANY,
         from: [
           cite(GERMANY_FOOD_ILLNESS, "§ 43 Abs. 4"),
           cite(GERMANY_FOOD_ILLNESS, "§ 43 Abs. 5"),
@@ -382,7 +372,7 @@ export const euFood: LawWithoutCourse = describeLaw({
       },
       {
         fields: ["personName"],
-        for: { ...FRANCE, does: ["restaurantOrBar"] },
+        for: { groups: ["france-one"], ...FRANCE },
         from: [FRENCH_COURSE, cite(FRANCE_FOOD, "Activités non concernées")],
         kind: "says",
         words: {
@@ -423,15 +413,30 @@ export const euFood: LawWithoutCourse = describeLaw({
     POLAND_FOOD,
   ],
   who: {
+    alsoIn: [
+      {
+        places: [{ country: "IT" }],
+        words: {
+          de: "Länder und Regionen können mehr verlangen: In Italien legt jede Region ihren Kurs fest, und diese Regeln haben wir nicht gelesen.",
+          en: "A country or a region can ask for more: in Italy each region sets its own course, and we haven’t read those rules.",
+          es: "Un país o una región puede pedir más: en Italia cada región define su curso, y no leímos esas reglas.",
+          fr: "Un pays ou une région peut demander plus : en Italie, chaque région fixe sa formation, et nous n’avons pas lu ces règles.",
+          it: "Un Paese o una regione può chiedere di più: in Italia ogni regione stabilisce il proprio corso, e non abbiamo letto quelle regole.",
+          pl: "Kraj lub region może wymagać więcej: we Włoszech każdy region ustala własny kurs, a tych przepisów nie czytaliśmy.",
+          pt: "Um país ou uma região pode pedir mais: em Itália cada região define o seu curso, e não lemos essas regras.",
+        },
+      },
+    ],
     from: [cite(FOOD_REGULATION, "annex II, chapter XII"), cite(FOOD_REGULATION, "article 5(3)")],
     words: {
-      de: "Jeder Betrieb, der Lebensmittel zubereitet, serviert oder verkauft, egal wie groß. Für die Landwirtschaft gelten eigene Regeln. Länder und Regionen können mehr verlangen: In Italien legt jede Region ihren Kurs fest, und diese Regeln haben wir nicht gelesen.",
-      en: "Every company that makes, serves or sells food, of any size. Farming has rules of its own. A country or a region can ask for more: in Italy each region sets its own course, and we haven’t read those rules.",
-      es: "Toda empresa que prepara, sirve o vende alimentos, de cualquier tamaño. El campo tiene sus propias reglas. Un país o una región puede pedir más: en Italia cada región define su curso, y no leímos esas reglas.",
-      fr: "Toute entreprise qui prépare, sert ou vend des aliments, quelle que soit sa taille. L’agriculture a ses propres règles. Un pays ou une région peut demander plus : en Italie, chaque région fixe sa formation, et nous n’avons pas lu ces règles.",
-      it: "Ogni azienda che prepara, serve o vende alimenti, di qualsiasi dimensione. L’agricoltura ha regole proprie. Un Paese o una regione può chiedere di più: in Italia ogni regione stabilisce il proprio corso, e non abbiamo letto quelle regole.",
-      pl: "Każda firma, która przygotowuje, podaje lub sprzedaje żywność, niezależnie od wielkości. Rolnictwo ma własne przepisy. Kraj lub region może wymagać więcej: we Włoszech każdy region ustala własny kurs, a tych przepisów nie czytaliśmy.",
-      pt: "Todas as empresas que preparam, servem ou vendem alimentos, de qualquer tamanho. A agricultura tem regras próprias. Um país ou uma região pode pedir mais: em Itália cada região define o seu curso, e não lemos essas regras.",
+      de: "Jeder Betrieb, der Lebensmittel zubereitet, serviert oder verkauft, egal wie groß. Für die Landwirtschaft gelten eigene Regeln.",
+      en: "Every company that makes, serves or sells food, of any size. Farming has rules of its own.",
+      es: "Toda empresa que prepara, sirve o vende alimentos, de cualquier tamaño. El campo tiene sus propias reglas.",
+      fr: "Toute entreprise qui prépare, sert ou vend des aliments, quelle que soit sa taille. L’agriculture a ses propres règles.",
+      it: "Ogni azienda che prepara, serve o vende alimenti, di qualsiasi dimensione. L’agricoltura ha regole proprie.",
+      pl: "Każda firma, która przygotowuje, podaje lub sprzedaje żywność, niezależnie od wielkości. Rolnictwo ma własne przepisy.",
+      pt: "Todas as empresas que preparam, servem ou vendem alimentos, de qualquer tamanho. A agricultura tem regras próprias.",
     },
   },
+  work: ["food", "restaurantOrBar"],
 });

@@ -40,7 +40,6 @@ export const usNoise: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "exposed",
       lasts: [silent(OSHA_NOISE)],
-      reaches: [{ does: ["loudNoise"] }],
       starts: [silent(OSHA_NOISE)],
       who: { en: "Whoever works in loud noise", es: "Quien trabaja con ruido fuerte" },
     },
@@ -63,4 +62,5 @@ export const usNoise: LawWithoutCourse = describeLaw({
       es: "Toda empresa donde alguien trabaja con 85 decibeles o más, en promedio de 8 horas. Solo se sabe midiendo. Tener que alzar la voz para hablar con quien está al lado es una señal de que puede ser así. Las obras tienen su propia regla.",
     },
   },
+  work: ["noise"],
 });

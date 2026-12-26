@@ -1,11 +1,13 @@
-import { type TeamsAssignment, type TeamsWork } from "@zoonk/db";
+import { type TeamsAssignment, type TeamsProof, type TeamsWork } from "@zoonk/db";
 import { type HeldRow, type MonthRow, type NewPerson } from "../../path/_utils/month-start";
+import { type LawRound } from "../../required/law-reader";
 
 export type PlannedAssignment = Pick<
   TeamsAssignment,
   | "apart"
   | "createdAt"
   | "dueInDays"
+  | "dueInMonths"
   | "dueOn"
   | "everyMonths"
   | "forEveryone"
@@ -22,6 +24,8 @@ export type PlannedAssignment = Pick<
   datedOn: Date;
   givenOn: Date;
   groupIds: ReadonlySet<string>;
+  /** What its law says today of when it comes back. Null for a course no law asks for. */
+  law: LawRound | null;
   month: MonthRow | null;
   personIds: ReadonlySet<string>;
 };
@@ -33,6 +37,7 @@ export type PlannedWork = Pick<
   | "doneOn"
   | "dueOn"
   | "id"
+  | "isDayPicked"
   | "kind"
   | "lawGroup"
   | "round"
@@ -44,6 +49,7 @@ export type PlannedWork = Pick<
 
 type PlannedProof = {
   doneOn: Date;
+  isEndGiven: boolean;
   /** Taken here, in an earlier stay. */
   isOurs: boolean;
   lawGroup: string | null;
@@ -55,6 +61,8 @@ type PlannedProof = {
 
 export type PlannedPerson = NewPerson & {
   proofs: readonly PlannedProof[];
+  /** All of theirs that stand, what they did here since included. */
+  records: readonly Pick<TeamsProof, "doneOn" | "lawGroup" | "trainingId">[];
   since: Date;
   /** Every time they were there, for what was only for whoever was. */
   stays: readonly { fromDay: Date; toDay: Date | null }[];

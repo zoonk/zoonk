@@ -78,11 +78,11 @@
     "@zoonk/utils": "workspace:*",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
-    "flag-icons": "7.9.0",
+    "flag-icons": "7.10.0",
     "input-otp": "1.5.0",
-    "marked": "18.4.2",
-    "oxc-parser": "0.163.0",
-    "oxc-resolver": "11.25.0",
+    "marked": "18.4.4",
+    "oxc-parser": "0.164.0",
+    "oxc-resolver": "11.25.1",
     "qr": "0.7.2"
   },
   "devDependencies": {

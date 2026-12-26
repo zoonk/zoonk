@@ -44,7 +44,6 @@ export const gbFuel: LawWithoutCourse = describeLaw({
       holds: [silent(...READ)],
       id: "near-it",
       lasts: [silent(...READ)],
-      reaches: [{ does: ["fuel"] }],
       starts: [
         {
           from: regulation("9(2)(a)"),
@@ -69,4 +68,5 @@ export const gbFuel: LawWithoutCourse = describeLaw({
       en: "Every company with something at work that can catch fire or explode: fuel, gas, solvents, or dust from flour or wood.",
     },
   },
+  work: ["fuel"],
 });

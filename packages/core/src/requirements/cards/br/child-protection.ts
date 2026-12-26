@@ -46,7 +46,6 @@ export const brChildProtection: LawWithoutCourse = describeLaw({
       holds: [NOT_READ],
       id: "prepared",
       lasts: [NOT_READ],
-      reaches: [{ does: ["children", "healthCare"] }],
       starts: [NOT_READ],
       who: {
         en: "Some of the team. The law doesn’t say how many",
@@ -69,4 +68,5 @@ export const brChildProtection: LawWithoutCourse = describeLaw({
       pt: "Escolas, clínicas e outros serviços de saúde e educação, públicos ou particulares. Esporte, diversão e espetáculos para crianças também, e quem abriga ou recebe crianças, mesmo por pouco tempo.",
     },
   },
+  work: ["children", "healthCare"],
 });
