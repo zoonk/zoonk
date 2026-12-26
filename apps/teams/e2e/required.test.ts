@@ -43,7 +43,8 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
-  await expect(page.getByText("1 of 1 person")).toBeVisible();
+  // Nobody was asked to take it, so there's only who has a record.
+  await expect(page.getByText("1 person has a record")).toBeVisible();
 
   await page.goto(`${required}/past`);
 
@@ -54,7 +55,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Add them" }).click();
 
-  await expect(page.getByText("2 of 2")).toBeVisible();
+  await expect(page.getByText("2 have a record")).toBeVisible();
 
   await page.goto(`${required}/past`);
   await page.getByRole("link", { name: "Pasted list" }).click();
