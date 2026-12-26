@@ -12,6 +12,7 @@ import { setCourseMark } from "../trainings/set-course-test";
 import { finishWaiting } from "../work/finish-waiting";
 import { openSetAside } from "../writing/write-anew";
 import { seeCourse } from "./see-course";
+import { seeLessonToCome } from "./see-lesson-to-come";
 
 const MINUTES = 4;
 const THAT_DAY = new Date("2026-04-07T15:00:00Z");
@@ -191,6 +192,15 @@ describe("a lesson our checks set aside after a company gave its course", () => 
 
     await expect(readWork("nina")).resolves.toMatchObject({ doneOn: null });
     await expect(listTheirs("nina")).resolves.toStrictEqual([first, second, testId]);
+
+    // Whoever runs its courses has the test written again, never whoever has to pass it.
+    await expect(
+      get(world, {
+        as: "nina",
+        capability: seeLessonToCome,
+        sent: { givenId: world.refunds.workOf("nina"), lessonId: testId },
+      }),
+    ).resolves.toMatchObject({ canAsk: false, isGoing: false });
 
     await take("noah", [first, second]);
 

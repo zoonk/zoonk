@@ -1253,6 +1253,7 @@
     "./teams/lessons/see-course": "./src/teams/lessons/see-course.ts",
     "./teams/lessons/see-lesson": "./src/teams/lessons/see-lesson.ts",
     "./teams/lessons/see-lesson-file": "./src/teams/lessons/see-lesson-file.ts",
+    "./teams/lessons/see-lesson-to-come": "./src/teams/lessons/see-lesson-to-come.ts",
     "./teams/lessons/write-ahead": "./src/teams/lessons/write-ahead.ts",
     "./teams/library/search-library": "./src/teams/library/search-library.ts",
     "./teams/library/see-library-course": "./src/teams/library/see-library-course.ts",
