@@ -1,7 +1,9 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
+import { revalidateTag } from "next/cache";
 import { describe, expect, it, vi } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
+import { getCourseCacheTag } from "../cache/tags";
 import { searchCourses } from "../courses/search-courses";
 import {
   publishInstrumentCourse,
@@ -185,6 +187,19 @@ describe("a goal to play an instrument", () => {
     });
 
     expect(new Set(courses.map((course) => course.familyId)).size).toBe(1);
+  });
+
+  it("refreshes the pages of the languages it already had when it writes a new one", async () => {
+    const english = foundRow(
+      await publishInstrumentCourse({ instrument: "cello", language: "en" }),
+    );
+
+    vi.mocked(revalidateTag).mockClear();
+    await publishInstrumentCourse({ instrument: "cello", language: "pl" });
+
+    expect(vi.mocked(revalidateTag).mock.calls.map(([tag]) => tag)).toContain(
+      getCourseCacheTag(english.courseId),
+    );
   });
 
   it("lists a course it publishes where people look for one", async () => {
