@@ -176,8 +176,8 @@ export const brCorruption: Requirement = {
       { article: "art. 6º, XXII, art. 25, § 4º, e art. 182", text: LEI_14133.id },
     ],
     words: {
-      en: "This decree orders no company to give it. When one is punished for corruption, a program like this, already in use, can lower the fine, and regular training is one of the things that’s judged. Whoever wins one of the largest public contracts, above R$ 200 million adjusted every year, has to have a program within 6 months.",
-      pt: "Este decreto não obriga nenhuma empresa. Quando uma é punida por corrupção, um programa assim, já em uso, pode diminuir a multa, e o treinamento periódico é um dos pontos avaliados. Quem ganha um contrato público de grande vulto, acima de R$ 200 milhões corrigidos todo ano, precisa ter um programa em até 6 meses.",
+      en: "This decree orders no company to give it. When one is punished for corruption, a program like this, already in use, can lower the fine, and regular training is one of the things that’s judged. Whoever wins one of the largest public contracts, above an amount the government adjusts every year, has to have a program within 6 months of signing.",
+      pt: "Este decreto não obriga nenhuma empresa. Quando uma é punida por corrupção, um programa assim, já em uso, pode diminuir a multa, e o treinamento periódico é um dos pontos avaliados. Quem ganha um contrato público de grande vulto, acima de um valor que o governo corrige todo ano, precisa ter um programa em até 6 meses depois da assinatura.",
     },
   },
 };

@@ -3,7 +3,7 @@ import { type OfficialText } from "../../../requirement-contract";
 export const ANPD_INCIDENTS: OfficialText = {
   articles: {
     "art. 6º e 9º":
-      "Art. 6º A comunicação de incidente de segurança à ANPD deverá ser realizada pelo controlador no prazo de três dias úteis … Art. 9º A comunicação de incidente de segurança ao titular deverá ser realizada pelo controlador no prazo de três dias úteis",
+      "Art. 6º A comunicação de incidente de segurança à ANPD deverá ser realizada pelo controlador no prazo de três dias úteis … § 1º O prazo a que se refere o caput será contado do conhecimento pelo controlador de que o incidente afetou dados pessoais … Art. 9º A comunicação de incidente de segurança ao titular deverá ser realizada pelo controlador no prazo de três dias úteis",
   },
   id: "anpd-resolucao-15",
   name: "Resolução 15 da ANPD",
@@ -35,10 +35,14 @@ export const ANPD_SMALL_AGENTS: OfficialText = {
   articles: {
     "art. 14, I":
       "Art. 14. Aos agentes de tratamento de pequeno porte será concedido prazo em dobro: I - no atendimento das solicitações dos titulares referentes ao tratamento de seus dados pessoais",
+    "art. 14, III":
+      "Art. 14. Aos agentes de tratamento de pequeno porte será concedido prazo em dobro: … III - no fornecimento de declaração clara e completa, prevista no art. 19, II da LGPD",
     "art. 3º e 11":
       "Art. 3º Não poderão se beneficiar do tratamento jurídico diferenciado previsto neste Regulamento os agentes de tratamento de pequeno porte que: I - realizem tratamento de alto risco para os titulares … Art. 11. Os agentes de tratamento de pequeno porte não são obrigados a indicar o encarregado pelo tratamento de dados pessoais exigido no art. 41 da LGPD. § 1º O agente de tratamento de pequeno porte que não indicar um encarregado deve disponibilizar um canal de comunicação com o titular de dados",
     "art. 3º e art. 14, II":
       "Art. 3º Não poderão se beneficiar do tratamento jurídico diferenciado previsto neste Regulamento os agentes de tratamento de pequeno porte que: I - realizem tratamento de alto risco para os titulares … Art. 14. Aos agentes de tratamento de pequeno porte será concedido prazo em dobro: … II - no caso da comunicação, à ANPD e ao titular, da ocorrência de incidente de segurança que possa acarretar risco ou dano relevante aos titulares",
+    "art. 4º":
+      "Art. 4º Para fins deste regulamento, e sem prejuízo do disposto no art. 16, será considerado de alto risco o tratamento de dados pessoais que atender cumulativamente a pelo menos um critério geral e um critério específico, dentre os a seguir indicados: … c) decisões tomadas unicamente com base em tratamento automatizado de dados pessoais, inclusive aquelas destinadas a definir o perfil pessoal, profissional, de saúde, de consumo e de crédito",
   },
   id: "anpd-resolucao-2",
   name: "Resolução 2 da ANPD",
@@ -131,7 +135,7 @@ export const LGPD: OfficialText = {
     "art. 48":
       "Art. 48. O controlador deverá comunicar à autoridade nacional e ao titular a ocorrência de incidente de segurança que possa acarretar risco ou dano relevante aos titulares",
     "art. 52":
-      "Art. 52. Os agentes de tratamento de dados, em razão das infrações cometidas às normas previstas nesta Lei, ficam sujeitos às seguintes sanções administrativas aplicáveis pela autoridade nacional: … I - advertência, com indicação de prazo para adoção de medidas corretivas; II - multa simples, de até 2% (dois por cento) do faturamento",
+      "Art. 52. Os agentes de tratamento de dados, em razão das infrações cometidas às normas previstas nesta Lei, ficam sujeitos às seguintes sanções administrativas aplicáveis pela autoridade nacional: … I - advertência, com indicação de prazo para adoção de medidas corretivas; II - multa simples, de até 2% (dois por cento) do faturamento da pessoa jurídica de direito privado, grupo ou conglomerado no Brasil no seu último exercício, excluídos os tributos, limitada, no total, a R$ 50.000.000,00 (cinquenta milhões de reais) por infração",
     "art. 5º, I e II":
       "I - dado pessoal: informação relacionada a pessoa natural identificada ou identificável; II - dado pessoal sensível: dado pessoal sobre origem racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou a organização de caráter religioso, filosófico ou político, dado referente à saúde ou à vida sexual",
     "art. 6º, I a III e VII":

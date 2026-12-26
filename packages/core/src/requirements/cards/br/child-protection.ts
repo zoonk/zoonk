@@ -9,11 +9,11 @@ export const brChildProtection: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "lesson",
-      from: [source("art. 70-B")],
+      from: [source("art. 70-B"), source("art. 94-A")],
       id: "recognize",
       words: {
-        en: "Noticing that somebody may be hurting a child or a teenager",
-        pt: "Perceber que alguém pode estar fazendo mal a uma criança ou adolescente",
+        en: "Noticing signs of a crime or of mistreatment against a child or a teenager",
+        pt: "Perceber sinais de crime ou de maus-tratos contra uma criança ou adolescente",
       },
     },
     {
@@ -65,8 +65,8 @@ export const brChildProtection: LawWithoutCourse = describeLaw({
   who: {
     from: [source("art. 70-B"), source("art. 94-A"), source("art. 71 e 73")],
     words: {
-      en: "Schools, clinics and other health and education services, public or private. Sports, shows and entertainment for children too.",
-      pt: "Escolas, clínicas e outros serviços de saúde e educação, públicos ou particulares. Esporte, diversão e espetáculos para crianças também.",
+      en: "Schools, clinics and other health and education services, public or private. Sports, shows and entertainment for children too, and whoever shelters or takes in children, even for a short time.",
+      pt: "Escolas, clínicas e outros serviços de saúde e educação, públicos ou particulares. Esporte, diversão e espetáculos para crianças também, e quem abriga ou recebe crianças, mesmo por pouco tempo.",
     },
   },
 });

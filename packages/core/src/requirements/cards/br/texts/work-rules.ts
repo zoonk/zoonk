@@ -2,6 +2,8 @@ import { type OfficialText } from "../../../requirement-contract";
 
 export const NR_1: OfficialText = {
   articles: {
+    "1.2.1.1":
+      "1.2.1.1 As NR são de observância obrigatória pelas organizações e pelos órgãos públicos da administração direta e indireta, bem como pelos órgãos dos Poderes Legislativo, Judiciário e Ministério Público, que possuam empregados regidos pela Consolidação das Leis do Trabalho",
     "1.4.1, c":
       "1.4.1 Cabe ao empregador: … elaborar ordens de serviço sobre segurança e saúde no trabalho, dando ciência aos trabalhadores",
     "1.4.1.1, a":
@@ -38,12 +40,16 @@ export const NR_1: OfficialText = {
       "1.7.1.2.3 O treinamento eventual deve ocorrer: … b) na ocorrência de acidente grave ou fatal, que indique a necessidade de novo treinamento",
     "1.7.1.2.3, c":
       "1.7.1.2.3 O treinamento eventual deve ocorrer: … c) após retorno de afastamento ao trabalho por período superior a 180 (cento e oitenta) dias",
+    "1.7.2":
+      "1.7.2 O tempo despendido em treinamentos previstos nas NR é considerado como de trabalho efetivo",
     "1.7.2 e Anexo II, 4.3 e 4.4":
       "1.7.2 O tempo despendido em treinamentos previstos nas NR é considerado como de trabalho efetivo … 4.3 Devem ser disponibilizados recursos e ambiente que favoreça a concentração e a absorção do conhecimento pelo empregado, para a realização da capacitação … 4.4 O período de realização do curso deve ser exclusivamente utilizado para tal fim para que não seja concomitante com o exercício das atividades diárias de trabalho",
     "1.7.3 e 1.7.4":
       "1.7.3 O certificado deve ser disponibilizado ao trabalhador e uma cópia arquivada na organização. 1.7.4 A capacitação deve ser consignada nos documentos funcionais do empregado",
     "1.7.6.1 e 1.7.8":
       "1.7.6.1 O aproveitamento de conteúdos deve ser registrado no certificado, mencionando o conteúdo e a data de realização do treinamento aproveitado … 1.7.8 O aproveitamento de treinamentos anteriores, total ou parcialmente, não exclui a responsabilidade da organização de emitir a certificação da capacitação do trabalhador, devendo mencionar no certificado a data da realização dos treinamentos convalidados ou complementados",
+    "1.7.6.1.1":
+      "1.7.6.1.1 A validade do novo treinamento passa a considerar a data do treinamento mais antigo aproveitado",
     "1.7.9":
       "1.7.9 Os treinamentos podem ser ministrados na modalidade de ensino a distância ou semipresencial, desde que atendidos os requisitos operacionais, administrativos, tecnológicos e de estruturação pedagógica previstos no Anexo II desta NR",
     "1.7.9 e 1.7.9.1":
@@ -110,8 +116,12 @@ export const NR_5: OfficialText = {
       "5.4.13.2 O microempreendedor individual - MEI está dispensado de nomear o representante da NR-05 … 5.7.4.5 O integrante do SESMT fica dispensado do treinamento da CIPA … 5.8.2 A organização contratada para prestação de serviços, quando desobrigada de constituir CIPA própria, deve nomear um representante da NR-5 para cumprir os objetivos desta NR se possuir 5 (cinco) ou mais empregados no estabelecimento da contratante … 5.8.4 O representante nomeado da NR-05 das organizações contratadas para a prestação de serviço deve participar de treinamento de acordo com o grau de risco da contratante … 1.1 Este anexo estabelece requisitos específicos para a Comissão Interna de Prevenção de Acidentes e de Assédio - CIPA da indústria da construção",
     "5.4.14, 5.7.1 e 5.7.3":
       "5.4.14 A nomeação de empregado como representante da NR-05 e sua forma de atuação devem ser formalizadas anualmente pela organização … 5.7.1 A organização deve promover treinamento para o representante nomeado da NR-5 e para os membros da CIPA, titulares e suplentes, antes da posse … 5.7.3 O treinamento realizado há menos de 2 (dois) anos contados da conclusão do curso pode ser aproveitado na mesma organização, observado o estabelecido na NR-1",
+    "5.4.2, 5.8.1, 5.8.2 e Anexo I, 1.1":
+      "5.4.2 A CIPA das organizações que operem em regime sazonal devem ser dimensionadas tomando-se por base a média aritmética do número de trabalhadores do ano civil anterior e obedecido o Quadro I desta NR … 5.8.1 A organização de prestação de serviços deve constituir CIPA centralizada quando o número total de seus empregados na Unidade da Federação se enquadrar no Quadro I desta NR … 5.8.2 A organização contratada para prestação de serviços, quando desobrigada de constituir CIPA própria, deve nomear um representante da NR-5 para cumprir os objetivos desta NR se possuir 5 (cinco) ou mais empregados no estabelecimento da contratante … 1.1 Este anexo estabelece requisitos específicos para a Comissão Interna de Prevenção de Acidentes e de Assédio - CIPA da indústria da construção",
     "5.4.6, 5.7.1 e 5.7.3":
       "5.4.6 O mandato dos membros eleitos da CIPA terá a duração de um ano, permitida uma reeleição … 5.7.1 A organização deve promover treinamento para o representante nomeado da NR-5 e para os membros da CIPA, titulares e suplentes, antes da posse … 5.7.3 O treinamento realizado há menos de 2 (dois) anos contados da conclusão do curso pode ser aproveitado na mesma organização, observado o estabelecido na NR-1",
+    "5.6.7.5":
+      "5.6.7.5 O treinamento de membro eleito em processo extraordinário deve ser realizado no prazo máximo de 30 (trinta) dias, contados a partir da data da posse",
     "5.7.1":
       "5.7.1 A organização deve promover treinamento para o representante nomeado da NR-5 e para os membros da CIPA, titulares e suplentes, antes da posse",
     "5.7.1.1":
@@ -148,8 +158,6 @@ export const NR_5: OfficialText = {
       "5.7.4.3 A carga horária do treinamento dos estabelecimentos de grau de risco 1 e do representante nomeado da NR-05 podem ser realizadas integralmente na modalidade de ensino à distância ou semipresencial, nos termos da NR-01 … 5.7.4.4 O treinamento realizado integralmente na modalidade de ensino à distância deve contemplar os riscos específicos do estabelecimento nos termos do subitem 5.7.2",
     "5.7.4.4":
       "5.7.4.4 O treinamento realizado integralmente na modalidade de ensino à distância deve contemplar os riscos específicos do estabelecimento nos termos do subitem 5.7.2",
-    "5.8.1":
-      "5.8.1 A organização de prestação de serviços deve constituir CIPA centralizada quando o número total de seus empregados na Unidade da Federação se enquadrar no Quadro I desta NR",
     "5.9.2":
       "5.9.2 Toda a documentação referente à CIPA deve ser mantida no estabelecimento à disposição da inspeção do trabalho pelo prazo mínimo de 5 (cinco) anos",
   },
@@ -166,6 +174,8 @@ export const NR_6: OfficialText = {
       "6.2.1 As disposições desta NR se aplicam às organizações que adquiram EPI, aos trabalhadores que os utilizam … 6.7.2 Quando do fornecimento de EPI, a organização deve assegurar a prestação de informações, observadas as recomendações do manual de instruções fornecidas pelo fabricante ou importador do EPI, em especial sobre:",
     "6.5.1, a, c, d e g":
       "6.5.1 Cabe à organização, quanto ao EPI: … a) adquirir somente o aprovado pelo órgão de âmbito nacional competente em matéria de segurança e saúde no trabalho … c) fornecer ao empregado, gratuitamente, EPI adequado ao risco, em perfeito estado de conservação e funcionamento … d) registrar o seu fornecimento ao empregado … g) substituir imediatamente, quando danificado ou extraviado",
+    "6.5.1.2":
+      "6.5.1.2 Quando inviável o registro de fornecimento de EPI descartável e creme de proteção, cabe à organização garantir sua disponibilização, na embalagem original, em quantidade suficiente para cada trabalhador nos locais de trabalho, assegurando-se imediato fornecimento ou reposição",
     "6.7.1":
       "6.7.1 As informações e treinamentos referidos nesta NR devem atender às disposições da NR-01",
     "6.7.2":

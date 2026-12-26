@@ -18,12 +18,19 @@ export const brEqualPay: LawWithoutCourse = describeLaw({
     },
     {
       by: "company",
-      from: [...PLAN, { article: "art. 4º, II", text: DECREE_11795.id }],
+      from: [
+        ...PLAN,
+        { article: "art. 3º, II, b e c, e § 1º", text: DECREE_11795.id },
+        { article: "art. 4º, II", text: DECREE_11795.id },
+      ],
       id: "plan",
-      todo: { en: "Write a plan to close the gap", pt: "Escrever o plano de ação" },
+      todo: {
+        en: "Write the plan to close the gap, and carry it out",
+        pt: "Escrever e cumprir o plano de ação",
+      },
       words: {
-        en: "A plan to close the gap, with goals and dates, within 90 days of the ministry’s notice",
-        pt: "Um plano de ação para reduzir a diferença, com metas e prazos, em até 90 dias depois do aviso do ministério",
+        en: "A plan to close the gap, written within 90 days of the ministry’s notice and then carried out. It has goals and dates, courses that help women get in, stay and move up, and work on diversity. The union and the employees take part",
+        pt: "Um plano de ação para reduzir a diferença, escrito em até 90 dias depois do aviso do ministério e depois cumprido. Ele tem metas e prazos, formação para mulheres entrarem, ficarem e crescerem, e ações de diversidade. O sindicato e os empregados participam",
       },
     },
   ],
@@ -58,8 +65,8 @@ export const brEqualPay: LawWithoutCourse = describeLaw({
   who: {
     from: [{ article: "art. 1º, parágrafo único", text: DECREE_11795.id }, ...PLAN],
     words: {
-      en: "Companies with 100 employees or more where the Ministry of Labor found that women and men aren’t paid the same.",
-      pt: "Empresas com 100 ou mais empregados em que o Ministério do Trabalho encontrou desigualdade salarial entre mulheres e homens.",
+      en: "Private companies with 100 employees or more where the Ministry of Labor found that women and men aren’t paid the same.",
+      pt: "Empresas privadas com 100 ou mais empregados em que o Ministério do Trabalho encontrou desigualdade salarial entre mulheres e homens.",
     },
   },
 });

@@ -38,6 +38,8 @@ export const DECREE_11795: OfficialText = {
       "As medidas previstas neste Decreto aplicam-se às pessoas jurídicas de direito privado com cem ou mais empregados que tenham sede, filial ou representação no território brasileiro",
     "art. 3º, II, a":
       "as empresas com cem ou mais empregados deverão elaborar e implementar Plano de Ação para Mitigação da Desigualdade Salarial e de Critérios Remuneratórios entre Mulheres e Homens, que deverá estabelecer: … II - a criação de programas relacionados à: a) capacitação de gestores, lideranças e empregados a respeito do tema da equidade entre mulheres e homens no mercado de trabalho",
+    "art. 3º, II, b e c, e § 1º":
+      "b) promoção da diversidade e inclusão no ambiente de trabalho … c) capacitação e formação de mulheres para o ingresso, a permanência e a ascensão no mercado de trabalho … § 1º Na elaboração e na implementação do Plano de Ação de que trata o caput, deverá ser garantida a participação de representantes das entidades sindicais e dos empregados",
     "art. 4º, II":
       "notificar, quando verificada desigualdade salarial e de critérios remuneratórios entre mulheres e homens, por meio da Auditoria-Fiscal do Trabalho, as empresas para que elaborem, no prazo de noventa dias",
   },

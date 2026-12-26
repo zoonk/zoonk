@@ -1,11 +1,12 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { silent } from "../unsaid";
 import {
-  NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
+  NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
+  NR_TRAINING_PROOF,
   NR_TRAINING_STARTS,
 } from "./nr-training";
 import { NR_11, NR_12 } from "./texts/risky-work";
@@ -30,18 +31,18 @@ export const brForklifts: LawWithoutCourse = {
       id: "rules-and-risks",
       who: TEACHER,
       words: {
-        en: "Traffic and safety rules, and the accidents the machine can cause",
-        pt: "Noções das leis de trânsito e de segurança, e os acidentes que a máquina pode causar",
+        en: "Traffic and safety rules, the accidents and illnesses the machine can cause, and how to protect everybody",
+        pt: "Noções das leis de trânsito e de segurança, os acidentes e doenças que a máquina pode causar, e como proteger todo mundo",
       },
     },
     {
       by: "person",
-      from: [source("11.1.5"), ...CONTENT],
+      from: [source("11.1.5"), ...CONTENT, machines("Anexo II, 1.1 e 1.1.1")],
       id: "driving",
       who: TEACHER,
       words: {
-        en: "Driving and checking the machine safely, with supervised practice on it",
-        pt: "Operar e inspecionar a máquina com segurança, com prática supervisionada",
+        en: "Driving, adjusting and checking the machine safely, with practice that’s supervised and written down",
+        pt: "Operar, regular e inspecionar a máquina com segurança, com prática supervisionada e registrada",
       },
     },
     {
@@ -64,6 +65,7 @@ export const brForklifts: LawWithoutCourse = {
         pt: "Um cartão com nome, função e foto, renovado todo ano depois de um exame médico",
       },
     },
+    NR_PAID_TIME,
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
@@ -118,11 +120,11 @@ export const brForklifts: LawWithoutCourse = {
   ],
   places: [{ country: "BR" }],
   proof: {
-    keepFor: [silent(NR_11, NR_12, NR_1)],
+    keepFor: NR_TRAINING_PROOF.keepFor,
     keeps: [
-      NR_CERTIFICATE,
+      ...NR_TRAINING_PROOF.keeps,
       {
-        fields: ["attendanceList", "courseMaterial", "instructorResume", "testResult"],
+        fields: ["courseMaterial", "instructorResume", "testResult"],
         from: [machines("12.16.5")],
         kind: "says",
         words: {

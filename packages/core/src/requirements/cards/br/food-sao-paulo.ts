@@ -17,22 +17,22 @@ export const SAO_PAULO_FOOD_ASKS = [
       pt: "Uma escola ou a vigilância sanitária",
     },
     words: {
-      en: "A course on good practices for the employee in charge, when it isn’t the owner",
-      pt: "Um curso de boas práticas para quem é responsável, quando não é o dono",
+      en: "A course on good practices for the employee in charge",
+      pt: "Um curso de boas práticas para o funcionário responsável",
     },
   },
   {
     by: "person",
     for: { groups: ["in-charge"], places: [SAO_PAULO_CITY] },
-    from: [city("16.1.4"), city("16.1.2")],
+    from: [city("16.1.4")],
     id: "sao-paulo-city-lead",
     who: {
-      en: "The city’s health inspectors, or a school the state or the Ministry of Education recognizes",
-      pt: "A vigilância em saúde da cidade, ou uma escola reconhecida pelo MEC ou pelo estado",
+      en: "Health inspectors, or a school the state or the Ministry of Education recognizes",
+      pt: "A vigilância sanitária, ou uma escola reconhecida pelo MEC ou pelo estado",
     },
     words: {
-      en: "In a small company: a course of 8 hours or more for the owner or whoever they pick",
-      pt: "Em empresa pequena: um curso de 8 horas ou mais para o dono ou quem ele escolher",
+      en: "Where the law doesn’t ask for a licensed professional: a course for the owner or whoever they pick, of 8 hours or more when it’s the health inspectors’",
+      pt: "Onde a lei não exige um responsável técnico: um curso para o dono ou quem ele escolher, de 8 horas ou mais se for da vigilância",
     },
   },
 ] satisfies Requirement["asks"];

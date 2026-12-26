@@ -4,6 +4,7 @@ import {
   NR_CERTIFICATE,
   NR_COST,
   NR_COST_TEXTS,
+  NR_PAID_TIME,
   NR_TECHNICAL_LEAD,
   NR_TECHNICAL_LEAD_FIRST,
   NR_TRAINING_STARTS,
@@ -58,8 +59,8 @@ export const brConstruction: LawWithoutCourse = {
       id: "own-job",
       who: TEACHER,
       words: {
-        en: "Training of their own for whoever runs a crane, a lift or a platform, or works in a hanging chair",
-        pt: "Treinamento próprio para quem opera grua, guindaste, elevador ou plataforma, ou usa cadeira suspensa",
+        en: "Training of their own for whoever runs a crane, a lift or a platform, works in a hanging chair, or does another job in Annex I’s table 1",
+        pt: "Treinamento próprio para quem opera grua, guindaste, elevador ou plataforma, usa cadeira suspensa ou faz outra função do Quadro 1 do Anexo I",
       },
     },
     {
@@ -72,6 +73,7 @@ export const brConstruction: LawWithoutCourse = {
         pt: "Um lugar limpo e com o mínimo de conforto para o treinamento",
       },
     },
+    NR_PAID_TIME,
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
@@ -127,28 +129,14 @@ export const brConstruction: LawWithoutCourse = {
     },
   ],
   places: [{ country: "BR" }],
-  proof: {
-    keepFor: [silent(NR_18, NR_1)],
-    keeps: [
-      NR_CERTIFICATE,
-      {
-        fields: ["testResult"],
-        from: [source("18.14.5")],
-        kind: "says",
-        words: {
-          en: "From the second time on, the test result too.",
-          pt: "Da segunda vez em diante, também o resultado da avaliação.",
-        },
-      },
-    ],
-  },
+  proof: { keepFor: [silent(NR_18, NR_1)], keeps: [NR_CERTIFICATE] },
   subject: "construction",
   texts: [NR_18, NR_1, ...NR_COST_TEXTS],
   who: {
     from: [source("18.2.1 e 18.14.1")],
     words: {
-      en: "Construction companies, and whoever demolishes, repairs, paints, cleans or maintains buildings in general. The rule doesn’t say whether everyday cleaning inside an office counts: ask whoever does your safety plan (PGR).",
-      pt: "Empresas de construção, e quem faz demolição, reparo, pintura, limpeza ou manutenção de edifícios em geral. A norma não diz se a limpeza do dia a dia dentro de um escritório entra: pergunte a quem faz o seu PGR.",
+      en: "Construction companies, and whoever demolishes, repairs, paints, cleans or maintains buildings in general, or keeps up public works, such as streets and squares. The rule doesn’t say whether everyday cleaning inside an office counts: ask whoever does your safety plan (PGR).",
+      pt: "Empresas de construção, e quem faz demolição, reparo, pintura, limpeza ou manutenção de edifícios em geral, ou manutenção de obras de urbanização, como ruas e praças. A norma não diz se a limpeza do dia a dia dentro de um escritório entra: pergunte a quem faz o seu PGR.",
     },
   },
 };

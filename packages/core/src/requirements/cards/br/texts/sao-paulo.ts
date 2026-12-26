@@ -60,8 +60,12 @@ export const SP_FIRE_BRIGADE: OfficialText = {
       "4.4.1.4.2 A cada 12 meses deve ser realizada a atualização para os brigadistas já formados, com a emissão de atestado de brigada de incêndio",
     "4.4.2":
       "4.4.2 Os brigadistas que concluírem a formação ou a atualização, com aproveitamento mínimo de 70 %",
+    "4.4.2.1":
+      "4.4.2.1 No caso de alteração de 50 % dos membros da brigada, aos componentes remanescentes, que já tiverem frequentado a formação, serão facultadas as partes teórica e prática, desde que o brigadista seja aprovado em pré-avaliação com 70 % de aproveitamento",
     "4.4.7.1":
       "4.4.7.1 O profissional habilitado deverá obrigatoriamente ser credenciado no Corpo de Bombeiros do Estado de São Paulo",
+    "4.7.3.1":
+      "4.7.3.1 Deve ser realizado, no mínimo a cada 12 meses, um exercício simulado, parcial ou total, no estabelecimento ou local de trabalho com participação de toda a população … Deve ser elaborada ata",
     "tabela B.2":
       "Tabela B.2: Módulo e carga horária mínima por nível do treinamento … Carga horária mínima (horas) … Teórica de combate a incêndio: 1 Prática de combate a incêndio: 2 Teórica e prática de primeiros socorros: 1",
   },
