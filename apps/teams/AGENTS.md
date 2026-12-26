@@ -61,6 +61,5 @@ A company trains its own people on any subject. The public pages are static, in 
 - **An action that changes something calls `showChange()`,** and one that opens Stripe ends with `leaveFromAction` ([why](../sites/AGENTS.md)).
 - **A menu decides nothing:** each capability checks again who is asking.
 - **A sheet that can remove its own button** uses `useSheetHost`.
-- **Steps that take each other's place in one page go in a `StepsGuard`,** or the second of two quick taps answers the next one before anybody saw it. A page that would lose something calls `useStayOnEscape`.
 - **Sign-in is zoonk.com's,** which sends people back with a one-time token (`/login`, `/auth/callback`). Their own Zoonk is another address with a session of its own, so the way there is a plain link through its `/login`.
 - **Tests:** `pnpm e2e:teams`.
