@@ -81,6 +81,59 @@ function TaughtFields({
   );
 }
 
+/** The first thing still missing, from the top of the page down, for a button nobody can press yet. Null: nothing. */
+function useMissing({
+  at,
+  by,
+  day,
+  hasGroups,
+  people,
+}: {
+  at: string;
+  by: string;
+  day: string;
+  hasGroups: boolean;
+  people: number;
+}): string | null {
+  const t = useExtracted();
+
+  if (!day) {
+    return t({
+      description: "In a button nobody can press yet: the day of a training is missing.",
+      message: "Pick the day",
+    });
+  }
+
+  if (!at.trim()) {
+    return t({
+      description: "In a button nobody can press yet: the place of a training is missing.",
+      message: "Say where it was",
+    });
+  }
+
+  if (!by.trim()) {
+    return t({
+      description: "In a button nobody can press yet: who taught a training is missing.",
+      message: "Say who taught it",
+    });
+  }
+
+  if (!hasGroups) {
+    return t({
+      description:
+        "In a button nobody can press yet: nobody picked which of the people a law names a training was for.",
+      message: "Pick who it was for",
+    });
+  }
+
+  return people === 0
+    ? t({
+        description: "In a button nobody can press yet: nobody is marked as in a training.",
+        message: "Pick who was there",
+      })
+    : null;
+}
+
 export function RecordTaught({
   back,
   company,
@@ -118,6 +171,12 @@ export function RecordTaught({
   const there = listed.filter(({ id }) => here.has(id));
   const { at, by, day } = taught;
   useStayOnEscape(!after && (at !== "" || by !== "" || here.size > 0 || photo !== null));
+
+  const missing = useMissing({
+    ...taught,
+    hasGroups: lawGroups.length === 0 || pickedGroups.length > 0,
+    people: there.length,
+  });
 
   /** A big class is saved in parts. Whoever is saved leaves the list, so pressing again records nobody twice. */
   const saveAll = async () => {
@@ -218,23 +277,13 @@ export function RecordTaught({
       </PhotoField>
       <BottomBar>
         <BottomBarActions>
-          <EnterButton
-            busy={pending}
-            disabled={
-              (lawGroups.length > 0 && pickedGroups.length === 0) ||
-              there.length === 0 ||
-              !at.trim() ||
-              !by.trim() ||
-              !day
-            }
-            onClick={record}
-          >
-            {t({
-              description: "A button. Records a training that a person taught in a room.",
-              message:
-                "{count, plural, =0 {Record it} one {Record # person} other {Record # people}}",
-              values: { count: there.length },
-            })}
+          <EnterButton busy={pending} disabled={missing !== null} onClick={record}>
+            {missing ??
+              t({
+                description: "A button. Records a training that a person taught in a room.",
+                message: "{count, plural, one {Record # person} other {Record # people}}",
+                values: { count: there.length },
+              })}
           </EnterButton>
         </BottomBarActions>
       </BottomBar>

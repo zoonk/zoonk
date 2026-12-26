@@ -98,10 +98,7 @@ function AddPeople({
   );
 }
 
-/**
- * Somebody added by name was there; a team added whole is only listed, since a record nobody
- * checked would say of somebody absent that they were taught.
- */
+/** A team comes ticked, like somebody picked by name, and whoever was absent is unticked before it's recorded. */
 export function WhoWasThere({
   company,
   groups,
@@ -171,7 +168,11 @@ export function WhoWasThere({
             onAdd([person]);
             onChange(new Set(here.has(person.id) ? others : [...others, person.id]));
           }}
-          onTeam={(team) => onAdd(team.filter(({ id }) => id !== selfId))}
+          onTeam={(team) => {
+            const others = team.filter(({ id }) => id !== selfId);
+            onAdd(others);
+            onChange(new Set([...here, ...others.map(({ id }) => id)]));
+          }}
         />
       )}
     </PageSection>
