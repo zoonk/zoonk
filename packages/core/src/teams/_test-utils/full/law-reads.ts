@@ -10,10 +10,6 @@ import { writeOurTrainings } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
 
-    return { workId: foundRow(work).id };
-  },
-});
-
 export const YORK = "us-harassment-new-york";
 
 export async function takeUpLaw(world: TeamsWorld, cardId = YORK): Promise<string> {
@@ -177,6 +173,10 @@ const ninasLaw = inOwnWorld({
     const work = await world.db.query.teamsWorks.findFirst({
       where: { personId: world.people.nina.id, trainingId },
     });
+
+    return { workId: foundRow(work).id };
+  },
+});
 
 export const LAW_READS: Partial<Record<string, readonly FullRead[]>> = {
   listGiveable: [
