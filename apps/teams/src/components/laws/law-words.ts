@@ -49,6 +49,7 @@ function useRegionNames(): Record<string, string> {
     "New York NY": t("New York City"),
     OR: "Oregon",
     SCT: t("Scotland"),
+    SP: t("State of São Paulo"),
     "São Paulo SP": t("City of São Paulo"),
     VA: "Virginia",
     WA: t({

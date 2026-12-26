@@ -179,7 +179,7 @@ function useBrazilianQuestions() {
     usesXrays: {
       question: t({
         description: "A question to a clinic, a dentist or a lab in Brazil.",
-        message: "Do you do X-rays or other scans with radiation there?",
+        message: "Do you take X-rays, or do other scans with radiation?",
       }),
     },
   } satisfies Partial<Record<CompanyFact, Asked>>;
