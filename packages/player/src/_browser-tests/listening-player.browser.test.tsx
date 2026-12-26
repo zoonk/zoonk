@@ -4,7 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "../_test-utils/render";
-import { wavClip } from "../_test-utils/speech-clips";
+import { PLAY_TIMEOUT, wavClip } from "../_test-utils/speech-clips";
 
 declare module "vitest/browser" {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- Only an interface merges.
@@ -14,7 +14,6 @@ declare module "vitest/browser" {
   }
 }
 
-const PLAY_TIMEOUT = 5000;
 const REFUSAL = "You can’t play it again. A mock exam follows the real exam’s rules.";
 
 function toneUrl(seconds: number): string {

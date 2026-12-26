@@ -3752,17 +3752,6 @@ msgid "How to say {word}"
 msgstr "Jak powiedzieć {word}"
 
 #: src/lesson/feedback/lesson-spoken-words.tsx
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "zhvWvI"
-msgid "Listen"
-msgstr "Posłuchaj"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "BvZ66J"
-msgid "Slowly"
-msgstr "Wolniej"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
 msgctxt "Jj2ROA"
 msgid "What we heard"
 msgstr "Co usłyszeliśmy"
@@ -4019,6 +4008,11 @@ msgstr "Nie mogę teraz mówić"
 msgctxt "UwEXD9"
 msgid "I can talk now"
 msgstr "Mogę już mówić"
+
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "zhvWvI"
+msgid "Listen"
+msgstr "Posłuchaj"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "2Ti7Hb"
