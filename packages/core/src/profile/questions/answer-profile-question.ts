@@ -14,7 +14,7 @@ import {
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
-import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { loadFinishedOnboardingMissions } from "../../onboarding-missions/onboarding-missions-view";
 import {
   settleOnboardingMissions,
   trackFinishedMissions,
@@ -181,7 +181,7 @@ export async function answerProfileQuestion({
 
   return {
     changed: saved.changed,
-    onboardingMissions: await loadOnboardingMissionsView({
+    onboardingMissions: await loadFinishedOnboardingMissions({
       finished,
       goalId: onboardingGoalId,
       userId,

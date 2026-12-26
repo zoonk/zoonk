@@ -5,6 +5,7 @@ import { getBlockItemIds } from "../../sessions/block-payload";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalStop, type StopKind } from "../goal-next-contract";
 import { type ActiveBlock } from "./path-facts";
+import { canSkipCloser } from "./shown-block";
 
 export type StopLesson = { description: string; title: string; writing: boolean };
 
@@ -64,22 +65,21 @@ function toWorkFields({ block, progress }: Work, total: number | null) {
 const ITEM_STATUS = { done: "done", skipped: "skipped", testedOut: "known", todo: "todo" } as const;
 
 export function toLessonStop({
+  canSkip,
   hold,
   item,
   key,
   lesson,
   lessonId,
-  onlyLesson = false,
   title,
   ...work
 }: Work & {
+  canSkip: boolean;
   hold: HeldStart | null;
   item: Pick<PathItem, "id" | "status"> | null;
   key: string;
   lesson: StopLesson | null;
   lessonId: string | null;
-  /** The plan's only lesson left, which it keeps. */
-  onlyLesson?: boolean;
   title: string;
 }): GoalStop {
   const status = item ? ITEM_STATUS[item.status] : "todo";
@@ -90,7 +90,7 @@ export function toLessonStop({
     ...(over
       ? { answeredShare: 1, status }
       : { status, ...toWorkFields(work, work.progress.screens) }),
-    canSkip: !over && lessonId !== null && !onlyLesson,
+    canSkip,
     hold,
     key,
     kind: "lesson",
@@ -124,7 +124,7 @@ export function toCloserStop({
   return {
     ...PLAIN,
     ...(over ? { answeredShare: 1, status } : { status, ...toWorkFields(work, questions) }),
-    canSkip: status === "todo",
+    canSkip: canSkipCloser(item),
     characterName: kind === "call" ? characterName : null,
     closes,
     key,

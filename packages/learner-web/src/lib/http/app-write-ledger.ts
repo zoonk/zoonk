@@ -91,6 +91,9 @@ export function onOtherTabWrite(onWrite: () => void): () => void {
   return () => listening?.removeEventListener("message", onWrite);
 }
 
+/** Saved as a lesson closes, after the refresh began. No page shows it, so it would only repeat that refresh. */
+const LESSON_CLOCK = /^\/api\/library\/lessons\/[^/]+\/clock$/u;
+
 function isAppWrite(input: RequestInfo | URL, init?: RequestInit): boolean {
   const request = input instanceof Request ? input : null;
   const method = (init?.method ?? request?.method ?? "GET").toUpperCase();
@@ -103,7 +106,9 @@ function isAppWrite(input: RequestInfo | URL, init?: RequestInit): boolean {
   const api = new URL(getBrowserApiUrl());
 
   return (
-    (url.origin === location.origin && url.pathname.startsWith("/api/")) ||
+    (url.origin === location.origin &&
+      url.pathname.startsWith("/api/") &&
+      !LESSON_CLOCK.test(url.pathname)) ||
     (url.origin === api.origin && url.pathname.startsWith("/v1/"))
   );
 }

@@ -16,26 +16,18 @@ function pickBySlug<TItem extends { slug: string }>({
 
 export function findOutlineChapter<TChapter extends OutlineChapter>({
   chapterSlug,
+  chapters,
   courseId,
-  levels,
 }: {
   chapterSlug: string;
+  chapters: readonly TChapter[];
   courseId: string;
-  levels: readonly { chapters: readonly TChapter[] }[];
-}): { chapter: TChapter; number: number; total: number } | null {
-  const chapters = levels.flatMap((band) => band.chapters);
-
-  const chapter = pickBySlug({
+}): TChapter | null {
+  return pickBySlug({
     isHome: (item) => item.homeCourseId === courseId,
     items: chapters,
     slug: chapterSlug,
   });
-
-  if (!chapter) {
-    return null;
-  }
-
-  return { chapter, number: chapters.indexOf(chapter) + 1, total: chapters.length };
 }
 
 export function findOutlineLesson<TLesson extends OutlineLesson>({

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-const loads = vi.hoisted(() => ({ database: 0, fileSystem: 0 }));
+const loads = vi.hoisted(() => ({ database: 0, fileSystem: 0, workflow: 0 }));
 
 /** Counted as well as thrown, so code that catches the error still fails the test. */
 vi.mock("@zoonk/db", () => {
@@ -8,8 +8,13 @@ vi.mock("@zoonk/db", () => {
   throw new Error("register() loaded the database client");
 });
 
+vi.mock("workflow/api", () => {
+  loads.workflow += 1;
+  throw new Error("register() loaded the workflow runtime");
+});
+
 describe("register", () => {
-  it("loads no database client in production, since it runs before the first request of every server, each region's proxy included", async () => {
+  it("loads neither the database nor the workflow runtime in production, since it runs before the first request of every server, each region's proxy included", async () => {
     vi.stubEnv("NEXT_RUNTIME", "nodejs");
     vi.stubEnv("NODE_ENV", "production");
 
@@ -17,6 +22,7 @@ describe("register", () => {
     await register();
 
     expect(loads.database).toBe(0);
+    expect(loads.workflow).toBe(0);
   });
 
   it("sends what the code reports as a failure to Sentry in production, since nothing else does", async () => {

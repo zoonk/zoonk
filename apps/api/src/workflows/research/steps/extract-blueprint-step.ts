@@ -95,21 +95,20 @@ export async function extractBlueprint({
 
   const reads = { analytics, exam, serviceTier, sourceIds };
 
-  const withFormats = await readBlueprintSections({
-    extraction: draft.data,
-    readFormats: (extraction) => readBlueprintFormatsStep({ ...reads, extraction }),
-    readTopics: (input) => readSubjectTopicsStep({ ...reads, ...input }),
-    unconfirmedTopics,
-  });
-
-  const [withSubjects, gradings] = await Promise.all([
-    readWrittenTaskSubjectsStep({ ...reads, extraction: withFormats }).catch(
+  const [withSections, withSubjects, gradings] = await Promise.all([
+    readBlueprintSections({
+      extraction: draft.data,
+      readFormats: (extraction) => readBlueprintFormatsStep({ ...reads, extraction }),
+      readTopics: (input) => readSubjectTopicsStep({ ...reads, ...input }),
+      unconfirmedTopics,
+    }),
+    readWrittenTaskSubjectsStep({ ...reads, extraction: draft.data }).catch(
       async (error: unknown) => {
         await reportFromWorkflow("Reading an exam's written task subjects failed", { error });
-        return withFormats;
+        return draft.data;
       },
     ),
-    readWrittenGradingStep({ ...reads, extraction: withFormats }).catch(async (error: unknown) => {
+    readWrittenGradingStep({ ...reads, extraction: draft.data }).catch(async (error: unknown) => {
       await reportFromWorkflow("Reading an exam's written grading failed", { error });
       return [];
     }),
@@ -120,7 +119,7 @@ export async function extractBlueprint({
     documents,
     exam,
     gradings,
-    reading: withSubjects,
+    reading: { ...withSections, mock: withSubjects.mock },
     shared,
   });
 

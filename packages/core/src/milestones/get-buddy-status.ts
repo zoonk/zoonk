@@ -1,4 +1,4 @@
-import { type Goal, type UserProgress, db } from "@zoonk/db";
+import { type UserProgress, db } from "@zoonk/db";
 import "server-only";
 import {
   type BeltLevelResult,
@@ -16,13 +16,9 @@ import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
+import { readGoalDay } from "../learner/facts/goal-next";
 import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
-import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
-import { readPreparationInputs } from "../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../learner/facts/request-instant";
-import { readActiveSubscription } from "../learner/facts/subscription";
-import { readUsageTotals } from "../learner/facts/usage-totals";
-import { readPathItems } from "../plans/path/path-items";
 import { getStartOfWeek, toIsoDate } from "../plans/path/plan-date";
 import { type ResolvedBuddy, resolveProfileBuddy } from "../profile/default-buddy";
 import { projectPersistedEnergy } from "../progress/energy";
@@ -30,8 +26,6 @@ import { getUserProgress } from "../progress/get-user-progress";
 import { isLearningDay } from "../progress/progress-metrics";
 import { hasUserLearningProgress } from "../progress/user-progress";
 import { type GoalMission } from "../sessions/missions/goal-mission-view";
-import { loadGoalMissions } from "../sessions/missions/goal-missions";
-import { loadGoalNext } from "../stops/_utils/goal-agenda";
 import { getLearnerSession } from "../users/get-session";
 import { type BuddyDiet, loadBuddyDiet } from "./_utils/buddy-diet";
 import { countChallengeWins } from "./_utils/challenge-wins";
@@ -80,23 +74,6 @@ function measureProgress({
   });
 
   return { brainPower: Number(progress.totalBrainPower), energy: currentEnergy };
-}
-
-async function loadActiveGoalMissions({ goal, now }: { goal: Goal | null; now: Date }) {
-  const next = goal?.status === "active" ? await loadGoalNext({ goal, now }) : null;
-
-  return goal && next
-    ? loadGoalMissions({
-        goal,
-        items: (await readPathItems(goal.userId, goal.id)) ?? [],
-        next,
-        now,
-        readMistakes: () => readPracticeMistakes(goal.userId, goal.id),
-        readPreparation: () => readPreparationInputs(goal.userId, goal.id),
-        readSubscription: readActiveSubscription,
-        readUsage: () => readUsageTotals(goal.userId),
-      })
-    : [];
 }
 
 const NOTHING_COLLECTED = { diet: { fixes: 0, newIdeas: 0, reviews: 0 }, pairs: 0, wins: 0 };
@@ -148,13 +125,13 @@ export async function getBuddyStatus(input: BuddyStatusInput): Promise<BuddyStat
   const today = getDateInTimeZone({ date: now, timeZone });
   const weekStart = getStartOfWeek(today);
 
-  const [userProgress, todayRow, collected, goalMissions] = await Promise.all([
+  const [userProgress, todayRow, collected, { missions: goalMissions }] = await Promise.all([
     getUserProgress(),
     session.site
       ? null
       : db.query.dailyProgress.findFirst({ where: { date: { eq: today }, userId } }),
     session.site ? NOTHING_COLLECTED : loadCollection({ timeZone, userId, weekStart }),
-    loadActiveGoalMissions({ goal, now }),
+    readGoalDay({ goal, timeZone }),
   ]);
 
   const progress = measureProgress({ now, progress: userProgress, timeZone });

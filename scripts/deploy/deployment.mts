@@ -40,17 +40,24 @@ function getPreviewAlias({ app, teamSlug }: { app: Project["app"]; teamSlug: str
   return `${getProject(app).name}-pr-${requiredEnv("PR_NUMBER")}-${teamSlug}.vercel.app`;
 }
 
+/** Deleting by hostname left every alias in place, so this deletes by ID and fails if Vercel refuses. */
+async function removeAlias(hostname: string): Promise<void> {
+  const alias = z
+    .object({ uid: z.string() })
+    .nullable()
+    .parse(await vercel({ nullWhenMissing: true, path: `/v4/aliases/${hostname}` }));
+
+  if (alias) {
+    await vercel({ method: "DELETE", nullWhenMissing: false, path: `/v2/aliases/${alias.uid}` });
+  }
+}
+
 /** Vercel never deletes a preview deployment that keeps a custom alias, so a closed PR drops its own. */
 export async function removePreviewAliases(): Promise<void> {
   const teamSlug = await getTeamSlug();
 
   await Promise.all(
-    PROJECTS.map((project) =>
-      vercel({
-        method: "DELETE",
-        path: `/v2/aliases/${getPreviewAlias({ app: project.app, teamSlug })}`,
-      }),
-    ),
+    PROJECTS.map((project) => removeAlias(getPreviewAlias({ app: project.app, teamSlug }))),
   );
 }
 

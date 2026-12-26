@@ -1,9 +1,29 @@
-import { type CourseLevel, type Filter, type TransactionClient, asc, db } from "@zoonk/db";
+import {
+  type CourseLevel,
+  type Filter,
+  type TransactionClient,
+  asc,
+  db,
+  type tables,
+} from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import "server-only";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
+
+export function openingChapters({
+  userId,
+  where,
+}: {
+  userId: string | null;
+  where: Filter<"courseChapters">;
+}) {
+  return {
+    orderBy: (row: typeof tables.courseChapters) => [asc(row.level), asc(row.position)],
+    where: { AND: [{ chapter: libraryRowsVisibleTo(userId) }, where] },
+  };
+}
 
 /** Null when that chapter isn't outlined: a later one never stands in for the course's start. */
 export async function findChapterStart({
@@ -16,15 +36,14 @@ export async function findChapterStart({
   client?: TransactionClient;
   organizationId?: string | null;
   skipFinished?: boolean;
-  userId: string | null;
+  userId: string;
   where: Filter<"courseChapters">;
 }) {
   const visible = libraryRowsVisibleTo(userId);
 
   const placement = await client.query.courseChapters.findFirst({
+    ...openingChapters({ userId, where }),
     columns: { area: true, level: true },
-    orderBy: (row) => [asc(row.level), asc(row.position)],
-    where: { AND: [{ chapter: visible }, where] },
     with: {
       chapter: {
         columns: { outlineStatus: true },
@@ -64,15 +83,14 @@ export async function findChapterStart({
   const { area, chapter, level } = placement;
   const lessons = chapter.lessons.map((entry) => entry.lesson);
 
-  const finished =
-    skipFinished && userId
-      ? await listFinishedLessonIds({
-          client,
-          lessonIds: lessons.map((lesson) => lesson.id),
-          organizationId,
-          userId,
-        })
-      : new Set<string>();
+  const finished = skipFinished
+    ? await listFinishedLessonIds({
+        client,
+        lessonIds: lessons.map((lesson) => lesson.id),
+        organizationId,
+        userId,
+      })
+    : new Set<string>();
 
   const lesson = lessons.find(({ id }) => !finished.has(id));
 
