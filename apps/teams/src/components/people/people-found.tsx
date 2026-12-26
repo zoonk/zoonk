@@ -26,10 +26,13 @@ type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready"
 
 /** Nothing changes before the press. */
 export function PeopleFound({
+  back,
   company,
   list,
   offer,
 }: {
+  /** Where whoever adds them came from, such as the old records of these people. */
+  back?: string;
   company: MyCompany;
   list: List;
   offer: Offer;
@@ -64,7 +67,7 @@ export function PeopleFound({
 
   const apply = () =>
     change(() => addListAction(address, input), {
-      onReady: () => router.push(isFirst ? getCompanyPath(address) : toPeople),
+      onReady: () => router.push(back ?? (isFirst ? getCompanyPath(address) : toPeople)),
       refusals: { alreadyAdded: t("Somebody added this list a moment ago.") },
     });
 

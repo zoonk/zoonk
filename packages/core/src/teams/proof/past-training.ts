@@ -1,6 +1,7 @@
 import "server-only";
-import { asc, eq, foundRow, tables } from "@zoonk/db";
+import { asc, desc, eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { normalizeString } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { findLawCard } from "../../requirements/requirements";
@@ -16,6 +17,7 @@ import {
   startList,
   startedListOutput,
 } from "../joining/_utils/dropped-list";
+import { readPeopleSheets } from "../joining/list/read-people-sheets";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
 import { getCompanyDay } from "../required/_utils/today";
 import { addOutsideProofs } from "./_utils/outside-proof";
@@ -39,6 +41,8 @@ const lineSchema = z.object({
 
 /** Told apart from a certificate somebody sent, which is in the same column. */
 const listSchema = z.object({
+  /** Somebody keeps it for when its people are there. */
+  isKept: z.boolean().default(false),
   kind: z.literal("list"),
   lines: z.array(lineSchema),
   unread: z.array(z.string()),
@@ -47,7 +51,7 @@ const listSchema = z.object({
 async function findList(db: PeopleDb, listId: string) {
   const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "proofs" } });
   const read = listSchema.safeParse(list?.rows);
-  return list && read.success ? { lines: read.data.lines, list, unread: read.data.unread } : null;
+  return list && read.success ? { ...read.data, list } : null;
 }
 
 async function readToday(db: PeopleDb, now: Date): Promise<string> {
@@ -169,6 +173,7 @@ export const readPastTraining = defineTeamsRead({
     fileName: z.string().nullable(),
     id: uuidSchema(),
     isAdded: z.boolean(),
+    isKept: z.boolean(),
     kinds: z.array(kindSchema),
     strangers: z.array(z.string()),
     today: daySchema,
@@ -194,6 +199,7 @@ export const readPastTraining = defineTeamsRead({
       fileName,
       id: listId,
       isAdded: appliedAt !== null,
+      isKept: found.isKept,
       today: await readToday(db, now),
       trainings: places.map(({ id, words }) => ({ id, title: words[0] ?? "" })),
       unread: found.unread,
@@ -206,17 +212,30 @@ export const listPastLists = defineTeamsRead({
   input: z.strictObject({}),
   name: "listPastLists",
   needs: "runs",
-  output: z.array(
-    z.object({
-      addedAt: z.date(),
-      fileName: z.string().nullable(),
-      id: uuidSchema(),
-      records: z.int().positive(),
-    }),
-  ),
+  output: z.object({
+    added: z.array(
+      z.object({
+        addedAt: z.date(),
+        fileName: z.string().nullable(),
+        id: uuidSchema(),
+        records: z.int().positive(),
+      }),
+    ),
+    /** Kept until their people are there. */
+    waiting: z.array(
+      z.object({ fileName: z.string().nullable(), id: uuidSchema(), people: z.int().positive() }),
+    ),
+  }),
   reach: "people",
   run: async ({ db, now }) => {
-    const recent = await listRecent(db, { kind: "proofs", now });
+    const [recent, waits] = await Promise.all([
+      listRecent(db, { kind: "proofs", now }),
+      db.query.teamsImports.findMany({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        where: { appliedAt: { isNull: true }, kind: "proofs", undoneAt: { isNull: true } },
+      }),
+    ]);
+
     const lists = recent.filter(({ undoneAt }) => !undoneAt);
 
     const counts = await db.$groups(
@@ -227,10 +246,91 @@ export const listPastLists = defineTeamsRead({
 
     const recordsOf = new Map(counts.map(({ count, importId }) => [importId, count]));
 
-    return lists.flatMap(({ appliedAt, fileName, id }) => {
-      const records = recordsOf.get(id);
-      return appliedAt && records ? [{ addedAt: appliedAt, fileName, id, records }] : [];
-    });
+    return {
+      added: lists.flatMap(({ appliedAt, fileName, id }) => {
+        const records = recordsOf.get(id);
+        return appliedAt && records ? [{ addedAt: appliedAt, fileName, id, records }] : [];
+      }),
+      waiting: waits.flatMap(({ fileName, id, rows }) => {
+        const { data } = listSchema.safeParse(rows);
+        const people = new Set(data?.lines.map(({ name }) => normalizeString(name))).size;
+        return data?.isKept && people > 0 ? [{ fileName, id, people }] : [];
+      }),
+    };
+  },
+  tool: false,
+});
+
+/** Whoever a list names that the company doesn't have, as a list of people to add like any other. */
+export const startStrangers = defineTeamsChange({
+  input: z.strictObject({ listId: uuidSchema() }),
+  name: "startStrangers",
+  needs: "runs",
+  output: startedListOutput,
+  reach: "people",
+  run: async ({ db }, { listId }) => {
+    const found = await findList(db, listId);
+
+    if (!found) {
+      return notThere();
+    }
+
+    const [{ country }, people] = await Promise.all([
+      db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
+      readPeople(db),
+    ]);
+
+    const { strangerPlaces } = planPast({ lines: found.lines, people, places: [] });
+    const lines = strangerPlaces.flatMap((place) => found.lines[place] ?? []);
+
+    // One row for each, however many trainings they have.
+    const rows = new Map(
+      lines.map(({ email, name, number }) => [
+        [normalizeString(name), email, number].join("|"),
+        [name, email ?? "", number ?? ""],
+      ]),
+    );
+
+    const listed = readPeopleSheets(
+      [{ name: null, rows: [["Name", "Email", "Employee number"], ...rows.values()] }],
+      { country, teams: [] },
+    );
+
+    return listed.length > 0
+      ? startList(db, { fileName: null, kind: "people", lines: listed.length, rows: listed })
+      : refuse("nobodyFound");
+  },
+  tool: false,
+});
+
+/** A list that was read and not added, for when its people are there. Not kept anymore, it goes. */
+export const keepPastList = defineTeamsChange({
+  input: z.strictObject({ isKept: z.boolean(), listId: uuidSchema() }),
+  name: "keepPastList",
+  needs: "runs",
+  output: z.object({ id: uuidSchema() }),
+  reach: "people",
+  run: async ({ db }, { isKept, listId }) => {
+    const found = await findList(db, listId);
+
+    if (!found) {
+      return notThere();
+    }
+
+    const { lines, unread } = found;
+    const waiting = matching.teamsImports({ appliedAt: { isNull: true }, id: listId });
+    const rows = { isKept: true, kind: "list", lines, unread };
+
+    const count =
+      (
+        await (isKept
+          ? db.update(tables.teamsImports).set({ rows }).where(waiting)
+          : db.delete(tables.teamsImports).where(waiting))
+      ).rowCount ?? 0;
+
+    return count > 0
+      ? { aboutId: listId, after: null, before: null, output: { id: listId } }
+      : refuse("alreadyAdded");
   },
   tool: false,
 });
@@ -301,8 +401,14 @@ export const addPastTraining = defineTeamsChange({
     );
 
     // The list's page goes on showing what came of it, and nothing somebody took out.
+    const isStranger = new Set(plan.strangerPlaces);
+
     const lines = found.lines.flatMap((line, place) => {
       const doneOn = addedOn.get(place);
+
+      if (isStranger.has(place)) {
+        return [];
+      }
 
       if (doneOn) {
         return [{ ...line, doneOn }];
@@ -315,6 +421,19 @@ export const addPastTraining = defineTeamsChange({
       .update(tables.teamsImports)
       .set({ rows: { kind: "list", lines, unread: found.unread } })
       .where(eq(tables.teamsImports.id, listId));
+
+    // Nothing on it is lost: whoever isn't there yet waits on a list of their own.
+    if (isStranger.size > 0) {
+      const waiting = found.lines.filter((_, place) => isStranger.has(place));
+
+      await db
+        .insert(tables.teamsImports)
+        .values({
+          fileName,
+          kind: "proofs",
+          rows: { isKept: true, kind: "list", lines: waiting, unread: [] },
+        });
+    }
 
     const proofs = adding.map(({ doneOn, line, personId, trainingId }) => ({
       doneOn: new Date(doneOn),

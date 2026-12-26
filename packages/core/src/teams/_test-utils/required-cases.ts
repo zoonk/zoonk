@@ -60,6 +60,8 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   listInspectorLinks: { can: RUN, input: () => ({}) },
+  // Added already, so whoever may hears why.
+  keepPastList: { can: RUN, input: ({ pastListId }) => ({ isKept: true, listId: pastListId }) },
   listPastLists: { can: RUN, input: () => ({}) },
   listRequired: { can: RUN, input: () => ({}) },
   listSentCertificates: { can: RUN, input: () => ({}) },
@@ -110,6 +112,8 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
   seeProofFolder: { can: LEAD, input: () => ({}) },
   seeSentFile: { can: RUN, input: ({ waitingCertificateId }) => ({ id: waitingCertificateId }) },
   setUpLaws: { can: RUN, input: () => ({ cardIds: ["us-forklifts"] }) },
+  // Nobody is on it.
+  startStrangers: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   startPastTraining: {
     can: RUN,
     input: () => ({

@@ -5,9 +5,11 @@ import { getOffer } from "@/lib/billing";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { PAST_PARAM, getRequiredPath } from "@/lib/required-paths";
 import { getPeopleList } from "@zoonk/core/teams/joining/import-people";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -19,11 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Your list") };
 }
 
-async function Found({ params }: Pick<Props, "params">) {
-  const [company, { listId }, locale] = await Promise.all([
+async function Found({ params, searchParams }: Props) {
+  const [company, { listId }, locale, { [PAST_PARAM]: past }] = await Promise.all([
     getMyPlace({ params, place: "people" }),
     params,
     getAppLocale(),
+    searchParams,
   ]);
 
   const [answer, offer] = await Promise.all([
@@ -38,15 +41,20 @@ async function Found({ params }: Pick<Props, "params">) {
 
   return (
     <FreshVisit>
-      <PeopleFound company={company} list={readyOrMissing(answer)} offer={offer} />
+      <PeopleFound
+        back={isUuid(past) ? getRequiredPath(company.address, `/past/${past}`) : undefined}
+        company={company}
+        list={readyOrMissing(answer)}
+        offer={offer}
+      />
     </FreshVisit>
   );
 }
 
-export default function PeopleFoundPage({ params }: Props) {
+export default function PeopleFoundPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<StepSkeleton />}>
-      <Found params={params} />
+      <Found params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

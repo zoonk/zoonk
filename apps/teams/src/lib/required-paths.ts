@@ -1,6 +1,9 @@
 import { getCompanyPath } from "./company-paths";
 import { getDraftPath } from "./training-paths";
 
+/** The list of old records whoever adds its people comes back to. */
+export const PAST_PARAM = "past";
+
 export function getRequiredPath(company: string, path = ""): string {
   return getCompanyPath(company, `/required${path}`);
 }
