@@ -1,8 +1,10 @@
-import { type TeamsProof, foundRow } from "@zoonk/db";
+import { type TeamsImport, type TeamsProof, foundRow } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
 import { findLawCard } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
+import { getUndoEnd } from "../../joining/_utils/dropped-list";
+import { getCompanyDay } from "../../required/_utils/today";
 import { readPlaceCode, toPlace } from "../../required/law-reader";
 import { type KeptFor, getKeptFor } from "../../work/_utils/kept-for";
 
@@ -79,4 +81,39 @@ export async function readKeptRecords(
       const kept = chain.flatMap((one) => [toKept(one), { until: one.keepUntil, waitsFor: null }]);
       return { chain, proof, stays: findStays(kept, today) };
     });
+}
+
+export const LIST_UNDO = ["lawAsks", "open", "over"] as const;
+
+/**
+ * A list is taken back whole or not at all. On the day it was added it always can be, since it's there for a mistake.
+ * After that day, one record that stays holds all of it, and what's wrong in one is corrected like any other's.
+ * The database holds each proof to the same day.
+ */
+export async function findListUndo(
+  db: PeopleDb,
+  {
+    list: { appliedAt, id, undoneAt },
+    now,
+  }: { list: Pick<TeamsImport, "appliedAt" | "id" | "undoneAt">; now: Date },
+): Promise<(typeof LIST_UNDO)[number]> {
+  if (!appliedAt || undoneAt || getUndoEnd(appliedAt) <= now) {
+    return "over";
+  }
+
+  const [company, proofs] = await Promise.all([
+    db.query.teamsCompanies.findFirst().then(foundRow),
+    db.query.teamsProofs.findMany({ columns: { personId: true }, where: { importId: id } }),
+  ]);
+
+  if (Number(getCompanyDay(company, appliedAt)) === Number(getCompanyDay(company, now))) {
+    return "open";
+  }
+
+  const records = await readKeptRecords(db, {
+    now,
+    personIds: [...new Set(proofs.map(({ personId }) => personId))],
+  });
+
+  return records.some(({ proof, stays }) => proof.importId === id && stays) ? "lawAsks" : "open";
 }

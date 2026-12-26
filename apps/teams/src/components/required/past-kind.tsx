@@ -2,13 +2,7 @@
 
 import { PeopleChecks } from "@/components/people/people-checks";
 import { type readPastTraining } from "@zoonk/core/teams/proof/past-training";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListRow, ListRowContent, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
@@ -29,16 +23,14 @@ function useDay(): (isoDate: string) => string {
   return (isoDate) => formatIsoDate({ isoDate, locale, today: isoDate, year: "always" });
 }
 
-/** Whoever the list says took it, ticked, each with the day we read. Once it's added, only who that was. */
+/** Whoever the list says took it, ticked, each with the day we read. */
 export function Takers({
   day,
-  isAdded,
   onChange,
   out,
   takers,
 }: {
   day: string;
-  isAdded: boolean;
   onChange: (line: number, isOut: boolean) => void;
   out: ReadonlySet<number>;
   takers: Kind["takers"];
@@ -76,35 +68,22 @@ export function Takers({
 
   return (
     <QuietDisclosure label={label}>
-      {isAdded ? (
-        <ListGroup>
-          {people.map(({ description, id, name }) => (
-            <ListRow key={id}>
-              <ListRowContent>
-                <ListRowTitle>{name}</ListRowTitle>
-                <ListRowDescription>{description}</ListRowDescription>
-              </ListRowContent>
-            </ListRow>
-          ))}
-        </ListGroup>
-      ) : (
-        <div className="pt-2">
-          <PeopleChecks
-            label={label}
-            onChange={(ticked) => {
-              const changed = takers.find(
-                ({ line }) => ticked.includes(String(line)) === out.has(line),
-              );
+      <div className="pt-2">
+        <PeopleChecks
+          label={label}
+          onChange={(ticked) => {
+            const changed = takers.find(
+              ({ line }) => ticked.includes(String(line)) === out.has(line),
+            );
 
-              if (changed) {
-                onChange(changed.line, !out.has(changed.line));
-              }
-            }}
-            people={people}
-            value={takers.flatMap(({ line }) => (out.has(line) ? [] : [String(line)]))}
-          />
-        </div>
-      )}
+            if (changed) {
+              onChange(changed.line, !out.has(changed.line));
+            }
+          }}
+          people={people}
+          value={takers.flatMap(({ line }) => (out.has(line) ? [] : [String(line)]))}
+        />
+      </div>
     </QuietDisclosure>
   );
 }
@@ -149,14 +128,12 @@ export function DayField({
 
 export function KindRow({
   children,
-  isAdded,
   kind,
   onPick,
   place,
   trainings,
 }: {
   children: React.ReactNode;
-  isAdded: boolean;
   kind: Kind;
   onPick: (place: string) => void;
   place: string;
@@ -183,7 +160,6 @@ export function KindRow({
           values: { name },
         })}
         className="w-full sm:w-72"
-        disabled={isAdded}
         onChange={(event) => onPick(event.target.value)}
         value={place}
       >

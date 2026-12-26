@@ -7,7 +7,7 @@ import { matching } from "../access/matching";
 import { listRecent } from "../joining/_utils/dropped-list";
 import { pastListSchema } from "./_utils/past-list";
 
-/** The ones that were added and can still be taken back, and the ones that wait for their people. */
+/** The ones added in the last 30 days, and the ones that wait for their people. */
 export const listPastLists = defineTeamsRead({
   input: z.strictObject({}),
   name: "listPastLists",
