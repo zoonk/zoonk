@@ -90,8 +90,8 @@ function useRequired(): Required {
     ...TRAINED,
     ...readLaw(card, { ours: OUR_LAWS, reader: law.reader }),
     canPickOther: true,
-    classFields: [],
     changesOn: card.changes?.[0]?.since ?? null,
+    classFields: [],
     duties: listDuties({
       coverage: TRAINED,
       law,
