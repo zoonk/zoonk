@@ -3587,6 +3587,12 @@
                                         "minimum": 0,
                                         "maximum": 9007199254740991
                                       }
+                                    },
+                                    "texts": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
                                     }
                                   },
                                   "required": [
@@ -3595,7 +3601,8 @@
                                     "groups",
                                     "keepFor",
                                     "keeps",
-                                    "online"
+                                    "online",
+                                    "texts"
                                   ],
                                   "additionalProperties": false
                                 },
