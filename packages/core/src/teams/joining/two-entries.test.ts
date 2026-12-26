@@ -14,6 +14,7 @@ import { listWhoLeft } from "../people/list-who-left";
 import { openStay } from "../people/stays";
 import { approvePeople, listWaitingPeople } from "./answer-people";
 import { joinWithLink } from "./ask-to-join";
+import { addPeopleFromList, readPeopleFrom, undoPeopleFromList } from "./import-people";
 import { acceptInvitation, readInvitation } from "./invitation";
 import { listJoinLinks, makeJoinLink } from "./join-links";
 import { digestToken, newToken } from "./tokens";
@@ -349,6 +350,37 @@ describe("somebody let in who was on the list too", () => {
     expect(course?.keeperId).toBe(mine.id);
     expect(ninaNow?.buddyId).toBe(mine.id);
     expect(noah?.leavesOn).toStrictEqual(new Date("2027-06-30"));
+  });
+
+  it("leaves a list that moved the other entry one that can still be undone", async () => {
+    const { invited, mine, token, userId, world } = await makeBoth({
+      asked: "2027-04-09",
+      listed: "2027-04-05",
+    });
+
+    const company = world.address;
+
+    const listId = await world.as("maya", async () => {
+      const read = await readPeopleFrom({
+        company,
+        list: { fileName: null, text: `Name,Employee number,Team\n${invited.name},777,Shops` },
+      });
+
+      const id = read.status === "ready" ? read.data.id : "";
+      await addPeopleFromList({ answers: {}, company, left: [], listId: id });
+      return id;
+    });
+
+    await press(userId, token);
+    await world.as("maya", () => undoPeopleFromList({ company, listId }));
+
+    await expect(
+      world.db.query.teamsImports.findFirst({ where: { id: listId } }),
+    ).resolves.toMatchObject({ made: null, rows: null });
+
+    await expect(
+      world.db.query.teamsPeople.findFirst({ where: { id: mine.id } }),
+    ).resolves.toMatchObject({ leftOn: null });
   });
 
   it("goes on owning the company when the invitation was for somebody who learns", async () => {
