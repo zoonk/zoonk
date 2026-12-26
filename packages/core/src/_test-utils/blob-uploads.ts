@@ -55,7 +55,6 @@ export function toGetResult({
       uploadedAt: new Date(),
       url,
     },
-    // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- @vercel/blob types it with undici 6's Headers, which the workspace doesn't install; nothing reads it.
     headers: new Headers(),
     statusCode: 200,
     stream: new Blob([new Uint8Array(bytes)]).stream(),
