@@ -3319,7 +3319,7 @@ msgstr "{count, plural, one {Ogni mese} other {Ogni # mesi}}"
 #: src/components/give/give-form.tsx
 msgctxt "SnyxfG"
 msgid "And whoever joins {name}"
-msgstr "Anche a chi entra in {name}"
+msgstr "Anche a chi entra nel team {name}"
 
 #. A switch: people who join later get it too.
 #: src/components/give/give-form.tsx
@@ -4580,7 +4580,7 @@ msgstr "{count, plural, one {Salva il certificato entro il giorno {day}} other {
 #: src/components/leaving/leaving.tsx
 msgctxt "FzBUEi"
 msgid "Your last day at {company}"
-msgstr "Il tuo ultimo giorno in {company}"
+msgstr "Il tuo ultimo giorno presso {company}"
 
 #. Title of what somebody keeps when they leave a company.
 #: src/components/leaving/leaving.tsx
@@ -4989,7 +4989,7 @@ msgstr "Può vedere i nomi delle persone"
 #: src/components/own-ai/paste-this.tsx
 msgctxt "yHOLzs"
 msgid "Paste this into {tool}"
-msgstr "Incolla questo in {tool}"
+msgstr "Apri {tool} e incolla questo"
 
 #. The page about courses on any subject, in search results.
 #: src/components/pages/courses-page.tsx
@@ -5096,7 +5096,7 @@ msgstr "saper calmare i clienti arrabbiati"
 #: src/components/pages/home-page.tsx
 msgctxt "WkrNSk"
 msgid "English"
-msgstr "l’inglese"
+msgstr "inglese"
 
 #. Ends the sentence “Our team needs …”, in the box and as an example to press: people have to learn the policy.
 #: src/components/pages/home-page.tsx
@@ -5774,7 +5774,7 @@ msgstr "Lo riceve chi entra in azienda"
 #: src/components/path/given-to.tsx
 msgctxt "_emXzu"
 msgid "Whoever joins {names} gets it"
-msgstr "Lo riceve chi entra in {names}"
+msgstr "Lo riceve chi entra nel team: {names}"
 
 #. On a new person's Today page, on a day with nothing of their first month.
 #: src/components/path/month-today.tsx
@@ -5841,7 +5841,7 @@ msgstr "Non darlo più a chi entra in azienda"
 #: src/components/path/path-menu.tsx
 msgctxt "y0HRZ5"
 msgid "Stop for whoever joins {name}"
-msgstr "Non darlo più a chi entra in {name}"
+msgstr "Non darlo più a chi entra nel team {name}"
 
 #: src/components/path/path-menu.tsx
 msgctxt "K3r6DQ"
@@ -6254,7 +6254,7 @@ msgstr "Chi entra riceve quello che riceve {team}. Chi esce mantiene solo quello
 #: src/components/people/group-people.tsx
 msgctxt "-hA7v6"
 msgid "People in {team}"
-msgstr "Persone in {team}"
+msgstr "Persone del team {team}"
 
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
@@ -6590,7 +6590,7 @@ msgstr "Non siamo riusciti a caricare l’elenco."
 #: src/components/people/send-link.tsx
 msgctxt "vIkMzT"
 msgid "Join our training at {company}: {url}"
-msgstr "Partecipa alla nostra formazione in {company}: {url}"
+msgstr "Partecipa alla nostra formazione presso {company}: {url}"
 
 #: src/components/people/send-link.tsx
 msgctxt "4xnOEv"
@@ -10514,7 +10514,7 @@ msgstr "ha cambiato chi può imparare tutto ciò che vuole"
 #: src/lib/history/company-words.ts
 msgctxt "history.MgWij8"
 msgid "changed when messages may reach {team}"
-msgstr "ha cambiato quando i messaggi possono arrivare a {team}"
+msgstr "ha cambiato quando i messaggi possono arrivare al team {team}"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.-CzTdV"
@@ -10931,24 +10931,24 @@ msgstr "ha cambiato chi guida {team}"
 #: src/lib/history/people-words.ts
 msgctxt "history.-g07o1"
 msgid "moved {who} from {before} to {after}"
-msgstr "ha spostato {who} da {before} a {after}"
+msgstr "ha spostato {who} dal team {before} al team {after}"
 
 #. A line of a company's history, in the past: somebody added people to a team.
 #: src/lib/history/people-words.ts
 msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
-msgstr "ha aggiunto {who} a {team}"
+msgstr "ha aggiunto {who} al team {team}"
 
 #. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
-msgstr "ha tolto {who} da {team}"
+msgstr "ha tolto {who} dal team {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.H8F3pQ"
 msgid "changed who’s in {team}"
-msgstr "ha cambiato chi fa parte di {team}"
+msgstr "ha cambiato chi fa parte del team {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.1Eas5d"

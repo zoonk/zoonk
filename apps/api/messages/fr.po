@@ -391,7 +391,7 @@ msgstr "Mets à jour ta carte d’ici au {date}. Sinon, à partir de là, les no
 #: src/lib/teams/bill-words.ts
 msgctxt "UdHF0I"
 msgid "{company}’s payment didn’t go through"
-msgstr "Le paiement de {company} n’a pas abouti"
+msgstr "Le paiement de l’entreprise {company} n’a pas abouti"
 
 #. Email to a company's owners who set no monthly limit.
 #: src/lib/brands/bill-notice-email.ts
@@ -1097,7 +1097,7 @@ msgstr "Ajouter une carte"
 #: src/lib/teams/message-words.ts
 msgctxt "MZmN5Y"
 msgid "Add a card to bring the team in at {company}."
-msgstr "Ajoute une carte bancaire pour inviter l’équipe de {company}."
+msgstr "Ajoute une carte bancaire pour inviter l’équipe de l’entreprise {company}."
 
 #. Email subject. {name} runs training at the company of whoever gets it.
 #: src/lib/teams/message-words.ts
@@ -1121,7 +1121,7 @@ msgstr "Pour {day}"
 #: src/lib/teams/month-words.ts
 msgctxt "7ifMIW"
 msgid "From {name}."
-msgstr "De la part de {name}."
+msgstr "Envoyé par {name}."
 
 #. Email. {day} is a date, such as Friday, January 15.
 #: src/lib/teams/message-words.ts
@@ -1199,13 +1199,13 @@ msgstr "Ton entreprise voit quand tu commences et quand tu termines. Jamais tes 
 #: src/lib/teams/message-words.ts
 msgctxt "mDu8TP"
 msgid "What {company} sees about you changed"
-msgstr "Ce que {company} voit de toi a changé"
+msgstr "Ce que l’entreprise {company} voit de toi a changé"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/message-words.ts
 msgctxt "J4UoBv"
 msgid "What {company} sees about you"
-msgstr "Ce que {company} voit de toi"
+msgstr "Ce que l’entreprise {company} voit de toi"
 
 #. Email subject. {name} is somebody at the reader's company who wrote.
 #. Email subject. {name} is a colleague who wrote something.
@@ -1279,13 +1279,13 @@ msgstr "Voir la formule et les factures"
 #: src/lib/teams/now-owns-words.ts
 msgctxt "KlYdKr"
 msgid "The last owner of {company} left, and you’ve run it the longest. You can change the plan, add another owner or close the company."
-msgstr "La dernière personne propriétaire de {company} est partie, et c’est toi qui gères l’entreprise depuis le plus longtemps. Tu peux changer de formule, ajouter un autre propriétaire ou fermer l’entreprise."
+msgstr "La dernière personne propriétaire de l’entreprise {company} est partie, et c’est toi qui la gères depuis le plus longtemps. Tu peux changer de formule, ajouter un autre propriétaire ou fermer l’entreprise."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/now-owns-words.ts
 msgctxt "pfQLeW"
 msgid "You’re the owner of {company} now"
-msgstr "Tu es maintenant propriétaire de {company}"
+msgstr "Tu es maintenant propriétaire de l’entreprise {company}"
 
 #. [reply-button] Button in an email: opens a question a colleague asked, to answer it.
 #. [reply-button] Button in an email: opens the page where somebody answers a colleague.

@@ -3319,7 +3319,7 @@ msgstr "{count, plural, one {Cada mes} other {Cada # meses}}"
 #: src/components/give/give-form.tsx
 msgctxt "SnyxfG"
 msgid "And whoever joins {name}"
-msgstr "Y a quien se una a {name}"
+msgstr "Y a quien se una al equipo {name}"
 
 #. A switch: people who join later get it too.
 #: src/components/give/give-form.tsx
@@ -3556,7 +3556,7 @@ msgstr "{count, plural, one {Dar a # persona} many {Dar a # de personas} other {
 #: src/components/give/give.tsx
 msgctxt "0HU--A"
 msgid "Give at {name}"
-msgstr "Dar en {name}"
+msgstr "Dar a personas de {name}"
 
 #. Somebody gave a course by a day in the past.
 #. Somebody picked a day in the past.
@@ -4135,7 +4135,7 @@ msgstr "Este enlace ya no funciona. Pide uno nuevo."
 #: src/components/join/invitation-screen.tsx
 msgctxt "NFByrr"
 msgid "{name} invited you to {team}"
-msgstr "{name} te invitó a {team}"
+msgstr "{name} te invitó al equipo {team}"
 
 #. On an invitation to a company's training. {name} is a colleague.
 #: src/components/join/invitation-screen.tsx
@@ -4989,7 +4989,7 @@ msgstr "Puede ver los nombres de las personas"
 #: src/components/own-ai/paste-this.tsx
 msgctxt "yHOLzs"
 msgid "Paste this into {tool}"
-msgstr "Pega esto en {tool}"
+msgstr "Abre {tool} y pega esto"
 
 #. The page about courses on any subject, in search results.
 #: src/components/pages/courses-page.tsx
@@ -5102,7 +5102,7 @@ msgstr "inglés"
 #: src/components/pages/home-page.tsx
 msgctxt "vopgs3"
 msgid "our refund policy"
-msgstr "nuestra política de reembolsos"
+msgstr "conocer nuestra política de reembolsos"
 
 #. Ends the sentence “Our team needs …”, in the box and as an example to press: what someone new does in their first week.
 #: src/components/pages/home-page.tsx
@@ -5743,7 +5743,7 @@ msgstr "Asignárselo a {name}"
 #: src/components/path/give-month.tsx
 msgctxt "g4mtuR"
 msgid "Whoever joins {name} from now on gets it, starting the day they join."
-msgstr "Quien se una a {name} a partir de ahora lo recibe desde el día en que se una."
+msgstr "Quien se una al equipo {name} a partir de ahora lo recibe desde el día en que se una."
 
 #. Label over the teams whose new people get a first month, the day they join.
 #: src/components/path/give-month.tsx
@@ -5774,7 +5774,7 @@ msgstr "Lo recibe quien se incorpore"
 #: src/components/path/given-to.tsx
 msgctxt "_emXzu"
 msgid "Whoever joins {names} gets it"
-msgstr "Lo recibe quien se incorpore a {names}"
+msgstr "Lo recibe quien se una al equipo: {names}"
 
 #. On a new person's Today page, on a day with nothing of their first month.
 #: src/components/path/month-today.tsx
@@ -5841,7 +5841,7 @@ msgstr "Dejar de dárselo a quien se incorpore"
 #: src/components/path/path-menu.tsx
 msgctxt "y0HRZ5"
 msgid "Stop for whoever joins {name}"
-msgstr "Dejar de dárselo a quien se incorpore a {name}"
+msgstr "Dejar de dárselo a quien se una al equipo {name}"
 
 #: src/components/path/path-menu.tsx
 msgctxt "K3r6DQ"
@@ -6254,7 +6254,7 @@ msgstr "Quien entra recibe lo mismo que {team}. Quien sale conserva solo lo que 
 #: src/components/people/group-people.tsx
 msgctxt "-hA7v6"
 msgid "People in {team}"
-msgstr "Personas en {team}"
+msgstr "Personas del equipo {team}"
 
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
@@ -10514,7 +10514,7 @@ msgstr "cambió quién puede aprender lo que quiera"
 #: src/lib/history/company-words.ts
 msgctxt "history.MgWij8"
 msgid "changed when messages may reach {team}"
-msgstr "cambió cuándo pueden llegar mensajes a {team}"
+msgstr "cambió cuándo pueden llegar mensajes al equipo {team}"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.-CzTdV"
@@ -10931,24 +10931,24 @@ msgstr "cambió quién lidera {team}"
 #: src/lib/history/people-words.ts
 msgctxt "history.-g07o1"
 msgid "moved {who} from {before} to {after}"
-msgstr "pasó a {who} de {before} a {after}"
+msgstr "pasó a {who} del equipo {before} al equipo {after}"
 
 #. A line of a company's history, in the past: somebody added people to a team.
 #: src/lib/history/people-words.ts
 msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
-msgstr "agregó a {who} a {team}"
+msgstr "agregó a {who} al equipo {team}"
 
 #. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
-msgstr "sacó a {who} de {team}"
+msgstr "sacó a {who} del equipo {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.H8F3pQ"
 msgid "changed who’s in {team}"
-msgstr "cambió quiénes están en {team}"
+msgstr "cambió quiénes están en el equipo {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.1Eas5d"

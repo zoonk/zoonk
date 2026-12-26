@@ -251,7 +251,7 @@ msgstr "Connecte-la une seule fois"
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/new/your-ai/page.tsx
 msgctxt "yWXsZj"
 msgid "Write a course for the team at {company}, on Zoonk for Teams. Look at our teams and the courses we have, ask me which document it comes from and who needs it, then write every lesson and give me the link to approve it."
-msgstr "Prépare un cours pour l’équipe de {company}, sur Zoonk pour les équipes. Regarde nos équipes et les cours que nous avons, demande-moi de quel document il doit partir et qui en a besoin, puis prépare toutes les leçons et donne-moi le lien pour l’approuver."
+msgstr "Prépare un cours pour l’équipe de l’entreprise {company}, sur Zoonk pour les équipes. Regarde nos équipes et les cours que nous avons, demande-moi de quel document il doit partir et qui en a besoin, puis prépare toutes les leçons et donne-moi le lien pour l’approuver."
 
 #. In a lesson's menu: what it teaches isn't how people do it at this company.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/notes/[note]/page.tsx
@@ -376,7 +376,7 @@ msgstr "Entraînement"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "C7kpoB"
 msgid "Asked by {name}"
-msgstr "À la demande de {name}"
+msgstr "{name} te le demande"
 
 #. Title over what whoever is reading does for a new person.
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
@@ -410,7 +410,7 @@ msgstr "Partagé avec toi"
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 msgctxt "jHtPtM"
 msgid "{name} can read"
-msgstr "Ce que {name} peut lire"
+msgstr "Ce qui est visible pour {name}"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(task)/practice/together/page.tsx
@@ -955,7 +955,7 @@ msgstr "L’entreprise est prévenue. On t’écrira dès qu’elle aura dit oui
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "ZoS5lr"
 msgid "Waiting for a yes from {company}"
-msgstr "En attente du oui de {company}"
+msgstr "En attente du oui de l’entreprise {company}"
 
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "duknHV"
@@ -1823,7 +1823,7 @@ msgstr "Préparer"
 #: src/components/company/day-one.tsx
 msgctxt "82NZGi"
 msgid "Your team needs {need}"
-msgstr "Ton équipe a besoin de {need}"
+msgstr "Ce qu’il faut à ton équipe : {need}"
 
 #. A button. Adds a person, or a whole team, to the list of who was in a training.
 #: src/components/company/day-one.tsx
@@ -2277,7 +2277,7 @@ msgstr "Préparer ton propre cours"
 #: src/components/courses/company-courses.tsx
 msgctxt "t92gPc"
 msgid "Suggested by {tool}"
-msgstr "Suggestion de {tool}"
+msgstr "Suggéré par {tool}"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "u7BWet"
@@ -2337,7 +2337,7 @@ msgstr "Tes cours"
 #: src/components/try/ask-need.tsx
 msgctxt "24_L0E"
 msgid "Our team needs"
-msgstr "Notre équipe a besoin de"
+msgstr "Ce qu’il faut à notre équipe :"
 
 #. The empty box's example on a company's New course page, after “Our team needs”.
 #: src/components/courses/course-box.tsx
@@ -2519,7 +2519,7 @@ msgstr "Brouillon"
 #: src/components/courses/course-question.tsx
 msgctxt "PivaIS"
 msgid "Waiting for {name}"
-msgstr "En attente de la réponse de {name}"
+msgstr "{name} n’a pas encore répondu"
 
 #. Answers a question in somebody's own words, in place of the choices.
 #: src/components/courses/course-question.tsx
@@ -3319,7 +3319,7 @@ msgstr "{count, plural, =1 {Tous les mois} other {Tous les # mois}}"
 #: src/components/give/give-form.tsx
 msgctxt "SnyxfG"
 msgid "And whoever joins {name}"
-msgstr "Et toute personne qui rejoindra {name}"
+msgstr "Et toute personne qui rejoindra l’équipe {name}"
 
 #. A switch: people who join later get it too.
 #: src/components/give/give-form.tsx
@@ -4135,7 +4135,7 @@ msgstr "Ce lien n’est plus valable. Demandes-en un nouveau."
 #: src/components/join/invitation-screen.tsx
 msgctxt "NFByrr"
 msgid "{name} invited you to {team}"
-msgstr "{name} t’invite à rejoindre {team}"
+msgstr "{name} t’invite à rejoindre l’équipe {team}"
 
 #. On an invitation to a company's training. {name} is a colleague.
 #: src/components/join/invitation-screen.tsx
@@ -5090,25 +5090,25 @@ msgstr "une formation sur le harcèlement"
 #: src/components/try/ask-need.tsx
 msgctxt "6BPGZZ"
 msgid "to calm angry customers"
-msgstr "de savoir calmer les clients en colère"
+msgstr "savoir calmer les clients en colère"
 
 #. Ends the sentence “Our team needs …”, in the box and as an example to press: the English language.
 #: src/components/pages/home-page.tsx
 msgctxt "WkrNSk"
 msgid "English"
-msgstr "d’anglais"
+msgstr "parler anglais"
 
 #. Ends the sentence “Our team needs …”, in the box and as an example to press: people have to learn the policy.
 #: src/components/pages/home-page.tsx
 msgctxt "vopgs3"
 msgid "our refund policy"
-msgstr "de connaître notre politique de remboursement"
+msgstr "connaître notre politique de remboursement"
 
 #. Ends the sentence “Our team needs …”, in the box and as an example to press: what someone new does in their first week.
 #: src/components/pages/home-page.tsx
 msgctxt "1vLrWd"
 msgid "a first-week plan"
-msgstr "d’un plan pour la première semaine"
+msgstr "un plan pour la première semaine"
 
 #. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
 #: src/components/pages/home-page.tsx
@@ -5651,7 +5651,7 @@ msgstr "Cette personne ne peut pas être son propre binôme. Choisis quelqu’un
 #: src/components/path/buddy-row.tsx
 msgctxt "ak1DxB"
 msgid "{name}’s buddy"
-msgstr "Binôme de {name}"
+msgstr "Binôme pour {name}"
 
 #. Label over a day: somebody is reminded each week to meet a new person, up to it.
 #: src/components/path/buddy-row.tsx
@@ -5671,7 +5671,7 @@ msgstr "Retirer"
 #: src/components/path/buddy-row.tsx
 msgctxt "oKhXjS"
 msgid "{buddy} is {name}’s buddy"
-msgstr "{buddy} est le binôme de {name}"
+msgstr "{buddy} et {name} sont en binôme"
 
 #: src/components/path/buddy-row.tsx
 msgctxt "xIeSst"
@@ -5743,7 +5743,7 @@ msgstr "Attribuer à {name}"
 #: src/components/path/give-month.tsx
 msgctxt "g4mtuR"
 msgid "Whoever joins {name} from now on gets it, starting the day they join."
-msgstr "Désormais, toute personne qui rejoint {name} le reçoit, dès le jour de son arrivée."
+msgstr "Désormais, toute personne qui rejoint l’équipe {name} le reçoit, dès le jour de son arrivée."
 
 #. Label over the teams whose new people get a first month, the day they join.
 #: src/components/path/give-month.tsx
@@ -5774,7 +5774,7 @@ msgstr "Pour chaque personne qui arrive"
 #: src/components/path/given-to.tsx
 msgctxt "_emXzu"
 msgid "Whoever joins {names} gets it"
-msgstr "Pour chaque personne qui rejoint {names}"
+msgstr "Pour chaque personne qui rejoint l’équipe : {names}"
 
 #. On a new person's Today page, on a day with nothing of their first month.
 #: src/components/path/month-today.tsx
@@ -5841,7 +5841,7 @@ msgstr "Ne plus donner aux personnes qui arrivent"
 #: src/components/path/path-menu.tsx
 msgctxt "y0HRZ5"
 msgid "Stop for whoever joins {name}"
-msgstr "Ne plus donner aux personnes qui rejoignent {name}"
+msgstr "Ne plus donner aux personnes qui rejoignent l’équipe {name}"
 
 #: src/components/path/path-menu.tsx
 msgctxt "K3r6DQ"
@@ -6248,13 +6248,13 @@ msgstr "Tu as déjà une équipe avec ce nom."
 #: src/components/people/group-people.tsx
 msgctxt "zozkZ2"
 msgid "Whoever comes in gets what {team} gets. Whoever leaves keeps only what they started."
-msgstr "Toute personne qui rejoint l’équipe reçoit ce que {team} reçoit. Toute personne qui la quitte garde seulement ce qu’elle a commencé."
+msgstr "Toute personne qui rejoint l’équipe {team} reçoit ce que l’équipe reçoit. Toute personne qui la quitte garde seulement ce qu’elle a commencé."
 
 #. Title of a list of the people of a team. {team} is its name.
 #: src/components/people/group-people.tsx
 msgctxt "-hA7v6"
 msgid "People in {team}"
-msgstr "Personnes dans {team}"
+msgstr "Personnes de l’équipe {team}"
 
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
@@ -6662,7 +6662,7 @@ msgstr "Chaque équipe vient avec ses cours. Chaque personne garde ce qu’elle 
 #: src/components/people/teams-sheet.tsx
 msgctxt "QGE1iq"
 msgid "{name}’s teams"
-msgstr "Équipes de {name}"
+msgstr "Équipes : {name}"
 
 #. Title of a list of teams to put several people in.
 #: src/components/people/teams-sheet.tsx
@@ -6988,7 +6988,7 @@ msgstr "Objectifs de l’appel"
 #: src/components/practice/chat-hint.tsx
 msgctxt "7PWxbB"
 msgid "Answer what {name} just said"
-msgstr "Réponds à ce que {name} vient de dire"
+msgstr "Réponds à {name}"
 
 #. [call-hints] The control that reveals suggested phrases during a practice call.
 #: src/components/practice/chat-hint.tsx
@@ -7474,7 +7474,7 @@ msgstr "Toute l’histoire"
 #: src/components/practice/practice-result.tsx
 msgctxt "eg9ekS"
 msgid "What {name} didn’t tell you"
-msgstr "Ce que {name} ne t’a pas dit"
+msgstr "{name} ne t’a pas dit ceci"
 
 #. A button. Opens the lines where a practice started to go well or wrong.
 #: src/components/practice/practice-result.tsx
@@ -7502,7 +7502,7 @@ msgstr "Personne ne dirige encore ton équipe ici"
 #: src/components/practice/show-screen.tsx
 msgctxt "Y8E4t2"
 msgid "Only {name} reads it, for 30 days. You can take it back"
-msgstr "Seul le compte de {name} y a accès, pendant 30 jours. Tu peux annuler le partage"
+msgstr "Seulement {name} y a accès, pendant 30 jours. Tu peux annuler le partage"
 
 #. Title over the lines of a practice a colleague will read.
 #: src/components/practice/show-screen.tsx
@@ -8205,7 +8205,7 @@ msgstr "Qu’est-ce qui était faux ? Ta réponse sera visible dans le dossier"
 #: src/components/required/correct-record.tsx
 msgctxt "pb07BL"
 msgid "Correct {name}’s record"
-msgstr "Corriger le dossier de {name}"
+msgstr "Corriger le dossier : {name}"
 
 #. How many people have a training, beside its name.
 #: src/components/required/covered.tsx
@@ -9559,7 +9559,7 @@ msgstr "Chaque nouveau membre reçoit"
 #: src/components/results/home.tsx
 msgctxt "n9wAxg"
 msgid "Open {name}’s page"
-msgstr "Ouvrir la page de {name}"
+msgstr "Ouvrir la page : {name}"
 
 #. A button. Opens the page with everybody at a company.
 #: src/components/results/home.tsx
@@ -9643,7 +9643,7 @@ msgstr "Attribué"
 #: src/components/results/person.tsx
 msgctxt "oJ36Ce"
 msgid "What {name} picked for you"
-msgstr "Ce que {name} a choisi pour toi"
+msgstr "Choisi pour toi par {name}"
 
 #. At the end of a person's page, for whoever leads them. {name} is that person's first name.
 #: src/components/results/person.tsx
@@ -10207,7 +10207,7 @@ msgstr "De quoi a besoin <em>ton équipe ?</em>"
 #: src/components/site-closing.tsx
 msgctxt "sZUVGU"
 msgid "English for meetings"
-msgstr "d’anglais pour les réunions"
+msgstr "parler anglais en réunion"
 
 #: src/components/site-footer.tsx
 msgctxt "Vge-RX"
@@ -10333,13 +10333,13 @@ msgstr "parler {language}"
 #: src/components/try/ask-need.tsx
 msgctxt "NeAgW2"
 msgid "to give hard feedback"
-msgstr "de faire des retours difficiles"
+msgstr "savoir faire des retours difficiles"
 
 #. Something a team needs, ending “Our team needs …” and going on from it. Keep the word “phishing” or its usual name.
 #: src/components/try/ask-need.tsx
 msgctxt "zr8wYv"
 msgid "to spot phishing emails"
-msgstr "de repérer les e-mails de phishing"
+msgstr "repérer les e-mails de phishing"
 
 #. Title over a few things other teams need, each one press away.
 #: src/components/try/ask-need.tsx
@@ -10514,7 +10514,7 @@ msgstr "a changé les personnes qui peuvent apprendre tout ce qu’elles veulent
 #: src/lib/history/company-words.ts
 msgctxt "history.MgWij8"
 msgid "changed when messages may reach {team}"
-msgstr "a modifié les horaires auxquels {team} peut recevoir des messages"
+msgstr "a modifié les horaires auxquels l’équipe {team} peut recevoir des messages"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.-CzTdV"
@@ -10921,7 +10921,7 @@ msgstr "a choisi {buddy} comme binôme pour {name}"
 #: src/lib/history/people-words.ts
 msgctxt "history.NRFdQR"
 msgid "said {name} has no buddy"
-msgstr "a indiqué que {name} n’a pas de binôme"
+msgstr "a indiqué : {name} n’a pas de binôme"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.V566GW"
@@ -10931,34 +10931,34 @@ msgstr "a changé la personne qui dirige {team}"
 #: src/lib/history/people-words.ts
 msgctxt "history.-g07o1"
 msgid "moved {who} from {before} to {after}"
-msgstr "a fait passer {who} de {before} à {after}"
+msgstr "a fait passer {who} de l’équipe {before} à l’équipe {after}"
 
 #. A line of a company's history, in the past: somebody added people to a team.
 #: src/lib/history/people-words.ts
 msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
-msgstr "a ajouté {who} à {team}"
+msgstr "a ajouté {who} à l’équipe {team}"
 
 #. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
-msgstr "a retiré {who} de {team}"
+msgstr "a retiré {who} de l’équipe {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.H8F3pQ"
 msgid "changed who’s in {team}"
-msgstr "a modifié les membres de {team}"
+msgstr "a modifié les membres de l’équipe {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.1Eas5d"
 msgid "said {name}’s last day is {day}"
-msgstr "a indiqué que le dernier jour de {name} est le {day}"
+msgstr "a indiqué un dernier jour pour {name} : le {day}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.jLk14N"
 msgid "said {name} stays"
-msgstr "a indiqué que {name} reste"
+msgstr "a indiqué : {name} reste"
 
 #. [changed-month] In a company's history, after somebody's name. {title} is the plan of a new person's first month.
 #: src/lib/history/people-words.ts
@@ -10969,7 +10969,7 @@ msgstr "a modifié {title}"
 #: src/lib/history/people-words.ts
 msgctxt "history.oCg6SG"
 msgid "changed what {name} does: from “{before}” to “{after}”"
-msgstr "a modifié le poste de {name} : « {before} » devient « {after} »"
+msgstr "a modifié le poste occupé par {name} : « {before} » devient « {after} »"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.UuTeYn"
@@ -11009,7 +11009,7 @@ msgstr "a créé {title}"
 #: src/lib/history/people-words.ts
 msgctxt "history.-PjzdY"
 msgid "opened {name}’s page"
-msgstr "a ouvert la page de {name}"
+msgstr "a ouvert la page : {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.Pe0GJF"
@@ -11019,12 +11019,12 @@ msgstr "a renommé une équipe : « {before} » devient « {after} »"
 #: src/lib/history/people-words.ts
 msgctxt "history.xuI2eh"
 msgid "said {name} is away"
-msgstr "a signalé l’absence de {name}"
+msgstr "a signalé une absence : {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.yw0O-G"
 msgid "said {name} is back"
-msgstr "a signalé le retour de {name}"
+msgstr "a signalé un retour : {name}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.IYjEoU"
@@ -11086,7 +11086,7 @@ msgstr "a ajouté {count, plural, one {# cours suivi} other {# cours suivis}} av
 #: src/lib/history/required-words.ts
 msgctxt "history.J1tIj6"
 msgid "added the signed sheet of {course}"
-msgstr "a ajouté la feuille de présence signée de {course}"
+msgstr "a ajouté la feuille de présence signée du cours {course}"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.DcuQhj"
@@ -11106,17 +11106,17 @@ msgstr "a répondu à une question sur ce que la loi exige"
 #: src/lib/history/required-words.ts
 msgctxt "history.GP1fJD"
 msgid "made {course} the company’s own, to change it"
-msgstr "a créé une version de {course} propre à l’entreprise, pour la modifier"
+msgstr "a créé une version du cours {course} propre à l’entreprise, pour la modifier"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.Cq5eq0"
 msgid "corrected a record of {name}"
-msgstr "a corrigé un justificatif de {name}"
+msgstr "a corrigé un justificatif : {name}"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.4Z0uVx"
 msgid "stopped excusing {name}"
-msgstr "a mis fin à la dispense de {name}"
+msgstr "a mis fin à la dispense accordée à {name}"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.qdRLm8"
@@ -11136,7 +11136,7 @@ msgstr "a enregistré {course}, enseigné en présentiel à {count, plural, one 
 #: src/lib/history/required-words.ts
 msgctxt "history.oXr14c"
 msgid "changed the company’s part of {course}"
-msgstr "a modifié la partie de {course} propre à l’entreprise"
+msgstr "a modifié la partie du cours {course} propre à l’entreprise"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.LmeiAG"
@@ -11151,7 +11151,7 @@ msgstr "a désactivé un lien créé pour un contrôle"
 #: src/lib/history/required-words.ts
 msgctxt "history.9KJH7J"
 msgid "told people what’s new in {course}"
-msgstr "a informé l’équipe des nouveautés de {course}"
+msgstr "a informé l’équipe des nouveautés du cours {course}"
 
 #: src/lib/history/required-words.ts
 msgctxt "history.rzcRcd"

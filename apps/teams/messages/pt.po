@@ -884,7 +884,7 @@ msgstr "Entre na sua equipe"
 #: src/app/[lang]/(app)/j/[token]/page.tsx
 msgctxt "uGPB-f"
 msgid "Join {company}"
-msgstr "Entrar em {company}"
+msgstr "Entrar na empresa {company}"
 
 #: src/app/[lang]/(app)/layout.tsx
 #: src/components/billing/limit-row.tsx
@@ -955,7 +955,7 @@ msgstr "A gente já avisou a empresa. Quando ela disser sim, a gente te escreve.
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "ZoS5lr"
 msgid "Waiting for a yes from {company}"
-msgstr "Aguardando o sim de {company}"
+msgstr "Esperando {company} dizer sim"
 
 #: src/app/[lang]/(app)/waiting/page.tsx
 msgctxt "duknHV"
@@ -1823,7 +1823,7 @@ msgstr "Preparar"
 #: src/components/company/day-one.tsx
 msgctxt "82NZGi"
 msgid "Your team needs {need}"
-msgstr "Sua equipe precisa {need}"
+msgstr "Sua equipe precisa de {need}"
 
 #. A button. Adds a person, or a whole team, to the list of who was in a training.
 #: src/components/company/day-one.tsx
@@ -2277,7 +2277,7 @@ msgstr "Criar seu próprio curso"
 #: src/components/courses/company-courses.tsx
 msgctxt "t92gPc"
 msgid "Suggested by {tool}"
-msgstr "Sugestão de {tool}"
+msgstr "Sugerido por {tool}"
 
 #: src/components/courses/company-courses.tsx
 msgctxt "u7BWet"
@@ -2337,14 +2337,14 @@ msgstr "Seus cursos"
 #: src/components/try/ask-need.tsx
 msgctxt "24_L0E"
 msgid "Our team needs"
-msgstr "Nossa equipe precisa"
+msgstr "Nossa equipe precisa de"
 
 #. The empty box's example on a company's New course page, after “Our team needs”.
 #: src/components/courses/course-box.tsx
 #: src/components/courses/new-course.tsx
 msgctxt "GCsDgJ"
 msgid "to handle refunds after 30 days the new way…"
-msgstr "fazer reembolsos depois de 30 dias do jeito novo…"
+msgstr "um jeito novo de fazer reembolsos depois de 30 dias…"
 
 #: src/components/courses/course-changes.tsx
 #: src/components/courses/place-link.tsx
@@ -3319,7 +3319,7 @@ msgstr "{count, plural, =1 {Todo mês} other {A cada # meses}}"
 #: src/components/give/give-form.tsx
 msgctxt "SnyxfG"
 msgid "And whoever joins {name}"
-msgstr "E quem entrar em {name}"
+msgstr "E quem entrar na equipe {name}"
 
 #. A switch: people who join later get it too.
 #: src/components/give/give-form.tsx
@@ -3556,7 +3556,7 @@ msgstr "{count, plural, one {Enviar para # pessoa} other {Enviar para # pessoas}
 #: src/components/give/give.tsx
 msgctxt "0HU--A"
 msgid "Give at {name}"
-msgstr "Enviar para pessoas em {name}"
+msgstr "Enviar para pessoas da empresa {name}"
 
 #. Somebody gave a course by a day in the past.
 #. Somebody picked a day in the past.
@@ -4135,7 +4135,7 @@ msgstr "Este link não vale mais. Peça um novo."
 #: src/components/join/invitation-screen.tsx
 msgctxt "NFByrr"
 msgid "{name} invited you to {team}"
-msgstr "{name} convidou você para {team}"
+msgstr "{name} convidou você para a equipe {team}"
 
 #. On an invitation to a company's training. {name} is a colleague.
 #: src/components/join/invitation-screen.tsx
@@ -4580,7 +4580,7 @@ msgstr "{count, plural, =1 {Salvar seu certificado até {day}} other {Salvar seu
 #: src/components/leaving/leaving.tsx
 msgctxt "FzBUEi"
 msgid "Your last day at {company}"
-msgstr "Seu último dia na {company}"
+msgstr "Seu último dia na empresa {company}"
 
 #. Title of what somebody keeps when they leave a company.
 #: src/components/leaving/leaving.tsx
@@ -4989,7 +4989,7 @@ msgstr "Ela pode ver o nome das pessoas"
 #: src/components/own-ai/paste-this.tsx
 msgctxt "yHOLzs"
 msgid "Paste this into {tool}"
-msgstr "Cole isto em {tool}"
+msgstr "Abra {tool} e cole isto"
 
 #. The page about courses on any subject, in search results.
 #: src/components/pages/courses-page.tsx
@@ -5102,7 +5102,7 @@ msgstr "inglês"
 #: src/components/pages/home-page.tsx
 msgctxt "vopgs3"
 msgid "our refund policy"
-msgstr "nossa política de reembolso"
+msgstr "treinamento na nossa política de reembolso"
 
 #. Ends the sentence “Our team needs …”, in the box and as an example to press: what someone new does in their first week.
 #: src/components/pages/home-page.tsx
@@ -5774,7 +5774,7 @@ msgstr "Quem entrar na empresa recebe"
 #: src/components/path/given-to.tsx
 msgctxt "_emXzu"
 msgid "Whoever joins {names} gets it"
-msgstr "Quem entrar em {names} recebe"
+msgstr "Recebe quem entrar na equipe: {names}"
 
 #. On a new person's Today page, on a day with nothing of their first month.
 #: src/components/path/month-today.tsx
@@ -5841,7 +5841,7 @@ msgstr "Parar para quem entrar"
 #: src/components/path/path-menu.tsx
 msgctxt "y0HRZ5"
 msgid "Stop for whoever joins {name}"
-msgstr "Parar para quem entrar em {name}"
+msgstr "Parar para quem entrar na equipe {name}"
 
 #: src/components/path/path-menu.tsx
 msgctxt "K3r6DQ"
@@ -6254,7 +6254,7 @@ msgstr "Quem entra recebe o que {team} recebe. Quem sai fica só com o que já c
 #: src/components/people/group-people.tsx
 msgctxt "-hA7v6"
 msgid "People in {team}"
-msgstr "Pessoas em {team}"
+msgstr "Pessoas da equipe {team}"
 
 #: src/components/people/link-open.tsx
 msgctxt "gWk_Tz"
@@ -6590,7 +6590,7 @@ msgstr "Não deu para carregar a lista."
 #: src/components/people/send-link.tsx
 msgctxt "vIkMzT"
 msgid "Join our training at {company}: {url}"
-msgstr "Participe do nosso treinamento na {company}: {url}"
+msgstr "Participe do treinamento da empresa {company}: {url}"
 
 #: src/components/people/send-link.tsx
 msgctxt "4xnOEv"
@@ -7101,7 +7101,7 @@ msgstr "{done, number} de {given, number}"
 #: src/components/practice/hard-for-teams.tsx
 msgctxt "tkvJpM"
 msgid "to do better at “{title}”: {goal}"
-msgstr "melhorar em “{title}”: {goal}"
+msgstr "mais prática em “{title}”: {goal}"
 
 #. A button. Beside what's hard for a team in practice: opens a new course about it.
 #: src/components/practice/hard-for-teams.tsx
@@ -9215,7 +9215,7 @@ msgstr "Treinamento presencial com {name}, {place}, {day}"
 #: src/components/required/record-words.ts
 msgctxt "jfmLD-"
 msgid "From before Zoonk, as {name} added it from {file}"
-msgstr "De antes do Zoonk, conforme {name} adicionou de {file}"
+msgstr "De antes do Zoonk, adicionado por {name}. Arquivo: {file}"
 
 #. A list with no file name.
 #: src/components/required/record-words.ts
@@ -10280,7 +10280,7 @@ msgstr "Você tem uma resposta"
 #: src/components/today/closed-today.tsx
 msgctxt "aA-b9b"
 msgid "{company} is closed"
-msgstr "A conta de {company} foi encerrada"
+msgstr "A conta da empresa {company} foi encerrada"
 
 #: src/components/today/last-day-row.tsx
 msgctxt "5QxWM9"
@@ -10291,7 +10291,7 @@ msgstr "Seu último dia é {day}"
 #: src/components/today/my-today.tsx
 msgctxt "HCQYFO"
 msgid "Nothing from {company} today"
-msgstr "Nada da {company} hoje"
+msgstr "Nada da empresa {company} hoje"
 
 #. On a company's Today, for whoever ran it when its last owner left. Opens its plan and bills.
 #: src/components/today/now-owns-row.tsx
@@ -10333,13 +10333,13 @@ msgstr "aprender {language}"
 #: src/components/try/ask-need.tsx
 msgctxt "NeAgW2"
 msgid "to give hard feedback"
-msgstr "dar feedbacks difíceis"
+msgstr "ajuda para dar feedback difícil"
 
 #. Something a team needs, ending “Our team needs …” and going on from it. Keep the word “phishing” or its usual name.
 #: src/components/try/ask-need.tsx
 msgctxt "zr8wYv"
 msgid "to spot phishing emails"
-msgstr "identificar e-mails de phishing"
+msgstr "mais cuidado com e-mails de phishing"
 
 #. Title over a few things other teams need, each one press away.
 #: src/components/try/ask-need.tsx
@@ -10514,7 +10514,7 @@ msgstr "mudou quem pode aprender o que quiser"
 #: src/lib/history/company-words.ts
 msgctxt "history.MgWij8"
 msgid "changed when messages may reach {team}"
-msgstr "mudou quando as mensagens podem chegar para {team}"
+msgstr "mudou quando as mensagens podem chegar para a equipe {team}"
 
 #: src/lib/history/company-words.ts
 msgctxt "history.-CzTdV"
@@ -10931,24 +10931,24 @@ msgstr "mudou quem lidera {team}"
 #: src/lib/history/people-words.ts
 msgctxt "history.-g07o1"
 msgid "moved {who} from {before} to {after}"
-msgstr "mudou {who} de {before} para {after}"
+msgstr "mudou {who} da equipe {before} para a equipe {after}"
 
 #. A line of a company's history, in the past: somebody added people to a team.
 #: src/lib/history/people-words.ts
 msgctxt "history.TsYYAQ"
 msgid "put {who} in {team}"
-msgstr "colocou {who} em {team}"
+msgstr "colocou {who} na equipe {team}"
 
 #. [person-out] In a company's history, after somebody's name. {who} is a person or several.
 #: src/lib/history/people-words.ts
 msgctxt "history.wOn5K3"
 msgid "took {who} out of {team}"
-msgstr "tirou {who} de {team}"
+msgstr "tirou {who} da equipe {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.H8F3pQ"
 msgid "changed who’s in {team}"
-msgstr "mudou quem está em {team}"
+msgstr "mudou quem está na equipe {team}"
 
 #: src/lib/history/people-words.ts
 msgctxt "history.1Eas5d"
