@@ -1,7 +1,6 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { getTodayBrandNews } from "@zoonk/core/brands/following/list-followed-brands";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
-import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
@@ -28,6 +27,7 @@ import { LessonPlayerPreload } from "../explain/lazy-lesson-player";
 import { LearnNotFound } from "../frame/learn-not-found";
 import { getAppLocale } from "../i18n/locale";
 import { type RouteProps } from "../i18n/route-props";
+import { readLearnerSummary } from "../lib/learner/read-learner-summary";
 import { getMenu } from "../lib/menu";
 import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
 import { LazyStartClient, LazyStartClientOnRead } from "../onboarding/lazy-start-client";
@@ -101,7 +101,7 @@ async function loadFirstGoalView(draftId: string | null) {
   const [start, explanation, summary] = await Promise.all([
     loadStartView(draftId),
     loadOpenExplanation(),
-    getLearnerSummary(),
+    readLearnerSummary(),
   ]);
 
   return { explanation, places: summary?.places, start };

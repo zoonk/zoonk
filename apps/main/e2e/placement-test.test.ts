@@ -287,7 +287,7 @@ test("Leave opens Today while an onboarding answer is still on its way", async (
   await expectHydrated(skip);
   await expectHydrated(leave);
 
-  await holdActionAnswer(page, path, {
+  await holdActionAnswer(page, `/api/goals/${goal.id}/placement/answers`, {
     start: () => skip.click(),
     whileHeld: async () => {
       await expect(skip).toBeDisabled();

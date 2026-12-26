@@ -8,18 +8,8 @@ typealias LessonPlayerState = LessonPlayerEngine<String>
 
 let testEnglishLocale = Locale(identifier: "en_US")
 
-func repoRootURL(from filePath: StaticString = #filePath) -> URL {
-  var url = URL(fileURLWithPath: "\(filePath)").deletingLastPathComponent()
-
-  while url.path != "/" {
-    if FileManager.default.fileExists(atPath: url.appending(path: "pnpm-workspace.yaml").path) {
-      return url
-    }
-
-    url.deleteLastPathComponent()
-  }
-
-  preconditionFailure("Could not locate repository root from \(filePath)")
+func repoRootURL() -> URL {
+  URL(filePath: #filePath).appending(path: "../../../../../../../").standardizedFileURL
 }
 
 private struct CoreWaitTimeout: Error {}

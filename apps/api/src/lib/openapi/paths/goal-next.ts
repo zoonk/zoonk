@@ -7,6 +7,7 @@ import {
   skipStopBodySchema,
   skippedStopSchema,
   startStopBodySchema,
+  startStopQuerySchema,
   startedStopSchema,
 } from "@zoonk/core/stops/stop-action-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
@@ -96,7 +97,7 @@ export const goalNextPaths = {
         "Starts a stop, the current block's or any other on the plan's path, or the day's review, and answers which screen opens it. A stop under way goes on where it was. When its content isn't written, nothing starts or counts: the answer is 202 with the run writing it, and the same request starts the stop once that run ends.",
       operationId: "startGoalStop",
       requestBody: jsonBody(startStopBodySchema),
-      requestParams: { path: goalPathParamsSchema },
+      requestParams: { path: goalPathParamsSchema, query: startStopQuerySchema },
       responses: {
         "200": jsonResponse(startedStopSchema, "The stop started, or what it was part of changed"),
         "202": jsonResponse(stopWritingSchema, "Its content is being written"),

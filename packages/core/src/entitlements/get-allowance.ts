@@ -27,7 +27,7 @@ export async function getAllowance(goalId?: string): Promise<Allowance | null> {
 
   const [now, totals] = await Promise.all([
     getRequestInstant(),
-    readUsageTotals(userId, sponsorId),
+    readUsageTotals(userId, sponsorId ?? null),
   ]);
 
   const allowance = toAllowance({

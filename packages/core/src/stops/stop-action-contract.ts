@@ -61,6 +61,16 @@ export const prepareGoalNextBodySchema = z
   .strict()
   .meta({ id: "GoalNextPreparationInput" });
 
+export const startStopQuerySchema = z.object({
+  view: z
+    .enum(["opening"])
+    .optional()
+    .meta({
+      description:
+        "`opening` answers a start with only the screen that opens the stop (`opened`), without what comes next, which takes longer to work out. Leave it out for both (`started`)",
+    }),
+});
+
 const changedStopSchema = z
   .object({ next: goalNextSchema, status: z.literal("changed") })
   .meta({
@@ -68,18 +78,25 @@ const changedStopSchema = z
     id: "GoalStopChanged",
   });
 
+const stopWithNextSchema = z
+  .object({
+    next: goalNextSchema,
+    opening: studyBlockOpeningSchema,
+    status: z.literal("started"),
+    stop: stopSchema,
+  })
+  .meta({ description: "The stop started, or goes on where it was", id: "GoalStopStarted" });
+
+const openedStopSchema = z
+  .object({ opening: studyBlockOpeningSchema, status: z.literal("opened") })
+  .meta({
+    description:
+      "The stop started, or goes on where it was. Only a request with `view=opening` gets it",
+    id: "GoalStopOpened",
+  });
+
 export const startedStopSchema = z
-  .discriminatedUnion("status", [
-    z
-      .object({
-        next: goalNextSchema,
-        opening: studyBlockOpeningSchema,
-        status: z.literal("started"),
-        stop: stopSchema,
-      })
-      .meta({ description: "The stop started, or goes on where it was", id: "GoalStopStarted" }),
-    changedStopSchema,
-  ])
+  .discriminatedUnion("status", [stopWithNextSchema, changedStopSchema, openedStopSchema])
   .meta({ id: "GoalStopStart" });
 
 export const skippedStopSchema = z
@@ -112,8 +129,8 @@ export type StopWriting =
 
 export type StartStopInput = z.infer<typeof startStopBodySchema> & { goalId: string };
 
-export type StartStopResult =
-  | z.infer<typeof startedStopSchema>
+export type StopNotStarted =
+  | z.infer<typeof changedStopSchema>
   | WritingNeedsChoice
   | { refusal: LessonBlockRefusal; status: "lessonRefused" }
   | { status: "goalNotActive" | "notFound" | "plusRequired" | "unauthorized" }
@@ -121,6 +138,10 @@ export type StartStopResult =
   /** It has no questions and nothing is writing them. It stays due, so the same start can be sent again. */
   | { status: "questionsNeeded" }
   | { status: "writingNeeded"; writing: StopWriting };
+
+export type StartStopResult = StopNotStarted | z.infer<typeof stopWithNextSchema>;
+
+export type OpenStopResult = StopNotStarted | z.infer<typeof openedStopSchema>;
 
 export type SkipStopInput = z.infer<typeof skipStopBodySchema> & { goalId: string };
 

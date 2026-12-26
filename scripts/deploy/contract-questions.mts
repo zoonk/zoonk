@@ -137,5 +137,9 @@ export function question(change: Difference, contract: Node): string | null {
     return "request body became required";
   }
 
+  if (id === "request-property-max-items-set") {
+    return `request ${first.split("/").at(-1)} maxItems ${second}`;
+  }
+
   return /^api-(?:path-)?removed/u.test(id) ? REMOVED : null;
 }

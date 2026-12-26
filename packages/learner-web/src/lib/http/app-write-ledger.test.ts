@@ -94,6 +94,16 @@ describe("app write ledger", () => {
       await expect(takeSettledAppWrites()).resolves.toBe(true);
     });
 
+    it("keeps the pages ready when a lesson only saves its clock as it closes", async () => {
+      await fetch("/api/library/lessons/lesson-1/clock", { method: "POST" });
+
+      await expect(takeSettledAppWrites()).resolves.toBe(false);
+
+      await fetch("/api/library/lessons/lesson-1/place", { method: "POST" });
+
+      await expect(takeSettledAppWrites()).resolves.toBe(true);
+    });
+
     it("uses the destination's server read after writes instead of refreshing it again", async () => {
       heldWrite().save();
       await Promise.resolve();

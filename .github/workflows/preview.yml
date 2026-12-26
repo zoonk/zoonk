@@ -1,7 +1,8 @@
 name: PR Preview
 
 # Previews run on request (`pnpm preview [pr]`, or "Run workflow" in Actions), not on every push.
-# Closing the PR still cleans up its preview.
+# Closing the PR still cleans up its preview. GitHub skips `pull_request` workflows on a PR with merge
+# conflicts, so the cleanup uses `pull_request_target`: it has the secrets, so never check out the PR.
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +10,7 @@ on:
         description: Pull request number
         required: true
         type: number
-  pull_request:
+  pull_request_target:
     types: [closed]
 
 concurrency:
@@ -138,7 +139,7 @@ jobs:
         run: pnpm deploy cancel-run
 
   cleanup:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

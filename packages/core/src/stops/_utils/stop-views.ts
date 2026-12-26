@@ -2,12 +2,7 @@ import "server-only";
 import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
 import { readPlanUnitCalls } from "../../plans/_utils/plan-unit-call-view";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
-import {
-  type PathBlock,
-  type PathStageRows,
-  getCloserKind,
-  isOnlyPathLesson,
-} from "../../plans/path/path-stages";
+import { type PathBlock, type PathStageRows } from "../../plans/path/path-stages";
 import { getBlockItemIds } from "../../sessions/block-payload";
 import { type GoalStop } from "../goal-next-contract";
 import { buildTopicTest } from "./block-practice";
@@ -20,7 +15,8 @@ import { canDeferMock, loadMockPaper } from "./long-task-size";
 import { loadLessonHolds } from "./next-hold";
 import { type ActiveBlock, type StopClient } from "./path-facts";
 import { type ReturningStop } from "./returning-lesson";
-import { findActiveBlock, getUnitMode } from "./stop-target";
+import { canSkipLesson, getShownBlock } from "./shown-block";
+import { findActiveBlock, getCloserPlay } from "./stop-target";
 import {
   type StopLesson,
   type StopProgress,
@@ -60,7 +56,7 @@ async function loadLessons({
   );
 }
 
-type Progress = Pick<NextContext, "client" | "facts" | "goal" | "now">;
+type Progress = Pick<NextContext, "client" | "facts" | "goal" | "lessonUsage" | "now">;
 
 async function loadProgress({
   block,
@@ -113,9 +109,8 @@ export async function toCloserStopView({
   }
 
   const { active, calls } = context.facts;
-  const unitMode = getUnitMode({ active, calls, item });
+  const { kind, unitMode } = getCloserPlay({ active, calls, item });
   const block = findActiveBlock({ active, item, unitMode });
-  const kind = unitMode ?? getCloserKind({ calls, kind: item.kind });
 
   const [progress, unitCalls] = await Promise.all([
     loadProgress({ ...context, block }),
@@ -137,17 +132,15 @@ async function toLessonStops({
   lessons,
   ...context
 }: Progress & { lessons: readonly PathItem[] }): Promise<GoalStop[]> {
-  const { client, facts, goal, now } = context;
+  const { client, facts } = context;
 
   const [details, holds] = await Promise.all([
     loadLessons({ client, lessonIds: lessons.flatMap((item) => item.lessonId ?? []) }),
     loadLessonHolds({
-      client,
-      goal,
+      ...context,
       lessonIds: lessons.flatMap((item) =>
         item.status === "todo" && item.lessonId ? [item.lessonId] : [],
       ),
-      now,
     }),
   ]);
 
@@ -159,12 +152,12 @@ async function toLessonStops({
 
       return toLessonStop({
         block,
+        canSkip: canSkipLesson({ item, items: facts.items }),
         hold: (lessonId && holds.get(lessonId)) || null,
         item,
         key,
         lesson: (lessonId && details.get(lessonId)) || null,
         lessonId,
-        onlyLesson: isOnlyPathLesson({ item, items: facts.items }),
         progress: await loadProgress({ ...context, block, lessonId }),
         title,
       });
@@ -173,15 +166,15 @@ async function toLessonStops({
 }
 
 export async function toPathStops({
-  block: { closer, lessons },
+  block,
   stage,
   ...context
 }: Progress & { block: PathBlock<PathItem>; stage: PathStageRows<PathItem> }): Promise<GoalStop[]> {
+  const { closer, lessons } = getShownBlock({ block, facts: context.facts });
+
   const [stops, closing] = await Promise.all([
-    toLessonStops({ ...context, lessons: lessons.filter((item) => item.status !== "skipped") }),
-    closer &&
-      !context.facts.hiddenPractices.has(closer.key) &&
-      toCloserStopView({ ...context, item: closer, stage }),
+    toLessonStops({ ...context, lessons }),
+    closer && toCloserStopView({ ...context, item: closer, stage }),
   ]);
 
   return closing ? [...stops, closing] : stops;
@@ -204,15 +197,14 @@ export async function toReturningStop({
   stop: { active, key, lessonId, title },
   ...context
 }: Progress & { stop: ReturningStop }): Promise<GoalStop> {
-  const { client, goal, now } = context;
-
   const [lessons, holds] = await Promise.all([
-    loadLessons({ client, lessonIds: [lessonId] }),
-    loadLessonHolds({ client, goal, lessonIds: [lessonId], now }),
+    loadLessons({ client: context.client, lessonIds: [lessonId] }),
+    loadLessonHolds({ ...context, lessonIds: [lessonId] }),
   ]);
 
   return toLessonStop({
     block: active,
+    canSkip: true,
     hold: holds.get(lessonId) ?? null,
     item: null,
     key,

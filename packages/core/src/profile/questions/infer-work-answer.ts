@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
+import { type Filter, type Goal, db } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -65,11 +65,18 @@ export async function saveWorkAnswerFromGoals({
     return;
   }
 
+  const where = { id: { in: goalIds }, userId } satisfies Filter<"goals">;
+  const known = await db.query.goals.findMany({ columns: { details: true }, where });
+
+  if (!inferWorkAnswer(known)) {
+    return;
+  }
+
   const viewer = await getEntitlementViewer();
 
   const saved = await writeLearnerChange<{ checked: boolean } | null>({ userId }, async (tx) => {
     const [goals, state] = await Promise.all([
-      tx.query.goals.findMany({ where: { id: { in: [...goalIds] }, userId } }),
+      tx.query.goals.findMany({ where }),
       loadProfileQuestionState({ client: tx, userId }),
     ]);
 

@@ -2,17 +2,13 @@
 
 import { goalCreateInputSchema } from "@zoonk/core/goals/goal-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
-import { answerPlacementQuestion } from "@zoonk/core/learner/placement/answer-placement-question";
 import { finishGoalPlacement } from "@zoonk/core/learner/placement/finish-goal-placement";
 import {
   type FocusTestView,
   placementSittingInputSchema,
 } from "@zoonk/core/learner/placement/focus-test-contract";
 import { getGoalPlacement } from "@zoonk/core/learner/placement/get-goal-placement";
-import {
-  placementAnswerInputSchema,
-  placementCompletionInputSchema,
-} from "@zoonk/core/learner/placement/placement-contract";
+import { placementCompletionInputSchema } from "@zoonk/core/learner/placement/placement-contract";
 import { startPlacementSitting } from "@zoonk/core/learner/placement/start-placement-sitting";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { onboardingFirstLessonSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schema";
@@ -44,7 +40,6 @@ const createdGoalsSchema = z.object({
 
 const goalSchema = z.object({ goalId: uuidSchema() });
 const sittingSchema = placementSittingInputSchema.extend(goalSchema.shape);
-const answerSchema = placementAnswerInputSchema.extend(goalSchema.shape);
 const completionSchema = placementCompletionInputSchema.extend(goalSchema.shape);
 
 const generationSchema = z.object({ generationId: z.string() });
@@ -114,29 +109,6 @@ export async function startPlacementSittingAction(
 
   const { goalId, ...sitting } = parsed.data;
   const result = await startPlacementSitting({ goalId, input: sitting });
-
-  return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
-}
-
-export async function answerPlacementAction(
-  input: Unchecked<{
-    answer: unknown;
-    attemptId?: string;
-    durationMs: number;
-    goalId: string;
-    itemId: string;
-    timeZone: string;
-  }>,
-): Promise<PlacementOutcome> {
-  const parsed = answerSchema.safeParse(input);
-
-  if (!parsed.success) {
-    await logRefusedInput("answerPlacementAction", parsed.error);
-    return { status: "failed" };
-  }
-
-  const { goalId, ...answer } = parsed.data;
-  const result = await answerPlacementQuestion({ goalId, input: answer });
 
   return result.status === "ready" ? toPlacementOutcome(result.placement) : { status: "failed" };
 }

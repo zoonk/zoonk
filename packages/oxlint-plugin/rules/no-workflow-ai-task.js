@@ -15,6 +15,8 @@ function isGenerationModule(source) {
 
 // These run in workflow code between steps. None calls a model.
 const WORKFLOW_HELPERS = new Set([
+  "audio/clip-voicing-plan:buildClipVoicingPlan",
+  "audio/clip-voicing-plan:owesWordIpa",
   "audio/judge-clip:PRONUNCIATION_LISTENS",
   "audio/judge-clip:judgeClip",
   "audio/judge-clip:pickFallbackClip",
