@@ -137,7 +137,7 @@ final class AppNavigationTests: XCTestCase {
   }
 
   @MainActor
-  func testLeavingAStepLandsWhereItStartedAndALookedUpLessonOnItsQuestion() {
+  func testLeavingAStepLandsWhereItStartedAndALookedUpPageOnItsQuestion() {
     let steps: [AppRoute] = [
       .lesson(lessonId: "l1", sessionId: "s1"),
       .lesson(lessonId: "l1", activated: true, stop: StopPlace(goalID: "g1", stopKey: "k1")),
@@ -160,12 +160,20 @@ final class AppNavigationTests: XCTestCase {
       XCTAssertFalse(router.isHidden(taskAt: 0))
     }
 
-    let router = AppRouter()
-    router.openStudy(.questionBlock(blockID: "b1", sessionID: "s1"))
-    router.open(.lesson(lessonId: "l1"))
-    router.leaveTask()
-    XCTAssertEqual(router.tasks, [.session])
-    XCTAssertEqual(router.playback.playing?.blockID, "b1")
+    let rematch = AppRouter()
+    rematch.select(.plan)
+    rematch.open(.checkpoint(blockId: "b1"))
+    rematch.open(.challenge(planItemId: "p1"))
+    rematch.leaveTask()
+    XCTAssertEqual(rematch.tasks, [], "A rematch's ✕ showed the lost fight")
+
+    for lookedUp in [AppRoute.lesson(lessonId: "l1"), .mock(blockId: "m1")] {
+      let router = AppRouter()
+      router.openStudy(.questionBlock(blockID: "b1", sessionID: "s1"))
+      router.open(lookedUp)
+      router.leaveTask()
+      XCTAssertEqual(router.tasks, [.session], "\(lookedUp)")
+    }
   }
 
   @MainActor

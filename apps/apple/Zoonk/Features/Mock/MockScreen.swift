@@ -73,10 +73,8 @@ private struct MockStage: View {
           run.queue.retryNow()
         }
       }
-      .onDisappear {
-        closing.leave()
-        run.stop()
-      }
+      .onVisitEnd { closing.leave() }
+      .onDisappear { run.stop() }
   }
 
   @ViewBuilder

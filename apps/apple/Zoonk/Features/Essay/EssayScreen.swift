@@ -310,7 +310,7 @@ private struct EssayContent: View {
         gradedHere = true
         openedRows = []
       }
-      .onDisappear {
+      .onVisitEnd {
         finishing.leave()
         closing.leave()
       }
