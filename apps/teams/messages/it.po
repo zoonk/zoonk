@@ -6660,7 +6660,7 @@ msgstr "Il file supera i 4 MB. Lascia solo l’elenco delle persone."
 #: src/components/required/bring-past.tsx
 msgctxt "i0NGH6"
 msgid "That’s over 6,000 lines or 400 columns. Leave only the list in it, or split it into smaller files."
-msgstr ""
+msgstr "Sono più di 6.000 righe o 400 colonne. Lascia solo l’elenco nel file oppure dividilo in file più piccoli."
 
 #. [button] Skips bringing people to a new company for now.
 #. [button] Leaves a step for another day.
@@ -6840,7 +6840,7 @@ msgstr "Ancora {count, number}"
 #: src/components/people/list-notes.tsx
 msgctxt "DAiCQd"
 msgid "Some pages are pictures, which we can’t read. Paste the names on them."
-msgstr ""
+msgstr "Alcune pagine sono immagini, che non possiamo leggere. Incolla i nomi che contengono."
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -9619,7 +9619,7 @@ msgstr "Un’altra persona a cui chiedere"
 #: src/components/required/past-added.tsx
 msgctxt "j9WVN3"
 msgid "A law may still ask for some of these, so the list stays. Correct one that’s wrong."
-msgstr ""
+msgstr "La legge potrebbe ancora richiedere alcuni di questi dati, quindi l’elenco resta. Correggi quelli sbagliati."
 
 #. A list of past training can be taken back for 30 days only.
 #: src/components/required/past-added.tsx
@@ -9732,7 +9732,7 @@ msgstr "Data mancante o non ancora arrivata"
 #: src/components/required/past-left-out.tsx
 msgctxt "e_ygy2"
 msgid "Columns and sheets with no dates"
-msgstr ""
+msgstr "Colonne e fogli senza date"
 
 #. A list of past training somebody pasted, with no file name.
 #: src/components/required/past-lists.tsx

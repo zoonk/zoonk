@@ -6660,7 +6660,7 @@ msgstr "Bu dosya 4 MB’den büyük. İçinde yalnızca kişi listesini bırak."
 #: src/components/required/bring-past.tsx
 msgctxt "i0NGH6"
 msgid "That’s over 6,000 lines or 400 columns. Leave only the list in it, or split it into smaller files."
-msgstr ""
+msgstr "Bu dosya 6.000 satırı veya 400 sütunu aşıyor. İçinde yalnızca listeyi bırak ya da dosyayı daha küçük dosyalara böl."
 
 #. [button] Skips bringing people to a new company for now.
 #. [button] Leaves a step for another day.
@@ -6840,7 +6840,7 @@ msgstr "{count, number} kişi daha"
 #: src/components/people/list-notes.tsx
 msgctxt "DAiCQd"
 msgid "Some pages are pictures, which we can’t read. Paste the names on them."
-msgstr ""
+msgstr "Bazı sayfalar resim olduğu için onları okuyamıyoruz. Bu sayfalardaki adları yapıştır."
 
 #. People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.
 #: src/components/people/list-notes.tsx
@@ -9619,7 +9619,7 @@ msgstr "Soru sorulabilecek başka biri"
 #: src/components/required/past-added.tsx
 msgctxt "j9WVN3"
 msgid "A law may still ask for some of these, so the list stays. Correct one that’s wrong."
-msgstr ""
+msgstr "Bu kayıtların bazıları yasa gereği hâlâ istenebilir, bu yüzden liste kalıyor. Yanlış olan varsa düzelt."
 
 #. A list of past training can be taken back for 30 days only.
 #: src/components/required/past-added.tsx
@@ -9732,7 +9732,7 @@ msgstr "Tarih yok ya da henüz gelmemiş bir tarih"
 #: src/components/required/past-left-out.tsx
 msgctxt "e_ygy2"
 msgid "Columns and sheets with no dates"
-msgstr ""
+msgstr "Tarih içermeyen sütunlar ve sayfalar"
 
 #. A list of past training somebody pasted, with no file name.
 #: src/components/required/past-lists.tsx
