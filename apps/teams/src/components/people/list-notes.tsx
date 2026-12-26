@@ -67,12 +67,15 @@ function NotUsed({ columns, days, words }: Unused) {
 
 export function ListNotes({
   inTeams,
+  leads,
   mistyped,
   same,
   unread,
 }: {
   /** Whoever is in more than one, such as somebody on two tabs. */
   inTeams: readonly string[];
+  /** Whoever leads a team from now on. */
+  leads: readonly { name: string; team: string }[];
   mistyped: readonly { email: string; name: string }[];
   same: number;
   unread: {
@@ -85,7 +88,9 @@ export function ListNotes({
   const t = useExtracted();
   const toNames = useNames();
 
-  if (inTeams.length + mistyped.length + countUnused(unread) + same === 0 && !unread.hasColumns) {
+  const said = inTeams.length + leads.length + mistyped.length + countUnused(unread) + same;
+
+  if (said === 0 && !unread.hasColumns) {
     return null;
   }
 
@@ -98,6 +103,16 @@ export function ListNotes({
               "On a list of people read from a file with a tab for each team, or a line for each team somebody is in. {people} is each name.",
             message: "In more than one team: {people}",
             values: { people: toNames(inTeams) },
+          })}
+        </p>
+      )}
+      {leads.length > 0 && (
+        <p>
+          {t({
+            description:
+              "On a list of people read from a file that has each person's manager. {people} is each manager with the team they lead from now on, such as “Ana Reis (Support)”.",
+            message: "Leading a team: {people}",
+            values: { people: toNames(leads.map(({ name, team }) => `${name} (${team})`)) },
           })}
         </p>
       )}

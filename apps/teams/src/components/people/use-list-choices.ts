@@ -55,12 +55,22 @@ export function useListChoices({ added, changed, doubts, id: listId, ...list }: 
       ).size,
     }));
 
+  const isIn = (line: string) => !out.has(inList.get(line) ?? line);
+  const gone = new Set(added.flatMap(({ name, row }) => (out.has(String(row)) ? [name] : [])));
+
+  const leads = list.leads
+    .filter(({ lines, name }) => !gone.has(name) && lines.some((line) => isIn(line)))
+    .map(({ name, team }) => ({ name, team: joinTeam(team) }))
+    .filter(({ team }) => !teamsOut.has(team));
+
   return {
     answer: (id: string, isSame: boolean) => setAnswers({ ...answers, [id]: isSame }),
     changing,
     coming,
     input: { answers, left: [...left], listId, out: [...out] },
-    isNobody: coming.length + changing.length + left.size + joinedDoubts.length === 0,
+    isNobody:
+      coming.length + changing.length + left.size + joinedDoubts.length + leads.length === 0,
+    leads,
     left,
     listed,
     missing: list.missing.filter(({ id }) => !here.has(id)),
