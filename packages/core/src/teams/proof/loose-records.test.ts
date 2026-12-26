@@ -8,7 +8,8 @@ import { readRequired } from "../required/read-required";
 import { seePerson } from "../results/see-person";
 import { readInspectorFile } from "./inspector";
 import { countLooseRecords } from "./loose-records";
-import { addPastTraining, readPastTraining, undoPastTraining } from "./past-training";
+import { addPastTraining, readPastTraining } from "./past-training";
+import { undoPastTraining } from "./undo-past-training";
 
 const YEAR = new Date().getUTCFullYear();
 const CONNECTICUT = "us-harassment-connecticut-delaware-maine";
@@ -27,7 +28,7 @@ async function keepByName(world: TeamsWorld): Promise<string> {
 
   const started = await get(world, {
     capability: innerTeams("startPastTraining"),
-    sent: { fileName: "2025.csv", rows: ROWS },
+    sent: { fileName: "2025.csv", sheets: [{ name: null, rows: ROWS }] },
   });
 
   const { id: listId } = z.object({ id: z.string() }).parse(started);

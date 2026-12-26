@@ -201,7 +201,10 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   setAiLimit: { can: RUN, input: () => ({ limitCents: 5000 }) },
   startPeopleList: {
     can: RUN,
-    input: () => ({ fileName: "people.csv", rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }),
+    input: () => ({
+      fileName: "people.csv",
+      sheets: [{ name: null, rows: [["Name"], ["Hugo Silva"], ["Grace Lin"]] }],
+    }),
   },
   stopGiving: {
     can: ["elena", ...RUN],

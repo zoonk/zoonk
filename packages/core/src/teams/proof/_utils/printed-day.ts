@@ -52,6 +52,10 @@ function findMonth(text: string): number | null {
   return months.size === 1 ? (month ?? null) : null;
 }
 
+export function hasMonth(text: string): boolean {
+  return findMonth(text) !== null;
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, "0");
 }

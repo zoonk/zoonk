@@ -6,7 +6,7 @@ import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { endStays, openStays } from "../../people/stays";
-import { type PersonChange, type PlannedPerson } from "../list/plan-list";
+import { type PersonChange, type PlannedPerson } from "../list/find-change";
 import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
 import { type Agreed, type Made, personFieldsSchema } from "./list-contract";

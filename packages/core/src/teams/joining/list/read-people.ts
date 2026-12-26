@@ -14,6 +14,8 @@ export type ListedPerson = {
   number: string | null;
   place: string | null;
   row: number;
+  /** Of a workbook with people on more than one. */
+  sheet: string | null;
   team: string | null;
   /**
    * What stood beside them that we couldn't place, from a line or two somebody typed. Empty for a longer list: a column
@@ -23,7 +25,10 @@ export type ListedPerson = {
 };
 
 const MAX_FIELD = 80;
-const TOTALS = /^(?:total|totals|summe|gesamt|totale|razem|toplam|合計|합계)\s*:?$/iu;
+
+const TOTALS =
+  /^(?:(?:sub|grand )?totals?|(?:sub)?total (?:geral|general|général)|summe|gesamt|totale|razem|toplam|合計|합계)\s*:?\s*\d*$/iu;
+
 const TYPED_LINES = 2;
 const LAST_DAY = 31;
 const COUNTRIES_MONTH_FIRST: ReadonlySet<string> = new Set(["US", "PH", "PR"]);
@@ -73,7 +78,7 @@ export function findDateOrder(texts: readonly (string | null)[], country: string
     return "dayFirst";
   }
 
-  if (dates.some(([, second]) => second > MONTHS)) {
+  if (dates.some(([, second]) => second > MONTHS && second <= LAST_DAY)) {
     return "monthFirst";
   }
 
@@ -124,16 +129,45 @@ function readMistyped(cell: string | null): string | null {
   return cell && !isEmail(cell) && (cell.includes("@") || HAS_DOT.test(cell)) ? cell : null;
 }
 
+const TURNED = /^(?<family>[^,]+),\s*(?<given>[^,]+)$/u;
+
 /** A list that writes "Park, Nina" does it on nearly every line. */
 function isFamilyFirst(names: readonly (string | null)[]): boolean {
   const filled = names.filter((name) => name !== null);
-  const withComma = filled.filter((name) => /^[^,]+,\s*[^,]+$/u.test(name));
-  return withComma.length > filled.length / 2;
+  return filled.filter((name) => TURNED.test(name)).length > filled.length / 2;
 }
 
-function turnName(name: string): string {
-  const [family = "", given = ""] = name.split(/,\s*/u);
-  return given ? `${given} ${family}` : name;
+/** One line alone is turned when it can't be read another way: "Weiss, Alan", and never "Alan Weiss, DPT". */
+function turnName(name: string, familyFirst: boolean): string {
+  const { family = "", given = "" } = TURNED.exec(name)?.groups ?? {};
+  return given && (familyFirst || !family.includes(" ")) ? `${given} ${family}` : name;
+}
+
+/** "Nome" is the whole name, or only the first one when "Sobrenome" is beside it. "Name" beside "Vorname" is the last. */
+function joinNames({
+  family,
+  given,
+  whole,
+}: {
+  family: string | null;
+  given: string | null;
+  whole: string | null;
+}): string | null {
+  if (!whole || (given && family)) {
+    return [given, family].filter(Boolean).join(" ") || null;
+  }
+
+  const words = new Set(normalizeHeader(whole).split(" "));
+
+  const isInside = normalizeHeader(given ?? family ?? "")
+    .split(" ")
+    .some((word) => word === "" || words.has(word));
+
+  if (isInside) {
+    return whole;
+  }
+
+  return given ? `${given} ${whole}` : `${whole} ${family}`;
 }
 
 function nameFromEmail(email: string): string {
@@ -174,12 +208,17 @@ export function readPeople(
   const familyFirst = isFamilyFirst(people.map((row) => cell(row, "name")));
 
   return people.flatMap((row, index): ListedPerson[] => {
-    const apart = [cell(row, "givenName"), cell(row, "familyName")].filter(Boolean).join(" ");
     const written = splitAddress(cell(row, "name") ?? "");
     const address = (cell(row, "email") ?? written.email ?? "").toLowerCase();
     const email = isEmail(address) ? address : null;
-    const whole = apart || (familyFirst ? turnName(written.name) : written.name);
-    const name = whole || (email ? nameFromEmail(email) : "");
+
+    const whole = joinNames({
+      family: cell(row, "familyName"),
+      given: cell(row, "givenName"),
+      whole: turnName(written.name, familyFirst) || null,
+    });
+
+    const name = whole ?? (email ? nameFromEmail(email) : "");
 
     if (!/\p{L}/u.test(name) || row.some((text) => TOTALS.test(text.trim()))) {
       return [];
@@ -196,6 +235,7 @@ export function readPeople(
         number: cell(row, "number"),
         place: cell(row, "place"),
         row: index,
+        sheet: null,
         team: cell(row, "team"),
         unread: readUnread(row),
       },

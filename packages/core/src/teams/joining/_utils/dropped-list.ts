@@ -5,13 +5,27 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
 import { notThere, refuse } from "../../access/teams-answer";
-import { MAX_CELL, MAX_COLUMNS, MAX_FILE_NAME, MAX_ROWS, UNDO_DAYS } from "./list-contract";
+import {
+  MAX_CELL,
+  MAX_COLUMNS,
+  MAX_FILE_NAME,
+  MAX_ROWS,
+  MAX_SHEETS,
+  UNDO_DAYS,
+} from "./list-contract";
 
 type ListKind = TeamsImport["kind"];
 
+const rowSchema = z.array(z.string().max(MAX_CELL)).max(MAX_COLUMNS);
+
+const sheetSchema = z.object({
+  name: z.string().max(MAX_FILE_NAME).nullable(),
+  rows: z.array(rowSchema).max(MAX_ROWS),
+});
+
 export const droppedListInput = z.strictObject({
   fileName: z.string().trim().max(MAX_FILE_NAME).nullable(),
-  rows: z.array(z.array(z.string().max(MAX_CELL)).max(MAX_COLUMNS)).max(MAX_ROWS),
+  sheets: z.array(sheetSchema).max(MAX_SHEETS),
 });
 
 export const startedListOutput = z.object({ id: uuidSchema() });

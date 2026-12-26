@@ -1,4 +1,4 @@
-import { isAlmostName, normalizeName } from "./person-name";
+import { isAlmostName, normalizeName, toAnyOrder } from "./person-name";
 
 const MIN_SHORT_NAME = 3;
 
@@ -24,7 +24,7 @@ function soundAlike(a: string, b: string): boolean {
     return false;
   }
 
-  if (one.join(" ") === two.join(" ")) {
+  if (toAnyOrder(a) === toAnyOrder(b)) {
     return true;
   }
 
@@ -54,10 +54,18 @@ export function hasOneName(a: Named, b: Named): boolean {
   return !haveTwoNumbers(a, b) && normalizeName(a.name) === normalizeName(b.name);
 }
 
+/** One name, and no email or number that tells them apart. */
+export function isSameName(a: Named, b: Named): boolean {
+  return !areApart(a, b) && normalizeName(a.name) === normalizeName(b.name);
+}
+
 export function keysOf({ email, name, number }: Named): string[] {
-  return [email, number && `#${number}`, normalizeName(name).split(" ").at(-1)].filter(
-    (key): key is string => Boolean(key),
-  );
+  return [
+    email,
+    number && `#${number}`,
+    normalizeName(name).split(" ").at(-1),
+    `~${toAnyOrder(name)}`,
+  ].filter((key): key is string => Boolean(key));
 }
 
 /** A slip in their last name still leaves them the first one. */

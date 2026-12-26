@@ -2,7 +2,10 @@ import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { parse } from "csv-parse/sync";
 import { readDataGrids } from "../../../library/data-tables/data-grids";
-import { type Rows } from "./match-columns";
+import { type Rows } from "./cut-header";
+
+/** Named only when it came from a workbook. */
+export type Sheet = { name: string | null; rows: Rows };
 
 const MAX_ROWS = 6000;
 const MAX_TEXT = 1_000_000;
@@ -17,7 +20,17 @@ function findDelimiter(text: string): string {
     delimiter,
   })).toSorted((a, b) => b.count - a.count);
 
-  return best && best.count > lines.length / 2 ? best.delimiter : "\n";
+  const isMost = best !== undefined && best.count > lines.length / 2;
+
+  // Lines somebody typed say more of some people than of others: a name alone, then a name, an email and a team.
+  const isSome =
+    best !== undefined &&
+    best.count > 0 &&
+    lines
+      .filter((line) => line.includes(best.delimiter))
+      .every((line) => /[\s@]/u.test(line.split(best.delimiter)[0]?.trim() ?? ""));
+
+  return isMost || isSome ? best.delimiter : "\n";
 }
 
 function parseText(text: string, delimiter: string): string[][] {
@@ -85,22 +98,35 @@ const TEXT_TYPES: ReadonlySet<string> = new Set([
   "text/tab-separated-values",
 ]);
 
-/** The longest table of a file, since a workbook keeps notes and totals on sheets of their own. */
+function shareRows(sheets: readonly Sheet[]): Sheet[] {
+  return sheets.map(({ name, rows }, index) => {
+    const before = sheets.slice(0, index).reduce((sum, sheet) => sum + sheet.rows.length, 0);
+    return { name, rows: rows.slice(0, Math.max(0, MAX_ROWS - before)) };
+  });
+}
+
+/** Every sheet somebody sees in a workbook, or every table of another file. */
 export async function readFileRows(file: {
   bytes: Uint8Array;
   contentType: string;
-}): Promise<Rows> {
+}): Promise<Sheet[]> {
   if (TEXT_TYPES.has(file.contentType.split(";")[0] ?? "")) {
-    return readPastedRows(decodeText(file.bytes));
+    return [{ name: null, rows: await readPastedRows(decodeText(file.bytes)) }];
   }
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- A file we can't read has no rows, and the page says so.
   const { data: grids } = await safeAsync(() => readDataGrids(file));
-  const [longest] = (grids ?? []).toSorted((a, b) => b.rows.length - a.rows.length);
 
-  return (longest?.rows ?? [])
-    .map((row) => row.map(({ covered, printed }) => (covered ? "" : printed)))
-    .slice(0, MAX_ROWS);
+  return shareRows(
+    (grids ?? [])
+      .filter(({ sheet }) => !sheet?.isHidden)
+      .map(({ rows, sheet }) => ({
+        name: sheet?.name ?? null,
+        rows: rows.map((row) =>
+          row.map(({ covered, day, printed }) => (covered ? "" : (day ?? printed))),
+        ),
+      })),
+  );
 }
 
 const UTF16 = ["utf-16le", "utf-16be"] as const;

@@ -193,7 +193,12 @@ export async function readListAction(company: Unchecked<string>, form: Unchecked
 
 export async function addListAction(
   company: Unchecked<string>,
-  input: Unchecked<{ answers: Record<string, boolean>; left: string[]; listId: string }>,
+  input: Unchecked<{
+    answers: Record<string, boolean>;
+    left: string[];
+    listId: string;
+    out: string[];
+  }>,
 ) {
   return typeof company === "string" ? addPeopleFromList({ company, ...trust(input) }) : NOT_FOUND;
 }

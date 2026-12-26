@@ -219,6 +219,49 @@ describe("bringing people from a list", () => {
     await expect(snapshot(world)).resolves.toStrictEqual(before);
   }, 90_000);
 
+  it("adds nobody who was taken out, and makes no team that was", async () => {
+    const world = await makeTeamsWorld();
+    await givePlan(world);
+    const company = world.address;
+
+    await world.as("maya", async () => {
+      const { listId, plan } = await readAs(
+        world,
+        "Lakeside staff;;\n;;\nName;Email;Team\nAda Bell;ada@finch.example;Bar\nBo Lin;bo@finch.example;Cellar\nCy Roe;cy@finch.example;Shops",
+      );
+
+      const [, bo] = plan?.added ?? [];
+      const bar = plan?.newTeams.find(({ name }) => name === "Bar");
+
+      await expect(
+        addPeopleFromList({
+          answers: {},
+          company,
+          left: [],
+          listId,
+          out: [String(bo?.row), bar?.id ?? ""],
+        }),
+      ).resolves.toStrictEqual({ data: { added: 2, changed: 0, left: 0 }, status: "ready" });
+
+      const added = await world.db.query.teamsPeople.findMany({
+        orderBy: { name: "asc" },
+        where: { importId: listId },
+        with: { groups: { with: { group: { columns: { name: true } } } } },
+      });
+
+      expect(
+        added.map(({ groups, name }) => [name, groups.map(({ group }) => group.name)]),
+      ).toStrictEqual([
+        ["Ada Bell", []],
+        ["Cy Roe", ["Shops"]],
+      ]);
+
+      await expect(
+        world.db.query.teamsGroups.findMany({ where: { name: { in: ["Bar", "Cellar"] } } }),
+      ).resolves.toStrictEqual([]);
+    });
+  }, 30_000);
+
   it("shows the second time only who's new, who moved and who's gone, and takes out only who's said", async () => {
     const world = await makeTeamsWorld();
     await givePlan(world);

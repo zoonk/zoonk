@@ -1,105 +1,161 @@
-import { normalizeHeader, readHeader } from "../../joining/list/column-words";
-import { type Rows, matchColumns } from "../../joining/list/match-columns";
-import { findDateOrder, readDate, readPeople } from "../../joining/list/read-people";
+import { alignRows } from "../../joining/list/align-rows";
+import { type Column, normalizeHeader, readHeader } from "../../joining/list/column-words";
+import { type CutRows, type Rows, cutHeader } from "../../joining/list/cut-header";
+import { isEmail, matchColumns } from "../../joining/list/match-columns";
+import { type DateOrder, findDateOrder, readPeople } from "../../joining/list/read-people";
+import { type Sheet } from "../../joining/list/read-rows";
 import { keepTrueDays } from "../_utils/true-days";
-import { PAST_WORDS, type PastColumn } from "./past-words";
+import { type TrainingColumns, findTrainings, turnSheet } from "./find-trainings";
+import { readPastHeader } from "./past-header";
+import { findDay, readEnd, readPastCell } from "./read-cell";
 
 export type PastLine = {
   doneOn: string | null;
   email: string | null;
+  /** Whether the list says they took it, even with no day we can read. */
+  isTaken: boolean;
   name: string;
   number: string | null;
-  row: number;
   teacher: string | null;
   training: string | null;
+  /** What stands where its day would, and doesn't say they took it. */
+  unclear: string | null;
   validUntil: string | null;
 };
 
-const PAST_COLUMNS: readonly PastColumn[] = ["doneOn", "teacher", "training", "validUntil"];
-const HEADERS_IN_FIRST = 12;
+/** Its lines are empty when it has people and no days. `unread` is the names of the columns that held nothing about a training. */
+export type PastList = { lines: PastLine[]; unread: string[] };
+
 const MAX_TITLE = 200;
 
-const BY_WORD: ReadonlyMap<string, PastColumn> = new Map(
-  PAST_COLUMNS.flatMap((column) =>
-    PAST_WORDS[column].map((word): [string, PastColumn] => [normalizeHeader(word), column]),
-  ),
-);
+/** What a workbook calls a sheet nobody named, and a year, which says nothing of what was taught. */
+const UNNAMED_SHEET =
+  /^(?:sheet|planilha|página|hoja|tabelle|blatt|feuil(?:le)?|foglio|arkusz|sayfa|シート|시트)?\s*\d*$/iu;
 
-function readPastHeader(text: string): PastColumn | null {
-  const parts = [text, ...text.split(/[/|()\n]| - /u)];
-  const found = parts.map((part) => BY_WORD.get(normalizeHeader(part)));
-  return found.find((column) => column !== undefined) ?? null;
+function clean(text: string | undefined): string | null {
+  const value = (text ?? "").replaceAll(/\s+/gu, " ").trim().slice(0, MAX_TITLE);
+  return value === "" ? null : value;
 }
 
-type PastColumns = Partial<Record<PastColumn, number>>;
+type Who = ReturnType<typeof readPeople>[number];
 
-function findHeader(rows: Rows): { columns: PastColumns; index: number } {
-  const [best] = rows
-    .slice(0, HEADERS_IN_FIRST)
-    .map((row, index) => ({
-      columns: Object.fromEntries(
-        row
-          .flatMap((cell, place): [PastColumn, number][] => {
-            const column = readPastHeader(cell);
-            return column ? [[column, place]] : [];
-          })
-          .toReversed(),
-      ),
-      index,
-    }))
-    .toSorted((a, b) => Object.keys(b.columns).length - Object.keys(a.columns).length);
+type Reading = { order: DateOrder; taught: string | null; today: string };
 
-  return best && Object.keys(best.columns).length > 0 ? best : { columns: {}, index: -1 };
+type ReadDays = Pick<PastLine, "doneOn" | "isTaken" | "unclear" | "validUntil">;
+
+function readTickedOn(
+  beside: string | null,
+  { columns, order }: { columns: TrainingColumns; order: DateOrder },
+): string | null {
+  return (beside && findDay(beside, order)) || columns.day;
 }
 
-/** Only what's about people: beside a training and its day, one column with names is a header too. */
-function keepWhoColumns(rows: Rows, header: number): Rows {
-  const named = rows[header]?.map((cell) =>
-    readHeader(cell) && !readPastHeader(cell) ? cell : "",
-  );
+/** Null when the list has nothing to say of this person and this training. */
+function readDays(
+  cell: (at: number | undefined) => string | null,
+  { columns, order, today }: Omit<Reading, "taught"> & { columns: TrainingColumns },
+): ReadDays | null {
+  const written = cell(columns.doneOn);
+  const end = cell(columns.validUntil);
+  const read = written ? readPastCell(written, order) : null;
+  const validUntil = (end && readEnd(end, order)) || (read?.validUntil ?? null);
+  const isTaken = read ? read.isTaken : written === null && validUntil !== null;
 
-  return named ? [named, ...rows.slice(header + 1)] : rows;
-}
+  // Of a sheet with a column for each training, "no" and an empty cell are one they didn't take.
+  if (columns.isOfSheet && !isTaken && (read !== null || written === null)) {
+    return null;
+  }
 
-const MOST = 0.6;
-const LETTERS = /\p{L}/u;
+  const doneOn =
+    read?.doneOn ?? (read?.isTaken ? readTickedOn(cell(columns.dayAt), { columns, order }) : null);
 
-/**
- * For a list with nothing over it: the first column of dates is when, a second one is until when, and the
- * first words that aren't about who somebody is are the training.
- */
-function guessColumns(people: Rows, { country, who }: { country: string; who: Set<number> }) {
-  const width = Math.max(0, ...people.map((row) => row.length));
-  const free = Array.from({ length: width }, (_, index) => index).filter((at) => !who.has(at));
+  const isPast = isTaken && (doneOn === null || doneOn <= today);
 
-  const holds = (index: number, test: (cell: string) => boolean) => {
-    const cells = people.map((row) => row[index]?.trim() ?? "").filter((cell) => cell !== "");
-    return cells.length > 0 && cells.filter((cell) => test(cell)).length / cells.length >= MOST;
+  return {
+    ...keepTrueDays({ doneOn, validUntil }, today),
+    isTaken: isPast,
+    unclear: isPast ? null : written,
   };
+}
 
-  const [doneOn, validUntil] = free.filter((index) => {
-    const order = findDateOrder(
-      people.map((row) => row[index] ?? null),
-      country,
+function toLine(
+  row: readonly string[],
+  { columns, who, ...reading }: Reading & { columns: TrainingColumns; who: Who },
+): PastLine | null {
+  const cell = (at: number | undefined) => (at === undefined ? null : clean(row[at]));
+  const days = readDays(cell, { ...reading, columns });
+
+  return (
+    days && {
+      ...days,
+      email: who.email,
+      name: who.name,
+      number: who.number,
+      teacher: cell(columns.teacher),
+      training: columns.title ?? cell(columns.training) ?? reading.taught,
+    }
+  );
+}
+
+/** Under somebody's name written once, the rows below it are theirs too. */
+function repeatNames(
+  people: Rows,
+  { training, who }: { training: number | undefined; who: readonly number[] },
+): Rows {
+  if (training === undefined) {
+    return people;
+  }
+
+  const rows: (readonly string[])[] = [];
+
+  for (const row of people) {
+    const above = rows.at(-1);
+    const isTheirs = who.every((at) => !clean(row[at])) && clean(row[training]) !== null;
+
+    rows.push(
+      above && isTheirs
+        ? Array.from({ length: Math.max(row.length, above.length) }, (_, at) =>
+            who.includes(at) ? (above[at] ?? "") : (row[at] ?? ""),
+          )
+        : row,
     );
+  }
 
-    return holds(index, (cell) => readDate(cell, order) !== null);
+  return rows;
+}
+
+/** Only what's about people: "Issued by" is over a training, and so is "Date". */
+function keepWho({ above, people }: CutRows): CutRows {
+  return {
+    above: above.map((row) =>
+      row.map((cell) => (readHeader(cell) && !readPastHeader(cell) ? cell : "")),
+    ),
+    people,
+  };
+}
+
+function cutPast(rows: Rows, order: DateOrder): CutRows {
+  const cut = cutHeader(rows, {
+    isValue: (cell) =>
+      isEmail(cell.trim()) || (cell.trim() !== "" && readPastCell(cell, order) !== null),
+    isWord: (cell) => readPastHeader(cell) !== null,
   });
 
-  const training = free.find(
-    (index) =>
-      index !== doneOn && index !== validUntil && holds(index, (cell) => LETTERS.test(cell)),
-  );
-
-  return { doneOn, training, validUntil };
+  return cut.above.length > 0
+    ? turnSheet(cut, order)
+    : {
+        ...cut,
+        people: alignRows(cut.people, { isAnchor: (cell) => findDay(cell, order) !== null }),
+      };
 }
 
-export function readPast(
-  rows: Rows,
-  { country, today }: { country: string; today: string },
-): PastLine[] | null {
-  const { columns: named, index: header } = findHeader(rows);
-  const matched = matchColumns(keepWhoColumns(rows, header));
+function readSheet(
+  { name, rows }: Sheet,
+  { country, isOnly, today }: { country: string; isOnly: boolean; today: string },
+): PastList | null {
+  const order = findDateOrder(rows.flat(), country);
+  const cut = cutPast(rows, order);
+  const matched = matchColumns(keepWho(cut));
 
   if (!matched) {
     return null;
@@ -107,40 +163,44 @@ export function readPast(
 
   // A list's own day isn't somebody's first day at work, whatever the importer of people makes of it.
   const { firstDay: _day, team: _team, ...who } = matched.columns;
-  const people = readPeople({ columns: who, people: matched.people }, { country });
+  const used: Partial<Record<Column, number>> = cut.above.length > 0 ? matched.columns : who;
+  const places = Object.values(who);
 
-  const columns: PastColumns =
-    header === -1
-      ? guessColumns(matched.people, { country, who: new Set(Object.values(who)) })
-      : named;
+  const { trainings, unread } = findTrainings(cut, { order, used: new Set(Object.values(used)) });
 
-  const cell = (row: readonly string[] | undefined, column: PastColumn) => {
-    const index = columns[column];
-    const text = index === undefined ? "" : (row?.[index] ?? "").replaceAll(/\s+/gu, " ").trim();
-    return text === "" ? null : text.slice(0, MAX_TITLE);
-  };
+  if (trainings.length === 0) {
+    return { lines: [], unread: [] };
+  }
 
-  const order = findDateOrder(
-    matched.people.flatMap((row) => [cell(row, "doneOn"), cell(row, "validUntil")]),
-    country,
+  const training = trainings[0]?.training;
+  const people = repeatNames(matched.people, { training, who: places });
+  const taught = isOnly || UNNAMED_SHEET.test(name ?? "") ? null : name;
+
+  const lines = readPeople({ columns: who, people }, { country }).flatMap((person) =>
+    trainings.flatMap(
+      (columns) =>
+        toLine(people[person.row] ?? [], { columns, order, taught, today, who: person }) ?? [],
+    ),
   );
 
-  return people.map(({ email, name, number, row: index }) => {
-    const row = matched.people[index];
+  return { lines, unread };
+}
 
-    const listed = {
-      doneOn: readDate(cell(row, "doneOn"), order),
-      validUntil: readDate(cell(row, "validUntil"), order),
-    };
+export function readPast(
+  sheets: readonly Sheet[],
+  { country, today }: { country: string; today: string },
+): PastList | null {
+  const isOnly = sheets.length === 1;
+  const read = sheets.flatMap((sheet) => readSheet(sheet, { country, isOnly, today }) ?? []);
 
-    return {
-      ...keepTrueDays(listed, today),
-      email,
-      name,
-      number,
-      row: index,
-      teacher: cell(row, "teacher"),
-      training: cell(row, "training"),
-    };
-  });
+  return read.length > 0
+    ? {
+        lines: read.flatMap(({ lines }) => lines),
+        unread: [
+          ...new Map(
+            read.flatMap(({ unread }) => unread.map((label) => [normalizeHeader(label), label])),
+          ).values(),
+        ],
+      }
+    : null;
 }

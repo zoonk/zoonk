@@ -1,27 +1,41 @@
 import { normalizeHeader } from "../../joining/list/column-words";
-import { isAlmostName, isWholeName, normalizeName } from "../../joining/list/person-name";
+import {
+  isAlmostName,
+  isWholeName,
+  normalizeName,
+  toAnyOrder,
+} from "../../joining/list/person-name";
 import { type NamedTraining, findLikeliest } from "./find-likeliest";
 import { type PastLine } from "./read-past";
 
 export type PastPerson = { email: string | null; id: string; name: string; number: string | null };
 
+/** `line` is their place on the list, to take it out by. */
+type PastTaker = {
+  doneOn: string | null;
+  /** The question of who they are, when it's still open. */
+  doubt: string | null;
+  line: number;
+  name: string;
+  validUntil: string | null;
+};
+
 type PastKind = {
-  from: string | null;
   key: string;
-  people: number;
   suggestedId: string | null;
+  takers: PastTaker[];
   title: string | null;
-  until: string | null;
 };
 
 type PastDoubt = { id: string; listed: string; person: { id: string; name: string } };
 
 export type PastPlan = {
   doubts: PastDoubt[];
-  found: { key: string; line: PastLine; personId: string }[];
+  found: { key: string; line: PastLine; person: PastPerson; place: number }[];
   kinds: PastKind[];
   strangers: string[];
-  withoutDay: string[];
+  /** `written` is what the list has in place of a day. */
+  withoutDay: { name: string; training: string | null; written: string | null }[];
 };
 
 const WHOLE_LIST = "list";
@@ -54,8 +68,8 @@ function getFirstName(name: string): string {
 
 /**
  * The same email or number is the same person, and so is a whole name only one of them has. `namesakes` are the
- * people with the line's last name, and `sameFirst` with its first one, for a slip in the last: nobody else's name is
- * compared, or a big company's list would never end.
+ * people with the line's last name, `sameFirst` with its first one, for a slip in the last, and `turned` with its names
+ * in any order: nobody else's name is compared, or a big company's list would never end.
  */
 function match(
   line: PastLine,
@@ -63,10 +77,12 @@ function match(
     namesakes,
     people,
     sameFirst,
+    turned,
   }: {
     namesakes: readonly PastPerson[];
     people: readonly PastPerson[];
     sameFirst: readonly PastPerson[];
+    turned: readonly PastPerson[];
   },
 ): Match {
   const byId = people.find(
@@ -91,8 +107,8 @@ function match(
     return other === name || isShortOf(name, other);
   });
 
-  const alike =
-    near.length > 0 ? near : sameFirst.filter((person) => isAlmostName(line.name, person.name));
+  const slips = sameFirst.filter((person) => isAlmostName(line.name, person.name));
+  const alike = [near, slips, turned].find((some) => some.length > 0) ?? [];
 
   return alike.length === 1 && alike[0] ? { doubt: alike[0] } : {};
 }
@@ -116,16 +132,20 @@ export function planPast({
   people: readonly PastPerson[];
   places: readonly NamedTraining[];
 }): PastPlan {
-  const dated = lines.filter(({ doneOn }) => doneOn !== null);
+  const placed = lines.map((line, place) => ({ line, place }));
+  const taken = placed.filter(({ line }) => line.doneOn !== null || line.isTaken);
   const byLastName = Map.groupBy(people, ({ name }) => getLastName(name));
   const byFirstName = Map.groupBy(people, ({ name }) => getFirstName(name));
+  const byAnyOrder = Map.groupBy(people, ({ name }) => toAnyOrder(name));
 
-  const matches = dated.map((line) => ({
+  const matches = taken.map(({ line, place }) => ({
     line,
+    place,
     ...match(line, {
       namesakes: byLastName.get(getLastName(line.name)) ?? [],
       people,
       sameFirst: byFirstName.get(getFirstName(line.name)) ?? [],
+      turned: byAnyOrder.get(toAnyOrder(line.name)) ?? [],
     }),
   }));
 
@@ -139,14 +159,14 @@ export function planPast({
     }),
   );
 
-  const found = matches.flatMap(({ doubt, line, person }) => {
+  const found = matches.flatMap(({ doubt, line, person, place }) => {
     const settled = person ?? (doubt && answers[toDoubtId(line, doubt)] ? doubt : null);
-    return settled ? [{ key: toKey(line), line, personId: settled.id }] : [];
+    return settled ? [{ doubt: null, key: toKey(line), line, person: settled, place }] : [];
   });
 
-  const waiting = matches.flatMap(({ doubt, line }) =>
+  const waiting = matches.flatMap(({ doubt, line, place }) =>
     doubt && doubts.has(toDoubtId(line, doubt))
-      ? [{ key: toKey(line), line, personId: doubt.id }]
+      ? [{ doubt: toDoubtId(line, doubt), key: toKey(line), line, person: doubt, place }]
       : [],
   );
 
@@ -154,26 +174,33 @@ export function planPast({
   const listed = Map.groupBy([...found, ...waiting], ({ key }) => key);
 
   const kinds = [...listed].map(([key, some]): PastKind => {
-    const ends = some.flatMap(({ line }) => line.validUntil ?? []).toSorted();
     const title = some[0]?.line.training ?? null;
 
     return {
-      from: ends[0] ?? null,
       key,
-      people: new Set(some.map(({ personId }) => personId)).size,
       suggestedId: findLikeliest(title, places),
+      takers: some.map(({ doubt, line: { doneOn, validUntil }, person: { name }, place }) => ({
+        doneOn,
+        doubt,
+        line: place,
+        name,
+        validUntil,
+      })),
       title,
-      until: ends.at(-1) ?? null,
     };
   });
 
-  const placed = new Set([...found, ...waiting].map(({ line }) => line));
+  const isListed = new Set([...found, ...waiting].map(({ place }) => place));
 
   return {
     doubts: [...doubts.values()],
     found,
-    kinds: kinds.toSorted((a, b) => b.people - a.people || a.key.localeCompare(b.key)),
-    strangers: namesOf(dated.filter((line) => !placed.has(line))),
-    withoutDay: namesOf(lines.filter(({ doneOn }) => doneOn === null)),
+    kinds: kinds.toSorted(
+      (a, b) => b.takers.length - a.takers.length || a.key.localeCompare(b.key),
+    ),
+    strangers: namesOf(taken.flatMap(({ line, place }) => (isListed.has(place) ? [] : [line]))),
+    withoutDay: lines
+      .filter(({ doneOn, isTaken }) => doneOn === null && !isTaken)
+      .map(({ name, training, unclear }) => ({ name, training, written: unclear })),
   };
 }

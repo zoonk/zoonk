@@ -1,10 +1,12 @@
 import { normalizeHeader } from "./column-words";
+import { type KnownPerson, type PersonChange, type PlannedPerson, findChange } from "./find-change";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
-import { normalizeName } from "./person-name";
+import { isWholeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
 import {
   type Named,
   hasOneName,
+  isSameName,
   isSlipOf,
   isSureSame,
   keysOf,
@@ -12,37 +14,17 @@ import {
   nearKeysOf,
 } from "./same-person";
 
-export type PlannedPerson = Omit<ListedPerson, "mistyped" | "row" | "team" | "unread"> & {
-  rows: number[];
-  teams: string[];
-};
-
-export type KnownPerson = {
-  email: string | null;
-  firstDay: string | null;
-  fromList: boolean;
-  hasCome: boolean;
-  id: string;
-  isFixed: boolean;
-  language: string | null;
-  name: string;
-  number: string | null;
-  place: string | null;
-  teams: string[];
-};
-
 type Side = { email: string | null; name: string; team: string | null };
 
 /** Nobody's joined to somebody else on a name alone. */
-type Doubt = { first: Side; id: string; knownId: string | null; row: number; second: Side };
-
-export type PersonChange = {
-  after: Partial<
-    Pick<KnownPerson, "email" | "firstDay" | "language" | "name" | "number" | "place">
-  >;
+type Doubt = {
+  first: Side;
   id: string;
-  name: string;
-  teams: string[];
+  /** One whole name and nothing against it, so the page starts with a yes. */
+  isLikely: boolean;
+  knownId: string | null;
+  row: number;
+  second: Side;
 };
 
 export type ListPlan = {
@@ -54,7 +36,8 @@ export type ListPlan = {
   mistyped: { email: string; name: string }[];
   /** On an earlier list and not on this one, when this one is of everybody. They stay unless somebody says otherwise. */
   missing: { id: string; name: string }[];
-  newTeams: string[];
+  /** `lines` are whoever is in it, by `keyOfLine`. Taken out by its id, nobody goes in it. */
+  newTeams: { id: string; lines: string[]; name: string }[];
   same: number;
   teamDoubts: TeamDoubt[];
   /** What stood beside people and says nothing we know: the words of a line or two, or only that there was something. */
@@ -63,6 +46,11 @@ export type ListPlan = {
 
 export function firstRowOf({ rows }: { rows: readonly number[] }): number {
   return rows[0] ?? 0;
+}
+
+/** What stands for somebody on the page before the list is added: their line, or who they are already. */
+function keyOfLine(person: { id: string } | { rows: readonly number[] }): string {
+  return "id" in person ? person.id : String(firstRowOf(person));
 }
 
 export type Answers = Readonly<Record<string, boolean>>;
@@ -129,6 +117,7 @@ function addPerson(
     doubts.push({
       first: toSide(other),
       id,
+      isLikely: false,
       knownId: null,
       row: firstRowOf(person),
       second: toSide(person),
@@ -143,6 +132,7 @@ function addPerson(
 function toPlanned({
   mistyped: _mistyped,
   row,
+  sheet: _sheet,
   team,
   unread: _unread,
   ...person
@@ -218,6 +208,7 @@ function findKnown(
     doubt: {
       first: toSide(maybe),
       id,
+      isLikely: isWholeName(person.name) && isSameName(person, maybe),
       knownId: maybe.id,
       row: firstRowOf(person),
       second: toSide(person),
@@ -226,33 +217,8 @@ function findKnown(
   };
 }
 
-function isNewer<Value>(listed: Value | null, saved: Value | null): listed is Value {
-  return listed !== null && listed !== saved;
-}
-
-function findChange(person: PlannedPerson, known: KnownPerson): PersonChange {
-  const { email, firstDay, language, name, number, place } = person;
-
-  if (known.isFixed) {
-    return { after: {}, id: known.id, name: known.name, teams: [] };
-  }
-
-  // An email once signed in with is theirs. Before that, a newer list puts a wrong one right.
-  const isOpen = known.email === null || !known.hasCome;
-
-  const after = {
-    ...(isOpen && isNewer(email, known.email) && { email }),
-    ...(isNewer(firstDay, known.firstDay) && { firstDay }),
-    ...(isNewer<string>(language, known.language) && { language }),
-    ...(normalizeName(name) !== normalizeName(known.name) && { name }),
-    ...(isNewer(number, known.number) && { number }),
-    ...(isNewer(place, known.place) && { place }),
-  };
-
-  const had = new Set(known.teams.map((team) => normalizeHeader(team)));
-  const isMoved = person.teams.some((team) => !had.has(normalizeHeader(team)));
-
-  return { after, id: known.id, name: known.name, teams: isMoved ? person.teams : [] };
+function toNewTeamId(team: string): string {
+  return `new:${normalizeHeader(team)}`;
 }
 
 /**
@@ -266,16 +232,24 @@ export function planList({
   isFile = true,
   known,
   listed,
+  out = [],
   teams: hadTeams = [],
 }: {
   answers?: Answers;
   isFile?: boolean;
   known: readonly KnownPerson[];
   listed: readonly ListedPerson[];
+  /** Lines and new teams somebody took out, as `keyOfLine` and the team's `id` say them. */
+  out?: readonly string[];
   teams?: readonly string[];
 }): ListPlan {
+  const isOut = new Set(out);
   const teamDoubts = findTeamDoubts(listed, { teams: hadTeams });
-  const lines = joinTeams(listed, { answers, doubts: teamDoubts });
+
+  const lines = joinTeams(listed, { answers, doubts: teamDoubts }).map((line) =>
+    line.team && isOut.has(toNewTeamId(line.team)) ? { ...line, team: null } : line,
+  );
+
   const { doubts, people } = joinLines(lines, answers);
   const listNear = indexKnown(known);
 
@@ -305,22 +279,16 @@ export function planList({
   });
 
   const changed = changes.filter(
-    ({ after, teams }) => Object.keys(after).length > 0 || teams.length > 0,
+    ({ after, id, teams }) => !isOut.has(id) && (Object.keys(after).length > 0 || teams.length > 0),
   );
 
-  const added = matched.flatMap((match) =>
-    match.known ? [] : [withoutIdsOf(match.person, known)],
-  );
+  const added = matched
+    .filter((match) => !match.known && !isOut.has(keyOfLine(match.person)))
+    .map(({ person }) => withoutIdsOf(person, known));
 
   const before = known.filter(({ fromList }) => fromList);
   const missing = before.filter(({ id }) => !found.has(id));
   const isOfEverybody = isFile || missing.length * 2 < before.length;
-
-  const teams = [
-    ...new Map(
-      people.flatMap((person) => person.teams).map((team) => [normalizeHeader(team), team]),
-    ).values(),
-  ];
 
   const slips = new Map(listed.flatMap(({ mistyped, row }) => (mistyped ? [[row, mistyped]] : [])));
 
@@ -329,7 +297,14 @@ export function planList({
     return email && !person.email && !match?.email ? [{ email, name: person.name }] : [];
   });
 
-  const had = new Set(hadTeams.map((team) => normalizeHeader(team)));
+  const had = new Set(hadTeams.map((team) => toNewTeamId(team)));
+
+  const inTeams = Map.groupBy(
+    [...added, ...changed].flatMap((person) =>
+      person.teams.map((team) => ({ line: keyOfLine(person), team })),
+    ),
+    ({ team }) => toNewTeamId(team),
+  );
 
   return {
     added,
@@ -338,8 +313,13 @@ export function planList({
     isFirst: known.length <= 1,
     missing: isOfEverybody ? missing.map(({ id, name }) => ({ id, name })) : [],
     mistyped,
-    newTeams: teams.filter((team) => !had.has(normalizeHeader(team))),
-    same: changes.length - changed.length,
+    newTeams: [...inTeams].flatMap(([id, inIt]) =>
+      had.has(id)
+        ? []
+        : [{ id, lines: inIt.map(({ line }) => line), name: inIt.at(-1)?.team ?? "" }],
+    ),
+    same: changes.filter(({ after, teams }) => Object.keys(after).length + teams.length === 0)
+      .length,
     teamDoubts,
     unread: {
       hasColumns: listed.some(({ unread }) => unread === ""),

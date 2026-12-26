@@ -41,6 +41,7 @@ export const WHO_WORDS = {
   ],
   familyName: [
     "last name",
+    "last",
     "surname",
     "family name",
     "nachname",
@@ -96,6 +97,7 @@ export const WHO_WORDS = {
   ],
   givenName: [
     "first name",
+    "first",
     "given name",
     "forename",
     "vorname",

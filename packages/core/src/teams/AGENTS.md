@@ -60,6 +60,13 @@ Two functions decide what's on somebody's list, and nothing else writes a `Teams
 - **What a new day brings** (last days, leaves that end, next year's round, reminders) is [company-day.ts](today/company-day.ts), which the API runs before work in each company, by its own clock. Something else that waits for a day joins it, and says whether a closed company needs it too: forgetting who left does, and so do the proofs no law may still ask for ([forget-proofs.ts](proof/forget-proofs.ts)).
 - **Somebody's own clock is where they last saved something from** ([follow-time-zone.ts](people/_utils/follow-time-zone.ts)), or their company's. It says when we write to them and what today is on their own pages. A record goes by the company's day, since what a browser says can't date a certificate. The company never sees it.
 
+## A list somebody brings
+
+- **Any sheet an office keeps is read as it is** ([cut-header.ts](joining/list/cut-header.ts), [find-trainings.ts](proof/past/find-trainings.ts)): titles and the names of columns are nobody, a column with days or ticks under its name is a training by that name, and a sheet can be turned on its side or be one of several. A sheet it reads wrong joins the ones in [sheets.unit.test.ts](proof/past/sheets.unit.test.ts) first.
+- **Code never guesses a day.** A tick, or "March 4", says somebody took it and asks which day. "No", "pending" and a dash say they didn't.
+- **Nothing on it is dropped without a word:** what wasn't used is named on the page, and each person, training and new team can be taken out before it's added.
+- **A new language for the empty field's example** joins the tests that read each one (`list.unit.test.ts`, `sheets.unit.test.ts`).
+
 ## Somebody new
 
 - **What somebody has left is what their own page lists,** wherever it's counted: the talks and tasks of a first month aren't in it (`isOnMonthAlone`), and a course's conversation is.

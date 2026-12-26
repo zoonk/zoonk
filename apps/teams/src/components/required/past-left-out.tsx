@@ -46,12 +46,17 @@ function LeftOutRow({ children, names }: { children: string; names: readonly str
 /** Who was left out, by name, and why, so nobody thinks a line was lost. */
 export function LeftOut({
   strangers,
+  unread,
   withoutDay,
-}: Pick<z.output<typeof readPastTraining.output>, "strangers" | "withoutDay">) {
+}: Pick<z.output<typeof readPastTraining.output>, "strangers" | "unread" | "withoutDay">) {
   const t = useExtracted();
 
+  const undated = withoutDay.map(({ name, training, written }) =>
+    [name, training, written].filter(Boolean).join(" · "),
+  );
+
   return (
-    strangers.length + withoutDay.length > 0 && (
+    strangers.length + unread.length + withoutDay.length > 0 && (
       <PageSection>
         <PageSectionTitle>
           {t({
@@ -67,11 +72,18 @@ export function LeftOut({
               message: "Not in your company here",
             })}
           </LeftOutRow>
-          <LeftOutRow names={withoutDay}>
+          <LeftOutRow names={[...new Set(undated)]}>
             {t({
               description:
                 "Under names on a list of past training whose lines have no date, or one in the future.",
               message: "No date, or one that hasn’t come yet",
+            })}
+          </LeftOutRow>
+          <LeftOutRow names={unread}>
+            {t({
+              description:
+                "Under the names of columns of a spreadsheet of past training that held no dates, such as “Notes”.",
+              message: "Columns with no dates",
             })}
           </LeftOutRow>
         </ListGroup>

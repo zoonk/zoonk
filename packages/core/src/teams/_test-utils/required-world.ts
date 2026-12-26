@@ -60,7 +60,7 @@ async function addProofs({ db, organizationId, people: { carla, noah } }: Given)
         appliedAt: new Date(),
         fileName: "2025.csv",
         kind: "proofs",
-        rows: { kind: "list", lines: [] },
+        rows: { kind: "list", lines: [], unread: [] },
       })
       .returning(),
   );

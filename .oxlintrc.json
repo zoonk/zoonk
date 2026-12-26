@@ -723,7 +723,7 @@
         "packages/core/src/teams/proof/forget-proofs.ts",
         "packages/core/src/teams/proof/forgotten-files.ts",
         "packages/core/src/teams/proof/inspector.ts",
-        "packages/core/src/teams/proof/past-training.ts",
+        "packages/core/src/teams/proof/undo-past-training.ts",
         "packages/core/src/teams/proof/read-certificate.ts",
         "packages/core/src/teams/proof/sent-certificates.ts",
         "packages/core/src/teams/proposals/apply-part.ts",

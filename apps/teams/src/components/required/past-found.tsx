@@ -14,102 +14,17 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { type z } from "zod";
+import { DayField, KindRow, Takers } from "./past-kind";
 import { LeftOut } from "./past-left-out";
+import { LEFT_OUT, usePastChoices } from "./use-past-choices";
 
 type List = z.output<typeof readPastTraining.output>;
-type Kind = List["kinds"][number];
-
-/** What a row's choice holds beside a training's id. */
-const ITS_OWN_NAME = "own";
-const LEFT_OUT = "out";
-
-function getFirstPlace({ suggestedId }: Kind): string {
-  return suggestedId ?? ITS_OWN_NAME;
-}
-
-function KindRow({
-  isAdded,
-  kind,
-  onPick,
-  place,
-  trainings,
-}: {
-  isAdded: boolean;
-  kind: Kind;
-  onPick: (place: string) => void;
-  place: string;
-  trainings: List["trainings"];
-}) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const { people, title, until } = kind;
-
-  const name =
-    title ??
-    t({
-      description: "Stands for a training on a list with no name.",
-      message: "Training with no name",
-    });
-
-  const facts = [
-    t("{count, plural, one {# person} other {# people}}", { count: people }),
-    until &&
-      t({
-        description: "Beside training people took before: the last day any of it is good.",
-        message: "good until {day}",
-        values: { day: formatIsoDate({ isoDate: until, locale, today: until, year: "always" }) },
-      }),
-  ];
-
-  return (
-    <ListRow className="flex-wrap items-center gap-y-0 max-sm:pb-3">
-      <ListRowContent className="basis-56">
-        <ListRowTitle>{name}</ListRowTitle>
-        <ListRowDescription>{facts.filter(Boolean).join(", ")}</ListRowDescription>
-      </ListRowContent>
-      <NativeSelect
-        aria-label={t({
-          description: "Names a choice: which course a training on a list counts for.",
-          message: "{name} counts for",
-          values: { name },
-        })}
-        className="w-full sm:w-72"
-        disabled={isAdded}
-        onChange={(event) => onPick(event.target.value)}
-        value={place}
-      >
-        {trainings.map((training) => (
-          <NativeSelectOption key={training.id} value={training.id}>
-            {training.title}
-          </NativeSelectOption>
-        ))}
-        <NativeSelectOption value={ITS_OWN_NAME}>
-          {t({
-            description:
-              "A choice for a training on a list that no course of the company answers: it's kept as a record by its own name.",
-            message: "Keep it by its own name",
-          })}
-        </NativeSelectOption>
-        <NativeSelectOption value={LEFT_OUT}>
-          {t({
-            description: "A choice for a training on a list: it isn't added.",
-            message: "Leave it out",
-          })}
-        </NativeSelectOption>
-      </NativeSelect>
-    </ListRow>
-  );
-}
 
 function AddedBar({ company, list }: { company: string; list: List }) {
   const t = useExtracted();
@@ -149,46 +64,31 @@ export function PastFound({ company, list }: { company: string; list: List }) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
-  const { doubts, id, isAdded, kinds, trainings } = list;
-
-  const [places, setPlaces] = useState<Record<string, string>>(() =>
-    Object.fromEntries(kinds.map((kind) => [kind.key, getFirstPlace(kind)])),
-  );
-
-  const picked = Object.entries(places).filter(([, place]) => place !== LEFT_OUT);
+  const choices = usePastChoices(list);
+  const { doubts, isAdded, kinds, trainings } = list;
 
   const add = () =>
-    change(
-      () =>
-        addPastTrainingAction({
-          company,
-          input: {
-            answers,
-            listId: id,
-            places: Object.fromEntries(
-              picked.map(([key, place]) => [key, place === ITS_OWN_NAME ? null : place]),
-            ),
-          },
-        }),
-      {
-        onReady: ({ added }) => {
-          showSuccessToast(
-            t({
-              description:
-                "Records of training from before Zoonk were just added to a company's own.",
-              message: "{count, plural, one {# record added} other {# records added}}",
-              values: { count: added },
-            }),
-          );
+    change(() => addPastTrainingAction({ company, input: choices.input }), {
+      onReady: ({ added }) => {
+        showSuccessToast(
+          t({
+            description:
+              "Records of training from before Zoonk were just added to a company's own.",
+            message: "{count, plural, one {# record added} other {# records added}}",
+            values: { count: added },
+          }),
+        );
 
-          router.push(getRequiredPath(company));
-        },
-        refusals: { alreadyAdded: t("Somebody added this list a moment ago.") },
+        router.push(getRequiredPath(company));
       },
-    );
-
-  const isAnswered = doubts.every(({ id: doubt }) => answers[doubt] !== undefined);
+      refusals: {
+        alreadyAdded: t("Somebody added this list a moment ago."),
+        notYet: t({
+          description: "Somebody recorded a training with a day in the future.",
+          message: "That day hasn’t come yet.",
+        }),
+      },
+    });
 
   return (
     <>
@@ -200,16 +100,41 @@ export function PastFound({ company, list }: { company: string; list: List }) {
           })}
         </PageSectionTitle>
         <ListGroup>
-          {kinds.map((kind) => (
-            <KindRow
-              isAdded={isAdded}
-              key={kind.key}
-              kind={kind}
-              onPick={(place) => setPlaces({ ...places, [kind.key]: place })}
-              place={places[kind.key] ?? LEFT_OUT}
-              trainings={trainings}
-            />
-          ))}
+          {kinds.map((kind) => {
+            const { key } = kind;
+            const { day, place, takers, withoutDay } = choices.readKind(kind);
+
+            if (takers.length === 0) {
+              return null;
+            }
+
+            return (
+              <KindRow
+                isAdded={isAdded}
+                key={key}
+                kind={kind}
+                onPick={(picked) => choices.pickPlace(key, picked)}
+                place={place}
+                trainings={trainings}
+              >
+                <Takers
+                  day={day}
+                  isAdded={isAdded}
+                  onChange={choices.takeOut}
+                  out={choices.out}
+                  takers={takers}
+                />
+                {withoutDay > 0 && place !== LEFT_OUT && !isAdded && (
+                  <DayField
+                    count={withoutDay}
+                    onChange={(picked) => choices.pickDay(key, picked)}
+                    today={list.today}
+                    value={day}
+                  />
+                )}
+              </KindRow>
+            );
+          })}
         </ListGroup>
       </PageSection>
       {doubts.length > 0 && !isAdded && (
@@ -235,9 +160,9 @@ export function PastFound({ company, list }: { company: string; list: List }) {
                   </ListRowDescription>
                 </ListRowContent>
                 <YesNo
-                  isYes={answers[doubt] ?? null}
+                  isYes={choices.answers[doubt] ?? null}
                   label={`${person.name}, ${listed}`}
-                  onChange={(isSame) => setAnswers({ ...answers, [doubt]: isSame })}
+                  onChange={(isSame) => choices.answer(doubt, isSame)}
                 />
               </ListRow>
             ))}
@@ -250,7 +175,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
       ) : (
         <BottomBar>
           <BottomBarActions>
-            <EnterButton busy={pending} disabled={picked.length === 0 || !isAnswered} onClick={add}>
+            <EnterButton busy={pending} disabled={!choices.canAdd} onClick={add}>
               {t({
                 description:
                   "A button. Adds trainings people took before to the company's records.",

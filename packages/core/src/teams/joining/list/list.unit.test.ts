@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { matchColumns } from "./match-columns";
-import { type KnownPerson, planList } from "./plan-list";
-import { readPeople } from "./read-people";
+import { type KnownPerson } from "./find-change";
+import { planList } from "./plan-list";
+import { readPeopleSheets } from "./read-people-sheets";
 import { readFileRows, readPastedRows } from "./read-rows";
 
 async function readList(text: string, country = "US", teams: readonly string[] = []) {
-  const matched = matchColumns(await readPastedRows(text), { teams });
-  return matched ? readPeople(matched, { country }) : [];
+  return readPeopleSheets([{ name: null, rows: await readPastedRows(text) }], { country, teams });
 }
 
 const FINCH = `
@@ -47,9 +46,9 @@ describe("reading a list of people", () => {
       const file = Buffer.from(`\uFEFF${lines.join("")}`, "utf16le");
       const bytes = new Uint8Array(encoding === "utf-16be" ? file.swap16() : file);
 
-      await expect(readFileRows({ bytes, contentType: "text/plain" })).resolves.toStrictEqual(
-        people,
-      );
+      await expect(readFileRows({ bytes, contentType: "text/plain" })).resolves.toStrictEqual([
+        { name: null, rows: people },
+      ]);
     },
   );
 
@@ -68,6 +67,7 @@ describe("reading a list of people", () => {
       number: null,
       place: null,
       row: 0,
+      sheet: null,
       team: "Support",
       unread: null,
     });
@@ -156,28 +156,142 @@ describe("reading a list of people", () => {
     );
 
     expect(JSON.stringify(people)).not.toMatch(/Senior|123/u);
-
-    expect(planList({ known: [], listed: people }).unread).toStrictEqual({
-      hasColumns: true,
-      words: [],
-    });
   });
 
-  it("puts one line's team in the team, and says what it couldn't place", async () => {
+  it("offers the team at the end of a line as a new one, and takes nobody's into a name", async () => {
     const line = "Bea Morgan, bea2@finch.example, Shops";
 
     await expect(readList(line, "US", ["Shops"])).resolves.toMatchObject([
       { email: "bea2@finch.example", name: "Bea Morgan", team: "Shops", unread: null },
     ]);
 
-    const listed = await readList(line);
-
-    expect(listed).toMatchObject([{ name: "Bea Morgan", team: null, unread: "Shops" }]);
-
-    expect(planList({ known: [], listed }).unread).toStrictEqual({
-      hasColumns: false,
-      words: ["Shops"],
+    expect(planList({ known: [], listed: await readList(line) })).toMatchObject({
+      added: [{ name: "Bea Morgan", teams: ["Shops"] }],
+      newTeams: [{ lines: ["0"], name: "Shops" }],
+      unread: { hasColumns: false, words: [] },
     });
+
+    const mixed = await readList(
+      [
+        "Júlia Ferreira",
+        "Wesley Santos",
+        "Roberto Nascimento, roberto@ipe.example, Empilhadeira",
+        "Cida Alves, Recepção",
+        "caio@ipe.example, Vendas",
+        "Lima, José, jose@ipe.example, Empilhadeira",
+      ].join("\n"),
+    );
+
+    expect(mixed.map(({ email, name, team }) => [name, email, team])).toStrictEqual([
+      ["Júlia Ferreira", null, null],
+      ["Wesley Santos", null, null],
+      ["Roberto Nascimento", "roberto@ipe.example", "Empilhadeira"],
+      ["Cida Alves", null, "Recepção"],
+      ["Caio", "caio@ipe.example", "Vendas"],
+      ["José Lima", "jose@ipe.example", "Empilhadeira"],
+    ]);
+  });
+
+  // As the empty field shows it in each language (`apps/teams/messages`).
+  it.each([
+    ["de", "Nina Becker, nina@unternehmen.de, Vertrieb\nLeon Hoffmann, leon@unternehmen.de"],
+    ["en", "Nina Park, nina@company.com, Sales\nLeo Martins, leo@company.com"],
+    ["es", "Ana Torres, ana@empresa.com, Ventas\nLuis Ramírez, luis@empresa.com"],
+    ["fr", "Nina Morel, nina@entreprise.com, Ventes\nLéo Martin, leo@entreprise.com"],
+    ["it", "Giulia Rossi, giulia@azienda.it, Vendite\nMarco Bianchi, marco@azienda.it"],
+    ["ja", "佐藤 美咲, misaki@company.com, 営業\n田中 健太, kenta@company.com"],
+    ["ko", "박지은, jieun@company.com, 영업팀\n이민준, minjun@company.com"],
+    ["pl", "Anna Nowak, anna@firma.pl, Sprzedaż\nPiotr Kowalski, piotr@firma.pl"],
+    ["pt", "Ana Souza, ana@empresa.com, Vendas\nLeo Martins, leo@empresa.com"],
+    ["tr", "Elif Yılmaz, elif@sirket.com, Satış\nMert Demir, mert@sirket.com"],
+  ])("reads the box's own example whole, in %s", async (_language, example) => {
+    const listed = await readList(example);
+    const { added, newTeams, unread } = planList({ known: [], listed });
+
+    const [[name, email, team], [other, otherEmail]] = example
+      .split("\n")
+      .map((line) => line.split(", ")) as [string[], string[]];
+
+    expect(added.map((person) => [person.name, person.email, person.teams])).toStrictEqual([
+      [name, email, [team]],
+      [other, otherEmail, []],
+    ]);
+
+    expect(newTeams.map((made) => made.name)).toStrictEqual([team]);
+    expect(unread).toStrictEqual({ hasColumns: false, words: [] });
+  });
+
+  it("reads a sheet about training as its people alone: no title, no header and no note is anybody", async () => {
+    const listed = await readList(
+      [
+        "Lakeside PT – staff training log 2025 (Priya);;;",
+        ";;;",
+        "Name;Job;HIPAA;notes",
+        "Weiss, Alan DPT;owner;3/4/25;does it at his other clinic",
+        "Priya Raman;office mgr;3/4/2025;",
+        "ortega tomas;;;duplicate??",
+      ].join("\n"),
+    );
+
+    expect(listed.map(({ name, team }) => [name, team])).toStrictEqual([
+      ["Alan DPT Weiss", null],
+      ["Priya Raman", null],
+      ["Ortega Tomas", null],
+    ]);
+
+    await expect(
+      readList("Name,Contact\nNina Park,nina@finch.example\nLeo Martins,"),
+    ).resolves.toMatchObject([{ email: "nina@finch.example" }, { name: "Leo Martins" }]);
+  });
+
+  it.each([
+    [
+      "Nina Park, Worker\nLeo Martins, Picker\nAda Cole, Driver",
+      ["Nina Park", "Leo Martins", "Ada Cole"],
+    ],
+    ["Nina Park, Manager, Office\nLeo Martins, Cook, Kitchen", ["Nina Park", "Leo Martins"]],
+    ["Ada Cole\nNina Park, Mail\nLeo Martins, Mail", ["Ada Cole", "Nina Park", "Leo Martins"]],
+  ])("takes what somebody does for no header: %s", async (text, names) => {
+    const listed = await readList(text);
+
+    expect(listed.map(({ name }) => name)).toStrictEqual(names);
+  });
+
+  it("joins one person of two sheets, and says which sheet each came from", () => {
+    const listed = readPeopleSheets(
+      [
+        {
+          name: "Shop",
+          rows: [
+            ["Name", "Email"],
+            ["Nina Park", "nina@a.example"],
+            ["Leo Martins", ""],
+            ["Bo Li", ""],
+            ["Bo Li", ""],
+          ],
+        },
+        {
+          name: "Kitchen",
+          rows: [
+            ["Name", "Team"],
+            ["Nina Park", "Cooks"],
+            ["Ada Cole", "Cooks"],
+            ["Bo Li", "Cooks"],
+          ],
+        },
+        { name: "To do", rows: [["Call the bank"], ["Buy gloves"]] },
+      ],
+      { country: "US" },
+    );
+
+    expect(listed.map(({ email, name, sheet, team }) => [name, email, team, sheet])).toStrictEqual([
+      ["Nina Park", "nina@a.example", "Cooks", "Shop"],
+      ["Leo Martins", null, null, "Shop"],
+      ["Bo Li", null, null, "Shop"],
+      ["Bo Li", null, null, "Shop"],
+      ["Ada Cole", null, "Cooks", "Kitchen"],
+      ["Bo Li", null, "Cooks", "Kitchen"],
+    ]);
   });
 
   it.each([
@@ -225,7 +339,12 @@ describe("what a list would do", () => {
           second: { name: "Dan Cho", team: "Warehouse" },
         },
       ],
-      newTeams: ["Support", "Drivers", "Warehouse", "Shops"],
+      newTeams: [
+        { lines: ["0", "3"], name: "Support" },
+        { lines: ["1"], name: "Drivers" },
+        { lines: ["2"], name: "Warehouse" },
+        { lines: ["3"], name: "Shops" },
+      ],
     });
 
     expect(plan.added).toHaveLength(4);
@@ -304,12 +423,34 @@ describe("what a list would do", () => {
     expect(teamOf(yes, "Ana Chen")).toStrictEqual(["Support"]);
     expect(teamOf(yes, "Fay Lin")).toStrictEqual(["Warehouse"]);
 
-    expect(planList({ answers: yes, known: [], listed, teams }).newTeams).toStrictEqual([
+    const { newTeams } = planList({ answers: yes, known: [], listed, teams });
+
+    expect(newTeams.map(({ name }) => name)).toStrictEqual([
       "Shop 114",
       "Shop B",
       "Warehouse",
       "West Coast",
     ]);
+  });
+
+  it("adds nobody whose line was taken out, and no team nobody is left in", async () => {
+    const listed = await readList(
+      "Name,Email,Team\nAna Chen,ana@a.example,Bar\nBen Diaz,ben@a.example,Kitchen\nCora Ito,cora@a.example,Bar",
+    );
+
+    const team = [known({ email: "cora@a.example", id: "cora", name: "Cora Ito" })];
+    const whole = planList({ known: team, listed });
+
+    expect(whole.newTeams).toStrictEqual([
+      { id: "new:bar", lines: ["0", "cora"], name: "Bar" },
+      { id: "new:kitchen", lines: ["1"], name: "Kitchen" },
+    ]);
+
+    expect(planList({ known: team, listed, out: ["1", "cora", "new:bar"] })).toMatchObject({
+      added: [{ name: "Ana Chen", teams: [] }],
+      changed: [],
+      newTeams: [],
+    });
   });
 
   it("asks who left only of a file, or of names that hold most of who was listed", async () => {
@@ -333,6 +474,23 @@ describe("what a list would do", () => {
     await expect(askedOf(["Mia Sol"], true)).resolves.toStrictEqual(names);
     await expect(askedOf(names.slice(0, 2), false)).resolves.toStrictEqual([]);
     await expect(askedOf(names.slice(0, 3), false)).resolves.toStrictEqual(["Dev Rao", "Eli Fox"]);
+  });
+
+  it("starts with a yes only for somebody of one whole name with nothing against it", async () => {
+    const plan = planList({
+      known: [
+        known({ email: "nina@a.example", id: "nina", name: "Nina Park" }),
+        known({ email: "leo@a.example", id: "leo", name: "Leo Martins" }),
+        known({ id: "bo", name: "Bo" }),
+      ],
+      listed: await readList("Name,Email\nnina park,\nLeo Martins,leo@home.example\nBo,"),
+    });
+
+    expect(plan.doubts.map(({ isLikely, knownId }) => [knownId, isLikely])).toStrictEqual([
+      ["nina", true],
+      ["leo", false],
+      ["bo", false],
+    ]);
   });
 
   it("asks about a slip in a last name of somebody who's there, and about nobody else", async () => {
@@ -453,6 +611,7 @@ describe("what a list would do", () => {
         number: null,
         place: null,
         row,
+        sheet: null,
         team: null,
         unread: null,
       })),

@@ -22,7 +22,10 @@ export async function readPeopleFrom({
   const rows = await readSentRows({ company, list });
 
   return rows.status === "ready"
-    ? changeTeams(startPeopleList, { company, input: { fileName: list.fileName, rows: rows.data } })
+    ? changeTeams(startPeopleList, {
+        company,
+        input: { fileName: list.fileName, sheets: rows.data },
+      })
     : rows;
 }
 
@@ -57,13 +60,18 @@ export async function addPeopleFromList({
   company,
   left,
   listId,
+  out = [],
 }: {
   answers: Record<string, boolean>;
   company: string;
   left: string[];
   listId: string;
+  out?: string[];
 }) {
-  const agreed = await changeTeams(applyPeopleList, { company, input: { answers, left, listId } });
+  const agreed = await changeTeams(applyPeopleList, {
+    company,
+    input: { answers, left, listId, out },
+  });
 
   if (agreed.status === "ready") {
     await startMoving({ company, listId });

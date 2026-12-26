@@ -1,11 +1,13 @@
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type PersonChange, type PlannedPerson } from "../list/plan-list";
+import { type PersonChange, type PlannedPerson } from "../list/find-change";
 import { type ListedPerson } from "../list/read-people";
 
 export const UNDO_DAYS = 30;
 export const MAX_ROWS = 6000;
+/** As many tables as a file is read for. */
+export const MAX_SHEETS = 12;
 export const MAX_COLUMNS = 200;
 export const MAX_CELL = 2000;
 export const MAX_FILE_NAME = 200;
@@ -25,6 +27,7 @@ export const listedSchema: z.ZodType<ListedPerson> = z.object({
   // A list somebody sent before we kept these is still theirs to add.
   mistyped: z.string().nullable().default(null),
   row: z.int(),
+  sheet: z.string().nullable().default(null),
   team: z.string().nullable(),
   unread: z.string().nullable().default(null),
 });
@@ -116,7 +119,7 @@ const readPersonSchema = z.object({
 });
 
 export const planSchema = z.object({
-  added: z.array(readPersonSchema.extend({ row: z.int() })),
+  added: z.array(readPersonSchema.extend({ row: z.int(), sheet: z.string().nullable() })),
   changed: z.array(
     readPersonSchema.extend({
       id: uuidSchema(),
@@ -128,6 +131,7 @@ export const planSchema = z.object({
     z.object({
       first: sideSchema,
       id: z.string(),
+      isLikely: z.boolean(),
       knownId: uuidSchema().nullable(),
       row: z.int(),
       second: sideSchema,
@@ -138,7 +142,7 @@ export const planSchema = z.object({
   isFirst: z.boolean(),
   missing: z.array(z.object({ id: uuidSchema(), name: z.string() })),
   mistyped: z.array(z.object({ email: z.string(), name: z.string() })),
-  newTeams: z.array(z.string()),
+  newTeams: z.array(z.object({ id: z.string(), lines: z.array(z.string()), name: z.string() })),
   same: z.int().nonnegative(),
   teamDoubts: z.array(
     z.object({ id: z.string(), people: z.array(z.string()), sameAs: z.string(), team: z.string() }),

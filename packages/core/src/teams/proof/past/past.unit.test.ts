@@ -19,11 +19,12 @@ function line(name: string, attrs: object = {}) {
   return {
     doneOn: "2026-03-14",
     email: null,
+    isTaken: true,
     name,
     number: null,
-    row: 0,
     teacher: null,
     training: "Respect in the workplace 2026",
+    unclear: null,
     validUntil: null,
     ...attrs,
   };
@@ -31,9 +32,13 @@ function line(name: string, attrs: object = {}) {
 
 const TODAY = "2026-12-24";
 
+function readRows(rows: string[][], country: string) {
+  return readPast([{ name: null, rows }], { country, today: TODAY });
+}
+
 describe(readPast, () => {
   it("reads who, what and when from under a title and headers in any of our languages", () => {
-    const lines = readPast(
+    const list = readRows(
       [
         ["Móveis Araucária · Treinamentos 2025", "", "", "", ""],
         ["Matrícula", "Nome", "Treinamento", "Data de conclusão", "Validade"],
@@ -41,18 +46,19 @@ describe(readPast, () => {
         ["", "Osei, Grace", "NR-35 Trabalho em altura", "25/04/2025", ""],
         ["", "Total", "2", "", ""],
       ],
-      { country: "BR", today: TODAY },
+      "BR",
     );
 
-    expect(lines).toStrictEqual([
+    expect(list?.lines).toStrictEqual([
       {
         doneOn: "2025-04-03",
         email: null,
+        isTaken: true,
         name: "Nina Park",
         number: "1041",
-        row: 0,
         teacher: null,
         training: "NR-35 Trabalho em altura",
+        unclear: null,
         validUntil: "2027-04-03",
       },
       expect.objectContaining({ doneOn: "2025-04-25", name: "Grace Osei", validUntil: null }),
@@ -60,7 +66,7 @@ describe(readPast, () => {
   });
 
   it("reads a pasted list with nothing over it, as our own example shows one", () => {
-    const lines = readPast(
+    const list = readRows(
       [
         ["Nina Park", "First aid", "14/03/2026"],
         ["Grace Osei", "Forklifts", "04/11/2025", "04/11/2028"],
@@ -69,11 +75,16 @@ describe(readPast, () => {
         ["Priya Raman", "Forklifts", "14/03/2062"],
         ["Omar Haddad", "Forklifts", "14/03/2026", "14/03/2009"],
       ],
-      { country: "US", today: TODAY },
+      "US",
     );
 
     expect(
-      lines?.map(({ doneOn, name, training, validUntil }) => [name, training, doneOn, validUntil]),
+      list?.lines.map(({ doneOn, name, training, validUntil }) => [
+        name,
+        training,
+        doneOn,
+        validUntil,
+      ]),
     ).toStrictEqual([
       ["Nina Park", "First aid", "2026-03-14", null],
       ["Grace Osei", "Forklifts", "2025-11-04", "2028-11-04"],
@@ -86,16 +97,16 @@ describe(readPast, () => {
 
   it("is about one training when no column names any, and nobody’s when none names people", () => {
     expect(
-      readPast(
+      readRows(
         [
           ["Employee", "Shift", "Date completed"],
           ["Nina Park", "Nights", "3/14/2026"],
         ],
-        { country: "US", today: TODAY },
+        "US",
       ),
-    ).toMatchObject([{ doneOn: "2026-03-14", training: null }]);
+    ).toMatchObject({ lines: [{ doneOn: "2026-03-14", training: null }], unread: ["Shift"] });
 
-    expect(readPast([["Salary"], ["52000"]], { country: "US", today: TODAY })).toBeNull();
+    expect(readRows([["Salary"], ["52000"]], "US")).toBeNull();
   });
 });
 
@@ -109,12 +120,12 @@ describe(planPast, () => {
       line("Marcus Lee", { number: "8" }),
       line("Paula Reyes"),
       line("Grace Osey"),
-      line("Grace Osei", { doneOn: null }),
+      line("Grace Osei", { doneOn: null, isTaken: false, unclear: "soon" }),
     ];
 
     const plan = planPast({ lines, people: PEOPLE, places: PLACES });
 
-    expect(plan.found.map(({ personId }) => personId)).toStrictEqual(["nina", "grace", "lee-2"]);
+    expect(plan.found.map(({ person }) => person.id)).toStrictEqual(["nina", "grace", "lee-2"]);
 
     expect(plan.doubts).toStrictEqual([
       { id: "dan cho:dan", listed: "Dan Cho", person: { id: "dan", name: "Daniel Cho" } },
@@ -123,12 +134,17 @@ describe(planPast, () => {
 
     expect(plan).toMatchObject({
       strangers: ["Marcus Lee", "Paula Reyes"],
-      withoutDay: ["Grace Osei"],
+      withoutDay: [
+        { name: "Grace Osei", training: "Respect in the workplace 2026", written: "soon" },
+      ],
     });
 
     expect(plan.kinds).toMatchObject([
-      { people: 3, suggestedId: "respect" },
-      { people: 1, suggestedId: null, title: "Forklift license" },
+      {
+        suggestedId: "respect",
+        takers: [{ line: 0 }, { line: 1 }, { line: 4 }, { doubt: "grace osey:grace", line: 6 }],
+      },
+      { suggestedId: null, takers: [{ doubt: "dan cho:dan", line: 2 }], title: "Forklift license" },
     ]);
 
     const settled = planPast({
@@ -141,8 +157,8 @@ describe(planPast, () => {
     expect(settled.doubts).toStrictEqual([]);
 
     expect(settled.kinds).toMatchObject([
-      { people: 3, suggestedId: "respect" },
-      { people: 1, suggestedId: null, title: "Forklift license" },
+      { suggestedId: "respect", takers: [{ line: 0 }, { line: 1 }, { line: 4 }] },
+      { suggestedId: null, takers: [{ line: 2 }], title: "Forklift license" },
     ]);
   });
 
@@ -161,14 +177,14 @@ describe(planPast, () => {
     const { doubts, found, kinds } = planPast({
       lines: [
         line("山田 太郎", { training: "ハラスメント 防止研修" }),
-        line("김 민수", { row: 1, training: "괴롭힘 예방 교육" }),
-        line("佐々木", { row: 2, training: "消防 訓練" }),
+        line("김 민수", { training: "괴롭힘 예방 교육" }),
+        line("佐々木", { training: "消防 訓練" }),
       ],
       people,
       places,
     });
 
-    expect(found.map(({ personId }) => personId)).toStrictEqual(["taro", "minsu"]);
+    expect(found.map(({ person }) => person.id)).toStrictEqual(["taro", "minsu"]);
     expect(doubts).toMatchObject([{ person: { id: "sasaki" } }]);
 
     expect(new Map(kinds.map(({ suggestedId, title }) => [title, suggestedId]))).toStrictEqual(

@@ -18,6 +18,11 @@ export function normalizeName(name: string): string {
   return isUnspaced(words) ? words.replaceAll(" ", "") : words;
 }
 
+/** The same for "Tomás Ortega" and "ortega tomas", which is one person or two. */
+export function toAnyOrder(name: string): string {
+  return normalizeName(name).split(" ").toSorted().join(" ");
+}
+
 /** With one name alone, two people can share it. */
 export function isWholeName(name: string): boolean {
   const words = normalizeHeader(name);

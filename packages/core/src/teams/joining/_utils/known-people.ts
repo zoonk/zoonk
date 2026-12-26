@@ -4,7 +4,7 @@ import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
 import { type TeamsActor } from "../../access/teams-actor";
 import { notThere, refuse } from "../../access/teams-answer";
-import { type KnownPerson } from "../list/plan-list";
+import { type KnownPerson } from "../list/find-change";
 import { listedSchema } from "./list-contract";
 
 /** `isFixed`: an owner's own name, email and number change by an owner's hand alone, whoever brings the list. */

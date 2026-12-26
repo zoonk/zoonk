@@ -12,13 +12,15 @@ export type SentList =
   | { bytes: Uint8Array; contentType: string; fileName: string }
   | { fileName: null; text: string };
 
+type SentSheet = { name: string | null; rows: string[][] };
+
 export async function readSentRows({
   company,
   list,
 }: {
   company: string;
   list: SentList;
-}): Promise<TeamsAnswer<string[][]>> {
+}): Promise<TeamsAnswer<SentSheet[]>> {
   const organizationId = await findCompanyId(db, company);
   const actor = organizationId ? await getTeamsActor({ organizationId }) : null;
 
@@ -31,6 +33,13 @@ export async function readSentRows({
     return { reason: "tooBig", status: "refused" };
   }
 
-  const rows = await ("bytes" in list ? readFileRows(list) : readPastedRows(list.text));
-  return { data: rows.map((row) => row.map((cell) => cell)), status: "ready" };
+  const sheets =
+    "bytes" in list
+      ? await readFileRows(list)
+      : [{ name: null, rows: await readPastedRows(list.text) }];
+
+  return {
+    data: sheets.map(({ name, rows }) => ({ name, rows: rows.map((row) => [...row]) })),
+    status: "ready",
+  };
 }

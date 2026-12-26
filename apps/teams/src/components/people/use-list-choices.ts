@@ -1,0 +1,59 @@
+import { type getPeopleList } from "@zoonk/core/teams/joining/import-people";
+import { useState } from "react";
+
+type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
+
+/** What somebody said of a list of people before adding it, and who that leaves. */
+export function useListChoices({ added, changed, doubts, id: listId, ...list }: List) {
+  const [answers, setAnswers] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(doubts.flatMap(({ id, isLikely }) => (isLikely ? [[id, true]] : []))),
+  );
+
+  const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
+  const [out, setOut] = useState<ReadonlySet<string>>(new Set());
+
+  const isYes = ({ id }: { id: string }) => answers[id] === true;
+  const joinedDoubts = doubts.filter((doubt) => isYes(doubt));
+  const joined = new Set(joinedDoubts.map(({ row }) => String(row)));
+  const here = new Set(joinedDoubts.map(({ knownId }) => knownId));
+  const listed = added.filter(({ row }) => !joined.has(String(row)));
+  const coming = listed.filter(({ row }) => !out.has(String(row)));
+  const changing = changed.filter(({ id }) => !out.has(id));
+  const teamsOut = new Set(list.newTeams.flatMap(({ id, name }) => (out.has(id) ? [name] : [])));
+
+  const joinTeam = (name: string | null) =>
+    list.teamDoubts.find((doubt) => doubt.team === name && isYes(doubt))?.sameAs ?? name;
+
+  const newTeams = list.newTeams
+    .filter(({ name }) => joinTeam(name) === name)
+    .map(({ id, lines, name }) => ({
+      id,
+      name,
+      people: lines.filter((line) => !out.has(line) && !joined.has(line)).length,
+    }));
+
+  return {
+    answer: (id: string, isSame: boolean) => setAnswers({ ...answers, [id]: isSame }),
+    changing,
+    coming,
+    input: { answers, left: [...left], listId, out: [...out] },
+    isNobody: coming.length + changing.length + left.size + joinedDoubts.length === 0,
+    left,
+    listed,
+    missing: list.missing.filter(({ id }) => !here.has(id)),
+    newTeams: newTeams.filter(({ people }) => people > 0),
+    out,
+    sayLeft: (id: string, isGone: boolean) => {
+      const others = [...left].filter((other) => other !== id);
+      setLeft(new Set(isGone ? [...others, id] : others));
+    },
+    takeOut: (keys: readonly string[], isOut: boolean) => {
+      const others = [...out].filter((key) => !keys.includes(key));
+      setOut(new Set(isOut ? [...others, ...keys] : others));
+    },
+    toTeam: (name: string | null) => {
+      const team = joinTeam(name);
+      return team !== null && teamsOut.has(team) ? null : team;
+    },
+  };
+}

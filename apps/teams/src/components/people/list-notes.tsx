@@ -30,13 +30,11 @@ export function useNames() {
 
 export function ListNotes({
   mistyped,
-  newTeams,
   same,
   unread,
   withoutEmail,
 }: {
   mistyped: readonly { email: string; name: string }[];
-  newTeams: readonly string[];
   same: number;
   unread: { hasColumns: boolean; words: readonly string[] };
   withoutEmail: readonly string[];
@@ -46,7 +44,7 @@ export function ListNotes({
   const toNames = useNames();
 
   if (
-    mistyped.length + newTeams.length + unread.words.length + withoutEmail.length + same === 0 &&
+    mistyped.length + unread.words.length + withoutEmail.length + same === 0 &&
     !unread.hasColumns
   ) {
     return null;
@@ -54,15 +52,6 @@ export function ListNotes({
 
   return (
     <div className="text-muted-foreground flex flex-col gap-2 text-sm">
-      {newTeams.length > 0 && (
-        <p>
-          {t({
-            description: "Teams a list of people makes, which the company doesn't have yet.",
-            message: "{count, plural, one {New team: {names}} other {New teams: {names}}}",
-            values: { count: newTeams.length, names: toNames(newTeams) },
-          })}
-        </p>
-      )}
       {mistyped.length > 0 && (
         <p>
           {t({

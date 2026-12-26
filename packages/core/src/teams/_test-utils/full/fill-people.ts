@@ -153,13 +153,15 @@ const PEOPLE_ROWS = [
   ["Marcus Lee", "marcus@finch.example", "Support", "1057", "Troy"],
 ];
 
+const NIGHT_ROWS = [["Name"], ["Ida Bloom"]];
+
 const PAST_ROWS = [
-  ["Name", "Course", "Completed", "Expires"],
-  ["Nina Park", "Refunds after 30 days", "2025-10-04", "2026-10-04"],
-  ["Elena Petrov", "Refunds after 30 days", "2025-10-04", ""],
-  ["Nin Park", "Refunds after 30 days", "2025-10-04", ""],
-  ["Somebody Else", "Refunds after 30 days", "2025-10-04", ""],
-  ["Marcus Lee", "Refunds after 30 days", "", ""],
+  ["Name", "Refunds after 30 days", "Expires", "Notes"],
+  ["Nina Park", "2025-10-04", "2026-10-04", ""],
+  ["Elena Petrov", "2025-10-04", "", ""],
+  ["Nin Park", "2025-10-04", "", ""],
+  ["Somebody Else", "2025-10-04", "", ""],
+  ["Marcus Lee", "ask Sam", "", "On leave"],
 ];
 
 /** Leo's number is on it without the email he never signed in with, and Noah was on the one before. */
@@ -178,7 +180,13 @@ export async function startList(world: TeamsWorld): Promise<{ listId: string }> 
 
   const { id: listId } = await get(world, {
     capability: startPeopleList,
-    sent: { fileName: "people.csv", rows: PEOPLE_ROWS },
+    sent: {
+      fileName: "people.csv",
+      sheets: [
+        { name: "Days", rows: PEOPLE_ROWS },
+        { name: "Nights", rows: NIGHT_ROWS },
+      ],
+    },
   });
 
   return { listId };
@@ -188,7 +196,12 @@ export async function startList(world: TeamsWorld): Promise<{ listId: string }> 
 export async function startTypedList(world: TeamsWorld): Promise<{ listId: string }> {
   const { id: listId } = await get(world, {
     capability: startPeopleList,
-    sent: { fileName: null, rows: [["Paul Novak", "paul@finch", "Kitchen"]] },
+    sent: {
+      fileName: null,
+      sheets: [
+        { name: null, rows: [["Paul Novak", "paul@finch", "Kitchen", "Ask him about his boots"]] },
+      ],
+    },
   });
 
   return { listId };
@@ -198,7 +211,7 @@ export async function startPast(world: TeamsWorld): Promise<string> {
   const { id } = startedListOutput.parse(
     await get(world, {
       capability: innerTeams("startPastTraining"),
-      sent: { fileName: "2025.csv", rows: PAST_ROWS },
+      sent: { fileName: "2025.csv", sheets: [{ name: null, rows: PAST_ROWS }] },
     }),
   );
 

@@ -15,12 +15,19 @@ import { findTableNodes, listTaggedTables, pickTaggedPdfTables } from "./tagged-
  */
 export type DataCell = {
   covered: boolean;
+  /** The day a spreadsheet's date cell holds, however it shows it. */
+  day?: string;
   machine: number | null;
   merged: boolean;
   printed: string;
 };
 
-export type DataGrid = { kind: "json" | "sheet" | "table"; rows: DataCell[][] };
+export type DataGrid = {
+  kind: "json" | "sheet" | "table";
+  rows: DataCell[][];
+  /** Of a workbook alone. */
+  sheet?: { isHidden: boolean; name: string };
+};
 
 type DocumentBytes = { bytes: Uint8Array; charset?: string | null; contentType: string };
 
@@ -176,6 +183,24 @@ function readPrintedCell(node: OfficeContentNode): string {
   );
 }
 
+/** Written as text it says 3/4 without saying of which country. */
+function readCellDay(node: OfficeContentNode): { day?: string } {
+  const metadata = isJsonObject(node.metadata) ? node.metadata : {};
+
+  const day =
+    metadata.valueType === "date" ? /^\d{4}-\d{2}-\d{2}/u.exec(node.text ?? "")?.[0] : null;
+
+  return day ? { day } : {};
+}
+
+function readSheetFacts(node: OfficeContentNode): Pick<DataGrid, "sheet"> {
+  const metadata = isJsonObject(node.metadata) ? node.metadata : {};
+
+  return typeof metadata.sheetName === "string"
+    ? { sheet: { isHidden: metadata.hidden === true, name: metadata.sheetName } }
+    : {};
+}
+
 function placeCell({
   node,
   position,
@@ -189,6 +214,7 @@ function placeCell({
 
   return {
     cell: {
+      ...readCellDay(node),
       covered: false,
       machine: readCellNumber(node),
       merged: rowSpan > 1 || colSpan > 1,
@@ -266,6 +292,7 @@ function placedToRows(placed: readonly PlacedCell[]): DataCell[][] {
 
 function officeNodeToGrid(node: OfficeContentNode): DataGrid {
   return {
+    ...readSheetFacts(node),
     kind: node.type === "sheet" ? "sheet" : "table",
     rows: placedToRows(listPlacedCells(node)),
   };

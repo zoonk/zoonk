@@ -26,9 +26,14 @@ async function readPast(world: TeamsWorld) {
       capability: innerTeams("startPastTraining"),
       sent: {
         fileName: "2025.csv",
-        rows: [
-          ["Name", "Course", "Completed"],
-          ["Nina Park", "Fire safety", "2025-10-04"],
+        sheets: [
+          {
+            name: null,
+            rows: [
+              ["Name", "Course", "Completed"],
+              ["Nina Park", "Fire safety", "2025-10-04"],
+            ],
+          },
         ],
       },
     }),

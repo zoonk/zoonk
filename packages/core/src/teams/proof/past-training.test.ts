@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -8,12 +8,8 @@ import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/te
 import { listRequired } from "../required/list-required";
 import { findReachedPeople, giveMissing } from "../work/give-missing";
 import { correctProof } from "./correct-proof";
-import {
-  addPastTraining,
-  listPastLists,
-  readPastTraining,
-  undoPastTraining,
-} from "./past-training";
+import { addPastTraining, listPastLists, readPastTraining } from "./past-training";
+import { undoPastTraining } from "./undo-past-training";
 
 const START = innerTeams("startPastTraining");
 const startedSchema = z.object({ id: z.string() });
@@ -32,7 +28,7 @@ const ROWS = [
 async function start(world: TeamsWorld, rows = ROWS) {
   const started = await get(world, {
     capability: START,
-    sent: { fileName: "Safety 2025.csv", rows },
+    sent: { fileName: "Safety 2025.csv", sheets: [{ name: null, rows }] },
   });
 
   return startedSchema.parse(started).id;
@@ -109,6 +105,69 @@ describe("last year's training", () => {
     const { trainings } = await get(world, { capability: listRequired });
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({ all: 10, done: 2 });
+  });
+
+  it("adds each training of a sheet, with the day said for whoever is only ticked, and nobody taken out", async () => {
+    const world = await makeTeamsWorld();
+    const trainingId = await giveForklifts(world);
+
+    const listId = await start(world, [
+      ["Training log", "", "", ""],
+      ["Name", "Forklifts", "First aid", "Notes"],
+      ["Nina Park", `${YEAR - 1}-10-04`, "x", ""],
+      ["Noah Fischer", `${YEAR - 1}-10-05`, "x", "On leave"],
+      ["Marcus Lee", "", `${YEAR - 1}-06-10`, ""],
+    ]);
+
+    const read = () => get(world, { capability: readPastTraining, sent: { listId } });
+    const { kinds, today, unread } = await read();
+    const kindOf = (title: string) => foundRow(kinds.find((kind) => kind.title === title));
+    const [aid, forklifts] = [kindOf("First aid"), kindOf("Forklifts")];
+    const noah = aid.takers.find(({ name }) => name === "Noah Fischer");
+
+    expect(unread).toStrictEqual(["Notes"]);
+    expect(aid.takers.map(({ doneOn }) => doneOn)).toStrictEqual([null, null, `${YEAR - 1}-06-10`]);
+
+    const add = (day: string) =>
+      ask(world, {
+        capability: addPastTraining,
+        sent: {
+          days: { [aid.key]: day },
+          listId,
+          out: [noah?.line ?? -1],
+          places: { [aid.key]: null, [forklifts.key]: trainingId },
+        },
+      });
+
+    await expect(add(`${YEAR + 1}-01-01`)).resolves.toStrictEqual({
+      reason: "notYet",
+      status: "refused",
+    });
+
+    await expect(add(today)).resolves.toMatchObject({ data: { added: 4 }, status: "ready" });
+
+    const proofs = await world.db.query.teamsProofs.findMany({
+      orderBy: (row) => [asc(row.title), asc(row.personName), asc(row.id)],
+      where: { importId: listId },
+    });
+
+    expect(
+      proofs.map(({ doneOn, personName, title }) => [title, personName, doneOn]),
+    ).toStrictEqual([
+      ["First aid", "Marcus Lee", new Date(`${YEAR - 1}-06-10`)],
+      ["First aid", "Nina Park", new Date(today)],
+      ["Forklifts", "Nina Park", new Date(`${YEAR - 1}-10-04`)],
+      ["Forklifts", "Noah Fischer", new Date(`${YEAR - 1}-10-05`)],
+    ]);
+
+    // Its page says afterwards who was added, and not who was only on the list.
+    await expect(read()).resolves.toMatchObject({
+      isAdded: true,
+      kinds: [
+        { takers: [{ name: "Nina Park" }, { name: "Marcus Lee" }], title: "First aid" },
+        { takers: [{ name: "Nina Park" }, { name: "Noah Fischer" }], title: "Forklifts" },
+      ],
+    });
   });
 
   it("can be taken back whole for 30 days, and never after", async () => {
@@ -255,7 +314,10 @@ describe("last year's training", () => {
     ).resolves.toMatchObject({ isAdded: false });
 
     await expect(
-      ask(world, { capability: START, sent: { fileName: null, rows: [["Name"], ["Nina Park"]] } }),
+      ask(world, {
+        capability: START,
+        sent: { fileName: null, sheets: [{ name: null, rows: [["Name"], ["Nina Park"]] }] },
+      }),
     ).resolves.toStrictEqual({ reason: "noDays", status: "refused" });
 
     await expect(

@@ -18,6 +18,8 @@ export const applyPeopleList = defineTeamsChange({
     answers: z.record(z.string(), z.boolean()).default({}),
     left: z.array(uuidSchema()).max(MAX_ROWS).default([]),
     listId: uuidSchema(),
+    /** The lines and new teams taken out before adding. */
+    out: z.array(z.string()).max(MAX_ROWS).default([]),
   }),
   name: "applyPeopleList",
   needs: "runs",
@@ -27,9 +29,9 @@ export const applyPeopleList = defineTeamsChange({
     left: z.int().nonnegative(),
   }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { answers, left, listId }) => {
+  run: async ({ actor, db, now, tx }, { answers, left, listId, out }) => {
     const { list, listed, there } = await readListToAdd(db, { actor, listId });
-    const plan = planList({ ...there, answers, isFile: list.fileName !== null, listed });
+    const plan = planList({ ...there, answers, isFile: list.fileName !== null, listed, out });
 
     const missing = new Set(plan.missing.map(({ id }) => id));
 

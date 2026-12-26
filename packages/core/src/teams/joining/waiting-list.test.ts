@@ -11,6 +11,7 @@ const unsure = (
 ) => ({
   first: { email: `${name.toLowerCase().replace(" ", ".")}@finch.example`, name, team: "Support" },
   id: `${id}-${row}`,
+  isLikely: false,
   knownId: id,
   row,
   second: { email, name: listed, team: "Support" },
@@ -32,11 +33,24 @@ describe("a list nobody added yet", () => {
 
     expect(maya).toStrictEqual({
       added: [
-        { email: "hugo@finch.example", name: "Hugo Silva", row: 0, team: "Night shift" },
-        { email: null, name: "Elena Petrov", row: 1, team: "Warehouses" },
-        { email: null, name: "Nin Park", row: 3, team: "Support" },
-        { email: null, name: "Ines Raman", row: 5, team: "Support" },
-        { email: "marcus@finch.example", name: "Marcus Lee", row: 6, team: "Support" },
+        {
+          email: "hugo@finch.example",
+          name: "Hugo Silva",
+          row: 0,
+          sheet: "Days",
+          team: "Night shift",
+        },
+        { email: null, name: "Elena Petrov", row: 1, sheet: "Days", team: "Warehouses" },
+        { email: null, name: "Nin Park", row: 3, sheet: "Days", team: "Support" },
+        { email: null, name: "Ines Raman", row: 5, sheet: "Days", team: "Support" },
+        {
+          email: "marcus@finch.example",
+          name: "Marcus Lee",
+          row: 6,
+          sheet: "Days",
+          team: "Support",
+        },
+        { email: null, name: "Ida Bloom", row: 7, sheet: "Nights", team: null },
       ],
       changed: [
         {
@@ -60,6 +74,7 @@ describe("a list nobody added yet", () => {
         {
           first: { email: "elena.petrova@finch.example", name: "Elena Petrova", team: "Warehouse" },
           id: `${elena.id}-1`,
+          isLikely: false,
           knownId: elena.id,
           row: 1,
           second: { email: null, name: "Elena Petrov", team: "Warehouses" },
@@ -79,7 +94,10 @@ describe("a list nobody added yet", () => {
       isFirst: false,
       missing: [{ id: noah.id, name: "Noah Fischer" }],
       mistyped: [],
-      newTeams: ["Night shift", "Warehouses"],
+      newTeams: [
+        { id: "new:night shift", lines: ["0"], name: "Night shift" },
+        { id: "new:warehouses", lines: ["1"], name: "Warehouses" },
+      ],
       same: 0,
       teamDoubts: [
         {

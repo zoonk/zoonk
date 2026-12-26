@@ -8,22 +8,16 @@ import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { changeTeams } from "../access/run-teams-capability";
-import { systemDb } from "../access/system-db";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import {
   droppedListInput,
-  findToUndo,
   getUndoEnd,
   listRecent,
   startList,
   startedListOutput,
 } from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
-import { findEveryRow } from "../people/_utils/every-row";
 import { getCompanyDay } from "../required/_utils/today";
-import { dropUnbegun } from "../work/_utils/drop-unbegun";
-import { lockPeople } from "../work/_utils/lock-people";
-import { giveMissing } from "../work/give-missing";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { type NamedTraining } from "./past/find-likeliest";
 import { planPast } from "./past/plan-past";
@@ -34,21 +28,34 @@ const daySchema = z.iso.date();
 const lineSchema = z.object({
   doneOn: daySchema.nullable(),
   email: z.string().nullable(),
+  isTaken: z.boolean(),
   name: z.string(),
   number: z.string().nullable(),
-  row: z.int(),
   teacher: z.string().nullable(),
   training: z.string().nullable(),
+  unclear: z.string().nullable(),
   validUntil: daySchema.nullable(),
 });
 
 /** Told apart from a certificate somebody sent, which is in the same column. */
-const listSchema = z.object({ kind: z.literal("list"), lines: z.array(lineSchema) });
+const listSchema = z.object({
+  kind: z.literal("list"),
+  lines: z.array(lineSchema),
+  unread: z.array(z.string()),
+});
 
 async function findList(db: PeopleDb, listId: string) {
   const list = await db.query.teamsImports.findFirst({ where: { id: listId, kind: "proofs" } });
   const read = listSchema.safeParse(list?.rows);
-  return list && read.success ? { lines: read.data.lines, list } : null;
+  return list && read.success ? { lines: read.data.lines, list, unread: read.data.unread } : null;
+}
+
+async function readToday(db: PeopleDb, now: Date): Promise<string> {
+  const company = foundRow(
+    await db.query.teamsCompanies.findFirst({ columns: { timeZone: true } }),
+  );
+
+  return toIsoDay(getCompanyDay(company, now));
 }
 
 async function readPlaces(db: PeopleDb): Promise<NamedTraining[]> {
@@ -76,19 +83,21 @@ const startPastTraining = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db, now }, { fileName, rows }) => {
-    const { country, timeZone } = foundRow(
-      await db.query.teamsCompanies.findFirst({ columns: { country: true, timeZone: true } }),
-    );
+  run: async ({ db, now }, { fileName, sheets }) => {
+    const [{ country }, today] = await Promise.all([
+      db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
+      readToday(db, now),
+    ]);
 
-    const today = toIsoDay(getCompanyDay({ timeZone }, now));
-    const lines = readPast(rows, { country, today });
+    const read = readPast(sheets, { country, today });
 
-    if (!lines?.length) {
+    if (!read) {
       return refuse("nobodyFound");
     }
 
-    if (lines.every(({ doneOn }) => !doneOn)) {
+    const { lines } = read;
+
+    if (lines.every(({ doneOn, isTaken }) => !doneOn && !isTaken)) {
       return refuse("noDays");
     }
 
@@ -96,7 +105,7 @@ const startPastTraining = defineTeamsChange({
       fileName,
       kind: "proofs",
       lines: lines.length,
-      rows: { kind: "list", lines },
+      rows: { kind: "list", ...read },
     });
   },
   tool: false,
@@ -118,10 +127,31 @@ export async function readPastFrom({
   return rows.status === "ready"
     ? changeTeams(startPastTraining, {
         company,
-        input: { fileName: list.fileName, rows: rows.data },
+        input: { fileName: list.fileName, sheets: rows.data },
       })
     : rows;
 }
+
+const takerSchema = z.object({
+  doneOn: daySchema.nullable(),
+  doubt: z.string().nullable(),
+  line: z.int(),
+  name: z.string(),
+  validUntil: daySchema.nullable(),
+});
+
+const kindSchema = z.object({
+  key: z.string(),
+  suggestedId: uuidSchema().nullable(),
+  takers: z.array(takerSchema),
+  title: z.string().nullable(),
+});
+
+const withoutDaySchema = z.object({
+  name: z.string(),
+  training: z.string().nullable(),
+  written: z.string().nullable(),
+});
 
 const doubtSchema = z.object({
   id: z.string(),
@@ -139,19 +169,12 @@ export const readPastTraining = defineTeamsRead({
     fileName: z.string().nullable(),
     id: uuidSchema(),
     isAdded: z.boolean(),
-    kinds: z.array(
-      z.object({
-        from: daySchema.nullable(),
-        key: z.string(),
-        people: z.int().nonnegative(),
-        suggestedId: uuidSchema().nullable(),
-        title: z.string().nullable(),
-        until: daySchema.nullable(),
-      }),
-    ),
+    kinds: z.array(kindSchema),
     strangers: z.array(z.string()),
+    today: daySchema,
     trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
-    withoutDay: z.array(z.string()),
+    unread: z.array(z.string()),
+    withoutDay: z.array(withoutDaySchema),
   }),
   reach: "people",
   run: async ({ db, now }, { listId }) => {
@@ -171,7 +194,9 @@ export const readPastTraining = defineTeamsRead({
       fileName,
       id: listId,
       isAdded: appliedAt !== null,
+      today: await readToday(db, now),
       trainings: places.map(({ id, words }) => ({ id, title: words[0] ?? "" })),
+      unread: found.unread,
     };
   },
   tool: false,
@@ -214,7 +239,11 @@ export const addPastTraining = defineTeamsChange({
   input: z.strictObject({
     /** One left out isn't the same person, and that line stays out. */
     answers: z.record(z.string(), z.boolean()).default({}),
+    /** By each kind's key, the day of whoever the list only ticks. Without one, they aren't added. */
+    days: z.record(z.string(), daySchema).default({}),
     listId: uuidSchema(),
+    /** The lines taken out before adding. */
+    out: z.array(z.int()).default([]),
     /** By each kind's key, the training it counts for. Null keeps it under its own name. Left out, it isn't added. */
     places: z.record(z.string(), uuidSchema().nullable()),
   }),
@@ -222,7 +251,7 @@ export const addPastTraining = defineTeamsChange({
   needs: "runs",
   output: z.object({ added: z.int().nonnegative() }),
   reach: "people",
-  run: async ({ actor, db, now, tx }, { answers, listId, places }) => {
+  run: async ({ actor, db, now, tx }, { answers, days, listId, out, places }) => {
     const found = await findList(db, listId);
 
     if (!found) {
@@ -252,23 +281,50 @@ export const addPastTraining = defineTeamsChange({
     const plan = planPast({ answers, lines: found.lines, people, places: known });
     const { fileName } = found.list;
 
-    const proofs = plan.found.flatMap(({ key, line, personId }) => {
+    const isOut = new Set(out);
+
+    const adding = plan.found.flatMap(({ key, line, person, place }) => {
+      const doneOn = line.doneOn ?? days[key];
       const trainingId = places[key];
 
-      return trainingId === undefined || !line.doneOn
+      return trainingId === undefined || !doneOn || isOut.has(place)
         ? []
-        : [
-            {
-              doneOn: new Date(line.doneOn),
-              fileName,
-              personId,
-              taughtBy: line.teacher,
-              title: line.training ?? fileName ?? "",
-              trainingId,
-              validUntil: line.validUntil ? new Date(line.validUntil) : null,
-            },
-          ];
+        : [{ doneOn, line, personId: person.id, place, trainingId }];
     });
+
+    const addedOn = new Map(adding.map(({ doneOn, place }) => [place, doneOn]));
+
+    const asked = new Set(
+      planPast({ lines: found.lines, people, places: known }).kinds.flatMap(({ takers }) =>
+        takers.map(({ line }) => line),
+      ),
+    );
+
+    // The list's page goes on showing what came of it, and nothing somebody took out.
+    const lines = found.lines.flatMap((line, place) => {
+      const doneOn = addedOn.get(place);
+
+      if (doneOn) {
+        return [{ ...line, doneOn }];
+      }
+
+      return asked.has(place) ? [] : [line];
+    });
+
+    await db
+      .update(tables.teamsImports)
+      .set({ rows: { kind: "list", lines, unread: found.unread } })
+      .where(eq(tables.teamsImports.id, listId));
+
+    const proofs = adding.map(({ doneOn, line, personId, trainingId }) => ({
+      doneOn: new Date(doneOn),
+      fileName,
+      personId,
+      taughtBy: line.teacher,
+      title: line.training ?? fileName ?? "",
+      trainingId,
+      validUntil: line.validUntil ? new Date(line.validUntil) : null,
+    }));
 
     const added = await addOutsideProofs(tx, {
       confirmedBy: actor.name,
@@ -280,64 +336,6 @@ export const addPastTraining = defineTeamsChange({
     });
 
     return { aboutId: listId, after: { added, fileName }, before: null, output: { added } };
-  },
-  tool: false,
-});
-
-/** Only in its first 30 days. After that what it proved is kept like any other. */
-export const undoPastTraining = defineTeamsChange({
-  input: z.strictObject({ listId: uuidSchema() }),
-  // copied-on-purpose: each says for itself who may ask, what it takes and what it answers.
-  name: "undoPastTraining",
-  needs: "runs",
-  output: z.object({ removed: z.int().nonnegative() }),
-  reach: "people",
-  run: async ({ actor, db, now, tx }, { listId }) => {
-    const list = await findToUndo(db, { kind: "proofs", listId, now });
-
-    const { organizationId } = actor;
-    const system = systemDb(tx, organizationId);
-
-    const proofs = await db.query.teamsProofs.findMany({
-      columns: { personId: true, trainingId: true },
-      where: { correctedBy: false, importId: listId },
-    });
-
-    const personIds = await findEveryRow(
-      db,
-      proofs.map(({ personId }) => personId),
-    );
-
-    await system.delete(tables.teamsProofs).where(eq(tables.teamsProofs.importId, listId));
-
-    await db
-      .update(tables.teamsImports)
-      .set({ rows: null, undoneAt: now })
-      .where(eq(tables.teamsImports.id, listId));
-
-    await lockPeople(tx, { organizationId, personIds });
-
-    await Promise.all(
-      [...Map.groupBy(proofs, ({ trainingId }) => trainingId)].map(async ([trainingId, theirs]) => {
-        if (trainingId) {
-          const whose = await findEveryRow(
-            db,
-            theirs.map(({ personId }) => personId),
-          );
-
-          await dropUnbegun(system, { personIds: whose, trainingId });
-        }
-      }),
-    );
-
-    await giveMissing(tx, { now, organizationId, personIds });
-
-    return {
-      aboutId: listId,
-      after: null,
-      before: { added: proofs.length, fileName: list.fileName },
-      output: { removed: proofs.length },
-    };
   },
   tool: false,
 });

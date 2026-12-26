@@ -12,9 +12,8 @@ import {
 } from "./_utils/dropped-list";
 import { readListToAdd } from "./_utils/known-people";
 import { agreedSchema, madeSchema, planSchema } from "./_utils/list-contract";
-import { matchColumns } from "./list/match-columns";
 import { firstRowOf, planList } from "./list/plan-list";
-import { readPeople } from "./list/read-people";
+import { readPeopleSheets } from "./list/read-people-sheets";
 
 export const startPeopleList = defineTeamsChange({
   input: droppedListInput,
@@ -22,15 +21,13 @@ export const startPeopleList = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db }, { fileName, rows }) => {
+  run: async ({ db }, { fileName, sheets }) => {
     const [{ country }, teams] = await Promise.all([
       db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
       db.query.teamsGroups.findMany({ columns: { name: true } }),
     ]);
 
-    const matched = matchColumns(rows, { teams: teams.map(({ name }) => name) });
-
-    const listed = matched ? readPeople(matched, { country }) : [];
+    const listed = readPeopleSheets(sheets, { country, teams: teams.map(({ name }) => name) });
 
     if (listed.length === 0) {
       return refuse("nobodyFound");
@@ -56,12 +53,15 @@ export const readPeopleList = defineTeamsRead({
       listed,
     });
 
+    const sheetOf = new Map(listed.map(({ row, sheet }) => [row, sheet]));
+
     return {
       ...plan,
       added: added.map(({ email, name, rows, teams: [team = null] }) => ({
         email,
         name,
         row: firstRowOf({ rows }),
+        sheet: sheetOf.get(firstRowOf({ rows })) ?? null,
         team,
       })),
       changed: changed.map(({ after, id, name, teams: [team = null] }) => ({
