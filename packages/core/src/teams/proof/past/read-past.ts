@@ -2,7 +2,8 @@ import { alignRows } from "../../joining/list/align-rows";
 import { type Column, normalizeHeader, readHeader } from "../../joining/list/column-words";
 import { type CutRows, type Rows, cutHeader } from "../../joining/list/cut-header";
 import { isEmail, matchColumns } from "../../joining/list/match-columns";
-import { type DateOrder, findDateOrder, readPeople } from "../../joining/list/read-people";
+import { type DateOrder, findDateOrder } from "../../joining/list/read-date";
+import { readPeople } from "../../joining/list/read-people";
 import { type Sheet } from "../../joining/list/read-rows";
 import { keepTrueDays } from "../_utils/true-days";
 import { type TrainingColumns, findTrainings, turnSheet } from "./find-trainings";
@@ -176,11 +177,12 @@ function readSheet(
   const people = repeatNames(matched.people, { training, who: places });
   const taught = isOnly || UNNAMED_SHEET.test(name ?? "") ? null : name;
 
-  const lines = readPeople({ columns: who, people }, { country }).flatMap((person) =>
-    trainings.flatMap(
-      (columns) =>
-        toLine(people[person.row] ?? [], { columns, order, taught, today, who: person }) ?? [],
-    ),
+  const lines = readPeople({ columns: who, people }, { country, today: new Date(today) }).flatMap(
+    (person) =>
+      trainings.flatMap(
+        (columns) =>
+          toLine(people[person.row] ?? [], { columns, order, taught, today, who: person }) ?? [],
+      ),
   );
 
   return { lines, unread };

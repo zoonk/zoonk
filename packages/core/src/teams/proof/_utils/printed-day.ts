@@ -1,5 +1,5 @@
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { type DateOrder, readDate } from "../../joining/list/read-people";
+import { type DateOrder, readDate } from "../../joining/list/read-date";
 
 const MONTHS = 12;
 const MONTH_LENGTHS = ["long", "short"] as const;
@@ -41,7 +41,7 @@ const MONTH_BY_WORD: ReadonlyMap<string, number> = new Map(
   }),
 );
 
-function findMonth(text: string): number | null {
+export function findMonth(text: string): number | null {
   const months = new Set(
     toPlain(text)
       .split(/[^\p{L}]+/u)

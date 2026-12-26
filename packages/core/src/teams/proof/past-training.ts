@@ -268,7 +268,7 @@ export const startStrangers = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db }, { listId }) => {
+  run: async ({ db, now }, { listId }) => {
     const found = await findList(db, listId);
 
     if (!found) {
@@ -293,7 +293,7 @@ export const startStrangers = defineTeamsChange({
 
     const listed = readPeopleSheets(
       [{ name: null, rows: [["Name", "Email", "Employee number"], ...rows.values()] }],
-      { country, teams: [] },
+      { country, teams: [], today: new Date(await readToday(db, now)) },
     );
 
     return listed.length > 0

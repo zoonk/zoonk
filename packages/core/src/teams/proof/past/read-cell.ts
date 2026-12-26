@@ -1,6 +1,6 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeHeader } from "../../joining/list/column-words";
-import { type DateOrder, readDate } from "../../joining/list/read-people";
+import { type DateOrder, readDate } from "../../joining/list/read-date";
 import { hasMonth, readPrintedDay } from "../_utils/printed-day";
 import { NOT_TAKEN_WORDS, TAKEN_WORDS } from "./cell-words";
 import { PAST_WORDS } from "./past-words";

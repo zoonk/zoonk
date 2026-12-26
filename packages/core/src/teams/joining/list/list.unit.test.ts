@@ -4,8 +4,15 @@ import { planList } from "./plan-list";
 import { readPeopleSheets } from "./read-people-sheets";
 import { readFileRows, readPastedRows } from "./read-rows";
 
+/** A Saturday. */
+const TODAY = new Date("2026-12-26");
+
 async function readList(text: string, country = "US", teams: readonly string[] = []) {
-  return readPeopleSheets([{ name: null, rows: await readPastedRows(text) }], { country, teams });
+  return readPeopleSheets([{ name: null, rows: await readPastedRows(text) }], {
+    country,
+    teams,
+    today: TODAY,
+  });
 }
 
 const FINCH = `
@@ -257,6 +264,37 @@ describe("reading a list of people", () => {
     expect(listed.map(({ name }) => name)).toStrictEqual(names);
   });
 
+  it("reads the day somebody starts however it's written, and never as a team", async () => {
+    const listed = await readList(
+      [
+        "Joshua Reed, josh@finch.example, 4 January",
+        "Marek Nowak, marek@finch.example, starts Monday",
+        "Ada Obi, ada@finch.example, 11/01/2027",
+        "Tom Baker, tom@finch.example, 14 December 2026",
+      ].join("\n"),
+      "GB",
+    );
+
+    expect(listed.map(({ firstDay }) => firstDay)).toStrictEqual([
+      "2027-01-04",
+      "2026-12-28",
+      "2027-01-11",
+      "2026-12-14",
+    ]);
+
+    expect(listed.filter(({ team, unread }) => team || unread)).toStrictEqual([]);
+  });
+
+  it.each([
+    ["Bia Lima, bia@a.example, 4 de janeiro", "2027-01-04"],
+    ["Bia Lima, bia@a.example, começa segunda-feira", "2026-12-28"],
+    ["Ana Ruiz, ana@a.example, 4 de enero", "2027-01-04"],
+    ["Jan Kowal, jan@a.example, poniedziałek", "2026-12-28"],
+  ])("reads %s", async (line, day) => {
+    const [person] = await readList(line, "BR");
+    expect(person).toMatchObject({ firstDay: day, team: null });
+  });
+
   it("joins one person of two sheets, and says which sheet each came from", () => {
     const listed = readPeopleSheets(
       [
@@ -281,7 +319,7 @@ describe("reading a list of people", () => {
         },
         { name: "To do", rows: [["Call the bank"], ["Buy gloves"]] },
       ],
-      { country: "US" },
+      { country: "US", today: TODAY },
     );
 
     expect(listed.map(({ email, name, sheet, team }) => [name, email, team, sheet])).toStrictEqual([

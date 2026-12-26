@@ -1,7 +1,7 @@
 import { normalizeHeader, readHeader } from "../../joining/list/column-words";
 import { type CutRows, type Rows, columnOf, shareOf } from "../../joining/list/cut-header";
 import { isWholeName } from "../../joining/list/person-name";
-import { type DateOrder } from "../../joining/list/read-people";
+import { type DateOrder } from "../../joining/list/read-date";
 import { OTHER_DAYS } from "./cell-words";
 import { type PastHeader, readPastHeader } from "./past-header";
 import { findDay, readPastCell } from "./read-cell";

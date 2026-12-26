@@ -1,5 +1,5 @@
 import { type PrintedCertificate } from "@zoonk/ai/tasks/teams/read-certificate-photo";
-import { findDateOrder } from "../joining/list/read-people";
+import { findDateOrder } from "../joining/list/read-date";
 import { readPrintedDay } from "./_utils/printed-day";
 import { isSameName } from "./_utils/same-name";
 import { keepTrueDays } from "./_utils/true-days";

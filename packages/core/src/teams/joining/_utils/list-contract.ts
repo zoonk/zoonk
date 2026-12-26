@@ -128,9 +128,16 @@ const readPersonSchema = z.object({
 });
 
 export const planSchema = z.object({
-  added: z.array(readPersonSchema.extend({ row: z.int(), sheet: z.string().nullable() })),
+  added: z.array(
+    readPersonSchema.extend({
+      firstDay: z.iso.date().nullable(),
+      row: z.int(),
+      sheet: z.string().nullable(),
+    }),
+  ),
   changed: z.array(
     readPersonSchema.extend({
+      firstDay: z.iso.date().nullable(),
       id: uuidSchema(),
       number: z.string().nullable(),
       place: z.string().nullable(),
