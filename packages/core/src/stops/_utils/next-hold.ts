@@ -1,14 +1,12 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
 import { toAllowance } from "../../entitlements/_utils/allowance-view";
-import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { findOpenSponsor } from "../../entitlements/_utils/find-sponsor";
 import { loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { type Allowance, getReachedCap } from "../../entitlements/contract";
 import { ownExplanationItems } from "../../lesson-player/_utils/lesson-rows";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalNext } from "../goal-next-contract";
-import { type StopClient } from "./path-facts";
+import { type NextContext } from "./goal-agenda";
 
 /** The lesson-start cap a learner has reached, as a screen says it: its size and when it frees. */
 function toHeldStart({
@@ -39,23 +37,6 @@ function toHeldStart({
   };
 }
 
-async function loadAllowance({
-  client,
-  now,
-  userId,
-}: {
-  client: StopClient;
-  now: Date;
-  userId: string;
-}): Promise<Allowance | null> {
-  const [viewer, totals] = await Promise.all([
-    getEntitlementViewerFor(userId, client),
-    loadUsageTotals({ client, now, userId }),
-  ]);
-
-  return viewer && toAllowance({ now, tier: viewer.tier, totals });
-}
-
 /**
  * The lesson cap that holds each of `lessonIds`, the goal's lessons not yet started in it: set
  * while the learner's lesson starts are used up, for a lesson they haven't started anywhere. A
@@ -64,21 +45,32 @@ async function loadAllowance({
  */
 export async function loadLessonHolds({
   client,
+  facts,
   goal,
   lessonIds,
+  lessonUsage,
   now,
-}: {
-  client: StopClient;
-  goal: Pick<Goal, "id" | "organizationId" | "userId">;
+}: Pick<NextContext, "client" | "facts" | "goal" | "lessonUsage" | "now"> & {
   lessonIds: readonly string[];
-  now: Date;
 }): Promise<Map<string, HeldStart>> {
+  if (lessonIds.length === 0) {
+    return new Map();
+  }
+
   const { userId } = goal;
 
-  const sponsor =
-    goal.organizationId && lessonIds.length > 0
-      ? await findOpenSponsor({ db: client, now, subject: { goalId: goal.id }, userId })
-      : null;
+  const isGuest =
+    lessonUsage?.isGuest ??
+    (await client.query.users.findFirst({ columns: { isAnonymous: true }, where: { id: userId } }))
+      ?.isAnonymous;
+
+  if (facts.subscribed && !isGuest) {
+    return new Map();
+  }
+
+  const sponsor = goal.organizationId
+    ? await findOpenSponsor({ db: client, now, subject: { goalId: goal.id }, userId })
+    : null;
 
   const paid = sponsor
     ? await client.query.lessons.findMany({
@@ -92,10 +84,16 @@ export async function loadLessonHolds({
 
   const paidIds = new Set(paid.map(({ id }) => id));
   const ownIds = lessonIds.filter((id) => !paidIds.has(id));
-  const allowance = ownIds.length > 0 ? await loadAllowance({ client, now, userId }) : null;
-  const cap = allowance && getReachedCap({ allowance, kind: "lessonStart" });
 
-  if (!allowance || !cap) {
+  if (ownIds.length === 0) {
+    return new Map();
+  }
+
+  const totals = await (lessonUsage?.read() ?? loadUsageTotals({ client, now, userId }));
+  const allowance = toAllowance({ now, tier: isGuest ? "guest" : "free", totals });
+  const cap = getReachedCap({ allowance, kind: "lessonStart" });
+
+  if (!cap) {
     return new Map();
   }
 

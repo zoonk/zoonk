@@ -60,7 +60,7 @@ async function loadLessons({
   );
 }
 
-type Progress = Pick<NextContext, "client" | "facts" | "goal" | "now">;
+type Progress = Pick<NextContext, "client" | "facts" | "goal" | "lessonUsage" | "now">;
 
 async function loadProgress({
   block,
@@ -137,17 +137,15 @@ async function toLessonStops({
   lessons,
   ...context
 }: Progress & { lessons: readonly PathItem[] }): Promise<GoalStop[]> {
-  const { client, facts, goal, now } = context;
+  const { client, facts } = context;
 
   const [details, holds] = await Promise.all([
     loadLessons({ client, lessonIds: lessons.flatMap((item) => item.lessonId ?? []) }),
     loadLessonHolds({
-      client,
-      goal,
+      ...context,
       lessonIds: lessons.flatMap((item) =>
         item.status === "todo" && item.lessonId ? [item.lessonId] : [],
       ),
-      now,
     }),
   ]);
 
@@ -204,11 +202,9 @@ export async function toReturningStop({
   stop: { active, key, lessonId, title },
   ...context
 }: Progress & { stop: ReturningStop }): Promise<GoalStop> {
-  const { client, goal, now } = context;
-
   const [lessons, holds] = await Promise.all([
-    loadLessons({ client, lessonIds: [lessonId] }),
-    loadLessonHolds({ client, goal, lessonIds: [lessonId], now }),
+    loadLessons({ client: context.client, lessonIds: [lessonId] }),
+    loadLessonHolds({ ...context, lessonIds: [lessonId] }),
   ]);
 
   return toLessonStop({

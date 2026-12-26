@@ -15,6 +15,7 @@ import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissionPicks } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadPathAgenda } from "../../stops/_utils/goal-agenda";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
+import { getLearnerSession } from "../../users/get-session";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
@@ -62,8 +63,9 @@ async function readGoalPathContext(userId: string, goalId: string, timeZone: str
 
   const goal = { ...saved, timezone: timeZone };
 
-  const [path, subscription] = await Promise.all([
+  const [path, session, subscription] = await Promise.all([
     readPathItems(userId, goalId),
+    getLearnerSession(),
     readActiveSubscription(userId),
   ]);
 
@@ -75,7 +77,7 @@ async function readGoalPathContext(userId: string, goalId: string, timeZone: str
     timeZone,
   });
 
-  return facts ? { facts, goal, now } : null;
+  return facts ? { facts, goal, isGuest: Boolean(session?.user.isAnonymous), now } : null;
 }
 
 function toAgendaContext(
@@ -86,6 +88,7 @@ function toAgendaContext(
   return {
     ...context,
     client: db,
+    lessonUsage: { isGuest: context.isGuest, read: () => readUsageTotals(userId, null) },
     readBlueprint: () => readGoalBlueprint(context.goal),
     readReviewClaims: async () => {
       const skills = toIdKey(getPlanSkillIds(context.facts));

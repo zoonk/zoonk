@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
+import { type UsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getExamCalendar, getGoalDateKind } from "../../exams/_utils/exam-calendar";
 import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
@@ -31,6 +32,7 @@ export type NextContext = {
   facts: PathFacts;
   goal: Goal;
   now: Date;
+  lessonUsage?: { isGuest: boolean; read: () => Promise<UsageTotals> };
   readReviewClaims?: () => Promise<string[]>;
   readReviewPlan?: () => Promise<GoalPlan>;
   readBlueprint?: ReadBlueprint;
@@ -125,18 +127,10 @@ function pickNextKey({
   return (active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null;
 }
 
-export async function loadPathAgenda({
-  client,
-  facts,
-  goal,
-  now,
-  readReviewClaims,
-  readReviewPlan,
-  readBlueprint,
-}: NextContext): Promise<PathAgenda> {
+export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> {
+  const { client, facts, goal, readBlueprint, readReviewClaims, readReviewPlan } = context;
   const current = findCurrentBlock(facts);
-  const context = { client, facts, goal, now };
-  const dated = toDatedMockStopView({ ...context, readBlueprint });
+  const dated = toDatedMockStopView(context);
 
   if (current.kind === "finished") {
     return { datedMock: await dated, status: "finished" };
@@ -151,9 +145,7 @@ export async function loadPathAgenda({
 
   const [stops, datedMock, shown] = await Promise.all([
     current.kind === "longTask"
-      ? toLongTaskStopView({ ...context, longTask: current.longTask, readBlueprint }).then(
-          (stop) => [stop],
-        )
+      ? toLongTaskStopView({ ...context, longTask: current.longTask }).then((stop) => [stop])
       : toPathStops({ ...context, ...current }),
     dated,
     mistakes,
@@ -196,14 +188,9 @@ async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
   return stops.filter((stop) => stop !== null);
 }
 
-async function loadReturningStop({
-  client,
-  facts,
-  goal,
-  now,
-}: NextContext): Promise<GoalStop | null> {
-  const stop = await loadReturningLesson({ client, facts, goal, now, userId: goal.userId });
-  return stop && toReturningStop({ client, facts, goal, now, stop });
+async function loadReturningStop(context: NextContext): Promise<GoalStop | null> {
+  const stop = await loadReturningLesson({ ...context, userId: context.goal.userId });
+  return stop && toReturningStop({ ...context, stop });
 }
 
 export async function completeGoalNext(
