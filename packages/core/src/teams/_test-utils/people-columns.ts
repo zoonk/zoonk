@@ -68,7 +68,7 @@ export const PEOPLE_COLUMNS = {
     inviteEndsAt: "internal",
     inviteUsedAt: "internal",
     language: "internal",
-    lawGroups: "internal",
+    lawGroups: "askedByLaw",
     leavesOn: "internal",
     leftOn: "internal",
     linkId: "internal",

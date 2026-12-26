@@ -464,3 +464,59 @@ describe("a law with other dates for some of its people", () => {
     ).resolves.toMatchObject({ validUntil: new Date(`${YEAR}-10-04`) });
   });
 });
+
+describe("a law of the company’s place that a list names", () => {
+  it("is what's offered, goes on the company's list when it's picked, and has the records", async () => {
+    const world = await makeTeamsWorld();
+
+    await world.db
+      .update(tables.teamsCompanies)
+      .set({ country: "BR", languages: ["pt"], region: "PE" });
+
+    const listId = await start(world, [
+      ["Nome", "Treinamento", "Data"],
+      ["Nina Park", "NR-32", `10/03/${YEAR - 1}`],
+      ["Noah Fischer", "NR-32", `10/03/${YEAR - 1}`],
+      ["Nina Park", "LGPD", `12/05/${YEAR - 1}`],
+      ["Nina Park", "Integração", `12/05/${YEAR - 1}`],
+    ]);
+
+    const { kinds, laws } = await get(world, { capability: readPastTraining, sent: { listId } });
+
+    expect(new Map(kinds.map(({ suggestedId, title }) => [title, suggestedId]))).toStrictEqual(
+      new Map([
+        ["NR-32", "br-health-services"],
+        ["Integração", null],
+        ["LGPD", "br-personal-data"],
+      ]),
+    );
+
+    expect(laws.map(({ cardId }) => cardId).toSorted()).toStrictEqual([
+      "br-health-services",
+      "br-personal-data",
+    ]);
+
+    const keyOf = (title: string) => kinds.find((kind) => kind.title === title)?.key ?? "";
+
+    const add = (places: Record<string, string | null>) =>
+      ask(world, { capability: addPastTraining, sent: { listId, places } });
+
+    await expect(add({ [keyOf("NR-32")]: "us-forklifts" })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+
+    await expect(
+      add({ [keyOf("LGPD")]: null, [keyOf("NR-32")]: "br-health-services" }),
+    ).resolves.toMatchObject({ data: { added: 3 } });
+
+    const { trainings } = await get(world, { capability: listRequired });
+
+    expect(trainings.filter(({ cardId }) => cardId?.startsWith("br-"))).toMatchObject([
+      { cardId: "br-health-services", done: 2 },
+    ]);
+
+    await expect(
+      world.db.query.teamsHistories.findMany({ where: { what: "addLaw" } }),
+    ).resolves.toMatchObject([{ after: { cardId: "br-health-services" } }]);
+  });
+});

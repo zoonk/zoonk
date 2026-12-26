@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { type NamedTraining, findLikeliest } from "./find-likeliest";
 import { planPast } from "./plan-past";
 import { readPast } from "./read-past";
 
@@ -9,6 +10,9 @@ const PEOPLE = [
   { email: null, id: "lee-1", name: "Marcus Lee", number: "7" },
   { email: null, id: "lee-2", name: "Marcus Lee", number: "8" },
 ];
+
+const suggestFrom = (places: readonly NamedTraining[]) => (title: string | null) =>
+  findLikeliest(title, places);
 
 const PLACES = [
   { id: "respect", words: ["Sexual harassment at work, New York", "Respect in the workplace"] },
@@ -123,7 +127,7 @@ describe(planPast, () => {
       line("Grace Osei", { doneOn: null, isTaken: false, unclear: "soon" }),
     ];
 
-    const plan = planPast({ lines, people: PEOPLE, places: PLACES });
+    const plan = planPast({ lines, people: PEOPLE, suggest: suggestFrom(PLACES) });
 
     expect(plan.found.map(({ person }) => person.id)).toStrictEqual(["nina", "grace", "lee-2"]);
 
@@ -151,7 +155,7 @@ describe(planPast, () => {
       answers: { "dan cho:dan": true, "grace osey:grace": false },
       lines,
       people: PEOPLE,
-      places: PLACES,
+      suggest: suggestFrom(PLACES),
     });
 
     expect(settled.doubts).toStrictEqual([]);
@@ -181,7 +185,7 @@ describe(planPast, () => {
         line("佐々木", { training: "消防 訓練" }),
       ],
       people,
-      places,
+      suggest: suggestFrom(places),
     });
 
     expect(found.map(({ person }) => person.id)).toStrictEqual(["taro", "minsu"]);

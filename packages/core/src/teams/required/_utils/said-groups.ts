@@ -2,6 +2,8 @@ import { type Filter, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { listGroups } from "../../../requirements/clocks";
+import { type LawCard } from "../../../requirements/requirement-contract";
+import { lawCards } from "../../../requirements/requirements";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
 import { byName } from "../../people/_utils/by-name";
@@ -25,6 +27,12 @@ type SaidGroups = z.output<typeof saidGroupsSchema>;
 
 function listAsked({ card, reader }: ReadLaw): string[] {
   return listGroups(card, reader).flatMap(({ id, question }) => (question ? [id] : []));
+}
+
+/** What the company said of somebody, as their law calls it: "People under 18". One group is on several cards. */
+export function nameLawGroups(ids: readonly string[]): LawCard["name"][] {
+  const groups = lawCards.flatMap((card) => card.groups);
+  return ids.flatMap((id) => groups.find((group) => group.id === id)?.who ?? []);
 }
 
 /** Whom the company already said it of, so nobody is asked about twice. */

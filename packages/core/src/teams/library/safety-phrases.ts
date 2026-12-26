@@ -46,6 +46,9 @@ const WORK_SAFETY = says(
   "nr[- ]?1",
   "(?:seguridad|prevencion de riesgos) (?:en (?:el trabajo|la oficina)|laboral(?:es)?)",
   String.raw`arbeits(?:sicherheit|schutz)\w*`,
+  // The word of the law itself for what everybody hears each year. Beside others it can be about one machine.
+  String.raw`(?:sicherheits|jahres)unterweisung\w*`,
+  String.raw`^unterweisung(?:en)?(?: 20\d\d)?$`,
   "sicherheit (?:im buro|am arbeitsplatz|bei der arbeit)",
   "securite au (?:travail|bureau)",
   "sicurezza (?:sul lavoro|in ufficio)",

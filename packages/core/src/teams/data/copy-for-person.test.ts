@@ -33,7 +33,7 @@ describe("the copy of somebody's data", () => {
     // Whoever left keeps what's theirs in the copy until it's deleted, 30 days later.
     await client
       .update(tables.teamsPeople)
-      .set({ leftOn: new Date() })
+      .set({ lawGroups: ["germany-under-18"], leftOn: new Date() })
       .where(eq(tables.teamsPeople.id, nina.id));
 
     mockSession(nina.userId);
@@ -56,6 +56,10 @@ describe("the copy of somebody's data", () => {
     expect(company?.sent.flatMap(({ notes }) => notes.map((note) => note.words))).toStrictEqual([
       "Do we still do this by email?",
       "It's the paper tape now.",
+    ]);
+
+    expect(company?.sent.flatMap(({ askedByLaw }) => askedByLaw)).toStrictEqual([
+      "People under 18",
     ]);
 
     expect(company?.sent.flatMap(({ shown }) => shown)).not.toStrictEqual([]);

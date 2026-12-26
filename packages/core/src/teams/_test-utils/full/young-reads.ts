@@ -1,6 +1,7 @@
 import { eq, tables } from "@zoonk/db";
 import { type GivenTo } from "../../giving/_utils/give-contract";
 import { type TeamsWorld } from "../teams-world";
+import { startPast } from "./fill-people";
 import { type FullRead } from "./full-read";
 import { takeUpLaw } from "./law-reads";
 
@@ -39,7 +40,25 @@ export const YOUNG_READS: Partial<Record<string, readonly FullRead[]>> = {
       isOwnWorld: true,
     },
   ],
+  readPastTraining: [
+    {
+      input: async (world) => {
+        await world.db.update(tables.teamsCompanies).set({ country: "BR", region: null });
+
+        return {
+          listId: await startPast(world, [
+            ["Nome", "NR-32"],
+            ["Nina Park", "14/03/2026"],
+          ]),
+        };
+      },
+      isOwnWorld: true,
+    },
+  ],
   readRequired: [aboutThem],
+  seeNotice: [
+    { as: "carla", input: (world) => hireYoung(world).then(() => ({})), isOwnWorld: true },
+  ],
   seeProgress: [aboutThem],
   seeTraining: [aboutThem],
 };

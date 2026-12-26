@@ -22,14 +22,14 @@ async function Sees({ params }: Pick<Props, "params">) {
     return missing();
   }
 
-  const { line } = await getOwnNotice(company.address);
+  const { askedByLaw, line } = await getOwnNotice(company.address);
 
   return (
     <PlaceChildPage
       back={{ href: getCompanyPath(company.address), label: t("Today") }}
       title={t("Who sees what")}
     >
-      <WhatTheySee companyName={company.name} line={line} />
+      <WhatTheySee askedByLaw={askedByLaw} companyName={company.name} line={line} />
     </PlaceChildPage>
   );
 }

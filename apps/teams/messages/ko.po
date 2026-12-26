@@ -5780,6 +5780,12 @@ msgctxt "V9onTa"
 msgid "What a company sees when its team learns here: who finished and who passed. Wrong answers and everything said in practice stay with each person."
 msgstr "팀이 Zoonk에서 배울 때 기업이 볼 수 있는 것은 누가 완료했고 누가 통과했는지예요. 틀린 답과 연습에서 말한 내용은 모두 본인만 볼 수 있어요."
 
+#. In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.
+#: src/components/pages/privacy-page.tsx
+msgctxt "GUh7sN"
+msgid "Whether somebody is under 18, where a law asks"
+msgstr ""
+
 #. In the list of what a company sees about each person: why they don't need to take a course for now.
 #: src/components/pages/privacy-page.tsx
 msgctxt "2QYMoD"
@@ -12147,6 +12153,11 @@ msgstr "운영"
 msgctxt "6PIhkZ"
 msgid "Makes courses, sees nobody’s record"
 msgstr "코스 제작, 다른 사람의 기록은 볼 수 없음"
+
+#: src/lib/sees-words.ts
+msgctxt "QR8MLe"
+msgid "Whether you’re under 18, where a law asks"
+msgstr ""
 
 #: src/lib/sees-words.ts
 msgctxt "IO3iw4"

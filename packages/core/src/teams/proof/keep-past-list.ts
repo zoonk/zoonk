@@ -32,7 +32,7 @@ export const startStrangers = defineTeamsChange({
       readToday(db, now),
     ]);
 
-    const { strangerPlaces } = planPast({ lines: found.lines, people, places: [] });
+    const { strangerPlaces } = planPast({ lines: found.lines, people });
     const lines = strangerPlaces.flatMap((place) => found.lines[place] ?? []);
 
     // One row for each, however many trainings they have.

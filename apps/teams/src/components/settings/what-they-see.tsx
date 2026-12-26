@@ -1,4 +1,6 @@
+import { readWords } from "@/lib/read-words";
 import { getSeesWords } from "@/lib/sees-words";
+import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import {
   COMPANY_SEES,
   type CompanySees,
@@ -9,6 +11,7 @@ import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
@@ -24,6 +27,7 @@ import {
   ClockIcon,
   MessageCircleQuestionIcon,
   MessagesSquareIcon,
+  ScaleIcon,
   TargetIcon,
   UsersIcon,
 } from "lucide-react";
@@ -33,6 +37,7 @@ const ICONS: Record<
   React.ComponentType<React.ComponentProps<"svg">>
 > = {
   answers: BookOpenIcon,
+  askedByLaw: ScaleIcon,
   excused: CalendarOffIcon,
   given: CalendarCheckIcon,
   minutes: ClockIcon,
@@ -48,11 +53,12 @@ const ICONS: Record<
 function Lines({
   lines,
 }: {
-  lines: readonly { id: CompanySees | OnlyPersonSees; words: string }[];
+  /** `theirs` is what's there of this person, where that's one thing. */
+  lines: readonly { id: CompanySees | OnlyPersonSees; theirs?: string; words: string }[];
 }) {
   return (
     <ListGroup as="ul">
-      {lines.map(({ id, words }) => {
+      {lines.map(({ id, theirs, words }) => {
         const LineIcon = ICONS[id];
 
         return (
@@ -63,6 +69,7 @@ function Lines({
               </ListRowIcon>
               <ListRowContent>
                 <ListRowTitle>{words}</ListRowTitle>
+                {theirs && <ListRowDescription>{theirs}</ListRowDescription>}
               </ListRowContent>
             </ListRow>
           </li>
@@ -77,13 +84,18 @@ function Lines({
  * comes first and stands out: it's what somebody new worries about.
  */
 export async function WhatTheySee({
+  askedByLaw,
   companyName,
   line,
 }: {
+  /** What the company said of whoever reads this. */
+  askedByLaw?: readonly LawCard["name"][];
   companyName: string;
   line: string | null;
 }) {
-  const words = await getSeesWords({ companyName, locale: await getAppLocale() });
+  const locale = await getAppLocale();
+  const words = await getSeesWords({ companyName, locale });
+  const said = askedByLaw?.map((name) => readWords(name, locale)).join(", ");
 
   return (
     <>
@@ -95,7 +107,13 @@ export async function WhatTheySee({
         </section>
         <PageSection className="lg:pt-5">
           <PageSectionTitle>{words.theyTitle}</PageSectionTitle>
-          <Lines lines={COMPANY_SEES.map((id) => ({ id, words: words.they[id] }))} />
+          <Lines
+            lines={COMPANY_SEES.map((id) => ({
+              id,
+              ...(id === "askedByLaw" && { theirs: said }),
+              words: words.they[id],
+            }))}
+          />
         </PageSection>
       </div>
     </>

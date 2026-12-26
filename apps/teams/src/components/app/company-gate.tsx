@@ -16,7 +16,10 @@ import { RememberCompany } from "./remember-company";
 import { SignInGate } from "./sign-in-gate";
 
 async function NoticeFirst({ company }: { company: MyCompany }) {
-  const [t, { line, version }] = await Promise.all([getExtracted(), getOwnNotice(company.address)]);
+  const [t, { askedByLaw, line, version }] = await Promise.all([
+    getExtracted(),
+    getOwnNotice(company.address),
+  ]);
 
   return (
     <StepPage
@@ -25,7 +28,7 @@ async function NoticeFirst({ company }: { company: MyCompany }) {
       title={t("Who sees what")}
       wide
     >
-      <WhatTheySee companyName={company.name} line={line} />
+      <WhatTheySee askedByLaw={askedByLaw} companyName={company.name} line={line} />
     </StepPage>
   );
 }

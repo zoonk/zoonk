@@ -63,6 +63,11 @@ function WhoSeesWhat() {
   const t = useExtracted();
 
   const company: Record<CompanySees, string> = {
+    askedByLaw: t({
+      description:
+        "In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.",
+      message: "Whether somebody is under 18, where a law asks",
+    }),
     excused: t({
       description:
         "In the list of what a company sees about each person: why they don't need to take a course for now.",

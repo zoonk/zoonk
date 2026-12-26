@@ -3,7 +3,7 @@ import { asc, eq, foundRow, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { findLawCard } from "../../requirements/requirements";
+import { lawCards } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
@@ -12,13 +12,16 @@ import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import { droppedListInput, startList, startedListOutput } from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
 import { getCompanyDay } from "../required/_utils/today";
+import { toPlace } from "../required/law-reader";
+import { toLawTitle } from "../required/to-law-training";
 import { addedRecordsSchema, readAddedRecords } from "./_utils/added-records";
 import { LIST_UNDO, findListUndo } from "./_utils/kept-records";
 import { addOutsideProofs } from "./_utils/outside-proof";
 import { findPastList, readListedPeople } from "./_utils/past-list";
-import { type NamedTraining } from "./past/find-likeliest";
+import { addPickedLaws } from "./_utils/picked-laws";
 import { planPast } from "./past/plan-past";
 import { readPast } from "./past/read-past";
+import { suggestPlace } from "./past/suggest-place";
 
 const daySchema = z.iso.date();
 
@@ -30,16 +33,18 @@ async function readToday(db: PeopleDb, now: Date): Promise<string> {
   return toIsoDay(getCompanyDay(company, now));
 }
 
-async function readPlaces(db: PeopleDb): Promise<NamedTraining[]> {
-  const trainings = await db.query.teamsTrainings.findMany({
-    orderBy: (row) => [asc(row.title), asc(row.id)],
-    where: { state: { ne: "retired" } },
-  });
+/** Where the company is, and what's on its list. */
+async function readListed(db: PeopleDb) {
+  const [company, trainings] = await Promise.all([
+    db.query.teamsCompanies.findFirst().then(foundRow),
+    db.query.teamsTrainings.findMany({
+      columns: { cardId: true, id: true, title: true },
+      orderBy: (row) => [asc(row.title), asc(row.id)],
+      where: { state: { ne: "retired" } },
+    }),
+  ]);
 
-  return trainings.map(({ cardId, id, title }) => ({
-    id,
-    words: [title, ...Object.values((cardId && findLawCard(cardId)?.name) || {})],
-  }));
+  return { language: company.languages[0], place: toPlace(company), trainings };
 }
 
 const startPastTraining = defineTeamsChange({
@@ -104,7 +109,8 @@ const takerSchema = z.object({
 
 const kindSchema = z.object({
   key: z.string(),
-  suggestedId: uuidSchema().nullable(),
+  /** A training's id, or a card's for a law that isn't on the list yet. */
+  suggestedId: z.string().nullable(),
   takers: z.array(takerSchema),
   title: z.string().nullable(),
 });
@@ -132,6 +138,8 @@ export const readPastTraining = defineTeamsRead({
     isAdded: z.boolean(),
     isKept: z.boolean(),
     kinds: z.array(kindSchema),
+    /** What the names on it name, that isn't on the company's list yet. Picking one adds it. */
+    laws: z.array(z.object({ cardId: z.string(), title: z.string() })),
     /** What came of it, once it's added. */
     records: z.array(addedRecordsSchema),
     strangers: z.array(z.string()),
@@ -150,9 +158,19 @@ export const readPastTraining = defineTeamsRead({
       return notThere();
     }
 
-    const [people, places] = await Promise.all([readListedPeople(db), readPlaces(db)]);
-    const plan = planPast({ lines: found.lines, people, places });
+    const [people, { language, place, trainings }] = await Promise.all([
+      readListedPeople(db),
+      readListed(db),
+    ]);
+
+    const plan = planPast({
+      lines: found.lines,
+      people,
+      suggest: (title) => suggestPlace(title, { place, trainings }),
+    });
+
     const { appliedAt, fileName } = found.list;
+    const suggested = new Set(plan.kinds.map(({ suggestedId }) => suggestedId));
 
     return {
       ...plan,
@@ -160,9 +178,12 @@ export const readPastTraining = defineTeamsRead({
       id: listId,
       isAdded: appliedAt !== null,
       isKept: found.isKept,
+      laws: lawCards
+        .filter(({ id }) => suggested.has(id))
+        .map((card) => ({ cardId: card.id, title: toLawTitle(card, { language, place }) })),
       records: appliedAt ? await readAddedRecords(db, listId) : [],
       today: await readToday(db, now),
-      trainings: places.map(({ id, words }) => ({ id, title: words[0] ?? "" })),
+      trainings: trainings.map(({ id, title }) => ({ id, title })),
       undo: await findListUndo(db, { list: found.list, now }),
       unread: found.unread,
     };
@@ -179,8 +200,8 @@ export const addPastTraining = defineTeamsChange({
     listId: uuidSchema(),
     /** The lines taken out before adding. */
     out: z.array(z.int()).default([]),
-    /** By each kind's key, the training it counts for. Null keeps it under its own name. Left out, it isn't added. */
-    places: z.record(z.string(), uuidSchema().nullable()),
+    /** By each kind's key, the training it counts for, or the card of a law to add. Null keeps it under its own name. Left out, it isn't added. */
+    places: z.record(z.string(), z.string().nullable()),
   }),
   name: "addPastTraining",
   needs: "runs",
@@ -194,7 +215,7 @@ export const addPastTraining = defineTeamsChange({
     }
 
     // Claimed first, so two presses at once add it once.
-    const count =
+    const claimed =
       (
         await db
           .update(tables.teamsImports)
@@ -202,25 +223,36 @@ export const addPastTraining = defineTeamsChange({
           .where(matching.teamsImports({ appliedAt: { isNull: true }, id: listId }))
       ).rowCount ?? 0;
 
-    if (count === 0) {
+    if (claimed === 0) {
       return refuse("alreadyAdded");
     }
 
-    const [people, known] = await Promise.all([readListedPeople(db), readPlaces(db)]);
-    const ids = new Set(known.map(({ id }) => id));
+    const [people, { place: companyPlace, trainings }] = await Promise.all([
+      readListedPeople(db),
+      readListed(db),
+    ]);
 
-    if (Object.values(places).some((id) => id !== null && !ids.has(id))) {
-      return notThere();
-    }
+    const known = new Set(trainings.map(({ id }) => id));
 
-    const plan = planPast({ answers, lines: found.lines, people, places: known });
+    const picked = new Set(
+      Object.values(places).filter((id): id is string => id !== null && !known.has(id)),
+    );
+
+    const added = await addPickedLaws(
+      { actor, db, tx },
+      { ids: [...picked].toSorted(), place: companyPlace },
+    );
+
+    const plan = planPast({ answers, lines: found.lines, people });
+
     const { fileName } = found.list;
 
     const isOut = new Set(out);
 
     const adding = plan.found.flatMap(({ key, line, person, place }) => {
       const doneOn = line.doneOn ?? days[key];
-      const trainingId = places[key];
+      const said = places[key];
+      const trainingId = said ? (added.get(said) ?? said) : said;
 
       return trainingId === undefined || !doneOn || isOut.has(place)
         ? []
@@ -260,7 +292,7 @@ export const addPastTraining = defineTeamsChange({
       validUntil: line.validUntil ? new Date(line.validUntil) : null,
     }));
 
-    const added = await addOutsideProofs(tx, {
+    const count = await addOutsideProofs(tx, {
       confirmedBy: actor.name,
       importId: listId,
       now,
@@ -269,7 +301,12 @@ export const addPastTraining = defineTeamsChange({
       source: "beforeZoonk",
     });
 
-    return { aboutId: listId, after: { added, fileName }, before: null, output: { added } };
+    return {
+      aboutId: listId,
+      after: { added: count, fileName },
+      before: null,
+      output: { added: count },
+    };
   },
   tool: false,
 });

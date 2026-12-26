@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isLawIn } from "../../requirements/laws-here";
@@ -9,10 +9,9 @@ import { defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
 import { lockKeptTraining } from "../trainings/lock-training";
 import { followLaw } from "./_utils/follow-law";
+import { putLawOnList } from "./_utils/put-law-on-list";
 import { getWayHere } from "./_utils/way-taught";
-import { readPlaceCode, toPlace, toPlaceCode, toReader } from "./law-reader";
-import { findOurTrainings } from "./our-trainings";
-import { toLawState, toLawTraining } from "./to-law-training";
+import { readPlaceCode, toReader } from "./law-reader";
 
 const MAX_PLACE = 6;
 
@@ -38,43 +37,17 @@ export const addLaw = defineTeamsChange({
   needs: "runs",
   output: z.object({ id: uuidSchema(), isReady: z.boolean(), isTaughtHere: z.boolean() }),
   reach: "company",
-  run: async ({ db, tx }, { cardId, place: code, schedule }) => {
+  run: async ({ db, tx }, { cardId, place, schedule }) => {
     const card = findLawCard(cardId);
 
-    const [company, ours, known] = await Promise.all([
-      db.query.teamsCompanies.findFirst().then(foundRow),
-      findOurTrainings(tx),
-      db.query.teamsTrainings.findFirst({ where: { cardId } }),
-    ]);
-
-    const own = toPlace(company);
-    const place = code ? readPlaceCode(code) : own;
-
-    if (!card || !hasSchedule(card, schedule) || (code && !isLawIn(card, place))) {
+    if (!card || !hasSchedule(card, schedule) || (place && !isLawIn(card, readPlaceCode(place)))) {
       return notThere();
     }
 
-    const picked = {
-      lawPlace: toPlaceCode(place) === toPlaceCode(own) ? null : toPlaceCode(place),
-      lawSchedule: schedule,
-    };
-
-    if (known?.state === "retired") {
-      await db
-        .update(tables.teamsTrainings)
-        .set({ ...picked, state: toLawState(card, known) })
-        .where(eq(tables.teamsTrainings.id, known.id));
-    }
-
-    // Pressed twice, the second one finds the first's.
-    const made = await db
-      .insert(tables.teamsTrainings)
-      .values([{ ...toLawTraining(card, { company, ours: ours.get(cardId), place }), ...picked }])
-      .onConflictDoNothing()
-      .returning();
-
-    const training = foundRow(await db.query.teamsTrainings.findFirst({ where: { cardId } }));
-    const isNew = made.length > 0 || known?.state === "retired";
+    const { company, isNew, ours, training } = await putLawOnList(
+      { db, tx },
+      { card, place, schedule },
+    );
 
     return {
       aboutId: training.id,
