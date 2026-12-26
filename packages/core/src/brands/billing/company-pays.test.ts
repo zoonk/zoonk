@@ -418,6 +418,31 @@ describe("what a company pays for", () => {
     ).resolves.toMatchObject([{ kind: "limitReached" }]);
   });
 
+  it("admits nothing new past the limit as a month turns, before anything closed the one before", async () => {
+    setAiPrice();
+    const { organizationId, subscription } = await payingCompany({ limit: 50 });
+
+    const hold = () =>
+      db.transaction((tx) =>
+        placeHolds(tx, {
+          asks: [{ id: randomUUID(), micros: LESSON_HOLD_MICROS, work: "lesson" }],
+          now: new Date(),
+          organizationId,
+        }),
+      );
+
+    await expect(hold()).resolves.toMatchObject({ status: "held" });
+
+    const { endsAt } = await getBillPeriod(organizationId);
+
+    await db
+      .update(tables.subscriptions)
+      .set({ periodEnd: new Date(endsAt.getTime() + MS_PER_DAY), periodStart: new Date() })
+      .where(eq(tables.subscriptions.id, subscription.id));
+
+    await expect(hold()).resolves.toStrictEqual({ status: "full" });
+  });
+
   it("writes ten new lessons a day for one person at most, however fast they ask", async () => {
     const { organizationId } = await payingCompany();
 

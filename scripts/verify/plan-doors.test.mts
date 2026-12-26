@@ -54,7 +54,6 @@ const NOT_LIVED: Readonly<Record<string, string>> = {
   renamePerson: "How the company calls somebody",
   sayAway: "Days somebody isn't asked for anything. They count as before",
   sendNewInvitation: "An email to somebody it invited already",
-  settleHold: "What AI cost. A life writes it on the plan's month itself (`chargeAi`)",
 };
 
 function readAll(pattern: string): string {

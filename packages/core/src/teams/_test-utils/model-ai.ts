@@ -3,10 +3,10 @@ import { type ModelCard, type ModelContract, findMonthOf } from "./model-plans";
 
 type Plan = ModelCard | ModelContract;
 
-const HUNDREDTHS = 100;
+const MILLION = 1_000_000;
 
-/** Our rates have two decimals, so cents turned by one have no more either. */
-const toHundredths = (cents: number) => Math.round(cents * HUNDREDTHS) / HUNDREDTHS;
+/** So adding many of them never leaves less than there is. */
+const toExact = (cents: number) => Math.round(cents * MILLION) / MILLION;
 
 /** Nobody is asked for a part of a cent. */
 export const toWholeCents = (cents = 0) => Math.floor(cents);
@@ -38,18 +38,41 @@ export function getAiUsed(plan: Plan | null, today: string): number {
   return plan && index !== null ? toWholeCents(plan.aiUsed.get(index)) : 0;
 }
 
-/** Cents of a dollar on the month a plan is in, turned into the company's own, and never more than `most` of those. */
+/** The same in cents of a dollar, as the AI costs it and a limit counts it. */
+export function getAiDollars(plan: Plan | null, today: string): number {
+  const index = plan && findMonthOf(plan, today);
+  return plan && index !== null ? (plan.aiDollars?.get(index) ?? 0) : 0;
+}
+
+type Now = { today: string; usdRate: number };
+
+/** What a dollar is in the month a plan is in now. Asking doesn't open it. */
+export function getRate(plan: Plan | null, { today, usdRate }: Now): number {
+  const index = plan && findMonthOf(plan, today);
+  return (index === null ? undefined : plan?.rates?.get(index)) ?? usdRate;
+}
+
+/** What a chat may take, in cents of a dollar. */
+const CHAT_CENTS = 10;
+
+/** Its page says so a little before all of a limit is spent, once a chat has no room. */
+export const isAlmostFull = (plan: Plan | null, limitCents: number, now: Now): boolean =>
+  limitCents / getRate(plan, now) - getAiDollars(plan, now.today) < CHAT_CENTS;
+
+/** Cents of a dollar on the month a plan is in, and what they come to in the company's own. True when it has one. */
 export function addAi(
   plan: Plan | null,
-  { cents, most, today, usdRate }: { cents: number; most: number; today: string; usdRate: number },
-): number {
+  { cents, today, usdRate }: { cents: number; today: string; usdRate: number },
+): boolean {
   const index = plan && findMonthOf(plan, today);
 
   if (!plan || index === null) {
-    return 0;
+    return false;
   }
 
-  const added = Math.min(cents * openMonth(plan, { index, usdRate }), most);
-  plan.aiUsed.set(index, toHundredths((plan.aiUsed.get(index) ?? 0) + added));
-  return added;
+  const rate = openMonth(plan, { index, usdRate });
+  plan.aiDollars ??= new Map();
+  plan.aiDollars.set(index, toExact((plan.aiDollars.get(index) ?? 0) + cents));
+  plan.aiUsed.set(index, toExact((plan.aiUsed.get(index) ?? 0) + cents * rate));
+  return true;
 }

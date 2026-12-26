@@ -8,12 +8,22 @@ import { MAKERS } from "../_test-utils/life/make-life";
 import { ONCE_WRONG } from "../_test-utils/life/once-wrong";
 import { WRONG_SINCE } from "../_test-utils/life/once-wrong-since";
 import { listSeeds } from "../_test-utils/life/seeds";
+import { WHAT_IS_RARE } from "../_test-utils/life/what-is-rare";
 
 // copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
 const outside = vi.hoisted(() => ({ client: {} as Record<string, unknown>, usdRate: "1" }));
 
 vi.mock("@zoonk/auth/stripe/client", () => ({
-  stripeClient: new Proxy({}, { get: (_, key: string) => outside.client[key] }),
+  stripeClient: new Proxy(
+    {},
+    {
+      get: (_, key: string) => {
+        // It never answers in the same moment it's asked.
+        vi.setSystemTime(Date.now() + 1);
+        return outside.client[key];
+      },
+    },
+  ),
 }));
 
 vi.mock(import("../../companies/money/month-money"), async (load) => ({
@@ -23,7 +33,11 @@ vi.mock(import("../../companies/money/month-money"), async (load) => ({
 }));
 
 vi.mock("../../follow-ups/ask-api", () => ({
-  askApi: async ({ input }: { input: unknown }) => answerBilling(billingAskSchema.parse(input)),
+  askApi: async ({ input }: { input: unknown }) => {
+    // Nor does our own API.
+    vi.setSystemTime(Date.now() + 1);
+    return answerBilling(billingAskSchema.parse(input));
+  },
 }));
 
 // copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
@@ -50,6 +64,13 @@ describe("a company at random", () => {
   it.each([...ONCE_WRONG, ...WRONG_SINCE])(
     "still has them where one was wrong: $name",
     (once) => expectScript(once, outside),
+    LIFE_MS,
+  );
+
+  // oxlint-disable-next-line vitest/expect-expect -- `expectScript` does.
+  it(
+    "is as promised where what's rare comes",
+    () => expectScript({ name: "What's rare", script: WHAT_IS_RARE }, outside),
     LIFE_MS,
   );
 

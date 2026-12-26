@@ -248,7 +248,7 @@ export const seeBill = defineTeamsRead({
  * since part of it comes back.
  */
 function isFull(period: TeamMonth["used"], terms: BillTerms): boolean {
-  const room = getLimitRoom({ period: { ...period, reservedMicros: 0n }, terms });
+  const room = getLimitRoom({ held: [], period, terms });
   return room !== null && room < terms.startMicros;
 }
 

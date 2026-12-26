@@ -42,6 +42,7 @@ import { getStreamedEvents } from "../_test-utils/parse-stream-events";
 import { recordedLessonFixture } from "../_test-utils/recorded-lesson";
 import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { getStartMock } from "../_test-utils/start-mock";
+import { settleLessonWorkflow } from "../brands/settle-lesson-workflow";
 import * as holds from "../brands/steps/hold-steps";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
@@ -86,6 +87,20 @@ function runOwner({ active }: { active: boolean }) {
     exists: Promise.resolve(true),
     status: Promise.resolve(active ? "running" : "failed"),
   } as unknown as ReturnType<typeof getRun>);
+}
+
+/** The runs that settle what's written, which start once a lesson opened. `rest` is what it still has made by then. */
+async function settleStarted(rest?: (holdId: string) => Promise<void>): Promise<void> {
+  const settling = getStartMock().mock.calls.flatMap(([workflow, args]) =>
+    workflow === settleLessonWorkflow ? (args as Parameters<typeof settleLessonWorkflow>) : [],
+  );
+
+  for (const input of settling) {
+    // oxlint-disable-next-line no-await-in-loop -- One run after the other.
+    await rest?.(input.holdId);
+    // oxlint-disable-next-line no-await-in-loop -- The same.
+    await settleLessonWorkflow(input);
+  }
 }
 
 describe(lessonContentWorkflow, () => {
@@ -149,6 +164,8 @@ describe(lessonContentWorkflow, () => {
       status: "ready",
     });
 
+    await settleStarted();
+
     const hold = foundRow(await db.query.brandHolds.findFirst({ where: { organizationId } }));
     const held = expect.objectContaining({ holdId: hold.id });
 
@@ -169,6 +186,15 @@ describe(lessonContentWorkflow, () => {
 
     expect(getStartMock()).toHaveBeenCalledWith(lessonImagesWorkflow, [
       expect.objectContaining({ analytics: held }),
+    ]);
+
+    // It's settled once its review ended, which is nearly a quarter of what a lesson costs.
+    const started = getStartMock().mock;
+    const review = started.calls.findIndex(([workflow]) => workflow === lessonCheckWorkflow);
+    const { runId } = await foundRow(started.results[review]).value;
+
+    expect(getStartMock()).toHaveBeenCalledWith(settleLessonWorkflow, [
+      { holdId: hold.id, runIds: [runId] },
     ]);
 
     expect(hold).toMatchObject({ lessonId: lesson.id, settledAt: expect.any(Date) });
@@ -233,9 +259,15 @@ describe(lessonContentWorkflow, () => {
       db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow),
     ).resolves.toMatchObject({ contentStatus: "completed" });
 
-    // What the first run planned is kept, so only what the good one wrote is paid.
+    // It's open, and its review isn't in yet.
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 800_000 });
+
+    // What the first run planned is kept, so only what the good one wrote and had reviewed is paid, once.
+    await settleStarted((holdId) => spendOn(holdId, 30_000));
+    await settleStarted((holdId) => spendOn(holdId, 10_000));
+
     await expect(readPaid(organizationId)).resolves.toStrictEqual({
-      lines: [200_000],
+      lines: [230_000],
       reserved: 0,
     });
   });

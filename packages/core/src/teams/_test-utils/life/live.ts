@@ -8,7 +8,7 @@ import { LifeModel } from "./life-model";
 import { type LifeWorld, makeLifeWorld } from "./life-world";
 import { bringList, moveList, undoList } from "./list-moves";
 import { type Step, nameStep } from "./make-life";
-import { beginMaking, comeLate, endMaking, findDead } from "./make-moves";
+import { beginMaking, comeLate, endMaking, setLimit, spendAi } from "./make-moves";
 import { nameFailure } from "./name-failure";
 import { checkPeopleBills } from "./page-check";
 import { hearPauses, pauseCard, resumeCard } from "./pause-moves";
@@ -25,11 +25,10 @@ import {
   openPage,
   payInVain,
   payOnPage,
-  spendAi,
   writePayment,
 } from "./plan-moves";
 import { nameIds } from "./press";
-import { passMinutes, passSeconds, runJobs, setClock, wait } from "./time-moves";
+import { buyBetween, passMinutes, runJobs, setClock, wait } from "./time-moves";
 
 const STEPS = { from: 10, to: 30 };
 const THREE_MONTHS = 92;
@@ -82,6 +81,7 @@ const ACTS: Acts = {
   "resume the card in Stripe": resumeCard,
   "say their last day": sayLastDay,
   "say two are one": sayOne,
+  "set a limit": setLimit,
   "something is being made": beginMaking,
   "take out": takeOut,
   "the card fails from its next month": changeCard,
@@ -101,7 +101,7 @@ function act<What extends Step["what"]>(
 
 const PAYS = new Set<Step["what"]>(["add a card", "pay in vain", "pay on the open page"]);
 
-const stateOf = ({ lists, model, owed, page, unheardPause, works }: Life) =>
+const stateOf = ({ limit, lists, model, owed, page, unheardPause, works }: Life) =>
   JSON.stringify([
     model.places,
     model.lists,
@@ -113,6 +113,7 @@ const stateOf = ({ lists, model, owed, page, unheardPause, works }: Life) =>
     [...model.accounts],
     [...lists],
     [...works],
+    limit,
     [...owed],
     page,
     unheardPause,
@@ -125,11 +126,13 @@ function beginLife(
   const life: Life = {
     brand: null,
     country,
+    hasCeiling: true,
     hearPauses: () => {
       hearPauses(life);
       life.unheardPause = null;
     },
     isDirty: false,
+    limit: null,
     lists: new Map(),
     model: new LifeModel(since, COUNTRIES[country].person),
     moveList: (name) => moveList(life, name),
@@ -164,17 +167,11 @@ const through = (life: Life, step: Step) =>
 
       life.isDirty = true;
       passMinutes(life);
-
-      if (PAYS.has(step.what)) {
-        passSeconds(life);
-      }
     }
 
-    findDead(life);
     const { joined } = life.model;
     const before = stateOf(life);
-    await act(life, step);
-    findDead(life);
+    await (PAYS.has(step.what) ? buyBetween(life, () => act(life, step)) : act(life, step));
 
     if (stateOf(life) !== before) {
       addOne(step.what);

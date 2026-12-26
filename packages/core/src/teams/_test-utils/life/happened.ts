@@ -3,8 +3,11 @@ import { type Step } from "./make-life";
 /** What a step can come to, beside changing something: the moments that a kind of step alone doesn't show. */
 export const MOMENTS = [
   "a call came after its plan ended",
-  "a call came in another month",
+  "a call came once its lesson was settled",
   "a lesson cost all it may",
+  "its limit had no room",
+  "news of a month came and its bill didn't",
+  "our own ceiling had no room",
   "the clocks changed that day",
   "two entries became one",
   "two things ended at one moment",

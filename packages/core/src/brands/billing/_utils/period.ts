@@ -9,6 +9,7 @@ import { readPlans } from "../../../contracts/read-plans";
 import { sumOtherMonths } from "../../../teams/money/_utils/ai-ceiling";
 import { findBrandSubscription } from "../../sites/subscription";
 import { type BillTerms, readBillTerms } from "./bill-terms";
+import { type Held, sumHeld } from "./held";
 
 type Opening = {
   now: Date;
@@ -202,7 +203,6 @@ export async function drawMissingMonths(
       organizationId,
       pauses: [],
       personCents: getPersonPrice(contract),
-      reservedMicros: 0n,
       settledMicros: 0n,
       startsAt,
       subscriptionId,
@@ -262,19 +262,33 @@ export function getLimitInDollars({
 }
 
 /** Without its id, nothing of it is on any month yet. */
-type Spent = Partial<Pick<BrandPeriod, "id">> &
-  Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
+type Spent = Partial<Pick<BrandPeriod, "id" | "subscriptionId">> &
+  Pick<BrandPeriod, "settledMicros" | "usdRate">;
 
-type Room = { period: Spent; terms: Pick<BillTerms, "ceiling" | "fixedMicros" | "limitMicros"> };
+export type Room = {
+  /** Of this company, as `listHeld` has it. */
+  held: readonly Held[];
+  period: Spent;
+  terms: Pick<BillTerms, "ceiling" | "fixedMicros" | "limitMicros">;
+};
 
 /** What the limit the company set leaves for new work, the subscription included; null without one. */
-export function getLimitRoom({ period, terms: { fixedMicros, limitMicros } }: Room): bigint | null {
+export function getLimitRoom({
+  held,
+  period,
+  terms: { fixedMicros, limitMicros },
+}: Room): bigint | null {
+  // What another plan admitted is never on this one.
+  const own = held.filter(
+    ({ subscriptionId }) => (period.subscriptionId ?? subscriptionId) === subscriptionId,
+  );
+
   return limitMicros === null
     ? null
     : getLimitInDollars({ limitMicros, usdRate: period.usdRate }) -
         fixedMicros -
         period.settledMicros -
-        period.reservedMicros;
+        sumHeld(own);
 }
 
 /**
@@ -282,7 +296,7 @@ export function getLimitRoom({ period, terms: { fixedMicros, limitMicros } }: Ro
  * where even dated and begun work stops.
  */
 export function getCeilingRoom(
-  { period, terms: { ceiling } }: Room,
+  { held, period, terms: { ceiling } }: Room,
   { last = false }: { last?: boolean } = {},
 ): bigint | null {
   return (
@@ -290,7 +304,7 @@ export function getCeilingRoom(
     (last ? ceiling.lastMicros : ceiling.micros) -
       sumOtherMonths(ceiling, period) -
       period.settledMicros -
-      period.reservedMicros
+      sumHeld(held)
   );
 }
 

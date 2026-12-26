@@ -158,4 +158,26 @@ export const WRONG_SINCE: { name: string; script: Script }[] = [
       timeZone: "Pacific/Honolulu",
     },
   },
+  {
+    name: "whoever will own it, joined with an entry that had a last day",
+    script: {
+      since: "2027-12-16",
+      steps: [
+        { by: "Ada", name: "Bo Qca", typed: "Ed Qea", what: "join by a link" },
+        {
+          by: "Ada",
+          isLate: false,
+          left: [],
+          list: "L1",
+          moved: [],
+          people: [{ email: true, first: 1, name: "Bo Qca" }],
+          what: "bring a list",
+        },
+        { by: "Ada", day: 5, what: "say their last day", who: "Bo Qca" },
+        { by: "Ada", role: "owns", what: "change a role", who: "Ed Qea" },
+        { name: "Bo Qca", what: "accept an invitation" },
+      ],
+      timeZone: "Pacific/Honolulu",
+    },
+  },
 ];

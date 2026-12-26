@@ -98,22 +98,30 @@ export async function payByCard({ model, world }: Turn): Promise<void> {
   }
 }
 
-export async function cancelCard({ model, world }: Turn): Promise<void> {
+/** True when it did, and then it read what Stripe says too. */
+export async function cancelCard({ model, world }: Turn): Promise<boolean> {
   const { data } = await safeAsync(world.cancelCard);
 
-  if (data?.status === "done") {
-    model.hear();
-    model.cancelCard();
+  if (data?.status !== "done") {
+    return false;
   }
+
+  model.hear();
+  model.cancelCard();
+  return true;
 }
 
-export async function keepCard({ model, world }: Turn): Promise<void> {
+/** As `cancelCard`. */
+export async function keepCard({ model, world }: Turn): Promise<boolean> {
   const { data } = await safeAsync(world.keepCard);
 
-  if (data?.status === "done") {
-    model.hear();
-    model.keepCard();
+  if (data?.status !== "done") {
+    return false;
   }
+
+  model.hear();
+  model.keepCard();
+  return true;
 }
 
 /** Refused while a contract runs or waits, which is our team's to end. */

@@ -16,11 +16,11 @@ export async function tidyBill(organizationId: string): Promise<void> {
   await db.transaction(async (tx) => {
     await lockBill(tx, organizationId);
     const now = new Date();
+    await releaseStaleHolds(tx, { now, organizationId });
     const period = await openPeriod(tx, { now, organizationId });
 
     if (period) {
-      const terms = await readBillTerms(tx, organizationId);
-      await noteBill(tx, { period: await releaseStaleHolds(tx, { now, period }), terms });
+      await noteBill(tx, { period, terms: await readBillTerms(tx, organizationId) });
     }
   });
 

@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { type TransactionClient, db } from "@zoonk/db";
+import { TEST_AI_PRICE } from "../../../_test-utils/company-learner";
 import { inTurn } from "../../../_utils/in-turn";
-import { settleHold } from "../../../brands/billing/charges";
+import { savePaidCall } from "../../../ai-calls/save-call";
+import { type AiCallRow } from "../../../ai-calls/write-ai-calls";
+import { giveBackUnused, settleHold } from "../../../brands/billing/charges";
 import { placeHolds } from "../../../brands/billing/holds";
 import { holdForCompany } from "../../money/hold-for-company";
 import { wasTriedEnough } from "../../money/tried-enough";
 import { holdCourse } from "../../writing/hold-writing";
-import { spendOn } from "../spend-on";
 
 /**
  * What a company's AI does. All but a call and a chat are there at the end or not at all: a lesson, a chapter's map, a
@@ -53,7 +55,11 @@ async function askForPlan(tx: TransactionClient, { about, organizationId }: Aske
     requestId: randomUUID(),
   });
 
-  return held.status === "noPlan" ? { holdId: null, status: "unpaid" } : toHeld(held);
+  const said = { limitFull: "full", noPlan: "unpaid" };
+
+  return held.status === "limitFull" || held.status === "noPlan"
+    ? { holdId: null, status: said[held.status] }
+    : toHeld(held);
 }
 
 async function askForMap(tx: TransactionClient, { organizationId }: Asked): Promise<Held> {
@@ -82,6 +88,24 @@ const ASK: Record<Kind, (tx: TransactionClient, asked: Asked) => Promise<Held>> 
   test: askAgain,
 };
 
+const CENTS_IN_DOLLAR = 100;
+/** So the cents we charge for it never round down to less. */
+const HAIR = 1e-6;
+
+/** A call that comes to so many cents at our price. */
+const toRow = (cents: number): AiCallRow => ({
+  contentScope: "private",
+  costUsd: (cents + HAIR) / CENTS_IN_DOLLAR / TEST_AI_PRICE,
+  failed: false,
+  latencyMs: 1,
+  model: "test/model",
+  promptVersion: "1",
+  provider: "test",
+  requestedModel: "test/model",
+  runId: randomUUID(),
+  task: "lesson-writer",
+});
+
 /** What the runs that do a company's AI do with its money. */
 export function makeWorks(organizationId: string) {
   const ids = new Map<string, string>();
@@ -95,6 +119,9 @@ export function makeWorks(organizationId: string) {
     /** Each says so once, or twice when the step that does died after it. */
     end: (holdId: string, { isMade, isTwice }: { isMade: boolean; isTwice: boolean }) =>
       inTurn(isTwice ? [1, 2] : [1], () => settleHold(holdId, { isMade })),
-    spendOn,
+    /** Another run was writing that lesson already, so this one never did anything. */
+    giveBack: giveBackUnused,
+    /** One of its calls, as our own books have it too. */
+    spendOn: (holdId: string, cents: number) => savePaidCall({ holdId, row: toRow(cents) }),
   };
 }

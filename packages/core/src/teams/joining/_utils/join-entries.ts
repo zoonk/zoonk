@@ -186,10 +186,11 @@ export async function joinEntries(
   });
 
   // A last day somebody set ahead stands. Whoever owns the company has none that nobody gave them as its owner.
-  await db
-    .update(tables.teamsPeople)
-    .set({ leavesOn: kept.leavesOn ?? (role === "owns" ? null : gone.leavesOn) })
-    .where(eq(tables.teamsPeople.id, kept.id));
+  const { leavesOn } = [kept, gone].find((entry) => entry.role === "owns") ?? {
+    leavesOn: kept.leavesOn ?? gone.leavesOn,
+  };
+
+  await db.update(tables.teamsPeople).set({ leavesOn }).where(eq(tables.teamsPeople.id, kept.id));
 
   await removeEmpty(db, gone.id);
   return opened;

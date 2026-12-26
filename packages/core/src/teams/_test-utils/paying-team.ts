@@ -1,6 +1,6 @@
-import { type BrandPeriod, db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { setAiPrice } from "../../_test-utils/company-learner";
+import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
 import { MICROS_PER_DOLLAR } from "../../brands/billing/_utils/bill-amounts";
 import { openPeriod } from "../../brands/billing/_utils/period";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
@@ -67,8 +67,4 @@ export async function payingTeam(plan: Plan = {}) {
   return { ...company, subscription: await startPaying(company, plan) };
 }
 
-export function readMonth(organizationId: string): Promise<BrandPeriod> {
-  return db.query.brandPeriods
-    .findFirst({ orderBy: { startsAt: "desc" }, where: { organizationId } })
-    .then(foundRow);
-}
+export const readMonth = (organizationId: string) => getBillPeriod(organizationId);

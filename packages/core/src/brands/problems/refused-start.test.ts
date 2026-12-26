@@ -3,7 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { after } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
-import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { getBillPeriod, payingCompany, setAiPrice } from "../../_test-utils/company-learner";
 import { MICROS_PER_DOLLAR, SUBSCRIPTION_MICROS } from "../billing/_utils/bill-amounts";
 import { academyCompany, academyCourseFixture } from "./_test-utils/academy-course";
 import { mockVisitor } from "./_test-utils/company-requests";
@@ -97,7 +97,7 @@ async function readTraces({ organizationId }: Place, users: readonly User[]) {
     missions,
     people,
     plans,
-    reserved: periods.map((period) => period.reservedMicros),
+    reserved: periods.length > 0 ? (await getBillPeriod(organizationId)).reservedMicros : 0n,
     usage,
   };
 }
@@ -169,9 +169,7 @@ describe("a start nobody can pay for", () => {
     const measured = await payingPlace();
     await start(measured, await learner(measured));
 
-    const { reservedMicros } = foundRow(
-      await db.query.brandPeriods.findFirst({ where: { organizationId: measured.organizationId } }),
-    );
+    const { reservedMicros } = await getBillPeriod(measured.organizationId);
 
     // A company's limit counts its plan.
     const place = await payingPlace(Number(SUBSCRIPTION_MICROS + reservedMicros));

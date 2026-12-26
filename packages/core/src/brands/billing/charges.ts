@@ -22,7 +22,7 @@ import {
 } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { noteBill } from "./_utils/note-bill";
-import { findNextPeriod } from "./_utils/period";
+import { findNextPeriod, getLimitInDollars } from "./_utils/period";
 import { changeHold, endHold, lockHold, spendHold } from "./holds";
 
 /** The hold's own bill, or the same plan's next one when it went on into another month while the work ran. */
@@ -58,42 +58,36 @@ function capToLimit({
   return left <= 0n ? 0 : Math.min(micros, Number(left));
 }
 
-/** The line of all that something took to make, once it's there. */
-const toMadeKey = ({ id }: BrandHold) => `made:${id}`;
+const isLesson = ({ workKey }: BrandHold) => workKey.startsWith(toWorkKey("lesson", ""));
 
 /**
- * We say "about" a price before a lesson is written, once, in the company's own currency. It never pays more than twice
- * that for all of it, however many drafts it took and whatever comes once it opened, such as its pictures. What comes
- * in another month than the lesson is ours, since a dollar is something else in each.
+ * We say "about" a price before a lesson is written, once, in the company's own currency, and it never costs more than
+ * twice that, however many drafts it took. Rounded down, so a part of a cent never adds one to a bill.
  */
-async function capToLesson(
-  tx: TransactionClient,
-  {
-    hold,
-    micros,
-    period,
-    terms: { currency, product },
-  }: { hold: BrandHold; micros: number; period: BrandPeriod; terms: BillTerms },
-): Promise<number> {
-  if (product !== "teams" || !hold.workKey.startsWith(toWorkKey("lesson", ""))) {
+function capToLesson({
+  hold,
+  micros,
+  terms: { currency, product },
+  usdRate,
+}: {
+  hold: BrandHold;
+  micros: number;
+  terms: BillTerms;
+  usdRate: BrandPeriod["usdRate"];
+}): number {
+  if (product !== "teams" || !isLesson(hold)) {
     return micros;
-  }
-
-  const made = await tx.query.brandCharges.findFirst({
-    columns: { periodId: true },
-    where: { kind: "ai", organizationId: hold.organizationId, sourceKey: toMadeKey(hold) },
-  });
-
-  if (made && made.periodId !== period.id) {
-    return 0;
   }
 
   const said = BILL_CURRENCIES.find((code) => code === currency);
   const cents = TEAM_PRICES[said ?? "usd"].lesson * MOST_TIMES_THE_PRICE;
-  // Rounded up, or a bill, which rounds down, would say a cent less than the most.
-  const most = Math.ceil((cents * MICROS_PER_CENT) / Number((said && period.usdRate) ?? 1));
 
-  return Math.max(0, Math.min(micros, most - (hold.settledMicros ?? 0)));
+  const most = getLimitInDollars({
+    limitMicros: BigInt(cents * MICROS_PER_CENT),
+    usdRate: said ? usdRate : null,
+  });
+
+  return Math.min(micros, Number(most));
 }
 
 const PRACTICES = ["call", "chat"] as const;
@@ -129,6 +123,12 @@ async function addLine(
   const { organizationId } = hold;
   const now = new Date();
   const terms = await readBillTerms(tx, organizationId);
+
+  // A lesson is charged once, when it's settled. What's made for it after that is ours.
+  if (terms.product === "teams" && isLesson(hold) && hold.settledAt) {
+    return;
+  }
+
   const period = await findChargePeriod(tx, { hold, now, terms });
 
   if (!period) {
@@ -139,7 +139,7 @@ async function addLine(
     return;
   }
 
-  const micros = await capToLesson(tx, { hold, micros: used, period, terms });
+  const micros = capToLesson({ hold, micros: used, terms, usdRate: period.usdRate });
   const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
   const count =
@@ -220,7 +220,7 @@ export async function payOnceMade(tx: TransactionClient, holdId: string): Promis
       kind: "ai",
       micros,
       occurredAt: new Date(),
-      sourceKey: toMadeKey(hold),
+      sourceKey: `made:${hold.id}`,
     });
   }
 }
@@ -254,6 +254,17 @@ export async function settleHoldInWrite(
 
 export async function settleHold(holdId: string, outcome?: { isMade?: boolean }): Promise<void> {
   await db.transaction((tx) => settleHoldInWrite(tx, holdId, outcome));
+}
+
+/** Ends one that no call was made on. Any other is its run's to settle, or ends within a day once that run is dead. */
+export async function giveBackUnused(holdId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    const hold = await lockHold(tx, holdId);
+
+    if (hold.settledMicros === null) {
+      await endHold(tx, { hold, now: new Date() });
+    }
+  });
 }
 
 /**

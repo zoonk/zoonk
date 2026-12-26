@@ -76,7 +76,7 @@ export async function resumeCard(
 
   if (!isHeard && unheardPause && !isRestart) {
     world.resumeUnheard(anchor);
-    unheardPause.to = plan.today;
+    unheardPause.to ??= plan.today;
     return;
   }
 

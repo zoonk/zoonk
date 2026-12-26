@@ -604,8 +604,7 @@ export const brandDocumentSources = pgTable(
 export type BrandDocumentSource = typeof brandDocumentSources.$inferSelect;
 
 /**
- * `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
- * cost. A company with a bill can't be deleted.
+ * What admitted work may still cost is in `brandHolds`. A company with a bill can't be deleted.
  */
 export const brandPeriods = pgTable(
   "brand_periods",
@@ -636,7 +635,7 @@ export const brandPeriods = pgTable(
      * checkout or in the contract. Null where people aren't what's paid for.
      */
     personCents: integer("person_cents"),
-    reservedMicros: bigint("reserved_micros", { mode: "bigint" }).default(0n).notNull(),
+    /** What finished work cost. What's still going on is counted from its holds. */
     settledMicros: bigint("settled_micros", { mode: "bigint" }).default(0n).notNull(),
     startsAt: timestamp("starts_at", { precision: 3 }).notNull(),
     /** The plan it's a month of. Work a plan admitted is never on another plan's bill. */
@@ -647,6 +646,9 @@ export const brandPeriods = pgTable(
       .notNull()
       .$onUpdate(appNow),
     usdRate: numeric("usd_rate", { precision: 18, scale: 8 }),
+    ...unused({
+      reservedMicros: bigint("reserved_micros", { mode: "bigint" }).default(0n).notNull(),
+    }),
   },
   (t) => [
     foreignKey({

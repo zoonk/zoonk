@@ -1,7 +1,9 @@
+import { countDaysLeft } from "../model-plans";
 import { type Random } from "../random-numbers";
 import { toKinds } from "./kinds";
 import { type Life } from "./life";
-import { MAKERS, type Made, type Step, listFailed, listGoing } from "./make-life";
+import { listFailed, listGoing } from "./life-money";
+import { MAKERS, type Made, type Step } from "./make-life";
 import { isTired } from "./make-moves";
 import { mayHappen } from "./may-happen";
 import { FIFTHS, ONE_IN_SEVEN, ONE_IN_THREE } from "./picks";
@@ -55,6 +57,8 @@ const SUBJECTS: readonly [Subject, ...Subject[]] = [
     "another call comes",
     "end a contract",
     "it's there or it fails",
+    "set a limit",
+    "use AI",
   ],
   // Its card.
   [
@@ -87,7 +91,7 @@ export const beginMade = ({ life, random }: { life: Life; random: Random }): Mad
   life,
   lists: 0,
   names: [],
-  pace: random.pick(["any", "hurry", "months"] as const),
+  pace: random.pick(["any", "dear", "hurry", "months", "turns"] as const),
   random,
   steps: 0,
   subject: random.pick(SUBJECTS),
@@ -118,6 +122,7 @@ const OFTEN: Partial<Record<Step["what"], number>> = {
   "resume the card in Stripe": 6,
   "say their last day": 4,
   "say two are one": 3,
+  "set a limit": 3,
   "something is being made": 8,
   "take out": 3,
   "the card fails from its next month": 3,
@@ -140,6 +145,7 @@ const NEXT: Partial<Record<Step["what"], readonly Step["what"][]>> = {
   "pause the card in Stripe": ["resume the card in Stripe"],
   "resume the card in Stripe": ["pause the card in Stripe"],
   "say their last day": ["take out"],
+  "set a limit": ["something is being made"],
   "something is being made": ["it's there or it fails"],
   "take out": ["bring back"],
   "the card fails from its next month": ["pay the month that failed"],
@@ -147,7 +153,7 @@ const NEXT: Partial<Record<Step["what"], readonly Step["what"][]>> = {
 
 /** What somebody in a hurry does about what our AI makes. */
 function hurry({ life, pace, random }: Made): Step["what"] | null {
-  if (pace !== "hurry" || random.between(ONE_IN_SEVEN) === 0) {
+  if ((pace !== "dear" && pace !== "hurry") || random.between(ONE_IN_SEVEN) === 0) {
     return null;
   }
 
@@ -166,10 +172,34 @@ function hurry({ life, pace, random }: Made): Step["what"] | null {
     : "something is being made";
 }
 
+/** With a limit set, one thing begins the evening before its month turns, and another once it did. */
+function passTurn({ life, pace, random }: Made): Step["what"] | null {
+  const payer = life.model.plan.findPayer();
+
+  if (pace !== "turns" || !payer || random.between(ONE_IN_SEVEN) === 0) {
+    return null;
+  }
+
+  if (life.limit === null) {
+    return "set a limit";
+  }
+
+  const isEve = countDaysLeft(payer, life.model.today) === 1;
+  const isGoing = listGoing(life).length > 0;
+
+  if (isEve === isGoing) {
+    return "wait";
+  }
+
+  return isEve
+    ? "something is being made"
+    : random.pick(["something is being made", "it's there or it fails"]);
+}
+
 /** The kind of step that comes next: time passes two times in five, and mostly it's something that can happen now. */
 function pickKind(made: Made): Step["what"] {
   const { life, random, subject, leadsTo } = made;
-  const hurried = hurry(made);
+  const hurried = hurry(made) ?? passTurn(made);
 
   if (hurried) {
     return hurried;

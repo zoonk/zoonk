@@ -11,6 +11,7 @@ import { nameCustomer } from "../../_test-utils/name-customer";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
 import { findBrandSubscription } from "../sites/subscription";
+import { listHeld } from "./_utils/held";
 import { listPeriodsToBill } from "./_utils/periods-to-bill";
 import { askBilling, pressBilling } from "./ask-billing";
 import { claimBillNotices } from "./bill-notices";
@@ -190,7 +191,7 @@ describe("a company's invoices", () => {
     expect(fake.rows.items).toHaveLength(2);
   });
 
-  it("moves running work to the next month, and never bills the closed one again", async () => {
+  it("puts running work on the next month, and never bills the closed one again", async () => {
     const { organizationId, subscriptionId } = await subscribedCompany();
     await use({ key: "running", micros: 389_999, organizationId });
     fake.renew(subscriptionId);
@@ -214,7 +215,7 @@ describe("a company's invoices", () => {
 
     const next = await getBillPeriod(organizationId);
 
-    expect(hold.periodId).toBe(next.id);
+    expect(next.id).not.toBe(hold.periodId);
     expect(next).toMatchObject({ closedAt: null, settledMicros: 10_000n });
     await expect(listPeriodsToBill(organizationId)).resolves.toStrictEqual([]);
   });
@@ -279,18 +280,11 @@ describe("a company's invoices", () => {
       }),
     );
 
-    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({
-      closedAt: null,
-      reservedMicros: 0n,
-      settledMicros: 0n,
-    });
+    const period = await getBillPeriod(organizationId);
+    const held = await listHeld(db, [organizationId]);
 
-    await expect(
-      db.$count(
-        tables.brandHolds,
-        matching.brandHolds({ organizationId, settledAt: { isNull: true } }),
-      ),
-    ).resolves.toBe(0);
+    expect(period).toMatchObject({ closedAt: null, settledMicros: 0n });
+    expect(held.map(({ subscriptionId: planId }) => planId)).not.toContain(period.subscriptionId);
   });
 
   it("finishes the last invoice after Stripe took it and its answer got lost", async () => {

@@ -1,7 +1,6 @@
 import "server-only";
 import {
   type BrandHold,
-  type BrandPeriod,
   type TransactionClient,
   db,
   eq,
@@ -14,9 +13,10 @@ import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
 import { lockAiCeiling } from "../../teams/money/_utils/ai-ceiling";
 import { HOLD_LIFE_MS, type HoldWork, PERSON_DAY_STARTS, toWorkKey } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
+import { listHeld } from "./_utils/held";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { getCeilingRoom, getLimitRoom, openPeriod } from "./_utils/period";
+import { type Room, getCeilingRoom, getLimitRoom, openPeriod } from "./_utils/period";
 
 export type HoldAsk = {
   id: string;
@@ -29,23 +29,11 @@ export type HoldAsk = {
 /** What a company of Teams pays for once it's there. A company with a public page pays for each call. */
 const MADE = new Set<HoldWork>(["goal", "lesson", "map", "outline", "system"]);
 
-/** What the bill keeps room for: what the work may still take, or all of it while its calls wait for it. */
-export function getHeldLeft(
-  hold: Pick<BrandHold, "heldMicros" | "onceMade" | "settledAt" | "settledMicros">,
-): number {
-  if (hold.settledAt) {
-    return 0;
-  }
-
-  const used = hold.settledMicros ?? 0;
-  return hold.onceMade ? Math.max(hold.heldMicros, used) : Math.max(0, hold.heldMicros - used);
-}
-
 /**
  * What never got made is on nobody's bill, so the next try of the same work starts from nothing. Zero says that its
  * calls cost us something, and null that it never made one.
  */
-export const toEnded = (now: Date) => ({
+const toEnded = (now: Date) => ({
   settledAt: now,
   settledMicros: sql`CASE WHEN ${tables.brandHolds.onceMade} THEN ${tables.brandHolds.settledMicros} * 0 ELSE ${tables.brandHolds.settledMicros} END`,
 });
@@ -53,55 +41,34 @@ export const toEnded = (now: Date) => ({
 /** Gives back what work that ended without saying so still holds. */
 export async function releaseStaleHolds(
   tx: TransactionClient,
-  { now, period }: { now: Date; period: BrandPeriod },
-): Promise<BrandPeriod> {
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<void> {
   const before = (work: HoldWork) => new Date(now.getTime() - HOLD_LIFE_MS[work]);
-
-  const stale = await tx.query.brandHolds.findMany({
-    where: {
-      OR: [
-        { createdAt: { lt: before("call") }, workKey: { like: `${toWorkKey("call", "")}%` } },
-        { createdAt: { lt: before("finish") } },
-        {
-          NOT: { workKey: { like: `${toWorkKey("finish", "")}%` } },
-          createdAt: { lt: before("lesson") },
-        },
-      ],
-      periodId: period.id,
-      settledAt: { isNull: true },
-    },
-  });
-
-  if (stale.length === 0) {
-    return period;
-  }
 
   await tx
     .update(tables.brandHolds)
     .set(toEnded(now))
-    .where(matching.brandHolds({ id: { in: stale.map(({ id }) => id) } }));
-
-  return tx
-    .update(tables.brandPeriods)
-    .set({
-      reservedMicros: sql`${tables.brandPeriods.reservedMicros} - ${stale.reduce((sum, hold) => sum + getHeldLeft(hold), 0)}`,
-    })
-    .where(eq(tables.brandPeriods.id, period.id))
-    .returning()
-    .then(foundRow);
+    .where(
+      matching.brandHolds({
+        OR: [
+          { createdAt: { lt: before("call") }, workKey: { like: `${toWorkKey("call", "")}%` } },
+          { createdAt: { lt: before("finish") } },
+          {
+            NOT: { workKey: { like: `${toWorkKey("finish", "")}%` } },
+            createdAt: { lt: before("lesson") },
+          },
+        ],
+        organizationId,
+        settledAt: { isNull: true },
+      }),
+    );
 }
 
+type Asked = Room & { micros: number };
+
 /** Which of the two has no room for it. Their own limit first, since that one they can raise. */
-function findStop({
-  micros,
-  period,
-  terms,
-}: {
-  micros: number;
-  period: BrandPeriod;
-  terms: BillTerms;
-}): "full" | "paused" | null {
-  const [limit, ceiling] = [getLimitRoom({ period, terms }), getCeilingRoom({ period, terms })];
+function findStop({ micros, ...room }: Asked): "full" | "paused" | null {
+  const [limit, ceiling] = [getLimitRoom(room), getCeilingRoom(room)];
 
   if (limit !== null && limit < BigInt(micros)) {
     return "full";
@@ -111,9 +78,9 @@ function findStop({
 }
 
 /** What a date asks for and what somebody began go on past both, until twice our own ceiling. */
-function findLastStop({ micros, period, terms }: Parameters<typeof findStop>[0]): "paused" | null {
-  const room = getCeilingRoom({ period, terms }, { last: true });
-  return room !== null && room < BigInt(micros) ? "paused" : null;
+function findLastStop({ micros, ...room }: Asked): "paused" | null {
+  const left = getCeilingRoom(room, { last: true });
+  return left !== null && left < BigInt(micros) ? "paused" : null;
 }
 
 type HoldInput = {
@@ -224,25 +191,22 @@ export async function placeHolds(
     return { status: "personFull" };
   }
 
-  const opened = await openPeriod(tx, { now, organizationId });
-  const terms = await readTermsToHold(tx, organizationId);
+  const period = await openPeriod(tx, { now, organizationId });
 
-  if (!opened) {
+  if (!period) {
     return { status: "unpaid" };
   }
 
+  // First, so what died gives its part back and what it cost is ours in the same sums.
+  await releaseStaleHolds(tx, { now, organizationId });
+  const terms = await readTermsToHold(tx, organizationId);
+  const held = await listHeld(tx, [organizationId]);
   const micros = fresh.reduce((sum, ask) => sum + ask.micros, 0);
-
-  const needed = Math.max(micros, roomMicros);
-
-  const period = findStop({ micros: needed, period: opened, terms })
-    ? await releaseStaleHolds(tx, { now, period: opened })
-    : opened;
-
-  const stop = findStop({ micros: needed, period, terms });
+  const asked = { held, micros: Math.max(micros, roomMicros), period, terms };
+  const stop = findStop(asked);
 
   const goesOn = started || mustStart;
-  const refused = (goesOn ? null : stop) ?? findLastStop({ micros: needed, period, terms });
+  const refused = (goesOn ? null : stop) ?? findLastStop(asked);
 
   if (refused) {
     await noteBill(tx, { period, terms });
@@ -269,17 +233,7 @@ export async function placeHolds(
     )
     .returning();
 
-  const reserved = foundRow(
-    await tx
-      .update(tables.brandPeriods)
-      .set({
-        reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${setsAside ? micros : 0}`,
-      })
-      .where(eq(tables.brandPeriods.id, period.id))
-      .returning(),
-  );
-
-  await noteBill(tx, { period: reserved, terms });
+  await noteBill(tx, { period, terms });
 
   const all = new Map([...idByKey, ...created.map((hold) => [hold.workKey, hold.id] as const)]);
   return { ids: keys.flatMap((key) => all.get(key) ?? []), status: "held" };
@@ -312,34 +266,20 @@ export async function lockHold(tx: TransactionClient, holdId: string): Promise<B
   return foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
 }
 
-/** Under the bill's lock, with the room its bill keeps for it. */
-export async function changeHold(
+/** Under the bill's lock. */
+export const changeHold = (
   tx: TransactionClient,
   {
     hold,
     values,
   }: { hold: BrandHold; values: Partial<Pick<BrandHold, "onceMade" | "settledMicros">> },
-): Promise<BrandHold> {
-  const changed = foundRow(
-    await tx
-      .update(tables.brandHolds)
-      .set(values)
-      .where(eq(tables.brandHolds.id, hold.id))
-      .returning(),
-  );
-
-  foundRow(
-    await tx
-      .update(tables.brandPeriods)
-      .set({
-        reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${getHeldLeft(changed) - getHeldLeft(hold)}`,
-      })
-      .where(eq(tables.brandPeriods.id, hold.periodId))
-      .returning({ id: tables.brandPeriods.id }),
-  );
-
-  return changed;
-}
+): Promise<BrandHold> =>
+  tx
+    .update(tables.brandHolds)
+    .set(values)
+    .where(eq(tables.brandHolds.id, hold.id))
+    .returning()
+    .then(foundRow);
 
 export const spendHold = (
   tx: TransactionClient,
@@ -352,21 +292,8 @@ export async function endHold(
   tx: TransactionClient,
   { hold, now }: { hold: BrandHold; now: Date },
 ): Promise<void> {
-  const count =
-    (
-      await tx
-        .update(tables.brandHolds)
-        .set(toEnded(now))
-        .where(matching.brandHolds({ id: hold.id, settledAt: { isNull: true } }))
-    ).rowCount ?? 0;
-
-  if (count > 0) {
-    foundRow(
-      await tx
-        .update(tables.brandPeriods)
-        .set({ reservedMicros: sql`${tables.brandPeriods.reservedMicros} - ${getHeldLeft(hold)}` })
-        .where(eq(tables.brandPeriods.id, hold.periodId))
-        .returning({ id: tables.brandPeriods.id }),
-    );
-  }
+  await tx
+    .update(tables.brandHolds)
+    .set(toEnded(now))
+    .where(matching.brandHolds({ id: hold.id, settledAt: { isNull: true } }));
 }

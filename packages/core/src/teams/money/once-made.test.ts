@@ -1,16 +1,28 @@
 import { randomUUID } from "node:crypto";
-import { type UsageKind, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import {
+  type BrandPeriod,
+  type Subscription,
+  type UsageKind,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY, MS_PER_HOUR, toUTCMidnight } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, toUTCMidnight } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { listCharges, payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { readBillLines } from "../../brands/billing/_utils/bill-lines";
 import { closePeriod } from "../../brands/billing/_utils/close-period";
+import { openPeriod } from "../../brands/billing/_utils/period";
 import { settleHold } from "../../brands/billing/charges";
 import { placeHolds } from "../../brands/billing/holds";
 import { tidyBill } from "../../brands/billing/tidy-bill";
 import { endOutlineHold, openGoalHold } from "../../brands/billing/waiting-hold";
 import { claimUsageFor } from "../../entitlements/claim-usage";
 import { getLessonGenerationState } from "../../library/generation/lesson-generation-state";
+import { chargeAi } from "../_test-utils/charge-ai";
 import { coveredLearner } from "../_test-utils/covered-learner";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { spendOn } from "../_test-utils/spend-on";
@@ -44,11 +56,14 @@ const readMoney = async (organizationId: string) => {
 const readLines = async (organizationId: string) =>
   (await listCharges(organizationId)).map(({ amountMicros, work }) => [work, amountMicros]);
 
-/** The card's month turns, and our job closes the one before. */
-async function beginNextMonth({
+/** The card's month turns, and nothing of ours closed the one before yet. */
+async function turnMonth({
   organizationId,
   subscription,
-}: Pick<Awaited<ReturnType<typeof payingTeam>>, "organizationId" | "subscription">) {
+}: {
+  organizationId: string;
+  subscription: Pick<Subscription, "id">;
+}): Promise<BrandPeriod> {
   const first = await readMonth(organizationId);
 
   await db
@@ -60,8 +75,16 @@ async function beginNextMonth({
     .where(eq(tables.subscriptions.id, subscription.id));
 
   vi.useFakeTimers({ now: new Date(first.endsAt.getTime() + 1000), toFake: ["Date"] });
+  return first;
+}
+
+/** And our job closes it. */
+async function beginNextMonth(company: Parameters<typeof turnMonth>[0]) {
+  const first = await turnMonth(company);
   await db.transaction((tx) => closePeriod(tx, first));
-  return { first, second: await readMonth(organizationId) };
+  // Whatever comes next opens the new one.
+  await db.transaction((tx) => openPeriod(tx, { ...company, now: new Date() }));
+  return { first, second: await readMonth(company.organizationId) };
 }
 
 /** A course of its own nobody has written, and the press that asks for all of it. */
@@ -141,19 +164,16 @@ describe("a company pays for what it got, once", () => {
 
     await expect(readLines(organizationId)).resolves.toStrictEqual([["newLesson", 550_000n]]);
 
-    // Its pictures can come after it opens.
+    // What's made for it once it's settled is ours.
     await spendOn(written, 10_000);
     // A call of the one that failed, answered late.
     await spendOn(failed, 70_000);
 
-    await expect(readLines(organizationId)).resolves.toStrictEqual([
-      ["newLesson", 550_000n],
-      ["newLesson", 10_000n],
-    ]);
+    await expect(readLines(organizationId)).resolves.toStrictEqual([["newLesson", 550_000n]]);
 
     await expect(readMoney(organizationId)).resolves.toStrictEqual({
       reservedMicros: 0n,
-      settledMicros: 560_000n,
+      settledMicros: 550_000n,
     });
   });
 
@@ -178,36 +198,9 @@ describe("a company pays for what it got, once", () => {
   });
 
   it.each([
-    { late: 0, lines: [1_200_000n] },
-    { late: 70_000, lines: [1_190_000n, 10_000n] },
-  ])(
-    "no more than that with a picture that comes once it opened, $late of it",
-    async ({ late, lines }) => {
-      const { organizationId } = await payingTeam();
-      const lesson = await holdLesson(organizationId);
-      await spendOn(lesson, 1_260_000 - late);
-      await settleHold(lesson, { isMade: true });
-
-      if (late > 0) {
-        await spendOn(lesson, late);
-        await spendOn(lesson, late);
-      }
-
-      const charges = await listCharges(organizationId);
-
-      expect(charges.map(({ amountMicros }) => amountMicros).filter(Boolean)).toStrictEqual(lines);
-
-      await expect(readMoney(organizationId)).resolves.toStrictEqual({
-        reservedMicros: 0n,
-        settledMicros: 1_200_000n,
-      });
-    },
-  );
-
-  it.each([
-    { currency: "eur", most: 1_090_910n, usdRate: "1.1" },
+    { currency: "eur", most: 1_090_909n, usdRate: "1.1" },
     { currency: "eur", most: 1_200_000n, usdRate: "1" },
-    { currency: "brl", most: 1_138_462n, usdRate: "6.5" },
+    { currency: "brl", most: 1_138_461n, usdRate: "6.5" },
     { currency: "brl", most: 1_480_000n, usdRate: "5" },
   ])(
     "no more than twice the price it reads in $currency, at $usdRate a dollar",
@@ -232,17 +225,52 @@ describe("a company pays for what it got, once", () => {
     },
   );
 
-  it("on one month's bill alone, so a picture that comes in the next is ours", async () => {
-    const { organizationId, subscription } = await payingTeam();
+  // The most a lesson costs is €1.20, or a hair under in dollars, so nothing beside it may add a cent.
+  it.each([
+    { beside: 0, cents: 119 },
+    { beside: 9089, cents: 120 },
+    { beside: 9090, cents: 120 },
+    { beside: 9092, cents: 121 },
+  ])("a cent less rather than one more, with $beside beside it", async ({ beside, cents }) => {
+    const { organizationId } = await payingTeam();
+
+    await db
+      .update(tables.brandPeriods)
+      .set({ usdRate: "1.1" })
+      .where(eq(tables.brandPeriods.organizationId, organizationId));
+
+    await db
+      .update(tables.teamsCompanies)
+      .set({ currency: "eur" })
+      .where(eq(tables.teamsCompanies.organizationId, organizationId));
+
     const lesson = await holdLesson(organizationId);
-    await spendOn(lesson, 400_000);
+    await spendOn(lesson, 1_260_000);
     await settleHold(lesson, { isMade: true });
-    await beginNextMonth({ organizationId, subscription });
-    await spendOn(lesson, 10_000);
 
-    const charges = await listCharges(organizationId);
+    if (beside > 0) {
+      await chargeAi(organizationId, beside);
+    }
 
-    expect(charges.map(({ amountMicros }) => amountMicros)).toStrictEqual([400_000n, 0n]);
+    const [ai] = await readBillLines(db, await readMonth(organizationId));
+
+    expect(ai?.cents).toBe(cents);
+  });
+
+  it("nothing new past its limit as a month turns, before anything closed the one before", async () => {
+    const { organizationId, subscription } = await payingTeam({ limit: 1 });
+    const { endsAt } = await readMonth(organizationId);
+    vi.useFakeTimers({ now: new Date(endsAt.getTime() - MS_PER_MINUTE), toFake: ["Date"] });
+    const first = await holdLesson(organizationId);
+    await spendOn(first, 800_000);
+    await turnMonth({ organizationId, subscription });
+
+    await expect(holdLesson(organizationId)).rejects.toThrow("Refused: full");
+
+    await settleHold(first, { isMade: true });
+
+    await expect(holdLesson(organizationId)).rejects.toThrow("Refused: full");
+    await expect(readMoney(organizationId)).resolves.toMatchObject({ settledMicros: 800_000n });
   });
 
   it("counts what a run used past what was set aside for it, until it's paid or given back", async () => {
@@ -296,15 +324,12 @@ describe("a company pays for what it got, once", () => {
     await settleHold(written, { isMade: true });
 
     const months = await db.query.brandPeriods.findMany({
-      columns: { reservedMicros: true, settledMicros: true },
+      columns: { settledMicros: true },
       orderBy: { startsAt: "asc" },
       where: { organizationId },
     });
 
-    expect(months).toStrictEqual([
-      { reservedMicros: 0n, settledMicros: 0n },
-      { reservedMicros: 0n, settledMicros: 400_000n },
-    ]);
+    expect(months).toStrictEqual([{ settledMicros: 0n }, { settledMicros: 400_000n }]);
   });
 
   it.each(["goal", "mindMap", "outline"] as const satisfies UsageKind[])(

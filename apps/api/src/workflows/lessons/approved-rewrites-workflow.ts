@@ -4,7 +4,7 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { holdApprovedRewriteStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { giveBackUnusedStep, holdApprovedRewriteStep } from "../brands/steps/hold-steps";
 import { moveCourse } from "../products/move-course";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
@@ -61,7 +61,7 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
     }
   } finally {
     if (holdId) {
-      await settleHoldStep(holdId);
+      await giveBackUnusedStep(holdId);
     }
   }
 }

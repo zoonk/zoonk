@@ -45,7 +45,7 @@ export type TeamMonth = {
   /** The card was refused on an invoice of it, and nobody paid that one since. */
   isUnpaid: boolean;
   /** What's on it, for whoever asks how much of a limit is left. Nothing was used in one nobody opened yet. */
-  used: Pick<BrandPeriod, "reservedMicros" | "settledMicros" | "usdRate">;
+  used: Pick<BrandPeriod, "settledMicros" | "usdRate">;
   lastDay: Date;
   organizationId: string;
   people: { cents: number; count: number };

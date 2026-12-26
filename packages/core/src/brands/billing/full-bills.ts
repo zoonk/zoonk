@@ -3,9 +3,10 @@ import { db, desc, matching, tables } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
 import { readAiPrice } from "./_utils/ai-price";
 import { listBillTerms } from "./_utils/bill-terms";
+import { listHeld } from "./_utils/held";
 import { getRoom } from "./_utils/period";
 
-const UNUSED = { reservedMicros: 0n, settledMicros: 0n, usdRate: null };
+const UNUSED = { settledMicros: 0n, usdRate: null };
 
 /**
  * Which of these companies pay and have no room for a new lesson, so nothing they start or cause
@@ -16,9 +17,10 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
     return new Set();
   }
 
-  const [terms, subscribed, periods] = await Promise.all([
+  const [terms, subscribed, held, periods] = await Promise.all([
     listBillTerms(db, organizationIds),
     findSubscribedBrands(organizationIds),
+    listHeld(db, organizationIds),
     db
       .selectDistinctOn([tables.brandPeriods.organizationId])
       .from(tables.brandPeriods)
@@ -38,7 +40,12 @@ export async function findFullCompanies(organizationIds: readonly string[]): Pro
   const running = new Map(periods.map((period) => [period.organizationId, period]));
 
   const full = [...terms].filter(([organizationId, own]) => {
-    const room = getRoom({ period: running.get(organizationId) ?? UNUSED, terms: own });
+    const room = getRoom({
+      held: held.filter((one) => one.organizationId === organizationId),
+      period: running.get(organizationId) ?? UNUSED,
+      terms: own,
+    });
+
     return subscribed.has(organizationId) && room !== null && room < own.startMicros;
   });
 

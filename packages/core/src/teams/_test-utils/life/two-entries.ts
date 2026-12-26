@@ -1,7 +1,7 @@
 import { listDays } from "../model-calendar";
 import { type ModelStay } from "../model-plans";
 import { type Entered, type LifeModel } from "./life-model";
-import { type Listed, type Place, holds } from "./life-people";
+import { type Place, holds } from "./life-people";
 
 /**
  * Somebody with an entry of their own uses the invitation the company sent them, or comes by a link once it named their
@@ -22,8 +22,10 @@ export function joinEntries(
   // Whoever owns the company leaves by a day somebody said of them as its owner, and by no other.
   const ownersLast = mine.role === "owns" ? mine.last : null;
 
+  // A list that's still on its way says no more of the entry that's gone.
   for (const list of model.lists) {
-    sayOfOne(list, { invited, kept, mine });
+    list.known = list.known.filter(({ who }) => who !== gone.id);
+    list.left = list.left.filter((who) => who !== gone.id);
   }
 
   Object.assign(kept, {
@@ -61,26 +63,6 @@ export function joinEntries(
 /** The one they gave themselves, unless it's only a part of one. */
 function nameOf({ invited, mine }: { invited: Place; mine: Place }): string {
   return mine.name.includes(" ") ? mine.name : invited.name;
-}
-
-/**
- * They go by one name from now on. A list that's still on its way says no more of the entry that's gone.
- */
-function sayOfOne(
-  list: Listed,
-  { invited, kept, mine }: { invited: Place; kept: Place; mine: Place },
-): void {
-  const isGone = (name: string) => kept === mine && name === invited.name;
-  const names = new Set([invited.name, mine.name]);
-  const nameNow = (name: string) => (names.has(name) ? nameOf({ invited, mine }) : name);
-
-  list.known = list.known.filter(({ name }) => !isGone(name));
-  list.left = list.left.filter((name) => !isGone(name)).map((name) => nameNow(name));
-  list.added = list.added.map((name) => nameNow(name));
-
-  for (const one of [...list.known, ...list.changed, ...list.ended]) {
-    one.name = nameNow(one.name);
-  }
 }
 
 /** The days of some stays without those of others, which only count since a day. */

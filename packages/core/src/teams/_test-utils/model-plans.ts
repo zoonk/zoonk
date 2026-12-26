@@ -1,4 +1,13 @@
-import { type Bought, after, before, dayAt, findMonth, getMonth, turnOf } from "./model-calendar";
+import {
+  type Bought,
+  after,
+  before,
+  dayAt,
+  findMonth,
+  getMonth,
+  listDays,
+  turnOf,
+} from "./model-calendar";
 import { type PayEvery } from "./sent-contract";
 
 /** What a person costs each month by card, when a test doesn't say. */
@@ -13,6 +22,9 @@ export type ModelStay = {
   undone?: { known: string[]; month: { from: string; plan: string } | null };
 };
 
+/** Cents of a dollar that AI cost each month. */
+type Dollars = Map<number, number>;
+
 /** What a dollar was in the company's currency the day each month opened. */
 type Rates = Map<number, number>;
 
@@ -20,6 +32,7 @@ type Rates = Map<number, number>;
 type Closed = { closedAt?: number };
 
 export type ModelContract = Closed & {
+  aiDollars?: Dollars;
   /** What a price has inside it each month, and null when AI is on the bill. */
   aiInside: number | null;
   /** Cents of AI by month, in the company's currency, with what's under a cent. */
@@ -41,6 +54,7 @@ export type ModelContract = Closed & {
 };
 
 export type ModelCard = Closed & {
+  aiDollars?: Dollars;
   aiUsed: Map<number, number>;
   /** The moment, when a test's clocks can change: without it, each month begins on the same day of one. */
   bought?: Bought;
@@ -57,8 +71,6 @@ export type ModelCard = Closed & {
   isCanceled: boolean;
   /** The last day whose hour came when the company closed, so no month begins after it. Null while it's open. */
   closedBy: string | null;
-  /** Its last bill left, which opened the month of whatever plan came after it. */
-  isBilled?: boolean;
   /** The company closed while it was on, so it gives nothing since. */
   isClosed: boolean;
   /** In Stripe, and we heard, so nobody can change it anymore. */
@@ -165,19 +177,6 @@ export function getClosedOn(card: ModelCard | null): string | null {
 export const isCardOver = ({ end, isClosed }: ModelCard, today: string): boolean =>
   isClosed || (end !== null && end <= today);
 
-/** The last bill of each card that's over leaves, once. It answers whether one did. */
-export function billOver(cards: readonly ModelCard[], today: string): boolean {
-  const leaving = cards.filter(
-    (card) => card.knownFrom && !card.isBilled && isCardOver(card, today),
-  );
-
-  for (const card of leaving) {
-    card.isBilled = true;
-  }
-
-  return leaving.length > 0;
-}
-
 /** The last day a month of it could turn on, by the hour: not once it's over, closed or paused. */
 export const getLastTurned = (
   { closedBy, end, from, pausedThrough }: ModelCard,
@@ -208,6 +207,21 @@ export function pauseCard(
     // Nobody resumed it, so its last day is the one before.
     Object.assign(card, to ? { paused: [...card.paused, [from, before(to)]] } : { end: from });
   }
+}
+
+/** How many days its month has left, today too. */
+export function countDaysLeft(plan: ModelCard | ModelContract, today: string): number {
+  const { to } = findMonth(plan.from, today, "bought" in plan ? plan.bought : undefined);
+  return listDays(today, to).length;
+}
+
+/** Whether nobody told us, for so many days, of the month it's in. */
+export function isUnheardFor(
+  card: ModelCard,
+  { days, today }: { days: number; today: string },
+): boolean {
+  const { from } = findMonth(card.from, today, card.bought);
+  return !isCardOver(card, today) && from > (card.knownFrom ?? "") && after(from, days) <= today;
 }
 
 /** Which cards a month that turned tells us of. Only one we don't know yet has us read them all. */

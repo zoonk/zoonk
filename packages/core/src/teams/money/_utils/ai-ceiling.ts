@@ -1,6 +1,8 @@
 import "server-only";
 import { type Filter, type TransactionClient, sql, sum, tables } from "@zoonk/db";
+import { readAiPrice } from "../../../brands/billing/_utils/ai-price";
 import { MICROS_PER_DOLLAR } from "../../../brands/billing/_utils/bill-amounts";
+import { listHeld, sumHeld } from "../../../brands/billing/_utils/held";
 import { matching } from "../../access/matching";
 import { everyCompanyDb, systemDb } from "../../access/system-db";
 import { findOpeners, listUnpaidOpened } from "./opened-by";
@@ -27,21 +29,21 @@ const LAST_TIMES = 2;
 
 export type AiCeiling = {
   /**
-   * The same as `micros`, of what even dated and begun work stops at. What failed is on no bill and we still pay
-   * for it, so it counts here.
+   * The same as `micros`, of what even dated and begun work stops at. What an AI answered or charged us for that no
+   * bill has is ours to pay, whatever became of its work, so it counts here.
    */
   lastMicros: bigint;
   /**
-   * In dollars, as AI is counted: what's left of a shared one for this company, its own use included. Nobody who
-   * runs it learns what whoever opened it does in others.
+   * In dollars, as AI is counted: what's left of a shared one for this company, its own use and what's going on in it
+   * included. Nobody who runs it learns what whoever opened it does in others.
    */
   micros: bigint;
   openedById: string | null;
-  /** What each of its own months used, by its id: on a card's last day the next one can have one open too. */
+  /** What's on the bill of each of its own months, by its id: on a card's last day the next one can have one open too. */
   used: ReadonlyMap<string, bigint>;
 };
 
-/** What's used in every other month than the one somebody asks about, which they have as it is now. */
+/** What's on the bill of every other month than the one somebody asks about, which they have as it is now. */
 export function sumOtherMonths({ used }: AiCeiling, { id }: { id?: string }): bigint {
   return [...used].reduce((all, [month, micros]) => (month === id ? all : all + micros), 0n);
 }
@@ -88,34 +90,43 @@ async function readCameIn(
   };
 }
 
-type Used = { reservedMicros: bigint; settledMicros: bigint };
+const sumBilled = (months: readonly { settledMicros: bigint }[]): bigint =>
+  months.reduce((all, { settledMicros }) => all + settledMicros, 0n);
 
-function sumUsed(months: readonly Used[]): bigint {
-  return months.reduce(
-    (all, { reservedMicros, settledMicros }) => all + reservedMicros + settledMicros,
-    0n,
-  );
-}
+type Cost = { answered: number; failed: number };
 
-async function readFailedMicros(
+/** In dollars, what their calls cost us, by whether an AI answered. */
+async function readCosts(
   db: TransactionClient,
   organizationIds: string[],
-): Promise<Map<string | null, bigint>> {
+): Promise<Map<string | null, Cost>> {
   const sums = await db
     .select({
       dollars: sum(tables.aiCalls.costUsd).mapWith(Number),
+      failed: tables.aiCalls.failed,
       organizationId: tables.aiCalls.payerOrganizationId,
     })
     .from(tables.aiCalls)
-    .where(matching.aiCalls({ failed: true, payerOrganizationId: { in: organizationIds } }))
-    .groupBy(tables.aiCalls.payerOrganizationId);
+    .where(matching.aiCalls({ payerOrganizationId: { in: organizationIds } }))
+    .groupBy(tables.aiCalls.payerOrganizationId, tables.aiCalls.failed);
+
+  const byCompany = Map.groupBy(sums, ({ organizationId }) => organizationId);
+
+  const add = (own: typeof sums, isFailed: boolean) =>
+    own.reduce(
+      (all, { dollars, failed }) => all + ((failed ?? false) === isFailed ? (dollars ?? 0) : 0),
+      0,
+    );
 
   return new Map(
-    sums.map(({ dollars, organizationId }) => [
-      organizationId,
-      BigInt(Math.ceil((dollars ?? 0) * MICROS_PER_DOLLAR)),
-    ]),
+    [...byCompany].map(([id, own]) => [id, { answered: add(own, false), failed: add(own, true) }]),
   );
+}
+
+/** What of it no line of a bill has, nor will have. `covered` is at our price, and a cost is what we paid. */
+function toOurs({ answered, covered, failed }: Cost & { covered: bigint }): bigint {
+  const uncovered = answered * MICROS_PER_DOLLAR - Number(covered) / (readAiPrice() ?? 1);
+  return BigInt(Math.ceil(failed * MICROS_PER_DOLLAR + Math.max(0, uncovered)));
 }
 
 /**
@@ -147,16 +158,29 @@ export async function readAiCeilings(
     ...new Set([...others].flatMap(([id, more]) => (more.length > 0 ? [id, ...more] : []))),
   ];
 
-  const [countCameIn, failed, months] = await Promise.all([
+  const [countCameIn, costs, held, months] = await Promise.all([
     readCameIn(db, { sharing, single }),
-    readFailedMicros(db, [...single, ...sharing]),
+    readCosts(db, [...single, ...sharing]),
+    listHeld(db, [...single, ...sharing]),
     db.query.brandPeriods.findMany({
-      columns: { id: true, organizationId: true, reservedMicros: true, settledMicros: true },
+      columns: { id: true, organizationId: true, settledMicros: true },
       where: { organizationId: { in: [...single, ...sharing] } },
     }),
   ]);
 
   const monthsOf = Map.groupBy(months, ({ organizationId }) => organizationId);
+  const heldOf = Map.groupBy(held, ({ organizationId }) => organizationId);
+  const billedOf = (id: string) => sumBilled(monthsOf.get(id) ?? []);
+
+  /** Each call once: on a bill, waiting for its work to be there, or here. */
+  const countOurs = (id: string): bigint =>
+    toOurs({
+      ...(costs.get(id) ?? { answered: 0, failed: 0 }),
+      covered: (heldOf.get(id) ?? []).reduce(
+        (all, { waitingMicros }) => all + waitingMicros,
+        billedOf(id),
+      ),
+    });
 
   return new Map(
     ids.map((id) => {
@@ -167,15 +191,18 @@ export async function readAiCeilings(
         CEILING_DOLLARS + CEILING_DOLLARS_EACH * countCameIn([id, ...shares]),
       );
 
-      const usedByOthers = sumUsed(shares.flatMap((other) => monthsOf.get(other) ?? []));
+      const usedByOthers = shares.reduce(
+        (all, other) => all + billedOf(other) + sumHeld(heldOf.get(other) ?? []),
+        0n,
+      );
 
-      const failedMicros = [id, ...shares].reduce((all, one) => all + (failed.get(one) ?? 0n), 0n);
+      const ours = [id, ...shares].reduce((all, one) => all + countOurs(one), 0n);
 
       const ceiling: AiCeiling = {
-        lastMicros: BigInt(LAST_TIMES * dollars * MICROS_PER_DOLLAR) - usedByOthers - failedMicros,
+        lastMicros: BigInt(LAST_TIMES * dollars * MICROS_PER_DOLLAR) - usedByOthers - ours,
         micros: BigInt(dollars * MICROS_PER_DOLLAR) - usedByOthers,
         openedById: openers.get(id) ?? null,
-        used: new Map((monthsOf.get(id) ?? []).map((month) => [month.id, sumUsed([month])])),
+        used: new Map((monthsOf.get(id) ?? []).map((month) => [month.id, month.settledMicros])),
       };
 
       return [id, ceiling] as const;

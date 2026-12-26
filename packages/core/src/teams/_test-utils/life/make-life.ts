@@ -1,10 +1,10 @@
 import { PAY_EVERY_MONTHS } from "../../../contracts/contract-terms";
-import { before } from "../model-calendar";
 import { type Random } from "../random-numbers";
 import { CONTRACT_CENTS } from "../sent-contract";
 import { type BillStep } from "./bill-moves";
 import { type Life } from "./life";
-import { CAN_TIRE, type MakeStep } from "./make-moves";
+import { listFailed, listGoing } from "./life-money";
+import { type MakeStep } from "./make-moves";
 import { type PeopleStep } from "./people-steps";
 import {
   ABOUT,
@@ -16,20 +16,17 @@ import {
   DAYS_LONG,
   DAYS_TO_END,
   DAYS_TO_START,
-  DAYS_TO_WAIT,
+  DEAR_COSTS,
   FIRST_DAYS,
   FIXED_CENTS,
-  JOBS,
   KINDS_OF_WORK,
-  LONG_WAITS,
-  MINUTES,
+  LIMITS,
   MOST_AT_ONCE,
   OF_PAYMENTS,
-  SHORT_WAITS,
-  SLOW_WAITS,
 } from "./picks";
 import { type PlanStep } from "./plan-moves";
 import { type TimeStep } from "./time-moves";
+import { pickWait } from "./waits";
 import {
   canAccept,
   newName,
@@ -56,39 +53,15 @@ export type Made = {
   leadsTo: readonly Step["what"][];
   /**
    * `hurry`: what our AI makes is there or fails at once, and what failed is asked for again. `months`: they go by
-   * between one thing and the next. What goes wrong often takes one or the other.
+   * between one thing and the next. `dear`: the same as in a hurry, and most calls cost a lot. `turns`: what's being made goes on as its month turns, near a limit. What goes
+   * wrong often takes one of them.
    */
-  pace: "any" | "hurry" | "months";
+  pace: "any" | "dear" | "hurry" | "months" | "turns";
   random: Random;
   steps: number;
   /** What most of this life is about, since what goes wrong often takes many steps of one kind. */
   subject: readonly Step["what"][];
 };
-
-const isFailing = ({ model: { plan } }: Life) =>
-  plan.card?.failsNext === true && !plan.card.failedOn;
-
-/** A card that fails does so once its month turns, and what's being made is there or dead within a day. */
-function listWaits({ life, pace }: Made) {
-  if (listGoing(life).length > 0) {
-    return SHORT_WAITS;
-  }
-
-  if (pace === "months") {
-    return SLOW_WAITS;
-  }
-
-  return isFailing(life) ? ([...DAYS_TO_WAIT, ...LONG_WAITS] as const) : DAYS_TO_WAIT;
-}
-
-export const listGoing = ({ works }: Life) =>
-  [...works].flatMap(([name, { state }]) => (state === "going" ? [name] : []));
-
-/** What failed today or yesterday, which somebody asks for again. */
-export const listFailed = ({ model: { today }, works }: Life) =>
-  [...works.values()].filter(
-    ({ failedOn, kind }) => failedOn !== null && failedOn >= before(today) && CAN_TIRE.has(kind),
-  );
 
 /** One of every kind of thing that can happen, with what it needs picked. */
 export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
@@ -266,7 +239,12 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
       who: oneOf(made, namesOf(true)),
     };
   },
-  "something is being made": ({ life, random, steps }) => {
+  "set a limit": (made) => ({
+    by: whoMay(made),
+    cents: made.random.pick(LIMITS),
+    what: "set a limit",
+  }),
+  "something is being made": ({ life, pace, random, steps }) => {
     const failed = listFailed(life).at(-1);
 
     const asked = { about: random.pick(ABOUT), kind: random.pick(KINDS_OF_WORK) };
@@ -279,7 +257,7 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
       about,
       // An AI that never answered cost nothing.
       cents: Array.from({ length: random.pick([0, 1, 1, 2, MOST_AT_ONCE]) }, () =>
-        random.between(CENTS_OF_AI),
+        random.between(pace === "dear" ? random.pick(DEAR_COSTS) : CENTS_OF_AI),
       ),
       kind,
       name: `m${steps}`,
@@ -303,13 +281,12 @@ export const MAKERS: Record<Step["what"], (made: Made) => Step> = {
       what: "undo a list",
     };
   },
-  "use AI": ({ random }) => ({ cents: random.between(CENTS_OF_AI), what: "use AI" }),
-  wait: (made) => ({
-    days: made.random.pick(listWaits(made)),
-    jobs: made.random.pick(JOBS),
-    minute: made.random.pick(MINUTES),
-    what: "wait",
+  "use AI": ({ random, steps }) => ({
+    cents: random.between(CENTS_OF_AI),
+    name: `m${steps}`,
+    what: "use AI",
   }),
+  wait: pickWait,
   "write down a payment": ({ random }) => ({
     isUndo: random.pick([true, false, false]),
     pick: random.between(OF_PAYMENTS),

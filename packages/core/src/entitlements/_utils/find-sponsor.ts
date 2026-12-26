@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, type TransactionClient, db, jsonAt } from "@zoonk/db";
 import { readAiPrice } from "../../brands/billing/_utils/ai-price";
 import { readBillTerms } from "../../brands/billing/_utils/bill-terms";
+import { listHeld } from "../../brands/billing/_utils/held";
 import { getRoom } from "../../brands/billing/_utils/period";
 import { findBrandSubscription } from "../../brands/sites/subscription";
 
@@ -215,18 +216,16 @@ export async function findOpenSponsor(query: SponsorQuery): Promise<Sponsor | nu
 
   const { organizationId } = sponsor;
 
-  const [terms, period] = await Promise.all([
+  const [terms, held, period] = await Promise.all([
     readBillTerms(client, organizationId),
+    listHeld(client, [organizationId]),
     client.query.brandPeriods.findFirst({
       orderBy: { startsAt: "desc" },
       where: { closedAt: { isNull: true }, organizationId },
     }),
   ]);
 
-  const room = getRoom({
-    period: period ?? { reservedMicros: 0n, settledMicros: 0n, usdRate: null },
-    terms,
-  });
+  const room = getRoom({ held, period: period ?? { settledMicros: 0n, usdRate: null }, terms });
 
   return room === null || room >= terms.startMicros ? sponsor : null;
 }
