@@ -163,6 +163,7 @@ export function createDatabasePool(connectionString: string | undefined) {
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
     idleTimeoutMillis: IDLE_TIMEOUT_MS,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
+    pipeline: true,
     types: rawTypes,
   });
 

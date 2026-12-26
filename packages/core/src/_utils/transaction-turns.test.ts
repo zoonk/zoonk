@@ -1,29 +1,44 @@
 import { randomUUID } from "node:crypto";
-import { db, matching, tables } from "@zoonk/db";
-import { observeDatabaseQueries } from "@zoonk/testing/statement-counter";
+import { db, isUniqueConstraintError, matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 
 function makeSubscriber(name: string) {
   return { email: `${name}-${randomUUID()}@example.com`, locale: "en", source: "blog" } as const;
 }
 
+function countSaved(rows: readonly { email: string }[]) {
+  return db.$count(
+    tables.newsletterSubscribers,
+    matching.newsletterSubscribers({ email: { in: rows.map(({ email }) => email) } }),
+  );
+}
+
 describe("a transaction's one connection", () => {
-  it("runs what's asked side by side one after another", async () => {
+  it("returns each write's own row when sent together", async () => {
     const rows = ["a", "b", "c"].map((name) => makeSubscriber(name));
 
-    const { overlaps, result } = await observeDatabaseQueries(() =>
-      db.transaction((tx) =>
-        Promise.all(
-          rows.map(async (row) => {
-            const [saved] = await tx.insert(tables.newsletterSubscribers).values(row).returning();
-            return saved?.email;
-          }),
-        ),
+    const result = await db.transaction((tx) =>
+      Promise.all(
+        rows.map((row) => tx.insert(tables.newsletterSubscribers).values(row).returning()),
       ),
     );
 
-    expect(overlaps).toStrictEqual([]);
-    expect(result).toStrictEqual(rows.map(({ email }) => email));
+    expect(result.map(([saved]) => saved?.email)).toStrictEqual(rows.map(({ email }) => email));
+  });
+
+  it("reports the duplicate in the middle and rolls back both sides", async () => {
+    const first = makeSubscriber("first");
+    const last = makeSubscriber("last");
+
+    const saving = db.transaction((tx) =>
+      Promise.all(
+        [first, first, last].map((row) => tx.insert(tables.newsletterSubscribers).values(row)),
+      ),
+    );
+
+    await expect(saving).rejects.toSatisfy(isUniqueConstraintError);
+
+    await expect(countSaved([first, last])).resolves.toBe(0);
   });
 
   it("saves nothing one of several writes sends after another one failed", async () => {
@@ -51,11 +66,6 @@ describe("a transaction's one connection", () => {
 
     await expect(late.promise).rejects.toMatchObject({ cause: { message: /has ended/u } });
 
-    await expect(
-      db.$count(
-        tables.newsletterSubscribers,
-        matching.newsletterSubscribers({ email: { in: [first.email, last.email] } }),
-      ),
-    ).resolves.toBe(0);
+    await expect(countSaved([first, last])).resolves.toBe(0);
   });
 });
