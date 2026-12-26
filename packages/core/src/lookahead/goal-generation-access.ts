@@ -6,6 +6,7 @@ import { type RefusedUsage, type UsageDecision } from "../entitlements/contract"
 import { claimNewAttempt } from "../goals/claim-new-attempt";
 import { type GoalRebuildFollowUp, requestGoalRebuild } from "../goals/goal-rebuild-follow-up";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { parsePlanGraph } from "../plans/path/plan-state";
 
 export type GoalGenerationAccess =
   | { goal: { followUp?: GoalRebuildFollowUp; id: string; kind: GoalKind }; status: "ready" }
@@ -16,11 +17,11 @@ export type GoalGenerationAccess =
 /** A build that gave up starts from nothing, so building again is paid for; a saved plan only continues. */
 async function claimBuildAfterFailure(goal: Goal): Promise<UsageDecision> {
   const plan = await db.query.plans.findFirst({
-    columns: { buildFailedAt: true, generatedAt: true },
+    columns: { buildFailedAt: true, graph: true },
     where: { goalId: goal.id },
   });
 
-  return plan?.buildFailedAt && !plan.generatedAt
+  return plan?.buildFailedAt && parsePlanGraph(plan.graph).skills.length === 0
     ? claimNewAttempt({
         failure: plan.buildFailedAt.toISOString(),
         goalId: goal.id,

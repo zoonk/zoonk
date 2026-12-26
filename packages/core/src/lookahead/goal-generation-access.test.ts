@@ -1,5 +1,6 @@
 import { db, eq, matching, tables } from "@zoonk/db";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -107,11 +108,11 @@ describe(getGoalGenerationAccess, () => {
   );
 
   it("continues a saved plan whose run failed without paying for another build", async () => {
-    const { goal, user } = await learnerGoal({ built: true });
+    const { goal, user } = await learnerGoal({ built: false });
 
     await db
       .update(tables.plans)
-      .set({ buildFailedAt: new Date() })
+      .set({ buildFailedAt: new Date(), graph: { skills: plannedSkills([await skillFixture()]) } })
       .where(eq(tables.plans.goalId, goal.id));
 
     await expect(getGoalGenerationAccess({ goalId: goal.id })).resolves.toMatchObject({
