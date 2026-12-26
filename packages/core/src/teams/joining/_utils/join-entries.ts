@@ -123,6 +123,11 @@ export async function joinEntries(
     .set({ role: "learns", roleSince: null })
     .where(eq(tables.teamsPeople.id, gone.id));
 
+  const wasIn = await db.$count(
+    tables.teamsStays,
+    matching.teamsStays({ personId: gone.id, toDay: { isNull: true } }),
+  );
+
   await endStay(tx, { now, organizationId, personId: gone.id });
   const theirs = await held.finish();
 
@@ -135,7 +140,7 @@ export async function joinEntries(
     await giveRole(db, { now, personId: kept.id, role });
   }
 
-  const opened = await openStay(tx, keptPerson);
+  const opened = await openStay(tx, { ...keptPerson, hasPlace: wasIn > 0 });
   await joinDays(tx, { goneId: gone.id, keptId: kept.id, now, organizationId });
   await countEarlier(tx, { ...keptPerson, userId });
   await giveMissing(tx, { now, organizationId, personIds: [kept.id] });
