@@ -6,7 +6,7 @@ runs:
   steps:
     - uses: ruby/setup-ruby@c04864c8440636611d91260c6d4f607989d5d39e # v1.351.0
       with:
-        ruby-version: "4.0"
+        ruby-version: "4.1"
         bundler: Gemfile.lock
         working-directory: scripts/deploy/fastlane
 
