@@ -93,7 +93,7 @@ function OnYourList() {
   const t = useExtracted();
 
   return (
-    <span className="flex w-14 shrink-0 justify-center">
+    <span className="flex shrink-0">
       <DoneMark />
       <span className="sr-only">
         {t({

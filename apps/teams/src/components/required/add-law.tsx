@@ -71,7 +71,7 @@ export function AddLawButton({ title, ...adding }: Adding & { title: string }) {
           values: { title },
         })}
         busy={pending}
-        className="w-14"
+        className="min-w-14"
         onClick={press}
         size="sm"
         variant="outline"
