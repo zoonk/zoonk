@@ -106,7 +106,7 @@ export function matchNeed(asked: Asked): Matched | null {
     return { kind: "practice", readyId: talk[0] };
   }
 
-  const [card] = listLawSubjects(asked.need).flatMap(
+  const [card] = listLawSubjects(asked.need, { isSure: true }).flatMap(
     (subject) =>
       pickCard(
         lawCards.filter((one) => one.subject === subject && rankIn(asked.place, one) < REACHES.no),

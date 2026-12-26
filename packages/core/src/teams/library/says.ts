@@ -1,6 +1,11 @@
 import { type LawCard } from "../../requirements/requirement-contract";
 
-export type SubjectPhrases = readonly (readonly [LawCard["subject"], readonly RegExp[]])[];
+/** `alone` says it when nothing else was typed, and only surely enough for a list somebody picks from. */
+export type SubjectPhrases = readonly (readonly [
+  subject: LawCard["subject"],
+  said: readonly RegExp[],
+  alone?: RegExp,
+])[];
 
 /** Any of these phrases, as whole words. They're written as `toPlainWords` leaves them. */
 export function says(...phrases: readonly string[]): RegExp {

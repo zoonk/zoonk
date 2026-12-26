@@ -41,11 +41,11 @@ export function isTheirOwn(words: string): boolean {
   return THEIR_OWN.test(toPlainWords(words));
 }
 
-/** Most sure first. None when no words here say it. */
-export function listLawSubjects(words: string): Subject[] {
+/** Most sure first. None when no words here say it. `isSure` is for a page that opens the first by itself. */
+export function listLawSubjects(words: string, { isSure = false } = {}): Subject[] {
   const plain = toPlainWords(words);
 
-  return LAW_PHRASES.flatMap(([subject, patterns]) =>
-    patterns.some((pattern) => pattern.test(plain)) ? [subject] : [],
+  return LAW_PHRASES.flatMap(([subject, said, alone]) =>
+    said.some((phrase) => phrase.test(plain)) || (!isSure && alone?.test(plain)) ? [subject] : [],
   );
 }

@@ -50,7 +50,7 @@ export async function findLawCourses(
   const company = await readPlacedCompany(db);
   const facts = toRequirementFacts(company);
   const language = toLocale(company.languages[0]);
-  const subjects = listLawSubjects(words);
+  const subjects = listLawSubjects(words, { isSure });
 
   const here = requirements
     .filter(

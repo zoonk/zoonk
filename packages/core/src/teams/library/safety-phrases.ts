@@ -55,8 +55,8 @@ export const SAFETY_PHRASES: SubjectPhrases = [
         "food poisoning",
       ),
       saysBoth(CLEAN, FOOD_PLACES),
-      saysOnly("higiene", "hygiene", "boas praticas"),
     ],
+    saysOnly("higiene", "hygiene", "boas praticas"),
   ],
   [
     "protectiveEquipment",
@@ -80,8 +80,8 @@ export const SAFETY_PHRASES: SubjectPhrases = [
         "seguranca (?:em|com|de|das|nas) maquinas",
         "(?:operar|usar) (?:as )?maquinas(?: com seguranca)?",
       ),
-      saysOnly("machines", "maquinas"),
     ],
+    saysOnly("machines", "maquinas"),
   ],
   [
     "heights",

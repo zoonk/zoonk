@@ -55,6 +55,16 @@ describe(listLawSubjects, () => {
   });
 });
 
+describe("a word that can mean another course, typed alone", () => {
+  it.each([
+    ["Higiene", "food"],
+    ["máquinas", "machines"],
+  ])("offers one for “%s” in a list, and opens none by itself", (words, subject) => {
+    expect(listLawSubjects(words)).toContain(subject);
+    expect(listLawSubjects(words, { isSure: true })).toStrictEqual([]);
+  });
+});
+
 describe(isTheirOwn, () => {
   it.each(["learn our privacy policy", "nosso jeito de trocar senhas", "das neue Kassensystem"])(
     "hears the company's own in “%s”",
