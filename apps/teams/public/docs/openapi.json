@@ -2975,7 +2975,7 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991,
-                              "description": "People with nothing of it left to do. One that comes back opens again before the last time stops counting, so list_required can say more are covered"
+                              "description": "People whose record of it is still good, wherever they took it, as in list_required"
                             },
                             "dueOn": {
                               "anyOf": [
@@ -4781,6 +4781,9 @@
                                 }
                               ]
                             },
+                            "isLate": {
+                              "type": "boolean"
+                            },
                             "people": {
                               "type": "integer",
                               "exclusiveMinimum": 0,
@@ -4789,6 +4792,7 @@
                           },
                           "required": [
                             "day",
+                            "isLate",
                             "people"
                           ],
                           "additionalProperties": false

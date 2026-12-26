@@ -1,6 +1,6 @@
 /**
  * What opens Excel, Word and PDF files, for the `serverExternalPackages` of every Next app that does. Both find
- * their own parts as they run, which a bundle can't follow: every file fails there and none does from source.
+ * their own parts as they run, which a bundle can't follow: there, no file's tables are read.
  *
  * @public
  */

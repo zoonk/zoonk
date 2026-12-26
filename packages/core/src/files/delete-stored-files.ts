@@ -7,7 +7,7 @@ import { getPrivateBlobPathname } from "@zoonk/utils/user-blobs";
 const AT_ONCE = 1000;
 
 /** Deletes files we stored, private or public, as many as there are. */
-export async function deleteStoredFiles(urls: readonly string[]): Promise<void> {
+async function deleteStoredFiles(urls: readonly string[]): Promise<void> {
   const [ours, everyone] = [
     urls.filter((url) => getPrivateBlobPathname(url)),
     urls.filter((url) => !getPrivateBlobPathname(url)),

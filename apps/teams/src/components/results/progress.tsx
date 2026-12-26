@@ -1,6 +1,7 @@
 import { getProgressPath } from "@/lib/lead-paths";
 import { WORK_STATES, type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
-import { type listProgress, type seeProgress } from "@zoonk/core/teams/results/see-progress";
+import { type listProgress } from "@zoonk/core/teams/results/list-progress";
+import { type seeProgress } from "@zoonk/core/teams/results/see-progress";
 import {
   ListGroup,
   ListRow,
@@ -21,7 +22,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { useDayWords } from "../given/day";
+import { ByDay, useDayWords } from "../given/day";
 import { PersonLink } from "./person-link";
 import { Signed } from "./signed";
 import { StateMark } from "./state-mark";
@@ -84,7 +85,7 @@ export function Progress({
         <BigQuantity>
           {t({
             description: "How many people finished a course, of everybody who has it: 9 of 12.",
-            message: "{done, number} of {people, number}",
+            message: "{done, number} of {people, plural, one {# person} other {# people}}",
             values: { done, people },
           })}
         </BigQuantity>
@@ -281,8 +282,7 @@ type Names = z.output<typeof listProgress.output>;
 
 function NameDay({ person, today }: { person: Names["people"][number]; today: Date }) {
   const words = useDayWords(today);
-  const day = person.doneOn ?? (person.dueOn && person.dueOn >= today ? person.dueOn : null);
-  return day ? words(day) : null;
+  return person.doneOn ? words(person.doneOn) : <ByDay day={person.dueOn} today={today} />;
 }
 
 export function ProgressNames({

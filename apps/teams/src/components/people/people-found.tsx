@@ -20,22 +20,27 @@ import { ListedPeople } from "./listed-people";
 import { NewTeams } from "./new-teams";
 import { NotOnList } from "./not-on-list";
 import { useListChoices } from "./use-list-choices";
+import { useStartWords } from "./use-start-words";
 import { WithoutEmail } from "./without-email";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
 /** Nothing changes before the press. */
 export function PeopleFound({
+  back,
   company,
   list,
   offer,
 }: {
+  /** Where whoever adds them came from, such as the old records of these people. */
+  back?: string;
   company: MyCompany;
   list: List;
   offer: Offer;
 }) {
   const t = useExtracted();
   const router = useRouter();
+  const toStart = useStartWords();
   const { change, pending } = useChange();
   const choices = useListChoices(list);
   const { address } = company;
@@ -64,7 +69,7 @@ export function PeopleFound({
 
   const apply = () =>
     change(() => addListAction(address, input), {
-      onReady: () => router.push(isFirst ? getCompanyPath(address) : toPeople),
+      onReady: () => router.push(back ?? (isFirst ? getCompanyPath(address) : toPeople)),
       refusals: { alreadyAdded: t("Somebody added this list a moment ago.") },
     });
 
@@ -115,8 +120,8 @@ export function PeopleFound({
       <ListedPeople
         onChange={takeOut}
         out={out}
-        people={list.changed.map(({ email, id, name, number, place, team }) => ({
-          facts: [toTeam(team), email, place, number],
+        people={list.changed.map(({ email, firstDay, id, name, number, place, team }) => ({
+          facts: [toTeam(team), email, place, number, toStart(firstDay)],
           key: id,
           name,
         }))}

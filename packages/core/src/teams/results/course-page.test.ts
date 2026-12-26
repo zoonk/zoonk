@@ -5,8 +5,9 @@ import { ask, get } from "../_test-utils/ask-teams";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeGroupPeople } from "../people/change-group-people";
 import { seeTraining } from "../trainings/see-training";
+import { listProgress } from "./list-progress";
 import { seeMyTeam } from "./see-my-team";
-import { listProgress, seeProgress } from "./see-progress";
+import { seeProgress } from "./see-progress";
 import { seeResults } from "./see-results";
 
 const TOLD = new Date("2026-04-13T15:00:00Z");

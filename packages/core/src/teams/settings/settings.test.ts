@@ -16,11 +16,13 @@ import { listRoles } from "./roles";
 const SILENT_KINDS: readonly string[] = [
   "askSituationTest",
   "claimSituation",
+  "keepPastList",
   "markLessonRead",
   "openProposalPart",
   "sendToChat",
   "startPastTraining",
   "startPeopleList",
+  "startStrangers",
 ];
 
 describe("a company's settings", () => {

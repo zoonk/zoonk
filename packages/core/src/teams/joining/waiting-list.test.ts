@@ -35,26 +35,36 @@ describe("a list nobody added yet", () => {
       added: [
         {
           email: "hugo@finch.example",
+          firstDay: "2099-01-08",
           name: "Hugo Silva",
           row: 0,
           sheet: "Days",
           team: "Night shift",
         },
-        { email: null, name: "Elena Petrov", row: 1, sheet: "Days", team: "Warehouses" },
-        { email: null, name: "Nin Park", row: 3, sheet: "Days", team: "Support" },
-        { email: null, name: "Ines Raman", row: 5, sheet: "Days", team: "Support" },
+        {
+          email: null,
+          firstDay: null,
+          name: "Elena Petrov",
+          row: 1,
+          sheet: "Days",
+          team: "Warehouses",
+        },
+        { email: null, firstDay: null, name: "Nin Park", row: 3, sheet: "Days", team: "Support" },
+        { email: null, firstDay: null, name: "Ines Raman", row: 5, sheet: "Days", team: "Support" },
         {
           email: "marcus@finch.example",
+          firstDay: "2099-01-08",
           name: "Marcus Lee",
           row: 6,
           sheet: "Days",
           team: "Support",
         },
-        { email: null, name: "Ida Bloom", row: 7, sheet: "Nights", team: null },
+        { email: null, firstDay: null, name: "Ida Bloom", row: 7, sheet: "Nights", team: null },
       ],
       changed: [
         {
           email: "leo.martins@finch.example",
+          firstDay: "2099-01-08",
           id: leo.id,
           name: "Leo Martins",
           number: null,
@@ -63,6 +73,7 @@ describe("a list nobody added yet", () => {
         },
         {
           email: null,
+          firstDay: "2099-01-08",
           id: writer.id,
           name: "Aisha Bello",
           number: "1099",

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { startedListOutput } from "../../joining/_utils/dropped-list";
 import { makeJoinLink } from "../../joining/join-links";
@@ -44,6 +45,29 @@ async function readPast(world: TeamsWorld) {
   return { listId, places: Object.fromEntries(kinds.map(({ key }) => [key, null])) };
 }
 
+/** Last year's list, with somebody the company doesn't have. */
+async function startStranger(world: TeamsWorld) {
+  const { id: listId } = startedListOutput.parse(
+    await get(world, {
+      capability: innerTeams("startPastTraining"),
+      sent: {
+        fileName: null,
+        sheets: [
+          {
+            name: null,
+            rows: [
+              ["Name", "Fire safety"],
+              ["Joanne Walker", "2025-10-04"],
+            ],
+          },
+        ],
+      },
+    }),
+  );
+
+  return { listId };
+}
+
 /** Noah came by a link, and the list has him with nobody behind the name. */
 async function listNoah(world: TeamsWorld) {
   const { person } = await invitePerson(world);
@@ -70,6 +94,22 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
     }),
   },
   declinePeople: { as: "maya", input: askedToJoin },
+  deleteRecords: {
+    input: async ({ db, people }) => {
+      await db
+        .insert(tables.teamsProofs)
+        .values({
+          code: randomUUID(),
+          doneOn: new Date("2026-04-08"),
+          personId: people.former.id,
+          personName: "Paula Reyes",
+          source: "here",
+          title: "Safe lifting",
+        });
+
+      return { personId: people.former.id };
+    },
+  },
   dropPath: {
     input: (world) =>
       get(world, { capability: makePath, sent: { from: { kind: "ready", readyId: "shop" } } }),
@@ -85,6 +125,9 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
     },
   },
   joinPeople: { input: listNoah },
+  keepPastList: {
+    input: async (world) => ({ isKept: true, listId: (await readPast(world)).listId }),
+  },
   markClosed: { input: () => ({}), isPaid: false },
   readPeopleList: { input: startList },
   seePeopleBill: { input: payForPeople, isPaid: false },
@@ -99,6 +142,7 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
       };
     },
   },
+  startStrangers: { input: startStranger },
   stopInspectorLink: {
     input: async (world) => {
       await get(world, { capability: makeInspectorLink, sent: { days: 7 } });

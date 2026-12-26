@@ -3,6 +3,7 @@
 import { type getPeopleList } from "@zoonk/core/teams/joining/import-people";
 import { useExtracted } from "next-intl";
 import { ListedPeople } from "./listed-people";
+import { useStartWords } from "./use-start-words";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 
@@ -19,6 +20,7 @@ export function ComingPeople({
   people: List["added"];
 }) {
   const t = useExtracted();
+  const toStart = useStartWords();
 
   return [...Map.groupBy(people, ({ sheet }) => sheet)].map(([sheet, listed]) => {
     const count = listed.filter(({ row }) => !out.has(String(row))).length;
@@ -36,8 +38,8 @@ export function ComingPeople({
         key={sheet}
         onChange={onChange}
         out={out}
-        people={listed.map(({ email, name, row, team }) => ({
-          facts: [team, email],
+        people={listed.map(({ email, firstDay, name, row, team }) => ({
+          facts: [team, email, toStart(firstDay)],
           key: String(row),
           name,
         }))}

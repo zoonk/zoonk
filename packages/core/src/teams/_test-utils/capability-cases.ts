@@ -81,6 +81,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     elsewhere: ({ people }) => ({ personIds: [people.carla.id] }),
     input: ({ people }) => ({ personIds: [people.nina.id] }),
   },
+  deleteRecords: { can: ["victor"], input: ({ people }) => ({ personId: people.former.id }) },
   findOtherEntries: { can: RUN, input: ({ people }) => ({ personId: people.noah.id }) },
   give: {
     can: LEAD.filter((persona) => persona !== "elena"),
@@ -191,6 +192,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeResults: { can: RUN, input: () => ({}) },
   seeToKeepRight: { can: KEEP, input: ({ refunds }) => ({ trainingId: refunds.trainingId }) },
   seeWhoLearnsAlone: { can: [...RUN, "writer"], input: () => ({}) },
+  seeWhoLeft: { can: RUN, input: ({ people }) => ({ personId: people.former.id }) },
   seeWorkingHours: { can: RUN, input: () => ({}) },
   seeWritten: {
     can: LEAD,

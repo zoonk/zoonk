@@ -1,4 +1,5 @@
 import { ByDay, useDayWords } from "@/components/given/day";
+import { useLanguageName } from "@/components/given/given-title";
 import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import {
@@ -9,6 +10,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
@@ -21,13 +23,19 @@ export function CourseFacts({
   dueOn,
   excuse,
   givenBy,
+  language,
   lessons,
   practice,
   today,
-}: Pick<SeenCourse, "doneOn" | "dueOn" | "excuse" | "givenBy" | "lessons" | "practice" | "today">) {
+}: Pick<
+  SeenCourse,
+  "doneOn" | "dueOn" | "excuse" | "givenBy" | "language" | "lessons" | "practice" | "today"
+>) {
   const t = useExtracted();
   const words = useDayWords(today);
   const toLength = useFormatDuration();
+  const locale = useAppLocale();
+  const nameOf = useLanguageName();
 
   const minutes =
     lessons.reduce((sum, lesson) => sum + lesson.minutes, 0) + (practice ? PRACTICE_MINUTES : 0);
@@ -62,6 +70,16 @@ export function CourseFacts({
         </span>
       )}
       {minutes > 0 && <span>{toLength(minutes)}</span>}
+      {!doneOn && language && language !== locale && (
+        <span>
+          {t({
+            description:
+              "Under a course's title, when it's in another language than the rest of the page: {language}.",
+            message: "In {language} for now",
+            values: { language: nameOf(language) },
+          })}
+        </span>
+      )}
     </>
   );
 }

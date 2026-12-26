@@ -2,21 +2,21 @@
 
 import { FactSheet } from "@/components/company/fact-sheet";
 import { GiveWhen } from "@/components/give/give-when";
-import { type When, getFridays } from "@/components/give/giving";
+import { type When, getProposedDay } from "@/components/give/giving";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 export type GivenDay = { dueInDays: number | null; dueOn: Date | null };
 
-/** One that passed can't be picked again, so it starts from the next Friday. */
+/** One that passed can't be picked again, so it starts from a week from now. */
 function toWhen({ dueInDays, dueOn }: GivenDay, today: Date): When {
   if (dueInDays !== null) {
     return { days: dueInDays, kind: "daysIn" };
   }
 
   return dueOn
-    ? { day: dueOn < today ? getFridays(today).next : toIsoDay(dueOn), kind: "day" }
+    ? { day: dueOn < today ? getProposedDay(today) : toIsoDay(dueOn), kind: "day" }
     : { kind: "none" };
 }
 

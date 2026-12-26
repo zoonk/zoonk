@@ -46,6 +46,7 @@ export const HISTORY_KINDS = [
   "countLooseRecords",
   "declinePeople",
   "declineProposal",
+  "deleteRecords",
   "dropCourseChanges",
   "dropPath",
   "excusePerson",

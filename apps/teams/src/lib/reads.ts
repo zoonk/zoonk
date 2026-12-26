@@ -50,10 +50,10 @@ export async function getSamePeople(input: { company: string; personId?: string 
   return readyOrMissing(await askTeams(listSamePeople, { company, input: { personId } }));
 }
 
-export async function getWhoLeft(input: { company: string; search?: string }) {
+export async function getWhoLeft(input: { after?: string; company: string; search?: string }) {
   "use cache: private";
-  const { company, search } = input;
-  return readyOrMissing(await askTeams(listWhoLeft, { company, input: { search } }));
+  const { company, ...asked } = input;
+  return readyOrMissing(await askTeams(listWhoLeft, { company, input: asked }));
 }
 
 export async function getJoinLinks(company: string) {

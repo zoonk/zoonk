@@ -69,6 +69,7 @@ function person(attrs: Partial<PlannedPerson> = {}): PlannedPerson {
     since: JOINED,
     stay: { fromDay: JOINED, openedAt: JOINED },
     stays: [{ fromDay: JOINED, toDay: null }],
+    toldOn: GIVEN,
     workingDays: [1, 2, 3, 4, 5],
     works: [],
     ...attrs,
@@ -85,7 +86,7 @@ function plan(
     ...attrs
   }: Partial<PlannedPerson> & { redatedId?: string; today?: Date } = {},
 ) {
-  return planWorks({ assignments, person: person(attrs), redatedId, today });
+  return planWorks({ assignments, person: person({ toldOn: today, ...attrs }), redatedId, today });
 }
 
 function gets(...asked: Parameters<typeof plan>) {
@@ -186,6 +187,33 @@ describe("whoever joins later", () => {
 
     expect(gets([given("week-one", { dueInDays: 7 })], newcomer)).toStrictEqual([
       ["week-one", "2026-05-11", 1],
+    ]);
+  });
+
+  it("has as many days as somebody new from their first one, and whoever was there a week from being told", () => {
+    const toldOn = day("2026-03-04");
+
+    const due = (dueInDays: number, attrs: Partial<PlannedPerson> = {}) =>
+      gets([given("law", { dueInDays })], { toldOn, ...attrs }).map(([, dueOn]) => dueOn);
+
+    expect(due(0)).toStrictEqual(["2026-03-11"]);
+    expect(due(30)).toStrictEqual(["2026-04-03"]);
+
+    const today = { since: GIVEN, stay: { fromDay: GIVEN, openedAt: GIVEN }, toldOn: GIVEN };
+
+    expect(due(0, today)).toStrictEqual(["2026-03-02"]);
+    expect(due(30, today)).toStrictEqual(["2026-04-01"]);
+  });
+
+  it("is never due before the day the message about it leaves", () => {
+    const toldOn = day("2026-03-04");
+
+    expect(gets([given("soon", { dueOn: day("2026-03-03") })], { toldOn })).toStrictEqual([
+      ["soon", "2026-03-04", 1],
+    ]);
+
+    expect(gets([given("later", { dueOn: day("2026-03-06") })], { toldOn })).toStrictEqual([
+      ["later", "2026-03-06", 1],
     ]);
   });
 

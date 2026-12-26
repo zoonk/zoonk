@@ -4,6 +4,7 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
+import { type Preview } from "./use-preview";
 
 export function GiveFooter({
   canGive,
@@ -12,6 +13,7 @@ export function GiveFooter({
   onGive,
   pending,
   people,
+  preview,
   whoeverJoins,
 }: {
   canGive: boolean;
@@ -21,6 +23,8 @@ export function GiveFooter({
   onGive: () => void;
   pending: boolean;
   people: number;
+  /** Null while they're counted. */
+  preview: Preview | null;
   whoeverJoins: boolean;
 }) {
   const t = useExtracted();
@@ -35,12 +39,24 @@ export function GiveFooter({
         message: "Give it to…",
       });
 
+  const isDisabled = !canGive || (people === 0 && !whoeverJoins);
+
+  // What nobody can press says why, in its own place.
+  const havingLabel =
+    isDisabled && canGive && preview
+      ? t({
+          description:
+            "In a button nobody can press: everybody picked for a course was given it already.",
+          message: "Already given",
+        })
+      : whoeverLabel;
+
   const givesLabel =
     people > 0
       ? t("{count, plural, one {Give it to # person} other {Give it to # people}}", {
           count: people,
         })
-      : whoeverLabel;
+      : havingLabel;
 
   const label =
     left > 0
@@ -59,12 +75,7 @@ export function GiveFooter({
           {t("Back")}
         </Button>
       )}
-      <EnterButton
-        busy={pending}
-        disabled={!canGive || (people === 0 && !whoeverJoins)}
-        onClick={onGive}
-        size="lg"
-      >
+      <EnterButton busy={pending} disabled={isDisabled} onClick={onGive} size="lg">
         {label}
       </EnterButton>
     </DrawerFooter>

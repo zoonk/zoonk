@@ -56,23 +56,37 @@ export function Day({ day, today }: { day: Date; today: Date }) {
   return <time dateTime={toIsoDay(day)}>{words(day)}</time>;
 }
 
-/** Nothing once the day passed: it's still first, and never late. */
-export function ByDay({ day, today }: { day: Date | null; today: Date }) {
+/** By when, or since when it's late, for whoever has it, their lead and whoever runs the training. */
+function useDueWords(today: Date) {
   const t = useExtracted();
   const words = useDayWords(today);
 
-  if (!day || day < today) {
-    return null;
-  }
+  return (day: Date, role: DateRole = "sentence"): string => {
+    const away = daysBetween(today, day);
 
-  return daysBetween(today, day) === 0
-    ? t("Today")
-    : t({
+    if (away < 0) {
+      return t({
         description:
-          "The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.",
-        message: "By {day}",
-        values: { day: words(day, "sentence") },
+          "Beside something somebody was to do by a day that passed: {day}, such as January 5.",
+        message: "Late since {day}",
+        values: { day: words(day, role) },
       });
+    }
+
+    return away === 0
+      ? t("Today")
+      : t({
+          description:
+            "The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.",
+          message: "By {day}",
+          values: { day: words(day, role) },
+        });
+  };
+}
+
+export function ByDay({ day, today }: { day: Date | null; today: Date }) {
+  const words = useDueWords(today);
+  return day && words(day);
 }
 
 /** In a row, where a day would be: nobody waits for it for now. */

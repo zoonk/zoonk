@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { addDays } from "@zoonk/utils/calendar-day";
@@ -218,6 +219,19 @@ async function fillDone({ db: client, people, refunds }: TeamsWorld): Promise<vo
       startedOn: today,
     })
     .where(eq(tables.teamsWorks.id, refunds.workOf("marcus")));
+
+  await client
+    .insert(tables.teamsProofs)
+    .values({
+      code: randomUUID(),
+      doneOn: today,
+      personId: people.marcus.id,
+      personName: "Marcus Lee",
+      source: "here",
+      title: "Refunds after 30 days",
+      trainingId: refunds.trainingId,
+      workId: refunds.workOf("marcus"),
+    });
 
   await client
     .update(tables.teamsPeople)

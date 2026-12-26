@@ -22,7 +22,12 @@ export async function readWhatWaits(
   person: Pick<TeamsPerson, "id" | "language" | "organizationId">,
 ): Promise<Waiting[]> {
   const { id: personId, language, organizationId } = person;
-  const waiting = await findWhatWaits(tx, { now: new Date(), organizationId, personId });
+
+  const waiting = await findWhatWaits(tx, {
+    now: new Date(),
+    organizationId,
+    personIds: [personId],
+  });
 
   const idsOf = (key: "situationId" | "trainingId") => [
     ...new Set(waiting.flatMap((work) => work[key] ?? [])),

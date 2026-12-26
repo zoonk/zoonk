@@ -1,6 +1,7 @@
 import { alignRows } from "./align-rows";
 import { type Column, normalizeHeader, readHeader } from "./column-words";
 import { type CutRows, type Rows, columnOf, cutHeader, shareOf } from "./cut-header";
+import { isDay } from "./first-day";
 
 export type MatchedColumns = {
   columns: Partial<Record<Column, number>>;
@@ -15,7 +16,6 @@ const MEANT_AS_EMAIL = /^[^\s@<>]*@[^\s@<>]*$/u;
 const MEANT_INSIDE = /[^\s<>"(),;]*@[^\s<>"(),;]*/u;
 const EMAIL_INSIDE = /[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+/u;
 const NUMBER_AT_WORK = /^[A-Z]{0,4}[-\s]?\d{2,10}$/iu;
-const HAS_DATE = /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/u;
 const LETTERS = /\p{L}/u;
 
 function readRow(row: readonly string[]): [Column, number][] {
@@ -37,7 +37,12 @@ function isWhoSomebodyIs(cell: string): boolean {
 const MOST_WORDS = 4;
 
 function isTeamName(cell: string): boolean {
-  return LETTERS.test(cell) && !cell.includes("@") && cell.split(/\s+/u).length <= MOST_WORDS;
+  return (
+    LETTERS.test(cell) &&
+    !cell.includes("@") &&
+    !isDay(cell) &&
+    cell.split(/\s+/u).length <= MOST_WORDS
+  );
 }
 
 function readContent(cells: readonly string[], teams: ReadonlySet<string>): Column | null {
@@ -47,7 +52,7 @@ function readContent(cells: readonly string[], teams: ReadonlySet<string>): Colu
     return "email";
   }
 
-  if (shareOf(cells, (cell) => HAS_DATE.test(cell)) >= MOST) {
+  if (shareOf(cells, isDay) >= MOST) {
     return "firstDay";
   }
 

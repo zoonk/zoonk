@@ -9,6 +9,9 @@ import { useTransition } from "react";
 /** As far back as any of the laws we know wants a record kept. */
 const YEARS = 7;
 
+/** The choice of a training kept by its own name, which has no id. */
+const NAMED = "named";
+
 function listYears(today: string): string[] {
   const year = Number(today.slice(0, "2027".length));
   return Array.from({ length: YEARS }, (_, index) => String(year - index));
@@ -28,7 +31,8 @@ export function ProofFilters({
   const t = useExtracted();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [training = ""] = shown.trainingIds ?? [];
+  const { looseTitle } = shown;
+  const [training = looseTitle ? NAMED : ""] = shown.trainingIds ?? [];
   const year = shown.from?.slice(0, "2027".length) ?? "";
 
   const everything = t({
@@ -41,7 +45,8 @@ export function ProofFilters({
     startTransition(() =>
       router.replace(
         getProofPath(company, {
-          ...(next.training && { trainingIds: [next.training] }),
+          ...(next.training === NAMED && { looseTitle }),
+          ...(next.training && next.training !== NAMED && { trainingIds: [next.training] }),
           ...(next.year && { from: `${next.year}-01-01` }),
         }),
         { scroll: false },
@@ -60,9 +65,13 @@ export function ProofFilters({
         })}
         onChange={(event) => show({ training: event.target.value, year })}
         value={training}
-        wrappingValue={trainings.find(({ id }) => id === training)?.title ?? everything}
+        wrappingValue={
+          (training === NAMED ? looseTitle : trainings.find(({ id }) => id === training)?.title) ??
+          everything
+        }
       >
         <NativeSelectOption value="">{everything}</NativeSelectOption>
+        {looseTitle && <NativeSelectOption value={NAMED}>{looseTitle}</NativeSelectOption>}
         {trainings.map(({ id, title }) => (
           <NativeSelectOption key={id} value={id}>
             {title}

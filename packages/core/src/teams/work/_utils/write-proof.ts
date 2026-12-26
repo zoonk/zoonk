@@ -47,13 +47,6 @@ function validUntil({
 
 type Kept = { doneOn: Date; until: Date | null };
 
-/** Nobody knows the day somebody will leave, and until then every round is kept, so it's never known ahead. */
-export function isKeptAfterLeaving({ card, facts }: Law): boolean {
-  return (
-    card !== null && listSaid(card.proof.keepFor, facts).some(({ after }) => after === "leaving")
-  );
-}
-
 /**
  * The longest a law may want any part of it kept, counting whatever the company didn't rule out. `leftOn` is the
  * person's last day, for a law that counts from it. Null: no law we know asks, and it goes with the person.

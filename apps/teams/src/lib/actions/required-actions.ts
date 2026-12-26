@@ -1,6 +1,7 @@
 "use server";
 
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
+import { keepPastList, startStrangers } from "@zoonk/core/teams/proof/keep-past-list";
 import { countLooseRecords } from "@zoonk/core/teams/proof/loose-records";
 import { addPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { undoPastTraining } from "@zoonk/core/teams/proof/undo-past-training";
@@ -53,6 +54,14 @@ export async function makeInspectorLinkAction(sent: Unchecked<Sent<typeof makeIn
 
 export async function stopInspectorLinkAction(sent: Unchecked<Sent<typeof stopInspectorLink>>) {
   return changeSent(stopInspectorLink, sent);
+}
+
+export async function startStrangersAction(sent: Unchecked<Sent<typeof startStrangers>>) {
+  return changeSent(startStrangers, sent);
+}
+
+export async function keepPastListAction(sent: Unchecked<Sent<typeof keepPastList>>) {
+  return changeSent(keepPastList, sent);
 }
 
 export async function addPastTrainingAction(sent: Unchecked<Sent<typeof addPastTraining>>) {

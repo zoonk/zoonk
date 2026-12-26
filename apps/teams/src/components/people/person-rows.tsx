@@ -7,26 +7,22 @@ import {
   ListRowDescription,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { PeopleChecks } from "./people-checks";
 import { usePicking } from "./picking";
+import { useStartWords } from "./use-start-words";
 
 export type PersonRow = z.output<(typeof listPeople)["output"]>["people"][number];
 
 function useNote() {
   const t = useExtracted();
-  const formatDate = useFormatIsoDate();
+  const toStart = useStartWords();
 
   return ({ firstDay, hasCome, toGo }: PersonRow): string => {
     if (firstDay) {
-      return t({
-        description: "At the end of a person's row: {day} is their first one at the company.",
-        message: "starts {day}",
-        values: { day: formatDate(toIsoDay(firstDay)) },
-      });
+      return toStart(toIsoDay(firstDay)) ?? "";
     }
 
     if (!hasCome) {
@@ -39,7 +35,7 @@ function useNote() {
     return toGo > 0
       ? t({
           description: "At the end of a person's row: how many things they have left to do.",
-          message: "{count, number} to go",
+          message: "{count, number} to do",
           values: { count: toGo },
         })
       : "";

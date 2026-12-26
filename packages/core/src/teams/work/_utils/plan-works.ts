@@ -1,6 +1,7 @@
 import { type TeamsWork } from "@zoonk/db";
 import { addDays, daysBetween, earliest, latest } from "@zoonk/utils/calendar-day";
 import { type HeldRow, findMonthStart, findRowDay } from "../../path/_utils/month-start";
+import { getDueForThere } from "../due-for-there";
 import { findNextDay } from "./find-next-day";
 import { type Finish, finishesOf, isNews } from "./finishes";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
@@ -56,12 +57,27 @@ function reachesFrom(assignment: PlannedAssignment, person: PlannedPerson): Date
   return person.back && from >= person.back.awayFrom ? latest(from, person.back.on) : from;
 }
 
-/** Whoever joins after its day was picked has as many days as everybody had then. */
-function firstDue({ datedOn, dueInDays, dueOn }: PlannedAssignment, from: Date): Date | null {
+/**
+ * Whoever joins after its day was picked has as many days as everybody had then, but for somebody it was picked for by
+ * name, while it's still ahead when they start. A number of days counts from somebody's first one, for whoever is new.
+ */
+function firstDue(
+  { datedOn, dueInDays, dueOn, personIds }: PlannedAssignment,
+  { from, person: { id, since: firstDay, toldOn } }: { from: Date; person: PlannedPerson },
+): Date | null {
   const since = latest(from, datedOn);
-  const everybodyHad = dueOn && since > datedOn ? Math.max(0, daysBetween(datedOn, dueOn)) : null;
-  const days = dueInDays ?? everybodyHad;
-  return days === null ? dueOn : addDays(since, days);
+
+  if (dueInDays !== null) {
+    return firstDay < datedOn
+      ? getDueForThere({ days: dueInDays, toldOn })
+      : addDays(since, dueInDays);
+  }
+
+  const isTheirDay = dueOn !== null && personIds.has(id) && dueOn >= since;
+
+  return dueOn && since > datedOn && !isTheirDay
+    ? addDays(since, Math.max(0, daysBetween(datedOn, dueOn)))
+    : dueOn;
 }
 
 /** The next time comes from each person's own finish, and is there a month before its day. */
@@ -69,11 +85,13 @@ function nextOffer({
   assignment,
   finish,
   from,
+  person,
   today,
 }: {
   assignment: PlannedAssignment;
   finish: Finish;
   from: Date;
+  person: PlannedPerson;
   today: Date;
 }): Offer | null {
   const next = findNextDay({ ...finish, everyMonths: assignment.everyMonths });
@@ -82,7 +100,7 @@ function nextOffer({
     return null;
   }
 
-  const given = firstDue(assignment, from);
+  const given = firstDue(assignment, { from, person });
   const late = given && given >= today ? given : addDays(today, ROUND_AHEAD_DAYS);
   return { assignment, dueOn: next >= today ? next : late, isAgain: true };
 }
@@ -140,7 +158,7 @@ function toOffer(
   );
 
   if (last) {
-    const next = nextOffer({ assignment, finish: last, from, today });
+    const next = nextOffer({ assignment, finish: last, from, person, today });
     // A number of days counts from when they were given it, so another round keeps its own.
     return next && isRedated && assignment.dueOn
       ? { ...next, dueOn: assignment.dueOn, isRedated }
@@ -152,7 +170,7 @@ function toOffer(
     return dueOn && { assignment, dueOn };
   }
 
-  return { assignment, dueOn: firstDue(assignment, from), isRedated };
+  return { assignment, dueOn: firstDue(assignment, { from, person }), isRedated };
 }
 
 /** What two assignments can both give: one of each is open for a person, whoever gave it. */
@@ -251,13 +269,14 @@ function planNew(person: PlannedPerson, offers: readonly Offer[]): Partial<WorkP
     return {};
   }
 
-  const { id: assignmentId, kind, situationId, trainingId } = best.assignment;
+  const { id: assignmentId, kind, month, situationId, trainingId } = best.assignment;
 
   return {
     create: [
       {
         assignmentId,
-        dueOn: best.dueOn,
+        // Nothing is due before they heard of it or started. A first month's days are its own.
+        dueOn: best.dueOn && (month ? best.dueOn : latest(best.dueOn, person.toldOn, person.since)),
         kind,
         personId: person.id,
         round: nextRound(person, best),

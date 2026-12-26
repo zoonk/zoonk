@@ -1,7 +1,8 @@
-import { type TeamsProof, asc, desc } from "@zoonk/db";
+import { type TeamsProof, asc, desc, db as everyCompany } from "@zoonk/db";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type PeopleDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { isInAMonth, isOnMonthAlone } from "../path/_utils/in-a-month";
@@ -10,6 +11,7 @@ import { findStillHere } from "../people/_utils/find-to-change";
 import { isAwayOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { getProofFile } from "../proof/_utils/proof-file";
+import { findWhatWaits } from "../work/give-missing";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 const KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -30,6 +32,14 @@ const workSchema = z.object({
   title: z.string().nullable(),
 });
 
+const waitSchema = workSchema.pick({
+  id: true,
+  isRequired: true,
+  kind: true,
+  language: true,
+  title: true,
+});
+
 type Given = {
   assignment: { forEveryone: boolean; pathId: string | null; targets: readonly unknown[] };
   round: number;
@@ -45,6 +55,55 @@ function toBy(work: Given): z.output<typeof workSchema>["by"] {
   }
 
   return work.assignment.targets.length > 0 ? "name" : "team";
+}
+
+/** What somebody who starts on a day ahead gets that day, in the order it's for. */
+async function readWaits(
+  client: PeopleDb,
+  {
+    now,
+    organizationId,
+    person,
+    today,
+  }: {
+    now: Date;
+    organizationId: string;
+    person: { firstDay: Date | null; id: string };
+    today: Date;
+  },
+): Promise<z.output<typeof waitSchema>[]> {
+  if (!person.firstDay || person.firstDay <= today) {
+    return [];
+  }
+
+  const waits = await findWhatWaits(everyCompany, { now, organizationId, personIds: [person.id] });
+
+  const assignments = await client.query.teamsAssignments.findMany({
+    columns: { id: true, language: true, words: true },
+    where: { id: { in: waits.map(({ assignmentId }) => assignmentId) } },
+    with: {
+      situation: { columns: { title: true } },
+      training: { columns: { cardId: true, title: true } },
+    },
+  });
+
+  const byId = new Map(assignments.map((assignment) => [assignment.id, assignment]));
+
+  return waits.flatMap(({ assignmentId, kind }) => {
+    const given = byId.get(assignmentId);
+
+    return given
+      ? [
+          {
+            id: assignmentId,
+            isRequired: Boolean(given.training?.cardId),
+            kind,
+            language: given.language,
+            title: given.training?.title ?? given.situation?.title ?? given.words,
+          },
+        ]
+      : [];
+  });
 }
 
 /** We vouch for no other, so it has no page of its own. */
@@ -71,6 +130,8 @@ export const seePerson = defineTeamsRead({
         validUntil: z.date().nullable(),
       }),
     ),
+    /** Only while it's ahead. */
+    firstDay: z.date().nullable(),
     groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
     hasMonth: z.boolean(),
     id: uuidSchema(),
@@ -78,23 +139,25 @@ export const seePerson = defineTeamsRead({
     name: z.string(),
     shown: z.array(z.object({ id: uuidSchema(), title: z.string().nullable() })),
     today: z.date(),
+    /** What they get on their first day. */
+    waits: z.array(waitSchema),
     works: z.array(workSchema),
   }),
   reach: "people",
-  run: async ({ db, now }, { personId }) => {
-    const listed = await db.query.teamsPeople.findMany({
+  run: async ({ actor, db: client, now }, { personId }) => {
+    const listed = await client.query.teamsPeople.findMany({
       columns: { id: true, userId: true },
       where: { id: personId, leftOn: { isNull: true } },
     });
 
-    const earlier = await db.findEarlier(listed);
+    const earlier = await client.findEarlier(listed);
 
     const [person, works, shown, proofs, { today }] = await Promise.all([
-      db.query.teamsPeople.findFirst({
+      client.query.teamsPeople.findFirst({
         where: { id: personId, leftOn: { isNull: true } },
         with: { groups: { with: { group: { columns: { id: true, name: true } } } } },
       }),
-      db.query.teamsWorks.findMany({
+      client.query.teamsWorks.findMany({
         orderBy: (row) => [desc(row.doneOn), asc(row.dueOn), asc(row.id)],
         where: { personId },
         with: {
@@ -106,12 +169,12 @@ export const seePerson = defineTeamsRead({
           training: { columns: { cardId: true, title: true } },
         },
       }),
-      db.query.teamsShownPractices.findMany({
+      client.query.teamsShownPractices.findMany({
         orderBy: (row) => [desc(row.createdAt), desc(row.id)],
         where: { personId, until: { gt: now } },
         with: { situation: { columns: { title: true } } },
       }),
-      db.query.teamsProofs.findMany({
+      client.query.teamsProofs.findMany({
         orderBy: { doneOn: "desc" },
         where: {
           OR: [
@@ -121,12 +184,15 @@ export const seePerson = defineTeamsRead({
           correctedBy: false,
         },
       }),
-      readToday(db, now),
+      readToday(client, now),
     ]);
 
     if (!person) {
       return notThere();
     }
+
+    const { organizationId } = actor;
+    const waits = await readWaits(client, { now, organizationId, person, today });
 
     // One that ended is still what somebody typed from an old list, so it says until when it was good.
     const kept = proofs.filter(
@@ -143,6 +209,7 @@ export const seePerson = defineTeamsRead({
         title: proof.title,
         validUntil: proof.validUntil,
       })),
+      firstDay: person.firstDay && person.firstDay > today ? person.firstDay : null,
       groups: person.groups.map(({ group }) => group).toSorted(byName),
       hasMonth: works.some((work) => isInAMonth(work)),
       id: person.id,
@@ -150,6 +217,8 @@ export const seePerson = defineTeamsRead({
       name: person.name,
       shown: shown.map(({ id, situation }) => ({ id, title: situation?.title ?? null })),
       today,
+      // One they have already is among their works.
+      waits: waits.filter(({ id }) => !works.some(({ assignmentId }) => assignmentId === id)),
       works: works
         .filter((work) => !isOnMonthAlone(work))
         .map(({ assignment, id, kind, result, situation, training, ...work }) => ({

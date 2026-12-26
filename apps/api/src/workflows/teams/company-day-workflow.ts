@@ -16,7 +16,6 @@ import {
   oweNewPeopleNotesStep,
   oweRemindersStep,
   prepareFirstDaysStep,
-  removeForgottenFilesStep,
   renewStep,
 } from "./steps/company-day-steps";
 
@@ -104,7 +103,4 @@ export async function companyDayWorkflow({
   if (!isClosed) {
     await openDay(company);
   }
-
-  // Last, so nobody's day waits for our storage.
-  await removeForgottenFilesStep(organizationId);
 }

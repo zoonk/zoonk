@@ -322,9 +322,10 @@ describe("an invitation", () => {
       company: { color: null, logo: null, name: "Finch Home" },
       name: "Noah Fischer",
       signedInAs: null,
+      startsOn: null,
       status: "ready",
       waits: [],
-      who: { by: "Maya Torres", team: null },
+      who: { by: null, team: null },
     });
 
     const email = `lender-${randomUUID()}@home.example`;

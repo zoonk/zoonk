@@ -33,6 +33,8 @@ export type PastPlan = {
   doubts: PastDoubt[];
   found: { key: string; line: PastLine; person: PastPerson; place: number }[];
   kinds: PastKind[];
+  /** Where on the list each line of somebody the company doesn't have is. */
+  strangerPlaces: number[];
   strangers: string[];
   /** `written` is what the list has in place of a day. */
   withoutDay: { name: string; training: string | null; written: string | null }[];
@@ -192,13 +194,16 @@ export function planPast({
 
   const isListed = new Set([...found, ...waiting].map(({ place }) => place));
 
+  const strangers = taken.filter(({ place }) => !isListed.has(place));
+
   return {
     doubts: [...doubts.values()],
     found,
     kinds: kinds.toSorted(
       (a, b) => b.takers.length - a.takers.length || a.key.localeCompare(b.key),
     ),
-    strangers: namesOf(taken.flatMap(({ line, place }) => (isListed.has(place) ? [] : [line]))),
+    strangerPlaces: strangers.map(({ place }) => place),
+    strangers: namesOf(strangers.map(({ line }) => line)),
     withoutDay: lines
       .filter(({ doneOn, isTaken }) => doneOn === null && !isTaken)
       .map(({ name, training, unclear }) => ({ name, training, written: unclear })),

@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
 import {
   droppedListInput,
   getUndoEnd,
@@ -21,13 +22,18 @@ export const startPeopleList = defineTeamsChange({
   needs: "runs",
   output: startedListOutput,
   reach: "people",
-  run: async ({ db }, { fileName, sheets }) => {
-    const [{ country }, teams] = await Promise.all([
+  run: async ({ db, now }, { fileName, sheets }) => {
+    const [{ country }, teams, { today }] = await Promise.all([
       db.query.teamsCompanies.findFirst({ columns: { country: true } }).then(foundRow),
       db.query.teamsGroups.findMany({ columns: { name: true } }),
+      readToday(db, now),
     ]);
 
-    const listed = readPeopleSheets(sheets, { country, teams: teams.map(({ name }) => name) });
+    const listed = readPeopleSheets(sheets, {
+      country,
+      teams: teams.map(({ name }) => name),
+      today,
+    });
 
     if (listed.length === 0) {
       return refuse("nobodyFound");
@@ -57,8 +63,9 @@ export const readPeopleList = defineTeamsRead({
 
     return {
       ...plan,
-      added: added.map(({ email, name, rows, teams: [team = null] }) => ({
+      added: added.map(({ email, firstDay, name, rows, teams: [team = null] }) => ({
         email,
+        firstDay,
         name,
         row: firstRowOf({ rows }),
         sheet: sheetOf.get(firstRowOf({ rows })) ?? null,
@@ -66,6 +73,7 @@ export const readPeopleList = defineTeamsRead({
       })),
       changed: changed.map(({ after, id, name, teams: [team = null] }) => ({
         email: after.email ?? null,
+        firstDay: after.firstDay ?? null,
         id,
         name,
         number: after.number ?? null,

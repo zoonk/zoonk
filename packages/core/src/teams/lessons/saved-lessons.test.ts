@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
 import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompanyCopies } from "../data/copy-for-person";
-import { KEPT_DAYS, forgetWhoLeft } from "../people/forget-who-left";
+import { forgetWhoLeft } from "../people/forget-who-left";
 import { seeMyCourses } from "../today/see-my-courses";
 import { saveGivenLesson } from "./saved-lessons";
 import { seeLesson } from "./see-lesson";
@@ -79,7 +79,7 @@ describe("a lesson saved for later", () => {
 
     expect(copy?.saved).toMatchObject([{ lesson: "The day decides" }]);
 
-    const left = new Date(Date.now() - (KEPT_DAYS + 2) * MS_PER_DAY);
+    const left = new Date(Date.now() - 32 * MS_PER_DAY);
 
     await world.db
       .update(tables.teamsPeople)

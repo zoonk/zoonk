@@ -56,12 +56,12 @@ function joinSheets(sheets: readonly (readonly ListedPerson[])[]): ListedPerson[
 
 export function readPeopleSheets(
   sheets: readonly Sheet[],
-  { country, teams = [] }: { country: string; teams?: readonly string[] },
+  { country, teams = [], today }: { country: string; teams?: readonly string[]; today: Date },
 ): ListedPerson[] {
   const read = sheets.flatMap(({ name, rows }) => {
     const cut = cutPeopleHeader(rows);
     const matched = matchColumns(cut, { teams });
-    const people = matched ? readPeople(matched, { country }) : [];
+    const people = matched ? readPeople(matched, { country, today }) : [];
     return people.length > 0 ? [{ isNamed: cut.above.length > 0, name, people }] : [];
   });
 

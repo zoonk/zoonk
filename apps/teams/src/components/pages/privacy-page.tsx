@@ -197,7 +197,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “What happens when someone leaves?”",
         message:
-          "Your courses close for them the day you take them out, and you keep the day they finished each one. Proof goes 30 days later, unless a law asks you to keep it longer, or may ask and you haven’t told us enough to know. They keep the certificates they save, and anything they learned for themselves.",
+          "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They keep the certificates they save, and anything they learned for themselves.",
       }),
       question: t({
         description: "A company asking about a person who stops working there.",

@@ -56,6 +56,7 @@ async function Invitation({ params, searchParams }: Props) {
       next={next}
       pageHref={getPathname({ href: here, locale })}
       signedInAs={invitation.signedInAs}
+      startsOn={invitation.startsOn}
       token={token}
       waits={invitation.waits}
       who={invitation.who}

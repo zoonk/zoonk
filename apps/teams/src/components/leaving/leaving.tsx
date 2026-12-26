@@ -19,10 +19,7 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { AwardIcon, BookOpenIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** `opensUntil` is the last day its code opens it here. */
-type Kept = Certificate & { opensUntil: string };
-
-function CertificateRow({ certificate: { code, doneOn, title } }: { certificate: Kept }) {
+function CertificateRow({ certificate: { code, doneOn, title } }: { certificate: Certificate }) {
   const locale = useAppLocale();
 
   return (
@@ -45,33 +42,24 @@ function LeavingPage({
   company,
   day,
 }: {
-  certificates: readonly Kept[];
+  certificates: readonly Certificate[];
   company: { color: string | null; logo: string | null; name: string };
   day: string;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const [closesFirst] = certificates.map(({ opensUntil }) => opensUntil).toSorted();
 
   return (
     <StepPage
       bar={
-        closesFirst && (
+        certificates.length > 0 && (
           <PrintBar
             label={t({
               description:
-                "A button. Saves the certificates of somebody who leaves a company as one file. {day} is the last day they open on our site, such as February 1.",
+                "A button. Saves the certificates of somebody who leaves a company as one file. The company can delete its copies once they left.",
               message:
-                "{count, plural, one {Save your certificate by {day}} other {Save your certificates by {day}}}",
-              values: {
-                count: certificates.length,
-                day: formatIsoDate({
-                  isoDate: closesFirst,
-                  locale,
-                  role: "sentence",
-                  today: closesFirst,
-                }),
-              },
+                "{count, plural, one {Save your certificate} other {Save your certificates}}",
+              values: { count: certificates.length },
             })}
           />
         )

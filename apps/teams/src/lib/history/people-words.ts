@@ -15,6 +15,7 @@ type Kind =
   | "changePath"
   | "changeRole"
   | "declinePeople"
+  | "deleteRecords"
   | "dropPath"
   | "givePath"
   | "inviteAgain"
@@ -204,6 +205,7 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       }),
     declinePeople: ({ before }) =>
       t("said no to {names}", { names: format.list(toNames(before.names)) }),
+    deleteRecords: ({ about }) => t("deleted {name}’s training records", { name: about ?? "" }),
     dropPath: ({ before }) => t("deleted {title}", { title: toText(before.title) }),
     givePath: ({ after }) => {
       const names = toNames(after.to);

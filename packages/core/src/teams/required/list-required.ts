@@ -32,11 +32,21 @@ const rowSchema = z.object({
 });
 
 /**
- * Of whoever still has it, a day that passed or never was included. With no day ahead there's only how many:
- * nothing here is late.
+ * Whoever is late comes first, since the day they were to have it by. With nobody late it's whoever has it by the next
+ * day, no day at all included, and with no day ahead there's only how many.
  */
 function findNext(counts: readonly Coverage[], today: Date) {
   const waiting = counts.flatMap(({ missing }) => missing.filter(({ excused }) => !excused));
+  const late = waiting.filter(({ dueOn }) => dueOn && dueOn < today);
+
+  if (late.length > 0) {
+    return {
+      day: toIsoDay(new Date(Math.min(...late.map(({ dueOn }) => Number(dueOn))))),
+      isLate: true,
+      people: new Set(late.map(({ id }) => id)).size,
+    };
+  }
+
   const ahead = waiting.flatMap(({ dueOn }) => (dueOn && dueOn >= today ? [Number(dueOn)] : []));
   const day = ahead.length > 0 ? Math.min(...ahead) : null;
 
@@ -46,7 +56,9 @@ function findNext(counts: readonly Coverage[], today: Date) {
       .map(({ id }) => id),
   ).size;
 
-  return people > 0 ? { day: day === null ? null : toIsoDay(new Date(day)), people } : null;
+  return people > 0
+    ? { day: day === null ? null : toIsoDay(new Date(day)), isLate: false, people }
+    : null;
 }
 
 /** What a law asks comes around as it says, also where the company gave it once. The rest is as the company gave it. */
@@ -83,7 +95,9 @@ export const listRequired = defineTeamsRead({
     given: z.object({ all: z.int().nonnegative(), done: z.int().nonnegative() }),
     /** Trainings from before Zoonk or another school, kept by their own name: none of the ones below. */
     loose: z.array(looseSchema),
-    next: z.object({ day: daySchema.nullable(), people: z.int().positive() }).nullable(),
+    next: z
+      .object({ day: daySchema.nullable(), isLate: z.boolean(), people: z.int().positive() })
+      .nullable(),
     today: daySchema,
     trainings: z.array(rowSchema),
   }),

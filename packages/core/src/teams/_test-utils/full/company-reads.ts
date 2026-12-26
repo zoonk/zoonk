@@ -49,6 +49,10 @@ async function fillManyPeople(world: TeamsWorld): Promise<Record<string, never>>
     .returning();
 
   await client
+    .insert(tables.teamsStays)
+    .values(people.map(({ id: personId }) => ({ fromDay: new Date("2026-04-01"), personId })));
+
+  await client
     .insert(tables.teamsGroupPeople)
     .values(
       people.map(({ id }) => ({ groupId: groupId("Support"), joinedOn: new Date(), personId: id })),

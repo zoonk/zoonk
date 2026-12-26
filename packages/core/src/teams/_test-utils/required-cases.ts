@@ -59,6 +59,8 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
       workId: refunds.workOf("priya"),
     }),
   },
+  // Added already, so whoever may hears why.
+  keepPastList: { can: RUN, input: ({ pastListId }) => ({ isKept: true, listId: pastListId }) },
   listInspectorLinks: { can: RUN, input: () => ({}) },
   listPastLists: { can: RUN, input: () => ({}) },
   listRequired: { can: RUN, input: () => ({}) },
@@ -125,6 +127,8 @@ export const REQUIRED_CASES: Partial<Record<string, CapabilityCase>> = {
       ],
     }),
   },
+  // Nobody is on it.
+  startStrangers: { can: RUN, input: ({ pastListId }) => ({ listId: pastListId }) },
   stopInspectorLink: { can: RUN, input: () => ({ linkId: randomUUID() }) },
   // No course of ours teaches it, so there's nothing new, which whoever may tell it hears.
   tellLawChange: { can: RUN, input: ({ forklifts }) => ({ trainingId: forklifts.trainingId }) },

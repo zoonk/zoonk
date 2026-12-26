@@ -524,7 +524,7 @@ describe("a day in the room", () => {
     const { given, next, trainings } = await get(world, { capability: listRequired });
 
     expect(given).toStrictEqual({ all: 2, done: 1 });
-    expect(next).toStrictEqual({ day: null, people: 1 });
+    expect(next).toStrictEqual({ day: null, isLate: false, people: 1 });
 
     expect(trainings.find(({ id }) => id === trainingId)).toMatchObject({
       all: 2,

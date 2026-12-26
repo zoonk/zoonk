@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, type TeamsWork, db, desc, tables } from "@zoonk/db";
+import { type Filter, db, tables } from "@zoonk/db";
 import { daysBetween } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -8,29 +8,18 @@ import { z } from "zod";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
-import { notThere } from "../access/teams-answer";
 import { type GivenTo } from "../giving/_utils/give-contract";
 import { lawGivingSchema, readLawGiving } from "../giving/_utils/law-giving";
 import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
-import { BY_NAME, whoIsAfter } from "../people/_utils/after-person";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { readCoverage } from "../required/_utils/coverage";
 import { takesClass } from "../required/_utils/takes-class";
-import { EDITIONS_IN_ORDER } from "../trainings/in-order";
-import { signatureSchema } from "../work/work-facts";
+import { findNews, findTraining } from "./_utils/find-training";
 import { readTopics } from "./_utils/read-topics";
-import { countStates, toState, workStateSchema } from "./_utils/work-state";
+import { countStates } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
-
-const PAGE_SIZE = 50;
-
-const signedSchema = z.object({ on: z.date(), version: z.date() });
-
-function signedOf(works: readonly Pick<TeamsWork, "signature">[]) {
-  const signed = works.map(({ signature }) => signatureSchema.safeParse(signature).data?.policy);
-  return signed.find((policy) => policy !== undefined);
-}
 
 const HERE = { person: { leftOn: { isNull: true } } } satisfies Filter<"teamsWorks">;
 
@@ -78,27 +67,6 @@ async function isStillGoing(
   return without > 0;
 }
 
-async function findTraining(client: PeopleDb, trainingId: string) {
-  const training = await client.query.teamsTrainings.findFirst({
-    where: { id: trainingId },
-    with: {
-      editions: { ...EDITIONS_IN_ORDER, where: { readyAt: { isNotNull: true } } },
-      keeper: { columns: { id: true, name: true } },
-    },
-  });
-
-  return training ?? notThere();
-}
-
-function findNews(client: PeopleDb, trainingId: string) {
-  return client.query.teamsAssignments
-    .findFirst({
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: { kind: "news", stoppedAt: { isNull: true }, trainingId },
-    })
-    .then((row) => row ?? null);
-}
-
 async function readNews(
   client: PeopleDb,
   { timeZone, trainingId }: { timeZone: string; trainingId: string },
@@ -137,7 +105,7 @@ export const seeProgress = defineTeamsRead({
     done: z
       .int()
       .describe(
-        "People with nothing of it left to do. One that comes back opens again before the last time stops counting, so list_required can say more are covered",
+        "People whose record of it is still good, wherever they took it, as in list_required",
       ),
     dueOn: z.date().nullable(),
     /** The hardest first. Empty for fewer than five people. */
@@ -164,25 +132,25 @@ export const seeProgress = defineTeamsRead({
   run: async ({ actor, db: client, now }, { trainingId }) => {
     const { timeZone, today } = await readToday(client, now);
 
-    const [training, works, topics, isGoing, news] = await Promise.all([
+    const [training, coverage, topics, isGoing, news] = await Promise.all([
       findTraining(client, trainingId),
-      client.query.teamsWorks.findMany({
-        columns: { doneOn: true, dueOn: true, personId: true, startedOn: true },
-        where: { ...HERE, kind: "training", trainingId },
-      }),
+      readCoverage(client, { today, trainingIds: [trainingId] }),
       readTopics(client, { actor, trainingId }),
       isStillGoing(client, { now, trainingId }),
       readNews(client, { timeZone, trainingId }),
     ]);
 
-    const days = works.flatMap(({ doneOn, dueOn }) => (!doneOn && dueOn ? dueOn.getTime() : []));
+    const { all, done, missing } = coverage(trainingId);
+    const waiting = missing.filter(({ excused }) => !excused);
+    const days = waiting.flatMap(({ dueOn }) => dueOn?.getTime() ?? []);
+    const started = waiting.filter(({ hasStarted }) => hasStarted).length;
 
     return {
-      ...countStates(works),
       canTeach:
         training.state === "ready" &&
         training.cardId === null &&
         takesClass({ law: null, training }),
+      done,
       dueOn: days.length > 0 ? new Date(Math.min(...days)) : null,
       hard: topics.hard,
       helped: topics.helped,
@@ -199,105 +167,14 @@ export const seeProgress = defineTeamsRead({
       languages: training.editions.map(({ language }) => language),
       lawGiving: await readLawGiving(client, training.cardId),
       news,
+      notYet: waiting.length - started,
+      people: all,
       said: await findFeedback(db, { actor, keeperId: training.keeperId, now, trainingId }),
+      started,
       title: training.title,
       today,
       trainingId,
     };
   },
   tool: true,
-});
-
-export const listProgress = defineTeamsRead({
-  input: z.strictObject({
-    about: z.enum(["course", "news"]).default("course"),
-    after: uuidSchema().optional(),
-    state: workStateSchema.optional(),
-    trainingId: uuidSchema(),
-  }),
-  name: "listProgress",
-  needs: "leads",
-  output: z.object({
-    next: uuidSchema().nullable(),
-    people: z.array(
-      z.object({
-        doneOn: z.date().nullable(),
-        dueOn: z.date().nullable(),
-        id: uuidSchema(),
-        name: z.string(),
-        passed: z.enum(["notYet", "passed"]).nullable(),
-        signed: signedSchema.nullable(),
-        state: workStateSchema,
-      }),
-    ),
-    title: z.string(),
-    today: z.date(),
-  }),
-  reach: "people",
-  run: async ({ db: client, now }, { about, after, state, trainingId }) => {
-    const [training, { timeZone, today }, news] = await Promise.all([
-      findTraining(client, trainingId),
-      readToday(client, now),
-      about === "news" ? findNews(client, trainingId) : null,
-    ]);
-
-    if (about === "news" && !news) {
-      return notThere();
-    }
-
-    const given = news ? { assignmentId: news.id } : { kind: "training" as const, trainingId };
-
-    const isOpen = { ...given, doneOn: { isNull: true as const } };
-
-    const where: Record<NonNullable<typeof state>, Filter<"teamsPeople">> = {
-      done: { NOT: { works: isOpen }, works: { ...given, doneOn: { isNotNull: true } } },
-      notYet: { works: { ...isOpen, startedOn: { isNull: true } } },
-      started: { works: { ...isOpen, startedOn: { isNotNull: true } } },
-    };
-
-    const next = await whoIsAfter(client, after);
-
-    const found = await client.query.teamsPeople.findMany({
-      limit: PAGE_SIZE + 1,
-      orderBy: BY_NAME,
-      where: { AND: [state ? where[state] : { works: given }, next], leftOn: { isNull: true } },
-      with: { works: { orderBy: (row) => [desc(row.round), desc(row.createdAt)], where: given } },
-    });
-
-    const people = found.slice(0, PAGE_SIZE);
-
-    const hashes = people.flatMap(({ works }) => signedOf(works)?.textHash ?? []);
-
-    const texts = await client.query.teamsTexts.findMany({
-      columns: { createdAt: true, hash: true },
-      where: { hash: { in: [...hashes] } },
-    });
-
-    const savedOn = new Map(
-      texts.map(({ createdAt, hash }) => [hash, getDateInTimeZone({ date: createdAt, timeZone })]),
-    );
-
-    return {
-      next: found.length > PAGE_SIZE ? (people.at(-1)?.id ?? null) : null,
-      people: people.map(({ id, name, works }) => {
-        const open = works.find(({ doneOn }) => !doneOn);
-        const shown = open ?? works[0];
-        const signed = signedOf(works);
-        const version = signed && savedOn.get(signed.textHash);
-
-        return {
-          doneOn: shown?.doneOn ?? null,
-          dueOn: shown?.dueOn ?? null,
-          id,
-          name,
-          passed: shown?.result ?? null,
-          signed: signed && version ? { on: new Date(signed.on), version } : null,
-          state: toState(works),
-        };
-      }),
-      title: training.title,
-      today,
-    };
-  },
-  tool: false,
 });
