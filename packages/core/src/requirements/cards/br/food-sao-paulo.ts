@@ -17,8 +17,8 @@ export const SAO_PAULO_FOOD_ASKS = [
       pt: "Uma escola ou a vigilância sanitária",
     },
     words: {
-      en: "In São Paulo, a course on good practices for the employee in charge, when it isn’t the owner",
-      pt: "Em São Paulo, um curso de boas práticas para quem é responsável, quando não é o dono",
+      en: "A course on good practices for the employee in charge, when it isn’t the owner",
+      pt: "Um curso de boas práticas para quem é responsável, quando não é o dono",
     },
   },
   {
@@ -31,8 +31,8 @@ export const SAO_PAULO_FOOD_ASKS = [
       pt: "A vigilância em saúde da cidade, ou uma escola reconhecida pelo MEC ou pelo estado",
     },
     words: {
-      en: "In the city of São Paulo, in a small company: a course of 8 hours or more for the owner or whoever they pick",
-      pt: "Na cidade de São Paulo, em empresa pequena: um curso de 8 horas ou mais para o dono ou quem ele escolher",
+      en: "In a small company: a course of 8 hours or more for the owner or whoever they pick",
+      pt: "Em empresa pequena: um curso de 8 horas ou mais para o dono ou quem ele escolher",
     },
   },
 ] satisfies Requirement["asks"];

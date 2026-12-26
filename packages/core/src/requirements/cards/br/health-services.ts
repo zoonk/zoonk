@@ -24,7 +24,17 @@ function describeGroup(
     Partial<Pick<LawGroup, "again" | "first" | "isEveryone" | "reaches" | "starts">>,
 ): LawGroup {
   return {
-    again: [{ from: group.from, kind: "says", months: "companySets" }],
+    again: [
+      {
+        from: group.from,
+        kind: "says",
+        months: "companySets",
+        words: {
+          en: "It has to go on over time, not happen once.",
+          pt: "Precisa ser contínuo, e não uma vez só.",
+        },
+      },
+    ],
     first: [
       { countedFrom: "newRole", from: [care("art. 32")], kind: "says", limits: [{ days: 0 }] },
     ],

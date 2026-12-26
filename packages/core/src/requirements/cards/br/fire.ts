@@ -74,8 +74,8 @@ export const brFire: LawWithoutCourse = describeLaw({
       from: [saoPaulo("art. 42")],
       kind: "says",
       words: {
-        en: "In São Paulo, the fire department can also warn, fine or take away the building’s license.",
-        pt: "Em São Paulo, os bombeiros também podem advertir, multar ou cassar a licença do prédio.",
+        en: "The fire department can also warn, fine or take away the building’s license.",
+        pt: "Os bombeiros também podem advertir, multar ou cassar a licença do prédio.",
       },
     },
     ...NR_COST,

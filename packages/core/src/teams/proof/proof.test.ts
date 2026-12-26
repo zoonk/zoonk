@@ -331,7 +331,14 @@ describe("a proof", () => {
 
     expect(certificate).toMatchObject({
       company: { name: "Finch Home" },
-      fields: ["date", "hours", "place", "instructors", "primaryLanguage"],
+      fields: [
+        "date",
+        "hours",
+        "place",
+        "instructors",
+        "instructorQualifications",
+        "primaryLanguage",
+      ],
       isCurrent: true,
       isOnPaper: true,
       name: "Carla Mendes",

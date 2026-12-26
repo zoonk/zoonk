@@ -98,8 +98,8 @@ export const brWomenAtRisk: LawWithoutCourse = describeLaw({
       from: [law("art. 3º")],
       kind: "says",
       words: {
-        en: "In São Paulo, the penalties of the consumer law, such as a fine.",
-        pt: "Em São Paulo, as sanções do Código de Defesa do Consumidor, como multa.",
+        en: "The penalties of the consumer law, such as a fine.",
+        pt: "As sanções do Código de Defesa do Consumidor, como multa.",
       },
     },
     {

@@ -166,8 +166,8 @@ export const brCipa: Requirement = {
           kind: "says",
           limits: [{ days: 30 }],
           words: {
-            en: "Only for a workplace’s first CIPA, counted from the day its members take their seats.",
-            pt: "Só na primeira CIPA do local, contados a partir da posse.",
+            en: "Counted from the day its members take their seats.",
+            pt: "Contados a partir da posse.",
           },
         },
         BEFORE_THE_SEAT,
