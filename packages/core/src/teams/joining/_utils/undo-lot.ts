@@ -2,7 +2,6 @@ import "server-only";
 import { type TeamsPerson, type TransactionClient, eq, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { inTurn } from "../../../_utils/in-turn";
-import { findLivePlan, getPlanMonth } from "../../../companies/money/find-live-plan";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
@@ -12,6 +11,7 @@ import { NO_INVITATION } from "../tokens";
 import { inviteNewEmails } from "./invite-new-email";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
+import { leaveTeams, removePeople } from "./remove-people";
 
 type Lot = {
   made: Made;
@@ -20,81 +20,6 @@ type Lot = {
   /** When the list was agreed to. What somebody decided about one person since then stays. */
   since: Date;
 };
-
-async function leaveTeams(db: SystemDb, joined: readonly Member[]): Promise<void> {
-  await Promise.all(
-    [...Map.groupBy(joined, ({ groupId }) => groupId)].map(([groupId, members]) =>
-      db
-        .delete(tables.teamsGroupPeople)
-        .where(
-          matching.teamsGroupPeople({
-            groupId,
-            personId: { in: members.map(({ personId }) => personId) },
-          }),
-        ),
-    ),
-  );
-}
-
-/** A month that's over and not billed yet: whoever was there is on it, so their record has to stay until then. */
-async function hasMonthToBill(
-  tx: TransactionClient,
-  { now, organizationId }: Pick<Lot, "now" | "organizationId">,
-): Promise<boolean> {
-  const plan = await findLivePlan(tx, { now, organizationId, product: "teams" });
-
-  const count = await tx.$count(
-    tables.brandPeriods,
-    matching.brandPeriods({
-      billedAt: { isNull: true },
-      organizationId,
-      ...(plan && {
-        NOT: { startsAt: { eq: getPlanMonth(plan, now).startsAt }, subscriptionId: plan.id },
-      }),
-    }),
-  );
-
-  return count > 0;
-}
-
-/** Whoever came in keeps their record as somebody who left, and whoever never did leaves none. */
-async function removePeople(
-  tx: TransactionClient,
-  { lot, made, now, organizationId }: Lot & { lot: readonly string[] },
-): Promise<Made> {
-  const db = systemDb(tx, organizationId);
-  const gone = new Set(lot);
-  await endStays(tx, { now, organizationId, personIds: lot });
-
-  await leaveTeams(
-    db,
-    made.joined.filter(({ personId }) => gone.has(personId)),
-  );
-
-  const isOwed = await hasMonthToBill(tx, { now, organizationId });
-
-  const kept = await db.query.teamsProofs.findMany({
-    columns: { personId: true },
-    where: { personId: { in: [...lot] } },
-  });
-
-  await db
-    .delete(tables.teamsPeople)
-    .where(
-      matching.teamsPeople({
-        id: { in: [...lot], notIn: kept.flatMap(({ personId }) => (personId ? [personId] : [])) },
-        userId: { isNull: true },
-        works: false,
-        ...(isOwed && { NOT: { stays: true } }),
-      }),
-    );
-
-  return {
-    ...made,
-    added: made.added.filter((id) => !gone.has(id)),
-    joined: made.joined.filter(({ personId }) => !gone.has(personId)),
-  };
-}
 
 type Changed = Made["changed"][number];
 type Ended = Made["ended"][number];

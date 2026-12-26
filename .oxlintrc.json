@@ -664,6 +664,7 @@
         "packages/core/src/teams/joining/_utils/find-by-domain.ts",
         "packages/core/src/teams/joining/_utils/people-who-answer.ts",
         "packages/core/src/teams/joining/_utils/invite-new-email.ts",
+        "packages/core/src/teams/joining/_utils/remove-people.ts",
         "packages/core/src/teams/joining/_utils/undo-lot.ts",
         "packages/core/src/teams/joining/ask-to-join.ts",
         "packages/core/src/teams/cover/find-covers.ts",
