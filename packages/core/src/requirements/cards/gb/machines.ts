@@ -1,53 +1,85 @@
-import { type LawWithoutCourse } from "../../requirement-contract";
+import { type LawGroup, type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { WORK_EQUIPMENT, WORK_EQUIPMENT_NORTHERN_IRELAND } from "./new-texts";
+import { silent } from "../unsaid";
+import { inBoth } from "./in-both";
 import { UNITED_KINGDOM } from "./places";
+import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
+import {
+  HSENI_WORK_EQUIPMENT,
+  WORK_EQUIPMENT,
+  WORK_EQUIPMENT_NORTHERN_IRELAND,
+} from "./texts/work";
+
+const regulation = inBoth(WORK_EQUIPMENT, WORK_EQUIPMENT_NORTHERN_IRELAND);
+const READ = [WORK_EQUIPMENT, WORK_EQUIPMENT_NORTHERN_IRELAND];
+
+const shared = {
+  again: [silent(...READ)],
+  first: [
+    {
+      countedFrom: "newRole",
+      from: regulation("9(1)"),
+      kind: "says",
+      limits: [],
+      words: {
+        en: "Before they use it. The rule says everybody who does has already been trained.",
+      },
+    },
+  ],
+  holds: [silent(...READ)],
+  lasts: [silent(...READ)],
+  reaches: [{ does: ["machines", "tools"] }],
+  starts: [silent(...READ)],
+} satisfies Partial<LawGroup>;
 
 export const gbMachines: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "person",
-      from: [
-        { article: "9(1) and (2)", text: WORK_EQUIPMENT.id },
-        { article: "Training", text: WORK_EQUIPMENT_NORTHERN_IRELAND.id },
-      ],
+      from: regulation("9(1)"),
       id: "use",
-      who: { en: "Somebody who knows the work" },
-      words: { en: "Using them safely, and what can go wrong" },
+      who: { en: "Somebody who knows the equipment" },
+      words: { en: "How to use each one, what can go wrong, and what to do so it doesn’t" },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: silent(...READ),
+  before: [silent(...READ)],
+  cost: SAFETY_COST,
   groups: [
+    { ...shared, from: regulation("9(1)"), id: "users", who: { en: "Whoever uses them" } },
     {
-      again: [{ kind: "notRead" }],
-      first: [{ kind: "notRead" }],
-      from: [
-        { article: "9(1) and (2)", text: WORK_EQUIPMENT.id },
-        { article: "Training", text: WORK_EQUIPMENT_NORTHERN_IRELAND.id },
+      ...shared,
+      first: [
+        {
+          countedFrom: "newRole",
+          from: regulation("9(2)"),
+          kind: "says",
+          limits: [],
+          words: {
+            en: "Before they supervise it. The rule says everybody who does has already been trained.",
+          },
+        },
       ],
-      holds: [{ kind: "notRead" }],
-      id: "them",
-      lasts: [{ kind: "notRead" }],
-      reaches: [{ does: ["machines"] }],
-      starts: [{ kind: "notRead" }],
-      who: { en: "Whoever uses them, and whoever supervises" },
+      from: regulation("9(2)"),
+      id: "supervisors",
+      who: { en: "Whoever supervises or manages that work" },
     },
   ],
   id: "gb-machines",
   languages: ["en"],
-  name: { en: "Machines and tools" },
-  online: [{ kind: "notRead" }],
+  name: { en: "Machines, tools and ladders" },
+  online: [silent(...READ)],
   places: UNITED_KINGDOM,
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: { keepFor: [silent(...READ)], keeps: [silent(...READ)] },
   subject: "machines",
-  texts: [WORK_EQUIPMENT, WORK_EQUIPMENT_NORTHERN_IRELAND],
+  texts: [...READ, HSENI_WORK_EQUIPMENT, ...SAFETY_COST_TEXTS],
   who: {
     from: [
-      { article: "9(1) and (2)", text: WORK_EQUIPMENT.id },
-      { article: "Training", text: WORK_EQUIPMENT_NORTHERN_IRELAND.id },
+      ...regulation("9(1)"),
+      { article: "Risks from equipment", text: HSENI_WORK_EQUIPMENT.id },
     ],
-    words: { en: "Every company where somebody uses a machine or a tool for work." },
+    words: {
+      en: "Every company where somebody works with equipment of any kind. Hammers, knives, ladders and lifting equipment such as a hoist all count. The training only has to be as much as the tool needs.",
+    },
   },
 });

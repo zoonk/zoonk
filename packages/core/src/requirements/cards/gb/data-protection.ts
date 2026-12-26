@@ -1,6 +1,7 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { UNITED_KINGDOM } from "./places";
-import { DATA_ACT_2025, GOV_DATA_PROTECTION, GOV_OWN_DATA, UK_GDPR } from "./texts";
+import { DATA_COMPLAINTS, GOV_DATA_PROTECTION, GOV_OWN_DATA, UK_GDPR } from "./texts/data";
 
 const gdpr = (article: string) => ({ article, text: UK_GDPR.id });
 const government = (article: string) => ({ article, text: GOV_DATA_PROTECTION.id });
@@ -21,13 +22,13 @@ export const gbDataProtection: Requirement = {
     },
     {
       by: "lesson",
-      from: [gdpr("article 5(1)(f)"), gdpr("article 32(1) and (2)")],
+      from: [gdpr("article 5(1)(f)"), gdpr("article 32(1)")],
       id: "keep-it-safe",
       words: { en: "Keeping it safe, and out of the wrong inbox" },
     },
     {
       by: "lesson",
-      from: [gdpr("articles 29 and 32(4)")],
+      from: [gdpr("article 32(4)")],
       id: "company-instructions",
       words: { en: "Using it only the way your company tells you to" },
     },
@@ -39,7 +40,7 @@ export const gbDataProtection: Requirement = {
     },
     {
       by: "lesson",
-      from: [gdpr("article 33")],
+      from: [gdpr("article 33(1)")],
       id: "breaches",
       words: { en: "Telling somebody at once when data is lost or sent to the wrong person" },
     },
@@ -52,36 +53,53 @@ export const gbDataProtection: Requirement = {
     },
     {
       by: "company",
-      from: [gdpr("articles 5(2) and 24"), government("What you have to do")],
+      from: [gdpr("article 24"), government("What you have to do")],
       id: "data-rules",
       todo: { en: "Write your rules on data" },
       words: { en: "Your rules on data, and telling the regulator how you use it" },
     },
     {
       by: "company",
-      from: [{ article: "7. Responding to Complaints", text: DATA_ACT_2025.id }],
+      from: [{ article: "164A", text: DATA_COMPLAINTS.id }],
       id: "data-complaints",
       todo: { en: "Open a way to complain" },
       words: {
         en: "A way to complain about how you use people’s data, and telling them what came of it",
       },
     },
+    {
+      by: "company",
+      from: [gdpr("article 39(1)")],
+      id: "officer",
+      todo: { en: "Agree who watches over the training" },
+      words: {
+        en: "If you have a data protection officer: they tell staff what the law asks of them, and check that they’re trained",
+      },
+    },
   ],
   asksMore: { kind: "notRead" },
   basis: "defense",
-  before: [{ kind: "notRead" }],
+  before: [silent(UK_GDPR)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [gdpr("article 83(4)"), gdpr("article 83(5)")],
+      kind: "says",
+      words: {
+        en: "A fine. For data that wasn’t kept safe: up to £8,700,000, or 2% of what the company sells in a year worldwide if that’s more. For breaking the main rules: up to £17,500,000, or 4%",
+      },
+    },
+  ],
   groups: [
     {
-      again: [{ kind: "silent", read: [UK_GDPR.id] }],
-      first: [{ kind: "silent", read: [UK_GDPR.id] }],
-      from: [gdpr("articles 5(2), 24 and 32"), government("Overview")],
-      holds: [{ kind: "notRead" }],
+      again: [silent(UK_GDPR)],
+      first: [silent(UK_GDPR)],
+      from: [gdpr("article 24"), gdpr("article 32(1)"), government("Overview")],
+      holds: [silent(UK_GDPR)],
       id: "them",
-      lasts: [{ kind: "silent", read: [UK_GDPR.id] }],
+      lasts: [silent(UK_GDPR)],
       reaches: [],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(UK_GDPR)],
       who: { en: "Whoever works with personal data" },
     },
   ],
@@ -112,27 +130,15 @@ export const gbDataProtection: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [UK_GDPR.id] }],
-  orderedFor: [
-    {
-      for: { is: { hasDataOfficer: true } },
-      from: [gdpr("article 39(1)(a) and (b)")],
-      words: {
-        en: "Companies with a data protection officer: that person informs staff who work with data, and watches over their training",
-      },
-    },
-  ],
+  online: [silent(UK_GDPR)],
   places: UNITED_KINGDOM,
-  proof: {
-    keepFor: [{ kind: "silent", read: [UK_GDPR.id] }],
-    keeps: [{ kind: "silent", read: [UK_GDPR.id] }],
-  },
+  proof: { keepFor: [silent(UK_GDPR)], keeps: [silent(UK_GDPR)] },
   subject: "customerData",
-  texts: [UK_GDPR, GOV_DATA_PROTECTION, GOV_OWN_DATA, DATA_ACT_2025],
+  texts: [UK_GDPR, GOV_DATA_PROTECTION, GOV_OWN_DATA, DATA_COMPLAINTS],
   who: {
-    from: [gdpr("articles 5(2), 24 and 32"), government("Overview")],
+    from: [gdpr("article 24"), gdpr("article 32(1)"), government("Overview")],
     words: {
-      en: "Every business in the United Kingdom that keeps information about people, customers or staff. The law asks for measures that keep data safe and for proof of them, and training is one of the ways to do it.",
+      en: "Every business in the United Kingdom that keeps information about people, customers or staff. The law orders no course. It asks for measures that keep data safe and for proof of them, and training is one of the ways to do it.",
     },
   },
 };

@@ -117,12 +117,26 @@ function useOtherQuestions() {
   const t = useExtracted();
 
   return {
+    caresForUnderFives: {
+      question: t({
+        description: "A question to a school, a nursery or other day care in England.",
+        message: "Do you look after children under 5, in a school too?",
+      }),
+    },
     endedContracts: {
       question: t({
         description:
           "A question to a company in Spain, whose law on LGBTI equality counts them. An agency lends people to companies.",
         message:
           "Did anybody’s contract end in the last 6 months, or do you have people from an agency?",
+      }),
+    },
+    guardsNeedLicence: {
+      question: t({
+        description:
+          "A question to a company in the United Kingdom with guards. Yes means they need a license there.",
+        message:
+          "Do your guards work for other companies, or at the door of a place that sells alcohol?",
       }),
     },
     hasCipa: {
@@ -200,10 +214,23 @@ function useOtherQuestions() {
         message: "Is it registered with the Care Quality Commission?",
       }),
     },
+    runsDayCare: {
+      question: t({
+        description: "A question to a school or a day care in the United Kingdom.",
+        message: "Do you look after children outside school lessons, in a nursery or a club?",
+      }),
+    },
     usesHiringAi: {
       question: t({
         description: "A question to a company in Europe about hiring.",
         message: "Do you use AI to pick or rank people when you hire?",
+      }),
+    },
+    usesSharps: {
+      question: t({
+        description:
+          "A question to a clinic, a dentist, a lab or a care home in the United Kingdom.",
+        message: "Do your people use needles, scalpels or other sharps on patients?",
       }),
     },
   } satisfies Partial<Record<CompanyFact, Asked>>;

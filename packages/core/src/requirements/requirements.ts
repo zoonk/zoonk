@@ -45,28 +45,43 @@ import { frAlcohol } from "./cards/fr/alcohol";
 import { frFairHiring } from "./cards/fr/fair-hiring";
 import { frStaffRepresentatives } from "./cards/fr/staff-representatives";
 import { gbAiAtWork } from "./cards/gb/ai-at-work";
+import { gbAlcoholEnglandAndWales } from "./cards/gb/alcohol-england-and-wales";
 import { gbAlcoholScotland } from "./cards/gb/alcohol-scotland";
 import { gbAsbestos } from "./cards/gb/asbestos";
+import { gbBlood } from "./cards/gb/blood";
 import { gbBribery } from "./cards/gb/bribery";
+import { gbCareWork } from "./cards/gb/care-work";
 import { gbChemicals } from "./cards/gb/chemicals";
+import { gbChildcare } from "./cards/gb/childcare";
+import { gbChildcareNorthernIreland } from "./cards/gb/childcare-northern-ireland";
+import { gbChildcareWales } from "./cards/gb/childcare-wales";
+import { gbConstruction } from "./cards/gb/construction";
+import { gbDangerousGoods } from "./cards/gb/dangerous-goods";
 import { gbDataProtection } from "./cards/gb/data-protection";
 import { gbDisabilityAwareness } from "./cards/gb/disability-awareness";
+import { gbElectricity } from "./cards/gb/electricity";
 import { gbEquality } from "./cards/gb/equality";
+import { gbEqualityNorthernIreland } from "./cards/gb/equality-northern-ireland";
 import { gbFire } from "./cards/gb/fire";
 import { gbFirstAid } from "./cards/gb/first-aid";
 import { gbFirstAidNorthernIreland } from "./cards/gb/first-aid-northern-ireland";
 import { gbFood } from "./cards/gb/food";
 import { gbForklifts } from "./cards/gb/forklifts";
 import { gbFraud } from "./cards/gb/fraud";
+import { gbFuel } from "./cards/gb/fuel";
+import { gbGuards } from "./cards/gb/guards";
 import { gbHarassment } from "./cards/gb/harassment";
 import { gbHeights } from "./cards/gb/heights";
+import { gbLifting } from "./cards/gb/lifting";
 import { gbMachines } from "./cards/gb/machines";
 import { gbMoneyLaundering } from "./cards/gb/money-laundering";
+import { gbNoise } from "./cards/gb/noise";
 import { gbPhishing } from "./cards/gb/phishing";
 import { gbProtectiveEquipment } from "./cards/gb/protective-equipment";
 import { gbSafetyBasics } from "./cards/gb/safety-basics";
 import { gbScreens } from "./cards/gb/screens";
 import { gbScreensNorthernIreland } from "./cards/gb/screens-northern-ireland";
+import { gbVibration } from "./cards/gb/vibration";
 import { ptYearlyTraining } from "./cards/pt/yearly-training";
 import { usAiAtWork } from "./cards/us/ai-at-work";
 import { usAirborneCalifornia } from "./cards/us/airborne-california";
@@ -224,6 +239,21 @@ const lawsWithoutCourse: readonly LawWithoutCourse[] = [
   gbMoneyLaundering,
   gbProtectiveEquipment,
   gbScreensNorthernIreland,
+  gbAlcoholEnglandAndWales,
+  gbBlood,
+  gbCareWork,
+  gbChildcare,
+  gbChildcareNorthernIreland,
+  gbChildcareWales,
+  gbConstruction,
+  gbDangerousGoods,
+  gbElectricity,
+  gbEqualityNorthernIreland,
+  gbFuel,
+  gbGuards,
+  gbLifting,
+  gbNoise,
+  gbVibration,
 ];
 
 export const lawCards: readonly LawCard[] = [...requirements, ...lawsWithoutCourse];

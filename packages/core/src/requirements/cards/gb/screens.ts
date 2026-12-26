@@ -1,6 +1,9 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { GREAT_BRITAIN } from "./places";
-import { HSE_SCREENS, HSE_SCREENS_OVERVIEW, SCREEN_REGULATIONS } from "./texts";
+import { BRITISH_SAFETY_COST } from "./safety-cost";
+import { SAFETY_ACT } from "./texts/safety";
+import { HSE_SCREENS, HSE_SCREENS_OVERVIEW, SCREEN_REGULATIONS } from "./texts/screens";
 
 const regulation = (article: string) => ({
   article: `regulation ${article}`,
@@ -59,27 +62,27 @@ export const gbScreens: Requirement = {
       },
     },
   ],
-  asksMore: { kind: "notRead" },
+  asksMore: silent(SCREEN_REGULATIONS),
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [silent(SCREEN_REGULATIONS)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: BRITISH_SAFETY_COST,
   groups: [
     {
-      again: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
+      again: [silent(SCREEN_REGULATIONS)],
       first: [
         {
           countedFrom: "newRole",
-          from: [regulation("6(1) and (1A)")],
+          from: [regulation("6(1A)")],
           kind: "says",
           limits: [{ days: 0 }],
         },
       ],
       from: [regulation("1(2)(d) and 6"), OVERVIEW],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(SCREEN_REGULATIONS)],
       id: "screen-user",
-      lasts: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
-      reaches: [{}],
+      lasts: [silent(SCREEN_REGULATIONS)],
+      reaches: [{ does: ["office", "callCenter", "dailyScreens"] }],
       starts: [
         {
           from: [regulation("6(2)")],
@@ -110,20 +113,17 @@ export const gbScreens: Requirement = {
   offeredIn: [],
   online: [
     {
-      from: [regulation("6")],
+      from: [regulation("6(1)")],
       kind: "says",
       words: {
-        en: "Yes. The rule doesn’t choose a format. It wants training on the desk the person really uses.",
+        en: "The rule names no format. It wants training on the desk the person really uses.",
       },
     },
   ],
   places: GREAT_BRITAIN,
-  proof: {
-    keepFor: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
-    keeps: [{ kind: "silent", read: [SCREEN_REGULATIONS.id] }],
-  },
+  proof: { keepFor: [silent(SCREEN_REGULATIONS)], keeps: [silent(SCREEN_REGULATIONS)] },
   subject: "deskWork",
-  texts: [SCREEN_REGULATIONS, HSE_SCREENS, HSE_SCREENS_OVERVIEW],
+  texts: [SCREEN_REGULATIONS, HSE_SCREENS, HSE_SCREENS_OVERVIEW, SAFETY_ACT],
   who: {
     from: [regulation("1(2)(d) and 6"), OVERVIEW],
     words: {

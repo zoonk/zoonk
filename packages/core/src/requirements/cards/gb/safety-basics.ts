@@ -1,18 +1,25 @@
 import { type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
+import { inBoth } from "./in-both";
 import { GREAT_BRITAIN, UNITED_KINGDOM } from "./places";
+import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
 import {
   HSENI,
+  HSENI_TRAINING,
   HSE_TRAINING,
   NHS_BURNS,
   SAFETY_ACT,
   SAFETY_NORTHERN_IRELAND,
   SAFETY_REGULATIONS,
-} from "./texts";
+} from "./texts/safety";
 
-const regulation = (article: string) => [
-  { article: `regulation ${article}`, text: SAFETY_REGULATIONS.id },
-  { article: `regulation ${article}`, text: SAFETY_NORTHERN_IRELAND.id },
-];
+const READ = [SAFETY_REGULATIONS, SAFETY_NORTHERN_IRELAND];
+
+const regulation = (...articles: string[]) =>
+  inBoth(
+    SAFETY_REGULATIONS,
+    SAFETY_NORTHERN_IRELAND,
+  )(...articles.map((article) => `regulation ${article}`));
 
 const act = (article: string) => ({ article, text: SAFETY_ACT.id });
 const agency = (article: string) => ({ article, text: HSE_TRAINING.id });
@@ -69,15 +76,39 @@ export const gbSafetyBasics: Requirement = {
         en: "Clear information on the risks you found, and closer supervision of new and young people",
       },
     },
+    {
+      by: "company",
+      from: [...regulation("13(3)(c)"), act("section 9")],
+      id: "paid-time",
+      todo: { en: "Give the training in working hours" },
+      words: {
+        en: "The training in working hours. In England, Scotland and Wales nobody can be charged for it",
+      },
+    },
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [
+    {
+      from: regulation("3(6)", "10(1)(a)"),
+      kind: "says",
+      words: {
+        en: "Your look at the risks at work, since people have to be told what you found. With 5 people or more, it’s in writing",
+      },
+    },
+  ],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: SAFETY_COST,
   groups: [
     {
-      again: [{ from: regulation("13(3)(a)"), kind: "says", months: "companySets" }],
+      again: [
+        {
+          from: regulation("13(3)(a)"),
+          kind: "says",
+          months: "companySets",
+          words: { en: "“Where appropriate”, says the law, with no number." },
+        },
+      ],
       first: [
         {
           countedFrom: "firstDay",
@@ -87,10 +118,10 @@ export const gbSafetyBasics: Requirement = {
         },
       ],
       from: [...regulation("13"), act("section 2(2)(c)")],
-      holds: [{ kind: "notRead" }],
+      holds: [silent(...READ)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [SAFETY_REGULATIONS.id] }],
+      lasts: [silent(...READ)],
       reaches: [],
       starts: [
         {
@@ -145,11 +176,23 @@ export const gbSafetyBasics: Requirement = {
   ],
   places: UNITED_KINGDOM,
   proof: {
-    keepFor: [{ kind: "silent", read: [SAFETY_REGULATIONS.id] }],
-    keeps: [{ kind: "silent", read: [SAFETY_REGULATIONS.id] }],
+    keepFor: [silent(...READ)],
+    keeps: [
+      {
+        fields: [],
+        from: [
+          agency("How can I do it?, Step 5"),
+          { article: "Should I keep training records?", text: HSENI_TRAINING.id },
+        ],
+        kind: "says",
+        words: {
+          en: "No law asks for a record. The safety agencies say one helps: who was trained, in what and when.",
+        },
+      },
+    ],
   },
   subject: "safetyBasics",
-  texts: [SAFETY_REGULATIONS, SAFETY_NORTHERN_IRELAND, SAFETY_ACT, HSE_TRAINING, NHS_BURNS, HSENI],
+  texts: [...READ, ...SAFETY_COST_TEXTS, HSE_TRAINING, HSENI_TRAINING, NHS_BURNS, HSENI],
   who: {
     from: [...regulation("13"), act("section 2(2)(c)")],
     words: {

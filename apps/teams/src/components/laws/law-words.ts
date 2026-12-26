@@ -79,9 +79,11 @@ function useCompanyNames(): Record<CompanyFact, string> {
 
   return {
     billsElectronically: t("Health care that bills insurers by computer"),
+    caresForUnderFives: t("Places that look after children under 5"),
     coveredByCcpa: t("Companies under California’s privacy law"),
     endedContracts: t("Companies with contracts that ended"),
     followsSafetyProgram: t("Companies that follow a safety program"),
+    guardsNeedLicence: t("Guards who work for other companies, and door staff"),
     handlesHealthRecords: t("Companies that handle health records for others"),
     hasCipa: t({
       description: "CIPA is Brazil's safety committee inside a company, and keeps its name.",
@@ -122,8 +124,10 @@ function useCompanyNames(): Record<CompanyFact, string> {
       description: "The CQC checks clinics, dentists and care homes in England.",
       message: "Providers registered with the CQC",
     }),
+    runsDayCare: t("Places that look after children outside school"),
     takesCards: t("Companies that take cards"),
     usesHiringAi: t("Companies that hire with AI"),
+    usesSharps: t("Health care that uses needles"),
   };
 }
 

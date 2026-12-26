@@ -1,66 +1,60 @@
 import { type LawWithoutCourse } from "../../requirement-contract";
 import { describeLaw } from "../law-without-course";
-import { HEIGHTS, HEIGHTS_NORTHERN_IRELAND } from "./new-texts";
+import { silent } from "../unsaid";
+import { inBoth } from "./in-both";
 import { UNITED_KINGDOM } from "./places";
+import { SAFETY_COST, SAFETY_COST_TEXTS } from "./safety-cost";
+import { HEIGHTS, HEIGHTS_NORTHERN_IRELAND } from "./texts/work";
+
+const regulation = inBoth(HEIGHTS, HEIGHTS_NORTHERN_IRELAND);
+const READ = [HEIGHTS, HEIGHTS_NORTHERN_IRELAND];
 
 export const gbHeights: LawWithoutCourse = describeLaw({
   asks: [
     {
       by: "person",
-      from: [
-        { article: "5", text: HEIGHTS.id },
-        { article: "5", text: HEIGHTS_NORTHERN_IRELAND.id },
-      ],
+      from: regulation("5", "6(5)(b)"),
       id: "work",
       who: { en: "Somebody who knows the work" },
       words: { en: "Working up high without falling, and using the ladder, platform or harness" },
     },
   ],
-  asksMore: { kind: "notRead" },
-  before: [{ kind: "notRead" }],
-  cost: [{ kind: "notRead" }],
+  asksMore: silent(...READ),
+  before: [silent(...READ)],
+  cost: SAFETY_COST,
   groups: [
     {
-      again: [{ kind: "notRead" }],
+      again: [silent(...READ)],
       first: [
         {
           countedFrom: "newRole",
-          from: [
-            { article: "5", text: HEIGHTS.id },
-            { article: "5", text: HEIGHTS_NORTHERN_IRELAND.id },
-          ],
+          from: regulation("5"),
           kind: "says",
           limits: [],
-          words: { en: "Before working there without somebody watching." },
+          words: { en: "Before working there without somebody watching who knows how." },
         },
       ],
-      from: [
-        { article: "5", text: HEIGHTS.id },
-        { article: "5", text: HEIGHTS_NORTHERN_IRELAND.id },
-      ],
-      holds: [{ kind: "notRead" }],
-      id: "them",
-      lasts: [{ kind: "notRead" }],
+      from: regulation("5"),
+      holds: [silent(...READ)],
+      id: "could-fall",
+      lasts: [silent(...READ)],
       reaches: [{ does: ["couldFall"] }],
-      starts: [{ kind: "notRead" }],
+      starts: [silent(...READ)],
       who: { en: "Whoever works, plans or supervises there" },
     },
   ],
   id: "gb-heights",
   languages: ["en"],
   name: { en: "Working up high" },
-  online: [{ kind: "notRead" }],
+  online: [silent(...READ)],
   places: UNITED_KINGDOM,
-  proof: { keepFor: [{ kind: "notRead" }], keeps: [{ kind: "notRead" }] },
+  proof: { keepFor: [silent(...READ)], keeps: [silent(...READ)] },
   subject: "heights",
-  texts: [HEIGHTS, HEIGHTS_NORTHERN_IRELAND],
+  texts: [...READ, ...SAFETY_COST_TEXTS],
   who: {
-    from: [
-      { article: "5", text: HEIGHTS.id },
-      { article: "5", text: HEIGHTS_NORTHERN_IRELAND.id },
-    ],
+    from: [{ article: "2(1)", text: HEIGHTS.id }, ...regulation("5")],
     words: {
-      en: "Every company where somebody could fall and get hurt, from a ladder too. The regulations say each person has to know how to do it, or be watched by somebody who does while they learn.",
+      en: "Every company where somebody could fall and get hurt, however low it is: a stepladder counts. The regulations don’t name a course. They say each person has to know how to do it, or be watched by somebody who does while they learn.",
     },
   },
 });

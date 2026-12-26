@@ -168,6 +168,14 @@ describe("New York City’s own rules", () => {
     expect(listTextsHere(card, there)[0]).toBe("nyc-health-code-81");
   });
 
+  it("opens Northern Ireland’s law in Belfast, and Great Britain’s in Glasgow", () => {
+    const safety = findCard("gb-safety-basics");
+    const open = (region: string) => listTextsHere(safety, { place: { country: "GB", region } })[0];
+
+    expect(open("NIR")).toBe("safety-northern-ireland");
+    expect(open("SCT")).toBe("safety-regulations-1999");
+  });
+
   it("takes the place of what we couldn’t say of the state", () => {
     const there = { ...cafe, place: { ...place, city: "New York" } };
 

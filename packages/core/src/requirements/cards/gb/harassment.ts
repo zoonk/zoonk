@@ -1,4 +1,5 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { GREAT_BRITAIN } from "./places";
 import {
   ACAS_SEXUAL_HARASSMENT,
@@ -6,7 +7,7 @@ import {
   EASS,
   EQUALITY_ACT,
   HARASSMENT_GUIDANCE,
-} from "./texts";
+} from "./texts/equality";
 
 const act = (article: string) => ({ article, text: EQUALITY_ACT.id });
 const acas = (article: string) => ({ article, text: ACAS_SEXUAL_HARASSMENT.id });
@@ -27,12 +28,12 @@ const shared = {
       },
     },
   ],
-  first: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  first: [silent(EQUALITY_ACT)],
   from: [act("sections 40A, 109 and 124A"), TRAINING, guidance("Where these changes apply")],
-  holds: [{ kind: "notRead" }],
-  lasts: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  holds: [silent(EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT)],
+  lasts: [silent(EQUALITY_ACT)],
   reaches: [],
-  starts: [{ kind: "notRead" }],
+  starts: [silent(EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT)],
 } satisfies Partial<LawGroup>;
 
 export const gbHarassment: Requirement = {
@@ -42,7 +43,7 @@ export const gbHarassment: Requirement = {
       from: [TRAINING, act("section 26")],
       id: "what-it-is",
       words: {
-        en: "What harassment is and how to recognize it: sexual, or about race, religion, disability, age and the rest the law protects",
+        en: "What harassment is and how to recognise it: sexual, or about race, religion, disability, age and the rest the law protects",
       },
     },
     {
@@ -83,9 +84,17 @@ export const gbHarassment: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "defense",
-  before: [{ kind: "notRead" }],
+  before: [silent(EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [act("section 109"), act("section 124A")],
+      kind: "says",
+      words: {
+        en: "The company answers for what its people do at work. For sexual harassment it didn’t do enough to prevent, a tribunal can add up to 25% to what it pays",
+      },
+    },
+  ],
   groups: [
     {
       ...shared,
@@ -117,18 +126,20 @@ export const gbHarassment: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  online: [silent(EQUALITY_ACT)],
   places: GREAT_BRITAIN,
-  proof: {
-    keepFor: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
-    keeps: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
-  },
+  proof: { keepFor: [silent(EQUALITY_ACT)], keeps: [silent(EQUALITY_ACT)] },
   subject: "harassment",
   texts: [EQUALITY_ACT, ACAS_SEXUAL_HARASSMENT, HARASSMENT_GUIDANCE, EASS, ACAS_TIME_LIMITS],
   who: {
-    from: [act("sections 40A, 109 and 124A"), TRAINING, guidance("Where these changes apply")],
+    from: [
+      act("sections 40A, 109 and 124A"),
+      TRAINING,
+      guidance("Where these changes apply"),
+      guidance("What's changing"),
+    ],
     words: {
-      en: "Every employer in England, Wales and Scotland. Since October 30, 2026, they have to take all reasonable steps to prevent sexual harassment, and not let customers or others from outside harass anybody, about sex, race, religion, disability or the rest. Training is one of the steps Acas lists. A tribunal can add up to 25% to what a company pays when it didn’t. Northern Ireland has its own law.",
+      en: "Every employer in England, Wales and Scotland. Since 30 October 2026, they have to take all reasonable steps to prevent sexual harassment, and not let customers or others from outside harass anybody, about sex, race, religion, disability or the rest. Training is one of the steps Acas lists. A tribunal can add up to 25% to what a company pays when it didn’t. Northern Ireland has its own law.",
     },
   },
 };

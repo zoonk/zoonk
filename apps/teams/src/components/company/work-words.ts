@@ -22,6 +22,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       { place },
     ),
     callCenter: t("{place, select, inside {a call center} other {A call center}}", { place }),
+    careForPeople: t(
+      "{place, select, inside {caring for people: washing, dressing or moving them} other {Caring for people: washing, dressing or moving them}}",
+      { place },
+    ),
     chemicals: t(
       "{place, select, inside {using strong cleaners, paint or other chemicals} other {Using strong cleaners, paint or other chemicals}}",
       { place },
@@ -41,6 +45,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {climbing or working where they could fall: ladders, roofs, platforms} other {Climbing or working where they could fall: ladders, roofs, platforms}}",
       { place },
     ),
+    dailyScreens: t(
+      "{place, select, inside {working on a screen every day, for an hour or more at a time} other {Working on a screen every day, for an hour or more at a time}}",
+      { place },
+    ),
     dangerousGoods: t(
       "{place, select, inside {shipping batteries, paint or other dangerous goods} other {Shipping batteries, paint or other dangerous goods}}",
       { place },
@@ -57,7 +65,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {working where fuel or gas is kept} other {Working where fuel or gas is kept}}",
       { place },
     ),
-    guards: t("{place, select, inside {guarding a place} other {Guarding a place}}", { place }),
+    guards: t(
+      "{place, select, inside {guarding a place, at the door too} other {Guarding a place, at the door too}}",
+      { place },
+    ),
     healthCare: t(
       "{place, select, inside {a clinic, dentist, lab or care home} other {A clinic, dentist, lab or care home}}",
       { place },
@@ -92,6 +103,10 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       { place },
     ),
     office: t("{place, select, inside {an office} other {An office}}", { place }),
+    oldBuildings: t(
+      "{place, select, inside {drilling, cutting or repairing a building from before 2000} other {Drilling, cutting or repairing a building from before 2000}}",
+      { place },
+    ),
     protectiveEquipment: t(
       "{place, select, inside {wearing gloves, goggles, a mask or other protection} other {Wearing gloves, goggles, a mask or other protection}}",
       { place },
@@ -111,8 +126,16 @@ export function useWorkWords({ place = "alone" }: { place?: "alone" | "inside" }
       "{place, select, inside {a self-service store with checkouts} other {A self-service store with checkouts}}",
       { place },
     ),
+    tools: t(
+      "{place, select, inside {using tools, knives, ladders or a hoist} other {Using tools, knives, ladders or a hoist}}",
+      { place },
+    ),
     touchesBlood: t(
       "{place, select, inside {work where they could touch blood: cleaning it up, first aid, needles} other {Work where they could touch blood: cleaning it up, first aid, needles}}",
+      { place },
+    ),
+    vibration: t(
+      "{place, select, inside {using drills, grinders, mowers or other tools that shake} other {Using drills, grinders, mowers or other tools that shake}}",
       { place },
     ),
     warehouse: t("{place, select, inside {a warehouse} other {A warehouse}}", { place }),

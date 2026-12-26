@@ -45,7 +45,7 @@ const OFFICIAL_HOSTS: Readonly<Record<string, readonly string[]>> = {
   ES: EUROPEAN_HOSTS,
   EU: EUROPEAN_HOSTS,
   FR: EUROPEAN_HOSTS,
-  GB: ["acas.org.uk", "gov.uk", "nhs.uk"],
+  GB: ["acas.org.uk", "cqc.org.uk", "eur-lex.europa.eu", "gov.uk", "nhs.uk"],
   PT: EUROPEAN_HOSTS,
   US: ["gov", "pcisecuritystandards.org"],
 };
@@ -93,7 +93,7 @@ function listClaims(card: LawCard): [string, Claim][] {
 }
 
 /** Places whose texts still wait for their own words. Each lane takes its own out, and the last one this list. */
-const WITHOUT_WORDS_YET = new Set(["BR", "DE", "ES", "EU", "FR", "GB", "PT"]);
+const WITHOUT_WORDS_YET = new Set(["BR", "DE", "ES", "EU", "FR", "PT"]);
 
 function getDuplicates(ids: readonly string[]): string[] {
   return ids.filter((id, index) => ids.indexOf(id) !== index);

@@ -38,10 +38,10 @@ type ActivityQuestion = {
 
 /** Whoever picks the first may take the others for said. */
 const GOES_WITH: Partial<Record<Activity, readonly Activity[]>> = {
-  buildingWork: ["couldFall", "heightsOver2Meters"],
+  buildingWork: ["couldFall", "heightsOver2Meters", "oldBuildings", "vibration"],
   callCenter: ["longScreenDays"],
   cleansBuildings: ["chemicals"],
-  healthCare: ["touchesBlood"],
+  healthCare: ["careForPeople", "touchesBlood"],
   hotel: ["food", "alcohol"],
   machines: ["loudNoise"],
   nightlife: ["alcohol"],

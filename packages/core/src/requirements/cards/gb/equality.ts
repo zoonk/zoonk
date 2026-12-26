@@ -1,4 +1,5 @@
 import { type LawGroup, type Requirement } from "../../requirement-contract";
+import { silent } from "../unsaid";
 import { GREAT_BRITAIN } from "./places";
 import {
   ACAS_DISCRIMINATION,
@@ -6,7 +7,7 @@ import {
   ACAS_TIME_LIMITS,
   EASS,
   EQUALITY_ACT,
-} from "./texts";
+} from "./texts/equality";
 
 const act = (article: string) => ({ article, text: EQUALITY_ACT.id });
 const acas = (article: string) => ({ article, text: ACAS_DISCRIMINATION.id });
@@ -23,12 +24,12 @@ const shared = {
       words: { en: "The law sets no date. Acas suggests giving it regularly." },
     },
   ],
-  first: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  first: [silent(EQUALITY_ACT)],
   from: [act("sections 109 and 217"), TRAINING],
-  holds: [{ kind: "notRead" }],
-  lasts: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  holds: [silent(EQUALITY_ACT, ACAS_PREVENTING_DISCRIMINATION)],
+  lasts: [silent(EQUALITY_ACT)],
   reaches: [],
-  starts: [{ kind: "notRead" }],
+  starts: [silent(EQUALITY_ACT, ACAS_PREVENTING_DISCRIMINATION)],
 } satisfies Partial<LawGroup>;
 
 export const gbEquality: Requirement = {
@@ -88,9 +89,17 @@ export const gbEquality: Requirement = {
   ],
   asksMore: { kind: "notRead" },
   basis: "defense",
-  before: [{ kind: "notRead" }],
+  before: [silent(EQUALITY_ACT, ACAS_PREVENTING_DISCRIMINATION)],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      from: [act("section 109"), act("section 119(4)")],
+      kind: "says",
+      words: {
+        en: "The company answers for what its people do at work, and can have to pay for the harm, hurt feelings too",
+      },
+    },
+  ],
   groups: [
     {
       ...shared,
@@ -122,12 +131,9 @@ export const gbEquality: Requirement = {
   ],
   notice: [],
   offeredIn: [],
-  online: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
+  online: [silent(EQUALITY_ACT)],
   places: GREAT_BRITAIN,
-  proof: {
-    keepFor: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
-    keeps: [{ kind: "silent", read: [EQUALITY_ACT.id] }],
-  },
+  proof: { keepFor: [silent(EQUALITY_ACT)], keeps: [silent(EQUALITY_ACT)] },
   subject: "equalTreatment",
   texts: [
     EQUALITY_ACT,

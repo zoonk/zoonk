@@ -309,6 +309,8 @@ describe("a law we have no course for", () => {
   const california = { place: { country: "US", region: "CA" } };
   const texas = { place: { country: "US", region: "TX" } };
   const ohio = { place: { country: "US", region: "OH" } };
+  const leeds = { place: { country: "GB", region: "ENG" } };
+  const belfast = { place: { country: "GB", region: "NIR" } };
 
   it.each<[string, string, RequirementFacts, string]>([
     ["a tapas bar: food", "eu-food", { ...spain, does: only("restaurantOrBar") }, "yes"],
@@ -342,6 +344,43 @@ describe("a law we have no course for", () => {
       "a bar in São Paulo",
       "br-women-at-risk",
       { does: only("restaurantOrBar"), place: { country: "BR", region: "SP" } },
+      "yes",
+    ],
+    [
+      "whoever dresses and moves people in Leeds",
+      "gb-lifting",
+      { ...leeds, does: only("careForPeople") },
+      "yes",
+    ],
+    [
+      "a care home registered with the CQC",
+      "gb-care-work",
+      { ...leeds, does: only("healthCare"), is: { registeredWithCqc: true } },
+      "yes",
+    ],
+    [
+      "a care home that isn’t sure it’s registered",
+      "gb-care-work",
+      { ...leeds, does: only("healthCare") },
+      "maybe",
+    ],
+    ["a shop with a stepladder", "gb-heights", { ...leeds, does: only("couldFall") }, "yes"],
+    [
+      "a caretaker who drills old walls",
+      "gb-asbestos",
+      { ...leeds, does: only("oldBuildings") },
+      "yes",
+    ],
+    [
+      "a reception desk in Belfast",
+      "gb-screens-northern-ireland",
+      { ...belfast, does: only("dailyScreens") },
+      "yes",
+    ],
+    [
+      "a pub in Glasgow: two hours on alcohol",
+      "gb-alcohol-scotland",
+      { does: only("alcohol"), place: { country: "GB", region: "SCT" } },
       "yes",
     ],
   ])("is said as it is to %s", (_, cardId, facts, told) => {

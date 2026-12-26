@@ -1,12 +1,15 @@
 import { type Requirement } from "../../requirement-contract";
-import { ENGLAND_AND_WALES, UNITED_KINGDOM } from "./places";
+import { silent } from "../unsaid";
+import { ENGLAND_AND_WALES, SCOTLAND, UNITED_KINGDOM } from "./places";
 import {
+  FIRE_ACT_SCOTLAND,
   FIRE_NORTHERN_IRELAND,
   FIRE_ORDER,
+  FIRE_ORDER_NORTHERN_IRELAND,
   FIRE_SCOTLAND,
   GOV_FIRE,
   GOV_SMALL_FIRE,
-} from "./texts";
+} from "./texts/fire";
 
 const fireLaws = ({ england, others }: { england: string; others: string }) => [
   { article: `article ${england}`, text: FIRE_ORDER.id },
@@ -17,8 +20,16 @@ const fireLaws = ({ england, others }: { england: string; others: string }) => [
 const government = (article: string) => ({ article, text: GOV_FIRE.id });
 
 const TRAINING = fireLaws({ england: "21", others: "20" });
+const FIGHTING = fireLaws({ england: "13(3)(b)", others: "12(3)(b)" });
+const PAID = fireLaws({ england: "21(2)(e)", others: "20(2)(e)" });
 const INFORMATION = fireLaws({ england: "19(1)", others: "18(1)" });
 const PROCEDURES = fireLaws({ england: "15(1)", others: "14(1)" });
+const READ = [FIRE_ORDER, FIRE_SCOTLAND, FIRE_NORTHERN_IRELAND];
+const small = (article: string) => ({ article, text: GOV_SMALL_FIRE.id });
+
+const COST = {
+  en: "When it puts somebody in danger in a fire: a fine, up to 2 years in prison, or both",
+};
 
 export const gbFire: Requirement = {
   asks: [
@@ -55,8 +66,7 @@ export const gbFire: Requirement = {
     },
     {
       by: "person",
-      for: { places: ENGLAND_AND_WALES },
-      from: [government("Fire fighting equipment")],
+      from: [government("Fire fighting equipment"), ...FIGHTING],
       id: "extinguishers",
       who: { en: "Somebody who knows the equipment in your building" },
       words: { en: "How to use the extinguishers, for whoever is expected to" },
@@ -68,34 +78,76 @@ export const gbFire: Requirement = {
       todo: { en: "Write a plan for a fire" },
       words: { en: "A plan for a fire, and enough trained people to get everybody out" },
     },
+    {
+      by: "company",
+      from: PAID,
+      id: "paid-time",
+      todo: { en: "Give the training in working hours" },
+      words: { en: "The training in working hours" },
+    },
   ],
   asksMore: { kind: "notRead" },
   basis: "law",
-  before: [{ kind: "notRead" }],
+  before: [
+    {
+      for: { places: ENGLAND_AND_WALES },
+      from: [
+        { article: "article 9(6)", text: FIRE_ORDER.id },
+        { article: "article 19(1)", text: FIRE_ORDER.id },
+      ],
+      kind: "says",
+      words: { en: "Your look at where a fire could hurt people, in writing" },
+    },
+    {
+      from: [
+        { article: "regulation 8", text: FIRE_SCOTLAND.id },
+        { article: "regulation 8", text: FIRE_NORTHERN_IRELAND.id },
+      ],
+      kind: "says",
+      words: {
+        en: "Your look at where a fire could hurt people. With 5 people or more, or a licence for the place, it’s in writing",
+      },
+    },
+  ],
   check: [],
-  cost: [{ kind: "notRead" }],
+  cost: [
+    {
+      for: { places: ENGLAND_AND_WALES },
+      from: [{ article: "article 32", text: FIRE_ORDER.id }],
+      kind: "says",
+      words: COST,
+    },
+    {
+      for: { places: [SCOTLAND] },
+      from: [{ article: "72", text: FIRE_ACT_SCOTLAND.id }],
+      kind: "says",
+      words: COST,
+    },
+    { from: [{ article: "41", text: FIRE_ORDER_NORTHERN_IRELAND.id }], kind: "says", words: COST },
+  ],
   groups: [
     {
       again: [
         {
-          from: [...TRAINING, { article: "Staff training", text: GOV_SMALL_FIRE.id }],
+          from: [
+            ...TRAINING,
+            small("Staff training"),
+            small("Fire drills"),
+            government("Fire drills and training"),
+          ],
           kind: "says",
           months: "companySets",
           words: {
-            en: "When somebody starts, when their risks change, and again from time to time: typically every year, says England’s guide for small places. The government says to hold at least one drill a year, and that guide doesn’t find a full one essential in many small, simple places.",
+            en: "From time to time, says the law. Typically every year, says England’s guide for small places. The government says to hold at least one drill a year in England and Wales, and that guide doesn’t find a full one essential in many small, simple places.",
           },
         },
       ],
       first: [{ countedFrom: "firstDay", from: TRAINING, kind: "says", limits: [{ days: 0 }] }],
-      from: [
-        ...TRAINING,
-        { article: "article 3", text: FIRE_ORDER.id },
-        government("Fire drills and training"),
-      ],
-      holds: [{ kind: "notRead" }],
+      from: [...TRAINING, government("Fire drills and training")],
+      holds: [silent(...READ)],
       id: "everybody",
       isEveryone: true,
-      lasts: [{ kind: "silent", read: [FIRE_ORDER.id] }],
+      lasts: [silent(...READ)],
       reaches: [],
       starts: [
         {
@@ -110,6 +162,17 @@ export const gbFire: Requirement = {
         },
       ],
       who: { en: "Every employee" },
+    },
+    {
+      again: [silent(...READ)],
+      first: [silent(...READ)],
+      from: [...PROCEDURES, ...FIGHTING],
+      holds: [silent(...READ)],
+      id: "fire-wardens",
+      lasts: [silent(...READ)],
+      reaches: [],
+      starts: [silent(...READ)],
+      who: { en: "The people you choose to lead others out, or to use an extinguisher" },
     },
   ],
   id: "gb-fire",
@@ -142,17 +205,24 @@ export const gbFire: Requirement = {
   ],
   places: UNITED_KINGDOM,
   proof: {
-    keepFor: [{ kind: "silent", read: [FIRE_ORDER.id] }],
-    keeps: [{ kind: "silent", read: [FIRE_ORDER.id] }],
+    keepFor: [silent(...READ)],
+    keeps: [
+      {
+        fields: [],
+        for: { places: ENGLAND_AND_WALES },
+        from: [government("Fire drills and training"), small("Records")],
+        kind: "says",
+        words: {
+          en: "What came of each drill, and who was trained. It’s the government’s guidance.",
+        },
+      },
+      silent(FIRE_SCOTLAND, FIRE_NORTHERN_IRELAND),
+    ],
   },
   subject: "fire",
-  texts: [FIRE_ORDER, FIRE_SCOTLAND, FIRE_NORTHERN_IRELAND, GOV_FIRE, GOV_SMALL_FIRE],
+  texts: [...READ, GOV_FIRE, GOV_SMALL_FIRE, FIRE_ACT_SCOTLAND, FIRE_ORDER_NORTHERN_IRELAND],
   who: {
-    from: [
-      ...TRAINING,
-      { article: "article 3", text: FIRE_ORDER.id },
-      government("Fire drills and training"),
-    ],
+    from: [...TRAINING, government("Fire drills and training")],
     words: {
       en: "Every employer with a workplace in the United Kingdom. Scotland and Northern Ireland have their own rules, and ask for the same training.",
     },

@@ -5,11 +5,15 @@ import { type lawWithoutCourseSchema, type requirementSchema } from "./requireme
 export const COMPANY_FACTS = [
   /** It, or somebody for it, sends claims to health plans by computer. */
   "billsElectronically",
+  /** England's rules for children's first years, in a school too. */
+  "caresForUnderFives",
   /** Under California's consumer privacy law. */
   "coveredByCcpa",
   /** Within the last six months. Spain counts them. */
   "endedContracts",
   "followsSafetyProgram",
+  /** The United Kingdom's, for whoever guards other companies' places or a door where alcohol is sold. */
+  "guardsNeedLicence",
   /** Works with health records on behalf of a health care company. */
   "handlesHealthRecords",
   "hasCipa",
@@ -42,8 +46,12 @@ export const COMPANY_FACTS = [
   "paysTippedWage",
   /** With England's Care Quality Commission. */
   "registeredWithCqc",
+  /** Outside a school's own lessons. */
+  "runsDayCare",
   "takesCards",
   "usesHiringAi",
+  /** Needles, scalpels and the like, on patients. */
+  "usesSharps",
 ] as const;
 
 /** Where a company's people spend their day, whoever owns the place: whoever cleans a shop works in one. */
@@ -64,10 +72,14 @@ const TASKS = [
   "accountsOrHomes",
   "alcohol",
   "buildingWork",
+  /** Washing, dressing or moving somebody, in a home for them or in their own. */
+  "careForPeople",
   "chemicals",
   "cleansBuildings",
   "consumerFinance",
   "couldFall",
+  /** For an hour or more at a time. */
+  "dailyScreens",
   "dangerousGoods",
   "electricity",
   "food",
@@ -83,9 +95,15 @@ const TASKS = [
   /** 85 decibels, where people beside each other have to shout. */
   "loudNoise",
   "machines",
+  /** Drilling, cutting or repairing one from before 2000, where asbestos may be. */
+  "oldBuildings",
   "protectiveEquipment",
   "respirators",
+  /** Anything somebody works with, from a knife to a hoist. */
+  "tools",
   "touchesBlood",
+  /** Tools or seats that shake hard enough to hurt. */
+  "vibration",
 ] as const;
 
 /** What somebody there does. */
