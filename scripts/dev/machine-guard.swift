@@ -296,15 +296,20 @@ final class Guard {
     }
 
     let free = freeBytes(options.volume)
+    // With little room left, less is already too much.
+    let limit = min(limits.written, free / 4)
 
     // A command that rewrites its own files writes a lot and fills nothing, so the disk also has to
-    // have lost it.
-    guard let start = history.first else { return nil }
-    let lost = start.free - min(free, start.free)
-    let wrote = (written[key] ?? 0) - (start.written[key] ?? 0)
+    // have lost it. A cleanup hides that loss from the moments before it, so any moment will do.
+    let wrote = history.lazy
+      .map { start in
+        (lost: start.free - min(free, start.free), wrote: self.writtenSince(start, by: key))
+      }
+      .prefix { $0.wrote > limit }
+      .first { $0.lost > $0.wrote / 2 }?
+      .wrote
 
-    // With little room left, less is already too much.
-    guard wrote > min(limits.written, free / 4), lost > wrote / 2 else { return nil }
+    guard let wrote else { return nil }
 
     let pids = command.programs.map(\.key.pid)
 
@@ -317,6 +322,10 @@ final class Guard {
       "it wrote at least \(inGigabytes(wrote)) within ten minutes and was filling the disk (\(place))."
       + " Delete what it wrote. Common causes: output that goes into a file the command also reads"
       + " (`cat *.log > all.log`), or a loop that never ends."
+  }
+
+  private func writtenSince(_ start: Moment, by key: Key) -> UInt64 {
+    (written[key] ?? 0) - (start.written[key] ?? 0)
   }
 
   private func stop(_ key: Key, _ command: Command, reason: String) {
