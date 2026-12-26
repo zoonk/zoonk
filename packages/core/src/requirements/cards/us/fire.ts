@@ -137,7 +137,10 @@ export const usFire: LawWithoutCourse = describeLaw({
           },
         },
       ],
-      who: { en: "Everybody", es: "Todo el personal" },
+      who: {
+        en: "Everybody, about your emergency plan",
+        es: "Todo el personal, sobre tu plan de emergencia",
+      },
     },
     {
       again: [silent(OSHA_EMERGENCY)],

@@ -168,6 +168,14 @@ describe("requirement cards", () => {
     expect(named.filter((id) => !known.has(id))).toStrictEqual([]);
   });
 
+  it("never calls two groups of one law the same, since each has its own dates", () => {
+    const twice = lawCards.filter(
+      ({ groups }) => new Set(groups.map(({ who }) => who.en)).size < groups.length,
+    );
+
+    expect(twice.map(({ id }) => id)).toStrictEqual([]);
+  });
+
   it.each(lawCards.filter(({ places }) => !WITHOUT_WORDS_YET.has(places[0]?.country ?? "")))(
     "$id has the text’s own words behind every claim",
     (card) => {
