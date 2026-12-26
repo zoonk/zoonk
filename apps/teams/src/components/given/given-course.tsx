@@ -1,5 +1,6 @@
 import { getNextPath, getPracticePath } from "@/lib/learn-paths";
 import { getFinishPath } from "@/lib/required-paths";
+import { PRACTICE_MINUTES } from "@zoonk/core/practice/practice-minutes";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
@@ -9,7 +10,9 @@ import {
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
+  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
@@ -50,6 +53,8 @@ function PracticeRow({
   isNext,
   practice: { isDone, situationId, title, workId },
 }: InCompany & { isNext: boolean; practice: NonNullable<SeenCourse["practice"]> }) {
+  const toLength = useFormatDuration();
+
   return (
     <ListRowLink href={getPracticePath({ company, situationId, workId: workId ?? undefined })}>
       <ListRowLeading>
@@ -58,6 +63,7 @@ function PracticeRow({
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
       </ListRowContent>
+      <ListRowTrailing>{toLength(PRACTICE_MINUTES)}</ListRowTrailing>
     </ListRowLink>
   );
 }

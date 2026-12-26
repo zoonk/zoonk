@@ -3,6 +3,7 @@ import { CompanyDoor } from "@/components/app/company-door";
 import { CompanyFrame } from "@/components/app/company-frame";
 import { openCompany } from "@/lib/open-company";
 import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
+import { AppPageHistory } from "@zoonk/learner-web/frame/app-page-history";
 
 /**
  * One frame, so the sidebar and the bars stay mounted while its pages change. Nothing here waits or streams, so the first
@@ -12,6 +13,7 @@ export default function PlacesLayout({ children, params }: LayoutProps<"/[lang]/
   return (
     <CompanyProvider opening={openCompany(params)}>
       <CompanyDoor />
+      <AppPageHistory />
       <LearnerClock>
         <CompanyFrame>{children}</CompanyFrame>
       </LearnerClock>

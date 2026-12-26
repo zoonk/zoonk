@@ -91,6 +91,7 @@
     "./exam/exam-page": "./src/exam/exam-page.tsx",
     "./explain/explain-page": "./src/explain/explain-page.tsx",
     "./explain/lesson-player-code": "./src/explain/lesson-player-code.ts",
+    "./frame/app-page-history": "./src/frame/app-page-history.tsx",
     "./frame/company-links": "./src/frame/company-links.tsx",
     "./frame/fallback-page-bar": "./src/frame/fallback-page-bar.tsx",
     "./frame/learn-frame": "./src/frame/learn-frame.tsx",
