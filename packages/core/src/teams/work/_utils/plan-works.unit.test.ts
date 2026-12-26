@@ -18,6 +18,7 @@ function given(
   }: Partial<PlannedAssignment> & { groups?: string[]; people?: string[] } = {},
 ): PlannedAssignment {
   return {
+    apart: false,
     createdAt: givenOn,
     datedOn: givenOn,
     dueInDays: null,
@@ -29,6 +30,7 @@ function given(
     id,
     kind: "training",
     language: null,
+    lawGroup: null,
     month: null,
     newsVersion: null,
     personIds: new Set(people),
@@ -48,6 +50,7 @@ function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWo
     id: `work-${assignmentId}`,
     kind: "training",
     language: null,
+    lawGroup: null,
     round: 1,
     row: null,
     situationId: null,
@@ -276,7 +279,9 @@ describe("next year", () => {
       const asks = [given("yearly", { everyMonths })];
       const works = [{ ...done, validUntil }];
       // The same one, once they left and joined again.
-      const proofs = [{ doneOn, isOurs: true, trainingId: "refunds", validUntil, version: 1 }];
+      const proofs = [
+        { doneOn, isOurs: true, lawGroup: null, trainingId: "refunds", validUntil, version: 1 },
+      ];
 
       expect(gets(asks, { today: day(today), works })).toStrictEqual([["yearly", dueOn, 2]]);
       expect(gets(asks, { proofs, today: day(today) })).toStrictEqual([["yearly", dueOn, 1]]);
@@ -288,6 +293,7 @@ describe("next year", () => {
       {
         doneOn: day("2025-06-01"),
         isOurs: false,
+        lawGroup: null,
         trainingId: "refunds",
         validUntil: day("2026-05-20"),
       },
@@ -302,7 +308,14 @@ describe("next year", () => {
 
   it("counts one from before they left, unless everybody was asked again since", () => {
     const proofs = [
-      { doneOn: GIVEN, isOurs: true, trainingId: "refunds", validUntil: null, version: 1 },
+      {
+        doneOn: GIVEN,
+        isOurs: true,
+        lawGroup: null,
+        trainingId: "refunds",
+        validUntil: null,
+        version: 1,
+      },
     ];
 
     const back = day("2026-06-01");
@@ -325,9 +338,32 @@ describe("next year", () => {
     expect(gets([given("once"), asked], again)).toStrictEqual([["once", null, 1]]);
   });
 
+  it("asks a nurse who also answers alarms for both, each by its own date", () => {
+    const patients = given("patients", { apart: true, everyMonths: 12, lawGroup: "with-patients" });
+    const alarms = given("alarms", { apart: true, everyMonths: 12, lawGroup: "responders" });
+    const seen = work("patients", { doneOn: GIVEN, lawGroup: "with-patients" });
+
+    expect(gets([patients, alarms], { works: [seen] })).toStrictEqual([["alarms", null, 1]]);
+
+    const later = work("alarms", { doneOn: day("2026-06-01"), lawGroup: "responders" });
+
+    expect(
+      gets([patients, alarms], { today: day("2027-05-10"), works: [seen, later] }),
+    ).toStrictEqual([
+      ["alarms", "2027-06-01", 2],
+      ["patients", "2027-06-09", 2],
+    ]);
+  });
+
   it("gives time to whoever's day passed long ago", () => {
     const proofs = [
-      { doneOn: day("2024-01-10"), isOurs: false, trainingId: "refunds", validUntil: null },
+      {
+        doneOn: day("2024-01-10"),
+        isOurs: false,
+        lawGroup: null,
+        trainingId: "refunds",
+        validUntil: null,
+      },
     ];
 
     expect(gets([given("yearly", { everyMonths: 12 })], { proofs })).toStrictEqual([

@@ -50,7 +50,10 @@ type Kept = { doneOn: Date; until: Date | null };
 /** Nobody knows the day somebody will leave, and until then every round is kept, so it's never known ahead. */
 export function isKeptAfterLeaving({ card, facts }: Law): boolean {
   return (
-    card !== null && listSaid(card.proof.keepFor, facts).some(({ after }) => after === "leaving")
+    card !== null &&
+    listSaid(card.proof.keepFor, facts).some(
+      ({ after }) => after === "leaving" || after === "event",
+    )
   );
 }
 
@@ -65,7 +68,8 @@ export function getKeepUntil({
   leftOn = null,
   until,
 }: Kept & Law & { leftOn?: Date | null }): Date | null {
-  const starts = { expiry: until ?? doneOn, leaving: leftOn ?? doneOn, training: doneOn };
+  const last = leftOn ?? doneOn;
+  const starts = { event: last, expiry: until ?? doneOn, leaving: last, training: doneOn };
 
   const days = listSaid(card?.proof.keepFor ?? [], facts).map(({ after, days: more = 0, years }) =>
     addDays(addMonths(starts[after], years * MONTHS_PER_YEAR), more),
@@ -127,6 +131,7 @@ export async function writeProof(
       keepUntil: getKeepUntil({ card, doneOn, facts, until }),
       language: work.language,
       lawFields: (card && training.companyFacts) ?? undefined,
+      lawGroup: work.lawGroup,
       minimumMet: least === null || parts.length === 0 ? null : countSeconds(parts) >= least,
       personId: person.id,
       personName: person.name,

@@ -52,7 +52,7 @@ export async function addTheirs(
       where: { workId: { in: works.map(({ id }) => id) } },
     }),
     client.query.teamsProofs.findMany({
-      columns: { personId: true, trainingId: true, workId: true },
+      columns: { lawGroup: true, personId: true, trainingId: true, workId: true },
       where: {
         personId: { in: [...works.map(({ personId }) => personId), ...nowOf.keys()] },
         trainingId: { in: works.flatMap(({ trainingId }) => trainingId ?? []) },
@@ -106,11 +106,12 @@ export async function addTheirs(
     company,
     facts: toPersonFacts(company, {
       card: cardOf(work),
-      lawGroup: work.assignment.lawGroup,
-      leads: work.person.groups.some(({ leads }) => leads),
+      lawGroup: work.lawGroup ?? work.assignment.lawGroup,
+      leads: work.lawGroup === null && work.person.groups.some(({ leads }) => leads),
     }),
     isFirstTime: !proofs.some(
-      ({ personId, trainingId, workId }) =>
+      ({ lawGroup, personId, trainingId, workId }) =>
+        (lawGroup ?? work.lawGroup) === work.lawGroup &&
         (nowOf.get(personId) ?? personId) === work.personId &&
         trainingId === work.trainingId &&
         workId !== work.id,
